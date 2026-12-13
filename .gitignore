@@ -16,3 +16,6 @@ schema.sql
 
 # Mock screenshots
 docs/mocks/.cache/
+
+# Design system harvest and screenshots
+docs/design-system/.cache/

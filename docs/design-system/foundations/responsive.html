@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responsive — Oggio design system</title>
+<meta name="description" content="Mobile first: each breakpoint only adds.">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+<div class="ds-nav__brand"><a href="../index.html">Oggio DS</a><button class="ds-theme-toggle" type="button" aria-pressed="false">☾ Dark</button></div>
+<details open><summary>Foundations</summary><ul><li><a href="../foundations/color.html">Color</a></li><li><a href="../foundations/typography.html">Typography</a></li><li><a href="../foundations/spacing.html">Spacing</a></li><li><a href="../foundations/layout.html">Layout</a></li><li><a href="../foundations/elevation.html">Elevation</a></li><li><a href="../foundations/shape.html">Shape</a></li><li><a href="../foundations/motion.html">Motion</a></li><li><a href="../foundations/iconography.html">Iconography</a></li><li><a href="../foundations/theming.html">Theming</a></li><li><a href="../foundations/responsive.html">Responsive</a></li><li><a href="../foundations/accessibility.html">Accessibility</a></li><li><a href="../foundations/content.html">Content</a></li></ul></details><details open><summary>Actions</summary><ul><li><a href="../components/button.html">Button</a></li></ul></details><details open><summary>Patterns</summary><ul><li><a href="../patterns/forms.html">Forms</a></li><li><a href="../patterns/feedback.html">Feedback and loading</a></li><li><a href="../patterns/empty-states.html">Empty and error states</a></li><li><a href="../patterns/navigation.html">Navigation and page structure</a></li><li><a href="../patterns/dialogs.html">Dialogs and overlays</a></li><li><a href="../patterns/tables.html">Data tables and lists</a></li><li><a href="../patterns/notifications.html">Notifications</a></li><li><a href="../patterns/content.html">Content and tone</a></li></ul></details>
+</nav>
+<main id="main" class="ds-main">
+<header class="ds-header">
+<p class="ds-kicker">Foundation</p>
+<h1>Responsive</h1>
+<p class="ds-lead">Mobile first: each breakpoint only adds.</p>
+
+<ul class="ds-toc"><li><a href="#overview">Overview</a></li><li><a href="#behaviour">Component behaviour</a></li><li><a href="#touch">Touch</a></li><li><a href="#testing">Testing matrix</a></li></ul>
+</header>
+<section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<p>Base styles are the 360px phone; <code>min-width</code> queries add the rail, side columns and wider measure.</p>
+</section>
+<section class="ds-section" id="behaviour"><h2><a href="#behaviour">Component behaviour</a></h2>
+<div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Component</th><th scope="col">Phone</th><th scope="col">Wider</th></tr></thead><tbody><tr><td>Navigation</td><td>Bottom tabs</td><td>Left rail from 768px</td></tr><tr><td>Onboarding</td><td>Full-width stacked actions</td><td>Inline actions from 768px; step list from 992px</td></tr><tr><td>Dialog</td><td>Bottom sheet, stacked full-width buttons</td><td>Centred, buttons right from 768px</td></tr><tr><td>Option cards</td><td>One column</td><td>Two from 576px</td></tr><tr><td>Chip grid (four)</td><td>Two columns</td><td>Four from 576px</td></tr><tr><td>Today</td><td>One column</td><td>Side column from 992px; Coming up from 768px</td></tr><tr><td>Toast</td><td>Above the tabs, full width</td><td>Centred, 28rem, from 768px</td></tr><tr><td>Month view</td><td>Calendar, then day panel</td><td>Side by side from 992px</td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="touch"><h2><a href="#touch">Touch</a></h2>
+<ul><li>Controls are at least 44px tall; the floor is 24px.</li><li>Hover only decorates: nothing is reachable by hover alone.</li><li>Bottom bars respect <code>env(safe-area-inset-bottom)</code>.</li></ul>
+</section>
+<section class="ds-section" id="testing"><h2><a href="#testing">Testing matrix</a></h2>
+<div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Width</th><th scope="col">Themes</th><th scope="col">Check</th></tr></thead><tbody><tr><td>360px</td><td>light, dark</td><td>no sideways scroll, sheets, tabs</td></tr><tr><td>768px</td><td>light, dark</td><td>rail, centred dialogs</td></tr><tr><td>1280px</td><td>light, dark</td><td>side columns, measure</td></tr><tr><td>320px at 400% zoom</td><td>light</td><td>reflow</td></tr></tbody></table></div>
+</section>
+<footer class="ds-footer"><span>Oggio design system · extracted from <a href="../../mocks/index.html">docs/mocks</a></span><a href="#top">Back to top</a></footer>
+</main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

@@ -142,8 +142,8 @@ def document(sid: str, state: str, desc: str, body: str, notes: str = "") -> str
 <meta name="mock:state" content="{state}">
 <meta name="mock:requirements" content="{" ".join(s["requirements"])}">
 <meta name="description" content="{esc(desc)}">
-<link rel="stylesheet" href="../../assets/tokens.css">
-<link rel="stylesheet" href="../../assets/ui.css">
+<link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
+<link rel="stylesheet" href="../../../design-system/assets/components.css">
 <link rel="stylesheet" href="../../assets/mock.css">
 </head>
 <body>
