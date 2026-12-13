@@ -1,6 +1,6 @@
 .landscape {
   display: block;
-  margin: auto;
+  margin: var(--illustration-margin, auto);
   width: var(--illustration);
-  max-width: 100%;
+  max-width: var(--illustration-max, 100%);
 }

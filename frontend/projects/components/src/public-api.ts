@@ -8,3 +8,4 @@ export * from './lib/landscape/landscape';
 export * from './lib/plan-form/plan-form';
 export * from './lib/event-card/event-card';
 export * from './lib/wordmark/wordmark';
+export * from './lib/pick-art/pick-art';

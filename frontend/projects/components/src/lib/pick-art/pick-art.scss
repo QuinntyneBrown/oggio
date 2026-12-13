@@ -1,0 +1,36 @@
+:host {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 1.5rem;
+  background: linear-gradient(var(--art-start, var(--sun-wash)), light-dark(#f3e9d7, #1c2430));
+  --illustration: 100%;
+  --illustration-max: none;
+  --illustration-margin: 0;
+}
+@media (min-width: 48rem) {
+  :host {
+    aspect-ratio: 16 / 8;
+  }
+}
+:host([data-size='thumb']),
+:host([data-size='small']) {
+  --art-start: var(--leaf-wash);
+  --illustration: 190%;
+  flex: none;
+  width: 5rem;
+  aspect-ratio: 1;
+  border-radius: 1rem;
+}
+:host([data-size='small']) {
+  width: 4rem;
+}
+og-landscape {
+  display: contents;
+}
+img {
+  object-fit: cover;
+}

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-044, L2-045, L2-047, L2-048, L2-049, L2-051
+// Traces to: L2-033, L2-044, L2-045, L2-047, L2-048, L2-049, L2-051
 using Oggio.Domain;
 namespace Oggio.Tests;
 
@@ -140,5 +140,14 @@ public class RankingTests
         Assert.DoesNotContain('<', text);
         Assert.EndsWith("…", text);
         Assert.Equal(135, text.Length);
+    }
+
+    [Theory]
+    [InlineData("/images/park.webp", "/images/park.webp")]
+    [InlineData("https://example.org/park.webp", null)]
+    [InlineData("//example.org/photo", null)]
+    public void OnlyUsesLocalListingPhotos(string image, string? expected)
+    {
+        Assert.Equal(expected, Assert.Single(Rank(new Candidate(Swim with { ImagePath = image }, 10))).ImagePath);
     }
 }
