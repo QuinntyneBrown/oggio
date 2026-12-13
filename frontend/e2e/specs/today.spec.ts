@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-032, L2-033, L2-034, L2-035, L2-036, L2-039, L2-085, L2-087
+// Traces to: L2-032, L2-033, L2-034, L2-035, L2-036, L2-037, L2-039, L2-085, L2-087
 import { day } from '../fixtures/day';
 import { test } from '../fixtures/app';
 import { openToday } from '../fixtures/today';
@@ -97,4 +97,46 @@ test('keeps keyboard focus above the fixed tabs and welcome message', async ({ p
   await expect(dismiss).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(dismiss).not.toBeVisible();
+});
+
+test('retries in place and keeps the daily pick when the preview fails', async ({ page }) => {
+  await openToday(page, 'error');
+  const navigations: string[] = [];
+  page.on('framenavigated', (frame) => navigations.push(frame.url()));
+  await page.route('**/api/today', (route) => route.fulfill({ json: day }));
+  await page.route('**/api/forecast?days=7', (route) => route.fulfill({ status: 503 }));
+  const preview = page.waitForResponse('**/api/forecast?days=7');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  expect((await preview).status()).toBe(503);
+  await expect(page.getByRole('heading', { name: 'Splash morning' })).toBeVisible();
+  await expect(page.getByRole('alert')).not.toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Coming up' })).not.toBeVisible();
+  expect(navigations).toEqual([]);
+});
+
+test('fits a local image and restores the illustration if it cannot be decoded', async ({
+  page,
+  home,
+}) => {
+  const imagePath = '/images/outing.svg';
+  await page.route('**/api/today', (route) =>
+    route.fulfill({ json: { ...day, picks: [{ ...day.picks[0], imagePath }] } }),
+  );
+  await page.route('**' + imagePath, (route) =>
+    route.fulfill({ path: 'projects/oggio/public/favicon.svg' }),
+  );
+  await home.open();
+  const art = page.locator('og-pick-art');
+  const photo = art.locator('img');
+  await expect(photo).toHaveAttribute('alt', '');
+  await expect(photo).toHaveCSS('object-fit', 'cover');
+  await photo.evaluate((img: HTMLImageElement) => img.decode());
+  const size = await art.boundingBox();
+  await page.route('**' + imagePath, (route) =>
+    route.fulfill({ contentType: 'image/svg+xml', body: 'broken' }),
+  );
+  await page.reload();
+  await expect(art.locator('svg')).toBeVisible();
+  await expect(photo).not.toBeAttached();
+  expect(await art.boundingBox()).toEqual(size);
 });
