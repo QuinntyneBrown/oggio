@@ -38,5 +38,5 @@
 
 /* Oggio: keep the mock bar clear of the bottom tab bar and the onboarding action bar. */
 body:has(.bottom-nav) .mock-bar { bottom: calc(var(--layout-bottom-nav-height) + var(--space-3)); }
-body:has(.onboard__footer) .mock-bar { top: var(--space-2); bottom: auto; }
+body:has(.onboard__footer) .mock-bar, body:has(.dialog) .mock-bar { top: var(--space-2); bottom: auto; }
 @media (min-width: 48rem) { body:has(.bottom-nav) .mock-bar { bottom: var(--space-3); } }

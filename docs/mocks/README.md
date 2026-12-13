@@ -3,52 +3,55 @@
 Static HTML for every Oggio page, dialog and notification in every state.
 Open [`index.html`](index.html) from disk; nothing needs a server or network.
 
-The mocks combine two sources:
+The mocks follow three sources, in this order:
 
-- **Design** — the Magic Patterns project *Oggio* (design “Oggio App”: Welcome, About You, Partner, Children, Faith, Location, Driving, Regular Plans, Today, Ahead, Plans, Household; plus the Logo Sheet). Layout, palette, type, the “oggi◉” wordmark, the grouped onboarding questions, the four-tab shell, sheets and dialogs come from there.
-- **Implementation** — the Angular app in `frontend/` and the API in `backend/`. Behaviour and facts come from there: Canadian coverage (Ottawa, Toronto), the onboarding rules (adults 18–120, children 0–17, drive choices of 15/30/60/90+ minutes, 20-minute walking radius without a car), the interest catalog, the confidence labels *Verified / Likely / Early look*, commitments, rewording on the device, the `/unavailable` page, error copy and the Ottawa licence attribution.
-
-Where the two disagree, the design wins on what things look like and how they’re grouped. The implementation wins on what is true. Each conflict is listed under *Open questions*.
+- **Requirements:** [`docs/specs/L1.md`](../specs/L1.md) and [`L2.md`](../specs/L2.md). Copy shown in quotes in L2 is used verbatim. The *Decisions* table at the end of L2 settles conflicts between the design and the code. Every mock names the L2 requirements it serves (`<meta name="mock:requirements">` and `manifest.json`).
+- **Design:** the Magic Patterns project *Oggio*, design “Oggio App” (Welcome, About You, Partner, Children, Faith, Location, Driving, Regular Plans, Today, Ahead, Plans, Household) and its Logo Sheet. The layout, palette, type, “oggi◉” wordmark, four-tab shell, sheets and dialogs come from the design.
+- **Implementation:** the Angular app in `frontend/` and the API in `backend/`. These supply behaviour the specs leave open: the time and price formats, the travel model, Ottawa licence attribution, rephrasing on the device, `/unavailable`, and the error copy.
 
 ## Cast and catalog
 
 <!--
 Reuse these in every new mock so a reviewer can follow one story.
-Today: Saturday, June 13, 2026, about 8:40 AM, Ottawa (America/Toronto).
+Today: Saturday 13 June 2026, about 8:40 AM, Ottawa (America/Toronto).
 -->
 
 | | |
 |---|---|
 | **You** | Maya |
-| **Partner** | Luca, 38 · Music, Food, Nature |
-| **Children** | Leo, 8 · Science, Swimming, Space — Ada, 5 · Animals, Art, Dance |
+| **Who’s at home** | Me, a partner and kids |
+| **Partner** | Luca, 38 · Live music, Cooking, Cycling |
+| **Children** | Leo, 8 · Dinosaurs, Lego, Swimming. Ada, 5 · Animals, Painting, Dancing |
 | **Faith** | Catholic |
-| **Where** | Ottawa area (rounded to about 1 km; typed text is discarded) |
-| **Getting about** | One car · up to 30 minutes |
-| **Weekly plans** | Swimming lesson — Leo, Tue 4:00–5:00 PM, Plant Recreation Centre · Ballet — Ada, Sat 9:00–10:00 AM, Studio Mouvement · Mass — Everyone, Sun 10:00–11:15 AM, St Brigid’s |
-| **Today’s picks** | Animal tales storytime, Rockcliffe Park branch, 11:00–11:45 AM, 6-min drive, Free — “Ada loves animals, a 6-minute drive away.” · Junior science club, Main branch, 2:00–3:30 PM, 14-min drive, Free — “Leo loves science, a 14-minute drive away.” |
-| **Tomorrow** | Sunday songs and stories, Vanier branch, 1:00 PM, after Mass |
-| **Edge household** | Anastasia-Marguerite Okonkwo-Lindqvist, alone, Toronto, no car, faith not shared |
-| **Sample (dev only)** | Family splash, Community pool — marked *Sample only*, no event page |
+| **Where you live** | Ottawa. Stored as rounded coordinates; the typed text is discarded. |
+| **Getting about** | One car · up to 25 min (the slider’s default) |
+| **Weekly plans** | Swimming: Leo, Tue 16:00–17:00, Plant Recreation Centre. Ballet: Ada, Sat 09:00–10:00, Studio Mouvement. Mass: Everyone, Sun 10:00–11:15, St Brigid’s. |
+| **Today’s picks** | Animal tales storytime, Rockcliffe Park branch, 11:00 AM – 11:45 AM, 6 min drive, Free. Reason: “Ada loves animals, a 6-minute drive away. It starts after Ada’s Ballet.” Dinosaur dig and Lego build, Main branch, 2:00 PM – 3:30 PM, 14 min drive, Free. |
+| **Coming up** | Sun: Sunday songs and stories (Likely, after Mass). Mon: a day at home. Tue: Lego builders (Likely, after Swimming). Wed: Pyjama storytime (Likely). Fri: Family movie night (Early look). |
+| **Edge household** | Anastasia-Marguerite, alone, Toronto, no car (20 min on foot), faith not shared |
+| **Sample (Development only)** | Family splash, Community pool, labelled “Sample only”, with no listing page |
 
-Picks use the API’s own wording: `{Name} loves {interest}, a {n}-minute {drive|walk} away.` Times use the API’s `h:mm AM – h:mm PM`, prices `Free`, `$4` or `Check price`.
+Reasons follow L2-048. Pick times use `h:mm AM – h:mm PM` or “· end unlisted”. Prices are `Free`, `$6` or `Check price`. Plan times are 24-hour (L2-025, L2-027).
 
 ## How to open and review
 
-- `index.html` — the gallery: every screen with links to each state.
-- Each mock has a bar at the bottom (top on onboarding) with its sibling states, a theme toggle and a × to hide the chrome. Press `t` to switch theme.
-- `?theme=dark` or `?theme=light` forces a theme; `?chrome=0` hides the mock bar and notes for screenshots.
-- Buttons that open dialogs or lead to the next step move to that mock (`data-mock-href`); Escape on a dialog returns to its page.
-- Every mock is responsive: check 360, 768 and 1280 px. Phones get bottom tabs; from 768 px a left rail; onboarding becomes a split view with the step list from 1024 px.
+- `index.html` is the gallery: every screen, with links to each state and its requirement IDs.
+- Each mock has a bar listing its sibling states, a theme toggle and a × that hides the mock chrome. The bar sits at the top on questions and dialogs and at the bottom elsewhere. Press `t` to switch theme.
+- Add `?theme=dark` or `?theme=light` to force a theme. Add `?chrome=0` to hide the bar and notes for screenshots.
+- Buttons that open a dialog or the next question link to that mock (`data-mock-href`). Escape on a dialog returns to its page, except while it is busy.
+- Breakpoints are the L2 viewport classes: XS < 576, SM ≥ 576, MD ≥ 768, LG ≥ 992, XL ≥ 1200 px. Review at 360, 768 and 1280 px:
+  - Below MD, phones get bottom tabs and dialogs open as bottom sheets.
+  - From MD there is a sidebar, Welcome splits into two columns, and Today shows *Coming up*.
+  - From LG, questions use the split view with the step list and “{n} of 7”.
 
 ## Structure
 
 ```
 docs/mocks/
   index.html          gallery (generated by check_mocks.py --write)
-  manifest.json       screens, states and reasons for states that cannot happen (generated by src/build.py)
-  assets/tokens.css   Oggio tokens: palette from the design, light and dark
-  assets/ui.css       starter kit + the Oggio product layer (shell, onboarding, picks, calendar…)
+  manifest.json       screens, states, requirement IDs, reasons for states that cannot happen (generated by src/build.py)
+  assets/tokens.css   Oggio tokens: L2-078 palette, light and dark, spec breakpoints
+  assets/ui.css       starter kit + the Oggio product layer (shell, questions, picks, calendar…)
   assets/mock.css     mock bar and notes (not product UI)
   assets/mock.js      theme, chrome and mock navigation
   src/build.py        writes every page, dialog and notification from one cast and one set of chrome
@@ -65,19 +68,34 @@ python3 .claude/skills/writing-html-mocks/scripts/screenshot_mocks.py docs/mocks
 
 ## Open questions and assumptions
 
-1. **Navigation labels.** The design says *Today · Ahead · Plans · Household*; the app says *Today · Forecast · Commitments* with Privacy in the header. The mocks use the design’s labels on the app’s routes (`/forecast`, `/commitments`) and add `/household`, which doesn’t exist yet.
-2. **Household page and privacy.** The design moves privacy and *Delete everything* into Household → *Your data*, so the header Privacy dialog goes away. The mocks follow the design and reuse the app’s privacy wording.
-3. **Grouped onboarding.** The design asks several things per screen (name + who’s at home; partner name + age + interests; all children on one screen; cars + distance). The API serves one question per step (`name`, `partner`, `kids`, `child1-name`…). Grouped screens need the client to post several step answers at once, or the API to accept grouped answers.
-4. **Faith as chips.** The design offers nine choices; the API stores free text and makes it optional. The mocks use the design’s choices plus *Skip this question*.
-5. **Travel distance.** The design uses a 5–60 minute slider; the API accepts 15, 30, 60 or 90+ minutes, and no car means a 20-minute walk. The mocks use the API’s choices as large radio chips.
-6. **Weekly plans: who and where.** The design’s plan sheet has *Who goes* and *Where*; the API’s commitment has only name, weekday, start and end. The mocks keep both fields (*Where* is optional) pending an API change. Without *Where*, travel to and from plans can’t be allowed for.
-7. **Photos.** Picks in the design show photos; the API has no image. The mocks use the app’s landscape illustration. A real image needs a licensed source per listing.
-8. **Welcome and resume.** The design has a Welcome page with *Carry on* / *Start over*; the app sends `/` straight to the current step. The mocks add Welcome at `/` and a *Start over* confirmation (the design started over without asking).
-9. **Not found.** The app redirects unknown routes to Today, so there is no 404 page. Kept as is.
-10. **No accounts.** There is no sign-in, password reset, notification centre or settings beyond Household, by design (cookie-only households). Those standard screens are deliberately absent.
-11. **Fonts.** Fredoka and DM Sans are named in tokens but not downloaded (mocks open offline); system rounded and sans fonts stand in.
-12. **Requirement IDs.** There is no `docs/specs/`, so the mocks carry no requirement IDs. Run `engineering-requirements` and add IDs to `manifest.json` when specs exist.
-13. **Location display.** The API discards typed places and keeps rounded coordinates. Household shows “Ottawa area · rounded to about 1 km”, which assumes the API can name the gazetteer area it matched.
+Settled by the L2 *Decisions* table, and followed here:
+- one question per screen
+- “Who’s at home?”
+- the 5–60 minute slider for everyone
+- the fixed faith list
+- the 15 design interests
+- Today · Ahead · Plans · Household
+- a Monday-first 30-day grid
+- “Who goes” and “Where” on plans
+- confirm-then-Undo on removal
+- Welcome with first-visit, resume and deleted states
+
+Still open:
+
+1. **Colour contrast against the spec palette.** L2-078 fixes `sun-deep` at #C9441F and `ink-faint` at #8A93A0. On cream, #C9441F is 4.4:1 and #8A93A0 is 2.8:1, both below the 4.5:1 that L2-089 requires for text. The tokens keep both values, but small text uses #B63C1A (5.3:1) and the token `ink-edge`, #7A8391 (3.5:1), is used only for non-text edges. Leaf text uses #26694A (6.0:1). `--color-focus-ring` uses #B63C1A. L2-078 should list these values, or allow them.
+2. **Lead copy the specs leave open.** L2 gives no lead line for `home`, `partner-*`, `child*-*` or `travel`, and no heading for `travel` (only its label). The mocks use:
+   - `home`: “We’ll only ask about the people who live with you.”
+   - `travel`: the heading “How far would you go?” and the lead “We’ll never pick anything further than this.”
+   - partner and child questions: short leads of the same kind.
+3. **Interests help text.** The group is labelled “What {name} enjoys” with “Pick any”, though at least one choice is required (a Decisions assumption).
+4. **Section numbers.** The LG step list shows 7 sections (About you, Your partner, Children, Faith, Where you live, Getting about, Weekly plans). The header counts sections (“6 of 7”), not questions, because the question total changes with the household. Partner and Children drop out when the household has no partner or no kids.
+5. **Plans error copy.** L2 has no copy for a failed plan save, load or removal. The mocks use the app’s “Couldn’t update your plans. Please try again.”
+6. **Ahead with no picks at all.** L2-041 shows “A day at home” on each row. When all seven days are empty, the mocks show one explanation card instead of seven identical rows.
+7. **Photos.** L2-033 allows a listing image when the source has one. No current source does, so every mock uses the brand illustration with empty `alt`.
+8. **Household load failure.** L2 gives no error copy for Household. The mocks use “Couldn’t load your answers.” and keep *Delete everything* available.
+9. **No accounts.** There is no sign-in, password reset, notification centre or settings page beyond Household; households are cookie-only (L1-015). Unknown routes go to Today (L2-076), so there is no 404 page.
+10. **Fonts.** Fredoka and DM Sans are named in the tokens but not downloaded, so the mocks open offline. System rounded and sans fonts stand in.
+11. **Requirements without a screen.** L2-044 to L2-047, L2-049 to L2-051, L2-054 to L2-060, L2-063, L2-067 to L2-069 and L2-090 onward cover ranking, discovery, security, performance and tests. Where those rules surface (reasons, labels, honest times), the screens that show them carry the IDs. A 409 conflict (L2-069), a 429 rate limit (L2-092) and “Check your answer.” (L2-093) reach the visitor through the save-error states: the ProblemDetails detail is shown and the answer is kept (L2-010.2). L2 sets no copy for 409 or 429.
 
 <!-- coverage:start -->
 
