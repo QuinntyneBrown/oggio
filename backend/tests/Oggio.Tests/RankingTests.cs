@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-044, L2-045, L2-047, L2-051
+// Traces to: L2-044, L2-045, L2-047, L2-049, L2-051
 using Oggio.Domain;
 namespace Oggio.Tests;
 
@@ -40,7 +40,10 @@ public class RankingTests
     [InlineData("12:20", "12:50", 0)]
     [InlineData("14:05", "15:00", 0)]
     [InlineData("13:05", "13:15", 0)]
-    [InlineData("14:20", "15:00", 1)]
+    [InlineData("14:20", "15:00", 0)]
+    [InlineData("14:35", "15:00", 1)]
+    [InlineData("11:00", "12:25", 1)]
+    [InlineData("11:00", "12:26", 0)]
     public void ReservesBothTravelLegs(string start, string end, int expected)
     {
         var busy = Family with { Plans = [new(Guid.NewGuid(), "Lesson", "Saturday", start, end)] };
@@ -93,5 +96,25 @@ public class RankingTests
         Assert.Empty(Rank(entries.Select(x => new Candidate(x, 10)).ToArray()));
         var tomorrow = entries.Select(x => new Candidate(x with { Start = x.Start.AddDays(1), End = x.End.AddDays(1) }, 10));
         Assert.Equal(2, Ranking.ForDay(Family, Today.AddDays(1), Now, tomorrow).Length);
+    }
+
+    [Fact]
+    public void AChildsLatePlanCanBlockAnOutingOnTheFollowingDay()
+    {
+        var family = Family with { Plans = [new(Guid.NewGuid(), "Trip", "Saturday", "23:00", "23:59", "Mia")] };
+        var midnight = Swim with { Start = Now.AddHours(16.2), End = Now.AddHours(17) };
+        Assert.Empty(Ranking.ForDay(family, Today.AddDays(1), Now, [new(midnight, 2)]));
+    }
+
+    [Theory]
+    [InlineData("Toronto", 1)]
+    [InlineData("", 0)]
+    [InlineData("Unknown", 0)]
+    public void ReservesTravelToTheResolvedPlanOrFifteenMinutes(string where, int count)
+    {
+        var family = Family with { Plans = [new(Guid.NewGuid(), "Lesson", "Saturday", "14:10", "15:00", "Mia", where)] };
+        var travel = new Infrastructure.StraightLine(new Catalog([], new() { ["Toronto"] = Family.Home! }));
+        var day = Application.Outings.Schedule.Build(family, [Swim], travel, Now, 1)[0];
+        Assert.Equal(count, day.Picks.Length);
     }
 }

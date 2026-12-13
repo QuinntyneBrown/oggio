@@ -16,17 +16,20 @@ public record Place(double Latitude, double Longitude, string Zone)
         .OrderBy(pair => KilometresTo(pair.Value.Latitude, pair.Value.Longitude))
         .Select(pair => pair.Key).FirstOrDefault();
 
+    public static Place? Find(string input, Catalog data)
+    {
+        var name = input.Replace(" ", "").ToUpperInvariant();
+        foreach (var (key, place) in data.Places.OrderByDescending(p => p.Key.Length))
+        {
+            if (key.Length > 3 && name == key.Replace(" ", "").ToUpperInvariant()) return place;
+            if (key.Length <= 3 && name.Length is 3 or 6 && char.IsDigit(name[1]) && name.StartsWith(key, StringComparison.Ordinal)) return place;
+        }
+        return null;
+    }
+
     public static Place Resolve(string[] values, Catalog data)
     {
-        if (values is [var input])
-        {
-            var name = input.Replace(" ", "").ToUpperInvariant();
-            foreach (var (key, place) in data.Places.OrderByDescending(p => p.Key.Length))
-            {
-                if (key.Length > 3 && name == key.Replace(" ", "").ToUpperInvariant()) return place;
-                if (key.Length <= 3 && name.Length is 3 or 6 && char.IsDigit(name[1]) && name.StartsWith(key, StringComparison.Ordinal)) return place;
-            }
-        }
+        if (values is [var input] && Find(input, data) is { } place) return place;
         if (values is [var lat, var lon, var zone] &&
             double.TryParse(lat, NumberStyles.Float, CultureInfo.InvariantCulture, out var x) && x is >= -90 and <= 90 &&
             double.TryParse(lon, NumberStyles.Float, CultureInfo.InvariantCulture, out var y) && y is >= -180 and <= 180 &&

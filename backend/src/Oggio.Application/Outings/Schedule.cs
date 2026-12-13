@@ -11,6 +11,7 @@ public static class Schedule
         var today = LocalDay(now);
         var walk = family.Answer("cars") == "None";
         var limit = family.TravelLimit();
+        var buffers = family.Plans.ToDictionary(plan => plan.Id, plan => travel.PlanBuffer(home, plan.Where, walk));
         // Count nearby listings before applying age, plan and verification exclusions.
         var end = today.AddDays(days);
         var nearby = events.Where(x => { var date = LocalDay(x.Start); return date >= today && date < end; })
@@ -19,6 +20,6 @@ public static class Schedule
             .Where(x => x.Minutes <= limit)
             .ToLookup(x => LocalDay(x.Event.Start));
         return Enumerable.Range(0, days).Select(i => today.AddDays(i)).Select(date =>
-            new OutingDay(date, Ranking.ForDay(family, date, now, nearby[date]), nearby[date].Count())).ToArray();
+            new OutingDay(date, Ranking.ForDay(family, date, now, nearby[date], buffers), nearby[date].Count())).ToArray();
     }
 }
