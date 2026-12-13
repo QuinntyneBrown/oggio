@@ -1,3 +1,5 @@
+// Acceptance Test
+// Traces to: L2-032, L2-035, L2-044, L2-047
 using Oggio.Application.Outings;
 using Oggio.Domain;
 namespace Oggio.Tests;
@@ -18,5 +20,20 @@ public class TodayTests
         Assert.Equal(12, Assert.Single(result.Picks).Minutes);
         clock.Advance(TimeSpan.FromHours(5));
         Assert.Empty((await handler.Handle(new("family"), default)).Picks);
+    }
+
+    [Fact]
+    public void CountsDistinctNearbyListingsOnTheHomeDateBeforeFiltering()
+    {
+        var now = DateTimeOffset.Parse("2026-07-12T00:00:00Z");
+        var family = new Household(new() { ["travel"] = ["15"] }, new(43, -79, "America/Toronto"));
+        var item = new Listing("Music", now.AddHours(1), now.AddHours(2), "Park", 43, -79, "https://example.org", 0, 0, 99, [], null);
+        Listing[] listings = [item, item with { Title = " MUSIC " }, item with { Title = "Another show" },
+            item with { Start = item.Start.AddDays(1), End = item.End.AddDays(1) }];
+        var days = Schedule.Build(family, listings, new FakeListings(), now, 3);
+        Assert.Empty(days[0].Picks);
+        Assert.Equal([2, 1, 0], days.Select(d => d.CheckedCount));
+        family.Answers["travel"] = ["10"];
+        Assert.Equal(0, Schedule.Build(family, listings, new FakeListings(), now, 1)[0].CheckedCount);
     }
 }

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-006, L2-011, L2-023, L2-044
+// Traces to: L2-006, L2-011, L2-023, L2-035, L2-044
 // Description: Save a travel limit and replan a completed household's day.
 using Oggio.Domain;
 using System.Net;
@@ -50,7 +50,9 @@ public class FamilyDayTests
         Assert.Contains("Mia", Assert.Single(day!.Picks).Reason);
         var lesson = await browser.PostAsJsonAsync("/api/commitments", new { name = "Lesson", day = "Saturday", start = "12:05", end = "13:00" });
         lesson.EnsureSuccessStatusCode();
-        Assert.Empty((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks);
+        var quiet = await browser.GetFromJsonAsync<OutingDay>("/api/today");
+        Assert.Empty(quiet!.Picks);
+        Assert.Equal(1, quiet.CheckedCount);
         var week = await browser.GetFromJsonAsync<OutingDay[]>("/api/forecast?days=7");
         Assert.Equal(7, week!.Length);
         Assert.Empty(week[0].Picks);
