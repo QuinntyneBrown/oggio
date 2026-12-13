@@ -1,10 +1,20 @@
+<header>
+  <a routerLink="/today"><og-wordmark /></a>
+  <p>{{ date() }}</p>
+</header>
 <main class="today">
-  <h1>Today</h1>
   @if (day.error()) {
+    <h1>Today</h1>
     <p role="alert">We couldn’t check today’s plans.</p>
     <button (click)="day.reload()">Try again</button>
   } @else if (day.value(); as result) {
-    <p>{{ result.date | date: 'fullDate' }}</p>
+    @if (result.picks.length) {
+      <h1>
+        {{ result.picks.length === 1 ? 'One good thing' : 'Two good things' }} today{{
+          name() ? ', ' + name() : ''
+        }}.
+      </h1>
+    }
     @for (item of result.picks; track $index) {
       <og-event-card [pick]="revised().get(item) ?? item" />
       @if (reasons.available()) {

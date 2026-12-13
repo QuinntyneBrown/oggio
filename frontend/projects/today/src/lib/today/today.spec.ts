@@ -1,9 +1,18 @@
+import { provideRouter } from '@angular/router';
+import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { Today } from './today';
 it('distinguishes an empty day from a loading error and retries', async () => {
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: FAMILY, useValue: { state: () => ({ steps: [] }) } },
+      provideHttpClient(),
+      provideHttpClientTesting(),
+    ],
+  });
   const f = TestBed.createComponent(Today);
   const http = TestBed.inject(HttpTestingController);
   TestBed.tick();

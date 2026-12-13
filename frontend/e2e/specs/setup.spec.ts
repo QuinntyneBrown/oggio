@@ -32,5 +32,5 @@ test('sets up a family, skips faith and reaches Today', async ({ home, page }) =
   await home.go();
   expect((await saved).postDataJSON()).toEqual(['30']);
   await home.go('Skip');
-  await expect(home.heading('Today')).toBeVisible();
+  await expect(home.heading('One good thing today, Ada.')).toBeVisible();
 });

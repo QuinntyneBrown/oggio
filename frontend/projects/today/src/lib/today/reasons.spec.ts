@@ -1,3 +1,5 @@
+import { provideRouter } from '@angular/router';
+import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
@@ -11,6 +13,8 @@ it('keeps the template until requested and falls back if local wording fails', a
     .mockResolvedValueOnce('Only a short walk away.');
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
+      { provide: FAMILY, useValue: { state: () => ({ steps: [] }) } },
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: REASONS, useValue: { available: () => true, explain } },

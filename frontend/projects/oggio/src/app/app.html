@@ -56,7 +56,7 @@
     </aside>
   }
   <div #content id="content" tabindex="-1">
-    @if (tabs()) {
+    @if (tabs() && path() !== '/today') {
       <header>
         <a routerLink="/today"><og-wordmark /></a>
       </header>

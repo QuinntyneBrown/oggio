@@ -9,7 +9,7 @@ test('adds a Saturday lesson', async ({ home }) => {
   await home.page.getByLabel('Where').fill('Ottawa');
   await home.addPlan('Swimming');
   await expect(home.plan('Swimming')).toBeVisible();
-  await expect(home.plan('Everyone · Ottawa')).toBeVisible();
+  await expect(home.plan('Ada · Ottawa')).toBeVisible();
   await expect(home.activity).toHaveValue('');
   expect(await home.accessibilityIssues()).toEqual([]);
 });

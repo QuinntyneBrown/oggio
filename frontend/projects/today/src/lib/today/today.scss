@@ -1,3 +1,49 @@
+:host {
+  display: block;
+  max-width: calc(72rem + 2 * var(--margin));
+  margin-inline: auto;
+  padding: 1.25rem var(--margin) calc(7.25rem + env(safe-area-inset-bottom));
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  color: var(--muted);
+  font: var(--label);
+  a {
+    min-width: 0;
+    min-height: 0;
+    text-decoration: none;
+  }
+}
+.today {
+  margin: 0;
+  padding: 2rem 0 0;
+  max-width: none;
+}
+h1 {
+  font: 600 2rem/1.08 var(--brand);
+}
+@media (min-width: 48rem) {
+  :host {
+    padding-block: 2.5rem 3rem;
+  }
+  header a {
+    display: none;
+  }
+  .today {
+    padding: 0;
+  }
+  h1 {
+    font-size: 2.5rem;
+  }
+}
+@media (min-width: 75rem) {
+  :host {
+    padding-top: 3rem;
+  }
+}
 .today {
   display: grid;
   gap: var(--s4);
