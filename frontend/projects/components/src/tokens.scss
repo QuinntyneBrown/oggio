@@ -1,40 +1,53 @@
 @font-face {
-  font-family: Nunito;
-  src: url('@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2')
-    format('woff2');
-  font-weight: 200 1000;
+  font-family: 'DM Sans';
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 1000;
   font-display: swap;
 }
 @font-face {
-  font-family: Fraunces;
-  src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Fredoka';
+  src: url('@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
   font-display: swap;
 }
 :root {
   --illustration: clamp(11rem, 34vh, 19rem);
   --bark: #343522;
   --blush: #ff865b;
-  --cloud: light-dark(#bfe3e0, #527582);
+  --cloud: light-dark(#bfe3e0, #7d8898);
   --pine: #21715a;
   --meadow: #71aa72;
   --trail: #ffdf96;
   --lime: #bdd482;
-  color-scheme: light dark;
-  --sky: light-dark(#fffaf0, #152c31);
-  --paper: light-dark(#fffefa, #213b3f);
-  --ink: light-dark(#183e36, #fffae8);
-  --muted: light-dark(#51675f, #c5d7cd);
-  --action: light-dark(#17614f, #a6e6bd);
-  --hover: light-dark(#114838, #ccf9d2);
-  --on-action: light-dark(white, #12382e);
-  --edge: light-dark(#818c78, #94a7a1);
-  --line: light-dark(#d9dfcd, #465f5c);
+  color-scheme: light;
+  --cream: #fbf4e8;
+  --sky: light-dark(var(--cream), #141a23);
+  --paper: light-dark(#fffdf8, #1c2430);
+  --ink: light-dark(#1e2b3c, #f6eedf);
+  --muted: light-dark(#5b6676, #bcc3cd);
+  --subtle: light-dark(#66707f, #9aa3af);
+  --faint: light-dark(#8a93a0, #3a4759);
+  --action: light-dark(#1e2b3c, var(--cream));
+  --hover: light-dark(#2b3b51, #fff);
+  --on-action: light-dark(var(--cream), #1e2b3c);
+  --edge: light-dark(#7a8391, #7d8898);
+  --line: light-dark(#e6dac4, #2f3a4a);
   --sun: #ffbc39;
   --orange: #ec8c29;
-  --error: light-dark(#a33226, #ffb5a0);
-  --focus: light-dark(#b64e08, #ffc546);
-  --soft: light-dark(#edf2df, #2e4943);
+  --brand-sun: #f0603a;
+  --sun-deep: #c9441f;
+  --sun-wash: light-dark(#fde3d9, #232d3b);
+  --leaf: #2f7a55;
+  --leaf-wash: light-dark(#ddeee2, #12301f);
+  --success: light-dark(#26694a, #74cf9e);
+  --warning: light-dark(#8a5300, #f2c46b);
+  --error: light-dark(#b3261e, #ff9e95);
+  --danger-wash: light-dark(#f9dedb, #3a1512);
+  --focus: light-dark(#b63c1a, #ff8f6b);
+  --soft: light-dark(#f3e9d7, #232d3b);
+  --pressed: light-dark(#e9dcc4, #2e3a4b);
+  --margin: 1.25rem;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --s1: 0.375rem;
   --s2: 0.625rem;
   --s3: 1rem;
@@ -58,13 +71,41 @@
   --shadow: 0 5px 20px #1b39260a;
   --speed: 170ms;
   --faded: 0.72;
-  --tight: -0.045em;
-  --body: 600 1rem/1.5 Nunito, sans-serif;
-  --small: 0.9rem;
+  --tight: -0.01em;
+  --sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --brand: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --body: 400 1rem/1.5 var(--sans);
+  --secondary: 400 0.875rem/1.5 var(--sans);
+  --label: 500 0.875rem/1.5 var(--sans);
+  --caption: 400 0.75rem/1.5 var(--sans);
+  --button: 600 0.9375rem/1 var(--sans);
+  --small: 0.875rem;
   --lead: 1.125rem;
-  --logo: 750 2rem/1.2 Fraunces, serif;
-  --heading: 650 clamp(2.25rem, 5vw, 3.3rem)/1.12 Fraunces, serif;
-  --title: 650 1.6rem/1.25 Fraunces, serif;
+  --logo: 600 1.625rem/1 var(--brand);
+  --heading: 600 clamp(2.25rem, 5vw, 3.3rem)/1.12 var(--brand);
+  --title: 600 1.5rem/1.25 var(--brand);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+}
+@media (min-width: 48rem) {
+  :root {
+    --margin: 2.5rem;
+  }
+}
+@media (min-width: 62rem) {
+  :root {
+    --margin: 3.5rem;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --line: var(--edge);
+    --muted: var(--ink);
+    --subtle: var(--ink);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
@@ -80,6 +121,7 @@ body {
   color: var(--ink);
   font: var(--body);
   overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
 }
 h1,
 h2,
@@ -106,7 +148,7 @@ select {
 button,
 a {
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 600;
   border: 0;
   background: transparent;
   padding: 0;
