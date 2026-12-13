@@ -1,0 +1,15 @@
+.plan-form {
+  display: grid;
+  gap: var(--s3);
+  &__time {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s3);
+  }
+  label {
+    min-width: 0;
+    text-align: left;
+    display: grid;
+    gap: var(--s1);
+  }
+}

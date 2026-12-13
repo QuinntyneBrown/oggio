@@ -5,3 +5,4 @@ export * from './lib/header/header';
 export * from './lib/progress/progress';
 export * from './lib/step-layout/step-layout';
 export * from './lib/landscape/landscape';
+export * from './lib/plan-form/plan-form';

@@ -34,12 +34,14 @@ app.Use(async (context, next) =>
 {
     if (context.Request.Path.StartsWithSegments("/api")) context.Response.Headers.CacheControl = "no-store";
     try { await next(); }
+    catch (KeyNotFoundException) { await Results.Problem(statusCode: 404).ExecuteAsync(context); }
     catch (ArgumentException ex) { await Results.Problem(statusCode: 400, detail: ex.Message).ExecuteAsync(context); }
     catch (UnauthorizedAccessException) { await Results.Problem(statusCode: 401).ExecuteAsync(context); }
     catch (DbUpdateConcurrencyException) { await Results.Problem(statusCode: 409).ExecuteAsync(context); }
 });
 app.MapHealthChecks("/health");
 app.MapHouseholds();
+app.MapPlans();
 app.Run();
 
 public partial class Program;

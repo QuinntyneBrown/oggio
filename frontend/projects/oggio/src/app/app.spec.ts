@@ -2,7 +2,9 @@ import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 it('identifies the app', async () => {
-  TestBed.configureTestingModule({ providers: [{ provide: FAMILY, useValue: {} }] });
+  TestBed.configureTestingModule({
+    providers: [{ provide: FAMILY, useValue: { state: () => undefined } }],
+  });
   const fixture = TestBed.createComponent(App);
   await fixture.whenStable();
   expect(fixture.nativeElement.textContent).toContain('Oggio');

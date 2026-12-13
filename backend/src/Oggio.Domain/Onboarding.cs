@@ -38,6 +38,7 @@ public static class Onboarding
         yield return new("location", "Where do you live?", 78, "location");
         yield return new("cars", "How many cars do you have?", 84, "choice", ["None", "One", "Two or more"]);
         if (family.Answer("cars") != "None") yield return new("drive", "How far would you drive on Saturday?", 90, "choice", ["15 minutes", "30 minutes", "60 minutes", "90+ minutes"]);
+        yield return new("commitments", "Any regular commitments?", 96, "plans", Optional: true);
     }
 
     private static IEnumerable<Step> Person(Household family, string id, string who, int percent, Catalog data)
@@ -66,6 +67,7 @@ public static class Onboarding
             "choice" => values.Length == 1 && step.Options!.Contains(values[0]),
             "interests" => values.Length > 0 && values.All(data.Interests.Contains),
             "text" => values.Length <= 1,
+            "plans" => values.Length == 0,
             "location" => true,
             _ => false
         };

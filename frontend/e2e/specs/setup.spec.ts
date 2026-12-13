@@ -17,5 +17,6 @@ test('sets up a family, skips faith and reaches Today', async ({ home }) => {
   await home.enter('Toronto');
   await home.choose('One');
   await home.choose('30 minutes');
+  await home.go('Skip');
   await expect(home.heading('Today')).toBeVisible();
 });

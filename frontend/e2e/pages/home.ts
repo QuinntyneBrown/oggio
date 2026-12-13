@@ -4,6 +4,19 @@ export class Home {
   heading(name: string) {
     return this.page.getByRole('heading', { name, exact: true });
   }
+  link(name: string) {
+    return this.page.getByRole('link', { name, exact: true });
+  }
+  plan(name: string) {
+    return this.page.getByText(name, { exact: true });
+  }
+  async addPlan(name: string) {
+    await this.page.getByLabel('Activity').fill(name);
+    await this.page.getByLabel('Day').selectOption('Saturday');
+    await this.page.getByLabel('Start').fill('15:00');
+    await this.page.getByLabel('End').fill('16:00');
+    await this.go('Add commitment');
+  }
   open() {
     return this.page.goto('/');
   }

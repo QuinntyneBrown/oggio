@@ -28,4 +28,12 @@
   <button type="button" (click)="privacy.close()">Close</button>
   <button type="button" class="app__delete" (click)="erase()">Delete everything</button>
 </dialog>
+@if (api.state()?.next === null) {
+  <nav class="app__nav" aria-label="Main">
+    <a routerLink="/today" routerLinkActive="active" ariaCurrentWhenActive="page">Today</a>
+    <a routerLink="/commitments" routerLinkActive="active" ariaCurrentWhenActive="page"
+      >Commitments</a
+    >
+  </nav>
+}
 <router-outlet />

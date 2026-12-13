@@ -1,18 +1,20 @@
 import { test as base, expect } from '@playwright/test';
 import { Home } from '../pages/home';
-import type { Household } from '@oggio/api';
+import type { Household, Commitment } from '@oggio/api';
 import { setup } from './setup';
 
-export const test = base.extend<{ home: Home }>({
-  home: async ({ page, baseURL }, use) => {
+export const test = base.extend<{ home: Home; complete: boolean }>({
+  complete: false,
+  home: async ({ page, baseURL, complete }, use) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text());
     });
     await page.clock.setFixedTime(new Date('2026-07-11T12:00:00Z'));
+    const plans: Commitment[] = [];
     let steps = structuredClone(setup);
-    let index = 0;
+    let index = complete ? steps.length : 0;
     const state = (): Household => ({
       next: steps[index]?.key ?? null,
       steps: steps.slice(0, index + 1),
@@ -22,6 +24,15 @@ export const test = base.extend<{ home: Home }>({
         url = new URL(req.url());
       if (url.origin === baseURL) {
         const call = req.method() + ' ' + url.pathname;
+        if (call === 'GET /api/commitments') return route.fulfill({ json: plans });
+        if (call === 'POST /api/commitments') {
+          const item: Commitment = {
+            ...req.postDataJSON(),
+            id: '7a7222ac-6209-4cbd-8b66-5fba43335833',
+          };
+          plans.push(item);
+          return route.fulfill({ json: item, status: 201 });
+        }
         if (call === 'DELETE /api/household') {
           steps = structuredClone(setup);
           index = 0;

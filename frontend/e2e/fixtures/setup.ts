@@ -126,4 +126,13 @@ export const setup: Step[] = [
     values: null,
     percent: 84,
   },
+  {
+    key: 'commitments',
+    question: 'Any regular commitments?',
+    kind: 'plans',
+    percent: 96,
+    optional: true,
+    options: null,
+    values: null,
+  },
 ];
