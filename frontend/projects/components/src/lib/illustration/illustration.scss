@@ -8,9 +8,11 @@
 .art--leaf {
   background: linear-gradient(180deg, var(--color-illo-sky-2), var(--color-illo-sky-3));
 }
-.art svg {
-  width: 100%;
-  max-width: none;
+.art og-landscape {
+  display: contents;
+  --illustration: 100%;
+  --illustration-max: none;
+  --illustration-margin: 0;
 }
 .art--pick {
   aspect-ratio: var(--art-ratio);
@@ -22,8 +24,8 @@
   flex: none;
   border-radius: var(--radius-lg);
 }
-.art--thumb svg {
-  width: 190%;
+.art--thumb og-landscape {
+  --illustration: 190%;
 }
 .art--sm {
   width: var(--thumb-size-sm);

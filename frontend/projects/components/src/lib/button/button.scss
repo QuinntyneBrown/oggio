@@ -13,7 +13,8 @@
   min-height: var(--btn-height);
   padding: 0 var(--space-6);
   font: var(--text-button);
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
   color: var(--btn-fg);
   background: var(--btn-bg);
   border: var(--border-width-hairline) solid var(--btn-border);
@@ -116,29 +117,4 @@
   border-right-color: transparent;
   border-radius: 50%;
   animation: spin var(--duration-spin) linear infinite;
-}
-.btn-group {
-  display: inline-flex;
-}
-.btn-group .btn {
-  border-radius: 0;
-  margin-left: -1px;
-}
-.btn-group .btn:first-child {
-  border-radius: var(--radius-full) 0 0 var(--radius-full);
-  margin-left: 0;
-}
-.btn-group .btn:last-child {
-  border-radius: 0 var(--radius-full) var(--radius-full) 0;
-}
-.btn-group .btn[aria-pressed='true'] {
-  background: var(--color-accent-subtle);
-  color: var(--color-fg-accent);
-  border-color: var(--color-accent);
-  z-index: var(--z-raised);
-}
-
-.btn {
-  white-space: normal;
-  max-width: 100%;
 }

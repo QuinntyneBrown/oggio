@@ -6,6 +6,7 @@
         [mode]="buttons() ? 'toggle' : single() ? 'radio' : 'checkbox'"
         [name]="name() || id"
         [large]="large()"
+        [exclusive]="single()"
         [value]="o.value"
         [disabled]="!!o.disabled"
         [selected]="value().includes(o.value)"

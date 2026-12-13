@@ -19,8 +19,10 @@ export class Chip {
   readonly label = input('');
   readonly large = input(false);
   readonly disabled = input(false);
+  readonly exclusive = input(false);
   toggle() {
-    if (this.mode() !== 'more') this.selected.set(this.mode() === 'radio' || !this.selected());
+    if (this.mode() !== 'more')
+      this.selected.set(this.exclusive() || this.mode() === 'radio' || !this.selected());
     this.toggled.emit();
   }
 }
