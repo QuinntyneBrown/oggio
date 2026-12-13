@@ -676,7 +676,8 @@ body:has(.bottom-nav) .toast-region { bottom: var(--layout-toast-offset-xs); }
 .empty-card .btn { margin-top: var(--space-5); }
 .quiet-day { max-width: var(--layout-content-max); }
 .quiet-day .mark { --mark-size: var(--size-mark-lg); }
-.quiet-day :is(h1, h2) { margin-top: var(--space-6); font: var(--text-h1); }
+.quiet-day :is(h1, h2) { margin-top: var(--space-6); }
+.quiet-day h2 { font: var(--text-h1); }
 .quiet-day > p { margin-top: var(--space-4); color: var(--color-fg-muted); line-height: var(--line-height-relaxed); }
 
 /* == component: error-page ================================================= */
