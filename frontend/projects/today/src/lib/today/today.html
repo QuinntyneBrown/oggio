@@ -26,14 +26,19 @@
             </div>
           }
         </og-event-card>
-        <div class="side-col">
-          @if (result.picks[1]; as alternative) {
-            <section aria-labelledby="also">
-              <h2 id="also">Also good today</h2>
-              <og-event-card variant="compact" [pick]="alternative" />
-            </section>
-          }
-        </div>
+        @if (!item.sample || result.picks[1]) {
+          <div class="side-col">
+            @if (result.picks[1]; as alternative) {
+              <section aria-labelledby="also">
+                <h2 id="also">Also good today</h2>
+                <og-event-card variant="compact" [pick]="alternative" />
+              </section>
+            }
+            @if (upcoming().length) {
+              <og-coming-up [days]="upcoming()" />
+            }
+          </div>
+        }
       </div>
     } @else {
       <div class="today__empty">

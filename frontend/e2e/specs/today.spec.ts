@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-032, L2-033, L2-034, L2-035, L2-039
+// Traces to: L2-032, L2-033, L2-034, L2-035, L2-036, L2-039
 import { day } from '../fixtures/day';
 import { test } from '../fixtures/app';
 import { expect } from '@playwright/test';
@@ -56,4 +56,17 @@ test('places a compact second option below the lead on mobile and beside it on d
   await page.setViewportSize({ width: 1024, height: 800 });
   expect((await alternative.boundingBox())!.x).toBeGreaterThan((await lead.boundingBox())!.x);
   expect(await home.accessibilityIssues()).toEqual([]);
+});
+
+test('shows four later dates only from tablet widths and opens Ahead', async ({ home, page }) => {
+  await page.setViewportSize({ width: 767, height: 850 });
+  await home.open();
+  await expect(home.heading('Splash morning')).toBeVisible();
+  await expect(home.heading('Coming up')).not.toBeVisible();
+  await page.setViewportSize({ width: 768, height: 850 });
+  const preview = page.getByRole('region', { name: 'Coming up' });
+  await expect(preview.getByRole('listitem')).toHaveCount(4);
+  await expect(preview.locator('time')).toHaveText(['Sun 12', 'Mon 13', 'Tue 14', 'Wed 15']);
+  await home.link('Whole week →').click();
+  await expect(page).toHaveURL('/ahead');
 });

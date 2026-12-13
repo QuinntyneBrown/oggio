@@ -1,16 +1,36 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { fromEvent, map } from 'rxjs';
+import { ComingUp } from '../coming-up/coming-up';
 import { RouterLink } from '@angular/router';
 import { FAMILY, OutingsClient, type Pick } from '@oggio/api';
 import { EventCard, Landscape, Wordmark } from '@oggio/components';
 import { REASONS } from '../reasons';
 @Component({
   selector: 'og-today',
-  imports: [EventCard, Landscape, RouterLink, Wordmark],
+  imports: [ComingUp, EventCard, Landscape, RouterLink, Wordmark],
   styleUrl: './today.scss',
   templateUrl: './today.html',
 })
 export class Today {
   protected readonly day = inject(OutingsClient).today();
+  private readonly desktop = window.matchMedia?.('(min-width: 48rem)');
+  private readonly wide =
+    this.desktop &&
+    toSignal(
+      fromEvent<MediaQueryListEvent>(this.desktop, 'change').pipe(map((event) => event.matches)),
+      { initialValue: this.desktop.matches },
+    );
+  private readonly preview = inject(OutingsClient).forecast(() => {
+    if (!this.day.hasValue()) return undefined;
+    const lead = this.day.value().picks[0];
+    return lead && !lead.sample && this.wide?.() ? 7 : undefined;
+  });
+  protected readonly upcoming = computed(() => {
+    if (!this.preview.hasValue() || !this.day.hasValue()) return [];
+    const week = this.preview.value();
+    return week[0]?.date === this.day.value().date ? week.slice(1, 5) : [];
+  });
   private readonly household = inject(FAMILY).state;
   protected readonly name = computed(() => this.answer('name'));
   protected readonly date = computed(() => {

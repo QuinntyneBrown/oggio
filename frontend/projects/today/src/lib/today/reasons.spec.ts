@@ -1,3 +1,5 @@
+// Acceptance Test
+// Traces to: L2-036, L2-073, L2-074
 import { provideRouter } from '@angular/router';
 import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
@@ -31,6 +33,11 @@ it('keeps the template until requested and falls back if local wording fails', a
         { title: 'Pool', url: 'https://example.org', reason: 'A short walk.', verifiedToday: true },
       ],
     });
+  await vi.waitFor(() =>
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/forecast?days=7')
+      .flush('', { status: 503, statusText: 'offline' }),
+  );
   await f.whenStable();
   const host = f.nativeElement;
   expect(host.textContent).toContain('A short walk.');
