@@ -7,6 +7,7 @@ export interface Pick {
   travel: string;
   price: string;
   url: string;
+  imagePath?: string | null;
   reason: string;
   verifiedToday: boolean;
   sample: boolean;

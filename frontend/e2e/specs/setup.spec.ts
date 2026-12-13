@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-006, L2-008, L2-023
+// Traces to: L2-006, L2-008, L2-023, L2-038
 // Description: Adjust the travel limit by keyboard and resume from a draft.
 import { test } from '../fixtures/app';
 import { expect } from '@playwright/test';
@@ -32,5 +32,10 @@ test('sets up a family, skips faith and reaches Today', async ({ home, page }) =
   await home.go();
   expect((await saved).postDataJSON()).toEqual(['30']);
   await home.go('Skip');
-  await expect(home.heading('Today')).toBeVisible();
+  await expect(home.heading('One good thing today, Ada.')).toBeVisible();
+  await expect(home.plan('You’re all set, Ada. Here’s today.')).toBeVisible();
+  await home.go('OK');
+  await page.reload();
+  await expect(home.heading('One good thing today, Ada.')).toBeVisible();
+  await expect(home.button('OK')).not.toBeVisible();
 });

@@ -1,3 +1,5 @@
+// Acceptance Test
+// Traces to: L2-050, L2-053
 using Oggio.Application.Outings;
 using Oggio.Domain;
 namespace Oggio.Tests;
@@ -5,6 +7,12 @@ namespace Oggio.Tests;
 public class ForecastTests
 {
     [Theory]
+    [InlineData(0, 25, 1, "Verified")]
+    [InlineData(2, 30, 1, "Likely")]
+    [InlineData(6, 30, 2, "Likely")]
+    [InlineData(6, 30, 1, "Early look")]
+    [InlineData(2, 48, 1, "Likely")]
+    [InlineData(2, 49, 1, "Early look")]
     [InlineData(0, 3, 1, "Verified")]
     [InlineData(1, 5, 1, "Likely")]
     [InlineData(6, 5, 1, "Early look")]

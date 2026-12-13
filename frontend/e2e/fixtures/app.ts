@@ -16,6 +16,11 @@ export const test = base.extend<{ home: Home; complete: boolean; empty: boolean 
     await page.clock.setFixedTime(new Date('2026-07-11T12:00:00Z'));
     const plans: Commitment[] = [];
     let steps = structuredClone(setup);
+    if (complete) {
+      steps.find((s) => s.key === 'name')!.values = ['Ada'];
+      steps.find((s) => s.key === 'location')!.values = ['43.65', '-79.38', 'America/Toronto'];
+      steps.find((s) => s.key === 'travel')!.values = ['25'];
+    }
     let index = complete ? steps.length : 0;
     const state = (): Household => ({
       next: steps[index]?.key ?? null,
@@ -34,7 +39,7 @@ export const test = base.extend<{ home: Home; complete: boolean; empty: boolean 
           return route.fulfill({ json: days });
         }
         if (call === 'GET /api/today')
-          return route.fulfill({ json: empty ? { ...day, picks: [] } : day });
+          return route.fulfill({ json: empty ? { ...day, checkedCount: 0, picks: [] } : day });
         if (call === 'GET /api/commitments') return route.fulfill({ json: plans });
         if (call === 'POST /api/commitments') {
           const item: Commitment = {

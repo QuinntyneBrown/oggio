@@ -16,7 +16,7 @@ export class Home {
   }
   async addPlan(name: string) {
     await this.page.getByLabel('Activity').fill(name);
-    await this.page.getByLabel('Day').selectOption('Saturday');
+    await this.page.getByRole('combobox', { name: 'Day', exact: true }).selectOption('Saturday');
     await this.page.getByLabel('Start').fill('15:00');
     await this.page.getByLabel('End').fill('16:00');
     await this.go('Add commitment');
@@ -28,14 +28,14 @@ export class Home {
     const results = await new AxeBuilder({ page: this.page }).analyze();
     return results.violations.map((rule) => [
       rule.id,
-      rule.nodes.map((node) => node.failureSummary),
+      rule.nodes.map((node) => [node.target, node.failureSummary]),
     ]);
   }
   open() {
     return this.page.goto('/');
   }
   get brand() {
-    return this.page.getByText('Oggio', { exact: true });
+    return this.page.getByRole('img', { name: 'Oggio', exact: true });
   }
   get answer() {
     return this.page.getByRole('textbox');

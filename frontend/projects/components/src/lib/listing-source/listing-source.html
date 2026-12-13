@@ -1,0 +1,56 @@
+@let item = pick();
+<div class="actions" [class.compact]="compact()">
+  <p class="verified" [class.unverified]="!item.verifiedToday">
+    @if (item.verifiedToday && !item.sample) {
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path
+          d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"
+        />
+        <path d="m9 12 2 2 4-4" /></svg
+      >Verified today
+    } @else {
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4M12 8h.01" /></svg
+      >{{ item.sample ? 'Sample only' : 'Check source' }}
+    }
+  </p>
+  @if (item.sample) {
+    <p class="sample">Samples have no listing page.</p>
+  } @else if (listingUrl(); as url) {
+    <a
+      class="pill"
+      [class.primary]="!compact()"
+      [class.small]="compact()"
+      [href]="url"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      See the listing<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M7 7h10v10M7 17 17 7" /></svg
+      ><span class="sr-only"> for {{ item.title }} (opens in a new tab)</span>
+    </a>
+  }
+</div>
+<ng-content />
+@if (!item.sample && item.url.startsWith('https://booking.biblioottawalibrary.ca/')) {
+  <small
+    >Contains information licensed under the
+    <a
+      href="https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20"
+      target="_blank"
+      rel="noopener noreferrer"
+      >Open Government Licence – City of Ottawa</a
+    >. Branch locations ©
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+      >OpenStreetMap contributors</a
+    >.</small
+  >
+} @else if (!item.sample && item.url.startsWith('https://www.toronto.ca/')) {
+  <small
+    >Contains information licensed under the
+    <a href="https://open.toronto.ca/open-data-licence/" target="_blank" rel="noopener noreferrer"
+      >Open Government Licence – Toronto</a
+    >.</small
+  >
+}

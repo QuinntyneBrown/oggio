@@ -1,32 +1,96 @@
-import { Component, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { OutingsClient, type Pick } from '@oggio/api';
-import { EventCard, Landscape } from '@oggio/components';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { from, fromEvent, map } from 'rxjs';
+import { TodayNotice } from '../today-notice/today-notice';
+import { TodayStatus } from '../today-status/today-status';
+import { ComingUp } from '../coming-up/coming-up';
+import { RouterLink } from '@angular/router';
+import { FAMILY, Notices, OutingsClient, type Pick } from '@oggio/api';
+import { PageHeading, EventCard, PickArt, Wordmark } from '@oggio/components';
 import { REASONS } from '../reasons';
 @Component({
   selector: 'og-today',
-  imports: [EventCard, Landscape, DatePipe],
+  imports: [
+    PageHeading,
+    TodayNotice,
+    TodayStatus,
+    ComingUp,
+    EventCard,
+    PickArt,
+    RouterLink,
+    Wordmark,
+  ],
   styleUrl: './today.scss',
   templateUrl: './today.html',
 })
 export class Today {
   protected readonly day = inject(OutingsClient).today();
-  protected readonly reasons = inject(REASONS);
+  private readonly desktop = window.matchMedia?.('(min-width: 48rem)');
+  private readonly wide =
+    this.desktop &&
+    toSignal(
+      fromEvent<MediaQueryListEvent>(this.desktop, 'change').pipe(map((event) => event.matches)),
+      { initialValue: this.desktop.matches },
+    );
+  private readonly preview = inject(OutingsClient).forecast(() => {
+    if (!this.day.hasValue()) return undefined;
+    const lead = this.day.value().picks[0];
+    return !lead || (!lead.sample && this.wide?.()) ? 7 : undefined;
+  });
+  protected readonly upcoming = computed(() => {
+    if (!this.preview.hasValue() || !this.day.hasValue()) return [];
+    const week = this.preview.value();
+    return week[0]?.date === this.day.value().date ? week.slice(1, 5) : [];
+  });
+  private readonly household = inject(FAMILY).state;
+  protected readonly name = computed(() => this.answer('name'));
+  protected readonly summary = computed(() => {
+    if (!this.day.hasValue()) return '';
+    const { checkedCount, planLabel } = this.day.value();
+    const limit = this.answer('travel');
+    const mode = this.answer('cars') === 'None' ? 'walk' : 'drive';
+    const range = limit ? ` within a ${limit}-minute ${mode}` : ' nearby';
+    const checked = `We checked ${checkedCount} ${checkedCount === 1 ? 'listing' : 'listings'}${range}.`;
+    const children = this.household()
+      ?.steps.filter((step) => /^child\d+-name$/.test(step.key))
+      .flatMap((step) => step.values ?? []);
+    const who = children?.length ? new Intl.ListFormat('en-CA').format(children) : 'your household';
+    const why = checkedCount
+      ? ` ${checkedCount === 1 ? 'It didn’t suit' : 'None suited'} ${who}${planLabel ? ' around ' + planLabel : ''}.`
+      : '';
+    return `${checked}${why} A slow day at home is a fine plan${this.name() ? ', ' + this.name() : ''}.`;
+  });
+  protected readonly date = computed(() => {
+    // The API date is already local to the household. Never shift it into the browser's zone.
+    const date = this.day.hasValue() ? this.day.value().date : undefined;
+    const timeZone = date ? 'UTC' : this.answer('location', 2);
+    return new Intl.DateTimeFormat('en-GB', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone,
+    }).format(date ? Date.parse(date) : Date.now());
+  });
+  private answer(key: string, index = 0) {
+    return this.household()?.steps.find((step) => step.key === key)?.values?.[index];
+  }
+  private readonly reasons = inject(REASONS);
+  protected readonly canRephrase = toSignal(from(this.reasons.available()), {
+    initialValue: false,
+  });
   protected readonly busy = signal(false);
-  protected readonly revised = signal(new Map<Pick, Pick>());
-  protected readonly message = signal('');
+  protected readonly reworded = signal<string | undefined>(undefined);
+  protected readonly message = signal<'success' | 'info' | 'warning' | undefined>(
+    inject(Notices).take(),
+  );
+
   protected async rephrase(item: Pick) {
+    if (this.busy()) return;
     this.busy.set(true);
-    this.message.set('');
-    try {
-      const reason = await this.reasons.explain(item);
-      if (reason === item.reason) this.message.set('Local wording is unavailable.');
-      this.revised.update((old) => new Map(old).set(item, { ...item, reason }));
-    } catch {
-      this.message.set('Local wording is unavailable.');
-      this.revised.update((old) => new Map(old).set(item, item));
-    } finally {
-      this.busy.set(false);
-    }
+    this.message.set(undefined);
+    const reason = await this.reasons.explain(item).catch(() => item.reason);
+    this.reworded.set(reason !== item.reason ? reason : undefined);
+    if (!this.reworded()) this.message.set('warning');
+    this.busy.set(false);
   }
 }

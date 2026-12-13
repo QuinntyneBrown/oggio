@@ -1,0 +1,20 @@
+<main>
+  <h1 ogPageHeading>Your household</h1>
+  <p>Change an answer and tomorrow’s picks follow.</p>
+  @for (step of state()?.steps; track step.key) {
+    @if (step.kind !== 'plans') {
+      <a [routerLink]="['/setup', step.key]">
+        {{ step.question }}
+        <span>
+          @if (step.kind === 'location') {
+            {{ state()?.placeName || 'Saved location' }}
+          } @else {
+            {{ step.values?.join(', ') || 'Not shared' }}{{ step.kind === 'travel' ? ' min' : '' }}
+          }
+        </span>
+      </a>
+    }
+  }
+  <h2>Your data</h2>
+  <og-privacy />
+</main>

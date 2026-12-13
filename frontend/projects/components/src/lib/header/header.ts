@@ -1,11 +1,11 @@
-import { Component, input } from '@angular/core';
+import { Component } from '@angular/core';
+
+import { Wordmark } from '../wordmark/wordmark';
 
 @Component({
   selector: 'og-header',
-  imports: [],
+  imports: [Wordmark],
   styleUrl: './header.scss',
   templateUrl: './header.html',
 })
-export class Header {
-  readonly name = input.required<string>();
-}
+export class Header {}

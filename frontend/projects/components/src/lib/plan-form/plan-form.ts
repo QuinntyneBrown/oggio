@@ -12,6 +12,7 @@ import { weekdays } from './weekdays';
 })
 export class PlanForm {
   readonly value = model.required<Commitment>();
+  readonly names = input.required<string[]>();
   readonly busy = input(false);
   readonly submitted = output<void>();
   protected readonly fields = form(this.value);

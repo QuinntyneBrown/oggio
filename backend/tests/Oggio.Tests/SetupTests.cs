@@ -1,3 +1,5 @@
+// Acceptance Test
+// Traces to: L2-019, L2-021, L2-083
 using Oggio.Domain;
 using Oggio.Application.Households;
 namespace Oggio.Tests;
@@ -78,5 +80,19 @@ public class SetupTests
         var result = await new SaveStepHandler(store, Data).Handle(new("id", "partner", ["On my own"]), default);
         Assert.Equal("kids", result.Next);
         Assert.Equal("On my own", store.Families["id"].Answers["partner"][0]);
+    }
+
+    [Fact]
+    public void NamesTheNearestCityForTheSidebarWithoutRetainingTypedLocationText()
+    {
+        var data = new Catalog([], new()
+        {
+            ["K1"] = new(45.42, -75.70, "America/Toronto"),
+            ["Toronto"] = new(43.65, -79.38, "America/Toronto"),
+            ["Ottawa"] = new(45.42, -75.70, "America/Toronto")
+        });
+        var family = Answer("Ada", "On my own", "No", "", "45.43,-75.71,America/Toronto", "One", "30", "");
+        Assert.Equal("Ottawa", Onboarding.View(family, data).PlaceName);
+        Assert.Equal(["45.43", "-75.71", "America/Toronto"], family.Answers["location"]);
     }
 }

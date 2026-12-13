@@ -1,0 +1,39 @@
+:host,
+.actions {
+  display: contents;
+}
+.compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font: 500 0.75rem/1.25 var(--sans);
+  color: var(--success);
+}
+.unverified {
+  color: var(--warning);
+}
+.primary {
+  margin-top: 0.5rem;
+}
+small,
+.sample {
+  font: var(--caption);
+  color: var(--muted);
+}
+small a {
+  display: inline;
+  font: inherit;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+  &:hover {
+    color: inherit;
+    text-decoration-thickness: 2px;
+  }
+}

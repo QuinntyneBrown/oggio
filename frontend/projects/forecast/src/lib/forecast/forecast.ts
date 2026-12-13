@@ -2,10 +2,10 @@ import { Component } from '@angular/core';
 import { inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { OutingsClient } from '@oggio/api';
-import { EventCard, Chip } from '@oggio/components';
+import { PageHeading, EventCard, Chip } from '@oggio/components';
 @Component({
   selector: 'og-forecast',
-  imports: [DatePipe, Chip, EventCard],
+  imports: [PageHeading, DatePipe, Chip, EventCard],
   styleUrl: './forecast.scss',
   templateUrl: './forecast.html',
 })

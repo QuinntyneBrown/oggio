@@ -1,3 +1,5 @@
+// Acceptance Test
+// Traces to: L2-051
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 namespace Oggio.Tests;
@@ -48,5 +50,20 @@ public class DiscoveryTests
         var result = Assert.Single(Verification.Merge([a, b], now));
         Assert.Equal(2, result.Sources);
         Assert.Equal(now, result.VerifiedAt);
+    }
+
+    [Fact]
+    public async Task ChangingOnlyTheEndRequiresAnotherRecheck()
+    {
+        var original = Event;
+        feed.Events = [original];
+        await Run();
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        Assert.Equal(clock.GetUtcNow(), Assert.Single(feed.Latest!.Listings).VerifiedAt);
+        clock.Advance(TimeSpan.FromHours(2));
+        feed.Events = [original with { End = original.End.AddMinutes(30) }];
+        await Run();
+        Assert.Null(Assert.Single(feed.Latest.Listings).VerifiedAt);
     }
 }

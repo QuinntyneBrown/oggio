@@ -1,6 +1,7 @@
 import type { Day } from '@oggio/api';
 export const day: Day = {
   date: '2026-07-11',
+  checkedCount: 1,
   confidence: 'Verified',
   picks: [
     {

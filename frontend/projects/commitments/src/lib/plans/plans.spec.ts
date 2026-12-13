@@ -16,11 +16,14 @@ it('shows weekly plans and deletes a selected one', async () => {
   const http = TestBed.inject(HttpTestingController);
   const f = TestBed.createComponent(Plans);
   await f.whenStable();
+  const editor: HTMLFormElement = f.nativeElement.querySelector('form');
+  expect(editor.inert).toBe(true);
   http
     .expectOne('/api/commitments')
     .flush([{ id: 'a', name: 'Gym', day: 'Sunday', start: '12:00', end: '13:00' }]);
   await Promise.resolve();
   await f.whenStable();
+  expect(editor.inert).toBe(false);
   expect(f.nativeElement.textContent).toContain('Gym');
   f.nativeElement.querySelector('[aria-label="Remove Gym"]').click();
   http.expectOne({ method: 'DELETE', url: '/api/commitments/a' }).flush(null);
