@@ -2,7 +2,7 @@
   @if (setup) {
     <button type="button" (click)="back()">Back</button><og-progress [percent]="96" />
   }
-  <h1>{{ setup ? 'Any regular commitments?' : 'Commitments' }}</h1>
+  <h1 ogPageHeading>{{ setup ? 'Any regular commitments?' : 'Commitments' }}</h1>
   <p>We’ll keep these times free every week.</p>
   @for (item of items(); track item.id) {
     <og-card

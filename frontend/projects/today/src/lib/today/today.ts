@@ -6,11 +6,20 @@ import { TodayStatus } from '../today-status/today-status';
 import { ComingUp } from '../coming-up/coming-up';
 import { RouterLink } from '@angular/router';
 import { FAMILY, Notices, OutingsClient, type Pick } from '@oggio/api';
-import { EventCard, PickArt, Wordmark } from '@oggio/components';
+import { PageHeading, EventCard, PickArt, Wordmark } from '@oggio/components';
 import { REASONS } from '../reasons';
 @Component({
   selector: 'og-today',
-  imports: [TodayNotice, TodayStatus, ComingUp, EventCard, PickArt, RouterLink, Wordmark],
+  imports: [
+    PageHeading,
+    TodayNotice,
+    TodayStatus,
+    ComingUp,
+    EventCard,
+    PickArt,
+    RouterLink,
+    Wordmark,
+  ],
   styleUrl: './today.scss',
   templateUrl: './today.html',
 })

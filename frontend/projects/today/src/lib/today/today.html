@@ -4,11 +4,11 @@
 </header>
 <main class="today">
   @if (day.error()) {
-    <h1>Today</h1>
+    <h1 ogPageHeading>Today</h1>
     <og-today-status [failed]="true" (retry)="day.reload()" />
   } @else if (day.value(); as result) {
     @if (result.picks.length) {
-      <h1>
+      <h1 ogPageHeading>
         {{ result.picks.length === 1 ? 'One good thing' : 'Two good things' }} today{{
           name() ? ', ' + name() : ''
         }}.
@@ -54,7 +54,7 @@
           <circle cx="50" cy="50" r="41.5" fill="none" stroke="var(--faint)" stroke-width="17" />
           <circle cx="50" cy="50" r="15" fill="var(--line)" />
         </svg>
-        <h1>Nothing worth going out for today.</h1>
+        <h1 ogPageHeading>Nothing worth going out for today.</h1>
         <p>{{ summary() }}</p>
         @if (upcoming()[0]?.picks?.[0]; as tomorrow) {
           <a class="tomorrow" routerLink="/ahead">

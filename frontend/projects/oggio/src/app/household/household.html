@@ -1,5 +1,5 @@
 <main>
-  <h1>Your household</h1>
+  <h1 ogPageHeading>Your household</h1>
   <p>Change an answer and tomorrow’s picks follow.</p>
   @for (step of state()?.steps; track step.key) {
     @if (step.kind !== 'plans') {

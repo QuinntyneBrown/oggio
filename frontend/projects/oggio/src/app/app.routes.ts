@@ -16,10 +16,12 @@ const resume: CanActivateFn = async (route) => {
 export const routes: Routes = [
   {
     path: 'unavailable',
+    title: 'Unavailable · Oggio',
     loadComponent: () => import('./unavailable/unavailable').then((m) => m.Unavailable),
   },
   {
     path: 'household',
+    title: 'Household · Oggio',
     canActivate: [resume],
     loadComponent: () => import('./household/household').then((m) => m.Household),
   },
@@ -27,27 +29,32 @@ export const routes: Routes = [
   { path: 'commitments', pathMatch: 'full', redirectTo: 'plans' },
   {
     path: 'ahead',
+    title: 'Ahead · Oggio',
     canActivate: [resume],
     loadComponent: () => import('@oggio/forecast').then((m) => m.Forecast),
   },
   {
     path: 'setup/commitments',
+    title: 'Regular plans · Oggio',
     data: { step: 'commitments' },
     canActivate: [resume],
     loadComponent: () => import('@oggio/commitments').then((m) => m.Plans),
   },
   {
     path: 'plans',
+    title: 'Plans · Oggio',
     canActivate: [resume],
     loadComponent: () => import('@oggio/commitments').then((m) => m.Plans),
   },
   {
     path: 'setup/:key',
+    title: 'Household setup · Oggio',
     canActivate: [resume],
     loadComponent: () => import('@oggio/onboarding').then((m) => m.Wizard),
   },
   {
     path: 'today',
+    title: 'Today · Oggio',
     canActivate: [resume],
     loadComponent: () => import('@oggio/today').then((m) => m.Today),
   },

@@ -1,9 +1,23 @@
 // Acceptance Test
-// Traces to: L2-075, L2-021
+// Traces to: L2-075, L2-076, L2-021
 import { test } from '../fixtures/app';
 import { expect } from '@playwright/test';
 
 test.use({ complete: true });
+
+test('names each tab and moves focus to the new page heading', async ({ home, page }) => {
+  await page.goto('/unknown');
+  await expect(page).toHaveURL('/today');
+  await expect(page).toHaveTitle('Today · Oggio');
+  await expect(home.heading('One good thing today, Ada.')).toBeVisible();
+  for (const tab of ['Ahead', 'Plans', 'Household', 'Today']) {
+    await home.link(tab).press('Enter');
+    await expect(page).toHaveTitle(tab + ' · Oggio');
+    await expect(home.link(tab)).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  }
+});
 
 test('opens household privacy and preserves legacy links', async ({ home, page }) => {
   await home.open();
