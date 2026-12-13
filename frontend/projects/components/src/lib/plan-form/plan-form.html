@@ -1,10 +1,5 @@
 <!-- Keep the initial controls inert until the signal fields have their saved values. -->
-<form
-  class="plan-form"
-  inert
-  [inert]="busy()"
-  (submit)="$event.preventDefault(); submitted.emit()"
->
+<form class="plan-form" inert [inert]="busy()" (submit)="$event.preventDefault(); submitted.emit()">
   <label
     >Activity<input placeholder="e.g. Swimming" autocomplete="off" [formField]="fields.name"
   /></label>
