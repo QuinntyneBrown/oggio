@@ -13,3 +13,4 @@
 - Use one image and one origin on Container Apps Consumption, with separate web and job identities. Azure SQL free tier is for a pilot. Pause at the cap and run migrations out of band.
 - Keep deterministic reasons. Only an explicit request on Today loads the browser Prompt API adapter, and only an already available English model runs. No download or remote fallback.
 - After revisiting an answer, move through the following questions in order and keep applicable prior answers. Discard location responses that arrive after leaving the step.
+- Use Toronto’s open recreation API for explicitly dated all-ages swims and skates. Skip restrictions, ambiguous schedules and unmapped locations.

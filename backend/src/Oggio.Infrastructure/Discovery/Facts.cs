@@ -21,7 +21,7 @@ public static class Facts
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(venue) || start == null || end == null || end <= start || end - start > TimeSpan.FromDays(1)) return null;
         if (!Uri.TryCreate(source.Url, url ?? source.Url.AbsoluteUri, out var link) || link.Scheme is not ("http" or "https") || link.UserInfo.Length != 0) return null;
         venue = venue.Trim();
-        if (source.Venues.TryGetValue(venue, out var point)) { lat ??= point[0]; lon ??= point[1]; }
+        if (source.Venues.TryGetValue(venue, out var point)) { lat ??= point.Latitude; lon ??= point.Longitude; venue = point.Name ?? venue; }
         if (lat is not (>= -90 and <= 90) || lon is not (>= -180 and <= 180)) return null;
         return new(string.Join(" ", name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)), start.Value, end.Value, venue, lat.Value, lon.Value, link.AbsoluteUri, price, min, max, [], null, UnknownEnd: unknownEnd);
     }

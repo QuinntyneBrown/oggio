@@ -12,7 +12,7 @@ public class ParserTests
     [InlineData("event.html", "jsonld")]
     public void ExtractsTimedFactsOnly(string file, string format)
     {
-        var source = new Source("Ottawa", format, new Uri("https://example.org"), "America/Toronto", true, "open", new() { ["Pool"] = [43.65, -79.38] });
+        var source = new Source("Ottawa", format, new Uri("https://example.org"), "America/Toronto", true, "open", new() { ["Pool"] = new(43.65, -79.38) });
         using var stream = typeof(ParserTests).Assembly.GetManifestResourceStream("Oggio.Tests.Fixtures." + file)!;
         using var reader = new StreamReader(stream);
         IEventAdapter parser = format switch { "ical" => new CalendarAdapter(), "rss" => new FeedAdapter(), _ => new SchemaAdapter() };

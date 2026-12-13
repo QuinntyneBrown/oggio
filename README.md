@@ -34,7 +34,7 @@ dotnet run --project backend/src/Oggio.Discovery -- --list
 dotnet run --project backend/src/Oggio.Discovery
 ```
 
-The first command checks the registry without accessing sites or storage. The second processes due feeds once. A first sighting can appear in a forecast. A match on a later fetch is necessary for Today. The initial registry covers a small selection of Ottawa Public Library storytimes. [Sources and attribution](docs/sources.md) explains the supported formats, current coverage and exclusions.
+The first command checks the registry without accessing sites or storage. The second processes due feeds once. A first sighting can appear in a forecast. A match on a later fetch is necessary for Today. The registry covers all-ages swim and skate sessions at 119 mapped Toronto facilities and selected Ottawa Public Library storytimes. [Sources and attribution](docs/sources.md) explains the supported formats, current coverage and exclusions.
 
 ## Privacy and operations
 
