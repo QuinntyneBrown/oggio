@@ -5,7 +5,7 @@ import { expect } from '@playwright/test';
 test.use({ complete: true });
 test('adds a Saturday lesson', async ({ home }) => {
   await home.open();
-  await home.link('Commitments').click();
+  await home.link('Plans').click();
   await home.page.getByLabel('Where').fill('Ottawa');
   await home.addPlan('Swimming');
   await expect(home.plan('Swimming')).toBeVisible();

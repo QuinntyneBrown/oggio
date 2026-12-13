@@ -1,26 +1,18 @@
+import { Privacy } from './privacy/privacy';
 import { Header } from '@oggio/components';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { product, FAMILY } from '@oggio/api';
 
 @Component({
-  imports: [RouterOutlet, Header, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, Header, Privacy, RouterLink, RouterLinkActive],
   selector: 'og-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly error = signal(false);
   protected readonly api = inject(FAMILY);
-  protected async erase() {
-    try {
-      await this.api.erase();
-      location.replace('/');
-    } catch {
-      this.error.set(true);
-    }
-  }
   constructor() {
     inject(Title).setTitle(product);
   }

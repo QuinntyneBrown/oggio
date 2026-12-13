@@ -19,7 +19,14 @@ export const routes: Routes = [
     loadComponent: () => import('./unavailable/unavailable').then((m) => m.Unavailable),
   },
   {
-    path: 'forecast',
+    path: 'household',
+    canActivate: [resume],
+    loadComponent: () => import('./household/household').then((m) => m.Household),
+  },
+  { path: 'forecast', pathMatch: 'full', redirectTo: 'ahead' },
+  { path: 'commitments', pathMatch: 'full', redirectTo: 'plans' },
+  {
+    path: 'ahead',
     canActivate: [resume],
     loadComponent: () => import('@oggio/forecast').then((m) => m.Forecast),
   },
@@ -30,7 +37,7 @@ export const routes: Routes = [
     loadComponent: () => import('@oggio/commitments').then((m) => m.Plans),
   },
   {
-    path: 'commitments',
+    path: 'plans',
     canActivate: [resume],
     loadComponent: () => import('@oggio/commitments').then((m) => m.Plans),
   },
