@@ -8,6 +8,12 @@
     <og-card
       ><h2>{{ item.name }}</h2>
       <p>{{ item.day }} · {{ item.start }} – {{ item.end }}</p>
+      <p>
+        {{ item.who }}
+        @if (item.where) {
+          · {{ item.where }}
+        }
+      </p>
       <button type="button" (click)="draft.set(item)" [attr.aria-label]="'Edit ' + item.name">
         Edit
       </button>
@@ -16,7 +22,7 @@
       </button></og-card
     >
   }
-  <og-plan-form [(value)]="draft" [busy]="busy()" (submitted)="save()" />
+  <og-plan-form [(value)]="draft" [names]="names" [busy]="busy()" (submitted)="save()" />
   @if (error()) {
     <p role="alert">{{ error() }}</p>
   }

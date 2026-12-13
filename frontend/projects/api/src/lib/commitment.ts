@@ -4,4 +4,6 @@ export interface Commitment {
   day: string;
   start: string;
   end: string;
+  who: string;
+  where: string;
 }

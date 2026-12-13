@@ -3,6 +3,19 @@
     >Activity<input placeholder="e.g. Swimming" autocomplete="off" [formField]="fields.name"
   /></label>
   <label
+    >Who goes
+    <select [formField]="fields.who">
+      @for (name of names(); track name) {
+        <option [value]="name">{{ name }}</option>
+      }
+      <option value="Everyone">Everyone</option>
+    </select>
+  </label>
+  <label
+    >Where
+    <input placeholder="So we can allow for travel" autocomplete="off" [formField]="fields.where" />
+  </label>
+  <label
     >Day<select [formField]="fields.day">
       @for (day of days; track day) {
         <option [value]="day">{{ day }}</option>

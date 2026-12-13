@@ -15,14 +15,31 @@ export class Plans {
   private readonly api = inject(PlansClient);
   private readonly router = inject(Router);
   protected readonly setup = this.family.state()?.next === 'commitments';
+  protected readonly names = [
+    ...new Set(
+      this.family
+        .state()
+        ?.steps.filter((step) => step.key === 'name' || step.key.endsWith('-name'))
+        .flatMap((step) => step.values ?? []),
+    ),
+  ];
   protected readonly items = signal<Commitment[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
-  protected readonly draft = signal<Commitment>(
-    JSON.parse(sessionStorage.getItem('draft.plan') ?? 'null') ?? this.blank(),
-  );
+  protected readonly draft = signal<Commitment>({
+    ...this.blank(),
+    ...JSON.parse(sessionStorage.getItem('draft.plan') ?? '{}'),
+  });
   private blank(): Commitment {
-    return { id: '', name: '', day: 'Saturday', start: '15:00', end: '16:00' };
+    return {
+      id: '',
+      name: '',
+      day: 'Saturday',
+      start: '15:00',
+      end: '16:00',
+      who: this.names[0] ?? 'Everyone',
+      where: '',
+    };
   }
   constructor() {
     effect(() => sessionStorage.setItem('draft.plan', JSON.stringify(this.draft())));
