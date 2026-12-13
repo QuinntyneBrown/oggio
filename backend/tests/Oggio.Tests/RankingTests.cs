@@ -1,3 +1,5 @@
+// Acceptance Test
+// Traces to: L2-044, L2-045, L2-047, L2-051
 using Oggio.Domain;
 namespace Oggio.Tests;
 
@@ -62,5 +64,34 @@ public class RankingTests
         var result = Assert.Single(Ranking.ForDay(family, Today, Now, [new(Swim, 60), new(Swim, 61)]));
         Assert.Equal(mode, result.Travel);
         Assert.Equal(60, result.Minutes);
+    }
+
+    [Fact]
+    public void IncludesTheScoreThresholdAndExcludesJustBelowIt()
+    {
+        Assert.Equal(98, Ranking.Score(1, 0, 30, 0, 0));
+        var unknown = Swim with { Interests = [], Price = null };
+        Assert.Equal(35, Ranking.Score(0, 27, 30, null, 0));
+        Assert.Equal(27, Assert.Single(Rank(new(unknown, 27), new(unknown, 28))).Minutes);
+    }
+
+    [Fact]
+    public void ResolvesTiesByStartThenOrdinalTitleAndReturnsTwoRepeatably()
+    {
+        Candidate[] events = new[] { "c", "a", "Z", "b" }.Select(title => new Candidate(Swim with { Title = title }, 10))
+            .Append(new(Swim with { Start = Swim.Start.AddMinutes(-1) }, 10)).ToArray();
+        var first = Rank(events);
+        Assert.Equal(["Pool", "Z"], first.Select(p => p.Title));
+        Assert.Equal(first, Rank(events));
+        Assert.Equal(first, Rank(events.Reverse().ToArray()));
+    }
+
+    [Fact]
+    public void UnverifiedAndOlderListingsCanAppearOnlyInTheForecast()
+    {
+        Listing[] entries = [Swim with { VerifiedAt = null }, Swim with { Title = "Old", VerifiedAt = Now.AddDays(-1) }];
+        Assert.Empty(Rank(entries.Select(x => new Candidate(x, 10)).ToArray()));
+        var tomorrow = entries.Select(x => new Candidate(x with { Start = x.Start.AddDays(1), End = x.End.AddDays(1) }, 10));
+        Assert.Equal(2, Ranking.ForDay(Family, Today.AddDays(1), Now, tomorrow).Length);
     }
 }

@@ -3,6 +3,13 @@ namespace Oggio.Domain;
 
 public static class Ranking
 {
+    public static double Score(int matches, int minutes, int limit, decimal? price, double ageHours)
+    {
+        var cost = price == 0 ? 12 : price is null ? 0 : -Math.Min(20, (double)price / 3);
+        var freshness = Math.Max(0, 12 - ageHours / 4);
+        return 50 + Math.Min(3, matches) * 24 - 30d * minutes / limit + cost + freshness;
+    }
+
     public static Pick[] ForDay(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(family.Home!.Zone);
@@ -23,8 +30,7 @@ public static class Ranking
             var matches = family.Answers.Where(a => a.Key.EndsWith("-interests", StringComparison.Ordinal))
                 .SelectMany(a => a.Value.Intersect(item.Interests).Select(interest => (Name: family.Answer(a.Key.Replace("-interests", "-name")), Interest: interest))).ToList();
             var ageHours = item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
-            var score = 50 + Math.Min(3, matches.Count) * 24 - 30d * minutes / limit +
-                (item.Price == 0 ? 12 : item.Price is null ? 0 : -Math.Min(20, (double)item.Price / 3)) + Math.Max(0, 12 - ageHours / 4);
+            var score = Score(matches.Count, minutes, limit, item.Price, ageHours);
             if (score < 35) continue;
             var mode = walk ? "walk" : "drive";
             var reason = matches.Count > 0 ? $"{matches[0].Name} loves {matches[0].Interest.ToLowerInvariant()}, a {minutes}-minute {mode} away." :
