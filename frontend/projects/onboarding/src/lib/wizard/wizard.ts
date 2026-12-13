@@ -21,7 +21,7 @@ export class Wizard {
     this.steps().findIndex((s) => s.key === this.route().get('key')),
   );
   protected readonly step = computed(() => this.steps()[this.index()]);
-  protected readonly busy = signal(false);
+  protected readonly busy = linkedSignal({ source: this.route, computation: () => false });
   protected readonly error = signal('');
   protected readonly data = linkedSignal(() => {
     const step = this.step();
@@ -63,9 +63,11 @@ export class Wizard {
       this.error.set('Enter a city or postal code instead.');
       return;
     }
+    const requestRoute = this.route();
     this.busy.set(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        if (requestRoute !== this.route()) return;
         this.busy.set(false);
         void this.save(undefined, [
           position.coords.latitude.toFixed(2),
@@ -74,6 +76,7 @@ export class Wizard {
         ]);
       },
       () => {
+        if (requestRoute !== this.route()) return;
         this.busy.set(false);
         this.error.set('Location unavailable. Try your city or postal code.');
       },

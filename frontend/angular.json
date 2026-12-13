@@ -14,7 +14,7 @@
         }
       },
       "root": "projects/oggio",
-      "sourceRoot": "projects",
+      "sourceRoot": "projects/oggio/src",
       "prefix": "og",
       "architect": {
         "build": {
@@ -75,7 +75,15 @@
           "options": {
             "tsConfig": "projects/oggio/tsconfig.spec.json",
             "include": [
-              "**/*.spec.ts"
+              "**/*.spec.ts",
+              "../../*/src/lib/**/*.spec.ts"
+            ],
+            "coverageInclude": [
+              "projects/*/src/lib/**/*.{ts,html}"
+            ],
+            "coverageExclude": [
+              "**/*.spec.ts",
+              "**/*.d.ts"
             ]
           }
         }

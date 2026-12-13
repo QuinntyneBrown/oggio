@@ -4,13 +4,20 @@ import { FAMILY } from '@oggio/api';
 
 const resume: CanActivateFn = async (route) => {
   const router = inject(Router);
-  const state = await inject(FAMILY).open();
+  const state = await inject(FAMILY)
+    .open()
+    .catch(() => undefined);
+  if (!state) return router.createUrlTree(['/unavailable']);
   const key = route.data['step'] ?? route.paramMap.get('key');
   if (key && state.steps.some((s) => s.key === key)) return true;
   if (state.next) return router.createUrlTree(['/setup', state.next]);
   return key || !route.url.length ? router.createUrlTree(['/today']) : true;
 };
 export const routes: Routes = [
+  {
+    path: 'unavailable',
+    loadComponent: () => import('./unavailable/unavailable').then((m) => m.Unavailable),
+  },
   {
     path: 'forecast',
     canActivate: [resume],

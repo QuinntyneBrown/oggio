@@ -9,7 +9,7 @@ public static class Onboarding
         {
             var values = family.Answers.GetValueOrDefault(step.Key);
             steps.Add(step with { Values = values });
-            if (values is null) return new(step.Key, steps);
+            if (values is null || step.Key == family.ResumeKey) return new(step.Key, steps);
         }
         return new(null, steps);
     }
@@ -79,8 +79,9 @@ public static class Onboarding
         });
         var answers = new Dictionary<string, string[]>(family.Answers) { [key] = values };
         var changed = family with { Answers = answers };
-        var allowed = Path(changed, data).Select(s => s.Key).ToHashSet();
+        var path = Path(changed, data).Select(s => s.Key).ToArray();
+        var allowed = path.ToHashSet();
         foreach (var obsolete in answers.Keys.Except(allowed).ToArray()) answers.Remove(obsolete);
-        return changed;
+        return changed with { ResumeKey = path.SkipWhile(k => k != key).Skip(1).FirstOrDefault() };
     }
 }

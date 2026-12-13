@@ -58,7 +58,7 @@ jobs:
       - if: steps.changes.outputs.skip != 'true'
         run: ./ci build
       - if: steps.changes.outputs.skip != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-${{ github.run_attempt }}
           path: frontend/dist/oggio/browser
@@ -90,7 +90,7 @@ jobs:
       - if: steps.changes.outputs.skip != 'true'
         run: ./ci install
       - if: steps.changes.outputs.skip != 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
           key: chromium-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
@@ -101,7 +101,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           name="browser-$GITHUB_RUN_ATTEMPT"
-          for i in {1..30}; do
+          for _ in {1..30}; do
             if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].name' | grep -qx "$name"; then
               break
             fi
