@@ -17,7 +17,10 @@ const pick: Pick = {
   confidence: 'Verified',
   url: 'https://example.org/tales',
 };
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 it.each(['downloading', 'downloadable', 'unavailable'])(
   'never starts a model when %s',
@@ -37,6 +40,10 @@ it.each([
   '6 minutes away',
   '<b>6 minutes drive</b>',
   '6-minute\ndrive',
+  '6-minute drive\r',
+  '\n6-minute drive',
+  'A 6-minute driveway.',
+  '6 drive' + ' '.repeat(130),
   '6 drive' + 'x'.repeat(130),
 ])('rejects unsafe wording and releases the model: %s', async (text) => {
   const destroy = vi.fn();
@@ -46,5 +53,23 @@ it.each([
     create: async () => ({ prompt: async () => text, destroy }),
   });
   expect(await explain(pick)).toBe(pick.reason);
+  expect(destroy).toHaveBeenCalledOnce();
+});
+
+it('times out an unresponsive prompt and releases the session', async () => {
+  const timer = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timer.signal);
+  const destroy = vi.fn();
+  const prompt = vi.fn(() => new Promise<string>(() => {}));
+  vi.stubGlobal('isSecureContext', true);
+  vi.stubGlobal('LanguageModel', {
+    availability: async () => 'available',
+    create: async () => ({ prompt, destroy }),
+  });
+  const result = explain(pick);
+  await vi.waitFor(() => expect(prompt).toHaveBeenCalledOnce());
+  expect(timeout).toHaveBeenCalledWith(6000);
+  timer.abort();
+  expect(await result).toBe(pick.reason);
   expect(destroy).toHaveBeenCalledOnce();
 });
