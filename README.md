@@ -27,6 +27,19 @@ Open [localhost](http://localhost:4200). The development proxy keeps the cookie 
 
 To explore **sample** picks, start the API with `Samples=true dotnet run --project backend/src/Oggio.Api`, choose Toronto and try a morning or early afternoon in Toronto time. Samples have no live event page and are explicitly marked. Without this development switch, an empty database gives an empty day.
 
+## Reviewing Today
+
+After setup, open **Today** to see up to two outings for the household’s local date. **Plans** changes which outings fit. From tablet widths, **Coming up** previews the next four dates. A quiet day shows the number of nearby listings checked and links to tomorrow’s pick when available.
+
+The standard Playwright run compares each [Today screen](docs/mocks/pages/today/default.html) and [message](docs/mocks/notifications/today-toast/success.html) at phone and desktop sizes. After `./ci`, run the expanded review from the project root to capture 20 viewport sizes in both themes.
+
+```sh
+cd frontend
+TODAY_REVIEW=1 npm run e2e -- today-visual
+```
+
+The [visual tests](frontend/e2e/specs/today-visual.spec.ts) render the production build and the original HTML with the same bundled Fredoka and DM Sans fonts. They hide the mock viewer controls, use [fixed household and listing data](frontend/e2e/fixtures/today.ts) and simulate the optional local model. Each full-page PNG must match exactly. The expanded review saves both images under `docs/mocks/.cache/today-review/` and runs axe at 360 and 1280 pixels in both themes. Rebuild with `./ci build` from the root after app changes.
+
 ## Public calendars
 
 ```sh
@@ -38,6 +51,6 @@ The first command checks the registry without accessing sites or storage. The se
 
 ## Privacy and operations
 
-Use **Privacy → Delete everything** to remove the server row, cookie and current tab’s drafts. Clearing the cookie alone loses access to the household. There is no sign-in or recovery. A browser with the cookie can see and edit the household. No profile details go to the event publisher. Today’s optional rephrasing uses the [browser Prompt API](https://developer.chrome.com/docs/ai/get-started) on demand with an already installed model.
+Use **Household → Privacy → Delete everything** to remove the server row, cookie and current tab’s drafts. During setup, **Privacy** is in the header. Clearing the cookie alone loses access to the household. There is no sign-in or recovery. A browser with the cookie can see and edit the household. No profile details go to the event publisher. Today’s optional rephrasing uses the [browser Prompt API](https://developer.chrome.com/docs/ai/get-started) on demand with an already installed model.
 
 See [decisions](docs/decisions.md) and [deployment](docs/deployment.md). No provisioning or publishing runs in CI.
