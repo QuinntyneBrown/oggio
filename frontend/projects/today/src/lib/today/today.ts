@@ -1,15 +1,16 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { from, fromEvent, map } from 'rxjs';
+import { TodayNotice } from '../today-notice/today-notice';
 import { TodayStatus } from '../today-status/today-status';
 import { ComingUp } from '../coming-up/coming-up';
 import { RouterLink } from '@angular/router';
-import { FAMILY, OutingsClient, type Pick } from '@oggio/api';
+import { FAMILY, Notices, OutingsClient, type Pick } from '@oggio/api';
 import { EventCard, PickArt, Wordmark } from '@oggio/components';
 import { REASONS } from '../reasons';
 @Component({
   selector: 'og-today',
-  imports: [TodayStatus, ComingUp, EventCard, PickArt, RouterLink, Wordmark],
+  imports: [TodayNotice, TodayStatus, ComingUp, EventCard, PickArt, RouterLink, Wordmark],
   styleUrl: './today.scss',
   templateUrl: './today.html',
 })
@@ -70,15 +71,17 @@ export class Today {
   });
   protected readonly busy = signal(false);
   protected readonly reworded = signal<string | undefined>(undefined);
-  protected readonly message = signal('');
+  protected readonly message = signal<'success' | 'info' | 'warning' | undefined>(
+    inject(Notices).take(),
+  );
 
   protected async rephrase(item: Pick) {
     if (this.busy()) return;
     this.busy.set(true);
-    this.message.set('');
+    this.message.set(undefined);
     const reason = await this.reasons.explain(item).catch(() => item.reason);
     this.reworded.set(reason !== item.reason ? reason : undefined);
-    if (!this.reworded()) this.message.set('Local wording is unavailable.');
+    if (!this.reworded()) this.message.set('warning');
     this.busy.set(false);
   }
 }
