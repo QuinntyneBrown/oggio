@@ -53,6 +53,7 @@ public class FamilyDayTests
         var quiet = await browser.GetFromJsonAsync<OutingDay>("/api/today");
         Assert.Empty(quiet!.Picks);
         Assert.Equal(1, quiet.CheckedCount);
+        Assert.Equal("Lesson", quiet.PlanLabel);
         var week = await browser.GetFromJsonAsync<OutingDay[]>("/api/forecast?days=7");
         Assert.Equal(7, week!.Length);
         Assert.Empty(week[0].Picks);

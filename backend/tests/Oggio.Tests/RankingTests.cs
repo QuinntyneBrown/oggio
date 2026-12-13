@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-044, L2-045, L2-047, L2-049, L2-051
+// Traces to: L2-044, L2-045, L2-047, L2-048, L2-049, L2-051
 using Oggio.Domain;
 namespace Oggio.Tests;
 
@@ -116,5 +116,29 @@ public class RankingTests
         var travel = new Infrastructure.StraightLine(new Catalog([], new() { ["Toronto"] = Family.Home! }));
         var day = Application.Outings.Schedule.Build(family, [Swim], travel, Now, 1)[0];
         Assert.Equal(count, day.Picks.Length);
+    }
+
+    [Theory]
+    [InlineData("Mia", "11:00", " It starts after Mia’s Ballet.")]
+    [InlineData("Everyone", "11:30", " It starts after Ballet.")]
+    [InlineData("Everyone", "10:59", "")]
+    public void ExplainsTheMostRecentSameDayPlanWithinTwoHours(string who, string end, string suffix)
+    {
+        var family = Family with { Plans = [
+            new(Guid.NewGuid(), "Ballet", "Saturday", "10:00", end, who),
+            new(Guid.NewGuid(), "Soccer", "Sunday", "11:00", "12:00"),
+            new(Guid.NewGuid(), "Piano", "Saturday", "09:00", "10:00")] };
+        var pick = Assert.Single(Ranking.ForDay(family, Today, Now, [new(Swim, 9)]));
+        Assert.Equal("Mia loves swimming, a 9-minute drive away." + suffix, pick.Reason);
+    }
+
+    [Fact]
+    public void BoundsReasonsAndRemovesMarkup()
+    {
+        var plan = new Commitment(Guid.NewGuid(), new string('x', 60), "Saturday", "09:00", "11:00", new string('y', 40));
+        var text = ReasonText.For("<b>A 30-minute drive that fits your schedule.</b>", Today.ToDateTime(new(12, 0)), [plan]);
+        Assert.DoesNotContain('<', text);
+        Assert.EndsWith("…", text);
+        Assert.Equal(135, text.Length);
     }
 }

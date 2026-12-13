@@ -39,7 +39,7 @@ public static class Ranking
             string Time(DateTime value) => value.ToString("h:mm tt", CultureInfo.InvariantCulture);
             var when = item.UnknownEnd ? $"{Time(start)} · end unlisted" : $"{Time(start)} – {Time(Local(item.End))}";
             var price = item.Price switch { 0 => "Free", null => "Check price", _ => $"${item.Price:0.##}" };
-            scored.Add((score, item.Start, new(item.Title, when, item.Venue, minutes, mode, price, item.Url, reason, verified && !item.Sample, item.Sample, item.Sample ? "Sample" : Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources))));
+            scored.Add((score, item.Start, new(item.Title, when, item.Venue, minutes, mode, price, item.Url, ReasonText.For(reason, start, family.Plans), verified && !item.Sample, item.Sample, item.Sample ? "Sample" : Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources))));
         }
         return scored.OrderByDescending(x => x.Score).ThenBy(x => x.Start).ThenBy(x => x.Pick.Title, StringComparer.Ordinal).Take(2).Select(x => x.Pick).ToArray();
     }

@@ -20,6 +20,10 @@ public static class Schedule
             .Where(x => x.Minutes <= limit)
             .ToLookup(x => LocalDay(x.Event.Start));
         return Enumerable.Range(0, days).Select(i => today.AddDays(i)).Select(date =>
-            new OutingDay(date, Ranking.ForDay(family, date, now, nearby[date], buffers), nearby[date].Count())).ToArray();
+        {
+            var picks = Ranking.ForDay(family, date, now, nearby[date], buffers);
+            var plan = family.Plans.Where(p => p.Day == date.DayOfWeek.ToString()).MinBy(p => p.Start, StringComparer.Ordinal);
+            return new OutingDay(date, picks, nearby[date].Count(), plan == null ? null : ReasonText.PlanLabel(plan));
+        }).ToArray();
     }
 }
