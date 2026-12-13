@@ -1,8 +1,10 @@
+import { Icon } from '../icon/icon';
+import { Button } from '../button/button';
 import { Component, input, output } from '@angular/core';
 import { Progress } from '../progress/progress';
 @Component({
   selector: 'og-step-layout',
-  imports: [Progress],
+  imports: [Icon, Button, Progress],
   styleUrl: './step-layout.scss',
   templateUrl: './step-layout.html',
 })

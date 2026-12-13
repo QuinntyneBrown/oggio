@@ -5,10 +5,29 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FAMILY } from '@oggio/api';
-import { Button, Chip, Landscape, StepLayout } from '@oggio/components';
+import {
+  Button,
+  ChipGroup,
+  Landscape,
+  StepLayout,
+  TextField,
+  Slider,
+  InlineMessage,
+  FormLayout,
+} from '@oggio/components';
 @Component({
   selector: 'og-wizard',
-  imports: [FormField, Button, Chip, Landscape, StepLayout],
+  imports: [
+    FormField,
+    Button,
+    ChipGroup,
+    Landscape,
+    StepLayout,
+    TextField,
+    Slider,
+    InlineMessage,
+    FormLayout,
+  ],
   styleUrl: './wizard.scss',
   templateUrl: './wizard.html',
 })
@@ -21,6 +40,10 @@ export class Wizard {
     this.steps().findIndex((s) => s.key === this.route().get('key')),
   );
   protected readonly step = computed(() => this.steps()[this.index()]);
+  protected readonly options = computed(() =>
+    (this.step()?.options ?? []).map((value) => ({ label: value, value })),
+  );
+  protected readonly minutes = computed(() => Number(this.data().text));
   protected readonly busy = linkedSignal({ source: this.route, computation: () => false });
   protected readonly error = signal('');
   protected readonly data = linkedSignal(() => {
@@ -50,16 +73,12 @@ export class Wizard {
   protected remember(text: string) {
     sessionStorage.setItem('draft.' + this.step().key, JSON.stringify([text]));
   }
-  protected select(value: string) {
-    const old = this.data().values;
-    const values =
-      this.step().kind === 'interests'
-        ? old.includes(value)
-          ? old.filter((v) => v !== value)
-          : [...old, value]
-        : [value];
-    this.data.set({ text: value, values });
+  protected select(values: string[]) {
+    this.data.set({ text: values[0] ?? '', values });
     sessionStorage.setItem('draft.' + this.step().key, JSON.stringify(values));
+  }
+  protected travel(minutes: number) {
+    this.select([String(minutes)]);
   }
   protected back() {
     const previous = this.steps()[this.index() - 1];

@@ -132,6 +132,7 @@ document.title = 'Oggio component catalog';
     BindField,
   ],
   templateUrl: './catalog.html',
+  styleUrl: './catalog.scss',
 })
 class Catalog {
   readonly variants = [

@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 
 @Component({
+  styleUrl: './container-grid-stack.scss',
   selector: 'og-container-grid-stack',
   host: { class: 'og-ui' },
   imports: [],

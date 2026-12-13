@@ -1,0 +1,24 @@
+.progress {
+  width: 100%;
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle-hover);
+  overflow: hidden;
+}
+.progress__bar {
+  height: 100%;
+  width: var(--value, 0%);
+  background: var(--color-accent);
+  border-radius: inherit;
+  transition: width var(--duration-slow) var(--ease-standard);
+}
+.progress--indeterminate .progress__bar {
+  width: 40%;
+  animation: indeterminate var(--duration-shimmer) var(--ease-standard) infinite;
+}
+.progress--success .progress__bar {
+  background: var(--color-success-solid);
+}
+.progress--danger .progress__bar {
+  background: var(--color-danger-solid);
+}

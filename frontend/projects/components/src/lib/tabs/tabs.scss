@@ -1,0 +1,51 @@
+@use '../segmented-control/segmented-control';
+@use '../badge/badge';
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: var(--border-width-hairline) solid var(--color-border-default);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-comfortable);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--color-fg-muted);
+  font: var(--text-label);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: var(--border-width-thick);
+  background: transparent;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.tab:hover {
+  color: var(--color-fg-default);
+}
+.tab[aria-selected='true'] {
+  color: var(--color-fg-accent);
+}
+.tab[aria-selected='true']::after {
+  background: var(--color-accent);
+}
+.tab:disabled {
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
+}
+.tab .badge {
+  margin-left: var(--space-1);
+}

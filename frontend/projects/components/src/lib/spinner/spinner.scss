@@ -1,0 +1,14 @@
+.spinner {
+  display: inline-block;
+  width: var(--space-5);
+  height: var(--space-5);
+  border: var(--border-width-thick) solid var(--color-border-default);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin var(--duration-spin) linear infinite;
+}
+.spinner--lg {
+  width: var(--space-10);
+  height: var(--space-10);
+  border-width: 3px;
+}

@@ -1,15 +1,3 @@
-.privacy {
-  color: var(--ink);
-  background: var(--paper);
-  border: none;
-  border-radius: var(--round);
-  padding: var(--s5);
-  width: min(90%, var(--column));
-  p {
-    margin-block: var(--s3);
-  }
-  &__delete {
-    float: right;
-    color: var(--error);
-  }
+:host {
+  display: inline-block;
 }

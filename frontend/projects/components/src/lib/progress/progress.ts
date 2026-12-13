@@ -2,9 +2,10 @@ import { ProgressBar } from '../progress-bar/progress-bar';
 import { Component, input } from '@angular/core';
 
 @Component({
+  styleUrl: './progress.scss',
   selector: 'og-progress',
   imports: [ProgressBar],
-  styles: ':host { display: block; }',
+
   templateUrl: './progress.html',
 })
 export class Progress {

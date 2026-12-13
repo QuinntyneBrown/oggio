@@ -1,10 +1,12 @@
+import { Button } from '../button/button';
 import { Component, input, model, viewChild, ElementRef, afterRenderEffect } from '@angular/core';
 import { Icon } from '../icon/icon';
 import { uniqueId } from '../unique-id';
 @Component({
+  styleUrl: './dialog.scss',
   selector: 'og-dialog',
   host: { class: 'og-ui' },
-  imports: [Icon],
+  imports: [Button, Icon],
   templateUrl: './dialog.html',
 })
 export class Dialog {

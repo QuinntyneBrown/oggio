@@ -3,6 +3,7 @@ import { Icon } from '../icon/icon';
 import { NgTemplateOutlet } from '@angular/common';
 
 @Component({
+  styleUrl: './list.scss',
   selector: 'og-list',
   host: { class: 'og-ui' },
   imports: [Icon, NgTemplateOutlet],

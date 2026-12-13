@@ -30,7 +30,12 @@ export type IconName =
   | 'alert-circle'
   | 'sparkles'
   | 'loader';
-@Component({ selector: 'og-icon', host: { class: 'og-ui' }, templateUrl: './icon.html' })
+@Component({
+  styleUrl: './icon.scss',
+  selector: 'og-icon',
+  host: { class: 'og-ui' },
+  templateUrl: './icon.html',
+})
 export class Icon {
   readonly name = input.required<IconName>();
 }

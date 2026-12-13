@@ -1,0 +1,48 @@
+.mark {
+  display: inline-block;
+  width: var(--mark-size, var(--size-mark));
+  height: var(--mark-size, var(--size-mark));
+  flex: none;
+}
+.mark__ring {
+  fill: none;
+  stroke: var(--color-brand-ring);
+  stroke-width: 17;
+}
+.mark__dot {
+  fill: var(--color-brand-sun);
+}
+.mark--muted .mark__ring {
+  stroke: var(--color-fg-disabled);
+}
+.mark--muted .mark__dot {
+  fill: var(--color-border-default);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  font: var(--font-weight-semibold) var(--font-size-wordmark) / 1 var(--font-family-brand);
+  letter-spacing: var(--letter-spacing-brand);
+  color: var(--color-fg-default);
+  text-decoration: none;
+}
+.wordmark:hover {
+  color: var(--color-fg-default);
+}
+.wordmark svg {
+  display: inline-block;
+  width: 0.555em;
+  height: 0.555em;
+  margin-left: 0.02em;
+  translate: 0 0.012em;
+}
+.wordmark--lg {
+  font-size: var(--font-size-wordmark-lg);
+}
+.wordmark--xl {
+  font-size: var(--font-size-wordmark-xl);
+}
+.wordmark svg {
+  translate: 0 0.012em;
+}

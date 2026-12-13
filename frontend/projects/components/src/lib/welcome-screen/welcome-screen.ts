@@ -3,6 +3,7 @@ import { Illustration } from '../illustration/illustration';
 import { BrandMark } from '../brand-mark/brand-mark';
 
 @Component({
+  styleUrl: './welcome-screen.scss',
   selector: 'og-welcome-screen',
   host: { class: 'og-ui' },
   imports: [Illustration, BrandMark],

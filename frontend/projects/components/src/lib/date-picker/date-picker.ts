@@ -9,6 +9,7 @@ export interface CalendarDay {
   confidence?: 'verified' | 'likely' | 'early';
 }
 @Component({
+  styleUrl: './date-picker.scss',
   selector: 'og-date-picker',
   host: { class: 'og-ui' },
   imports: [],

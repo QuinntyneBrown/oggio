@@ -3,6 +3,7 @@ import { Chip } from '../chip/chip';
 import type { FormValueControl } from '@angular/forms/signals';
 import { Control, Choice } from '../control';
 @Component({
+  styleUrl: './chip-group.scss',
   selector: 'og-chip-group',
   host: { class: 'og-ui' },
   imports: [Chip],
@@ -11,6 +12,7 @@ import { Control, Choice } from '../control';
 export class ChipGroup extends Control implements FormValueControl<string[]> {
   readonly value = model<string[]>([]);
   readonly options = input.required<readonly Choice[]>();
+  readonly buttons = input(false);
   readonly single = input(false);
   readonly large = input(false);
   readonly layout = input<'chip-group' | 'chip-grid' | 'chip-grid chip-grid--4' | 'weekday-grid'>(

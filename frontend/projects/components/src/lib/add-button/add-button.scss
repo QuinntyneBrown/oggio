@@ -1,0 +1,23 @@
+.add-dashed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-height-xl);
+  margin-top: var(--space-3);
+  border: var(--border-width-dashed) dashed var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background: transparent;
+  color: var(--color-fg-default);
+  font: var(--text-button);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.add-dashed:hover {
+  background: var(--color-bg-subtle);
+}
+.add-dashed:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

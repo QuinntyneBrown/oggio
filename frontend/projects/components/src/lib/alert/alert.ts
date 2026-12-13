@@ -2,6 +2,7 @@ import { Component, input, model, computed } from '@angular/core';
 import { Icon } from '../icon/icon';
 
 @Component({
+  styleUrl: './alert.scss',
   selector: 'og-alert',
   host: { class: 'og-ui' },
   imports: [Icon],

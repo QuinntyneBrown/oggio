@@ -1,18 +1,34 @@
-<og-skip-link [target]="mainId()" />
-<div class="app">
-  <aside class="app__side">
-    <a class="app__brand" [href]="home()"><og-brand-mark [wordmark]="true" size="lg" /></a
-    ><og-sidebar-navigation [items]="items()" />
-    <div class="app__household"><ng-content select="[household]" /></div>
-  </aside>
-  <div class="app__body">
-    <og-top-bar [home]="home()" [compact]="true"
-      ><span class="app__date">{{ date() }}</span></og-top-bar
-    >
+@if (enabled()) {
+  <og-skip-link [target]="mainId()" />
+}
+<div [class.app]="enabled()">
+  @if (enabled()) {
+    <aside class="app__side">
+      <a class="app__brand" [ogDestination]="home()"
+        ><og-brand-mark [wordmark]="true" size="lg"
+      /></a>
+      <og-sidebar-navigation [label]="label()" [items]="items()" />
+      <div class="app__household"><ng-content select="[household]" /></div>
+    </aside>
+  }
+  <div [class.app__body]="enabled()">
+    @if (enabled() && showTop()) {
+      <og-top-bar [home]="home()" [compact]="true"
+        ><span class="app__date">{{ date() }}</span></og-top-bar
+      >
+    }
     <div class="banner-slot"><ng-content select="[banner]" /></div>
-    <main class="app__main" [id]="mainId()" tabindex="-1">
-      <div class="page" [class.page--wide]="wide()"><ng-content /></div>
-    </main>
+    <div
+      [class.og-outlet]="routed()"
+      [class.app__main]="!routed()"
+      [attr.role]="routed() ? null : 'main'"
+      [id]="mainId()"
+      tabindex="-1"
+    >
+      <div [class.page]="!routed()" [class.page--wide]="wide()"><ng-content /></div>
+    </div>
   </div>
-  <og-bottom-navigation [items]="items()" />
+  @if (enabled()) {
+    <og-bottom-navigation [label]="label()" [items]="items()" />
+  }
 </div>

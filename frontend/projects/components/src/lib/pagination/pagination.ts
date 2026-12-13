@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 
 @Component({
+  styleUrl: './pagination.scss',
   selector: 'og-pagination',
   host: { class: 'og-ui' },
   imports: [],

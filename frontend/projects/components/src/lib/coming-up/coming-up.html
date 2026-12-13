@@ -3,7 +3,7 @@
   <ul class="coming-up__list">
     @for (d of days(); track d.date) {
       <li>
-        <span class="coming-up__date">{{ d.date }}</span><span
+        <time class="coming-up__date" [attr.datetime]="d.isoDate">{{ d.date }}</time><span
           class="coming-up__pick"
           [class.coming-up__pick--none]="!d.pick"
           >{{ d.pick || emptyText() }}</span
@@ -15,6 +15,6 @@
     }
   </ul>
   @if (href()) {
-    <a class="coming-up__more" [href]="href()">{{ more() }}<og-icon name="chevron-right" /></a>
+    <a class="coming-up__more" [ogDestination]="href()">{{ more() }}</a>
   }
 </section>

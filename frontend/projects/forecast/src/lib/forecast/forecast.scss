@@ -1,30 +1,10 @@
-.forecast {
-  &__range {
-    display: flex;
-    margin-block: var(--s4);
-    gap: var(--s2);
-  }
-  ul {
-    padding: 0;
-    list-style: none;
-  }
-  li {
-    border-top: var(--hair) solid var(--line);
-  }
-  summary {
-    cursor: pointer;
-    min-height: var(--control);
-    padding: var(--s3) 0;
-    font-size: var(--lead);
-    span {
-      float: right;
-      color: var(--action);
-      font-size: var(--small);
-    }
-  }
-  details[open] {
-    display: grid;
-    gap: var(--s2);
-    padding-bottom: var(--s4);
-  }
+.forecast,
+ul {
+  display: grid;
+  gap: var(--space-4);
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }

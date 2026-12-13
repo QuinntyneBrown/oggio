@@ -1,6 +1,7 @@
 import { Component, input, signal } from '@angular/core';
 
 @Component({
+  styleUrl: './tooltip.scss',
   selector: 'og-tooltip',
   host: { class: 'og-ui', '(document:keydown.escape)': 'dismissed.set(true)' },
   imports: [],

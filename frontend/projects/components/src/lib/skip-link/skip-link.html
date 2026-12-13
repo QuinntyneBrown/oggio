@@ -1,1 +1,1 @@
-<a class="skip-link" [href]="'#' + target()">{{ label() }}</a>
+<a (click)="skip($event)" class="skip-link" [href]="'#' + target()">{{ label() }}</a>

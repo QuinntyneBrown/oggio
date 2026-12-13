@@ -3,6 +3,7 @@ import { Component, input, model } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { Control } from '../control';
 @Component({
+  styleUrl: './textarea.scss',
   selector: 'og-textarea',
   host: { class: 'og-ui' },
   imports: [],

@@ -2,6 +2,7 @@ import { Component, input, output } from '@angular/core';
 import { Button } from '../button/button';
 
 @Component({
+  styleUrl: './footer.scss',
   selector: 'og-footer',
   host: { class: 'og-ui' },
   imports: [Button],

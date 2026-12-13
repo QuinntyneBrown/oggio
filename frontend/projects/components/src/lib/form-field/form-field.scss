@@ -1,0 +1,36 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+.field--narrow {
+  max-width: var(--layout-narrow);
+}
+.field__help {
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.field__error {
+  font: var(--text-body-sm);
+  color: var(--color-danger-fg);
+  display: flex;
+  gap: var(--space-1);
+  align-items: flex-start;
+}
+.field__counter {
+  font: var(--text-caption);
+  color: var(--color-fg-subtle);
+  text-align: right;
+}
+.label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.person-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--layout-col-age);
+  gap: var(--space-3);
+  align-items: start;
+}

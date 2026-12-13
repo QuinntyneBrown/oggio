@@ -1,3 +1,4 @@
+import { Destination } from '../destination';
 import {
   Component,
   input,
@@ -10,9 +11,10 @@ import {
 import { Icon } from '../icon/icon';
 
 @Component({
+  styleUrl: './toast.scss',
   selector: 'og-toast',
   host: { class: 'og-ui' },
-  imports: [Icon],
+  imports: [Destination, Icon],
   templateUrl: './toast.html',
 })
 export class Toast {
@@ -24,7 +26,7 @@ export class Toast {
     () =>
       (
         ({
-          info: 'info',
+          info: 'repeat',
           success: 'check-circle',
           danger: 'alert-circle',
           warning: 'alert-triangle',
@@ -33,6 +35,8 @@ export class Toast {
   );
   readonly top = input(false);
   readonly duration = input(5000);
+  readonly actionHref = input('');
+  readonly linkLabel = input('');
   readonly action = input('');
   readonly activated = output<void>();
   protected hover = signal(false);

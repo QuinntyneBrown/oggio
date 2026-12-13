@@ -3,6 +3,7 @@ import { Component, input, model } from '@angular/core';
 import type { FormCheckboxControl } from '@angular/forms/signals';
 import { Control } from '../control';
 @Component({
+  styleUrl: './checkbox.scss',
   selector: 'og-checkbox',
   host: { class: 'og-ui' },
   imports: [],

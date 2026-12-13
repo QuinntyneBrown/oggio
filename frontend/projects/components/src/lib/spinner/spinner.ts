@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 
 @Component({
+  styleUrl: './spinner.scss',
   selector: 'og-spinner',
   host: { class: 'og-ui' },
   imports: [],

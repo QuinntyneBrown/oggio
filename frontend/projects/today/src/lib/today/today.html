@@ -1,7 +1,6 @@
-<header>
-  <a routerLink="/today"><og-wordmark /></a>
-  <p>{{ date() }}</p>
-</header>
+<og-top-bar [compact]="true" [inset]="false" home="/today"
+  ><span class="today-date">{{ date() }}</span></og-top-bar
+>
 <main class="today">
   @if (day.error()) {
     <h1 ogPageHeading>Today</h1>
@@ -15,66 +14,70 @@
       </h1>
     }
     @if (result.picks[0]; as item) {
-      <div class="today-grid">
-        <og-event-card variant="lead" [pick]="item" [reworded]="reworded()">
+      <og-container-grid-stack layout="today-grid">
+        <og-pick-card [pick]="item" [reworded]="reworded()">
           @if (canRephrase()) {
             <div>
-              <button
-                class="pill small rephrase"
-                [attr.aria-busy]="busy()"
-                (click)="rephrase(item)"
-                [disabled]="busy()"
+              <og-button variant="ghost" size="sm" [loading]="busy()" (activated)="rephrase(item)"
+                ><og-icon name="sparkles" />Rephrase on this device</og-button
               >
-                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-                  <path
-                    d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"
-                  /></svg
-                >Rephrase on this device
-              </button>
             </div>
           }
-        </og-event-card>
+        </og-pick-card>
         @if (!item.sample || result.picks[1]) {
           <div class="side-col">
             @if (result.picks[1]; as alternative) {
               <section aria-labelledby="also">
                 <h2 id="also">Also good today</h2>
-                <og-event-card variant="compact" [pick]="alternative" />
+                <og-pick-summary [pick]="alternative" />
               </section>
             }
             @if (upcoming().length) {
-              <og-coming-up [days]="upcoming()" />
+              <og-coming-up [days]="previewDays()" href="/ahead" more="Whole week →" />
             }
           </div>
         }
-      </div>
+      </og-container-grid-stack>
     } @else {
-      <section class="quiet">
-        <svg class="mark" aria-hidden="true" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="41.5" fill="none" stroke="var(--faint)" stroke-width="17" />
-          <circle cx="50" cy="50" r="15" fill="var(--line)" />
-        </svg>
-        <h1 ogPageHeading>Nothing worth going out for today.</h1>
-        <p>{{ summary() }}</p>
+      <og-empty-state
+        [quiet]="true"
+        heading="Nothing worth going out for today."
+        [message]="summary()"
+      >
         @if (upcoming()[0]?.picks?.[0]; as tomorrow) {
-          <a class="tomorrow" routerLink="/ahead">
-            <og-pick-art size="small" [imagePath]="tomorrow.imagePath" />
-            <span>
-              <strong>Tomorrow looks good</strong>
-              <b>{{ tomorrow.title }}</b>
-              <span>{{ tomorrow.reason }}</span>
-            </span>
-            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-          </a>
+          <og-next-card
+            href="/ahead"
+            kicker="Tomorrow looks good"
+            [imagePath]="tomorrow.imagePath"
+            [title]="tomorrow.title"
+            [reason]="tomorrow.reason"
+          />
         }
-      </section>
+      </og-empty-state>
     }
   } @else {
     <og-today-status />
   }
   @if (day.hasValue() && message(); as kind) {
-    <og-today-notice [kind]="kind" [name]="name()" (dismissed)="message.set(undefined)" />
+    <og-toast
+      [tone]="kind"
+      [duration]="kind === 'info' ? 4500 : 0"
+      [action]="kind === 'success' ? 'OK' : ''"
+      [actionHref]="kind === 'info' ? '/ahead' : ''"
+      linkLabel="See week"
+      (openChange)="message.set(undefined)"
+    >
+      @switch (kind) {
+        @case ('success') {
+          You’re all set{{ name() ? ', ' + name() : '' }}. Here’s today.
+        }
+        @case ('info') {
+          Picks updated around your plans.
+        }
+        @case ('warning') {
+          Local wording is unavailable.
+        }
+      }
+    </og-toast>
   }
 </main>

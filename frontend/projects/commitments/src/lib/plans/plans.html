@@ -1,34 +1,31 @@
 <main class="plans">
   @if (setup) {
-    <button type="button" (click)="back()">Back</button><og-progress [percent]="96" />
+    <og-button variant="ghost" (activated)="back()">Back</og-button><og-progress [percent]="96" />
   }
   <h1 ogPageHeading>{{ setup ? 'Any regular commitments?' : 'Commitments' }}</h1>
   <p>We’ll keep these times free every week.</p>
   @for (item of items(); track item.id) {
-    <og-card
-      ><h2>{{ item.name }}</h2>
-      <p>{{ item.day }} · {{ item.start }} – {{ item.end }}</p>
-      <p>
-        {{ item.who }}
-        @if (item.where) {
-          · {{ item.where }}
-        }
-      </p>
-      <button type="button" (click)="draft.set(item)" [attr.aria-label]="'Edit ' + item.name">
-        Edit
-      </button>
-      <button type="button" (click)="remove(item.id)" [attr.aria-label]="'Remove ' + item.name">
-        Remove
-      </button></og-card
-    >
+    <og-plan-row
+      [day]="item.day"
+      [start]="item.start"
+      [end]="item.end"
+      [title]="item.name"
+      [person]="item.who"
+      [location]="item.where"
+      [disabled]="busy()"
+      [removable]="true"
+      editLabel="Edit"
+      (change)="draft.set(item)"
+      (remove)="remove(item.id)"
+    />
   }
   <og-plan-form [(value)]="draft" [names]="names" [busy]="busy()" (submitted)="save()" />
   @if (error()) {
-    <p role="alert">{{ error() }}</p>
+    <og-inline-message tone="danger">{{ error() }}</og-inline-message>
   }
   @if (setup) {
-    <button type="button" (click)="finish()" [disabled]="busy()">
+    <og-button (activated)="finish()" [disabled]="busy()">
       {{ items().length ? 'Finish' : 'Skip' }}
-    </button>
+    </og-button>
   }
 </main>

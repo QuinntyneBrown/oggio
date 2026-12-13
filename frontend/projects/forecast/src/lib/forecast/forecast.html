@@ -1,30 +1,35 @@
 <main class="forecast">
   <h1 ogPageHeading>Forecast</h1>
-  <div class="forecast__range">
-    <og-chip [selected]="count() === 7" (toggled)="count.set(7)">7 days</og-chip>
-    <og-chip [selected]="count() === 30" (toggled)="count.set(30)">30 days</og-chip>
-  </div>
+  <og-chip-group
+    label="Forecast period"
+    [buttons]="true"
+    [single]="true"
+    [options]="ranges"
+    [value]="[count().toString()]"
+    (valueChange)="count.set($event[0] === '30' ? 30 : 7)"
+  />
   @if (days.error()) {
-    <p role="alert">We couldn’t load the forecast.</p>
-    <button (click)="days.reload()">Try again</button>
+    <og-inline-message tone="danger">We couldn’t load the forecast.</og-inline-message>
+    <og-button (activated)="days.reload()">Try again</og-button>
   } @else if (days.value(); as dates) {
     <ul>
       @for (day of dates; track day.date) {
         <li>
-          <details name="forecast">
-            <summary>
-              <strong>{{ day.date | date: 'EEE, MMM d' }}</strong><span>{{ day.confidence }}</span>
-            </summary>
+          <og-accordion
+            group="forecast"
+            [heading]="(day.date | date: 'EEE, MMM d') || day.date"
+            [detail]="day.confidence"
+          >
             @for (item of day.picks; track $index) {
               <og-event-card [pick]="item" />
             } @empty {
               <p>No good match yet.</p>
             }
-          </details>
+          </og-accordion>
         </li>
       }
     </ul>
   } @else {
-    <p role="status">Checking the forecast…</p>
+    <og-inline-message tone="pending">Checking the forecast…</og-inline-message>
   }
 </main>

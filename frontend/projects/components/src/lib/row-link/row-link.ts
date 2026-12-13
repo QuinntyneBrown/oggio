@@ -1,10 +1,12 @@
+import { Destination } from '../destination';
 import { Component, input } from '@angular/core';
 import { Icon } from '../icon/icon';
 
 @Component({
+  styleUrl: './row-link.scss',
   selector: 'og-row-link',
   host: { class: 'og-ui' },
-  imports: [Icon],
+  imports: [Destination, Icon],
   templateUrl: './row-link.html',
 })
 export class RowLink {

@@ -3,16 +3,15 @@
   <p>Change an answer and tomorrow’s picks follow.</p>
   @for (step of state()?.steps; track step.key) {
     @if (step.kind !== 'plans') {
-      <a [routerLink]="['/setup', step.key]">
-        {{ step.question }}
-        <span>
-          @if (step.kind === 'location') {
-            {{ state()?.placeName || 'Saved location' }}
-          } @else {
-            {{ step.values?.join(', ') || 'Not shared' }}{{ step.kind === 'travel' ? ' min' : '' }}
-          }
-        </span>
-      </a>
+      <og-row-link
+        [href]="'/setup/' + step.key"
+        [label]="step.question"
+        [value]="
+          step.kind === 'location'
+            ? state()?.placeName || 'Saved location'
+            : (step.values?.join(', ') || 'Not shared') + (step.kind === 'travel' ? ' min' : '')
+        "
+      />
     }
   }
   <h2>Your data</h2>

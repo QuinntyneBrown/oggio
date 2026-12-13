@@ -12,6 +12,7 @@ import { Stepper } from '../stepper/stepper';
 import { Icon } from '../icon/icon';
 
 @Component({
+  styleUrl: './onboarding-shell.scss',
   selector: 'og-onboarding-shell',
   host: { class: 'og-ui' },
   imports: [BrandMark, Stepper, Icon],

@@ -1,5 +1,7 @@
-<main class="unavailable">
-  <h1 ogPageHeading>We couldn’t load your family’s plans.</h1>
-  <p>Check your connection and try again.</p>
-  <a href="/">Try again</a>
+<main>
+  <og-error-page
+    heading="We couldn’t load your family’s plans."
+    message="Check your connection and try again."
+    ><og-link href="/" [reload]="true" [pill]="true">Try again</og-link></og-error-page
+  >
 </main>

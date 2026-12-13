@@ -1,0 +1,18 @@
+.day-panel {
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-subtle);
+}
+.day-panel__date {
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-muted);
+}
+.day-panel__pick {
+  margin-top: var(--space-1);
+  font: var(--text-h3);
+}
+.day-panel__pick--none {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-fg-muted);
+}

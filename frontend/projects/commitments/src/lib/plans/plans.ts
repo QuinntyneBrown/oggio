@@ -3,10 +3,10 @@ import { inject, signal, effect } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FAMILY, Notices, PlansClient, type Commitment } from '@oggio/api';
-import { PageHeading, PlanForm, Card, Progress } from '@oggio/components';
+import { PageHeading, PlanForm, PlanRow, Button, InlineMessage, Progress } from '@oggio/components';
 @Component({
   selector: 'og-plans',
-  imports: [PageHeading, PlanForm, Card, Progress],
+  imports: [PageHeading, PlanForm, PlanRow, Button, InlineMessage, Progress],
   styleUrl: './plans.scss',
   templateUrl: './plans.html',
 })

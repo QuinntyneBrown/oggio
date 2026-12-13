@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 
 @Component({
+  styleUrl: './brand-mark.scss',
   selector: 'og-brand-mark',
   host: { class: 'og-ui' },
   imports: [],

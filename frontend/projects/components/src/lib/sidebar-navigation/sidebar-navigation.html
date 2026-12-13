@@ -1,6 +1,6 @@
 <nav class="side-nav" [attr.aria-label]="label()">
   @for (item of items(); track item.href) {
-    <a [href]="item.href" [attr.aria-current]="item.current ? 'page' : null">
+    <a [ogDestination]="item.href" [attr.aria-current]="item.current ? 'page' : null">
       @if (item.icon) {
         <og-icon [name]="item.icon" />
       }

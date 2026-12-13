@@ -11,7 +11,7 @@
     [id]="id"
     [name]="name()"
     [attr.aria-label]="label() || null"
-    [attr.aria-describedby]="description()"
+    [attr.aria-describedby]="hintId() || description()"
     [attr.aria-invalid]="hasError() || null"
     [disabled]="disabled()"
     (blur)="touch.emit()"
@@ -19,11 +19,12 @@
     [max]="max() ?? 100"
     [step]="step()"
     [value]="value()"
-    [attr.aria-valuetext]="value() + unit()"
+    [attr.aria-valuetext]="value() + (accessibleUnit() || unit())"
     (input)="value.set(el.valueAsNumber)"
   />
   <div class="range-field__ends">
-    <span>{{ min() ?? 0 }}{{ unit() }}</span
-    ><span>{{ max() ?? 100 }}{{ unit() }}</span>
+    <span>{{ startLabel() || (min() ?? 0) + unit() }}</span><span>{{
+      endLabel() || (max() ?? 100) + unit()
+    }}</span>
   </div>
 </div>

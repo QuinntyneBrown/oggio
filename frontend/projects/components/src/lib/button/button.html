@@ -1,4 +1,7 @@
 <button
+  #native
+  [attr.aria-expanded]="expanded()"
+  [attr.aria-haspopup]="menu() ? 'menu' : null"
   class="btn"
   [class]="'btn--' + variant() + ' btn--' + size()"
   [class.btn--block]="block()"

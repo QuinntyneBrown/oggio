@@ -1,14 +1,15 @@
 import { Privacy } from './privacy/privacy';
-import { Header, Wordmark } from '@oggio/components';
+import { Header, AppShell, type NavigationItem } from '@oggio/components';
 import { Component, computed, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { product, FAMILY } from '@oggio/api';
 
 @Component({
-  imports: [RouterOutlet, Wordmark, Header, Privacy, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, AppShell, Header, Privacy],
   selector: 'og-root',
   styleUrl: './app.scss',
+
   templateUrl: './app.html',
 })
 export class App {
@@ -19,6 +20,15 @@ export class App {
   );
   protected readonly tabs = computed(
     () => this.api.state()?.next === null && !this.path()?.startsWith('/setup/'),
+  );
+  private readonly destinations: readonly NavigationItem[] = [
+    { label: 'Today', href: '/today', icon: 'home' },
+    { label: 'Ahead', href: '/ahead', icon: 'calendar' },
+    { label: 'Plans', href: '/plans', icon: 'repeat' },
+    { label: 'Household', href: '/household', icon: 'users' },
+  ];
+  protected readonly items = computed(() =>
+    this.destinations.map((item) => ({ ...item, current: this.path() === item.href })),
   );
   protected readonly householdLabel = computed(() => {
     const state = this.api.state();

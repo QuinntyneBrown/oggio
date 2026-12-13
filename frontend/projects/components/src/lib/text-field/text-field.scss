@@ -1,0 +1,93 @@
+.input,
+.select,
+.textarea {
+  --field-bg: var(--color-bg-surface);
+  --field-border: var(--color-border-strong);
+  width: 100%;
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-4);
+  font: var(--text-body);
+  color: var(--color-fg-default);
+  background-color: var(--field-bg);
+  border: var(--border-width-hairline) solid var(--field-border);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.input[type='time'] {
+  padding-inline: var(--space-3);
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--color-fg-subtle);
+}
+.input:hover,
+.select:hover,
+.textarea:hover {
+  border-color: var(--color-fg-muted);
+}
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 0;
+  border-color: var(--color-focus-ring);
+}
+.input[aria-invalid='true'],
+.select[aria-invalid='true'],
+.textarea[aria-invalid='true'] {
+  border-color: var(--color-danger-solid);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-danger-solid);
+}
+.input:disabled,
+.select:disabled,
+.textarea:disabled {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
+  border-color: var(--color-border-default);
+}
+.input:read-only:not(:disabled) {
+  background-color: var(--color-bg-surface-sunken);
+}
+.input--sm {
+  min-height: var(--control-height-sm);
+  font-size: var(--font-size-sm);
+}
+.input--lg {
+  min-height: var(--control-height-xl);
+  font-size: var(--font-size-lg);
+}
+.input-group {
+  display: flex;
+  align-items: stretch;
+}
+.input-group .input {
+  border-radius: 0;
+}
+.input-group > :first-child {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+.input-group > :last-child {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+.input-group .addon {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--space-3);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-hairline) solid var(--color-border-strong);
+  color: var(--color-fg-muted);
+  font: var(--text-body-sm);
+}
+.input-group .addon + .input {
+  margin-left: -1px;
+}
+.search {
+  position: relative;
+  min-width: 0;
+}
+.search .input {
+  padding-left: var(--space-10);
+}

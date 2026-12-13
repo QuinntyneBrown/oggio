@@ -3,6 +3,7 @@ import { ConfidenceMeter } from '../confidence-meter/confidence-meter';
 import { Icon } from '../icon/icon';
 import type { DayPreview } from '../confidence-meter/confidence-meter';
 @Component({
+  styleUrl: './day-list.scss',
   selector: 'og-day-list',
   host: { class: 'og-ui' },
   imports: [ConfidenceMeter, Icon],

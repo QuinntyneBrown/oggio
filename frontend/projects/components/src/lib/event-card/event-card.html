@@ -10,6 +10,8 @@
       <p class="event-card__why">{{ item.reason }}</p>
       <og-listing-source [pick]="item" /></article
   ></og-card>
- } @else {
- <og-pick-card [pick]="item" [summary]="variant()==='compact'" [reworded]="reworded()"><ng-content/></og-pick-card>
+} @else {
+  <og-pick-card [pick]="item" [summary]="variant() === 'compact'" [reworded]="reworded()"
+    ><ng-content
+  /></og-pick-card>
 }

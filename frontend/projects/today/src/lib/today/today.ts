@@ -1,24 +1,38 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { from, fromEvent, map } from 'rxjs';
-import { TodayNotice } from '../today-notice/today-notice';
-import { TodayStatus } from '../today-status/today-status';
-import { ComingUp } from '../coming-up/coming-up';
-import { RouterLink } from '@angular/router';
 import { FAMILY, Notices, OutingsClient, type Pick } from '@oggio/api';
-import { PageHeading, EventCard, PickArt, Wordmark } from '@oggio/components';
+import {
+  PageHeading,
+  PickCard,
+  PickSummary,
+  Button,
+  Icon,
+  ComingUp,
+  ContainerGridStack,
+  Toast,
+  EmptyState,
+  NextCard,
+  TopBar,
+  type DayPreview,
+} from '@oggio/components';
+import { TodayStatus } from '../today-status/today-status';
 import { REASONS } from '../reasons';
 @Component({
   selector: 'og-today',
   imports: [
     PageHeading,
-    TodayNotice,
-    TodayStatus,
+    PickCard,
+    PickSummary,
+    Button,
+    Icon,
     ComingUp,
-    EventCard,
-    PickArt,
-    RouterLink,
-    Wordmark,
+    ContainerGridStack,
+    Toast,
+    EmptyState,
+    NextCard,
+    TopBar,
+    TodayStatus,
   ],
   styleUrl: './today.scss',
   templateUrl: './today.html',
@@ -41,6 +55,26 @@ export class Today {
     if (!this.preview.hasValue() || !this.day.hasValue()) return [];
     const week = this.preview.value();
     return week[0]?.date === this.day.value().date ? week.slice(1, 5) : [];
+  });
+  protected readonly previewDays = computed<DayPreview[]>(() => {
+    const formatter = new Intl.DateTimeFormat('en-GB', {
+      weekday: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    });
+    return this.upcoming().map((day) => ({
+      isoDate: day.date,
+      date: formatter.format(new Date(day.date)),
+      pick: day.picks[0]?.title,
+      confidence:
+        day.confidence === 'Verified'
+          ? 'verified'
+          : day.confidence === 'Likely'
+            ? 'likely'
+            : day.confidence === 'Early look'
+              ? 'early'
+              : undefined,
+    }));
   });
   private readonly household = inject(FAMILY).state;
   protected readonly name = computed(() => this.answer('name'));

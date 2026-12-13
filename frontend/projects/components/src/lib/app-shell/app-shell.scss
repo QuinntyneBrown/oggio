@@ -1,0 +1,112 @@
+.app {
+  min-height: 100dvh;
+}
+@media (min-width: 48rem) {
+  .app {
+    display: grid;
+    grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr);
+  }
+}
+@media (min-width: 75rem) {
+  .app {
+    --layout-sidebar-width: var(--layout-sidebar-width-xl);
+  }
+}
+.app__side {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .app__side {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: var(--space-6) var(--space-4);
+    border-right: var(--border-width-hairline) solid var(--color-border-default);
+    background: var(--color-bg-rail);
+  }
+}
+.app__brand {
+  padding: 0 var(--space-3);
+}
+.app__household {
+  margin-top: auto;
+  padding: 0 var(--space-3);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.app__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.app__main {
+  flex: 1;
+  padding: var(--space-8) var(--layout-margin)
+    calc(var(--layout-bottom-nav-height) + var(--space-12));
+}
+@media (min-width: 48rem) {
+  .app__main {
+    padding: var(--space-10) var(--layout-margin) var(--space-12);
+  }
+}
+@media (min-width: 75rem) {
+  .app__main {
+    padding-top: var(--space-12);
+  }
+}
+.page {
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin-inline: auto;
+}
+.page--wide {
+  max-width: var(--layout-content-wide);
+}
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.page-title {
+  font: var(--text-h1);
+  letter-spacing: var(--letter-spacing-tight);
+}
+@media (min-width: 48rem) {
+  .page-title {
+    font-size: var(--font-size-4xl);
+  }
+}
+.page-sub {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-compact);
+  color: var(--color-fg-muted);
+}
+.banner-slot {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+
+.app {
+  background: var(--color-bg-canvas);
+}
+
+.app__brand {
+  text-decoration: none;
+}
+.og-outlet {
+  min-width: 0;
+  outline: none;
+}
+.app__side {
+  overflow-y: auto;
+  padding-inline: min(1rem, 2.2vw);
+}
+@media (min-width: 48rem) {
+  .app {
+    grid-template-columns: min(var(--layout-sidebar-width), 38vw) minmax(0, 1fr);
+  }
+}

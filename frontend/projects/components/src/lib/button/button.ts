@@ -1,6 +1,7 @@
-import { Component, input, output } from '@angular/core';
+import { viewChild, ElementRef, Component, input, output } from '@angular/core';
 
 @Component({
+  styleUrl: './button.scss',
   selector: 'og-button',
   host: { class: 'og-ui' },
   imports: [],
@@ -13,6 +14,12 @@ export class Button {
   readonly size = input<'sm' | 'md' | 'lg'>('md');
   readonly block = input(false);
   readonly iconOnly = input(false);
+  private readonly native = viewChild.required<ElementRef<HTMLButtonElement>>('native');
+  focus() {
+    this.native().nativeElement.focus();
+  }
+  readonly expanded = input<boolean | null>(null);
+  readonly menu = input(false);
   readonly label = input('');
   readonly describedBy = input('');
   readonly disabled = input(false);

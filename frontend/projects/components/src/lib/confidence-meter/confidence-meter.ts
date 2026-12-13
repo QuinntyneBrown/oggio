@@ -3,6 +3,7 @@ import { Component, input } from '@angular/core';
 export type ConfidenceLevel = 'verified' | 'likely' | 'early';
 export interface DayPreview {
   date: string;
+  isoDate?: string;
   name?: string;
   pick?: string;
   confidence?: ConfidenceLevel;
@@ -11,6 +12,7 @@ export interface DayPreview {
   warning?: boolean;
 }
 @Component({
+  styleUrl: './confidence-meter.scss',
   selector: 'og-confidence-meter',
   host: { class: 'og-ui' },
   imports: [],
