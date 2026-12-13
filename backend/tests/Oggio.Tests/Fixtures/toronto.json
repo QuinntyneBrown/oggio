@@ -1,0 +1,12 @@
+{"success":true,"result":{"total":10,"records":[
+  {"Location ID":12,"Course Title":"Leisure Swim","Age Min":"0","Age Max":"None","Start Hour":10,"Start Minute":15,"End Hour":11,"End Min":55,"First Date":"2026-07-11","Last Date":"2026-07-11","DayOftheWeek":"Saturday"},
+  {"Location ID":12,"Course Title":"Leisure Skate","Age Min":"0","Age Max":"None","Start Hour":10,"Start Minute":15,"End Hour":11,"End Min":55,"First Date":"2026-12-13","Last Date":"2026-12-13","DayOftheWeek":"Sunday"},
+  {"Location ID":13,"Course Title":"Leisure Swim","Age Min":"0","Age Max":"None","Start Hour":10,"Start Minute":15,"End Hour":11,"End Min":55,"First Date":"2026-07-11","Last Date":"2026-07-11","DayOftheWeek":"Saturday"},
+  {"Location ID":12,"Course Title":"Leisure Swim","Age Min":"16","Age Max":"None","Start Hour":10,"Start Minute":15,"End Hour":11,"End Min":55,"First Date":"2026-07-11","Last Date":"2026-07-11","DayOftheWeek":"Saturday"},
+  {"Location ID":12,"Course Title":"Leisure Swim","Age Min":"0","Age Max":"6","Start Hour":10,"Start Minute":15,"End Hour":11,"End Min":55,"First Date":"2026-07-11","Last Date":"2026-07-11","DayOftheWeek":"Saturday"},
+  {"Location ID":12,"Course Title":"Leisure Swim","Age Min":"0","Age Max":"None","Start Hour":10,"Start Minute":15,"End Hour":11,"End Min":55,"First Date":"2026-07-11","Last Date":"2026-07-11","DayOftheWeek":"Sunday"},
+  {"Location ID":12,"Course Title":"Leisure Swim","Age Min":"0","Age Max":"None","Start Hour":10,"Start Minute":15,"End Hour":11,"End Min":55,"First Date":"2026-07-11","Last Date":"2026-07-18","DayOftheWeek":"Saturday"},
+  {"Location ID":12,"Course Title":"Leisure Swim","Age Min":"0","Age Max":"None","Start Hour":10,"Start Minute":75,"End Hour":11,"End Min":55,"First Date":"2026-07-11","Last Date":"2026-07-11","DayOftheWeek":"Saturday"},
+  {"Location ID":12,"Course Title":"Leisure Swim","Age Min":"0","Age Max":"None","Start Hour":15,"Start Minute":15,"End Hour":11,"End Min":55,"First Date":"2026-07-11","Last Date":"2026-07-11","DayOftheWeek":"Saturday"},
+  {"Location ID":12,"Course Title":"Private Lesson","Age Min":"0","Age Max":"None","Start Hour":10,"Start Minute":15,"End Hour":11,"End Min":55,"First Date":"2026-07-11","Last Date":"2026-07-11","DayOftheWeek":"Saturday"}
+]}}

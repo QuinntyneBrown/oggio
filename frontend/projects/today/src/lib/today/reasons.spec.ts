@@ -1,0 +1,44 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { Today } from './today';
+import { REASONS } from '../reasons';
+
+it('keeps the template until requested and falls back if local wording fails', async () => {
+  const explain = vi
+    .fn()
+    .mockRejectedValueOnce(new Error())
+    .mockResolvedValueOnce('Only a short walk away.');
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      { provide: REASONS, useValue: { available: () => true, explain } },
+    ],
+  });
+  const f = TestBed.createComponent(Today);
+  TestBed.tick();
+  TestBed.inject(HttpTestingController)
+    .expectOne('/api/today')
+    .flush({
+      date: '2026-07-11',
+      confidence: 'Verified',
+      picks: [
+        { title: 'Pool', url: 'https://example.org', reason: 'A short walk.', verifiedToday: true },
+      ],
+    });
+  await f.whenStable();
+  const host = f.nativeElement;
+  expect(host.textContent).toContain('A short walk.');
+  expect(explain).not.toHaveBeenCalled();
+  const button = host.querySelector('button');
+  expect(button?.textContent).toContain('Rephrase on this device');
+  button.click();
+  await Promise.resolve();
+  await f.whenStable();
+  expect(host.textContent).toContain('A short walk.');
+  button.click();
+  await Promise.resolve();
+  await f.whenStable();
+  expect(host.textContent).toContain('Only a short walk away.');
+});

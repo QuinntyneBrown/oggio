@@ -1,0 +1,25 @@
+.step-layout {
+  margin: auto;
+  text-align: center;
+  max-width: var(--measure);
+  padding: 0 var(--s4) var(--s7);
+  &__track {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--tap);
+    margin: 0 auto var(--s4);
+    position: relative;
+    button {
+      position: absolute;
+      left: 0;
+    }
+    og-progress {
+      width: var(--track);
+    }
+  }
+  h1 {
+    margin: var(--s3) 0 var(--s5);
+    outline: none;
+  }
+}

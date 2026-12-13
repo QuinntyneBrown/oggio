@@ -1,0 +1,52 @@
+using Oggio.Application.Discovery;
+using Oggio.Domain;
+namespace Oggio.Tests;
+
+public class DiscoveryTests
+{
+    private readonly Clock clock = new(new DateTimeOffset(2026, 7, 11, 11, 0, 0, TimeSpan.Zero));
+    private readonly Source source = new("test", "fake", new Uri("https://example.org"), "America/Toronto", true, "permitted", []);
+    private readonly FakeFeed feed = new();
+    private Listing Event => new("Swimming lesson", clock.GetUtcNow().AddHours(8), clock.GetUtcNow().AddHours(9), "Pool", 43, -79, "https://example.org", 0, 0, 99, [], null);
+    private async Task Run() => await new RefreshHandler(feed, feed, [feed], new(["Swimming"], []), clock).Handle(new(source), default);
+    [Fact]
+    public async Task RechecksNearEventsAndConfirmsUnchangedIncludes304()
+    {
+        feed.Events = [Event]; await Run();
+        var first = Assert.Single(feed.Latest!.Listings);
+        Assert.Null(first.VerifiedAt);
+        Assert.Contains("Swimming", first.Interests);
+        Assert.Equal("etag", feed.Latest.Tag);
+        await Run(); Assert.Equal(1, feed.Reads);
+        clock.Advance(TimeSpan.FromHours(3));
+        feed.Response = new(null);
+        await Run();
+        Assert.Equal(clock.GetUtcNow(), Assert.Single(feed.Latest.Listings).VerifiedAt);
+        Assert.Equal("etag", feed.Latest.Tag);
+        clock.Advance(TimeSpan.FromHours(3));
+        feed.Response = new("changed");
+        feed.Events = [Event];
+        await Run(); Assert.Null(Assert.Single(feed.Latest.Listings).VerifiedAt);
+        clock.Advance(TimeSpan.FromHours(3)); feed.Events = []; await Run();
+        Assert.Empty(feed.Latest.Listings);
+    }
+    [Fact]
+    public async Task DistantEventsCanWait()
+    {
+        feed.Events = [Event with { Start = Event.Start.AddDays(10), End = Event.End.AddDays(10) }];
+        await Run(); clock.Advance(TimeSpan.FromHours(3)); await Run();
+        Assert.Equal(1, feed.Reads);
+        clock.Advance(TimeSpan.FromDays(1)); await Run();
+        Assert.NotNull(Assert.Single(feed.Latest!.Listings).VerifiedAt);
+    }
+    [Fact]
+    public void CombinesIndependentSourcesButNotRepetitions()
+    {
+        var now = clock.GetUtcNow();
+        var a = new FeedSnapshot("https://a.example", now, null, null, [Event, Event]);
+        var b = new FeedSnapshot("https://b.example", now, null, null, [Event with { Title = " SWIMMING lesson ", VerifiedAt = now }]);
+        var result = Assert.Single(Verification.Merge([a, b], now));
+        Assert.Equal(2, result.Sources);
+        Assert.Equal(now, result.VerifiedAt);
+    }
+}

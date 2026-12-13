@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup · Who’s at home · error — Oggio mocks</title>
+<meta name="mock:kind" content="page">
+<meta name="mock:screen" content="setup-home">
+<meta name="mock:state" content="error">
+<meta name="mock:requirements" content="L2-005 L2-007 L2-013 L2-006 L2-008 L2-009 L2-010 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089">
+<meta name="description" content="The network failed while saving: the message is announced and the answer is kept (L2-010).">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/ui.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="onboard">
+  <aside class="onboard__aside" aria-label="Setup steps">
+    <span class="wordmark wordmark--xl" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span>
+    <p class="onboard__aside-title">Setting up your household</p>
+    <ol class="onboard__steps"><li aria-current="step"><span class="onboard__num">1</span>About you</li><li><span class="onboard__num">2</span>Your partner</li><li><span class="onboard__num">3</span>Children</li><li><span class="onboard__num">4</span>Faith</li><li><span class="onboard__num">5</span>Where you live</li><li><span class="onboard__num">6</span>Getting about</li><li><span class="onboard__num">7</span>Weekly plans</li></ol>
+    <p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p>
+  </aside>
+  <div class="onboard__col">
+    <header class="onboard__top">
+      <a class="onboard__back" href="../../pages/setup-name/default.html" aria-label="Back to the previous question"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg><span class="onboard__back-label" aria-hidden="true">Back</span></a>
+      <div class="onboard__progress" role="progressbar" aria-label="Setup progress" aria-valuenow="11" aria-valuemin="0" aria-valuemax="100" style="--value: 11%"><span></span></div>
+      <span class="onboard__balance" aria-hidden="true"></span>
+      <span class="onboard__count">1 of 7</span>
+    </header>
+    <main id="main" class="onboard__content">
+      <div class="alert alert--danger form-summary" role="alert"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><div class="alert__body"><p class="alert__title">Couldn’t save. Please try again.</p><p>Your answer is still here.</p></div></div>
+      <h1 class="question" tabindex="-1"><span id="q">Who’s at home?</span></h1>
+      <p class="lead question-lead">We’ll only ask about the people who live with you.</p>
+      <form id="step" class="question-body" novalidate>
+        <div class="option-grid" role="radiogroup" aria-labelledby="q"><label class="option-card"><input type="radio" name="home" value="Just me">Just me<span class="option-card__tick"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></label><label class="option-card"><input type="radio" name="home" value="Me and a partner">Me and a partner<span class="option-card__tick"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></label><label class="option-card"><input type="radio" name="home" value="Me and my kids">Me and my kids<span class="option-card__tick"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></label><label class="option-card"><input type="radio" name="home" value="Me, a partner and kids" checked>Me, a partner and kids<span class="option-card__tick"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></label></div>
+      </form>
+    </main>
+    <footer class="onboard__footer">
+      <div class="onboard__bar">
+        <button class="btn btn--primary btn--lg" type="submit" form="step" data-mock-href="../../pages/setup-partner-name/default.html">Continue</button>
+        
+        <p class="hint"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Private to your family. No sign-in.</p>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
+  <span class="mock-bar__screen">Setup · Who’s at home</span>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html" aria-current="page">error</a></li><li><a href="invalid.html">invalid</a></li><li><a href="submitting.html">submitting</a></li></ul>
+  <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.today {
+  display: grid;
+  gap: var(--s4);
+  &__empty {
+    text-align: center;
+    display: grid;
+    gap: var(--s3);
+    margin-top: var(--s5);
+  }
+}

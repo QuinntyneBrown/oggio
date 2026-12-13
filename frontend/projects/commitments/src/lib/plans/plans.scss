@@ -1,0 +1,8 @@
+.plans {
+  display: grid;
+  gap: var(--s4);
+  max-width: var(--measure);
+  button + button {
+    margin-left: var(--s4);
+  }
+}

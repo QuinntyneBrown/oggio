@@ -1,0 +1,90 @@
+import { TestBed } from '@angular/core/testing';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { provideRouter, Router } from '@angular/router';
+import { FAMILY, type Step } from '@oggio/api';
+import { Wizard } from './wizard';
+
+const first: Step = {
+  key: 'name',
+  kind: 'name',
+  question: 'Your name?',
+  options: null,
+  optional: false,
+  values: ['Ada'],
+  percent: 6,
+};
+const next: Step = {
+  ...first,
+  key: 'location',
+  kind: 'location',
+  question: 'Where?',
+  values: null,
+};
+async function start(step: Step) {
+  const save = vi.fn().mockResolvedValue({ next: 'name', steps: [first] });
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([{ path: 'setup/:key', component: Wizard }]),
+      {
+        provide: FAMILY,
+        useValue: { save, state: () => ({ next: step.key, steps: [first, step] }) },
+      },
+    ],
+  });
+  const harness = await RouterTestingHarness.create('/setup/' + step.key);
+  return { save, harness, host: harness.routeNativeElement! };
+}
+afterEach(() => {
+  sessionStorage.clear();
+  vi.unstubAllGlobals();
+});
+it('sends only rounded device coordinates and a zone', async () => {
+  const locate = vi.fn();
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
+  const { save, host } = await start(next);
+  host.querySelectorAll('button')[1].click();
+  locate.mock.calls[0][0]({ coords: { latitude: 43.65432, longitude: -79.38123 } });
+  expect(save).toHaveBeenCalledWith('location', [
+    '43.65',
+    '-79.38',
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+  ]);
+});
+it('ignores a delayed device position after going back', async () => {
+  const locate = vi.fn();
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
+  const { save, harness, host } = await start(next);
+  host.querySelectorAll('button')[1].click();
+  host.querySelector('button')!.click();
+  await harness.fixture.whenStable();
+  expect(TestBed.inject(Router).url).toBe('/setup/name');
+  locate.mock.calls[0][0]({ coords: { latitude: 43.65432, longitude: -79.38123 } });
+  expect(save).not.toHaveBeenCalled();
+});
+it('restores a chip draft and submits only selected interests', async () => {
+  sessionStorage.setItem('draft.child1-interests', JSON.stringify(['Dance']));
+  const { save, host } = await start({
+    ...next,
+    key: 'child1-interests',
+    kind: 'interests',
+    options: ['Dance', 'Music'],
+  });
+  const buttons = host.querySelectorAll('button');
+  expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+  buttons[1].click();
+  buttons[2].click();
+  buttons[3].click();
+  expect(save).toHaveBeenCalledWith('child1-interests', ['Music']);
+});
+it('keeps an unsaved answer visible after a rejected save', async () => {
+  const { save, harness, host } = await start(next);
+  save.mockRejectedValue(new Error('offline'));
+  const input = host.querySelector('input')!;
+  input.value = 'Toronto';
+  input.dispatchEvent(new Event('input'));
+  host.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+  await Promise.resolve();
+  await harness.fixture.whenStable();
+  expect(host.textContent).toContain('Couldn’t save');
+  expect(input.value).toBe('Toronto');
+});

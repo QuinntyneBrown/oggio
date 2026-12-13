@@ -1,0 +1,25 @@
+FROM node:24-alpine AS client
+WORKDIR /client
+COPY frontend/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ .
+ENV NG_CLI_ANALYTICS=false
+RUN npm run build
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS server
+WORKDIR /src
+COPY global.json ./
+COPY backend/ backend/
+RUN dotnet restore backend/Oggio.slnx --locked-mode && \
+    dotnet publish backend/src/Oggio.Api -c Release --no-restore -o /api && \
+    dotnet publish backend/src/Oggio.Discovery -c Release --no-restore -o /job
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
+WORKDIR /app
+COPY --from=server /api/ ./
+COPY --from=server /job/ /job/
+COPY --from=client /client/dist/oggio/browser/ ./wwwroot/
+USER $APP_UID
+EXPOSE 8080
+ENTRYPOINT ["dotnet"]
+CMD ["Oggio.Api.dll"]

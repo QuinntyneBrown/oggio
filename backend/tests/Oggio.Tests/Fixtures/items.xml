@@ -1,0 +1,1 @@
+<rss version="2.0" xmlns:ev="https://example.org/events"><channel><item><title>Family Swimming</title><link>https://example.org/play</link><ev:startdate>2026-07-11T14:00:00Z</ev:startdate><ev:enddate>2026-07-11T15:00:00Z</ev:enddate><ev:location>Pool</ev:location></item><item><title>Just news</title><pubDate>2026-07-11</pubDate></item></channel></rss>

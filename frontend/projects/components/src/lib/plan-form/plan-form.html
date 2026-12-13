@@ -1,0 +1,19 @@
+<form class="plan-form" (submit)="$event.preventDefault(); submitted.emit()">
+  <label
+    >Activity<input placeholder="e.g. Swimming" autocomplete="off" [formField]="fields.name"
+  /></label>
+  <label
+    >Day<select [formField]="fields.day">
+      @for (day of days; track day) {
+        <option [value]="day">{{ day }}</option>
+      }
+    </select></label
+  >
+  <div class="plan-form__time">
+    <label>Start<input type="time" [formField]="fields.start" /></label
+    ><label>End<input type="time" [formField]="fields.end" /></label>
+  </div>
+  <og-button [disabled]="busy()" [submit]="true">{{
+    value().id ? 'Save changes' : 'Add commitment'
+  }}</og-button>
+</form>

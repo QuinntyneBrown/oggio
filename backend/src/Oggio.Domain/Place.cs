@@ -1,0 +1,26 @@
+using System.Globalization;
+namespace Oggio.Domain;
+
+public record Place(double Latitude, double Longitude, string Zone)
+{
+    public static Place Resolve(string[] values, Catalog data)
+    {
+        if (values is [var input])
+        {
+            var name = input.Replace(" ", "").ToUpperInvariant();
+            foreach (var (key, place) in data.Places.OrderByDescending(p => p.Key.Length))
+            {
+                if (key.Length > 3 && name == key.Replace(" ", "").ToUpperInvariant()) return place;
+                if (key.Length <= 3 && name.Length is 3 or 6 && char.IsDigit(name[1]) && name.StartsWith(key, StringComparison.Ordinal)) return place;
+            }
+        }
+        if (values is [var lat, var lon, var zone] &&
+            double.TryParse(lat, NumberStyles.Float, CultureInfo.InvariantCulture, out var x) && x is >= -90 and <= 90 &&
+            double.TryParse(lon, NumberStyles.Float, CultureInfo.InvariantCulture, out var y) && y is >= -180 and <= 180 &&
+            (zone == "UTC" || zone.Contains('/')) && TimeZoneInfo.TryFindSystemTimeZoneById(zone, out _))
+            return new(Math.Round(x, 2), Math.Round(y, 2), zone);
+        throw new ArgumentException("Try a supported city, postal code or device location.");
+    }
+
+    public string[] Coordinates() => [Latitude.ToString(CultureInfo.InvariantCulture), Longitude.ToString(CultureInfo.InvariantCulture), Zone];
+}

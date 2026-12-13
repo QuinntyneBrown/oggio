@@ -1,0 +1,14 @@
+.chip {
+  border-radius: var(--pill);
+  background: var(--paper);
+  border: var(--hair) solid var(--edge);
+  padding: var(--s2) var(--s4);
+  &:hover {
+    border-color: var(--action);
+  }
+  &[aria-pressed='true'] {
+    background: var(--action);
+    color: var(--on-action);
+    border-color: var(--action);
+  }
+}

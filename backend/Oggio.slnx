@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Oggio.Api/Oggio.Api.csproj" />
+    <Project Path="src/Oggio.Application/Oggio.Application.csproj" />
+    <Project Path="src/Oggio.Discovery/Oggio.Discovery.csproj" />
+    <Project Path="src/Oggio.Domain/Oggio.Domain.csproj" />
+    <Project Path="src/Oggio.Infrastructure/Oggio.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Oggio.Tests/Oggio.Tests.csproj" />
+  </Folder>
+</Solution>

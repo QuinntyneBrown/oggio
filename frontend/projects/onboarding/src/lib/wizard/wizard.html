@@ -1,0 +1,76 @@
+@if (step(); as current) {
+  <og-step-layout
+    [question]="current.question"
+    [percent]="current.percent"
+    [back]="index() > 0"
+    (previous)="back()"
+  >
+    @if (current.kind !== 'interests') {
+      <og-landscape art />
+    }
+    <form class="wizard" (submit)="save($event)">
+      @if (current.options) {
+        <div class="wizard__chips">
+          @for (item of current.options; track item) {
+            <og-chip [selected]="data().values.includes(item)" (toggled)="select(item)">{{
+              item
+            }}</og-chip>
+          }
+        </div>
+      } @else {
+        <input
+          #field
+          [attr.aria-label]="current.question"
+          [formField]="fields.text"
+          [attr.inputmode]="current.kind === 'age' ? 'numeric' : 'text'"
+          [placeholder]="
+            current.kind === 'name'
+              ? 'First name'
+              : current.kind === 'age'
+                ? 'Age in years'
+                : current.kind === 'location'
+                  ? data().values.length === 3
+                    ? 'Saved location'
+                    : 'City or postal code'
+                  : 'Faith or religion (optional)'
+          "
+          [attr.autocomplete]="current.key === 'name' ? 'given-name' : 'off'"
+          (input)="remember(field.value)"
+        />
+      }
+      @if (current.kind === 'location') {
+        <button type="button" (click)="locate()" [disabled]="busy()">Use my location</button>
+      }
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      <og-button [disabled]="busy()" [submit]="true"
+        >Continue
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path
+            d="M4 12h16m-7-7 7 7-7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+      ></og-button>
+      @if (current.optional) {
+        <button type="button" (click)="save($event, [])">Skip</button>
+      }
+      <p class="wizard__hint">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <rect x="5" y="10" width="14" height="11" rx="3" />
+          <path d="M8 10V7a4 4 0 018 0v3m-4 4v3" /></svg
+        >Private to your family. No sign-in.
+      </p>
+    </form>
+  </og-step-layout>
+}

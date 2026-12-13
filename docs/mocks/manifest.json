@@ -1,0 +1,809 @@
+{
+  "project": "Oggio",
+  "required_states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "error"
+    ],
+    "dialog": [
+      "default",
+      "busy",
+      "invalid"
+    ],
+    "notification": [
+      "info",
+      "success",
+      "warning",
+      "danger"
+    ]
+  },
+  "screens": [
+    {
+      "id": "welcome",
+      "kind": "page",
+      "title": "Welcome",
+      "states": [
+        "default",
+        "resume",
+        "deleted",
+        "loading",
+        "error"
+      ],
+      "route": "/",
+      "requirements": [
+        "L2-001",
+        "L2-002",
+        "L2-003",
+        "L2-004",
+        "L2-071",
+        "L2-078",
+        "L2-079",
+        "L2-083",
+        "L2-084"
+      ],
+      "not_applicable": {
+        "empty": "The welcome page has no collection."
+      }
+    },
+    {
+      "id": "setup-name",
+      "kind": "page",
+      "title": "Setup · First name",
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "invalid",
+        "submitting"
+      ],
+      "route": "/setup/name",
+      "requirements": [
+        "L2-005",
+        "L2-012",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "setup-home",
+      "kind": "page",
+      "title": "Setup · Who’s at home",
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "invalid",
+        "submitting"
+      ],
+      "route": "/setup/home",
+      "requirements": [
+        "L2-005",
+        "L2-007",
+        "L2-013",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "A single question; there is no collection to be empty."
+      }
+    },
+    {
+      "id": "setup-partner-name",
+      "kind": "page",
+      "title": "Setup · Partner’s name",
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "invalid",
+        "submitting"
+      ],
+      "route": "/setup/partner-name",
+      "requirements": [
+        "L2-005",
+        "L2-012",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "setup-partner-age",
+      "kind": "page",
+      "title": "Setup · Partner’s age",
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "invalid",
+        "submitting"
+      ],
+      "route": "/setup/partner-age",
+      "requirements": [
+        "L2-005",
+        "L2-014",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "A single question; there is no collection to be empty."
+      }
+    },
+    {
+      "id": "setup-partner-interests",
+      "kind": "page",
+      "title": "Setup · Partner’s interests",
+      "states": [
+        "default",
+        "more",
+        "loading",
+        "error",
+        "invalid",
+        "submitting"
+      ],
+      "route": "/setup/partner-interests",
+      "requirements": [
+        "L2-005",
+        "L2-015",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "The catalog always has 15 interests; “none chosen” is the invalid state."
+      }
+    },
+    {
+      "id": "setup-child-name",
+      "kind": "page",
+      "title": "Setup · Child’s name",
+      "states": [
+        "default",
+        "next",
+        "empty",
+        "loading",
+        "error",
+        "invalid",
+        "submitting"
+      ],
+      "route": "/setup/child1-name",
+      "requirements": [
+        "L2-005",
+        "L2-012",
+        "L2-016",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "setup-child-age",
+      "kind": "page",
+      "title": "Setup · Child’s age",
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "invalid",
+        "submitting"
+      ],
+      "route": "/setup/child1-age",
+      "requirements": [
+        "L2-005",
+        "L2-014",
+        "L2-016",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "A single question; there is no collection to be empty."
+      }
+    },
+    {
+      "id": "setup-child-interests",
+      "kind": "page",
+      "title": "Setup · Child’s interests",
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "invalid",
+        "submitting"
+      ],
+      "route": "/setup/child1-interests",
+      "requirements": [
+        "L2-005",
+        "L2-015",
+        "L2-016",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "The catalog always has 15 interests; “none chosen” is the invalid state."
+      }
+    },
+    {
+      "id": "setup-child-more",
+      "kind": "page",
+      "title": "Setup · Another child",
+      "states": [
+        "default",
+        "limit",
+        "loading",
+        "error",
+        "submitting"
+      ],
+      "route": "/setup/child1-more",
+      "requirements": [
+        "L2-005",
+        "L2-007",
+        "L2-016",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "A single question; there is no collection to be empty.",
+        "invalid": "Yes or No is always selected; at the limit only No is offered."
+      }
+    },
+    {
+      "id": "setup-faith",
+      "kind": "page",
+      "title": "Setup · Faith",
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "submitting"
+      ],
+      "route": "/setup/faith",
+      "requirements": [
+        "L2-005",
+        "L2-017",
+        "L2-018",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "invalid": "Choices are fixed and the question is optional; Skip is always offered."
+      }
+    },
+    {
+      "id": "setup-location",
+      "kind": "page",
+      "title": "Setup · Where you live",
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "invalid",
+        "submitting",
+        "locating",
+        "located",
+        "denied",
+        "unsupported",
+        "saved"
+      ],
+      "route": "/setup/location",
+      "requirements": [
+        "L2-005",
+        "L2-019",
+        "L2-020",
+        "L2-021",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "setup-cars",
+      "kind": "page",
+      "title": "Setup · Cars",
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "submitting"
+      ],
+      "route": "/setup/cars",
+      "requirements": [
+        "L2-005",
+        "L2-022",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "A single question; there is no collection to be empty.",
+        "invalid": "One choice is always selected."
+      }
+    },
+    {
+      "id": "setup-travel",
+      "kind": "page",
+      "title": "Setup · How far",
+      "states": [
+        "default",
+        "walk",
+        "loading",
+        "error",
+        "submitting"
+      ],
+      "route": "/setup/travel",
+      "requirements": [
+        "L2-005",
+        "L2-023",
+        "L2-024",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "A single question; there is no collection to be empty.",
+        "invalid": "The slider only offers 5–60 in steps of 5, so the browser cannot send an invalid value."
+      }
+    },
+    {
+      "id": "setup-plans",
+      "kind": "page",
+      "title": "Setup · Weekly plans",
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "submitting"
+      ],
+      "route": "/setup/commitments",
+      "requirements": [
+        "L2-005",
+        "L2-025",
+        "L2-028",
+        "L2-030",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "invalid": "Each plan is checked in its own sheet (dialogs/plan-editor/invalid); Finish has nothing to check."
+      }
+    },
+    {
+      "id": "today",
+      "kind": "page",
+      "title": "Today",
+      "states": [
+        "default",
+        "one",
+        "empty",
+        "loading",
+        "error",
+        "sample",
+        "rephrasing",
+        "rephrased",
+        "edge"
+      ],
+      "route": "/today",
+      "requirements": [
+        "L2-011",
+        "L2-032",
+        "L2-033",
+        "L2-034",
+        "L2-035",
+        "L2-036",
+        "L2-037",
+        "L2-039",
+        "L2-048",
+        "L2-052",
+        "L2-061",
+        "L2-062",
+        "L2-073",
+        "L2-074",
+        "L2-084",
+        "L2-075",
+        "L2-076",
+        "L2-078",
+        "L2-079",
+        "L2-080",
+        "L2-082",
+        "L2-083",
+        "L2-085",
+        "L2-086",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "ahead",
+      "kind": "page",
+      "title": "Ahead",
+      "states": [
+        "default",
+        "month",
+        "loading",
+        "error",
+        "empty"
+      ],
+      "route": "/ahead",
+      "requirements": [
+        "L2-011",
+        "L2-040",
+        "L2-041",
+        "L2-042",
+        "L2-043",
+        "L2-050",
+        "L2-053",
+        "L2-075",
+        "L2-076",
+        "L2-078",
+        "L2-079",
+        "L2-080",
+        "L2-082",
+        "L2-083",
+        "L2-085",
+        "L2-086",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "plans",
+      "kind": "page",
+      "title": "Plans",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "limit"
+      ],
+      "route": "/plans",
+      "requirements": [
+        "L2-025",
+        "L2-026",
+        "L2-027",
+        "L2-028",
+        "L2-029",
+        "L2-031",
+        "L2-075",
+        "L2-076",
+        "L2-078",
+        "L2-079",
+        "L2-080",
+        "L2-082",
+        "L2-083",
+        "L2-085",
+        "L2-086",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "household",
+      "kind": "page",
+      "title": "Household",
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "edge"
+      ],
+      "route": "/household",
+      "requirements": [
+        "L2-018",
+        "L2-064",
+        "L2-065",
+        "L2-066",
+        "L2-072",
+        "L2-075",
+        "L2-076",
+        "L2-078",
+        "L2-079",
+        "L2-080",
+        "L2-082",
+        "L2-083",
+        "L2-085",
+        "L2-086",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "A finished household always has at least you; before that the setup gate applies (L2-011)."
+      }
+    },
+    {
+      "id": "unavailable",
+      "kind": "page",
+      "title": "Unavailable",
+      "states": [
+        "default"
+      ],
+      "route": "/unavailable",
+      "requirements": [
+        "L2-076",
+        "L2-077",
+        "L2-078",
+        "L2-085"
+      ],
+      "not_applicable": {
+        "loading": "Static page shown after opening the household failed; nothing loads.",
+        "empty": "No collection.",
+        "error": "This page is the error state for opening the app."
+      }
+    },
+    {
+      "id": "plan-editor",
+      "kind": "dialog",
+      "title": "Add or change a plan",
+      "states": [
+        "default",
+        "edit",
+        "busy",
+        "invalid",
+        "failed"
+      ],
+      "opens_from": "plans",
+      "requirements": [
+        "L2-025",
+        "L2-026",
+        "L2-028",
+        "L2-029",
+        "L2-049",
+        "L2-081",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "remove-plan",
+      "kind": "dialog",
+      "title": "Remove plan",
+      "states": [
+        "default",
+        "busy",
+        "failed"
+      ],
+      "opens_from": "plans",
+      "requirements": [
+        "L2-028",
+        "L2-081",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "invalid": "A confirmation with no inputs."
+      }
+    },
+    {
+      "id": "delete-household",
+      "kind": "dialog",
+      "title": "Delete household",
+      "states": [
+        "default",
+        "busy",
+        "failed"
+      ],
+      "opens_from": "household",
+      "requirements": [
+        "L2-070",
+        "L2-071",
+        "L2-081",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "invalid": "A confirmation with no inputs; the red, named button is the friction."
+      }
+    },
+    {
+      "id": "how-sure",
+      "kind": "dialog",
+      "title": "How sure are we?",
+      "states": [
+        "default"
+      ],
+      "opens_from": "ahead",
+      "requirements": [
+        "L2-043",
+        "L2-081",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "busy": "Read-only explainer; it performs no action.",
+        "invalid": "No inputs."
+      }
+    },
+    {
+      "id": "today-toast",
+      "kind": "notification",
+      "title": "Today message",
+      "states": [
+        "success",
+        "info",
+        "warning"
+      ],
+      "opens_from": "today",
+      "requirements": [
+        "L2-029",
+        "L2-030",
+        "L2-038",
+        "L2-074",
+        "L2-081",
+        "L2-088"
+      ],
+      "not_applicable": {
+        "danger": "Today’s failures are shown in the page with Try again (pages/today/error), never as a passing message."
+      }
+    },
+    {
+      "id": "plan-toast",
+      "kind": "notification",
+      "title": "Plan message",
+      "states": [
+        "success",
+        "info",
+        "with-action",
+        "stacked"
+      ],
+      "opens_from": "plans",
+      "requirements": [
+        "L2-028",
+        "L2-029",
+        "L2-081",
+        "L2-088"
+      ],
+      "not_applicable": {
+        "warning": "No plan outcome is partial: a plan is saved or it isn’t.",
+        "danger": "Plan failures stay inside the sheet or confirm so nothing typed is lost (dialogs/plan-editor/failed, dialogs/remove-plan/failed)."
+      }
+    }
+  ]
+}

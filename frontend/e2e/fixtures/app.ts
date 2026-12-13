@@ -1,0 +1,69 @@
+import { day } from './day';
+import { test as base, expect } from '@playwright/test';
+import { Home } from '../pages/home';
+import type { Household, Commitment } from '@oggio/api';
+import { setup } from './setup';
+
+export const test = base.extend<{ home: Home; complete: boolean; empty: boolean }>({
+  complete: false,
+  empty: false,
+  home: async ({ page, baseURL, complete, empty }, use) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    await page.clock.setFixedTime(new Date('2026-07-11T12:00:00Z'));
+    const plans: Commitment[] = [];
+    let steps = structuredClone(setup);
+    let index = complete ? steps.length : 0;
+    const state = (): Household => ({
+      next: steps[index]?.key ?? null,
+      steps: steps.slice(0, index + 1),
+    });
+    await page.route('**/*', (route) => {
+      const req = route.request(),
+        url = new URL(req.url());
+      if (url.origin === baseURL) {
+        const call = req.method() + ' ' + url.pathname;
+        if (call === 'GET /api/forecast' && ['?days=7', '?days=30'].includes(url.search)) {
+          const days = Array.from({ length: Number(url.searchParams.get('days')) }, (_, i) => ({
+            ...day,
+            date: new Date(Date.UTC(2026, 6, 11 + i)).toISOString().slice(0, 10),
+          }));
+          return route.fulfill({ json: days });
+        }
+        if (call === 'GET /api/today')
+          return route.fulfill({ json: empty ? { ...day, picks: [] } : day });
+        if (call === 'GET /api/commitments') return route.fulfill({ json: plans });
+        if (call === 'POST /api/commitments') {
+          const item: Commitment = {
+            ...req.postDataJSON(),
+            id: '7a7222ac-6209-4cbd-8b66-5fba43335833',
+          };
+          plans.push(item);
+          return route.fulfill({ json: item, status: 201 });
+        }
+        if (call === 'DELETE /api/household') {
+          steps = structuredClone(setup);
+          index = 0;
+          return route.fulfill({ status: 204 });
+        }
+        if (call === 'POST /api/household') return route.fulfill({ json: state() });
+        if (call === 'PUT /api/steps/' + steps[index]?.key) {
+          steps[index++].values = req.postDataJSON();
+          return route.fulfill({ json: state() });
+        }
+        if (
+          !url.pathname.startsWith('/api/') &&
+          (req.resourceType() === 'document' || /\.(css|js|svg|ico|woff2)$/.test(url.pathname))
+        )
+          return route.continue();
+      }
+      errors.push(url.href);
+      return route.abort();
+    });
+    await use(new Home(page));
+    expect(errors).toEqual([]);
+  },
+});

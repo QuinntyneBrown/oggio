@@ -1,0 +1,259 @@
+{
+  "Keywords":{"Skating":["Leisure Skate"],"Reading":["storytime","story time"],"Music":["songs","concert"],"Swimming":["splash","swim"]},
+  "Interests": [
+    "Volleyball",
+    "Dance",
+    "Gymnastics",
+    "Swimming",
+    "Crafts",
+    "Music",
+    "Nature",
+    "Animals",
+    "Science",
+    "Art",
+    "Reading",
+    "Theatre",
+    "Soccer",
+    "Skating",
+    "History",
+    "Food",
+    "Space"
+  ],
+  "Places": {
+    "Toronto": {
+      "Latitude": 43.65,
+      "Longitude": -79.38,
+      "Zone": "America/Toronto"
+    },
+    "M": {
+      "Latitude": 43.65,
+      "Longitude": -79.38,
+      "Zone": "America/Toronto"
+    },
+    "North York": {
+      "Latitude": 43.77,
+      "Longitude": -79.41,
+      "Zone": "America/Toronto"
+    },
+    "M2": {
+      "Latitude": 43.77,
+      "Longitude": -79.41,
+      "Zone": "America/Toronto"
+    },
+    "Scarborough": {
+      "Latitude": 43.77,
+      "Longitude": -79.26,
+      "Zone": "America/Toronto"
+    },
+    "M1": {
+      "Latitude": 43.77,
+      "Longitude": -79.26,
+      "Zone": "America/Toronto"
+    },
+    "Etobicoke": {
+      "Latitude": 43.63,
+      "Longitude": -79.55,
+      "Zone": "America/Toronto"
+    },
+    "M9": {
+      "Latitude": 43.63,
+      "Longitude": -79.55,
+      "Zone": "America/Toronto"
+    },
+    "M8": {
+      "Latitude": 43.63,
+      "Longitude": -79.55,
+      "Zone": "America/Toronto"
+    },
+    "Mississauga": {
+      "Latitude": 43.59,
+      "Longitude": -79.64,
+      "Zone": "America/Toronto"
+    },
+    "L5": {
+      "Latitude": 43.59,
+      "Longitude": -79.64,
+      "Zone": "America/Toronto"
+    },
+    "Oakville": {
+      "Latitude": 43.45,
+      "Longitude": -79.69,
+      "Zone": "America/Toronto"
+    },
+    "L6H": {
+      "Latitude": 43.45,
+      "Longitude": -79.69,
+      "Zone": "America/Toronto"
+    },
+    "L6J": {
+      "Latitude": 43.45,
+      "Longitude": -79.69,
+      "Zone": "America/Toronto"
+    },
+    "L6K": {
+      "Latitude": 43.45,
+      "Longitude": -79.69,
+      "Zone": "America/Toronto"
+    },
+    "L6L": {
+      "Latitude": 43.45,
+      "Longitude": -79.69,
+      "Zone": "America/Toronto"
+    },
+    "L6M": {
+      "Latitude": 43.45,
+      "Longitude": -79.69,
+      "Zone": "America/Toronto"
+    },
+    "Burlington": {
+      "Latitude": 43.32,
+      "Longitude": -79.8,
+      "Zone": "America/Toronto"
+    },
+    "L7L": {
+      "Latitude": 43.32,
+      "Longitude": -79.8,
+      "Zone": "America/Toronto"
+    },
+    "L7M": {
+      "Latitude": 43.32,
+      "Longitude": -79.8,
+      "Zone": "America/Toronto"
+    },
+    "L7N": {
+      "Latitude": 43.32,
+      "Longitude": -79.8,
+      "Zone": "America/Toronto"
+    },
+    "L7P": {
+      "Latitude": 43.32,
+      "Longitude": -79.8,
+      "Zone": "America/Toronto"
+    },
+    "L7R": {
+      "Latitude": 43.32,
+      "Longitude": -79.8,
+      "Zone": "America/Toronto"
+    },
+    "L7S": {
+      "Latitude": 43.32,
+      "Longitude": -79.8,
+      "Zone": "America/Toronto"
+    },
+    "L7T": {
+      "Latitude": 43.32,
+      "Longitude": -79.8,
+      "Zone": "America/Toronto"
+    },
+    "Hamilton": {
+      "Latitude": 43.26,
+      "Longitude": -79.87,
+      "Zone": "America/Toronto"
+    },
+    "L8": {
+      "Latitude": 43.26,
+      "Longitude": -79.87,
+      "Zone": "America/Toronto"
+    },
+    "Brampton": {
+      "Latitude": 43.73,
+      "Longitude": -79.76,
+      "Zone": "America/Toronto"
+    },
+    "L6Y": {
+      "Latitude": 43.73,
+      "Longitude": -79.76,
+      "Zone": "America/Toronto"
+    },
+    "L6V": {
+      "Latitude": 43.73,
+      "Longitude": -79.76,
+      "Zone": "America/Toronto"
+    },
+    "L6S": {
+      "Latitude": 43.73,
+      "Longitude": -79.76,
+      "Zone": "America/Toronto"
+    },
+    "L6R": {
+      "Latitude": 43.73,
+      "Longitude": -79.76,
+      "Zone": "America/Toronto"
+    },
+    "Markham": {
+      "Latitude": 43.86,
+      "Longitude": -79.34,
+      "Zone": "America/Toronto"
+    },
+    "L3R": {
+      "Latitude": 43.86,
+      "Longitude": -79.34,
+      "Zone": "America/Toronto"
+    },
+    "Vaughan": {
+      "Latitude": 43.84,
+      "Longitude": -79.51,
+      "Zone": "America/Toronto"
+    },
+    "L4K": {
+      "Latitude": 43.84,
+      "Longitude": -79.51,
+      "Zone": "America/Toronto"
+    },
+    "Ottawa": {
+      "Latitude": 45.42,
+      "Longitude": -75.7,
+      "Zone": "America/Toronto"
+    },
+    "K1": {
+      "Latitude": 45.42,
+      "Longitude": -75.7,
+      "Zone": "America/Toronto"
+    },
+    "Montreal": {
+      "Latitude": 45.5,
+      "Longitude": -73.57,
+      "Zone": "America/Toronto"
+    },
+    "Montréal": {
+      "Latitude": 45.5,
+      "Longitude": -73.57,
+      "Zone": "America/Toronto"
+    },
+    "H": {
+      "Latitude": 45.5,
+      "Longitude": -73.57,
+      "Zone": "America/Toronto"
+    },
+    "Vancouver": {
+      "Latitude": 49.28,
+      "Longitude": -123.12,
+      "Zone": "America/Vancouver"
+    },
+    "V5": {
+      "Latitude": 49.28,
+      "Longitude": -123.12,
+      "Zone": "America/Vancouver"
+    },
+    "V6": {
+      "Latitude": 49.28,
+      "Longitude": -123.12,
+      "Zone": "America/Vancouver"
+    },
+    "Calgary": {
+      "Latitude": 51.05,
+      "Longitude": -114.07,
+      "Zone": "America/Edmonton"
+    },
+    "T2": {
+      "Latitude": 51.05,
+      "Longitude": -114.07,
+      "Zone": "America/Edmonton"
+    },
+    "T3": {
+      "Latitude": 51.05,
+      "Longitude": -114.07,
+      "Zone": "America/Edmonton"
+    }
+  }
+}

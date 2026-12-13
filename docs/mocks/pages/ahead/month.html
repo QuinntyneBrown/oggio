@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahead · month — Oggio mocks</title>
+<meta name="mock:kind" content="page">
+<meta name="mock:screen" content="ahead">
+<meta name="mock:state" content="month">
+<meta name="mock:requirements" content="L2-011 L2-040 L2-041 L2-042 L2-043 L2-050 L2-053 L2-075 L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089">
+<meta name="description" content="Thirty days on a Monday-first grid with a dot per day, a key, and details for the chosen day.">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/ui.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="app__side">
+    <div class="app__brand"><a class="wordmark wordmark--lg" href="../../pages/today/default.html" aria-label="Oggio, Today"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></a></div>
+    <nav class="side-nav" aria-label="Primary">
+      <a href="../../pages/today/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Today</a>
+      <a href="../../pages/ahead/default.html" aria-current="page"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M7 14h4M13 18H7"/></svg>Ahead</a>
+      <a href="../../pages/plans/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>Plans</a>
+      <a href="../../pages/household/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Household</a>
+    </nav>
+    <p class="app__household">Maya’s household · Ottawa</p>
+  </aside>
+  <div class="app__body">
+    <header class="app__top"><a class="wordmark" href="../../pages/today/default.html" aria-label="Oggio, Today"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></a></header>
+    <main id="main" class="app__main">
+      <div class="page">
+        <h1 class="page-title">Coming up</h1>
+        <div class="range-bar">
+        <nav class="seg" aria-label="Range"><a class="seg__item" href="../../pages/ahead/default.html">Next 7 days</a><a class="seg__item" href="../../pages/ahead/month.html" aria-current="page">Next 30 days</a></nav>
+        <button class="btn btn--ghost btn--sm" type="button" data-mock-href="../../dialogs/how-sure/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>How sure?</button>
+      </div>
+        <p class="month-intro">An early look. Most of these will change as organisers publish and confirm.</p>
+        <div class="month-layout">
+          <div>
+            <div class="cal" role="group" aria-label="13 June to 12 July"><span class="cal__dow" aria-hidden="true">M</span><span class="cal__dow" aria-hidden="true">T</span><span class="cal__dow" aria-hidden="true">W</span><span class="cal__dow" aria-hidden="true">T</span><span class="cal__dow" aria-hidden="true">F</span><span class="cal__dow" aria-hidden="true">S</span><span class="cal__dow" aria-hidden="true">S</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><button class="cal__day" type="button" aria-pressed="false" aria-label="Saturday 13 June: Verified">13<span class="cal__dot cal__dot--verified" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Sunday 14 June: Likely">14<span class="cal__dot cal__dot--likely" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Monday 15 June: No picks">15<span class="cal__dot" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Tuesday 16 June: Likely">16<span class="cal__dot cal__dot--likely" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Wednesday 17 June: Likely">17<span class="cal__dot cal__dot--likely" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Thursday 18 June: No picks">18<span class="cal__dot" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="true" aria-label="Friday 19 June: Early look">19<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Saturday 20 June: Early look">20<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Sunday 21 June: Early look">21<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Monday 22 June: No picks">22<span class="cal__dot" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Tuesday 23 June: Early look">23<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Wednesday 24 June: Early look">24<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Thursday 25 June: No picks">25<span class="cal__dot" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Friday 26 June: Early look">26<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Saturday 27 June: Early look">27<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Sunday 28 June: No picks">28<span class="cal__dot" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Monday 29 June: Early look">29<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Tuesday 30 June: Early look">30<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Wednesday 1 July: No picks">1<span class="cal__dot" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Thursday 2 July: Early look">2<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Friday 3 July: Early look">3<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Saturday 4 July: No picks">4<span class="cal__dot" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Sunday 5 July: Early look">5<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Monday 6 July: Early look">6<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Tuesday 7 July: No picks">7<span class="cal__dot" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Wednesday 8 July: Early look">8<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Thursday 9 July: Early look">9<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Friday 10 July: No picks">10<span class="cal__dot" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Saturday 11 July: Early look">11<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button><button class="cal__day" type="button" aria-pressed="false" aria-label="Sunday 12 July: Early look">12<span class="cal__dot cal__dot--early" aria-hidden="true"></span></button></div>
+            <div class="legend"><span><span class="cal__dot cal__dot--verified" aria-hidden="true"></span>Verified</span><span><span class="cal__dot cal__dot--likely" aria-hidden="true"></span>Likely</span><span><span class="cal__dot cal__dot--early" aria-hidden="true"></span>Early look</span></div>
+          </div>
+          <section class="day-panel" aria-live="polite" aria-labelledby="day-panel-date">
+            <h2 class="day-panel__date" id="day-panel-date">Friday 19 June</h2>
+            <p class="day-panel__pick">Family movie night, Main branch</p>
+            <span class="confidence confidence--early"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Early look</span>
+          </section>
+        </div>
+        <p class="mock-note" style="position: static; margin-top: var(--space-6); max-width: none;">A day with no pick shows “Nothing yet — we’ll keep looking.” in the panel.</p>
+      </div>
+    </main>
+  </div>
+  <nav class="bottom-nav" aria-label="Primary"><ul><li><a href="../../pages/today/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Today</a></li><li><a href="../../pages/ahead/default.html" aria-current="page"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M7 14h4M13 18H7"/></svg>Ahead</a></li><li><a href="../../pages/plans/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>Plans</a></li><li><a href="../../pages/household/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Household</a></li></ul></nav>
+</div>
+
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
+  <span class="mock-bar__screen">Ahead</span>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="month.html" aria-current="page">month</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li><li><a href="empty.html">empty</a></li></ul>
+  <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>

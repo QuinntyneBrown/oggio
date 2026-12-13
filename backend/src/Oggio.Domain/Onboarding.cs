@@ -1,0 +1,87 @@
+namespace Oggio.Domain;
+
+public static class Onboarding
+{
+    public static Journey View(Household family, Catalog data)
+    {
+        var steps = new List<Step>();
+        foreach (var step in Path(family, data))
+        {
+            var values = family.Answers.GetValueOrDefault(step.Key);
+            steps.Add(step with { Values = values });
+            if (values is null || step.Key == family.ResumeKey) return new(step.Key, steps);
+        }
+        return new(null, steps);
+    }
+
+    private static IEnumerable<Step> Path(Household family, Catalog data)
+    {
+        yield return new("name", "What’s your first name?", 6);
+        yield return new("partner", "Are you with a partner?", 15, "choice", ["On my own", "With a partner"]);
+        if (family.Answer("partner") == "With a partner")
+        {
+            foreach (var step in Person(family, "partner", "your partner", 20, data)) yield return step;
+        }
+        yield return new("kids", "Do you have kids?", 36, "choice", ["Yes", "No"]);
+        if (family.Answer("kids") == "Yes")
+        {
+            for (var i = 1; ; i++)
+            {
+                var id = $"child{i}";
+                var percent = 65 - 27 / i;
+                foreach (var step in Person(family, id, i == 1 ? "your child" : "your next child", percent, data)) yield return step;
+                yield return new(id + "-more", "Add another child?", percent + 6, "choice", ["Yes", "No"]);
+                if (family.Answer(id + "-more") != "Yes") break;
+            }
+        }
+        yield return new("faith", "Do you follow a faith?", 72, "text", Optional: true);
+        yield return new("location", "Where do you live?", 78, "location");
+        yield return new("cars", "How many cars do you have?", 84, "choice", ["None", "One", "Two or more"]);
+        if (family.Answer("cars") != "None") yield return new("drive", "How far would you drive on Saturday?", 90, "choice", ["15 minutes", "30 minutes", "60 minutes", "90+ minutes"]);
+        yield return new("commitments", "Any regular commitments?", 96, "plans", Optional: true);
+    }
+
+    private static IEnumerable<Step> Person(Household family, string id, string who, int percent, Catalog data)
+    {
+        yield return new(id + "-name", $"What’s {who}’s first name?", percent);
+        var name = family.Answer(id + "-name");
+        yield return new(id + "-age", $"How old is {name}?", percent + 2, "age");
+        yield return new(id + "-interests", $"What does {name} love?", percent + 4, "interests", data.Interests);
+    }
+
+    public static Household Save(Household family, string key, string[] values, Catalog data)
+    {
+        var step = View(family, data).Steps.Find(s => s.Key == key) ?? throw new ArgumentException("Return to your current question.");
+        values = values.Select(v => v.Trim()).Where(v => v.Length > 0).ToArray();
+        if (step.Kind == "location")
+        {
+            var home = Place.Resolve(values, data);
+            family = family with { Home = home };
+            values = home.Coordinates();
+        }
+        if (key == "drive" && values is ["15" or "30" or "60" or "90+"]) values = [values[0] + " minutes"];
+        var valid = step.Kind switch
+        {
+            "name" => values is [{ Length: <= 40 } name] && name.Any(char.IsLetter) && !name.Any(char.IsWhiteSpace),
+            "age" => values.Length == 1 && int.TryParse(values[0], out var age) && (key == "partner-age" ? age is >= 18 and <= 120 : age is >= 0 and <= 17),
+            "choice" => values.Length == 1 && step.Options!.Contains(values[0]),
+            "interests" => values.Length > 0 && values.All(data.Interests.Contains),
+            "text" => values.Length <= 1,
+            "plans" => values.Length == 0,
+            "location" => true,
+            _ => false
+        };
+        if (!valid) throw new ArgumentException(step.Kind switch
+        {
+            "name" => "Enter just a first name.",
+            "age" => key == "partner-age" ? "Enter an age from 18 to 120." : "Enter an age from 0 to 17.",
+            _ => "Choose an option."
+        });
+        var answers = new Dictionary<string, string[]>(family.Answers) { [key] = values };
+        var changed = family with { Answers = answers };
+        var path = Path(changed, data).Select(s => s.Key).ToArray();
+        var allowed = path.ToHashSet();
+        foreach (var obsolete in answers.Keys.Except(allowed).ToArray()) answers.Remove(obsolete);
+        return changed with { ResumeKey = path.SkipWhile(k => k != key).Skip(1).FirstOrDefault() };
+    }
+}
