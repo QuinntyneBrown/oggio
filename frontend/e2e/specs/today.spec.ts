@@ -1,7 +1,8 @@
 // Acceptance Test
-// Traces to: L2-032, L2-033, L2-034, L2-035, L2-036, L2-039
+// Traces to: L2-032, L2-033, L2-034, L2-035, L2-036, L2-039, L2-085, L2-087
 import { day } from '../fixtures/day';
 import { test } from '../fixtures/app';
+import { openToday } from '../fixtures/today';
 import { expect } from '@playwright/test';
 test.use({ complete: true, colorScheme: 'dark', viewport: { width: 1060, height: 800 } });
 test('sees the verified pick with a source and personal reason', async ({ home }) => {
@@ -74,4 +75,26 @@ test('shows four later dates only from tablet widths and opens Ahead', async ({ 
   await expect(preview.locator('time')).toHaveText(['Sun 12', 'Mon 13', 'Tue 14', 'Wed 15']);
   await home.link('Whole week →').click();
   await expect(page).toHaveURL('/ahead');
+});
+
+test('keeps keyboard focus above the fixed tabs and welcome message', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await openToday(page, 'success');
+  await page.getByRole('link', { name: 'Oggio' }).focus();
+  const dismiss = page.getByRole('button', { name: 'Dismiss' });
+  for (let i = 0; i < 16; i++) {
+    await page.keyboard.press('Tab');
+    const focused = page.locator(':focus-visible');
+    await expect(focused).toHaveCSS('outline-width', '2px');
+    const visible = await focused.evaluate((target) =>
+      [...target.getClientRects()].every(({ left, top, width, height }) =>
+        target.contains(document.elementFromPoint(left + width / 2, top + height / 2)),
+      ),
+    );
+    expect(visible, 'No part of the focused link should be behind a fixed element').toBe(true);
+    if (await dismiss.evaluate((button) => button === document.activeElement)) break;
+  }
+  await expect(dismiss).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dismiss).not.toBeVisible();
 });

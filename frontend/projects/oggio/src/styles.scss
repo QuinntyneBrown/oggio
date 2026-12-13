@@ -1,1 +1,22 @@
 @use '../../components/src/tokens';
+
+// Keep keyboard targets above the fixed tabs and any open Today notice.
+html:has(og-today) {
+  --focus-clearance: 5rem;
+  scroll-padding-bottom: calc(var(--focus-clearance) + env(safe-area-inset-bottom));
+  @media (min-width: 48rem) {
+    --focus-clearance: 1rem;
+  }
+}
+html:has(og-today-notice) {
+  --focus-clearance: 18rem;
+  @media (min-width: 36rem) {
+    --focus-clearance: 12rem;
+  }
+  @media (min-width: 48rem) {
+    --focus-clearance: 9rem;
+  }
+}
+og-today:has(og-today-notice):has(:focus-visible) {
+  padding-bottom: calc(var(--focus-clearance) + env(safe-area-inset-bottom));
+}
