@@ -8,6 +8,6 @@ public class FamilyHost : WebApplicationFactory<Program>
 {
     public FakeHouseholds Store { get; } = new();
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseEnvironment("Testing").ConfigureServices(services => services.AddSingleton<IHouseholds>(Store));
+        builder.UseWebRoot(Path.Combine(AppContext.BaseDirectory, "public")).UseEnvironment("Testing").ConfigureServices(services => services.AddSingleton<IHouseholds>(Store));
     public HttpClient Browser() => CreateClient(new() { BaseAddress = new Uri("https://localhost") });
 }

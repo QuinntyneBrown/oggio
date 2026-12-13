@@ -10,3 +10,4 @@
 - Walkers get a 20-minute radius and 90+ means up to two hours. Travel estimates allow for indirect roads. Today requires a matching recheck on the household’s local day. Development samples are marked.
 - The forecast starts today. Fresh checks qualify the next three days as likely, extending through day seven when two sources agree. The strongest pick supplies the day label.
 - Store one snapshot per public feed. Check it again before showing anything today. Only enable sources with reviewed terms and a known venue.
+- Use one image and one origin on Container Apps Consumption, with separate web and job identities. Azure SQL free tier is for a pilot. Pause at the cap and run migrations out of band.

@@ -1,3 +1,4 @@
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Oggio.Application.Outings;
 using Oggio.Application;
 using Oggio.Infrastructure;
@@ -7,6 +8,14 @@ using Mediator;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+{
+    builder.Services.AddOpenTelemetry().UseAzureMonitor(options =>
+    {
+        options.DisableOfflineStorage = true;
+        options.EnableLiveMetrics = false;
+    });
+}
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
@@ -35,6 +44,9 @@ app.Use(async (context, next) =>
     catch (UnauthorizedAccessException) { await Results.Problem(statusCode: 401).ExecuteAsync(context); }
     catch (DbUpdateConcurrencyException) { await Results.Problem(statusCode: 409).ExecuteAsync(context); }
 });
+app.UseStaticFiles();
+app.MapFallback("/api/{**path}", () => TypedResults.Problem(statusCode: 404));
+app.MapFallbackToFile("index.html");
 app.MapHealthChecks("/health");
 app.MapHouseholds();
 app.MapPlans();

@@ -1,0 +1,17 @@
+**
+!global.json
+!backend/
+!backend/**
+!frontend/
+!frontend/**
+**/node_modules
+**/.angular
+**/bin
+**/obj
+**/dist
+**/TestResults
+**/test-results
+**/coverage
+**/*.db*
+**/.env*
+**/*.user

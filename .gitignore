@@ -1,3 +1,4 @@
+.dotnet/
 .agents/
 .claude/
 **/bin/
@@ -11,3 +12,4 @@
 .DS_Store
 .env
 *.user
+schema.sql

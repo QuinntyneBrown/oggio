@@ -10,12 +10,13 @@ namespace Oggio.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            var sql = migrationBuilder.ActiveProvider == "Microsoft.EntityFrameworkCore.SqlServer";
             migrationBuilder.CreateTable(
                 name: "Feeds",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "TEXT", maxLength: 450, nullable: false),
-                    Data = table.Column<string>(type: "TEXT", nullable: false)
+                    Id = table.Column<string>(type: sql ? "nvarchar(450)" : "TEXT", maxLength: 450, nullable: false),
+                    Data = table.Column<string>(type: sql ? "nvarchar(max)" : "TEXT", nullable: false)
                 },
                 constraints: table =>
                 {

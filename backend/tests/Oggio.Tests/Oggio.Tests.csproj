@@ -9,4 +9,5 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup><EmbeddedResource Include="Fixtures/*" /></ItemGroup>
+<ItemGroup><None Update="public/index.html" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>
