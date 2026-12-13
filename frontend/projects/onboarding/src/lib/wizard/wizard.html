@@ -1,6 +1,6 @@
 @if (step(); as current) {
   <og-step-layout
-    [question]="current.question"
+    [question]="current.kind === 'travel' ? 'How far would you go?' : current.question"
     [percent]="current.percent"
     [back]="index() > 0"
     (previous)="back()"
@@ -9,7 +9,35 @@
       <og-landscape art />
     }
     <form class="wizard" (submit)="save($event)">
-      @if (current.options) {
+      @if (current.kind === 'travel') {
+        <div class="wizard__travel">
+          <div class="wizard__limit">
+            <label for="travel">{{ current.question }}</label>
+            <output for="travel" aria-hidden="true">{{ data().text }} min</output>
+          </div>
+          <input
+            #travel
+            id="travel"
+            type="range"
+            min="5"
+            max="60"
+            step="5"
+            [value]="data().text"
+            [disabled]="busy()"
+            [attr.aria-valuetext]="data().text + ' minutes'"
+            aria-describedby="travel-help"
+            (input)="select(travel.value)"
+          />
+          <div class="wizard__ends"><span>Round the corner</span><span>An hour</span></div>
+        </div>
+        <p id="travel-help">
+          @if (walking()) {
+            We'll stick to places you can walk to within {{ data().text }} minutes.
+          } @else {
+            About {{ driveKm() }} km each way. We also leave time to get back for your regular plans.
+          }
+        </p>
+      } @else if (current.options) {
         <div class="wizard__chips">
           @for (item of current.options; track item) {
             <og-chip [selected]="data().values.includes(item)" (toggled)="select(item)">{{

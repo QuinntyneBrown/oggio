@@ -52,4 +52,15 @@ public class RankingTests
         var result = Assert.Single(Ranking.ForDay(noCar, Today, Now, [new(Swim, 15), new(Swim, 25)]));
         Assert.Equal("walk", result.Travel);
     }
+
+    [Theory]
+    [InlineData("None", "walk")]
+    [InlineData("One", "drive")]
+    public void AppliesSelectedTravelLimitToBothModes(string cars, string mode)
+    {
+        var family = Family with { Answers = new() { ["cars"] = [cars], ["travel"] = ["60"] } };
+        var result = Assert.Single(Ranking.ForDay(family, Today, Now, [new(Swim, 60), new(Swim, 61)]));
+        Assert.Equal(mode, result.Travel);
+        Assert.Equal(60, result.Minutes);
+    }
 }

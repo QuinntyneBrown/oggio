@@ -9,4 +9,20 @@ public record Household(Dictionary<string, string[]> Answers, Place? Home = null
         : throw new ArgumentException("Finish setup first.");
 
     public string? Answer(string key) => Answers.GetValueOrDefault(key)?.FirstOrDefault();
+
+    public int TravelLimit()
+    {
+        if (int.TryParse(Answer("travel"), out var minutes)) return minutes;
+
+        // Existing households used a fixed walk or a named driving band.
+        if (Answer("cars") == "None") return 20;
+        return Answer("drive") switch
+        {
+            "15 minutes" => 15,
+            "30 minutes" => 30,
+            "60 minutes" => 60,
+            "90+ minutes" => 120,
+            _ => 0
+        };
+    }
 }

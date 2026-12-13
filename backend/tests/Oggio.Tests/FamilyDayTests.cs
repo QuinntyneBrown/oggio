@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-006, L2-011, L2-023, L2-044
+// Description: Save a travel limit and replan a completed household's day.
 using Oggio.Domain;
 using System.Net;
 using System.Net.Http.Json;
@@ -23,12 +26,21 @@ public class FamilyDayTests
             ["faith"] = [],
             ["location"] = ["Toronto"],
             ["cars"] = ["One"],
-            ["drive"] = ["30 minutes"],
+            ["travel"] = ["30"],
             ["commitments"] = []
         };
         foreach (var (key, values) in answers)
         {
             Assert.Equal(key, state!.Next);
+            if (key == "travel")
+            {
+                foreach (var invalid in new[] { "0", "3", "17", "65", "30 minutes" })
+                {
+                    var rejected = await browser.PutAsJsonAsync("/api/steps/travel", new[] { invalid });
+                    Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+                    Assert.Contains("Choose an option.", await rejected.Content.ReadAsStringAsync());
+                }
+            }
             if (key == "commitments") Assert.Equal(HttpStatusCode.BadRequest, (await browser.GetAsync("/api/today")).StatusCode);
             var save = await browser.PutAsJsonAsync("/api/steps/" + key, values);
             state = await save.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<Journey>();

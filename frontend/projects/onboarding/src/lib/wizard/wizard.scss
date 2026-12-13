@@ -3,6 +3,33 @@
   gap: var(--s4);
   margin: auto;
   max-width: var(--column);
+  &__travel {
+    display: grid;
+    gap: var(--s2);
+    output {
+      font: var(--title);
+      color: var(--action);
+      white-space: nowrap;
+    }
+    input {
+      display: block;
+      margin: 0;
+      padding: 0;
+      accent-color: var(--action);
+      cursor: pointer;
+    }
+  }
+  &__limit,
+  &__ends {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s2);
+  }
+  &__ends {
+    font-size: var(--small);
+    color: var(--muted);
+  }
   &__chips {
     display: flex;
     gap: var(--s2);

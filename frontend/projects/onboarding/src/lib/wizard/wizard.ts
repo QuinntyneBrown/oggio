@@ -27,11 +27,19 @@ export class Wizard {
     const step = this.step();
     const draft = sessionStorage.getItem('draft.' + step?.key);
     const values: string[] = draft ? JSON.parse(draft) : (step?.values ?? []);
+    const fallback = step?.kind === 'travel' ? '25' : '';
     return {
-      text: step?.kind === 'location' && values.length === 3 ? '' : (values[0] ?? ''),
+      text: step?.kind === 'location' && values.length === 3 ? '' : (values[0] ?? fallback),
       values,
     };
   });
+  protected readonly walking = computed(
+    () => this.steps().find((step) => step.key === 'cars')?.values?.[0] === 'None',
+  );
+  // Invert StraightLine.Minutes before rounding the distance for display.
+  protected readonly driveKm = computed(() =>
+    Math.round(((Number(this.data().text) - 4) * 35) / (60 * 1.25)),
+  );
   protected readonly fields = form(this.data);
   constructor() {
     afterRenderEffect(() => {

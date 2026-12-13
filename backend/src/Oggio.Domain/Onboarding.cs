@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace Oggio.Domain;
 
 public static class Onboarding
@@ -8,6 +9,12 @@ public static class Onboarding
         foreach (var step in Path(family, data))
         {
             var values = family.Answers.GetValueOrDefault(step.Key);
+            // Keep old journeys complete and offer the nearest slider value on edit.
+            if (step.Key == "travel" && values is null && family.ResumeKey != "travel")
+            {
+                var legacyLimit = family.TravelLimit();
+                if (legacyLimit > 0) values = [Math.Min(60, legacyLimit).ToString(CultureInfo.InvariantCulture)];
+            }
             steps.Add(step with { Values = values });
             if (values is null || step.Key == family.ResumeKey) return new(step.Key, steps);
         }
@@ -37,7 +44,7 @@ public static class Onboarding
         yield return new("faith", "Do you follow a faith?", 72, "text", Optional: true);
         yield return new("location", "Where do you live?", 78, "location");
         yield return new("cars", "How many cars do you have?", 84, "choice", ["None", "One", "Two or more"]);
-        if (family.Answer("cars") != "None") yield return new("drive", "How far would you drive on Saturday?", 90, "choice", ["15 minutes", "30 minutes", "60 minutes", "90+ minutes"]);
+        yield return new("travel", family.Answer("cars") == "None" ? "Furthest you'll travel" : "Furthest you'll drive", 90, "travel");
         yield return new("commitments", "Any regular commitments?", 96, "plans", Optional: true);
     }
 
@@ -59,12 +66,13 @@ public static class Onboarding
             family = family with { Home = home };
             values = home.Coordinates();
         }
-        if (key == "drive" && values is ["15" or "30" or "60" or "90+"]) values = [values[0] + " minutes"];
         var valid = step.Kind switch
         {
             "name" => values is [{ Length: <= 40 } name] && name.Any(char.IsLetter) && !name.Any(char.IsWhiteSpace),
             "age" => values.Length == 1 && int.TryParse(values[0], out var age) && (key == "partner-age" ? age is >= 18 and <= 120 : age is >= 0 and <= 17),
             "choice" => values.Length == 1 && step.Options!.Contains(values[0]),
+            "travel" => values is [var value] && int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var minutes) &&
+                        minutes is >= 5 and <= 60 && minutes % 5 == 0,
             "interests" => values.Length > 0 && values.All(data.Interests.Contains),
             "text" => values.Length <= 1,
             "plans" => values.Length == 0,
@@ -81,6 +89,7 @@ public static class Onboarding
         var changed = family with { Answers = answers };
         var path = Path(changed, data).Select(s => s.Key).ToArray();
         var allowed = path.ToHashSet();
+        if (!answers.ContainsKey("travel")) allowed.Add("drive");
         foreach (var obsolete in answers.Keys.Except(allowed).ToArray()) answers.Remove(obsolete);
         return changed with { ResumeKey = path.SkipWhile(k => k != key).Skip(1).FirstOrDefault() };
     }
