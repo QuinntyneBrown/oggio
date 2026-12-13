@@ -1,11 +1,13 @@
 :host {
   display: block;
+  container-type: inline-size;
   max-width: calc(72rem + 2 * var(--margin));
   margin-inline: auto;
   padding: 1.25rem var(--margin) calc(7.25rem + env(safe-area-inset-bottom));
 }
 header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
   align-items: center;
@@ -50,9 +52,11 @@ h1 {
   gap: 2.5rem;
   margin-top: 1.5rem;
   @media (min-width: 62rem) {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 3rem;
+    @container (min-width: 41rem) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 3rem;
+    }
   }
 }
 .side-col {
@@ -123,6 +127,13 @@ h2 {
   .icon {
     width: 1.25rem;
     height: 1.25rem;
+  }
+  @container (width < 17.5rem) {
+    flex-direction: column;
+    align-items: start;
+    .icon {
+      align-self: end;
+    }
   }
 }
 

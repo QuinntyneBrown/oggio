@@ -1,11 +1,12 @@
 :host {
   position: fixed;
+  container-type: inline-size;
   z-index: 3;
   inset: auto 1rem calc(6rem + env(safe-area-inset-bottom));
   @media (min-width: 48rem) {
-    width: 28rem;
+    width: min(28rem, 100% - 2rem);
     right: auto;
-    left: calc(50% + 7rem);
+    left: clamp(50%, 100% - 15rem, 50% + 7rem);
     translate: -50% 0;
     bottom: 2rem;
   }
@@ -50,6 +51,28 @@ p {
   }
   &:focus-visible {
     outline-color: var(--on-action);
+  }
+}
+@container (width < 18rem) {
+  .notice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.375rem;
+    padding: 4cqi;
+    max-height: calc(100dvh - 7rem - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    > svg {
+      display: none;
+    }
+  }
+  p {
+    grid-column: 1 / -1;
+  }
+  .action {
+    padding-inline: 0;
+  }
+  .close {
+    grid-column: 2;
   }
 }
 .action {

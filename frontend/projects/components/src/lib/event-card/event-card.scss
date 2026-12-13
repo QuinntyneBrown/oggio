@@ -63,6 +63,9 @@ h2 {
 .mini {
   display: flex;
   gap: 1rem;
+  @container (width < 17.5rem) {
+    flex-direction: column;
+  }
   h3 {
     margin: 0;
     font: 600 1.125rem/1.25 var(--brand);

@@ -114,6 +114,19 @@ test('retries in place and keeps the daily pick when the preview fails', async (
   expect(navigations).toEqual([]);
 });
 
+test('reflows the cards and notice when text is enlarged to 200%', async ({ page }) => {
+  await openToday(page, 'success');
+  await page.addStyleTag({ content: ':root { font-size: 200% }' });
+  const dismiss = page.getByRole('button', { name: 'Dismiss' });
+  for (const width of [320, 768, 992, 1280]) {
+    await page.setViewportSize({ width, height: 780 });
+    await expect(dismiss).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await dismiss.click();
+  await expect(page.getByRole('region', { name: 'Also good today' })).toBeVisible();
+});
+
 test('fits a local image and restores the illustration if it cannot be decoded', async ({
   page,
   home,
