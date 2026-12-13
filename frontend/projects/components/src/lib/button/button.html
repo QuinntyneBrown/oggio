@@ -1,0 +1,8 @@
+<button
+  class="button"
+  [disabled]="disabled()"
+  [type]="submit() ? 'submit' : 'button'"
+  (click)="activated.emit()"
+>
+  <ng-content />
+</button>

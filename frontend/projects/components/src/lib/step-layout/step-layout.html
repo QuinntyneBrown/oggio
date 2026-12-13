@@ -1,0 +1,11 @@
+<section class="step-layout">
+  <div class="step-layout__track">
+    @if (back()) {
+      <button type="button" (click)="previous.emit()">← Back</button>
+    }
+    <og-progress [percent]="percent()" />
+  </div>
+  <ng-content select="[art]" />
+  <h1 tabindex="-1">{{ question() }}</h1>
+  <ng-content />
+</section>
