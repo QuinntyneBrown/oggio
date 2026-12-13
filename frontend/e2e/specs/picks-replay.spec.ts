@@ -83,7 +83,7 @@ for (const layout of ['phone', 'desktop']) {
         if (state === 'loading') {
           const region = page.getByRole('region', { name: 'Finding today’s picks' });
           await expect(region).toHaveAttribute('aria-busy', 'true');
-          await expect(region.locator('.art')).toBeVisible();
+          await expect(region.locator('og-skeleton[shape="art"]')).toBeVisible();
         }
         if (state === 'error') {
           await expect(page.getByRole('alert')).toContainText('We couldn’t check today’s plans.');
