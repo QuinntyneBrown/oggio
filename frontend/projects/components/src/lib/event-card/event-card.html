@@ -3,39 +3,9 @@
   ><article class="event-card">
     <div class="event-card__meta">
       <strong>{{ item.when }}</strong>
-      <span>{{
-        item.sample ? 'Sample only' : item.verifiedToday ? 'Verified today' : 'Check source'
-      }}</span>
     </div>
     <h2>{{ item.title }}</h2>
     <p>{{ item.venue }} · {{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
     <p class="event-card__why">{{ item.reason }}</p>
-    <a [href]="item.url" rel="noopener noreferrer" target="_blank"
-      >View source <span aria-hidden="true">↗</span></a
-    >
-    @if (item.url.startsWith('https://booking.biblioottawalibrary.ca/')) {
-      <small
-        >Contains information licensed under the
-        <a
-          href="https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Open Government Licence – City of Ottawa</a
-        >. Branch locations ©
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
-          >OpenStreetMap contributors</a
-        >.</small
-      >
-    } @else if (item.url.startsWith('https://www.toronto.ca/')) {
-      <small
-        >Contains information licensed under the
-        <a
-          href="https://open.toronto.ca/open-data-licence/"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Open Government Licence – Toronto</a
-        >.</small
-      >
-    }
-  </article></og-card
->
+    <og-listing-source [pick]="item" /></article
+></og-card>

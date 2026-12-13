@@ -10,7 +10,9 @@ test('sees the verified pick with a source and personal reason', async ({ home }
   await expect(home.heading('Splash morning')).toBeVisible();
   await expect(home.plan('Verified today')).toBeVisible();
   await expect(home.plan('Mia loves swimming.')).toBeVisible();
-  await expect(home.link('View source')).toHaveAttribute('href', 'https://example.org/pool');
+  await expect(
+    home.link('See the listing for Splash morning (opens in a new tab)'),
+  ).toHaveAttribute('href', 'https://example.org/pool');
   expect(await home.accessibilityIssues()).toEqual([]);
 });
 test.describe('quiet days', () => {

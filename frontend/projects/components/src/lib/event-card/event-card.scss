@@ -2,24 +2,10 @@
   display: grid;
   gap: var(--s2);
   &__meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--s1);
     color: var(--action);
     font-size: var(--small);
-    span {
-      border-radius: var(--pill);
-      background: var(--soft);
-      padding: var(--s1) var(--s2);
-    }
   }
   &__why {
-    font-weight: 800;
-  }
-  a {
-    justify-self: start;
-    color: var(--action);
+    font-weight: 600;
   }
 }
