@@ -1,0 +1,12 @@
+phone:today.error	Try again	Recover the failed request and keep the family’s progress
+wide:setup-name.error	A dropped connection	What can the browser keep while the family is offline?
+phone:setup-name.error	Correct or retry	Maya’s name is still editable after a failed save
+phone:today.loading	While the daily check runs	Placeholders hold space for the outing cards
+component:alert	Put the problem beside the form	Keep feedback available until the visitor can act
+component:error-page	A clear way back	The page explains what failed and how to recover
+flow:submit-an-answer	One request at a time	Keep the draft until the service accepts the answer
+flow:retry-startup	Recover outside the guard	The independent page can open without a household check
+phone:setup-home.invalid	A rejected answer	Announce the service’s explanation and preserve the input
+dark:today.empty	A successful check with no picks	The quiet day shows a real count of listings
+tablet:setup-name.submitting	Try a rapid double tap	One request should produce one transition
+flow:retry-a-failed-check	Back to the family’s day	Reload the daily resource while the page stays open

@@ -1,0 +1,12 @@
+phone:setup-plans	Regular plans	Keep time for lessons and leave the rest of the week open
+tablet:today.default	Saturday after ballet	Ada’s class ends at ten · Storytime begins at eleven
+phone:setup-plans.empty	An open week is welcome	Add a first plan or finish with an empty schedule
+wide:setup-plans.default	Three plans, one week	Tuesday swimming · Saturday ballet · Sunday Mass
+focus:setup-plans/.onboard__footer	The last setup question	The footer keeps Finish separate from Add a plan
+component:plan-row	Each row has a name	Identify a lesson by weekday, time and participant
+tablet:plan-editor.edit	One lesson at a time	Each confirmed entry belongs to the household
+flow:complete-the-final-step	What Finish saves	An empty answer completes setup and preserves every plan
+dark:setup-plans.submitting	One request in flight	Resolve pending edits before the final save
+phone:setup-plans.error	A safe retry	Keep saved plans and the unfinished draft
+phone:today-toast.success	A welcome, just once	An empty schedule also leads straight to Today
+wide:today.default	Room for the day out	The first picks respect the family’s weekly schedule

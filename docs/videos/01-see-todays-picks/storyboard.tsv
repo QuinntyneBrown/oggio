@@ -1,0 +1,12 @@
+phone:today	See today's picks	From a public calendar to Maya’s Saturday morning
+tablet:today	An hour after ballet	Animal tales at eleven · Six minutes from home
+phone:today	Read the day at a glance	Local date · Pick count · Time, travel and price
+focus:today/.pick-mini	Also good today	Keep the source and reason within reach
+component:pick-card	The lead card	16∶10 on phones · 16∶8 on larger screens
+component:pick-summary	A compact alternative	Title and venue first, then a reason to go
+flow:compare-two-observations	What counts as verified?	A second check confirms the listing’s details
+flow:check-eligibility	Who can make it?	Check the whole trip before scoring a match
+wide:plans	The return trip matters	Include travel and time reserved around each plan
+phone:today.error	A failed check	Retry in place · Keep an empty day distinct
+flow:apply-preference-weights	Rank the survivors	35 points to qualify · Two picks at most
+dark:today.one	One good thing today	Every pick needs a fresh check and a source

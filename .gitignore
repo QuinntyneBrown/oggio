@@ -20,3 +20,9 @@ docs/mocks/.cache/
 # Design system harvest and screenshots
 docs/design-system/.cache/
 __pycache__/
+
+# Reproducible journey video renders and licensed inputs
+tools/videos/node_modules/
+docs/videos/.cache/
+docs/videos/*/*.mp4
+docs/videos/*/*.mp3

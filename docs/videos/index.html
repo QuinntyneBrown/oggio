@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journey films · Oggio</title>
+<link rel="stylesheet" href="../design-system/tokens/tokens.css">
+<style>
+@font-face{font-family:Fredoka;font-weight:300 700;src:url("assets/fredoka.woff2")}
+@font-face{font-family:"DM Sans";font-weight:100 1000;src:url("assets/dm-sans.woff2")}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg-canvas);color:var(--color-fg-default);font:var(--text-body)}
+main,header,footer{width:min(1200px,92%);margin:auto}
+h1,h2,p{margin:0}
+h1,h2,.logo,.placeholder{font-family:var(--font-family-brand);font-weight:600;line-height:1.1}
+h1{font-size:clamp(2.5rem,5.5vw,4.6rem);letter-spacing:-.025em}
+h2{font-size:1.55rem;text-wrap:balance}
+header,footer,.meta,.toolbar,.bar,nav,.links{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+header{padding:1rem 0;border-bottom:1px solid var(--color-border-default)}
+.logo{display:flex;align-items:baseline;font-size:2.15rem;letter-spacing:var(--letter-spacing-brand)}
+.logo svg{width:.555em;height:.555em;margin-left:.02em}
+a{color:inherit;text-underline-offset:.22em}
+nav,.links{justify-content:flex-start;gap:0 1.25rem}
+nav a,.links a,button{display:inline-flex;align-items:center;min-height:44px;font-weight:650;font-size:.95rem}
+a:hover{color:var(--color-fg-accent)}
+:focus-visible{outline:3px solid var(--color-focus-ring);outline-offset:3px}
+.heading{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1.3rem;
+  margin:clamp(2rem,4vw,3.5rem) 0 1.75rem}
+.intro{flex:1 1 33rem}
+.intro p{max-width:66ch;margin-top:.65rem;line-height:1.45;font-size:1.04rem}
+.eyebrow,.meta{font-weight:700;color:var(--color-fg-accent);font-size:.88rem;font-variant-numeric:tabular-nums}
+.eyebrow{margin-bottom:.65rem;text-transform:uppercase;letter-spacing:.1em}
+.toolbar{flex:1 1 19rem;max-width:23rem;flex-direction:column;align-items:flex-start;gap:.4rem}
+input{width:min(100%,24rem);min-height:48px;border:1px solid var(--color-border-strong);background:var(--color-bg-surface);
+  padding:.65rem 1.2rem;font:inherit;color:inherit;border-radius:var(--radius-full)}
+input::placeholder,.meta span+span,.summary,footer,output,.bar p{color:var(--color-fg-muted)}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1.5rem}
+article{min-width:0;max-width:31rem;display:flex;flex-direction:column;background:var(--color-bg-surface);
+  border-radius:var(--radius-xl);border:1px solid var(--color-border-default)}
+article[hidden]{display:none}
+.cover{position:relative;display:grid;place-items:center;aspect-ratio:16 / 9;border-radius:var(--radius-xl) var(--radius-xl) 0 0;
+  overflow:hidden;text-decoration:none;background:var(--color-bg-surface-sunken);border-bottom:1px solid var(--color-border-default)}
+.cover img{width:100%;height:auto;display:block}
+.placeholder{max-width:18ch;font-size:1.65rem;text-align:center;padding:1rem}
+.play{width:44px;height:44px;position:absolute;bottom:.8rem;right:.8rem;border-radius:50%;display:grid;place-items:center;
+  color:var(--color-fg-on-accent);background:var(--color-accent);box-shadow:var(--shadow-2)}
+.play::before{content:"";border:9px solid transparent;border-left:14px solid currentColor;border-right:none;margin-left:3px}
+.cover:hover .play{background:var(--color-accent-hover)}
+.info{flex:1;padding:1.2rem 1.3rem .65rem;display:flex;flex-direction:column;gap:.55rem}
+.summary{line-height:1.45;margin-bottom:.4rem}
+.links{border-top:1px solid var(--color-border-default);margin-top:auto;gap:0 1rem;padding-top:.2rem}
+footer{margin:3rem auto 2rem;font-size:.9rem}
+dialog{width:min(96vw,1120px);max-height:96dvh;padding:0;overflow:auto;border:0;background:var(--color-bg-surface);
+  color:inherit;border-radius:var(--radius-xl);box-shadow:var(--shadow-4)}
+dialog::backdrop{background:rgba(10,16,25,.8)}
+.bar{padding:.8rem 1.2rem}
+.bar h2{font-size:1.3rem}
+button{border:0;border-radius:var(--radius-full);padding:.5rem 1rem;background:var(--color-accent);
+  color:var(--color-fg-on-accent);cursor:pointer;font-family:inherit}
+video{display:block;width:100%;aspect-ratio:16 / 9;max-height:calc(94dvh - 148px);background:#000}
+.chapters{display:flex;flex-wrap:wrap;gap:.4rem;padding:.65rem 1rem}
+.chapters button{background:transparent;color:inherit;border-radius:10px;padding:.5rem .82rem}
+.chapters button:hover,.chapters button[aria-current]{background:var(--color-bg-surface-sunken)}
+.chapters button[aria-current]{color:var(--color-fg-accent)}
+#unavailable{padding:1.5rem}
+@media(max-width:44rem){header{padding:.75rem 0;gap:.3rem}nav{gap:0 1rem}nav a{font-size:.89rem}
+  .info{padding:1rem 1rem .5rem}input,article,.toolbar{width:100%;max-width:none}.heading{margin:1.6rem 0 1.1rem}}
+</style>
+</head>
+<body>
+<header>
+  <span role="img" aria-label="Oggio" class="logo"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="var(--color-brand-sun)"/></svg></span>
+  <nav aria-label="Design references">
+    <a href="../design-system/index.html">Design system</a><a href="../mocks/index.html">Mocks</a>
+    <a href="../detailed-designs/README.md">Detailed designs</a>
+  </nav>
+</header>
+<main>
+  <div class="heading">
+    <div class="intro">
+      <div class="eyebrow">29 narrated videos</div>
+      <h1>Journey films</h1>
+      <p>Follow a family through Oggio, from the first tap to the acceptance checks.</p>
+      
+    </div>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Find a journey or L2 requirement" aria-label="Find a journey or requirement">
+      <output id="count" for="search">29 journeys</output>
+    </div>
+  </div>
+  <div id="gallery">
+<article id="journey-01" data-tags="L2-032 L2-033 L2-034 L2-037 L2-044 L2-045 L2-047 L2-050 L2-051">
+  <a class="cover" data-watch data-chapters="0.000,51.671,104.833,162.271,224.374,282.459" aria-label="Play narrated video · See today&#x27;s picks" href="01-see-todays-picks/01-see-todays-picks.mp4"><img src="01-see-todays-picks/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>01 &nbsp;·&nbsp; Narrated video</span><span>05:48</span></p>
+    <h2>See today&#x27;s picks</h2>
+    <p class="summary">Find one or two verified outings that suit your family today, in a lead card and a second pick.</p>
+    <div class="links"><a href="01-see-todays-picks/slides.html">Slides</a> <a href="01-see-todays-picks/script.md">Script</a> <a href="01-see-todays-picks/README.md">Guide</a> <a href="01-see-todays-picks/01-see-todays-picks.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-02" data-tags="L2-044 L2-049">
+  <a class="cover" data-watch data-chapters="0.000,50.264,102.949,153.958,207.836,260.438" aria-label="Play narrated video · Picks adjust" href="02-picks-adjust/02-picks-adjust.mp4"><img src="02-picks-adjust/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>02 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Picks adjust</h2>
+    <p class="summary">Get outings that leave time for weekly plans, round-trip travel and a buffer around each plan.</p>
+    <div class="links"><a href="02-picks-adjust/slides.html">Slides</a> <a href="02-picks-adjust/script.md">Script</a> <a href="02-picks-adjust/README.md">Guide</a> <a href="02-picks-adjust/02-picks-adjust.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-03" data-tags="L2-039 L2-061">
+  <a class="cover" data-watch data-chapters="0.000,49.340,97.052,151.488,206.603,260.312" aria-label="Play narrated video · Go to the event" href="03-go-to-the-event/03-go-to-the-event.mp4"><img src="03-go-to-the-event/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>03 &nbsp;·&nbsp; Narrated video</span><span>05:16</span></p>
+    <h2>Go to the event</h2>
+    <p class="summary">Open the original listing to confirm details before leaving.</p>
+    <div class="links"><a href="03-go-to-the-event/slides.html">Slides</a> <a href="03-go-to-the-event/script.md">Script</a> <a href="03-go-to-the-event/README.md">Guide</a> <a href="03-go-to-the-event/03-go-to-the-event.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-04" data-tags="L2-048">
+  <a class="cover" data-watch data-chapters="0.000,49.248,100.623,152.340,204.437,259.094" aria-label="Play narrated video · See why it fits" href="04-see-why-it-fits/04-see-why-it-fits.mp4"><img src="04-see-why-it-fits/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>04 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>See why it fits</h2>
+    <p class="summary">See in one sentence who each outing suits and which plan it follows.</p>
+    <div class="links"><a href="04-see-why-it-fits/slides.html">Slides</a> <a href="04-see-why-it-fits/script.md">Script</a> <a href="04-see-why-it-fits/README.md">Guide</a> <a href="04-see-why-it-fits/04-see-why-it-fits.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-05" data-tags="L2-035">
+  <a class="cover" data-watch data-chapters="0.000,48.356,96.691,150.622,203.918,256.246" aria-label="Play narrated video · Nothing today" href="05-nothing-today/05-nothing-today.mp4"><img src="05-nothing-today/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>05 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Nothing today</h2>
+    <p class="summary">Know when nothing nearby fits, with the real number checked and tomorrow&#x27;s pick.</p>
+    <div class="links"><a href="05-nothing-today/slides.html">Slides</a> <a href="05-nothing-today/script.md">Script</a> <a href="05-nothing-today/README.md">Guide</a> <a href="05-nothing-today/05-nothing-today.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-06" data-tags="L2-040 L2-041 L2-043">
+  <a class="cover" data-watch data-chapters="0.000,50.887,102.786,152.159,205.395,259.178" aria-label="Play narrated video · Week ahead" href="06-week-ahead/06-week-ahead.mp4"><img src="06-week-ahead/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>06 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Week ahead</h2>
+    <p class="summary">Plan the next seven days with a confidence meter and plan tags.</p>
+    <div class="links"><a href="06-week-ahead/slides.html">Slides</a> <a href="06-week-ahead/script.md">Script</a> <a href="06-week-ahead/README.md">Guide</a> <a href="06-week-ahead/06-week-ahead.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-07" data-tags="L2-064 L2-065">
+  <a class="cover" data-watch data-chapters="0.000,47.925,99.515,151.852,205.165,259.475" aria-label="Play narrated video · Change an answer" href="07-change-an-answer/07-change-an-answer.mp4"><img src="07-change-an-answer/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>07 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Change an answer</h2>
+    <p class="summary">Review every answer on the Household screen and change any of them.</p>
+    <div class="links"><a href="07-change-an-answer/slides.html">Slides</a> <a href="07-change-an-answer/script.md">Script</a> <a href="07-change-an-answer/README.md">Guide</a> <a href="07-change-an-answer/07-change-an-answer.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-08" data-tags="L2-014 L2-015 L2-016">
+  <a class="cover" data-watch data-chapters="0.000,52.256,102.612,155.953,209.829,265.513" aria-label="Play narrated video · Add children" href="08-add-children/08-add-children.mp4"><img src="08-add-children/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>08 &nbsp;·&nbsp; Narrated video</span><span>05:21</span></p>
+    <h2>Add children</h2>
+    <p class="summary">Enter each child’s first name, age and interests, one question at a time, for up to 10 children.</p>
+    <div class="links"><a href="08-add-children/slides.html">Slides</a> <a href="08-add-children/script.md">Script</a> <a href="08-add-children/README.md">Guide</a> <a href="08-add-children/08-add-children.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-09" data-tags="L2-019 L2-020 L2-021">
+  <a class="cover" data-watch data-chapters="0.000,48.727,99.019,155.141,212.268,267.758" aria-label="Play narrated video · Location" href="09-location/09-location.mp4"><img src="09-location/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>09 &nbsp;·&nbsp; Narrated video</span><span>05:26</span></p>
+    <h2>Location</h2>
+    <p class="summary">Enter a city or postal code, or share approximate location, and see where Oggio found you.</p>
+    <div class="links"><a href="09-location/slides.html">Slides</a> <a href="09-location/script.md">Script</a> <a href="09-location/README.md">Guide</a> <a href="09-location/09-location.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-10" data-tags="L2-002 L2-006 L2-008">
+  <a class="cover" data-watch data-chapters="0.000,50.107,101.575,153.430,205.962,259.140" aria-label="Play narrated video · Leave and resume" href="10-leave-and-resume/10-leave-and-resume.mp4"><img src="10-leave-and-resume/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>10 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Leave and resume</h2>
+    <p class="summary">Return to a welcome-back screen and carry on from the saved question.</p>
+    <div class="links"><a href="10-leave-and-resume/slides.html">Slides</a> <a href="10-leave-and-resume/script.md">Script</a> <a href="10-leave-and-resume/README.md">Guide</a> <a href="10-leave-and-resume/10-leave-and-resume.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-11" data-tags="L2-030">
+  <a class="cover" data-watch data-chapters="0.000,48.596,102.115,154.152,207.302,259.713" aria-label="Play narrated video · Regular plans" href="11-regular-plans/11-regular-plans.mp4"><img src="11-regular-plans/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>11 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Regular plans</h2>
+    <p class="summary">Add weekly plans during setup or finish without any.</p>
+    <div class="links"><a href="11-regular-plans/slides.html">Slides</a> <a href="11-regular-plans/script.md">Script</a> <a href="11-regular-plans/README.md">Guide</a> <a href="11-regular-plans/11-regular-plans.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-12" data-tags="L2-022 L2-023 L2-024">
+  <a class="cover" data-watch data-chapters="0.000,43.916,97.382,147.940,204.331,258.751" aria-label="Play narrated video · Travel limit" href="12-travel-limit/12-travel-limit.mp4"><img src="12-travel-limit/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>12 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Travel limit</h2>
+    <p class="summary">Set car availability and the furthest you’ll travel, from 5 to 60 minutes.</p>
+    <div class="links"><a href="12-travel-limit/slides.html">Slides</a> <a href="12-travel-limit/script.md">Script</a> <a href="12-travel-limit/README.md">Guide</a> <a href="12-travel-limit/12-travel-limit.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-13" data-tags="L2-025 L2-026 L2-027 L2-029 L2-031">
+  <a class="cover" data-watch data-chapters="0.000,44.164,95.806,149.027,203.106,256.059" aria-label="Play narrated video · Add a plan" href="13-add-a-plan/13-add-a-plan.mp4"><img src="13-add-a-plan/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>13 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Add a plan</h2>
+    <p class="summary">Add a weekly plan after setup, including who goes and where.</p>
+    <div class="links"><a href="13-add-a-plan/slides.html">Slides</a> <a href="13-add-a-plan/script.md">Script</a> <a href="13-add-a-plan/README.md">Guide</a> <a href="13-add-a-plan/13-add-a-plan.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-14" data-tags="L2-043 L2-050 L2-053">
+  <a class="cover" data-watch data-chapters="0.000,49.112,97.665,150.146,207.008,262.400" aria-label="Play narrated video · Check confidence" href="14-check-confidence/14-check-confidence.mp4"><img src="14-check-confidence/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>14 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Check confidence</h2>
+    <p class="summary">See which days are verified, likely or an early look, and why.</p>
+    <div class="links"><a href="14-check-confidence/slides.html">Slides</a> <a href="14-check-confidence/script.md">Script</a> <a href="14-check-confidence/README.md">Guide</a> <a href="14-check-confidence/14-check-confidence.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-15" data-tags="L2-025 L2-026 L2-029">
+  <a class="cover" data-watch data-chapters="0.000,46.638,96.668,149.447,202.397,259.439" aria-label="Play narrated video · Change a plan" href="15-change-a-plan/15-change-a-plan.mp4"><img src="15-change-a-plan/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>15 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Change a plan</h2>
+    <p class="summary">Update a weekly plan’s details and see picks follow.</p>
+    <div class="links"><a href="15-change-a-plan/slides.html">Slides</a> <a href="15-change-a-plan/script.md">Script</a> <a href="15-change-a-plan/README.md">Guide</a> <a href="15-change-a-plan/15-change-a-plan.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-16" data-tags="L2-004 L2-070 L2-071">
+  <a class="cover" data-watch data-chapters="0.000,46.718,98.093,150.022,206.945,258.791" aria-label="Play narrated video · Delete everything" href="16-delete-everything/16-delete-everything.mp4"><img src="16-delete-everything/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>16 &nbsp;·&nbsp; Narrated video</span><span>05:17</span></p>
+    <h2>Delete everything</h2>
+    <p class="summary">Confirm, then erase your household’s answers, location, plans and drafts.</p>
+    <div class="links"><a href="16-delete-everything/slides.html">Slides</a> <a href="16-delete-everything/script.md">Script</a> <a href="16-delete-everything/README.md">Guide</a> <a href="16-delete-everything/16-delete-everything.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-17" data-tags="L2-005 L2-012 L2-014 L2-015">
+  <a class="cover" data-watch data-chapters="0.000,46.889,98.667,150.416,204.044,259.712" aria-label="Play narrated video · Add a partner" href="17-add-a-partner/17-add-a-partner.mp4"><img src="17-add-a-partner/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>17 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Add a partner</h2>
+    <p class="summary">Enter your partner’s first name, age and interests, one question at a time.</p>
+    <div class="links"><a href="17-add-a-partner/slides.html">Slides</a> <a href="17-add-a-partner/script.md">Script</a> <a href="17-add-a-partner/README.md">Guide</a> <a href="17-add-a-partner/17-add-a-partner.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-18" data-tags="L2-028">
+  <a class="cover" data-watch data-chapters="0.000,47.677,101.328,150.484,206.382,258.701" aria-label="Play narrated video · Remove a plan" href="18-remove-a-plan/18-remove-a-plan.mp4"><img src="18-remove-a-plan/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>18 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Remove a plan</h2>
+    <p class="summary">Confirm removing a weekly plan, with Undo.</p>
+    <div class="links"><a href="18-remove-a-plan/slides.html">Slides</a> <a href="18-remove-a-plan/script.md">Script</a> <a href="18-remove-a-plan/README.md">Guide</a> <a href="18-remove-a-plan/18-remove-a-plan.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-19" data-tags="L2-042">
+  <a class="cover" data-watch data-chapters="0.000,45.903,99.134,151.022,207.121,260.302" aria-label="Play narrated video · Month ahead" href="19-month-ahead/19-month-ahead.mp4"><img src="19-month-ahead/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>19 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Month ahead</h2>
+    <p class="summary">Preview thirty days on a calendar and open any day.</p>
+    <div class="links"><a href="19-month-ahead/slides.html">Slides</a> <a href="19-month-ahead/script.md">Script</a> <a href="19-month-ahead/README.md">Guide</a> <a href="19-month-ahead/19-month-ahead.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-20" data-tags="L2-007 L2-009">
+  <a class="cover" data-watch data-chapters="0.000,46.968,96.721,151.449,204.604,257.875" aria-label="Play narrated video · Go back" href="20-go-back/20-go-back.mp4"><img src="20-go-back/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>20 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Go back</h2>
+    <p class="summary">Revisit an earlier question and change your answer.</p>
+    <div class="links"><a href="20-go-back/slides.html">Slides</a> <a href="20-go-back/script.md">Script</a> <a href="20-go-back/README.md">Guide</a> <a href="20-go-back/20-go-back.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-21" data-tags="L2-001">
+  <a class="cover" data-watch data-chapters="0.000,45.871,99.036,152.750,206.828,260.029" aria-label="Play narrated video · Start" href="21-start/21-start.mp4"><img src="21-start/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>21 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Start</h2>
+    <p class="summary">Read what Oggio does and begin without creating an account.</p>
+    <div class="links"><a href="21-start/slides.html">Slides</a> <a href="21-start/script.md">Script</a> <a href="21-start/README.md">Guide</a> <a href="21-start/21-start.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-22" data-tags="L2-003">
+  <a class="cover" data-watch data-chapters="0.000,48.655,96.535,150.925,207.913,260.469" aria-label="Play narrated video · Start over" href="22-start-over/22-start-over.mp4"><img src="22-start-over/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>22 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Start over</h2>
+    <p class="summary">Discard an unfinished setup and begin again.</p>
+    <div class="links"><a href="22-start-over/slides.html">Slides</a> <a href="22-start-over/script.md">Script</a> <a href="22-start-over/README.md">Guide</a> <a href="22-start-over/22-start-over.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-23" data-tags="L2-008">
+  <a class="cover" data-watch data-chapters="0.000,48.829,99.860,150.409,205.051,259.247" aria-label="Play narrated video · Keep a draft" href="23-keep-a-draft/23-keep-a-draft.mp4"><img src="23-keep-a-draft/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>23 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Keep a draft</h2>
+    <p class="summary">Reload the current question without losing an unfinished answer.</p>
+    <div class="links"><a href="23-keep-a-draft/slides.html">Slides</a> <a href="23-keep-a-draft/script.md">Script</a> <a href="23-keep-a-draft/README.md">Guide</a> <a href="23-keep-a-draft/23-keep-a-draft.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-24" data-tags="L2-030 L2-038">
+  <a class="cover" data-watch data-chapters="0.000,51.565,99.558,151.076,204.917,258.892" aria-label="Play narrated video · Finish" href="24-finish/24-finish.mp4"><img src="24-finish/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>24 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Finish</h2>
+    <p class="summary">Complete setup and land on Today with a welcome message.</p>
+    <div class="links"><a href="24-finish/slides.html">Slides</a> <a href="24-finish/script.md">Script</a> <a href="24-finish/README.md">Guide</a> <a href="24-finish/24-finish.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-25" data-tags="L2-010 L2-037 L2-077">
+  <a class="cover" data-watch data-chapters="0.000,50.046,97.725,147.400,201.799,258.881" aria-label="Play narrated video · Try again" href="25-try-again/25-try-again.mp4"><img src="25-try-again/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>25 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Try again</h2>
+    <p class="summary">Retry a failed request without starting over.</p>
+    <div class="links"><a href="25-try-again/slides.html">Slides</a> <a href="25-try-again/script.md">Script</a> <a href="25-try-again/README.md">Guide</a> <a href="25-try-again/25-try-again.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-26" data-tags="L2-066 L2-072">
+  <a class="cover" data-watch data-chapters="0.000,49.275,102.399,153.736,207.438,258.351" aria-label="Play narrated video · Review privacy" href="26-review-privacy/26-review-privacy.mp4"><img src="26-review-privacy/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>26 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Review privacy</h2>
+    <p class="summary">Check what Oggio stores and who can see it.</p>
+    <div class="links"><a href="26-review-privacy/slides.html">Slides</a> <a href="26-review-privacy/script.md">Script</a> <a href="26-review-privacy/README.md">Guide</a> <a href="26-review-privacy/26-review-privacy.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-27" data-tags="L2-012 L2-013">
+  <a class="cover" data-watch data-chapters="0.000,47.850,97.078,148.584,204.060,258.092" aria-label="Play narrated video · About you" href="27-about-you/27-about-you.mp4"><img src="27-about-you/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>27 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>About you</h2>
+    <p class="summary">Enter your first name and who’s at home.</p>
+    <div class="links"><a href="27-about-you/slides.html">Slides</a> <a href="27-about-you/script.md">Script</a> <a href="27-about-you/README.md">Guide</a> <a href="27-about-you/27-about-you.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-28" data-tags="L2-017 L2-018 L2-046">
+  <a class="cover" data-watch data-chapters="0.000,50.815,102.978,153.027,208.548,262.767" aria-label="Play narrated video · Faith" href="28-faith/28-faith.mp4"><img src="28-faith/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>28 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Faith</h2>
+    <p class="summary">Choose a faith from a list or skip it, and get picks that respect it.</p>
+    <div class="links"><a href="28-faith/slides.html">Slides</a> <a href="28-faith/script.md">Script</a> <a href="28-faith/README.md">Guide</a> <a href="28-faith/28-faith.mp3">Narration</a></div>
+  </div>
+</article>
+<article id="journey-29" data-tags="L2-073 L2-074">
+  <a class="cover" data-watch data-chapters="0.000,54.390,103.421,153.174,208.691,260.418" aria-label="Play narrated video · Rephrase on this device" href="29-rephrase-on-this-device/29-rephrase-on-this-device.mp4"><img src="29-rephrase-on-this-device/poster.jpg" loading="lazy" alt="" width="480" height="270"><span class="play"></span></a>
+  <div class="info">
+    <p class="meta"><span>29 &nbsp;·&nbsp; Narrated video</span><span>05:15</span></p>
+    <h2>Rephrase on this device</h2>
+    <p class="summary">Request different wording without sending family details off your device.</p>
+    <div class="links"><a href="29-rephrase-on-this-device/slides.html">Slides</a> <a href="29-rephrase-on-this-device/script.md">Script</a> <a href="29-rephrase-on-this-device/README.md">Guide</a> <a href="29-rephrase-on-this-device/29-rephrase-on-this-device.mp3">Narration</a></div>
+  </div>
+</article>
+  </div>
+</main>
+<dialog aria-labelledby="playing">
+  <div class="bar">
+    <div><h2 id="playing"></h2><p id="edition"></p></div>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </div>
+  <video controls playsinline preload="none"></video>
+  <div class="chapters" role="group" aria-label="Jump to chapter"><button type="button">The journey</button><button type="button">The experience</button><button type="button">Design system</button><button type="button">Implementation</button><button type="button">Exceptions</button><button type="button">Acceptance</button></div>
+  <p hidden id="unavailable">This local copy has no playable video. <a>Open the slides</a></p>
+</dialog>
+<footer><span>Music from Pixabay · <a href="https://pixabay.com/music/beats-beautiful-boom-bap-113776/">Beautiful Boom Bap</a> by Music_Unlimited</span><a href="README.md">Series guide</a></footer>
+<script>
+const search = document.querySelector('#search');
+const count = document.querySelector('#count');
+const cards = [...document.querySelectorAll('article')];
+function filter() {
+  const q = search.value.trim().toLowerCase();
+  let total = 0;
+  for (const card of cards) {
+    card.hidden = !(card.textContent + ' ' + card.dataset.tags).toLowerCase().includes(q);
+    if (!card.hidden) total++;
+  }
+  count.textContent = total === 0 ? 'No matches. Try another search.' : total + (total === 1 ? ' journey' : ' journeys');
+}
+search.addEventListener('input', filter);
+filter();
+const viewer = document.querySelector('dialog');
+const video = viewer.querySelector('video');
+const unavailable = viewer.querySelector('#unavailable');
+const chapters = [...viewer.querySelectorAll('.chapters button')];
+let starts = [];
+chapters.forEach((button,i) => button.onclick = () => {
+  // Leave a complete frame on screen if the viewer is studying a paused slide.
+  video.currentTime = starts[i] + (video.paused && i > 0 ? .30 : 0);
+});
+video.addEventListener('timeupdate', () => {
+  const current = starts.findLastIndex(t => video.currentTime >= t);
+  chapters.forEach((button,i) => {
+    if (i === current) button.setAttribute('aria-current','step');
+    else button.removeAttribute('aria-current');
+  });
+});
+video.addEventListener('error', () => {
+  if (!video.hasAttribute('src')) return;
+  unavailable.hidden = false;
+  chapters.forEach(button => button.disabled = true);
+});
+for (const cover of document.querySelectorAll('[data-watch]')) {
+  cover.addEventListener('click', event => {
+    if (!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const card = cover.closest('article');
+    unavailable.hidden = true;
+    unavailable.querySelector('a').href = card.querySelector('.links a').href;
+    starts = cover.dataset.chapters.split(',').filter(Boolean).map(Number);
+    chapters.forEach((button,i) => button.disabled = i>=starts.length);
+    document.querySelector('#playing').textContent = card.querySelector('h2').textContent;
+    document.querySelector('#edition').textContent = card.querySelector('.meta span').textContent;
+    video.src = cover.href;
+    viewer.showModal();
+    video.play().catch(() => {});
+  });
+}
+viewer.addEventListener('close', () => {
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+});
+</script>
+</body>
+</html>

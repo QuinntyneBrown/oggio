@@ -1,0 +1,12 @@
+phone:today	Rephrase on this device	A new explanation without sending family details away
+wide:today.one	Ada’s trip after ballet	Storytime at eleven · Six minutes by car
+tablet:today.rephrased	A change to one sentence	The other pick and the library facts stay in place
+flow:check-readiness	When English is unavailable	The standard wording works on its own
+component:pick-card	The reason beside the facts	Keep the listing link prominent and verification separate
+component:toast	A warning without a detour	Announce a failed rewrite and leave the card available
+flow:check-deferred-loading	Leave the code until needed	Load the local implementation only when the visitor asks
+flow:activate-local-wording	Check again on activation	Use the installed model and release the session afterward
+flow:validate-a-reply	One short line of text	135 characters at most · Keep the same digits in order
+dark:today-toast.warning	When the reply falls short	A missing travel word or a six second timeout keeps the original
+wide:today.rephrasing	Check what stays local	No model download and no outbound request for a rewrite
+dark:today.rephrased	Same outing, fresh wording	A revised explanation leaves Maya’s plans and picks intact

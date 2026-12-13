@@ -1,0 +1,12 @@
+phone:welcome.resume	Start over	A fresh household begins with an empty first name
+wide:welcome.resume	A shared tablet	Maya’s saved answers and unfinished drafts both matter
+phone:welcome.resume	Recognize the stopping point	The quoted question helps identify the setup
+phone:setup-name.empty	A hint in an empty field	The example name disappears as soon as someone types
+component:welcome-screen@2	Two choices on return	Carry on has priority · Start over stays within reach
+component:alert	Keep the error visible	A failed deletion leaves the original setup available
+flow:erase-the-private-row	Wait for the deletion	The server expires the cookie and removes the record
+flow:replace-an-unfinished-household	Clear drafts before creation	Remove every draft key and preserve unrelated entries
+dark:welcome.error	A failed first request	Keep both actions available for recovery
+phone:welcome.deleted	A different destination	Deletion from Household has its own one-time confirmation
+tablet:welcome.resume	Test the request order	Hold the delete response and check the drafts are still there
+dark:setup-name.empty	A clean first question	After a reload the old household’s answers stay gone

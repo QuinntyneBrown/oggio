@@ -1,0 +1,12 @@
+phone:setup-location	Location	Find nearby outings using a rough area and a time zone
+wide:setup-location.located	Maya’s area	A familiar place name confirms the device reading
+phone:setup-location.empty	A city or a postal prefix	Start with the least detail the family needs to share
+dark:setup-location.locating	Waiting for the browser	Pause both actions while the device looks for a position
+focus:setup-location.invalid/.field	A useful correction	Keep the unsupported entry visible beside the message
+component:status-pill	Found you near Ottawa	Announce the recognised area without moving focus
+flow:resolve-typed-input	Find the longest match	A full postal code and a prefix can resolve to the same point
+flow:use-device-coordinates	Round before sending	Two decimal places for each coordinate plus the named zone
+tablet:setup-location.denied	Manual entry stays available	Declined permission or a ten second wait leads back to typing
+phone:setup-location.unsupported	A safe route back	Accept manual entry and ignore a late device reply
+wide:setup-location.invalid	Check what reaches storage	Reject unknown places and keep raw text out of the record
+dark:setup-location.saved	A useful saved location	The family can keep its area without retyping an address

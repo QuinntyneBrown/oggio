@@ -1,0 +1,12 @@
+phone:setup-faith.empty	Faith	Each family decides whether a preference affects its picks
+wide:setup-plans	Maya’s Sunday morning	A saved Mass reserves time on the family calendar
+phone:setup-faith	An optional answer	Explain the benefit and the way to remove a preference
+dark:setup-faith.empty	Nine choices and a way to skip	Clearing the selected chip leaves Skip available
+focus:setup-faith/.chip-group	One choice at a time	Clear the active chip and check the announced state
+component:footer@2	An equally reachable skip	The quieter action lets the family continue privately
+flow:save-or-skip-faith	Remove a saved preference	An empty answer completes the question and clears the value
+flow:apply-preference-weights	A change in score	A title match adds 10 · A travel overlap subtracts 15
+tablet:setup-faith	Typical worship hours	Only the specified windows affect a score
+phone:setup-faith.error	Handle conflicts and failures	Exclude plan clashes first and preserve failed edits
+wide:today	Compare the same listings	Hold family and time constant, then vary one preference
+dark:household.edge	Back to neutral ranking	After a skip, Household shows Not shared

@@ -1,0 +1,12 @@
+phone:plan-editor.edit	Change a plan	Move a weekly lesson and keep the rest of its details
+tablet:plans.default	A later swim for Leo	Tuesday stays the same · Move the class from four to five
+wide:plan-editor.edit	Find the right lesson	Swimming, Leo and Plant Recreation Centre are already filled in
+phone:plan-toast.info	One revised row	Save both clock values and check Tuesday’s order
+focus:plan-editor.edit/fieldset	Details that stay put	The saved participant and weekday remain selected
+component:toast	Let Maya know it worked	See week opens Ahead after the change is confirmed
+flow:replace-an-existing-plan	Keep the identifier	Replace only the selected commitment after a successful save
+flow:calculate-a-conflict	Reserve the new interval	Allow travel on each side of the lesson for the whole family
+phone:plan-editor.invalid	When both clocks say five	Keep the draft while the end time is corrected
+flow:compete-for-one-version	Two overlapping edits	Preserve the first write and let the second editor review
+wide:plans.limit	An edit at the limit	Thirty entries before the change and thirty afterwards
+dark:ahead.default	Picks follow the new hour	Check that Tuesday’s outing leaves time to get back

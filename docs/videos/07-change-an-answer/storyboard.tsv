@@ -1,0 +1,12 @@
+phone:household	Change an answer	Correct one detail and see it reflected in the next picks
+wide:household	Maya’s family at a glance	People, preferences, area and travel share one summary
+phone:setup-faith	Revisit a preference	Skipping this question removes the saved choice
+phone:setup-location.saved	An area Maya recognises	Keep the saved point or enter a new place
+component:row-link	A single stop per answer	Read the label and value together
+phone:household.edge	Space for a smaller household	Keep the summary and data controls in one readable column
+flow:inspect-saved-rows	What belongs on each row?	Build the summary from the applicable saved answers
+flow:change-a-saved-answer	Return to Household	A successful edit checks for newly required questions
+tablet:setup-home	From one person to a family	Collect the child’s details before returning to the summary
+dark:household.edge	When someone leaves	Clear answers that no longer apply once the edit is saved
+tablet:household	Check the return path	Continue saves the new choice · Back leaves it unchanged
+dark:today.one	The next pick follows the edit	A revised travel limit or age changes eligibility immediately

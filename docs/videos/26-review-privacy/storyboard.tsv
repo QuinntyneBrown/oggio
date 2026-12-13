@@ -1,0 +1,12 @@
+phone:household	Review privacy	Find out who can see the family’s saved answers
+wide:household	Lending the tablet	Anyone using this browser can see the same household
+phone:household	Read the whole promise	No account · Browser access · Answers used for picks
+phone:setup-location.saved	A place without the raw text	Rounded coordinates and a time zone describe the location
+component:row-link	Review one answer at a time	Each linked row announces its label and value together
+component:button	A deliberate choice	The quiet danger action opens a separate confirmation
+flow:render-private-data	How the browser returns	A protected cookie identifies the household to Oggio
+flow:fetch-public-data	How calendars reach Oggio	The scheduled job starts from public sources
+tablet:today.one	Opening the listing	A family chooses when to contact the publisher
+dark:household.edge	What stays the same	A smaller household gets the same privacy explanation
+flow:follow-the-listing	Observe the network	Only an explicit action opens the publisher’s page
+phone:delete-household	Review without losing anything	Cancel returns to Household with every answer intact

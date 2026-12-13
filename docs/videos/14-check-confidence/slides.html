@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 · Check confidence — Oggio</title>
+<link rel="stylesheet" href="../../design-system/tokens/tokens.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-video-number="14" data-video-title="Check confidence" data-parts="The journey|The experience|Design system|Implementation|Exceptions|Acceptance">
+<main>
+<section class="phone intro" data-part="0" data-seconds="24.076">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">Implementation series</span></header>
+  <div class="copy"><div class="label">Journey 14 / 29</div>
+    <h1>Check confidence</h1><p>Decide which family outings need another look</p>
+  </div>
+  <figure><img class="capture" src="../assets/phone-how-sure-3d.png" alt="How sure are we?"><img class="sticker" alt="" src="../assets/calendar.png"></figure>
+  <footer><div class="progress"><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>01 / 12</span>
+  <span class="note">Oggio for families</span></footer>
+</section>
+<section class="wide " data-part="0" data-seconds="25.036" data-cue="It’s Saturday morning in Ottawa. Maya sees">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">14 · Check confidence</span></header>
+  <div class="copy"><div class="label">The journey</div>
+    <h1>Three ideas, three labels</h1><p>Saturday storytime · Sunday songs · Friday movie night</p>
+  </div>
+  <figure><img class="capture" src="../assets/wide-ahead-default-3d.png" alt="Ahead"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>02 / 12</span>
+  <span class="note">Ahead</span></footer>
+</section>
+<section class="tablet " data-part="1" data-seconds="22.300" data-cue="At the top of Ahead, next to">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">14 · Check confidence</span></header>
+  <div class="copy"><div class="label">The experience</div>
+    <h1>How firm is the forecast?</h1><p>The explanation is one action away from the week</p>
+  </div>
+  <figure><img class="capture" src="../assets/tablet-how-sure-default.png" alt="How sure are we?"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>03 / 12</span>
+  <span class="note">How sure are we?</span></footer>
+</section>
+<section class="dark " data-part="1" data-seconds="26.253" data-cue="Verified means the organiser’s listing was checked">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">14 · Check confidence</span></header>
+  <div class="copy"><div class="label">The experience</div>
+    <h1>What the words mean</h1><p>Verified, Likely and Early look describe the evidence for each idea</p>
+  </div>
+  <figure><img class="capture" src="../assets/dark-how-sure-default.png" alt="How sure are we?"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>04 / 12</span>
+  <span class="note">How sure are we?</span></footer>
+</section>
+<section class="component " data-part="2" data-seconds="25.319" data-cue="In the design system, the confidence meter">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">14 · Check confidence</span></header>
+  <div class="copy"><div class="label">Design system</div>
+    <h1>Read the bars and words</h1><p>Three filled bars for Verified, two for Likely, one for Early look</p>
+  </div>
+  <figure><img class="capture" src="../assets/component-confidence-meter.png" alt="Confidence meter"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>05 / 12</span>
+  <span class="note">Component · Confidence meter</span></footer>
+</section>
+<section class="component " data-part="2" data-seconds="27.162" data-cue="The explainer uses Oggio’s shared dialog pattern.">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">14 · Check confidence</span></header>
+  <div class="copy"><div class="label">Design system</div>
+    <h1>Ask without losing your place</h1><p>Closing the explanation returns focus to How sure</p>
+  </div>
+  <figure><img class="capture" src="../assets/component-dialog.png" alt="Dialog"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>06 / 12</span>
+  <span class="note">Component · Dialog</span></footer>
+</section>
+<section class="flow " data-part="3" data-seconds="28.924" data-cue="Follow one listing through the confidence calculation.">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">14 · Check confidence</span></header>
+  <div class="copy"><div class="label">Implementation</div>
+    <h1>Evidence behind each pick</h1><p>Day offset, age of the check and agreeing source hosts</p>
+  </div>
+  <figure><ol><li class="step"><b>01</b><div><small>Household member → Schedule</small>Request forecast</div></li><li class="step"><b>02</b><div><small>Ranking → Confidence</small>Evaluate offset age and host count</div></li><li class="step"><b>03</b><div><small>Ranking → Schedule</small>Ordered picks</div></li><li class="step"><b>04</b><div><small>Schedule → OutingDay</small>Construct day</div></li><li class="step"><b>05</b><div><small>Schedule → Household member</small>Labelled forecast</div></li></ol></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i></div><span>07 / 12</span>
+  <span class="note">Sequence · Calculate confidence labels</span></footer>
+</section>
+<section class="wide " data-part="3" data-seconds="27.938" data-cue="Within forty eight hours of verification, dates">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">14 · Check confidence</span></header>
+  <div class="copy"><div class="label">Implementation</div>
+    <h1>Friday is six days away</h1><p>At 30 hours, two agreeing hosts earn Likely on day six</p>
+  </div>
+  <figure><img class="capture" src="../assets/wide-ahead-month-3d.png" alt="Ahead"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i></div><span>08 / 12</span>
+  <span class="note">Ahead</span></footer>
+</section>
+<section class="flow " data-part="4" data-seconds="30.244" data-cue="There’s a subtle case when the best">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">14 · Check confidence</span></header>
+  <div class="copy"><div class="label">Exceptions</div>
+    <h1>One label for the day</h1><p>Use the first ranked pick even if a second has stronger evidence</p>
+  </div>
+  <figure><ol><li class="step"><b>01</b><div><small>Household member → Forecast</small>Read Ahead</div></li><li class="step"><b>02</b><div><small>Forecast → ConfidenceMeter</small>Map label to filled bars</div></li><li class="step"><b>03</b><div><small>Forecast → DialogFrame</small>Open explanations</div></li><li class="step"><b>04</b><div><small>Household member → DialogFrame</small>Escape</div></li><li class="step"><b>05</b><div><small>DialogFrame → Forecast</small>Restore opener</div></li></ol></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i></div><span>09 / 12</span>
+  <span class="note">Sequence · Explain forecast confidence</span></footer>
+</section>
+<section class="phone " data-part="4" data-seconds="25.148" data-cue="Monday in the weekly example has no">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">14 · Check confidence</span></header>
+  <div class="copy"><div class="label">Exceptions</div>
+    <h1>A quiet Monday</h1><p>An empty day has no suggestion to rate</p>
+  </div>
+  <figure><img class="capture" src="../assets/phone-ahead-default.png" alt="Ahead"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i></div><span>10 / 12</span>
+  <span class="note">Ahead</span></footer>
+</section>
+<section class="tablet " data-part="5" data-seconds="25.259" data-cue="Test the boundaries with a fixed clock.">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">14 · Check confidence</span></header>
+  <div class="copy"><div class="label">Acceptance</div>
+    <h1>Test the cutoffs</h1><p>Day zero through 25 hours · After 48 hours, Early look</p>
+  </div>
+  <figure><img class="capture" src="../assets/tablet-ahead-month.png" alt="Ahead"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i></div><span>11 / 12</span>
+  <span class="note">Ahead</span></footer>
+</section>
+<section class="dark outro" data-part="5" data-seconds="27.782" data-cue="Finally, open the same date in the">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">14 · Check confidence</span></header>
+  <div class="copy"><div class="label">Acceptance</div>
+    <h1>Know when to check again</h1><p>The same outing carries the same evidence across both views</p>
+  </div>
+  <figure><img class="capture" src="../assets/dark-ahead-default.png" alt="Ahead"><img class="sticker" alt="" src="../assets/mark.png"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></div><span>12 / 12</span>
+  <span class="note">Ahead</span></footer>
+</section>
+</main>
+<script src="../assets/slides.js"></script>
+</body>
+</html>

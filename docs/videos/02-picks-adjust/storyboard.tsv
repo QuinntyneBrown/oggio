@@ -1,0 +1,12 @@
+phone:plans	Picks adjust	Can the family fit storytime in after ballet?
+tablet:today	An eleven o’clock story	Leave home six minutes before eleven for storytime
+phone:plan-editor.edit	Where the lesson happens	The place determines how much time to leave on either side
+wide:ahead	Leo’s Tuesday swim	A plan for one person reserves everyone’s time
+component:plan-row	The weekly commitment	The Change button identifies the activity by name
+component:day-list	After Swimming	The plan tag explains timing · The meter shows confidence
+wide:today.one	Leave and return	Storytime occupies 57 minutes including the round trip
+flow:calculate-a-conflict	Leave room around ballet	A missing or unknown place adds 15 minutes on each side
+dark:plans	When two trips touch	Arriving at the boundary works · One minute later overlaps
+phone:today.empty	A useful filter	Local day, departure and verification all matter
+wide:plan-editor.edit	A two o’clock start	A ten minute trip conflicts with a plan ending at two
+dark:ahead	Room for the whole family	Every suggested outing fits around the full journey

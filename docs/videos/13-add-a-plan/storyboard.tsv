@@ -1,0 +1,12 @@
+phone:plans.empty	Add a plan	Save a new weekly lesson and see which outings still fit
+wide:plans.default	Ada starts ballet	Saturday at nine · Studio Mouvement in New Edinburgh
+tablet:plans.empty	The first invitation	Show the empty week only after loading succeeds
+phone:plan-editor.default	Start with the activity	Pick Ada, Saturday and the class times, then add the studio
+component:form-layout	One short editor	Keep the activity label visible and save disabled until filled
+focus:plan-editor.edit/.dialog__body	Who goes and when?	One participant choice and one weekday per plan
+flow:create-a-commitment	The first save	The server checks the fields and assigns a new identifier
+phone:plan-toast.success	See the week ahead	A confirmed Ballet entry links directly to the forecast
+dark:plan-editor.invalid	Check the interval	Until must be later than From on the same day
+wide:plans.limit	Thirty weekly slots	At the limit, existing entries can still change
+flow:load-the-agenda	Read the saved week	Order by weekday from Monday, then by start time
+dark:ahead.default	Saturday has room for both	Ballet stays on the schedule and the outing follows it

@@ -1,0 +1,12 @@
+phone:ahead.month	Month ahead	Browse 30 days from today and open any date
+wide:ahead.default	A Friday at the movies	Compare June’s family movie night with other Fridays
+tablet:ahead.month	A Saturday start	Five empty spaces align the first date under Saturday
+dark:ahead.month	Open Friday, then Monday	The panel shows the selected date and its best available suggestion
+component:segmented-control	Seven days or thirty?	Keep the active range visible above the forecast
+component:day-panel	Give each date a voice	Announce the full date and confidence, including No picks
+flow:resolve-the-requested-horizon	One local starting date	Advance by calendar day and retain every quiet date
+flow:select-a-date	Tap without reloading	Read the selected entry directly from the loaded forecast
+flow:switch-to-the-calendar	A late night in Vancouver	Use the household’s date even when universal time has moved ahead
+phone:ahead.error	When the range fails to load	Retry a failed request and keep quiet days in successful results
+wide:ahead.month	From June into July	13 June to 12 July · Thirty selectable dates in order
+phone:ahead.month	Find the right Friday	Each date reveals a pick and its confidence or a clear empty state

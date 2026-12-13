@@ -1,0 +1,12 @@
+phone:setup-plans	Finish	Reach Today with every saved plan intact
+wide:setup-plans	Three commitments in one week	Leo swims on Tuesday · Ada dances on Saturday
+phone:plan-editor	One more plan	The same editor serves setup and later changes
+phone:setup-plans.empty	An empty week counts	The main action makes finishing without plans explicit
+component:plan-row	Check the routine	Who goes, when to arrive and where to be
+component:toast	A personal welcome	A short announcement leaves Today ready to explore
+flow:complete-the-final-step	An empty completion marker	Saved plans live separately from the final answer
+flow:consume-pending-notices	First arrival on Today	The welcome is queued once and consumed in memory
+phone:setup-plans.submitting	Let the last edit settle	A pending save keeps Finish from racing ahead
+phone:today-toast.info	A later visit	The plan change notice offers a link to the week
+tablet:setup-plans.empty	Finish with or without plans	Compare saved plans before and after completing setup
+dark:today-toast.success	Maya is ready for Today	One welcome, then straight to the picks on reload
