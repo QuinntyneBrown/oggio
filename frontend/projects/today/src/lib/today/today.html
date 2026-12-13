@@ -5,8 +5,7 @@
 <main class="today">
   @if (day.error()) {
     <h1>Today</h1>
-    <p role="alert">We couldn’t check today’s plans.</p>
-    <button (click)="day.reload()">Try again</button>
+    <og-today-status [failed]="true" (retry)="day.reload()" />
   } @else if (day.value(); as result) {
     @if (result.picks.length) {
       <h1>
@@ -64,7 +63,7 @@
       </section>
     }
   } @else {
-    <p role="status">Checking today’s picks…</p>
+    <og-today-status />
   }
   @if (message()) {
     <p role="status">{{ message() }}</p>

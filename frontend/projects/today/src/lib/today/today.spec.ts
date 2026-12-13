@@ -18,9 +18,16 @@ it('distinguishes an empty day from a loading error and retries', async () => {
   const f = TestBed.createComponent(Today);
   const http = TestBed.inject(HttpTestingController);
   TestBed.tick();
+  expect(f.nativeElement.querySelector('[aria-busy="true"]').getAttribute('aria-label')).toBe(
+    'Finding today’s picks',
+  );
+  expect(f.nativeElement.textContent).toContain('Checking this morning’s listings…');
   http.expectOne('/api/today').flush('', { status: 503, statusText: 'offline' });
   await f.whenStable();
   expect(f.nativeElement.textContent).not.toContain('Nothing worth');
+  expect(f.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+    'We couldn’t check today’s plans.',
+  );
   f.nativeElement.querySelector('button').click();
   TestBed.tick();
   http.expectOne('/api/today').flush({ date: '2026-07-11', checkedCount: 0, picks: [] });

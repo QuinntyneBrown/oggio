@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { fromEvent, map } from 'rxjs';
+import { TodayStatus } from '../today-status/today-status';
 import { ComingUp } from '../coming-up/coming-up';
 import { RouterLink } from '@angular/router';
 import { FAMILY, OutingsClient, type Pick } from '@oggio/api';
@@ -8,7 +9,7 @@ import { EventCard, PickArt, Wordmark } from '@oggio/components';
 import { REASONS } from '../reasons';
 @Component({
   selector: 'og-today',
-  imports: [ComingUp, EventCard, PickArt, RouterLink, Wordmark],
+  imports: [TodayStatus, ComingUp, EventCard, PickArt, RouterLink, Wordmark],
   styleUrl: './today.scss',
   templateUrl: './today.html',
 })
