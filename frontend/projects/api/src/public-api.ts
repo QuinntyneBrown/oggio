@@ -6,3 +6,6 @@ export * from './lib/family-client';
 export * from './lib/family-api';
 export * from './lib/commitment';
 export * from './lib/plans-client';
+export * from './lib/day';
+export * from './lib/pick';
+export * from './lib/outings-client';

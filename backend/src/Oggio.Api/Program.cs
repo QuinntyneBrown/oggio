@@ -1,3 +1,4 @@
+using Oggio.Application.Outings;
 using Oggio.Application;
 using Oggio.Infrastructure;
 using Oggio.Api;
@@ -10,6 +11,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ITravel, StraightLine>(); builder.Services.AddSingleton<IListings, SampleListings>();
 builder.Services.AddMediator(options =>
 {
     options.ServiceLifetime = ServiceLifetime.Scoped;
@@ -42,6 +44,7 @@ app.Use(async (context, next) =>
 app.MapHealthChecks("/health");
 app.MapHouseholds();
 app.MapPlans();
+app.MapGet("/api/today", async (HttpContext context, IMediator bus, CancellationToken token) => TypedResults.Ok(await bus.Send(new GetToday(context.Require()), token)));
 app.Run();
 
 public partial class Program;

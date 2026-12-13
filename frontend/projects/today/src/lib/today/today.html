@@ -1,4 +1,20 @@
-<main>
+<main class="today">
   <h1>Today</h1>
-  <p>Nothing great today.</p>
+  @if (day.error()) {
+    <p role="alert">We couldn’t check today’s plans.</p>
+    <button (click)="day.reload()">Try again</button>
+  } @else if (day.value(); as result) {
+    <p>{{ result.date | date: 'fullDate' }}</p>
+    @for (item of result.picks; track $index) {
+      <og-event-card [pick]="item" />
+    } @empty {
+      <div class="today__empty">
+        <og-landscape />
+        <h2>Nothing great today</h2>
+        <p>We couldn’t verify a good fit for your family.</p>
+      </div>
+    }
+  } @else {
+    <p role="status">Checking today’s picks…</p>
+  }
 </main>

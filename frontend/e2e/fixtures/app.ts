@@ -1,11 +1,13 @@
+import { day } from './day';
 import { test as base, expect } from '@playwright/test';
 import { Home } from '../pages/home';
 import type { Household, Commitment } from '@oggio/api';
 import { setup } from './setup';
 
-export const test = base.extend<{ home: Home; complete: boolean }>({
+export const test = base.extend<{ home: Home; complete: boolean; empty: boolean }>({
   complete: false,
-  home: async ({ page, baseURL, complete }, use) => {
+  empty: false,
+  home: async ({ page, baseURL, complete, empty }, use) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => {
@@ -24,6 +26,8 @@ export const test = base.extend<{ home: Home; complete: boolean }>({
         url = new URL(req.url());
       if (url.origin === baseURL) {
         const call = req.method() + ' ' + url.pathname;
+        if (call === 'GET /api/today')
+          return route.fulfill({ json: empty ? { ...day, picks: [] } : day });
         if (call === 'GET /api/commitments') return route.fulfill({ json: plans });
         if (call === 'POST /api/commitments') {
           const item: Commitment = {
