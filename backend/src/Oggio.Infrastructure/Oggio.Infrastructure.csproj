@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Oggio.Application/Oggio.Application.csproj" />
+  </ItemGroup>
+</Project>

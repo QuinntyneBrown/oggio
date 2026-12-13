@@ -1,0 +1,87 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "paths": {
+      "@oggio/api": [
+        "./projects/api/src/public-api.ts"
+      ],
+      "@oggio/commitments": [
+        "./projects/commitments/src/public-api.ts"
+      ],
+      "@oggio/components": [
+        "./projects/components/src/public-api.ts"
+      ],
+      "@oggio/forecast": [
+        "./projects/forecast/src/public-api.ts"
+      ],
+      "@oggio/onboarding": [
+        "./projects/onboarding/src/public-api.ts"
+      ],
+      "@oggio/today": [
+        "./projects/today/src/public-api.ts"
+      ]
+    },
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "strict": true
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./projects/oggio/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/oggio/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/components/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/components/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/api/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/api/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/onboarding/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/onboarding/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/today/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/today/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/forecast/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/forecast/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/commitments/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/commitments/tsconfig.spec.json"
+    }
+  ]
+}

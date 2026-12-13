@@ -1,0 +1,111 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ ! "$BASE" =~ ^0+$ && -n "$BASE" ]]; then
+            git cat-file -e "$BASE" 2>/dev/null || git fetch --depth=1 origin "$BASE"
+            if git diff --quiet "$BASE" HEAD -- backend ci .github global.json .editorconfig; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - if: steps.changes.outputs.skip != 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: backend/**/packages.lock.json
+      - if: steps.changes.outputs.skip != 'true'
+        run: ./ci backend
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ ! "$BASE" =~ ^0+$ && -n "$BASE" ]]; then
+            git cat-file -e "$BASE" 2>/dev/null || git fetch --depth=1 origin "$BASE"
+            if git diff --quiet "$BASE" HEAD -- frontend ci .github global.json .editorconfig; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - if: steps.changes.outputs.skip != 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - if: steps.changes.outputs.skip != 'true'
+        run: ./ci install
+      - if: steps.changes.outputs.skip != 'true'
+        run: ./ci build
+      - if: steps.changes.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-${{ github.run_attempt }}
+          path: frontend/dist/oggio/browser
+          retention-days: 1
+      - if: steps.changes.outputs.skip != 'true'
+        run: ./ci check
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ ! "$BASE" =~ ^0+$ && -n "$BASE" ]]; then
+            git cat-file -e "$BASE" 2>/dev/null || git fetch --depth=1 origin "$BASE"
+            if git diff --quiet "$BASE" HEAD -- frontend ci .github global.json .editorconfig; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - if: steps.changes.outputs.skip != 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - if: steps.changes.outputs.skip != 'true'
+        run: ./ci install
+      - if: steps.changes.outputs.skip != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+      - if: steps.changes.outputs.skip != 'true'
+        run: ./ci browsers
+      - if: steps.changes.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="browser-$GITHUB_RUN_ATTEMPT"
+          for i in {1..30}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].name' | grep -qx "$name"; then
+              break
+            fi
+            sleep 1
+          done
+          gh run download "$GITHUB_RUN_ID" -n "$name" -D frontend/dist/oggio/browser
+          ./ci e2e

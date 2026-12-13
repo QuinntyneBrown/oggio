@@ -1,0 +1,13 @@
+.agents/
+.claude/
+**/bin/
+**/obj/
+**/TestResults/
+**/coverage/
+**/playwright-report/
+**/test-results/
+**/*.db*
+**/.azure/
+.DS_Store
+.env
+*.user

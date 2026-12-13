@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "oggio.application": {
+        "type": "Project",
+        "dependencies": {
+          "Oggio.Domain": "[1.0.0, )"
+        }
+      },
+      "oggio.domain": {
+        "type": "Project"
+      },
+      "oggio.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Oggio.Application": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

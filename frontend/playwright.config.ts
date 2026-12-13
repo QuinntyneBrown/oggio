@@ -1,0 +1,12 @@
+import { defineConfig } from '@playwright/test';
+export default defineConfig({
+  testDir: 'e2e/specs',
+  fullyParallel: true,
+  workers: 3,
+  use: {
+    browserName: 'chromium',
+    baseURL: 'http://127.0.0.1:4782',
+    viewport: { width: 390, height: 844 },
+  },
+  webServer: { command: 'node e2e/serve.mjs', port: 4782 },
+});

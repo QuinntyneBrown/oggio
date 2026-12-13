@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+export NG_CLI_ANALYTICS=false DOTNET_CLI_TELEMETRY_OPTOUT=1
+case "${1:-all}" in
+backend)
+ cd backend
+ dotnet restore --locked-mode
+ dotnet build -c Release --no-restore
+ dotnet test -c Release --no-build --collect:"XPlat Code Coverage" ;;
+install)
+ cd frontend
+ npm ci --prefer-offline --no-audit --no-fund ;;
+build)
+ cd frontend
+ npm run build ;;
+check)
+ cd frontend
+ npm run lint & lint=$!
+ npm test -- --coverage & unit=$!
+ wait "$lint"
+ wait "$unit" ;;
+browsers)
+ cd frontend
+ npx playwright install chromium --only-shell ;;
+e2e)
+ cd frontend
+ npm run e2e ;;
+all)
+ (time ./ci backend) & back=$!
+ ./ci install
+ (time ./ci browsers) & browser=$!
+ ./ci build
+ (time ./ci check) & check=$!
+ wait "$browser"
+ time ./ci e2e
+ wait "$check"
+ wait "$back" ;;
+*) exit 2 ;;
+esac
