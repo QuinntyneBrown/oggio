@@ -1,12 +1,13 @@
 // Acceptance Test
 // Traces to: L2-032, L2-033, L2-034, L2-035, L2-036, L2-037, L2-073, L2-074,
-// L2-038, L2-078, L2-079, L2-080, L2-082, L2-083, L2-084, L2-085
+// L2-038, L2-078, L2-079, L2-080, L2-082, L2-083, L2-084, L2-085, L2-086
 import { expect, test, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { messages, openToday, states } from '../fixtures/today';
+import { Home } from '../pages/home';
 
 // The offline mock kit declares these typefaces but leaves installation to the viewer.
 function font(family: string, slug: string, weights: string) {
@@ -21,11 +22,23 @@ const viewports = review
       [320, 680],
       [360, 780],
       [390, 844],
+      [575, 820],
+      [576, 820],
       [600, 900],
+      [640, 450], // 1280 × 900 at 200% zoom
+      [767, 900],
+      [768, 900],
       [800, 1024],
+      [844, 390],
+      [991, 800],
+      [992, 800],
       [1024, 768],
+      [1199, 900],
+      [1200, 900],
       [1280, 900],
       [1440, 1000],
+      [1600, 1000],
+      [1920, 1080],
     ]
   : [
       [360, 780],
@@ -81,6 +94,9 @@ for (const state of states) {
         expect(actual.equals(expected), 'Full-page screenshots must match the HTML mock').toBe(
           true,
         );
+        if (width === 360 || width === 1280) {
+          expect(await new Home(page).accessibilityIssues()).toEqual([]);
+        }
       });
     }
   }
