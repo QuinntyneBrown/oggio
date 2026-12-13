@@ -62,3 +62,15 @@ h1 {
     margin-top: var(--s5);
   }
 }
+
+.side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+h2 {
+  font: var(--label);
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: var(--tight);
+}

@@ -10,6 +10,6 @@ import { Card } from '../card/card';
   templateUrl: './event-card.html',
 })
 export class EventCard {
-  readonly variant = input<'forecast' | 'lead'>('forecast');
+  readonly variant = input<'forecast' | 'lead' | 'compact'>('forecast');
   readonly pick = input.required<Pick>();
 }

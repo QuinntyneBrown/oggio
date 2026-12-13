@@ -26,9 +26,14 @@
             </div>
           }
         </og-event-card>
-        @if (result.picks[1]; as alternative) {
-          <og-event-card [pick]="alternative" />
-        }
+        <div class="side-col">
+          @if (result.picks[1]; as alternative) {
+            <section aria-labelledby="also">
+              <h2 id="also">Also good today</h2>
+              <og-event-card variant="compact" [pick]="alternative" />
+            </section>
+          }
+        </div>
       </div>
     } @else {
       <div class="today__empty">

@@ -19,7 +19,7 @@
     text-wrap: pretty;
   }
 }
-og-pick-art {
+.pick > og-pick-art {
   margin-bottom: 0.5rem;
 }
 .meta {
@@ -52,5 +52,25 @@ h2 {
     width: 0.875rem;
     height: 0.875rem;
     margin-top: 0.2rem;
+  }
+}
+
+.compact {
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.mini {
+  display: flex;
+  gap: 1rem;
+  h3 {
+    margin: 0;
+    font: 600 1.125rem/1.25 var(--brand);
+    text-wrap: balance;
+  }
+  p {
+    margin-top: 0.25rem;
+    font: var(--secondary);
+    color: var(--muted);
   }
 }

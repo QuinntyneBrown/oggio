@@ -1,5 +1,6 @@
 // Acceptance Test
-// Traces to: L2-032, L2-033, L2-035, L2-039
+// Traces to: L2-032, L2-033, L2-034, L2-035, L2-039
+import { day } from '../fixtures/day';
 import { test } from '../fixtures/app';
 import { expect } from '@playwright/test';
 test.use({ complete: true, colorScheme: 'dark', viewport: { width: 1060, height: 800 } });
@@ -22,4 +23,37 @@ test.describe('quiet days', () => {
     await home.open();
     await expect(home.heading('Nothing great today')).toBeVisible();
   });
+});
+
+test('places a compact second option below the lead on mobile and beside it on desktop', async ({
+  home,
+  page,
+}) => {
+  const second = {
+    ...day.picks[0],
+    title: 'Forest walk',
+    minutes: 12,
+    travel: 'walk',
+    price: '$6',
+    url: 'https://example.org/walk',
+  };
+  await page.route('**/api/today', (route) =>
+    route.fulfill({ json: { ...day, picks: [...day.picks, second] } }),
+  );
+  await page.setViewportSize({ width: 360, height: 780 });
+  await home.open();
+  await expect(home.heading('Two good things today, Ada.')).toBeVisible();
+  const lead = page.getByRole('article', { name: 'Splash morning' });
+  const alternative = page.getByRole('region', { name: 'Also good today' });
+  await expect(alternative.getByRole('heading', { name: 'Forest walk' })).toBeVisible();
+  await expect(alternative.getByText('11:00 AM – 12:00 PM · 12 min walk · $6')).toBeVisible();
+  const link = alternative.getByRole('link', { name: /See the listing for Forest walk/ });
+  await expect(link).toHaveAttribute('href', second.url);
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(lead.locator('og-pick-art')).toHaveCSS('aspect-ratio', '16 / 10');
+  expect((await alternative.boundingBox())!.y).toBeGreaterThan((await lead.boundingBox())!.y);
+  await page.setViewportSize({ width: 1024, height: 800 });
+  expect((await alternative.boundingBox())!.x).toBeGreaterThan((await lead.boundingBox())!.x);
+  expect(await home.accessibilityIssues()).toEqual([]);
 });
