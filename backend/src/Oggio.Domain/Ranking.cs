@@ -25,9 +25,10 @@ public static class Ranking
         {
             var start = Local(item.Start);
             var verified = item.VerifiedAt is { } check && check <= now && DateOnly.FromDateTime(Local(check)) == today;
-            if (DateOnly.FromDateTime(start) != date || item.Start.AddMinutes(-minutes) < now || item.End <= item.Start ||
+            var leave = item.Start.AddMinutes(-minutes);
+            if (DateOnly.FromDateTime(start) != date || leave < now || item.End <= item.Start ||
                date == today && !verified || minutes > limit || ages.Any(age => age < item.MinAge || age > item.MaxAge) ||
-               Conflicts(family.Plans, buffers, Local(item.Start.AddMinutes(-minutes)), Local(item.End.AddMinutes(minutes)))) continue;
+               Conflicts(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes))) continue;
             var matches = family.Answers.Where(a => a.Key.EndsWith("-interests", StringComparison.Ordinal))
                 .SelectMany(a => a.Value.Intersect(item.Interests).Select(interest => (Name: family.Answer(a.Key.Replace("-interests", "-name")), Interest: interest))).ToList();
             var ageHours = item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
@@ -45,22 +46,38 @@ public static class Ranking
         return scored.OrderByDescending(x => x.Score).ThenBy(x => x.Start).ThenBy(x => x.Pick.Title, StringComparer.Ordinal).Take(2).Select(x => x.Pick).ToArray();
     }
 
-    private static bool Conflicts(Commitment[] plans, IReadOnlyDictionary<Guid, int>? buffers, DateTime leave, DateTime back)
+    private static bool Conflicts(Commitment[] plans, IReadOnlyDictionary<Guid, int>? buffers,
+        TimeZoneInfo zone, DateTimeOffset leave, DateTimeOffset back)
     {
         foreach (var plan in plans)
         {
             var buffer = TimeSpan.FromMinutes(buffers?[plan.Id] ?? 15);
-            // Extending the trip checks adjacent weekdays when the plan buffer spans midnight.
+            // Travel takes elapsed minutes. Only the weekly plan uses the household's wall clock.
             var from = leave - buffer;
             var until = back + buffer;
-            for (var date = from.Date; date <= until.Date; date = date.AddDays(1))
+            var last = TimeZoneInfo.ConvertTime(until, zone).Date;
+            for (var date = TimeZoneInfo.ConvertTime(from, zone).Date; date <= last; date = date.AddDays(1))
             {
                 if (plan.Day != date.DayOfWeek.ToString()) continue;
-                var begin = date + TimeSpan.Parse(plan.Start, CultureInfo.InvariantCulture);
-                var end = date + TimeSpan.Parse(plan.End, CultureInfo.InvariantCulture);
-                if (from < end && until > begin) return true;
+                var begin = Occurrences(date + TimeSpan.Parse(plan.Start, CultureInfo.InvariantCulture), zone);
+                var end = Occurrences(date + TimeSpan.Parse(plan.End, CultureInfo.InvariantCulture), zone);
+                if (begin.First == end.First) continue;
+                if (from < end.First && until > begin.First || from < end.Last && until > begin.Last) return true;
             }
         }
         return false;
+    }
+
+    private static (DateTimeOffset First, DateTimeOffset Last) Occurrences(DateTime local, TimeZoneInfo zone)
+    {
+        // Clip a skipped hour to the next real minute. Check both occurrences of a repeated hour.
+        while (zone.IsInvalidTime(local)) local = local.AddMinutes(1);
+        if (zone.IsAmbiguousTime(local))
+        {
+            var offsets = zone.GetAmbiguousTimeOffsets(local);
+            return (new(local, offsets.Max()), new(local, offsets.Min()));
+        }
+        var instant = new DateTimeOffset(local, zone.GetUtcOffset(local));
+        return (instant, instant);
     }
 }
