@@ -4,11 +4,11 @@ import { fromEvent, map } from 'rxjs';
 import { ComingUp } from '../coming-up/coming-up';
 import { RouterLink } from '@angular/router';
 import { FAMILY, OutingsClient, type Pick } from '@oggio/api';
-import { EventCard, Landscape, Wordmark } from '@oggio/components';
+import { EventCard, PickArt, Wordmark } from '@oggio/components';
 import { REASONS } from '../reasons';
 @Component({
   selector: 'og-today',
-  imports: [ComingUp, EventCard, Landscape, RouterLink, Wordmark],
+  imports: [ComingUp, EventCard, PickArt, RouterLink, Wordmark],
   styleUrl: './today.scss',
   templateUrl: './today.html',
 })
@@ -24,7 +24,7 @@ export class Today {
   private readonly preview = inject(OutingsClient).forecast(() => {
     if (!this.day.hasValue()) return undefined;
     const lead = this.day.value().picks[0];
-    return lead && !lead.sample && this.wide?.() ? 7 : undefined;
+    return !lead || (!lead.sample && this.wide?.()) ? 7 : undefined;
   });
   protected readonly upcoming = computed(() => {
     if (!this.preview.hasValue() || !this.day.hasValue()) return [];
@@ -33,6 +33,22 @@ export class Today {
   });
   private readonly household = inject(FAMILY).state;
   protected readonly name = computed(() => this.answer('name'));
+  protected readonly summary = computed(() => {
+    if (!this.day.hasValue()) return '';
+    const { checkedCount, planLabel } = this.day.value();
+    const limit = this.answer('travel');
+    const mode = this.answer('cars') === 'None' ? 'walk' : 'drive';
+    const range = limit ? ` within a ${limit}-minute ${mode}` : ' nearby';
+    const checked = `We checked ${checkedCount} ${checkedCount === 1 ? 'listing' : 'listings'}${range}.`;
+    const children = this.household()
+      ?.steps.filter((step) => /^child\d+-name$/.test(step.key))
+      .flatMap((step) => step.values ?? []);
+    const who = children?.length ? new Intl.ListFormat('en-CA').format(children) : 'your household';
+    const why = checkedCount
+      ? ` ${checkedCount === 1 ? 'It didn’t suit' : 'None suited'} ${who}${planLabel ? ' around ' + planLabel : ''}.`
+      : '';
+    return `${checked}${why} A slow day at home is a fine plan${this.name() ? ', ' + this.name() : ''}.`;
+  });
   protected readonly date = computed(() => {
     // The API date is already local to the household. Never shift it into the browser's zone.
     const date = this.day.hasValue() ? this.day.value().date : undefined;

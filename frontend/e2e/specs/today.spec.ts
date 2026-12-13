@@ -21,7 +21,12 @@ test.describe('quiet days', () => {
   test.use({ empty: true });
   test('explains when there are no picks', async ({ home }) => {
     await home.open();
-    await expect(home.heading('Nothing great today')).toBeVisible();
+    await expect(home.heading('Nothing worth going out for today.')).toBeVisible();
+    await expect(
+      home.page.getByText(/We checked 0 listings within a 25-minute drive/),
+    ).toBeVisible();
+    await home.page.getByRole('link', { name: /Tomorrow looks good Splash morning/ }).click();
+    await expect(home.page).toHaveURL('/ahead');
   });
 });
 

@@ -39,7 +39,7 @@ export const test = base.extend<{ home: Home; complete: boolean; empty: boolean 
           return route.fulfill({ json: days });
         }
         if (call === 'GET /api/today')
-          return route.fulfill({ json: empty ? { ...day, picks: [] } : day });
+          return route.fulfill({ json: empty ? { ...day, checkedCount: 0, picks: [] } : day });
         if (call === 'GET /api/commitments') return route.fulfill({ json: plans });
         if (call === 'POST /api/commitments') {
           const item: Commitment = {

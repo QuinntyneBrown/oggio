@@ -1,3 +1,5 @@
+// Acceptance Test
+// Traces to: L2-035, L2-037
 import { provideRouter } from '@angular/router';
 import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
@@ -18,10 +20,11 @@ it('distinguishes an empty day from a loading error and retries', async () => {
   TestBed.tick();
   http.expectOne('/api/today').flush('', { status: 503, statusText: 'offline' });
   await f.whenStable();
-  expect(f.nativeElement.textContent).not.toContain('Nothing great');
+  expect(f.nativeElement.textContent).not.toContain('Nothing worth');
   f.nativeElement.querySelector('button').click();
   TestBed.tick();
-  http.expectOne('/api/today').flush({ date: '2026-07-11', picks: [] });
+  http.expectOne('/api/today').flush({ date: '2026-07-11', checkedCount: 0, picks: [] });
+  await vi.waitFor(() => http.expectOne('/api/forecast?days=7').flush([]));
   await f.whenStable();
-  expect(f.nativeElement.textContent).toContain('Nothing great');
+  expect(f.nativeElement.textContent).toContain('Nothing worth');
 });
