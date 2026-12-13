@@ -1,0 +1,1073 @@
+"""Oggio product components: brand, shells, onboarding choices, picks, calendar and household rows."""
+from kit import art, confidence, icon, mark, wordmark
+
+# ------------------------------------------------------------------ helpers ----
+DEF = ("Default", "")
+HOVER = ("Hover", 'data-state="hover"')
+FOCUS = ("Focus", 'data-state="focus"')
+SELECTED = ("Selected", 'data-state="selected"')
+DISABLED = ("Disabled", "disabled")
+
+NO_KEYS: list = []
+NO_FOCUS = "Nothing here takes focus; controls placed inside keep their own focus ring."
+NO_TOUCH = "Not a target of its own; controls placed inside keep their own target size."
+NO_MOTION = "No motion of its own."
+LINK_KEYS = [("<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>", "Moves focus in DOM order."), ("<kbd>Enter</kbd>", "Follows the link.")]
+BUTTON_KEYS = [("<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>", "Moves focus in DOM order."), ("<kbd>Enter</kbd>, <kbd>Space</kbd>", "Activates.")]
+RING = "A 2px <code>--color-focus-ring</code> outline with a 2px offset."
+
+TEXT = ("Text on page", "--color-fg-default", "--color-bg-canvas", 4.5)
+MUTED = ("Muted text on page", "--color-fg-muted", "--color-bg-canvas", 4.5)
+ON_SURFACE = ("Text on surface", "--color-fg-default", "--color-bg-surface", 4.5)
+MUTED_SURFACE = ("Muted text on surface", "--color-fg-muted", "--color-bg-surface", 4.5)
+RING_PAGE = ("Focus ring on page", "--color-focus-ring", "--color-bg-canvas", 3)
+
+
+def a11y(role, labelling, contrast, keys=NO_KEYS, focus=NO_FOCUS, motion=NO_MOTION, touch=NO_TOUCH):
+    return {"role": role, "keys": keys, "focus": focus, "labelling": labelling, "contrast": contrast,
+            "motion": motion, "touch": touch}
+
+
+def block(markup, extra=""):
+    return f'<div class="ds-block{extra}">{markup}</div>'
+
+
+def frame(markup, height="28rem"):
+    return f'<div class="ds-contain ds-force" style="height: {height}">{markup}</div>'
+
+
+def btn(cls, label, attrs=""):
+    return f'<button class="btn {cls}" type="button" {attrs}>{label}</button>'
+
+
+# -------------------------------------------------------------- brand mark ----
+BRAND_LINK = ('<a class="wordmark{size}" href="#" aria-label="Oggio, Today"><span aria-hidden="true">oggi</span>'
+              + wordmark().split('</span>', 1)[1][:-len('</span>')] + '</a>')
+
+
+def sized_mark(token):
+    return f'<span style="--mark-size: var({token})">{mark()}</span>'
+
+
+brand_mark = {
+    "slug": "brand-mark",
+    "name": "Brand mark",
+    "group": "Oggio",
+    "lead": "The sun-dot ring, and the wordmark that ends in it: oggi plus the mark as the final o.",
+    "native": "Inline SVG",
+    "overview": "<p>Use the <b>wordmark</b> to name the product: welcome, app chrome and the onboarding rail. Use the <b>mark</b> alone "
+                "where Oggio speaks for itself: beside the reason a pick fits, and muted on a day with nothing to suggest.</p>",
+    "anatomy": {
+        "figure": wordmark("xl"),
+        "callouts": [(40, 25), (60, 25), (66, 70)],
+        "parts": [("Letters", "<code>oggi</code> in the brand face, hidden from assistive technology."),
+                  ("Ring", "<code>--color-brand-ring</code>."),
+                  ("Sun dot", "<code>--color-brand-sun</code>.")],
+    },
+    "variants": [
+        {"html": f'{wordmark()}{mark()}{mark("mark--muted")}',
+         "caption": "Wordmark, mark, and the muted mark for a quiet day.",
+         "code": '<span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true">…</svg></span>\n'
+                 '<svg class="mark mark--muted" aria-hidden="true">…</svg>'},
+        {"title": "As a home link", "html": BRAND_LINK.format(size=" wordmark--lg"),
+         "caption": "In the app chrome the wordmark links to Today and its name says so."},
+    ],
+    "sizes": {"note": "Wordmark: default in the phone top bar, <code>--lg</code> in the side rail, <code>--xl</code> on welcome and onboarding. "
+                      "The mark takes <code>--mark-size</code>, defaulting to <code>--size-mark</code>.",
+              "html": f'{wordmark()}{wordmark("lg")}{wordmark("xl")}{sized_mark("--icon-size-xs")}{mark()}{sized_mark("--size-mark-lg")}'},
+    "states": {"na": "The mark is a picture. When the wordmark is a link it keeps its colour on hover and takes the global focus ring."},
+    "responsive": ["The mark is fixed size; the wordmark size is chosen per place, not per viewport.",
+                   "The wordmark never wraps.", "The dot and ring are sized in <code>em</code>, so they follow the letters."],
+    "theming": "Ring, dot and letters are semantic tokens, so dark theme needs no second asset. The muted mark uses disabled and border colours.",
+    "themes": f'{wordmark("lg")}{mark()}{mark("mark--muted")}',
+    "a11y": a11y("The wordmark is <code>role=\"img\"</code>, or a link. The standalone mark is decorative (<code>aria-hidden</code>).",
+                 "Name it <code>Oggio</code>; as a link, <code>Oggio, Today</code>. Never let the letters be read without the final o.",
+                 [("Wordmark on page", "--color-fg-default", "--color-bg-canvas", 3)],
+                 keys=LINK_KEYS, focus="Only the linked wordmark is focusable; it takes the global focus ring.",
+                 touch="The linked wordmark is as tall as its text, at least 24px."),
+    "content": ["Write the name as \"Oggio\" in text.", "The mark is not a bullet, status dot or loading spinner."],
+    "dos": [
+        (wordmark("lg"), "Use the drawn wordmark, which carries the name \"Oggio\".",
+         '<span class="wordmark wordmark--lg">oggio</span>', "Typing it in the brand face loses the sun dot."),
+        (block(f'<p class="why">{mark()}<span>Ada loves animals, a 6-minute drive away.</span></p>'),
+         "The small mark signals Oggio's own reasoning.",
+         block(f'<p class="why">{mark("mark--muted")}<span>Ada loves animals, a 6-minute drive away.</span></p>'),
+         "The muted mark means nothing to suggest, not a quieter reason."),
+    ],
+    "code": '<a class="wordmark wordmark--lg" href="/today" aria-label="Oggio, Today">\n  <span aria-hidden="true">oggi</span><svg aria-hidden="true">…</svg>\n</a>',
+    "classes": [(".mark", "Ring and dot; size from <code>--mark-size</code>."), (".mark--muted", "Greyed, for quiet days."),
+                (".wordmark", "Letters plus inline mark."), (".wordmark--lg / --xl", "Larger sizes.")],
+    "sources": ["pages/welcome/default", "pages/today/default", "pages/today/empty", "pages/setup-name/default"],
+}
+
+
+# --------------------------------------------------------------- app shell ----
+def nav_links(current="Today"):
+    out = []
+    for label, ic in (("Today", "home"), ("Ahead", "calendar"), ("Plans", "repeat"), ("Household", "users")):
+        cur = ' aria-current="page"' if label == current else ""
+        out.append(f'<a href="#"{cur}>{icon(ic)}{label}</a>')
+    return out
+
+
+SIDE = (f'<aside class="app__side"><div class="app__brand">{BRAND_LINK.format(size=" wordmark--lg")}</div>'
+        f'<nav class="side-nav" aria-label="Primary">{"".join(nav_links())}</nav>'
+        '<p class="app__household">Maya’s household · Ottawa</p></aside>')
+MAIN = ('<div class="app__main"><div class="page"><p class="page-title">Two good things today, Maya.</p>'
+        '<p class="page-sub">Saturday 13 June</p></div></div>')
+BOTTOM = f'<nav class="bottom-nav" aria-label="Primary"><ul>{"".join(f"<li>{a}</li>" for a in nav_links())}</ul></nav>'
+TOP = f'<header class="app__top">{BRAND_LINK.format(size="")}<span class="app__date">Saturday 13 June</span></header>'
+APP_WIDE = frame(f'<div class="app">{SIDE}<div class="app__body">{MAIN}</div></div>')
+APP_PHONE = frame(f'<div class="app" style="display: flex; flex-direction: column"><div class="app__body">{TOP}{MAIN}</div>{BOTTOM}</div>')
+
+app_shell = {
+    "slug": "app-shell",
+    "name": "App shell",
+    "group": "Oggio",
+    "lead": "The frame around Today, Ahead, Plans and Household: bottom tabs on phones, a side rail from MD.",
+    "native": "<code>&lt;aside&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>",
+    "overview": "<p>Every signed-in page sits in this shell. It holds four destinations and one content column. Onboarding and welcome do not use it.</p>",
+    "anatomy": {
+        "figure": APP_WIDE,
+        "callouts": [(28, 16), (34, 39), (42, 86), (72, 62)],
+        "parts": [("Brand", "Linked wordmark."), ("Primary navigation", "The four destinations; the current one has <code>aria-current</code>."),
+                  ("Household line", "Pinned to the bottom of the rail."), ("Main", "<code>.page</code> limits the width; <code>.page--wide</code> for Today.")],
+    },
+    "variants": [
+        {"title": "From MD: side rail", "html": APP_WIDE, "caption": "Sticky full-height rail beside the content.",
+         "code": '<div class="app">\n  <aside class="app__side">…</aside>\n  <div class="app__body">\n    <header class="app__top">…</header>\n'
+                 '    <main id="main" class="app__main"><div class="page">…</div></main>\n  </div>\n  <nav class="bottom-nav" aria-label="Primary">…</nav>\n</div>'},
+        {"title": "Phone: top bar and bottom tabs", "html": APP_PHONE, "caption": "Wordmark and date on top, tabs fixed at the bottom."},
+    ],
+    "sizes": {"na": "One layout; widths come from the viewport."},
+    "states": {"na": "The shell has no states. Link states belong to the side and bottom navigation."},
+    "responsive": ["Below <code>--layout-breakpoint-md</code> the rail is hidden; the top bar and fixed bottom tabs show.",
+                   "From 768px the grid is rail plus content, and the top bar and tabs are hidden.",
+                   "From 1200px the rail widens to <code>--layout-sidebar-width-xl</code>.",
+                   "The main area pads its bottom by the tab bar height on phones so nothing hides behind it."],
+    "theming": "The rail uses <code>--color-bg-rail</code> with a hairline border; the content sits on the canvas.",
+    "a11y": a11y("Landmarks: <code>aside</code>, <code>nav aria-label=\"Primary\"</code>, one <code>main</code>. A skip link precedes the shell.",
+                 "Both navigations are named Primary; only one is displayed at a time, so only one is exposed. The wordmark link is <code>Oggio, Today</code>.",
+                 [TEXT, MUTED, ("Muted text on rail", "--color-fg-muted", "--color-bg-subtle", 4.5), RING_PAGE],
+                 keys=LINK_KEYS, focus="DOM order: rail, top bar, main, bottom tabs.",
+                 touch="Rail links and tabs are at least <code>--target-comfortable</code> tall."),
+    "content": ["Destinations are one word: Today, Ahead, Plans, Household.", "The household line reads \"Maya’s household · Ottawa\"."],
+    "dos": [
+        (frame(f'<div class="app" style="display: block">{BOTTOM}</div>', "8rem"), "Keep the same four destinations in the same order everywhere.",
+         frame('<div class="app" style="display: block"><nav class="bottom-nav" aria-label="Primary"><ul>'
+               + "".join(f"<li>{a}</li>" for a in nav_links()[:2]) + '<li><a href="#">' + icon("trash") + 'Delete</a></li></ul></nav></div>', "8rem"),
+         "Do not put actions in the tab bar."),
+        (block('<div class="page"><p class="page-title">Every week</p><p class="page-sub">Picks always leave room for these.</p></div>'),
+         "Keep content inside <code>.page</code> with one title.",
+         block('<div class="page"><p class="page-title">Every week</p><p class="page-title">Your household</p></div>'),
+         "Two page titles mean two pages."),
+    ],
+    "code": '<div class="app">\n  <aside class="app__side">…</aside>\n  <div class="app__body">…</div>\n  <nav class="bottom-nav" aria-label="Primary">…</nav>\n</div>',
+    "classes": [(".app", "Grid from MD."), (".app__side / __brand / __household", "Side rail."), (".app__body / __main", "Content column."),
+                (".page / .page--wide", "Content width."), (".page-head / .page-title / .page-sub", "Page heading block."),
+                (".banner-slot", "Sticky slot above the content for banners.")],
+    "sources": ["pages/today/default", "pages/household/default", "pages/plans/default"],
+}
+
+
+# -------------------------------------------------------- onboarding shell ----
+def back(attrs=""):
+    return (f'<a class="onboard__back" href="#" aria-label="Back to the previous question" {attrs}>{icon("arrow-left")}'
+            '<span class="onboard__back-label" aria-hidden="true">Back</span></a>')
+
+
+ONBOARD_COL = (
+    f'<div class="onboard__col"><header class="onboard__top">{back()}'
+    '<div class="onboard__progress" role="progressbar" aria-label="Setup progress" aria-valuenow="21" aria-valuemin="0" aria-valuemax="100" style="--value: 21%"><span></span></div>'
+    '<span class="onboard__balance" aria-hidden="true"></span><span class="onboard__count">2 of 7</span></header>'
+    '<div class="onboard__content"><p class="question">How old is Luca?</p><p class="lead question-lead">So picks suit the grown-ups too.</p>'
+    '<div class="question-body"><div class="field field--narrow"><label class="field__label" for="age-{n}">Age in years</label>'
+    '<input class="input" id="age-{n}" type="text" value="38" inputmode="numeric" aria-describedby="age-help-{n}">'
+    '<span class="field__help" id="age-help-{n}">18 to 120</span></div></div></div>'
+    '<footer class="onboard__footer"><div class="onboard__bar">' + btn("btn--primary btn--lg", "Continue") +
+    f'<p class="hint">{icon("lock")}Private to your family. No sign-in.</p></div></footer></div>')
+ASIDE = (f'<aside class="onboard__aside" aria-label="Setup steps">{wordmark("xl")}<p class="onboard__aside-title">Setting up your household</p>'
+         f'<ol class="onboard__steps"><li data-done><span class="onboard__num">{icon("check")}</span>About you<span class="visually-hidden"> (done)</span></li>'
+         '<li aria-current="step"><span class="onboard__num">2</span>Your partner</li><li><span class="onboard__num">3</span>Children</li></ol>'
+         '<p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p></aside>')
+ONBOARD_PHONE = f'<div class="ds-contain" style="height: 32rem"><div class="onboard">{ONBOARD_COL}</div></div>'
+
+onboarding_shell = {
+    "slug": "onboarding-shell",
+    "name": "Onboarding shell",
+    "group": "Oggio",
+    "lead": "One question at a time, with Back, progress and a sticky Continue bar.",
+    "native": "<code>&lt;main&gt;</code> with a <code>&lt;form&gt;</code>",
+    "overview": "<p>Use for the household setup questions only. Each screen asks one thing, says why, and keeps the answer if the tab closes.</p>",
+    "anatomy": {
+        "figure": ONBOARD_PHONE,
+        "callouts": [(21, 19), (90, 19), (80, 37), (82, 63), (89, 85)],
+        "parts": [("Back", "Link to the previous question; icon only below MD."),
+                  ("Progress", "Bar below 992px, <code>2 of 7</code> from 992px."),
+                  ("Question and reason", "<code>.question</code> is the page heading and receives focus on arrival."),
+                  ("Answer", "The form in <code>.question-body</code>."),
+                  ("Action bar", "Sticky; Continue and a privacy hint.")],
+    },
+    "variants": [
+        {"title": "Single column", "html": ONBOARD_PHONE, "caption": "The column used below 992px.",
+         "code": '<div class="onboard">\n  <aside class="onboard__aside" aria-label="Setup steps">…</aside>\n  <div class="onboard__col">\n'
+                 '    <header class="onboard__top">…</header>\n    <main id="main" class="onboard__content">\n      <h1 class="question" tabindex="-1">How old is Luca?</h1>\n'
+                 '      <form id="step" class="question-body" novalidate>…</form>\n    </main>\n    <footer class="onboard__footer"><div class="onboard__bar">…</div></footer>\n  </div>\n</div>'},
+        {"title": "With the step rail", "html": frame(f'<div class="onboard">{ASIDE}{ONBOARD_COL}</div>', "34rem"),
+         "caption": "From 992px the seven sections are listed beside the question."},
+    ],
+    "sizes": {"na": "One layout; widths come from the viewport."},
+    "states": {"note": "Only the shell's own control, Back, has states here. The fields and Continue have their own pages.",
+               "columns": [DEF, HOVER, FOCUS], "rows": [("Back", back("{s}"))]},
+    "responsive": ["Below 768px: icon-only Back, stacked bar with a full-width primary.",
+                   "From 768px: Back shows its label; the primary sits on the right, the hint on the left.",
+                   "From 992px: the step rail appears, the progress bar gives way to the step count and the column widens."],
+    "theming": "Rail on <code>--color-bg-subtle</code>, bar on the canvas, progress and current step in <code>--color-brand-sun</code>.",
+    "themes": ONBOARD_PHONE,
+    "tokens": ["--color-brand-sun", "--size-progress"],
+    "a11y": a11y("A form in <code>main</code>. Progress is <code>role=\"progressbar\"</code>; the rail is a named <code>aside</code> with an ordered list.",
+                 "Back is named <code>Back to the previous question</code>. Done steps add visually hidden \"(done)\"; the current one has <code>aria-current=\"step\"</code>.",
+                 [TEXT, MUTED, ("Muted text in rail", "--color-fg-muted", "--color-bg-subtle", 4.5), RING_PAGE],
+                 keys=LINK_KEYS + [("<kbd>Enter</kbd> in a field", "Submits the step (Continue).")],
+                 focus="The heading takes focus on arrival (<code>tabindex=\"-1\"</code>) and shows no outline.",
+                 motion="The progress fill animates over <code>--duration-deliberate</code>; reduced motion removes it.",
+                 touch="Back is <code>--control-height-md</code> tall."),
+    "content": ["Ask in plain words, one question: \"How old is Luca?\".", "Follow with the reason: \"So picks suit the grown-ups too.\"",
+                "Use the names already given."],
+    "dos": [
+        (block('<p class="question">How far would you go?</p><p class="lead question-lead">We’ll never pick anything further than this.</p>'),
+         "A question, then why it is asked.",
+         block('<p class="question">Travel settings</p>'), "A form title gives no reason to answer."),
+        (block('<div class="cluster">' + btn("btn--ghost", "Skip this question") + btn("btn--primary", "Continue") + '</div>'),
+         "Optional questions offer a quiet skip.",
+         block('<div class="cluster">' + btn("btn--primary", "Finish later") + btn("btn--primary", "Continue") + '</div>'),
+         "Two primaries blur the next step."),
+    ],
+    "code": '<main id="main" class="onboard__content">\n  <h1 class="question" tabindex="-1">How old is Luca?</h1>\n  <p class="lead question-lead">So picks suit the grown-ups too.</p>\n</main>',
+    "classes": [(".onboard", "Full-height flex row."), (".onboard__aside", "Step rail from 992px."), (".onboard__col", "Question column."),
+                (".onboard__top / __back / __count / __progress", "Header."), (".question / .question-lead / .question-body", "Content."),
+                (".onboard__footer / __bar", "Sticky actions.")],
+    "sources": ["pages/setup-name/default", "pages/setup-partner-age/default", "pages/setup-plans/default"],
+}
+
+
+# ---------------------------------------------------------- welcome screen ----
+def welcome(copy, actions, top=""):
+    return (f'<div class="welcome">{wordmark("xl")}<div class="welcome__art">{art("art--pick")}</div>'
+            f'<div class="welcome__copy">{top}{copy}</div><div class="welcome__actions">{actions}</div></div>')
+
+
+FIRST = ('<p class="welcome__title">One good thing to do today, picked for your family.</p>'
+         '<p class="welcome__lead">Answer a few questions once. Each morning we check what’s on nearby and keep only what fits your people and your plans.</p>')
+START = btn("btn--primary btn--lg", "Get started") + '<p class="welcome__small">No sign-up. About three minutes.</p>'
+RESUME = ('<p class="welcome__title">Welcome back, Maya.</p><p class="welcome__lead">Your answers are saved. You stopped at</p>'
+          '<p class="welcome__quote">“Does your family follow a faith?”</p>')
+SAMPLE = (f'<div class="sample-card"><span class="verified">{icon("badge-check")}Verified today</span><span class="sample-card__title">Animal tales storytime</span>'
+          f'<span class="pick-mini__meta">11:00 AM · 6 min drive · Free</span><span class="why">{mark()}<span>Ada loves animals, a 6-minute drive away.</span></span></div>')
+W_FIRST = frame(welcome(FIRST, START), "54rem")
+
+welcome_screen = {
+    "slug": "welcome-screen",
+    "name": "Welcome screen",
+    "group": "Oggio",
+    "lead": "The front door: what Oggio does and one button, or where you left off.",
+    "native": "<code>&lt;main&gt;</code>",
+    "overview": "<p>Shown at <code>/</code> to a new visitor, to someone with setup unfinished, and after everything has been deleted. "
+                "A finished household goes straight to Today.</p>",
+    "anatomy": {
+        "figure": W_FIRST,
+        "callouts": [(32, 9), (75, 24), (92, 56), (92, 86)],
+        "parts": [("Wordmark", "Extra large."), ("Illustration", "Decorative landscape."),
+                  ("Promise", "Title and lead, pushed towards the bottom."), ("Actions", "Full-width buttons and a small reassurance.")],
+    },
+    "variants": [
+        {"title": "First visit", "html": W_FIRST, "caption": "One primary action.",
+         "code": '<main id="main" class="welcome">\n  <span class="wordmark wordmark--xl" …></span>\n  <div class="welcome__art">…</div>\n'
+                 '  <div class="welcome__copy"><h1 class="welcome__title">…</h1><p class="welcome__lead">…</p></div>\n  <div class="welcome__actions">…</div>\n</main>'},
+        {"title": "Resume", "html": frame(welcome(RESUME, btn("btn--primary btn--lg", "Carry on") + btn("btn--ghost btn--lg", "Start over")), "48rem"),
+         "caption": "Quotes the question they stopped at."},
+        {"title": "After deleting", "html": frame(welcome(FIRST, START, f'<p class="status-pill welcome-alert" role="status">{icon("check-circle")}'
+                                                                        'Everything’s deleted. Your household is gone from Oggio.</p>'), "58rem"),
+         "caption": "A confirmation above the first-visit content."},
+        {"title": "From MD: split layout", "html": frame(f'<div class="welcome-layout">{welcome(FIRST, START)}<div class="welcome-side" aria-hidden="true">'
+                                                        f'<div class="welcome-side__inner">{art("art--pick")}{SAMPLE}</div></div></div>', "54rem"),
+         "caption": "A sample pick sits beside the promise."},
+    ],
+    "sizes": {"na": "One layout; type and columns follow the viewport."},
+    "states": {"na": "A screen without states of its own; loading, error, resume and deleted change the content inside it."},
+    "responsive": ["Phone: one column, actions at the bottom within thumb reach.",
+                   "From 768px <code>.welcome-layout</code> splits in two; the in-column art hides and the sample side appears.",
+                   "The title steps up at 992px and 1200px."],
+    "theming": "Canvas background; the side panel is a gradient of the illustration sky tokens.",
+    "themes": frame(welcome(FIRST, START), "54rem"),
+    "tokens": ["--color-fg-on-accent"],
+    "a11y": a11y("<code>main</code> with one <code>h1</code>. The side panel is <code>aria-hidden</code> and holds nothing interactive.",
+                 "Buttons name the action. The deleted confirmation is a <code>role=\"status\"</code>.",
+                 [TEXT, MUTED, ("Primary label", "--color-fg-on-accent", "--color-accent", 4.5)],
+                 keys=BUTTON_KEYS, focus="The actions are the only stops."),
+    "content": ["Say what it does in one sentence.", "Reassure under the button: \"No sign-up. About three minutes.\""],
+    "dos": [
+        (block(f'<div class="welcome__actions">{START}</div>'), "One way forward, with what it costs.",
+         block('<div class="welcome__actions">' + btn("btn--primary", "Get started") + btn("btn--primary", "Sign in") + '</div>'),
+         "There are no accounts; do not offer sign-in."),
+        (block(RESUME), "Show exactly where setup stopped.",
+         block('<p class="welcome__title">Welcome back.</p><p class="welcome__lead">Setup is 42% complete.</p>'),
+         "A percentage does not remind anyone what was asked."),
+    ],
+    "code": '<div class="welcome-layout">\n  <main id="main" class="welcome">…</main>\n  <div class="welcome-side" aria-hidden="true">…</div>\n</div>',
+    "classes": [(".welcome", "Full-height column."), (".welcome__art / __copy / __title / __lead / __quote", "Content."),
+                (".welcome__actions / __small", "Buttons and reassurance."), (".welcome-layout / .welcome-side", "Split layout from MD."),
+                (".welcome-alert", "Spacing above a confirmation or error.")],
+    "sources": ["pages/welcome/default", "pages/welcome/resume", "pages/welcome/deleted"],
+    "drift": "The section also styles <code>.auth-layout</code> and <code>.auth-card</code>, which no mock uses (Oggio has no accounts).",
+}
+
+
+# ------------------------------------------------------------- option card ----
+def option(label, attrs="", checked=""):
+    return (f'<label class="option-card" {attrs}><input type="radio" name="opt" value="{label}" {checked} {attrs}>{label}'
+            f'<span class="option-card__tick">{icon("check")}</span></label>')
+
+
+def options(labels, picked, cols2=False):
+    cards = "".join(option(l, checked="checked" if l == picked else "") for l in labels)
+    return f'<div class="option-grid{" option-grid--2" if cols2 else ""}" role="radiogroup" aria-label="Who’s at home?">{cards}</div>'
+
+
+HOME = ["Just me", "Me and a partner", "Me and children", "Partner and children"]
+
+option_card = {
+    "slug": "option-card",
+    "name": "Option card",
+    "group": "Oggio",
+    "lead": "A large radio button for the few big choices in setup.",
+    "native": "<code>&lt;input type=\"radio\"&gt;</code> inside a <code>&lt;label&gt;</code>",
+    "overview": "<p>Use for two to four exclusive answers that shape what comes next, such as who is at home or whether to add another child. "
+                "Use chips for longer lists.</p>",
+    "anatomy": {
+        "figure": block(option("Me and a partner", checked="checked")),
+        "callouts": [(36, 50), (91, 50)],
+        "parts": [("Label", "The whole card is the label; the invisible radio covers it."), ("Tick", "Empty circle, filled when selected; decorative.")],
+    },
+    "variants": [
+        {"note": "Stacked on phones, two per row from 576px.", "html": block(options(HOME, "Me and a partner")),
+         "caption": "Who’s at home.",
+         "code": '<div class="option-grid" role="radiogroup" aria-labelledby="q">\n  <label class="option-card"><input type="radio" name="home" value="Just me">Just me'
+                 '<span class="option-card__tick"><svg class="icon" aria-hidden="true">…</svg></span></label>\n</div>'},
+        {"title": "Yes or no", "html": block(options(["Yes", "No"], "Yes", cols2=True)), "caption": "<code>.option-grid--2</code> keeps two columns on phones."},
+    ],
+    "sizes": {"na": "One size, <code>--control-height-xl</code> tall."},
+    "states": {"note": "Hover, focus and selected are forced with <code>data-state</code>; real pages use <code>:hover</code>, <code>:focus-visible</code> and <code>:checked</code>.",
+               "columns": [DEF, HOVER, FOCUS, SELECTED, DISABLED], "rows": [("Option", block(option("Just me", "{s}")))],
+               "extra": "<ul><li><b>Disabled</b> blocks input while the step saves, but the card has no disabled style: it looks like the default.</li></ul>"},
+    "responsive": ["One column below 576px, two from 576px.", "<code>.option-grid--2</code> is always two columns.", "Long labels wrap; the tick stays on the right."],
+    "theming": "Surface background; selection is a doubled <code>--color-accent</code> border and a filled tick.",
+    "themes": block(options(["Yes", "No"], "Yes", cols2=True)),
+    "a11y": a11y("Native radios in a <code>role=\"radiogroup\"</code> labelled by the question.",
+                 "The card text is the radio's name. The tick is <code>aria-hidden</code>.",
+                 [ON_SURFACE, ("Selected border on page", "--color-accent", "--color-bg-canvas", 3), RING_PAGE],
+                 keys=[("<kbd>Tab</kbd>", "Enters the group at the checked option."), ("Arrow keys", "Move and select."), ("<kbd>Space</kbd>", "Selects.")],
+                 focus="The card is outlined when its radio has <code>:focus-visible</code>.",
+                 motion="Border and shadow transition over <code>--duration-fast</code>; reduced motion removes it.",
+                 touch="The whole card is the target, at least <code>--control-height-xl</code> tall."),
+    "content": ["Short, parallel answers: \"Just me\", \"Me and a partner\".", "No full stops."],
+    "dos": [
+        (block(options(["Yes", "No"], "Yes", cols2=True)), "A few exclusive answers, each a big target.",
+         block(options(["Animals", "Swimming", "Lego", "Books"], "Lego", cols2=True)), "Interests are multi-select; use chips."),
+        (block(options(["Just me", "Me and a partner"], "Just me")), "Name each household plainly.",
+         block(options(["Option A: I live on my own without anyone else", "Option B: two adults"], "Option B: two adults")),
+         "Long, coded labels are slow to compare."),
+    ],
+    "code": '<div class="option-grid option-grid--2" role="radiogroup" aria-labelledby="q">\n  <label class="option-card"><input type="radio" name="more" value="Yes" checked>Yes<span class="option-card__tick">…</span></label>\n</div>',
+    "classes": [(".option-grid / --2", "Layout."), (".option-card", "Label and card."), (".option-card__tick", "Selection indicator.")],
+    "sources": ["pages/setup-home/default", "pages/setup-child-more/default", "pages/setup-child-more/limit"],
+}
+
+
+# -------------------------------------------------------------- chip group ----
+def toggle(label, pressed=False, attrs=""):
+    return (f'<button class="chip" type="button" aria-pressed="{"true" if pressed else "false"}" {attrs}>'
+            f'{icon("check", "icon chip__check")}{label}</button>')
+
+
+def chip_radio(label, checked="", attrs="", cls="", name="chip"):
+    return (f'<label class="chip{cls}" {attrs}><input type="radio" name="{name}" value="{label}" {checked} {attrs}>'
+            f'{icon("check", "icon chip__check")}{label}</label>')
+
+
+def group(chips, label="What Luca enjoys"):
+    return block(f'<div class="chip-group" role="group" aria-label="{label}">{chips}</div>')
+
+
+INTERESTS = toggle("Animals") + toggle("Nature walks") + toggle("Live music", True) + toggle("Cooking", True)
+MORE = '<button class="chip chip--more" type="button" aria-expanded="false">More…</button>'
+CARS = block('<fieldset><legend>Cars in the household</legend><div class="chip-grid">'
+             + "".join(chip_radio(l, "checked" if l == "One" else "", cls=" chip--lg") for l in ("None", "One", "Two or more")) + '</div></fieldset>')
+
+chip_group = {
+    "slug": "chip-group",
+    "name": "Chip group",
+    "group": "Oggio",
+    "lead": "Wrapping or gridded chips for interests, faith, cars and travel.",
+    "native": "Toggle <code>&lt;button aria-pressed&gt;</code> or radios in <code>&lt;label&gt;</code>",
+    "overview": "<p>Use a flowing group of toggle chips when several answers apply, and radio chips when one does. "
+                "A large chip grid suits short, fixed scales such as cars or minutes.</p>",
+    "anatomy": {
+        "figure": group(INTERESTS + MORE),
+        "callouts": [(12, 18), (52, 18), (87, 18)],
+        "parts": [("Chip", "A pill, <code>--control-height-md</code> tall."), ("Check", "Appears when chosen, so selection is not colour alone."),
+                  ("More…", "<code>.chip--more</code> reveals the rest of the catalogue.")],
+    },
+    "variants": [
+        {"title": "Pick any", "html": group(INTERESTS + MORE), "caption": "Interests, with More….",
+         "code": '<div class="chip-group">\n  <button class="chip" type="button" aria-pressed="true"><svg class="icon chip__check" aria-hidden="true">…</svg>Live music</button>\n'
+                 '  <button class="chip chip--more" type="button" aria-expanded="false">More…</button>\n</div>'},
+        {"title": "Pick one, large grid", "html": CARS, "caption": "Three equal columns; <code>.chip-grid--4</code> is two, then four from 576px."},
+    ],
+    "sizes": {"note": "Default chips are <code>--control-height-md</code>; <code>.chip--lg</code> is <code>--control-height-xl</code> with a squarer corner.",
+              "html": toggle("Lego") + block('<div class="chip-grid">' + chip_radio("30 minutes", "checked", cls=" chip--lg") + '</div>')},
+    "states": {"note": "Forced with <code>data-state</code>; real chips use <code>aria-pressed</code> or <code>:checked</code>.",
+               "columns": [DEF, HOVER, FOCUS, SELECTED, DISABLED],
+               "rows": [("Toggle", toggle("Lego", attrs="{s}")), ("Large radio", chip_radio("One", attrs="{s}", cls=" chip--lg"))],
+               "extra": "<ul><li><b>Disabled</b> dims radio chips to 45%. A disabled toggle button has no disabled style and looks like the default.</li>"
+                        "<li><b>More…</b> has its own subtle hover fill and is never selected.</li></ul>"},
+    "responsive": ["Flowing chips wrap; a chip's label never does.", "Grids keep equal columns: three by default, two then four for <code>.chip-grid--4</code>."],
+    "theming": "Chosen chips take <code>--color-accent</code> fill with <code>--color-fg-on-accent</code> text, which flips in dark theme.",
+    "themes": group(INTERESTS + MORE),
+    "tokens": ["--color-accent", "--color-fg-on-accent", "--color-bg-surface", "--color-border-default", "--control-height-md"],
+    "a11y": a11y("A labelled <code>role=\"group\"</code> of toggle buttons, or a <code>fieldset</code> of radios.",
+                 "Each chip's text is its name; the check is <code>aria-hidden</code>. More… sets <code>aria-expanded</code>.",
+                 [ON_SURFACE, ("Chosen label", "--color-fg-on-accent", "--color-accent", 4.5), ("More… on page", "--color-fg-accent", "--color-bg-canvas", 4.5), RING_PAGE],
+                 keys=[("<kbd>Tab</kbd>", "Moves between toggle chips; enters a radio group once."), ("<kbd>Space</kbd>, <kbd>Enter</kbd>", "Toggles a chip button."),
+                       ("Arrow keys", "Move and select in a radio group.")],
+                 focus=RING, motion="Colour transitions over <code>--duration-fast</code>; reduced motion removes it.",
+                 touch="At least <code>--control-height-md</code>, above the 24px minimum."),
+    "content": ["One or two words from the catalogue: \"Live music\", \"Dinosaurs\".", "Say how many may be chosen: \"Pick any\"."],
+    "dos": [
+        (group(toggle("Swimming", True) + toggle("Dinosaurs") + toggle("Lego"), "What Leo enjoys"), "Short, parallel nouns.",
+         group(toggle("Leo really likes going swimming", True), "What Leo enjoys"), "A sentence does not scan as a choice."),
+        (group(INTERESTS + MORE), "Show a starter set and offer More….",
+         group(MORE + toggle("Animals"), "What Luca enjoys"), "More… belongs after the chips it extends."),
+    ],
+    "code": '<fieldset><legend>Cars in the household</legend>\n  <div class="chip-grid">\n    <label class="chip chip--lg"><input type="radio" name="cars" value="One" checked>…One</label>\n  </div>\n</fieldset>',
+    "classes": [(".chip-group", "Wrapping row."), (".chip-grid / --4", "Equal columns."), (".chip--lg", "Large option."), (".chip--more", "Reveal control.")],
+    "sources": ["pages/setup-partner-interests/default", "pages/setup-child-interests/default", "pages/setup-cars/default", "pages/setup-faith/default"],
+}
+
+
+# ------------------------------------------------------ add button, danger ----
+def add(label, attrs=""):
+    return f'<button class="add-dashed" type="button" {attrs}>{icon("plus")}{label}</button>'
+
+
+add_button = {
+    "slug": "add-button",
+    "name": "Add button",
+    "group": "Oggio",
+    "lead": "A dashed, full-width button that adds one more item under a list.",
+    "native": "Native <code>&lt;button&gt;</code>",
+    "overview": "<p>Use under a short list to add another of the same thing. It looks like an empty slot. For a page's main add action use a primary button.</p>",
+    "anatomy": {
+        "figure": block(add("Add a child")),
+        "callouts": [(34, 40), (60, 40), (6, 40)],
+        "parts": [("Plus icon", "Decorative."), ("Label", "\"Add\" and the thing."), ("Dashed container", "<code>--control-height-xl</code> tall.")],
+    },
+    "variants": [{"html": block(add("Add a plan")), "caption": "One variant.",
+                  "code": '<button class="add-dashed" type="button"><svg class="icon" aria-hidden="true">…</svg>Add a plan</button>'}],
+    "sizes": {"na": "One size, full width of its container."},
+    "states": {"note": "Forced with <code>data-state</code>.", "columns": [DEF, HOVER, FOCUS, DISABLED],
+               "rows": [("Add", block(add("Add a plan", "{s}")))],
+               "extra": "<ul><li><b>Disabled</b> is 45% opaque; say why nearby, for example at a limit.</li></ul>"},
+    "responsive": ["Always full width, with <code>--space-3</code> above it."],
+    "theming": "Transparent with a <code>--color-border-strong</code> dashed border; hover fills with <code>--color-bg-subtle</code>.",
+    "a11y": a11y("Native <code>button type=\"button\"</code>.", "The visible label is the name.",
+                 [TEXT, RING_PAGE], keys=BUTTON_KEYS, focus=RING,
+                 motion="Background transition over <code>--duration-fast</code>; reduced motion removes it.",
+                 touch="Full width and <code>--control-height-xl</code> tall."),
+    "content": ["\"Add a plan\", \"Add a child\": name what is added.", "Not \"New\" or \"+\" alone."],
+    "dos": [
+        (block(add("Add a child")), "Say what will be added.", block(add("Add")), "\"Add\" alone is ambiguous under a list."),
+        (block(add("Add a plan")), "One add slot at the end of the list.",
+         block(add("Add a plan") + add("Add a child")), "Stacked dashed slots compete and read as empty content."),
+    ],
+    "code": '<button class="add-dashed" type="button">…Add a plan</button>',
+    "classes": [(".add-dashed", "Dashed full-width button.")],
+    "sources": [],
+    "drift": "Comes from the mocks' starter CSS; no mock uses it (weekly plans in setup use the tile button). Forced-hover and disabled rules were added.",
+}
+
+
+def danger(label, attrs=""):
+    return f'<button class="link-danger" type="button" {attrs}>{icon("trash")}{label}</button>'
+
+
+danger_link = {
+    "slug": "danger-link",
+    "name": "Danger link",
+    "group": "Oggio",
+    "lead": "A small red text button for removing one item from inside a form or dialog.",
+    "native": "Native <code>&lt;button&gt;</code>",
+    "overview": "<p>Use for a secondary destructive action beside the item it affects. It acts, so it is a button, not a link. "
+                "Confirm before anything is lost.</p>",
+    "anatomy": {
+        "figure": danger("Remove plan"),
+        "callouts": [(36, 30), (64, 30)],
+        "parts": [("Trash icon", "Decorative, <code>--icon-size-sm</code>."), ("Label", "<code>--color-danger-fg</code>; underlines on hover.")],
+    },
+    "variants": [{"html": danger("Remove plan"), "caption": "One variant.",
+                  "code": '<button class="link-danger" type="button"><svg class="icon" aria-hidden="true">…</svg>Remove plan</button>'}],
+    "sizes": {"na": "One size."},
+    "states": {"note": "Forced with <code>data-state</code>.", "columns": [DEF, HOVER, FOCUS, DISABLED],
+               "rows": [("Remove", danger("Remove plan", "{s}"))]},
+    "responsive": ["Sizes to its label and aligns to the start of a flex column."],
+    "theming": "Only the text colour, <code>--color-danger-fg</code>, which lightens in dark theme.",
+    "a11y": a11y("Native <code>button type=\"button\"</code>.", "The label names what is removed; the icon is <code>aria-hidden</code>.",
+                 [("Label on page", "--color-danger-fg", "--color-bg-canvas", 4.5), ("Label on surface", "--color-danger-fg", "--color-bg-surface", 4.5), RING_PAGE],
+                 keys=BUTTON_KEYS, focus=RING, touch="At least <code>--target-min</code> (24px) tall."),
+    "content": ["\"Remove plan\": verb and object.", "Keep \"Delete everything\" for the household, on a quiet danger button."],
+    "dos": [
+        (danger("Remove plan"), "Name what goes.", danger("Remove"), "Remove what?"),
+        (block('<div class="cluster cluster--between">' + danger("Remove plan") + btn("btn--primary", "Save") + '</div>'),
+         "Keep it quiet and apart from Save.",
+         block('<div class="cluster">' + danger("Save changes") + '</div>'), "Red and a trash icon are only for destructive actions."),
+    ],
+    "code": '<button class="link-danger" type="button">…Remove plan</button>',
+    "classes": [(".link-danger", "Red text button with icon.")],
+    "sources": [],
+    "drift": "Comes from the mocks' starter CSS; no mock uses it. Forced-hover and disabled rules were added.",
+}
+
+
+# ------------------------------------------------------------- status pill ----
+def pill(text, ic="check-circle"):
+    return f'<p class="status-pill" role="status">{icon(ic)}{text}</p>'
+
+
+status_pill = {
+    "slug": "status-pill",
+    "name": "Status pill",
+    "group": "Oggio",
+    "lead": "A green inline confirmation that something worked, placed where it happened.",
+    "native": "<code>&lt;p role=\"status\"&gt;</code>",
+    "overview": "<p>Use for a short success that stays on the page, such as a found location or a finished deletion. "
+                "Use an alert for problems and a toast for passing news.</p>",
+    "anatomy": {
+        "figure": block(pill("Found you near Ottawa")),
+        "callouts": [(5, 30), (40, 30)],
+        "parts": [("Icon", "A check circle, decorative."), ("Message", "One sentence on <code>--color-success-bg</code>.")],
+    },
+    "variants": [{"html": block(pill("Found you near Ottawa")) + block(pill("Everything’s deleted. Your household is gone from Oggio.")),
+                  "caption": "Success only.", "code": '<p class="status-pill" role="status"><svg class="icon" aria-hidden="true">…</svg>Found you near Ottawa</p>'}],
+    "sizes": {"na": "One size, full width of its container."},
+    "states": {"na": "Not interactive; it is present or absent."},
+    "responsive": ["Fills its container and wraps long messages."],
+    "theming": "<code>--color-success-bg</code> and <code>--color-success-fg</code> in both themes.",
+    "a11y": a11y("<code>role=\"status\"</code> announces politely when the region updates.", "The text carries the meaning; icon and colour only repeat it.",
+                 [("Message on pill", "--color-success-fg", "--color-success-bg", 4.5)]),
+    "content": ["Say what happened: \"Found you near Ottawa\".", "No \"Success!\" prefix."],
+    "dos": [
+        (block(pill("Found you near Ottawa")), "A specific result.", block(pill("Success!")), "Says nothing about what worked."),
+        (block(pill("Everything’s deleted. Your household is gone from Oggio.")), "Confirm a finished action where the person lands.",
+         block(pill("Couldn’t save. Please try again.", "alert-circle")), "A failure in success green misleads; use a danger alert."),
+    ],
+    "code": '<p class="status-pill" role="status">…Found you near Ottawa</p>',
+    "classes": [(".status-pill", "Success pill."), (".welcome-alert", "Spacing on the welcome screen.")],
+    "sources": ["pages/setup-location/located", "pages/welcome/deleted"],
+}
+
+
+# --------------------------------------------------------------- pick card ----
+LICENCE = ('<small class="attribution">Contains information licensed under the <a href="#">Open Government Licence – City of Ottawa</a>. '
+           'Branch locations © <a href="#">OpenStreetMap contributors</a>.</small>')
+
+
+def listing(title, cls="btn--primary btn--lg"):
+    return f'<a class="btn {cls}" href="#">See the listing{icon("arrow-up-right")}<span class="visually-hidden"> for {title} (opens in a new tab)</span></a>'
+
+
+def pick(title, where, why, price="Free", sample=False, extra=""):
+    check = (f'<p class="verified verified--sample">{icon("info")}Sample only</p><p class="text-caption">Samples have no listing page.</p>'
+             if sample else f'<p class="verified">{icon("badge-check")}Verified today</p>{listing(title)}')
+    return (f'<article class="pick" aria-labelledby="pick-{{n}}">{art("art--pick")}'
+            f'<p class="meta"><span>{icon("ticket")}<span class="visually-hidden">Price: </span>{price}</span></p>'
+            f'<p class="pick__title" id="pick-{{n}}">{title}</p><p class="pick__where">{where}</p>'
+            f'<p class="why">{mark()}<span><span class="visually-hidden">Why it fits: </span>{why}</span></p>{check}{extra}</article>')
+
+
+STORY = ("Animal tales storytime", "Rockcliffe Park branch, Ottawa Public Library",
+         "Ada loves animals, a 6-minute drive away. It starts after Ada’s Ballet.")
+PICK = block(pick(*STORY, extra=LICENCE))
+
+pick_card = {
+    "slug": "pick-card",
+    "name": "Pick card",
+    "group": "Oggio",
+    "lead": "Today's one good thing: picture, facts, why it fits and the listing.",
+    "native": "<code>&lt;article&gt;</code>",
+    "overview": "<p>Use once per day view, for the main pick. It answers what, where, what it costs, why this family, and how sure. "
+                "Further picks use the pick summary.</p>",
+    "anatomy": {
+        "figure": PICK,
+        "callouts": [(50, 18), (20, 54), (58, 60), (93, 70), (26, 74), (76, 82), (50, 97)],
+        "parts": [("Illustration", "Decorative landscape; listings have no photo."), ("Meta", "Price and other short facts."),
+                  ("Title and place", "The heading names the article."), ("Why it fits", "The mark, then one reason."),
+                  ("Check", "<code>.verified</code>: when the listing was checked."), ("Listing", "Primary link, opens in a new tab."),
+                  ("Attribution", "Licence text for the data.")],
+    },
+    "variants": [
+        {"title": "Verified", "html": PICK, "caption": "The everyday pick.",
+         "code": '<article class="pick" aria-labelledby="pick-1">\n  <div class="art art--pick" aria-hidden="true">…</div>\n  <p class="meta">…</p>\n'
+                 '  <h2 class="pick__title" id="pick-1">Animal tales storytime</h2>\n  <p class="pick__where">…</p>\n  <p class="why">…</p>\n'
+                 '  <p class="verified">…Verified today</p>\n  <a class="btn btn--primary btn--lg" href="…">See the listing…</a>\n</article>'},
+        {"title": "Sample and unknown price",
+         "html": block(pick("Family splash", "Community pool", "Leo loves swimming, a 4-minute drive away.", sample=True))
+                 + block(f'<p class="meta"><span>{icon("ticket")}<span class="visually-hidden">Price: </span>Check price</span></p>'),
+         "caption": "Sample picks are marked and have no listing link."},
+    ],
+    "sizes": {"na": "One size; it fills its column."},
+    "states": {"na": "The card is not interactive. Its link and buttons take the button states."},
+    "responsive": ["The illustration is wider and shallower (16:8) from 768px.",
+                   "In <code>.today-grid</code> from 992px the pick takes two thirds and the side column one third.",
+                   "Long titles and places wrap."],
+    "theming": "No card surface: text sits on the canvas, and the illustration and tags follow their tokens.",
+    "tokens": ["--color-fg-default", "--color-bg-canvas", "--color-accent", "--color-fg-on-accent"],
+    "a11y": a11y("An <code>article</code> labelled by its title.",
+                 "Hidden prefixes \"Price:\" and \"Why it fits:\" give the icons' meaning; the link names its event and says it opens a new tab.",
+                 [TEXT, MUTED, ("Check line on page", "--color-success-fg", "--color-bg-canvas", 4.5), ("Sample line on page", "--color-warning-fg", "--color-bg-canvas", 4.5)],
+                 keys=LINK_KEYS, focus="The listing link, any button and the licence links, in that order.",
+                 touch="The listing link is a full button."),
+    "content": ["Reason: \"{Name} loves {interest}, a {n}-minute {drive|walk} away.\"", "Prices read <code>Free</code>, <code>$4</code> or <code>Check price</code>.",
+                "Times read <code>11:00 AM – 11:45 AM</code>."],
+    "dos": [
+        (block(f'<p class="why">{mark()}<span>Ada loves animals, a 6-minute drive away.</span></p>'), "A reason about this family.",
+         block(f'<p class="why">{mark()}<span>Don’t miss this amazing event!</span></p>'), "Promotion is not a reason."),
+        (block(f'<p class="verified verified--sample">{icon("info")}Sample only</p>'), "Mark samples as samples.",
+         block(f'<p class="verified">{icon("badge-check")}Verified today</p><p class="text-caption">Samples have no listing page.</p>'),
+         "Never claim a check that did not happen."),
+    ],
+    "code": '<article class="pick" aria-labelledby="pick-1">…</article>',
+    "classes": [(".pick / __title / __where", "Card."), (".art / --pick", "Illustration."), (".meta", "Fact line."), (".why", "Reason."),
+                (".verified / --sample", "Check line."), (".attribution", "Licence text."), (".tag / --warning", "Small labels."),
+                (".today-grid / .side-col", "Today layout.")],
+    "sources": ["pages/today/default", "pages/today/sample", "pages/today/edge"],
+}
+
+
+# ------------------------------------------------------------ pick summary ----
+def mini(title, when, where, why):
+    return (f'<article class="pick-mini" aria-labelledby="mini-{{n}}"><div class="pick-mini__head">{art("art--thumb", "leaf")}<div>'
+            f'<p class="pick-mini__title" id="mini-{{n}}">{title}</p><p class="pick-mini__meta">{when}</p><p class="pick-mini__meta">{where}</p></div></div>'
+            f'<p class="why">{mark()}<span><span class="visually-hidden">Why it fits: </span>{why}</span></p>'
+            f'<div class="cluster cluster--between"><p class="verified">{icon("badge-check")}Verified today</p>{listing(title, "btn--sm")}</div></article>')
+
+
+DINO = ("Dinosaur dig and Lego build", "2:00 PM – 3:30 PM · 14 min drive · Free", "Main branch, Ottawa Public Library",
+        "Leo loves dinosaurs, a 14-minute drive away.")
+MINI = block(mini(*DINO))
+
+pick_summary = {
+    "slug": "pick-summary",
+    "name": "Pick summary",
+    "group": "Oggio",
+    "lead": "A compact second pick, and the sample card on welcome.",
+    "native": "<code>&lt;article&gt;</code>",
+    "overview": "<p>Use <code>.pick-mini</code> under \"Also good today\" so the second choice stays smaller than the first. "
+                "<code>.sample-card</code> previews a pick on the welcome side panel.</p>",
+    "anatomy": {
+        "figure": MINI,
+        "callouts": [(8, 29), (63, 29), (61, 63), (84, 87)],
+        "parts": [("Thumbnail", "Decorative art."), ("Title and facts", "Time, travel, price and place."),
+                  ("Why it fits", "Same formula as the pick card."), ("Check and link", "Verified line and a small secondary button.")],
+    },
+    "variants": [
+        {"title": "Second pick", "html": MINI, "caption": "Separated from what is above by a hairline.",
+         "code": '<article class="pick-mini" aria-labelledby="pick-2">\n  <div class="pick-mini__head">…<h3 class="pick-mini__title" id="pick-2">…</h3></div>\n  <p class="why">…</p>\n</article>'},
+        {"title": "Sample card", "html": block(SAMPLE), "caption": "A still preview; nothing in it can be pressed."},
+    ],
+    "sizes": {"na": "One size; it fills its column."},
+    "states": {"na": "Not interactive itself; the link inside takes the button states."},
+    "responsive": ["Sits below the main pick on phones and in the side column from 992px.", "The check line and button wrap onto two rows when narrow."],
+    "theming": "The summary sits on the canvas; the sample card is a raised surface with <code>--shadow-3</code>.",
+    "tokens": ["--color-success-fg"],
+    "a11y": a11y("An <code>article</code> labelled by its title. The sample card is inside an <code>aria-hidden</code> panel.",
+                 "The link names its event.", [TEXT, MUTED, ON_SURFACE, MUTED_SURFACE],
+                 keys=LINK_KEYS, focus="Only the listing link.", touch="The small button is 44px tall."),
+    "content": ["Facts on one line, joined by \" · \".", "Keep the reason to one sentence."],
+    "dos": [
+        (MINI, "A quieter, secondary link: the main pick keeps the primary.",
+         block(f'<article class="pick-mini" aria-label="Dinosaur dig and Lego build"><p class="pick-mini__title">Dinosaur dig and Lego build</p>{listing("Dinosaur dig", "btn--primary btn--lg")}</article>'),
+         "A large primary here competes with today's pick."),
+        (block('<p class="pick-mini__meta">2:00 PM – 3:30 PM · 14 min drive · Free</p>'), "Time, travel and price, scannable.",
+         block('<p class="pick-mini__meta">This runs in the afternoon and it does not cost anything to attend.</p>'), "Prose hides the facts."),
+    ],
+    "code": '<div class="sample-card">\n  <span class="verified">…</span>\n  <span class="sample-card__title">Animal tales storytime</span>\n</div>',
+    "classes": [(".pick-mini / __head / __title / __meta", "Second pick."), (".sample-card / __title", "Welcome preview."),
+                (".event / __title", "Event card, styled only from 576px; no mock uses it.")],
+    "sources": ["pages/today/default", "pages/welcome/default"],
+}
+
+
+# --------------------------------------------------------------- next card ----
+def next_card(title="Sunday songs and stories", why="Luca loves live music, a 9-minute drive away. It starts after Mass.",
+              kicker="Tomorrow looks good", attrs=""):
+    return (f'<a class="next-card" href="#" {attrs}>{art("art--thumb art--sm", "leaf")}<span class="next-card__text">'
+            f'<span class="next-card__kicker">{kicker}</span><span class="next-card__title truncate">{title}</span>'
+            f'<span class="next-card__why truncate" title="{why}">{why}</span></span>{icon("chevron-right")}</a>')
+
+
+next_card_spec = {
+    "slug": "next-card",
+    "name": "Next card",
+    "group": "Oggio",
+    "lead": "On a quiet day, one link to the next good thing.",
+    "native": "<code>&lt;a&gt;</code>",
+    "overview": "<p>Use when today has nothing worth going out for, to point forward to tomorrow. The whole card is one link to Ahead.</p>",
+    "anatomy": {
+        "figure": block(next_card()),
+        "callouts": [(8, 46), (44, 47), (56, 60), (94, 46)],
+        "parts": [("Thumbnail", "Small decorative art."), ("Kicker", "Green line saying when."),
+                  ("Title and reason", "Each truncated to one line."), ("Chevron", "Shows it goes somewhere.")],
+    },
+    "variants": [{"html": block(next_card()), "caption": "One variant.",
+                  "code": '<a class="next-card" href="/forecast">\n  <div class="art art--thumb art--sm art--leaf" aria-hidden="true">…</div>\n'
+                          '  <span class="next-card__text"><span class="next-card__kicker">Tomorrow looks good</span>…</span>\n</a>'}],
+    "sizes": {"na": "One size; it fills its column."},
+    "states": {"note": "Forced with <code>data-state</code>.", "columns": [DEF, HOVER, FOCUS], "rows": [("Link", '<div class="ds-block" style="width: 16rem">' + next_card(attrs="{s}") + "</div>")]},
+    "responsive": ["The text column shrinks and truncates; thumbnail and chevron keep their size."],
+    "theming": "Surface with a hairline that strengthens on hover.",
+    "a11y": a11y("A single native link.", "The name is the kicker, title and reason together; art and chevron are hidden. Truncated text is still read in full.",
+                 [ON_SURFACE, MUTED_SURFACE, ("Kicker on surface", "--color-success-fg", "--color-bg-surface", 4.5), RING_PAGE],
+                 keys=LINK_KEYS, focus=RING, motion="Border transition over <code>--duration-fast</code>; reduced motion removes it.",
+                 touch="The whole card is the target."),
+    "content": ["Kicker says when: \"Tomorrow looks good\".", "Title first in importance; it may be cut off, so lead with the distinctive words."],
+    "dos": [
+        (block(next_card()), "Offer one next good thing.",
+         block(next_card() + next_card("Lego builders", "Leo loves Lego, a 14-minute drive away.", "Tuesday")), "A list belongs on Ahead."),
+        (block(next_card()), "Say when and why.",
+         block(next_card("See more", "Tap here", "Link")), "Generic text gives no reason to open it."),
+    ],
+    "code": '<a class="next-card" href="/forecast">…</a>',
+    "classes": [(".next-card", "The link."), (".next-card__text / __kicker / __title / __why", "Text column."), (".truncate", "One-line ellipsis.")],
+    "sources": ["pages/today/empty"],
+}
+
+
+# -------------------------------------------------------- confidence meter ----
+LEVELS = [("verified", "The organiser’s listing was checked again today and it fits everyone’s plans."),
+          ("likely", "Listed recently and a good fit, but not yet checked again for that day."),
+          ("early", "An early look from listings further out. Expect it to change.")]
+ALL = "".join(confidence(level) for level, _ in LEVELS)
+EXPLAIN = block('<ul class="explain">' + "".join(f"<li>{confidence(c)}<span>{t}</span></li>" for c, t in LEVELS) + "</ul>")
+
+confidence_meter = {
+    "slug": "confidence-meter",
+    "name": "Confidence meter",
+    "group": "Oggio",
+    "lead": "Three bars and a word: Verified, Likely or Early look.",
+    "native": "<code>&lt;span&gt;</code> with a text label",
+    "overview": "<p>Use beside any future pick to say how firm it is. It is not a rating of quality.</p>",
+    "anatomy": {
+        "figure": confidence("likely"),
+        "callouts": [(36, 30), (62, 30)],
+        "parts": [("Bars", "Three of rising height; filled ones show the level. Decorative."), ("Label", "The level in words.")],
+    },
+    "variants": [
+        {"html": ALL, "caption": "Three bars green, two ink, one faint.",
+         "code": '<span class="confidence confidence--likely"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Likely</span>'},
+        {"title": "Explained", "html": EXPLAIN, "caption": "The \"How sure are we?\" dialog."},
+    ],
+    "sizes": {"na": "One size."},
+    "states": {"na": "Not interactive; the level is a variant, not a state."},
+    "responsive": ["Never wraps.", "In <code>.explain</code> the meters take a fixed column so the sentences align."],
+    "theming": "Verified uses success colours; Likely and Early use foreground greys, so both themes keep the order.",
+    "a11y": a11y("Text with decorative bars; no <code>meter</code> role.", "The word carries the level; the bars are <code>aria-hidden</code>, so colour is never the only cue.",
+                 [MUTED, ("Verified label", "--color-success-fg", "--color-bg-canvas", 4.5), ("Likely bars", "--color-fg-default", "--color-bg-canvas", 3),
+                  ("Early bar", "--color-fg-subtle", "--color-bg-canvas", 3)]),
+    "content": ["Only these labels: Verified, Likely, Early look.", "No percentages or scores."],
+    "dos": [
+        (ALL, "Always pair the bars with the word.",
+         '<span class="confidence confidence--likely" role="img" aria-label="Likely"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span></span>',
+         "Bars alone are a puzzle."),
+        (confidence("early"), "Use the agreed wording.",
+         '<span class="confidence confidence--early"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>20% match</span>',
+         "A score implies precision Oggio does not have."),
+    ],
+    "code": '<span class="confidence confidence--verified">…Verified</span>',
+    "classes": [(".confidence", "Base."), (".confidence--verified / --likely / --early", "Level."), (".confidence__bars", "The three bars."),
+                (".legend", "Row of keys."), (".explain", "List explaining the levels.")],
+    "sources": ["pages/ahead/default", "pages/today/default", "dialogs/how-sure/default"],
+}
+
+
+# ---------------------------------------------------------------- day list ----
+def day(name, date, title, tags="", note=""):
+    none = " day__pick--none" if note else ""
+    extra = f'<span class="day__note">{note}</span>' if note else f'<span class="day__tags">{tags}</span>'
+    return (f'<li class="day"><div class="day__row"><span><span class="day__name">{name}</span><span class="day__date">{date}</span></span>'
+            f'<span><span class="day__pick{none}">{title}</span>{extra}</span></div></li>')
+
+
+def after(what):
+    return f'<span class="tag">{icon("repeat")}{what}</span>'
+
+
+DAYS = [day("Today", "Sat 13", "Animal tales storytime, Rockcliffe Park branch", confidence("verified") + after("After Ballet")),
+        day("Tomorrow", "Sun 14", "Sunday songs and stories, Vanier branch", confidence("likely") + after("After Mass")),
+        day("Monday", "Mon 15", "A day at home", note="Nothing fits yet")]
+DAY_LIST = block(f'<ol class="days">{"".join(DAYS)}</ol>')
+
+day_list = {
+    "slug": "day-list",
+    "name": "Day list",
+    "group": "Oggio",
+    "lead": "The week ahead, one row per day, including the days with nothing.",
+    "native": "Ordered list",
+    "overview": "<p>Use for the next seven days on Ahead. Every day appears in order so a quiet day is visible, not missing.</p>",
+    "anatomy": {
+        "figure": DAY_LIST,
+        "callouts": [(8, 14), (45, 14), (26, 42), (43, 42)],
+        "parts": [("Day and date", "A fixed column."), ("Pick", "Title and place in the brand face."),
+                  ("Confidence", "How firm it is."), ("Tag", "The weekly plan it follows.")],
+    },
+    "variants": [{"html": DAY_LIST, "caption": "Verified, likely and a day at home.",
+                  "code": '<ol class="days">\n  <li class="day"><div class="day__row">\n    <span><span class="day__name">Today</span><span class="day__date">Sat 13</span></span>\n'
+                          '    <span><span class="day__pick">Animal tales storytime, Rockcliffe Park branch</span><span class="day__tags">…</span></span>\n  </div></li>\n</ol>'}],
+    "sizes": {"na": "One density."},
+    "states": {"na": "Rows are not interactive."},
+    "responsive": ["The day column is fixed at <code>--layout-col-day</code>; the pick column wraps.", "Tags wrap under the title."],
+    "theming": "Hairlines between rows on the canvas; quiet days are muted.",
+    "a11y": a11y("An ordered list; each item reads day, date, pick, confidence.", "Text only, so no extra labels are needed. Icons are hidden.",
+                 [TEXT, MUTED, ("Tag text", "--color-fg-muted", "--color-bg-subtle", 4.5)]),
+    "content": ["Today, Tomorrow, then weekday names; dates as <code>Sat 13</code>.", "A quiet day reads \"A day at home\" and \"Nothing fits yet\"."],
+    "dos": [
+        (DAY_LIST, "Keep empty days in the sequence.",
+         block(f'<ol class="days">{DAYS[0]}{day("Friday", "Fri 19", "Family movie night, Main branch", confidence("early"))}</ol>'),
+         "Skipped days look like missing data."),
+        (block(f'<ol class="days">{DAYS[2]}</ol>'), "A calm, plain quiet day.",
+         block(f'<ol class="days">{day("Monday", "Mon 15", "ERROR: 0 results", note="No data")}</ol>'), "Nothing on is not an error."),
+    ],
+    "code": '<ol class="days"><li class="day"><div class="day__row">…</div></li></ol>',
+    "classes": [(".days", "The list."), (".day__row / __name / __date", "Row and date column."), (".day__pick / --none / __note / __tags", "Pick column."),
+                (".range-bar", "Range switch row above the list."), (".month-intro", "Note above the month view.")],
+    "sources": ["pages/ahead/default"],
+}
+
+
+# --------------------------------------------------------------- day panel ----
+def panel(date, title, level="", none=False, key="a"):
+    cls = " day-panel__pick--none" if none else ""
+    return block(f'<section class="day-panel" aria-labelledby="panel-{key}-{{n}}"><p class="day-panel__date" id="panel-{key}-{{n}}">{date}</p>'
+                 f'<p class="day-panel__pick{cls}">{title}</p>{confidence(level) if level else ""}</section>')
+
+
+PANEL = panel("Friday 19 June", "Family movie night, Main branch", "early")
+
+day_panel = {
+    "slug": "day-panel",
+    "name": "Day panel",
+    "group": "Oggio",
+    "lead": "The details of the day selected in the month calendar.",
+    "native": "<code>&lt;section aria-live=\"polite\"&gt;</code>",
+    "overview": "<p>Use beside the month calendar. Choosing a day replaces the panel's content and it is announced.</p>",
+    "anatomy": {
+        "figure": PANEL,
+        "callouts": [(8, 20), (60, 46), (20, 78)],
+        "parts": [("Date", "Heading of the section."), ("Pick", "Title and place."), ("Confidence", "Level for that day.")],
+    },
+    "variants": [{"html": PANEL + panel("Monday 15 June", "Nothing yet — we’ll keep looking.", none=True, key="b"), "caption": "With a pick, and without.",
+                  "code": '<section class="day-panel" aria-live="polite" aria-labelledby="day-panel-date">\n  <h2 class="day-panel__date" id="day-panel-date">Friday 19 June</h2>\n'
+                          '  <p class="day-panel__pick">Family movie night, Main branch</p>\n  <span class="confidence confidence--early">…</span>\n</section>'}],
+    "sizes": {"na": "One size; it fills its column."},
+    "states": {"na": "Not interactive; the calendar days hold the states."},
+    "responsive": ["Follows the calendar on phones and sits beside it in <code>.month-layout</code> when there is room."],
+    "theming": "A <code>--color-bg-subtle</code> block with no border.",
+    "tokens": ["--color-fg-default"],
+    "a11y": a11y("A labelled region with <code>aria-live=\"polite\"</code>.", "The date heading names it.",
+                 [("Text on panel", "--color-fg-default", "--color-bg-subtle", 4.5), ("Muted text on panel", "--color-fg-muted", "--color-bg-subtle", 4.5)]),
+    "content": ["Date in full: \"Friday 19 June\".", "With no pick: \"Nothing yet — we’ll keep looking.\""],
+    "dos": [
+        (panel("Monday 15 June", "Nothing yet — we’ll keep looking.", none=True), "Say there is nothing yet, kindly.",
+         panel("Monday 15 June", ""), "A blank panel looks broken."),
+        (PANEL, "Show how sure the pick is.", panel("Friday 19 June", "Family movie night, Main branch"), "Without a level an early look reads as confirmed."),
+    ],
+    "code": '<section class="day-panel" aria-live="polite" aria-labelledby="day-panel-date">…</section>',
+    "classes": [(".day-panel", "Container."), (".day-panel__date / __pick / __pick--none", "Content.")],
+    "sources": ["pages/ahead/month"],
+}
+
+
+# --------------------------------------------------------------- coming up ----
+def up(date, title, level=""):
+    none = "" if level else " coming-up__pick--none"
+    return (f'<li><span class="coming-up__date">{date}</span><span class="coming-up__pick{none}">{title}</span>'
+            f'{confidence(level) if level else ""}</li>')
+
+
+def more(attrs="", label="Whole week →"):
+    return f'<a class="coming-up__more" href="#" {attrs}>{label}</a>'
+
+
+def coming(items, link=True):
+    return block('<section class="coming-up" aria-labelledby="up-{n}"><p class="section-label" id="up-{n}">Coming up</p>'
+                 f'<ul class="coming-up__list">{items}</ul>{more() if link else ""}</section>', " ds-force")
+
+
+UP = coming(up("Sun 14", "Sunday songs and stories", "likely") + up("Mon 15", "A day at home") + up("Tue 16", "Lego builders", "likely"))
+
+coming_up = {
+    "slug": "coming-up",
+    "name": "Coming up",
+    "group": "Oggio",
+    "lead": "A short preview of the next days beside today's pick.",
+    "native": "<code>&lt;section&gt;</code> with a list",
+    "overview": "<p>Use on Today from MD to glance ahead. Phones use the Ahead tab instead, so this is hidden there.</p>",
+    "anatomy": {
+        "figure": UP,
+        "callouts": [(22, 15), (3, 28), (50, 28), (27, 34), (26, 82)],
+        "parts": [("Section label", "Names the section."), ("Date", "A fixed column."), ("Pick", "Short title, or \"A day at home\"."),
+                  ("Confidence", "Under the title."), ("Whole week", "Link to Ahead.")],
+    },
+    "variants": [{"html": UP, "caption": "Three of the next days.",
+                  "code": '<section class="coming-up" aria-labelledby="coming-up">\n  <h2 class="section-label" id="coming-up">Coming up</h2>\n'
+                          '  <ul class="coming-up__list">…</ul>\n  <a class="coming-up__more" href="/forecast">Whole week →</a>\n</section>'}],
+    "sizes": {"na": "One density."},
+    "states": {"note": "Only the link is interactive. Forced with <code>data-state</code>; it takes the global link hover.",
+               "columns": [DEF, HOVER, FOCUS], "rows": [("Whole week", more("{s}"))]},
+    "responsive": ["Hidden below 768px.", "Fills the side column; titles wrap beside the date."],
+    "theming": "Hairline rows on the canvas; the link uses the global link colours.",
+    "themes": UP,
+    "tokens": ["--color-fg-link", "--color-fg-muted"],
+    "a11y": a11y("A labelled section holding a list.", "The link text names the destination.",
+                 [TEXT, MUTED, ("Link on page", "--color-fg-link", "--color-bg-canvas", 4.5), RING_PAGE],
+                 keys=LINK_KEYS, focus=RING, touch="The link is <code>--target-comfortable</code> tall."),
+    "content": ["Dates as <code>Sun 14</code>.", "Titles without the branch, to stay on one or two lines."],
+    "dos": [
+        (coming(up("Sun 14", "Sunday songs and stories", "likely"), link=True), "Short rows that lead to the full week.",
+         coming(up("Sun 14", "Sunday songs and stories, Vanier branch, 1:00 PM, after Mass, free, 9 minute drive", "likely"), link=False),
+         "Full details belong on Ahead."),
+        (coming(up("Mon 15", "A day at home")), "Show quiet days.", coming(up("Mon 15", "")), "An empty cell reads as a fault."),
+    ],
+    "code": '<li><span class="coming-up__date">Sun 14</span><span class="coming-up__pick">Sunday songs and stories</span>…</li>',
+    "classes": [(".coming-up", "Hidden below MD."), (".coming-up__list / __date / __pick / --none", "Rows."), (".coming-up__more", "Link to Ahead.")],
+    "sources": ["pages/today/default", "pages/today/edge"],
+}
+
+
+# ---------------------------------------------------------------- plan row ----
+def change(title, attrs=""):
+    return f'<button class="btn btn--ghost btn--icon" type="button" aria-label="Change {title}" {attrs}>{icon("pencil")}</button>'
+
+
+def row(day_, start, end, full, title, who, place=""):
+    where = f'<span class="truncate" title="{place}">{icon("map-pin")}{place}</span>' if place else ""
+    return (f'<li class="plan-row"><span class="plan-row__when" aria-hidden="true"><span class="plan-row__day">{day_}</span><span class="plan-row__time">{start}</span></span>'
+            f'<div class="plan-row__body"><p class="plan-row__title truncate">{title}</p><p class="plan-row__meta"><span>{who}</span>'
+            f'<span>{icon("clock")}<span class="visually-hidden">{full}, </span>{start} – {end}</span>{where}</p></div>{change(title)}</li>')
+
+
+SWIM = row("Tue", "16:00", "17:00", "Tuesday", "Swimming", "Leo", "Plant Recreation Centre")
+BALLET = row("Sat", "09:00", "10:00", "Saturday", "Ballet", "Ada", "Studio Mouvement, New Edinburgh")
+ROWS = block(f'<ul class="rows">{SWIM}{BALLET}</ul>')
+
+plan_row = {
+    "slug": "plan-row",
+    "name": "Plan row",
+    "group": "Oggio",
+    "lead": "One weekly commitment: when, what, who, where and a way to change it.",
+    "native": "List item with a <code>&lt;button&gt;</code>",
+    "overview": "<p>Use in the weekly plans list on Plans and in setup, ordered Monday to Sunday then by start time. Only the button is interactive.</p>",
+    "anatomy": {
+        "figure": ROWS,
+        "callouts": [(5, 25), (32, 24), (72, 43), (95, 25)],
+        "parts": [("When tile", "Day and start time; hidden from assistive technology."), ("Title", "One line, truncated."),
+                  ("Meta", "Who, full day and times, place."), ("Change", "Icon button named after the plan.")],
+    },
+    "variants": [{"html": ROWS, "caption": "With places.",
+                  "code": '<ul class="rows"><li class="plan-row">\n  <span class="plan-row__when" aria-hidden="true">…</span>\n  <div class="plan-row__body">…</div>\n'
+                          '  <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Swimming">…</button>\n</li></ul>'},
+                 {"title": "Without a place", "html": block(f'<ul class="rows">{row("Fri", "17:30", "20:00", "Friday", "Dinner at Nonna’s", "Everyone")}</ul>'),
+                  "caption": "<i>Where</i> is optional."}],
+    "sizes": {"na": "One density."},
+    "states": {"note": "The row itself does not react; these are the states of its Change button.",
+               "columns": [DEF, HOVER, FOCUS, DISABLED], "rows": [("Change", change("Swimming", "{s}"))]},
+    "responsive": ["The body shrinks and the meta wraps; tile and button keep their size.", "Long titles and places end in an ellipsis."],
+    "theming": "Hairline rows; the tile uses <code>--color-bg-subtle</code>.",
+    "themes": ROWS,
+    "a11y": a11y("Items of a list.", "The button is <code>Change {title}</code>. The tile is hidden, so the meta repeats the day in visually hidden text.",
+                 [TEXT, MUTED, ("Day in tile", "--color-fg-muted", "--color-bg-subtle", 4.5), RING_PAGE],
+                 keys=BUTTON_KEYS, focus=RING, touch="The icon button is at least 44px square."),
+    "content": ["Times as <code>16:00 – 17:00</code>.", "Who is a first name or \"Everyone\"."],
+    "dos": [
+        (block(f'<ul class="rows">{SWIM}{BALLET}</ul>'), "Order by day, then time.",
+         block(f'<ul class="rows">{BALLET}{SWIM}</ul>'), "Random order makes the week hard to check."),
+        (change("Swimming"), "Name the button after its plan.",
+         '<button class="btn btn--primary" type="button">Edit</button>', "Repeated \"Edit\" primaries shout and do not say what they change."),
+    ],
+    "code": '<li class="plan-row">…<button class="btn btn--ghost btn--icon" type="button" aria-label="Change Swimming">…</button></li>',
+    "classes": [(".rows", "Ruled list."), (".plan-row", "Row."), (".plan-row__when / __day / __time", "Tile."),
+                (".plan-row__body / __title / __meta", "Text."), (".truncate", "Ellipsis.")],
+    "sources": ["pages/plans/default", "pages/plans/limit", "pages/setup-plans/default"],
+}
+
+
+# ---------------------------------------------------------------- row link ----
+def link_row(label, value, attrs=""):
+    return (f'<a class="row-link" href="#" {attrs}><span class="row-link__text"><span class="row-link__label">{label}</span>'
+            f'<span class="row-link__value truncate">{value}</span></span>{icon("chevron-right")}</a>')
+
+
+def link_list(*pairs):
+    return block('<ul class="rows">' + "".join(f"<li>{link_row(*p)}</li>" for p in pairs) + "</ul>")
+
+
+HH = link_list(("You", "Maya"), ("Children", "Leo, 8 · Ada, 5"), ("Getting about", "One car · up to 25 min"))
+
+row_link = {
+    "slug": "row-link",
+    "name": "Row link",
+    "group": "Oggio",
+    "lead": "A whole row that opens one saved answer for editing.",
+    "native": "<code>&lt;a&gt;</code> in a list",
+    "overview": "<p>Use on Household, one per answer. The row shows the current value and leads to the question that changes it.</p>",
+    "anatomy": {
+        "figure": link_list(("Faith", "Catholic")),
+        "callouts": [(12, 22), (18, 56), (94, 36)],
+        "parts": [("Label", "What the answer is."), ("Value", "The current answer, truncated to one line."), ("Chevron", "Decorative.")],
+    },
+    "variants": [{"html": HH, "caption": "A ruled list of answers.",
+                  "code": '<ul class="rows"><li><a class="row-link" href="/setup/name">\n  <span class="row-link__text"><span class="row-link__label">You</span>'
+                          '<span class="row-link__value truncate">Maya</span></span><svg class="icon" aria-hidden="true">…</svg>\n</a></li></ul>'}],
+    "sizes": {"na": "One density."},
+    "states": {"note": "Forced with <code>data-state</code>.", "columns": [DEF, HOVER, FOCUS], "rows": [("Row", block(link_row("You", "Maya", "{s}")))]},
+    "responsive": ["Full width; a long value is truncated and the chevron stays."],
+    "theming": "Transparent on the canvas; hover uses <code>--color-bg-row-hover</code>.",
+    "themes": HH,
+    "tokens": ["--color-fg-default", "--color-border-default"],
+    "a11y": a11y("Native link.", "The name is label plus value, for example \"Faith Catholic\". The chevron is hidden.",
+                 [TEXT, MUTED, ("Value on hover", "--color-fg-default", "--color-bg-subtle", 4.5), RING_PAGE],
+                 keys=LINK_KEYS, focus=RING, motion="Background transition over <code>--duration-fast</code>; reduced motion removes it.",
+                 touch="The whole row is the target, well above 44px."),
+    "content": ["Labels: You, Partner, Children, Faith, Where you live, Getting about.", "Values use \" · \" between parts."],
+    "dos": [
+        (link_list(("Where you live", "Ottawa")), "Show the current answer.",
+         link_list(("Where you live", "Edit")), "The person has to open it to learn anything."),
+        (link_list(("Children", "Leo, 8 · Ada, 5")), "One summary line.",
+         block('<ul class="rows"><li><a class="row-link" href="#"><span class="row-link__text"><span class="row-link__label">Children</span>'
+               '<span class="row-link__value">Leo, 8, who loves science, swimming and space; Ada, 5, who loves animals, art and dance</span></span></a></li></ul>'),
+         "Every detail at once buries the answer and drops the chevron."),
+    ],
+    "code": '<a class="row-link" href="/setup/faith">…</a>',
+    "classes": [(".row-link", "The link."), (".row-link__text / __label / __value", "Text."), (".rows", "Ruled list."),
+                (".data-section", "\"Your data\" block under the list.")],
+    "sources": ["pages/household/default", "pages/household/edge"],
+}
+
+
+COMPONENTS = [brand_mark, app_shell, onboarding_shell, welcome_screen, option_card, chip_group, add_button, danger_link,
+              status_pill, pick_card, pick_summary, next_card_spec, confidence_meter, day_list, day_panel, coming_up,
+              plan_row, row_link]
+
+# The anatomy frame centres its content; give block-level figures the full width so callouts line up.
+for _c in COMPONENTS:
+    if _c["slug"] not in ("brand-mark", "confidence-meter", "danger-link"):
+        _c["anatomy"]["figure"] = f'<div style="width: 100%">{_c["anatomy"]["figure"]}</div>'

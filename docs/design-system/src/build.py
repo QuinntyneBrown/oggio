@@ -167,6 +167,7 @@ def instance(template: str, state: str = "") -> str:
     global _counter
     _counter += 1
     out = template.replace("{s}", state).replace("{n}", str(_counter))
+    out = re.sub(r"<(/?)h1(?=[\s>])", r"<\1h2", out)  # a documentation page has one h1: its own
     return re.sub(r'(?<![\w-])name="([\w-]+)"', lambda m: f'name="{m.group(1)}-{_counter}"', out)
 
 
@@ -233,7 +234,7 @@ def component_page(c: dict) -> str:
 
     a = c["a11y"]
     keys = "".join(f"<tr><td>{k}</td><td>{v}</td></tr>" for k, v in a["keys"])
-    keys_html = (f'<table class="ds-table ds-keys"><thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody>{keys}</tbody></table>'
+    keys_html = (f'<div class="ds-table-wrap"><table class="ds-table ds-keys"><thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody>{keys}</tbody></table></div>'
                  if keys else "<p>Not focusable and not interactive: there is no keyboard behaviour of its own.</p>")
     pairs = "".join(
         f'<div class="ds-pair"><span>{label}</span><span class="ds-pair__ratio" data-contrast="{fg}|{bg}" data-min="{m}"></span></div>'
@@ -244,8 +245,8 @@ def component_page(c: dict) -> str:
               f'<h3>Motion</h3><p>{a["motion"]}</p><h3>Touch</h3><p>{a["touch"]}</p>')
 
     classes = "".join(f"<tr><td><code>{html.escape(k)}</code></td><td>{v}</td></tr>" for k, v in c["classes"])
-    code = (f'<pre><code>{html.escape(c["code"])}</code></pre><table class="ds-table"><thead><tr><th scope="col">Class / attribute</th>'
-            f'<th scope="col">Effect</th></tr></thead><tbody>{classes}</tbody></table>')
+    code = (f'<pre><code>{html.escape(c["code"])}</code></pre><div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Class / attribute</th>'
+            f'<th scope="col">Effect</th></tr></thead><tbody>{classes}</tbody></table></div>')
     sources = source_list(c["sources"]) + f'<p>Drift fixed during extraction: {c.get("drift", "none.")}</p>'
     tokens = component_tokens(c)
     na = c.get("na", {})
@@ -351,17 +352,7 @@ def readme() -> str:
     return "\n".join(lines)
 
 
-def drop_unwritten(text: str) -> str:
-    """Unlink references to component or pattern pages that have no spec yet."""
-    have = {c["slug"] for c in COMPONENTS} | {p["slug"] for p in PATTERNS} | {f["slug"] for f in FOUNDATIONS}
-    return re.sub(r'<a ([^>]*?)href="(?:\.\./)?(?:(?:components|patterns)/)?([\w-]+)\.html"([^>]*)>(.*?)</a>',
-                  lambda m: m.group(0) if m.group(2) in have | {"index"} or "mocks/" in m.group(0) else f"<span>{m.group(4)}</span>",
-                  text, flags=re.S)
-
-
 def write(path: Path, text: str) -> None:
-    if path.suffix == ".html":
-        text = drop_unwritten(text)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")
 

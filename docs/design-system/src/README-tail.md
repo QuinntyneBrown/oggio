@@ -27,22 +27,35 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | `.select` lost the padding that keeps text clear of its arrow. | Restored. |
 | none | `.btn--lg` renders the same as the default button since buttons became 48px. | Kept as a marker for the page's main action. |
 | none | Primary tints were `color-mix()` in component CSS. | Tokens `--color-bg-rail`, `-rail-hover`, `-row-hover`, `-bar`. |
+| ahead/month | Early-look and verified dots were hard to see on the selected day (2.3:1). | All dots on the selected day use the on-accent colour; the day panel names the confidence. |
+| submitting states | Disabled toggle chips and option cards looked enabled. | Disabled style (45% opacity). |
+| none | `.event` was trapped inside the unclosed media block. | Applies at every width. |
 | several | Literal sizes (15px copy, wordmark and welcome title sizes, column widths). | Type, size and layout tokens. |
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
+
+## Open issues in the mocks
+
+Not changed; they are behaviour or content decisions.
+
+- Toasts, including Undo, close after 4.5 s (a WCAG 2.2.1 risk).
+- Invalid-field states say focus moves to the message, but `.field__error` cannot take focus.
+- Failed remove and delete dialogs put focus on the destructive button.
+- Delete household's busy state has no `aria-busy`, unlike Remove plan's.
+- Busy buttons hide their "Saving…" label behind the spinner.
+- Truncated plan titles and places rely on `title` only.
+- Picks use 12-hour times and plan rows 24-hour times.
 
 ## Verification
 
 Run on 13 December 2026:
 
 - `check_mocks.py docs/mocks`: 26 screens, 128 mocks, 0 errors.
-- Mock screenshots (128 mocks × 360, 768, 1280 px × light, dark) compared pixel by pixel with the old CSS plus the closing brace: only the six `setup-travel/submitting` shots differ (the disabled slider).
+- Mock screenshots (128 mocks × 360, 768, 1280 px × light, dark) compared pixel by pixel with the old CSS plus the closing brace: the intended differences are the disabled slider, disabled chips and option cards while submitting, and calendar dots on the selected day.
 - `check_contrast.py`: every pair passes in both themes.
-- `check_design_system.py`: see the pull request for the result.
-- The documentation pages have not been reviewed visually yet.
+- `check_design_system.py`: 0 errors, 0 warnings.
+- Every documentation page opened at 360 and 1280 px in both themes: no sideways scroll, no failing live contrast ratio, no script errors.
 
 ## Known limits
-
-- Only the components and patterns listed above are documented. `components.css` styles all of them, but the remaining pages are still to be written.
 
 - Fonts are named, not shipped; system stacks stand in.
 - `select`, `switch`, `table`, `menu`, `tabs`, `breadcrumb`, `pagination`, `tooltip` and `drawer` are core-set components no mock uses yet.

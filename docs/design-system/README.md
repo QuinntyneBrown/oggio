@@ -24,6 +24,66 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026. Open [index
 | Component | Group | Variants | States | Source mocks |
 |---|---|---|---|---|
 | [Button](components/button.html) | Actions | Primary, Secondary, Ghost, Link, Danger, Quiet danger, Icon | Default, Hover, Focus, Active, Disabled, Loading | pages/welcome/default, pages/setup-name/submitting, pages/household/default |
+| [Link](components/link.html) | Actions | Inline, With icon | Default, Hover, Focus, Active, Visited | pages/today/default |
+| [Menu](components/menu.html) | Actions | Item, Danger | Default, Hover, Focus, Active, Disabled | core set |
+| [Checkbox](components/checkbox.html) | Inputs | Single, Already checked, Invalid | Default, Hover, Focus, Active, Disabled, Checked, Indeterminate | core set |
+| [Date picker](components/date-picker.html) | Inputs | Day, Selected day, Date input, Invalid date | Default, Hover, Focus, Active, Disabled | pages/ahead/month, dialogs/plan-editor/default, dialogs/plan-editor/invalid |
+| [Form field](components/form-field.html) | Inputs | With help, With error | Default, Hover, Focus, Active, Disabled, Read-only, Invalid | pages/setup-child-age/default, pages/setup-location/invalid, pages/setup-child-interests/default |
+| [Form layout](components/form-layout.html) | Inputs | Submit | Default, Hover, Focus, Active, Disabled, Submitting | dialogs/plan-editor/default, dialogs/plan-editor/invalid, pages/setup-name/error |
+| [Radio group](components/radio-group.html) | Inputs | Radio, Already checked, Invalid | Default, Hover, Focus, Active, Disabled, Checked | pages/setup-home/default, pages/setup-child-more/default, pages/setup-cars/default |
+| [Select](components/select.html) | Inputs | Select | Default, Hover, Focus, Active, Disabled, Invalid | core set |
+| [Slider](components/slider.html) | Inputs | Slider | Default, Hover, Focus, Active, Disabled | pages/setup-travel/default, pages/setup-travel/walk |
+| [Switch](components/switch.html) | Inputs | Off, Already on | Default, Hover, Focus, Active, Disabled, On | core set |
+| [Text field](components/text-field.html) | Inputs | Empty, Filled, Required | Default, Hover, Focus, Active, Disabled, Read-only, Invalid | pages/setup-name/default, pages/setup-location/default, pages/setup-child-age/invalid |
+| [Textarea](components/textarea.html) | Inputs | Empty, Filled | Default, Hover, Focus, Active, Disabled, Read-only, Invalid | core set |
+| [Bottom navigation](components/bottom-navigation.html) | Navigation | Item | Default, Hover, Focus, Active, Current | pages/today/default, pages/plans/default, pages/household/default |
+| [Breadcrumb](components/breadcrumb.html) | Navigation | Crumb | Default, Hover, Focus, Active, Current | core set |
+| [Footer](components/footer.html) | Navigation | Primary, Skip | Default, Hover, Focus, Active, Disabled, Busy | pages/setup-name/default, pages/setup-faith/default, pages/setup-location/submitting |
+| [Pagination](components/pagination.html) | Navigation | Link, Button | Default, Hover, Focus, Active, Current, Disabled | core set |
+| [Segmented control](components/segmented-control.html) | Navigation | Segment | Default, Hover, Focus, Active, Current | pages/ahead/default, pages/ahead/month |
+| [Sidebar navigation](components/sidebar-navigation.html) | Navigation | Rail link, Nav link | Default, Hover, Focus, Active, Current | pages/today/default, pages/plans/default, pages/household/default |
+| [Skip link](components/skip-link.html) | Navigation | Skip link | Default, Hover, Focus, Active | pages/today/default, pages/setup-name/default |
+| [Stepper](components/stepper.html) | Navigation | Vertical, Horizontal | Upcoming, Current, Complete | pages/setup-name/default, pages/setup-child-more/default |
+| [Tabs](components/tabs.html) | Navigation | Tab | Default, Hover, Focus, Active, Selected, Disabled | core set |
+| [Top bar](components/top-bar.html) | Navigation | Nav link, Menu button, Brand | Default, Hover, Focus, Active, Current / expanded | pages/today/default, pages/plans/default, pages/household/default |
+| [Accordion](components/accordion.html) | Containers | Closed, Expanded | Default, Hover, Focus, Active | core set |
+| [Card](components/card.html) | Containers | Interactive, Selected | Default, Hover | core set |
+| [Container, grid and stack](components/container-grid-stack.html) | Containers | — | — | dialogs/plan-editor/default |
+| [Dialog](components/dialog.html) | Containers | Confirm, Cancel, Close | Default, Hover, Focus, Active, Disabled, Busy | dialogs/plan-editor/default, dialogs/plan-editor/invalid, dialogs/remove-plan/default |
+| [Divider](components/divider.html) | Containers | — | — | pages/setup-location/default |
+| [Tooltip](components/tooltip.html) | Containers | Names an icon button, Describes a button | Hidden, Visible | core set |
+| [Alert](components/alert.html) | Data display | Dismiss, Action link | Default, Focus | dialogs/plan-editor/failed, dialogs/plan-editor/invalid, dialogs/delete-household/failed |
+| [Avatar](components/avatar.html) | Data display | — | — | core set |
+| [Badge](components/badge.html) | Data display | — | — | core set |
+| [Chip](components/chip.html) | Data display | Choice, Large | Default, Hover, Focus, Selected, Disabled | dialogs/plan-editor/default, pages/setup-cars/default, pages/setup-child-interests/default |
+| [Description list](components/description-list.html) | Data display | — | — | core set |
+| [Inline message](components/inline-message.html) | Data display | — | — | pages/plans/limit, pages/plans/loading, pages/setup-home/default |
+| [List](components/list.html) | Data display | Interactive row | Default, Hover, Focus | core set |
+| [Table](components/table.html) | Data display | Row, With actions | Default, Hover, Selected | core set |
+| [Empty state](components/empty-state.html) | Feedback | — | — | pages/plans/empty, pages/ahead/empty, pages/today/empty |
+| [Error page](components/error-page.html) | Feedback | — | — | pages/today/error, pages/ahead/error, pages/plans/error |
+| [Progress bar](components/progress-bar.html) | Feedback | — | — | core set |
+| [Skeleton](components/skeleton.html) | Feedback | — | — | pages/today/loading, pages/plans/loading, pages/household/loading |
+| [Spinner](components/spinner.html) | Feedback | — | — | core set |
+| [Toast](components/toast.html) | Feedback | Action, Dismiss | Default, Hover, Focus | notifications/plan-toast/success, notifications/plan-toast/with-action, notifications/plan-toast/stacked |
+| [Add button](components/add-button.html) | Oggio | Add | Default, Hover, Focus, Disabled | core set |
+| [App shell](components/app-shell.html) | Oggio | — | — | pages/today/default, pages/household/default, pages/plans/default |
+| [Brand mark](components/brand-mark.html) | Oggio | — | — | pages/welcome/default, pages/today/default, pages/today/empty |
+| [Chip group](components/chip-group.html) | Oggio | Toggle, Large radio | Default, Hover, Focus, Selected, Disabled | pages/setup-partner-interests/default, pages/setup-child-interests/default, pages/setup-cars/default |
+| [Coming up](components/coming-up.html) | Oggio | Whole week | Default, Hover, Focus | pages/today/default, pages/today/edge |
+| [Confidence meter](components/confidence-meter.html) | Oggio | — | — | pages/ahead/default, pages/today/default, dialogs/how-sure/default |
+| [Danger link](components/danger-link.html) | Oggio | Remove | Default, Hover, Focus, Disabled | core set |
+| [Day list](components/day-list.html) | Oggio | — | — | pages/ahead/default |
+| [Day panel](components/day-panel.html) | Oggio | — | — | pages/ahead/month |
+| [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
+| [Onboarding shell](components/onboarding-shell.html) | Oggio | Back | Default, Hover, Focus | pages/setup-name/default, pages/setup-partner-age/default, pages/setup-plans/default |
+| [Option card](components/option-card.html) | Oggio | Option | Default, Hover, Focus, Selected, Disabled | pages/setup-home/default, pages/setup-child-more/default, pages/setup-child-more/limit |
+| [Pick card](components/pick-card.html) | Oggio | — | — | pages/today/default, pages/today/sample, pages/today/edge |
+| [Pick summary](components/pick-summary.html) | Oggio | — | — | pages/today/default, pages/welcome/default |
+| [Plan row](components/plan-row.html) | Oggio | Change | Default, Hover, Focus, Disabled | pages/plans/default, pages/plans/limit, pages/setup-plans/default |
+| [Row link](components/row-link.html) | Oggio | Row | Default, Hover, Focus | pages/household/default, pages/household/edge |
+| [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located, pages/welcome/deleted |
+| [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/resume, pages/welcome/deleted |
 
 ## Patterns
 
@@ -67,22 +127,35 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | `.select` lost the padding that keeps text clear of its arrow. | Restored. |
 | none | `.btn--lg` renders the same as the default button since buttons became 48px. | Kept as a marker for the page's main action. |
 | none | Primary tints were `color-mix()` in component CSS. | Tokens `--color-bg-rail`, `-rail-hover`, `-row-hover`, `-bar`. |
+| ahead/month | Early-look and verified dots were hard to see on the selected day (2.3:1). | All dots on the selected day use the on-accent colour; the day panel names the confidence. |
+| submitting states | Disabled toggle chips and option cards looked enabled. | Disabled style (45% opacity). |
+| none | `.event` was trapped inside the unclosed media block. | Applies at every width. |
 | several | Literal sizes (15px copy, wordmark and welcome title sizes, column widths). | Type, size and layout tokens. |
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
+
+## Open issues in the mocks
+
+Not changed; they are behaviour or content decisions.
+
+- Toasts, including Undo, close after 4.5 s (a WCAG 2.2.1 risk).
+- Invalid-field states say focus moves to the message, but `.field__error` cannot take focus.
+- Failed remove and delete dialogs put focus on the destructive button.
+- Delete household's busy state has no `aria-busy`, unlike Remove plan's.
+- Busy buttons hide their "Saving…" label behind the spinner.
+- Truncated plan titles and places rely on `title` only.
+- Picks use 12-hour times and plan rows 24-hour times.
 
 ## Verification
 
 Run on 13 December 2026:
 
 - `check_mocks.py docs/mocks`: 26 screens, 128 mocks, 0 errors.
-- Mock screenshots (128 mocks × 360, 768, 1280 px × light, dark) compared pixel by pixel with the old CSS plus the closing brace: only the six `setup-travel/submitting` shots differ (the disabled slider).
+- Mock screenshots (128 mocks × 360, 768, 1280 px × light, dark) compared pixel by pixel with the old CSS plus the closing brace: the intended differences are the disabled slider, disabled chips and option cards while submitting, and calendar dots on the selected day.
 - `check_contrast.py`: every pair passes in both themes.
-- `check_design_system.py`: see the pull request for the result.
-- The documentation pages have not been reviewed visually yet.
+- `check_design_system.py`: 0 errors, 0 warnings.
+- Every documentation page opened at 360 and 1280 px in both themes: no sideways scroll, no failing live contrast ratio, no script errors.
 
 ## Known limits
-
-- Only the components and patterns listed above are documented. `components.css` styles all of them, but the remaining pages are still to be written.
 
 - Fonts are named, not shipped; system stacks stand in.
 - `select`, `switch`, `table`, `menu`, `tabs`, `breadcrumb`, `pagination`, `tooltip` and `drawer` are core-set components no mock uses yet.
