@@ -28,6 +28,7 @@
     "@angular/build": "^22.3.1",
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
     "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "^5.1.2",

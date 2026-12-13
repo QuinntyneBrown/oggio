@@ -6,4 +6,6 @@ test('adds a Saturday lesson', async ({ home }) => {
   await home.link('Commitments').click();
   await home.addPlan('Swimming');
   await expect(home.plan('Swimming')).toBeVisible();
+  await expect(home.activity).toHaveValue('');
+  expect(await home.accessibilityIssues()).toEqual([]);
 });

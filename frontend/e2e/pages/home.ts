@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 export class Home {
   constructor(readonly page: Page) {}
@@ -10,6 +11,9 @@ export class Home {
   plan(name: string) {
     return this.page.getByText(name, { exact: true });
   }
+  get activity() {
+    return this.page.getByLabel('Activity');
+  }
   async addPlan(name: string) {
     await this.page.getByLabel('Activity').fill(name);
     await this.page.getByLabel('Day').selectOption('Saturday');
@@ -19,6 +23,13 @@ export class Home {
   }
   get days() {
     return this.page.getByRole('listitem');
+  }
+  async accessibilityIssues() {
+    const results = await new AxeBuilder({ page: this.page }).analyze();
+    return results.violations.map((rule) => [
+      rule.id,
+      rule.nodes.map((node) => node.failureSummary),
+    ]);
   }
   open() {
     return this.page.goto('/');
