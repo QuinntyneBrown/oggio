@@ -12,6 +12,14 @@
   font-display: swap;
 }
 :root {
+  --illustration: clamp(11rem, 34vh, 19rem);
+  --bark: #343522;
+  --blush: #ff865b;
+  --cloud: light-dark(#bfe3e0, #527582);
+  --pine: #21715a;
+  --meadow: #71aa72;
+  --trail: #ffdf96;
+  --lime: #bdd482;
   color-scheme: light dark;
   --sky: light-dark(#fffaf0, #152c31);
   --paper: light-dark(#fffefa, #213b3f);

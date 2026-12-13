@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve oggio",
+    "start": "ng serve oggio --proxy-config proxy.json",
     "build": "ng build oggio",
     "watch": "ng build --watch --configuration development",
     "test": "ng test oggio --watch=false",

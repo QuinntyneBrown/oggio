@@ -1,0 +1,55 @@
+@if (step(); as current) {
+  <og-step-layout
+    [question]="current.question"
+    [percent]="current.percent"
+    [back]="index() > 0"
+    (previous)="back()"
+  >
+    <og-landscape art />
+    <form class="wizard" (submit)="save($event)">
+      @if (current.kind === 'choice') {
+        <div class="wizard__chips">
+          @for (item of current.options; track item) {
+            <og-chip [selected]="data().text === item" (toggled)="select(item)">{{ item }}</og-chip>
+          }
+        </div>
+      } @else {
+        <input
+          #field
+          [attr.aria-label]="current.question"
+          [formField]="fields.text"
+          placeholder="First name"
+          autocomplete="given-name"
+          (input)="remember(field.value)"
+        />
+      }
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      <og-button [disabled]="busy()" [submit]="true"
+        >Continue
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path
+            d="M4 12h16m-7-7 7 7-7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+      ></og-button>
+      <p class="wizard__hint">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <rect x="5" y="10" width="14" height="11" rx="3" />
+          <path d="M8 10V7a4 4 0 018 0v3m-4 4v3" /></svg
+        >Private to your family. No sign-in.
+      </p>
+    </form>
+  </og-step-layout>
+}

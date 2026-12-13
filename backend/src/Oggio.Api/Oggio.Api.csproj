@@ -3,5 +3,7 @@
     <ProjectReference Include="../Oggio.Infrastructure/Oggio.Infrastructure.csproj" />
     <ProjectReference Include="../Oggio.Application/Oggio.Application.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Mediator.SourceGenerator" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
 </Project>

@@ -1,12 +1,44 @@
+using Oggio.Application;
+using Oggio.Infrastructure;
+using Oggio.Api;
+using Microsoft.EntityFrameworkCore;
+using Mediator;
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddMediator(options =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.PipelineBehaviors = [typeof(RequestPipeline<,>)];
+});
+builder.Services.AddScoped<IHouseholds, Households>();
+builder.Services.AddDbContext<FamilyDb>(options =>
+{
+    if (builder.Configuration.GetConnectionString("Sql") is { } sql) options.UseSqlServer(sql);
+    else options.UseSqlite("Data Source=oggio.db");
+});
 var app = builder.Build();
+if (app.Environment.IsDevelopment())
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.MigrateAsync();
+    app.MapOpenApi();
+}
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api")) context.Response.Headers.CacheControl = "no-store";
+    try { await next(); }
+    catch (ArgumentException ex) { await Results.Problem(statusCode: 400, detail: ex.Message).ExecuteAsync(context); }
+    catch (UnauthorizedAccessException) { await Results.Problem(statusCode: 401).ExecuteAsync(context); }
+    catch (DbUpdateConcurrencyException) { await Results.Problem(statusCode: 409).ExecuteAsync(context); }
+});
 app.MapHealthChecks("/health");
-if (app.Environment.IsDevelopment()) app.MapOpenApi();
+app.MapHouseholds();
 app.Run();
 
 public partial class Program;

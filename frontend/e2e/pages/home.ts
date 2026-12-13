@@ -7,4 +7,21 @@ export class Home {
   get brand() {
     return this.page.getByText('Oggio', { exact: true });
   }
+  get answer() {
+    return this.page.getByRole('textbox');
+  }
+  button(name: string) {
+    return this.page.getByRole('button', { name, exact: true });
+  }
+  go(name = 'Continue') {
+    return this.button(name).click();
+  }
+  async enter(value: string) {
+    await this.answer.fill(value);
+    await this.go();
+  }
+  async choose(name: string) {
+    await this.go(name);
+    await this.go();
+  }
 }

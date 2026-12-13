@@ -1,0 +1,23 @@
+.wizard {
+  display: grid;
+  gap: var(--s4);
+  margin: auto;
+  max-width: var(--column);
+  &__chips {
+    display: flex;
+    gap: var(--s2);
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  &__hint {
+    color: var(--muted);
+    font-size: var(--small);
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+    justify-content: center;
+    svg {
+      width: var(--s3);
+    }
+  }
+}
