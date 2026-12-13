@@ -1,0 +1,36 @@
+import { Component, input } from '@angular/core';
+export type IconName =
+  | 'home'
+  | 'calendar'
+  | 'repeat'
+  | 'users'
+  | 'arrow-left'
+  | 'arrow-up-right'
+  | 'check'
+  | 'x'
+  | 'clock'
+  | 'car'
+  | 'walk'
+  | 'ticket'
+  | 'badge-check'
+  | 'chevron-right'
+  | 'chevron-down'
+  | 'plus'
+  | 'pencil'
+  | 'trash'
+  | 'info'
+  | 'locate'
+  | 'map-pin'
+  | 'check-circle'
+  | 'lock'
+  | 'shield'
+  | 'refresh'
+  | 'wifi-off'
+  | 'alert-triangle'
+  | 'alert-circle'
+  | 'sparkles'
+  | 'loader';
+@Component({ selector: 'og-icon', host: { class: 'og-ui' }, templateUrl: './icon.html' })
+export class Icon {
+  readonly name = input.required<IconName>();
+}

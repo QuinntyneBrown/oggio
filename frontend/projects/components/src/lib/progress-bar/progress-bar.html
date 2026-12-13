@@ -1,0 +1,12 @@
+<div
+  role="progressbar"
+  class="progress"
+  [class]="'progress--' + tone()"
+  [class.progress--indeterminate]="percent() === null"
+  [attr.aria-label]="label()"
+  [attr.aria-valuenow]="value()"
+  aria-valuemin="0"
+  aria-valuemax="100"
+>
+  <div class="progress__bar" [style.--value]="value() + '%'"></div>
+</div>

@@ -1,11 +1,11 @@
 import { Component, input } from '@angular/core';
 import type { Pick } from '@oggio/api';
 import { ListingSource } from '../listing-source/listing-source';
-import { PickArt } from '../pick-art/pick-art';
+import { PickCard } from '../pick-card/pick-card';
 import { Card } from '../card/card';
 @Component({
   selector: 'og-event-card',
-  imports: [Card, ListingSource, PickArt],
+  imports: [Card, ListingSource, PickCard],
   styleUrl: './event-card.scss',
   templateUrl: './event-card.html',
 })

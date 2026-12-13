@@ -35,6 +35,12 @@
             ]
           },
           "configurations": {
+            "catalog": {
+              "browser": "projects/components/catalog/main.ts",
+              "tsConfig": "projects/components/catalog/tsconfig.json",
+              "outputPath": "dist/catalog",
+              "optimization": false
+            },
             "production": {
               "budgets": [
                 {

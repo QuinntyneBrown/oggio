@@ -1,0 +1,22 @@
+<ul class="list">
+  @for (item of items(); track $index) {
+    <li>
+      @if (item.href) {
+        <a class="list__item list__item--interactive" [href]="item.href"
+          ><ng-container [ngTemplateOutlet]="row" /><og-icon name="chevron-right"
+        /></a>
+      } @else {
+        <div class="list__item"><ng-container [ngTemplateOutlet]="row" /></div>
+      }
+      <ng-template #row
+        ><div class="list__body">
+          <div class="list__title">{{ item.title }}</div>
+          @if (item.meta) {
+            <div class="list__meta">{{ item.meta }}</div>
+          }
+        </div></ng-template
+      >
+    </li>
+  }
+  <ng-content />
+</ul>

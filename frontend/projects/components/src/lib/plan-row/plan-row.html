@@ -1,0 +1,31 @@
+<div class="plan-row">
+  <span class="plan-row__when" aria-hidden="true"
+    ><span class="plan-row__day">{{ day().slice(0, 3) }}</span
+    ><span class="plan-row__time">{{ start() }}</span></span
+  >
+  <div class="plan-row__body">
+    <p class="plan-row__title truncate">{{ title() }}</p>
+    <p class="plan-row__meta">
+      @if (person()) {
+        <span>{{ person() }}</span>
+      }
+      <span
+        ><og-icon name="clock" /><span class="visually-hidden">{{ day() }}, </span>{{ start() }} –
+        {{ end() }}</span
+      >
+      @if (location()) {
+        <span class="truncate" [title]="location()"
+          ><og-icon name="map-pin" />{{ location() }}</span
+        >
+      }
+    </p>
+  </div>
+  <og-button
+    variant="ghost"
+    [iconOnly]="true"
+    [label]="'Change ' + title()"
+    [disabled]="disabled()"
+    (activated)="change.emit()"
+    ><og-icon name="pencil"
+  /></og-button>
+</div>

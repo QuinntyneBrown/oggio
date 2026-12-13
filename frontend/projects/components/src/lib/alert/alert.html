@@ -1,0 +1,21 @@
+@if (open()) {
+  <div
+    class="alert"
+    [class]="'alert--' + tone()"
+    [attr.role]="tone() === 'danger' ? 'alert' : 'status'"
+  >
+    <og-icon [name]="icon()" />
+    <div class="alert__body">
+      @if (heading()) {
+        <div class="alert__title">{{ heading() }}</div>
+      }
+      <ng-content />
+      <div class="alert__actions"><ng-content select="[actions]" /></div>
+    </div>
+    @if (dismissible()) {
+      <button type="button" class="close" aria-label="Dismiss" (click)="open.set(false)">
+        <og-icon name="x" />
+      </button>
+    }
+  </div>
+}

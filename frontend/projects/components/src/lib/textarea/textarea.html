@@ -1,0 +1,19 @@
+<textarea
+  class="textarea"
+  [rows]="rows()"
+  #el
+  [id]="id"
+  [name]="name()"
+  [attr.aria-label]="label() || null"
+  [attr.aria-describedby]="description()"
+  [attr.aria-invalid]="hasError() || null"
+  [required]="required()"
+  [disabled]="disabled()"
+  (blur)="touch.emit()"
+  [value]="value()"
+  (input)="value.set(el.value)"
+  [readOnly]="readonly()"
+  [placeholder]="placeholder()"
+  [attr.maxlength]="maxLength()"
+  [attr.autocomplete]="autocomplete()"
+></textarea>

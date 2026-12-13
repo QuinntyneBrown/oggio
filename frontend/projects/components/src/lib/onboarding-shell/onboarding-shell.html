@@ -1,0 +1,44 @@
+<div class="onboard">
+  <aside class="onboard__aside">
+    <og-brand-mark [wordmark]="true" size="lg" />
+    <h2 class="onboard__aside-title">{{ heading() }}</h2>
+    <og-stepper [steps]="steps()" [current]="current()" [vertical]="true" /><ng-content
+      select="[aside]"
+    />
+  </aside>
+  <div class="onboard__col">
+    <header class="onboard__top">
+      @if (back()) {
+        <button
+          type="button"
+          class="onboard__back"
+          aria-label="Back to the previous question"
+          (click)="previous.emit()"
+        >
+          <og-icon name="arrow-left" /><span class="onboard__back-label" aria-hidden="true"
+            >Back</span
+          >
+        </button>
+      }
+      <div
+        class="onboard__progress"
+        role="progressbar"
+        aria-label="Setup progress"
+        [attr.aria-valuenow]="progress()"
+        [style.--value]="progress() + '%'"
+      >
+        <span></span>
+      </div>
+      <span class="onboard__balance" aria-hidden="true"></span
+      ><span class="onboard__count">{{ current() + 1 }} of {{ steps().length }}</span>
+    </header>
+    <main class="onboard__content">
+      <h1 class="question" tabindex="-1" #title>{{ question() }}</h1>
+      @if (lead()) {
+        <p class="lead question-lead">{{ lead() }}</p>
+      }
+      <div class="question-body"><ng-content /></div>
+    </main>
+    <ng-content select="og-footer" />
+  </div>
+</div>

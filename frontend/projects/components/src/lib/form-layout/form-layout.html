@@ -1,0 +1,22 @@
+<form class="stack" [attr.aria-busy]="submitting() || null" (submit)="submit($event)">
+  @if (errors().length) {
+    <div #summary tabindex="-1" class="alert alert--danger form-summary" role="alert">
+      <ul>
+        @for (e of errors(); track $index) {
+          <li>
+            <a [href]="'#' + e.id">{{ e.message }}</a>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+  <ng-content />
+  <div class="form-actions">
+    <ng-content select="[actions]" /><og-button
+      [submit]="true"
+      [disabled]="disabled()"
+      [loading]="submitting()"
+      >{{ submitLabel() }}</og-button
+    >
+  </div>
+</form>

@@ -1,0 +1,13 @@
+@if (links().length) {
+  <nav class="seg" [attr.aria-label]="label()">
+    @for (link of links(); track link.href) {
+      <a class="seg__item" [href]="link.href" [attr.aria-current]="link.current ? 'page' : null">{{
+        link.label
+      }}</a>
+    }
+  </nav>
+} @else {
+  <og-tabs [segmented]="true" [items]="items()" [label]="label()" [(selected)]="selected"
+    ><ng-content
+  /></og-tabs>
+}

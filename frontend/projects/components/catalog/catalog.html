@@ -1,0 +1,144 @@
+@switch (screen) {
+  @case ('#welcome') {
+    <og-welcome-screen><og-button>Get started</og-button></og-welcome-screen>
+  }
+  @case ('#setup') {
+    <og-onboarding-shell
+      [steps]="['Location', 'Interests']"
+      [current]="1"
+      question="What do you enjoy?"
+      ><og-chip-group label="Interests" [options]="interests" /><og-footer
+        [onboarding]="true"
+        skip="Skip"
+    /></og-onboarding-shell>
+  }
+  @case ('#app') {
+    <og-app-shell [items]="nav"
+      ><h1>Today</h1>
+      <og-pick-card [pick]="pick"
+    /></og-app-shell>
+  }
+  @case ('#error') {
+    <main>
+      <og-error-page
+        heading="Couldn’t load your picks"
+        message="Check your connection and try again."
+        ><og-button>Retry</og-button></og-error-page
+      >
+    </main>
+  }
+  @default {
+    <og-skip-link /><og-top-bar [items]="nav" />
+    <main
+      id="main"
+      class="og-ui"
+      style="display: block; background: var(--color-bg-canvas); padding: var(--space-4)"
+    >
+      <og-container-grid-stack
+        ><og-container-grid-stack layout="stack">
+          <h1>Oggio components</h1>
+          <nav class="cluster" aria-label="Screen examples">
+            @for (s of ['welcome', 'setup', 'app', 'error']; track s) {
+              <a [href]="'#' + s" (click)="$event.preventDefault(); reload(s)">{{ s }}</a>
+            }
+          </nav>
+          <h2>Actions</h2>
+          <div class="cluster">
+            @for (v of variants; track v) {
+              <og-button [variant]="v">{{ v }}</og-button>
+            }
+            <og-button [loading]="true">Saving</og-button
+            ><og-button [disabled]="true">Disabled</og-button
+            ><og-link href="#main">Inline link</og-link>
+            <og-menu
+              [items]="[
+                { label: 'Edit' },
+                { label: 'Copy', disabled: true },
+                { label: 'Remove', danger: true },
+              ]"
+            />
+            <og-tooltip tipId="help" text="More information"
+              ><og-button variant="secondary" describedBy="help">Help</og-button></og-tooltip
+            >
+          </div>
+          <og-add-button>Add a plan</og-add-button><og-danger-link>Remove</og-danger-link>
+          <h2>Inputs</h2>
+          <og-form-layout (submitted)="toast.set(true)">
+            <og-form-field label="Name" help="First name"
+              ><og-text-field [formField]="details.name"
+            /></og-form-field>
+            <og-form-field label="Notes" error="Please enter a note"><og-textarea /></og-form-field>
+            <og-select label="Activity" [options]="interests" placeholder="Choose" />
+            <og-checkbox label="Subscribe" [formField]="details.subscription" /><og-checkbox
+              label="All"
+              [indeterminate]="true"
+            />
+            <og-switch label="Notifications" /><og-radio-group
+              label="Favourite"
+              [options]="interests"
+            /><og-radio-group label="Next activity" [options]="interests" [cards]="true" />
+            <og-slider label="Travel" unit=" min" [value]="15" />
+            <og-date-picker label="Date" /><og-date-picker
+              label="June"
+              [days]="[{ date: '2026-06-15', label: 'Monday 15 June', confidence: 'verified' }]"
+            />
+            <og-chip-group label="Interests" [options]="interests" />
+            <div><og-chip>Music</og-chip></div>
+          </og-form-layout>
+          <h2>Navigation</h2>
+          <og-sidebar-navigation label="Sidebar example" [items]="nav" /><og-bottom-navigation
+            [items]="nav"
+          /><og-breadcrumb [items]="nav.slice(0, 2)" />
+          <og-pagination
+            [pages]="[
+              { label: 'Previous', disabled: true },
+              { label: '1', current: true },
+              { label: '2' },
+            ]"
+          />
+          <og-tabs [items]="interests" label="Activity" #tabs>{{
+            interests[tabs.selected()].label
+          }}</og-tabs>
+          <og-segmented-control [links]="nav.slice(0, 2)" /><og-stepper
+            [steps]="['Name', 'Interests']"
+          />
+          <h2>Content</h2>
+          <og-card><og-accordion heading="Details">More information</og-accordion></og-card>
+          <og-divider />
+          <div class="cluster">
+            <og-brand-mark /><og-avatar name="Ada Jones" /><og-badge tone="success">New</og-badge
+            ><og-icon name="calendar" />
+          </div>
+          <og-description-list [items]="[{ term: 'Name', description: 'Ada' }]" />
+          <og-list [items]="[{ title: 'Settings', href: '#main' }]" />
+          <og-table
+            caption="People"
+            [columns]="[{ key: 'person', label: 'Person', sortable: true }]"
+            [rows]="[{ person: 'Leo' }, { person: 'Ada' }]"
+          />
+          <h2>Feedback</h2>
+          <og-alert [dismissible]="true">One change remaining</og-alert
+          ><og-inline-message tone="success">Saved</og-inline-message>
+          <og-status-pill>Located</og-status-pill><og-empty-state heading="No plans yet" />
+          <og-progress-bar [percent]="40" /><og-spinner /><og-skeleton shape="title" />
+          <og-button (activated)="dialog.set(true)">Open dialog</og-button>
+          <og-dialog heading="Change plan" [(open)]="dialog"
+            >Edit the time.<og-button actions (activated)="dialog.set(false)"
+              >Done</og-button
+            ></og-dialog
+          >
+          <og-toast [(open)]="toast" tone="success">Saved</og-toast>
+          <h2>Family plans</h2>
+          <og-pick-card [pick]="pick" /><og-pick-summary [pick]="pick" />
+          <og-next-card title="Storytime" reason="It’s close by." href="#main" />
+          <og-day-list [days]="days" /><og-day-panel [day]="days[0]" /><og-coming-up
+            [days]="days"
+          />
+          <og-confidence-meter level="early" />
+          <og-plan-row day="Tuesday" title="Swimming" start="16:00" end="17:00" />
+          <og-row-link label="Interests" value="Swimming" href="#main" /> </og-container-grid-stack
+      ></og-container-grid-stack>
+    </main>
+    <og-footer>Oggio</og-footer>
+  }
+}

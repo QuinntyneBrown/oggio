@@ -1,0 +1,40 @@
+@if (days().length) {
+  <div class="cal" role="group" [attr.aria-label]="label()">
+    @for (d of 'MTWTFSS'; track $index) {
+      <span class="cal__dow" aria-hidden="true">{{ d }}</span>
+    }
+    @for (d of days(); track d.date) {
+      <button
+        class="cal__day"
+        type="button"
+        [style.grid-column-start]="$first ? firstColumn() : null"
+        [attr.aria-label]="d.label"
+        [disabled]="disabled() || d.disabled || outsideLimits(d.date)"
+        [attr.aria-pressed]="value() === d.date"
+        (click)="value.set(d.date)"
+        (blur)="touch.emit()"
+      >
+        {{ +d.date.slice(-2)
+        }}<span class="cal__dot" [class]="'cal__dot--' + d.confidence" aria-hidden="true"></span>
+      </button>
+    }
+  </div>
+} @else {
+  <input
+    #el
+    class="input"
+    type="date"
+    [id]="id"
+    [name]="name()"
+    [attr.aria-label]="label() || null"
+    [attr.aria-describedby]="description()"
+    [attr.aria-invalid]="hasError() || null"
+    [required]="required()"
+    [disabled]="disabled()"
+    (blur)="touch.emit()"
+    [value]="value()"
+    (input)="value.set(el.value)"
+    [attr.min]="min()"
+    [attr.max]="max()"
+  />
+}

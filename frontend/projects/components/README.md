@@ -1,0 +1,27 @@
+# Oggio components
+
+The [design system](../../../docs/design-system/README.md) defines the components, states and responsive layouts. Import the standalone components from `@oggio/components`. The Oggio app already loads `src/tokens.scss`, which includes the shared tokens, local fonts and product styles. Keep the design system available when building the app. Its CSS is resolved at build time.
+
+## Preview and check
+
+Run these commands from `frontend`.
+
+- `npm run catalog` serves the development catalog. Open the welcome, setup, app and error links to preview full screens.
+- `npm run test:catalog` builds the catalog and checks keyboard interaction, accessibility and viewport overflow in Chromium.
+- `npm run ng -- build components` compiles the library. `npm run build` builds the production app without the catalog.
+
+## Using the controls
+
+```html
+<og-form-field label="Name" help="First name" [error]="nameError()">
+  <og-text-field [(value)]="name" autocomplete="given-name" />
+</og-form-field>
+<og-button [loading]="saving()" (activated)="save()">Save</og-button>
+```
+
+- Place one control inside a form field. Use the control's `label` for a standalone control. Signal Forms can bind through `[formField]`. Checkboxes and switches expose `checked`, and other input controls expose `value`.
+- Provide a `label` for icon-only buttons. Connect a tooltip's `tipId` to the button's `describedBy` or a native trigger's `aria-describedby`.
+- Tabs and setup steps use zero-based indices. Bind `[(selected)]` on tabs and project the current panel. Use `links` on a segmented control for navigation.
+- Date picker values are local calendar dates in `YYYY-MM-DD` format. Supply consecutive `days` for a Monday-first calendar. Without days the component renders a date input.
+- Bind `[(open)]` for dialogs, alerts and toasts. Project dialog actions with `actions`. Errors and actionable toasts stay visible until dismissed.
+- Use the app or onboarding shell as the page layout. Each provides its own main landmark. The original Header and StepLayout remain available for existing feature pages.

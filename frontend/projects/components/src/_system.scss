@@ -1,0 +1,72 @@
+@use 'sass:meta';
+@use '../../../../docs/design-system/tokens/tokens.css';
+
+.og-ui {
+  display: contents;
+  color: var(--color-fg-default);
+  font: var(--text-body);
+}
+og-icon.og-ui {
+  color: inherit;
+  font: inherit;
+}
+@scope (.og-ui) {
+  @include meta.load-css('../../../../docs/design-system/assets/components.css');
+  [hidden] {
+    display: none !important;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+  a.card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  .dialog:not([open]) {
+    display: none;
+  }
+  dialog.dialog {
+    margin: 0;
+    border: 0;
+    background: transparent;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+  }
+  dialog::backdrop {
+    background: var(--color-bg-backdrop);
+  }
+  .menu__item:focus-visible {
+    outline: var(--ring) solid var(--color-fg-default);
+  }
+  .welcome-layout,
+  .app,
+  .onboard {
+    background: var(--color-bg-canvas);
+  }
+  .onboard__back {
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+  .chip__check .icon {
+    width: 100%;
+    height: 100%;
+  }
+  .attribution:empty,
+  .dialog__footer:empty {
+    display: none;
+  }
+  .list__item--interactive {
+    text-decoration: none;
+    color: inherit;
+  }
+  .pick .btn--lg {
+    width: 100%;
+  }
+}

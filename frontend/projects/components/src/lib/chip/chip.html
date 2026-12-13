@@ -1,3 +1,40 @@
-<button class="chip" type="button" [attr.aria-pressed]="selected()" (click)="toggled.emit()">
-  <ng-content />
-</button>
+@if (mode() === 'toggle' || mode() === 'more') {
+  <button
+    type="button"
+    class="chip"
+    [class.chip--lg]="large()"
+    [class.chip--more]="mode() === 'more'"
+    [attr.aria-pressed]="mode() === 'toggle' ? selected() : null"
+    [disabled]="disabled()"
+    (click)="toggle()"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+} @else if (mode() === 'remove') {
+  <span class="chip"
+    ><ng-container [ngTemplateOutlet]="content" /><button
+      class="remove"
+      type="button"
+      [disabled]="disabled()"
+      [attr.aria-label]="'Remove ' + label()"
+      (click)="removed.emit()"
+    >
+      <og-icon name="x" /></button
+  ></span>
+} @else {
+  <label class="chip" [class.chip--lg]="large()"
+    ><input
+      [type]="mode()"
+      [name]="name()"
+      [value]="value()"
+      [checked]="selected()"
+      [disabled]="disabled()"
+      (change)="toggle()" /><ng-container [ngTemplateOutlet]="content"
+  /></label>
+}
+<ng-template #content
+  ><ng-content />
+  @if (mode() !== 'more' && mode() !== 'remove') {
+    <span class="chip__check"><og-icon name="check" /></span>
+  }
+</ng-template>

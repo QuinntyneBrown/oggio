@@ -1,0 +1,9 @@
+<div
+  [class]="layout()"
+  [class.container--narrow]="narrow()"
+  [class.grid--auto]="auto()"
+  [class.stack--sm]="gap() === 'sm'"
+  [class.stack--lg]="gap() === 'lg'"
+>
+  <ng-content />
+</div>

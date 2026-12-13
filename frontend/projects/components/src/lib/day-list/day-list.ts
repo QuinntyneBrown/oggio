@@ -1,0 +1,14 @@
+import { Component, input } from '@angular/core';
+import { ConfidenceMeter } from '../confidence-meter/confidence-meter';
+import { Icon } from '../icon/icon';
+import type { DayPreview } from '../confidence-meter/confidence-meter';
+@Component({
+  selector: 'og-day-list',
+  host: { class: 'og-ui' },
+  imports: [ConfidenceMeter, Icon],
+  templateUrl: './day-list.html',
+})
+export class DayList {
+  readonly days = input.required<readonly DayPreview[]>();
+  readonly emptyText = input('A day at home');
+}

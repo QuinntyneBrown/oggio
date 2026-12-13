@@ -1,0 +1,21 @@
+<label class="switch"
+  ><input
+    #el
+    [id]="id"
+    [name]="name()"
+    [attr.aria-describedby]="description()"
+    [attr.aria-invalid]="hasError() || null"
+    [required]="required()"
+    [disabled]="disabled()"
+    (blur)="touch.emit()"
+    role="switch"
+    type="checkbox"
+    [checked]="checked()"
+    (change)="checked.set(el.checked)"
+  /><span class="choice__text"
+    >{{ label() }}<ng-content />
+    @if (hint()) {
+      <small>{{ hint() }}</small>
+    }
+  </span></label
+>

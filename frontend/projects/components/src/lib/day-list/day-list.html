@@ -1,0 +1,29 @@
+<ol class="days">
+  @for (d of days(); track d.date) {
+    <li class="day">
+      <div class="day__row">
+        <span
+          ><span class="day__name">{{ d.name }}</span
+          ><span class="day__date">{{ d.date }}</span></span
+        ><span
+          ><span class="day__pick" [class.day__pick--none]="!d.pick">{{
+            d.pick || emptyText()
+          }}</span>
+          @if (d.note) {
+            <span class="day__note">{{ d.note }}</span>
+          }
+          <span class="day__tags">
+            @if (d.confidence && d.pick) {
+              <og-confidence-meter [level]="d.confidence" />
+            }
+            @if (d.tag) {
+              <span class="tag" [class.tag--warning]="d.warning"
+                ><og-icon [name]="d.warning ? 'alert-triangle' : 'clock'" />{{ d.tag }}</span
+              >
+            }
+          </span></span
+        >
+      </div>
+    </li>
+  }
+</ol>

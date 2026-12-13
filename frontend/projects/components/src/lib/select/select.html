@@ -1,0 +1,22 @@
+<select
+  class="select"
+  #el
+  [id]="id"
+  [name]="name()"
+  [attr.aria-label]="label() || null"
+  [attr.aria-describedby]="description()"
+  [attr.aria-invalid]="hasError() || null"
+  [required]="required()"
+  [disabled]="disabled()"
+  (blur)="touch.emit()"
+  (change)="value.set(el.value)"
+>
+  @if (placeholder()) {
+    <option value="" [selected]="!value()">{{ placeholder() }}</option>
+  }
+  @for (o of options(); track o.value) {
+    <option [value]="o.value" [selected]="value() === o.value" [disabled]="o.disabled">
+      {{ o.label }}
+    </option>
+  }
+</select>
