@@ -15,12 +15,22 @@
         }}.
       </h1>
     }
-    @for (item of result.picks; track $index) {
-      <og-event-card [pick]="revised().get(item) ?? item" />
-      @if (reasons.available()) {
-        <button (click)="rephrase(item)" [disabled]="busy()">Rephrase on this device</button>
-      }
-    } @empty {
+    @if (result.picks[0]; as item) {
+      <div class="today-grid">
+        <og-event-card variant="lead" [pick]="revised().get(item) ?? item">
+          @if (reasons.available()) {
+            <div>
+              <button class="pill small" (click)="rephrase(item)" [disabled]="busy()">
+                Rephrase on this device
+              </button>
+            </div>
+          }
+        </og-event-card>
+        @if (result.picks[1]; as alternative) {
+          <og-event-card [pick]="alternative" />
+        }
+      </div>
+    } @else {
       <div class="today__empty">
         <og-landscape />
         <h2>Nothing great today</h2>

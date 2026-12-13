@@ -9,7 +9,8 @@ test('sees the verified pick with a source and personal reason', async ({ home }
   await expect(home.plan('Saturday 11 July')).toBeVisible();
   await expect(home.heading('Splash morning')).toBeVisible();
   await expect(home.plan('Verified today')).toBeVisible();
-  await expect(home.plan('Mia loves swimming.')).toBeVisible();
+  await expect(home.page.getByText('Why it fits: Mia loves swimming.')).toBeVisible();
+  await expect(home.page.locator('og-pick-art')).toHaveCSS('aspect-ratio', '16 / 8');
   await expect(
     home.link('See the listing for Splash morning (opens in a new tab)'),
   ).toHaveAttribute('href', 'https://example.org/pool');

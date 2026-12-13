@@ -44,9 +44,17 @@ h1 {
     padding-top: 3rem;
   }
 }
-.today {
+.today-grid {
   display: grid;
-  gap: var(--s4);
+  gap: 2.5rem;
+  margin-top: 1.5rem;
+  @media (min-width: 62rem) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 3rem;
+  }
+}
+.today {
   &__empty {
     text-align: center;
     display: grid;
