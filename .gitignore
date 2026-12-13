@@ -13,3 +13,6 @@
 .env
 *.user
 schema.sql
+
+# Mock screenshots
+docs/mocks/.cache/

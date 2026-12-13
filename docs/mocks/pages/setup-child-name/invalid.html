@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup · Child’s name · invalid — Oggio mocks</title>
+<meta name="mock:kind" content="page">
+<meta name="mock:screen" content="setup-child-name">
+<meta name="mock:state" content="invalid">
+<meta name="mock:requirements" content="L2-005 L2-012 L2-016 L2-006 L2-008 L2-009 L2-010 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089">
+<meta name="description" content="“1234” is refused: just a first name.">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/ui.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="onboard">
+  <aside class="onboard__aside" aria-label="Setup steps">
+    <span class="wordmark wordmark--xl" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span>
+    <p class="onboard__aside-title">Setting up your household</p>
+    <ol class="onboard__steps"><li data-done><span class="onboard__num"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>About you<span class="visually-hidden"> (done)</span></li><li data-done><span class="onboard__num"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Your partner<span class="visually-hidden"> (done)</span></li><li aria-current="step"><span class="onboard__num">3</span>Children</li><li><span class="onboard__num">4</span>Faith</li><li><span class="onboard__num">5</span>Where you live</li><li><span class="onboard__num">6</span>Getting about</li><li><span class="onboard__num">7</span>Weekly plans</li></ol>
+    <p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p>
+  </aside>
+  <div class="onboard__col">
+    <header class="onboard__top">
+      <a class="onboard__back" href="../../pages/setup-partner-interests/default.html" aria-label="Back to the previous question"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg><span class="onboard__back-label" aria-hidden="true">Back</span></a>
+      <div class="onboard__progress" role="progressbar" aria-label="Setup progress" aria-valuenow="32" aria-valuemin="0" aria-valuemax="100" style="--value: 32%"><span></span></div>
+      <span class="onboard__balance" aria-hidden="true"></span>
+      <span class="onboard__count">3 of 7</span>
+    </header>
+    <main id="main" class="onboard__content">
+      
+      <h1 class="question" tabindex="-1">What’s your child’s first name?</h1>
+      <p class="lead question-lead">We’ll use it in reasons, like “Leo loves dinosaurs”.</p>
+      <form id="step" class="question-body" novalidate>
+        <div class="field field--narrow"><label class="field__label" for="child1-name">First name</label><input class="input" id="child1-name" name="child1-name" type="text" value="1234" placeholder="e.g. Leo" aria-describedby="child1-name-error" aria-invalid="true" autocomplete="off"><span class="field__error" id="child1-name-error" role="alert"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Enter just a first name.</span></div>
+      </form>
+    </main>
+    <footer class="onboard__footer">
+      <div class="onboard__bar">
+        <button class="btn btn--primary btn--lg" type="submit" form="step">Continue</button>
+        
+        <p class="hint"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Private to your family. No sign-in.</p>
+      </div>
+    </footer>
+  </div>
+</div>
+<p class="mock-note" style="top: 7rem; right: 1rem;">Focus moves to the message; the answer stays as typed.</p>
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
+  <span class="mock-bar__screen">Setup · Child’s name</span>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="next.html">next</a></li><li><a href="empty.html">empty</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li><li><a href="invalid.html" aria-current="page">invalid</a></li><li><a href="submitting.html">submitting</a></li></ul>
+  <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>
