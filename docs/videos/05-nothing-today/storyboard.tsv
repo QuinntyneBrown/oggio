@@ -1,0 +1,12 @@
+phone:today.empty	Nothing today	What did Oggio check before suggesting a day at home?
+wide:today.empty	Maya’s Saturday	14 nearby listings · 25 minutes each way · No suitable outing
+tablet:today.empty	An answer for today	Explain the result in the context of Leo, Ada and ballet
+phone:ahead	Look ahead to Sunday	Songs and stories at the Vanier branch after Mass
+component:empty-state	The quiet day treatment	A muted mark leaves the emphasis on the message
+component:next-card	One link to tomorrow	The complete title and reason stay available to screen readers
+dark:today.empty	What counts as checked?	Count distinct local listings within reach before filtering
+flow:report-an-empty-day	Today and tomorrow	Pair the real count with an optional forecast preview
+wide:ahead	Keep Sunday in its place	A Tuesday suggestion cannot fill a gap tomorrow
+phone:today.error	When the check fails	Offer another attempt without claiming zero results
+phone:today.loading	Wait for the actual count	Verify the date and distance boundaries with known listings
+tablet:ahead	A day the family can plan	Keep today’s answer even if tomorrow’s preview fails

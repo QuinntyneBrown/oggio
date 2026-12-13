@@ -1,0 +1,12 @@
+phone:welcome	Start	Maya can see what Oggio offers before sharing a name
+dark:welcome	A few minutes before pickup	No account to create · One round of questions
+phone:welcome	What happens each morning?	Nearby listings filtered around people and plans
+wide:welcome	A preview of a pick	Storytime at eleven · Free · Six minutes by car
+component:brand-mark	Meet the wordmark	The letters and sun dot share one accessible name
+component:welcome-screen@4	Room for an example	At 768 pixels the illustration moves beside the action
+flow:inspect-a-returning-session	Read the household first	A missing session leads to the first visit screen
+flow:start-a-new-household	One tap opens setup	Create once and follow the first step in the response
+phone:welcome.loading	Time to check progress	Reserve the layout while the saved journey loads
+phone:unavailable	When startup fails	Retry the check before choosing a destination
+tablet:setup-name.empty	One new household	Two quick taps still lead to a single first question
+dark:setup-name.empty	Ready to begin	The first question receives focus after Get started

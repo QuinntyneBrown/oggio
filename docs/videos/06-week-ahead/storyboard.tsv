@@ -1,0 +1,12 @@
+phone:ahead	Week ahead	Seven local dates show where a family outing might fit
+wide:ahead	Saturday through Friday	After ballet today · A tentative movie night on Friday
+tablet:ahead	Start with today	The week opens first, with thirty days one switch away
+dark:ahead	Monday stays in place	Leave room for a quiet day between two outings
+component:day-list	One row per date	A fixed date column leaves room for titles and plan tags
+component:confidence-meter	Three levels of confidence	The words beside the bars explain what each level means
+flow:resolve-the-requested-horizon	A local calendar	Start from one clock reading in the household’s time zone
+flow:read-the-weekly-list	Where the tag comes from	The leading pick carries a separate plan title
+phone:how-sure	How firm is Sunday?	Verified, Likely and Early look describe different evidence
+wide:ahead.empty	A quiet week	Keep the seven dated rows beneath the introduction
+phone:ahead.month	Seven or thirty	A late night in Vancouver still starts on Vancouver’s date
+tablet:how-sure	A week Maya can read	See which days look promising and which plans could change

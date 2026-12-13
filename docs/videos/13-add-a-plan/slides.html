@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Add a plan — Oggio</title>
+<link rel="stylesheet" href="../../design-system/tokens/tokens.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-video-number="13" data-video-title="Add a plan" data-parts="The journey|The experience|Design system|Implementation|Exceptions|Acceptance">
+<main>
+<section class="phone intro" data-part="0" data-seconds="25.350">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">Implementation series</span></header>
+  <div class="copy"><div class="label">Journey 13 / 29</div>
+    <h1>Add a plan</h1><p>Save a new weekly lesson and see which outings still fit</p>
+  </div>
+  <figure><img class="capture" src="../assets/phone-plans-empty-3d.png" alt="Plans"><img class="sticker" alt="" src="../assets/calendar.png"></figure>
+  <footer><div class="progress"><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>01 / 12</span>
+  <span class="note">Oggio for families</span></footer>
+</section>
+<section class="wide " data-part="0" data-seconds="27.350" data-cue="Imagine Maya has just signed Ada up">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">13 · Add a plan</span></header>
+  <div class="copy"><div class="label">The journey</div>
+    <h1>Ada starts ballet</h1><p>Saturday at nine · Studio Mouvement in New Edinburgh</p>
+  </div>
+  <figure><img class="capture" src="../assets/wide-plans-default-3d.png" alt="Plans"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>02 / 12</span>
+  <span class="note">Plans</span></footer>
+</section>
+<section class="tablet " data-part="1" data-seconds="28.550" data-cue="Open Plans and look under “Every week.”">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">13 · Add a plan</span></header>
+  <div class="copy"><div class="label">The experience</div>
+    <h1>The first invitation</h1><p>Show the empty week only after loading succeeds</p>
+  </div>
+  <figure><img class="capture" src="../assets/tablet-plans-empty.png" alt="Plans"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>03 / 12</span>
+  <span class="note">Plans</span></footer>
+</section>
+<section class="phone " data-part="1" data-seconds="27.750" data-cue="The new form starts with Maya, the">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">13 · Add a plan</span></header>
+  <div class="copy"><div class="label">The experience</div>
+    <h1>Start with the activity</h1><p>Pick Ada, Saturday and the class times, then add the studio</p>
+  </div>
+  <figure><img class="capture" src="../assets/phone-plan-editor-default.png" alt="Add or change a plan"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>04 / 12</span>
+  <span class="note">Add or change a plan</span></footer>
+</section>
+<section class="component " data-part="2" data-seconds="28.550" data-cue="The design system keeps this editor in">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">13 · Add a plan</span></header>
+  <div class="copy"><div class="label">Design system</div>
+    <h1>One short editor</h1><p>Keep the activity label visible and save disabled until filled</p>
+  </div>
+  <figure><img class="capture" src="../assets/component-form-layout.png" alt="Form layout"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>05 / 12</span>
+  <span class="note">Component · Form layout</span></footer>
+</section>
+<section class="focus " data-part="2" data-seconds="28.550" data-cue="The participant chips look like buttons and">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">13 · Add a plan</span></header>
+  <div class="copy"><div class="label">Design system</div>
+    <h1>Who goes and when?</h1><p>One participant choice and one weekday per plan</p>
+  </div>
+  <figure><img class="capture" src="../assets/focus-plan-editor-edit-dialog-body.png" alt="Add or change a plan"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>06 / 12</span>
+  <span class="note">Add or change a plan</span></footer>
+</section>
+<section class="flow " data-part="3" data-seconds="28.550" data-cue="Trace the creation sequence in the weekly">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">13 · Add a plan</span></header>
+  <div class="copy"><div class="label">Implementation</div>
+    <h1>The first save</h1><p>The server checks the fields and assigns a new identifier</p>
+  </div>
+  <figure><ol><li class="step"><b>01</b><div><small>Household member → PlanForm</small>Enter plan</div></li><li class="step"><b>02</b><div><small>PlanForm → Plans</small>Submit nonblank draft</div></li><li class="step"><b>03</b><div><small>SavePlanHandler</small>Check plan count</div></li><li class="step"><b>04</b><div><small>PlanEndpoints → PlansClient<em>valid</em></small>201 with Location</div></li><li class="step"><b>05</b><div><small>Plans → Notices<em>valid</em></small>Publish added message</div></li></ol></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i></div><span>07 / 12</span>
+  <span class="note">Sequence · Create and edit weekly plans</span></footer>
+</section>
+<section class="phone " data-part="3" data-seconds="28.550" data-cue="The agenda sorts by weekday from Monday">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">13 · Add a plan</span></header>
+  <div class="copy"><div class="label">Implementation</div>
+    <h1>See the week ahead</h1><p>A confirmed Ballet entry links directly to the forecast</p>
+  </div>
+  <figure><img class="capture" src="../assets/phone-plan-toast-success.png" alt="Plan message"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i></div><span>08 / 12</span>
+  <span class="note">Plan message</span></footer>
+</section>
+<section class="dark " data-part="4" data-seconds="27.350" data-cue="Try an end time equal to the">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">13 · Add a plan</span></header>
+  <div class="copy"><div class="label">Exceptions</div>
+    <h1>Check the interval</h1><p>Until must be later than From on the same day</p>
+  </div>
+  <figure><img class="capture" src="../assets/dark-plan-editor-invalid.png" alt="Add or change a plan"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i></div><span>09 / 12</span>
+  <span class="note">Add or change a plan</span></footer>
+</section>
+<section class="wide " data-part="4" data-seconds="28.150" data-cue="The limit screen shows a busy week">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">13 · Add a plan</span></header>
+  <div class="copy"><div class="label">Exceptions</div>
+    <h1>Thirty weekly slots</h1><p>At the limit, existing entries can still change</p>
+  </div>
+  <figure><img class="capture" src="../assets/wide-plans-limit-3d.png" alt="Plans"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i></div><span>10 / 12</span>
+  <span class="note">Plans</span></footer>
+</section>
+<section class="flow " data-part="5" data-seconds="28.150" data-cue="For an acceptance run, start with an">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">13 · Add a plan</span></header>
+  <div class="copy"><div class="label">Acceptance</div>
+    <h1>Read the saved week</h1><p>Order by weekday from Monday, then by start time</p>
+  </div>
+  <figure><ol><li class="step"><b>01</b><div><small>Household member → Plans</small>Open Plans</div></li><li class="step"><b>02</b><div><small>Plans → PlansClient</small>List commitments</div></li><li class="step"><b>03</b><div><small>GetPlansHandler → PlanEndpoints</small>Commitments</div></li><li class="step"><b>04</b><div><small>Plans</small>Order Monday to Sunday by start</div></li><li class="step"><b>05</b><div><small>Plans → Household member<em>populated</em></small>Agenda with edit controls</div></li></ol></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i></div><span>11 / 12</span>
+  <span class="note">Sequence · List weekly plans</span></footer>
+</section>
+<section class="dark outro" data-part="5" data-seconds="32.750" data-cue="Now use a household with twenty nine">
+  <div class="orb"></div>
+  <header><span class="wordmark" aria-label="Oggio">oggi<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="#f0603a"/></svg></span>
+    <span class="series">13 · Add a plan</span></header>
+  <div class="copy"><div class="label">Acceptance</div>
+    <h1>Saturday has room for both</h1><p>Ballet stays on the schedule and the outing follows it</p>
+  </div>
+  <figure><img class="capture" src="../assets/dark-ahead-default.png" alt="Ahead"><img class="sticker" alt="" src="../assets/mark.png"></figure>
+  <footer><div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></div><span>12 / 12</span>
+  <span class="note">Ahead</span></footer>
+</section>
+</main>
+<script src="../assets/slides.js"></script>
+</body>
+</html>

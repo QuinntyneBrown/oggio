@@ -1,0 +1,12 @@
+phone:today.one	Go to the event	Check the organiser’s details before setting out
+wide:today	Two library branches	Each pick takes Maya to its own session
+tablet:today.one	From the pick to the publisher	The arrow signals an external destination
+focus:today/.pick-mini	Which listing?	Include the event title in the link’s accessible name
+component:link@3	A familiar web link	Enter, copy or open with the browser’s own controls
+component:pick-card	Credit below the action	Ottawa’s licence and the branch location credit stay together
+flow:follow-the-listing	Follow the selected event	The listing supplies a validated web address
+dark:today.one	A separate browser tab	Wait for the click · Leave out the referring address
+phone:today.sample	Sample only	Family splash has no public listing to visit
+tablet:today.edge	A long title still works	Keep the full link name and the appropriate city credit
+phone:today	Test two destinations	Only the chosen publisher should receive a request
+dark:today	Back to Maya’s choices	The organiser opens separately and Today remains available

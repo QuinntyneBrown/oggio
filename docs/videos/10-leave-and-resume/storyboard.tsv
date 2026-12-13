@@ -1,0 +1,12 @@
+phone:welcome.resume	Leave and resume	Return to the first unfinished question in the same browser
+wide:welcome.resume	Welcome back, Maya	The quoted question shows exactly where setup paused
+phone:setup-faith	Carry on	The earlier answers are still there when Maya returns
+tablet:setup-name	A pause while typing	A draft survives a refresh in this tab
+component:welcome-screen@2	A familiar place to return	Give Carry on the strongest emphasis
+component:onboarding-shell	Back at the right question	The heading and progress confirm where the family is
+flow:inspect-a-returning-session	Read the saved journey	The same question key drives the greeting and destination
+flow:submit-an-answer	Wait for a successful save	Advance once and clear only the submitted draft
+phone:setup-name.error	Keep the unfinished answer	A failed request leaves the draft available for correction
+tablet:unavailable	When the read fails	Offer recovery without assuming the household is gone
+wide:today	After setup is complete	A return visit opens Today with the saved household
+dark:welcome.resume	Ready to carry on	Saved answers outlast the tab · Unsent edits stay local

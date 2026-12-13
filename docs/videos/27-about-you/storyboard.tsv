@@ -1,0 +1,12 @@
+phone:setup-name.empty	About you	A first name and one choice shape the next question
+tablet:setup-home	Maya’s household	Choosing a partner and kids puts the partner first
+phone:setup-name	A name for the greeting	The visible label stays when the example disappears
+phone:setup-home	Four complete answers	One choice describes everyone at home
+component:text-field	Keep the spelling visible	Read only while saving · Editable after a rejection
+component:option-card	The whole card selects	One column on phones · Two columns from 576 pixels
+flow:choose-a-household-shape	Save the first name	Trim outside spaces and check for at least one letter
+flow:rebuild-the-path	Follow the people at home	The saved choice determines which questions apply
+phone:setup-name.invalid	A blank first answer	Explain what to enter before sending a request
+phone:setup-home.invalid	An unfamiliar choice	Only the four household options are valid
+wide:setup-home	Check every route	Verify the next question for each household shape
+dark:setup-child-name	Questions that fit	A parent with kids goes straight to the first child

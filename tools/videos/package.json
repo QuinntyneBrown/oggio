@@ -1,0 +1,14 @@
+{
+  "name": "oggio-journey-videos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bundle": "esbuild stage.js --bundle --minify --outfile=../../docs/videos/.cache/stage.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/fredoka": "5.3.1",
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

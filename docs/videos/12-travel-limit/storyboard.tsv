@@ -1,0 +1,12 @@
+phone:setup-travel	Travel limit	Set a one-way limit for a walk or a drive
+wide:setup-travel.default	Maya’s 25-minute drive	About ten kilometres each way in the Ottawa example
+tablet:setup-cars.default	How does the family travel?	None uses walking · Either car choice uses driving
+phone:setup-travel.walk	Twenty minutes on foot	The sentence below the slider follows the chosen time
+component:radio-group	One answer for cars	Make the label and the control easy to tap
+component:slider	Five minutes per step	From 5 to 60 minutes with the current value spoken aloud
+flow:save-a-limit	From thumb to household	Restore the draft or saved value before using the 25-minute default
+flow:apply-the-saved-limit	How long is the trip?	Estimate from distance, mode and fixed time, then round up
+flow:adjust-the-range	The hint is approximate	A rounded 10 km hint can include a trip that takes 26 minutes
+dark:setup-travel.walk	Returning to a saved limit	Opening the slider leaves the existing allowance intact
+tablet:today.default	Check the exact cutoff	At a 30-minute limit, a 31-minute trip drops out
+dark:setup-travel.default	A limit the family can trust	The saved minutes govern which destinations qualify

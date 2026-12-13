@@ -1,0 +1,12 @@
+phone:delete-household	Delete everything	A permanent choice with a clear point of confirmation
+wide:household.default	Before sharing a browser	Your data explains who can see the family’s answers
+tablet:delete-household.default	Check whose data will go	Maya, Luca, Leo and Ada · Plans, location and picks
+phone:delete-household.busy	One decision in progress	Cancel exits before the request · Both actions lock while deleting
+component:button	A deliberate first step	Place the destructive action beside the privacy explanation
+component:dialog@3	Keep the decision accessible	Move focus inside and announce waiting or failure
+flow:erase-the-private-row	Remove the saved household	The session identifies the private row, its answers and its plans
+flow:acknowledge-deletion	Clear this browser’s state	Expire the cookie and clear drafts after server confirmation
+dark:delete-household.failed	The household remains	Keep the dialog open for another attempt
+phone:welcome.deleted	A temporary confirmation	Welcome explains the result once, above the introduction
+flow:confirm-deletion	Check Cancel and confirm	Zero requests on Cancel · One request during a slow deletion
+wide:welcome.default	A clean first visit	Old access has expired and the next household can start fresh

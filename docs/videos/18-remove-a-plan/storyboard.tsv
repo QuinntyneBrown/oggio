@@ -1,0 +1,12 @@
+phone:remove-plan	Remove a plan	Free a weekly slot with a short chance to bring it back
+wide:plans.default	Swimming season ends	Leo’s Tuesday lesson is the only plan to remove
+phone:plan-editor.edit	Choose the right entry	Check Leo, Tuesday and the pool before opening confirmation
+phone:plan-toast.with-action	A brief chance to undo	Keep it cancels first · Undo restores after removal
+component:dialog@2	A specific question	Name the lesson and the slot that will become available
+component:toast@2	An action tied to Swimming	Keep Undo beside the plan it can restore
+flow:confirm-removal	Wait for the server	The saved row stays visible until deletion succeeds
+flow:undo-removal	Same lesson, fresh identifier	Recreate the original fields once within 4.5 seconds
+dark:remove-plan.failed	When a change fails	Keep a rejected removal visible and refresh after a failed Undo
+tablet:setup-plans.default	A different rule in setup	While building the first schedule, remove directly from the editor
+phone:remove-plan.busy	One request at a time	Test Keep it, a delayed response and two quick Undo presses
+dark:plan-toast.with-action	Tuesday is free again	Ballet and Mass stay in place while picks can use Leo’s old slot

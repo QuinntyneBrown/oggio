@@ -1,0 +1,12 @@
+phone:setup-partner-name	Add a partner	Three questions bring a second adult’s interests into the household
+wide:setup-home.default	Maya’s family of four	The household choice adds partner questions before children
+phone:setup-partner-age.default	First name, then age	Luca’s saved name appears in the next question
+tablet:setup-partner-interests.more	Music, cooking and cycling	More reveals six additional interests
+component:onboarding-shell@2	One section, three screens	Your partner stays active as each answer is saved
+component:chip-group	Keep every choice visible	Show previously selected interests even before More opens
+flow:choose-a-household-shape	Who comes next?	The partner branch continues to children or faith
+flow:toggle-and-submit-interests	A shared list of 15	The same catalogue connects Luca’s choices to local activities
+phone:setup-partner-name.invalid	Check the first name	Trim the edges and require a letter within 40 characters
+dark:setup-partner-interests.invalid	At least one interest	Explain a rejected choice and preserve the draft
+phone:setup-partner-interests.default	Reopen Luca’s answers	Live music, Cooking and Cycling remain selected
+wide:household.default	A household that fits	Each person’s details follow the chosen household

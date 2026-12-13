@@ -2,6 +2,8 @@
 
 One or two family outings, chosen for today. The browser never searches event sites. A scheduled process reads approved public calendars, and the API ranks stored facts in the household’s time zone.
 
+Explore the [journey films](docs/videos/index.html) locally or browse the [scripts, slide decks and implementation guides](docs/videos/README.md). Each guide links the relevant screens, design components and acceptance checks.
+
 ## Local use
 
 Use Node 24, npm 11 and the .NET 10 SDK specified in `global.json`. An SDK in the ignored `.dotnet` directory also works. Run the complete set of local CI checks from the root.

@@ -1,0 +1,12 @@
+phone:setup-partner-age	Go back	Correct a saved answer on the family’s own question path
+wide:setup-partner-interests.default	One step back for Luca	Revisit age, correct it to 38 and return to interests
+tablet:setup-home.default	What comes before faith?	A single adult goes back to the household choice
+phone:setup-name.default	Back from the first question	Return to Welcome and put focus on the destination
+component:progress-bar	Compact progress	Count visible questions and reserve the final step for completion
+component:stepper	A wider view of setup	At 992 pixels the panel shows completed, active and upcoming sections
+flow:move-back	Follow the saved path	The server supplies the order for the previous question
+flow:rebuild-the-path	After a correction	Save the answer and resume at its immediate successor
+phone:setup-child-more.default	When a branch disappears	Clear later children’s answers and drafts when the loop ends early
+dark:setup-location.locating	A late location reply	Leaving the question prevents a later result from saving
+wide:setup-faith.default	Four ways to reach faith	Check Back for every household choice and screen size
+dark:setup-home.default	Only the right questions remain	Corrections persist and removed details stay gone after reload

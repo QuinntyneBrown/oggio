@@ -1,0 +1,12 @@
+phone:setup-name	Keep a draft	An unfinished answer survives a refresh in the same tab
+phone:setup-name.empty	Two letters before a pause	Type M and A · Reload before continuing
+tablet:setup-name	Finish the name	The next two letters complete the restored value
+phone:setup-child-interests	Leo changes his mind	Turn a chip off and check it stays off after refresh
+component:text-field	A label that stays visible	Restore the answer as an editable value
+component:chip-group	Hear the selection	Pressed states and check marks should agree
+flow:restore-a-draft	One draft per question	Text changes and chip toggles update session storage
+dark:setup-child-interests	Clearing counts as an edit	An empty draft takes priority over an older answer
+flow:submit-an-answer	Wait for a successful save	Clear only the draft for the accepted question
+phone:setup-name.error	The answer stays put	Retry with the value that survived the failed save
+wide:setup-name.submitting	Inspect the pending draft	A single successful response completes the handoff
+dark:welcome.resume	A fresh tab remembers progress	Saved answers survive · Unsent edits end with the tab

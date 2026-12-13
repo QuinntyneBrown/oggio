@@ -1,0 +1,12 @@
+phone:setup-child-name	Add children	Give each child their own name, age and interests
+wide:household	Leo is eight and Ada is five	Both ages matter when the family goes out together
+phone:setup-child-age	A question just for Leo	The saved first name carries into the following questions
+tablet:setup-child-name.next	Now it’s Ada’s turn	Yes opens a fresh round of questions for the next child
+wide:setup-child-age	One child at a time	The Children section stays current across both rounds
+component:chip-group	Several interests can fit	Each choice keeps its own pressed state
+flow:validate-a-family-member	Separate answers for each child	Keep names, ages and selections with the right person
+flow:toggle-and-submit-interests	Fifteen choices	Show nine first and reveal six more on request
+phone:setup-child-age.invalid	Zero is a valid age	A child’s age runs from birth through seventeen
+dark:setup-child-more.limit	At the tenth child	Only No is available and the server enforces the limit
+wide:setup-child-interests	Check the saved selection	An interest from More must be visible on return
+dark:today	An outing that fits everyone	The ages allow storytime and Ada’s interests explain the pick

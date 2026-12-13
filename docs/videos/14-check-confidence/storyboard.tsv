@@ -1,0 +1,12 @@
+phone:how-sure	Check confidence	Decide which family outings need another look
+wide:ahead.default	Three ideas, three labels	Saturday storytime · Sunday songs · Friday movie night
+tablet:how-sure.default	How firm is the forecast?	The explanation is one action away from the week
+dark:how-sure.default	What the words mean	Verified, Likely and Early look describe the evidence for each idea
+component:confidence-meter	Read the bars and words	Three filled bars for Verified, two for Likely, one for Early look
+component:dialog	Ask without losing your place	Closing the explanation returns focus to How sure
+flow:label-the-leading-pick	Evidence behind each pick	Day offset, age of the check and agreeing source hosts
+wide:ahead.month	Friday is six days away	At 30 hours, two agreeing hosts earn Likely on day six
+flow:inspect-the-evidence-labels	One label for the day	Use the first ranked pick even if a second has stronger evidence
+phone:ahead.default	A quiet Monday	An empty day has no suggestion to rate
+tablet:ahead.month	Test the cutoffs	Day zero through 25 hours · After 48 hours, Early look
+dark:ahead.default	Know when to check again	The same outing carries the same evidence across both views
