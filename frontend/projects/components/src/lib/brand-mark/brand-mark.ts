@@ -1,0 +1,13 @@
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'og-brand-mark',
+  host: { class: 'og-ui' },
+  imports: [],
+  templateUrl: './brand-mark.html',
+})
+export class BrandMark {
+  readonly wordmark = input(false);
+  readonly size = input<'md' | 'lg' | 'xl'>('md');
+  readonly muted = input(false);
+}

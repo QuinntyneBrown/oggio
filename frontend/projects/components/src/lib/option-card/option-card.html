@@ -1,0 +1,16 @@
+<label class="option-card"
+  ><input
+    type="radio"
+    [name]="name()"
+    [value]="option()"
+    [disabled]="disabled()"
+    [required]="required()"
+    [checked]="value() === option()"
+    (change)="value.set(option())"
+    (blur)="touch.emit()" /><span class="choice__text"
+    ><ng-content />
+    @if (hint()) {
+      <small>{{ hint() }}</small>
+    }</span
+  ><span class="option-card__tick"><og-icon name="check" /></span
+></label>

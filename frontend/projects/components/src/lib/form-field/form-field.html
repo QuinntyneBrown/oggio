@@ -1,0 +1,19 @@
+<div class="field" [class.field--narrow]="narrow()">
+  <label class="field__label" [for]="controlId"
+    >{{ label() }}
+    @if (optional()) {
+      <span class="optional">(optional)</span>
+    }</label
+  ><ng-content />
+  @if (help()) {
+    <p class="field__help" [id]="controlId + '-help'">{{ help() }}</p>
+  }
+  @if (error()) {
+    <p role="alert" class="field__error" [id]="controlId + '-error'">
+      <og-icon name="alert-circle" />{{ error() }}
+    </p>
+  }
+  @if (counter()) {
+    <span class="field__counter">{{ counter() }}</span>
+  }
+</div>

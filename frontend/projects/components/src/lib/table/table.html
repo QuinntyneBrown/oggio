@@ -1,0 +1,49 @@
+<div class="table-wrap" role="region" tabindex="0" [attr.aria-label]="caption()">
+  <table class="table">
+    <caption class="sr-only">
+      {{
+        caption()
+      }}
+    </caption>
+    <thead>
+      <tr>
+        @for (col of columns(); track col.key) {
+          <th
+            scope="col"
+            [class.num]="col.numeric"
+            [attr.aria-sort]="
+              col.sortable ? (sort()?.key === col.key ? sort()?.direction : 'none') : null
+            "
+          >
+            @if (col.sortable) {
+              <button type="button" (click)="order(col.key)">{{ col.label }}</button>
+            } @else {
+              {{ col.label }}
+            }
+          </th>
+        }
+        @if (action()) {
+          <th scope="col">Actions</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of sorted(); track row) {
+        <tr [attr.aria-selected]="selected() === row ? true : null">
+          @for (col of columns(); track col.key) {
+            <td [class.num]="col.numeric">{{ row[col.key] }}</td>
+          }
+          @if (action()) {
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn--sm" (click)="activated.emit(row)">
+                  {{ action() }}
+                </button>
+              </div>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

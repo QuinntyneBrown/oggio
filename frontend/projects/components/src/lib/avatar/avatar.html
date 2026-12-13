@@ -1,0 +1,7 @@
+<span class="avatar" [class]="'avatar--' + size()" role="img" [attr.aria-label]="name()">
+  @if (src() && !failed()) {
+    <img [ngSrc]="src()" [width]="80" [height]="80" alt="" (error)="failed.set(true)" />
+  } @else {
+    {{ initials() }}
+  }
+</span>

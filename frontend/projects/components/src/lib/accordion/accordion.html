@@ -1,0 +1,11 @@
+<div class="accordion">
+  <details
+    [open]="expanded()"
+    (toggle)="expanded.set(panel.open)"
+    #panel
+    [attr.name]="group() || null"
+  >
+    <summary>{{ heading() }}</summary>
+    <div class="accordion__body"><ng-content /></div>
+  </details>
+</div>

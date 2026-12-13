@@ -8,6 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test oggio --watch=false",
     "lint": "eslint projects e2e && tsc -p e2e",
+    "catalog": "ng serve oggio --build-target oggio:build:catalog",
+    "test:catalog": "ng build oggio -c catalog && playwright test -c e2e/catalog.config.ts",
     "e2e": "playwright test"
   },
   "private": true,

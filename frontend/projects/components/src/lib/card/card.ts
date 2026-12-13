@@ -1,9 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 
 @Component({
   selector: 'og-card',
-  imports: [],
-  styleUrl: './card.scss',
+  host: { class: 'og-ui' },
+  imports: [NgTemplateOutlet],
   templateUrl: './card.html',
 })
-export class Card {}
+export class Card {
+  readonly href = input('');
+  readonly selected = input(false);
+  readonly flush = input(false);
+}

@@ -1,0 +1,23 @@
+<ol [class]="vertical() ? 'onboard__steps' : 'stepper'" [attr.aria-label]="label()">
+  @for (step of steps(); track $index) {
+    <li
+      [attr.aria-current]="$index === current() ? 'step' : null"
+      [attr.data-done]="$index < current() ? '' : null"
+      [attr.data-complete]="$index < current() ? '' : null"
+    >
+      @if (vertical()) {
+        <span class="onboard__num" aria-hidden="true">
+          @if ($index < current()) {
+            <og-icon name="check" />
+          } @else {
+            {{ $index + 1 }}
+          }
+        </span>
+      }
+      @if ($index < current()) {
+        <span class="sr-only">Completed </span>
+      }
+      {{ step }}
+    </li>
+  }
+</ol>

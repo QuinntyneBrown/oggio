@@ -1,0 +1,12 @@
+@let d = day();
+<section class="day-panel" aria-live="polite" [attr.aria-label]="d.date">
+  <h2 class="day-panel__date">{{ d.date }}</h2>
+  <p class="day-panel__pick" [class.day-panel__pick--none]="!d.pick">{{ d.pick || emptyText() }}</p>
+  @if (d.confidence && d.pick) {
+    <og-confidence-meter [level]="d.confidence" />
+  }
+  @if (d.note) {
+    <p class="day__note">{{ d.note }}</p>
+  }
+  <ng-content />
+</section>

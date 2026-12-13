@@ -1,0 +1,14 @@
+<section
+  [class]="quiet() ? 'quiet-day' : card() ? 'empty-card' : 'empty'"
+  [class.empty--compact]="compact()"
+  [class.empty--error]="error()"
+>
+  @if (quiet()) {
+    <og-brand-mark [muted]="true" />
+  } @else if (!card()) {
+    <div class="empty__icon"><og-icon [name]="error() ? 'alert-triangle' : 'calendar'" /></div>
+  }
+  <h2 [class]="card() ? 'empty-card__title' : 'empty__title'">{{ heading() }}</h2>
+  <p class="empty__text">{{ message() }}</p>
+  <div class="empty__actions"><ng-content /></div>
+</section>

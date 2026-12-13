@@ -1,0 +1,20 @@
+<div class="welcome-layout">
+  <main class="welcome">
+    <og-brand-mark [wordmark]="true" size="xl" />
+    <div class="welcome__art"><og-illustration /></div>
+    <div class="welcome__copy">
+      <ng-content select="[notice]" />
+      <h1 class="welcome__title">{{ heading() }}</h1>
+      <p class="welcome__lead">{{ lead() }}</p>
+    </div>
+    <div class="welcome__actions">
+      <ng-content />
+      @if (note()) {
+        <p class="welcome__small">{{ note() }}</p>
+      }
+    </div>
+  </main>
+  <aside class="welcome-side">
+    <div class="welcome-side__inner"><og-illustration /><ng-content select="[preview]" /></div>
+  </aside>
+</div>

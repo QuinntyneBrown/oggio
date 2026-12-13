@@ -1,0 +1,18 @@
+<og-skip-link [target]="mainId()" />
+<div class="app">
+  <aside class="app__side">
+    <a class="app__brand" [href]="home()"><og-brand-mark [wordmark]="true" size="lg" /></a
+    ><og-sidebar-navigation [items]="items()" />
+    <div class="app__household"><ng-content select="[household]" /></div>
+  </aside>
+  <div class="app__body">
+    <og-top-bar [home]="home()" [compact]="true"
+      ><span class="app__date">{{ date() }}</span></og-top-bar
+    >
+    <div class="banner-slot"><ng-content select="[banner]" /></div>
+    <main class="app__main" [id]="mainId()" tabindex="-1">
+      <div class="page" [class.page--wide]="wide()"><ng-content /></div>
+    </main>
+  </div>
+  <og-bottom-navigation [items]="items()" />
+</div>

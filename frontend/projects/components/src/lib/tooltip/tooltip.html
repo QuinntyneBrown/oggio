@@ -1,0 +1,5 @@
+<span class="has-tooltip" (mouseenter)="dismissed.set(false)" (focusin)="dismissed.set(false)"
+  ><ng-content /><span role="tooltip" class="tooltip" [id]="tipId()" [hidden]="dismissed()">{{
+    text()
+  }}</span></span
+>

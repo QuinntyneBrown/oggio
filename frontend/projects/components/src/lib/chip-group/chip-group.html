@@ -1,0 +1,17 @@
+<fieldset [disabled]="disabled()">
+  <legend class="field__label">{{ label() }}</legend>
+  <div [class]="layout()">
+    @for (o of options(); track o.value) {
+      <og-chip
+        [mode]="single() ? 'radio' : 'checkbox'"
+        [name]="name() || id"
+        [large]="large()"
+        [value]="o.value"
+        [disabled]="!!o.disabled"
+        [selected]="value().includes(o.value)"
+        (toggled)="toggle(o.value)"
+        >{{ o.label }}</og-chip
+      >
+    }
+  </div>
+</fieldset>

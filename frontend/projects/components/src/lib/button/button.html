@@ -1,6 +1,12 @@
 <button
-  class="button"
-  [disabled]="disabled()"
+  class="btn"
+  [class]="'btn--' + variant() + ' btn--' + size()"
+  [class.btn--block]="block()"
+  [class.btn--icon]="iconOnly()"
+  [attr.aria-label]="label() || null"
+  [attr.aria-describedby]="describedBy() || null"
+  [attr.aria-busy]="loading() || null"
+  [disabled]="disabled() || loading()"
   [type]="submit() ? 'submit' : 'button'"
   (click)="activated.emit()"
 >

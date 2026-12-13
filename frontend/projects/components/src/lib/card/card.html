@@ -1,1 +1,14 @@
-<section class="card"><ng-content /></section>
+@if (href()) {
+  <a
+    class="card card--interactive"
+    [href]="href()"
+    [class.card--selected]="selected()"
+    [class.card--flush]="flush()"
+    ><ng-container [ngTemplateOutlet]="content"
+  /></a>
+} @else {
+  <section class="card" [class.card--selected]="selected()" [class.card--flush]="flush()">
+    <ng-container [ngTemplateOutlet]="content" />
+  </section>
+}
+<ng-template #content><ng-content /></ng-template>

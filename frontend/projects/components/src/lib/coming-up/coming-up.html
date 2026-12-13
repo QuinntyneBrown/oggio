@@ -1,0 +1,20 @@
+<section class="coming-up" [attr.aria-label]="heading()">
+  <h2 class="section-label">{{ heading() }}</h2>
+  <ul class="coming-up__list">
+    @for (d of days(); track d.date) {
+      <li>
+        <span class="coming-up__date">{{ d.date }}</span><span
+          class="coming-up__pick"
+          [class.coming-up__pick--none]="!d.pick"
+          >{{ d.pick || emptyText() }}</span
+        >
+        @if (d.confidence && d.pick) {
+          <og-confidence-meter [level]="d.confidence" />
+        }
+      </li>
+    }
+  </ul>
+  @if (href()) {
+    <a class="coming-up__more" [href]="href()">{{ more() }}<og-icon name="chevron-right" /></a>
+  }
+</section>

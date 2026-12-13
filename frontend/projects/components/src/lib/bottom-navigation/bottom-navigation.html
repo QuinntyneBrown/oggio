@@ -1,0 +1,14 @@
+<nav class="bottom-nav" [attr.aria-label]="label()">
+  <ul class="">
+    @for (item of items(); track item.href) {
+      <li>
+        <a [href]="item.href" [attr.aria-current]="item.current ? 'page' : null">
+          @if (item.icon) {
+            <og-icon [name]="item.icon" />
+          }
+          {{ item.label }}</a
+        >
+      </li>
+    }
+  </ul>
+</nav>

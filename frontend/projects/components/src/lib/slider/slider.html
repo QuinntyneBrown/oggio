@@ -1,0 +1,29 @@
+<div class="range-field">
+  <div class="range-field__head">
+    <label [for]="id">{{ label() }}</label><output class="range-field__value" [for]="id"
+      >{{ value() }}{{ unit() }}</output
+    >
+  </div>
+  <input
+    type="range"
+    class="range"
+    #el
+    [id]="id"
+    [name]="name()"
+    [attr.aria-label]="label() || null"
+    [attr.aria-describedby]="description()"
+    [attr.aria-invalid]="hasError() || null"
+    [disabled]="disabled()"
+    (blur)="touch.emit()"
+    [min]="min() ?? 0"
+    [max]="max() ?? 100"
+    [step]="step()"
+    [value]="value()"
+    [attr.aria-valuetext]="value() + unit()"
+    (input)="value.set(el.valueAsNumber)"
+  />
+  <div class="range-field__ends">
+    <span>{{ min() ?? 0 }}{{ unit() }}</span
+    ><span>{{ max() ?? 100 }}{{ unit() }}</span>
+  </div>
+</div>

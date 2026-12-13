@@ -1,0 +1,18 @@
+<nav class="" [attr.aria-label]="label()">
+  <ol class="breadcrumb">
+    @for (item of items(); track item.href) {
+      <li>
+        @if ($last) {
+          <span aria-current="page">{{ item.label }}</span>
+        } @else {
+          <a [href]="item.href" [attr.aria-current]="item.current ? 'page' : null">
+            @if (item.icon) {
+              <og-icon [name]="item.icon" />
+            }
+            {{ item.label }}</a
+          >
+        }
+      </li>
+    }
+  </ol>
+</nav>

@@ -1,0 +1,9 @@
+<a
+  [href]="href()"
+  [attr.target]="external() ? '_blank' : null"
+  [attr.rel]="external() ? 'noopener noreferrer' : null"
+  ><ng-content />
+  @if (external()) {
+    <og-icon name="arrow-up-right" /><span class="sr-only"> (opens in a new tab)</span>
+  }
+</a>

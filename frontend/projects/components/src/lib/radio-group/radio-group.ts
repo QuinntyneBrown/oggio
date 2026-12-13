@@ -1,0 +1,15 @@
+import { Component, input, model } from '@angular/core';
+import { OptionCard } from '../option-card/option-card';
+import type { FormValueControl } from '@angular/forms/signals';
+import { Control, Choice } from '../control';
+@Component({
+  selector: 'og-radio-group',
+  host: { class: 'og-ui' },
+  imports: [OptionCard],
+  templateUrl: './radio-group.html',
+})
+export class RadioGroup extends Control implements FormValueControl<string> {
+  readonly value = model<string>('');
+  readonly options = input.required<readonly Choice[]>();
+  readonly cards = input(false);
+}

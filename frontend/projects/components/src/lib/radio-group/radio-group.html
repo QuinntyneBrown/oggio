@@ -1,0 +1,41 @@
+<fieldset
+  [disabled]="disabled()"
+  [attr.aria-describedby]="description()"
+  [attr.aria-invalid]="hasError() || null"
+>
+  <legend class="field__label">{{ label() }}</legend>
+  <div [class]="cards() ? 'option-grid' : 'stack stack--sm'">
+    @for (o of options(); track o.value) {
+      @if (cards()) {
+        <og-option-card
+          [name]="name() || id"
+          [option]="o.value"
+          [hint]="o.hint || ''"
+          [required]="required()"
+          [disabled]="!!o.disabled"
+          [(value)]="value"
+          (touch)="touch.emit()"
+          >{{ o.label }}</og-option-card
+        >
+      } @else {
+        <label class="choice"
+          ><input
+            type="radio"
+            [name]="name() || id"
+            [required]="required()"
+            [disabled]="o.disabled"
+            [value]="o.value"
+            [checked]="value() === o.value"
+            (change)="value.set(o.value)"
+            (blur)="touch.emit()"
+          /><span class="choice__text"
+            >{{ o.label }}
+            @if (o.hint) {
+              <small>{{ o.hint }}</small>
+            }
+          </span></label
+        >
+      }
+    }
+  </div>
+</fieldset>
