@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { Day, Pick } from '@oggio/api';
 
+export const messages = ['success', 'info', 'warning'] as const;
 export const states = [
   'default',
   'one',
@@ -11,6 +12,7 @@ export const states = [
   'empty',
   'rephrasing',
   'rephrased',
+  ...messages,
 ] as const;
 export type TodayState = (typeof states)[number];
 
@@ -110,29 +112,58 @@ export async function openToday(page: Page, state: TodayState) {
   ];
 
   await page.clock.setFixedTime(new Date('2026-06-13T12:40:00Z'));
-  await page.addInitScript((pending) => {
+  await page.addInitScript((state) => {
     Object.defineProperty(window, 'LanguageModel', {
       value: {
         availability: async () => 'available',
         create: async () => ({
-          prompt: async () =>
-            pending
-              ? new Promise(() => {})
-              : 'Ada gets an animal storytime right after her Ballet, a 6-minute drive away.',
+          prompt: async () => {
+            if (state === 'rephrasing') return new Promise(() => {});
+            if (state === 'warning') throw new Error('Local model unavailable');
+            return 'Ada gets an animal storytime right after her Ballet, a 6-minute drive away.';
+          },
           destroy() {},
         }),
       },
       configurable: true,
     });
-  }, state === 'rephrasing');
-  await page.route('**/api/household', (route) => route.fulfill({ json: household }));
+  }, state);
+  const setup = {
+    ...household,
+    next: 'commitments',
+    steps: [...household.steps, { key: 'commitments', values: null }],
+  };
+  await page.route('**/api/household', (route) =>
+    route.fulfill({ json: state === 'success' ? setup : household }),
+  );
   await page.route('**/api/forecast?days=7', (route) => route.fulfill({ json: week }));
   await page.route('**/api/today', (route) => {
     if (state === 'loading') return;
     if (state === 'error') return route.fulfill({ status: 503 });
     return route.fulfill({ json: today });
   });
-  await page.goto('/today');
+  if (state === 'success' || state === 'info') {
+    // Reach each notice through its real setup or plan change.
+    await page.route('**/api/commitments', (route) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({ json: [] })
+        : route.fulfill({ json: { ...route.request().postDataJSON(), id: 'ballet' }, status: 201 }),
+    );
+    if (state === 'success') {
+      await page.route('**/api/steps/commitments', (route) => route.fulfill({ json: household }));
+      await page.goto('/setup/commitments');
+      await page.getByRole('button', { name: 'Skip' }).click();
+    } else {
+      await page.goto('/plans');
+      await page.getByLabel('Activity').fill('Ballet');
+      await page.getByRole('button', { name: 'Add commitment' }).click();
+      await expect(page.getByRole('heading', { name: 'Ballet' })).toBeVisible();
+      await page.getByRole('link', { name: 'Today', exact: true }).click();
+    }
+    await expect(page.getByRole('button', { name: 'Dismiss' })).toBeVisible();
+  } else {
+    await page.goto('/today');
+  }
   if (state === 'loading')
     return expect(page.getByText('Checking this morning’s listings…')).toBeVisible();
   if (state === 'error') return expect(page.getByRole('alert')).toBeVisible();
@@ -142,11 +173,13 @@ export async function openToday(page: Page, state: TodayState) {
   if (state !== 'sample' && (page.viewportSize()?.width ?? 0) >= 768) {
     await expect(page.getByText('Whole week →')).toBeVisible();
   }
-  if (state === 'rephrasing' || state === 'rephrased') {
+  if (state === 'rephrasing' || state === 'rephrased' || state === 'warning') {
     await rephrase.click();
     if (state === 'rephrasing') await expect(rephrase).toBeDisabled();
+    else if (state === 'warning')
+      await expect(page.getByText('Local wording is unavailable.')).toBeVisible();
     else await expect(page.getByText('Reworded on this device')).toBeVisible();
-    await page.mouse.move(0, 0);
-    await page.evaluate(() => window.scrollTo(0, 0));
   }
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => window.scrollTo(0, 0));
 }

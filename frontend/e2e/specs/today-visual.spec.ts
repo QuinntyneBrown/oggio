@@ -1,12 +1,12 @@
 // Acceptance Test
 // Traces to: L2-032, L2-033, L2-034, L2-035, L2-036, L2-037, L2-073, L2-074,
-// L2-078, L2-079, L2-080, L2-082, L2-083, L2-084, L2-085
+// L2-038, L2-078, L2-079, L2-080, L2-082, L2-083, L2-084, L2-085
 import { expect, test, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { openToday, states } from '../fixtures/today';
+import { messages, openToday, states } from '../fixtures/today';
 
 // The offline mock kit declares these typefaces but leaves installation to the viewer.
 function font(family: string, slug: string, weights: string) {
@@ -58,7 +58,10 @@ for (const state of states) {
           await tab.setViewportSize({ width, height });
           await tab.emulateMedia({ colorScheme: theme });
         }
-        const url = pathToFileURL(resolve(mocks, 'pages/today', state + '.html'));
+        const folder = messages.some((kind) => state === kind)
+          ? 'notifications/today-toast'
+          : 'pages/today';
+        const url = pathToFileURL(resolve(mocks, folder, state + '.html'));
         url.searchParams.set('chrome', '0');
         await reference.goto(url.toString());
         await reference.addStyleTag({ content: fonts });
