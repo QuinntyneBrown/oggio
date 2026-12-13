@@ -30,7 +30,7 @@ export default [
         ],
         'no-restricted-syntax': [
           'error',
-          { selector: 'ImportExpression', message: 'Lazy imports belong in the app shell.' },
+          { selector: "ImportExpression:not([source.value='./local-reasons'])", message: 'Load features from the app shell.' },
         ],
       },
     };

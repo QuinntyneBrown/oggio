@@ -6,7 +6,10 @@
   } @else if (day.value(); as result) {
     <p>{{ result.date | date: 'fullDate' }}</p>
     @for (item of result.picks; track $index) {
-      <og-event-card [pick]="item" />
+      <og-event-card [pick]="revised().get(item) ?? item" />
+      @if (reasons.available()) {
+        <button (click)="rephrase(item)" [disabled]="busy()">Rephrase on this device</button>
+      }
     } @empty {
       <div class="today__empty">
         <og-landscape />
@@ -16,5 +19,8 @@
     }
   } @else {
     <p role="status">Checking today’s picks…</p>
+  }
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
   }
 </main>

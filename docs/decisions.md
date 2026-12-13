@@ -11,3 +11,4 @@
 - The forecast starts today. Fresh checks qualify the next three days as likely, extending through day seven when two sources agree. The strongest pick supplies the day label.
 - Store one snapshot per public feed. Check it again before showing anything today. Only enable sources with reviewed terms and a known venue.
 - Use one image and one origin on Container Apps Consumption, with separate web and job identities. Azure SQL free tier is for a pilot. Pause at the cap and run migrations out of band.
+- Keep deterministic reasons. Only an explicit request on Today loads the browser Prompt API adapter, and only an already available English model runs. No download or remote fallback.
