@@ -35,6 +35,21 @@ namespace Oggio.Infrastructure.Migrations
 
                     b.ToTable("Families");
                 });
+
+            modelBuilder.Entity("Oggio.Infrastructure.FeedRow", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Feeds");
+                });
 #pragma warning restore 612, 618
         }
     }

@@ -13,5 +13,19 @@
     <a [href]="item.url" rel="noopener noreferrer" target="_blank"
       >View source <span aria-hidden="true">↗</span></a
     >
+    @if (item.url.startsWith('https://booking.biblioottawalibrary.ca/')) {
+      <small
+        >Contains information licensed under the
+        <a
+          href="https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Open Government Licence – City of Ottawa</a
+        >. Branch locations ©
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+          >OpenStreetMap contributors</a
+        >.</small
+      >
+    }
   </article></og-card
 >

@@ -8,4 +8,5 @@
     <PackageReference Include="coverlet.collector" PrivateAssets="all" />
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Fixtures/*" /></ItemGroup>
 </Project>

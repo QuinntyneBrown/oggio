@@ -1,0 +1,10 @@
+# Event sources
+
+`backend/src/Oggio.Discovery/sources.json` is an operator-maintained registry by region. Only enable a public HTTPS URL after reviewing its terms. Revisit approval when terms change. Never put credentials in it. The process checks robots before every request, respects crawl delay and refuses redirects. Use formats `ical`, `rss` (including Atom) or `jsonld`. Supply exact venue names with coordinates where the publisher omits GEO. Each successful fetch replaces that source's facts. A second matching start and end, including HTTP 304, verifies the listing.
+
+- [Ottawa Public Library programs](https://booking.biblioottawalibrary.ca/en/rss-events) are published through [Open Ottawa](https://ottawa.ca/en/open-data-ottawa). Contains information licensed under the [Open Government Licence – City of Ottawa](https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20). Initial coverage is all-ages storytime at four mapped branches. The feed publishes a start without an end. Oggio blocks the rest of that local day and labels the missing finish. Publication dates are never substituted for event times.
+- Branch coordinates are rounded from [Rockcliffe Park](https://mapcarta.com/W68586564), [Vanier](https://mapcarta.com/W68586552), [St-Laurent](https://mapcarta.com/N1036653494) and [Main](https://mapcarta.com/N465516286), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- Toronto Festivals & Events is excluded. The public catalog API identifies a file under a download path disallowed by [robots.txt](https://ckan0.cf.opendata.inter.prod-toronto.ca/robots.txt).
+- No Eventbrite pages enabled. No permission to automate access was established. JSON-LD and iCalendar are exercised with local fixtures. The iCalendar adapter reads explicit occurrences only. Recurrence rules are not expanded.
+
+The job runs once per invocation. A near event or empty feed is eligible again after two hours. Distant feeds wait a day. Snapshots older than 48 hours are excluded. Descriptions and raw payloads are never saved.

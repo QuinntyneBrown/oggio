@@ -3,6 +3,9 @@
     <ProjectReference Include="../Oggio.Application/Oggio.Application.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="AngleSharp" />
+    <PackageReference Include="Ical.Net" />
+    <PackageReference Include="TurnerSoftware.RobotsExclusionTools" />
   </ItemGroup>
   <ItemGroup><EmbeddedResource Include="catalog.json" /></ItemGroup>
 </Project>

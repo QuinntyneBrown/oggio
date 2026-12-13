@@ -13,5 +13,8 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
+    <PackageVersion Include="AngleSharp" Version="1.11.1" />
+    <PackageVersion Include="Ical.Net" Version="5.2.4" />
+    <PackageVersion Include="TurnerSoftware.RobotsExclusionTools" Version="0.9.1" />
   </ItemGroup>
 </Project>

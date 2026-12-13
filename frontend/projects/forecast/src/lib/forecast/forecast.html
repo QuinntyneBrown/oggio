@@ -13,8 +13,7 @@
         <li>
           <details name="forecast">
             <summary>
-              <strong>{{ day.date | date: 'EEE, MMM d' }}</strong
-              ><span>{{ day.confidence }}</span>
+              <strong>{{ day.date | date: 'EEE, MMM d' }}</strong><span>{{ day.confidence }}</span>
             </summary>
             @for (item of day.picks; track $index) {
               <og-event-card [pick]="item" />

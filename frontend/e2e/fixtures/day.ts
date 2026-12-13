@@ -1,7 +1,7 @@
 import type { Day } from '@oggio/api';
 export const day: Day = {
   date: '2026-07-11',
-  confidence: "Verified",
+  confidence: 'Verified',
   picks: [
     {
       title: 'Splash morning',
@@ -14,7 +14,7 @@ export const day: Day = {
       reason: 'Mia loves swimming.',
       verifiedToday: true,
       sample: false,
-      confidence: "Verified",
+      confidence: 'Verified',
     },
   ],
 };

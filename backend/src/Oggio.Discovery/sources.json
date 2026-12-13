@@ -1,0 +1,30 @@
+{
+  "Sources": [
+    {
+      "Region": "Ottawa",
+      "Format": "rss",
+      "Url": "https://booking.biblioottawalibrary.ca/en/rss-events",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20",
+      "Venues": {
+        "Rockcliffe Park": [
+          45.45,
+          -75.68
+        ],
+        "Vanier": [
+          45.44,
+          -75.66
+        ],
+        "St-Laurent": [
+          45.44,
+          -75.65
+        ],
+        "Main": [
+          45.42,
+          -75.7
+        ]
+      }
+    }
+  ]
+}

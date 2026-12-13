@@ -37,7 +37,7 @@ public static class Ranking
             var reason = matches.Count > 0 ? $"{matches[0].Name} loves {matches[0].Interest.ToLowerInvariant()}, a {minutes}-minute {mode} away." :
                 $"A {minutes}-minute {mode} that fits your schedule.";
             string Time(DateTime value) => value.ToString("h:mm tt", CultureInfo.InvariantCulture);
-            var when = $"{Time(start)} – {Time(Local(item.End))}";
+            var when = item.UnknownEnd ? $"{Time(start)} · end unlisted" : $"{Time(start)} – {Time(Local(item.End))}";
             var price = item.Price switch { 0 => "Free", null => "Check price", _ => $"${item.Price:0.##}" };
             scored.Add((score, item.Start, new(item.Title, when, item.Venue, minutes, mode, price, item.Url, reason, verified && !item.Sample, item.Sample, item.Sample ? "Sample" : Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources))));
         }

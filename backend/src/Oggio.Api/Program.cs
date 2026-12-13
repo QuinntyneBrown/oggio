@@ -6,22 +6,16 @@ using Microsoft.EntityFrameworkCore;
 using Mediator;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton(LocalData.Load());
+
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
-builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<ITravel, StraightLine>(); builder.Services.AddSingleton<IListings, SampleListings>();
+builder.Services.AddOggioData(builder.Configuration.GetConnectionString("Sql"), builder.Configuration["LocalDatabase"],
+   builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("Samples"));
 builder.Services.AddMediator(options =>
 {
     options.ServiceLifetime = ServiceLifetime.Scoped;
     options.PipelineBehaviors = [typeof(RequestPipeline<,>)];
-});
-builder.Services.AddScoped<IHouseholds, Households>();
-builder.Services.AddDbContext<FamilyDb>(options =>
-{
-    if (builder.Configuration.GetConnectionString("Sql") is { } sql) options.UseSqlServer(sql);
-    else options.UseSqlite("Data Source=oggio.db");
 });
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
