@@ -21,7 +21,6 @@ export class App {
       this.error.set(true);
     }
   }
-  protected readonly name = product;
   constructor() {
     inject(Title).setTitle(product);
   }

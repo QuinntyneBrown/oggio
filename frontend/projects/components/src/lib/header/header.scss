@@ -5,15 +5,4 @@
   padding: var(--s4) var(--gutter);
   gap: var(--s2);
   flex-wrap: wrap;
-  &__brand {
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
-    font: var(--logo);
-    letter-spacing: var(--tight);
-  }
-  svg {
-    width: var(--s6);
-    overflow: visible;
-  }
 }

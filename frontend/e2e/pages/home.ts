@@ -35,7 +35,7 @@ export class Home {
     return this.page.goto('/');
   }
   get brand() {
-    return this.page.getByText('Oggio', { exact: true });
+    return this.page.getByRole('img', { name: 'Oggio', exact: true });
   }
   get answer() {
     return this.page.getByRole('textbox');
