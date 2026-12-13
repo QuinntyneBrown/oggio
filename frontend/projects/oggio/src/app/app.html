@@ -1,11 +1,66 @@
-@if (api.state()?.next !== null) {
-  <og-header><og-privacy /></og-header>
+@if (tabs()) {
+  <a class="skip" href="#content" (click)="$event.preventDefault(); content.focus()"
+    >Skip to content</a
+  >
 } @else {
-  <nav class="app__nav" aria-label="Main">
-    <a routerLink="/today" routerLinkActive="active" ariaCurrentWhenActive="page">Today</a>
-    <a routerLink="/ahead" routerLinkActive="active" ariaCurrentWhenActive="page">Ahead</a>
-    <a routerLink="/plans" routerLinkActive="active" ariaCurrentWhenActive="page">Plans</a>
-    <a routerLink="/household" routerLinkActive="active" ariaCurrentWhenActive="page">Household</a>
-  </nav>
+  <og-header><og-privacy /></og-header>
 }
-<router-outlet />
+<div [class.app]="tabs()">
+  @if (tabs()) {
+    <aside>
+      <div class="brand">
+        <a routerLink="/today"><og-wordmark /></a>
+      </div>
+      <nav aria-label="Primary">
+        <div class="links">
+          <a routerLink="/today" routerLinkActive="active" ariaCurrentWhenActive="page"
+            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V21h14V9.5" />
+              <path d="M10 21v-6h4v6" /></svg
+            >Today</a
+          >
+          <a routerLink="/ahead" routerLinkActive="active" ariaCurrentWhenActive="page"
+            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18M7 14h4M13 18H7" /></svg
+            >Ahead</a
+          >
+          <a routerLink="/plans" routerLinkActive="active" ariaCurrentWhenActive="page"
+            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m17 2 4 4-4 4" />
+              <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+              <path d="m7 22-4-4 4-4" />
+              <path d="M21 13v1a4 4 0 0 1-4 4H3" /></svg
+            >Plans</a
+          >
+          <a routerLink="/household" routerLinkActive="active" ariaCurrentWhenActive="page"
+            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg
+            >Household</a
+          >
+        </div>
+      </nav>
+      <p>
+        @if (name()) {
+          {{ name() }}’s household
+        } @else {
+          Your household
+        }
+        @if (api.state()?.placeName; as place) {
+          &nbsp;· {{ place }}
+        }
+      </p>
+    </aside>
+  }
+  <div #content id="content" tabindex="-1">
+    @if (tabs()) {
+      <header>
+        <a routerLink="/today"><og-wordmark /></a>
+      </header>
+    }
+    <router-outlet />
+  </div>
+</div>
