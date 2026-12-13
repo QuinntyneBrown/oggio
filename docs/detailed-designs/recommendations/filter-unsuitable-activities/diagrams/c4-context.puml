@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Filter unsuitable activities
+Person(person, "Household member")
+System(og, "Oggio", "A candidate pairs a public listing with\nits one-way travel estimate.")
+Rel(person, og, "Request suitable outings")
+@enduml

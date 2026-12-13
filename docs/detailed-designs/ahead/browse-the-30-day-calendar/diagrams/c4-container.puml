@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Browse the 30-day calendar
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Forecast, OutingsClient,\nMonthGrid, ConfidenceMeter")
+}
+Rel(person, cF, "Choose 30 days")
+@enduml

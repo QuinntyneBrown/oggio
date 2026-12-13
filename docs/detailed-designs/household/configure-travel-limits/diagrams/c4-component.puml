@@ -1,0 +1,40 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Configure travel limits
+Container_Boundary(cF, "Oggio web app") {
+  Component(nz, "Wizard", "Angular", "active setup question")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nss, "sessionStorage", "Web APIs", "tab-scoped drafts")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(non, "Onboarding", ".NET", "question order and validation")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(nsc, "Schedule", ".NET", "local date range")
+  Component(ntr, "StraightLine", ".NET", "travel estimate")
+  Component(nrk, "Ranking", ".NET", "suitability and ordering")
+  Component(nhh, "Household", ".NET", "private answers and plans")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Person(person, "Visitor")
+Rel(person, nz, "L2-022 Select car count")
+Rel(person, napi, "Request outings")
+Rel(nz, nf, "Save cars")
+Rel(nz, nss, "Save draft.travel")
+Rel(nf, nhe, "PUT /api/steps/travel")
+Rel(nhe, nsh, "Dispatch")
+Rel(nsh, non, "Validate 5 to 60 in fives")
+Rel(nsh, ndb, "Save travel answer")
+Rel(napi, nsc, "Build schedule via handler")
+Rel(nsc, ntr, "Compute mode-specific\nminutes")
+Rel(nsc, nrk, "Evaluate candidates")
+Rel(nrk, nhh, "Read TravelLimit")
+Rel(ndb, nfam, "Access household JSON")
+@enduml

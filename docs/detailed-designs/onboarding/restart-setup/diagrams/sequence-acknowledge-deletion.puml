@@ -1,0 +1,31 @@
+@startuml
+title UML sequence behaviour — Acknowledge deletion
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "HouseholdPage" as nhp
+  participant "FamilyClient" as nf
+  participant "Welcome" as nw
+end box
+n0 -> nhp : Confirm deletion
+nhp -> nf : Erase household
+nf --> nhp : 204 and local cleanup
+nhp -> nw : L2-004 Navigate with transient notice
+nw --> n0 : Deleted confirmation
+n0 -> nw : Reload
+nw --> n0 : First visit
+@enduml

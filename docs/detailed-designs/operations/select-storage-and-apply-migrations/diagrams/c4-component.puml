@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Select storage and apply migrations
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(nds, "DataServices", ".NET", "provider registration")
+  Component(nef, "FamilyDb", ".NET", "relational model")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nsql, "AzureSQL", "Container Apps", "data access and cost limits")
+}
+Person(person, "Operator")
+Rel(person, napi, "Start Development")
+Rel(person, nsql, "Apply migration script")
+Rel(napi, nds, "Select provider and file")
+Rel(napi, nef, "Migrate schema")
+@enduml

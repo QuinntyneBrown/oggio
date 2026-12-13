@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Measure discovery duration
+class "DiscoveryBenchmark" as ntimer <<proposed>> {
+  +elapsed: TimeSpan
+  +measure(sources: Source[]): TimeSpan
+}
+class "Program" as njob {
+  +sources: Source[]
+  +Run(args: string[]): Task
+}
+class "RefreshHandler" as nrh {
+  +Handle(request: Refresh, token: CancellationToken): ValueTask<string>
+}
+class "PoliteFetcher" as npfetch {
+  +delays: Dictionary<string, TimeSpan>
+  +Read(source: Source, previous: FeedSnapshot?, token: CancellationToken): Task<Download?>
+}
+ntimer ..> njob : Run current registry
+njob ..> nrh : Refresh
+nrh ..> npfetch : Apply host delay and\nread fixture
+@enduml

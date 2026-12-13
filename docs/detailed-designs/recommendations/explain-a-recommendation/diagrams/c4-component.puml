@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Explain a recommendation
+Container_Boundary(cA, "Oggio API") {
+  Component(nrk, "Ranking", ".NET", "suitability and ordering")
+  Component(nrs, "ReasonText", ".NET", "bounded explanations")
+  Component(nco, "Commitment", ".NET", "weekly time slot")
+}
+Rel(nrk, nrs, "Format match or travel\nfallback")
+Rel(nrs, nco, "Read end and participant")
+@enduml

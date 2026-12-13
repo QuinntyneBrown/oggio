@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Credit sources and explain times
+Person(person, "Household member")
+System(og, "Oggio", "Attribution identifies the provider of a\nlisting and its location data.")
+Rel(person, og, "Inspect source and time details")
+System_Ext(extX, "Calendar publisher")
+Rel(og, extX, "GET licence")
+@enduml

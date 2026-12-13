@@ -1,0 +1,57 @@
+@startuml
+title UML sequence behaviour — Submit an answer
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Wizard" as nz
+  participant "FamilyClient" as nf
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "HouseholdEndpoints" as nhe
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "SaveStepHandler" as nsh
+  participant "Onboarding" as non
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "Households" as ndb
+end box
+box "Frontend — Browser services" #E0F2FE
+  participant "sessionStorage" as nss
+end box
+n0 -> nz : Continue
+nz -> nz : L2-010 Check busy state
+nz -> nf : Save values
+nf -> nhe : L2-006 PUT step
+nhe -> nsh : Dispatch SaveStep
+nsh -> non : Validate against View
+alt invalid
+non --> nsh : ArgumentException
+nsh --> nhe : Rejected
+nhe --> nf : 400 ProblemDetails
+nf --> nz : Keep values
+else accepted
+non --> nsh : Updated household
+nsh -> ndb : Persist answers
+ndb --> nsh : Committed
+nsh --> nhe : Updated journey
+nhe --> nf : 200
+nf --> nz : Next key
+nz -> nss : Clear this draft
+end
+nz --> n0 : Error or next question
+@enduml

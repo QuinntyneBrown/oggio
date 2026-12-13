@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Choose a listing provider
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Developer" as n0
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "DataServices" as nds
+  participant "SampleListings" as nsm
+  participant "FeedStore" as nfs
+end box
+n0 -> napi : Start API
+napi -> nds : L2-052 Register data services
+alt Development and Samples
+nds -> nsm : Bind fixture provider
+nsm --> nds : Sample listings
+else other configuration
+nds -> nfs : Bind feed provider
+nfs --> nds : Public listings
+end
+nds --> napi : Provider registration
+napi --> n0 : Ready
+@enduml

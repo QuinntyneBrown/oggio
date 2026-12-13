@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Measure discovery duration
+Person(person, "Test engineer")
+System_Boundary(og, "Oggio") {
+  Container(cC, "CI runner", "GitHub Actions", "DiscoveryBenchmark")
+  Container(cJ, "Discovery job", ".NET worker", "Program, RefreshHandler,\nPoliteFetcher")
+}
+Rel(person, cC, "Prepare due snapshots")
+Rel(cC, cJ, "Run current registry")
+@enduml

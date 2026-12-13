@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Welcome and resume a household
+Person(person, "Visitor")
+System(og, "Oggio", "Oggio ties a household to one browser.")
+Rel(person, og, "Start or resume setup")
+@enduml

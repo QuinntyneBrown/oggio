@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Keep household data private
+Person(person, "Household member")
+System(og, "Oggio", "Household information stays within the\napplication boundary.")
+Rel(person, og, "View private recommendations")
+System_Ext(extX, "Calendar publisher")
+Rel(og, extX, "Public request without household\nfields")
+@enduml

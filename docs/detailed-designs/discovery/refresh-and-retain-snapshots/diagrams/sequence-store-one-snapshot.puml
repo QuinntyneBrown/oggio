@@ -1,0 +1,44 @@
+@startuml
+title UML sequence behaviour — Store one snapshot
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Operator" as n0
+box "Backend — Oggio.Discovery" #D1FADF
+  participant "Program" as njob
+  participant "RefreshHandler" as nrh
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "FeedStore" as nfs
+end box
+box "Backend — Oggio storage" #FFF4E5
+  database "Feeds" as nfeed
+end box
+n0 -> njob : Start run
+loop each source
+njob -> nrh : L2-059 Open isolated scope
+alt successful check
+nrh -> nfs : Put facts and validators
+nfs -> nfeed : Save one row
+nfeed --> nfs : Commit
+nfs --> nrh : Saved
+nrh --> njob : Count
+else exception
+nrh --> njob : Failure type
+njob -> njob : Set exit code 1
+end
+end
+njob --> n0 : Combined exit code
+@enduml

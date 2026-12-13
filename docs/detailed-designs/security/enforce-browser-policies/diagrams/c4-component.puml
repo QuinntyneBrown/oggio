@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Enforce browser policies
+Container_Boundary(cB, "Browser runtime") {
+  Component(nbr, "Document", "Web APIs", "browser document")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(npol, "ResponsePolicies", "ASP.NET Core", "security headers")
+}
+Rel(nbr, napi, "GET document")
+Rel(napi, npol, "Attach baseline headers\nand HTML policy")
+@enduml

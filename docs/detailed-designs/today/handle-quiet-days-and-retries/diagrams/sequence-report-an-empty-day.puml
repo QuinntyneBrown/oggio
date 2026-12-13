@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — Report an empty day
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Today" as ntd
+  participant "OutingsClient" as noc
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "GetTodayHandler" as ntoday
+  participant "Schedule" as nsc
+end box
+n0 -> ntd : Open Today
+ntd -> noc : Load day
+noc -> napi : GET /api/today
+napi -> ntoday : Dispatch
+ntoday -> nsc : L2-035 Count reachable listings
+nsc --> ntoday : Count and empty picks
+ntoday --> napi : Day
+napi --> noc : 200
+noc --> ntd : Empty result
+ntd -> noc : Query seven days
+noc --> ntd : Tomorrow if available
+ntd --> n0 : Count and optional preview
+@enduml

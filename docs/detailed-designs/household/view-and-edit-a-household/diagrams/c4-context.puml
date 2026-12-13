@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — View and edit a household
+Person(person, "Household member")
+System(og, "Oggio", "Household brings saved people, preferences\nand privacy controls into one view.")
+Rel(person, og, "Review saved answers")
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Finish setup with plans
+Person(person, "Visitor")
+System(og, "Oggio", "Weekly plans form the final setup\nquestion.")
+Rel(person, og, "Finish onboarding")
+@enduml

@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Enforce bundle budgets
+Container_Boundary(cC, "CI runner") {
+  Component(nrun, "ci", "GitHub Actions", "repository tasks")
+  Component(nng, "AngularBuilder", "GitHub Actions", "production compiler")
+  Component(npw, "Playwright", "GitHub Actions", "browser scenarios")
+}
+Container_Boundary(cF, "Oggio web app") {
+  Component(nr, "Router", "Angular", "route transitions")
+  Component(nre, "REASONS", "Angular", "local capability provider")
+}
+Person(person, "Build maintainer")
+Rel(person, nrun, "Build client")
+Rel(person, npw, "Navigate in a clean context")
+Rel(nrun, nng, "Compile production assets")
+Rel(npw, nr, "Activate a lazy\ndestination")
+Rel(npw, nre, "Invoke available reasoner")
+@enduml

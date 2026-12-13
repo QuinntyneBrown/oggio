@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Browse the 30-day calendar
+Container_Boundary(cF, "Oggio web app") {
+  Component(nfc, "Forecast", "Angular", "range selection")
+  Component(noc, "OutingsClient", "Angular", "reactive outing queries")
+  Component(ncal, "MonthGrid", "Angular", "date navigation")
+  Component(ncm, "ConfidenceMeter", "Angular", "certainty indicator")
+}
+Person(person, "Household member")
+Rel(person, nfc, "Choose 30 days")
+Rel(person, ncal, "Activate a cell")
+Rel(nfc, noc, "Request 30 days")
+Rel(nfc, ncal, "Align Monday-first grid")
+Rel(ncal, ncm, "Render confidence")
+@enduml

@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Recover from unavailable startup
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "resume, FamilyClient, Unavailable")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints")
+  Container(cB, "Browser runtime", "Web APIs", "Document")
+}
+Rel(person, cF, "Open protected route")
+Rel(cF, cA, "POST /api/household")
+Rel(cF, cB, "Navigate to root")
+@enduml

@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Restrict database permissions
+Container_Boundary(cP, "Azure hosting") {
+  Component(nperm, "DatabaseGrants", "Container Apps", "table permissions")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nsql, "AzureSQL", "Container Apps", "data access and cost limits")
+}
+Rel(nperm, nsql, "Create external users and\ngrant table rights")
+@enduml

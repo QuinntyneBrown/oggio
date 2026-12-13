@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Host Oggio within the SQL allowance
+Container_Boundary(cC, "CI runner") {
+  Component(nimg, "DockerBuild", "GitHub Actions", "runtime packaging")
+}
+Container_Boundary(cP, "Azure hosting") {
+  Component(nazure, "ContainerApps", "Container Apps", "hosting and job schedule")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nsql, "AzureSQL", "Container Apps", "data access and cost limits")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+}
+Person(person, "Operator")
+Rel(person, nimg, "Build production image")
+Rel(person, nazure, "Deploy image and resources")
+Rel(nazure, nsql, "Configure free limit and\nAutoPause")
+Rel(nazure, napi, "Forward to port 8080")
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Adapt layouts across viewports
+Person(person, "Visitor")
+System(og, "Oggio", "The same tasks remain reachable on a\nnarrow phone, a tablet and a wide desktop.")
+Rel(person, og, "Use a narrow or wide viewport")
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+title UML sequence behaviour — Validate a record
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Calendar maintainer" as n0
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "IEventAdapter" as nad
+  participant "Facts" as nft
+end box
+n0 -> nad : Parse item
+nad -> nft : L2-057 Normalize fields and resolve URL
+alt invalid
+nft --> nad : Null
+else valid
+nft --> nad : Listing
+end
+nad --> n0 : Accepted items
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Extract activity facts
+Person(person, "Calendar maintainer")
+System(og, "Oggio", "An adapter translates a publisher’s format\ninto candidate event facts.")
+Rel(person, og, "Import activities")
+@enduml

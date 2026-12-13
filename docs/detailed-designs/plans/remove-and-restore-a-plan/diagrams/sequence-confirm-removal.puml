@@ -1,0 +1,51 @@
+@startuml
+title UML sequence behaviour — Confirm removal
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Plans" as npl
+  participant "DialogFrame" as ndlg
+  participant "PlansClient" as npc
+  participant "Notices" as nnt
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "PlanEndpoints" as npe
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "DeletePlanHandler" as ndp
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "Households" as ndb
+end box
+n0 -> npl : Remove selected plan
+npl -> ndlg : L2-028 Confirm outside setup
+alt keep
+ndlg --> npl : Cancel
+else remove
+ndlg --> npl : Confirm
+npl -> npc : Remove by ID
+npc -> npe : DELETE commitment
+npe -> ndp : Dispatch
+ndp -> ndb : Save remaining plans
+ndb --> ndp : Committed
+ndp --> npe : Removed
+npe --> npc : 204
+npc --> npl : Drop row
+npl -> nnt : Offer Undo
+end
+npl --> n0 : Updated list
+@enduml

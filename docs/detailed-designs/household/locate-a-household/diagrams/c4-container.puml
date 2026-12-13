@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Locate a household
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Wizard, FamilyClient")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints,\nSaveStepHandler, Onboarding,\nPlace, Households")
+  Container(cB, "Browser runtime", "Web APIs", "Geolocation")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
+}
+Rel(person, cF, "Enter city or prefix")
+Rel(cF, cA, "PUT location")
+Rel(cF, cB, "Request with 10 s timeout")
+Rel(cA, cS, "Access household JSON")
+@enduml

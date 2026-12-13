@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Use device coordinates
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Wizard" as nz
+  participant "FamilyClient" as nf
+end box
+box "Frontend — Browser services" #E0F2FE
+  participant "Geolocation" as ngeo
+end box
+n0 -> nz : Use my location
+nz -> ngeo : L2-020 Request with 10 s timeout
+alt current route and success
+ngeo --> nz : Position
+nz -> nf : Send rounded point and zone
+nf --> nz : Saved area
+nz --> n0 : Nearest place
+else denied or timed out
+ngeo --> nz : Failure
+nz --> n0 : Manual entry hint
+end
+@enduml

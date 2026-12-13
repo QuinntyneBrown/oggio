@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Navigate application tabs
+Container_Boundary(cF, "Oggio web app") {
+  Component(na, "App", "Angular", "shared shell")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+  Component(nr, "Router", "Angular", "route transitions")
+}
+Rel(na, nf, "Read completion state")
+Rel(na, nr, "Resolve canonical tab")
+@enduml

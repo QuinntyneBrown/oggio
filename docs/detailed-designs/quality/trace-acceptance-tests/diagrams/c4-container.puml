@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Trace acceptance tests
+Person(person, "Test engineer")
+System_Boundary(og, "Oggio") {
+  Container(cC, "CI runner", "GitHub Actions", "ci.yml, TraceCheck")
+}
+Rel(person, cC, "Submit change")
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Support accessible interactions
+Container_Boundary(cF, "Oggio web app") {
+  Component(ndlg, "DialogFrame", "Angular", "modal focus management")
+  Component(nz, "Wizard", "Angular", "active setup question")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nbr, "Document", "Web APIs", "browser document")
+}
+Container_Boundary(cC, "CI runner") {
+  Component(npw, "Playwright", "GitHub Actions", "browser scenarios")
+  Component(naxe, "AxeBuilder", "GitHub Actions", "accessibility rules")
+}
+Person(person, "Visitor")
+Rel(person, ndlg, "Open dialog")
+Rel(person, nz, "Submit invalid answer")
+Person(maintainer, "Maintainer")
+Rel(maintainer, npw, "Open state and theme")
+Rel(ndlg, nbr, "Capture opener and enter\nmodal")
+Rel(nz, nbr, "Link error and update live\nregion")
+Rel(npw, naxe, "Analyze page")
+Rel(npw, nbr, "Measure targets and status\ntext")
+@enduml

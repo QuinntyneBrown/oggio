@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Record or remove faith
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Wizard, FamilyClient")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints,\nSaveStepHandler, Onboarding,\nHouseholds")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
+}
+Rel(person, cF, "Select a chip or skip")
+Rel(cF, cA, "PUT faith")
+Rel(cA, cS, "Access household JSON")
+@enduml

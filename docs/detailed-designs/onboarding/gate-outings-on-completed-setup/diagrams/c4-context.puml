@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Gate outings on completed setup
+Person(person, "Visitor")
+System(og, "Oggio", "The setup gate keeps outing calculations\ntied to a complete household.")
+Rel(person, og, "Request household picks")
+@enduml

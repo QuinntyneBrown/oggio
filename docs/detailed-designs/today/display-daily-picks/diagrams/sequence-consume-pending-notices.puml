@@ -1,0 +1,32 @@
+@startuml
+title UML sequence behaviour — Consume pending notices
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Today" as ntd
+  participant "Notices" as nnt
+  participant "Router" as nr
+end box
+n0 -> ntd : Arrive on Today
+ntd -> nnt : L2-038 Consume pending welcome or update
+nnt --> ntd : Message and action
+ntd --> n0 : OK or See week
+opt See week
+ntd -> nr : Open /ahead
+nr --> n0 : Week
+end
+@enduml

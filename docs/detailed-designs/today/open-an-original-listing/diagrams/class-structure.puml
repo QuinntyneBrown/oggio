@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Open an original listing
+class "EventCard" as nec {
+  +pick: InputSignal<Pick>
+}
+class "Document" as nbr {
+  +title: string
+  +activeElement: Element
+  +querySelector(selector: string): Element
+}
+class "Publisher" as npub {
+  +url: Uri
+  +etag: string
+  +get(request: HttpRequest): HttpResponse
+}
+nec ..> nbr : Open isolated browsing\ncontext
+nbr ..> npub : GET validated public URL
+@enduml

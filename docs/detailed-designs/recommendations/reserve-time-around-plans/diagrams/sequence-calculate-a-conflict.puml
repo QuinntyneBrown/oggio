@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — Calculate a conflict
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Schedule" as nsc
+  participant "Place" as nplace
+  participant "Ranking" as nrk
+  participant "Commitment" as nco
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "StraightLine" as ntr
+end box
+n0 -> nsc : Build schedule
+nsc -> nplace : L2-049 Resolve plan location
+alt catalog match
+nplace --> nsc : Coordinates
+nsc -> ntr : Measure trip to plan
+ntr --> nsc : Padding minutes
+else unknown
+nsc -> nsc : Use 15 minutes
+end
+nsc -> nrk : Compare padded intervals
+nrk -> nco : Read weekday and times
+nco --> nrk : Weekly window
+nrk --> nsc : Non-overlapping picks
+nsc --> n0 : Schedule
+@enduml

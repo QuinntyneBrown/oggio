@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Validate rephrased reasons
+Container_Boundary(cF, "Oggio web app") {
+  Component(ntd, "Today", "Angular", "daily selection")
+  Component(nlr, "localReasons", "Angular", "local output filter")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nlm, "LanguageModel", "Web APIs", "device inference")
+}
+Rel(ntd, nlr, "Explain through Reasoner")
+Rel(nlr, nlm, "Create and prompt under\ntimeout")
+@enduml

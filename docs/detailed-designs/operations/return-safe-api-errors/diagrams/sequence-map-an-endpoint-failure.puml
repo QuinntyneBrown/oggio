@@ -1,0 +1,33 @@
+@startuml
+title UML sequence behaviour — Map an endpoint failure
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "FamilyClient" as nf
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+  participant "HouseholdEndpoints" as nhe
+end box
+n0 -> nf : Submit step
+nf -> napi : PUT /api/steps/{key}
+napi -> nhe : Invoke endpoint
+nhe --> napi : Argument or access exception
+napi -> napi : L2-102 Select ProblemDetails and no-store
+napi --> nf : Problem response
+nf --> n0 : Corrective feedback
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Keep sensitive data out of logs
+class "Program" as napi {
+  +app: WebApplication
+}
+class "RequestPipeline" as npipe {
+  +Handle(message: T, next: MessageHandlerDelegate<T,R>, token: CancellationToken): ValueTask<R>
+}
+class "SafeDiagnostics" as nred <<proposed>> {
+  +operation: string
+  +Filter(event: Event): Event
+}
+class "OpenTelemetry" as notel {
+  +resource: Resource
+  +Export(batch: Batch): ExportResult
+}
+napi ..> npipe : Handle message
+npipe ..> nred : Select safe operation\nfields
+nred ..> notel : Emit approved attributes
+@enduml

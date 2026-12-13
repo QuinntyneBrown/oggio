@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Audit locked dependencies
+Person(person, "Build maintainer")
+System(og, "Oggio", "Dependency checks make builds reproducible\nand prevent promotion of packages with\nknown high or critical findings.")
+Rel(person, og, "Review package audit")
+@enduml

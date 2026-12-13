@@ -1,0 +1,32 @@
+@startuml
+title UML sequence behaviour — Select a date
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "MonthGrid" as ncal
+  participant "ConfidenceMeter" as ncm
+end box
+n0 -> ncal : Activate a cell
+ncal -> ncal : L2-042 Select by date
+alt pick
+ncal -> ncm : Render confidence
+ncm --> ncal : Meter
+ncal --> n0 : Date and pick
+else empty
+ncal --> n0 : Date and empty message
+end
+@enduml

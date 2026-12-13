@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Delete a household
+class "HouseholdPage" as nhp <<proposed>> {
+  +rows: HouseholdRow[]
+  +edit(key: string): void
+}
+class "DeleteDialog" as ndd <<proposed>> {
+  +busy: Signal<boolean>
+  +confirm(): Promise<void>
+}
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+class "DeleteHouseholdHandler" as ndh {
+  +Handle(request: DeleteHousehold, token: CancellationToken): ValueTask<Unit>
+}
+class "Households" as ndb {
+  +Find(id: string, token: CancellationToken): Task<Household?>
+  +Save(id: string, household: Household, token: CancellationToken): Task
+  +Delete(id: string, token: CancellationToken): Task
+}
+class "FamilyRow" as nfam {
+  +Id: string
+  +Data: string
+  +Version: Guid
+}
+class "sessionStorage" as nss {
+  +length: number
+  +getItem(key: string): string?
+  +removeItem(key: string): void
+}
+interface IHouseholds
+ndb ..|> IHouseholds
+nhp ..> ndd : Show affected names
+ndd ..> nf : Lock dialog and erase
+nf ..> nhe : DELETE /api/household
+nhe ..> ndh : Dispatch
+ndh ..> IHouseholds : Delete by digest
+ndb --> nfam : Remove aggregate
+nf ..> nss : Clear draft keys
+@enduml

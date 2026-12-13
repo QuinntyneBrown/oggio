@@ -1,0 +1,29 @@
+@startuml
+title UML sequence behaviour — Reflow the shell
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "App" as na
+  participant "ViewportRules" as nly
+  participant "Today" as ntd
+end box
+n0 -> na : Resize or zoom
+na -> nly : L2-083 Resolve shell tracks
+nly --> na : Bottom tabs or sidebar
+na -> ntd : L2-085 Wrap long titles and preserve actions
+ntd --> n0 : Reachable content
+@enduml

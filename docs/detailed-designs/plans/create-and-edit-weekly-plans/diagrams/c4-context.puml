@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Create and edit weekly plans
+Person(person, "Household member")
+System(og, "Oggio", "A weekly plan reserves the same local\nweekday and time each week.")
+Rel(person, og, "Schedule a commitment")
+@enduml

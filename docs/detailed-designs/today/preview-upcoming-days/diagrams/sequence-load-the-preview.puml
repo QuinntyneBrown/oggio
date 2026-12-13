@@ -1,0 +1,43 @@
+@startuml
+title UML sequence behaviour — Load the preview
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Today" as ntd
+  participant "OutingsClient" as noc
+  participant "ConfidenceMeter" as ncm
+  participant "Router" as nr
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "GetForecastHandler" as nforecast
+end box
+n0 -> ntd : Open at MD or wider
+ntd -> noc : Request week
+noc -> napi : GET forecast days=7
+napi -> nforecast : Build local week
+nforecast --> napi : Seven days
+napi --> noc : 200
+noc --> ntd : Dates and top picks
+ntd -> ncm : L2-036 Label next four days
+ncm --> n0 : Preview
+n0 -> ntd : Whole week
+ntd -> nr : Open Ahead
+nr --> n0 : Week
+@enduml

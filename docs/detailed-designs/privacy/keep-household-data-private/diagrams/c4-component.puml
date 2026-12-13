@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Keep household data private
+Container_Boundary(cF, "Oggio web app") {
+  Component(nhp, "HouseholdPage", "Angular", "profile summary")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+}
+Container_Boundary(cJ, "Discovery job") {
+  Component(nrh, "RefreshHandler", ".NET worker", "single source refresh")
+  Component(npfetch, "PoliteFetcher", ".NET", "host access rules")
+}
+System_Ext(npub, "Calendar publisher")
+Person(person, "Household member")
+Rel(person, nhp, "Open household")
+System_Ext(trigger, "Job scheduler")
+Rel(trigger, nrh, "Start scheduled refresh")
+Rel(nhp, nf, "Request saved answers")
+Rel(nf, nhe, "Same-origin request")
+Rel(nrh, npfetch, "Read approved source")
+Rel(npfetch, npub, "Public request without\nhousehold fields")
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Offer on-device rephrasing
+Container_Boundary(cF, "Oggio web app") {
+  Component(ntd, "Today", "Angular", "daily selection")
+  Component(nre, "REASONS", "Angular", "local capability provider")
+  Component(nlr, "localReasons", "Angular", "local output filter")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nlm, "LanguageModel", "Web APIs", "device inference")
+}
+Rel(ntd, nre, "Check secure context and\nAPI")
+Rel(nre, nlm, "Query English availability")
+Rel(nre, nlr, "Import local\nimplementation")
+Rel(nlr, nlm, "Check readiness")
+@enduml

@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Report test coverage
+class "ci" as nrun <<configuration>> {
+  +target: string
+  +exitCode: int
+}
+class "TestRunner" as ntest {
+  +suite: string
+  +run(): TestResult
+}
+class "CoverageReport" as ncov {
+  +format: string
+  +files: Path[]
+}
+nrun ..> ntest : Execute instrumented\nsuites
+ntest ..> ncov : Write Cobertura and LCOV
+@enduml

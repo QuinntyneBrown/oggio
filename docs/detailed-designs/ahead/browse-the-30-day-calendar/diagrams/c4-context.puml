@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Browse the 30-day calendar
+Person(person, "Household member")
+System(og, "Oggio", "The calendar presents a rolling thirty-day\nrange.")
+Rel(person, og, "Select a calendar day")
+@enduml

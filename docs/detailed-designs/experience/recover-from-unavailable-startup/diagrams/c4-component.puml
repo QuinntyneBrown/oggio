@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Recover from unavailable startup
+Container_Boundary(cF, "Oggio web app") {
+  Component(ng, "resume", "Angular", "route guard")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+  Component(nu, "Unavailable", "Angular", "startup recovery")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nbr, "Document", "Web APIs", "browser document")
+}
+Person(person, "Visitor")
+Rel(person, ng, "Open protected route")
+Rel(person, nu, "Try again")
+Rel(ng, nf, "Open household")
+Rel(nf, nhe, "POST /api/household")
+Rel(ng, nu, "Redirect to /unavailable")
+Rel(nu, nbr, "Navigate to root")
+@enduml

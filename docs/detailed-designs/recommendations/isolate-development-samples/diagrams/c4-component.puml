@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Isolate development samples
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(nds, "DataServices", ".NET", "provider registration")
+  Component(nsm, "SampleListings", ".NET", "development fixtures")
+  Component(nfs, "FeedStore", ".NET", "feed snapshot persistence")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfeed, "Feeds", "SQL Server or SQLite", "public listing snapshots")
+}
+Rel(napi, nds, "Register data services")
+Rel(nds, nsm, "Bind fixture provider")
+Rel(nds, nfs, "Bind feed provider")
+Rel(nfs, nfeed, "Access public snapshots")
+@enduml

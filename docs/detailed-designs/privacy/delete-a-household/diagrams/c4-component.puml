@@ -1,0 +1,31 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Delete a household
+Container_Boundary(cF, "Oggio web app") {
+  Component(nhp, "HouseholdPage", "Angular", "profile summary")
+  Component(ndd, "DeleteDialog", "Angular", "deletion confirmation")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(ndh, "DeleteHouseholdHandler", ".NET", "household removal")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nss, "sessionStorage", "Web APIs", "tab-scoped drafts")
+}
+Person(person, "Household member")
+Rel(person, nhp, "Delete everything")
+Rel(person, nf, "Confirm removal")
+Rel(nhp, ndd, "Show affected names")
+Rel(ndd, nf, "Lock dialog and erase")
+Rel(nf, nhe, "DELETE /api/household")
+Rel(nhe, ndh, "Dispatch")
+Rel(ndh, ndb, "Delete by digest")
+Rel(ndb, nfam, "Remove aggregate")
+Rel(nf, nss, "Clear draft keys")
+@enduml

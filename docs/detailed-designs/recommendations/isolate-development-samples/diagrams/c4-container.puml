@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Isolate development samples
+Person(person, "Developer")
+System_Boundary(og, "Oggio") {
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, DataServices,\nSampleListings, FeedStore")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Feeds")
+}
+Rel(person, cA, "Start API")
+Rel(cA, cS, "Access public snapshots")
+@enduml

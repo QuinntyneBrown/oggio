@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Display the next week
+Container_Boundary(cF, "Oggio web app") {
+  Component(nfc, "Forecast", "Angular", "range selection")
+  Component(noc, "OutingsClient", "Angular", "reactive outing queries")
+  Component(ncm, "ConfidenceMeter", "Angular", "certainty indicator")
+}
+Rel(nfc, noc, "Load seven days")
+Rel(nfc, ncm, "Show label and bars")
+@enduml

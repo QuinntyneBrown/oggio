@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Validate and consolidate listings
+interface "IEventAdapter" as nad {
+  +Format: string
+  +Parse(source: Source, content: string): IEnumerable<Listing>
+}
+class "Facts" as nft {
+  +ParseDate(value: string, zone: string): DateTimeOffset?
+  +Make(source: Source, name: string, ...): Listing?
+}
+class "FeedStore" as nfs {
+  +Read(token: CancellationToken): Task<Listing[]>
+  +Put(snapshot: FeedSnapshot, token: CancellationToken): Task
+}
+class "FeedRow" as nfeed {
+  +Id: string
+  +Data: string
+}
+class "Verification" as nvr {
+  +Due(prior: FeedSnapshot?, now: DateTimeOffset): bool
+  +Check(prior: FeedSnapshot?, listings: IEnumerable<Listing>, now: DateTimeOffset, catalog: Catalog): Listing[]
+  +Merge(feeds: IEnumerable<FeedSnapshot>, now: DateTimeOffset): Listing[]
+}
+CalendarAdapter ..|> nad
+FeedAdapter ..|> nad
+SchemaAdapter ..|> nad
+TorontoAdapter ..|> nad
+interface IFeedStore
+nfs ..|> IFeedStore
+interface IListings
+nfs ..|> IListings
+nad ..> nft : Normalize fields and\nresolve URL
+nfs --> nfeed : Load stored facts
+nfs ..> nvr : Group and select latest\nverification
+@enduml

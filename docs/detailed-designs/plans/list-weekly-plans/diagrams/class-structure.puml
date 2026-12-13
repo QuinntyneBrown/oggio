@@ -1,0 +1,48 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — List weekly plans
+class "Plans" as npl {
+  +items: Signal<Commitment[]>
+  +save(): void
+  +remove(id: string): void
+  +finish(): void
+}
+class "PlansClient" as npc {
+  +url: string
+  +list(): Promise<Commitment[]>
+  +save(plan: Commitment): Promise<Commitment>
+  +remove(id: string): Promise<void>
+}
+class "PlanEndpoints" as npe {
+  +MapPlans(app: WebApplication): void
+}
+class "GetPlansHandler" as ngp {
+  +Handle(request: GetPlans, token: CancellationToken): ValueTask<Commitment[]>
+}
+class "Households" as ndb {
+  +Find(id: string, token: CancellationToken): Task<Household?>
+  +Save(id: string, household: Household, token: CancellationToken): Task
+  +Delete(id: string, token: CancellationToken): Task
+}
+class "FamilyRow" as nfam {
+  +Id: string
+  +Data: string
+  +Version: Guid
+}
+interface IHouseholds
+ndb ..|> IHouseholds
+npl ..> npc : List commitments
+npc ..> npe : GET /api/commitments
+npe ..> ngp : Dispatch query
+ngp ..> IHouseholds : Require household
+ndb --> nfam : Access household JSON
+@enduml

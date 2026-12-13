@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Isolate development samples
+class "Program" as napi {
+  +app: WebApplication
+}
+class "DataServices" as nds {
+  +AddOggioData(services: IServiceCollection, sql: string?, file: string?, samples: bool): void
+}
+class "SampleListings" as nsm {
+  +Read(token: CancellationToken): Task<Listing[]>
+}
+class "FeedStore" as nfs {
+  +Read(token: CancellationToken): Task<Listing[]>
+  +Put(snapshot: FeedSnapshot, token: CancellationToken): Task
+}
+class "FeedRow" as nfeed {
+  +Id: string
+  +Data: string
+}
+interface IFeedStore
+nfs ..|> IFeedStore
+interface IListings
+nfs ..|> IListings
+napi ..> nds : Register data services
+nds ..> nsm : Bind fixture provider
+nds ..> nfs : Bind feed provider
+nfs --> nfeed : Access public snapshots
+@enduml

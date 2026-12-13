@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Toggle and submit interests
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Wizard" as nz
+  participant "Chip" as nch
+  participant "FamilyClient" as nf
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "HouseholdEndpoints" as nhe
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "SaveStepHandler" as nsh
+  participant "Onboarding" as non
+  participant "Catalog" as ncat
+end box
+n0 -> nz : Restore or expand options
+nz -> nch : L2-015 Set pressed states
+nch --> nz : Toggle selection
+nz -> nf : Save selected strings
+nf -> nhe : PUT interests
+nhe -> nsh : Dispatch
+nsh -> non : Check nonempty selection
+non -> ncat : Read allowed interests
+ncat --> non : Ordered labels
+non --> nsh : Validated result
+nsh --> nhe : Journey or rejection
+nhe --> nf : 200 or 400
+nf --> nz : Result
+nz --> n0 : Next question or inline error
+@enduml

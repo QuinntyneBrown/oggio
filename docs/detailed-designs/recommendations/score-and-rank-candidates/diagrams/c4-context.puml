@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Score and rank candidates
+Person(person, "Household member")
+System(og, "Oggio", "A score orders feasible outings by\ninterest, cost, travel and freshness.")
+Rel(person, og, "Request the best matches")
+@enduml

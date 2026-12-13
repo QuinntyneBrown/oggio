@@ -1,0 +1,28 @@
+@startuml
+title UML sequence behaviour — Inspect saved rows
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "HouseholdPage" as nhp
+  participant "FamilyClient" as nf
+end box
+n0 -> nhp : Open Household
+nhp -> nf : Read journey
+nf --> nhp : Saved steps
+nhp -> nhp : L2-064 Format applicable rows
+nhp --> n0 : L2-066 Rows and data controls
+@enduml

@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Refresh and retain snapshots
+Person(person, "Operator")
+System_Boundary(og, "Oggio") {
+  Container(cP, "Azure hosting", "Container Apps", "ContainerApps")
+  Container(cJ, "Discovery job", ".NET worker", "Program, RefreshHandler,\nFeedStore, Verification,\nPoliteFetcher")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Feeds")
+}
+Rel(person, cP, "Run scheduled job")
+Rel(person, cJ, "Start run")
+Rel(cP, cJ, "Start with 480 s timeout")
+Rel(cJ, cS, "Save one row")
+@enduml

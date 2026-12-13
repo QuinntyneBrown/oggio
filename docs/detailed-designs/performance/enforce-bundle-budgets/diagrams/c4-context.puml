@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Enforce bundle budgets
+Person(person, "Build maintainer")
+System(og, "Oggio", "A bundle budget sets warning and error\nsizes for assets delivered to the browser.")
+Rel(person, og, "Check asset sizes")
+@enduml

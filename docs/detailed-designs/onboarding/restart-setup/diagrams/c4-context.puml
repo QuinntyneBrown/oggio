@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Restart setup
+Person(person, "Visitor")
+System(og, "Oggio", "An unfinished household can start again.")
+Rel(person, og, "Choose a fresh start")
+@enduml

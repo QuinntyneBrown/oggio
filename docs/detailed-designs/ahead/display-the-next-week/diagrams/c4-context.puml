@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Display the next week
+Person(person, "Household member")
+System(og, "Oggio", "The weekly view shows the strongest\ncandidate on each of seven days.")
+Rel(person, og, "Review the week")
+@enduml

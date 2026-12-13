@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Calculate confidence labels
+Person(person, "Household member")
+System(og, "Oggio", "Confidence describes the strength of\nevidence behind an outing.")
+Rel(person, og, "Compare certainty by date")
+@enduml

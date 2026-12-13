@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Enforce bundle budgets
+Person(person, "Build maintainer")
+System_Boundary(og, "Oggio") {
+  Container(cC, "CI runner", "GitHub Actions", "ci, AngularBuilder, Playwright")
+  Container(cF, "Oggio web app", "Angular", "Router, REASONS")
+}
+Rel(person, cC, "Build client")
+Rel(cC, cF, "Activate a lazy destination")
+@enduml

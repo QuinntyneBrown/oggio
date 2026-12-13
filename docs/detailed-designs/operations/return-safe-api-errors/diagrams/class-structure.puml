@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Return safe API errors
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "Program" as napi {
+  +app: WebApplication
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+class "Document" as nbr {
+  +title: string
+  +activeElement: Element
+  +querySelector(selector: string): Element
+}
+nf ..> napi : PUT /api/steps/{key}
+napi ..> nhe : Invoke endpoint
+nbr ..> napi : GET unknown path
+@enduml

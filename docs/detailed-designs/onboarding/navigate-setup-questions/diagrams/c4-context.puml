@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Navigate setup questions
+Person(person, "Visitor")
+System(og, "Oggio", "A journey is an ordered set of questions\nthat apply to one household.")
+Rel(person, og, "Answer applicable questions")
+@enduml

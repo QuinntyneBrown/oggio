@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Keep household data private
+class "HouseholdPage" as nhp <<proposed>> {
+  +rows: HouseholdRow[]
+  +edit(key: string): void
+}
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+class "RefreshHandler" as nrh {
+  +Handle(request: Refresh, token: CancellationToken): ValueTask<string>
+}
+class "PoliteFetcher" as npfetch {
+  +delays: Dictionary<string, TimeSpan>
+  +Read(source: Source, previous: FeedSnapshot?, token: CancellationToken): Task<Download?>
+}
+class "Publisher" as npub {
+  +url: Uri
+  +etag: string
+  +get(request: HttpRequest): HttpResponse
+}
+nhp ..> nf : Request saved answers
+nf ..> nhe : Same-origin request
+nrh ..> npfetch : Read approved source
+npfetch ..> npub : Public request without\nhousehold fields
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+title UML sequence behaviour — Fetch public data
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Job scheduler" as n0
+box "Backend — Oggio.Discovery" #D1FADF
+  participant "RefreshHandler" as nrh
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "PoliteFetcher" as npfetch
+end box
+box "External — Calendar publisher" #F2F4F7
+  participant "Publisher" as npub
+end box
+n0 -> nrh : Scheduled refresh
+nrh -> npfetch : Read approved source
+npfetch -> npub : L2-072 Public request without household fields
+npub --> npfetch : Calendar
+npfetch --> nrh : Response
+nrh --> n0 : Source outcome
+@enduml

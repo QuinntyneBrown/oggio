@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Support accessible interactions
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "DialogFrame, Wizard")
+  Container(cB, "Browser runtime", "Web APIs", "Document")
+  Container(cC, "CI runner", "GitHub Actions", "Playwright, AxeBuilder")
+}
+Rel(person, cF, "Open dialog")
+Person(maintainer, "Maintainer")
+Rel(maintainer, cC, "Open state and theme")
+Rel(cF, cB, "Capture opener and enter modal")
+Rel(cC, cB, "Measure targets and status text")
+@enduml

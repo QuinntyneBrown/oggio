@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Select storage and apply migrations
+Person(person, "Operator")
+System_Boundary(og, "Oggio") {
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, DataServices, FamilyDb")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "AzureSQL")
+}
+Rel(person, cA, "Start Development")
+Rel(person, cS, "Apply migration script")
+@enduml

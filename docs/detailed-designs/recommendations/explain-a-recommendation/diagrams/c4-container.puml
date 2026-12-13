@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Explain a recommendation
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cA, "Oggio API", "ASP.NET Core", "Ranking, ReasonText, Commitment")
+}
+Rel(person, cA, "Request selected outing")
+@enduml

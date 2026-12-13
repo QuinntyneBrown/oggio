@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Reject cross-site writes
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(norg, "OriginPolicy", "ASP.NET Core", "origin checks")
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+}
+Rel(napi, norg, "Evaluate Origin and\nSec-Fetch-Site")
+Rel(napi, nhe, "Dispatch household\noperation")
+@enduml

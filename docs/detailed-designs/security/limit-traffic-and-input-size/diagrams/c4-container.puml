@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Limit traffic and input size
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, RequestLimits,\nRequestPipeline, SaveStep")
+}
+Rel(person, cA, "Request an operation")
+@enduml

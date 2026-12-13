@@ -1,0 +1,52 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Authorize household access
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+class "BrowserSession" as nbs {
+  +Cookie: string
+  +Hash(raw: string): string
+  +Require(context: HttpContext): string
+}
+class "GetHouseholdHandler" as ngh {
+  +Handle(request: GetHousehold, token: CancellationToken): ValueTask<Journey>
+}
+class "Households" as ndb {
+  +Find(id: string, token: CancellationToken): Task<Household?>
+  +Save(id: string, household: Household, token: CancellationToken): Task
+  +Delete(id: string, token: CancellationToken): Task
+}
+class "OpenHouseholdHandler" as noh {
+  +Handle(request: OpenHousehold, token: CancellationToken): ValueTask<Session>
+}
+class "FamilyRow" as nfam {
+  +Id: string
+  +Data: string
+  +Version: Guid
+}
+interface IHouseholds
+ndb ..|> IHouseholds
+nf ..> nhe : GET /api/household
+nhe ..> nbs : Require cookie
+nhe ..> ngh : Get journey
+ngh ..> IHouseholds : Require row
+nhe ..> noh : Resolve existing digest
+noh ..> IHouseholds : Find household
+ndb --> nfam : Access household JSON
+@enduml

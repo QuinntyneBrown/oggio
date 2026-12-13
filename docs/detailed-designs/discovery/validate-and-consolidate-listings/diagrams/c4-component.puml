@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Validate and consolidate listings
+Container_Boundary(cJ, "Discovery job") {
+  Component(nad, "IEventAdapter", ".NET", "source-specific parsing")
+  Component(nft, "Facts", ".NET", "listing normalization")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nfs, "FeedStore", ".NET", "feed snapshot persistence")
+  Component(nvr, "Verification", ".NET", "listing evidence")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfeed, "Feeds", "SQL Server or SQLite", "public listing snapshots")
+}
+Person(person, "Calendar maintainer")
+Rel(person, nad, "Parse item")
+Rel(person, nfs, "Read snapshots")
+Rel(nad, nft, "Normalize fields and\nresolve URL")
+Rel(nfs, nfeed, "Load stored facts")
+Rel(nfs, nvr, "Group and select latest\nverification")
+@enduml

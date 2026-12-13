@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Enforce browser policies
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cB, "Browser runtime", "Web APIs", "Document")
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, ResponsePolicies")
+}
+Rel(person, cB, "Open deep link")
+Rel(cB, cA, "GET document")
+@enduml

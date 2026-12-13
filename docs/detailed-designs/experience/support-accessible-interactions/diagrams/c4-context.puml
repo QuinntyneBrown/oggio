@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Support accessible interactions
+Person(person, "Visitor")
+System(og, "Oggio", "Keyboard and screen-reader users need the\nsame controls, errors and feedback across\nthe application.")
+Rel(person, og, "Interact by keyboard")
+@enduml

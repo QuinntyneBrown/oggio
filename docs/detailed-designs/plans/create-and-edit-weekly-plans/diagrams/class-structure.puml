@@ -1,0 +1,74 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Create and edit weekly plans
+class "PlanForm" as npf {
+  +value: ModelSignal<Commitment>
+  +submitted: OutputEmitterRef<void>
+}
+class "Plans" as npl {
+  +items: Signal<Commitment[]>
+  +save(): void
+  +remove(id: string): void
+  +finish(): void
+}
+class "PlansClient" as npc {
+  +url: string
+  +list(): Promise<Commitment[]>
+  +save(plan: Commitment): Promise<Commitment>
+  +remove(id: string): Promise<void>
+}
+class "PlanEndpoints" as npe {
+  +MapPlans(app: WebApplication): void
+}
+class "SavePlanHandler" as nsp {
+  +Handle(request: SavePlan, token: CancellationToken): ValueTask<Commitment>
+}
+class "Commitment" as nco {
+  +Id: Guid
+  +Day: string
+  +Start: string
+  +End: string
+  +Who: string {proposed}
+  +Where: string? {proposed}
+  +IsValid(): bool
+}
+class "Households" as ndb {
+  +Find(id: string, token: CancellationToken): Task<Household?>
+  +Save(id: string, household: Household, token: CancellationToken): Task
+  +Delete(id: string, token: CancellationToken): Task
+}
+class "Notices" as nnt <<proposed>> {
+  +pending: Notice[]
+  +publish(item: Notice): void
+  +consume(): Notice[]
+}
+class "Router" as nr {
+  +url: string
+  +navigate(commands: any[]): Promise<boolean>
+}
+class "FamilyRow" as nfam {
+  +Id: string
+  +Data: string
+  +Version: Guid
+}
+interface IHouseholds
+ndb ..|> IHouseholds
+npf ..> npl : Submit nonblank draft
+npl ..> npc : Save without ID
+npc ..> npe : POST /api/commitments
+npe ..> nsp : Dispatch SavePlan
+nsp --> nco : Check time and fields
+nsp ..> IHouseholds : Persist plan
+npl ..> nnt : Publish added message
+nnt ..> nr : Open /ahead
+ndb --> nfam : Access household JSON
+@enduml

@@ -1,0 +1,76 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Locate a household
+class "Wizard" as nz {
+  +busy: Signal<boolean>
+  +select(value: string): void
+  +save(): Promise<void>
+  +back(): void
+  +locate(): void
+}
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+class "SaveStepHandler" as nsh {
+  +Handle(request: SaveStep, token: CancellationToken): ValueTask<Journey>
+}
+class "Onboarding" as non {
+  +View(family: Household, data: Catalog): Journey
+  +Save(family: Household, key: string, values: string[], data: Catalog): Household
+}
+class "Place" as nplace {
+  +Latitude: double
+  +Longitude: double
+  +Zone: string
+  +Resolve(values: string[], data: Catalog): Place
+}
+class "Households" as ndb {
+  +Find(id: string, token: CancellationToken): Task<Household?>
+  +Save(id: string, household: Household, token: CancellationToken): Task
+  +Delete(id: string, token: CancellationToken): Task
+}
+class "Geolocation" as ngeo {
+  +getCurrentPosition(success: Callback, error: Callback, options: PositionOptions): void
+}
+class "FamilyRow" as nfam {
+  +Id: string
+  +Data: string
+  +Version: Guid
+}
+class Journey {
+  +Next: string?
+  +Steps: List<Step>
+}
+class Step {
+  +Key: string
+  +Kind: string
+  +Values: string[]?
+}
+non ..> Journey : View
+Journey "1" *-- "1..*" Step
+interface IHouseholds
+ndb ..|> IHouseholds
+nz ..> nf : Save location
+nf ..> nhe : PUT location
+nhe ..> nsh : Dispatch
+nsh ..> non : Save step
+non ..> nplace : Resolve longest match
+nsh ..> IHouseholds : Save rounded coordinates
+nz ..> ngeo : Request with 10 s\ntimeout
+ndb --> nfam : Access household JSON
+@enduml

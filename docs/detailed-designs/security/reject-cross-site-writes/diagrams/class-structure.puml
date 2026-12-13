@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Reject cross-site writes
+class "Program" as napi {
+  +app: WebApplication
+}
+class "OriginPolicy" as norg <<proposed>> {
+  +origin: Uri
+  +Allows(request: HttpRequest): bool
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+napi ..> norg : Evaluate Origin and\nSec-Fetch-Site
+napi ..> nhe : Dispatch household\noperation
+@enduml

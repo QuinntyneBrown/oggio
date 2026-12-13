@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Score and rank candidates
+Container_Boundary(cA, "Oggio API") {
+  Component(nsc, "Schedule", ".NET", "local date range")
+  Component(nrk, "Ranking", ".NET", "suitability and ordering")
+  Component(nhh, "Household", ".NET", "private answers and plans")
+  Component(ncat, "Catalog", ".NET", "local reference data")
+}
+Rel(nsc, nrk, "Score eligible listings")
+Rel(nrk, nhh, "Read preferences")
+Rel(nrk, ncat, "Look up keywords and\nwindow")
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Select interests
+Container_Boundary(cF, "Oggio web app") {
+  Component(nz, "Wizard", "Angular", "active setup question")
+  Component(nch, "Chip", "Angular", "selectable option")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(non, "Onboarding", ".NET", "question order and validation")
+  Component(ncat, "Catalog", ".NET", "local reference data")
+}
+Rel(nz, nch, "Set pressed states")
+Rel(nz, nf, "Save selected strings")
+Rel(nf, nhe, "PUT interests")
+Rel(nhe, nsh, "Dispatch")
+Rel(nsh, non, "Check nonempty selection")
+Rel(non, ncat, "Read allowed interests")
+@enduml

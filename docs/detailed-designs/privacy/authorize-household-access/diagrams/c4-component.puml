@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Authorize household access
+Container_Boundary(cF, "Oggio web app") {
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nbs, "BrowserSession", "ASP.NET Core", "cookie resolution")
+  Component(ngh, "GetHouseholdHandler", ".NET", "saved journey")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+  Component(noh, "OpenHouseholdHandler", ".NET", "session creation")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Rel(nf, nhe, "GET /api/household")
+Rel(nhe, nbs, "Require cookie")
+Rel(nhe, ngh, "Get journey")
+Rel(ngh, ndb, "Require row")
+Rel(nhe, noh, "Resolve existing digest")
+Rel(noh, ndb, "Find household")
+Rel(ndb, nfam, "Access household JSON")
+@enduml

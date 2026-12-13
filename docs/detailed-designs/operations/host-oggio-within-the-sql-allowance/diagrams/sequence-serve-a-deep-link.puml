@@ -1,0 +1,31 @@
+@startuml
+title UML sequence behaviour — Serve a deep link
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Operator" as n0
+box "Backend — Azure platform" #FFF4E5
+  participant "ContainerApps" as nazure
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+n0 -> nazure : HTTP request
+nazure --> n0 : L2-105 HTTPS redirect
+n0 -> nazure : HTTPS deep link
+nazure -> napi : Forward to port 8080
+napi --> nazure : SPA fallback
+nazure --> n0 : Application shell
+@enduml

@@ -1,0 +1,61 @@
+# Trace acceptance tests
+
+## Overview
+
+A trace header identifies the requirements exercised by an acceptance test file. The coverage check compares those identifiers with the current detailed specification.
+
+## Description
+
+The proposed `TraceCheck` reads xUnit, Vitest and Playwright acceptance files. It parses the opening Acceptance Test, Traces to and Description comments. Each listed identifier resolves to an L2 heading. Unknown identifiers or missing headers fail the check.
+
+The check compares the union of referenced IDs to the Implemented set in the specification. It reports uncovered IDs and offending paths separately. A workflow trigger includes changes to specs and tests so a documentation edit can reveal a missing test.
+
+**Proposed design elements** — `TraceCheck`.
+
+**Implementation references** — [ci.yml](../../../../.github/workflows/ci.yml)
+
+## Requirements
+
+| L2 ID | Refines (L1) | Requirement |
+|---|---|---|
+| [`L2-106`](../../../specs/L2.md#l2-106-acceptance-test-traceability) | `L1-024` | Given any xUnit, Vitest or Playwright acceptance test file, when inspected, then it begins with a comment that lists `Traces to:` with one or more existing L2 IDs. |
+
+<details>
+<summary>L2-106: Acceptance test traceability · Gap in the spec baseline</summary>
+
+1. Given any xUnit, Vitest or Playwright acceptance test file, when inspected, then it begins with a comment that lists `Traces to:` with one or more existing L2 IDs.
+2. Given the requirements, when a coverage script runs in CI, then every L2 with status Implemented is named by at least one test, and the build fails otherwise.
+
+</details>
+
+## Diagrams
+
+### System context
+
+The test engineer maps acceptance files to the requirements they exercise.
+
+![System context — Trace acceptance tests](diagrams/c4-context.png)
+
+### Containers
+
+The CI runner boundary contains `ci.yml` and `TraceCheck`.
+
+![Containers — Trace acceptance tests](diagrams/c4-container.png)
+
+### Components
+
+`TraceCheck` compares the status list with identifiers collected from acceptance files.
+
+![Components — Trace acceptance tests](diagrams/c4-component.png)
+
+### Class structure
+
+The coverage check compares the implemented and referenced identifier sets.
+
+![Class structure — Trace acceptance tests](diagrams/class-structure.png)
+
+### Behaviour — Check acceptance coverage
+
+A valid header still leaves a failure when an implemented requirement lacks a test.
+
+![Behaviour — Check acceptance coverage — Trace acceptance tests](diagrams/sequence-check-acceptance-coverage.png)

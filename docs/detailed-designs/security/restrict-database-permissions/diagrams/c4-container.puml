@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Restrict database permissions
+Person(person, "Operator")
+System_Boundary(og, "Oggio") {
+  Container(cP, "Azure hosting", "Container Apps", "DatabaseGrants")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "AzureSQL")
+}
+Rel(person, cP, "Supply API and job client IDs")
+Rel(cP, cS, "Create external users and grant\ntable rights")
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — View and edit a household
+Container_Boundary(cF, "Oggio web app") {
+  Component(nhp, "HouseholdPage", "Angular", "profile summary")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+  Component(nz, "Wizard", "Angular", "active setup question")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(non, "Onboarding", ".NET", "question order and validation")
+}
+Rel(nhp, nf, "Read journey")
+Rel(nhp, nz, "Open step in edit mode")
+Rel(nz, nf, "Save with return context")
+Rel(nf, nhe, "PUT step")
+Rel(nhe, nsh, "Dispatch")
+Rel(nsh, non, "Prune and find missing\nanswers")
+Rel(nz, nhp, "Refresh rows")
+@enduml

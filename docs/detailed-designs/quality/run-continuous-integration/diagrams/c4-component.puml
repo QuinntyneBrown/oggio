@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Run continuous integration
+Container_Boundary(cC, "CI runner") {
+  Component(nci, "ci.yml", "GitHub Actions", "check orchestration")
+  Component(nrun, "ci", "GitHub Actions", "repository tasks")
+  Component(nng, "AngularBuilder", "GitHub Actions", "production compiler")
+  Component(ntest, "TestRunner", "GitHub Actions", "automated suites")
+  Component(npw, "Playwright", "GitHub Actions", "browser scenarios")
+  Component(naxe, "AxeBuilder", "GitHub Actions", "accessibility rules")
+}
+Rel(nci, nrun, "Start affected checks")
+Rel(nrun, nng, "Compile SPA")
+Rel(nci, ntest, "Run backend and frontend\nsuites")
+Rel(nci, npw, "Run Chromium against\nartifact")
+Rel(npw, naxe, "Analyze screens")
+@enduml

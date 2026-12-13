@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Record or remove faith
+Person(person, "Visitor")
+System(og, "Oggio", "An optional faith answer informs community\nevent ranking.")
+Rel(person, og, "Choose or skip a preference")
+@enduml

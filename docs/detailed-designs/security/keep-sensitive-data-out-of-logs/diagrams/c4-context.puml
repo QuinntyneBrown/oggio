@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Keep sensitive data out of logs
+Person(person, "Operator")
+System(og, "Oggio", "Operational records identify the operation\nand outcome while protecting family\nanswers and credentials.")
+Rel(person, og, "Inspect operation outcomes")
+@enduml

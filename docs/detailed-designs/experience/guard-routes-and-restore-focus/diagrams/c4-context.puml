@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Guard routes and restore focus
+Person(person, "Visitor")
+System(og, "Oggio", "Route activation checks whether the\nrequested screen is reachable.")
+Rel(person, og, "Open a deep link")
+@enduml

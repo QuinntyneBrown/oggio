@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Start a new household
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Welcome" as nw
+  participant "FamilyClient" as nf
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "HouseholdEndpoints" as nhe
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "OpenHouseholdHandler" as noh
+end box
+n0 -> nw : Get started
+nw -> nf : Open household
+nf -> nhe : L2-001 POST /api/household
+nhe -> noh : Open or create
+noh --> nhe : Session
+nhe --> nf : Cookie and journey
+nf --> nw : First step
+nw --> n0 : Name question
+@enduml

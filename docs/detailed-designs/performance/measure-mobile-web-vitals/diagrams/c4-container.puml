@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Measure mobile web vitals
+Person(person, "Test engineer")
+System_Boundary(og, "Oggio") {
+  Container(cC, "CI runner", "GitHub Actions", "Lighthouse")
+  Container(cB, "Browser runtime", "Web APIs", "Document")
+}
+Rel(person, cC, "Start mobile run")
+Rel(cC, cB, "Load production route")
+@enduml

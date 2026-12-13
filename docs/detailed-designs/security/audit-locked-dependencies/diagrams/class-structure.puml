@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Audit locked dependencies
+class "ci.yml" as nci <<configuration>> {
+  +event: string
+  +jobs: Job[]
+}
+class "ci" as nrun <<configuration>> {
+  +target: string
+  +exitCode: int
+}
+class "NuGet" as nnu {
+  +lockFile: Path
+  +restore(locked: bool): ExitCode
+}
+class "npm" as nnpm {
+  +lockFile: Path
+  +audit(level: string): ExitCode
+}
+nci ..> nrun : Start dependency checks
+nrun ..> nnu : Locked restore and\nvulnerability report
+nrun ..> nnpm : Clean install and audit
+@enduml

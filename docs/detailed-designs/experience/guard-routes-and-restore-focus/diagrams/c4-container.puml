@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Guard routes and restore focus
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Router, resume, FamilyClient, App")
+  Container(cB, "Browser runtime", "Web APIs", "Document")
+}
+Rel(person, cF, "Open unknown or protected route")
+Rel(cF, cB, "Set title and focus heading")
+@enduml

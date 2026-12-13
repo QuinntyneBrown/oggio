@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Reserve time around plans
+Container_Boundary(cA, "Oggio API") {
+  Component(nsc, "Schedule", ".NET", "local date range")
+  Component(nplace, "Place", ".NET", "approximate position")
+  Component(ntr, "StraightLine", ".NET", "travel estimate")
+  Component(nrk, "Ranking", ".NET", "suitability and ordering")
+  Component(nco, "Commitment", ".NET", "weekly time slot")
+}
+Rel(nsc, nplace, "Resolve plan location")
+Rel(nsc, ntr, "Measure trip to plan")
+Rel(nsc, nrk, "Compare padded intervals")
+Rel(nrk, nco, "Read weekday and times")
+@enduml

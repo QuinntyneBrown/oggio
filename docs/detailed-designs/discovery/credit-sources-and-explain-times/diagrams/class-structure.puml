@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Credit sources and explain times
+class "Today" as ntd {
+  +day: HttpResourceRef<Day>
+  +rephrase(item: Pick): Promise<void>
+}
+class "EventCard" as nec {
+  +pick: InputSignal<Pick>
+}
+class "Document" as nbr {
+  +title: string
+  +activeElement: Element
+  +querySelector(selector: string): Element
+}
+class "Publisher" as npub {
+  +url: Uri
+  +etag: string
+  +get(request: HttpRequest): HttpResponse
+}
+class "Program" as njob {
+  +sources: Source[]
+  +Run(args: string[]): Task
+}
+class "Registry" as nreg {
+  +Sources: Source[]
+  +Valid(): bool
+}
+ntd --> nec : Render time and\nverification
+nec ..> nbr : Open isolated link
+nbr ..> npub : GET licence
+njob ..> nreg : Read enabled entries
+@enduml

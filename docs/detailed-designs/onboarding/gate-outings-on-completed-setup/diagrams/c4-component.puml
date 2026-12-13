@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Gate outings on completed setup
+Container_Boundary(cF, "Oggio web app") {
+  Component(ng, "resume", "Angular", "route guard")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+  Component(nr, "Router", "Angular", "route transitions")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(nsc, "Schedule", ".NET", "local date range")
+  Component(nhh, "Household", ".NET", "private answers and plans")
+}
+Person(person, "Visitor")
+Rel(person, ng, "Open Today")
+Rel(person, napi, "GET today or forecast")
+Rel(ng, nf, "Read journey")
+Rel(ng, nr, "Redirect to setup key")
+Rel(napi, nsc, "Build via query handler")
+Rel(nsc, nhh, "Check ReadyHome")
+@enduml

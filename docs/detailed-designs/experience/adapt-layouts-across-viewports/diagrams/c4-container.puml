@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Adapt layouts across viewports
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "StepLayout, ViewportRules, App,\nToday")
+}
+Rel(person, cF, "Resize setup")
+@enduml

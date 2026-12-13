@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Record household members
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Wizard, FamilyClient")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints,\nSaveStepHandler, Onboarding")
+}
+Rel(person, cF, "Enter first name")
+Rel(cF, cA, "PUT name")
+@enduml

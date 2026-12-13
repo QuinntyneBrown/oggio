@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Run continuous integration
+Person(person, "Build maintainer")
+System_Boundary(og, "Oggio") {
+  Container(cC, "CI runner", "GitHub Actions", "ci.yml, ci, AngularBuilder,\nTestRunner, Playwright,\nAxeBuilder")
+}
+Rel(person, cC, "Push or open pull request")
+@enduml

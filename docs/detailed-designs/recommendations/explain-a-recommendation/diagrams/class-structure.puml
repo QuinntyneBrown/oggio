@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Explain a recommendation
+class "Ranking" as nrk {
+  +ForDay(family: Household, date: DateOnly, now: DateTimeOffset, events: IEnumerable<Candidate>): Pick[]
+  +Conflicts(plans: Commitment[], leave: DateTime, back: DateTime): bool
+}
+class "ReasonText" as nrs <<proposed>> {
+  +limit: int
+  +Format(pick: Pick, plan: Commitment?): string
+}
+class "Commitment" as nco {
+  +Id: Guid
+  +Day: string
+  +Start: string
+  +End: string
+  +Who: string {proposed}
+  +Where: string? {proposed}
+  +IsValid(): bool
+}
+class Pick {
+  +Title: string
+  +Minutes: int
+  +Travel: string
+  +Reason: string
+  +Confidence: string
+}
+nrk ..> Pick : projects
+nrk ..> nrs : Format match or travel\nfallback
+nrs --> nco : Read end and participant
+@enduml

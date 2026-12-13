@@ -1,0 +1,47 @@
+@startuml
+title UML sequence behaviour — Validate a family member
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Wizard" as nz
+  participant "FamilyClient" as nf
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "HouseholdEndpoints" as nhe
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "SaveStepHandler" as nsh
+  participant "Onboarding" as non
+end box
+n0 -> nz : Submit person answer
+nz -> nf : Save step
+nf -> nhe : PUT step
+nhe -> nsh : Dispatch
+nsh -> non : L2-014 Check age and person key
+non -> non : L2-016 Bound child loop
+alt invalid
+non --> nsh : Reject value
+nsh --> nhe : Validation error
+nhe --> nf : 400
+else accepted
+non --> nsh : New path
+nsh --> nhe : Journey after save
+nhe --> nf : 200
+end
+nf --> nz : Result
+nz --> n0 : Error or next person
+@enduml

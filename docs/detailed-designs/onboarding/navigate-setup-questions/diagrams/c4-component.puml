@@ -1,0 +1,31 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Navigate setup questions
+Container_Boundary(cF, "Oggio web app") {
+  Component(nz, "Wizard", "Angular", "active setup question")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+  Component(nsl, "StepLayout", "Angular", "question frame")
+  Component(nr, "Router", "Angular", "route transitions")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(non, "Onboarding", ".NET", "question order and validation")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Person(person, "Visitor")
+Rel(person, nz, "Change household composition")
+Rel(person, nsl, "Back")
+Rel(nz, nf, "Save home")
+Rel(nf, nhe, "PUT /api/steps/home")
+Rel(nhe, nsh, "Dispatch SaveStep")
+Rel(nsh, non, "Expand applicable\nquestions")
+Rel(nsh, ndb, "Save revised row")
+Rel(nsl, nz, "Emit previous")
+Rel(nz, nr, "Navigate to prior key or\nroot")
+Rel(ndb, nfam, "Access household JSON")
+@enduml

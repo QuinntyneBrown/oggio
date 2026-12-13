@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Navigate application tabs
+Person(person, "Household member")
+System(og, "Oggio", "The application shell keeps the four main\ndestinations available after setup.")
+Rel(person, og, "Switch between tabs")
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Adapt layouts across viewports
+class "StepLayout" as nsl {
+  +percent: InputSignal<number>
+  +previous: OutputEmitterRef<void>
+}
+class "ViewportRules" as nly <<proposed>> {
+  +width: CSSLength
+  +columns: GridTemplate
+  +inset: CSSLength
+}
+class "App" as na {
+  +error: Signal<boolean>
+  +erase(): Promise<void>
+}
+class "Today" as ntd {
+  +day: HttpResourceRef<Day>
+  +rephrase(item: Pick): Promise<void>
+}
+nsl ..> nly : Evaluate available width
+na ..> nly : Resolve shell tracks
+na ..> ntd : Wrap long titles and\npreserve actions
+@enduml

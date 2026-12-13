@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Enforce bundle budgets
+class "ci" as nrun <<configuration>> {
+  +target: string
+  +exitCode: int
+}
+class "AngularBuilder" as nng {
+  +budgets: Budget[]
+  +build(): BuildResult
+}
+class "Playwright" as npw {
+  +page: Page
+  +goto(url: string): Promise<Response>
+}
+class "Router" as nr {
+  +url: string
+  +navigate(commands: any[]): Promise<boolean>
+}
+class "REASONS" as nre {
+  +available(): boolean
+  +explain(item: Pick): Promise<string>
+}
+nrun ..> nng : Compile production\nassets
+npw ..> nr : Activate a lazy\ndestination
+npw ..> nre : Invoke available\nreasoner
+@enduml

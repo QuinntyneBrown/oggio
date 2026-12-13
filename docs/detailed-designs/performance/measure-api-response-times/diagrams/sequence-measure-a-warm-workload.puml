@@ -1,0 +1,39 @@
+@startuml
+title UML sequence behaviour — Measure a warm workload
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Test engineer" as n0
+box "Backend — Oggio build and verification" #ECFDF3
+  participant "ApiBenchmark" as nbench
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "FamilyDb" as nef
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+n0 -> nbench : Start benchmark
+nbench -> nef : Seed isolated dataset
+nef --> nbench : Ready
+nbench -> napi : Warm endpoint
+napi --> nbench : Success
+loop 200 measured requests
+nbench -> napi : L2-097 Invoke selected endpoint
+napi --> nbench : Status and elapsed time
+end
+nbench -> nbench : Sort durations and check p95
+nbench --> n0 : Per-operation evidence
+@enduml

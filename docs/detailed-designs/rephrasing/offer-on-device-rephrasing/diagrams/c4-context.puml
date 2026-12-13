@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Offer on-device rephrasing
+Person(person, "Household member")
+System(og, "Oggio", "Rephrasing lets a visitor request\nalternative wording for a reason using a\nmodel already available on the device.")
+Rel(person, og, "Check availability of local wording")
+@enduml

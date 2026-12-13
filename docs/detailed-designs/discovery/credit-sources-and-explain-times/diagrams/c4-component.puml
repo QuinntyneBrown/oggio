@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Credit sources and explain times
+Container_Boundary(cF, "Oggio web app") {
+  Component(ntd, "Today", "Angular", "daily selection")
+  Component(nec, "EventCard", "Angular", "outing details")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nbr, "Document", "Web APIs", "browser document")
+}
+System_Ext(npub, "Calendar publisher")
+Container_Boundary(cJ, "Discovery job") {
+  Component(njob, "Program", ".NET worker", "scheduled entry point")
+  Component(nreg, "Registry", ".NET worker", "source configuration")
+}
+Person(person, "Household member")
+Rel(person, ntd, "Open a pick")
+Rel(person, nec, "Follow credit")
+Person(maintainer, "Maintainer")
+Rel(maintainer, njob, "Request source list")
+Rel(ntd, nec, "Render time and\nverification")
+Rel(nec, nbr, "Open isolated link")
+Rel(nbr, npub, "GET licence")
+Rel(njob, nreg, "Read enabled entries")
+@enduml

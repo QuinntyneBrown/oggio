@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Retrieve a local forecast
+Container_Boundary(cF, "Oggio web app") {
+  Component(noc, "OutingsClient", "Angular", "reactive outing queries")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(nforecast, "GetForecastHandler", ".NET", "forecast query")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+  Component(nfs, "FeedStore", ".NET", "feed snapshot persistence")
+  Component(nsc, "Schedule", ".NET", "local date range")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+  ComponentDb(nfeed, "Feeds", "SQL Server or SQLite", "public listing snapshots")
+}
+Rel(noc, napi, "GET /api/forecast")
+Rel(napi, nforecast, "Dispatch query")
+Rel(nforecast, ndb, "Require household")
+Rel(nforecast, nfs, "Read listings")
+Rel(nforecast, nsc, "Build consecutive days")
+Rel(ndb, nfam, "Access household JSON")
+Rel(nfs, nfeed, "Access public snapshots")
+@enduml

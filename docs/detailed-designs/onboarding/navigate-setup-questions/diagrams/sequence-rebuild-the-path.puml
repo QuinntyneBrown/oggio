@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Rebuild the path
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Wizard" as nz
+  participant "FamilyClient" as nf
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "HouseholdEndpoints" as nhe
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "SaveStepHandler" as nsh
+  participant "Onboarding" as non
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "Households" as ndb
+end box
+n0 -> nz : Change household composition
+nz -> nf : Save home
+nf -> nhe : PUT /api/steps/home
+nhe -> nsh : Dispatch SaveStep
+nsh -> non : L2-005 Expand applicable questions
+non -> non : L2-007 Prune obsolete answers
+non --> nsh : Revised household
+nsh -> ndb : Save revised row
+ndb --> nsh : Committed
+nsh --> nhe : Journey
+nhe --> nf : 200
+nf --> nz : Next reachable question
+nz --> n0 : Updated path
+@enduml

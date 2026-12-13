@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Offer on-device rephrasing
+class "Today" as ntd {
+  +day: HttpResourceRef<Day>
+  +rephrase(item: Pick): Promise<void>
+}
+class "REASONS" as nre {
+  +available(): boolean
+  +explain(item: Pick): Promise<string>
+}
+class "LanguageModel" as nlm {
+  +availability(options: Options): Promise<string>
+  +create(options: Options): Promise<Session>
+}
+class "localReasons" as nlr {
+  +explain(item: Pick): Promise<string>
+}
+ntd ..> nre : Check secure context and\nAPI
+nre ..> nlm : Query English\navailability
+nre ..> nlr : Import local\nimplementation
+nlr ..> nlm : Check readiness
+@enduml

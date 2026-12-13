@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Welcome and resume a household
+class "Welcome" as nw <<proposed>> {
+  +journey: Household?
+  +start(): Promise<void>
+}
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+class "GetHouseholdHandler" as ngh {
+  +Handle(request: GetHousehold, token: CancellationToken): ValueTask<Journey>
+}
+class "OpenHouseholdHandler" as noh {
+  +Handle(request: OpenHousehold, token: CancellationToken): ValueTask<Session>
+}
+nw ..> nf : Read current journey
+nf ..> nhe : GET /api/household
+nhe ..> ngh : Load saved answers
+nhe ..> noh : Open or create
+@enduml

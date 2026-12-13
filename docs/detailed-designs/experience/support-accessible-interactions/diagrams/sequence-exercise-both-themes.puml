@@ -1,0 +1,32 @@
+@startuml
+title UML sequence behaviour — Exercise both themes
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Test engineer" as n0
+box "Backend — Oggio build and verification" #ECFDF3
+  participant "Playwright" as npw
+  participant "AxeBuilder" as naxe
+end box
+box "Frontend — Browser services" #E0F2FE
+  participant "Document" as nbr
+end box
+n0 -> npw : Open state and theme
+npw -> naxe : L2-086 Analyze page
+naxe --> npw : Violations
+npw -> nbr : L2-089 Measure targets and status text
+nbr --> npw : Values
+npw --> n0 : Findings
+@enduml

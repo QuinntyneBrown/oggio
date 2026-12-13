@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Return safe API errors
+Person(person, "Household member")
+System(og, "Oggio", "API callers need predictable error bodies\nand private responses.")
+Rel(person, og, "Submit an API request")
+@enduml

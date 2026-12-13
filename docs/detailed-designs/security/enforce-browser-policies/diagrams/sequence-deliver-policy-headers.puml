@@ -1,0 +1,32 @@
+@startuml
+title UML sequence behaviour — Deliver policy headers
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Browser services" #E0F2FE
+  participant "Document" as nbr
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+  participant "ResponsePolicies" as npol
+end box
+n0 -> nbr : Open deep link
+nbr -> napi : GET document
+napi -> npol : L2-090 Attach baseline headers and HTML policy
+npol --> napi : Response headers
+napi --> nbr : HTML and policy
+nbr --> n0 : Render permitted assets
+@enduml

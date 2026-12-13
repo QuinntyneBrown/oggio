@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Select storage and apply migrations
+Person(person, "Operator")
+System(og, "Oggio", "The application uses a relational store\nfor household documents and public\nsnapshots.")
+Rel(person, og, "Prepare a database")
+@enduml

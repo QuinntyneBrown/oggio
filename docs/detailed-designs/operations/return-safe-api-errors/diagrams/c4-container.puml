@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Return safe API errors
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "FamilyClient")
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, HouseholdEndpoints")
+  Container(cB, "Browser runtime", "Web APIs", "Document")
+}
+Rel(person, cF, "Submit step")
+Rel(person, cB, "Open unknown resource")
+Rel(cF, cA, "PUT /api/steps/{key}")
+Rel(cB, cA, "GET unknown path")
+@enduml

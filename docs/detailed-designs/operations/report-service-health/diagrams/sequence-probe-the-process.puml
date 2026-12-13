@@ -1,0 +1,27 @@
+@startuml
+title UML sequence behaviour — Probe the process
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Operator" as n0
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+  participant "HealthChecks" as nhc
+end box
+n0 -> napi : GET /health
+napi -> nhc : L2-101 Run liveness checks
+nhc --> napi : Healthy
+napi --> n0 : 200 Healthy
+@enduml

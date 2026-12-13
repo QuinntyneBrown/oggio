@@ -1,0 +1,47 @@
+@startuml
+title UML sequence behaviour — Change a saved answer
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "HouseholdPage" as nhp
+  participant "Wizard" as nz
+  participant "FamilyClient" as nf
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "HouseholdEndpoints" as nhe
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "SaveStepHandler" as nsh
+  participant "Onboarding" as non
+end box
+n0 -> nhp : Change a row
+nhp -> nz : Open step in edit mode
+nz -> nf : L2-065 Save with return context
+nf -> nhe : PUT step
+nhe -> nsh : Dispatch
+nsh -> non : Prune and find missing answers
+non --> nsh : Revised household
+nsh --> nhe : Saved journey
+nhe --> nf : 200
+nf --> nz : Next key or null
+alt missing answers
+nz --> n0 : Required questions
+else complete
+nz -> nhp : Refresh rows
+nhp --> n0 : Updated household
+end
+@enduml

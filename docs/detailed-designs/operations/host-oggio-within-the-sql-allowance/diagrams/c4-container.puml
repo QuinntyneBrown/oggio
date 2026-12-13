@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Host Oggio within the SQL allowance
+Person(person, "Operator")
+System_Boundary(og, "Oggio") {
+  Container(cC, "CI runner", "GitHub Actions", "DockerBuild")
+  Container(cP, "Azure hosting", "Container Apps", "ContainerApps")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "AzureSQL")
+  Container(cA, "Oggio API", "ASP.NET Core", "Program")
+}
+Rel(person, cC, "Build production image")
+Rel(person, cP, "Deploy image and resources")
+Rel(cP, cS, "Configure free limit and\nAutoPause")
+Rel(cP, cA, "Forward to port 8080")
+@enduml

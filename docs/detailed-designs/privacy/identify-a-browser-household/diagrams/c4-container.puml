@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Identify a browser household
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "FamilyClient")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints,\nBrowserSession,\nOpenHouseholdHandler, Households")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
+}
+Rel(person, cF, "Get started")
+Rel(cF, cA, "POST /api/household")
+Rel(cA, cS, "Access household JSON")
+@enduml

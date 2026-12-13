@@ -1,0 +1,22 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Trace acceptance tests
+class "ci.yml" as nci <<configuration>> {
+  +event: string
+  +jobs: Job[]
+}
+class "TraceCheck" as ntrace <<proposed>> {
+  +implemented: Set<string>
+  +check(files: Path[]): Violation[]
+}
+nci ..> ntrace : Read requirement\nstatuses and test\nheaders
+@enduml

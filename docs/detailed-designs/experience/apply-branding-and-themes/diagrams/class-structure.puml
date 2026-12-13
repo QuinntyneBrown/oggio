@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Apply branding and themes
+class "App" as na {
+  +error: Signal<boolean>
+  +erase(): Promise<void>
+}
+class "BrandTokens" as ntk <<proposed>> {
+  +scheme: ColorScheme
+  +accent: Color
+  +font: FontFamily
+}
+class "MediaQueryList" as nmd {
+  +matches: boolean
+  +media: string
+}
+class "Header" as nh {
+  +name: InputSignal<string>
+}
+class "DialogFrame" as ndlg <<proposed>> {
+  +opener: HTMLElement
+  +open(): void
+  +close(): void
+}
+na --> ntk : Load typography and\npalette
+ntk ..> nmd : Read colour scheme
+na ..> nh : Render accessible logo
+ndlg --> ntk : Request motion values
+@enduml

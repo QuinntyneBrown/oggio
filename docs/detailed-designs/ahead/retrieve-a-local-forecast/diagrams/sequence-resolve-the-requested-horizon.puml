@@ -1,0 +1,49 @@
+@startuml
+title UML sequence behaviour — Resolve the requested horizon
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "OutingsClient" as noc
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "GetForecastHandler" as nforecast
+  participant "Schedule" as nsc
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "Households" as ndb
+  participant "FeedStore" as nfs
+end box
+n0 -> noc : Request date range
+noc -> napi : GET /api/forecast
+alt missing or invalid count
+napi --> noc : L2-040 400 Choose 7 or 30 days
+else supported
+napi -> nforecast : Dispatch query
+nforecast -> ndb : Require household
+ndb --> nforecast : Zone and answers
+nforecast -> nfs : Read listings
+nfs --> nforecast : Events
+nforecast -> nsc : Build consecutive days
+nsc --> nforecast : Dated picks
+nforecast --> napi : Forecast
+napi --> noc : 200
+end
+noc --> n0 : Range or error
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Preview upcoming days
+Person(person, "Household member")
+System(og, "Oggio", "The Coming up panel gives a household a\nfour-day preview while it considers\ntoday’s outing.")
+Rel(person, og, "Preview the next four days")
+@enduml

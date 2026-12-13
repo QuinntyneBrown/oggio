@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Calculate confidence labels
+Container_Boundary(cA, "Oggio API") {
+  Component(nsc, "Schedule", ".NET", "local date range")
+  Component(nrk, "Ranking", ".NET", "suitability and ordering")
+  Component(ncf, "Confidence", ".NET", "label policy")
+  Component(nod, "OutingDay", ".NET", "dated pick collection")
+}
+Rel(nsc, nrk, "Rank candidates")
+Rel(nrk, ncf, "Evaluate offset age and\nhost count")
+Rel(nsc, nod, "Construct day")
+@enduml

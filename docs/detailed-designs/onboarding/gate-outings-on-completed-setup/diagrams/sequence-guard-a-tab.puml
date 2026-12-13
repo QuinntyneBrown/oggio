@@ -1,0 +1,33 @@
+@startuml
+title UML sequence behaviour — Guard a tab
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "resume" as ng
+  participant "FamilyClient" as nf
+  participant "Router" as nr
+end box
+n0 -> ng : Open Today
+ng -> nf : Read journey
+nf --> ng : Saved next
+alt incomplete
+ng -> nr : L2-011 Redirect to setup key
+else complete
+ng -> nr : Activate tab
+end
+nr --> n0 : Destination
+@enduml

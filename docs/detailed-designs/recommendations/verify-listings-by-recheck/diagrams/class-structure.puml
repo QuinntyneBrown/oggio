@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Verify listings by recheck
+class "Program" as njob {
+  +sources: Source[]
+  +Run(args: string[]): Task
+}
+class "RefreshHandler" as nrh {
+  +Handle(request: Refresh, token: CancellationToken): ValueTask<string>
+}
+class "FeedStore" as nfs {
+  +Read(token: CancellationToken): Task<Listing[]>
+  +Put(snapshot: FeedSnapshot, token: CancellationToken): Task
+}
+class "PoliteFetcher" as npfetch {
+  +delays: Dictionary<string, TimeSpan>
+  +Read(source: Source, previous: FeedSnapshot?, token: CancellationToken): Task<Download?>
+}
+class "Verification" as nvr {
+  +Due(prior: FeedSnapshot?, now: DateTimeOffset): bool
+  +Check(prior: FeedSnapshot?, listings: IEnumerable<Listing>, now: DateTimeOffset, catalog: Catalog): Listing[]
+  +Merge(feeds: IEnumerable<FeedSnapshot>, now: DateTimeOffset): Listing[]
+}
+class "FeedRow" as nfeed {
+  +Id: string
+  +Data: string
+}
+interface IFeedStore
+nfs ..|> IFeedStore
+interface IListings
+nfs ..|> IListings
+njob ..> nrh : Refresh due source
+nrh ..> IFeedStore : Find prior snapshot
+nrh ..> npfetch : Conditional read
+nrh ..> nvr : Compare facts and end
+nfs --> nfeed : Access public snapshots
+@enduml

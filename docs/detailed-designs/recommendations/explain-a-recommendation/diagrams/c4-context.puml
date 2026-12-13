@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Explain a recommendation
+Person(person, "Household member")
+System(og, "Oggio", "A reason explains a suggestion using a\nhousehold interest or the available travel\ntime.")
+Rel(person, og, "Read the reason for a pick")
+@enduml

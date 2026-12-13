@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Limit traffic and input size
+Person(person, "Household member")
+System(og, "Oggio", "Request limits bound the work a single\ncaller can trigger.")
+Rel(person, og, "Read or update household data")
+@enduml

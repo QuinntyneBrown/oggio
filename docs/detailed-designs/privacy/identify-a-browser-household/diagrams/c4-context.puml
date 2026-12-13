@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Identify a browser household
+Person(person, "Visitor")
+System(og, "Oggio", "A browser secret is a random cookie value\nthat identifies a household without an\naccount.")
+Rel(person, og, "Begin a household session")
+@enduml

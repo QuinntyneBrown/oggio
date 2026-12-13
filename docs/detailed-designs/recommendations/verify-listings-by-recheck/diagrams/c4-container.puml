@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Verify listings by recheck
+Person(person, "Operator")
+System_Boundary(og, "Oggio") {
+  Container(cJ, "Discovery job", ".NET worker", "Program, RefreshHandler,\nFeedStore, PoliteFetcher,\nVerification")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Feeds")
+}
+Rel(person, cJ, "Run refresh")
+Rel(cJ, cS, "Access public snapshots")
+@enduml

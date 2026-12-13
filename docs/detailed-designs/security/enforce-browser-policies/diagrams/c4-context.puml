@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Enforce browser policies
+Person(person, "Visitor")
+System(og, "Oggio", "The browser receives a policy with each\nresponse.")
+Rel(person, og, "Open the application")
+@enduml

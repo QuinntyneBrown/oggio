@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Display daily picks
+Person(person, "Household member")
+System(og, "Oggio", "A pick is a verified outing that fits the\nhousehold today.")
+Rel(person, og, "Read daily picks")
+@enduml

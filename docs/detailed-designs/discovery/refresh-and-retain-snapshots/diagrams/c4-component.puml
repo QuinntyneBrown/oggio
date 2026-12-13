@@ -1,0 +1,27 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Refresh and retain snapshots
+Container_Boundary(cP, "Azure hosting") {
+  Component(nazure, "ContainerApps", "Container Apps", "hosting and job schedule")
+}
+Container_Boundary(cJ, "Discovery job") {
+  Component(njob, "Program", ".NET worker", "scheduled entry point")
+  Component(nrh, "RefreshHandler", ".NET worker", "single source refresh")
+  Component(nfs, "FeedStore", ".NET", "feed snapshot persistence")
+  Component(nvr, "Verification", ".NET", "listing evidence")
+  Component(npfetch, "PoliteFetcher", ".NET", "host access rules")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfeed, "Feeds", "SQL Server or SQLite", "public listing snapshots")
+}
+Person(person, "Operator")
+Rel(person, nazure, "Run scheduled job")
+Rel(person, njob, "Start run")
+Rel(nazure, njob, "Start with 480 s timeout")
+Rel(njob, nrh, "Refresh source")
+Rel(nrh, nfs, "Find snapshot")
+Rel(nrh, nvr, "Evaluate age and horizon")
+Rel(nrh, npfetch, "Read source")
+Rel(nfs, nfeed, "Save one row")
+@enduml

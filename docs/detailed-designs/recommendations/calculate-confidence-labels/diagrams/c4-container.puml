@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Calculate confidence labels
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cA, "Oggio API", "ASP.NET Core", "Schedule, Ranking, Confidence,\nOutingDay")
+}
+Rel(person, cA, "Request forecast")
+@enduml

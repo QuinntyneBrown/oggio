@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Offer on-device rephrasing
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Today, REASONS, localReasons")
+  Container(cB, "Browser runtime", "Web APIs", "LanguageModel")
+}
+Rel(person, cF, "Read Today")
+Rel(cF, cB, "Query English availability")
+@enduml

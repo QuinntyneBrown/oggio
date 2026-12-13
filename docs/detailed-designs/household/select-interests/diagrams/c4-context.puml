@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Select interests
+Person(person, "Visitor")
+System(og, "Oggio", "An interest is a shared catalog label that\nlinks a person to activities.")
+Rel(person, og, "Choose interests")
+@enduml

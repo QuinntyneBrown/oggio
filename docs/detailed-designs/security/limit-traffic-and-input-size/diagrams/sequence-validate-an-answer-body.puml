@@ -1,0 +1,40 @@
+@startuml
+title UML sequence behaviour — Validate an answer body
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+  participant "RequestLimits" as nlim
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "RequestPipeline" as npipe
+  participant "SaveStep" as nst
+end box
+n0 -> napi : PUT step
+napi -> nlim : L2-093 Enforce byte limit
+alt oversized
+nlim --> napi : Too large
+napi --> n0 : 413
+else valid body size
+nlim --> napi : Continue
+napi -> npipe : Dispatch bound command
+npipe -> nst : Check count and length
+nst --> npipe : Valid flag
+npipe --> napi : Result or argument error
+napi --> n0 : Success or 400
+end
+@enduml

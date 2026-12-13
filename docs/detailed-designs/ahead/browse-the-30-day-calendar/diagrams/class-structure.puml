@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Browse the 30-day calendar
+class "Forecast" as nfc {
+  +count: Signal<7 or 30>
+  +days: HttpResourceRef<Day[]>
+}
+class "OutingsClient" as noc {
+  +today(): HttpResourceRef<Day>
+  +forecast(count: Function): HttpResourceRef<Day[]>
+}
+class "MonthGrid" as ncal <<proposed>> {
+  +selected: string
+  +select(date: string): void
+}
+class "ConfidenceMeter" as ncm <<proposed>> {
+  +label: string
+  +bars(): number
+}
+nfc ..> noc : Request 30 days
+nfc ..> ncal : Align Monday-first grid
+ncal --> ncm : Render confidence
+@enduml

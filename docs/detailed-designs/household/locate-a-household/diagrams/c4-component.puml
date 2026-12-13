@@ -1,0 +1,30 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Locate a household
+Container_Boundary(cF, "Oggio web app") {
+  Component(nz, "Wizard", "Angular", "active setup question")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(non, "Onboarding", ".NET", "question order and validation")
+  Component(nplace, "Place", ".NET", "approximate position")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(ngeo, "Geolocation", "Web APIs", "device position")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Rel(nz, nf, "Save location")
+Rel(nf, nhe, "PUT location")
+Rel(nhe, nsh, "Dispatch")
+Rel(nsh, non, "Save step")
+Rel(non, nplace, "Resolve longest match")
+Rel(nsh, ndb, "Save rounded coordinates")
+Rel(nz, ngeo, "Request with 10 s timeout")
+Rel(ndb, nfam, "Access household JSON")
+@enduml

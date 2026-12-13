@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Handle quiet days and retries
+Person(person, "Household member")
+System(og, "Oggio", "An empty day means the service checked\nlocal listings and found no qualifying\npick.")
+Rel(person, og, "Check availability")
+@enduml
