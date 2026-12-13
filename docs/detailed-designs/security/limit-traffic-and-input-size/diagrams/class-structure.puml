@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Limit traffic and input size
+class "Program" as napi {
+  +app: WebApplication
+}
+class "RequestLimits" as nlim <<proposed>> {
+  +maxBytes: long
+  +Acquire(key: string): Lease
+}
+class "RequestPipeline" as npipe {
+  +Handle(message: T, next: MessageHandlerDelegate<T,R>, token: CancellationToken): ValueTask<R>
+}
+class "SaveStep" as nst {
+  +Key: string
+  +Values: string[]
+  +Valid: bool
+}
+napi ..> nlim : Acquire creation or\nhousehold allowance
+napi ..> npipe : Dispatch bound command
+npipe ..> nst : Check count and length
+@enduml

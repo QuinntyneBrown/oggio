@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Calculate confidence labels
+class "Schedule" as nsc {
+  +Build(family: Household, events: Listing[], travel: ITravel, now: DateTimeOffset, days: int): OutingDay[]
+}
+class "Ranking" as nrk {
+  +ForDay(family: Household, date: DateOnly, now: DateTimeOffset, events: IEnumerable<Candidate>): Pick[]
+  +Conflicts(plans: Commitment[], leave: DateTime, back: DateTime): bool
+}
+class "Confidence" as ncf {
+  +Label(days: int, age: TimeSpan, sources: int): string
+}
+class "OutingDay" as nod {
+  +Date: DateOnly
+  +Picks: Pick[]
+  +Confidence: string
+}
+class Pick {
+  +Title: string
+  +Minutes: int
+  +Travel: string
+  +Reason: string
+  +Confidence: string
+}
+nrk ..> Pick : projects
+nsc ..> nrk : Rank candidates
+nrk ..> ncf : Evaluate offset age and\nhost count
+nsc --> nod : Construct day
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Refresh and retain snapshots
+Person(person, "Operator")
+System(og, "Oggio", "A snapshot holds one calendar’s last\nsuccessful check and the facts needed for\nrecommendations.")
+Rel(person, og, "Schedule background refresh")
+@enduml

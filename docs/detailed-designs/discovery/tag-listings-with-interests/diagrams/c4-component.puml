@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Tag listings with interests
+Container_Boundary(cJ, "Discovery job") {
+  Component(nrh, "RefreshHandler", ".NET worker", "single source refresh")
+  Component(nvr, "Verification", ".NET", "listing evidence")
+  Component(nfs, "FeedStore", ".NET", "feed snapshot persistence")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(ncat, "Catalog", ".NET", "local reference data")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfeed, "Feeds", "SQL Server or SQLite", "public listing snapshots")
+}
+Rel(nrh, nvr, "Tag current titles")
+Rel(nvr, ncat, "Read labels and keywords")
+Rel(nrh, nfs, "Replace snapshot")
+Rel(nfs, nfeed, "Access public snapshots")
+@enduml

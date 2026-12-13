@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Locate a household
+Person(person, "Visitor")
+System(og, "Oggio", "An approximate home is a rounded point and\na time zone.")
+Rel(person, og, "Supply a rough location")
+@enduml

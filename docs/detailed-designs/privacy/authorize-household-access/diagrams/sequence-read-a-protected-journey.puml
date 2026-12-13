@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Read a protected journey
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "FamilyClient" as nf
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "HouseholdEndpoints" as nhe
+  participant "BrowserSession" as nbs
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "GetHouseholdHandler" as ngh
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "Households" as ndb
+end box
+n0 -> nf : Read household
+nf -> nhe : GET /api/household
+nhe -> nbs : L2-068 Require cookie
+alt valid shape
+nbs --> nhe : Digest
+nhe -> ngh : Get journey
+ngh -> ndb : Require row
+ndb --> ngh : Household or unauthorized
+ngh --> nhe : Journey or failure
+else invalid
+nbs --> nhe : Unauthorized
+end
+nhe --> nf : 200 or 401
+nf --> n0 : Result
+@enduml

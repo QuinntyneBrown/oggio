@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Preview upcoming days
+Container_Boundary(cF, "Oggio web app") {
+  Component(ntd, "Today", "Angular", "daily selection")
+  Component(noc, "OutingsClient", "Angular", "reactive outing queries")
+  Component(ncm, "ConfidenceMeter", "Angular", "certainty indicator")
+  Component(nr, "Router", "Angular", "route transitions")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(nforecast, "GetForecastHandler", ".NET", "forecast query")
+}
+Rel(ntd, noc, "Request week")
+Rel(noc, napi, "GET forecast days=7")
+Rel(napi, nforecast, "Build local week")
+Rel(ntd, ncm, "Label next four days")
+Rel(ntd, nr, "Open Ahead")
+@enduml

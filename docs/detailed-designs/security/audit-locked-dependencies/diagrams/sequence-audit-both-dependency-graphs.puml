@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Audit both dependency graphs
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Build maintainer" as n0
+box "Backend — Oggio build and verification" #ECFDF3
+  participant "ci.yml" as nci
+  participant "ci" as nrun
+  participant "NuGet" as nnu
+  participant "npm" as nnpm
+end box
+n0 -> nci : Submit revision
+nci -> nrun : L2-095 Start dependency checks
+nrun -> nnu : Locked restore and vulnerability report
+nnu --> nrun : Severity results
+nrun -> nnpm : Clean install and audit
+nnpm --> nrun : Audit status
+alt high or critical finding
+nrun --> nci : Fail affected job
+else acceptable
+nrun --> nci : Continue build
+end
+nci --> n0 : Check result
+@enduml

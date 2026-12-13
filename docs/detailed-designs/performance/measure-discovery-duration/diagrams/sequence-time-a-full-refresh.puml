@@ -1,0 +1,39 @@
+@startuml
+title UML sequence behaviour — Time a full refresh
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Test engineer" as n0
+box "Backend — Oggio build and verification" #ECFDF3
+  participant "DiscoveryBenchmark" as ntimer
+end box
+box "Backend — Oggio.Discovery" #D1FADF
+  participant "Program" as njob
+  participant "RefreshHandler" as nrh
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "PoliteFetcher" as npfetch
+end box
+n0 -> ntimer : Prepare due snapshots
+ntimer -> njob : L2-100 Run current registry
+loop each source
+njob -> nrh : Refresh
+nrh -> npfetch : Apply host delay and read fixture
+npfetch --> nrh : Calendar
+nrh --> njob : Check result
+end
+njob --> ntimer : Exit code and duration
+ntimer --> n0 : Compare with 480 s
+@enduml

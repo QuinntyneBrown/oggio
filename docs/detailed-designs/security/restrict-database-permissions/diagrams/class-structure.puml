@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Restrict database permissions
+class "DatabaseGrants" as nperm <<configuration>> {
+  +identity: Guid
+  +table: string
+  +privileges: string[]
+}
+class "AzureSQL" as nsql <<configuration>> {
+  +useFreeLimit: bool
+  +freeLimitExhaustionBehavior: string
+}
+nperm ..> nsql : Create external users\nand grant table rights
+@enduml

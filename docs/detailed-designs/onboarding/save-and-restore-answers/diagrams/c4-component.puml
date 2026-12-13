@@ -1,0 +1,28 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Save and restore answers
+Container_Boundary(cF, "Oggio web app") {
+  Component(nz, "Wizard", "Angular", "active setup question")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nss, "sessionStorage", "Web APIs", "tab-scoped drafts")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(non, "Onboarding", ".NET", "question order and validation")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Rel(nz, nss, "Store draft values")
+Rel(nz, nf, "Save values")
+Rel(nf, nhe, "PUT step")
+Rel(nhe, nsh, "Dispatch SaveStep")
+Rel(nsh, non, "Validate against View")
+Rel(nsh, ndb, "Persist answers")
+Rel(ndb, nfam, "Access household JSON")
+@enduml

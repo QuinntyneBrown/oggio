@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Validate rephrased reasons
+class "Today" as ntd {
+  +day: HttpResourceRef<Day>
+  +rephrase(item: Pick): Promise<void>
+}
+class "localReasons" as nlr {
+  +explain(item: Pick): Promise<string>
+}
+class "LanguageModel" as nlm {
+  +availability(options: Options): Promise<string>
+  +create(options: Options): Promise<Session>
+}
+ntd ..> nlr : Explain through Reasoner
+nlr ..> nlm : Create and prompt under\ntimeout
+@enduml

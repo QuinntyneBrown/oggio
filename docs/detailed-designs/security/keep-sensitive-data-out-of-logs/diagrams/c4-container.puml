@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Keep sensitive data out of logs
+Person(person, "Operator")
+System_Boundary(og, "Oggio") {
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, RequestPipeline,\nSafeDiagnostics, OpenTelemetry")
+}
+Rel(person, cA, "Exercise request")
+@enduml

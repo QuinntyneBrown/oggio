@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Resolve concurrent edits
+class "Program" as napi {
+  +app: WebApplication
+}
+class "Households" as ndb {
+  +Find(id: string, token: CancellationToken): Task<Household?>
+  +Save(id: string, household: Household, token: CancellationToken): Task
+  +Delete(id: string, token: CancellationToken): Task
+}
+class "FamilyDb" as nef {
+  +Families: DbSet<FamilyRow>
+  +Feeds: DbSet<FeedRow>
+  +SaveChangesAsync(token: CancellationToken): Task<int>
+}
+class "FamilyRow" as nfam {
+  +Id: string
+  +Data: string
+  +Version: Guid
+}
+interface IHouseholds
+ndb ..|> IHouseholds
+napi ..> ndb : Save through scoped\nhandlers
+ndb ..> nef : Update with original\nversion
+nef --> nfam : Match version and write\nnew GUID
+@enduml

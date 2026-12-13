@@ -1,0 +1,41 @@
+@startuml
+title UML sequence behaviour — Reject a partial Toronto feed
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Calendar maintainer" as n0
+box "Backend — Oggio.Discovery" #D1FADF
+  participant "Program" as njob
+  participant "RefreshHandler" as nrh
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "IEventAdapter" as nad
+  participant "Facts" as nft
+end box
+n0 -> njob : Run Toronto source
+njob -> nrh : Refresh
+nrh -> nad : L2-056 Compare success and total with records
+alt incomplete
+nad --> nrh : Parsing failure
+nrh --> njob : Failed source
+njob --> n0 : Failure outcome
+else complete
+nad -> nft : Map facility and explicit date
+nft --> nad : Valid listing
+nad --> nrh : Records
+nrh --> njob : Checked
+njob --> n0 : Count
+end
+@enduml

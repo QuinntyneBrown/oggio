@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Keep household data private
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "HouseholdPage, FamilyClient")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints")
+  Container(cJ, "Discovery job", ".NET worker", "RefreshHandler, PoliteFetcher")
+}
+System_Ext(cX, "Calendar publisher")
+Rel(person, cF, "Open household")
+System_Ext(trigger, "Job scheduler")
+Rel(trigger, cJ, "Start scheduled refresh")
+Rel(cF, cA, "Same-origin request")
+Rel(cJ, cX, "Public request without household\nfields")
+@enduml

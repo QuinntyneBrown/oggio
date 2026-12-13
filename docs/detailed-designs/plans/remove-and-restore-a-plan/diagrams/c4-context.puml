@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Remove and restore a plan
+Person(person, "Household member")
+System(og, "Oggio", "Removing a plan frees its weekly time\nslot.")
+Rel(person, og, "Free a time slot")
+@enduml

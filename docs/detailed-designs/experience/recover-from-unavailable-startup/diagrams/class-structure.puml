@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Recover from unavailable startup
+class "resume" as ng {
+  +route: ActivatedRouteSnapshot
+  +resume(): Promise<boolean or UrlTree>
+}
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+class "Unavailable" as nu {
+  +retryRoute: string
+}
+class "Document" as nbr {
+  +title: string
+  +activeElement: Element
+  +querySelector(selector: string): Element
+}
+ng ..> nf : Open household
+nf ..> nhe : POST /api/household
+ng ..> nu : Redirect to /unavailable
+nu ..> nbr : Navigate to root
+@enduml

@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Report test coverage
+Person(person, "Test engineer")
+System_Boundary(og, "Oggio") {
+  Container(cC, "CI runner", "GitHub Actions", "ci, TestRunner, CoverageReport")
+}
+Rel(person, cC, "Start coverage")
+@enduml

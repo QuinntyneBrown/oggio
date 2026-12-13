@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Report service health
+Person(person, "Operator")
+System_Boundary(og, "Oggio") {
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, HealthChecks")
+}
+Rel(person, cA, "GET /health")
+@enduml

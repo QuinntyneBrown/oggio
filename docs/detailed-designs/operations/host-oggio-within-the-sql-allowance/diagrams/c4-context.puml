@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Host Oggio within the SQL allowance
+Person(person, "Operator")
+System(og, "Oggio", "The deployment serves the browser and HTTP\nAPI from one origin.")
+Rel(person, og, "Deploy web and job workloads")
+@enduml

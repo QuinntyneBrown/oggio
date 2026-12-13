@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Export service telemetry
+Person(person, "Operator")
+System_Boundary(og, "Oggio") {
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, OpenTelemetry")
+}
+System_Ext(cY, "Azure Monitor")
+Rel(person, cA, "Start service")
+Rel(cA, cY, "Export server signals")
+@enduml

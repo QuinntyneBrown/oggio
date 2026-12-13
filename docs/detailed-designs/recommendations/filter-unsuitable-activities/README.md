@@ -1,0 +1,76 @@
+# Filter unsuitable activities
+
+## Overview
+
+A candidate pairs a public listing with its one-way travel estimate. Eligibility rules remove impossible outings before preference scoring.
+
+## Description
+
+`Schedule.Build` converts the clock to the household zone and computes travel once per listing. `Ranking.ForDay` compares the local start date, departure instant, positive duration, travel limit and every child’s age. A departure exactly at the current instant remains possible.
+
+Today requires a non-future check on the same local date. Future days admit unverified candidates. The proposed buffer calculation expands the current overlap check on every affected weekday.
+
+| Mock | States |
+|---|---|
+| Today | [empty](../../../mocks/pages/today/empty.html) |
+| Ahead | [default](../../../mocks/pages/ahead/default.html) |
+
+**Implementation references** — [Schedule.cs](../../../../backend/src/Oggio.Application/Outings/Schedule.cs) · [StraightLine.cs](../../../../backend/src/Oggio.Infrastructure/StraightLine.cs) · [Ranking.cs](../../../../backend/src/Oggio.Domain/Ranking.cs) · [Household.cs](../../../../backend/src/Oggio.Domain/Household.cs)
+
+## Requirements
+
+| L2 ID | Refines (L1) | Requirement |
+|---|---|---|
+| [`L2-044`](../../../specs/L2.md#l2-044-exclusion-rules) | `L1-010` | Exclusion rules |
+
+<details>
+<summary>L2-044: Exclusion rules · Implemented in the spec baseline</summary>
+
+An event is excluded when any of these is true:
+- its local start date is not the target date
+- start − travel is earlier than now
+- end ≤ start
+- the target date is today and the event was not verified on today's local date
+- travel minutes exceed the household limit
+- any child's age is outside [MinAge, MaxAge]
+- [start − travel, end + travel], including the plan buffer (L2-049), overlaps a weekly plan on any weekday it spans
+
+1. Given an event 31 minutes away and a limit of 30, when ranked, then it is excluded.
+2. Given a child aged 4 and an event for ages 6–12, when ranked, then it is excluded.
+3. Given a plan on Saturday 13:00–14:00 and an event 14:00–15:00 that is 10 minutes away, when ranked for Saturday, then it is excluded.
+4. Given a today event verified yesterday only, when ranked for today, then it is excluded. The same event ranked for tomorrow is eligible.
+5. Given now is 10:50 and an event starting at 11:00 is 15 minutes away, when ranked, then it is excluded.
+
+</details>
+
+## Diagrams
+
+### System context
+
+Oggio removes events the household cannot attend before it compares preferences.
+
+![System context — Filter unsuitable activities](diagrams/c4-context.png)
+
+### Containers
+
+The Oggio API boundary contains `Schedule`, `StraightLine`, `Ranking` and `Household`.
+
+![Containers — Filter unsuitable activities](diagrams/c4-container.png)
+
+### Components
+
+`StraightLine` computes the travel estimate before `Ranking` evaluates household constraints.
+
+![Components — Filter unsuitable activities](diagrams/c4-component.png)
+
+### Class structure
+
+Travel and age constraints apply to every candidate in the selected day.
+
+![Class structure — Filter unsuitable activities](diagrams/class-structure.png)
+
+### Behaviour — Check eligibility
+
+Any single exclusion removes a candidate before scoring.
+
+![Behaviour — Check eligibility — Filter unsuitable activities](diagrams/sequence-check-eligibility.png)

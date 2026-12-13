@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Apply branding and themes
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "App, BrandTokens, Header,\nDialogFrame")
+  Container(cB, "Browser runtime", "Web APIs", "MediaQueryList")
+}
+Rel(person, cF, "Open app")
+Rel(cF, cB, "Read colour scheme")
+@enduml

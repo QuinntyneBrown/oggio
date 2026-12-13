@@ -1,0 +1,28 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Finish setup with plans
+Container_Boundary(cF, "Oggio web app") {
+  Component(npl, "Plans", "Angular", "weekly agenda")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+  Component(nnt, "Notices", "Angular", "transient announcements")
+  Component(nr, "Router", "Angular", "route transitions")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(non, "Onboarding", ".NET", "question order and validation")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Rel(npl, nf, "Save commitments with\nempty array")
+Rel(nf, nhe, "PUT /api/steps/commitments")
+Rel(nhe, nsh, "Dispatch")
+Rel(nsh, non, "Finish journey")
+Rel(nsh, ndb, "Save answers")
+Rel(npl, nnt, "Queue welcome")
+Rel(npl, nr, "Navigate to Today")
+Rel(ndb, nfam, "Access household JSON")
+@enduml

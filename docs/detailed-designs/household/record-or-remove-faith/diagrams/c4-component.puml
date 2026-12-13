@@ -1,0 +1,24 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Record or remove faith
+Container_Boundary(cF, "Oggio web app") {
+  Component(nz, "Wizard", "Angular", "active setup question")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(non, "Onboarding", ".NET", "question order and validation")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Rel(nz, nf, "Send one label or empty\narray")
+Rel(nf, nhe, "PUT faith")
+Rel(nhe, nsh, "Dispatch")
+Rel(nsh, non, "Validate fixed choices")
+Rel(nsh, ndb, "Persist private household\nonly")
+Rel(ndb, nfam, "Access household JSON")
+@enduml

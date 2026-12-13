@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Restart setup
+class "Welcome" as nw <<proposed>> {
+  +journey: Household?
+  +start(): Promise<void>
+}
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+class "sessionStorage" as nss {
+  +length: number
+  +getItem(key: string): string?
+  +removeItem(key: string): void
+}
+class "HouseholdPage" as nhp <<proposed>> {
+  +rows: HouseholdRow[]
+  +edit(key: string): void
+}
+nw ..> nf : Erase current household
+nf ..> nhe : DELETE /api/household
+nf ..> nss : Remove draft keys
+nhp ..> nf : Erase household
+nhp ..> nw : Navigate with transient\nnotice
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — List weekly plans
+Container_Boundary(cF, "Oggio web app") {
+  Component(npl, "Plans", "Angular", "weekly agenda")
+  Component(npc, "PlansClient", "Angular", "plan transport")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(npe, "PlanEndpoints", "ASP.NET Core", "weekly plan routes")
+  Component(ngp, "GetPlansHandler", ".NET", "saved commitments")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Rel(npl, npc, "List commitments")
+Rel(npc, npe, "GET /api/commitments")
+Rel(npe, ngp, "Dispatch query")
+Rel(ngp, ndb, "Require household")
+Rel(ndb, nfam, "Access household JSON")
+@enduml

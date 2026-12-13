@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Filter unsuitable activities
+class "Schedule" as nsc {
+  +Build(family: Household, events: Listing[], travel: ITravel, now: DateTimeOffset, days: int): OutingDay[]
+}
+class "StraightLine" as ntr {
+  +Minutes(origin: Place, listing: Listing, walk: bool): int
+}
+class "Ranking" as nrk {
+  +ForDay(family: Household, date: DateOnly, now: DateTimeOffset, events: IEnumerable<Candidate>): Pick[]
+  +Conflicts(plans: Commitment[], leave: DateTime, back: DateTime): bool
+}
+class "Household" as nhh {
+  +Answers: Dictionary<string, string[]>
+  +ResumeKey: string?
+  +Plans: Commitment[]
+  +ReadyHome(): Place
+  +TravelLimit(): int
+}
+class Pick {
+  +Title: string
+  +Minutes: int
+  +Travel: string
+  +Reason: string
+  +Confidence: string
+}
+nrk ..> Pick : projects
+interface ITravel
+ntr ..|> ITravel
+nsc ..> ITravel : Estimate journey
+nsc ..> nrk : Evaluate candidates
+nrk --> nhh : Read ages and limit
+@enduml

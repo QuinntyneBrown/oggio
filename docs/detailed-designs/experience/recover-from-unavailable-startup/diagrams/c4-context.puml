@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Recover from unavailable startup
+Person(person, "Visitor")
+System(og, "Oggio", "Startup can fail before Oggio knows\nwhether a saved household exists.")
+Rel(person, og, "Retry application startup")
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+title UML sequence behaviour — Resolve an unknown route
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Browser services" #E0F2FE
+  participant "Document" as nbr
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+n0 -> nbr : Open unknown resource
+nbr -> napi : GET unknown path
+alt API
+napi --> nbr : L2-102 404 problem JSON and no-store
+else web path
+napi --> nbr : SPA index
+end
+nbr --> n0 : Response
+@enduml

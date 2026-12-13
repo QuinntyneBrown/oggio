@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Measure mobile web vitals
+class "Lighthouse" as nlh {
+  +lcp: Duration
+  +cls: double
+  +tbt: Duration
+}
+class "Document" as nbr {
+  +title: string
+  +activeElement: Element
+  +querySelector(selector: string): Element
+}
+nlh ..> nbr : Load production route
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Tag listings with interests
+Person(person, "Calendar maintainer")
+System(og, "Oggio", "An interest tag connects an event title to\nthe same choices a household sees during\nsetup.")
+Rel(person, og, "Maintain interest mappings")
+@enduml

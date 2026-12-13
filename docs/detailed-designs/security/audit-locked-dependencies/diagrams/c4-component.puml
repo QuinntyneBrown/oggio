@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Audit locked dependencies
+Container_Boundary(cC, "CI runner") {
+  Component(nci, "ci.yml", "GitHub Actions", "check orchestration")
+  Component(nrun, "ci", "GitHub Actions", "repository tasks")
+  Component(nnu, "NuGet", "GitHub Actions", ".NET dependency checks")
+  Component(nnpm, "npm", "GitHub Actions", "frontend dependencies")
+}
+Rel(nci, nrun, "Start dependency checks")
+Rel(nrun, nnu, "Locked restore and\nvulnerability report")
+Rel(nrun, nnpm, "Clean install and audit")
+@enduml

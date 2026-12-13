@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Report test coverage
+Container_Boundary(cC, "CI runner") {
+  Component(nrun, "ci", "GitHub Actions", "repository tasks")
+  Component(ntest, "TestRunner", "GitHub Actions", "automated suites")
+  Component(ncov, "CoverageReport", "GitHub Actions", "instrumentation results")
+}
+Rel(nrun, ntest, "Execute instrumented\nsuites")
+Rel(ntest, ncov, "Write Cobertura and LCOV")
+@enduml

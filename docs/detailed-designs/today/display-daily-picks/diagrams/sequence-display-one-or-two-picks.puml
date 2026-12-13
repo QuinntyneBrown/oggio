@@ -1,0 +1,45 @@
+@startuml
+title UML sequence behaviour — Display one or two picks
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Today" as ntd
+  participant "OutingsClient" as noc
+  participant "EventCard" as nec
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "GetTodayHandler" as ntoday
+  participant "Schedule" as nsc
+end box
+n0 -> ntd : Open Today
+ntd -> noc : Request day
+noc -> napi : GET /api/today
+napi -> ntoday : Dispatch query
+ntoday -> nsc : L2-032 Build one day
+nsc --> ntoday : Up to two picks
+ntoday --> napi : OutingDay
+napi --> noc : 200
+noc --> ntd : Day
+ntd -> nec : L2-033 Render lead details
+opt second pick
+ntd -> nec : L2-034 Render compact alternative
+end
+nec --> n0 : Cards
+@enduml

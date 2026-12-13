@@ -1,0 +1,47 @@
+@startuml
+title UML sequence behaviour — Load the agenda
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Plans" as npl
+  participant "PlansClient" as npc
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "PlanEndpoints" as npe
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "GetPlansHandler" as ngp
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "Households" as ndb
+end box
+n0 -> npl : Open Plans
+npl -> npc : List commitments
+npc -> npe : GET /api/commitments
+npe -> ngp : Dispatch query
+ngp -> ndb : Require household
+ndb --> ngp : Plans
+ngp --> npe : Commitments
+npe --> npc : 200
+npc --> npl : Rows
+npl -> npl : L2-027 Order Monday to Sunday by start
+alt no rows
+npl --> n0 : First-plan invitation
+else populated
+npl --> n0 : Agenda with edit controls
+end
+@enduml

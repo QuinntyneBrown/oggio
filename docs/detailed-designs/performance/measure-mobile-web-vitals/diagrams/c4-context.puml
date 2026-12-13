@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Measure mobile web vitals
+Person(person, "Test engineer")
+System(og, "Oggio", "Mobile measurements cover the first\nwelcome visit and the first useful daily\nresult.")
+Rel(person, og, "Measure mobile entry screens")
+@enduml

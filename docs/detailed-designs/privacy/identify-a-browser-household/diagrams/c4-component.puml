@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Identify a browser household
+Container_Boundary(cF, "Oggio web app") {
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nbs, "BrowserSession", "ASP.NET Core", "cookie resolution")
+  Component(noh, "OpenHouseholdHandler", ".NET", "session creation")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Rel(nf, nhe, "POST /api/household")
+Rel(nhe, nbs, "Hash random candidate")
+Rel(nhe, noh, "Open session")
+Rel(noh, ndb, "Save new household by\ndigest")
+Rel(ndb, nfam, "Access household JSON")
+@enduml

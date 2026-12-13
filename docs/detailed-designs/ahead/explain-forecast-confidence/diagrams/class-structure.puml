@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Explain forecast confidence
+class "Forecast" as nfc {
+  +count: Signal<7 or 30>
+  +days: HttpResourceRef<Day[]>
+}
+class "ConfidenceMeter" as ncm <<proposed>> {
+  +label: string
+  +bars(): number
+}
+class "DialogFrame" as ndlg <<proposed>> {
+  +opener: HTMLElement
+  +open(): void
+  +close(): void
+}
+nfc --> ncm : Map label to filled bars
+nfc ..> ndlg : Open explanations
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Extract activity facts
+Container_Boundary(cJ, "Discovery job") {
+  Component(nrh, "RefreshHandler", ".NET worker", "single source refresh")
+  Component(nad, "IEventAdapter", ".NET", "source-specific parsing")
+  Component(nft, "Facts", ".NET", "listing normalization")
+  Component(njob, "Program", ".NET worker", "scheduled entry point")
+}
+Person(person, "Calendar maintainer")
+Rel(person, nrh, "Process changed body")
+Rel(person, njob, "Run Toronto source")
+Rel(nrh, nad, "Select adapter by format")
+Rel(nad, nft, "Parse local times and\nvenue")
+Rel(njob, nrh, "Refresh")
+@enduml

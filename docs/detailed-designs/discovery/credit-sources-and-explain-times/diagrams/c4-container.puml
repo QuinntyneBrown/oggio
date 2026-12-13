@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Credit sources and explain times
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Today, EventCard")
+  Container(cB, "Browser runtime", "Web APIs", "Document")
+  Container(cJ, "Discovery job", ".NET worker", "Program, Registry")
+}
+System_Ext(cX, "Calendar publisher")
+Rel(person, cF, "Open a pick")
+Person(maintainer, "Maintainer")
+Rel(maintainer, cJ, "Request source list")
+Rel(cF, cB, "Open isolated link")
+Rel(cB, cX, "GET licence")
+@enduml

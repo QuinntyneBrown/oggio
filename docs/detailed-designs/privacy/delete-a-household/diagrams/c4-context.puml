@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Delete a household
+Person(person, "Household member")
+System(og, "Oggio", "Deletion removes the browser household,\nincluding answers and weekly plans.")
+Rel(person, og, "Confirm household deletion")
+@enduml

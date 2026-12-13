@@ -177,7 +177,7 @@ def add(sid: str, state: str, desc: str, body: str, notes: str = ""):
 # Copy in quotes in docs/specs/L2.md is used verbatim.
 # --------------------------------------------------------------------------
 YOU = "Maya"
-HOUSEHOLD_LINE = "Maya’s household · Ottawa"
+HOUSEHOLD_LINE = "Maya’s household&nbsp;· Ottawa"
 INTERESTS = ["Animals", "Nature walks", "Painting", "Dancing", "Live music", "Swimming", "Dinosaurs", "Lego",
              "Football", "Cooking", "Cycling", "Theatre", "Science", "Books", "Markets"]
 LUCA = ["Live music", "Cooking", "Cycling"]
@@ -745,7 +745,7 @@ screen("setup-plans", "page", "Setup · Weekly plans", ["default", "empty", "loa
 
 def plan_row(p: dict, edit_href: str = "", disabled=False) -> str:
     go = f' data-mock-href="{edit_href}"' if edit_href and not disabled else ""
-    place = f'<span class="truncate" title="{esc(p["place"])}">{icon("map-pin")}{p["place"]}</span>' if p["place"] else ""
+    place = f'<span>{icon("map-pin")}{p["place"]}</span>' if p["place"] else ""
     return f'''<li class="plan-row">
           <span class="plan-row__when" aria-hidden="true"><span class="plan-row__day">{p["day"]}</span><span class="plan-row__time">{p["from"]}</span></span>
           <div class="plan-row__body">
@@ -896,7 +896,7 @@ add("today", "empty", "Nothing qualifies: the real number checked, an honest qui
         <p>We checked 14 listings within a 25-minute drive. None suited Leo and Ada around Ada’s Ballet. A slow day at home is a fine plan, {YOU}.</p>
         <a class="next-card" href="{P("ahead")}">
           {art("art--thumb art--sm", "leaf")}
-          <span class="next-card__text"><span class="next-card__kicker">Tomorrow looks good</span><span class="next-card__title truncate">{TOMORROW["title"]}</span><span class="next-card__why truncate" title="{esc(TOMORROW["why"])}">{TOMORROW["why"]}</span></span>
+          <span class="next-card__text"><span class="next-card__kicker">Tomorrow looks good</span><span class="next-card__title">{TOMORROW["title"]}</span><span class="next-card__why">{TOMORROW["why"]}</span></span>
           {icon("chevron-right")}
         </a>
       </section>'''))
@@ -1105,7 +1105,7 @@ add("household", "error", "Answers failed to load; deleting still works.", app("
 add("household", "edge", "One person on foot, faith skipped, a very long name: optional rows disappear.", household_page(
     [("You", "Anastasia-Marguerite", "setup-name"), ("Faith", "Not shared", "setup-faith"),
      ("Where you live", "Toronto", "setup-location"), ("Getting about", "No car · up to 20 min", "setup-cars")],
-    household="Anastasia-Marguerite’s household · Toronto"))
+    household="Anastasia-Marguerite’s household&nbsp;· Toronto"))
 
 # ---- Unavailable (L2-077) ----------------------------------------------------------------------
 screen("unavailable", "page", "Unavailable", ["default"], route="/unavailable", reqs="L2-076 L2-077 L2-078 L2-085",
@@ -1181,13 +1181,13 @@ add("plan-editor", "default", "Add a weekly plan: a bottom sheet on phones; What
     "Add a regular plan", plan_form(autofocus=True),
     '<button class="btn btn--primary btn--lg" type="submit" form="plan" disabled>Add plan</button>',
     under=PLANS_DEFAULT, close_href=CLOSE_PLANS, stack=True),
-    note("Defaults: Who goes = Maya (the first name), Every = Sa, 10:00–11:00 (L2-025.1). Add plan enables once What has text.", "top: 1rem; right: 1rem;"))
+    note("Defaults: Who goes = Maya (the first name), Every = Sa, 10:00–11:00 (L2-025.1). Add plan enables once What has text.", "top: 4.5rem; right: 1rem;"))
 add("plan-editor", "edit", "Change Swimming: filled in, Save changes, and Remove this plan.", dialog(
     "Change plan", plan_form("Swimming", "Leo", "Tuesday", "16:00", "17:00", "Plant Recreation Centre"),
     f'<button class="btn btn--primary btn--lg" type="submit" form="plan" data-mock-href="{N("plan-toast", "info")}">Save changes</button>'
     f'<button class="btn btn--ghost btn--lg" type="button" style="color: var(--color-danger-fg);" data-mock-href="{D("remove-plan")}">{icon("trash")}Remove this plan</button>',
     under=PLANS_DEFAULT, close_href=CLOSE_PLANS, stack=True),
-    note("During setup, Remove this plan removes it straight away, without the confirm (L2-028.4).", "top: 1rem; right: 1rem;"))
+    note("During setup, Remove this plan removes it straight away, without the confirm (L2-028.4).", "top: 4.5rem; right: 1rem;"))
 add("plan-editor", "busy", "Adding: one request only; the form is read-only.", dialog(
     "Add a regular plan", plan_form("Ballet", "Ada", "Saturday", "09:00", "10:00", "Studio Mouvement, New Edinburgh", disabled=True),
     '<button class="btn btn--primary btn--lg" type="submit" form="plan" aria-busy="true" disabled>Adding plan…</button>',
@@ -1238,7 +1238,7 @@ add("delete-household", "busy", "Deleting…: both buttons disabled; Escape and 
     "Delete your household?", "",
     f'<button class="btn" type="button" disabled>Cancel</button><button class="btn btn--danger" type="button" disabled data-mock-href="{P("welcome", "deleted")}">Deleting…</button>',
     under=HH_DEFAULT, close_href=CLOSE_HH, desc=DEL_DESC, sm=True, alert=True, busy=True),
-    note("On success the cookie and drafts are cleared and Welcome shows the deleted state (pages/welcome/deleted).", "top: 1rem; right: 1rem;"))
+    note("On success the cookie and drafts are cleared and Welcome shows the deleted state (pages/welcome/deleted).", "top: 4.5rem; right: 1rem;"))
 add("delete-household", "failed", "Deleting failed: the household remains; try again.", dialog(
     "Delete your household?", "",
     f'<button class="btn" type="button" data-mock-href="{CLOSE_HH}">Cancel</button><button class="btn btn--danger" type="button" autofocus>Delete everything</button>',

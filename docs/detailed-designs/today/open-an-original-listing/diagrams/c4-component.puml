@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Open an original listing
+Container_Boundary(cF, "Oggio web app") {
+  Component(nec, "EventCard", "Angular", "outing details")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nbr, "Document", "Web APIs", "browser document")
+}
+System_Ext(npub, "Calendar publisher")
+Rel(nec, nbr, "Open isolated browsing\ncontext")
+Rel(nbr, npub, "GET validated public URL")
+@enduml

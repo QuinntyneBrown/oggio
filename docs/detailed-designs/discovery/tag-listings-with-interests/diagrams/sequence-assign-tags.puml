@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Assign tags
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Calendar maintainer" as n0
+box "Backend — Oggio.Discovery" #D1FADF
+  participant "RefreshHandler" as nrh
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Verification" as nvr
+  participant "Catalog" as ncat
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "FeedStore" as nfs
+end box
+n0 -> nrh : Check listings
+nrh -> nvr : L2-060 Tag current titles
+nvr -> ncat : Read labels and keywords
+ncat --> nvr : Keyword lists
+nvr -> nvr : Compare case-insensitively
+nvr --> nrh : Tagged facts
+nrh -> nfs : Replace snapshot
+nfs --> nrh : Stored
+nrh --> n0 : Count
+@enduml

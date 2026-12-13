@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Measure API response times
+Person(person, "Test engineer")
+System_Boundary(og, "Oggio") {
+  Container(cC, "CI runner", "GitHub Actions", "ApiBenchmark")
+  Container(cA, "Oggio API", "ASP.NET Core", "FamilyDb, Program")
+}
+Rel(person, cC, "Start benchmark")
+Rel(cC, cA, "Seed isolated dataset")
+@enduml

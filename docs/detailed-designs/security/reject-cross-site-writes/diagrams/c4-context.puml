@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Reject cross-site writes
+Person(person, "Household member")
+System(og, "Oggio", "A cross-site write attempts to change\nbrowser-bound household state from another\norigin.")
+Rel(person, og, "Submit household changes")
+@enduml

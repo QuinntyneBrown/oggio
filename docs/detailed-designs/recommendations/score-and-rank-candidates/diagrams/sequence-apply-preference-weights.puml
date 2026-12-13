@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Apply preference weights
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Schedule" as nsc
+  participant "Ranking" as nrk
+  participant "Household" as nhh
+  participant "Catalog" as ncat
+end box
+n0 -> nsc : Request picks
+nsc -> nrk : L2-045 Score eligible listings
+nrk -> nhh : Read preferences
+nhh --> nrk : Interest pairs and optional faith
+opt specific faith
+nrk -> ncat : L2-046 Look up keywords and window
+ncat --> nrk : Local rules
+nrk -> nrk : Apply boost and overlap penalty
+end
+nrk -> nrk : L2-047 Filter below 35 and order ties
+nrk --> nsc : First two
+nsc --> n0 : Ranked results
+@enduml

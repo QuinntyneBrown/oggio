@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Handle quiet days and retries
+Container_Boundary(cF, "Oggio web app") {
+  Component(ntd, "Today", "Angular", "daily selection")
+  Component(noc, "OutingsClient", "Angular", "reactive outing queries")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(ntoday, "GetTodayHandler", ".NET", "one local day")
+  Component(nsc, "Schedule", ".NET", "local date range")
+}
+Rel(ntd, noc, "Load day")
+Rel(noc, napi, "GET /api/today")
+Rel(napi, ntoday, "Dispatch")
+Rel(ntoday, nsc, "Count reachable listings")
+@enduml

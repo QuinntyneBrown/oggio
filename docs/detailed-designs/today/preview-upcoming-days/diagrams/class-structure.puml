@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Preview upcoming days
+class "Today" as ntd {
+  +day: HttpResourceRef<Day>
+  +rephrase(item: Pick): Promise<void>
+}
+class "OutingsClient" as noc {
+  +today(): HttpResourceRef<Day>
+  +forecast(count: Function): HttpResourceRef<Day[]>
+}
+class "Program" as napi {
+  +app: WebApplication
+}
+class "GetForecastHandler" as nforecast {
+  +Handle(request: GetForecast, token: CancellationToken): ValueTask<OutingDay[]>
+}
+class "ConfidenceMeter" as ncm <<proposed>> {
+  +label: string
+  +bars(): number
+}
+class "Router" as nr {
+  +url: string
+  +navigate(commands: any[]): Promise<boolean>
+}
+ntd ..> noc : Request week
+noc ..> napi : GET forecast days=7
+napi ..> nforecast : Build local week
+ntd --> ncm : Label next four days
+ntd ..> nr : Open Ahead
+@enduml

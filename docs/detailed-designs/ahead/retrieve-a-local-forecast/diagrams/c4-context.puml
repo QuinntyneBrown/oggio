@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Retrieve a local forecast
+Person(person, "Household member")
+System(og, "Oggio", "A forecast is an ordered set of local\ncalendar days starting today.")
+Rel(person, og, "Request local dates")
+@enduml

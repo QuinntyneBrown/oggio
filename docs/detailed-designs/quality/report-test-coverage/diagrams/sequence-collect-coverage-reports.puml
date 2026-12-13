@@ -1,0 +1,30 @@
+@startuml
+title UML sequence behaviour — Collect coverage reports
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Test engineer" as n0
+box "Backend — Oggio build and verification" #ECFDF3
+  participant "ci" as nrun
+  participant "TestRunner" as ntest
+  participant "CoverageReport" as ncov
+end box
+n0 -> nrun : Start coverage
+nrun -> ntest : L2-108 Execute instrumented suites
+ntest -> ncov : Write Cobertura and LCOV
+ncov --> ntest : Report paths
+ntest --> nrun : Exit status
+nrun --> n0 : Available reports
+@enduml

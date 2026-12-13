@@ -20,14 +20,14 @@ const next: Step = {
   question: 'Where?',
   values: null,
 };
-async function start(step: Step) {
+async function start(step: Step, previous = first) {
   const save = vi.fn().mockResolvedValue({ next: 'name', steps: [first] });
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: 'setup/:key', component: Wizard }]),
       {
         provide: FAMILY,
-        useValue: { save, state: () => ({ next: step.key, steps: [first, step] }) },
+        useValue: { save, state: () => ({ next: step.key, steps: [previous, step] }) },
       },
     ],
   });
@@ -37,6 +37,20 @@ async function start(step: Step) {
 afterEach(() => {
   sessionStorage.clear();
   vi.unstubAllGlobals();
+});
+it('restores and adjusts a walking limit in minutes', async () => {
+  const { host, harness, save } = await start(
+    { ...next, key: 'travel', kind: 'travel', question: "Furthest you'll travel", values: ['20'] },
+    { ...first, key: 'cars', kind: 'choice', values: ['None'] },
+  );
+  const slider = host.querySelector('input')!;
+  expect(slider.value).toBe('20');
+  slider.value = '15';
+  slider.dispatchEvent(new Event('input'));
+  harness.detectChanges();
+  expect(host.textContent).toContain('walk to within 15 minutes');
+  host.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+  expect(save).toHaveBeenCalledWith('travel', ['15']);
 });
 it('sends only rounded device coordinates and a zone', async () => {
   const locate = vi.fn();

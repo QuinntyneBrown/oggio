@@ -17,15 +17,36 @@ public class SetupTests
         return family;
     }
     [Fact]
-    public void SkipsAbsentPeopleAndDrivingAndCoarsensLocation()
+    public void AsksWalkersForTravelTimeAndCoarsensLocation()
     {
         var family = Answer("Ada", "On my own", "No", "", "Toronto", "None");
         var path = Onboarding.View(family, Data);
-        Assert.DoesNotContain(path.Steps, s => s.Key == "drive");
+        Assert.Equal("travel", path.Next);
+        Assert.Equal("Furthest you'll travel", path.Steps.Last().Question);
+        Assert.Null(path.Steps.Last().Values);
+        var saved = Onboarding.Save(family, "travel", ["5"], Data);
+        Assert.Equal(5, saved.TravelLimit());
+        Assert.Equal("commitments", Onboarding.View(saved, Data).Next);
         Assert.Equal("America/Toronto", family.Home?.Zone);
         Assert.Equal("43.65", family.Answers["location"][0]);
         Assert.Empty(family.Answers["faith"]);
         Assert.Equal("location", Onboarding.View(Answer("A", "On my own", "No", "Other"), Data).Next);
+    }
+    [Fact]
+    public void KeepsLegacyDriveLimitUntilTheSliderIsSaved()
+    {
+        var old = Answer("Ada", "On my own", "No", "", "Toronto", "One") with { ResumeKey = null };
+        old.Answers["drive"] = ["90+ minutes"];
+        old.Answers["commitments"] = [];
+        var journey = Onboarding.View(old, Data);
+        Assert.Null(journey.Next);
+        Assert.Equal("60", Assert.Single(journey.Steps.Single(s => s.Key == "travel").Values!));
+        Assert.Equal(120, old.TravelLimit());
+
+        var changed = Onboarding.Save(old, "travel", ["35"], Data);
+        Assert.Equal(35, changed.TravelLimit());
+        Assert.DoesNotContain("drive", changed.Answers.Keys);
+        Assert.Equal("commitments", Onboarding.View(changed, Data).Next);
     }
     [Fact]
     public void CollectsPartnerAndRepeatedChildrenAndForgetsRemovedPeople()

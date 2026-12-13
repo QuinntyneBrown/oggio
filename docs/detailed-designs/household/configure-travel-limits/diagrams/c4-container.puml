@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Configure travel limits
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Wizard, FamilyClient")
+  Container(cB, "Browser runtime", "Web APIs", "sessionStorage")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints,\nSaveStepHandler, Onboarding,\nHouseholds, Program, Schedule,\nStraightLine, Ranking, Household")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
+}
+Rel(person, cF, "L2-022 Select car count")
+Rel(person, cA, "Request outings")
+Rel(cF, cB, "Save draft.travel")
+Rel(cF, cA, "PUT /api/steps/travel")
+Rel(cA, cS, "Access household JSON")
+@enduml

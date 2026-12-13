@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Explain forecast confidence
+Person(person, "Household member")
+System(og, "Oggio", "Confidence expresses how recently an\norganizer’s listing received confirmation.")
+Rel(person, og, "Inspect confidence levels")
+@enduml

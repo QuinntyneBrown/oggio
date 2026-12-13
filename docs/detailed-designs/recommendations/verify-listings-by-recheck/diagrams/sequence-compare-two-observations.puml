@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Compare two observations
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Operator" as n0
+box "Backend — Oggio.Discovery" #D1FADF
+  participant "Program" as njob
+  participant "RefreshHandler" as nrh
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "FeedStore" as nfs
+  participant "PoliteFetcher" as npfetch
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Verification" as nvr
+end box
+n0 -> njob : Run refresh
+njob -> nrh : Refresh due source
+nrh -> nfs : Find prior snapshot
+nfs --> nrh : Previous evidence
+nrh -> npfetch : Conditional read
+npfetch --> nrh : New body or 304
+nrh -> nvr : L2-051 Compare facts and end
+alt unchanged
+nvr --> nrh : Verified now
+else first or changed
+nvr --> nrh : Unverified
+end
+nrh -> nfs : Store snapshot
+nfs --> nrh : Saved
+nrh --> njob : Count
+njob --> n0 : Outcome
+@enduml

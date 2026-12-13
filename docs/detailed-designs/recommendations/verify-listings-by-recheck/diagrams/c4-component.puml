@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Verify listings by recheck
+Container_Boundary(cJ, "Discovery job") {
+  Component(njob, "Program", ".NET worker", "scheduled entry point")
+  Component(nrh, "RefreshHandler", ".NET worker", "single source refresh")
+  Component(nfs, "FeedStore", ".NET", "feed snapshot persistence")
+  Component(npfetch, "PoliteFetcher", ".NET", "host access rules")
+  Component(nvr, "Verification", ".NET", "listing evidence")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfeed, "Feeds", "SQL Server or SQLite", "public listing snapshots")
+}
+Rel(njob, nrh, "Refresh due source")
+Rel(nrh, nfs, "Find prior snapshot")
+Rel(nrh, npfetch, "Conditional read")
+Rel(nrh, nvr, "Compare facts and end")
+Rel(nfs, nfeed, "Access public snapshots")
+@enduml

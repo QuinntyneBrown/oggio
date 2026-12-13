@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Tag listings with interests
+Person(person, "Calendar maintainer")
+System_Boundary(og, "Oggio") {
+  Container(cJ, "Discovery job", ".NET worker", "RefreshHandler, Verification,\nFeedStore")
+  Container(cA, "Oggio API", "ASP.NET Core", "Catalog")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Feeds")
+}
+Rel(person, cJ, "Check listings")
+Rel(cJ, cA, "Read labels and keywords")
+Rel(cJ, cS, "Access public snapshots")
+@enduml

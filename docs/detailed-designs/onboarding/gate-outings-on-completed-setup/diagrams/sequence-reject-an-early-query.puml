@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Reject an early query
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Schedule" as nsc
+  participant "Household" as nhh
+end box
+n0 -> napi : GET today or forecast
+napi -> nsc : Build via query handler
+nsc -> nhh : L2-011 Check ReadyHome
+alt incomplete
+nhh --> nsc : ArgumentException
+nsc --> napi : Finish setup first
+napi --> n0 : 400
+else complete
+nhh --> nsc : Place
+nsc --> napi : Ranked days
+napi --> n0 : 200
+end
+@enduml

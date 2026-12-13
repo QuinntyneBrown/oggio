@@ -1,0 +1,32 @@
+@startuml
+title UML sequence behaviour — Provision the host
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Operator" as n0
+box "Backend — Oggio build and verification" #ECFDF3
+  participant "DockerBuild" as nimg
+end box
+box "Backend — Azure platform" #FFF4E5
+  participant "ContainerApps" as nazure
+  participant "AzureSQL" as nsql
+end box
+n0 -> nimg : Build production image
+nimg --> n0 : Non-root image
+n0 -> nazure : Deploy image and resources
+nazure -> nsql : L2-105 Configure free limit and AutoPause
+nsql --> nazure : Database settings
+nazure --> n0 : HTTPS origin
+@enduml

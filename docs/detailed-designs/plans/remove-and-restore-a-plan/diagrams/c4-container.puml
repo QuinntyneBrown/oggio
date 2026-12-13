@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Remove and restore a plan
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Plans, DialogFrame, PlansClient,\nNotices")
+  Container(cA, "Oggio API", "ASP.NET Core", "PlanEndpoints, DeletePlanHandler,\nHouseholds")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
+}
+Rel(person, cF, "Remove selected plan")
+Rel(cF, cA, "DELETE commitment")
+Rel(cA, cS, "Access household JSON")
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Save and restore answers
+Person(person, "Visitor")
+System(og, "Oggio", "A draft is an unsent answer in the current\ntab.")
+Rel(person, og, "Save an answer")
+@enduml

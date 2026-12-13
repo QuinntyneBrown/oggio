@@ -1,0 +1,58 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — View and edit a household
+class "HouseholdPage" as nhp <<proposed>> {
+  +rows: HouseholdRow[]
+  +edit(key: string): void
+}
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "Wizard" as nz {
+  +busy: Signal<boolean>
+  +select(value: string): void
+  +save(): Promise<void>
+  +back(): void
+  +locate(): void
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+class "SaveStepHandler" as nsh {
+  +Handle(request: SaveStep, token: CancellationToken): ValueTask<Journey>
+}
+class "Onboarding" as non {
+  +View(family: Household, data: Catalog): Journey
+  +Save(family: Household, key: string, values: string[], data: Catalog): Household
+}
+class Journey {
+  +Next: string?
+  +Steps: List<Step>
+}
+class Step {
+  +Key: string
+  +Kind: string
+  +Values: string[]?
+}
+non ..> Journey : View
+Journey "1" *-- "1..*" Step
+nhp ..> nf : Read journey
+nhp ..> nz : Open step in edit mode
+nz ..> nf : Save with return context
+nf ..> nhe : PUT step
+nhe ..> nsh : Dispatch
+nsh ..> non : Prune and find missing\nanswers
+nz ..> nhp : Refresh rows
+@enduml

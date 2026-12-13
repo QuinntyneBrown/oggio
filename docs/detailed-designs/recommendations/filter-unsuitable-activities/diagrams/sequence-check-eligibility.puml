@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — Check eligibility
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Schedule" as nsc
+  participant "Ranking" as nrk
+  participant "Household" as nhh
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "StraightLine" as ntr
+end box
+n0 -> nsc : Request a local day
+nsc -> ntr : Estimate journey
+ntr --> nsc : Minutes
+nsc -> nrk : L2-044 Evaluate candidates
+nrk -> nhh : Read ages and limit
+nhh --> nrk : Household constraints
+loop each candidate
+alt outside constraints or stale today
+nrk -> nrk : Exclude
+else reachable
+nrk -> nrk : Check timetable before scoring
+end
+end
+nrk --> nsc : Eligible selections
+nsc --> n0 : Local picks
+@enduml

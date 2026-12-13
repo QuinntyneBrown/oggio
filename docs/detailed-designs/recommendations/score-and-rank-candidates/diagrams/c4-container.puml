@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Score and rank candidates
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cA, "Oggio API", "ASP.NET Core", "Schedule, Ranking, Household,\nCatalog")
+}
+Rel(person, cA, "Request picks")
+@enduml

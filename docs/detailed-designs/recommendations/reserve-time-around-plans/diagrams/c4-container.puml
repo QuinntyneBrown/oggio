@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Reserve time around plans
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cA, "Oggio API", "ASP.NET Core", "Schedule, Place, StraightLine,\nRanking, Commitment")
+}
+Rel(person, cA, "Build schedule")
+@enduml

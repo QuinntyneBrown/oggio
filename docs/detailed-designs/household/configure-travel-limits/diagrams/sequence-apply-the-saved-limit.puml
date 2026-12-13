@@ -1,0 +1,40 @@
+@startuml
+title UML sequence behaviour — Apply the saved limit
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Schedule" as nsc
+  participant "Ranking" as nrk
+  participant "Household" as nhh
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "StraightLine" as ntr
+end box
+n0 -> napi : Request outings
+napi -> nsc : Build schedule via handler
+nsc -> ntr : L2-024 Compute mode-specific minutes
+ntr --> nsc : Rounded minutes
+nsc -> nrk : Evaluate candidates
+nrk -> nhh : Read TravelLimit
+nhh --> nrk : Minutes
+nrk --> nsc : Reachable picks
+nsc --> napi : Days
+napi --> n0 : Results
+@enduml

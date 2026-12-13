@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Restart setup
+Person(person, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Welcome, FamilyClient,\nHouseholdPage")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints")
+  Container(cB, "Browser runtime", "Web APIs", "sessionStorage")
+}
+Rel(person, cF, "Start over")
+Rel(cF, cA, "DELETE /api/household")
+Rel(cF, cB, "Remove draft keys")
+@enduml

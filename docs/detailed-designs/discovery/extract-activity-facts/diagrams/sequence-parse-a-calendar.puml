@@ -1,0 +1,34 @@
+@startuml
+title UML sequence behaviour — Parse a calendar
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Calendar maintainer" as n0
+box "Backend — Oggio.Discovery" #D1FADF
+  participant "RefreshHandler" as nrh
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "IEventAdapter" as nad
+  participant "Facts" as nft
+end box
+n0 -> nrh : Process changed body
+nrh -> nad : L2-056 Select adapter by format
+loop event records
+nad -> nft : Parse local times and venue
+nft --> nad : Listing or null
+end
+nad --> nrh : Candidate facts
+nrh --> n0 : Accepted records
+@enduml

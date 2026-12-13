@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Run continuous integration
+class "ci.yml" as nci <<configuration>> {
+  +event: string
+  +jobs: Job[]
+}
+class "ci" as nrun <<configuration>> {
+  +target: string
+  +exitCode: int
+}
+class "AngularBuilder" as nng {
+  +budgets: Budget[]
+  +build(): BuildResult
+}
+class "TestRunner" as ntest {
+  +suite: string
+  +run(): TestResult
+}
+class "Playwright" as npw {
+  +page: Page
+  +goto(url: string): Promise<Response>
+}
+class "AxeBuilder" as naxe {
+  +analyze(): Promise<AxeResults>
+}
+nci ..> nrun : Start affected checks
+nrun ..> nng : Compile SPA
+nci ..> ntest : Run backend and frontend\nsuites
+nci ..> npw : Run Chromium against\nartifact
+npw ..> naxe : Analyze screens
+@enduml

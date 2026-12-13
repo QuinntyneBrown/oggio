@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Gate outings on completed setup
+class "resume" as ng {
+  +route: ActivatedRouteSnapshot
+  +resume(): Promise<boolean or UrlTree>
+}
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "Router" as nr {
+  +url: string
+  +navigate(commands: any[]): Promise<boolean>
+}
+class "Program" as napi {
+  +app: WebApplication
+}
+class "Schedule" as nsc {
+  +Build(family: Household, events: Listing[], travel: ITravel, now: DateTimeOffset, days: int): OutingDay[]
+}
+class "Household" as nhh {
+  +Answers: Dictionary<string, string[]>
+  +ResumeKey: string?
+  +Plans: Commitment[]
+  +ReadyHome(): Place
+  +TravelLimit(): int
+}
+ng ..> nf : Read journey
+ng ..> nr : Redirect to setup key
+napi ..> nsc : Build via query handler
+nsc --> nhh : Check ReadyHome
+@enduml

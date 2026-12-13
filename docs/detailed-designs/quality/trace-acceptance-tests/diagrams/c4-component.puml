@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Trace acceptance tests
+Container_Boundary(cC, "CI runner") {
+  Component(nci, "ci.yml", "GitHub Actions", "check orchestration")
+  Component(ntrace, "TraceCheck", "GitHub Actions", "acceptance coverage")
+}
+Rel(nci, ntrace, "Read requirement statuses\nand test headers")
+@enduml

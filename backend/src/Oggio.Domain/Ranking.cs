@@ -9,14 +9,7 @@ public static class Ranking
         DateTime Local(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone).DateTime;
         var today = DateOnly.FromDateTime(Local(now));
         var walk = family.Answer("cars") == "None";
-        var limit = walk ? 20 : family.Answer("drive") switch
-        {
-            "15 minutes" => 15,
-            "30 minutes" => 30,
-            "60 minutes" => 60,
-            "90+ minutes" => 120,
-            _ => 0
-        };
+        var limit = family.TravelLimit();
         var ages = family.Answers.Where(x => x.Key.StartsWith("child", StringComparison.Ordinal) && x.Key.EndsWith("-age", StringComparison.Ordinal))
             .Select(x => int.Parse(x.Value[0], CultureInfo.InvariantCulture)).ToArray();
         var scored = new List<(double Score, DateTimeOffset Start, Pick Pick)>();

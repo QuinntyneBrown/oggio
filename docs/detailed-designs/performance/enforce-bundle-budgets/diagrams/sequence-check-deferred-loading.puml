@@ -1,0 +1,32 @@
+@startuml
+title UML sequence behaviour — Check deferred loading
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Build maintainer" as n0
+box "Backend — Oggio build and verification" #ECFDF3
+  participant "Playwright" as npw
+end box
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Router" as nr
+  participant "REASONS" as nre
+end box
+n0 -> npw : Navigate in a clean context
+npw -> nr : L2-098 Activate a lazy destination
+nr --> npw : Feature chunk
+npw -> nre : Invoke available reasoner
+nre --> npw : Local implementation chunk
+npw --> n0 : Resource timings
+@enduml

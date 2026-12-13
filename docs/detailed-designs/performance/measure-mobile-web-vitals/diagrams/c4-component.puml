@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Measure mobile web vitals
+Container_Boundary(cC, "CI runner") {
+  Component(nlh, "Lighthouse", "GitHub Actions", "mobile lab checks")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nbr, "Document", "Web APIs", "browser document")
+}
+Rel(nlh, nbr, "Load production route")
+@enduml

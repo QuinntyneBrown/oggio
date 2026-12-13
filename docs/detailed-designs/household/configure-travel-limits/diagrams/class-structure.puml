@@ -1,0 +1,105 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Configure travel limits
+class "Wizard" as nz {
+  +busy: Signal<boolean>
+  +select(value: string): void
+  +save(): Promise<void>
+  +back(): void
+  +locate(): void
+}
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "sessionStorage" as nss {
+  +length: number
+  +getItem(key: string): string?
+  +removeItem(key: string): void
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+class "SaveStepHandler" as nsh {
+  +Handle(request: SaveStep, token: CancellationToken): ValueTask<Journey>
+}
+class "Onboarding" as non {
+  +View(family: Household, data: Catalog): Journey
+  +Save(family: Household, key: string, values: string[], data: Catalog): Household
+}
+class "Households" as ndb {
+  +Find(id: string, token: CancellationToken): Task<Household?>
+  +Save(id: string, household: Household, token: CancellationToken): Task
+  +Delete(id: string, token: CancellationToken): Task
+}
+class "Program" as napi {
+  +app: WebApplication
+}
+class "Schedule" as nsc {
+  +Build(family: Household, events: Listing[], travel: ITravel, now: DateTimeOffset, days: int): OutingDay[]
+}
+class "StraightLine" as ntr {
+  +Minutes(origin: Place, listing: Listing, walk: bool): int
+}
+class "Ranking" as nrk {
+  +ForDay(family: Household, date: DateOnly, now: DateTimeOffset, events: IEnumerable<Candidate>): Pick[]
+  +Conflicts(plans: Commitment[], leave: DateTime, back: DateTime): bool
+}
+class "Household" as nhh {
+  +Answers: Dictionary<string, string[]>
+  +ResumeKey: string?
+  +Plans: Commitment[]
+  +ReadyHome(): Place
+  +TravelLimit(): int
+}
+class "FamilyRow" as nfam {
+  +Id: string
+  +Data: string
+  +Version: Guid
+}
+class Journey {
+  +Next: string?
+  +Steps: List<Step>
+}
+class Step {
+  +Key: string
+  +Kind: string
+  +Values: string[]?
+}
+non ..> Journey : View
+Journey "1" *-- "1..*" Step
+class Pick {
+  +Title: string
+  +Minutes: int
+  +Travel: string
+  +Reason: string
+  +Confidence: string
+}
+nrk ..> Pick : projects
+interface IHouseholds
+ndb ..|> IHouseholds
+interface ITravel
+ntr ..|> ITravel
+nz ..> nf : Save cars
+nz ..> nss : Save draft.travel
+nf ..> nhe : PUT /api/steps/travel
+nhe ..> nsh : Dispatch
+nsh ..> non : Validate 5 to 60 in\nfives
+nsh ..> IHouseholds : Save travel answer
+napi ..> nsc : Build schedule via\nhandler
+nsc ..> ITravel : Compute mode-specific\nminutes
+nsc ..> nrk : Evaluate candidates
+nrk --> nhh : Read TravelLimit
+ndb --> nfam : Access household JSON
+@enduml

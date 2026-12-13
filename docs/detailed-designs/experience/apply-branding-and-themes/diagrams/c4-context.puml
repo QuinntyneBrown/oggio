@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Apply branding and themes
+Person(person, "Visitor")
+System(og, "Oggio", "Oggio’s theme assigns shared colours, type\nand motion to controls and surfaces.")
+Rel(person, og, "View the preferred theme")
+@enduml

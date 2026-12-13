@@ -1,0 +1,55 @@
+@startuml
+title UML sequence behaviour — Resolve typed input
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Wizard" as nz
+  participant "FamilyClient" as nf
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "HouseholdEndpoints" as nhe
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "SaveStepHandler" as nsh
+  participant "Onboarding" as non
+  participant "Place" as nplace
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "Households" as ndb
+end box
+n0 -> nz : Enter city or prefix
+nz -> nf : Save location
+nf -> nhe : PUT location
+nhe -> nsh : Dispatch
+nsh -> non : Save step
+non -> nplace : L2-019 Resolve longest match
+alt supported
+nplace --> non : L2-021 Coarse point and zone
+non --> nsh : Household
+nsh -> ndb : Save rounded coordinates
+ndb --> nsh : Committed
+nsh --> nhe : Journey
+nhe --> nf : 200
+else unsupported
+nplace --> non : Invalid location
+non --> nsh : Rejected
+nsh --> nhe : Error
+nhe --> nf : 400
+end
+nf --> nz : Result
+nz --> n0 : Saved area or correction
+@enduml

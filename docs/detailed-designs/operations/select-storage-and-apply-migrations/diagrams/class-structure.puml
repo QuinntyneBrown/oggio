@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Select storage and apply migrations
+class "Program" as napi {
+  +app: WebApplication
+}
+class "DataServices" as nds {
+  +AddOggioData(services: IServiceCollection, sql: string?, file: string?, samples: bool): void
+}
+class "FamilyDb" as nef {
+  +Families: DbSet<FamilyRow>
+  +Feeds: DbSet<FeedRow>
+  +SaveChangesAsync(token: CancellationToken): Task<int>
+}
+class "AzureSQL" as nsql <<configuration>> {
+  +useFreeLimit: bool
+  +freeLimitExhaustionBehavior: string
+}
+napi ..> nds : Select provider and file
+napi ..> nef : Migrate schema
+@enduml

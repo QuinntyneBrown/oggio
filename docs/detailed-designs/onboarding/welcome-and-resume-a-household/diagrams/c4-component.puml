@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Welcome and resume a household
+Container_Boundary(cF, "Oggio web app") {
+  Component(nw, "Welcome", "Angular", "visitor entry point")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(ngh, "GetHouseholdHandler", ".NET", "saved journey")
+  Component(noh, "OpenHouseholdHandler", ".NET", "session creation")
+}
+Rel(nw, nf, "Read current journey")
+Rel(nf, nhe, "GET /api/household")
+Rel(nhe, ngh, "Load saved answers")
+Rel(nhe, noh, "Open or create")
+@enduml

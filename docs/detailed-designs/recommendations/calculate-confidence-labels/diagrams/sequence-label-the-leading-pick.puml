@@ -1,0 +1,33 @@
+@startuml
+title UML sequence behaviour — Label the leading pick
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Schedule" as nsc
+  participant "Ranking" as nrk
+  participant "Confidence" as ncf
+  participant "OutingDay" as nod
+end box
+n0 -> nsc : Request forecast
+nsc -> nrk : Rank candidates
+nrk -> ncf : L2-050 Evaluate offset age and host count
+ncf --> nrk : Confidence label
+nrk --> nsc : Ordered picks
+nsc -> nod : L2-053 Construct day
+nod --> nsc : Leading label or No picks
+nsc --> n0 : Labelled forecast
+@enduml

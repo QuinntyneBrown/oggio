@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Restrict database permissions
+Person(person, "Operator")
+System(og, "Oggio", "The API and scheduled job use different\nmanaged identities.")
+Rel(person, og, "Grant table access")
+@enduml

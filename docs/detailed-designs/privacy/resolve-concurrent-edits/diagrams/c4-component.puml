@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Resolve concurrent edits
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+  Component(nef, "FamilyDb", ".NET", "relational model")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Rel(napi, ndb, "Save through scoped\nhandlers")
+Rel(ndb, nef, "Update with original\nversion")
+Rel(nef, nfam, "Match version and write\nnew GUID")
+@enduml

@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Export service telemetry
+Person(person, "Operator")
+System(og, "Oggio", "Service telemetry provides server-side\ntraces, metrics and logs for operating\nOggio.")
+Rel(person, og, "Configure monitoring")
+System_Ext(extY, "Azure Monitor")
+Rel(og, extY, "Export server signals")
+@enduml

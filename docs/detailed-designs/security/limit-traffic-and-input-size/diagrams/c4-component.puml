@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Limit traffic and input size
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(nlim, "RequestLimits", "ASP.NET Core", "quota and request size checks")
+  Component(npipe, "RequestPipeline", ".NET", "mediator validation and logging")
+  Component(nst, "SaveStep", ".NET", "answer validation")
+}
+Rel(napi, nlim, "Acquire creation or\nhousehold allowance")
+Rel(napi, npipe, "Dispatch bound command")
+Rel(npipe, nst, "Check count and length")
+@enduml

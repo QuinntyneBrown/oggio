@@ -1,0 +1,34 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Handle quiet days and retries
+class "Today" as ntd {
+  +day: HttpResourceRef<Day>
+  +rephrase(item: Pick): Promise<void>
+}
+class "OutingsClient" as noc {
+  +today(): HttpResourceRef<Day>
+  +forecast(count: Function): HttpResourceRef<Day[]>
+}
+class "Program" as napi {
+  +app: WebApplication
+}
+class "GetTodayHandler" as ntoday {
+  +Handle(request: GetToday, token: CancellationToken): ValueTask<OutingDay>
+}
+class "Schedule" as nsc {
+  +Build(family: Household, events: Listing[], travel: ITravel, now: DateTimeOffset, days: int): OutingDay[]
+}
+ntd ..> noc : Load day
+noc ..> napi : GET /api/today
+napi ..> ntoday : Dispatch
+ntoday ..> nsc : Count reachable listings
+@enduml

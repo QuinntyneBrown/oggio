@@ -1,0 +1,43 @@
+@startuml
+title UML sequence behaviour — Replace an unfinished household
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Welcome" as nw
+  participant "FamilyClient" as nf
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "HouseholdEndpoints" as nhe
+end box
+box "Frontend — Browser services" #E0F2FE
+  participant "sessionStorage" as nss
+end box
+n0 -> nw : Start over
+nw -> nf : Erase current household
+nf -> nhe : L2-003 DELETE /api/household
+alt success
+nhe --> nf : 204
+nf -> nss : Remove draft keys
+nf -> nhe : POST /api/household
+nhe --> nf : New journey
+nf --> nw : Empty name
+else delete failed
+nhe --> nf : Failure
+nf --> nw : Keep resume state
+end
+nw --> n0 : Show result
+@enduml

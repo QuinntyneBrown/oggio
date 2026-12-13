@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — List weekly plans
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Plans, PlansClient")
+  Container(cA, "Oggio API", "ASP.NET Core", "PlanEndpoints, GetPlansHandler,\nHouseholds")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
+}
+Rel(person, cF, "Open Plans")
+Rel(cF, cA, "GET /api/commitments")
+Rel(cA, cS, "Access household JSON")
+@enduml

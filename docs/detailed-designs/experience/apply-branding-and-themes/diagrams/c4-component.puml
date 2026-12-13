@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Apply branding and themes
+Container_Boundary(cF, "Oggio web app") {
+  Component(na, "App", "Angular", "shared shell")
+  Component(ntk, "BrandTokens", "Angular", "semantic theme values")
+  Component(nh, "Header", "Angular", "brand identity")
+  Component(ndlg, "DialogFrame", "Angular", "modal focus management")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nmd, "MediaQueryList", "Web APIs", "platform preferences")
+}
+Person(person, "Visitor")
+Rel(person, na, "Open app")
+Rel(person, ndlg, "Open panel")
+Rel(na, ntk, "Load typography and\npalette")
+Rel(ntk, nmd, "Read colour scheme")
+Rel(na, nh, "Render accessible logo")
+Rel(ndlg, ntk, "Request motion values")
+@enduml

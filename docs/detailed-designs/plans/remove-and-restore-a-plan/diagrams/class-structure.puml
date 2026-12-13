@@ -1,0 +1,61 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Remove and restore a plan
+class "Plans" as npl {
+  +items: Signal<Commitment[]>
+  +save(): void
+  +remove(id: string): void
+  +finish(): void
+}
+class "DialogFrame" as ndlg <<proposed>> {
+  +opener: HTMLElement
+  +open(): void
+  +close(): void
+}
+class "PlansClient" as npc {
+  +url: string
+  +list(): Promise<Commitment[]>
+  +save(plan: Commitment): Promise<Commitment>
+  +remove(id: string): Promise<void>
+}
+class "PlanEndpoints" as npe {
+  +MapPlans(app: WebApplication): void
+}
+class "DeletePlanHandler" as ndp {
+  +Handle(request: DeletePlan, token: CancellationToken): ValueTask<Unit>
+}
+class "Households" as ndb {
+  +Find(id: string, token: CancellationToken): Task<Household?>
+  +Save(id: string, household: Household, token: CancellationToken): Task
+  +Delete(id: string, token: CancellationToken): Task
+}
+class "Notices" as nnt <<proposed>> {
+  +pending: Notice[]
+  +publish(item: Notice): void
+  +consume(): Notice[]
+}
+class "FamilyRow" as nfam {
+  +Id: string
+  +Data: string
+  +Version: Guid
+}
+interface IHouseholds
+ndb ..|> IHouseholds
+npl ..> ndlg : Confirm outside setup
+npl ..> npc : Remove by ID
+npc ..> npe : DELETE commitment
+npe ..> ndp : Dispatch
+ndp ..> IHouseholds : Save remaining plans
+npl ..> nnt : Offer Undo
+nnt ..> npl : Restore captured fields
+ndb --> nfam : Access household JSON
+@enduml

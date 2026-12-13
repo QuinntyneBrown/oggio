@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Filter diagnostic attributes
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Operator" as n0
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "RequestPipeline" as npipe
+end box
+box "Backend — Oggio diagnostics" #FFF4E5
+  participant "SafeDiagnostics" as nred
+  participant "OpenTelemetry" as notel
+end box
+n0 -> napi : Exercise request
+napi -> npipe : Handle message
+npipe -> nred : L2-094 Select safe operation fields
+nred -> notel : Emit approved attributes
+notel --> nred : Accepted
+nred --> npipe : Filtered event
+npipe --> napi : Handler result
+napi --> n0 : Outcome
+@enduml

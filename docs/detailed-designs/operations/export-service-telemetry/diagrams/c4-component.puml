@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Export service telemetry
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(notel, "OpenTelemetry", "OpenTelemetry", "server diagnostics")
+}
+System_Ext(nmon, "Azure Monitor")
+Rel(napi, notel, "Register Azure Monitor")
+Rel(notel, nmon, "Export server signals")
+@enduml

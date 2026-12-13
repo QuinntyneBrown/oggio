@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Validate rephrased reasons
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Today, localReasons")
+  Container(cB, "Browser runtime", "Web APIs", "LanguageModel")
+}
+Rel(person, cF, "Request alternative")
+Rel(cF, cB, "Create and prompt under timeout")
+@enduml

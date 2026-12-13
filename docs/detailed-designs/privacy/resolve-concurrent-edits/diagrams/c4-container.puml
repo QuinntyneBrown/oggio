@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Resolve concurrent edits
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, Households, FamilyDb")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
+}
+Rel(person, cA, "Submit overlapping writes")
+Rel(cA, cS, "Match version and write new GUID")
+@enduml

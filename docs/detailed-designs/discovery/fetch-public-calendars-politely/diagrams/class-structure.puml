@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Fetch public calendars politely
+class "RefreshHandler" as nrh {
+  +Handle(request: Refresh, token: CancellationToken): ValueTask<string>
+}
+class "PoliteFetcher" as npfetch {
+  +delays: Dictionary<string, TimeSpan>
+  +Read(source: Source, previous: FeedSnapshot?, token: CancellationToken): Task<Download?>
+}
+class "Publisher" as npub {
+  +url: Uri
+  +etag: string
+  +get(request: HttpRequest): HttpResponse
+}
+nrh ..> npfetch : Read approved URL
+npfetch ..> npub : GET robots.txt
+@enduml

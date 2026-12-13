@@ -1,0 +1,32 @@
+@startuml
+title UML sequence behaviour — Apply quotas
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+  participant "RequestLimits" as nlim
+end box
+n0 -> napi : Request an operation
+napi -> nlim : L2-092 Acquire creation or household allowance
+alt over limit
+nlim --> napi : Retry interval
+napi --> n0 : 429 and Retry-After
+else allowed
+nlim --> napi : Permit
+napi --> n0 : Endpoint response
+end
+@enduml

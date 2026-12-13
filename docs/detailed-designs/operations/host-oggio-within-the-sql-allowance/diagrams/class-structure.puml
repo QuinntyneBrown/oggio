@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Host Oggio within the SQL allowance
+class "DockerBuild" as nimg <<configuration>> {
+  +stage: string
+  +port: int
+}
+class "ContainerApps" as nazure <<configuration>> {
+  +targetPort: int
+  +replicaTimeout: int
+  +cronExpression: string
+}
+class "AzureSQL" as nsql <<configuration>> {
+  +useFreeLimit: bool
+  +freeLimitExhaustionBehavior: string
+}
+class "Program" as napi {
+  +app: WebApplication
+}
+nazure ..> nsql : Configure free limit and\nAutoPause
+nazure ..> napi : Forward to port 8080
+@enduml

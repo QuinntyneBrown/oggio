@@ -1,0 +1,39 @@
+@startuml
+title UML sequence behaviour — Verify a revision
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Build maintainer" as n0
+box "Backend — Oggio build and verification" #ECFDF3
+  participant "ci.yml" as nci
+  participant "ci" as nrun
+  participant "AngularBuilder" as nng
+  participant "TestRunner" as ntest
+  participant "Playwright" as npw
+  participant "AxeBuilder" as naxe
+end box
+n0 -> nci : Push or open pull request
+nci -> nrun : L2-107 Start affected checks
+nrun -> nng : Compile SPA
+nng --> nrun : Browser artifact
+nrun --> nci : Publish artifact
+nci -> ntest : Run backend and frontend suites
+ntest --> nci : Test results
+nci -> npw : Run Chromium against artifact
+npw -> naxe : Analyze screens
+naxe --> npw : Violations
+npw --> nci : Browser status
+nci --> n0 : Combined result
+@enduml

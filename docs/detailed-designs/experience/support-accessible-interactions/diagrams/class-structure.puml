@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Support accessible interactions
+class "DialogFrame" as ndlg <<proposed>> {
+  +opener: HTMLElement
+  +open(): void
+  +close(): void
+}
+class "Document" as nbr {
+  +title: string
+  +activeElement: Element
+  +querySelector(selector: string): Element
+}
+class "Wizard" as nz {
+  +busy: Signal<boolean>
+  +select(value: string): void
+  +save(): Promise<void>
+  +back(): void
+  +locate(): void
+}
+class "Playwright" as npw {
+  +page: Page
+  +goto(url: string): Promise<Response>
+}
+class "AxeBuilder" as naxe {
+  +analyze(): Promise<AxeResults>
+}
+ndlg ..> nbr : Capture opener and enter\nmodal
+nz ..> nbr : Link error and update\nlive region
+npw ..> naxe : Analyze page
+npw ..> nbr : Measure targets and\nstatus text
+@enduml

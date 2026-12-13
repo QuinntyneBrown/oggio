@@ -1,0 +1,34 @@
+@startuml
+title UML sequence behaviour — Merge observations
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Calendar maintainer" as n0
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "FeedStore" as nfs
+end box
+box "Backend — Oggio storage" #FFF4E5
+  database "Feeds" as nfeed
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Verification" as nvr
+end box
+n0 -> nfs : Read snapshots
+nfs -> nfeed : Load stored facts
+nfeed --> nfs : Rows
+nfs -> nvr : L2-057 Group and select latest verification
+nvr --> nfs : Listings with agreement counts
+nfs --> n0 : Deduplicated candidates
+@enduml

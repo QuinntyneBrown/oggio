@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Audit locked dependencies
+Person(person, "Build maintainer")
+System_Boundary(og, "Oggio") {
+  Container(cC, "CI runner", "GitHub Actions", "ci.yml, ci, NuGet, npm")
+}
+Rel(person, cC, "Submit revision")
+@enduml

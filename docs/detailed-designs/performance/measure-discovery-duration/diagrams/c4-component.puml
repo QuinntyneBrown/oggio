@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Measure discovery duration
+Container_Boundary(cC, "CI runner") {
+  Component(ntimer, "DiscoveryBenchmark", "GitHub Actions", "job timing")
+}
+Container_Boundary(cJ, "Discovery job") {
+  Component(njob, "Program", ".NET worker", "scheduled entry point")
+  Component(nrh, "RefreshHandler", ".NET worker", "single source refresh")
+  Component(npfetch, "PoliteFetcher", ".NET", "host access rules")
+}
+Rel(ntimer, njob, "Run current registry")
+Rel(njob, nrh, "Refresh")
+Rel(nrh, npfetch, "Apply host delay and read\nfixture")
+@enduml

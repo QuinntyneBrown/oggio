@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Validate rephrased reasons
+Person(person, "Household member")
+System(og, "Oggio", "The original reason remains available\nthroughout local inference.")
+Rel(person, og, "Request another wording")
+@enduml

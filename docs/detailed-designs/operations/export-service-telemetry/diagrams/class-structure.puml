@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Export service telemetry
+class "Program" as napi {
+  +app: WebApplication
+}
+class "OpenTelemetry" as notel {
+  +resource: Resource
+  +Export(batch: Batch): ExportResult
+}
+class "AzureMonitor" as nmon {
+  +endpoint: Uri
+  +ingest(batch: Batch): void
+}
+napi ..> notel : Register Azure Monitor
+notel ..> nmon : Export server signals
+@enduml

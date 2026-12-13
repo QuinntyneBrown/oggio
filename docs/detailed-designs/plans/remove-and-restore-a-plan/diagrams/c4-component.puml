@@ -1,0 +1,30 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Remove and restore a plan
+Container_Boundary(cF, "Oggio web app") {
+  Component(npl, "Plans", "Angular", "weekly agenda")
+  Component(ndlg, "DialogFrame", "Angular", "modal focus management")
+  Component(npc, "PlansClient", "Angular", "plan transport")
+  Component(nnt, "Notices", "Angular", "transient announcements")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(npe, "PlanEndpoints", "ASP.NET Core", "weekly plan routes")
+  Component(ndp, "DeletePlanHandler", ".NET", "plan removal")
+  Component(ndb, "Households", ".NET", "household JSON persistence")
+}
+Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
+}
+Person(person, "Household member")
+Rel(person, npl, "Remove selected plan")
+Rel(person, nnt, "Undo within 4.5 s")
+Rel(npl, ndlg, "Confirm outside setup")
+Rel(npl, npc, "Remove by ID")
+Rel(npc, npe, "DELETE commitment")
+Rel(npe, ndp, "Dispatch")
+Rel(ndp, ndb, "Save remaining plans")
+Rel(npl, nnt, "Offer Undo")
+Rel(nnt, npl, "Restore captured fields")
+Rel(ndb, nfam, "Access household JSON")
+@enduml

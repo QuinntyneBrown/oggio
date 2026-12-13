@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Run continuous integration
+Person(person, "Build maintainer")
+System(og, "Oggio", "Continuous integration checks a revision\nbefore review.")
+Rel(person, og, "Submit a revision")
+@enduml

@@ -1,0 +1,71 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Save and restore answers
+class "Wizard" as nz {
+  +busy: Signal<boolean>
+  +select(value: string): void
+  +save(): Promise<void>
+  +back(): void
+  +locate(): void
+}
+class "sessionStorage" as nss {
+  +length: number
+  +getItem(key: string): string?
+  +removeItem(key: string): void
+}
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "HouseholdEndpoints" as nhe {
+  +MapHouseholds(app: WebApplication): void
+}
+class "SaveStepHandler" as nsh {
+  +Handle(request: SaveStep, token: CancellationToken): ValueTask<Journey>
+}
+class "Onboarding" as non {
+  +View(family: Household, data: Catalog): Journey
+  +Save(family: Household, key: string, values: string[], data: Catalog): Household
+}
+class "Households" as ndb {
+  +Find(id: string, token: CancellationToken): Task<Household?>
+  +Save(id: string, household: Household, token: CancellationToken): Task
+  +Delete(id: string, token: CancellationToken): Task
+}
+class "FamilyRow" as nfam {
+  +Id: string
+  +Data: string
+  +Version: Guid
+}
+class Journey {
+  +Next: string?
+  +Steps: List<Step>
+}
+class Step {
+  +Key: string
+  +Kind: string
+  +Values: string[]?
+}
+non ..> Journey : View
+Journey "1" *-- "1..*" Step
+interface IHouseholds
+ndb ..|> IHouseholds
+nz ..> nss : Store draft values
+nz ..> nf : Save values
+nf ..> nhe : PUT step
+nhe ..> nsh : Dispatch SaveStep
+nsh ..> non : Validate against View
+nsh ..> IHouseholds : Persist answers
+ndb --> nfam : Access household JSON
+@enduml

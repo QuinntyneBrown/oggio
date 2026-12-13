@@ -1,0 +1,44 @@
+@startuml
+title UML sequence behaviour — Compete for one version
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Backend — Oggio.Api" #D1FADF
+  participant "Program" as napi
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "Households" as ndb
+  participant "FamilyDb" as nef
+end box
+box "Backend — Oggio storage" #FFF4E5
+  database "Families" as nfam
+end box
+n0 -> napi : Submit overlapping writes
+napi -> ndb : Save through scoped handlers
+ndb -> nef : L2-069 Update with original version
+nef -> nfam : Match version and write new GUID
+alt first writer
+nfam --> nef : One row
+nef --> ndb : Committed
+ndb --> napi : Saved
+napi --> n0 : 200
+else competing writer
+nfam --> nef : Zero rows
+nef --> ndb : Concurrency exception
+ndb --> napi : Conflict
+napi --> n0 : 409
+end
+@enduml

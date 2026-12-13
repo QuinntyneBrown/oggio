@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Tag listings with interests
+class "RefreshHandler" as nrh {
+  +Handle(request: Refresh, token: CancellationToken): ValueTask<string>
+}
+class "Verification" as nvr {
+  +Due(prior: FeedSnapshot?, now: DateTimeOffset): bool
+  +Check(prior: FeedSnapshot?, listings: IEnumerable<Listing>, now: DateTimeOffset, catalog: Catalog): Listing[]
+  +Merge(feeds: IEnumerable<FeedSnapshot>, now: DateTimeOffset): Listing[]
+}
+class "Catalog" as ncat {
+  +Interests: string[]
+  +Places: Dictionary<string, Place>
+}
+class "FeedStore" as nfs {
+  +Read(token: CancellationToken): Task<Listing[]>
+  +Put(snapshot: FeedSnapshot, token: CancellationToken): Task
+}
+class "FeedRow" as nfeed {
+  +Id: string
+  +Data: string
+}
+interface IFeedStore
+nfs ..|> IFeedStore
+interface IListings
+nfs ..|> IListings
+nrh ..> nvr : Tag current titles
+nvr --> ncat : Read labels and keywords
+nrh ..> IFeedStore : Replace snapshot
+nfs --> nfeed : Access public snapshots
+@enduml

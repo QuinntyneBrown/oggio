@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Explain forecast confidence
+Container_Boundary(cF, "Oggio web app") {
+  Component(nfc, "Forecast", "Angular", "range selection")
+  Component(ncm, "ConfidenceMeter", "Angular", "certainty indicator")
+  Component(ndlg, "DialogFrame", "Angular", "modal focus management")
+}
+Person(person, "Household member")
+Rel(person, nfc, "Read Ahead")
+Rel(person, ndlg, "Escape")
+Rel(nfc, ncm, "Map label to filled bars")
+Rel(nfc, ndlg, "Open explanations")
+@enduml

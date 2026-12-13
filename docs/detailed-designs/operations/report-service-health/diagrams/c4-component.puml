@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Report service health
+Container_Boundary(cA, "Oggio API") {
+  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(nhc, "HealthChecks", "ASP.NET Core", "liveness probe")
+}
+Rel(napi, nhc, "Run liveness checks")
+@enduml

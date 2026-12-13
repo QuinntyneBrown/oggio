@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Choose a household shape
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Wizard" as nz
+  participant "FamilyClient" as nf
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "HouseholdEndpoints" as nhe
+end box
+n0 -> nz : Enter first name
+nz -> nf : L2-012 Save trimmed name
+nf -> nhe : PUT name
+nhe --> nf : Home question
+nf --> nz : Four options
+n0 -> nz : Choose household
+nz -> nf : L2-013 Save home
+nf -> nhe : PUT home
+nhe --> nf : Applicable questions
+nf --> nz : First person or faith
+nz --> n0 : Next question
+@enduml

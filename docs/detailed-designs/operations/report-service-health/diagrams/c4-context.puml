@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Report service health
+Person(person, "Operator")
+System(og, "Oggio", "A liveness probe answers whether the web\nprocess can serve a request.")
+Rel(person, og, "Probe the web process")
+@enduml

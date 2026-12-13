@@ -1,0 +1,52 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Reserve time around plans
+class "Schedule" as nsc {
+  +Build(family: Household, events: Listing[], travel: ITravel, now: DateTimeOffset, days: int): OutingDay[]
+}
+class "Place" as nplace {
+  +Latitude: double
+  +Longitude: double
+  +Zone: string
+  +Resolve(values: string[], data: Catalog): Place
+}
+class "StraightLine" as ntr {
+  +Minutes(origin: Place, listing: Listing, walk: bool): int
+}
+class "Ranking" as nrk {
+  +ForDay(family: Household, date: DateOnly, now: DateTimeOffset, events: IEnumerable<Candidate>): Pick[]
+  +Conflicts(plans: Commitment[], leave: DateTime, back: DateTime): bool
+}
+class "Commitment" as nco {
+  +Id: Guid
+  +Day: string
+  +Start: string
+  +End: string
+  +Who: string {proposed}
+  +Where: string? {proposed}
+  +IsValid(): bool
+}
+class Pick {
+  +Title: string
+  +Minutes: int
+  +Travel: string
+  +Reason: string
+  +Confidence: string
+}
+nrk ..> Pick : projects
+interface ITravel
+ntr ..|> ITravel
+nsc ..> nplace : Resolve plan location
+nsc ..> ITravel : Measure trip to plan
+nsc ..> nrk : Compare padded intervals
+nrk --> nco : Read weekday and times
+@enduml

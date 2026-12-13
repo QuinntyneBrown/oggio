@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Retrieve a local forecast
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "OutingsClient")
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, GetForecastHandler,\nHouseholds, FeedStore, Schedule")
+  ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families, Feeds")
+}
+Rel(person, cF, "Request date range")
+Rel(cF, cA, "GET /api/forecast")
+Rel(cA, cS, "Access household JSON")
+@enduml

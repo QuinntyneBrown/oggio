@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Guard routes and restore focus
+class "Router" as nr {
+  +url: string
+  +navigate(commands: any[]): Promise<boolean>
+}
+class "resume" as ng {
+  +route: ActivatedRouteSnapshot
+  +resume(): Promise<boolean or UrlTree>
+}
+class "FamilyClient" as nf {
+  +state: Signal<Household or undefined>
+  +open(): Promise<Household>
+  +save(key: string, values: string[]): Promise<Household>
+  +erase(): Promise<void>
+}
+class "App" as na {
+  +error: Signal<boolean>
+  +erase(): Promise<void>
+}
+class "Document" as nbr {
+  +title: string
+  +activeElement: Element
+  +querySelector(selector: string): Element
+}
+nr ..> ng : Check destination
+ng ..> nf : Resolve journey
+nr ..> na : Activate final view
+na ..> nbr : Set title and focus\nheading
+@enduml

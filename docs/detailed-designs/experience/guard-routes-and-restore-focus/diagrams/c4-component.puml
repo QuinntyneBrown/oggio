@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Guard routes and restore focus
+Container_Boundary(cF, "Oggio web app") {
+  Component(nr, "Router", "Angular", "route transitions")
+  Component(ng, "resume", "Angular", "route guard")
+  Component(nf, "FamilyClient", "Angular", "browser household state")
+  Component(na, "App", "Angular", "shared shell")
+}
+Container_Boundary(cB, "Browser runtime") {
+  Component(nbr, "Document", "Web APIs", "browser document")
+}
+Rel(nr, ng, "Check destination")
+Rel(ng, nf, "Resolve journey")
+Rel(nr, na, "Activate final view")
+Rel(na, nbr, "Set title and focus\nheading")
+@enduml

@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Retrieve a local forecast
+class "OutingsClient" as noc {
+  +today(): HttpResourceRef<Day>
+  +forecast(count: Function): HttpResourceRef<Day[]>
+}
+class "Program" as napi {
+  +app: WebApplication
+}
+class "GetForecastHandler" as nforecast {
+  +Handle(request: GetForecast, token: CancellationToken): ValueTask<OutingDay[]>
+}
+class "Households" as ndb {
+  +Find(id: string, token: CancellationToken): Task<Household?>
+  +Save(id: string, household: Household, token: CancellationToken): Task
+  +Delete(id: string, token: CancellationToken): Task
+}
+class "FeedStore" as nfs {
+  +Read(token: CancellationToken): Task<Listing[]>
+  +Put(snapshot: FeedSnapshot, token: CancellationToken): Task
+}
+class "Schedule" as nsc {
+  +Build(family: Household, events: Listing[], travel: ITravel, now: DateTimeOffset, days: int): OutingDay[]
+}
+class "FamilyRow" as nfam {
+  +Id: string
+  +Data: string
+  +Version: Guid
+}
+class "FeedRow" as nfeed {
+  +Id: string
+  +Data: string
+}
+interface IHouseholds
+ndb ..|> IHouseholds
+interface IFeedStore
+nfs ..|> IFeedStore
+interface IListings
+nfs ..|> IListings
+noc ..> napi : GET /api/forecast
+napi ..> nforecast : Dispatch query
+nforecast ..> IHouseholds : Require household
+nforecast ..> IListings : Read listings
+nforecast ..> nsc : Build consecutive days
+ndb --> nfam : Access household JSON
+nfs --> nfeed : Access public snapshots
+@enduml

@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Fetch public calendars politely
+Container_Boundary(cJ, "Discovery job") {
+  Component(nrh, "RefreshHandler", ".NET worker", "single source refresh")
+  Component(npfetch, "PoliteFetcher", ".NET", "host access rules")
+}
+System_Ext(npub, "Calendar publisher")
+Rel(nrh, npfetch, "Read approved URL")
+Rel(npfetch, npub, "GET robots.txt")
+@enduml

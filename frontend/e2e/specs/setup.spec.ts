@@ -1,6 +1,9 @@
+// Acceptance Test
+// Traces to: L2-006, L2-008, L2-023
+// Description: Adjust the travel limit by keyboard and resume from a draft.
 import { test } from '../fixtures/app';
 import { expect } from '@playwright/test';
-test('sets up a family, skips faith and reaches Today', async ({ home }) => {
+test('sets up a family, skips faith and reaches Today', async ({ home, page }) => {
   await home.open();
   await home.enter('Ada');
   await home.choose('With a partner');
@@ -16,7 +19,18 @@ test('sets up a family, skips faith and reaches Today', async ({ home }) => {
   await home.go('Skip');
   await home.enter('Toronto');
   await home.choose('One');
-  await home.choose('30 minutes');
+  const slider = page.getByRole('slider', { name: "Furthest you'll drive" });
+  await expect(slider).toHaveValue('25');
+  await expect(page.getByText(/About 10 km each way/)).toBeVisible();
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', '30 minutes');
+  await expect(page.getByText(/About 12 km each way/)).toBeVisible();
+  await page.reload();
+  await expect(slider).toHaveValue('30');
+  await expect(await home.accessibilityIssues()).toEqual([]);
+  const saved = page.waitForRequest('**/api/steps/travel');
+  await home.go();
+  expect((await saved).postDataJSON()).toEqual(['30']);
   await home.go('Skip');
   await expect(home.heading('Today')).toBeVisible();
 });

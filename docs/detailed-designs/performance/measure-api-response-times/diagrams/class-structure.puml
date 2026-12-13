@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Measure API response times
+class "ApiBenchmark" as nbench <<proposed>> {
+  +samples: Duration[]
+  +percentile(p: double): Duration
+}
+class "FamilyDb" as nef {
+  +Families: DbSet<FamilyRow>
+  +Feeds: DbSet<FeedRow>
+  +SaveChangesAsync(token: CancellationToken): Task<int>
+}
+class "Program" as napi {
+  +app: WebApplication
+}
+nbench ..> nef : Seed isolated dataset
+nbench ..> napi : Warm endpoint
+@enduml

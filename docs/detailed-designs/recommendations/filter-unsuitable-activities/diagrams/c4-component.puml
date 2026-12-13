@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Filter unsuitable activities
+Container_Boundary(cA, "Oggio API") {
+  Component(nsc, "Schedule", ".NET", "local date range")
+  Component(ntr, "StraightLine", ".NET", "travel estimate")
+  Component(nrk, "Ranking", ".NET", "suitability and ordering")
+  Component(nhh, "Household", ".NET", "private answers and plans")
+}
+Rel(nsc, ntr, "Estimate journey")
+Rel(nsc, nrk, "Evaluate candidates")
+Rel(nrk, nhh, "Read ages and limit")
+@enduml

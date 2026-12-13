@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Enforce browser policies
+class "Document" as nbr {
+  +title: string
+  +activeElement: Element
+  +querySelector(selector: string): Element
+}
+class "Program" as napi {
+  +app: WebApplication
+}
+class "ResponsePolicies" as npol <<proposed>> {
+  +development: bool
+  +Apply(response: HttpResponse): void
+}
+nbr ..> napi : GET document
+napi ..> npol : Attach baseline headers\nand HTML policy
+@enduml

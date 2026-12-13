@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Fetch public calendars politely
+Person(person, "Calendar maintainer")
+System(og, "Oggio", "A conditional fetch lets a publisher\nconfirm a previous calendar without\nsending the full body.")
+Rel(person, og, "Refresh permitted sources")
+System_Ext(extX, "Calendar publisher")
+Rel(og, extX, "GET robots.txt")
+@enduml
