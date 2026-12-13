@@ -359,7 +359,7 @@ option_card = {
     "sizes": {"na": "One size, <code>--control-height-xl</code> tall."},
     "states": {"note": "Hover, focus and selected are forced with <code>data-state</code>; real pages use <code>:hover</code>, <code>:focus-visible</code> and <code>:checked</code>.",
                "columns": [DEF, HOVER, FOCUS, SELECTED, DISABLED], "rows": [("Option", block(option("Just me", "{s}")))],
-               "extra": "<ul><li><b>Disabled</b> blocks input while the step saves, but the card has no disabled style: it looks like the default.</li></ul>"},
+               "extra": "<ul><li><b>Disabled</b> blocks input while the step saves, and dims the card to 45%.</li></ul>"},
     "responsive": ["One column below 576px, two from 576px.", "<code>.option-grid--2</code> is always two columns.", "Long labels wrap; the tick stays on the right."],
     "theming": "Surface background; selection is a doubled <code>--color-accent</code> border and a filled tick.",
     "themes": block(options(["Yes", "No"], "Yes", cols2=True)),
@@ -429,7 +429,7 @@ chip_group = {
     "states": {"note": "Forced with <code>data-state</code>; real chips use <code>aria-pressed</code> or <code>:checked</code>.",
                "columns": [DEF, HOVER, FOCUS, SELECTED, DISABLED],
                "rows": [("Toggle", toggle("Lego", attrs="{s}")), ("Large radio", chip_radio("One", attrs="{s}", cls=" chip--lg"))],
-               "extra": "<ul><li><b>Disabled</b> dims radio chips to 45%. A disabled toggle button has no disabled style and looks like the default.</li>"
+               "extra": "<ul><li><b>Disabled</b> dims radio chips to 45%. Disabled toggle buttons dim the same way.</li>"
                         "<li><b>More…</b> has its own subtle hover fill and is never selected.</li></ul>"},
     "responsive": ["Flowing chips wrap; a chip's label never does.", "Grids keep equal columns: three by default, two then four for <code>.chip-grid--4</code>."],
     "theming": "Chosen chips take <code>--color-accent</code> fill with <code>--color-fg-on-accent</code> text, which flips in dark theme.",
@@ -702,7 +702,7 @@ pick_summary = {
     ],
     "code": '<div class="sample-card">\n  <span class="verified">…</span>\n  <span class="sample-card__title">Animal tales storytime</span>\n</div>',
     "classes": [(".pick-mini / __head / __title / __meta", "Second pick."), (".sample-card / __title", "Welcome preview."),
-                (".event / __title", "Event card, styled only from 576px; no mock uses it.")],
+                (".event / __title", "Event card; no mock uses it.")],
     "sources": ["pages/today/default", "pages/welcome/default"],
 }
 
