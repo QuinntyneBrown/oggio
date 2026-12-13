@@ -5,12 +5,16 @@
     [back]="index() > 0"
     (previous)="back()"
   >
-    <og-landscape art />
+    @if (current.kind !== 'interests') {
+      <og-landscape art />
+    }
     <form class="wizard" (submit)="save($event)">
-      @if (current.kind === 'choice') {
+      @if (current.options) {
         <div class="wizard__chips">
           @for (item of current.options; track item) {
-            <og-chip [selected]="data().text === item" (toggled)="select(item)">{{ item }}</og-chip>
+            <og-chip [selected]="data().values.includes(item)" (toggled)="select(item)">{{
+              item
+            }}</og-chip>
           }
         </div>
       } @else {
@@ -18,10 +22,24 @@
           #field
           [attr.aria-label]="current.question"
           [formField]="fields.text"
-          placeholder="First name"
-          autocomplete="given-name"
+          [attr.inputmode]="current.kind === 'age' ? 'numeric' : 'text'"
+          [placeholder]="
+            current.kind === 'name'
+              ? 'First name'
+              : current.kind === 'age'
+                ? 'Age in years'
+                : current.kind === 'location'
+                  ? data().values.length === 3
+                    ? 'Saved location'
+                    : 'City or postal code'
+                  : 'Faith or religion (optional)'
+          "
+          [attr.autocomplete]="current.key === 'name' ? 'given-name' : 'off'"
           (input)="remember(field.value)"
         />
+      }
+      @if (current.kind === 'location') {
+        <button type="button" (click)="locate()" [disabled]="busy()">Use my location</button>
       }
       @if (error()) {
         <p role="alert">{{ error() }}</p>
@@ -38,6 +56,9 @@
             stroke-linejoin="round"
           /></svg
       ></og-button>
+      @if (current.optional) {
+        <button type="button" (click)="save($event, [])">Skip</button>
+      }
       <p class="wizard__hint">
         <svg
           aria-hidden="true"

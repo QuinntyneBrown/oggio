@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test';
 export class Home {
   constructor(readonly page: Page) {}
+  heading(name: string) {
+    return this.page.getByRole('heading', { name, exact: true });
+  }
   open() {
     return this.page.goto('/');
   }

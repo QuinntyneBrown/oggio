@@ -4,3 +4,5 @@
 - A one-year host-only cookie holds a random token. Only its SHA-256 digest is stored. Submitted answers live together in one versioned household row.
 - Unsent drafts live in tab storage to survive reloads without leaving a permanent local copy.
 - Angular 22 supplies OnPush and zoneless defaults. The CLI test target runs all library specs in one Vitest invocation.
+- The first offline gazetteer covers Toronto and selected Canadian cities and postal prefixes. Elsewhere use device location, rounded before submission, with the browser’s IANA zone. Raw city and postal input is discarded.
+- Children are ages 0–17 and adults 18–120. Interest chips and place data come from the local catalog.

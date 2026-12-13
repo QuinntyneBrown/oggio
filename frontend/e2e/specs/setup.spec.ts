@@ -1,0 +1,21 @@
+import { test } from '../fixtures/app';
+import { expect } from '@playwright/test';
+test('sets up a family, skips faith and reaches Today', async ({ home }) => {
+  await home.open();
+  await home.enter('Ada');
+  await home.choose('With a partner');
+  await home.enter('Jo');
+  await home.enter('32');
+  await home.choose('Music');
+  await home.choose('Yes');
+  await home.enter('Mia');
+  await home.enter('6');
+  await home.go('Science');
+  await home.choose('Swimming');
+  await home.choose('No');
+  await home.go('Skip');
+  await home.enter('Toronto');
+  await home.choose('One');
+  await home.choose('30 minutes');
+  await expect(home.heading('Today')).toBeVisible();
+});

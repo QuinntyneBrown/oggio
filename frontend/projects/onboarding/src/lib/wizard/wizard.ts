@@ -27,7 +27,10 @@ export class Wizard {
     const step = this.step();
     const draft = sessionStorage.getItem('draft.' + step?.key);
     const values: string[] = draft ? JSON.parse(draft) : (step?.values ?? []);
-    return { text: values[0] ?? '', values };
+    return {
+      text: step?.kind === 'location' && values.length === 3 ? '' : (values[0] ?? ''),
+      values,
+    };
   });
   protected readonly fields = form(this.data);
   constructor() {
@@ -40,22 +43,56 @@ export class Wizard {
     sessionStorage.setItem('draft.' + this.step().key, JSON.stringify([text]));
   }
   protected select(value: string) {
-    this.data.set({ text: value, values: [value] });
-    this.remember(value);
+    const old = this.data().values;
+    const values =
+      this.step().kind === 'interests'
+        ? old.includes(value)
+          ? old.filter((v) => v !== value)
+          : [...old, value]
+        : [value];
+    this.data.set({ text: value, values });
+    sessionStorage.setItem('draft.' + this.step().key, JSON.stringify(values));
   }
   protected back() {
     const previous = this.steps()[this.index() - 1];
     this.error.set('');
     if (previous) void this.router.navigate(['/setup', previous.key]);
   }
-  protected async save(event: Event) {
-    event.preventDefault();
+  protected locate() {
+    if (!navigator.geolocation) {
+      this.error.set('Enter a city or postal code instead.');
+      return;
+    }
+    this.busy.set(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        this.busy.set(false);
+        void this.save(undefined, [
+          position.coords.latitude.toFixed(2),
+          position.coords.longitude.toFixed(2),
+          Intl.DateTimeFormat().resolvedOptions().timeZone,
+        ]);
+      },
+      () => {
+        this.busy.set(false);
+        this.error.set('Location unavailable. Try your city or postal code.');
+      },
+      { timeout: 10000 },
+    );
+  }
+  protected async save(event?: Event, override?: string[]) {
+    event?.preventDefault();
     if (this.busy()) return;
     this.busy.set(true);
     this.error.set('');
     const step = this.step();
     try {
-      const state = await this.api.save(step.key, [this.data().text]);
+      const { text, values } = this.data();
+      const answer =
+        step.kind === 'interests' || (step.kind === 'location' && !text && values.length === 3)
+          ? values
+          : [text];
+      const state = await this.api.save(step.key, override ?? answer);
       sessionStorage.removeItem('draft.' + step.key);
       await this.router.navigate(state.next ? ['/setup', state.next] : ['/today']);
     } catch (e) {

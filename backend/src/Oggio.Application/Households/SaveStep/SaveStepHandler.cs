@@ -3,13 +3,13 @@ using Oggio.Domain;
 
 namespace Oggio.Application.Households;
 
-public sealed class SaveStepHandler(IHouseholds store) : ICommandHandler<SaveStep, Journey>
+public sealed class SaveStepHandler(IHouseholds store, Catalog data) : ICommandHandler<SaveStep, Journey>
 {
     public async ValueTask<Journey> Handle(SaveStep request, CancellationToken token)
     {
         var current = await store.Require(request.Id, token);
-        var changed = Onboarding.Save(current, request.Key, request.Values);
+        var changed = Onboarding.Save(current, request.Key, request.Values, data);
         await store.Save(request.Id, changed, token);
-        return Onboarding.View(changed);
+        return Onboarding.View(changed, data);
     }
 }

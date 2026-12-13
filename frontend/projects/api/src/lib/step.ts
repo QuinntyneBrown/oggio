@@ -1,7 +1,7 @@
 export interface Step {
   key: string;
   question: string;
-  kind: 'name' | 'choice';
+  kind: 'name' | 'choice' | 'age' | 'text' | 'location' | 'interests';
   options: string[] | null;
   percent: number;
   optional: boolean;

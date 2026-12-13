@@ -11,7 +11,7 @@ export const test = base.extend<{ home: Home }>({
       if (m.type() === 'error') errors.push(m.text());
     });
     await page.clock.setFixedTime(new Date('2026-07-11T12:00:00Z'));
-    const steps = structuredClone(setup);
+    let steps = structuredClone(setup);
     let index = 0;
     const state = (): Household => ({
       next: steps[index]?.key ?? null,
@@ -22,6 +22,11 @@ export const test = base.extend<{ home: Home }>({
         url = new URL(req.url());
       if (url.origin === baseURL) {
         const call = req.method() + ' ' + url.pathname;
+        if (call === 'DELETE /api/household') {
+          steps = structuredClone(setup);
+          index = 0;
+          return route.fulfill({ status: 204 });
+        }
         if (call === 'POST /api/household') return route.fulfill({ json: state() });
         if (call === 'PUT /api/steps/' + steps[index]?.key) {
           steps[index++].values = req.postDataJSON();

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Mediator;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton(LocalData.Load());
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
