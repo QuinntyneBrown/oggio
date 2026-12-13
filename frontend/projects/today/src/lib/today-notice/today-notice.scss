@@ -18,7 +18,7 @@
   gap: 0.75rem;
   padding: 0.75rem 0.75rem 0.75rem 1rem;
   border-radius: 1rem;
-  box-shadow: 0 8px 24px light-dark(rgb(30 43 60 / 18%), rgb(0 0 0 / 50%));
+  box-shadow: var(--floating-shadow);
   background: var(--action);
   color: var(--on-action);
   animation: enter 220ms var(--ease);

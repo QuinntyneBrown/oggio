@@ -29,6 +29,7 @@
   --faint: light-dark(#8a93a0, #3a4759);
   --action: light-dark(#1e2b3c, var(--cream));
   --hover: light-dark(#2b3b51, #fff);
+  --action-pressed: light-dark(#34465f, #f3e9d7);
   --on-action: light-dark(var(--cream), #1e2b3c);
   --edge: light-dark(#7a8391, #7d8898);
   --line: light-dark(#e6dac4, #2f3a4a);
@@ -67,9 +68,10 @@
   --radius: 1rem;
   --pill: 100vmax;
   --hair: 1px;
-  --ring: 3px;
+  --ring: 2px;
   --shadow: 0 5px 20px #1b39260a;
-  --speed: 170ms;
+  --floating-shadow: 0 8px 24px light-dark(rgb(30 43 60 / 18%), rgb(0 0 0 / 50%));
+  --speed: 150ms;
   --faded: 0.72;
   --tight: -0.01em;
   --sans:
@@ -181,6 +183,9 @@ input::placeholder {
   outline: var(--ring) solid var(--focus);
   outline-offset: var(--ring);
 }
+:where(a):focus-visible {
+  border-radius: 0.75rem;
+}
 [role='alert'] {
   color: var(--error);
 }
@@ -227,13 +232,17 @@ main {
   text-decoration: none;
   transition:
     background-color var(--speed) var(--ease),
+    color var(--speed) var(--ease),
     transform var(--speed) var(--ease);
   &:hover {
     background: var(--soft);
     color: var(--ink);
   }
   &:active {
-    transform: scale(0.98);
+    background: var(--pressed);
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(0.98);
+    }
   }
   &:disabled {
     opacity: 0.45;
@@ -245,7 +254,9 @@ main {
     border-color: var(--action);
     &:hover {
       background: var(--hover);
-      border-color: var(--hover);
+    }
+    &:active {
+      background: var(--action-pressed);
     }
   }
   &.small {

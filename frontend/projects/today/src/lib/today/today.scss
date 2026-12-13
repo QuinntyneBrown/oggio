@@ -12,6 +12,7 @@ header {
   color: var(--muted);
   font: var(--label);
   a {
+    color: var(--ink);
     min-width: 0;
     min-height: 0;
     text-decoration: none;
@@ -96,6 +97,7 @@ h2 {
   color: var(--ink);
   font: var(--body);
   text-decoration: none;
+  transition: border-color var(--speed) var(--ease);
   &:hover {
     border-color: var(--edge);
   }
@@ -125,9 +127,11 @@ h2 {
 }
 
 .rephrase {
-  background: transparent;
   border-color: transparent;
-  color: var(--muted);
+  &:not(:hover, :active) {
+    background: transparent;
+    color: var(--muted);
+  }
   &[aria-busy='true'] {
     color: transparent;
     pointer-events: none;

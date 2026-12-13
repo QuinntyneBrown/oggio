@@ -4,8 +4,13 @@
   left: 1rem;
   z-index: 2;
   padding: 0.5rem 1rem;
-  background: var(--paper);
-  &:focus {
+  background: light-dark(var(--cream), var(--soft));
+  color: var(--ink);
+  font-weight: 400;
+  border-radius: 0.75rem;
+  box-shadow: var(--floating-shadow);
+  transition: top var(--speed) var(--ease);
+  &:focus-visible {
     top: 1rem;
   }
 }
@@ -101,9 +106,6 @@ svg {
     display: block;
     padding: 0 0.75rem;
   }
-  .brand a {
-    display: inline;
-  }
   og-wordmark {
     font-size: 1.875rem;
   }
@@ -125,6 +127,9 @@ svg {
     padding: 0 0.75rem;
     font: var(--button);
     color: var(--muted);
+    transition:
+      background-color var(--speed) var(--ease),
+      color var(--speed) var(--ease);
     &:hover {
       background: color-mix(in srgb, var(--paper) 60%, transparent);
       color: var(--ink);
