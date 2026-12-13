@@ -123,3 +123,34 @@ h2 {
     height: 1.25rem;
   }
 }
+
+.rephrase {
+  position: relative;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  &[aria-busy='true'] {
+    color: transparent;
+    pointer-events: none;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 1.1em;
+      height: 1.1em;
+      box-sizing: border-box;
+      border: 2px solid var(--muted);
+      border-right-color: transparent;
+      border-radius: 50%;
+      @media (prefers-reduced-motion: no-preference) {
+        animation: spin 0.8s linear infinite;
+      }
+    }
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}

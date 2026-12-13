@@ -1,5 +1,5 @@
 import type { Pick } from '@oggio/api';
 export interface Reasoner {
-  available(): boolean;
+  available(): Promise<boolean>;
   explain(item: Pick): Promise<string>;
 }

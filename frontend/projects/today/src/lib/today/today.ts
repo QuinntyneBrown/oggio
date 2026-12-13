@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { fromEvent, map } from 'rxjs';
+import { from, fromEvent, map } from 'rxjs';
 import { TodayStatus } from '../today-status/today-status';
 import { ComingUp } from '../coming-up/coming-up';
 import { RouterLink } from '@angular/router';
@@ -64,22 +64,21 @@ export class Today {
   private answer(key: string, index = 0) {
     return this.household()?.steps.find((step) => step.key === key)?.values?.[index];
   }
-  protected readonly reasons = inject(REASONS);
+  private readonly reasons = inject(REASONS);
+  protected readonly canRephrase = toSignal(from(this.reasons.available()), {
+    initialValue: false,
+  });
   protected readonly busy = signal(false);
-  protected readonly revised = signal(new Map<Pick, Pick>());
+  protected readonly reworded = signal<string | undefined>(undefined);
   protected readonly message = signal('');
+
   protected async rephrase(item: Pick) {
+    if (this.busy()) return;
     this.busy.set(true);
     this.message.set('');
-    try {
-      const reason = await this.reasons.explain(item);
-      if (reason === item.reason) this.message.set('Local wording is unavailable.');
-      this.revised.update((old) => new Map(old).set(item, { ...item, reason }));
-    } catch {
-      this.message.set('Local wording is unavailable.');
-      this.revised.update((old) => new Map(old).set(item, item));
-    } finally {
-      this.busy.set(false);
-    }
+    const reason = await this.reasons.explain(item).catch(() => item.reason);
+    this.reworded.set(reason !== item.reason ? reason : undefined);
+    if (!this.reworded()) this.message.set('Local wording is unavailable.');
+    this.busy.set(false);
   }
 }

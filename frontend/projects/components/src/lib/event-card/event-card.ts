@@ -11,5 +11,6 @@ import { Card } from '../card/card';
 })
 export class EventCard {
   readonly variant = input<'forecast' | 'lead' | 'compact'>('forecast');
+  readonly reworded = input<string>();
   readonly pick = input.required<Pick>();
 }

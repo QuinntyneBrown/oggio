@@ -16,11 +16,20 @@
     }
     @if (result.picks[0]; as item) {
       <div class="today-grid">
-        <og-event-card variant="lead" [pick]="revised().get(item) ?? item">
-          @if (reasons.available()) {
+        <og-event-card variant="lead" [pick]="item" [reworded]="reworded()">
+          @if (canRephrase()) {
             <div>
-              <button class="pill small" (click)="rephrase(item)" [disabled]="busy()">
-                Rephrase on this device
+              <button
+                class="pill small rephrase"
+                [attr.aria-busy]="busy()"
+                (click)="rephrase(item)"
+                [disabled]="busy()"
+              >
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"
+                  /></svg
+                >Rephrase on this device
               </button>
             </div>
           }

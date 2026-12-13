@@ -19,7 +19,7 @@ it('keeps the template until requested and falls back if local wording fails', a
       { provide: FAMILY, useValue: { state: () => ({ steps: [] }) } },
       provideHttpClient(),
       provideHttpClientTesting(),
-      { provide: REASONS, useValue: { available: () => true, explain } },
+      { provide: REASONS, useValue: { available: async () => true, explain } },
     ],
   });
   const f = TestBed.createComponent(Today);
@@ -52,4 +52,5 @@ it('keeps the template until requested and falls back if local wording fails', a
   await Promise.resolve();
   await f.whenStable();
   expect(host.textContent).toContain('Only a short walk away.');
+  expect(host.textContent).toContain('Reworded on this device');
 });
