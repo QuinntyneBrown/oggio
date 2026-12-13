@@ -1,5 +1,4 @@
 :host {
-  position: relative;
   display: grid;
   place-items: end center;
   overflow: hidden;
@@ -22,14 +21,18 @@
   --illustration: 190%;
   flex: none;
   width: 5rem;
-  aspect-ratio: 1;
+  height: 5rem;
   border-radius: 1rem;
 }
 :host([data-size='small']) {
   width: 4rem;
+  height: 4rem;
 }
 og-landscape {
   display: contents;
+}
+:host(.photo) {
+  position: relative;
 }
 img {
   object-fit: cover;

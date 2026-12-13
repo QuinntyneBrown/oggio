@@ -5,7 +5,7 @@ import { Landscape } from '../landscape/landscape';
 @Component({
   selector: 'og-pick-art',
   imports: [Landscape, NgOptimizedImage],
-  host: { 'aria-hidden': 'true', '[attr.data-size]': 'size()' },
+  host: { 'aria-hidden': 'true', '[attr.data-size]': 'size()', '[class.photo]': '!!source()' },
   styleUrl: './pick-art.scss',
   template: `
     @if (source(); as path) {

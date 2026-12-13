@@ -20,9 +20,12 @@ export class App {
   protected readonly tabs = computed(
     () => this.api.state()?.next === null && !this.path()?.startsWith('/setup/'),
   );
-  protected readonly name = computed(
-    () => this.api.state()?.steps.find((s) => s.key === 'name')?.values?.[0],
-  );
+  protected readonly householdLabel = computed(() => {
+    const state = this.api.state();
+    const name = state?.steps.find((step) => step.key === 'name')?.values?.[0];
+    const household = name ? name + '’s household' : 'Your household';
+    return state?.placeName ? household + '\u00a0· ' + state.placeName : household;
+  });
   constructor() {
     inject(Title).setTitle(product);
   }

@@ -43,16 +43,7 @@
           >
         </div>
       </nav>
-      <p>
-        @if (name()) {
-          {{ name() }}’s household
-        } @else {
-          Your household
-        }
-        @if (api.state()?.placeName; as place) {
-          &nbsp;· {{ place }}
-        }
-      </p>
+      <p>{{ householdLabel() }}</p>
     </aside>
   }
   <div #content id="content" tabindex="-1">

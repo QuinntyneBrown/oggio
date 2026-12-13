@@ -72,8 +72,11 @@
   --speed: 170ms;
   --faded: 0.72;
   --tight: -0.01em;
-  --sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-  --brand: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --sans:
+    'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --brand:
+    'Fredoka', ui-rounded, 'SF Pro Rounded', Nunito, 'Arial Rounded MT Bold', system-ui, sans-serif;
   --body: 400 1rem/1.5 var(--sans);
   --secondary: 400 0.875rem/1.5 var(--sans);
   --label: 500 0.875rem/1.5 var(--sans);
@@ -212,6 +215,7 @@ main {
   stroke-linejoin: round;
 }
 .pill {
+  position: relative;
   gap: 0.5rem;
   min-height: 3rem;
   padding: 0 1.5rem;
