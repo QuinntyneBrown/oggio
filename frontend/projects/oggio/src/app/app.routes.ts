@@ -12,6 +12,11 @@ const resume: CanActivateFn = async (route) => {
 };
 export const routes: Routes = [
   {
+    path: 'forecast',
+    canActivate: [resume],
+    loadComponent: () => import('@oggio/forecast').then((m) => m.Forecast),
+  },
+  {
     path: 'setup/commitments',
     data: { step: 'commitments' },
     canActivate: [resume],

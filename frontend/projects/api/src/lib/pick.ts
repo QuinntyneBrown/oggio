@@ -1,4 +1,5 @@
 export interface Pick {
+  confidence: string;
   title: string;
   when: string;
   venue: string;

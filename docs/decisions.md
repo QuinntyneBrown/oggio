@@ -8,3 +8,4 @@
 - Children are ages 0–17 and adults 18–120. Interest chips and place data come from the local catalog.
 - Commitments repeat weekly in household local time, with a required end time. Add each one before finishing setup.
 - Walkers get a 20-minute radius and 90+ means up to two hours. Travel estimates allow for indirect roads. Today requires a matching recheck on the household’s local day. Development samples are marked.
+- The forecast starts today. Fresh checks qualify the next three days as likely, extending through day seven when two sources agree. The strongest pick supplies the day label.

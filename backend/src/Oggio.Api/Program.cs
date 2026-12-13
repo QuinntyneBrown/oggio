@@ -44,6 +44,7 @@ app.Use(async (context, next) =>
 app.MapHealthChecks("/health");
 app.MapHouseholds();
 app.MapPlans();
+app.MapGet("/api/forecast", async (int days, HttpContext context, IMediator bus, CancellationToken token) => TypedResults.Ok(await bus.Send(new GetForecast(context.Require(), days), token)));
 app.MapGet("/api/today", async (HttpContext context, IMediator bus, CancellationToken token) => TypedResults.Ok(await bus.Send(new GetToday(context.Require()), token)));
 app.Run();
 

@@ -1,0 +1,31 @@
+<main class="forecast">
+  <h1>Forecast</h1>
+  <div class="forecast__range">
+    <og-chip [selected]="count() === 7" (toggled)="count.set(7)">7 days</og-chip>
+    <og-chip [selected]="count() === 30" (toggled)="count.set(30)">30 days</og-chip>
+  </div>
+  @if (days.error()) {
+    <p role="alert">We couldn’t load the forecast.</p>
+    <button (click)="days.reload()">Try again</button>
+  } @else if (days.value(); as dates) {
+    <ul>
+      @for (day of dates; track day.date) {
+        <li>
+          <details name="forecast">
+            <summary>
+              <strong>{{ day.date | date: 'EEE, MMM d' }}</strong
+              ><span>{{ day.confidence }}</span>
+            </summary>
+            @for (item of day.picks; track $index) {
+              <og-event-card [pick]="item" />
+            } @empty {
+              <p>No good match yet.</p>
+            }
+          </details>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p role="status">Checking the forecast…</p>
+  }
+</main>

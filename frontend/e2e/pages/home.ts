@@ -17,6 +17,9 @@ export class Home {
     await this.page.getByLabel('End').fill('16:00');
     await this.go('Add commitment');
   }
+  get days() {
+    return this.page.getByRole('listitem');
+  }
   open() {
     return this.page.goto('/');
   }

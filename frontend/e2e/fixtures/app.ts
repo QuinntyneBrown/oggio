@@ -26,6 +26,13 @@ export const test = base.extend<{ home: Home; complete: boolean; empty: boolean 
         url = new URL(req.url());
       if (url.origin === baseURL) {
         const call = req.method() + ' ' + url.pathname;
+        if (call === 'GET /api/forecast' && ['?days=7', '?days=30'].includes(url.search)) {
+          const days = Array.from({ length: Number(url.searchParams.get('days')) }, (_, i) => ({
+            ...day,
+            date: new Date(Date.UTC(2026, 6, 11 + i)).toISOString().slice(0, 10),
+          }));
+          return route.fulfill({ json: days });
+        }
         if (call === 'GET /api/today')
           return route.fulfill({ json: empty ? { ...day, picks: [] } : day });
         if (call === 'GET /api/commitments') return route.fulfill({ json: plans });
