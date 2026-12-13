@@ -1,3 +1,4 @@
+import { Button } from '../button/button';
 import { Component, input, model, output, computed } from '@angular/core';
 
 export interface TableColumn {
@@ -8,9 +9,10 @@ export interface TableColumn {
 }
 export type TableRow = Readonly<Record<string, string | number | null>>;
 @Component({
+  styleUrl: './table.scss',
   selector: 'og-table',
   host: { class: 'og-ui' },
-  imports: [],
+  imports: [Button],
   templateUrl: './table.html',
 })
 export class Table {

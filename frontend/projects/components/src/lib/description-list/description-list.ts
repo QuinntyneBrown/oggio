@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 
 @Component({
+  styleUrl: './description-list.scss',
   selector: 'og-description-list',
   host: { class: 'og-ui' },
   imports: [],

@@ -1,3 +1,4 @@
+import { Destination } from '../destination';
 import { Component, input } from '@angular/core';
 import { SkipLink } from '../skip-link/skip-link';
 import { SidebarNavigation } from '../sidebar-navigation/sidebar-navigation';
@@ -6,12 +7,17 @@ import { TopBar } from '../top-bar/top-bar';
 import { BrandMark } from '../brand-mark/brand-mark';
 import type { NavigationItem } from '../navigation';
 @Component({
+  styleUrl: './app-shell.scss',
   selector: 'og-app-shell',
   host: { class: 'og-ui' },
-  imports: [SkipLink, SidebarNavigation, BottomNavigation, TopBar, BrandMark],
+  imports: [Destination, SkipLink, SidebarNavigation, BottomNavigation, TopBar, BrandMark],
   templateUrl: './app-shell.html',
 })
 export class AppShell {
+  readonly enabled = input(true);
+  readonly routed = input(false);
+  readonly showTop = input(true);
+  readonly label = input('Main');
   readonly items = input.required<readonly NavigationItem[]>();
   readonly home = input('/');
   readonly mainId = input('main');

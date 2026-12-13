@@ -1,8 +1,10 @@
 <span
-  [class]="tone() === 'hint' ? 'hint' : 'inline-status inline-status--' + tone()"
+  [class]="tone() === 'hint' || icon() ? 'hint' : 'inline-status inline-status--' + tone()"
   [attr.role]="tone() === 'danger' ? 'alert' : tone() === 'hint' ? null : 'status'"
 >
-  @if (tone() === 'pending') {
+  @if (icon()) {
+    <og-icon [name]="icon()!" [class.spin]="tone() === 'pending'" />
+  } @else if (tone() === 'pending') {
     <span class="dot dot--pulse"></span>
   } @else {
     <og-icon

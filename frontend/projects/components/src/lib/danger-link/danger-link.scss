@@ -1,0 +1,21 @@
+.link-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  align-self: flex-start;
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-danger-fg);
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.link-danger:hover {
+  text-decoration: underline;
+}
+.link-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

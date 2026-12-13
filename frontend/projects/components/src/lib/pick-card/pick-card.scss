@@ -72,3 +72,8 @@ h2 {
   font: var(--caption);
   color: var(--muted);
 }
+
+:host {
+  display: block;
+  min-width: 0;
+}

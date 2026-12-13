@@ -8,7 +8,8 @@ import type { Pick } from '@oggio/api';
 })
 export class ListingSource {
   readonly pick = input.required<Pick>();
-  readonly action=input('See the listing');readonly compact = input(false);
+  readonly action = input('See the listing');
+  readonly compact = input(false);
   protected readonly listingUrl = computed(() => {
     const url = this.pick().url;
     return /^https?:\/\//i.test(url) ? url : null;

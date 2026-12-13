@@ -3,6 +3,7 @@ import { Icon } from '../icon/icon';
 import { NgTemplateOutlet } from '@angular/common';
 
 @Component({
+  styleUrl: './chip.scss',
   selector: 'og-chip',
   host: { class: 'og-ui' },
   imports: [Icon, NgTemplateOutlet],

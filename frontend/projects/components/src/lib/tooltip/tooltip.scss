@@ -1,0 +1,46 @@
+.popover {
+  position: absolute;
+  z-index: var(--z-popover);
+  width: max-content;
+  max-width: min(var(--layout-popover-max), 90vw);
+  padding: var(--space-4);
+  background: var(--color-bg-surface-raised);
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-3);
+}
+.tooltip {
+  position: absolute;
+  z-index: var(--z-tooltip);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+  border-radius: var(--radius-sm);
+  font: var(--text-caption);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-2);
+}
+.tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  border: 5px solid transparent;
+  border-top-color: var(--color-bg-inverse);
+}
+.has-tooltip {
+  position: relative;
+}
+.has-tooltip .tooltip {
+  bottom: calc(100% + var(--space-2));
+  left: 50%;
+  translate: -50% 0;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.has-tooltip:hover .tooltip,
+.has-tooltip:focus-within .tooltip {
+  opacity: 1;
+}

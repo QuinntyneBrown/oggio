@@ -1,9 +1,17 @@
 import { Component, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import {
+  Button,
+  Icon,
+  Link,
+  InlineMessage,
+  Skeleton,
+  EmptyState,
+  ContainerGridStack,
+} from '@oggio/components';
 
 @Component({
   selector: 'og-today-status',
-  imports: [RouterLink],
+  imports: [Button, Icon, Link, InlineMessage, Skeleton, EmptyState, ContainerGridStack],
   templateUrl: './today-status.html',
   styleUrl: './today-status.scss',
 })

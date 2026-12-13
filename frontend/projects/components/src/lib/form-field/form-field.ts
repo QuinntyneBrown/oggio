@@ -2,6 +2,7 @@ import { Component, input, computed } from '@angular/core';
 import { Icon } from '../icon/icon';
 import { uniqueId } from '../unique-id';
 @Component({
+  styleUrl: './form-field.scss',
   selector: 'og-form-field',
   host: { class: 'og-ui' },
   imports: [Icon],

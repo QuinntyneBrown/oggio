@@ -1,11 +1,13 @@
+import { Destination } from '../destination';
 import { Component, input } from '@angular/core';
 import { ConfidenceMeter } from '../confidence-meter/confidence-meter';
-import { Icon } from '../icon/icon';
+
 import type { DayPreview } from '../confidence-meter/confidence-meter';
 @Component({
+  styleUrl: './coming-up.scss',
   selector: 'og-coming-up',
   host: { class: 'og-ui' },
-  imports: [ConfidenceMeter, Icon],
+  imports: [Destination, ConfidenceMeter],
   templateUrl: './coming-up.html',
 })
 export class ComingUp {

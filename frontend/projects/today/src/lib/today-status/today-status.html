@@ -1,46 +1,29 @@
 @if (failed()) {
-  <div class="error" role="alert">
-    <span class="warning"
-      ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="10" />
-        <path d="M12 8v4M12 16h.01" /></svg
-    ></span>
-    <h2>We couldn’t check today’s plans.</h2>
-    <p>Your household is safe. Usually this is a connection blip.</p>
-    <div class="actions">
-      <button class="pill primary" type="button" (click)="retry.emit()">
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
-          <path d="M21 3v5h-5" />
-          <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
-          <path d="M8 16H3v5" /></svg
-        >Try again
-      </button>
-      <a class="pill" routerLink="/ahead">See the week ahead</a>
-    </div>
-  </div>
+  <og-empty-state
+    [error]="true"
+    heading="We couldn’t check today’s plans."
+    message="Your household is safe. Usually this is a connection blip."
+  >
+    <og-button (activated)="retry.emit()"><og-icon name="refresh" />Try again</og-button>
+    <og-link href="/ahead" [pill]="true">See the week ahead</og-link>
+  </og-empty-state>
 } @else {
   <h1 class="sr-only">Today</h1>
   <section aria-label="Finding today’s picks" aria-busy="true">
-    <div class="columns" aria-hidden="true">
-      <div>
-        <span class="title" style="width: 80%"></span>
-        <span class="art"></span>
-        <span class="text" style="width: 50%"></span>
-        <span class="title" style="width: 70%"></span>
-        <span class="text"></span>
+    <og-container-grid-stack layout="today-grid" aria-hidden="true">
+      <div class="lead-placeholders">
+        <og-skeleton shape="title" width="80%" />
+        <og-skeleton shape="art" />
+        <og-skeleton width="50%" />
+        <og-skeleton shape="title" width="70%" />
+        <og-skeleton />
       </div>
-      <div>
-        <span class="text" style="width: 40%"></span>
-        <span class="row"></span>
-        <span class="text"></span>
+      <div class="only-md">
+        <og-skeleton width="40%" /><og-skeleton shape="row" /><og-skeleton />
       </div>
-    </div>
+    </og-container-grid-stack>
   </section>
-  <p class="hint" role="status">
-    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M21 12a9 9 0 1 1-6.2-8.6" />
-    </svg>
-    Checking this morning’s listings…
-  </p>
+  <og-inline-message tone="pending" icon="loader"
+    >Checking this morning’s listings…</og-inline-message
+  >
 }

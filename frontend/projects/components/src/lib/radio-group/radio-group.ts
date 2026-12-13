@@ -3,6 +3,7 @@ import { OptionCard } from '../option-card/option-card';
 import type { FormValueControl } from '@angular/forms/signals';
 import { Control, Choice } from '../control';
 @Component({
+  styleUrl: './radio-group.scss',
   selector: 'og-radio-group',
   host: { class: 'og-ui' },
   imports: [OptionCard],

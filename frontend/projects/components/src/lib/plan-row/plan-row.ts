@@ -3,6 +3,7 @@ import { Icon } from '../icon/icon';
 import { Button } from '../button/button';
 
 @Component({
+  styleUrl: './plan-row.scss',
   selector: 'og-plan-row',
   host: { class: 'og-ui' },
   imports: [Icon, Button],
@@ -16,5 +17,8 @@ export class PlanRow {
   readonly person = input('');
   readonly location = input('');
   readonly disabled = input(false);
+  readonly editLabel = input('Change');
+  readonly removable = input(false);
+  readonly remove = output<void>();
   readonly change = output<void>();
 }

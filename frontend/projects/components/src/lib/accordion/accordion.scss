@@ -1,0 +1,109 @@
+.accordion {
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+.accordion details + details {
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+.accordion summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  font: var(--text-label);
+  cursor: pointer;
+  list-style: none;
+  min-height: var(--target-comfortable);
+}
+.accordion summary::-webkit-details-marker {
+  display: none;
+}
+.accordion summary::after {
+  content: '+';
+  font-size: var(--font-size-xl);
+  color: var(--color-fg-subtle);
+  transition: rotate var(--duration-base) var(--ease-standard);
+}
+.accordion details[open] summary::after {
+  rotate: 45deg;
+}
+.accordion summary:hover {
+  background: var(--color-bg-subtle);
+}
+.accordion .accordion__body {
+  padding: 0 var(--space-4) var(--space-4);
+  color: var(--color-fg-muted);
+}
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.person-card {
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+}
+.person-card[data-invalid] {
+  border-color: var(--color-danger-solid);
+}
+.person-card summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-xl);
+  list-style: none;
+  cursor: pointer;
+}
+.person-card summary::-webkit-details-marker {
+  display: none;
+}
+.person-card__initial {
+  display: grid;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  flex: none;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-subtle);
+  color: var(--color-fg-accent);
+  font: var(--text-h3);
+}
+.person-card__text {
+  flex: 1;
+  min-width: 0;
+}
+.person-card__name {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+}
+.person-card__meta {
+  display: block;
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.person-card__chev {
+  color: var(--color-fg-muted);
+  transition: rotate var(--duration-base) var(--ease-standard);
+}
+.person-card[open] .person-card__chev {
+  rotate: 180deg;
+}
+.person-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-5);
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+
+summary span {
+  margin-inline-start: auto;
+  color: var(--color-fg-muted);
+}

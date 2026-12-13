@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 import { Icon } from '../icon/icon';
 
 @Component({
+  styleUrl: './stepper.scss',
   selector: 'og-stepper',
   host: { class: 'og-ui' },
   imports: [Icon],

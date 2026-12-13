@@ -2,6 +2,7 @@ import { Component, input, computed, linkedSignal } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 
 @Component({
+  styleUrl: './avatar.scss',
   selector: 'og-avatar',
   host: { class: 'og-ui' },
   imports: [NgOptimizedImage],

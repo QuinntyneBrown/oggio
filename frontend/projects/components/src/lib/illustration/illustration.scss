@@ -1,0 +1,31 @@
+.art {
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, var(--color-illo-sky-1), var(--color-illo-sky-3));
+}
+.art--leaf {
+  background: linear-gradient(180deg, var(--color-illo-sky-2), var(--color-illo-sky-3));
+}
+.art svg {
+  width: 100%;
+  max-width: none;
+}
+.art--pick {
+  aspect-ratio: var(--art-ratio);
+  width: 100%;
+}
+.art--thumb {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  flex: none;
+  border-radius: var(--radius-lg);
+}
+.art--thumb svg {
+  width: 190%;
+}
+.art--sm {
+  width: var(--thumb-size-sm);
+  height: var(--thumb-size-sm);
+}

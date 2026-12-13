@@ -5,7 +5,12 @@
     #panel
     [attr.name]="group() || null"
   >
-    <summary>{{ heading() }}</summary>
+    <summary>
+      {{ heading() }}
+      @if (detail()) {
+        <span>{{ detail() }}</span>
+      }
+    </summary>
     <div class="accordion__body"><ng-content /></div>
   </details>
 </div>

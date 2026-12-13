@@ -1,0 +1,7 @@
+@use '../text-field/text-field';
+
+.textarea {
+  min-height: calc(var(--control-height-md) * 2.5);
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+}

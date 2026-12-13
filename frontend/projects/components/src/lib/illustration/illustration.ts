@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 @Component({
+  styleUrl: './illustration.scss',
   selector: 'og-illustration',
   host: { class: 'og-ui' },
   templateUrl: './illustration.html',

@@ -3,6 +3,7 @@ import { Component, input, model } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { Control } from '../control';
 @Component({
+  styleUrl: './slider.scss',
   selector: 'og-slider',
   host: { class: 'og-ui' },
   imports: [],
@@ -13,5 +14,9 @@ export class Slider extends Control implements FormValueControl<number> {
   readonly min = input<number>();
   readonly max = input<number>();
   readonly step = input(1);
+  readonly startLabel = input('');
+  readonly endLabel = input('');
+  readonly accessibleUnit = input('');
+  readonly hintId = input<string | null>(null);
   readonly unit = input('');
 }

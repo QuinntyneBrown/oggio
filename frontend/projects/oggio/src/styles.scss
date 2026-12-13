@@ -8,7 +8,7 @@ html:has(og-today) {
     --focus-clearance: 1rem;
   }
 }
-html:has(og-today-notice) {
+html:has(og-toast) {
   --focus-clearance: 18rem;
   @media (min-width: 36rem) {
     --focus-clearance: 12rem;
@@ -17,6 +17,6 @@ html:has(og-today-notice) {
     --focus-clearance: 9rem;
   }
 }
-og-today:has(og-today-notice):has(:focus-visible) {
+og-today:has(og-toast):has(:focus-visible) {
   padding-bottom: calc(var(--focus-clearance) + env(safe-area-inset-bottom));
 }

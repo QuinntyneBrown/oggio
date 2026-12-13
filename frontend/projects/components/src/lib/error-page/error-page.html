@@ -1,6 +1,6 @@
 <section class="page-error">
   <div class="page-error__icon"><og-icon [name]="offline() ? 'wifi-off' : 'alert-triangle'" /></div>
-  <h1 class="page-error__title" tabindex="-1">{{ heading() }}</h1>
+  <h1 ogPageHeading class="page-error__title" tabindex="-1">{{ heading() }}</h1>
   <p>{{ message() }}</p>
   <div class="cluster"><ng-content /></div>
 </section>

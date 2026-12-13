@@ -1,6 +1,7 @@
 import { Component, input, computed } from '@angular/core';
 
 @Component({
+  styleUrl: './progress-bar.scss',
   selector: 'og-progress-bar',
   host: { class: 'og-ui' },
   imports: [],

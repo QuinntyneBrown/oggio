@@ -1,0 +1,40 @@
+.row-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-4) var(--space-2);
+  color: var(--color-fg-default);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.row-link:hover {
+  background: var(--color-bg-row-hover);
+  color: var(--color-fg-default);
+}
+.row-link__text {
+  flex: 1;
+  min-width: 0;
+}
+.row-link__label {
+  display: block;
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.row-link__value {
+  display: block;
+  margin-top: var(--space-0-5);
+  font-weight: var(--font-weight-semibold);
+}
+.data-section {
+  margin-top: var(--space-14);
+}
+.data-section h2 {
+  font: var(--text-h3);
+}
+.data-section p {
+  margin-top: var(--space-2);
+  font: var(--text-body-compact);
+  color: var(--color-fg-muted);
+}

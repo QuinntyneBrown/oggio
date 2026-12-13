@@ -3,6 +3,7 @@ import { Component, input, model } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { Control, Choice } from '../control';
 @Component({
+  styleUrl: './select.scss',
   selector: 'og-select',
   host: { class: 'og-ui' },
   imports: [],

@@ -1,11 +1,13 @@
+import { PageHeading } from '../page-heading/page-heading';
 import { Component, input } from '@angular/core';
 import { Icon } from '../icon/icon';
 import { BrandMark } from '../brand-mark/brand-mark';
 
 @Component({
+  styleUrl: './empty-state.scss',
   selector: 'og-empty-state',
   host: { class: 'og-ui' },
-  imports: [Icon, BrandMark],
+  imports: [PageHeading, Icon, BrandMark],
   templateUrl: './empty-state.html',
 })
 export class EmptyState {

@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 import { ConfidenceMeter } from '../confidence-meter/confidence-meter';
 import type { DayPreview } from '../confidence-meter/confidence-meter';
 @Component({
+  styleUrl: './day-panel.scss',
   selector: 'og-day-panel',
   host: { class: 'og-ui' },
   imports: [ConfidenceMeter],

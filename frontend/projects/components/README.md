@@ -1,6 +1,6 @@
 # Oggio components
 
-The [design system](../../../docs/design-system/README.md) defines the components, states and responsive layouts. Import the standalone components from `@oggio/components`. The Oggio app already loads `src/tokens.scss`, which includes the shared tokens, local fonts and product styles. Keep the design system available when building the app. Its CSS is resolved at build time.
+The [design system](../../../docs/design-system/README.md) defines the components, states and responsive layouts. Import the standalone components from `@oggio/components`. The Oggio app already loads `src/tokens.scss`, which includes the shared tokens, local fonts and product styles. Keep the design system available when building the app. The design tokens are resolved at build time. Each component owns its SCSS file. Shared foundations and projected content rules live in `_system.scss`.
 
 ## Preview and check
 

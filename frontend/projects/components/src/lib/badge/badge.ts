@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 
 @Component({
+  styleUrl: './badge.scss',
   selector: 'og-badge',
   host: { class: 'og-ui' },
   imports: [],

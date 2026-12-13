@@ -4,8 +4,8 @@
       class="toast"
       [class]="'toast--' + tone()"
       [attr.role]="tone() === 'danger' ? 'alert' : 'status'"
-      (mouseenter)="hover.set(true)"
-      (mouseleave)="hover.set(false)"
+      (pointerenter)="hover.set(true)"
+      (pointerleave)="hover.set(false)"
       (focusin)="focus.set(true)"
       (focusout)="focus.set(false)"
     >
@@ -14,9 +14,11 @@
         @if (heading()) {
           <div class="toast__title">{{ heading() }}</div>
         }
-        <ng-content />
+        <div class="toast__text"><ng-content /></div>
       </div>
-      @if (action()) {
+      @if (actionHref()) {
+        <a class="toast__action" [ogDestination]="actionHref()">{{ linkLabel() }}</a>
+      } @else if (action()) {
         <button class="toast__action" type="button" (click)="activated.emit(); open.set(false)">
           {{ action() }}
         </button>

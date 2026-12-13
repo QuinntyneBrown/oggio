@@ -1,9 +1,9 @@
 <main class="step-layout">
   <div class="step-layout__track">
     @if (back()) {
-      <button type="button" (click)="previous.emit()">
-        <span aria-hidden="true">←</span> Back
-      </button>
+      <og-button variant="ghost" (activated)="previous.emit()"
+        ><og-icon name="arrow-left" />Back</og-button
+      >
     }
     <og-progress [percent]="percent()" />
   </div>

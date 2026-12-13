@@ -1,0 +1,25 @@
+.page-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-10);
+}
+.page-error__icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: var(--radius-full);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-icon);
+}
+.page-error__title {
+  font: var(--text-h2);
+}
+.page-error p {
+  color: var(--color-fg-muted);
+}
+.page-error .cluster {
+  margin-top: var(--space-2);
+}

@@ -2,6 +2,7 @@ import { Component, input, output, afterRenderEffect, viewChild, ElementRef } fr
 import { Button } from '../button/button';
 
 @Component({
+  styleUrl: './form-layout.scss',
   selector: 'og-form-layout',
   host: { class: 'og-ui' },
   imports: [Button],

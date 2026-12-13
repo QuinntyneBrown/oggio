@@ -1,10 +1,12 @@
+import { Destination } from '../destination';
 import { Component, input } from '@angular/core';
 import { Icon } from '../icon/icon';
 import type { NavigationItem } from '../navigation';
 @Component({
+  styleUrl: './bottom-navigation.scss',
   selector: 'og-bottom-navigation',
   host: { class: 'og-ui' },
-  imports: [Icon],
+  imports: [Destination, Icon],
   templateUrl: './bottom-navigation.html',
 })
 export class BottomNavigation {

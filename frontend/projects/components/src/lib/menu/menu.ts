@@ -1,3 +1,4 @@
+import { Button } from '../button/button';
 import {
   Component,
   afterRenderEffect,
@@ -17,9 +18,10 @@ export interface MenuItem {
   divider?: boolean;
 }
 @Component({
+  styleUrl: './menu.scss',
   selector: 'og-menu',
   host: { class: 'og-ui' },
-  imports: [Icon],
+  imports: [Button, Icon],
   templateUrl: './menu.html',
 })
 export class Menu {
@@ -27,7 +29,7 @@ export class Menu {
   readonly items = input.required<readonly MenuItem[]>();
   readonly chosen = output<number>();
   protected readonly open = signal(false);
-  private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly trigger = viewChild.required<Button>('trigger');
   private readonly actions = viewChildren<ElementRef<HTMLButtonElement>>('action');
   private last = false;
 
@@ -46,7 +48,7 @@ export class Menu {
   }
   protected close() {
     this.open.set(false);
-    this.trigger().nativeElement.focus();
+    this.trigger().focus();
   }
   protected choose(i: number) {
     if (!this.items()[i].disabled) {

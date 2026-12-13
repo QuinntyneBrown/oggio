@@ -1,0 +1,11 @@
+@use '../button/button';
+a {
+  color: var(--color-fg-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: var(--border-width-hairline);
+}
+a:hover {
+  color: var(--color-fg-link-hover);
+  text-decoration-thickness: var(--border-width-thick);
+}

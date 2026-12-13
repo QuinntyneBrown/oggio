@@ -3,6 +3,7 @@ import { Component, input, model, computed, viewChildren, ElementRef } from '@an
 import type { TabItem } from '../navigation';
 import { uniqueId } from '../unique-id';
 @Component({
+  styleUrl: './tabs.scss',
   selector: 'og-tabs',
   host: { class: 'og-ui' },
   imports: [],

@@ -36,9 +36,9 @@
           @if (action()) {
             <td>
               <div class="row-actions">
-                <button type="button" class="btn btn--sm" (click)="activated.emit(row)">
-                  {{ action() }}
-                </button>
+                <og-button size="sm" variant="secondary" (activated)="activated.emit(row)">{{
+                  action()
+                }}</og-button>
               </div>
             </td>
           }

@@ -1,14 +1,12 @@
 <div class="menu-anchor" (keydown)="navigate($event)" (focusout)="leave($event)">
-  <button
+  <og-button
     #trigger
-    class="btn"
-    type="button"
-    aria-haspopup="menu"
-    [attr.aria-expanded]="open()"
-    (click)="open() ? close() : show()"
-  >
-    {{ label() }}<og-icon name="chevron-down" />
-  </button>
+    variant="secondary"
+    [menu]="true"
+    [expanded]="open()"
+    (activated)="open() ? close() : show()"
+    >{{ label() }}<og-icon name="chevron-down"
+  /></og-button>
   <div class="menu" role="menu" [attr.aria-label]="label()" [hidden]="!open()">
     @for (item of items(); track $index) {
       @if (item.divider) {

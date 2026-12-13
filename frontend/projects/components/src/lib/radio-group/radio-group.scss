@@ -1,0 +1,26 @@
+@use '../checkbox/checkbox';
+
+.choice input[type='radio'] {
+  border-radius: var(--radius-full);
+}
+.choice input[type='radio']:checked::before {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-fg-on-accent);
+}
+
+.option-grid {
+  display: grid;
+  gap: var(--space-2);
+}
+@media (min-width: 36rem) {
+  .option-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}
+.option-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

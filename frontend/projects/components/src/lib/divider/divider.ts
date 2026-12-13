@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 
 @Component({
+  styleUrl: './divider.scss',
   selector: 'og-divider',
   host: { class: 'og-ui' },
   imports: [],

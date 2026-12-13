@@ -1,0 +1,70 @@
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+legend {
+  font: var(--text-label);
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+.choice {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  cursor: pointer;
+  font: var(--text-body);
+  padding-block: var(--space-1);
+  min-height: var(--target-min);
+}
+.choice input {
+  appearance: none;
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  margin: var(--space-0-5) 0 0;
+  border: var(--border-width-hairline) solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+.choice input[type='checkbox'] {
+  border-radius: var(--radius-xs);
+}
+.choice input:checked {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.choice input[type='checkbox']:checked::before {
+  content: '';
+  width: var(--space-3);
+  height: var(--space-3);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  background: var(--color-fg-on-accent);
+}
+.choice input[type='checkbox']:indeterminate {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.choice input[type='checkbox']:indeterminate::before {
+  content: '';
+  width: var(--space-3);
+  height: var(--space-0-5);
+  background: var(--color-fg-on-accent);
+}
+.choice input:disabled {
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-default);
+  cursor: not-allowed;
+}
+.choice input:disabled + * {
+  color: var(--color-fg-disabled);
+}
+.choice input[aria-invalid='true'] {
+  border-color: var(--color-danger-solid);
+}

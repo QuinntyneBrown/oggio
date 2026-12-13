@@ -1,5 +1,5 @@
-.unavailable {
+main {
+  min-height: 70dvh;
   display: grid;
-  gap: var(--s4);
-  text-align: center;
+  place-items: center;
 }

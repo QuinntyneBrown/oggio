@@ -3,6 +3,7 @@ import { Component, input, model } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { Control } from '../control';
 @Component({
+  styleUrl: './text-field.scss',
   selector: 'og-text-field',
   host: { class: 'og-ui' },
   imports: [],
@@ -10,6 +11,7 @@ import { Control } from '../control';
 })
 export class TextField extends Control implements FormValueControl<string> {
   readonly value = model<string>('');
+  readonly inputMode = input<'text' | 'numeric' | 'email' | 'tel' | 'decimal'>('text');
   readonly placeholder = input('');
   readonly readonly = input(false);
   readonly maxLength = input<number>();
