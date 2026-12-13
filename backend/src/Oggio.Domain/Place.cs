@@ -3,6 +3,19 @@ namespace Oggio.Domain;
 
 public record Place(double Latitude, double Longitude, string Zone)
 {
+    public double KilometresTo(double latitude, double longitude)
+    {
+        const double rad = Math.PI / 180;
+        var h = Math.Pow(Math.Sin((latitude - Latitude) * rad / 2), 2)
+            + Math.Cos(Latitude * rad) * Math.Cos(latitude * rad) * Math.Pow(Math.Sin((longitude - Longitude) * rad / 2), 2);
+        return 12742 * Math.Asin(Math.Sqrt(Math.Clamp(h, 0, 1)));
+    }
+
+    public string? NearestCity(Catalog data) => data.Places
+        .Where(pair => pair.Key.Length > 3)
+        .OrderBy(pair => KilometresTo(pair.Value.Latitude, pair.Value.Longitude))
+        .Select(pair => pair.Key).FirstOrDefault();
+
     public static Place Resolve(string[] values, Catalog data)
     {
         if (values is [var input])

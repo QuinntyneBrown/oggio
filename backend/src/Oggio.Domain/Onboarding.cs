@@ -18,7 +18,7 @@ public static class Onboarding
             steps.Add(step with { Values = values });
             if (values is null || step.Key == family.ResumeKey) return new(step.Key, steps);
         }
-        return new(null, steps);
+        return new(null, steps, family.Home?.NearestCity(data));
     }
 
     private static IEnumerable<Step> Path(Household family, Catalog data)
