@@ -14,9 +14,11 @@ export class FamilyClient implements Family {
     this.current.set(family);
     return family;
   }
-  async save(key: string, values: string[]) {
+  async save(key: string, values: string[], returnToHousehold = false) {
     const family = await firstValueFrom(
-      this.http.put<Household>('/api/steps/' + encodeURIComponent(key), values),
+      this.http.put<Household>('/api/steps/' + encodeURIComponent(key), values, {
+        params: returnToHousehold ? { returnToHousehold } : {},
+      }),
     );
     this.current.set(family);
     return family;

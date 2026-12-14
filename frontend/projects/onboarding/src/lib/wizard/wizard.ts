@@ -1,5 +1,12 @@
-import { Component } from '@angular/core';
-import { afterRenderEffect, computed, inject, linkedSignal, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField } from '@angular/forms/signals';
@@ -35,8 +42,18 @@ import {
 })
 export class Wizard {
   private readonly api = inject(FAMILY);
+  private readonly lifetime = inject(DestroyRef);
   private readonly router = inject(Router);
-  private readonly route = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
+  private readonly activated = inject(ActivatedRoute);
+  private readonly route = toSignal(this.activated.paramMap, { requireSync: true });
+  private readonly query = toSignal(this.activated.queryParamMap, { requireSync: true });
+  protected readonly editing = computed(() => {
+    const state = this.api.state();
+    return (
+      state?.returnToHousehold || (state?.next === null && this.query().get('from') === 'household')
+    );
+  });
+  protected readonly singleEdit = computed(() => this.editing() && !this.api.state()?.next);
   protected readonly steps = computed(() => this.api.state()?.steps ?? []);
   protected readonly index = computed(() =>
     this.steps().findIndex((s) => s.key === this.route().get('key')),
@@ -47,10 +64,13 @@ export class Wizard {
   );
   protected readonly minutes = computed(() => Number(this.data().text));
   protected readonly busy = linkedSignal({ source: this.route, computation: () => false });
-  protected readonly error = signal('');
+  protected readonly error = linkedSignal({ source: this.route, computation: () => '' });
+  private readonly draftKey = computed(
+    () => (this.editing() ? 'draft.edit.' : 'draft.') + this.route().get('key'),
+  );
   protected readonly data = linkedSignal(() => {
     const step = this.step();
-    const draft = sessionStorage.getItem('draft.' + step?.key);
+    const draft = sessionStorage.getItem(this.draftKey());
     const values: string[] = draft ? JSON.parse(draft) : (step?.values ?? []);
     const fallback = step?.kind === 'travel' ? '25' : '';
     return {
@@ -67,22 +87,32 @@ export class Wizard {
   );
   protected readonly fields = form(this.data);
   constructor() {
+    // Keep reloadable drafts separate from setup and discard them on leaving the question.
+    effect((onCleanup) => {
+      if (!this.editing()) return;
+      const key = this.draftKey();
+      onCleanup(() => sessionStorage.removeItem(key));
+    });
     afterRenderEffect(() => {
       this.route();
       document.querySelector<HTMLElement>('h1')?.focus();
     });
   }
   protected remember(text: string) {
-    sessionStorage.setItem('draft.' + this.step().key, JSON.stringify([text]));
+    sessionStorage.setItem(this.draftKey(), JSON.stringify([text]));
   }
   protected select(values: string[]) {
     this.data.set({ text: values[0] ?? '', values });
-    sessionStorage.setItem('draft.' + this.step().key, JSON.stringify(values));
+    sessionStorage.setItem(this.draftKey(), JSON.stringify(values));
   }
   protected travel(minutes: number) {
     this.select([String(minutes)]);
   }
   protected back() {
+    if (this.singleEdit()) {
+      void this.router.navigate(['/household'], { replaceUrl: true });
+      return;
+    }
     const previous = this.steps()[this.index() - 1];
     this.error.set('');
     if (previous) void this.router.navigate(['/setup', previous.key]);
@@ -96,37 +126,43 @@ export class Wizard {
     this.busy.set(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        if (requestRoute !== this.route()) return;
+        if (this.lifetime.destroyed || requestRoute !== this.route()) return;
         this.busy.set(false);
-        void this.save(undefined, [
+        void this.save([
           position.coords.latitude.toFixed(2),
           position.coords.longitude.toFixed(2),
           Intl.DateTimeFormat().resolvedOptions().timeZone,
         ]);
       },
       () => {
-        if (requestRoute !== this.route()) return;
+        if (this.lifetime.destroyed || requestRoute !== this.route()) return;
         this.busy.set(false);
         this.error.set('Location unavailable. Try your city or postal code.');
       },
       { timeout: 10000 },
     );
   }
-  protected async save(event?: Event, override?: string[]) {
-    event?.preventDefault();
+  protected async save(override?: string[]) {
     if (this.busy()) return;
     this.busy.set(true);
     this.error.set('');
     const step = this.step();
+    const editing = this.editing();
+    const route = this.route();
     try {
       const { text, values } = this.data();
       const answer =
         step.kind === 'interests' || (step.kind === 'location' && !text && values.length === 3)
           ? values
           : [text];
-      const state = await this.api.save(step.key, override ?? answer);
+      const state = await this.api.save(step.key, override ?? answer, editing);
       sessionStorage.removeItem('draft.' + step.key);
-      await this.router.navigate(state.next ? ['/setup', state.next] : ['/today']);
+      if (this.lifetime.destroyed || route !== this.route()) return;
+      const destination = editing ? '/household' : '/today';
+      await this.router.navigate(state.next ? ['/setup', state.next] : [destination], {
+        replaceUrl: editing,
+        queryParams: editing && state.next ? { from: 'household' } : {},
+      });
     } catch (e) {
       this.error.set(
         e instanceof HttpErrorResponse && e.error?.detail

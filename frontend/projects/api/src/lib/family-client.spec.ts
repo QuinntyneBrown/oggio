@@ -13,7 +13,21 @@ it('resumes and then follows the saved server step', async () => {
   const save = api.save('name', ['Ada']);
   const request = http.expectOne('/api/steps/name');
   expect(request.request.body).toEqual(['Ada']);
-  request.flush({ next: 'partner', steps: [] });
+  request.flush({ next: 'home', steps: [] });
   await save;
-  expect(api.state()?.next).toBe('partner');
+  expect(api.state()?.next).toBe('home');
+});
+it('signals a household edit without sending the answer in the URL', async () => {
+  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  const api = TestBed.inject(FamilyClient);
+  const http = TestBed.inject(HttpTestingController);
+  const save = api.save('faith', ['Catholic'], true);
+  const request = http.expectOne('/api/steps/faith?returnToHousehold=true');
+  expect(request.request.method).toBe('PUT');
+  expect(request.request.body).toEqual(['Catholic']);
+  const edited = { next: null, steps: [], placeName: 'Ottawa' };
+  request.flush(edited);
+  expect(await save).toEqual(edited);
+  expect(await api.open()).toEqual(edited);
+  http.verify();
 });

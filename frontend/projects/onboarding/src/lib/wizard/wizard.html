@@ -2,7 +2,7 @@
   <og-step-layout
     [question]="current.kind === 'travel' ? 'How far would you go?' : current.question"
     [percent]="current.percent"
-    [back]="index() > 0"
+    [back]="singleEdit() || index() > 0"
     (previous)="back()"
   >
     @if (current.kind !== 'interests') {
@@ -82,9 +82,7 @@
         }
       </og-form-layout>
       @if (current.optional) {
-        <og-button variant="ghost" (activated)="save(undefined, [])" [disabled]="busy()"
-          >Skip</og-button
-        >
+        <og-button variant="ghost" (activated)="save([])" [disabled]="busy()">Skip</og-button>
       }
       <og-inline-message icon="lock">Private to your family. No sign-in.</og-inline-message>
     </div></og-step-layout

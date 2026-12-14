@@ -4,7 +4,7 @@
   @for (step of state()?.steps; track step.key) {
     @if (step.kind !== 'plans') {
       <og-row-link
-        [href]="'/setup/' + step.key"
+        [href]="'/setup/' + step.key + '?from=household'"
         [label]="step.question"
         [value]="
           step.kind === 'location'
