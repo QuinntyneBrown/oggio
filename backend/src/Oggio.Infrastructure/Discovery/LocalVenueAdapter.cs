@@ -61,11 +61,16 @@ public sealed class LocalVenueAdapter : IEventAdapter
             var name = Text(link);
             var date = Text(card.QuerySelector(".m-date__singleDate")).Replace(" / ", " ");
             var time = Text(card.QuerySelector(".time .start"));
-            if (Attendance.Unavailable(Text(card)) || card.QuerySelector("a.tickets.onsalenow") == null ||
+            var evidence = Text(card);
+            if (Attendance.Unavailable(evidence) || card.QuerySelector("a.tickets.onsalenow") == null ||
                 !name.Contains(" vs ", StringComparison.OrdinalIgnoreCase)) continue;
             var start = Local(source, $"{date} {time}", "dddd MMM d, yyyy h:mm tt");
+            // The arena's child ticket policy applies to regular team games.
+            // A matchup title alone is insufficient for a family recommendation.
+            var supervised = card.ClassList.Contains("team") && !Attendance.AgeLimited(evidence);
             if (Session(source, name, source.Venues.Keys.Single(), link?.GetAttribute("href"), start,
-                "Scotiabank Arena", "Live sports") is { } game) yield return game;
+                "Scotiabank Arena", "Live sports", supervised ? 0 : Attendance.AdultMinimum(evidence)) is { } game)
+                yield return supervised ? game with { Audience = "Children with an adult · check ticket requirements" } : game;
         }
     }
 
