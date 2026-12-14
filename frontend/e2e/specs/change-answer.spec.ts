@@ -27,18 +27,31 @@ for (const solo of [false, true]) {
   // The mock comparison routes the API itself, without the mocked API's fixed clock.
   test.describe(() => {
     test.use({ mocked: false });
-    test(`matches the ${mock} Household mock`, async ({ page, context, household }, info) => {
-      const reference = await context.newPage();
-      for (const tab of [page, reference]) {
-        await tab.setViewportSize(
-          solo ? { width: 320, height: 680 } : { width: 1280, height: 900 },
-        );
-        await tab.emulateMedia({ colorScheme: solo ? 'dark' : 'light' });
-      }
-      await editHousehold(page, saved(solo));
-      await expect(household.headline).toBeVisible();
-      await expectMock(page, reference, `pages/household/${mock}.html`, info);
-    });
+    // The original size, then the four review sizes of the layout shells (#23, #25).
+    const viewports = [
+      solo ? [320, 680] : [1280, 900],
+      [390, 844],
+      [768, 1024],
+      [1024, 768],
+      [1440, 900],
+    ] as const;
+    for (const [width, height] of viewports) {
+      const suffix = width === (solo ? 320 : 1280) ? '' : ` at ${width}×${height}`;
+      test(`matches the ${mock} Household mock${suffix}`, async ({
+        page,
+        context,
+        household,
+      }, info) => {
+        const reference = await context.newPage();
+        for (const tab of [page, reference]) {
+          await tab.setViewportSize({ width, height });
+          await tab.emulateMedia({ colorScheme: solo ? 'dark' : 'light' });
+        }
+        await editHousehold(page, saved(solo));
+        await expect(household.headline).toBeVisible();
+        await expectMock(page, reference, `pages/household/${mock}.html`, info);
+      });
+    }
   });
 
   test(`one keyboard stop per row for ${solo ? 'one person' : 'a family'}`, async ({
