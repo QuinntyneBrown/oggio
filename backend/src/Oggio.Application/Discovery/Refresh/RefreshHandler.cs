@@ -27,8 +27,8 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             "local-venue" when source.AccompaniedTeamGames != null => 7,
             "local-venue" => 6,
             "toronto-drop-in" or "local-drop-in" => 2,
-            "shared-events" or "library-ical" or "local-imis" => 3,
-            "613cal" or "artsdata" or "local-program" or "local-schema" or "jsonld" => 2,
+            "shared-events" or "library-ical" or "local-imis" or "local-program" => 3,
+            "613cal" or "artsdata" or "local-schema" or "jsonld" => 2,
             _ => 1
         };
         var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new

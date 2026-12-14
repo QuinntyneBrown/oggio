@@ -126,6 +126,23 @@ public class LocalProgramTests(ITestOutputHelper output)
     [InlineData("downeysfarm.com", "Dec 19 &amp; 20", "Dec 19 &amp; 20 cancelled")]
     public void RejectsContradictions(string host, string from, string to) => Assert.Empty(Parse(host, from, to));
 
+    [Theory]
+    [InlineData("CAD", "15.50", true)]
+    [InlineData("USD", "22", false)]
+    [InlineData("CAD", "0", false)]
+    [InlineData("CAD", "-1", false)]
+    [InlineData("CAD", "1.555", false)]
+    [InlineData("CAD", "\"15.50\"", false)]
+    public void PublicSellerMinimumIsNeitherAFlatPriceNorAFreeTicket(string currency, string price, bool valid)
+    {
+        var results = Parse("ca.tickets.secondcity.com", "\"url\":\"noon\"",
+            "\"url\":\"noon\",\"currency\":\"" + currency + "\",\"startingPrice\":" + price);
+        var early = results.Single(x => x.Url.EndsWith("/noon", StringComparison.Ordinal));
+        Assert.Equal(valid ? new TicketQuote(15.50m, null, null) : null, early.TicketQuote);
+        Assert.Null(results.Single(x => x.Url.EndsWith("/three", StringComparison.Ordinal)).TicketQuote);
+        Assert.All(results, x => Assert.Null(x.Price));
+    }
+
     [Fact]
     public void KeepsBaseTicketPricesAndDonationsSeparateFromFreeAdmission()
     {

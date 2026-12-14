@@ -71,7 +71,14 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             var start = at.AddTicks(-(at.Ticks % TimeSpan.TicksPerMinute));
             if (Facts.Make(source, name, row.Field("locationName"), "/event/" + slug, start,
                 Facts.NextMidnight(start, source.Zone), unknownEnd: true) is { } item)
-                yield return item with { Provider = "The Second City", Category = "Theatre", Audience = "Family" };
+                yield return item with
+                {
+                    Provider = "The Second City", Category = "Theatre", Audience = "Family",
+                    TicketQuote = row.Field("currency") == "CAD" &&
+                        row.TryGetProperty("startingPrice", out var amount) && amount.ValueKind == JsonValueKind.Number &&
+                        amount.TryGetDecimal(out var low) && low is > 0 and < 100000 && low == decimal.Round(low, 2)
+                        ? new(low, null, null) : null
+                };
         }
     }
 
