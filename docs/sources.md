@@ -130,6 +130,7 @@ publisher terms before any other use.
 | [The Oakville Digest](https://oakvilledigest.ca/events/) · [terms](https://oakvilledigest.ca/terms/) | Read structured event data on up to eight upcoming pages. Check publisher links and venue locations. Child eligibility requires explicit age evidence. |
 | [Experience Brampton](https://experiencebrampton.ca/events/) · [city terms](https://www.brampton.ca/EN/Online-Services/Pages/TermsofUse.aspx) | Compare the monthly calendar with each linked event. Require the same title, start time and a known venue for a family programme. Check admission and duration separately with the organiser. |
 | [Downsview Park](https://downsviewpark.ca/events) · [terms](https://downsviewpark.ca/terms-and-conditions) | Follow upcoming single dates. Verify each against its full Smart Date fields, title, park zone and any linked [programme rules](https://downsviewpark.ca/nature-connection). Free admission requires an explicit tag. Register with the park and check the meeting point. |
+| [Toronto and Region Conservation Authority](https://calendar.trca.ca/) · [terms](https://trca.ca/terms-of-service/) | Read current programmes for temporary personal planning. Match a reviewed address, venue, title, times, admission type and age guidance across the index and detail page. Verify tickets with the organiser. Keep these facts local. |
 | [The Christmas Story](https://www.thechristmasstory.ca/faq) | Match the weekday and time on reservation links with the year in the booking path. Children are welcome. Suggested donations are optional. |
 | [Second City Toronto](https://ca.tickets.secondcity.com/agb) | Public ticket calendar, single on-sale Kids performances at the Mainstage. Use the displayed minute and leave hidden end times and starting prices unknown. |
 | [Royal Botanical Gardens](https://www.rbg.ca/events-experiences/) · [terms](https://www.rbg.ca/website-terms-policies/) | Follow featured experiences and read structured events at Hendrie Park. For the winter operating calendar, account for the January rollover and closures. |
@@ -367,6 +368,14 @@ calendars verify the pipeline, while live reports measure publisher supply.
    scope and request limits. A guide failure is recorded as partial
    coverage. An occurrence date in a link can help prioritise new or
    recurring programmes, but every session must come from a detail page.
+   With WP Event Manager, set `CategoryPath` on a local structured
+   calendar to the publisher’s category archive prefix. The index can
+   suggest one category when two distinct upcoming titles begin with
+   the same words as a published category tag. Require a matching
+   canonical URL, the same vetted locations and the same eight detail
+   requests across the two indexes. Read the complete local date,
+   hours, address and admission type from the event card, compare the
+   detail page with its embedded schema and reject disagreements.
    A `local-venue` calendar can also use `Series` to expand multi-day runs.
    Each venue gets a turn before a second page from the same venue in
    each window. Priorities are publisher categories. The series reader

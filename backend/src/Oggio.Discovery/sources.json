@@ -171,6 +171,23 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-schema",
+      "Url": "https://calendar.trca.ca/",
+      "DetailPath": "/event/",
+      "CategoryPath": "/event_listing_category/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://trca.ca/terms-of-service/",
+      "Venues": {
+        "9550 Pine Valley Dr, Woodbridge ON L4H 4Z2": { "Name": "Kortright Centre for Conservation", "Latitude": 43.8325, "Longitude": -79.593 },
+        "1000 Murray Ross Pkwy, Toronto, ON M3J 2P3": { "Name": "The Village at Black Creek", "Latitude": 43.7749, "Longitude": -79.5194 },
+        "1000 Murray Ross Pkwy, North York ON M3J 2P3": { "Name": "The Village at Black Creek", "Latitude": 43.7749, "Longitude": -79.5194 },
+        "39 Commissioners Street, Toronto, ON M5A 1A6": { "Name": "Biidaasige Park", "Latitude": 43.6459, "Longitude": -79.3499 },
+        "1 Leslie St, Toronto, ON M4M 3M2": { "Name": "Tommy Thompson Park", "Latitude": 43.65175, "Longitude": -79.32255 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-schema",
       "Url": "https://oakvilledigest.ca/events/",
       "NewVenues": { "South": 43.37, "North": 43.55, "West": -79.83, "East": -79.6 },
       "Zone": "America/Toronto",

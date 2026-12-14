@@ -18,6 +18,22 @@ public class LocalProgramTests(ITestOutputHelper output)
     // responses for this same week, one per publisher. Never commit publisher HTML.
     private static readonly Dictionary<string, string> Examples = new()
     {
+        ["calendar.trca.ca"] = """
+            <link rel=canonical href="https://calendar.trca.ca/event/sessionfest/">
+            <script type="application/ld+json">
+            {"@type":"Event","name":"Afternoon stroll","startDate":"2026-12-22 13:00:00","endDate":"2026-12-22 14:00:00",
+             "eventStatus":"EventScheduled","eventAttendanceMode":"OfflineEventAttendanceMode","description":"All ages.",
+             "Location":{"@type":"Place","name":"9550 Pine Valley Dr, Woodbridge ON L4H 4Z2","address":"9550 Pine Valley Dr, Woodbridge ON L4H 4Z2"}}
+            </script>
+            <div class="wpem-event-title"><h3>Afternoon stroll</h3></div>
+            <div class="wpem-single-event-body-content">All ages.</div>
+            <div class="wpem-single-event-sidebar-info">
+              <span class="wpem-event-date-time-text">2026-12-22 @ 01:00 PM</span>
+              <span class="wpem-event-date-time-text">2026-12-22 @ 02:00 PM</span>
+              <h3>Location</h3><div>9550 Pine Valley Dr, Woodbridge ON L4H 4Z2</div>
+              <h3>Entry Fee</h3><div>Ticket Price: Free</div>
+            </div><div class="wpem-venue-name">Kortright Centre for Conservation</div>
+            """,
         ["downsviewpark.ca"] = """
             <link rel="canonical" href="https://downsviewpark.ca/events/sessionfest/">
             <h1><span class="field--name-title">Open studio</span></h1>

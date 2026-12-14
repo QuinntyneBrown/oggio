@@ -29,6 +29,17 @@ internal static class CalendarReplay
                 if (source.Url.AbsolutePath.EndsWith("/performance/", StringComparison.Ordinal)) key += "-performance";
                 else if (!source.Url.AbsolutePath.EndsWith("/sessionfest/", StringComparison.Ordinal))
                 {
+                    if (source.CategoryPath != null)
+                        return Task.FromResult<Download?>(new($"""
+                            <link rel=canonical href="{source.Url.AbsoluteUri}">
+                            <div class="event_listing status-publish">
+                              <a class="wpem-event-action-url" href="{path}sessionfest/">
+                                <div class="wpem-event-title"><h3>Afternoon stroll</h3></div>
+                                <div class="wpem-event-date-time-text">2026-12-22 @ 01:00 PM - 2026-12-22 @ 02:00 PM</div>
+                                <div class="wpem-event-location-text">{source.Venues.Keys.First()}</div>
+                              </a><span class="wpem-event-ticket-type-text">Free</span>
+                            </div></html>
+                            """));
                     if (source.DayCards != null)
                         return Task.FromResult<Download?>(new($"""
                             <article class="node--type-event node--view-mode-card"><a href="{path}sessionfest/">
