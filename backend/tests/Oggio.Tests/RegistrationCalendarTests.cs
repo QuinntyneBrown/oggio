@@ -128,6 +128,23 @@ public class RegistrationCalendarTests
     }
 
     [Fact]
+    public void IdentifiesSupervisedArtWorkshopsFromThePublishedActivity()
+    {
+        const string title = "Creative workshop";
+        var card = Assert.Single(reader.Index(Board, List(Card("key", Day, title)), Day).Series);
+        Listing Read(string description)
+        {
+            var body = Detail("key", Day).Replace("Family Musical", title)
+                .Replace("Adults must attend.", "Adults must attend. " + description);
+            return Assert.Single(reader.Sessions(Board with { Url = card.Url }, card, body));
+        }
+        Assert.Contains("Crafts", Read("An art educator will show you how. One creation per registration.").Tags);
+        Assert.Contains("Crafts", Read("Take part in a hands-on art project with your family.").Tags);
+        Assert.DoesNotContain("Crafts", Read("An art educator will discuss a collection of landscapes.").Tags);
+        Assert.DoesNotContain("Crafts", Read("One snack per registration.").Tags);
+    }
+
+    [Fact]
     public void UsesOnlyTheVerifiedStreetAndPostcodeForALocalRegistration()
     {
         const string address = "87 River St W H2K1X3";

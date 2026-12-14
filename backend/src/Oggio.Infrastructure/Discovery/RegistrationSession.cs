@@ -32,6 +32,10 @@ public sealed partial class RegistrationCalendar
         if (Facts.Make(detail, entry.Title, location, entry.Url.AbsoluteUri, start, finish,
             min: low, max: high, unknownEnd: true) is not { } listing) yield break;
         var topics = activities.InFields(description.Split('\n'));
+        if (!topics.Contains("Crafts") && Workshop().IsMatch(entry.Title) &&
+            (ArtProject().IsMatch(description) ||
+             ArtInstructor().IsMatch(description) && Making().IsMatch(description)))
+            topics = [.. topics, "Crafts"];
         yield return listing with
         {
             Audience = "Family programme · confirm registration and admission",
@@ -39,6 +43,20 @@ public sealed partial class RegistrationCalendar
             Category = string.Join(", ", topics.Prepend("Family")), Tags = topics
         };
     }
+
+    private const RegexOptions Case = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+
+    [GeneratedRegex(@"\b(?:workshop|class|studio|lab)\b", Case)]
+    private static partial Regex Workshop();
+
+    [GeneratedRegex(@"\b(?:art projects?|art[- ]making|hands[- ]on art|paper folding|printmaking)\b", Case)]
+    private static partial Regex ArtProject();
+
+    [GeneratedRegex(@"\b(?:arts? (?:educator|instructor|teacher|facilitator)|teaching artist)\b", Case)]
+    private static partial Regex ArtInstructor();
+
+    [GeneratedRegex(@"\b(?:(?:make|create|design|decorate) (?:your|their|a|an)|creations? per|take home your)\b", Case)]
+    private static partial Regex Making();
 
     private static bool Times(IElement element, DateOnly date, string zone, out DateTimeOffset start,
         out DateTimeOffset end)

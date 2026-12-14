@@ -6,6 +6,25 @@ namespace Oggio.Tests;
 
 public class SearchTopicsTests
 {
+    [Theory]
+    [InlineData("Art and sensory play for toddlers", true)]
+    [InlineData("Art & sensory table", true)]
+    [InlineData("Sensory art in the park", true)]
+    [InlineData("Make and explore through paper folding", true)]
+    [InlineData("Introduction to printmaking", true)]
+    [InlineData("Community art-making day", true)]
+    [InlineData("Creative clay modelling", true)]
+    [InlineData("Art history workshop", false)]
+    [InlineData("Sensory friendly skate", false)]
+    [InlineData("Film workshop for families", false)]
+    public void DistinguishesHandsOnArtsFromGeneralArtsAndSensoryAccess(string title, bool making)
+    {
+        var item = new Listing(title, default, default, "Centre", 0, 0, "https://club.example/activity",
+            null, 0, 17, [], null);
+        var option = Assert.Single(SearchTopics.Include([item], LocalData.Load()));
+        Assert.Equal(making, option.Interests.Contains("Crafts"));
+    }
+
     [Fact]
     public void IdentifiesMusicAndMovementAndDanceStylesWithoutClassifyingEveryMovementAsPlay()
     {

@@ -26,8 +26,8 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             "local-venue" when source.Series != null => 8,
             "local-venue" when source.AccompaniedTeamGames != null => 7,
             "local-venue" => 6,
-            "toronto-drop-in" or "local-drop-in" or "local-imis" => 2,
-            "shared-events" or "library-ical" => 3,
+            "toronto-drop-in" or "local-drop-in" => 2,
+            "shared-events" or "library-ical" or "local-imis" => 3,
             "613cal" or "artsdata" or "local-program" or "local-schema" or "jsonld" => 2,
             _ => 1
         };
