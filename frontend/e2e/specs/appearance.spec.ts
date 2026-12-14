@@ -4,6 +4,7 @@
 // with the household.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures/app';
+import { editHousehold } from '../fixtures/household';
 
 const root = (page: Page) => page.locator('html');
 const stored = (page: Page) => page.evaluate(() => localStorage.getItem('oggio.appearance'));
@@ -33,6 +34,13 @@ for (const [stored, device, scheme] of [
 
 test.describe('completed household', () => {
   test.use({ complete: true });
+
+  test('keeps the sidebar switch in view on a landscape phone', async ({ household, page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await editHousehold(page);
+    await expect(household.headline).toBeVisible();
+    await expect(group(household.nav.rail)).toBeInViewport({ ratio: 1 });
+  });
 
   test('switches from the sidebar, remembers it and follows the device on Auto', async ({
     today,
