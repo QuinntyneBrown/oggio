@@ -46,7 +46,8 @@ public static class Ranking
             var ageHours = item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
             var score = Score(matches, minutes, limit, item.Price, ageHours);
             if (faith != null) score += faith.Adjustment(item.Title, Local(leave), Local(item.End.AddMinutes(minutes)));
-            var label = Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources);
+            var label = item.StartConflict != null ? "Check start time" :
+                Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources);
             scored.Add(new(item, minutes, score, verified, label, first.Name, first.Interest));
         }
         return scored.OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start)

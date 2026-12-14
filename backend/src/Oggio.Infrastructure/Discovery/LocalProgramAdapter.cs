@@ -9,8 +9,12 @@ using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
 // Reviewed programmes for personal local use. Never infer daily openings from a season.
-public sealed class LocalProgramAdapter : IEventAdapter
+public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICardCalendar
 {
+    private readonly InterestMatcher? activities = catalog == null ? null :
+        new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);
+    private readonly InterestMatcher? genres = catalog == null ? null :
+        new(catalog.Interests, catalog.Keywords);
     public string Format => "local-program";
     private static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
 
@@ -23,6 +27,15 @@ public sealed class LocalProgramAdapter : IEventAdapter
             throw new InvalidDataException("Incomplete programme page.");
         using var page = new HtmlParser().ParseDocument(content);
         if (SchemaAdapter.NoIndex(page)) return [];
+
+        if (source.DayCards != null) throw new InvalidDataException("This programme requires a dated calendar card.");
+        if (source.EventMenu != null) return Announcement(source, page).ToArray();
+        if (source.DetailPath != null && page.QuerySelector("section.event-hero") != null)
+            return ProgrammePage(source, page).ToArray();
+        if (source.DetailPath == null && page.QuerySelector(CalendarTemplate.Panel) != null)
+            return CalendarTemplate.Sessions(source, page);
+        if (source.DetailPath == null && page.QuerySelectorAll("main section h2")
+            .Any(h => SeasonYear().IsMatch(Attendance.WordsIn(h)))) return Performances(source, page);
 
         return source.Url.Host switch
         {
@@ -88,7 +101,7 @@ public sealed class LocalProgramAdapter : IEventAdapter
         }
     }
 
-    private static IEnumerable<Listing> City(Source source, IDocument page)
+    private IEnumerable<Listing> City(Source source, IDocument page)
     {
         var title = Text(page.QuerySelector("h1.event-title"));
         var venue = Text(page.QuerySelector("[aria-label='Event location'] a"));
@@ -98,9 +111,14 @@ public sealed class LocalProgramAdapter : IEventAdapter
             audience is not ("Family" or "All Ages" or "All ages")) yield break;
         var tags = Text(page.QuerySelector("[aria-label='Event categories'] .small")).Split(',', StringSplitOptions.TrimEntries);
         var free = Text(page.QuerySelector(".price-free")) == "Free";
+        var descriptions = page.QuerySelectorAll(".event-content > p, .event-content > ul > li").Select(Text);
+        var topics = activities?.InFields(tags.Concat(descriptions)) ?? [];
+        var performance = tags.Contains("Music") && !tags.Contains("Exhibitions") &&
+            page.QuerySelector(".recurring-events-schedule") == null;
         Listing Label(Listing item) => item with
         {
-            Provider = "City of Mississauga", Category = item.Category ?? "Arts and culture",
+            Provider = "City of Mississauga",
+            Category = string.Join(", ", topics.Prepend(item.Category ?? (performance ? "Live music" : "Arts and culture")).Distinct()),
             Audience = audience, Tags = [.. item.Tags, .. tags]
         };
         if (page.QuerySelector(".recurring-events-schedule") == null)

@@ -5,8 +5,10 @@ using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
 // A calendar can publish many dated events inline or one per approved detail page.
-public sealed class LocalSchemaAdapter : IPagedCalendar
+public sealed partial class LocalSchemaAdapter(Catalog? catalog = null) : IPagedCalendar
 {
+    private readonly InterestMatcher? activities = catalog == null ? null :
+        new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);
     public string Format => "local-schema";
 
     public Uri Page(Source source, DateOnly first, string? cursor) =>
@@ -29,6 +31,11 @@ public sealed class LocalSchemaAdapter : IPagedCalendar
             throw new InvalidDataException("Incomplete structured calendar.");
         using var page = new HtmlParser().ParseDocument(content);
         if (SchemaAdapter.NoIndex(page)) yield break;
+        if (source.CategoryPath != null)
+        {
+            if (Programme(source, page) is { } item) yield return item;
+            yield break;
+        }
         foreach (var item in Events(source, page)) yield return item;
     }
 

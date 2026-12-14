@@ -20,15 +20,22 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         // Reparse after changing a venue, policy, or adapter contract.
         var version = source.Format switch
         {
-            "local-program" when source.DetailPath != null => 3,
-            "local-venue" => 4,
-            "shared-events" => 3,
-            "library-ical" or "613cal" or "artsdata" or "local-program" or "local-schema" or "jsonld" => 2,
+            "local-program" when source.DetailPath != null => 4,
+            "local-venue" when source.Series != null => 8,
+            "local-venue" when source.AccompaniedTeamGames != null => 7,
+            "local-venue" => 6,
+            "toronto-drop-in" or "local-drop-in" => 2,
+            "shared-events" or "library-ical" => 3,
+            "613cal" or "artsdata" or "local-program" or "local-schema" or "jsonld" => 2,
             _ => 1
         };
         var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
-            Version = version, source, catalog.Interests, catalog.Keywords
+            Version = source.Format == "library-ical" || source.Series != null || source.CategoryPath != null ||
+                source.Format == "local-program" && source.DetailPath != null
+                ? (object)new { version, catalog.ActivityKeywords }
+                : source.AccompaniedTeamGames != null ? new { version, Topics = catalog.SearchKeywords.Keys } : version,
+            source, catalog.Interests, catalog.Keywords
         })));
         if (!due && previous?.Mapping == mapping) return "Not due";
         var parser = parsers.Single(p => p.Format == source.Format);
@@ -47,6 +54,13 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
                 previous, catalog, clock, due, mapping, token);
             await store.Put(linked, token);
             return $"Checked {linked.Listings.Length} listings, {linked.Details!.Failed} failed details, {linked.Details.Deferred} deferred";
+        }
+        else if (source.AccompaniedTeamGames != null && parser is ITeamSchedule board)
+        {
+            // A validator on the index cannot refresh the supplementary schedule.
+            var root = await fetch.Read(source, null, token);
+            if (root?.Body == null) return Refresh.Unavailable;
+            items = await TeamSchedule.Read(source, board, root.Body, catalog, fetch, token);
         }
         else if (parser is IPagedCalendar pages)
         {
@@ -105,6 +119,34 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             items.AddRange(adapter.Parse(source, body));
             cursor = adapter.NextCursor(body, visited.Count);
         } while (cursor != null);
+        if (adapter is IFacilityCalendar facilities && source.Facilities is { Approved: true } guide &&
+            items.Any(facilities.Applies))
+        {
+            // Optional shared evidence. A missing service notice never means
+            // a facility is open or cancels a future event.
+            async Task<string?> Supplement(Uri url)
+            {
+                if (remaining <= 0 || !visited.Add(url.AbsoluteUri)) return null;
+                try
+                {
+                    var endpoint = source with { Url = url, Terms = guide.Terms, Facilities = null };
+                    var page = await fetch.Read(endpoint, null, token);
+                    if (page?.Body is not { } body) return null;
+                    var size = Encoding.UTF8.GetByteCount(body);
+                    remaining -= size;
+                    return remaining >= 0 && size <= 512 * 1024 ? body : null;
+                }
+                catch (Exception error) when (!token.IsCancellationRequested &&
+                    error is HttpRequestException or InvalidDataException or OperationCanceledException)
+                {
+                    return null;
+                }
+            }
+            var indoor = await Supplement(guide.Indoor);
+            var notices = await Supplement(guide.Notices);
+            token.ThrowIfCancellationRequested();
+            return facilities.Annotate(items, guide, indoor, notices, clock.GetUtcNow());
+        }
         return items;
     }
 }

@@ -18,6 +18,54 @@ public class LocalProgramTests(ITestOutputHelper output)
     // responses for this same week, one per publisher. Never commit publisher HTML.
     private static readonly Dictionary<string, string> Examples = new()
     {
+        ["www.torontoballet.ca"] = PerformanceTests.Example
+            .Replace("calendar.example/whats-on/", "www.torontoballet.ca/")
+            .Replace("Hall,", "Bluma Appel Theatre,"),
+        ["theriverwoodconservancy.org"] = EventMenuTests.Announcement
+            .Replace("calendar.example/stroll/", "theriverwoodconservancy.org/sessionfest/")
+            .Replace("Hall.", "Chappell House."),
+        ["christmasfair.ca"] = CalendarTemplateTests.Example
+            .Replace("calendar.example/whats-on/", "christmasfair.ca/")
+            .Replace("20 Square, Town", "80 Birmingham Street, Etobicoke, ON M8V 3W6")
+            .Replace("20+Square%2C+Town", "80+Birmingham+Street%2C+Etobicoke%2C+ON+M8V+3W6")
+            .Replace("Hall", "Historic Bell Building Courtyard"),
+        ["calendar.trca.ca"] = """
+            <link rel=canonical href="https://calendar.trca.ca/event/sessionfest/">
+            <script type="application/ld+json">
+            {"@type":"Event","name":"Afternoon stroll","startDate":"2026-12-22 13:00:00","endDate":"2026-12-22 14:00:00",
+             "eventStatus":"EventScheduled","eventAttendanceMode":"OfflineEventAttendanceMode","description":"All ages.",
+             "Location":{"@type":"Place","name":"9550 Pine Valley Dr, Woodbridge ON L4H 4Z2","address":"9550 Pine Valley Dr, Woodbridge ON L4H 4Z2"}}
+            </script>
+            <div class="wpem-event-title"><h3>Afternoon stroll</h3></div>
+            <div class="wpem-single-event-body-content">All ages.</div>
+            <div class="wpem-single-event-sidebar-info">
+              <span class="wpem-event-date-time-text">2026-12-22 @ 01:00 PM</span>
+              <span class="wpem-event-date-time-text">2026-12-22 @ 02:00 PM</span>
+              <h3>Location</h3><div>9550 Pine Valley Dr, Woodbridge ON L4H 4Z2</div>
+              <h3>Entry Fee</h3><div>Ticket Price: Free</div>
+            </div><div class="wpem-venue-name">Kortright Centre for Conservation</div>
+            """,
+        ["downsviewpark.ca"] = """
+            <link rel="canonical" href="https://downsviewpark.ca/events/sessionfest/">
+            <h1><span class="field--name-title">Open studio</span></h1>
+            <article class="node--type-event node--view-mode-full">
+              <div class="field--name-field-event-date field--type-smartdate">
+                <div class="start-date-wrapper"><div class="field__item">December 22, 2026 - 1:00pm</div></div>
+                <div class="end-date-wrapper"><div class="field__item">December 22, 2026 - 2:00pm</div></div>
+              </div>
+              <div class="field--name-field-wayfinding-term"><span class="field--name-name">Park</span></div>
+              <div class="field--name-body">All ages welcome.</div>
+            </article>
+            """,
+        ["experiencebrampton.ca"] = """
+            <link rel="canonical" href="https://experiencebrampton.ca/events/sessionfest/">
+            <section class="event-hero">
+              <h1>Sunday workshop</h1>
+              <time datetime="2034-04-09T13:30:00">Apr 9 • 1:30 - 4 PM</time>
+              <a href="/places/centre">The Rose</a>
+              <p>For the whole family</p>
+            </section>
+            """,
         ["oakvilledigest.ca"] = """
             <script type="application/ld+json">
             {"@type":"MusicEvent","name":"Oakville Christmas Market & Music Performance",
@@ -79,6 +127,31 @@ public class LocalProgramTests(ITestOutputHelper output)
     public void RejectsContradictions(string host, string from, string to) => Assert.Empty(Parse(host, from, to));
 
     [Fact]
+    public void FamilySearchKeepsRecognisedActivitiesAndDiscardsOriginalDescription()
+    {
+        var source = Programs.Single(s => s.Url.Host == "www.mississauga.ca");
+        var catalog = Infrastructure.LocalData.Load();
+        var parser = new LocalProgramAdapter(catalog);
+        var html = """
+            <h1 class="event-title">Afternoon with friends</h1>
+            <div aria-label="Event location"><a>Living Arts Centre</a></div>
+            <div aria-label="Event age groups"><span class="small">Family</span></div>
+            <div class="event-content"><p>Choose a craft project and try table games.</p>
+            <p>Explore an exhibition or play outdoor games.</p></div>
+            <footer>Bird count</footer>
+            <script type="application/ld+json">
+            {"@type":"Event","name":"Afternoon with friends","location":{"name":"Living Arts Centre"},
+             "startDate":"2033-02-16T16:00","endDate":"2033-02-16T17:00"}
+            </script></html>
+            """;
+        var raw = parser.Parse(source, html);
+        var stored = Verification.Check(null, raw, DateTimeOffset.UnixEpoch, catalog);
+        var item = Assert.Single(SearchTopics.Include(stored, catalog));
+        Assert.Equal(["Board games", "Crafts", "Museums", "Play"], item.Interests.Order(StringComparer.Ordinal));
+        Assert.DoesNotContain("Choose a", System.Text.Json.JsonSerializer.Serialize(stored));
+    }
+
+    [Fact]
     public void CityAcceptsSingleAndRepeatingAllAgesPerformancesWithMatchingVenues()
     {
         var source = Programs.Single(s => s.Url.Host == "www.mississauga.ca");
@@ -96,6 +169,8 @@ public class LocalProgramTests(ITestOutputHelper output)
         var show = Assert.Single(parser.Parse(source, html));
         Assert.Null(show.Price);
         Assert.Contains("Theatre", show.Tags);
+        Assert.Equal("Live music", Assert.Single(parser.Parse(source, html.Replace("Theatre", "Music"))).Category);
+        Assert.NotEqual("Live music", Assert.Single(parser.Parse(source, html.Replace("Theatre", "Music, Exhibitions"))).Category);
         Assert.Equal("All Ages", show.Audience);
         Assert.Empty(parser.Parse(source, html.Replace("All Ages", "19+")));
         Assert.Empty(parser.Parse(source, html.Replace("\"Living Arts Centre\"", "\"Bradley Museum\"")));

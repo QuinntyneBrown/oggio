@@ -7,5 +7,6 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <None Update="sources.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="calendar-https.mjs" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

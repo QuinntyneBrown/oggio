@@ -2,6 +2,96 @@
   "Sources": [
     {
       "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/mississauga-valley-community-centre/",
+      "PoolSupervision": {
+        "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/swimming-wristbands/",
+        "Bands": [
+          { "ThroughAge": 5, "ChildrenPerCaregiver": 2 },
+          { "ThroughAge": 9, "ChildrenPerCaregiver": 4 }
+        ]
+      },
+      "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
+      "Programmes": [
+        { "Category": "swim", "Audience": "Family", "Qualifier": "Parent Tot", "Activity": "Swim", "MinAge": 0, "MaxAge": 6, "Evidence": "https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf" },
+        { "Category": "swim", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" }
+      ],
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Mississauga Valley Community Centre": { "Latitude": 43.597, "Longitude": -79.6237 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/earlyon-dundas/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Dundas EarlyON": { "Latitude": 43.5829, "Longitude": -79.6123 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/library-programs/",
+      "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
+      "Programmes": [
+        { "Category": "library", "Audience": "Family", "Qualifier": "Family", "MinAge": 0, "MaxAge": 120, "Evidence": "https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=family&activity_select_param=2&locale=en-US&viewMode=list" },
+        { "Category": "library", "Audience": "Family", "Qualifier": "Baby", "MinAge": 0, "MaxAge": 0, "Evidence": "https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=storytime&activity_select_param=2&locale=en-US&viewMode=list" }
+      ],
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Churchill Meadows Library": { "Latitude": 43.5531, "Longitude": -79.7467 },
+        "Clarkson Community Centre": { "Latitude": 43.5116, "Longitude": -79.6503 },
+        "Cooksville Library": { "Latitude": 43.5805, "Longitude": -79.6177 },
+        "Courtneypark Library": { "Latitude": 43.624, "Longitude": -79.7106 },
+        "Erin Meadows Community Centre": { "Latitude": 43.5566, "Longitude": -79.7171 },
+        "Frank McKechnie Community Centre": { "Latitude": 43.6164, "Longitude": -79.653 },
+        "Hazel McCallion Central Library": { "Latitude": 43.5876, "Longitude": -79.6436 },
+        "Lakeview Library": { "Latitude": 43.5834, "Longitude": -79.5633 },
+        "Lorne Park Library": { "Latitude": 43.531, "Longitude": -79.6277 },
+        "Malton Community Centre": { "Latitude": 43.7235, "Longitude": -79.6385 },
+        "Meadowvale Community Centre": { "Latitude": 43.5856, "Longitude": -79.7557 },
+        "Mississauga Valley Community Centre": { "Latitude": 43.597, "Longitude": -79.6237 },
+        "Sheridan Library": { "Latitude": 43.5306, "Longitude": -79.6531 },
+        "Streetsville Library": { "Latitude": 43.5837, "Longitude": -79.7169 },
+        "Woodlands Library": { "Latitude": 43.5627, "Longitude": -79.6495 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/drop-in-sports/",
+      "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
+      "Programmes": [
+        { "Category": "sports", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" },
+        { "Category": "sports", "Audience": "Family", "Qualifier": "Family", "Activity": "Basketball", "MinAge": 0, "MaxAge": 12, "Evidence": "https://scoutmyspot.com/mississauga/drop-in/drop-in-basketball" }
+      ],
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Burnhamthorpe Community Centre": { "Latitude": 43.6226, "Longitude": -79.5989 },
+        "Carmen Corbasson Community Centre": { "Latitude": 43.5782, "Longitude": -79.5767 },
+        "Churchill Meadows Community Centre": { "Latitude": 43.5407, "Longitude": -79.7438 },
+        "Clarkson Community Centre": { "Latitude": 43.5116, "Longitude": -79.6503 },
+        "Erin Meadows Community Centre": { "Latitude": 43.5566, "Longitude": -79.7171 },
+        "Frank McKechnie Community Centre": { "Latitude": 43.6164, "Longitude": -79.653 },
+        "Huron Park Recreation Centre": { "Latitude": 43.5591, "Longitude": -79.6331 },
+        "Malton Community Centre": { "Latitude": 43.7235, "Longitude": -79.6385 },
+        "Meadowvale Community Centre": { "Latitude": 43.5856, "Longitude": -79.7557 },
+        "Mississauga Valley Gymnasium": { "Latitude": 43.5969, "Longitude": -79.6252 },
+        "River Grove Community Centre": { "Latitude": 43.5896, "Longitude": -79.7123 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-venue",
       "Url": "https://tonightlife.co/events",
       "Zone": "America/Toronto",
@@ -17,6 +107,7 @@
       "Region": "Greater Toronto",
       "Format": "local-venue",
       "Url": "https://www.scotiabankarena.com/events",
+      "AccompaniedTeamGames": "https://www.scotiabankarena.com/plan-your-visit/plan-your-visit-faq",
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://www.scotiabankarena.com/privacy-policy",
@@ -27,12 +118,39 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-venue",
+      "Url": "https://www.coca-colacoliseum.com/events",
+      "AccompaniedTeamGames": "https://www.coca-colacoliseum.com/plan-your-visit/faq",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.coca-colacoliseum.com/privacy-policy",
+      "Venues": {
+        "Coca-Cola Coliseum": { "Latitude": 43.63583, "Longitude": -79.415 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-venue",
       "Url": "https://www.destinationtoronto.com/events",
+      "DetailPath": "/events/",
+      "Series": {
+        "Priority": ["classes-and-workshops", "theatre-opera", "markets", "performing-arts"],
+        "Schedule": {
+          "Url": "https://www.ttc.ca/riding-the-ttc/Updates",
+          "Topic": "events",
+          "Approved": true,
+          "Terms": "https://www.ttc.ca/transparency-and-accountability/policies/web-site-terms-and-conditions-of-use",
+          "Calendar": "https://www.toronto.ca/explore-enjoy/history-art-culture/exhibits-events/"
+        },
+        "FamilyAdmission": {
+          "Royal Ontario Museum": "https://www.rom.on.ca/visit/visit-kids"
+        }
+      },
       "NewVenues": { "South": 43.58, "North": 43.86, "West": -79.64, "East": -79.11 },
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://www.destinationtoronto.com/privacy-policy",
       "Venues": {
+        "Royal Ontario Museum": { "Latitude": 43.6677, "Longitude": -79.3948 },
         "Scotiabank Arena": { "Latitude": 43.6439, "Longitude": -79.3783 },
         "Phoenix Concert Theatre": { "Latitude": 43.6646, "Longitude": -79.374, "Name": "The Phoenix Concert Theatre" },
         "History Toronto": { "Latitude": 43.6668, "Longitude": -79.3135, "Name": "HISTORY" },
@@ -60,6 +178,23 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-schema",
+      "Url": "https://calendar.trca.ca/",
+      "DetailPath": "/event/",
+      "CategoryPath": "/event_listing_category/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://trca.ca/terms-of-service/",
+      "Venues": {
+        "9550 Pine Valley Dr, Woodbridge ON L4H 4Z2": { "Name": "Kortright Centre for Conservation", "Latitude": 43.8325, "Longitude": -79.593 },
+        "1000 Murray Ross Pkwy, Toronto, ON M3J 2P3": { "Name": "The Village at Black Creek", "Latitude": 43.7749, "Longitude": -79.5194 },
+        "1000 Murray Ross Pkwy, North York ON M3J 2P3": { "Name": "The Village at Black Creek", "Latitude": 43.7749, "Longitude": -79.5194 },
+        "39 Commissioners Street, Toronto, ON M5A 1A6": { "Name": "Biidaasige Park", "Latitude": 43.6459, "Longitude": -79.3499 },
+        "1 Leslie St, Toronto, ON M4M 3M2": { "Name": "Tommy Thompson Park", "Latitude": 43.65175, "Longitude": -79.32255 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-schema",
       "Url": "https://oakvilledigest.ca/events/",
       "NewVenues": { "South": 43.37, "North": 43.55, "West": -79.83, "East": -79.6 },
       "Zone": "America/Toronto",
@@ -69,6 +204,118 @@
         "Queen Elizabeth Park Community and Cultural Centre": { "Latitude": 43.406, "Longitude": -79.72 },
         "Sixteen Mile Sports Complex": { "Latitude": 43.4659, "Longitude": -79.7493 },
         "Oakville Centre for the Performing Arts": { "Latitude": 43.4444, "Longitude": -79.6711 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
+      "Url": "https://www.torontoballet.ca/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.torontoballet.ca/terms-conditions",
+      "Venues": {
+        "Bluma Appel Theatre": { "Latitude": 43.647376, "Longitude": -79.375172 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
+      "Url": "https://theriverwoodconservancy.org/",
+      "DetailPath": "/",
+      "EventMenu": "https://theriverwoodconservancy.org/events/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://theriverwoodconservancy.org/privacy-policy/",
+      "Venues": {
+        "Chappell House": { "Latitude": 43.565, "Longitude": -79.6743 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
+      "Url": "https://christmasfair.ca/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://christmasfair.ca/",
+      "Venues": {
+        "80 Birmingham Street, Etobicoke, ON M8V 3W6": { "Name": "Historic Bell Building Courtyard", "Latitude": 43.60366, "Longitude": -79.50513 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
+      "Url": "https://downsviewpark.ca/events",
+      "DetailPath": "/events/",
+      "DayCards": { "AdmissionPages": [ "https://downsviewpark.ca/nature-connection" ] },
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://downsviewpark.ca/terms-and-conditions",
+      "Venues": {
+        "Park": { "Latitude": 43.744, "Longitude": -79.4841, "Name": "Downsview Park" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-kakiout",
+      "Url": "https://kakiout.com/api/v1/events?city=toronto",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://kakiout.com/terms",
+      "NewVenues": { "South": 43.58, "North": 43.86, "West": -79.64, "East": -79.11 },
+      "Venues": {
+        "Nathan Phillips Square": { "Latitude": 43.6528, "Longitude": -79.3839 },
+        "Harbourfront Centre Campus": { "Latitude": 43.63859, "Longitude": -79.38332 },
+        "Harbourfront Centre Community Square": { "Latitude": 43.63859, "Longitude": -79.38332, "Name": "Community Square" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-imis",
+      "Url": "https://pama.imiscloud.com/PAMA/PAMA/Events/Events_List.aspx",
+      "DetailPath": "/PAMA/Events/",
+      "Series": {
+        "Priority": ["family", "children", "kids", "youth", "workshop"],
+        "FamilyAdmission": {}
+      },
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.pama.peelregion.ca/about/privacy",
+      "Venues": {
+        "9 Wellington St E L6W1Y1": {
+          "Name": "Peel Art Gallery, Museum and Archives",
+          "Latitude": 43.68516, "Longitude": -79.75712
+        }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-timetable",
+      "Url": "https://harbourfrontcentre.com/whats-on/",
+      "DetailPath": "/event/",
+      "Series": {
+        "Priority": ["kids", "culture", "recreation", "art"],
+        "FamilyAdmission": {}
+      },
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://harbourfrontcentre.com/privacy-policy/",
+      "Venues": {
+        "Community Square": { "Latitude": 43.63859, "Longitude": -79.38332 },
+        "Main Building": { "Latitude": 43.63859, "Longitude": -79.38332 },
+        "Harbourfront Centre Campus": { "Latitude": 43.63859, "Longitude": -79.38332 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
+      "Url": "https://experiencebrampton.ca/events/",
+      "DetailPath": "/events/",
+      "ConfirmStarts": true,
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.brampton.ca/EN/Online-Services/Pages/TermsofUse.aspx",
+      "Venues": {
+        "The Rose": { "Latitude": 43.68695, "Longitude": -79.76019, "Name": "The Rose Brampton" }
       }
     },
     {
@@ -123,11 +370,20 @@
       "Format": "local-program",
       "Url": "https://www.mississauga.ca/arts-and-culture/",
       "DetailPath": "/arts-and-culture/events/",
+      "Guide": {
+        "Url": "https://www.visitmississauga.ca/",
+        "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
+        "Approved": true,
+        "ArticlePrefix": "/whats-happening-in-mississauga-"
+      },
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
       "Venues": {
-        "Bradley Museum": { "Latitude": 43.512, "Longitude": -79.611 },
+        "Adamson Estate": { "Latitude": 43.5625, "Longitude": -79.5677 },
+        "Benares Historic House": { "Latitude": 43.5276, "Longitude": -79.6372 },
+        "Bradley Museum": { "Latitude": 43.5117, "Longitude": -79.6115 },
+        "Meadowvale Theatre": { "Latitude": 43.5854, "Longitude": -79.7470 },
         "Living Arts Centre": { "Latitude": 43.5896, "Longitude": -79.6461 }
       }
     },
@@ -306,10 +562,27 @@
     {
       "Region": "Toronto",
       "Format": "toronto-drop-in",
-      "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c99ec04f-4540-482c-9ee4-efb38774eab4&limit=32000&fields=Location%20ID,Course%20Title,Age%20Min,Age%20Max,Start%20Hour,Start%20Minute,End%20Hour,End%20Min,First%20Date,Last%20Date,DayOftheWeek&filters=%7B%22Course%20Title%22%3A%5B%22Leisure%20Swim%22%2C%22Leisure%20Skate%22%2C%22Art%20Club%22%2C%22Badminton%20with%20Family%22%2C%22Games%3A%20Board%22%2C%22Games%3A%20Chess%22%2C%22Indoor%20Playground%20with%20Caregiver%22%2C%22Leisure%20Swim%3A%20Preschool%22%2C%22Multi%20Arts%20with%20Family%22%2C%22Open%20Gym%20with%20Caregiver%22%2C%22Open%20Gym%20with%20Family%22%2C%22Open%20Gym%20With%20Family%22%2C%22Pickleball%20with%20Family%22%2C%22Recreation%20Fun%20and%20Play%20with%20Caregiver%22%2C%22Badminton%22%2C%22Basketball%22%2C%22Table%20Tennis%22%2C%22Volleyball%22%2C%22Soccer%22%2C%22Walking/Running%20Track%22%2C%22Yoga%22%2C%22Pickleball%22%2C%22Open%20Gym%22%2C%22Ball%20Hockey%22%2C%22Cricket%22%2C%22Games%22%2C%22Multi-Sport%22%2C%22Shinny%3A%20Child%22%2C%22Shinny%3A%20Child%20with%20Caregiver%22%2C%22Shinny%3A%20Early%20Years%20with%20Caregiver%22%2C%22Shinny%3A%20Youth%22%2C%22Leisure%20Skate%3A%20Child%20with%20Caregiver%22%2C%22Leisure%20Skate%3A%20Early%20Years%20with%20Caregiver%22%2C%22Leisure%20Skate%3A%20Youth%22%2C%22Ice%20Breakdancing%22%2C%22Figure%20Skating%22%2C%22Youth%20Zone%22%2C%22Youth%20Council%22%2C%22Tween%20Zone%22%2C%22Qigong%22%2C%22Tai%20Chi%22%2C%22Meditation%22%2C%22Pilates%22%2C%22Fit%20Flow%22%2C%22Yoga/Pilates%20Fusion%22%2C%22Zumba%5Cu00ae%22%2C%22Cardio%20Dance%22%2C%22Walking%22%2C%22Walk%20Fit%22%5D%7D&records_format=lists",
+      "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c99ec04f-4540-482c-9ee4-efb38774eab4&limit=32000&fields=Location%20ID,Course%20Title,Age%20Min,Age%20Max,Start%20Hour,Start%20Minute,End%20Hour,End%20Min,First%20Date,Last%20Date,DayOftheWeek&records_format=lists",
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://open.toronto.ca/open-data-licence/",
+      "Facilities": {
+        "Indoor": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=5b1b1c0f-e189-4448-8463-cd76b129cf96&limit=300&fields=locationid",
+        "Notices": "https://www.toronto.ca/data/parks/live/skate_allupdates.json",
+        "Page": "https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-recreation-service-alerts/outdoor-rink-closures-service-alerts/",
+        "Approved": true,
+        "Terms": "https://open.toronto.ca/open-data-licence/"
+      },
+      "PoolSupervision": {
+        "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/",
+        "Bands": [
+          { "ThroughAge": 5, "ChildrenPerCaregiver": 2 },
+          { "ThroughAge": 9, "ChildrenPerCaregiver": 4 }
+        ]
+      },
+      "Programmes": [
+        { "Category": "swim", "Audience": "Preschool", "MinAge": 0, "MaxAge": 5, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/" }
+      ],
       "Venues": {
         "7": { "Name": "Broadlands Community Recreation Centre", "Latitude": 43.7459, "Longitude": -79.3228 },
         "13": { "Name": "Adam Beck Community Centre", "Latitude": 43.6831, "Longitude": -79.2887 },

@@ -1,10 +1,34 @@
+using Oggio.Domain;
+
 namespace Oggio.Application.Discovery;
 
 public record Source(string Region, string Format, Uri Url, string Zone, bool Approved, string Terms, Dictionary<string, Venue> Venues)
 {
     public string? DetailPath { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ConfirmStarts { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CardCalendar? DayCards { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? CategoryPath { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Uri? EventMenu { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string[]? DetailSuffixes { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CalendarGuide? Guide { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Uri? AccompaniedTeamGames { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Uri? BookingPath { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ProgrammePolicy[]? Programmes { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FacilityGuide? Facilities { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SeriesPolicy? Series { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SupervisionPolicy? PoolSupervision { get; init; }
     public VenueBounds? NewVenues { get; init; }
 
     public bool AcceptsLocation(string name, double latitude, double longitude) =>
@@ -12,6 +36,26 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
             ? Math.Abs(known.Latitude - latitude) <= .002 && Math.Abs(known.Longitude - longitude) <= .002
             : NewVenues?.Contains(latitude, longitude) == true;
 }
+
+// A provider-wide rule for a particular audience and programme category.
+// No event IDs, dates or individual session overrides.
+public record ProgrammePolicy(string Category, string Audience, int MinAge, int MaxAge,
+    Uri Evidence, string? Qualifier = null, string? Activity = null, bool Free = false);
+
+// An optional inventory and service notices covering many locations at once.
+public record FacilityGuide(Uri Indoor, Uri Notices, Uri Page, bool Approved, string Terms);
+
+// Category priority only controls which detail pages get checked first.
+// General visitor admission applies only at the explicitly reviewed venues.
+public record SeriesPolicy(string[] Priority, Dictionary<string, Uri> FamilyAdmission)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ProgrammeGuide? Schedule { get; init; }
+}
+
+// A public guide can corroborate individual starts inside a programme's
+// advertised hours. Calendar is an identity check only and is never fetched.
+public record ProgrammeGuide(Uri Url, string Terms, bool Approved, Uri Calendar, string Topic);
 
 public record VenueBounds(double South, double North, double West, double East)
 {
@@ -21,7 +65,45 @@ public record VenueBounds(double South, double North, double West, double East)
         Valid && latitude >= South && latitude <= North && longitude >= West && longitude <= East;
 }
 
+// A reviewed guide can point to an organiser's events. Its copy never supplies
+// dates, prices or attendance rules to a listing.
+public record CalendarGuide(Uri Url, string Terms, bool Approved, string ArticlePrefix);
+
+public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
+{
+    public PublishedStart? Slot { get; init; }
+    public DatedCard? DateHint { get; init; }
+    public string? MenuTitle { get; init; }
+
+    // Include all evidence the reader uses, excluding transient priority.
+    public virtual object Evidence() => this;
+
+    public bool Matches(Listing item) => (Slot == null || Slot.Matches(item)) &&
+        (DateHint == null || DateHint.Matches(item, Day)) &&
+        (MenuTitle == null || MenuTitle.Equals(item.Title, StringComparison.OrdinalIgnoreCase) ||
+            $"{item.Start.Year} {MenuTitle}".Equals(item.Title, StringComparison.OrdinalIgnoreCase));
+
+    public int Priority(DateOnly first) => Day switch
+    {
+        { } day when day.DayNumber - first.DayNumber is >= 0 and < 30 => 0,
+        _ when Series => 1,
+        null => 2,
+        { } day when day > first => 3,
+        _ => 4
+    };
+}
+
+public record PublishedStart(string Title, DateTimeOffset Start, DateTimeOffset? End = null,
+    string? Venue = null, bool? Free = null)
+{
+    public bool Matches(Listing item) => Start == item.Start && Title.Equals(item.Title, StringComparison.OrdinalIgnoreCase) &&
+        (End == null || !item.UnknownEnd && End == item.End) &&
+        (Venue == null || Venue == item.Venue) && (Free == null || Free == (item.Price == 0));
+}
+
 public interface ICalendarIndex
 {
-    Uri[] Details(Source source, string html);
+    CalendarLink[] Details(Source source, string html, Uri? origin = null);
+    Uri? Article(CalendarGuide guide, string html);
+    Uri? Category(Source source, string html, DateOnly first);
 }

@@ -1,8 +1,6 @@
-using System.Text.RegularExpressions;
-
 namespace Oggio.Domain;
 
-public static partial class Verification
+public static class Verification
 {
     public static readonly TimeSpan MaxAge = TimeSpan.FromHours(48);
     public static bool Fresh(DateTimeOffset checkedAt, DateTimeOffset now) =>
@@ -22,35 +20,19 @@ public static partial class Verification
         return now - prior.CheckedAt >= TimeSpan.FromHours(urgent ? 2 : 24);
     }
 
-    [GeneratedRegex(@"[^\p{L}\p{N}]+")]
-    private static partial Regex Separators();
-    private static string Words(string text) => " " + Separators().Replace(text.Normalize(), " ").Trim().ToUpperInvariant() + " ";
-
     public static Listing[] Check(FeedSnapshot? prior, IEnumerable<Listing> listings, DateTimeOffset now, Catalog catalog,
         bool scheduledRecheck = true, bool revalidated = false)
     {
         var old = new Dictionary<((string, DateTimeOffset, string), DateTimeOffset), DateTimeOffset?>();
         if (prior != null && prior.CheckedAt <= now)
-            foreach (var item in prior.Listings)
+            foreach (var item in prior.Listings.Where(x => x.StartConflict == null))
                 old[(Key(item), item.End)] = scheduledRecheck ? now : item.VerifiedAt;
-        var terms = catalog.Interests.Select(i => (Interest: i, Words: (catalog.Keywords?.GetValueOrDefault(i) ?? [])
-            .Append(i).Select(Words).Where(w => w.Length > 2).Distinct().ToArray())).ToArray();
-        return listings.Where(x => x.End > now).DistinctBy(Key).Select(item =>
+        var matcher = revalidated ? null : new InterestMatcher(catalog.Interests, catalog.Keywords);
+        return listings.Where(x => x.End > now).DistinctBy(Key).Select(item => item with
         {
-            // Keep fields separate. The last word of a title and the first word
-            // of an unrelated category must not create a multi-word match.
-            var title = Words(item.Title);
-            var category = Words(item.Category ?? "");
-            var tags = item.Tags.Take(24).Where(tag => tag.Length is > 0 and <= 80).Select(Words).ToArray();
-            return item with
-            {
-                VerifiedAt = old.GetValueOrDefault((Key(item), item.End)),
-                Tags = [],
-                Interests = revalidated ? item.Interests : terms.Where(t => t.Words.Any(w =>
-                    title.Contains(w, StringComparison.Ordinal) || category.Contains(w, StringComparison.Ordinal) ||
-                    tags.Any(tag => tag.Contains(w, StringComparison.Ordinal))))
-                    .Select(t => t.Interest).ToArray()
-            };
+            VerifiedAt = item.StartConflict == null ? old.GetValueOrDefault((Key(item), item.End)) : null,
+            Tags = [],
+            Interests = matcher?.Match(item) ?? item.Interests
         }).ToArray();
     }
 
@@ -60,7 +42,7 @@ public static partial class Verification
         {
             var host = new Uri(s.Source).Host;
             return s.Listings.Where(x => s.Details == null ||
-                s.Details.Attempts.TryGetValue(new Uri(x.Url).AbsolutePath, out var at) && Fresh(at, now))
+                s.Details.Attempts.TryGetValue(s.Details.Key(new Uri(x.Url)), out var at) && Fresh(at, now))
                 .Select(x => (Host: host, Item: x));
         })
         .GroupBy(x => Key(x.Item)).Select(group =>

@@ -134,6 +134,17 @@ public class SetupTests
     }
 
     [Fact]
+    public void PostalAreasDistinguishNeighbourhoodsWithoutKeepingAStreetAddress()
+    {
+        var catalog = Infrastructure.LocalData.Load();
+        var home = Place.Resolve(["l5a 1a1"], catalog);
+        Assert.Equal(new Place(43.59, -79.61, "America/Toronto"), home);
+        Assert.Equal(home, Place.Find("L5A", catalog));
+        Assert.NotEqual(home, Place.Find("L5N", catalog));
+        Assert.Equal("Mississauga", home.NearestCity(catalog));
+    }
+
+    [Fact]
     public void CatalogPlacesKeepTheirProvinceAndCoarsePrecision()
     {
         var catalog = Infrastructure.LocalData.Load();

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
@@ -10,21 +11,29 @@ using Oggio.Application.Outings;
 using Oggio.Domain;
 using MediatR;
 
-if (args.Contains("--lineup"))
+if (args.Contains("--lineup") || args.Contains("--families"))
 {
-    if (args is not ["--lineup", var area, ..] || area.StartsWith("--"))
+    var families = args[0] == "--families";
+    if (!families && (args is not ["--lineup", _, ..] || args[1].StartsWith("--")))
     {
         Console.Error.WriteLine("Use --lineup followed by a city or postal area.");
         Environment.ExitCode = 2;
         return;
     }
     var local = Host.CreateApplicationBuilder();
+    if (families) local.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
     if (!local.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(local.Configuration.GetConnectionString("Sql")))
         throw new InvalidOperationException("Lineups require local development with SQLite.");
     local.Services.AddOggioData(null, local.Configuration["LocalDatabase"], Registry.Load(includeLocal: true));
     using var app = local.Build();
     await using var scope = app.Services.CreateAsyncScope();
     var services = scope.ServiceProvider;
+    if (families)
+    {
+        Environment.ExitCode = await FamilyReport.Run(args[1..], services);
+        return;
+    }
+    var area = args[1];
     var catalog = services.GetRequiredService<Catalog>();
     LineupProfile? preferences;
     try { preferences = LineupOptions.Parse(args[2..], catalog); }
@@ -81,11 +90,12 @@ if (at >= 0)
 // A scheduled cloud execution always runs once. Local watch passes get fresh HTTP policy and DI scopes.
 var watch = args.Contains("--watch");
 var health = args.Contains("--health");
+var traffic = args.Contains("--traffic");
 if (health && args is not ["--health"])
     throw new ArgumentException("Use --health alone or with --region.");
 do
 {
-    var builder = Host.CreateApplicationBuilder(args.Where(a => a is not ("--watch" or "--health")).ToArray());
+    var builder = Host.CreateApplicationBuilder(args.Where(a => a is not ("--watch" or "--health" or "--traffic")).ToArray());
     var sql = builder.Configuration.GetConnectionString("Sql");
     var registry = Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql));
     var sources = registry.Sources;
@@ -119,6 +129,10 @@ do
     if (watch && (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql)))
         throw new InvalidOperationException("Continuous calendar refresh requires local development with SQLite.");
     builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"], registry);
+    if (OperatingSystem.IsMacOS() && builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql) &&
+        Environment.GetEnvironmentVariable("OGGIO_LOCAL_NODE") is { } node && Path.IsPathFullyQualified(node) &&
+        Path.GetFileName(node) == "node")
+        builder.Services.AddSingleton(_ => LocalHttps.Client(node));
     builder.Services.AddOggioRequests();
     using var host = builder.Build();
     await host.StartAsync();
@@ -135,7 +149,7 @@ do
             await ReportHealth(host.Services, sources, true, token);
             return;
         }
-        await RefreshCalendars(host.Services, sources, output != null, watch, token);
+        await RefreshCalendars(host.Services, sources, output != null, watch, traffic, token);
         try { await ReportHealth(host.Services, sources, false, token); }
         catch (Exception error) when (watch && !token.IsCancellationRequested)
         {
@@ -184,7 +198,7 @@ do
     }
 } while (watch);
 
-static async Task RefreshCalendars(IServiceProvider services, Source[] sources, bool exporting, bool watch, CancellationToken token)
+static async Task RefreshCalendars(IServiceProvider services, Source[] sources, bool exporting, bool watch, bool traffic, CancellationToken token)
 {
     var completed = await CalendarPass.Run(sources, services.GetRequiredService<TimeProvider>(), async (source, cancellation) =>
     {
@@ -218,6 +232,12 @@ static async Task RefreshCalendars(IServiceProvider services, Source[] sources, 
             }
         }
     }, token);
+    if (services.GetRequiredService<IFetcher>() is PoliteFetcher publisher)
+    {
+        Console.WriteLine("Calendar traffic {0}", System.Text.Json.JsonSerializer.Serialize(publisher.Totals));
+        if (traffic)
+            Console.WriteLine("Calendar publishers {0}", System.Text.Json.JsonSerializer.Serialize(publisher.ByHost));
+    }
     if (!completed)
     {
         Console.Error.WriteLine("Calendar refresh exceeded its {0}s budget. Unfinished feeds keep their previous data.",

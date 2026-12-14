@@ -27,6 +27,17 @@ their respective sources.
 - Selected Ottawa branch coordinates © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - Contains information licensed under the Open Government Licence – Canada,
   including Canadian Geographical Names Database records.
+- Mississauga venue locations are derived from [City of Mississauga open data](https://opendata-mississauga.hub.arcgis.com/)
+  (Landmarks, © City of Mississauga), rounded public facility locations and the
+  [Churchill Meadows Community Centre](https://en.wikipedia.org/wiki/Churchill_Meadows_Community_Centre)
+  location. Local schedule links credit [OnKids](https://onkids.ca/terms/), by Horizonstone Technology.
+- Local arts programme links © City of Mississauga, [www.mississauga.ca](https://www.mississauga.ca/arts-and-culture/)
+  and [Visit Mississauga](https://www.visitmississauga.ca/). Personal use only under the
+  [city's terms](https://www.mississauga.ca/home/privacy-and-terms/).
+- Local team schedule © [Coca-Cola Coliseum](https://www.coca-colacoliseum.com/events).
+  Approximate point from [Coca-Cola Coliseum](https://en.wikipedia.org/wiki/Coca-Cola_Coliseum).
+- Mississauga postal areas use [GeoNames](https://download.geonames.org/export/zip/readme.txt)
+  coordinates rounded to two decimals under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Public calendar subscriptions from [Ajax Public Library](https://ajaxlibrary.libnet.info/events),
   [Cambridge Public Library](https://ideaexchange.libnet.info/events),
   [Middlesex County Library](https://middlesex.libnet.info/events),

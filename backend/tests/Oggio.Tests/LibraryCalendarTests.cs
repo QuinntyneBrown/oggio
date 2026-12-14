@@ -29,6 +29,23 @@ public class LibraryCalendarTests
         $"BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//{provider}//Event Calendar//EN\nMETHOD:PUBLISH\n{session}\nEND:VCALENDAR";
 
     [Fact]
+    public void AssignsOnlyConfiguredDescriptionTopicsToLibraryProgrammes()
+    {
+        var catalog = Infrastructure.LocalData.Load();
+        var reader = new LibraryCalendarAdapter(catalog);
+        Domain.Listing Event(string description)
+        {
+            var sessions = reader.Parse(Library("Brampton"), File(Session.Replace("Transient text.", description)));
+            return Assert.Single(Domain.Verification.Check(null, sessions, DateTimeOffset.UnixEpoch, catalog));
+        }
+        var item = Event("New hands-on STEM projects with friends.");
+        Assert.Contains("Science", item.Interests);
+        Assert.DoesNotContain("projects", item.ToString());
+        Assert.DoesNotContain("Science", Event("Read a science fiction book about a steam train.").Interests);
+        Assert.DoesNotContain("Science", Event("Unrelated activities.").Interests);
+    }
+
+    [Fact]
     public void ValidatesPublisherTimestampsBranchAndLinkWithoutStoringDescription()
     {
         var source = Library("Brampton");
@@ -37,6 +54,10 @@ public class LibraryCalendarTests
         Assert.Equal(new DateTimeOffset(2026, 12, 14, 13, 14, 15, TimeSpan.Zero), data.GeneratedAt);
         Assert.Equal("https://bramlib.libnet.info/event/12345", item.Url);
         Assert.Equal("Central Library", item.Venue);
+        Assert.Equal("Central", item.PublisherVenue);
+        Assert.DoesNotContain("Room 4", item.ToString());
+        var stored = System.Text.Json.JsonSerializer.Serialize(item);
+        Assert.Equal("Central", System.Text.Json.JsonSerializer.Deserialize<Domain.Listing>(stored)!.PublisherVenue);
         Assert.Equal("Brampton Library", item.Provider);
         Assert.True(item.FitsAges([6, 12]));
         Assert.False(item.FitsAges([4, 8]));

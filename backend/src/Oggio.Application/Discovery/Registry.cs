@@ -29,21 +29,123 @@ public sealed record Registry(Source[] Sources)
 
     private static bool Valid(Source? source) =>
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
-        source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" &&
-        ValidDetails(source) &&
-        (source.NewVenues == null || source.Format is ("local-venue" or "local-schema") && source.NewVenues.Valid) &&
+        source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
+            "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
+            "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" &&
+        ValidDetails(source) && ValidProgrammes(source) && ValidFacilities(source) && ValidSeries(source) && ValidPool(source) &&
+        (source.Format != "local-kakiout" || Public(source.Url) && source.Url.AbsolutePath == "/api/v1/events" &&
+            source.Url.Query is { Length: > 6 and <= 72 } query && query.StartsWith("?city=", StringComparison.Ordinal) &&
+            query[6..].All(c => char.IsAsciiLetterOrDigit(c) || c == '-') &&
+            (source.Venues.Count > 0 || source.NewVenues != null)) &&
+        (source.AccompaniedTeamGames == null || source.Format == "local-venue" &&
+            source.DetailPath == null && source.NewVenues == null && source.Venues.Count == 1 &&
+            source.AccompaniedTeamGames is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
+                UserInfo.Length: 0, Query.Length: 0, Fragment.Length: 0, AbsolutePath.Length: > 1 } policy &&
+            policy.IdnHost == source.Url.IdnHost) &&
+        (source.NewVenues == null || source.Format is ("local-venue" or "local-schema" or "local-kakiout") && source.NewVenues.Valid) &&
         TimeZoneInfo.TryFindSystemTimeZoneById(source.Zone, out _) && !string.IsNullOrWhiteSpace(source.Region) &&
         Uri.TryCreate(source.Terms, UriKind.Absolute, out var terms) && terms.Scheme == "https" &&
         source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 });
 
+    private static bool Public(Uri? url) => url is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
+        IsLoopback: false, HostNameType: UriHostNameType.Dns, UserInfo.Length: 0, Fragment.Length: 0 };
+
+    private static bool ValidPool(Source source)
+    {
+        if (source.PoolSupervision is not { } policy) return true;
+        if (source.Format is not ("toronto-drop-in" or "local-drop-in") || !Public(policy.Evidence) ||
+            policy.Bands is not { Length: > 0 and <= 18 }) return false;
+        var last = -1;
+        foreach (var band in policy.Bands)
+        {
+            if (band == null || band.ThroughAge <= last || band.ThroughAge > 17 ||
+                band.ChildrenPerCaregiver is < 1 or > 32) return false;
+            last = band.ThroughAge;
+        }
+        return true;
+    }
+
+    private static bool ValidSeries(Source source)
+    {
+        if (source.Series is not { } rules) return source.Format is not ("local-timetable" or "local-imis");
+        if (rules.Schedule is { } schedule && (source.Format != "local-venue" || !Public(schedule.Url) ||
+            schedule.Url.Query.Length > 0 || schedule.Url.AbsolutePath.Trim('/').Length < 2 ||
+            !Public(schedule.Calendar) || schedule.Calendar.Query.Length > 0 ||
+            schedule.Calendar.AbsolutePath.Trim('/').Length < 2 ||
+            schedule.Topic is not { Length: > 2 and <= 32 } || !schedule.Topic.All(char.IsAsciiLetter) ||
+            !Uri.TryCreate(schedule.Terms, UriKind.Absolute, out var agreement) || !Public(agreement))) return false;
+        if (source.Format == "local-imis" && (source.Url.Query.Length != 0 ||
+            !source.Url.AbsolutePath.EndsWith("/Events_List.aspx", StringComparison.Ordinal) ||
+            source.Venues.Any(pair => string.IsNullOrWhiteSpace(pair.Value?.Name) ||
+                pair.Key.Length is < 4 or > 240))) return false;
+        return (source.Format == "local-venue" || source.Format is ("local-timetable" or "local-imis") &&
+                rules.FamilyAdmission is { Count: 0 } && source.Venues.Count > 0) &&
+            source.DetailPath != null && source.DetailSuffixes == null &&
+            source.Guide == null && rules.Priority is { Length: > 0 and <= 24 } &&
+            rules.Priority.Distinct().Count() == rules.Priority.Length &&
+            rules.Priority.All(tag => tag is { Length: > 0 and <= 64 } &&
+                tag.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')) &&
+            rules.FamilyAdmission is { Count: <= 64 } && rules.FamilyAdmission.All(pair =>
+                source.Venues.ContainsKey(pair.Key) && Public(pair.Value) && pair.Value.Query.Length == 0);
+    }
+
+    private static bool ValidFacilities(Source source)
+    {
+        if (source.Facilities is not { } guide) return true;
+        return source.Format == "toronto-drop-in" && Public(guide.Indoor) && Public(guide.Notices) &&
+            Public(guide.Page) && guide.Page.IdnHost == guide.Notices.IdnHost &&
+            guide.Indoor.GetLeftPart(UriPartial.Path) == source.Url.GetLeftPart(UriPartial.Path) &&
+            Uri.TryCreate(guide.Terms, UriKind.Absolute, out var terms) && Public(terms);
+    }
+
+    private static bool ValidProgrammes(Source source)
+    {
+        static bool Words(string? text) => text is { Length: > 0 and <= 52 } && text.Trim() == text &&
+            text.All(c => char.IsLetter(c) || c == ' ');
+        if (source.BookingPath is { } root && (source.Format != "local-drop-in" || !Public(root) ||
+            root.Query.Length > 0 || root.AbsolutePath.Length < 3 || !root.AbsolutePath.EndsWith('/'))) return false;
+        if (source.Programmes is not { } policies) return true;
+        var city = source.Format == "toronto-drop-in";
+        if (!city && source.BookingPath == null) return false;
+        return policies.Length is > 0 and <= 24 && policies.All(p => p != null &&
+            Words(p.Category) && Words(p.Audience) && Public(p.Evidence) &&
+            (city ? p is { Category: "swim", Audience: "Preschool", MinAge: 0, MaxAge: <= 5,
+                Qualifier: null, Activity: null, Free: false } : Words(p.Qualifier)) &&
+            (p.Activity == null || Words(p.Activity)) && p.MinAge is >= 0 and < 18 &&
+            p.MaxAge >= p.MinAge && (p.MaxAge <= 17 || p.MaxAge == 120)) &&
+            policies.DistinctBy(p => (p.Category, p.Audience, p.Qualifier, p.Activity)).Count() == policies.Length;
+    }
+
     private static bool ValidDetails(Source source)
     {
-        if (source.DetailPath == null) return source.DetailSuffixes == null;
-        if (source.Format is not ("local-program" or "local-venue" or "local-schema") ||
+        if (source.EventMenu is { } menu && (source.Format != "local-program" || source.DetailPath != "/" ||
+            !Public(menu) || menu.IdnHost != source.Url.IdnHost || menu.AbsolutePath.Length < 3 ||
+            menu.Query.Length != 0 || menu == source.Url || source.DayCards != null || source.ConfirmStarts ||
+            source.Guide != null || source.DetailSuffixes != null)) return false;
+        if (source.CategoryPath is { } category && (source.Format != "local-schema" || source.DetailPath == null ||
+            source.Guide != null || source.DetailSuffixes != null || category == source.DetailPath ||
+            category.Length is < 4 or > 64 || category[0] != '/' || category[^1] != '/' ||
+            !category[1..^1].All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))) return false;
+        if (source.DayCards is { } cards && (source.Format != "local-program" || source.DetailPath == null ||
+            source.Guide != null || source.ConfirmStarts || source.DetailSuffixes != null ||
+            cards.AdmissionPages is not { Length: <= 2 } pages || pages.Distinct().Count() != pages.Length ||
+            !pages.All(url => Public(url) && url.IdnHost == source.Url.IdnHost && url.Query.Length == 0 &&
+                url.AbsolutePath.Length > 1 && url != source.Url &&
+                !url.AbsolutePath.StartsWith(source.DetailPath, StringComparison.Ordinal)))) return false;
+        if (source.ConfirmStarts && (source.Format != "local-program" || source.DetailPath == null ||
+            source.Guide != null || source.DetailSuffixes != null)) return false;
+        if (source.DetailPath == null) return source.DetailSuffixes == null && source.Guide == null;
+        if (source.Format is not ("local-program" or "local-venue" or "local-schema" or "local-timetable" or "local-imis") ||
             !source.Url.IsDefaultPort || source.Url.HostNameType != UriHostNameType.Dns) return false;
         static bool Slug(string part) => part.Length > 0 && part.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
+        if (source.Guide is { } guide && (guide.Url is not { IsAbsoluteUri: true, Scheme: "https",
+                IsDefaultPort: true, IsLoopback: false, HostNameType: UriHostNameType.Dns,
+                UserInfo.Length: 0, Query.Length: 0, Fragment.Length: 0 } ||
+            !Uri.TryCreate(guide.Terms, UriKind.Absolute, out var terms) || terms.Scheme != "https" ||
+            guide.ArticlePrefix is not { Length: >= 6 and <= 160 } prefix || !prefix.StartsWith('/') ||
+            !prefix.EndsWith('-') || !prefix[1..].Split('/').All(Slug))) return false;
         if (source.DetailSuffixes?.All(s => s is { Length: >= 4 and <= 64 } && Slug(s)) == false) return false;
-        if (source.DetailPath == "/") return source.DetailSuffixes is { Length: > 0 };
+        if (source.DetailPath == "/") return source.DetailSuffixes is { Length: > 0 } || source.EventMenu != null;
         return source.DetailPath is { Length: > 2 and <= 160 } path && path.StartsWith('/') && path.EndsWith('/') &&
             path[1..^1].Split('/').All(Slug);
     }

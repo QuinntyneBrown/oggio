@@ -5,35 +5,162 @@ namespace Oggio.Application.Discovery;
 
 internal static class LinkedCalendar
 {
-    // Keep a publisher inside its share of the pass. Always recheck the first
-    // few events. Other slots go to unseen details, then the oldest attempts.
+    // Keep a publisher inside its share of the pass. Recheck priority
+    // events and rotate through unseen details, then the oldest attempts.
     public static async Task<FeedSnapshot> Read(Source source, IEventAdapter parser, IFetcher fetch,
         ICalendarIndex index, string html, FeedSnapshot? previous, Catalog catalog, TimeProvider clock,
         bool due, string mapping, CancellationToken token)
     {
-        var links = index.Details(source, html);
-        if (links.Length == 0) throw new InvalidDataException("No approved event links found.");
-        var seen = previous?.Mapping == mapping ? previous.Details?.Attempts : null;
-        var selected = links.Take(4).Concat(links.Skip(4)
-            .OrderBy(url => seen?.GetValueOrDefault(url.AbsolutePath) ?? DateTimeOffset.MinValue).Take(4));
-        var attempts = new Dictionary<string, DateTimeOffset>();
-        var results = new List<Listing>();
         var remaining = 12 * 1024 * 1024 - Encoding.UTF8.GetByteCount(html);
-        var failed = 0;
-        foreach (var url in selected)
+        var local = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(clock.GetUtcNow(), source.Zone);
+        var first = DateOnly.FromDateTime(local.Date);
+        var reader = source.Series == null ? null :
+            parser as ISeriesCalendar ?? throw new InvalidDataException("Unsupported series reader.");
+        var cards = source.DayCards == null ? null :
+            parser as ICardCalendar ?? throw new InvalidDataException("Unsupported calendar cards.");
+        var overview = reader?.Index(source, html, first);
+        var calendar = overview?.Series ?? index.Details(source, html);
+        if (overview != null && calendar.Any(link => !Approved(source, link.Url)))
+            throw new InvalidDataException("Series link outside the approved calendar.");
+        var missingGuide = false;
+        // Leave at least half the combined budget for event details. Only
+        // current guide pages can corroborate a new calendar snapshot.
+        async Task<string> ReadGuide(Uri url, string terms)
         {
-            token.ThrowIfCancellationRequested();
-            var detail = source with { Url = url };
-            attempts[url.AbsolutePath] = clock.GetUtcNow();
+            var download = await fetch.Read(source with
+            {
+                Url = url, Approved = true, Terms = terms, Guide = null
+            }, null, token);
+            if (download?.Body is not { } body) throw new InvalidDataException("Guide unavailable.");
+            remaining -= Encoding.UTF8.GetByteCount(body);
+            return remaining >= 6 * 1024 * 1024 ? body : throw new InvalidDataException("Guide too large.");
+        }
+        if (source.Series?.Schedule is { Approved: true } schedule && reader is IProgrammeGuide programmes &&
+            calendar.Any(programmes.NeedsSchedule))
+        {
             try
             {
-                var download = await fetch.Read(detail, null, token);
+                var article = programmes.Article(schedule, await ReadGuide(schedule.Url, schedule.Terms));
+                // A rolling bulletin may have no current events guide.
+                if (article != null)
+                {
+                    var root = schedule.Url.AbsolutePath.TrimEnd('/') + "/";
+                    if (!Approved(source with { Url = schedule.Url }, article, root))
+                        throw new InvalidDataException("Outside the approved updates path.");
+                    var checkedLinks = programmes.Confirm(source, calendar, article,
+                        await ReadGuide(article, schedule.Terms));
+                    if (!calendar.Select(c => c.Url).SequenceEqual(checkedLinks.Select(c => c.Url)))
+                        throw new InvalidDataException("Guide changed the calendar links.");
+                    calendar = checkedLinks;
+                }
+            }
+            catch (Exception error) when (!token.IsCancellationRequested &&
+                error is InvalidDataException or HttpRequestException or OperationCanceledException)
+            {
+                missingGuide = true;
+            }
+        }
+        if (source.Guide is { Approved: true } guide)
+        {
+            try
+            {
+                var article = index.Article(guide, await ReadGuide(guide.Url, guide.Terms))
+                    ?? throw new InvalidDataException("Missing current guide.");
+                var supplement = index.Details(source, await ReadGuide(article, guide.Terms), article);
+                missingGuide = supplement.Length == 0;
+                calendar = [.. calendar, .. supplement];
+            }
+            catch (Exception error) when (!token.IsCancellationRequested &&
+                error is InvalidDataException or HttpRequestException or OperationCanceledException)
+            {
+                missingGuide = true;
+            }
+        }
+        if (source.CategoryPath != null && index.Category(source, html, first) is { } category)
+        {
+            if (!Approved(source, category, source.CategoryPath))
+                throw new InvalidDataException("Category outside the approved calendar.");
+            try
+            {
+                var supplement = await fetch.Read(source with { Url = category }, null, token);
+                if (supplement?.Body is not { } body ||
+                    (remaining -= Encoding.UTF8.GetByteCount(body)) < 6 * 1024 * 1024)
+                    throw new InvalidDataException("Missing or oversized calendar category.");
+                var extra = index.Details(source, body, category);
+                missingGuide = extra.Length == 0;
+                calendar = [.. calendar, .. extra];
+            }
+            catch (Exception error) when (!token.IsCancellationRequested &&
+                error is InvalidDataException or HttpRequestException or OperationCanceledException)
+            {
+                missingGuide = true;
+            }
+        }
+        if ((source.ConfirmStarts || source.CategoryPath != null) && calendar.Any(l => l.Slot == null))
+            throw new InvalidDataException("Missing published event starts.");
+        if (source.DayCards != null && calendar.Any(l => l.DateHint == null))
+            throw new InvalidDataException("Missing event date on card.");
+        var checks = new DetailChecks([], 0, 0) { IncludeQuery = source.Format == "local-imis" };
+        var links = calendar.Select(l => l.DateHint == null ? l : l with { Day = l.DateHint.Upcoming(first) })
+            .Where(l => (l.Slot == null || l.Slot.Start >= local && l.Priority(first) == 0) &&
+                (l.DateHint == null || l.Day != null))
+            .OrderBy(l => l.Slot?.Free == true ? 0 : 1)
+            .ThenBy(link => link.Priority(first))
+            .DistinctBy(link => checks.Key(link.Url).TrimEnd('/')).ToArray();
+        if (calendar.Length == 0 && overview?.Direct.Length is not > 0 && overview?.ConfirmedEmpty != true)
+            throw new InvalidDataException("No approved event links found.");
+        var seen = previous?.Mapping == mapping && previous.Details?.IncludeQuery == checks.IncludeQuery
+            ? previous.Details.Attempts : null;
+        var attempts = checks.Attempts;
+        var results = new List<Listing>();
+        var unchanged = new List<Listing>();
+        var cache = new DetailCache(seen == null ? null : previous, checks);
+        var failed = 0;
+        var policies = new Dictionary<Uri, string?>();
+        async Task<string> Admission(Uri url)
+        {
+            if (!url.IsAbsoluteUri || source.DayCards?.AdmissionPages.Any(page =>
+                    page.AbsoluteUri == url.AbsoluteUri) != true)
+                throw new InvalidDataException("Unreviewed admissions page.");
+            if (policies.TryGetValue(url, out var body))
+                return body ?? throw new InvalidDataException("Admission information unavailable.");
+            // Record even failures, so multiple dates of one programme never
+            // make repeated requests for the same policy in a single pass.
+            policies[url] = null;
+            var page = await fetch.Read(source with { Url = url }, null, token);
+            if (page?.Body is not { } policy || (remaining -= Encoding.UTF8.GetByteCount(policy)) < 0)
+                throw new InvalidDataException("Missing admission information.");
+            return policies[url] = policy;
+        }
+        foreach (var link in cache.Select(links, clock.GetUtcNow()))
+        {
+            token.ThrowIfCancellationRequested();
+            var url = link.Url;
+            var detail = source with { Url = url };
+            attempts[checks.Key(url)] = clock.GetUtcNow();
+            // Keep only the digest and time of an unsuccessful attempt.
+            // Never revalidate an empty or failed page with HTTP headers.
+            cache.Record(link, null, null);
+            try
+            {
+                // An admission decision depending on a second page cannot be
+                // revalidated using the event page's HTTP headers alone.
+                var prior = cards == null ? cache.Conditional(link, clock.GetUtcNow()) : null;
+                var download = await fetch.Read(detail, prior, token);
+                if (download is { Body: null } && prior != null)
+                {
+                    unchanged.AddRange(prior.Listings);
+                    cache.Record(link, prior.Tag, prior.Modified);
+                    continue;
+                }
                 if (download?.Body is not { } body) { failed++; continue; }
                 if ((remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                     throw new InvalidDataException("Event detail budget exceeded.");
-                var page = parser.Parse(detail, body).ToArray();
-                results.AddRange(page.Where(item => new Uri(item.Url).GetLeftPart(UriPartial.Path) ==
-                    url.GetLeftPart(UriPartial.Path)));
+                var page = cards != null ? await cards.ReadCard(detail, link.DateHint!, body, Admission) :
+                    (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
+                var before = results.Count;
+                results.AddRange(page.Where(item => link.Matches(item) && checks.SamePage(url, item.Url)));
+                if (results.Count > before) cache.Record(link, download.Tag, download.Modified);
             }
             catch (Exception error) when (!token.IsCancellationRequested && remaining >= 0 &&
                 error is InvalidDataException or HttpRequestException or OperationCanceledException)
@@ -42,28 +169,64 @@ internal static class LinkedCalendar
             }
         }
         token.ThrowIfCancellationRequested();
-        if (failed == attempts.Count) throw new InvalidDataException("All event details unavailable.");
+        if (failed > 0 && failed == attempts.Count && overview?.Direct.Length is not > 0)
+            throw new InvalidDataException("All event details unavailable.");
 
         var now = clock.GetUtcNow();
+        var byPath = links.ToDictionary(l => checks.Key(l.Url));
+        var deferred = byPath.Keys.Where(p => !attempts.ContainsKey(p)).ToHashSet();
+        if (overview != null)
+        {
+            // No series date can be verified from the index's broad date
+            // range. Only mark independent, directly published starts fresh.
+            foreach (var item in overview.Direct)
+            {
+                var url = new Uri(item.Url);
+                if (!Approved(source, url) || byPath.ContainsKey(checks.Key(url))) continue;
+                results.Add(item);
+                attempts.TryAdd(checks.Key(url), now);
+            }
+        }
         var fresh = Verification.Check(previous, results, now, catalog, scheduledRecheck: due);
+        var confirmed = unchanged.Count == 0 ? [] :
+            Verification.Check(previous, unchanged, now, catalog, scheduledRecheck: due, revalidated: true);
         // Keep only still-linked, unvisited pages. Do not re-verify them or
         // extend their expiry merely because the publisher index was refreshed.
-        var deferred = links.Select(u => u.AbsolutePath).Where(p => !attempts.ContainsKey(p)).ToHashSet();
         var retained = new List<Listing>();
         if (seen != null)
         {
             foreach (var path in deferred)
-                if (seen.TryGetValue(path, out var at) && Verification.Fresh(at, now)) attempts[path] = at;
+                if (seen.TryGetValue(path, out var at) && Verification.Fresh(at, now) && cache.Retain(byPath[path]))
+                    attempts[path] = at;
             foreach (var item in previous!.Listings)
             {
-                var path = new Uri(item.Url).AbsolutePath;
-                if (item.End > now && deferred.Contains(path) && attempts.ContainsKey(path)) retained.Add(item);
+                var path = checks.Key(new Uri(item.Url));
+                if (item.End > now && deferred.Contains(path) && attempts.ContainsKey(path) &&
+                    byPath[path].Matches(item)) retained.Add(item);
             }
         }
         return new FeedSnapshot(source.Url.AbsoluteUri, now, null, null,
-            fresh.Concat(retained).DistinctBy(Verification.Key).ToArray())
+            fresh.Concat(confirmed).Concat(retained).DistinctBy(Verification.Key).ToArray())
         {
-            Mapping = mapping, Details = new(attempts, failed, deferred.Count)
+            Mapping = mapping, Details = checks with
+            {
+                Failed = failed + (missingGuide ? 1 : 0), Deferred = deferred.Count,
+                Validators = cache.Next.Count == 0 ? null : cache.Next
+            }
         };
+    }
+
+    private static bool Approved(Source source, Uri url, string? categoryPath = null)
+    {
+        if ((categoryPath ?? source.DetailPath) is not { } path || !url.IsAbsoluteUri || url.Scheme != "https" ||
+            !url.IsDefaultPort || url.IdnHost != source.Url.IdnHost || url.UserInfo.Length > 0 ||
+            url.Fragment.Length > 0 || url.AbsolutePath == source.Url.AbsolutePath ||
+            !url.AbsolutePath.StartsWith(path, StringComparison.Ordinal)) return false;
+        var slug = url.AbsolutePath[path.Length..];
+        if (source.Format == "local-imis")
+            return categoryPath == null && slug == RegistrationLink.Page && RegistrationLink.Read(url, out _);
+        if (url.Query.Length > 0) return false;
+        if (slug.EndsWith('/') && (categoryPath != null || source.Format == "local-timetable")) slug = slug[..^1];
+        return slug.Length is > 0 and <= 180 && slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }
 }

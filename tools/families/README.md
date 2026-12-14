@@ -1,0 +1,65 @@
+# Search one calendar for many families
+
+`households.tsv` contains 100 fictional Mississauga families. No household data is required. A different TSV with the same header can use other supported cities or postal areas, family sizes, constraints and interests.
+
+Run from the repository root with the same local SQLite database for each command.
+
+```sh
+./ingest
+./ingest --families tools/families/households.tsv > .oggio/shortlist.json
+./ingest --families tools/families/households.tsv --days 14 --all > .oggio/eligible.json
+```
+
+Only the first command contacts calendar publishers. It checks the approved sources that are due. Searches read one merged calendar, use one clock for the entire batch and leave saved households alone. The command requires the local Development environment and SQLite. Keep downloaded reports private and follow the [calendar source terms](../../docs/sources.md).
+
+## Input
+
+Use one row per family, UTF-8 text, tabs between columns and no embedded tabs or newlines. Keep the header in the supplied order. A malformed row stops the batch with its line number.
+
+| Field | Meaning |
+| --- | --- |
+| id | Unique identifier with up to 64 letters, digits, underscores, dots or hyphens. Start with an ASCII letter or digit. |
+| home | Supported city or Canadian postal code. Postal codes resolve locally to an approximate area. |
+| family, goal | Notes for the reader. The search does not use or return these fields. |
+| adults | Positive number of accompanying adults. Check the organizer's supervision requirements. |
+| ages | Comma-separated whole years, one per child from 0 through 17. Confirm any limits expressed in months. |
+| mode, minutes | `walk` or `drive` and a one-way estimated travel limit of 1–240 minutes. Estimates use straight-line distance with a detour allowance. |
+| days | `*` or comma-separated weekday abbreviations such as `Thu,Sat`. |
+| earliest, latest | Inclusive local start times in 24-hour HH:mm format. These do not limit finish time. |
+| admission | `free` requires a confirmed zero fee. `prefer-free` gives free events priority within the same interest. `any` allows unknown prices. |
+| interests | Ordered comma-separated topics in the [catalog](../../backend/src/Oggio.Infrastructure/catalog.json) under Interests or SearchKeywords. |
+
+## Results
+
+The default horizon covers today through local day 13. Use `--days` to choose 1–30 calendar days. The current day requires a scheduled confirmation. Travel time, every child's age and the start window must fit. Only matching interests qualify. The first matching topic matters most, then any preference for free events, then rink conditions where known. Within those groups the score uses travel, price, freshness, age range and other shared interests. An additional topic adds six points, up to two topics. A child-specific age band adds 18 points divided by one plus the age span in years divided by six. For example, a session for ages 4–10 gets nine points. All-ages options remain eligible without this bonus.
+
+Check the audience, child attendance requirement, category and provider where available. A published age range expressed in years can hide age limits expressed in months.
+
+Interests describe subject matter. For example, Animals includes prehistoric animals and wildlife exhibits. It does not imply contact with living animals. The category and title describe the advertised activity. Check the linked programme for specific experiences.
+
+The JSON includes each ID, local date range, time zone, eligible session count and up to three different activity titles. Use `--all` to include every qualifying occurrence in rank order. A family with no options still has a row. Times include the local UTC offset. Unknown prices and unlisted end times are null. The listing link is the place to check remaining space, exact age rules, weather and admission before leaving. A calendar recheck does not reserve seats or confirm ticket inventory.
+
+Toronto ice sessions can include a `facility` record. A service alert or reported closure rules out a same-day choice. For future dates, the warning stays attached and unflagged sessions take priority within the same interest and free preference. Confirmed indoor rinks receive priority next. A false `confirmedIndoor` value means the facility did not match the indoor inventory. The notice time is the last calendar check. Neither `NoneListed` nor `Unknown` guarantees access. Follow the supplied link for current conditions.
+
+For swims with reviewed age limits, `supervision` links to the city's policy and gives a caregiver estimate. The search counts only accompanying adults, assumes no swim tests or extra equipment and applies the strictest relevant ratio to the children who need supervision. It leaves out sessions if the estimated number of caregivers exceeds the adult count. This conservative estimate can exclude a group the pool would admit. A missing estimate provides no assurance of entry.
+
+## Measure exact rediscovery
+
+Have a reviewer select real events independently of the importer. Save their choices before searching the local snapshot. Supply one or more private JSON files, each containing a `families` array. Each row needs the query `id` and a nonempty `reference` array with the primary choice first. Each choice has `title`, `venue`, `start` and optionally `end`. Use ISO 8601 timestamps including offsets. Do not put these files in the source registry.
+
+```sh
+node tools/families/compare.mjs .oggio/eligible.json .oggio/review-*.json
+./ci families
+```
+
+The comparison uses the entire eligible list for the same family. It requires a matching title, venue and start instant. If the reviewer knows the end, that instant must match too. The text comparison normalizes Unicode composition, letter case and whitespace only. A different performance, another branch or a similar title earns no credit. The output separates the primary choice, first rank, first three distinct titles, any choice and all choices. It reports the number assessed separately when you provide a subset of the families. A missing family, incomplete row or duplicate reference is an error. A missing event may be absent from the calendar or ineligible for that family.
+
+`unique` counts each requested occurrence once across households. `uniqueExact` counts occurrences returned to at least one family that requested them. `uniqueForEveryFamily` counts those returned to all the requesting families. `uniqueWithoutEnd` shows how many only have a confirmed start. Inconsistent reference durations for the same occurrence are an error.
+
+The separate `publisher` counts include exact display matches and a second kind of evidence. A reviewed feed may give a short branch name that Oggio expands with the city. To count this case, the reference must carry the same HTTPS event `url`, the original `publisherVenue` must equal the reference venue and the title and all known times must match. `originalOnly` counts only these extra cases. No approximate names or address substitutions qualify.
+
+Some tourism calendars publish a separate booking page on a reviewed venue domain. The importer keeps an `organizerUrl` when the visible named link agrees with the structured offer. It removes tracking parameters only and makes no request to the linked site. The calendar remains the source for times.
+
+`organizerOnly` identifies additional evidence for manual review. It requires one candidate with the exact HTTPS organizer link, display venue, start and known end. All title words must match the event page slug and appear in the candidate title in order, allowing punctuation changes or an appended “at” location. Generic admission pages, ambiguous results and query strings are excluded. These cases remain outside both the strict and publisher counts.
+
+Never give the importer the reference file. Keep the input dates and source evidence for each comparison. Schedule changes and expiring listings can change results across runs.

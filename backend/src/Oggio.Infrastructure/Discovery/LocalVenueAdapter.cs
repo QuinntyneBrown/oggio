@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
-using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Oggio.Application.Discovery;
@@ -9,8 +7,10 @@ using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
 // Personal local calendars only. An adult listing never establishes eligibility for a child.
-public sealed class LocalVenueAdapter : IEventAdapter
+public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeriesCalendar, IProgrammeGuide
 {
+    private readonly InterestMatcher? activities = catalog == null ? null :
+        new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);
     public string Format => "local-venue";
     private static string Text(IElement? element) =>
         string.Join(' ', (element?.TextContent ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
@@ -21,10 +21,9 @@ public sealed class LocalVenueAdapter : IEventAdapter
             throw new InvalidDataException("Truncated venue calendar.");
         using var page = new HtmlParser().ParseDocument(content);
         if (SchemaAdapter.NoIndex(page)) return [];
-        var events = source.Url.Host switch
+        var events = source.AccompaniedTeamGames != null ? Arena(source, page) : source.Url.Host switch
         {
-            "www.scotiabankarena.com" => Arena(source, page),
-            "www.destinationtoronto.com" => Toronto(source, page),
+            "www.destinationtoronto.com" => Direct(source, Entries(source, page)),
             "tonightlife.co" => Headliners(source, page),
             "tourismhamilton.com" => Hamilton(source, page),
             _ => throw new InvalidDataException("Unknown venue calendar.")
@@ -53,6 +52,7 @@ public sealed class LocalVenueAdapter : IEventAdapter
 
     private static IEnumerable<Listing> Arena(Source source, IDocument page)
     {
+        var venue = source.Venues.Keys.Single();
         var cards = page.QuerySelectorAll(".eventItem");
         if (cards.Length == 0) throw new InvalidDataException("Missing arena schedule.");
         foreach (var card in cards)
@@ -61,11 +61,18 @@ public sealed class LocalVenueAdapter : IEventAdapter
             var name = Text(link);
             var date = Text(card.QuerySelector(".m-date__singleDate")).Replace(" / ", " ");
             var time = Text(card.QuerySelector(".time .start"));
-            if (Attendance.Unavailable(Text(card)) || card.QuerySelector("a.tickets.onsalenow") == null ||
+            var evidence = Attendance.WordsIn(card);
+            if (link?.GetAttribute("href") is not { Length: > 0 } path ||
+                !Uri.TryCreate(source.Url, path, out var detail) || detail.AbsolutePath == source.Url.AbsolutePath ||
+                detail.Fragment.Length > 0 || Attendance.Unavailable(evidence) || card.QuerySelector("a.tickets.onsalenow") == null ||
                 !name.Contains(" vs ", StringComparison.OrdinalIgnoreCase)) continue;
             var start = Local(source, $"{date} {time}", "dddd MMM d, yyyy h:mm tt");
-            if (Session(source, name, source.Venues.Keys.Single(), link?.GetAttribute("href"), start,
-                "Scotiabank Arena", "Live sports") is { } game) yield return game;
+            // The arena's child ticket policy applies to regular team games.
+            // A matchup title alone is insufficient for a family recommendation.
+            var supervised = card.ClassList.Contains("team") && !Attendance.AgeLimited(evidence);
+            if (Session(source, name, venue, path, start,
+                venue, "Live sports", supervised ? 0 : Attendance.AdultMinimum(evidence)) is { } game)
+                yield return supervised ? game with { Audience = "Children with an adult · check ticket requirements" } : game;
         }
     }
 
@@ -106,59 +113,5 @@ public sealed class LocalVenueAdapter : IEventAdapter
                     yield return show;
             }
         }
-    }
-
-    // The public calendar includes upcoming events as JSON in a Next.js data frame.
-    // Decode the two JSON layers without evaluating scripts or requesting detail pages.
-    private static IEnumerable<Listing> Toronto(Source source, IDocument page)
-    {
-        const string prefix = "self.__next_f.push(";
-        var found = false;
-        foreach (var script in page.QuerySelectorAll("script"))
-        {
-            var raw = script.TextContent.Trim().TrimEnd(';');
-            if (!raw.StartsWith(prefix, StringComparison.Ordinal) || !raw.EndsWith(')') ||
-                !raw.Contains("\\\"events\\\":", StringComparison.Ordinal)) continue;
-            using var frame = JsonDocument.Parse(raw.AsMemory(prefix.Length, raw.Length - prefix.Length - 1));
-            var payload = frame.RootElement[1].GetString() ?? throw new InvalidDataException("Missing calendar frame.");
-            using var data = JsonDocument.Parse(payload.AsMemory(payload.IndexOf(':') + 1));
-            var record = data.RootElement;
-            if (record.ValueKind != JsonValueKind.Array || record.GetArrayLength() != 4 ||
-                record[3].ValueKind != JsonValueKind.Object || !record[3].TryGetProperty("events", out var events)) continue;
-            found = true;
-            foreach (var row in events.EnumerateArray())
-            {
-                var venue = row.Field("venue");
-                var title = row.Field("title");
-                var slug = row.Field("slug");
-                if (string.IsNullOrWhiteSpace(venue) || title == null ||
-                    slug is not { Length: > 0 } || !slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') ||
-                    !row.TryGetProperty("coordinates", out var point) ||
-                    !point.Coordinate("lat", out var lat) || !point.Coordinate("lng", out var lon) ||
-                    !row.Instant("startDate", out var start) || !row.TryGetProperty("categories", out var tags) ||
-                    tags.ValueKind != JsonValueKind.Array || title.Contains("parking", StringComparison.OrdinalIgnoreCase)) continue;
-
-                bool Has(string tag) => tags.EnumerateArray().Any(t => t.ValueKind == JsonValueKind.String && t.ValueEquals(tag));
-                // Prefer the arena's own schedule for games. Syndicated copies can disagree on start times.
-                var tour = venue == "Scotiabank Arena" && Has("tours") && title.Contains("VIP Guided Tour", StringComparison.OrdinalIgnoreCase);
-                var category = tour ? "Sports tour" : Has("live-music") ? "Live music" :
-                    Has("event-nightlife") ? "Nightlife" : Has("festivals") ? "Festival" :
-                    Has("arts-culture") ? "Arts and culture" : Has("family") ? "Family" : null;
-                if (category == null) continue;
-                var details = row.Field("description") ?? "";
-                if (details.Length > 0 && Attendance.Unavailable(details)) continue;
-                var ages = title + " " + details;
-                var min = !Has("event-nightlife") && Attendance.Unrestricted(ages) ? 0 : Attendance.AdultMinimum(ages);
-                // Some rows span multiple performances or have an inverted end. Keep
-                // only the published start. A one-hour ticketing placeholder is also unreliable.
-                DateTimeOffset? end = row.Instant("endDate", out var finish) && finish > start &&
-                    finish - start <= TimeSpan.FromHours(8) && finish - start != TimeSpan.FromHours(1) ? finish : null;
-                if (Session(source, title, venue, "/events/" + slug, start, "Destination Toronto",
-                    category, min, end, lat, lon) is { } item)
-                    yield return item with { Tags = tags.EnumerateArray().Where(t => t.ValueKind == JsonValueKind.String)
-                        .Take(24).Select(t => t.GetString()!).ToArray() };
-            }
-        }
-        if (!found) throw new InvalidDataException("Missing Toronto calendar data.");
     }
 }

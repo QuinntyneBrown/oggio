@@ -1,0 +1,84 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using AngleSharp.Dom;
+using Oggio.Application.Discovery;
+using Oggio.Domain;
+using static Oggio.Infrastructure.Discovery.Attendance;
+
+namespace Oggio.Infrastructure.Discovery;
+
+public sealed partial class RegistrationCalendar
+{
+    public IEnumerable<Listing> Sessions(Source detail, CalendarLink link, string content)
+    {
+        if (link is not Appointment entry || entry.Page != detail.Url)
+            throw new InvalidDataException("Missing registration card.");
+        using var page = PublicPage(content, entry.Canonical);
+        if (page.QuerySelectorAll("form[action]") is not [var form] ||
+            !Uri.TryCreate(detail.Url, form.GetAttribute("action"), out var posted) || posted != detail.Url ||
+            form.QuerySelectorAll("h2.panel-title") is not [var title] || WordsIn(title) != entry.Title ||
+            form.QuerySelectorAll(".EventDisplay") is not [var body] ||
+            body.QuerySelectorAll(".EventSummary") is not [var summary] ||
+            body.QuerySelectorAll(".EventDetails [id$=WhenData]") is not [var when] ||
+            body.QuerySelectorAll(".EventDetails [id$=AddressData]") is not [var where] ||
+            !Times(when, entry.Date, detail.Zone, out var start, out var finish) ||
+            !detail.Venues.ContainsKey(WordsIn(where)) || UnavailableIn(body)) yield break;
+        var location = WordsIn(where);
+        var description = WordsIn(summary);
+        if (description.Length is < 1 or > 8192 || !InPerson(description, location) ||
+            !Ages(entry.Title + " " + description, out var low, out var high)) yield break;
+
+        // The booking window can include admission or a reception. Do not
+        // promise a performance runtime or treat free membership as free entry.
+        if (Facts.Make(detail, entry.Title, location, entry.Url.AbsoluteUri, start, finish,
+            min: low, max: high, unknownEnd: true) is not { } listing) yield break;
+        var topics = activities.InFields(description.Split('\n'));
+        yield return listing with
+        {
+            Audience = "Family programme · confirm registration and admission",
+            ChildRequired = high < 18, Provider = listing.Venue,
+            Category = string.Join(", ", topics.Prepend("Family")), Tags = topics
+        };
+    }
+
+    private static bool Times(IElement element, DateOnly date, string zone, out DateTimeOffset start,
+        out DateTimeOffset end)
+    {
+        start = end = default;
+        var match = Window().Match(WordsIn(element));
+        if (!match.Success || !DateOnly.TryParseExact(match.Groups[1].Value, "M/d/yyyy", English,
+                DateTimeStyles.None, out var day) || date != day) return false;
+        var tz = TimeZoneInfo.FindSystemTimeZoneById(zone);
+        DateTimeOffset? Clock(string text) => TimeOnly.TryParseExact(text, "h:mm tt", English,
+            DateTimeStyles.None, out var time) ? Facts.ParseDate(day.ToDateTime(time).ToString("s", English), zone) : null;
+        if (Clock(match.Groups[2].Value) is not { } from || Clock(match.Groups[3].Value) is not { } to ||
+            to <= from || tz.GetUtcOffset(from) != tz.GetUtcOffset(to) ||
+            match.Groups[4].Value != (tz.IsDaylightSavingTime(from) ? tz.DaylightName : tz.StandardName)) return false;
+        start = from;
+        end = to;
+        return true;
+    }
+
+    private static bool Ages(string description, out int low, out int high)
+    {
+        low = 0;
+        high = 120;
+        var text = Amount().Replace(description, " ");
+        var ages = Recommended().Match(text);
+        if (!ages.Success) return Unrestricted(text);
+        if (AgeLimited(text.Remove(ages.Index, ages.Length)) ||
+            !int.TryParse(ages.Groups[1].Value, out low) || low > 17) return false;
+        return !ages.Groups[2].Success ||
+            int.TryParse(ages.Groups[2].Value, out high) && high >= low && high <= 17;
+    }
+
+    [GeneratedRegex(@"^(\d{1,2}/\d{1,2}/\d{4}) (\d{1,2}:\d{2} [AP]M) - (\d{1,2}:\d{2} [AP]M) ([A-Za-z ]+ Time)\z")]
+    private static partial Regex Window();
+
+    [GeneratedRegex(@"\$\d+(?:\.\d\d)?(?:\s*\+\s*(?:HST|GST|tax))?", RegexOptions.IgnoreCase)]
+    private static partial Regex Amount();
+
+    [GeneratedRegex(@"\bages? (\d{1,2})(?: *(?:-|–|to) *(\d{1,2})\b| and (?:up|older)\b|\+)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Recommended();
+}

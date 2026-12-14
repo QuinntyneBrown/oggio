@@ -7,6 +7,21 @@ namespace Oggio.Infrastructure;
 
 public static class DataServices
 {
+    public const int CalendarByteLimit = 4 * 1024 * 1024;
+
+    public static HttpClient CalendarClient(Func<HttpMessageHandler, HttpMessageHandler>? wrap = null)
+    {
+        var http = new HttpClientHandler
+        {
+            AllowAutoRedirect = false, UseCookies = false,
+            AutomaticDecompression = System.Net.DecompressionMethods.All
+        };
+        return new HttpClient(wrap?.Invoke(http) ?? http)
+        {
+            MaxResponseContentBufferSize = CalendarByteLimit, Timeout = TimeSpan.FromSeconds(30)
+        };
+    }
+
     public static void AddOggioData(this IServiceCollection services, string? sql, string? file, Registry? registry = null, bool refreshingLocally = false)
     {
         services.AddSingleton(LocalData.Load());
@@ -31,9 +46,13 @@ public static class DataServices
         services.AddSingleton<IEventAdapter, OttawaCalendarAdapter>();
         services.AddSingleton<IEventAdapter, SharedEventsAdapter>();
         services.AddSingleton<IEventAdapter, ArtsdataAdapter>();
+        services.AddSingleton<IEventAdapter, DropInCalendar>();
         services.AddSingleton<IEventAdapter, LocalProgramAdapter>();
         services.AddSingleton<IEventAdapter, LocalVenueAdapter>();
-        services.AddSingleton(_ => new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = System.Net.DecompressionMethods.All }) { MaxResponseContentBufferSize = 4 * 1024 * 1024, Timeout = TimeSpan.FromSeconds(30) });
+        services.AddSingleton<IEventAdapter, TimetableCalendar>();
+        services.AddSingleton<IEventAdapter, RegistrationCalendar>();
+        services.AddSingleton<IEventAdapter, KakioutCalendar>();
+        services.AddSingleton(_ => CalendarClient());
         services.AddSingleton<IFetcher>(s => new PoliteFetcher(s.GetRequiredService<HttpClient>(), (delay, token) => Task.Delay(delay, s.GetRequiredService<TimeProvider>(), token)));
         services.AddDbContext<FamilyDb>(options =>
         {

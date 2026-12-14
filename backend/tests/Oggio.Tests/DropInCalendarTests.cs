@@ -1,0 +1,205 @@
+using Oggio.Application.Discovery;
+using Oggio.Infrastructure.Discovery;
+
+namespace Oggio.Tests;
+
+public class DropInCalendarTests
+{
+    private static readonly Source Board = new("Sample", "local-drop-in", new Uri("https://calendar.example.org/local/"),
+        "America/Toronto", true, "https://calendar.example.org/terms", new() { ["Town Hall"] = new(43.6, -79.5) });
+
+    private static string Page(string label, string details) => $$"""
+        <html><h1>Town Hall</h1><p class="trust"><b>Last checked: 2029-01-18</b></p>
+        <section class="day" id="d-2029-01-23"><ul><li class="session">
+          <p class="s-time"><b><bdi>11:40 am</bdi></b><span>to <bdi>12:15 pm</bdi></span></p>
+          <p class="s-title">Future Shapes <span class="tag">{{label}}</span></p>
+          <p class="s-meta">{{details}}</p><a href="https://provider.example.org/" class="s-go">Visit</a>
+        </li></ul></section></html>
+        """;
+
+    [Fact]
+    public void OnlyActualSwimmingActivitiesUseReviewedPoolLimits()
+    {
+        var board = Board with { PoolSupervision = new(new("https://pool.example/entry"), [new(5, 2)]) };
+        var html = Page("Family", "Ages 0 to 6").Replace("Future Shapes", "Pool Party");
+        var reader = new DropInCalendar();
+        Assert.Null(Assert.Single(reader.Parse(board, html)).Supervision);
+        var item = Assert.Single(reader.Parse(board, html.Replace("class=\"session\"", "class=\"session cat-swim\"")));
+        Assert.Equal(board.PoolSupervision, item.Supervision);
+    }
+
+    [Fact]
+    public void RequiresOrderedNonzeroBoundedPoolLimitsWithEvidence()
+    {
+        static Registry Validate(Source source)
+        {
+            using var stream = new MemoryStream(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new Registry([source])));
+            return Registry.Read(stream);
+        }
+        var city = Registry.Load().Sources.Single(s => s.Format == "toronto-drop-in");
+        var policy = city.PoolSupervision!;
+        Assert.Equal(2, policy.PlanFor([3, 5, 7]));
+        Assert.Throws<InvalidDataException>(() => Validate(city with { PoolSupervision = policy with { Bands = [] } }));
+        Assert.Throws<InvalidDataException>(() => Validate(city with { PoolSupervision = policy with { Bands = [new(7, 0)] } }));
+        Assert.Throws<InvalidDataException>(() => Validate(city with { PoolSupervision = policy with { Bands = [new(7, 4), new(3, 2)] } }));
+        Assert.Throws<InvalidDataException>(() => Validate(city with { PoolSupervision = policy with { Evidence = new("http://example.org") } }));
+    }
+
+    [Theory]
+    [InlineData("Ages 0 to 6", 0, 6)]
+    [InlineData("Birth to 12 months", 0, 0)]
+    [InlineData("Birth to 18 months", 0, 0)]
+    [InlineData("36 to 48 months", 3, 3)]
+    [InlineData("12 months to 6 years", 1, 6)]
+    [InlineData("Ages 10 to 17", 10, 17)]
+    public void UsesThePublisherDayVisibleTimesAndExplicitAgeRange(string ages, int low, int high)
+    {
+        var (items, stamp) = new DropInCalendar().Read(Board, Page("Family", ages + " <i>·</i> Free"));
+        var one = Assert.Single(items);
+        Assert.Equal(new DateTimeOffset(2029, 1, 18, 5, 0, 0, TimeSpan.Zero), stamp);
+        Assert.Equal(new DateTimeOffset(2029, 1, 23, 16, 40, 0, TimeSpan.Zero), one.Start);
+        Assert.Equal(TimeSpan.FromMinutes(35), one.End - one.Start);
+        Assert.Equal("Future Shapes", one.Title);
+        Assert.Equal(low, one.MinAge);
+        Assert.Equal(high, one.MaxAge);
+        Assert.Equal(0, one.Price);
+        Assert.True(one.ChildRequired);
+    }
+
+    [Fact]
+    public void UsesTheEarlyYearsActivityCategoryAndRejectsConflictingInfantLimits()
+    {
+        var page = Page("Family", "Ages 0 to 6").Replace("class=\"session\"", "class=\"session cat-early_years\"");
+        var reader = new DropInCalendar();
+        var activity = Assert.Single(reader.Parse(Board, page));
+        var result = Oggio.Application.Outings.SearchTopics.Include([activity], Oggio.Infrastructure.LocalData.Load());
+        Assert.Contains("Play", Assert.Single(result).Interests);
+        Assert.Empty(activity.Interests);
+        Assert.Empty(reader.Parse(Board, page.Replace("Future Shapes", "Baby Circle")));
+        Assert.Empty(reader.Parse(Board, page.Replace("Future Shapes", "Toddlers making music")));
+        Assert.Empty(reader.Parse(Board, Page("All ages", "").Replace("Future Shapes", "Building ages 5 to 8")));
+        Assert.Equal("Drop-in", Assert.Single(reader.Parse(Board, page.Replace("Future Shapes", "Registration"))).Category);
+        Assert.Equal("Drop-in", Assert.Single(reader.Parse(Board, Page("Family", "Ages 0 to 6"))).Category);
+    }
+
+    [Fact]
+    public void RequiresTrustedVenueSourceAndAudience()
+    {
+        var reader = new DropInCalendar();
+        var html = Page("All ages", "");
+        var item = Assert.Single(reader.Parse(Board, html));
+        Assert.Null(item.Price);
+        Assert.Empty(reader.Parse(Board, Page("Family", "Free")));
+        Assert.Empty(reader.Parse(Board, Page("Kids", "Ages 10 to 6")));
+        Assert.Empty(reader.Parse(Board, Page("Kids", "Ages 5 years")));
+        Assert.Empty(reader.Parse(Board, Page("Family", "15 to 24 months")));
+        Assert.Empty(reader.Parse(Board, html.Replace("Town Hall", "Unknown")));
+        Assert.Empty(reader.Parse(Board, html.Replace("Future Shapes", "Sold out")));
+        Assert.Empty(reader.Parse(Board, html.Replace("Visit", "<span>Sold</span><span>out</span>")));
+        Assert.Throws<InvalidDataException>(() => reader.Read(Board, html.Replace("Last checked", "Unknown")));
+        Assert.Throws<InvalidDataException>(() => reader.Read(Board, html.Replace("</html>", "")));
+    }
+
+    private static readonly Uri Policy = new("https://centre.example.org/recreation/");
+    private static readonly Source Reviewed = Board with
+    {
+        BookingPath = new("https://activities.example.org/town/enrol/"),
+        Programmes = [new("sports", "Kids", 8, 14, Policy, "After School", Free: true)]
+    };
+
+    private static string Enrol(string fields = "", string activity = "Paddle Games") =>
+        Page("Kids", fields).Replace("Future Shapes", "Drop In After School " + activity)
+            .Replace("class=\"session\"", "class=\"session cat-sports\"")
+            .Replace("https://provider.example.org/", Reviewed.BookingPath +
+                "drop-in-after-school-" + activity.Replace(' ', '-').ToLowerInvariant() + "/78652");
+
+    [Theory]
+    [InlineData("Paddle Games")]
+    [InlineData("Dance")]
+    [InlineData("Tennis")]
+    public void AppliesProgrammesAcrossNewActivitiesButRequiresAPublisherLink(string activity)
+    {
+        var reader = new DropInCalendar();
+        var html = Enrol(activity: activity);
+        var item = Assert.Single(reader.Parse(Reviewed, html));
+        Assert.True(item.ChildRequired);
+        Assert.True(item.FitsAges([8, 14]));
+        Assert.False(item.FitsAges([6, 10]));
+        Assert.Equal(0, item.Price);
+        Assert.StartsWith(Reviewed.BookingPath!.AbsoluteUri, item.Url);
+        Assert.Empty(reader.Parse(Board, html));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("/town/", "/other/")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace(".org/", ".org.evil.example/")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("78652", "123?redirect=elsewhere")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("drop-in-", "mismatch-")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("cat-sports", "cat-library")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("Kids", "Family")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("After School", "After Schoolhouse")));
+    }
+
+    [Fact]
+    public void DoesNotReplaceContradictoryValuesOrBroadenNarrowerSessions()
+    {
+        var reader = new DropInCalendar();
+        var item = Assert.Single(reader.Parse(Reviewed, Enrol("Ages 9 to 10")));
+        Assert.False(item.FitsAges([8]));
+        Assert.True(item.FitsAges([9]));
+        Assert.False(item.FitsAges([14]));
+        Assert.Empty(reader.Parse(Reviewed, Enrol("Ages 6 to 9")));
+        Assert.Empty(reader.Parse(Reviewed, Enrol("Starts at age 10")));
+        Assert.Empty(reader.Parse(Reviewed, Enrol("$5")));
+        Assert.Empty(reader.Parse(Reviewed, Enrol(activity: "Tennis 16")));
+        Assert.Empty(reader.Parse(Reviewed, Enrol(activity: "Adults Only")));
+        Assert.Empty(reader.Parse(Reviewed, Enrol(activity: "Advanced Baseball")));
+        var fallback = Assert.Single(reader.Parse(Reviewed, Enrol("Ages 8 to 14").Replace("78652", "bad")));
+        Assert.EndsWith("#d-2029-01-23", fallback.Url);
+        Assert.Null(fallback.Price);
+    }
+
+    [Fact]
+    public void ProgrammePoliciesNeedEvidenceAndAnApprovedPath()
+    {
+        static Registry Read(Source board) => Registry.Read(new MemoryStream(
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new Registry([board]))));
+        Assert.Single(Read(Reviewed).Sources);
+        var rule = Reviewed.Programmes![0];
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [rule, rule] }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { BookingPath = null }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { BookingPath = new("https://example.org/") }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [rule with { MaxAge = 7 }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [rule with { Evidence = new("http://example.org/") }] }));
+    }
+
+    [Fact]
+    public async Task SourcesStayPrivateAndNewDatesWorkWithoutRefreshingForEveryFamily()
+    {
+        Assert.DoesNotContain(Registry.Load().Sources, s => s.Format == "local-drop-in");
+        Assert.Contains(Registry.Load(true).Sources, s => s.Format == "local-drop-in");
+        var start = DateTimeOffset.UtcNow.Date.AddYears(1);
+        var clock = new Clock(new DateTimeOffset(start, TimeSpan.Zero).AddHours(16));
+        var feed = new FakeFeed();
+        var refresh = new RefreshHandler(feed, feed, [new DropInCalendar()], new(["Science"], []), clock);
+        var format = System.Globalization.CultureInfo.InvariantCulture;
+        foreach (var month in Enumerable.Range(0, 13))
+        {
+            var date = start.AddMonths(month);
+            clock.Advance(new DateTimeOffset(date, TimeSpan.Zero).AddHours(16) - clock.GetUtcNow());
+            var html = Page("All ages", "<a class='venue'>Town Hall</a> · Free")
+                .Replace("<h1>Town Hall", "<h1>All programmes")
+                .Replace("2029-01-18", date.ToString("yyyy-MM-dd", format))
+                .Replace("2029-01-23", date.AddDays(1).ToString("yyyy-MM-dd", format))
+                .Replace("Future Shapes", $"New science topic {month}");
+            feed.Response = new(html);
+            await refresh.Handle(new(Board), default);
+            var item = Assert.Single(feed.Latest!.Listings);
+            Assert.Equal(date.AddDays(1), item.Start.UtcDateTime.Date);
+            Assert.Equal($"New science topic {month}", item.Title);
+            Assert.Equal(["Science"], item.Interests);
+            Assert.Equal("Not due", await refresh.Handle(new(Board), default));
+        }
+        Assert.Equal(13, feed.Reads);
+        clock.Advance(TimeSpan.FromHours(48));
+        feed.Response = new(null);
+        await Assert.ThrowsAsync<InvalidDataException>(() => refresh.Handle(new(Board), default));
+    }
+}

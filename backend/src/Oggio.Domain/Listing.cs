@@ -9,7 +9,32 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore]
     public string[] Tags { get; init; } = [];
 
+    // Some feeds name a branch without the city used in the display name.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? PublisherVenue { get; init; }
+
+    // A corroborated event-specific link to a reviewed organizer. The
+    // calendar URL remains the source for scheduling and revalidation.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? OrganizerUrl { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ScheduleConflict? StartConflict { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FacilityCheck? Facility { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SupervisionPolicy? Supervision { get; init; }
+
     public bool FitsAges(int[] ages) => ages.Length == 0
         ? !ChildRequired
         : ages.All(age => age >= MinAge && age <= MaxAge);
 }
+
+public record FacilityCheck(string Page, bool ConfirmedIndoor, Notice Status, DateTimeOffset? CheckedAt);
+
+public record ScheduleConflict(string Page, DateTimeOffset OtherStart);
+
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Notice>))]
+public enum Notice { Unknown, NoneListed, Alert, ClosureReported }

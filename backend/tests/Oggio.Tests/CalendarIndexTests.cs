@@ -22,6 +22,10 @@ public class CalendarIndexTests
         Assert.Throws<InvalidDataException>(() => Load(Calendar with { DetailPath = "/events/../" }));
         Assert.Throws<InvalidDataException>(() => Load(Calendar with { DetailPath = "/", DetailSuffixes = [""] }));
         Assert.Throws<InvalidDataException>(() => Load(Calendar with { Format = "jsonld" }));
+        Assert.Throws<InvalidDataException>(() => Load(Calendar with { ConfirmStarts = true }));
+        Assert.Throws<InvalidDataException>(() => Load(Calendar with { CategoryPath = "/unrelated/../" }));
+        Assert.Throws<InvalidDataException>(() => Load(Calendar with { CategoryPath = Calendar.DetailPath }));
+        Assert.Throws<InvalidDataException>(() => Load(Calendar with { Format = "local-program", ConfirmStarts = true, DetailPath = null }));
         Assert.Throws<InvalidDataException>(() => Load(Calendar with { NewVenues = new(-90, 90, -180, 180) }));
         foreach (var source in Registry.Load(includeLocal: true).Sources.Where(s => s.Format.StartsWith("local-")))
         {
@@ -71,7 +75,7 @@ public class CalendarIndexTests
             <a href="/events/skip" rel="nofollow">Skip</a><a href="/event/show/">Wrong path</a>
             <a href="https://calendar.example/events/late-show/">Late</a></html>
             """);
-        Assert.Equal(["/events/early-show/", "/events/late-show/"], links.Select(x => x.AbsolutePath));
+        Assert.Equal(["/events/early-show/", "/events/late-show/"], links.Select(x => x.Url.AbsolutePath));
         Assert.Throws<InvalidDataException>(() => new CalendarIndex().Details(Calendar, "<html>"));
         Assert.Throws<InvalidDataException>(() => new CalendarIndex().Details(Calendar,
             "<meta name=robots content=nofollow><a href='/events/example'>None</a></html>"));
@@ -81,13 +85,14 @@ public class CalendarIndexTests
 
     internal class Pages : IFetcher
     {
+        public string? Tag { get; init; }
         public Dictionary<string, string> Bodies { get; } = [];
         public List<Uri> Visits { get; } = [];
         public Task<Download?> Read(Source source, FeedSnapshot? previous, CancellationToken token)
         {
             Assert.Null(previous);
             Visits.Add(source.Url);
-            return Task.FromResult<Download?>(Bodies.TryGetValue(source.Url.PathAndQuery, out var body) ? new(body) : null);
+            return Task.FromResult<Download?>(Bodies.TryGetValue(source.Url.PathAndQuery, out var body) ? new(body, Tag) : null);
         }
     }
 

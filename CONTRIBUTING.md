@@ -54,6 +54,7 @@ For a focused run, use the relevant stages in the order shown.
 | --- | --- |
 | Backend build and xUnit | `./ci backend` |
 | Frontend lint, type checks and Vitest | `./ci install` then `./ci check` |
+| Family queries and occurrence comparison | `./ci families` |
 | Browser tests from a fresh checkout | `./ci install`, `./ci browsers`, `./ci build`, then `./ci e2e` |
 
 Repeat `./ci build` after changing the app and before rerunning browser tests.

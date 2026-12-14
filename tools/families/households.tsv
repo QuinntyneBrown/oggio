@@ -1,0 +1,101 @@
+id	home	family	adults	ages	mode	minutes	days	earliest	latest	admission	interests	goal
+F001	L5A 4E6	Acorn	1	0	drive	18	Mon,Tue,Wed,Thu,Fri	09:30	11:30	prefer-free	Books,Play	An eight-month-old likes lap songs and picture books before the midday nap.
+F002	L5A 4E6	Button	2	1	walk	35	*	09:00	17:00	any	Play,Books	Two parents on leave want their toddler to meet other children in the neighbourhood.
+F003	L5A 4E6	Clover	1	2	drive	25	Tue,Thu,Sat	09:00	12:00	free	Play,Books,Crafts	Grandma looks for a free morning with pretend play or a simple story.
+F004	L5A 4E6	Dandelion	2	2,4	drive	25	Sat,Sun	10:00	15:00	prefer-free	Crafts,Play,Books	Both children like making something together with a grown-up.
+F005	L5A 4E6	Elm	1	3	drive	35	Mon,Wed,Fri	15:30	19:00	any	Books,Live music,Play	A parent working mornings wants an early evening story or sing-along.
+F006	L5A 4E6	Fern	2	3,5	drive	65	Sat,Sun	09:00	15:30	any	Animals,Nature walks,Play	The children love seeing animals and getting outdoors before supper.
+F007	L5A 4E6	Ginger	2	4	drive	65	*	10:00	16:00	any	Theatre,Dancing,Live music	A preschooler is ready for a first matinee with adults along.
+F008	L5A 4E6	Hazel	1	1,3	drive	18	Mon,Tue,Wed,Thu,Fri	09:00	12:30	prefer-free	Play,Books	A stroller outing for two siblings who still need a quiet afternoon.
+F009	L5A 4E6	Ivy	2	2	drive	30	*	08:30	16:00	any	Swimming,Play	A confident adult swimmer wants time in the water with a toddler.
+F010	L5A 4E6	Juniper	1	0	drive	35	Tue,Wed,Thu,Sat	09:00	14:30	free	Play,Books	A father and his ten-month-old are looking for a free drop-in with other caregivers.
+F011	L5A 4E6	Kite	2	4,5	drive	40	Wed,Thu,Fri,Sat,Sun	10:00	16:30	prefer-free	Skating,Swimming,Play	Siblings are practising balance and prefer public ice with adults present.
+F012	L5A 4E6	Lark	1	5	drive	35	Sat,Sun	09:00	16:00	free	Books,Crafts,Swimming	An aunt shares reading and making paper art with her five-year-old niece.
+F013	L5A 4E6	Maple	3	1,4	drive	50	Sat,Sun	10:30	16:00	prefer-free	Museums,Crafts,Play	A grandparent joins both parents for a hands-on local history outing.
+F014	L5A 4E6	Nectar	2	3	drive	30	Tue,Wed,Thu,Fri	09:30	15:00	any	Science,Play,Books	A curious three-year-old likes building, testing and asking why.
+F015	L5A 4E6	Olive	1	4	walk	45	*	10:00	18:30	any	Books,Play,Swimming	A car-free household wants a story or active play within a reasonable walk.
+F016	L5A 4E6	Pebble	2	0,2	drive	22	Mon,Tue,Thu,Sat	09:30	13:00	prefer-free	Play,Books	A two-year-old and a nine-month-old need a shared caregiver session.
+F017	L5A 4E6	Quartz	1	5	drive	50	Mon,Tue,Wed,Thu,Fri	14:00	18:00	prefer-free	Lego,Science,Crafts	A five-year-old loves things that click together and simple experiments.
+F018	L5A 4E6	Rain	2	3,4	drive	55	Sat,Sun	12:00	18:00	any	Live music,Theatre,Dancing	Two siblings enjoy songs and movement after a slow morning.
+F019	L5A 4E6	Sprout	1	2	drive	30	Mon,Wed,Fri,Sun	10:00	15:30	free	Play,Crafts,Books	A parent and toddler want a no-cost way to make new friends.
+F020	L5A 4E6	Thyme	2	5	drive	85	Fri,Sat,Sun	10:00	18:00	any	Nature walks,Animals,Lights	Two caregivers want an outdoor adventure with a child who loves trees.
+F021	L5A 4E6	Arrow	2	6,8	drive	40	Sat,Sun	09:00	16:30	prefer-free	Lego,Science,Board games	Two builders like engineering challenges they can solve as a team.
+F022	L5A 4E6	Birch	1	7	drive	35	*	15:30	19:30	free	Swimming,Skating	A single parent wants a free after-school activity with plenty of movement.
+F023	L5A 4E6	Coral	2	8	drive	35	Mon,Tue,Wed,Thu,Fri	10:00	16:00	any	Science,Lego,Crafts	A child who takes toys apart wants to see how things work during a day off.
+F024	L5A 4E6	Dune	1	6	drive	30	Tue,Thu,Sat	10:00	18:30	prefer-free	Books,Crafts,Play	A beginning reader does best with something to make or share.
+F025	L5A 4E6	Echo	2	9,10	drive	60	Fri,Sat,Sun	10:00	18:30	any	Theatre,Live music,Movies	Two budding performers want to see a stage production or family film.
+F026	L5A 4E6	Flint	1	7,9	drive	30	Sat,Sun	09:30	15:30	free	Skating,Swimming,Crafts	A dad and two energetic children have their own skates and a tight budget.
+F027	L5A 4E6	Glade	2	10	drive	80	Sat,Sun	08:00	17:00	any	Animals,Dinosaurs,Nature walks	A child keeps a wildlife journal and loves comparing living and prehistoric animals.
+F028	L5A 4E6	Harbour	2	8,8	drive	45	Mon,Tue,Wed,Thu,Fri	10:00	16:30	prefer-free	Board games,Lego,Science	Eight-year-old twins like puzzles, chess and construction games.
+F029	L5A 4E6	Indigo	1	9	drive	50	*	11:00	17:00	prefer-free	Painting,Crafts,Museums	A young illustrator wants an afternoon of hands-on art with a parent.
+F030	L5A 4E6	Jasper	2	7	drive	45	Sat,Sun	09:00	16:00	any	Football,Basketball,Swimming	A young footballer is happiest running around a gym or pool.
+F031	L5A 4E6	Kelpie	1	6,10	drive	35	*	10:00	18:00	prefer-free	Books,Lego,Board games	A caregiver wants a library activity both readers can join.
+F032	L5A 4E6	Lagoon	2	8	walk	40	*	09:00	19:30	any	Swimming,Skating,Play	Both parents can walk their swimmer to a nearby public session.
+F033	L5A 4E6	Meadow	3	6,9	drive	55	Sat,Sun	10:30	16:30	prefer-free	Museums,Crafts,Markets	A grandparent enjoys exploring local heritage with school-age grandchildren.
+F034	L5A 4E6	Nimbus	1	10	drive	65	*	09:00	17:00	any	Science,Dinosaurs,Animals	A child fascinated by fossils and lab experiments wants a discovery day.
+F035	L5A 4E6	Orchid	2	7,8	drive	65	Fri,Sat,Sun	10:00	18:30	any	Dancing,Live music,Theatre	Dance students and parents enjoy seeing performances together.
+F036	L5A 4E6	Pine	1	9	drive	40	Mon,Tue,Wed,Thu,Fri	14:30	19:00	prefer-free	Cooking,Crafts,Books	A home baker likes after-school creative projects and reading recipes.
+F037	L5A 4E6	Quill	1	6	drive	40	Wed,Thu,Fri,Sat	10:00	17:00	free	Crafts,Painting,Swimming	A six-year-old wants to try an art activity or a free swim.
+F038	L5A 4E6	River	2	7,10	drive	55	Sat,Sun	09:30	16:00	any	Hockey,Skating,Live sports	A hockey family enjoys both playing on ice and watching a game.
+F039	L5A 4E6	Saffron	2	8	drive	25	*	12:00	19:00	prefer-free	Board games,Books,Movies	This family likes shared puzzles, stories and screenings close to home.
+F040	L5A 4E6	Tulip	1	10	drive	45	Fri,Sat,Sun	12:00	19:00	prefer-free	Lego,Science,Skating	A parent with weekends off wants to encourage design skills or ice practice.
+F041	L5A 4E6	Amber	1	11	drive	45	*	13:00	19:30	prefer-free	Science,Lego,Board games	An eleven-year-old likes robotics, coding and strategy challenges.
+F042	L5A 4E6	Brook	2	11,12	drive	40	Sat,Sun	08:30	17:30	free	Skating,Swimming	These siblings use public rinks and pools on a no-admission budget.
+F043	L5A 4E6	Cosmos	1	12	drive	60	Tue,Wed,Thu,Sat	11:00	18:30	any	Science,Dinosaurs,Museums	A tween would like a museum or hands-on science afternoon with a parent.
+F044	L5A 4E6	Delta	2	13	drive	45	Mon,Tue,Wed,Thu,Fri	15:00	20:00	prefer-free	Basketball,Football,Skating	A new secondary-school student wants an active hangout after classes.
+F045	L5A 4E6	Ember	1	14	drive	35	*	14:30	19:30	any	Movies,Books,Board games	A young film fan likes book adaptations and games other teens attend.
+F046	L5A 4E6	Fog	1	15,16	drive	60	Fri,Sat,Sun	12:00	21:00	any	Live music,Theatre,Dancing	Two teenagers want an age-appropriate evening performance with an adult.
+F047	L5A 4E6	Granite	2	17	drive	70	*	14:00	21:30	any	Live sports,Hockey,Basketball	A graduating student wants to attend a sporting event with both parents.
+F048	L5A 4E6	Hill	1	11,13	drive	45	Tue,Thu,Sat,Sun	10:00	18:00	prefer-free	Board games,Skating,Swimming	An older sibling helps a younger one learn strategy and ice skills.
+F049	L5A 4E6	Iris	2	12,14	drive	55	Sat,Sun	10:00	18:30	prefer-free	Painting,Crafts,Museums	Both children enjoy sketching and history with a parent.
+F050	L5A 4E6	Jade	1	16	drive	40	Mon,Tue,Wed,Thu,Fri	15:30	20:30	free	Skating,Swimming,Basketball	A teenager needs a free activity after the school day.
+F051	L5A 4E6	Kiwi	1	13,15	drive	45	*	10:30	19:00	any	Football,Basketball,Swimming	Two teens want to play sport together with a caregiver nearby.
+F052	L5A 4E6	Locust	2	14	drive	70	Sat,Sun	10:00	17:30	any	Nature walks,Animals,Cycling	A teen with a field camera enjoys trails, animals and time outdoors.
+F053	L5A 4E6	Mint	1	12	drive	35	Mon,Wed,Fri,Sun	12:00	18:30	prefer-free	Lego,Books,Board games	A twelve-year-old hopes to build or play with other readers.
+F054	L5A 4E6	Nova	2	15	drive	65	Wed,Thu,Fri,Sat,Sun	15:00	21:00	any	Theatre,Live music,Movies	A drama student and parents enjoy improv and a night out.
+F055	L5A 4E6	Ocean	1	17	walk	50	*	11:00	20:00	any	Skating,Swimming,Books	A parent and older teen use only walking routes for local outings.
+F056	L5A 4E6	Poppy	2	11,11	drive	45	*	09:30	18:00	prefer-free	Cooking,Science,Crafts	Twins prefer learning by making things with their hands.
+F057	L5A 4E6	Quince	3	13	drive	55	Sat,Sun	10:00	17:00	prefer-free	Markets,Museums,Live music	Three adults join a young teen browsing local makers and culture.
+F058	L5A 4E6	Ridge	1	14,17	drive	55	Fri,Sat,Sun	13:00	20:30	prefer-free	Hockey,Skating,Live sports	A sports-loving family has shared afternoons and skates.
+F059	L5A 4E6	Sage	2	16	drive	70	*	12:00	21:30	any	Dancing,Live music,Theatre	A teen dancer is looking for creative inspiration at a performance.
+F060	L5A 4E6	Tundra	1	12,15	drive	40	*	14:00	19:00	free	Swimming,Skating	A guardian wants both siblings at the same free public session.
+F061	L5A 4E6	Alder	2	0,6	drive	30	Sat,Sun	10:00	15:30	prefer-free	Museums,Crafts,Play	Parents of a seven-month-old and a first grader need an outing for both ages.
+F062	L5A 4E6	Briar	1	3,8	drive	35	*	10:00	17:00	free	Crafts,Books,Swimming	An older sibling likes helping the younger one make something.
+F063	L5A 4E6	Cedar	3	4,11,14	drive	60	Sat,Sun	11:00	16:30	any	Museums,Nature walks,Animals	Children spanning three school stages want to explore with a grandparent.
+F064	L5A 4E6	Drift	2	5,7,9	drive	45	Fri,Sat,Sun	09:00	17:30	prefer-free	Skating,Swimming,Play	Three children want to be active together on an open weekend.
+F065	L5A 4E6	Estuary	1	2,12	drive	30	Mon,Tue,Wed,Thu,Sat	10:30	16:30	prefer-free	Crafts,Museums,Books	A caregiver needs a joint experience for a toddler and a tween.
+F066	L5A 4E6	Fawn	2	6,13	drive	65	Sat,Sun	10:00	17:30	any	Animals,Nature walks,Lights	Both siblings enjoy wildlife and outdoor walks together.
+F067	L5A 4E6	Grove	2	1,5,8	drive	40	*	09:00	16:30	prefer-free	Play,Books,Crafts	The youngest needs a caregiver activity while the others enjoy making things.
+F068	L5A 4E6	Heather	1	7,15	drive	45	Sat,Sun	10:00	18:00	free	Swimming,Skating,Crafts	A family with a wide age gap wants free shared weekend recreation.
+F069	L5A 4E6	Islet	2	3,9	drive	65	*	10:00	16:00	any	Theatre,Movies,Live music	Parents are looking for a matinee without an older-child minimum.
+F070	L5A 4E6	Jewel	3	4,7,11	drive	40	Sun	10:00	15:00	prefer-free	Museums,Crafts,Swimming	Sunday visits with grandparents work best near lunch.
+F071	L5A 4E6	Kestrel	2	8,12,16	drive	65	Fri,Sat,Sun	12:00	19:30	any	Live sports,Hockey,Skating	An ice-loving household wants to watch a game or skate together.
+F072	L5A 4E6	Lilac	2	2,6	drive	35	*	09:30	16:00	prefer-free	Play,Books,Swimming	A quiet reader and an energetic toddler want one shared activity.
+F073	L5A 4E6	Moon	1	5,10	drive	35	Tue,Wed,Thu,Sat	11:00	18:30	any	Board games,Lego,Movies	A busy parent wants group play or a screen story for both children.
+F074	L5A 4E6	North	2	9,13,17	drive	65	Sat,Sun	09:30	18:00	any	Nature walks,Museums,Science	Siblings share an interest in the natural world and how it works.
+F075	L5A 4E6	Opal	2	1,7	drive	40	Sat,Sun	11:00	16:00	free	Crafts,Museums,Swimming	A family on a tight budget wants something the youngest can attend too.
+F076	L5A 4E6	Prairie	3	3,6,10,12	drive	50	*	09:30	16:30	prefer-free	Crafts,Swimming,Skating	Four children want an activity with space for a grandparent to join.
+F077	L5A 4E6	Quarry	2	10,16	drive	60	Mon,Wed,Fri,Sat	13:00	20:00	any	Live music,Theatre,Movies	A music fan and a young actor want a shared family performance.
+F078	L5A 4E6	Reed	2	5,14	drive	40	*	10:00	17:30	prefer-free	Swimming,Skating,Markets	Both children like public recreation and family markets.
+F079	L5A 4E6	Slate	1	4,8,12	drive	45	Sat,Sun	12:00	17:00	free	Museums,Crafts,Skating	A guardian with three children needs a free shared afternoon.
+F080	L5A 4E6	Timber	2	6,11,15	drive	70	Sat,Sun	09:00	18:00	any	Animals,Science,Nature walks	A family that likes field trips wants the same outing for all three ages.
+F081	L5A 4E6	Aspen	1	4	drive	20	Mon,Tue,Wed,Thu,Fri	16:00	19:30	prefer-free	Books,Play,Skating	A caregiver finishing an early shift wants an easy trip after work.
+F082	L5A 4E6	Breeze	2	8,10	drive	25	Sun	09:00	14:00	any	Swimming,Skating,Crafts	This family has Sunday mornings together and prefers being active.
+F083	L5A 4E6	Canyon	1	11	drive	30	Sat	10:00	16:00	free	Crafts,Board games,Skating	A guardian has one shared day each week and needs a free outing.
+F084	L5A 4E6	Dew	1	2,3	drive	25	Tue,Wed,Thu	09:00	11:30	prefer-free	Books,Play	An aunt takes two young cousins for a morning activity before lunch.
+F085	L5A 4E6	Evergreen	3	7,12	drive	85	Fri,Sat,Sun	14:00	20:00	any	Lights,Nature walks,Markets	A grandparent joins family evening walks and outdoor displays.
+F086	L5A 4E6	Fjord	1	9,12	walk	50	*	10:00	19:00	any	Skating,Swimming,Board games	A car-free household looks for ice time, swimming or games together.
+F087	L5A 4E6	Garnet	2	6	drive	30	*	09:00	16:00	free	Books,Crafts,Play	A child learning English likes activities with a visual or hands-on element.
+F088	L5A 4E6	Hearth	2	13,14	drive	50	Tue,Thu,Sat	15:00	20:00	prefer-free	Board games,Basketball,Skating	Teen siblings prefer games that let them meet others in the afternoon.
+F089	L5A 4E6	Inlet	1	5,8	drive	45	Sat,Sun	09:00	15:00	prefer-free	Markets,Crafts,Museums	A parent and two children enjoy handmade gifts and trying crafts.
+F090	L5A 4E6	Jet	2	15	drive	65	Mon,Tue,Wed,Thu,Fri	16:00	21:00	any	Hockey,Live sports,Live music	A teen and parents want a weeknight arena experience.
+F091	L5A 4E6	Knoll	2	7,7,7	drive	45	Sat,Sun	10:00	16:00	free	Swimming,Crafts,Skating	Triplets want a free outing everyone can do at the same time.
+F092	L5A 4E6	Lake	1	10	drive	30	Mon,Tue,Wed,Thu,Fri	11:00	18:30	any	Swimming,Basketball,Skating	A home learner wants a weekday break to move around.
+F093	L5A 4E6	Moss	2	0	walk	45	*	09:00	15:00	prefer-free	Play,Books	Parents on foot want a nearby program for their eleven-month-old.
+F094	L5A 4E6	Nutmeg	3	8	drive	55	Fri,Sat,Sun	09:30	17:30	prefer-free	Cooking,Markets,Crafts	Three generations enjoy food, craft stalls and practical projects.
+F095	L5A 4E6	Oak	1	12,13	drive	45	Sat,Sun	13:00	19:00	any	Movies,Board games,Skating	A weekend household needs a plan for a tween and a new teenager.
+F096	L5A 4E6	Pond	2	3,5	drive	55	Mon,Tue,Wed,Thu,Fri	10:00	16:00	any	Animals,Theatre,Play	Two preschoolers like animal encounters and imaginative outings on days off.
+F097	L5A 4E6	Quest	1	16,17	drive	65	Fri,Sat,Sun	12:00	21:00	any	Live music,Markets,Movies	Two older teens want a family-friendly show or a cultural outing.
+F098	L5A 4E6	Rose	1	6,7	drive	40	Mon,Wed,Fri,Sat	10:00	17:00	prefer-free	Science,Lego,Books	A parent wants a hands-on chance to connect reading with engineering.
+F099	L5A 4E6	Sunrise	2	5,9,13	drive	45	*	09:00	15:30	free	Skating,Swimming,Museums	Three siblings want a no-cost morning or early afternoon together.
+F100	L5A 4E6	Tide	2	10,12	drive	60	Sat,Sun	10:00	18:00	prefer-free	Nature walks,Cycling,Animals	A family of cyclists also enjoys a wildlife walk during the colder months.

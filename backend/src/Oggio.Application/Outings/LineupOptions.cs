@@ -36,7 +36,7 @@ public static class LineupOptions
         var ages = values.TryGetValue("--ages", out var members)
             ? Split(members).Select(v => Number(v, 0, 120, "Age")).Distinct().ToArray() : preset.Ages;
         var interests = values.TryGetValue("--interests", out var interestsText) && !interestsText.Equals("all", StringComparison.OrdinalIgnoreCase)
-            ? Choices(interestsText, [.. catalog.Interests, "Live sports"]) : [];
+            ? Choices(interestsText, SearchTopics.Choices(catalog)) : [];
         return new(
             values.TryGetValue("--days", out var days) ? Number(days, 1, 30, "Days") : preset.Days,
             values.TryGetValue("--travel", out var travel) ? Number(travel, 1, 240, "Travel minutes") : walk ? 20 : preset.Minutes,

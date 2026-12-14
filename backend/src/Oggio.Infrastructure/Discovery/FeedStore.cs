@@ -22,6 +22,8 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
             var snapshot = JsonSerializer.Deserialize<FeedSnapshot>(row.Data, ReadOptions);
             return snapshot is { Source.Length: > 0, Listings: not null } && Id(snapshot.Source) == row.Id &&
                 snapshot.Listings.All(item => item is { Title.Length: > 0 and <= 240, Venue.Length: > 0 and <= 240 } &&
+                    item.PublisherVenue is null or { Length: > 0 and <= 240 } &&
+                    (item.OrganizerUrl == null || Facts.PublicLink(item.OrganizerUrl)) &&
                     item.End > item.Start && item.End - item.Start <= TimeSpan.FromDays(1) &&
                     item.Latitude is >= -90 and <= 90 && item.Longitude is >= -180 and <= 180 &&
                     item.MinAge >= 0 && item.MaxAge >= item.MinAge && item.MaxAge <= 120 && item.Price is not < 0 &&

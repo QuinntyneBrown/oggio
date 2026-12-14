@@ -7,8 +7,10 @@ namespace Oggio.Infrastructure.Discovery;
 
 // Public "Add To Calendar" feeds. Unlike the companion RSS feeds, iCal carries
 // the branch, GEO and real UTC instants. The numeric UID is the event page ID.
-public sealed class LibraryCalendarAdapter : IEventAdapter
+public sealed class LibraryCalendarAdapter(Catalog? catalog = null) : IEventAdapter
 {
+    private readonly InterestMatcher? activities = catalog == null ? null :
+        new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);
     public string Format => "library-ical";
 
     public IEnumerable<Listing> Parse(Source source, string content) => Read(source, content).Listings;
@@ -61,8 +63,10 @@ public sealed class LibraryCalendarAdapter : IEventAdapter
                 price: band.Free ? 0 : null, min: band.Min, max: band.Max) is { } listing)
                 records.Add(listing with
                 {
-                    Category = "Library",
+                    Category = activities?.InFields([description]) is { Length: > 0 } topics
+                        ? "Library, " + string.Join(", ", topics) : "Library",
                     Provider = provider,
+                    PublisherVenue = listing.Venue == branch ? null : branch,
                     Audience = band.Label,
                     ChildRequired = band.ChildRequired
                 });
