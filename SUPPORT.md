@@ -5,6 +5,27 @@ and the checks below. If you still need help, [search the issue tracker](https:/
 or [open an issue](https://github.com/QuinntyneBrown/oggio/issues/new/choose).
 For a security or privacy incident, follow [SECURITY.md](SECURITY.md).
 
+## Manual setup
+
+To run without the launcher, use two terminals at the repository root.
+Start the API in the first terminal.
+
+```sh
+dotnet run --project backend/src/Oggio.Api -- --Samples=true
+```
+
+Start Angular in the second terminal and open [localhost:4200](http://localhost:4200).
+
+```sh
+npm ci --prefix frontend
+npm start --prefix frontend
+```
+
+Use Ctrl+C in each terminal and close any tabs you opened yourself.
+The addresses below are the defaults. With `./start`, use the ports printed
+by the launcher and check `.oggio/api.log`, `.oggio/frontend.log` and
+`.oggio/browser.log` if startup fails.
+
 ## Local development
 
 | Symptom | What to check |
