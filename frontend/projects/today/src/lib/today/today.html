@@ -2,7 +2,9 @@
   ><span class="today-date">{{ date() }}</span></og-top-bar
 >
 <main class="today">
-  @if (day.error()) {
+  @if (day.isLoading()) {
+    <og-today-status />
+  } @else if (day.error()) {
     <h1 ogPageHeading>Today</h1>
     <og-today-status [failed]="true" (retry)="day.reload()" />
   } @else if (day.value(); as result) {
@@ -55,8 +57,6 @@
         }
       </og-empty-state>
     }
-  } @else {
-    <og-today-status />
   }
   @if (day.hasValue() && message(); as kind) {
     <og-toast
