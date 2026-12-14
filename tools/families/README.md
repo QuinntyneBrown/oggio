@@ -35,6 +35,8 @@ The default horizon covers today through local day 13. Use `--days` to choose 1â
 
 Check the audience, child attendance requirement, category and provider where available. A published age range expressed in years can hide age limits expressed in months.
 
+Interests describe subject matter. For example, Animals includes prehistoric animals and wildlife exhibits. It does not imply contact with living animals. The category and title describe the advertised activity. Check the linked programme for specific experiences.
+
 The JSON includes each ID, local date range, time zone, eligible session count and up to three different activity titles. Use `--all` to include every qualifying occurrence in rank order. A family with no options still has a row. Times include the local UTC offset. Unknown prices and unlisted end times are null. The listing link is the place to check remaining space, exact age rules, weather and admission before leaving. A calendar recheck does not reserve seats or confirm ticket inventory.
 
 Toronto ice sessions can include a `facility` record. A service alert or reported closure rules out a same-day choice. For future dates, the warning stays attached and unflagged sessions take priority within the same interest and free preference. Confirmed indoor rinks receive priority next. A false `confirmedIndoor` value means the facility did not match the indoor inventory. The notice time is the last calendar check. Neither `NoneListed` nor `Unknown` guarantees access. Follow the supplied link for current conditions.

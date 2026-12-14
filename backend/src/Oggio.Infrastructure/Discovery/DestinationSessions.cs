@@ -55,7 +55,7 @@ public sealed partial class LocalVenueAdapter
                 card.Longitude, item.Price, item.MinAge, item.MaxAge) is not { } session) continue;
             yield return session with
             {
-                Provider = "Destination Toronto", Category = category,
+                Provider = "Destination Toronto", Category = string.Join(", ", tags.Prepend(category).Distinct()),
                 Audience = "Family programme · confirm age limits and tickets", ChildRequired = item.MaxAge < 18,
                 Tags = [.. tags, .. card.Tags]
             };

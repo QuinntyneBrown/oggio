@@ -31,7 +31,8 @@ public class DestinationCalendarTests
     [Fact]
     public void RequiresTheSameEventAndUnambiguousWorkshopTimesOnTheSecondPage()
     {
-        var parser = new LocalVenueAdapter();
+        var data = Infrastructure.LocalData.Load();
+        var parser = new LocalVenueAdapter(data);
         var index = Board(Card("pottery", "2033-05-04", "2033-05-11",
             ["event-kids-family", "classes-and-workshops"]));
         var link = Assert.Single(parser.Index(Source, index, new(2033, 5, 1)).Series);
@@ -52,6 +53,20 @@ public class DestinationCalendarTests
         var matches = Check(html);
         Assert.Equal([start, start.AddDays(7)], matches.Select(m => m.Start));
         Assert.All(matches, m => Assert.Equal(7m, m.Price));
+        var topical = Check(html.Replace("All ages.", "All ages. Explore exhibitions and dinosaurs through creative play."));
+        var verified = Oggio.Domain.Verification.Check(null, topical, start.AddDays(-1), data);
+        Assert.Equal(2, verified.Length);
+        var searchable = Oggio.Application.Outings.SearchTopics.Include(verified, data);
+        Assert.All(searchable, x =>
+        {
+            Assert.Contains("Dinosaurs", x.Interests);
+            Assert.Contains("Museums", x.Interests);
+            Assert.Contains("Animals", x.Interests);
+            Assert.Contains("Play", x.Interests);
+            Assert.Empty(x.Tags);
+            Assert.DoesNotContain("Explore", x.Category);
+        });
+        Assert.DoesNotContain("Animals", Oggio.Application.Outings.SearchTopics.Include(matches, data)[0].Interests);
         Assert.Empty(Check(html.Replace("Wednesdays", "Mondays")));
         Assert.Empty(Check(html.Replace("12 until 3 pm", "12 until 4 pm")));
         Assert.Empty(Check(html.Replace("on Wednesdays from 12 until 3 pm", "over the holidays")));

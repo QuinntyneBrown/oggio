@@ -29,11 +29,13 @@
     "Play": ["outdoor games", "indoor games", "free play", "creative play", "interactive play"],
     "Museums": ["exhibition", "exhibitions", "museum tour", "gallery tour", "heritage tour"],
     "Science": ["community science", "citizen science", "science experiment", "science workshop", "STEM activities", "STEAM activities", "STEM challenges", "STEAM challenges", "hands-on STEM", "hands-on STEAM", "coding and robotics"],
-    "Animals": ["wildlife watching", "bird count", "birdwatching", "bird watching"],
+    "Animals": ["wildlife watching", "bird count", "birdwatching", "bird watching", "live animals", "animal encounters", "birds of prey", "wildlife encounters"],
+    "Dinosaurs": ["dinosaur", "dinosaurs", "prehistoric reptiles", "dinosaur fossils"],
     "Nature walks": ["guided walk", "nature hike", "nature walk", "guided hike", "birding", "guided nature hike"],
     "Lights": ["lantern walk", "light installation", "light show", "illuminations", "filled with lights", "light display", "light displays", "festival of lights"]
   },
   "SearchKeywords": {
+    "Animals": ["wildlife", "birds of prey", "prehistoric animals", "dinosaur", "dinosaurs"],
     "Cooking": ["cookie decorating", "cake decorating", "make pasta", "bread making", "pizza making", "cooking class"],
     "Skating": ["skate", "skates", "ice rink"],
     "Play": ["playtime", "playgroup", "family time", "baby time", "toddler time", "storytime", "sensory exploration", "physical literacy", "movement", "earlyon", "family drop-in"],
