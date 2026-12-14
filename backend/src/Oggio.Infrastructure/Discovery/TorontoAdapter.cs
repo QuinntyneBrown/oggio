@@ -38,7 +38,7 @@ public sealed partial class TorontoAdapter : IPagedCalendar
             var id = row.Field("Location ID");
             if (title is null || id is null || !int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out _) ||
                 !source.Venues.TryGetValue(id, out var place) || string.IsNullOrWhiteSpace(place.Name) ||
-                Audience(row, title) is not { } audience) continue;
+                Audience(source, row, title) is not { } audience) continue;
 
             var day = row.Field("First Date");
             if (day != row.Field("Last Date") ||
@@ -75,7 +75,7 @@ public sealed partial class TorontoAdapter : IPagedCalendar
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex FamilySport();
 
-    private static (int Min, int Max, bool ChildRequired, string Category, string Label)? Audience(CityData.Row row, string title)
+    private static (int Min, int Max, bool ChildRequired, string Category, string Label)? Audience(Source source, CityData.Row row, string title)
     {
         var family = FamilySport().IsMatch(title);
         var category = family ? "Sports & fitness" : title switch
@@ -99,7 +99,15 @@ public sealed partial class TorontoAdapter : IPagedCalendar
         if (category == null || !int.TryParse(row.Field("Age Min"), out var min) || min is < 0 or > 18 ||
             max < min || max > 120) return null;
         if (title is "Leisure Skate" or "Leisure Swim" && (min != 0 || max != 120)) return null;
-        if (title == "Leisure Swim: Preschool" && max > 5) return null;
+        if (title == "Leisure Swim: Preschool" && max > 5)
+        {
+            // The publisher sometimes omits the upper bound. A numeric
+            // contradiction or an unreviewed source still fails closed.
+            if (row.Field("Age Max") != "None" || source.Programmes?.SingleOrDefault(p =>
+                    p is { Category: "swim", Audience: "Preschool" }) is not
+                { MinAge: 0, MaxAge: <= 5 } limit || min > limit.MaxAge) return null;
+            max = limit.MaxAge;
+        }
         if ((category == "Youth activities" || title.StartsWith("Shinny:", StringComparison.Ordinal) ||
             title.StartsWith("Leisure Skate:", StringComparison.Ordinal)) && max > 24) return null;
 

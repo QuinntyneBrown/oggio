@@ -400,6 +400,9 @@
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://open.toronto.ca/open-data-licence/",
+      "Programmes": [
+        { "Category": "swim", "Audience": "Preschool", "MinAge": 0, "MaxAge": 5, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/" }
+      ],
       "Venues": {
         "7": { "Name": "Broadlands Community Recreation Centre", "Latitude": 43.7459, "Longitude": -79.3228 },
         "13": { "Name": "Adam Beck Community Centre", "Latitude": 43.6831, "Longitude": -79.2887 },

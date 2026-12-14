@@ -9,6 +9,28 @@ public class RecreationWindowTests
     private static readonly Source City = Registry.Load().Sources.Single(s => s.Format == "toronto-drop-in");
 
     [Fact]
+    public void OnlyAnApprovedPolicyCanSupplyAnOmittedLimit()
+    {
+        var provider = City with { Venues = new() { ["1"] = new(43.7, -79.35, "Neighbourhood pool") } };
+        const string payload = """
+            {"success":true,"result":{"total":1,"records":[
+              {"Location ID":1,"Course Title":"Leisure Swim: Preschool","Age Min":"0","Age Max":"None",
+               "First Date":"2030-01-01","Last Date":"2030-01-01","DayOftheWeek":"Tuesday",
+               "Start Hour":11,"Start Minute":0,"End Hour":12,"End Min":0}
+            ]}}
+            """;
+        var reader = new TorontoAdapter();
+        var item = Assert.Single(reader.Parse(provider, payload));
+        Assert.True(item.FitsAges([0, 5]));
+        Assert.False(item.FitsAges([3, 6]));
+        Assert.False(item.FitsAges([]));
+        Assert.Empty(reader.Parse(provider with { Programmes = null }, payload));
+        Assert.Empty(reader.Parse(provider, payload.Replace("None", "6")));
+        Assert.Empty(reader.Parse(provider, payload.Replace("None", "")));
+        Assert.Equal(3, Assert.Single(reader.Parse(provider, payload.Replace("None", "3"))).MaxAge);
+    }
+
+    [Fact]
     public void TwoRequestsCoverThirtyDatesWithoutASecondListOfAllowedTitles()
     {
         var first = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(1);

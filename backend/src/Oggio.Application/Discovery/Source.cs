@@ -9,6 +9,10 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     public CalendarGuide? Guide { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Uri? AccompaniedTeamGames { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Uri? BookingPath { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ProgrammePolicy[]? Programmes { get; init; }
     public VenueBounds? NewVenues { get; init; }
 
     public bool AcceptsLocation(string name, double latitude, double longitude) =>
@@ -16,6 +20,11 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
             ? Math.Abs(known.Latitude - latitude) <= .002 && Math.Abs(known.Longitude - longitude) <= .002
             : NewVenues?.Contains(latitude, longitude) == true;
 }
+
+// A provider-wide rule for a particular audience and programme category.
+// No event IDs, dates or individual session overrides.
+public record ProgrammePolicy(string Category, string Audience, int MinAge, int MaxAge,
+    Uri Evidence, string? Qualifier = null, string? Activity = null, bool Free = false);
 
 public record VenueBounds(double South, double North, double West, double East)
 {

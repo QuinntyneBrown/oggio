@@ -78,6 +78,10 @@ Most of its branch entries lacked coordinates when checked.
   [skating and ice programs](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/)
   and [free recreation centres](https://www.toronto.ca/explore-enjoy/parks-recreation/how-to-use-our-services/how-to-register-for-recreation-programs/free-lower-cost-recreation-options/)
   when changing [the city's free admission rules](../backend/src/Oggio.Infrastructure/Discovery/TorontoAdapter.cs).
+  Toronto's swimming policy also specifies ages zero through five with
+  caregivers for preschool swim. An explicit younger maximum still applies.
+  Only the reviewed source can replace a missing upper bound. Conflicting
+  numeric values disqualify the row.
   A free admission label covers the session. Equipment, rentals and reservations may have separate conditions.
 - [Library matching](../backend/src/Oggio.Infrastructure/Discovery/LibraryAdapter.cs)
   narrows audience bands using published titles and [Ready for Reading](https://tpl.ca/ready-for-reading/programs/),
