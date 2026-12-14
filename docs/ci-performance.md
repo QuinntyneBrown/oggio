@@ -6,7 +6,12 @@ Each entry records one change to the local `./ci` run or the GitHub workflow, wi
 | --- | --- | --- | --- |
 | Baseline | — | 1m48s | ~1m04s |
 | 1 | Skip `npm ci` when `node_modules` was installed from the current `package-lock.json` | 1m14s | unchanged (always a fresh install) |
+| 2 | Six local Playwright workers; three GitHub e2e shards that build in place | 56s | see PR |
 
 ## 1. Reuse a matching node_modules
 
 `./ci install` ran `npm ci` every time, which deletes and reinstalls `node_modules` (47 s locally). It now stores the SHA-256 of `package-lock.json` in `node_modules/.ci-lock-hash` after a successful install and skips `npm ci` when the hash still matches. Changing the lockfile, or deleting `node_modules`, forces a clean install. GitHub runners start without `node_modules`, so they always install.
+
+## 2. Spread the browser tests further
+
+The 67 Playwright tests add up to about 145 s of test time, so the worker count sets the e2e wall clock. Locally `playwright.config.ts` now uses six workers (twelve caused timeouts under load). On GitHub, where a runner has four vCPUs, it uses four workers, and the `e2e` job runs as a three-way matrix with `--shard=N/3`. Each shard builds the app itself (about 5 s) instead of polling for and downloading the `frontend` job's artifact, so the artifact upload and the `actions: read` permission are gone. `./ci e2e` passes extra arguments through to Playwright.

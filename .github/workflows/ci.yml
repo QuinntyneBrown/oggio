@@ -2,7 +2,6 @@ name: CI
 on: [push, pull_request]
 permissions:
   contents: read
-  actions: read
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -58,15 +57,13 @@ jobs:
       - if: steps.changes.outputs.skip != 'true'
         run: ./ci build
       - if: steps.changes.outputs.skip != 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: browser-${{ github.run_attempt }}
-          path: frontend/dist/oggio/browser
-          retention-days: 1
-      - if: steps.changes.outputs.skip != 'true'
         run: ./ci check
   e2e:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -97,15 +94,6 @@ jobs:
       - if: steps.changes.outputs.skip != 'true'
         run: ./ci browsers
       - if: steps.changes.outputs.skip != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          name="browser-$GITHUB_RUN_ATTEMPT"
-          for _ in {1..30}; do
-            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].name' | grep -qx "$name"; then
-              break
-            fi
-            sleep 1
-          done
-          gh run download "$GITHUB_RUN_ID" -n "$name" -D frontend/dist/oggio/browser
-          ./ci e2e
+        run: ./ci build
+      - if: steps.changes.outputs.skip != 'true'
+        run: ./ci e2e --shard=${{ matrix.shard }}/3

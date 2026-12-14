@@ -33,7 +33,8 @@ browsers)
  npx playwright install chromium --only-shell ;;
 e2e)
  cd frontend
- npm run e2e ;;
+ shift
+ npm run e2e -- "$@" ;;
 all)
  # Both browser jobs share the same install and production assets locally.
  start=$(node -p 'Date.now()')
