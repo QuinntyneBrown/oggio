@@ -80,6 +80,7 @@ export class Wizard {
     (this.step()?.options ?? []).map((value) => ({ label: value, value })),
   );
   protected readonly minutes = computed(() => Number(this.data().text));
+  protected readonly previousLimit = computed(() => this.api.state()?.travelLimit ?? 0);
   protected readonly pending = linkedSignal({
     source: this.route,
     computation: (): 'location' | 'save' | undefined => undefined,
@@ -106,6 +107,7 @@ export class Wizard {
   protected readonly incomplete = computed(() => {
     const step = this.step();
     if (step?.key === 'faith') return !step.options?.includes(this.data().text);
+    if (step?.kind === 'name' && step.key !== 'name') return !this.data().text.trim();
     return step?.kind === 'location' && !this.savedLocation() && !this.data().text.trim();
   });
   protected readonly walking = computed(
@@ -177,9 +179,13 @@ export class Wizard {
   }
   protected async save(override?: string[]) {
     if (this.busy()) return;
+    const step = this.step();
+    if (step.key === 'name' && !this.data().text.trim()) {
+      this.error.set('Add your first name so we know what to call you.');
+      return;
+    }
     this.pending.set('save');
     this.error.set('');
-    const step = this.step();
     const editing = this.editing();
     const removed = this.removal();
     const route = this.route();

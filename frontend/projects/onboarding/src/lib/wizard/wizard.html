@@ -16,7 +16,13 @@
         submitLabel="Continue"
         (submitted)="save()"
       >
-        @if (current.key === 'faith') {
+        @if (current.key === 'home') {
+          <p class="lead">We’ll only ask about the people who live with you.</p>
+        } @else if (current.key === 'cars') {
+          <p class="lead">
+            So we never pick something you can’t reach, or that has you driving all afternoon.
+          </p>
+        } @else if (current.key === 'faith') {
           <p class="lead">
             It helps us suggest festivals and community events, and steer clear of clashes with
             services. Entirely optional.
@@ -38,6 +44,10 @@
             (valueChange)="travel($event)"
           />
           <p id="travel-help">
+            @if (singleEdit() && previousLimit() > 60) {
+              Your saved limit is {{ previousLimit() }} minutes. Continue changes it to
+              {{ minutes() }} minutes. Use Back to keep your saved limit.
+            }
             @if (walking()) {
               We'll stick to places you can walk to within {{ data().text }} minutes.
             } @else {

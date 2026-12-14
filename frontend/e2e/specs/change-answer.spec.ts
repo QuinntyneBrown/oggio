@@ -83,6 +83,40 @@ test('shows unbroken names and the effective limit even for a legacy household',
   const text = home.link('You ' + name).getByText(name);
   expect(await text.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await home.link('Getting about Two or more cars · up to 120 min').click();
+  await home.link('Travel limit 120 min').click();
+  const slider = page.getByRole('slider');
+  await expect(slider).toHaveValue('60');
+  await expect(slider).toHaveAccessibleDescription(
+    /Your saved limit is 120 minutes.*to 60 minutes/,
+  );
+  await slider.press('ArrowLeft');
+  await expect(slider).toHaveAccessibleDescription(/Continue changes it to 55 minutes/);
+  await home.go('Back');
+  await expect(home.link('Getting about Two or more cars · up to 120 min')).toBeVisible();
+});
+
+test('requires a first name and updates the You row on the first successful save', async ({
+  page,
+  home,
+}) => {
+  const saved = await editHousehold(page);
+  await home.link('You Maya').click();
+  await home.enter('  ');
+  await expect(page.getByRole('alert')).toContainText(
+    'Add your first name so we know what to call you.',
+  );
+  expect(saved).toEqual([]);
+  await home.enter('Nora');
+  await expect(home.link('You Nora')).toBeVisible();
+  await page.reload();
+  await expect(home.link('You Nora')).toBeVisible();
+  await home.link(ottawa[1]).click();
+  await home.answer.clear();
+  await expect(home.button('Continue')).toBeDisabled();
+  await home.go('Back');
+  await expect(home.link(ottawa[1])).toBeVisible();
+  expect(saved).toEqual([['name', ['Nora']]]);
 });
 
 test('reaches both people and their individual questions without replaying setup', async ({
