@@ -9,16 +9,19 @@ namespace Oggio.Tests;
 public class LocalProgramTests(ITestOutputHelper output)
 {
     private static readonly Source[] Programs = Registry.Load(includeLocal: true).Sources
-        .Where(s => s.Format == "local-program").ToArray();
+        .Where(s => s.Format is "local-program" or "local-schema").ToArray();
+
+    private static IEventAdapter Parser(Source source) =>
+        source.Format == "local-schema" ? new LocalSchemaAdapter() : new LocalProgramAdapter();
 
     // Reduced examples only. The optional replay directory holds unmodified local
     // responses for this same week, one per publisher. Never commit publisher HTML.
     private static readonly Dictionary<string, string> Examples = new()
     {
         ["oakvilledigest.ca"] = """
-            <div class="event-description">All ages welcome. Live music.</div>
             <script type="application/ld+json">
-            {"@type":"Event","name":"Oakville Christmas Market & Music Performance",
+            {"@type":"MusicEvent","name":"Oakville Christmas Market & Music Performance",
+             "description":"All ages welcome.","url":"/events/123/market/",
              "location":{"name":"Queen Elizabeth Park Community and Cultural Centre"},
              "startDate":"2026-12-19T13:00:00-05:00","endDate":"2026-12-19T17:00:00-05:00",
              "offers":{"price":"0","availability":"https://schema.org/InStock"}}
@@ -57,12 +60,14 @@ public class LocalProgramTests(ITestOutputHelper output)
     };
 
     private static Listing[] Parse(string host, string from, string to)
-        => new LocalProgramAdapter().Parse(Programs.Single(s => s.Url.Host == host),
-            Examples[host].Replace(from, to) + "</html>").ToArray();
+    {
+        var source = Programs.Single(s => s.Url.Host == host);
+        return Parser(source).Parse(source, Examples[host].Replace(from, to) + "</html>").ToArray();
+    }
 
     [Theory]
     [InlineData("oakvilledigest.ca", "InStock", "SoldOut")]
-    [InlineData("oakvilledigest.ca", "All ages", "Adults only")]
+    [InlineData("oakvilledigest.ca", "/events/123/market/", "https://unrelated.example/")]
     [InlineData("ca.tickets.secondcity.com", "onSale", "soldOut")]
     [InlineData("ca.tickets.secondcity.com", "Kids", "Comedy")]
     [InlineData("ca.tickets.secondcity.com", "Toronto Mainstage", "Other Venue")]
@@ -77,11 +82,13 @@ public class LocalProgramTests(ITestOutputHelper output)
     public void LocalOnlyAndRejectsIncompleteSchedules()
     {
         Assert.DoesNotContain(Registry.Load().Sources, s => s.Format == "local-program");
+        Assert.DoesNotContain(Registry.Load().Sources, s => s.Format == "local-schema");
+        Assert.False(Assert.Single(Parse("oakvilledigest.ca", "All ages", "Adults only")).FitsAges([7]));
         foreach (var s in Programs)
         {
             var html = Examples[s.Url.Host];
-            Assert.Throws<InvalidDataException>(() => new LocalProgramAdapter().Parse(s, html).ToArray());
-            Assert.Empty(new LocalProgramAdapter().Parse(s, "<meta name=robots content=noindex>" + html + "</html>"));
+            Assert.Throws<InvalidDataException>(() => Parser(s).Parse(s, html).ToArray());
+            Assert.Empty(Parser(s).Parse(s, "<meta name=robots content=noindex>" + html + "</html>"));
         }
         var dates = Parse("www.rbg.ca", "2026", "2026");
         Assert.Throws<InvalidDataException>(() => Parse("www.rbg.ca", "24, 25, 26", "24 through 26"));

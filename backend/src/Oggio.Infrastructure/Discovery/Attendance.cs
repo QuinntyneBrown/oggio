@@ -35,4 +35,12 @@ internal static partial class Attendance
     private static partial Regex AllAgesPattern();
 
     public static bool AllAges(string name) => AllAgesPattern().IsMatch(name);
+
+    // "All ages 12 and up" and "all ages, must be 19+" are not unrestricted.
+    [GeneratedRegex(@"\b(?:ages?\s*[:(]?\s*\d|aged?\s+\d|\d{1,2}\s*(?:\+|years?\s+old|and (?:up|over|older))|under \d{1,2}\b)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AgeQualifier();
+
+    public static bool Unrestricted(string text) =>
+        AllAges(text) && !AdultOnly(text) && !AgeQualifier().IsMatch(text);
 }

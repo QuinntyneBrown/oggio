@@ -28,6 +28,7 @@
       "Region": "Greater Toronto",
       "Format": "local-venue",
       "Url": "https://www.destinationtoronto.com/events",
+      "NewVenues": { "South": 43.58, "North": 43.86, "West": -79.64, "East": -79.11 },
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://www.destinationtoronto.com/privacy-policy",
@@ -47,18 +48,8 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-venue",
-      "Url": "https://andreabocelli.com/tickets/",
-      "Zone": "America/Toronto",
-      "Approved": true,
-      "Terms": "https://andreabocelli.com/privacy-policy/",
-      "Venues": {
-        "TD Coliseum": { "Latitude": 43.2592, "Longitude": -79.8725 }
-      }
-    },
-    {
-      "Region": "Greater Toronto",
-      "Format": "local-venue",
-      "Url": "https://tourismhamilton.com/event/pwhl-hamilton-vs-toronto-sceptres/",
+      "Url": "https://tourismhamilton.com/events-calendar/partner/td-coliseum/",
+      "DetailPath": "/event/",
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://www.hamilton.ca/terms-use",
@@ -68,13 +59,16 @@
     },
     {
       "Region": "Greater Toronto",
-      "Format": "local-program",
-      "Url": "https://oakvilledigest.ca/events/230131/oakville-christmas-market-music-performance/",
+      "Format": "local-schema",
+      "Url": "https://oakvilledigest.ca/events/",
+      "NewVenues": { "South": 43.37, "North": 43.55, "West": -79.83, "East": -79.6 },
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://oakvilledigest.ca/terms/",
       "Venues": {
-        "Queen Elizabeth Park Community and Cultural Centre": { "Latitude": 43.406, "Longitude": -79.72 }
+        "Queen Elizabeth Park Community and Cultural Centre": { "Latitude": 43.406, "Longitude": -79.72 },
+        "Sixteen Mile Sports Complex": { "Latitude": 43.4659, "Longitude": -79.7493 },
+        "Oakville Centre for the Performing Arts": { "Latitude": 43.4444, "Longitude": -79.6711 }
       }
     },
     {
@@ -124,12 +118,14 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-program",
-      "Url": "https://www.mississauga.ca/arts-and-culture/events/saturday-family-fun-at-bradley-2026/?eventdate=2026-12-12T13%253A00%253A00&schedule=24867",
+      "Url": "https://www.mississauga.ca/arts-and-culture/",
+      "DetailPath": "/arts-and-culture/events/",
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
       "Venues": {
-        "Bradley Museum": { "Latitude": 43.512, "Longitude": -79.611 }
+        "Bradley Museum": { "Latitude": 43.512, "Longitude": -79.611 },
+        "Living Arts Centre": { "Latitude": 43.5896, "Longitude": -79.6461 }
       }
     },
     {

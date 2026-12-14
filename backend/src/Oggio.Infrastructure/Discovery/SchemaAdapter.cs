@@ -23,7 +23,7 @@ public class SchemaAdapter : IEventAdapter
             m.GetAttribute("name")?.Equals("robots", StringComparison.OrdinalIgnoreCase) == true &&
             m.GetAttribute("content")?.Contains("noindex", StringComparison.OrdinalIgnoreCase) == true);
 
-    internal static IEnumerable<Listing> Events(Source source, IDocument html)
+    internal static IEnumerable<Listing> Events(Source source, IDocument html, bool requireAudience = false)
     {
         foreach (var script in html.QuerySelectorAll("script[type='application/ld+json']"))
         {
@@ -46,6 +46,15 @@ public class SchemaAdapter : IEventAdapter
                 var ages = Ages(Text(item["typicalAgeRange"]));
                 if (ages is not { } range) continue;
                 var min = Attendance.AdultOnly(name!) ? Math.Max(18, range.Min) : range.Min;
+                if (requireAudience)
+                {
+                    var description = Text(item["description"]) ?? "";
+                    if (description.Length > 0 && (Attendance.Unavailable(description) ||
+                        !Attendance.InPerson(description, Text(location["name"]) ?? ""))) continue;
+                    var evidence = name + " " + description;
+                    if (Attendance.AdultOnly(evidence) || item["typicalAgeRange"] == null && !Attendance.Unrestricted(evidence))
+                        min = Math.Max(18, min);
+                }
                 if (Facts.Make(source, name, Text(location["name"]), Text(item["url"]),
                     Facts.ParseDate(Text(item["startDate"]), source.Zone), Facts.ParseDate(Text(item["endDate"]), source.Zone),
                     Number(geo?["latitude"]), Number(geo?["longitude"]), Price(offers, item["isAccessibleForFree"]),
@@ -53,6 +62,8 @@ public class SchemaAdapter : IEventAdapter
                     yield return result with
                     {
                         ChildRequired = range.Max < 18, Category = Category(item),
+                        Audience = !requireAudience ? null : min >= 18 ? "Check age limits" :
+                            min == 0 && range.Max == 120 ? "All ages" : $"Ages {min}–{range.Max}",
                         Tags = Many(item["keywords"]).Select(Text).OfType<string>().Where(s => s.Length <= 1024)
                             .SelectMany(s => s.Split(',', StringSplitOptions.TrimEntries)).Take(24).ToArray()
                     };

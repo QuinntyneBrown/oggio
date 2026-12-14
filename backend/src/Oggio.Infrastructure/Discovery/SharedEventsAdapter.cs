@@ -17,7 +17,7 @@ public sealed class SharedEventsAdapter : IPagedCalendar
         return new(source.Url.AbsoluteUri + window + after);
     }
 
-    public string? NextCursor(string content)
+    public string? NextCursor(string content, int page = 1)
     {
         using var document = JsonDocument.Parse(content);
         if (!document.RootElement.TryGetProperty("next_cursor", out var cursor) || cursor.ValueKind == JsonValueKind.Null)

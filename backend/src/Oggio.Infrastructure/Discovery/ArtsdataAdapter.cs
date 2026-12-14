@@ -44,7 +44,7 @@ public sealed partial class ArtsdataAdapter(Catalog catalog) : IPagedCalendar
         return new UriBuilder(source.Url) { Query = "query=" + Uri.EscapeDataString(query) }.Uri;
     }
 
-    public string? NextCursor(string content) => null;
+    public string? NextCursor(string content, int page = 1) => null;
 
     private static string? Value(JsonElement row, string key, string property = "value") =>
         row.TryGetProperty(key, out var field) ? field.Field(property) : null;

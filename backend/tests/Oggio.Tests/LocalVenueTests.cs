@@ -33,11 +33,10 @@ public class LocalVenueTests(ITestOutputHelper output)
             Night("2026-12-19", "9 p.m.", "TroyBoi: Hear2Move", "Phoenix Concert Theatre") +
             Night("2026-12-19", "10 p.m.", "Ian Asher", "Rebel<!-- -->, Port Lands") +
             Night("2026-12-26", "10 p.m.", "ØTTA: Boxing Day Special", "Coda"),
-        ["andreabocelli.com"] = """
-            <meta property="og:site_name" content="Andrea Bocelli"><ul>
-            <li class="m-gig"><a class="m-gig__link" href="/tickets/2026-12-19/hamilton/"></a>
-            <h2 class="m-gig__title">Hamilton, Canada</h2><p class="m-gig__location">TD Coliseum</p>
-            <div class="m-gig-detail__description"><p>Saturday, December 19th 2026, 08:00 pm<br>TD Coliseum</p></div></li></ul>
+        ["tourismhamilton.com-performance"] = """
+            <h1 class="banner__title-content">Andrea Bocelli</h1>
+            <a href="/events-calendar/category/music">Music</a>
+            <h2 class="info__date">December 19, 2026<br>8:00 pm</h2><a href="/partner/arena">TD Coliseum</a>
             """,
         ["tourismhamilton.com"] = """
             <h1 class="banner__title-content">Hamilton Havoc vs. Toronto Sceptres</h1>
@@ -92,7 +91,7 @@ public class LocalVenueTests(ITestOutputHelper output)
     [InlineData("www.scotiabankarena.com", "/events/detail/game", "https://other.example/game", 0)]
     [InlineData("tonightlife.co", "Headliner", "Weekly", 0)]
     [InlineData("tonightlife.co", "show-2026", "show-2027", 0)]
-    [InlineData("andreabocelli.com", "Hamilton, Canada", "Other city", 0)]
+    [InlineData("tourismhamilton.com", "TD Coliseum", "Other venue", 0)]
     [InlineData("tourismhamilton.com", "Hamilton Havoc", "Postponed", 0)]
     [InlineData("www.destinationtoronto.com", "43.6668", "44.6668", 2)]
     [InlineData("www.destinationtoronto.com", "Jason Ross", "Sold Out", 2)]

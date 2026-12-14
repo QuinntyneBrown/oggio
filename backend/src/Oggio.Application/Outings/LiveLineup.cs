@@ -30,6 +30,6 @@ public static class LiveLineup
     }
 
     public static bool Highlight(Listing item) =>
-        item.Category is "Live sports" or "Sports tour" or "Live music headliner" or "Live music tour" ||
+        item.Category is "Live sports" or "Sports tour" or "Live music headliner" or "Live music tour" or "Arena concert" ||
         item.Title.Split(' ').Contains("tour", StringComparer.OrdinalIgnoreCase);
 }

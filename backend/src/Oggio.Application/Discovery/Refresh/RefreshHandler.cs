@@ -6,7 +6,8 @@ using Oggio.Domain;
 
 namespace Oggio.Application.Discovery;
 
-public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable<IEventAdapter> parsers, Catalog catalog, TimeProvider clock) : IRequestHandler<Refresh, string>
+public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable<IEventAdapter> parsers, Catalog catalog,
+    TimeProvider clock, ICalendarIndex? index = null) : IRequestHandler<Refresh, string>
 {
     public async Task<string> Handle(Refresh request, CancellationToken token)
     {
@@ -34,7 +35,28 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         var revalidated = false;
         string? tag = null;
         DateTimeOffset? modified = null;
-        if (parser is IPagedCalendar pages)
+        if (source.DetailPath != null)
+        {
+            // A validator on the index cannot confirm any of its detail pages.
+            var root = await fetch.Read(source, null, token);
+            if (root?.Body == null) return Refresh.Unavailable;
+            var links = (index ?? throw new InvalidOperationException("Missing calendar index reader."))
+                .Details(source, root.Body);
+            if (links.Length == 0) throw new InvalidDataException("No approved event links found.");
+            var results = new List<Listing>();
+            var remaining = 12 * 1024 * 1024 - Encoding.UTF8.GetByteCount(root.Body);
+            foreach (var url in links.Take(8))
+            {
+                token.ThrowIfCancellationRequested();
+                var detail = source with { Url = url };
+                var download = await fetch.Read(detail, null, token);
+                if (download?.Body is not { } body || (remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
+                    throw new InvalidDataException("Incomplete event details.");
+                results.AddRange(parser.Parse(detail, body));
+            }
+            items = results;
+        }
+        else if (parser is IPagedCalendar pages)
         {
             // One page's validator cannot revalidate an entire rolling window.
             items = await ReadWindow(pages, source, token);
@@ -89,7 +111,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             if (download?.Body is not { } body || (remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                 throw new InvalidDataException("Incomplete calendar window.");
             items.AddRange(adapter.Parse(source, body));
-            cursor = adapter.NextCursor(body);
+            cursor = adapter.NextCursor(body, visited.Count);
         } while (cursor != null);
         return items;
     }

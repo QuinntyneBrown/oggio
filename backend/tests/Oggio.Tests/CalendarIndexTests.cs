@@ -1,0 +1,105 @@
+using Oggio.Application.Discovery;
+using Oggio.Domain;
+using Oggio.Infrastructure.Discovery;
+
+namespace Oggio.Tests;
+
+public class CalendarIndexTests
+{
+    internal static readonly Source Calendar = new("Local", "local-schema", new("https://calendar.example/whats-on/"),
+        "America/Toronto", true, "https://calendar.example/terms", new() { ["Hall"] = new(43.6, -79.6) })
+        { DetailPath = "/events/" };
+
+    [Fact]
+    public void OnlyFollowsApprovedEventPathsOnce()
+    {
+        var links = new CalendarIndex().Details(Calendar, """
+            <a href="/events/early-show/">Show</a><a href="/events/early-show">Repeat</a>
+            <a href="/events/tickets/checkout/">Checkout</a><a href="/events/new-show?redirect=home">Link</a>
+            <a href="/events/../private">Other</a><a href="/events/hidden%2Fpath">Hidden</a>
+            <a href="https://calendar.example.attacker.org/events/show">External</a>
+            <a href="//other.example/events/show">Other</a><a href="http://calendar.example/events/test">HTTP</a>
+            <a href="https://calendar.example:8443/events/test">Port</a>
+            <a href="/events/skip" rel="nofollow">Skip</a><a href="/event/show/">Wrong path</a>
+            <a href="https://calendar.example/events/late-show/">Late</a></html>
+            """);
+        Assert.Equal(["/events/early-show/", "/events/late-show/"], links.Select(x => x.AbsolutePath));
+        Assert.Throws<InvalidDataException>(() => new CalendarIndex().Details(Calendar, "<html>"));
+        Assert.Throws<InvalidDataException>(() => new CalendarIndex().Details(Calendar,
+            "<meta name=robots content=nofollow><a href='/events/example'>None</a></html>"));
+    }
+
+    internal class Pages : IFetcher
+    {
+        public Dictionary<string, string> Bodies { get; } = [];
+        public List<Uri> Visits { get; } = [];
+        public Task<Download?> Read(Source source, FeedSnapshot? previous, CancellationToken token)
+        {
+            Assert.Null(previous);
+            Visits.Add(source.Url);
+            return Task.FromResult<Download?>(Bodies.TryGetValue(source.Url.PathAndQuery, out var body) ? new(body) : null);
+        }
+    }
+
+    [Fact]
+    public async Task PagesUsePublisherNumberingAndOnlyAcceptMappedOrBoundedVenues()
+    {
+        var pages = new Pages();
+        var store = new FakeFeed();
+        var clock = new Clock(new DateTimeOffset(2030, 3, 1, 10, 0, 0, TimeSpan.Zero));
+        var source = Calendar with { DetailPath = null, NewVenues = new(43.5, 43.8, -79.8, -79.4) };
+        var handler = new RefreshHandler(store, pages, [new LocalSchemaAdapter()], Infrastructure.LocalData.Load(), clock);
+        pages.Bodies["/whats-on/"] = """
+            <a href="?page=2#calendar">More</a><a href="//elsewhere.example/?page=2">Skip</a></html>
+            """;
+        pages.Bodies["/whats-on/?page=2"] = """
+            <script type="application/ld+json">
+            {"@type":"ItemList","itemListElement":[
+             {"item":{"@type":"TheaterEvent","name":"Spring","startDate":"2030-03-05T14:00","endDate":"2030-03-05T16:00",
+              "url":"/spring","location":{"name":"New venue","geo":{"latitude":43.7,"longitude":-79.7}},
+              "description":"All ages 12 and up"}},
+             {"item":{"@type":"Event","name":"Wrong","startDate":"2030-03-05T14:00","endDate":"2030-03-05T16:00",
+              "url":"/wrong","location":{"name":"Hall","geo":{"latitude":43.7,"longitude":-79.7}}}},
+             {"item":{"@type":"Event","name":"Outside","startDate":"2030-03-05T14:00","endDate":"2030-03-05T16:00",
+              "url":"/far","location":{"name":"Far away","geo":{"latitude":44.7,"longitude":-79.7}}}}
+            ]}</script></html>
+            """;
+        await handler.Handle(new(source), default);
+        var result = Assert.Single(store.Latest!.Listings);
+        Assert.Equal("New venue", result.Venue);
+        Assert.Contains("Theatre", result.Interests);
+        Assert.False(result.FitsAges([7]));
+        Assert.Equal(2, pages.Visits.Count);
+    }
+
+    [Fact]
+    public async Task RechecksDetailsIndependentlyOfIndexAndPreservesSnapshotOnFailure()
+    {
+        var pages = new Pages();
+        var store = new FakeFeed();
+        var clock = new Clock(new DateTimeOffset(2030, 6, 12, 10, 0, 0, TimeSpan.Zero));
+        var handler = new RefreshHandler(store, pages, [new LocalSchemaAdapter()], Infrastructure.LocalData.Load(),
+            clock, new CalendarIndex());
+        pages.Bodies["/whats-on/"] = "<a href='/events/show/'>June show</a></html>";
+        pages.Bodies["/events/show/"] = """
+            <script type="application/ld+json">
+            {"@type":"MusicEvent","name":"Afternoon","startDate":"2030-06-13T14:00","endDate":"2030-06-13T16:00",
+             "location":{"name":"Hall"},"description":"All ages welcome"}</script></html>
+            """;
+        await handler.Handle(new(Calendar), default);
+        var first = store.Latest!;
+        var show = Assert.Single(first.Listings);
+        Assert.Contains("Live music", show.Interests);
+        Assert.True(show.FitsAges([8]));
+        clock.Advance(TimeSpan.FromHours(2));
+        var body = pages.Bodies["/events/show/"];
+        pages.Bodies.Remove("/events/show/");
+        await Assert.ThrowsAsync<InvalidDataException>(() => handler.Handle(new(Calendar), default));
+        Assert.Same(first, store.Latest);
+        pages.Bodies["/events/show/"] = body.Replace("All ages welcome", "Adults only");
+        await handler.Handle(new(Calendar), default);
+        var updated = Assert.Single(store.Latest!.Listings);
+        Assert.False(updated.FitsAges([8]));
+        Assert.Equal(6, pages.Visits.Count);
+    }
+}
