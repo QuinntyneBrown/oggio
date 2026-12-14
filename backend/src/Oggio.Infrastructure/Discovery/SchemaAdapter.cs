@@ -50,9 +50,34 @@ public class SchemaAdapter : IEventAdapter
                     Facts.ParseDate(Text(item["startDate"]), source.Zone), Facts.ParseDate(Text(item["endDate"]), source.Zone),
                     Number(geo?["latitude"]), Number(geo?["longitude"]), Price(offers, item["isAccessibleForFree"]),
                     min, range.Max) is { } result)
-                    yield return result with { ChildRequired = range.Max < 18 };
+                    yield return result with
+                    {
+                        ChildRequired = range.Max < 18, Category = Category(item),
+                        Tags = Many(item["keywords"]).Select(Text).OfType<string>().Where(s => s.Length <= 1024)
+                            .SelectMany(s => s.Split(',', StringSplitOptions.TrimEntries)).Take(24).ToArray()
+                    };
             }
         }
+    }
+
+    private static string? Category(JsonObject item)
+    {
+        foreach (var type in Many(item["@type"]).Select(Term))
+        {
+            var category = type switch
+            {
+                "MusicEvent" => "Live music",
+                "SportsEvent" => "Live sports",
+                "TheaterEvent" => "Theatre",
+                "DanceEvent" => "Dancing",
+                "LiteraryEvent" => "Books",
+                "FoodEvent" => "Food",
+                "VisualArtsEvent" => "Visual arts",
+                _ => null
+            };
+            if (category != null) return category;
+        }
+        return null;
     }
 
     private static decimal? Price(JsonNode?[] offers, JsonNode? free)

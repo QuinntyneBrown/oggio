@@ -23,11 +23,15 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             "library-ical" or "shared-events" or "613cal" or "artsdata" or "local-program" => 2,
             _ => 1
         };
-        var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { Version = version, source })));
+        var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            Version = version, source, catalog.Interests, catalog.Keywords
+        })));
         if (!due && previous?.Mapping == mapping) return "Not due";
         var parser = parsers.Single(p => p.Format == source.Format);
         DateTimeOffset? generatedAt = null;
         IEnumerable<Listing> items;
+        var revalidated = false;
         string? tag = null;
         DateTimeOffset? modified = null;
         if (parser is IPagedCalendar pages)
@@ -50,6 +54,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             {
                 if (cached == null) throw new InvalidDataException("No calendar for revalidation.");
                 items = cached.Listings;
+                revalidated = true;
                 generatedAt = cached.GeneratedAt;
                 tag = cached.Tag;
                 modified = cached.Modified;
@@ -61,7 +66,8 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         // A policy change can force an early download. It cannot count as an
         // independent scheduled recheck for today's recommendations. Retain
         // the last scheduled confirmation only for unchanged sessions.
-        var listings = Verification.Check(previous, items, now, catalog, scheduledRecheck: due);
+        var listings = Verification.Check(previous, items, now, catalog, scheduledRecheck: due,
+            revalidated: revalidated);
         await store.Put(new(key, now, tag, modified, listings) { GeneratedAt = generatedAt, Mapping = mapping }, token);
         return $"Checked {listings.Length} listings";
     }

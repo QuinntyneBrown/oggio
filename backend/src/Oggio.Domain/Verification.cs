@@ -23,24 +23,31 @@ public static partial class Verification
 
     [GeneratedRegex(@"[^\p{L}\p{N}]+")]
     private static partial Regex Separators();
-    private static string Words(string text) => " " + Separators().Replace(text, " ").Trim().ToUpperInvariant() + " ";
+    private static string Words(string text) => " " + Separators().Replace(text.Normalize(), " ").Trim().ToUpperInvariant() + " ";
 
     public static Listing[] Check(FeedSnapshot? prior, IEnumerable<Listing> listings, DateTimeOffset now, Catalog catalog,
-        bool scheduledRecheck = true)
+        bool scheduledRecheck = true, bool revalidated = false)
     {
         var old = new Dictionary<((string, DateTimeOffset, string), DateTimeOffset), DateTimeOffset?>();
         if (prior != null && prior.CheckedAt <= now)
             foreach (var item in prior.Listings)
                 old[(Key(item), item.End)] = scheduledRecheck ? now : item.VerifiedAt;
         var terms = catalog.Interests.Select(i => (Interest: i, Words: (catalog.Keywords?.GetValueOrDefault(i) ?? [])
-            .Append(i).Select(Words).Distinct().ToArray())).ToArray();
+            .Append(i).Select(Words).Where(w => w.Length > 2).Distinct().ToArray())).ToArray();
         return listings.Where(x => x.End > now).DistinctBy(Key).Select(item =>
         {
-            var text = Words(item.Title + " " + item.Category);
+            // Keep fields separate. The last word of a title and the first word
+            // of an unrelated category must not create a multi-word match.
+            var title = Words(item.Title);
+            var category = Words(item.Category ?? "");
+            var tags = item.Tags.Take(24).Where(tag => tag.Length is > 0 and <= 80).Select(Words).ToArray();
             return item with
             {
                 VerifiedAt = old.GetValueOrDefault((Key(item), item.End)),
-                Interests = terms.Where(t => t.Words.Any(w => text.Contains(w, StringComparison.Ordinal)))
+                Tags = [],
+                Interests = revalidated ? item.Interests : terms.Where(t => t.Words.Any(w =>
+                    title.Contains(w, StringComparison.Ordinal) || category.Contains(w, StringComparison.Ordinal) ||
+                    tags.Any(tag => tag.Contains(w, StringComparison.Ordinal))))
                     .Select(t => t.Interest).ToArray()
             };
         }).ToArray();

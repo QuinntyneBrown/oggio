@@ -68,7 +68,13 @@ public sealed class SharedEventsAdapter : IPagedCalendar
 
             var family = !Attendance.AdultOnly(name!) && Attendance.AllAges(name!);
             if (Facts.Make(source, name, venue, url, start, end, lat, lon, min: family ? 0 : 18, unknownEnd: unknown) is { } item)
-                yield return item with { Provider = "Togather", Category = category, Audience = family ? "All ages" : "Check age limits" };
+                yield return item with
+                {
+                    Provider = "Togather", Category = category, Audience = family ? "All ages" : "Check age limits",
+                    Tags = row.TryGetProperty("keywords", out var keywords) && keywords.ValueKind == JsonValueKind.Array
+                        ? keywords.EnumerateArray().Where(k => k.ValueKind == JsonValueKind.String)
+                            .Take(24).Select(k => k.GetString()!).ToArray() : []
+                };
         }
     }
 }

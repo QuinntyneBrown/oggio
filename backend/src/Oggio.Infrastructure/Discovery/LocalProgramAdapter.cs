@@ -48,7 +48,7 @@ public sealed class LocalProgramAdapter : IEventAdapter
             yield return item with
             {
                 Provider = "The Oakville Digest", Audience = "All ages",
-                Category = audience.Contains("live music", StringComparison.OrdinalIgnoreCase) ? "Live music" : null
+                Category = audience.Contains("live music", StringComparison.OrdinalIgnoreCase) ? "Live music" : item.Category
             };
         }
     }

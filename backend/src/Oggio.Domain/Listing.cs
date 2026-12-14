@@ -5,6 +5,10 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     DateTimeOffset? VerifiedAt, int Sources = 1, bool UnknownEnd = false, string? ImagePath = null,
     string? Category = null, string? Audience = null, bool ChildRequired = false, string? Provider = null)
 {
+    // Temporary publisher labels. Only matched catalog interests survive verification.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string[] Tags { get; init; } = [];
+
     public bool FitsAges(int[] ages) => ages.Length == 0
         ? !ChildRequired
         : ages.All(age => age >= MinAge && age <= MaxAge);
