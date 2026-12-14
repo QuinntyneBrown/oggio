@@ -55,6 +55,76 @@ public class DropInCalendarTests
         Assert.Throws<InvalidDataException>(() => reader.Read(Board, html.Replace("</html>", "")));
     }
 
+    private static readonly Uri Policy = new("https://centre.example.org/recreation/");
+    private static readonly Source Reviewed = Board with
+    {
+        BookingPath = new("https://activities.example.org/town/enrol/"),
+        Programmes = [new("sports", "Kids", 8, 14, Policy, "After School", Free: true)]
+    };
+
+    private static string Enrol(string fields = "", string activity = "Paddle Games") =>
+        Page("Kids", fields).Replace("Future Shapes", "Drop In After School " + activity)
+            .Replace("class=\"session\"", "class=\"session cat-sports\"")
+            .Replace("https://provider.example.org/", Reviewed.BookingPath +
+                "drop-in-after-school-" + activity.Replace(' ', '-').ToLowerInvariant() + "/78652");
+
+    [Theory]
+    [InlineData("Paddle Games")]
+    [InlineData("Dance")]
+    [InlineData("Tennis")]
+    public void AppliesProgrammesAcrossNewActivitiesButRequiresAPublisherLink(string activity)
+    {
+        var reader = new DropInCalendar();
+        var html = Enrol(activity: activity);
+        var item = Assert.Single(reader.Parse(Reviewed, html));
+        Assert.True(item.ChildRequired);
+        Assert.True(item.FitsAges([8, 14]));
+        Assert.False(item.FitsAges([6, 10]));
+        Assert.Equal(0, item.Price);
+        Assert.StartsWith(Reviewed.BookingPath!.AbsoluteUri, item.Url);
+        Assert.Empty(reader.Parse(Board, html));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("/town/", "/other/")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace(".org/", ".org.evil.example/")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("78652", "123?redirect=elsewhere")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("drop-in-", "mismatch-")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("cat-sports", "cat-library")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("Kids", "Family")));
+        Assert.Empty(reader.Parse(Reviewed, html.Replace("After School", "After Schoolhouse")));
+    }
+
+    [Fact]
+    public void DoesNotReplaceContradictoryValuesOrBroadenNarrowerSessions()
+    {
+        var reader = new DropInCalendar();
+        var item = Assert.Single(reader.Parse(Reviewed, Enrol("Ages 9 to 10")));
+        Assert.False(item.FitsAges([8]));
+        Assert.True(item.FitsAges([9]));
+        Assert.False(item.FitsAges([14]));
+        Assert.Empty(reader.Parse(Reviewed, Enrol("Ages 6 to 9")));
+        Assert.Empty(reader.Parse(Reviewed, Enrol("Starts at age 10")));
+        Assert.Empty(reader.Parse(Reviewed, Enrol("$5")));
+        Assert.Empty(reader.Parse(Reviewed, Enrol(activity: "Tennis 16")));
+        Assert.Empty(reader.Parse(Reviewed, Enrol(activity: "Adults Only")));
+        Assert.Empty(reader.Parse(Reviewed, Enrol(activity: "Advanced Baseball")));
+        var fallback = Assert.Single(reader.Parse(Reviewed, Enrol("Ages 8 to 14").Replace("78652", "bad")));
+        Assert.EndsWith("#d-2029-01-23", fallback.Url);
+        Assert.Null(fallback.Price);
+    }
+
+    [Fact]
+    public void ProgrammePoliciesNeedEvidenceAndAnApprovedPath()
+    {
+        static Registry Read(Source board) => Registry.Read(new MemoryStream(
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new Registry([board]))));
+        Assert.Single(Read(Reviewed).Sources);
+        var rule = Reviewed.Programmes![0];
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [rule, rule] }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { BookingPath = null }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { BookingPath = new("https://example.org/") }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [rule with { MaxAge = 7 }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [rule with { Evidence = new("http://example.org/") }] }));
+    }
+
     [Fact]
     public async Task SourcesStayPrivateAndNewDatesWorkWithoutRefreshingForEveryFamily()
     {

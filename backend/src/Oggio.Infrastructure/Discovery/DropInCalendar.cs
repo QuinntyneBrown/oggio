@@ -54,21 +54,68 @@ public sealed partial class DropInCalendar : IEventAdapter
         if (!source.Venues.ContainsKey(venue) || Attendance.Unavailable(title) || Attendance.AdultOnly(title)) return null;
         var fields = Text(meta).Split('·', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Where(value => value != venue).ToArray();
-        if (Band(tag, fields) is not { } audience) return null;
+        var booking = Booking(source, go.GetAttribute("href")!, title);
+        var policy = booking == null ? null : Policy(source, row, title, tag);
+        var band = Band(tag, fields);
+        if (band == null && policy != null && fields.All(f => f == "Free"))
+            band = (policy.MinAge, policy.MaxAge, tag);
+        if (band is not { } audience || policy != null &&
+            (audience.Low < policy.MinAge || audience.High > policy.MaxAge)) return null;
         var times = row.QuerySelectorAll(".s-time bdi");
         if (times.Length != 2) return null;
         DateTimeOffset? At(IElement element) =>
             TimeOnly.TryParseExact(Text(element), "h:mm tt", CultureInfo.InvariantCulture, DateTimeStyles.None, out var t)
                 ? Facts.ParseDate(date + "T" + t.ToString("HH:mm", CultureInfo.InvariantCulture), source.Zone) : null;
 
-        var link = source.Url.AbsoluteUri + "#d-" + date;
+        var link = booking ?? source.Url.AbsoluteUri + "#d-" + date;
         var listing = Facts.Make(source, title, venue, link, At(times[0]), At(times[1]),
-            price: fields.Contains("Free") ? 0 : null, min: audience.Low, max: audience.High);
+            price: fields.Contains("Free") || policy?.Free == true ? 0 : null, min: audience.Low, max: audience.High);
         return listing == null ? null : listing with
         {
-            Provider = source.Url.Host, Audience = audience.Label, ChildRequired = audience.High < 18,
+            Provider = source.Url.Host, Audience = audience.Label, ChildRequired = tag != "All ages",
             Category = row.ClassList.Contains("cat-library") ? "Library" : "Drop-in"
         };
+    }
+
+    // Display the publisher's registration link only when its origin, tenant,
+    // human-readable slug and numeric activity id agree. Never request it.
+    private static string? Booking(Source source, string link, string title)
+    {
+        if (source.BookingPath is not { } root ||
+            !Uri.TryCreate(link, UriKind.Absolute, out var uri) || !root.IsBaseOf(uri) ||
+            uri.Query.Length > 0 || uri.Fragment.Length > 0 || uri.UserInfo.Length > 0 ||
+            !uri.AbsoluteUri.StartsWith(root.AbsoluteUri, StringComparison.Ordinal)) return null;
+        var slug = string.Join('-', Words(title)).ToLowerInvariant();
+        if (uri.AbsoluteUri[root.AbsoluteUri.Length..].Split('/') is not [var key, { Length: > 0 and <= 18 } id] ||
+            key.Length == 0 || key != slug || !id.All(char.IsAsciiDigit)) return null;
+        return uri.AbsoluteUri;
+    }
+
+    [GeneratedRegex(@"[^\p{L}\p{N}]+")]
+    private static partial Regex Breaks();
+    private static string[] Words(string title) => Breaks().Split(title).Where(s => s.Length > 0).ToArray();
+
+    [GeneratedRegex(@"\b(?:only|seniors?|adults?|youths? only|teens?|tweens?|invitation|advanced|competitive|adapted|girls?|boys?|ages?|years?|months?)\b",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex Restricted();
+
+    private static ProgrammePolicy? Policy(Source source, IElement row, string title, string tag)
+    {
+        if (source.Programmes == null || tag is not ("Family" or "Kids") ||
+            !title.All(c => char.IsLetter(c) || c is ' ' or '-' or '&') || Restricted().IsMatch(title)) return null;
+        var name = string.Join(' ', Words(title));
+        if (name.StartsWith("Drop In ", StringComparison.OrdinalIgnoreCase)) name = name[8..];
+        ProgrammePolicy? match = null;
+        foreach (var rule in source.Programmes)
+        {
+            if (rule.Audience != tag || rule.Qualifier == null || !row.ClassList.Contains("cat-" + rule.Category) ||
+                !name.StartsWith(rule.Qualifier + " ", StringComparison.OrdinalIgnoreCase)) continue;
+            var activity = name[(rule.Qualifier.Length + 1)..];
+            if (rule.Activity != null && !activity.Equals(rule.Activity, StringComparison.OrdinalIgnoreCase)) continue;
+            if (match != null) return null;
+            match = rule;
+        }
+        return match;
     }
 
     private static string Text(IElement? node) =>

@@ -124,6 +124,21 @@ Garden and farm hours describe the entire event window. Confirm timed entry,
 seats and fees with the organiser. These pages and their markup can change.
 The index can follow new links automatically. Review empty or partial
 results when publishers change their markup or publish a new programme.
+
+For neighbourhood schedules, the booking path limits direct links to
+the approved provider and municipality. The link must identify the same
+activity as the board. Standard audience rules are scoped to a category,
+an audience label and a qualifier such as baby or family. A narrower
+published range wins. Reject an ambiguous age, incompatible label or
+conflicting limit. Never count an unspecified charge as free.
+
+Check the municipal policies for [pool sessions](https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf)
+and [free youth recreation](https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/),
+the [library programme directory](https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=storytime&activity_select_param=2&locale=en-US&viewMode=list)
+and the [family court programme](https://scoutmyspot.com/mississauga/drop-in/drop-in-basketball)
+when reviewing these rules. For a programme ending at 18 months,
+only age zero is entirely within the range when given whole years.
+
 Rounded locations use [Living Arts Centre](https://mapcarta.com/W142306241)
 and [Sixteen Mile Sports Complex](https://mapcarta.com/W137173079)
 (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright))

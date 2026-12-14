@@ -4,6 +4,11 @@
       "Region": "Greater Toronto",
       "Format": "local-drop-in",
       "Url": "https://onkids.ca/mississauga/mississauga-valley-community-centre/",
+      "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
+      "Programmes": [
+        { "Category": "swim", "Audience": "Family", "Qualifier": "Parent Tot", "Activity": "Swim", "MinAge": 0, "MaxAge": 6, "Evidence": "https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf" },
+        { "Category": "swim", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" }
+      ],
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://onkids.ca/terms/",
@@ -26,6 +31,11 @@
       "Region": "Greater Toronto",
       "Format": "local-drop-in",
       "Url": "https://onkids.ca/mississauga/library-programs/",
+      "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
+      "Programmes": [
+        { "Category": "library", "Audience": "Family", "Qualifier": "Family", "MinAge": 0, "MaxAge": 120, "Evidence": "https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=family&activity_select_param=2&locale=en-US&viewMode=list" },
+        { "Category": "library", "Audience": "Family", "Qualifier": "Baby", "MinAge": 0, "MaxAge": 0, "Evidence": "https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=storytime&activity_select_param=2&locale=en-US&viewMode=list" }
+      ],
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://onkids.ca/terms/",
@@ -51,6 +61,11 @@
       "Region": "Greater Toronto",
       "Format": "local-drop-in",
       "Url": "https://onkids.ca/mississauga/drop-in-sports/",
+      "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
+      "Programmes": [
+        { "Category": "sports", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" },
+        { "Category": "sports", "Audience": "Family", "Qualifier": "Family", "Activity": "Basketball", "MinAge": 0, "MaxAge": 12, "Evidence": "https://scoutmyspot.com/mississauga/drop-in/drop-in-basketball" }
+      ],
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://onkids.ca/terms/",
