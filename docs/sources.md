@@ -196,7 +196,7 @@ lists exact venue names and rounded coordinates.
 | --- | --- |
 | [Scotiabank Arena](https://www.scotiabankarena.com/events) · [policy](https://www.scotiabankarena.com/privacy-policy) | On-sale games with a dated start and a venue detail link on the upcoming page. The arena schedule takes precedence over syndicated game times. For cards marked as team games without an overriding age restriction, apply the [arena child ticket policy](https://www.scotiabankarena.com/plan-your-visit/plan-your-visit-faq). Check seats and adult accompaniment before attending. |
 | [Coca-Cola Coliseum](https://www.coca-colacoliseum.com/events) · [policy](https://www.coca-colacoliseum.com/privacy-policy) | Same schedule checks for home games. The [children's ticket policy](https://www.coca-colacoliseum.com/plan-your-visit/faq) requires an adult and a ticket for children older than 24 months. Use the [Coliseum coordinates](https://en.wikipedia.org/wiki/Coca-Cola_Coliseum). |
-| [Destination Toronto](https://www.destinationtoronto.com/events) · [policy](https://www.destinationtoronto.com/privacy-policy) | Read embedded JSON for music, nightlife, arts, family events, festivals and arena VIP tours. Require coordinates near the mapped venue or inside the approved area for new venues. Treat inverted ends, one-hour placeholders and long multi-session spans as unknown. Family screenings require a specific duration, the film and children’s categories, a readable description and no conflicting restriction. Confirm the rating before booking. |
+| [Destination Toronto](https://www.destinationtoronto.com/events) · [policy](https://www.destinationtoronto.com/privacy-policy) | Share one embedded calendar across music, nightlife, arts, family events, festivals and arena VIP tours. Require coordinates near the mapped venue or inside the approved area for new venues. For direct listings treat inverted ends, one-hour placeholders and long spans as unknown. Family screenings require a specific duration, the film and children’s categories, a readable description and no conflicting restriction. Confirm the rating before booking. |
 | [Tonightlife](https://tonightlife.co/events) · [listing checks](https://tonightlife.co/about/how-we-check) | Headliner cards at CODA, the Phoenix and REBEL. Require the link date and section date to agree. Check ID and doors with the club. |
 | [Tourism Hamilton](https://tourismhamilton.com/events-calendar/partner/td-coliseum/) · [city terms](https://www.hamilton.ca/terms-use) | Follow the venue calendar’s sports and music listings with a mapped venue and a dated local start. No automated requests to the league or Coliseum. |
 
@@ -356,6 +356,18 @@ calendars verify the pipeline, while live reports measure publisher supply.
    scope and request limits. A guide failure is recorded as partial
    coverage. An occurrence date in a link can help prioritise new or
    recurring programmes, but every session must come from a detail page.
+   A `local-venue` calendar can also use `Series` to expand multi-day runs.
+   Each venue gets a turn before a second page from the same venue in
+   each window. Priorities are publisher categories. The series reader
+   checks family categories and descriptions, or the specific exhibition
+   category at a venue with a reviewed [child admission policy](https://www.rom.on.ca/visit/visit-kids).
+   It compares the visible title and description with the structured
+   data and requires matching URLs, coordinates and venue names. Each
+   actual start and end must agree with the localized timetable. Classes
+   also need matching weekdays and hours in their descriptions.
+   Index dates alone never establish individual sessions of a series.
+   Direct listings remain available if a separate detail page fails.
+
    Optional `NewVenues` bounds accept coordinates within a reviewed area
    of at most one degree per axis. A mapped venue still has to agree with
    supplied coordinates within 0.002 degrees.

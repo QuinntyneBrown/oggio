@@ -7,6 +7,19 @@ namespace Oggio.Tests;
 public class SearchTopicsTests
 {
     [Fact]
+    public void DistinguishesFoodWorkshopsFromGeneralDecorating()
+    {
+        var data = LocalData.Load();
+        var item = new Listing("Try cake decorating", default, default, "Club", 0, 0,
+            "https://club.example/bake", null, 0, 17, [], null);
+        var rows = SearchTopics.Include([item, item with { Title = "Try bread-making" },
+            item with { Title = "Room decorating" }], data);
+        Assert.Contains("Cooking", rows[0].Interests);
+        Assert.Contains("Cooking", rows[1].Interests);
+        Assert.DoesNotContain("Cooking", rows[2].Interests);
+    }
+
+    [Fact]
     public void LocalSearchCanFindMoreTopicsWithoutChangingSetupOrStoredInterests()
     {
         var data = LocalData.Load();

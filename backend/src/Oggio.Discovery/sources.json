@@ -131,11 +131,19 @@
       "Region": "Greater Toronto",
       "Format": "local-venue",
       "Url": "https://www.destinationtoronto.com/events",
+      "DetailPath": "/events/",
+      "Series": {
+        "Priority": ["classes-and-workshops", "theatre-opera", "markets", "performing-arts"],
+        "FamilyAdmission": {
+          "Royal Ontario Museum": "https://www.rom.on.ca/visit/visit-kids"
+        }
+      },
       "NewVenues": { "South": 43.58, "North": 43.86, "West": -79.64, "East": -79.11 },
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://www.destinationtoronto.com/privacy-policy",
       "Venues": {
+        "Royal Ontario Museum": { "Latitude": 43.6677, "Longitude": -79.3948 },
         "Scotiabank Arena": { "Latitude": 43.6439, "Longitude": -79.3783 },
         "Phoenix Concert Theatre": { "Latitude": 43.6646, "Longitude": -79.374, "Name": "The Phoenix Concert Theatre" },
         "History Toronto": { "Latitude": 43.6668, "Longitude": -79.3135, "Name": "HISTORY" },

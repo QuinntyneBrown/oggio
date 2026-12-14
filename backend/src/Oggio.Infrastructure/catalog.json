@@ -33,6 +33,7 @@
     "Nature walks": ["guided walk", "nature hike", "nature walk", "guided hike", "birding walk"]
   },
   "SearchKeywords": {
+    "Cooking": ["cookie decorating", "cake decorating", "make pasta", "bread making", "pizza making", "cooking class"],
     "Skating": ["skate", "skates", "ice rink"],
     "Play": ["playtime", "playgroup", "family time", "baby time", "toddler time", "storytime", "sensory exploration", "physical literacy", "movement", "earlyon", "family drop-in"],
     "Crafts": ["craft", "crafting", "origami", "crochet", "knitting", "paper art", "collage", "sewing", "beading", "embroidery", "art workshop", "drawing", "colouring"],

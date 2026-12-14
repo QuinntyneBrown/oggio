@@ -17,7 +17,14 @@ internal static class CalendarReplay
         public Task<Download?> Read(Source source, FeedSnapshot? previous, CancellationToken token)
         {
             var key = source.Url.Host;
-            if (source.DetailPath is { } path)
+            if (source.Series != null && source.DetailPath is { } prefix &&
+                source.Url.AbsolutePath.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                // An index fixture can only supply its own direct events.
+                // Series tests provide individual detail fixtures separately.
+                return Task.FromResult<Download?>(null);
+            }
+            if (source.Series == null && source.DetailPath is { } path)
             {
                 if (source.Url.AbsolutePath.EndsWith("/performance/", StringComparison.Ordinal)) key += "-performance";
                 else if (!source.Url.AbsolutePath.EndsWith("/sessionfest/", StringComparison.Ordinal))
