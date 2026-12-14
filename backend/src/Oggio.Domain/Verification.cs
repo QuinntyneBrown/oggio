@@ -25,9 +25,13 @@ public static partial class Verification
     private static partial Regex Separators();
     private static string Words(string text) => " " + Separators().Replace(text, " ").Trim().ToUpperInvariant() + " ";
 
-    public static Listing[] Check(FeedSnapshot? prior, IEnumerable<Listing> listings, DateTimeOffset now, Catalog catalog)
+    public static Listing[] Check(FeedSnapshot? prior, IEnumerable<Listing> listings, DateTimeOffset now, Catalog catalog,
+        bool scheduledRecheck = true)
     {
-        var old = prior?.Listings.Select(x => (Key(x), x.End)).ToHashSet() ?? [];
+        var old = new Dictionary<((string, DateTimeOffset, string), DateTimeOffset), DateTimeOffset?>();
+        if (prior != null && prior.CheckedAt <= now)
+            foreach (var item in prior.Listings)
+                old[(Key(item), item.End)] = scheduledRecheck ? now : item.VerifiedAt;
         var terms = catalog.Interests.Select(i => (Interest: i, Words: (catalog.Keywords?.GetValueOrDefault(i) ?? [])
             .Append(i).Select(Words).Distinct().ToArray())).ToArray();
         return listings.Where(x => x.End > now).DistinctBy(Key).Select(item =>
@@ -35,7 +39,7 @@ public static partial class Verification
             var text = Words(item.Title + " " + item.Category);
             return item with
             {
-                VerifiedAt = old.Contains((Key(item), item.End)) ? now : null,
+                VerifiedAt = old.GetValueOrDefault((Key(item), item.End)),
                 Interests = terms.Where(t => t.Words.Any(w => text.Contains(w, StringComparison.Ordinal)))
                     .Select(t => t.Interest).ToArray()
             };

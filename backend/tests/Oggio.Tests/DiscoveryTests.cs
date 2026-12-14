@@ -60,6 +60,33 @@ public class DiscoveryTests
         Assert.Empty(feed.Latest.Listings);
     }
     [Fact]
+    public async Task EarlyPolicyRefreshPreservesOnlyExistingConfirmationsOfUnchangedSessions()
+    {
+        var first = Event;
+        var changed = first with { Title = "Skating" };
+        feed.Events = [first, changed];
+        await Run();
+        clock.Advance(TimeSpan.FromHours(2));
+        var confirmed = clock.GetUtcNow();
+        var recent = first with { Title = "Basketball" };
+        feed.Events = [first, changed, recent];
+        await Run();
+        clock.Advance(TimeSpan.FromMinutes(1));
+        feed.Events = [first, changed with { End = first.End.AddMinutes(5) }, recent];
+        var handler = new RefreshHandler(feed, feed, [feed], new([], []), clock);
+        var remapped = source with { Venues = new() { ["Pool"] = new(43, -79) } };
+        await handler.Handle(new(remapped), default);
+        Assert.Equal(3, feed.Reads);
+        Assert.Collection(feed.Latest!.Listings,
+            item => Assert.Equal(confirmed, item.VerifiedAt),
+            item => Assert.Null(item.VerifiedAt),
+            item => Assert.Null(item.VerifiedAt));
+        clock.Advance(TimeSpan.FromHours(2));
+        await handler.Handle(new(remapped), default);
+        Assert.All(feed.Latest.Listings, item => Assert.Equal(clock.GetUtcNow(), item.VerifiedAt));
+    }
+
+    [Fact]
     public async Task DistantEventsCanWait()
     {
         feed.Events = [Event with { Start = Event.Start.AddDays(10), End = Event.End.AddDays(10) }];
