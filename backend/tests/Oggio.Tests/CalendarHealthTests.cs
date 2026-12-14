@@ -1,0 +1,79 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Oggio.Application.Discovery;
+using Oggio.Domain;
+using Oggio.Infrastructure;
+using Oggio.Infrastructure.Discovery;
+
+namespace Oggio.Tests;
+
+public class CalendarHealthTests
+{
+    private static readonly Source Source = CalendarIndexTests.Calendar;
+    private static readonly DateTimeOffset Now = new(2029, 11, 25, 10, 0, 0, TimeSpan.Zero);
+    private static FeedSnapshot Snapshot(DateTimeOffset now, int count) => new(Source.Url.AbsoluteUri, now, null, null,
+        Enumerable.Range(0, count).Select(i => new Listing($"Show {i}", now.AddDays(1), now.AddDays(1).AddHours(1),
+            "Hall", 43, -79, "https://calendar.example/show", null, 0, 120, ["Theatre"], null, Category: "Play")).ToArray());
+
+    [Fact]
+    public void TracksCoverageWithoutCountingMultipleChecksAsSeparateDays()
+    {
+        var health = FeedHealth.Success(Snapshot(Now, 40), null);
+        Assert.Equal("ok", health.Status(Now));
+        Assert.Equal(40, health.NextWeek);
+        Assert.Equal(40, health.Classified);
+        Assert.Equal(1, health.Venues);
+        Assert.Equal(1, health.Categories);
+        Assert.Equal("drop", FeedHealth.Success(Snapshot(Now.AddHours(2), 3), health).Status(Now.AddHours(2)));
+        var next = Now.AddDays(1);
+        for (var hour = 0; hour < 12; hour++)
+        {
+            health = FeedHealth.Success(Snapshot(next.AddHours(hour), 6), health);
+            Assert.Equal("drop", health.Status(next.AddHours(hour)));
+            Assert.Equal(2, health.History.Length);
+        }
+        Assert.Equal("empty", FeedHealth.Success(Snapshot(next, 0), health).Status(next));
+        Assert.Equal("stale", health.Status(next.AddDays(3)));
+        for (var day = 2; day <= 90; day++) health = FeedHealth.Success(Snapshot(Now.AddDays(day), 40), health);
+        Assert.Equal(15, health.History.Length);
+        Assert.Equal("ok", health.Status(Now.AddDays(90)));
+    }
+
+    [Fact]
+    public async Task MigratesUpAndDownAndKeepsFailuresSeparateFromCalendarFreshness()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new FamilyDb(new DbContextOptionsBuilder<FamilyDb>().UseSqlite(connection).Options);
+        var migrator = db.GetService<IMigrator>();
+        await db.Database.MigrateAsync();
+        var clock = new Clock(Now);
+        using var index = new PublicCalendarIndex(clock, new([Source]));
+        var monitor = new CalendarMonitor(db, clock);
+        var store = new FeedStore(db, index);
+        await monitor.Failure(Source, "unavailable", default);
+        Assert.Null(await store.Find(Source.Url.AbsoluteUri, default));
+        Assert.Equal("missing", (await monitor.Read(Source, default))!.Status(Now));
+        await store.Put(Snapshot(Now, 4), default);
+        Assert.Equal(4, (await store.Read(default)).Length);
+        clock.Advance(TimeSpan.FromHours(2));
+        await monitor.Failure(Source, "unavailable", default);
+        await monitor.Failure(Source, "InvalidDataException", default);
+        db.ChangeTracker.Clear();
+        var report = await monitor.Read(Source, default);
+        Assert.Equal("failed", report!.Status(clock.GetUtcNow()));
+        Assert.Equal(2, report.Failures);
+        Assert.Equal(Now, (await store.Find(Source.Url.AbsoluteUri, default))!.CheckedAt);
+        clock.Advance(TimeSpan.FromHours(46));
+        Assert.Empty(await store.Read(default));
+        await store.Put(Snapshot(clock.GetUtcNow(), 8), default);
+        Assert.Equal(0, (await monitor.Read(Source, default))!.Failures);
+        await migrator.MigrateAsync("20261214051042_CalendarRevision");
+        await db.Database.MigrateAsync();
+        db.ChangeTracker.Clear();
+        Assert.Null(await monitor.Read(Source, default));
+        Assert.Equal(8, (await store.Find(Source.Url.AbsoluteUri, default))!.Listings.Length);
+    }
+}

@@ -18,6 +18,7 @@ public static class DataServices
             s.GetRequiredService<Registry>(), refreshingLocally));
         services.AddSingleton<PublishedCalendarCache>();
         services.AddScoped<IFeedStore, FeedStore>();
+        services.AddScoped<CalendarMonitor>();
         services.AddScoped<IListings, FeedStore>();
         services.AddSingleton<IEventAdapter, CalendarAdapter>();
         services.AddSingleton<IEventAdapter, LibraryCalendarAdapter>();

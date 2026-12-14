@@ -4,11 +4,12 @@ import { join, resolve } from 'node:path';
 
 // Ingest public events into the local SQLite database with the built-in discovery job.
 // Works on macOS, Linux and Windows. Leaves running servers alone: the API reads new listings.
-const usage = `Usage: ./ingest [--list] [--region <name>] [--watch]
+const usage = `Usage: ./ingest [--list | --health | --watch] [--region <name>]
        ./ingest --lineup <city-or-postal-area>
 
   (no options)      Fetch every approved source that is due and store its events
   --list            Show the configured sources instead of fetching
+  --health          Report stored source health and coverage without fetching
   --region <name>   Only use sources in one region, for example Toronto
   --lineup <area>   Read 14 days of local sports and music, Saturdays first
   --watch           Keep running and check again every two hours`;
@@ -21,7 +22,7 @@ if (args.includes('--help') || args.includes('-h')) {
 const lineup = args[0] === '--lineup' && args.length === 2 && !args[1].startsWith('--');
 for (let i = 0; !lineup && i < args.length; i++) {
   if (args[i] === '--region' && args[i + 1] && !args[i + 1].startsWith('--')) i++;
-  else if (!['--list', '--watch'].includes(args[i])) {
+  else if (!['--list', '--watch', '--health'].includes(args[i])) {
     console.error(`Unknown option: ${args[i]}\n\n${usage}`);
     process.exit(2);
   }
@@ -31,7 +32,7 @@ const root = resolve(import.meta.dirname, '..');
 mkdirSync(join(root, '.oggio'), { recursive: true, mode: 0o700 });
 const sdk = join(root, '.dotnet', process.platform === 'win32' ? 'dotnet.exe' : 'dotnet');
 const dotnet = existsSync(sdk) ? sdk : 'dotnet';
-if (!lineup && !args.includes('--list')) console.log('Ingesting public events. Sources that are not due yet are skipped.');
+if (!lineup && !args.includes('--list') && !args.includes('--health')) console.log('Ingesting public events. Sources that are not due yet are skipped.');
 const result = spawnSync(
   dotnet,
   ['run', '--project', join(root, 'backend/src/Oggio.Discovery'), '--', ...args],

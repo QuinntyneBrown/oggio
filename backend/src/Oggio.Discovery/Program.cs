@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Oggio.Application;
 using Oggio.Infrastructure;
+using Oggio.Infrastructure.Discovery;
 using Oggio.Application.Discovery;
 using Oggio.Application.Outings;
 using Oggio.Domain;
@@ -64,9 +65,12 @@ if (at >= 0)
 
 // A scheduled cloud execution always runs once. Local watch passes get fresh HTTP policy and DI scopes.
 var watch = args.Contains("--watch");
+var health = args.Contains("--health");
+if (health && args is not ["--health"])
+    throw new ArgumentException("Use --health alone or with --region.");
 do
 {
-    var builder = Host.CreateApplicationBuilder(args.Where(a => a != "--watch").ToArray());
+    var builder = Host.CreateApplicationBuilder(args.Where(a => a is not ("--watch" or "--health")).ToArray());
     var sql = builder.Configuration.GetConnectionString("Sql");
     var registry = Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql));
     var sources = registry.Sources;
@@ -111,7 +115,17 @@ do
             await using var scope = host.Services.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.MigrateAsync(token);
         }
+        if (health)
+        {
+            await ReportHealth(host.Services, sources, true, token);
+            return;
+        }
         await RefreshCalendars(host.Services, sources, output != null, watch, token);
+        try { await ReportHealth(host.Services, sources, false, token); }
+        catch (Exception error) when (watch && !token.IsCancellationRequested)
+        {
+            Console.Error.WriteLine("Could not read source health: {0}", error.GetType().Name);
+        }
         if (output != null && Environment.ExitCode == 0)
         {
             await using var scope = host.Services.CreateAsyncScope();
@@ -160,16 +174,33 @@ static async Task RefreshCalendars(IServiceProvider services, Source[] sources, 
     var completed = await CalendarPass.Run(sources, services.GetRequiredService<TimeProvider>(), async (source, cancellation) =>
     {
         await using var scope = services.CreateAsyncScope();
+        string? failure = null;
         try
         {
             var outcome = await scope.ServiceProvider.GetRequiredService<IMediator>().Send(new Refresh(source), cancellation);
             Console.WriteLine("{0} {1} {2} {3}", source.Region, source.Format, source.Url.Host, outcome);
             if (exporting && outcome == Refresh.Unavailable) Environment.ExitCode = 1;
+            if (outcome == Refresh.Unavailable) failure = "unavailable";
         }
         catch (Exception error) when (!cancellation.IsCancellationRequested)
         {
             Console.Error.WriteLine("{0} {1} failed with {2}", source.Format, source.Url.Host, error.GetType().Name);
+            failure = error.GetType().Name;
             if (!watch) Environment.ExitCode = 1;
+        }
+        if (failure != null)
+        {
+            // Never retry a pending snapshot write on the failed context.
+            await using var audit = services.CreateAsyncScope();
+            try
+            {
+                await audit.ServiceProvider.GetRequiredService<CalendarMonitor>().Failure(source, failure, cancellation);
+            }
+            catch (Exception error) when (!cancellation.IsCancellationRequested)
+            {
+                Console.Error.WriteLine("Could not record source health for {0}: {1}", source.Url.Host, error.GetType().Name);
+                if (!watch) Environment.ExitCode = 1;
+            }
         }
     }, token);
     if (!completed)
@@ -177,5 +208,25 @@ static async Task RefreshCalendars(IServiceProvider services, Source[] sources, 
         Console.Error.WriteLine("Calendar refresh exceeded its {0}s budget. Unfinished feeds keep their previous data.",
             CalendarPass.Budget.TotalSeconds);
         if (!watch) Environment.ExitCode = 1;
+    }
+}
+
+static async Task ReportHealth(IServiceProvider services, Source[] sources, bool all, CancellationToken token)
+{
+    await using var scope = services.CreateAsyncScope();
+    var monitor = scope.ServiceProvider.GetRequiredService<CalendarMonitor>();
+    var now = services.GetRequiredService<TimeProvider>().GetUtcNow();
+    foreach (var source in sources.Where(s => s.Approved))
+    {
+        var report = await monitor.Read(source, token);
+        var status = report?.Status(now) ?? "unobserved";
+        if (!all && status == "ok") continue;
+        var id = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(source.Url.AbsoluteUri)))[..10];
+        Console.WriteLine("Health {0} {1} {2} {3} {4} attempt={5:u} asOf={6:u} failures={7} lastError={8} upcoming={9} 7d={10} 30d={11} classified={12} venues={13} categories={14} lastStart={15:u}",
+            source.Region, source.Format, source.Url.Host, id, status, report?.Attempt, report?.AsOf, report?.Failures,
+            report?.Failure, report?.Upcoming, report?.NextWeek, report?.NextMonth, report?.Classified, report?.Venues,
+            report?.Categories, report?.LastStart);
+        if (all && status != "ok") Environment.ExitCode = 1;
     }
 }
