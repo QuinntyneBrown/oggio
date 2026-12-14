@@ -111,7 +111,8 @@ it.each([
   expect(f.nativeElement.querySelector('main p').textContent).toBe(
     'We checked 3 listings within a 15-minute walk. None suited your household. A slow day at home is a fine plan, Jo.',
   );
-  expect(f.nativeElement.querySelector('main a')).toBeNull();
+  // Coming up still links to the week; only the tomorrow preview is absent.
+  expect(f.nativeElement.querySelector('main a.next-card')).toBeNull();
 });
 
 it('previews only the first pick for the next household date across New Year', async () => {

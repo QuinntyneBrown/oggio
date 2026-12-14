@@ -39,21 +39,29 @@
         </div>
       </og-container-grid-stack>
     } @else {
-      <og-empty-state
-        [quiet]="true"
-        heading="Nothing worth going out for today."
-        [message]="summary()"
-      >
-        @if (tomorrowPick(); as tomorrow) {
-          <og-next-card
-            href="/ahead"
-            kicker="Tomorrow looks good"
-            [imagePath]="tomorrow.imagePath"
-            [title]="tomorrow.title"
-            [reason]="tomorrow.reason"
-          />
+      <!-- The quiet day keeps the side column so Coming up stays beside it (#41). -->
+      <og-container-grid-stack layout="today-grid">
+        <og-empty-state
+          [quiet]="true"
+          heading="Nothing worth going out for today."
+          [message]="summary()"
+        >
+          @if (tomorrowPick(); as tomorrow) {
+            <og-next-card
+              href="/ahead"
+              kicker="Tomorrow looks good"
+              [imagePath]="tomorrow.imagePath"
+              [title]="tomorrow.title"
+              [reason]="tomorrow.reason"
+            />
+          }
+        </og-empty-state>
+        @if (previewDays().length) {
+          <div class="side-col">
+            <og-coming-up [days]="previewDays()" href="/ahead" more="Whole week →" />
+          </div>
         }
-      </og-empty-state>
+      </og-container-grid-stack>
     }
   }
   @if (day.hasValue() && message(); as kind) {

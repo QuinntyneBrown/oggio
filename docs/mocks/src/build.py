@@ -940,7 +940,8 @@ TODAY_DEFAULT = today_two()
 add("today", "default", "Two verified picks: a storytime after Ada’s ballet and a dinosaur session; Coming up beside them from MD.", TODAY_DEFAULT)
 add("today", "one", "One pick passed today’s checks.", today_one(PICK_STORY))
 add("today", "empty", "Nothing qualifies: the real number checked, an honest quiet day and tomorrow’s pick.", today_page(
-    "", f'''<section class="quiet-day" style="margin-top: var(--space-10);">
+    "", f'''<div class="today-grid">
+      <section class="quiet-day" style="margin-top: var(--space-10);">
         {mark("mark--muted")}
         <h1 class="page-title">Nothing worth going out for today.</h1>
         <p>We checked 14 listings within a 25-minute drive. None suited Leo and Ada around Ada’s Ballet. A slow day at home is a fine plan, {YOU}.</p>
@@ -949,7 +950,9 @@ add("today", "empty", "Nothing qualifies: the real number checked, an honest qui
           <span class="next-card__text"><span class="next-card__kicker">Tomorrow looks good</span><span class="next-card__title">{TOMORROW["title"]}</span><span class="next-card__why">{TOMORROW["why"]}</span></span>
           {icon("chevron-right")}
         </a>
-      </section>'''))
+      </section>
+      <div class="side-col">{coming_up()}</div>
+      </div>'''))
 add("today", "loading", "Placeholder blocks shaped like the picks while today is checked.", today_page(
     '<h1 class="visually-hidden">Today</h1>',
     f'''<section aria-label="Finding today's picks" aria-busy="true">
