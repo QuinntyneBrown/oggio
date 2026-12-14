@@ -4,7 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Component — Keep sensitive data out of logs
 Container_Boundary(cA, "Oggio API") {
   Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
-  Component(npipe, "RequestPipeline", ".NET", "mediator validation and logging")
+  Component(npipe, "RequestPipeline", "MediatR 12", "pipeline behavior: validation and logging")
   Component(nred, "SafeDiagnostics", "OpenTelemetry", "approved event attributes")
   Component(notel, "OpenTelemetry", "OpenTelemetry", "server diagnostics")
 }

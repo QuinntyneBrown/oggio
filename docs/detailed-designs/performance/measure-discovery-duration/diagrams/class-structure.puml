@@ -19,7 +19,7 @@ class "Program" as njob {
   +Run(args: string[]): Task
 }
 class "RefreshHandler" as nrh {
-  +Handle(request: Refresh, token: CancellationToken): ValueTask<string>
+  +Handle(request: Refresh, token: CancellationToken): Task<string>
 }
 class "PoliteFetcher" as npfetch {
   +delays: Dictionary<string, TimeSpan>

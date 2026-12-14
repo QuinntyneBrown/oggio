@@ -6,7 +6,6 @@
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Mediator.SourceGenerator" PrivateAssets="all" />
     <None Update="sources.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

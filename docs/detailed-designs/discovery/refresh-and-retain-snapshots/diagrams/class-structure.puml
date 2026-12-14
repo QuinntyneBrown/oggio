@@ -20,7 +20,7 @@ class "Program" as njob {
   +Run(args: string[]): Task
 }
 class "RefreshHandler" as nrh {
-  +Handle(request: Refresh, token: CancellationToken): ValueTask<string>
+  +Handle(request: Refresh, token: CancellationToken): Task<string>
 }
 class "FeedStore" as nfs {
   +Read(token: CancellationToken): Task<Listing[]>

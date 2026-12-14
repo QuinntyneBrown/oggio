@@ -1,11 +1,11 @@
-using Mediator;
+using MediatR;
 using Oggio.Domain;
 
 namespace Oggio.Application.Outings;
 
-public sealed class GetTodayHandler(IHouseholds homes, IListings listings, ITravel travel, TimeProvider clock, Catalog catalog) : IQueryHandler<GetToday, OutingDay>
+public sealed class GetTodayHandler(IHouseholds homes, IListings listings, ITravel travel, TimeProvider clock, Catalog catalog) : IRequestHandler<GetToday, OutingDay>
 {
-    public async ValueTask<OutingDay> Handle(GetToday request, CancellationToken token)
+    public async Task<OutingDay> Handle(GetToday request, CancellationToken token)
     {
         var family = await homes.Require(request.Id, token);
         var events = await listings.Read(token);

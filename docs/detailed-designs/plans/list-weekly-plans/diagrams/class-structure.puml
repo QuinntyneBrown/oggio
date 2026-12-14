@@ -29,7 +29,7 @@ class "PlansController" as npe <<ApiController>> {
   +Delete(id: Guid, token: CancellationToken): Task<IActionResult>
 }
 class "GetPlansHandler" as ngp {
-  +Handle(request: GetPlans, token: CancellationToken): ValueTask<Commitment[]>
+  +Handle(request: GetPlans, token: CancellationToken): Task<Commitment[]>
 }
 class "Households" as ndb {
   +Find(id: string, token: CancellationToken): Task<Household?>

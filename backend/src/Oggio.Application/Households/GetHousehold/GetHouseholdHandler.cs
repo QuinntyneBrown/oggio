@@ -1,11 +1,11 @@
-using Mediator;
+using MediatR;
 using Oggio.Domain;
 
 namespace Oggio.Application.Households;
 
-public sealed class GetHouseholdHandler(IHouseholds store, Catalog data) : IQueryHandler<GetHousehold, Journey>
+public sealed class GetHouseholdHandler(IHouseholds store, Catalog data) : IRequestHandler<GetHousehold, Journey>
 {
-    public async ValueTask<Journey> Handle(GetHousehold request, CancellationToken token)
+    public async Task<Journey> Handle(GetHousehold request, CancellationToken token)
     {
         return Onboarding.View(await store.Require(request.Id, token), data);
     }

@@ -13,8 +13,8 @@ title Class structure — Keep sensitive data out of logs
 class "Program" as napi {
   +app: WebApplication
 }
-class "RequestPipeline" as npipe {
-  +Handle(message: T, next: MessageHandlerDelegate<T,R>, token: CancellationToken): ValueTask<R>
+class "RequestPipeline" as npipe <<IPipelineBehavior>> {
+  +Handle(message: T, next: RequestHandlerDelegate<R>, token: CancellationToken): Task<R>
 }
 class "SafeDiagnostics" as nred <<proposed>> {
   +operation: string

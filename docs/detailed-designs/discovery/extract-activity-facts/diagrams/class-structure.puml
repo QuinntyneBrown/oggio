@@ -11,7 +11,7 @@ skinparam class {
 }
 title Class structure — Extract activity facts
 class "RefreshHandler" as nrh {
-  +Handle(request: Refresh, token: CancellationToken): ValueTask<string>
+  +Handle(request: Refresh, token: CancellationToken): Task<string>
 }
 interface "IEventAdapter" as nad {
   +Format: string

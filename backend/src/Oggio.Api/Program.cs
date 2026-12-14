@@ -3,7 +3,6 @@ using Oggio.Application;
 using Oggio.Infrastructure;
 using Oggio.Api;
 using Microsoft.EntityFrameworkCore;
-using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 
@@ -29,11 +28,7 @@ builder.Services.AddControllers(options => options.SuppressImplicitRequiredAttri
     });
 builder.Services.AddOpenApi();
 builder.Services.AddOggioData(builder.Configuration.GetConnectionString("Sql"), builder.Configuration["LocalDatabase"]);
-builder.Services.AddMediator(options =>
-{
-    options.ServiceLifetime = ServiceLifetime.Scoped;
-    options.PipelineBehaviors = [typeof(RequestPipeline<,>)];
-});
+builder.Services.AddOggioRequests();
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {

@@ -27,10 +27,10 @@ class "HouseholdController" as nhe <<ApiController>> {
   +Delete(token: CancellationToken): Task<IActionResult>
 }
 class "GetHouseholdHandler" as ngh {
-  +Handle(request: GetHousehold, token: CancellationToken): ValueTask<Journey>
+  +Handle(request: GetHousehold, token: CancellationToken): Task<Journey>
 }
 class "OpenHouseholdHandler" as noh {
-  +Handle(request: OpenHousehold, token: CancellationToken): ValueTask<Session>
+  +Handle(request: OpenHousehold, token: CancellationToken): Task<Session>
 }
 nw ..> nf : Read current journey
 nf ..> nhe : GET /api/household

@@ -29,7 +29,7 @@ class "HouseholdController" as nhe <<ApiController>> {
   +Delete(token: CancellationToken): Task<IActionResult>
 }
 class "SaveStepHandler" as nsh {
-  +Handle(request: SaveStep, token: CancellationToken): ValueTask<Journey>
+  +Handle(request: SaveStep, token: CancellationToken): Task<Journey>
 }
 class "Onboarding" as non {
   +View(family: Household, data: Catalog): Journey

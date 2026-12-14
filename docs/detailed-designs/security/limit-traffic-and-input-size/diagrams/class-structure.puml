@@ -17,8 +17,8 @@ class "RequestLimits" as nlim <<proposed>> {
   +maxBytes: long
   +Acquire(key: string): Lease
 }
-class "RequestPipeline" as npipe {
-  +Handle(message: T, next: MessageHandlerDelegate<T,R>, token: CancellationToken): ValueTask<R>
+class "RequestPipeline" as npipe <<IPipelineBehavior>> {
+  +Handle(message: T, next: RequestHandlerDelegate<R>, token: CancellationToken): Task<R>
 }
 class "SaveStep" as nst {
   +Key: string

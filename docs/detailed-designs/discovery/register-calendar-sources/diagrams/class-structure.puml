@@ -19,7 +19,7 @@ class "Registry" as nreg {
   +Valid(): bool
 }
 class "RefreshHandler" as nrh {
-  +Handle(request: Refresh, token: CancellationToken): ValueTask<string>
+  +Handle(request: Refresh, token: CancellationToken): Task<string>
 }
 njob ..> nreg : Validate all entries
 njob ..> nrh : Check approval

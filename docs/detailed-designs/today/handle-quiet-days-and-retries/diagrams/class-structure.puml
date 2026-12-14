@@ -23,7 +23,7 @@ class "OutingsController" as napi <<ApiController>> {
   +Forecast(days: string?, token: CancellationToken): Task<ActionResult<OutingDay[]>>
 }
 class "GetTodayHandler" as ntoday {
-  +Handle(request: GetToday, token: CancellationToken): ValueTask<OutingDay>
+  +Handle(request: GetToday, token: CancellationToken): Task<OutingDay>
 }
 class "Schedule" as nsc {
   +Build(family: Household, events: Listing[], travel: ITravel, now: DateTimeOffset, days: int): OutingDay[]

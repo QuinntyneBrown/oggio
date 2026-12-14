@@ -65,7 +65,7 @@ public class HouseholdTests
         await delete.Handle(new("first"), default);
         Assert.Equal("other", (await db.Families.SingleAsync()).Id);
         Assert.Equal("Leo", (await store.Find("other", default))!.Answer("name"));
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => delete.Handle(new("first"), default).AsTask());
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => delete.Handle(new("first"), default));
     }
 
     [Fact]

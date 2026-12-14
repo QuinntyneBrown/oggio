@@ -1,10 +1,10 @@
-using Mediator;
+using MediatR;
 using Oggio.Domain;
 namespace Oggio.Application.Discovery;
 
-public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable<IEventAdapter> parsers, Catalog catalog, TimeProvider clock) : ICommandHandler<Refresh, string>
+public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable<IEventAdapter> parsers, Catalog catalog, TimeProvider clock) : IRequestHandler<Refresh, string>
 {
-    public async ValueTask<string> Handle(Refresh request, CancellationToken token)
+    public async Task<string> Handle(Refresh request, CancellationToken token)
     {
         var source = request.Source;
         if (!source.Approved) return "Terms not approved";
