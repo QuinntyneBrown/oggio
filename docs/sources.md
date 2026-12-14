@@ -299,8 +299,11 @@ family information are included in either counter report.
 
 It waits at least 10 seconds or the requested crawl delay between requests,
 refuses redirects and noindex responses, and stops contacting a host on 429
-or 503 for the rest of that pass. At most four hosts run concurrently. Each
-response has a 30 second and 4 MiB limit. A paged feed must complete within
+or 503 for the rest of that pass. At most four hosts run concurrently. Queues
+with more expected requests start first, including detail and guide pages.
+The estimate only affects queue order. It never changes when a feed is due
+or how many pages can be requested. Each response has a 30 second and
+4 MiB limit. A paged feed must complete within
 12 pages and 12 MiB. An incomplete page, failed cursor or truncated city
 response cannot replace a good snapshot. Each pass has 440 seconds for
 refresh work. The hosted job allows 480 seconds including startup and shutdown.

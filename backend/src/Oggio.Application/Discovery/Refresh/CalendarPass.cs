@@ -5,6 +5,27 @@ namespace Oggio.Application.Discovery;
 public static class CalendarPass
 {
     public static readonly TimeSpan Budget = TimeSpan.FromSeconds(440);
+    public const int SchemaPageLimit = 8;
+
+    // A single index may require many more host pauses than several small
+    // feeds. Estimate a first run without network requests or database reads.
+    // This orders the queues only. Cursors, due dates and publisher delays
+    // still determine which requests are made and when.
+    private static int ExpectedRequests(Source source)
+    {
+        if (!source.Approved) return 0;
+        if (source.DetailPath != null)
+            return 1 + DetailCache.RequestLimit + (source.DayCards?.AdmissionPages.Length ?? 0) +
+                (source.CategoryPath != null ? 1 : 0) + (source.Guide?.Approved == true ? 2 : 0) +
+                (source.Series?.Schedule?.Approved == true ? 2 : 0);
+        if (source.AccompaniedTeamGames != null) return 1 + TeamSchedule.SupplementLimit;
+        return source.Format switch
+        {
+            "local-schema" => SchemaPageLimit,
+            "toronto-drop-in" => source.Facilities?.Approved == true ? 4 : 2,
+            _ => 1
+        };
+    }
 
     public static async Task<bool> Run(IEnumerable<Source> sources, TimeProvider clock,
         Func<Source, CancellationToken, Task> refresh, CancellationToken stopping)
@@ -14,7 +35,8 @@ public static class CalendarPass
         var options = new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = pass.Token };
         // Start the longer per-host queues first. Never overlap pages, categories
         // or conditional requests to a single publisher.
-        var hosts = sources.GroupBy(s => s.Url.Host).OrderByDescending(group => group.Count());
+        var hosts = sources.GroupBy(s => s.Url.IdnHost, StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(group => group.Sum(ExpectedRequests));
         try
         {
             await Parallel.ForEachAsync(hosts, options, async (group, cancellation) =>

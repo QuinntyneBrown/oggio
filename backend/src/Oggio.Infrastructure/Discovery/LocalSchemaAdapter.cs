@@ -16,7 +16,7 @@ public sealed partial class LocalSchemaAdapter(Catalog? catalog = null) : IPaged
 
     public string? NextCursor(string content, int page = 1)
     {
-        if (page >= 8) return null;
+        if (page >= CalendarPass.SchemaPageLimit) return null;
         using var document = new HtmlParser().ParseDocument(content);
         if (CalendarIndex.Restricted(document)) return null;
         var next = (page + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);

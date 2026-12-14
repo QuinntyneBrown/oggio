@@ -84,7 +84,7 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
             uri.UserInfo.Length != 0 || uri.IsLoopback) return null;
 
         // The fetcher lives for one run. Reuse robots.txt, checking every individual URL against it.
-        var host = hosts.GetOrAdd(uri.Host, _ => new());
+        var host = hosts.GetOrAdd(uri.IdnHost, _ => new());
         await host.Gate.WaitAsync(token);
         try
         {

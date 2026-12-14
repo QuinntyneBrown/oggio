@@ -9,6 +9,7 @@ namespace Oggio.Application.Discovery;
 // and index evidence. Store a digest, never page content or descriptions.
 internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
 {
+    public const int RequestLimit = 8;
     public Dictionary<string, PageValidator> Next { get; } = [];
 
     private static string Identity(CalendarLink link) => Convert.ToHexString(SHA256.HashData(
@@ -19,8 +20,8 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
     // the priority slots on them again at each two-hour refresh.
     public CalendarLink[] Select(CalendarLink[] links, DateTimeOffset now)
     {
-        if (links.Length <= 8 || prior?.Details is not { } details || prior.CheckedAt > now)
-            return [.. links.Take(8)];
+        if (links.Length <= RequestLimit || prior?.Details is not { } details || prior.CheckedAt > now)
+            return [.. links.Take(RequestLimit)];
         var current = prior.Listings.Where(item => item.End > now)
             .Select(item => checks.Key(new Uri(item.Url))).ToHashSet();
         string Key(CalendarLink link) => checks.Key(link.Url);
@@ -31,10 +32,10 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
                 now - at < TimeSpan.FromHours(12) &&
                 details.Validators?.GetValueOrDefault(key)?.Identity == Identity(link);
         }
-        var priority = links.Where(link => !RecentMiss(link)).Take(4).ToArray();
+        var priority = links.Where(link => !RecentMiss(link)).Take(RequestLimit / 2).ToArray();
         var rotate = links.ExceptBy(priority.Select(Key), Key)
             .OrderBy(link => details.Attempts.GetValueOrDefault(Key(link)));
-        return [.. priority, .. rotate.Take(8 - priority.Length)];
+        return [.. priority, .. rotate.Take(RequestLimit - priority.Length)];
     }
 
     public void Record(CalendarLink link, string? tag, DateTimeOffset? modified)
