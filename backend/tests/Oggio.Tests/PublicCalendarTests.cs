@@ -158,6 +158,8 @@ public class PublicCalendarTests
         Assert.Empty(Parse(Replace(Performance, "license", "")));
         Assert.Empty(Parse(Replace(Performance, "url", "https://tpl.bibliocommons.com/events/a")));
         Assert.Empty(Parse(Replace(Performance, "eventStatus", "EventPostponed")));
+        Assert.Empty(Parse(Replace(Performance, "eventAttendanceMode", "OnlineEventAttendanceMode")));
+        Assert.Empty(Parse(Replace(Performance, "eventAttendanceMode", "https://schema.org/MixedEventAttendanceMode")));
         Assert.Empty(Parse(Replace(Performance, "name", "Sold Out: Show")));
         Assert.Empty(Parse(Replace(Performance, "startDate", "2026-07-11")));
     }

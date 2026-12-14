@@ -44,7 +44,7 @@ public sealed class SharedEventsAdapter : IPagedCalendar
             if (row.Field("sel:licenseStatus") != "cc0" || row.Field("license") != "https://creativecommons.org/publicdomain/zero/1.0/" ||
                 row.Field("@type") != "Event" || row.Field("allDay") is not (null or "False") ||
                 row.Field("eventStatus") is not (null or "EventScheduled" or "https://schema.org/EventScheduled") ||
-                row.Field("eventAttendanceMode") == "https://schema.org/OnlineEventAttendanceMode" ||
+                row.Field("eventAttendanceMode") is not (null or "OfflineEventAttendanceMode" or "https://schema.org/OfflineEventAttendanceMode") ||
                 !row.TryGetProperty("location", out var place) || place.ValueKind != JsonValueKind.Object ||
                 !place.TryGetProperty("geo", out var geo) || !geo.Coordinate("latitude", out var lat) ||
                 !geo.Coordinate("longitude", out var lon) || lat is < 42 or > 45 || lon is < -81 or > -77) continue;

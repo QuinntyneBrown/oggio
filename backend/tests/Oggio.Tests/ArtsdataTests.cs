@@ -6,7 +6,7 @@ namespace Oggio.Tests;
 
 public class ArtsdataTests
 {
-    private static readonly ArtsdataAdapter Adapter = new();
+    private static readonly ArtsdataAdapter Adapter = new(Infrastructure.LocalData.Load());
     private static readonly Source Canadian = new("Canada", "artsdata", new("https://query.artsdata.ca/query"),
         "America/Toronto", true, "https://docs.artsdata.ca/architecture/overview.html",
         new() { ["K11-1"] = new(49.27, -123.25, "Centre"), ["K11-2"] = new(45.4, -75.7, "Theatre") });
@@ -31,6 +31,10 @@ public class ArtsdataTests
         Assert.Equal(Canadian.Url.GetLeftPart(UriPartial.Path), endpoint.GetLeftPart(UriPartial.Path));
         var query = Uri.UnescapeDataString(endpoint.Query);
         Assert.Contains("NOW()", query);
+        Assert.Contains("VALUES ?kg { ad:K11-1 ad:K11-2 }", query);
+        Assert.DoesNotContain("Centre", query);
+        var unsafeIds = Canadian with { Venues = new() { ["K11-1 } LIMIT 1 #"] = new(0, 0) } };
+        Assert.Throws<InvalidDataException>(() => Adapter.Page(unsafeIds, default, null));
         Assert.Contains("LIMIT 3501", query);
         Assert.Null(Adapter.NextCursor("{}"));
         var truncated = Document(Enumerable.Repeat(new Dictionary<string, object>(), 3501).ToArray());
@@ -79,6 +83,16 @@ public class ArtsdataTests
             row[key] = new { value };
             Assert.Empty(Adapter.Parse(Canadian, Document(row)));
         }
+    }
+
+    [Fact]
+    public void ResolvesRegionalClocksAndRejectsMismatchedMunicipalities()
+    {
+        var eastern = Canadian with { Venues = new() { ["K11-1"] = new(45.95, -66.67, "Stage") } };
+        var item = Assert.Single(Adapter.Parse(eastern, Document(Row(city: "Fredericton"))));
+        Assert.Equal(new DateTimeOffset(2026, 7, 11, 21, 30, 0, TimeSpan.Zero), item.Start);
+        Assert.Empty(Adapter.Parse(eastern, Document(Row(city: "Moncton"))));
+        Assert.Empty(Adapter.Parse(eastern, Document(Row(city: "Québec"))));
     }
 
     [Fact]
