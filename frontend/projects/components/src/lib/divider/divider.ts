@@ -9,4 +9,6 @@ import { Component, input } from '@angular/core';
 })
 export class Divider {
   readonly label = input('');
+  /** Stand between two controls that sit side by side from LG. */
+  readonly split = input(false);
 }

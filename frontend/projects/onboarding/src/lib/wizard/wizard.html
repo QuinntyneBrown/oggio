@@ -86,24 +86,33 @@
             We only need a rough area to find what's near. A city or the start of your postal code
             is plenty.
           </p>
-          <og-form-field label="City or postal code" [error]="error()">
-            <og-text-field
-              [formField]="fields.text"
-              [placeholder]="savedLocation() && !found() ? 'Saved location' : 'e.g. Ottawa or K1M'"
-              autocomplete="postal-code"
-              (valueChange)="remember($event)"
-            />
-          </og-form-field>
-          @if (canLocate) {
-            <og-divider label="or" />
-            <og-button variant="tile" (activated)="locate()" [disabled]="busy()" aria-live="polite">
-              @if (pending() === 'location') {
-                <og-icon name="loader" class="spin" />Finding you…
-              } @else {
-                <og-icon name="locate" />Use my location
-              }
-            </og-button>
-          }
+          <div class="place-pick">
+            <og-form-field label="City or postal code" [error]="error()">
+              <og-text-field
+                [formField]="fields.text"
+                [placeholder]="
+                  savedLocation() && !found() ? 'Saved location' : 'e.g. Ottawa or K1M'
+                "
+                autocomplete="postal-code"
+                (valueChange)="remember($event)"
+              />
+            </og-form-field>
+            @if (canLocate) {
+              <og-divider label="or" [split]="true" />
+              <og-button
+                variant="tile"
+                (activated)="locate()"
+                [disabled]="busy()"
+                aria-live="polite"
+              >
+                @if (pending() === 'location') {
+                  <og-icon name="loader" class="spin" />Finding you…
+                } @else {
+                  <og-icon name="locate" />Use my location
+                }
+              </og-button>
+            }
+          </div>
           @if (found(); as location) {
             <og-alert tone="success">Found you near {{ location.placeName }}</og-alert>
           }
