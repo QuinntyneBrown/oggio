@@ -21,6 +21,7 @@ details a {
   font: var(--text-body-sm);
   min-height: 44px;
 }
+details p + p,
 details label {
   margin-top: var(--space-3);
 }

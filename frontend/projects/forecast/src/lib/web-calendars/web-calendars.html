@@ -122,6 +122,19 @@
       up to 2 MB, with 8 MB and 4,000 events in total. Events need a date, place and public link.
       Repeating rules are skipped. Times use {{ fileZone() }}. Files stay on this device.
     </p>
+    @if (area()?.shows; as city) {
+      <p>
+        For concerts, sports and shows, save the linked JSON file and choose it below within 48
+        hours. The publisher includes up to 1,000 listings.
+        <a
+          [href]="'https://' + city + '.hasthings.com/feeds/events.json?days=' + days()"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Has Things JSON file for {{ area()?.name
+          }}<span class="sr-only"> (opens in a new tab)</span></a
+        >
+      </p>
+    }
     <label
       >Calendar files
       <input

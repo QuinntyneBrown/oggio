@@ -1,3 +1,4 @@
+import { savedShows } from './saved-shows';
 import type { SearchEvent } from '../search/event-index';
 import type { PublicCollection } from './calendar-client';
 import {
@@ -269,6 +270,8 @@ export async function readFiles(
   const range = calendarWindow(now, days, zone);
   const rows: SearchEvent[] = [];
   let skipped = 0;
+  let expiresAt: number | undefined;
+  let partial = false;
   let read = 0;
   // Read one document at a time. Neither file names nor source text are retained.
   for (const file of files) {
@@ -276,9 +279,18 @@ export async function readFiles(
     try {
       const source = await file.text();
       signal.throwIfAborted();
-      const items = /\.ics$/i.test(file.name)
-        ? ics(source, range)
-        : structured(/\.html?$/i.test(file.name) ? scripts(source) : JSON.parse(source), range);
+      let items: SearchEvent[];
+      if (/\.ics$/i.test(file.name)) items = ics(source, range);
+      else if (/\.html?$/i.test(file.name)) items = structured(scripts(source), range);
+      else {
+        const data: unknown = JSON.parse(source);
+        const shows = savedShows(data, range);
+        items = shows?.events ?? structured(data, range);
+        if (shows && items.length) {
+          expiresAt = Math.min(expiresAt ?? Infinity, shows.until);
+          partial ||= shows.limited;
+        }
+      }
       read++;
       if (!items.length) skipped++;
       rows.push(...items);
@@ -293,7 +305,8 @@ export async function readFiles(
     area: files.length === 1 ? 'Calendar file' : 'Calendar files',
     sources: [files.length === 1 ? 'your file' : 'your files'],
     failed: [],
-    limited: [],
+    limited: partial ? ['Has Things'] : [],
+    expiresAt,
     skippedFiles: skipped,
     events: distinct(rows),
     days,

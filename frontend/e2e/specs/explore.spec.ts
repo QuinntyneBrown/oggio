@@ -250,3 +250,71 @@ test('changes libraries without contacting the publisher or carrying the last ci
   expect(calls).toEqual(['/calendars/brampton-v1.json', '/calendars/waterloo-v1.json']);
   expect(await accessibilityIssues(page)).toEqual([]);
 });
+
+test('a saved live event directory stays on the device and reports limited coverage', async ({
+  page,
+}) => {
+  const connections: string[] = [];
+  await page.clock.setFixedTime(new Date('2026-12-14T16:00:00Z'));
+  await page.route('**/*', (r) => {
+    const url = new URL(r.request().url());
+    if (url.hostname === '127.0.0.1' && !url.pathname.startsWith('/api/')) return r.continue();
+    connections.push(url.hostname);
+    return r.abort();
+  });
+  await page.goto('/static-calendars/');
+  await page
+    .getByRole('combobox', { name: 'Area', exact: true })
+    .selectOption({ label: 'Greater Toronto' });
+  await page.getByText('Open a calendar file').click();
+  const source = page.getByRole('link', { name: /Has Things JSON/ });
+  await expect(source).toHaveAttribute(
+    'href',
+    'https://toronto.hasthings.com/feeds/events.json?days=30',
+  );
+  await expect(source).toHaveAttribute('rel', 'noopener noreferrer');
+  const show = {
+    id: 'show',
+    title: 'Theatre in the park',
+    status: 'scheduled',
+    venue: { name: 'Central Park' },
+    startTimeKnown: true,
+    startsAt: '2026-12-17T00:00:00Z',
+    url: 'https://toronto.hasthings.com/events/park',
+    ageRestriction: 'All ages',
+  };
+  await page.getByLabel('Calendar files').setInputFiles({
+    name: 'events.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        city: {
+          url: 'https://toronto.hasthings.com',
+          timezone: 'America/Toronto',
+          countryCode: 'CA',
+        },
+        license: {
+          name: 'ODbL 1.0',
+          url: 'https://opendatacommons.org/licenses/odbl/1-0/',
+          attribution: 'Data: Has Things (hasthings.com)',
+        },
+        generatedAt: '2026-12-14T15:00:00Z',
+        windowDays: 30,
+        truncated: true,
+        count: 2,
+        items: [show, { ...show, id: 'second', title: 'Late show', status: 'sold-out' }],
+      }),
+    ),
+  });
+  await expect(page.getByText(/Has Things returned a partial list/)).toBeVisible();
+  await page.getByRole('searchbox').fill('for age 6');
+  const card = page.getByRole('article');
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText('Theatre in the park');
+  await expect(card).toContainText('Data: Has Things (hasthings.com)');
+  await expect(card.getByRole('link', { name: 'ODbL 1.0' })).toHaveAttribute(
+    'href',
+    'https://opendatacommons.org/licenses/odbl/1-0/',
+  );
+  expect(connections).toEqual([]);
+});

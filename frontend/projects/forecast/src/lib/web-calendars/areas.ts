@@ -3,6 +3,7 @@ import type { Library } from './published-calendar';
 export interface Area {
   libraries?: Library[];
   name: string;
+  shows?: string;
   cities: string[];
   calendars?: { label: string; url: string }[];
   zone: string;
@@ -17,6 +18,7 @@ const atlantic = 'America/Moncton';
 export const areas: Area[] = [
   {
     name: 'Greater Toronto',
+    shows: 'toronto',
     libraries: ['brampton', 'oakville'],
     cities: [
       'Toronto',
@@ -63,12 +65,14 @@ export const areas: Area[] = [
   },
   {
     name: 'Ottawa & Gatineau',
+    shows: 'ottawa',
     cities: ['Ottawa', 'Gatineau', 'Orléans', 'Orleans', 'Kanata', 'Nepean', 'Chelsea', 'Aylmer'],
     zone: eastern,
     extra: 'ottawa',
   },
   {
     name: 'Montréal & Laval',
+    shows: 'montreal',
     extra: 'quebec',
     calendars: [{ label: 'Ville de Montréal', url: 'https://montreal.ca/calendrier' }],
     cities: [
@@ -117,6 +121,7 @@ export const areas: Area[] = [
   { name: 'Fredericton', cities: ['Fredericton', 'Oromocto'], zone: atlantic },
   {
     name: 'Halifax & Dartmouth',
+    shows: 'halifax',
     cities: ['Halifax', 'Dartmouth', 'Bedford', 'Halifax Regional Municipality'],
     zone: 'America/Halifax',
   },
@@ -156,6 +161,7 @@ export const areas: Area[] = [
   },
   {
     name: 'Québec City',
+    shows: 'quebec',
     extra: 'quebec',
     cities: ['Québec', 'Quebec', 'Quebec City', 'Lévis', 'Levis', 'Sainte-Foy'],
     zone: eastern,
