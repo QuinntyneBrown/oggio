@@ -82,6 +82,23 @@ public class PublicCalendarTests
     }
 
     [Theory]
+    [InlineData("Baby Time", "Preschool Children (0-5)", 0, 1, "Birth to 18 months")]
+    [InlineData("Toddler Time", "Preschool Children (0-5)", 1, 3, "19 months to 3 years")]
+    [InlineData("Preschool Time", "Preschool Children (0-5)", 3, 5, "Ages 3–5")]
+    [InlineData("3D design for kids (9+)", "School Age Children (6-12)", 9, 12, "Ages 9–12")]
+    [InlineData("Robotics (Ages 9-11)", "School Age Children (6-12)", 9, 11, "Ages 9–11")]
+    [InlineData("Creative arts (Ages 16 & up)", "Teens (13-17)", 16, 17, "Ages 16–17")]
+    public void NarrowsBroadAudienceBandsWhenTheProgramHasSpecificAgeLimits(string title, string band, int min, int max, string label)
+    {
+        var listing = Assert.Single(Programs(Replace(Replace(Program, "Title", title), "Audiences", band)));
+        Assert.Equal((min, max, label), (listing.MinAge, listing.MaxAge, listing.Audience));
+        Assert.False(listing.FitsAges([max + 1]));
+        Assert.False(listing.FitsAges([]));
+    }
+
+    [Theory]
+    [InlineData("Title", "Restricted (Ages 14–16)")]
+    [InlineData("Title", "Crafts 55+")]
     [InlineData("IsFull", "True")]
     [InlineData("RegistrationClosed", "true")]
     [InlineData("RegistrationIsFull", "True")]

@@ -1,11 +1,12 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed class LibraryAdapter : IEventAdapter
+public sealed partial class LibraryAdapter : IEventAdapter
 {
     public string Format => "toronto-library";
 
@@ -23,7 +24,7 @@ public sealed class LibraryAdapter : IEventAdapter
                 row.Field("Status") is not ("ACTIVE" or "UPCOMING") ||
                 !False(row.Field("IsFull")) || !False(row.Field("RegistrationClosed")) ||
                 row.Field("RegistrationIsFull") is { } full && full != "None" && !False(full) ||
-                Attendance.Unavailable(title) || Audience(row.Field("Audiences")) is not { } audience) continue;
+                Attendance.Unavailable(title) || Audience(row.Field("Audiences"), title!) is not { } audience) continue;
 
             var start = row.Field("StartTime");
             var end = row.Field("EndTime");
@@ -47,8 +48,38 @@ public sealed class LibraryAdapter : IEventAdapter
 
     private static bool False(string? text) => bool.TryParse(text, out var flag) && !flag;
 
-    // A library audience is a list of age bands. Never fill a gap between two eligible groups.
-    private static (int Min, int Max, bool Adults, string Label)? Audience(string? value)
+    [GeneratedRegex(@"\b(\d{1,2})\s*(?:\+|&\s*up\b)|(?:\bages?\s+|\()(\d{1,2})\s*[-–]\s*(\d{1,2})(?!\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AgeRule();
+
+    // The open feed's "preschool" bucket covers five years. Apply the library's more
+    // specific Ready for Reading guidance, including the exact month boundary in the UI.
+    private static (int Min, int Max, bool Adults, string Label)? Audience(string? value, string title)
+    {
+        if (Bands(value) is not { } band) return null;
+        if (band.Min == 0)
+        {
+            if (title.StartsWith("Baby Time", StringComparison.OrdinalIgnoreCase)) return (0, 1, false, "Birth to 18 months");
+            if (title.Equals("Toddler Time", StringComparison.OrdinalIgnoreCase)) return (1, 3, false, "19 months to 3 years");
+            if (title.Equals("Baby & Toddler Time", StringComparison.OrdinalIgnoreCase)) return (0, 3, false, "Babies and toddlers");
+            if (title.Equals("Preschool Time", StringComparison.OrdinalIgnoreCase)) return (3, 5, false, "Ages 3–5");
+            if (title.Equals("Family Time", StringComparison.OrdinalIgnoreCase)) return (0, 5, false, "Ages 0–5");
+        }
+        var rules = AgeRule().Matches(title);
+        if (rules.Count == 0) return band;
+        if (rules.Count > 1 || title.Contains("months", StringComparison.OrdinalIgnoreCase)) return null;
+        var rule = rules[0];
+        var lower = rule.Groups[1].Success ? rule.Groups[1] : rule.Groups[2];
+        if (!int.TryParse(lower.Value, out var from) || from > 18) return null;
+        var upper = rule.Groups[3].Success ? int.Parse(rule.Groups[3].Value, CultureInfo.InvariantCulture) : 120;
+        var min = Math.Max(from, band.Min);
+        var max = Math.Min(upper, band.Max);
+        if (max < min) return null;
+        var adults = band.Adults && upper == 120;
+        return (min, max, adults, max == 120 ? $"Ages {min}+" : $"Ages {min}–{max}" + (adults ? " and adults" : ""));
+    }
+
+    // Never fill a gap between two eligible groups.
+    private static (int Min, int Max, bool Adults, string Label)? Bands(string? value)
     {
         if (string.IsNullOrWhiteSpace(value)) return null;
         var adults = false;
