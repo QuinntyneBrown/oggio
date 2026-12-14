@@ -29,16 +29,23 @@
   <div class="app__body">
     <header class="app__top"><a class="wordmark" href="../../pages/today/default.html" aria-label="Oggio, Today"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></a></header>
     <main id="main" class="app__main">
-      <div class="page">
+      <div class="page page--wide">
         <h1 class="page-title">Coming up</h1>
         <div class="range-bar">
         <nav class="seg" aria-label="Range"><a class="seg__item" href="../../pages/ahead/default.html" aria-current="page">Next 7 days</a><a class="seg__item" href="../../pages/ahead/month.html">Next 30 days</a></nav>
         <button class="btn btn--ghost btn--sm" type="button" data-mock-href="../../dialogs/how-sure/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>How sure?</button>
       </div>
-        <div class="empty-card" style="margin-top: var(--space-8);">
+        <div class="page-grid">
+        <div class="page-grid__main"><div class="empty-card" style="margin-top: var(--space-8);">
         <h2 class="empty-card__title">Nothing fits yet</h2>
         <p>We only read approved public calendars, and none list anything that suits your family in the next 7 days. We check again every morning.</p>
         <a class="btn" href="../../pages/household/default.html">Review your household</a>
+      </div></div>
+        <aside class="sure" aria-labelledby="sure-title">
+          <h2 class="sure__title" id="sure-title">How sure are we?</h2>
+          <p class="sure__lead">Picks firm up as the day gets closer. Today’s are always checked that morning.</p>
+          <dl class="sure__levels"><div><dt><span class="confidence confidence--verified"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Verified</span></dt><dd>The organiser’s listing was checked again today and it fits everyone’s plans.</dd></div><div><dt><span class="confidence confidence--likely"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Likely</span></dt><dd>Listed recently and a good fit, but not yet checked again for that day.</dd></div><div><dt><span class="confidence confidence--early"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Early look</span></dt><dd>An early look from listings further out. Expect it to change.</dd></div></dl>
+        </aside>
       </div>
       </div>
     </main>

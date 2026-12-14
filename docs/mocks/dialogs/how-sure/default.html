@@ -31,20 +31,27 @@
   <div class="app__body">
     <header class="app__top"><a class="wordmark" href="../../pages/today/default.html" aria-label="Oggio, Today"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></a></header>
     <main id="main" class="app__main">
-      <div class="page">
+      <div class="page page--wide">
         <h1 class="page-title">Coming up</h1>
         <div class="range-bar">
         <nav class="seg" aria-label="Range"><a class="seg__item" href="../../pages/ahead/default.html" aria-current="page">Next 7 days</a><a class="seg__item" href="../../pages/ahead/month.html">Next 30 days</a></nav>
         <button class="btn btn--ghost btn--sm" type="button" data-mock-href="../../dialogs/how-sure/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>How sure?</button>
       </div>
-        <ol class="days"><li class="day"><div class="day__row"><span><span class="day__name">Today</span><span class="day__date">Sat 13</span></span>
+        <div class="page-grid">
+        <div class="page-grid__main"><ol class="days"><li class="day"><div class="day__row"><span><span class="day__name">Today</span><span class="day__date">Sat 13</span></span>
           <span><span class="day__pick">Animal tales storytime, Rockcliffe Park branch</span><span class="day__tags"><span class="confidence confidence--verified"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Verified</span><span class="tag"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>After Ballet</span></span></span></div></li><li class="day"><div class="day__row"><span><span class="day__name">Tomorrow</span><span class="day__date">Sun 14</span></span>
           <span><span class="day__pick">Sunday songs and stories, Vanier branch</span><span class="day__tags"><span class="confidence confidence--likely"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Likely</span><span class="tag"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>After Mass</span></span></span></div></li><li class="day"><div class="day__row"><span><span class="day__name">Monday</span><span class="day__date">Mon 15</span></span>
           <span><span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span></span></div></li><li class="day"><div class="day__row"><span><span class="day__name">Tuesday</span><span class="day__date">Tue 16</span></span>
           <span><span class="day__pick">Lego builders, St-Laurent branch</span><span class="day__tags"><span class="confidence confidence--likely"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Likely</span><span class="tag"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>After Swimming</span></span></span></div></li><li class="day"><div class="day__row"><span><span class="day__name">Wednesday</span><span class="day__date">Wed 17</span></span>
           <span><span class="day__pick">Pyjama storytime, Rockcliffe Park branch</span><span class="day__tags"><span class="confidence confidence--likely"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Likely</span></span></span></div></li><li class="day"><div class="day__row"><span><span class="day__name">Thursday</span><span class="day__date">Thu 18</span></span>
           <span><span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span></span></div></li><li class="day"><div class="day__row"><span><span class="day__name">Friday</span><span class="day__date">Fri 19</span></span>
-          <span><span class="day__pick">Family movie night, Main branch</span><span class="day__tags"><span class="confidence confidence--early"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Early look</span></span></span></div></li></ol>
+          <span><span class="day__pick">Family movie night, Main branch</span><span class="day__tags"><span class="confidence confidence--early"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Early look</span></span></span></div></li></ol></div>
+        <aside class="sure" aria-labelledby="sure-title">
+          <h2 class="sure__title" id="sure-title">How sure are we?</h2>
+          <p class="sure__lead">Picks firm up as the day gets closer. Today’s are always checked that morning.</p>
+          <dl class="sure__levels"><div><dt><span class="confidence confidence--verified"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Verified</span></dt><dd>The organiser’s listing was checked again today and it fits everyone’s plans.</dd></div><div><dt><span class="confidence confidence--likely"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Likely</span></dt><dd>Listed recently and a good fit, but not yet checked again for that day.</dd></div><div><dt><span class="confidence confidence--early"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Early look</span></dt><dd>An early look from listings further out. Expect it to change.</dd></div></dl>
+        </aside>
+      </div>
       </div>
     </main>
   </div>
