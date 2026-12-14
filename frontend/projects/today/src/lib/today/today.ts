@@ -84,9 +84,10 @@ export class Today {
   protected readonly name = computed(() => this.answer('name'));
   protected readonly summary = computed(() => {
     if (!this.day.hasValue()) return '';
-    const { checkedCount, planLabel } = this.day.value();
-    const limit = this.answer('travel');
-    const mode = this.answer('cars') === 'None' ? 'walk' : 'drive';
+    const { checkedCount, travelLimit, travelMode, planLabel } = this.day.value();
+    // Legacy households can have a larger limit than the setup slider displays.
+    const limit = travelLimit ?? this.answer('travel');
+    const mode = travelMode ?? (this.answer('cars') === 'None' ? 'walk' : 'drive');
     const range = limit ? ` within a ${limit}-minute ${mode}` : ' nearby';
     const checked = `We checked ${checkedCount} ${checkedCount === 1 ? 'listing' : 'listings'}${range}.`;
     const children = this.household()
