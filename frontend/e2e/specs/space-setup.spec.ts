@@ -23,7 +23,7 @@ const path: [string, (home: Home) => Promise<unknown>][] = [
 ];
 
 /** The questions checked against the space rules. */
-const checked = ['name', 'partner-name', 'partner-interests', 'child1-age'];
+const checked = ['name', 'partner-name', 'partner-interests', 'child1-age', 'child1-more'];
 
 async function reach(home: Home, key: string) {
   await home.open();
