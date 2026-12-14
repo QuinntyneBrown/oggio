@@ -131,6 +131,19 @@ it('keeps unknown prices and missing travel out of constrained searches', () => 
   expect(remote.search({ filters: { ...emptyFilters(), near: true }, now }).ids).toEqual([]);
 });
 
+// Acceptance Test
+// Traces to: L2-110
+// Description: Price orders list priced outings first, unknown prices last and ties by start.
+it('orders by price in either direction with unknown prices last', () => {
+  expect(search('', { sort: 'price-high' }).ids).toEqual([6, 2, 3, 0, 1, 5, 4, 7, 8]);
+  expect(search('', { sort: 'price-low' }).ids).toEqual([0, 1, 5, 3, 2, 6, 4, 7, 8]);
+  expect(search('tomorrow', { sort: 'price-high' }).ids).toEqual([3, 1, 4]);
+  // A daily request in the text only shapes the default order.
+  const daily = search('one each day', { sort: 'price-low' });
+  expect(daily.ids).toHaveLength(9);
+  expect(daily.constraints).toEqual([]);
+});
+
 it('offers different titles first and keeps every repeat available by time or distance', () => {
   expect(search('').ids).toEqual([0, 2, 3, 4, 5, 6, 7, 8, 1]);
   expect(search('', { sort: 'time' }).ids).toEqual([0, 2, 3, 4, 1, 5, 7, 8, 6]);

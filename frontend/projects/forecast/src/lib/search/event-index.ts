@@ -230,6 +230,13 @@ export class EventIndex {
       hits.push(item);
     }
     if (filters.sort === 'time') hits.sort((a, b) => a.starts - b.starts);
+    if (filters.sort === 'price-high' || filters.sort === 'price-low') {
+      // A missing price is neither free nor expensive, so it follows every published one.
+      const direction = filters.sort === 'price-high' ? -1 : 1;
+      const cost = (item: Indexed) =>
+        item.event.price === null ? Infinity : direction * item.event.price;
+      hits.sort((a, b) => (cost(a) === cost(b) ? 0 : cost(a) - cost(b)) || a.starts - b.starts);
+    }
     if (filters.sort === 'near')
       hits.sort(
         (a, b) =>
