@@ -8,7 +8,22 @@ import { expectNoSidewaysScroll, expectSpaceRules, sizes } from '../fixtures/spa
 /** The answers that walk a family to each question, in order. */
 const path: [string, (home: Home) => Promise<unknown>][] = [
   ['name', (home) => home.enter('Ada')],
+  ['home', (home) => home.chooseRadio('Me, a partner and kids')],
+  ['partner-name', (home) => home.enter('Jo')],
+  ['partner-age', (home) => home.enter('32')],
+  ['partner-interests', (home) => home.choose('Live music')],
+  ['child1-name', (home) => home.enter('Mia')],
+  ['child1-age', (home) => home.enter('6')],
+  ['child1-interests', (home) => home.choose('Swimming')],
+  ['child1-more', (home) => home.chooseRadio('No')],
+  ['faith', (home) => home.go('Skip this question')],
+  ['location', (home) => home.enter('Toronto')],
+  ['cars', (home) => home.chooseRadio('One')],
+  ['travel', (home) => home.go()],
 ];
+
+/** The questions checked against the space rules. */
+const checked = ['name', 'partner-name'];
 
 async function reach(home: Home, key: string) {
   await home.open();
@@ -19,7 +34,7 @@ async function reach(home: Home, key: string) {
   }
 }
 
-for (const [key] of path) {
+for (const key of checked) {
   for (const [width, height] of sizes) {
     test(`${key} at ${width}×${height}`, async ({ home, page }) => {
       await page.setViewportSize({ width, height });
