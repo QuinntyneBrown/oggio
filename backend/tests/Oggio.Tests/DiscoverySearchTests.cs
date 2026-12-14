@@ -39,6 +39,15 @@ public class DiscoverySearchTests
         foreach (var days in new[] { "", "x", "1", "8", "31" })
             Assert.Equal(HttpStatusCode.BadRequest, (await browser.GetAsync(path + days)).StatusCode);
         Assert.Equal(2, (await browser.GetFromJsonAsync<DiscoveryWindow>(path + "30"))!.Events.Length);
+        browser.DefaultRequestHeaders.AcceptEncoding.ParseAdd("gzip, deflate, br");
+        using var compressed = await browser.GetAsync(path + "7");
+        compressed.EnsureSuccessStatusCode();
+        Assert.Contains("gzip", compressed.Content.Headers.ContentEncoding);
+        Assert.Contains("Accept-Encoding", compressed.Headers.Vary);
+        Assert.True(compressed.Headers.CacheControl?.NoStore);
+        using var household = await browser.GetAsync("/api/household");
+        Assert.True(household.Headers.CacheControl?.NoStore);
+        Assert.Empty(household.Content.Headers.ContentEncoding);
     }
 
     [Fact]
