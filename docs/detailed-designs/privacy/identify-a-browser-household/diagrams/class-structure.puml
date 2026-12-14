@@ -28,7 +28,7 @@ class "BrowserSession" as nbs {
   +Require(context: HttpContext): string
 }
 class "OpenHouseholdHandler" as noh {
-  +Handle(request: OpenHousehold, token: CancellationToken): ValueTask<Session>
+  +Handle(request: OpenHousehold, token: CancellationToken): Task<Session>
 }
 class "Households" as ndb {
   +Find(id: string, token: CancellationToken): Task<Household?>

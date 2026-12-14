@@ -1,11 +1,11 @@
-using Mediator;
+using MediatR;
 using Oggio.Domain;
 
 namespace Oggio.Application.Households;
 
-public sealed class OpenHouseholdHandler(IHouseholds store, Catalog data) : ICommandHandler<OpenHousehold, Session>
+public sealed class OpenHouseholdHandler(IHouseholds store, Catalog data) : IRequestHandler<OpenHousehold, Session>
 {
-    public async ValueTask<Session> Handle(OpenHousehold request, CancellationToken token)
+    public async Task<Session> Handle(OpenHousehold request, CancellationToken token)
     {
         if (request.Existing is not null && await store.Find(request.Existing, token) is { } found)
             return new(Onboarding.View(found, data), false);

@@ -7,17 +7,13 @@ using Oggio.Application;
 using Oggio.Infrastructure;
 using Oggio.Application.Discovery;
 using Oggio.Discovery;
-using Mediator;
+using MediatR;
 
 var builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "sources.json"));
 builder.Services.AddOptions<Registry>().Bind(builder.Configuration).Validate(o => o.Valid(), "Invalid sources").ValidateOnStart();
 builder.Services.AddOggioData(builder.Configuration.GetConnectionString("Sql"), builder.Configuration["LocalDatabase"]);
-builder.Services.AddMediator(options =>
-{
-    options.ServiceLifetime = ServiceLifetime.Scoped;
-    options.PipelineBehaviors = [typeof(RequestPipeline<,>)];
-});
+builder.Services.AddOggioRequests();
 using var host = builder.Build();
 await host.StartAsync();
 var token = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;

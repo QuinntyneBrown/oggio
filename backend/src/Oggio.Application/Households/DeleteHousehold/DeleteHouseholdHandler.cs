@@ -1,13 +1,12 @@
-using Mediator;
+using MediatR;
 using Oggio.Domain;
 
 namespace Oggio.Application.Households;
 
-public sealed class DeleteHouseholdHandler(IHouseholds store) : ICommandHandler<DeleteHousehold, Unit>
+public sealed class DeleteHouseholdHandler(IHouseholds store) : IRequestHandler<DeleteHousehold>
 {
-    public async ValueTask<Unit> Handle(DeleteHousehold request, CancellationToken token)
+    public async Task Handle(DeleteHousehold request, CancellationToken token)
     {
         if (!await store.Delete(request.Id, token)) throw new UnauthorizedAccessException();
-        return Unit.Value;
     }
 }

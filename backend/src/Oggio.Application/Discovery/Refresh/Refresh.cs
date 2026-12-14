@@ -1,4 +1,4 @@
-using Mediator;
+using MediatR;
 namespace Oggio.Application.Discovery;
 
-public record Refresh(Source Source) : ICommand<string>;
+public record Refresh(Source Source) : IRequest<string>;

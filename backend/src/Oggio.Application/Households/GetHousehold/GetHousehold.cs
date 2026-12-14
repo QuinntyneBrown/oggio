@@ -1,6 +1,6 @@
-using Mediator;
+using MediatR;
 using Oggio.Domain;
 
 namespace Oggio.Application.Households;
 
-public sealed record GetHousehold(string Id) : IQuery<Journey>;
+public sealed record GetHousehold(string Id) : IRequest<Journey>;

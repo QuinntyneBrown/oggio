@@ -23,7 +23,7 @@ class "OutingsController" as napi <<ApiController>> {
   +Forecast(days: string?, token: CancellationToken): Task<ActionResult<OutingDay[]>>
 }
 class "GetForecastHandler" as nforecast {
-  +Handle(request: GetForecast, token: CancellationToken): ValueTask<OutingDay[]>
+  +Handle(request: GetForecast, token: CancellationToken): Task<OutingDay[]>
 }
 class "ConfidenceMeter" as ncm <<proposed>> {
   +label: string

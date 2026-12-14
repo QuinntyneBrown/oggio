@@ -28,7 +28,7 @@ class "BrowserSession" as nbs {
   +Require(context: HttpContext): string
 }
 class "GetHouseholdHandler" as ngh {
-  +Handle(request: GetHousehold, token: CancellationToken): ValueTask<Journey>
+  +Handle(request: GetHousehold, token: CancellationToken): Task<Journey>
 }
 class "Households" as ndb {
   +Find(id: string, token: CancellationToken): Task<Household?>
@@ -36,7 +36,7 @@ class "Households" as ndb {
   +Delete(id: string, token: CancellationToken): Task
 }
 class "OpenHouseholdHandler" as noh {
-  +Handle(request: OpenHousehold, token: CancellationToken): ValueTask<Session>
+  +Handle(request: OpenHousehold, token: CancellationToken): Task<Session>
 }
 class "FamilyRow" as nfam {
   +Id: string

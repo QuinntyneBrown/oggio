@@ -1,11 +1,11 @@
-using Mediator;
+using MediatR;
 using Oggio.Domain;
 
 namespace Oggio.Application.Commitments;
 
-public sealed class SavePlanHandler(IHouseholds store) : ICommandHandler<SavePlan, Commitment>
+public sealed class SavePlanHandler(IHouseholds store) : IRequestHandler<SavePlan, Commitment>
 {
-    public async ValueTask<Commitment> Handle(SavePlan request, CancellationToken token)
+    public async Task<Commitment> Handle(SavePlan request, CancellationToken token)
     {
         var family = await store.Require(request.Id, token);
         if (request.Key is null && family.Plans.Length >= 30)

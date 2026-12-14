@@ -1,4 +1,4 @@
-using Mediator;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Application.Households;
 using Oggio.Domain;

@@ -27,7 +27,7 @@ class "HouseholdController" as nhe <<ApiController>> {
   +Delete(token: CancellationToken): Task<IActionResult>
 }
 class "RefreshHandler" as nrh {
-  +Handle(request: Refresh, token: CancellationToken): ValueTask<string>
+  +Handle(request: Refresh, token: CancellationToken): Task<string>
 }
 class "PoliteFetcher" as npfetch {
   +delays: Dictionary<string, TimeSpan>

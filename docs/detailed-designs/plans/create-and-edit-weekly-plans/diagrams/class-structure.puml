@@ -33,7 +33,7 @@ class "PlansController" as npe <<ApiController>> {
   +Delete(id: Guid, token: CancellationToken): Task<IActionResult>
 }
 class "SavePlanHandler" as nsp {
-  +Handle(request: SavePlan, token: CancellationToken): ValueTask<Commitment>
+  +Handle(request: SavePlan, token: CancellationToken): Task<Commitment>
 }
 class "Commitment" as nco {
   +Id: Guid

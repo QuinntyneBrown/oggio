@@ -6,13 +6,13 @@ Operational records identify the operation and outcome while protecting family a
 
 ## Description
 
-`RequestPipeline` logs the message type. The proposed diagnostic filter retains approved operation names, route templates, durations and status codes. It excludes cookies, query values, identifiers, request bodies and raw exception text before export.
+`RequestPipeline`, a MediatR `IPipelineBehavior` registered by `AddOggioRequests`, logs the request type. The proposed diagnostic filter retains approved operation names, route templates, durations and status codes. It excludes cookies, query values, identifiers, request bodies and raw exception text before export.
 
 A capture test supplies recognizable synthetic inputs through success, rejection and concurrency paths. It inspects structured scopes, rendered messages, spans and metric dimensions for the original values and digest.
 
 **Proposed design elements** — `SafeDiagnostics`.
 
-**Implementation references** — [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [RequestPipeline.cs](../../../../backend/src/Oggio.Application/RequestPipeline.cs)
+**Implementation references** — [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [RequestPipeline.cs](../../../../backend/src/Oggio.Application/RequestPipeline.cs) · [RequestServices.cs](../../../../backend/src/Oggio.Application/RequestServices.cs)
 
 ## Requirements
 

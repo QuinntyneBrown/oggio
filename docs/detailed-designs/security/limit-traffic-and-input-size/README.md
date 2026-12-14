@@ -8,7 +8,7 @@ Request limits bound the work a single caller can trigger. Input checks constrai
 
 The proposed `RequestLimits` policy counts creation attempts by client IP and ordinary reads and writes by household digest in separate rolling 60 s windows. Shared counters cover both web replicas. The shared counter provider is `<TO SUPPLY>`. Trusted ingress supplies the client address.
 
-The API caps bodies at 16 KiB before binding, including streamed bodies. `SaveStep.Valid` already checks 50 entries and 100 characters per value through `RequestPipeline`. Malformed input returns safe problem details. Angular interpolates returned values as text.
+The API caps bodies at 16 KiB before binding, including streamed bodies. `SaveStep.Valid` already checks 50 entries and 100 characters per value through `RequestPipeline`, the MediatR pipeline behavior that runs before every handler. Malformed input returns safe problem details. Angular interpolates returned values as text.
 
 **Proposed design elements** — `RequestLimits`.
 
@@ -16,7 +16,7 @@ The API caps bodies at 16 KiB before binding, including streamed bodies. `SaveSt
 |---|---|
 | Setup · First name | [invalid](../../../mocks/pages/setup-name/invalid.html) |
 
-**Implementation references** — [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [RequestPipeline.cs](../../../../backend/src/Oggio.Application/RequestPipeline.cs) · [SaveStep.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStep.cs)
+**Implementation references** — [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [RequestPipeline.cs](../../../../backend/src/Oggio.Application/RequestPipeline.cs) · [RequestServices.cs](../../../../backend/src/Oggio.Application/RequestServices.cs) · [SaveStep.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStep.cs)
 
 ## Requirements
 

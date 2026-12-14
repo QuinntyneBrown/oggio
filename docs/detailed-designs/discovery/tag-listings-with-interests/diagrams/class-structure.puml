@@ -11,7 +11,7 @@ skinparam class {
 }
 title Class structure — Tag listings with interests
 class "RefreshHandler" as nrh {
-  +Handle(request: Refresh, token: CancellationToken): ValueTask<string>
+  +Handle(request: Refresh, token: CancellationToken): Task<string>
 }
 class "Verification" as nvr {
   +Due(prior: FeedSnapshot?, now: DateTimeOffset): bool

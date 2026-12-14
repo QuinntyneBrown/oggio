@@ -31,7 +31,7 @@ class "HouseholdController" as nhe <<ApiController>> {
   +Delete(token: CancellationToken): Task<IActionResult>
 }
 class "DeleteHouseholdHandler" as ndh {
-  +Handle(request: DeleteHousehold, token: CancellationToken): ValueTask<Unit>
+  +Handle(request: DeleteHousehold, token: CancellationToken): Task
 }
 class "Households" as ndb {
   +Find(id: string, token: CancellationToken): Task<Household?>
