@@ -11,27 +11,44 @@ internal static class FamilyReport
 {
     public static async Task<int> Run(string[] args, IServiceProvider services)
     {
-        var all = args.Contains("--all");
+        var all = false;
+        string? availabilityPath = null;
         var days = 14;
-        if (args is not [var file, ..] || string.IsNullOrWhiteSpace(file) || file.StartsWith("--", StringComparison.Ordinal) ||
-            args[1..] is not ([] or ["--all"] or ["--days", _] or ["--days", _, "--all"] or ["--all", "--days", _]))
-            return Usage();
-        var position = Array.IndexOf(args, "--days");
-        if (position >= 0 && (!int.TryParse(args[position + 1], NumberStyles.None, CultureInfo.InvariantCulture, out days)
-            || days is < 1 or > 30)) return Usage();
+        static bool IsPath(string value) => !string.IsNullOrWhiteSpace(value) && !value.StartsWith("--", StringComparison.Ordinal);
+        if (args is not [var file, ..] || !IsPath(file)) return Usage();
+        var seen = new HashSet<string>();
+        for (var i = 1; i < args.Length; i++)
+        {
+            var key = args[i];
+            if (!seen.Add(key)) return Usage();
+            if (key == "--all") all = true;
+            else if (key == "--days" && ++i < args.Length && int.TryParse(args[i], NumberStyles.None,
+                CultureInfo.InvariantCulture, out days) && days is >= 1 and <= 30) continue;
+            else if (key == "--availability" && ++i < args.Length && IsPath(args[i])) availabilityPath = args[i];
+            else return Usage();
+        }
 
         static int Usage()
         {
-            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all].");
+            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>].");
             return 2;
         }
 
         var catalog = services.GetRequiredService<Catalog>();
         FamilyQuery[] queries;
-        try { queries = FamilyQuery.Read(File.ReadLines(file), catalog); }
+        FamilyAvailability? availability = null;
+        try
+        {
+            queries = FamilyQuery.Read(File.ReadLines(file), catalog);
+            if (availabilityPath != null)
+            {
+                using var json = File.OpenRead(availabilityPath);
+                availability = FamilyAvailability.Read(json, queries);
+            }
+        }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            Console.Error.WriteLine(error is ArgumentException ? error.Message : "Cannot read the family file.");
+            Console.Error.WriteLine(error is ArgumentException ? error.Message : "Cannot read the family or availability file.");
             return 2;
         }
 
@@ -42,10 +59,19 @@ internal static class FamilyReport
         }
         var listings = await services.GetRequiredService<IListings>().Read(default);
         var now = DateTimeOffset.UtcNow;
-        var results = FamilySearch.Find(queries, listings, services.GetRequiredService<ITravel>(), now, catalog, days);
+        FamilyResult[] results;
+        try { results = FamilySearch.Find(queries, listings, services.GetRequiredService<ITravel>(), now, catalog, days, availability); }
+        catch (ArgumentException error)
+        {
+            Console.Error.WriteLine(error.Message);
+            return 2;
+        }
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            asOf = now, days, all, listings = listings.Length, families = results.Select(row =>
+            asOf = now, days, all, listings = listings.Length,
+            availability = availability == null ? null : new { availability.Coverage, availability.Attribution,
+                availability.TravelBufferPercent, availability.ArriveEarlyMinutes },
+            families = results.Select(row =>
             {
                 var zone = TimeZoneInfo.FindSystemTimeZoneById(row.Zone);
                 var options = all ? row.Options : row.Options.DistinctBy(o => o.Event.Title, StringComparer.OrdinalIgnoreCase).Take(3);
@@ -59,7 +85,7 @@ internal static class FamilyReport
                         o.Event.Url, o.Event.OrganizerUrl, o.Event.Price, o.Event.MinAge, o.Event.MaxAge,
                         o.Event.Audience, o.Event.ChildRequired, o.Event.Category, o.Event.Provider,
                         o.Minutes, o.Interests, o.Confidence, o.Event.VerifiedAt, o.Event.Facility, o.Supervision,
-                        o.Event.StartConflict, o.Event.TicketQuote, o.Event.DonationRequested
+                        o.Event.StartConflict, o.Event.TicketQuote, o.Event.DonationRequested, o.Trip
                     })
                 };
             })

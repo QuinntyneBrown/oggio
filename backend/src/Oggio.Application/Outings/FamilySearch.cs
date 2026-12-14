@@ -4,7 +4,10 @@ using Oggio.Domain;
 namespace Oggio.Application.Outings;
 
 public record SupervisionEstimate(int CaregiversToPlanFor, Uri Evidence);
-public record FamilyOption(Listing Event, int Minutes, string[] Interests, string Confidence, SupervisionEstimate? Supervision);
+public record FamilyOption(Listing Event, int Minutes, string[] Interests, string Confidence, SupervisionEstimate? Supervision)
+{
+    public FamilyTrip? Trip { get; init; }
+}
 public record FamilyResult(string Id, string Zone, DateOnly From, DateOnly Through, FamilyOption[] Options);
 
 public static class FamilySearch
@@ -12,7 +15,7 @@ public static class FamilySearch
     // Reuse one timestamp and one public calendar. A household only exists
     // during evaluation. Even a family with no qualifying activity gets a row.
     public static FamilyResult[] Find(IEnumerable<FamilyQuery> queries, Listing[] listings, ITravel travel,
-        DateTimeOffset now, Catalog catalog, int days = 14)
+        DateTimeOffset now, Catalog catalog, int days = 14, FamilyAvailability? availability = null)
     {
         if (days is < 1 or > 30) throw new ArgumentOutOfRangeException(nameof(days));
         var events = SearchTopics.Include(listings, catalog);
@@ -31,6 +34,7 @@ public static class FamilySearch
             var household = new Household(answers, query.Origin);
             var zone = TimeZoneInfo.FindSystemTimeZoneById(query.Origin.Zone);
             var from = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
+            var planner = availability?.Planner(query, zone, from, from.AddDays(days - 1), now);
 
             bool Fits(Listing item)
             {
@@ -79,7 +83,8 @@ public static class FamilySearch
                 .ThenBy(match => match.Event.Url, StringComparer.Ordinal)
                 .Select(x => new FamilyOption(x.Event, x.Minutes, query.Interests.Intersect(x.Event.Interests).ToArray(),
                     x.Confidence, x.Event.Supervision is { } rules && rules.PlanFor(query.Ages) is > 0 and var count
-                        ? new(count, rules.Evidence) : null)).ToArray();
+                        ? new(count, rules.Evidence) : null) { Trip = planner?.Invoke(x) })
+                .Where(option => planner == null || option.Trip != null).ToArray();
             return new(query.Id, query.Origin.Zone, from, from.AddDays(days - 1), ranked);
         }
     }

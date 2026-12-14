@@ -29,6 +29,31 @@ Use one row per family, UTF-8 text, tabs between columns and no embedded tabs or
 | admission | `free` requires a confirmed zero fee. `prefer-free` gives free events priority within the same interest. `any` allows unknown prices. |
 | interests | Ordered comma-separated topics in the [catalog](../../backend/src/Oggio.Infrastructure/catalog.json) under Interests or SearchKeywords. |
 
+## Optional departure and return limits
+
+The TSV describes acceptable event starts. To check the trip as well, save a private file such as `.oggio/times.json` and use `./ingest --families tools/families/households.tsv --availability .oggio/times.json`.
+
+```json
+{
+  "travelBufferPercent": 25,
+  "arriveEarlyMinutes": 10,
+  "rules": [
+    {
+      "minAge": 6,
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "readyAt": "15:15"
+    },
+    { "maxAge": 4, "homeBy": "20:45" }
+  ]
+}
+```
+
+In this example a group with a three-year-old and a nine-year-old must meet both limits on a Friday. On Saturday only the return limit applies. The unbuffered estimate remains in `minutes`. The optional `trip` reports the one-way estimate after padding and rounding up, when to leave and the estimated return time. Each padded leg must still fit the TSV travel limit. The arrival allowance applies once, before the event. A missing end leaves the return unknown and excludes that session wherever a return deadline applies.
+
+Limits use the household's zone on the event date, with inclusive 24-hour `HH:mm` times. The optional `minAge` and `maxAge` select any child in the range. Restrict a rule to specific IDs using a `families` array or leave it out to consider every row. Each rule can exclude an array named `except` of inclusive date ranges with `from` and `through` in YYYY-MM-DD format. The optional top-level `coverage` range uses the same format and must include every search day.
+
+The travel buffer accepts 0–100 percent and early arrival accepts 0–240 minutes. Either can be used with an empty `rules` array. Times and IDs stay local. The search checks only listed constraints. Confirm routes, school calendars, traffic and session lengths before setting out.
+
 ## Results
 
 The default horizon covers today through local day 13. Use `--days` to choose 1–30 calendar days. The current day requires a scheduled confirmation. Travel time, every child's age and the start window must fit. Only matching interests qualify. The first matching interest matters most. Within that interest, undisputed start times come first, followed by any preference for free admission, then rink conditions where known. When venue schedules disagree on a game, `startConflict` gives the other page and time. Check with the venue before travelling.
