@@ -15,7 +15,6 @@ it('credits public data for the displayed pick and switches credit with the sour
     verifiedToday: true,
     reason: 'Mia loves swimming.',
     confidence: 'Verified',
-    sample: false,
     url: 'https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-and-recreation-facilities/location/?id=12',
   };
   fixture.componentRef.setInput('pick', pick);

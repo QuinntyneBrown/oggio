@@ -11,5 +11,4 @@ export interface Pick {
   reason: string;
   afterPlan?: string | null;
   verifiedToday: boolean;
-  sample: boolean;
 }

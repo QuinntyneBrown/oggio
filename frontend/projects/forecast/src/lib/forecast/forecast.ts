@@ -22,7 +22,7 @@ function preview(day: Day, index: number): DayPreview {
     name: ['Today', 'Tomorrow'][index] ?? formatDate(day.date, 'EEEE', 'en'),
     date: formatDate(day.date, 'EEE d', 'en'),
     pick: pick && [pick.title, pick.venue].filter(Boolean).join(', '),
-    note: !pick ? 'Nothing fits yet' : pick.sample ? 'Sample' : undefined,
+    note: pick ? undefined : 'Nothing fits yet',
     confidence: confidenceLevel(day.confidence),
     tag: pick?.afterPlan ? 'After ' + pick.afterPlan : undefined,
   };

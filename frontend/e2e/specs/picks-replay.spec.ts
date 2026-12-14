@@ -13,7 +13,7 @@ for (const layout of ['phone', 'desktop']) {
     const second = page.getByRole('region', { name: 'Also good today' });
     const lead = page.getByRole('article', { name: 'Animal tales storytime' });
     const heading = page.locator('main h1');
-    for (const state of ['default', 'one', 'edge', 'sample', 'loading', 'error'] as const) {
+    for (const state of ['default', 'one', 'edge', 'loading', 'error'] as const) {
       await test.step(state, async () => {
         await openToday(page, state);
         await page.evaluate(async () => {
@@ -74,11 +74,6 @@ for (const layout of ['phone', 'desktop']) {
                 t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight),
             ),
           ).toBeTruthy();
-        }
-        if (state === 'sample') {
-          await expect(page.getByText('Family splash')).toBeVisible();
-          await expect(page.getByText('Sample only')).toBeVisible();
-          await expect(page.getByText(/Verified today|See the listing/)).toHaveCount(0);
         }
         if (state === 'loading') {
           const region = page.getByRole('region', { name: 'Finding today’s picks' });

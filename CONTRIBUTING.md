@@ -18,7 +18,7 @@ keyboard fix or a new test for a family’s schedule. Please follow the
 
 Fork the repository, clone your fork and create a branch from `main`.
 Use the [local setup instructions](README.md#local-use) to run the API and
-Angular app with sample data. The commands below run from the repository root
+Angular app with public calendar data. The commands below run from the repository root
 in Bash. The SDK resolver also checks the ignored `.dotnet/` directory.
 
 | If you are changing… | Start here |

@@ -15,9 +15,8 @@ From `frontend`, run `npm run e2e -- picks-replay --debug`. In Playwright Inspec
 | 1 · L2-032, L2-033 | Open default for Maya. Read the heading and lead card. | “Two good things today, Maya.” Animal tales storytime at Rockcliffe Park branch, Ottawa Public Library shows an illustration, 11:00 AM – 11:45 AM, 6 min drive and Free. The reason mentions Ada, animals and Ballet. Look for “Verified today” and “See the listing”. |
 | 2 · L2-034 | Scroll to “Also good today”. | A compact Dinosaur dig and Lego build card has a thumbnail, 2:00 PM – 3:30 PM · 14 min drive · Free, Leo’s dinosaur reason, verification and its own listing link. It sits below the lead on phone and to its right on desktop. |
 | 3 · L2-032, L2-033 | Open one, then edge. | “One good thing today, Maya.” Only the lead remains. The long title wraps within the viewport. The edge card says “10:30 AM · end unlisted” and “Check price”. |
-| 4 · L2-033 | Open sample. | Family splash says “Sample only” and offers no listing link or verified badge. |
-| 5 · L2-037 | Open loading. Inspect the busy region in the accessibility tree. | Placeholder blocks appear under “Finding today’s picks” with “Checking this morning’s listings…”. |
-| 6 · L2-037 | Open error. Step over the response handlers and the **Try again** click. | “We couldn’t check today’s plans.” clears and Splash morning appears without a document navigation, even when the desktop forecast fails. The phone skips the forecast. |
+| 4 · L2-037 | Open loading. Inspect the busy region in the accessibility tree. | Placeholder blocks appear under “Finding today’s picks” with “Checking this morning’s listings…”. |
+| 5 · L2-037 | Open error. Step over the response handlers and the **Try again** click. | “We couldn’t check today’s plans.” clears and Splash morning appears without a document navigation, even when the desktop forecast fails. The phone skips the forecast. |
 
 ## Check which listings qualify
 
@@ -33,7 +32,7 @@ dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~Ra
 
 ## Record a pass
 
-Log the run number, revision, browser, viewport, theme and results for all six steps and the companion checks. Count a pass only when all succeed. For a failure, save the state, expected and observed results, screenshot or test output, and reproduction steps. Link the fix PR and record a fresh pass after the fix.
+Log the run number, revision, browser, viewport, theme and results for all five steps and the companion checks. Count a pass only when all succeed. For a failure, save the state, expected and observed results, screenshot or test output, and reproduction steps. Link the fix PR and record a fresh pass after the fix.
 
 ## Results from 13 December 2026
 

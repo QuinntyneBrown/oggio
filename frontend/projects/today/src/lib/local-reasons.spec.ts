@@ -13,7 +13,6 @@ const pick: Pick = {
   when: '11:00 AM – 11:45 AM',
   reason: 'Ada loves animals, a 6-minute drive away.',
   verifiedToday: true,
-  sample: false,
   confidence: 'Verified',
   url: 'https://example.org/tales',
 };

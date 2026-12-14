@@ -11,7 +11,7 @@ To run without the launcher, use two terminals at the repository root.
 Start the API in the first terminal.
 
 ```sh
-dotnet run --project backend/src/Oggio.Api -- --Samples=true
+dotnet run --project backend/src/Oggio.Api
 ```
 
 Start Angular in the second terminal and open [localhost:4200](http://localhost:4200).
@@ -33,7 +33,7 @@ by the launcher and check `.oggio/api.log`, `.oggio/frontend.log` and
 | The .NET SDK cannot be found | Run `dotnet --version` from the repository root. Install the SDK specified by [global.json](global.json) on your PATH or under `.dotnet/`. |
 | The page reports that Oggio is unavailable | Start the API and check that [health](http://localhost:5080/health) returns `Healthy`. In Development, the [OpenAPI document](http://localhost:5080/openapi/v1.json) lists the routes. |
 | The app opens a new household | Use [localhost:4200](http://localhost:4200) in the original browser profile. The [development proxy](frontend/proxy.json) keeps requests on that origin. Switching hosts or clearing cookies breaks access. |
-| Discovery ran but the app shows samples | Restart the API with `dotnet run --project backend/src/Oggio.Api`. The development sample switch replaces the database listings. |
+| No outings after manual setup | Run `dotnet run --project backend/src/Oggio.Discovery` from the repository root. Check the reported feed counts and the supported locations. |
 
 In Development the API applies migrations at startup. By default the API
 and discovery job share `oggio.db` in the operating system’s local application
@@ -66,6 +66,6 @@ change how far you can travel. See the [editing walkthrough](docs/test-plans/cha
 
 Include the affected screen, steps, expected result, actual result and
 browser or operating system. For a missing pick, include the local date,
-time zone, travel limit and whether you used sample or public listings.
+time zone, travel limit and the public listing URL if available.
 A fictional example is enough. Remove real household details, cookies and
 secrets from screenshots, logs and error messages before sharing them.

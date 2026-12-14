@@ -54,7 +54,7 @@ export class Today {
   private readonly preview = inject(OutingsClient).forecast(() => {
     if (!this.day.hasValue()) return undefined;
     const lead = this.day.value().picks[0];
-    return !lead || (!lead.sample && this.wide?.()) ? 7 : undefined;
+    return !lead || this.wide?.() ? 7 : undefined;
   });
   private readonly week = computed(() => {
     if (!this.preview.hasValue() || !this.day.hasValue()) return [];

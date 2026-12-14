@@ -5,7 +5,6 @@ export const messages = ['success', 'info', 'warning'] as const;
 export const states = [
   'default',
   'one',
-  'sample',
   'edge',
   'loading',
   'error',
@@ -25,7 +24,6 @@ const lead: Pick = {
   price: 'Free',
   reason: 'Ada loves animals, a 6-minute drive away. It starts after Ada’s Ballet.',
   verifiedToday: true,
-  sample: false,
   confidence: 'Verified',
   url: 'https://booking.biblioottawalibrary.ca/en/rss-events',
 };
@@ -36,18 +34,6 @@ const other: Pick = {
   when: '2:00 PM – 3:30 PM',
   minutes: 14,
   reason: 'Leo loves dinosaurs, a 14-minute drive away.',
-};
-const sample: Pick = {
-  ...lead,
-  title: 'Family splash',
-  venue: 'Community pool',
-  minutes: 4,
-  when: '10:00 AM – 11:00 AM',
-  reason: 'Leo loves swimming, a 4-minute drive away.',
-  verifiedToday: false,
-  sample: true,
-  confidence: 'Sample',
-  url: '',
 };
 const edge: Pick = {
   ...lead,
@@ -72,13 +58,9 @@ const household = {
 };
 
 export async function openToday(page: Page, state: TodayState) {
-  const single = { one: lead, edge, sample };
+  const single = { one: lead, edge };
   const picks =
-    state === 'empty'
-      ? []
-      : state === 'one' || state === 'edge' || state === 'sample'
-        ? [single[state]]
-        : [lead, other];
+    state === 'empty' ? [] : state === 'one' || state === 'edge' ? [single[state]] : [lead, other];
   const today: Day = {
     date: '2026-06-13',
     confidence: picks[0]?.confidence ?? 'No picks',
@@ -184,7 +166,7 @@ export async function openToday(page: Page, state: TodayState) {
   if (state === 'empty') return expect(page.getByText('Tomorrow looks good')).toBeVisible();
   const rephrase = page.getByRole('button', { name: 'Rephrase on this device' });
   await expect(rephrase).toBeVisible();
-  if (state !== 'sample' && (page.viewportSize()?.width ?? 0) >= 768) {
+  if ((page.viewportSize()?.width ?? 0) >= 768) {
     await expect(page.getByText('Whole week →')).toBeVisible();
   }
   if (state === 'rephrasing' || state === 'rephrased' || state === 'warning') {
