@@ -3,6 +3,10 @@ WORKDIR /client
 COPY frontend/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ .
+COPY LICENSE THIRD_PARTY_NOTICES.md /
+COPY tools/browser-notices.mjs /tools/browser-notices.mjs
+COPY docs/licenses/lucide.txt /docs/licenses/lucide.txt
+COPY docs/videos/assets/dm-sans-LICENSE.txt docs/videos/assets/fredoka-LICENSE.txt /docs/videos/assets/
 COPY docs/design-system/tokens/tokens.css /docs/design-system/tokens/tokens.css
 ENV NG_CLI_ANALYTICS=false
 RUN npm run build

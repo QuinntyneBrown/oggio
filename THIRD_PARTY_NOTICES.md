@@ -57,7 +57,8 @@ details.
 
 - The [frontend lockfile](frontend/package-lock.json) records the web
   dependencies. The Angular build writes bundled notices to
-  `frontend/dist/oggio/3rdpartylicenses.txt`.
+  `frontend/dist/oggio/3rdpartylicenses.txt`. The production npm builds
+  include `notices.txt` in each published browser directory.
 - [Central package versions](backend/Directory.Packages.props) and the
   `packages.lock.json` files in each backend project identify the NuGet
   dependencies. Each package provides its own license information.

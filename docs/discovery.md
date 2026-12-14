@@ -170,7 +170,9 @@ python3 -m http.server 4180 --bind 127.0.0.1 --directory frontend/dist/calendars
 Open [the preview](http://127.0.0.1:4180/). Serving the files over localhost
 or HTTPS allows scripts, workers and optional on-device features to work.
 For hosting, serve only the contents of `frontend/dist/calendars/browser/`.
-Use correct JS, font, CSS and JSON MIME types. Enable gzip or Brotli where
+Keep `notices.txt` alongside the site. It includes data credits and the
+licences for bundled libraries, fonts and icons. Use correct JS, font, CSS
+and JSON MIME types. Enable gzip or Brotli where
 available. Revalidate HTML and cache fingerprinted scripts, workers, styles
 and fonts for up to a year. Keep the CSP in [calendars.html](../frontend/projects/oggio/src/calendars.html).
 If the host supports headers, add `frame-ancestors 'none'` for pages and
