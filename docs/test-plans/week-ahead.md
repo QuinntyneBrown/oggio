@@ -2,6 +2,8 @@
 
 Open **Ahead** after setup. The [walkthrough](../videos/06-week-ahead/README.md) follows a Saturday through Friday in Ottawa. The weekly list shows one recommendation per day. Use **Next 30 days** to inspect additional picks.
 
+Compare the [desktop week in dark mode](../assets/week-ahead-dark.png) with the phone list. Today spans the first row on larger screens. The other six days fill two or three columns, in date order. A day with other available outings still has a link to browse them.
+
 ## Run the checks
 
 From the repository root, run the HTTP and ranking tests.
