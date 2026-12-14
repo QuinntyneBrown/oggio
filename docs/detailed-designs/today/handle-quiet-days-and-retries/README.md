@@ -6,9 +6,13 @@ An empty day means the service checked local listings and found no qualifying pi
 
 ## Description
 
-The design extends `OutingDay` and Angular `Day` with `checkedCount`. `Schedule.Build` counts distinct listings on the target local date within the travel limit before suitability exclusions. Zero remains a valid result.
+`Schedule.Build` counts distinct listings starting on the household’s local date within its one-way travel limit, before applying age, verification, plan and other suitability checks. [Duplicate listings](../../discovery/validate-and-consolidate-listings/README.md) count once. `OutingDay` returns `checkedCount`, `travelLimit` and `travelMode` together so Today can describe the actual check, including a retained driving limit above the current slider maximum.
 
-`Today` reserves card-shaped space during loading and calls `day.reload()` on retry. On an empty result it reuses the seven-day forecast for tomorrow. A missing preview leaves the real count intact.
+`Today` shows placeholders during the initial request and while `day.reload()` retries a failure. A successful check can return zero. An empty result with a missing or invalid count offers a retry.
+
+On a quiet day, Today requests the seven-day forecast at any screen width. If the forecast starts on the same household date, the first pick for the next calendar date supplies the title and reason of one link to Ahead. If tomorrow has no pick or the forecast fails, Today keeps the message and omits the link.
+
+The [Nothing today walkthrough](../../../test-plans/nothing-today.md) covers all three acceptance criteria.
 
 | Mock | States |
 |---|---|

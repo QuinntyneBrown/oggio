@@ -6,7 +6,7 @@ Several calendars can publish the same event. Oggio keeps a single occurrence an
 
 ## Description
 
-`Facts.Make` resolves relative URLs, validates coordinates and rejects missing facts, unsafe links or an invalid duration. The title collapses whitespace. The target key also collapses internal venue whitespace before comparison.
+`Facts.Make` resolves relative URLs, validates coordinates and rejects missing facts, unsafe links or an invalid duration. `Verification.Key` ignores case and collapses whitespace in both title and venue so duplicate sessions count once.
 
 `FeedStore.Read` calls `Verification.Merge` over decoded snapshots. The grouping key combines normalized title, start and venue. The most recently verified item supplies display facts. Only distinct hosts with its end time contribute to confidence.
 
