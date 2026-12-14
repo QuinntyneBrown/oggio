@@ -32,6 +32,7 @@ const checked = [
   'partner-name',
   'partner-age',
   'partner-interests',
+  'child1-name',
   'child1-age',
   'child1-more',
   'location',
