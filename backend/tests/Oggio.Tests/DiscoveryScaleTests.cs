@@ -2,6 +2,9 @@
 // test host for the 200-request latency gate, independent of outside publishers.
 using System.Diagnostics;
 using System.Net.Http.Json;
+using System.IO.Compression;
+using System.Text.Json;
+using Oggio.Application.Outings;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -73,8 +76,22 @@ public class DiscoveryScaleTests(ITestOutputHelper output)
         var today = await client.GetFromJsonAsync<OutingDay>("/api/today");
         Assert.Equal(850, today!.OptionCount);
 
+        client.DefaultRequestHeaders.AcceptEncoding.ParseAdd("gzip");
+        using (var response = await client.GetAsync("/api/discovery?days=30"))
+        {
+            response.EnsureSuccessStatusCode();
+            Assert.Contains("gzip", response.Content.Headers.ContentEncoding);
+            Assert.True(response.Headers.CacheControl?.NoStore);
+            await using var body = new GZipStream(await response.Content.ReadAsStreamAsync(), CompressionMode.Decompress);
+            var results = await JsonSerializer.DeserializeAsync<DiscoveryWindow>(body, JsonSerializerOptions.Web);
+            Assert.Equal(25_000, results!.Events.Length);
+            Assert.Equal(month.Sum(day => day.OptionCount), results.Events.Length);
+        }
         if (Environment.GetEnvironmentVariable("OGGIO_PERF") != "1") return;
-        foreach (var (path, target) in new[] { ("/api/today", 300), ("/api/forecast?days=30", 800) })
+        // The published SLA covers Today and Forecast. Also measure the
+        // compressed search window without introducing a new SLA.
+        foreach (var (path, target) in new (string, int?)[]
+            { ("/api/today", 300), ("/api/forecast?days=30", 800), ("/api/discovery?days=30", null) })
         {
             var elapsed = new double[200];
             for (var i = 0; i < elapsed.Length; i++)
@@ -87,7 +104,7 @@ public class DiscoveryScaleTests(ITestOutputHelper output)
             Array.Sort(elapsed);
             var p95 = elapsed[189];
             output.WriteLine($"{path}, {elapsed.Length} requests, p95 {p95:F1} ms, max {elapsed[^1]:F1} ms");
-            Assert.True(p95 <= target, $"{path} p95 {p95:F1} ms exceeds {target} ms.");
+            if (target != null) Assert.True(p95 <= target, $"{path} p95 {p95:F1} ms exceeds {target} ms.");
         }
     }
 }

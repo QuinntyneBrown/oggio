@@ -4,12 +4,13 @@ namespace Oggio.Application.Outings;
 
 public static class Schedule
 {
-    public static OutingDay[] Build(Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog = null, bool awaitingCalendars = false)
+    public static OutingDay[] Build(Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog = null,
+        bool awaitingCalendars = false, bool merged = false)
     {
         var recent = new Queue<string>();
         var mode = family.Answer("cars") == "None" ? "walk" : "drive";
         var limit = family.TravelLimit();
-        return Options(family, events, travel, now, days, catalog).Select((day, index) =>
+        return Options(family, events, travel, now, days, catalog, merged).Select((day, index) =>
         {
             var picks = Ranking.Recommend(family, day.Eligible, recent);
             // Across a rolling week, lead with a qualifying activity not already featured.
@@ -41,7 +42,7 @@ public static class Schedule
     }
 
     public static IEnumerable<(DateOnly Date, int CheckedCount, RankedOuting[] Eligible)> Options(
-        Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog)
+        Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog, bool merged = false)
     {
         var home = family.ReadyHome();
         var zone = TimeZoneInfo.FindSystemTimeZoneById(home.Zone);
@@ -52,17 +53,26 @@ public static class Schedule
         var faith = catalog?.Faiths.GetValueOrDefault(family.Answer("faith") ?? "");
         var buffers = family.Plans.ToDictionary(plan => plan.Id, plan => travel.PlanBuffer(home, plan.Where, walk));
         // Count nearby listings before applying age, plan and verification exclusions.
-        var end = today.AddDays(days);
-        var nearby = events.Where(x => { var date = LocalDay(x.Start); return date >= today && date < end; })
-            .DistinctBy(Verification.Key)
-            .Select(x => new Candidate(x, travel.Minutes(home, x, walk)))
-            .Where(x => x.Minutes <= limit)
-            .ToLookup(x => LocalDay(x.Event.Start));
+        // Rule out distant dates cheaply before converting to local time. The
+        // actual date still uses the household zone, including daylight changes.
+        var earliest = today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc).AddHours(-14);
+        var latest = today.AddDays(days).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc).AddHours(14);
+        var seen = merged ? null : new HashSet<(string, DateTimeOffset, string)>();
+        var nearby = new List<Candidate>?[days];
+        foreach (var item in events)
+        {
+            if (item.Start.UtcDateTime < earliest || item.Start.UtcDateTime >= latest) continue;
+            var index = LocalDay(item.Start).DayNumber - today.DayNumber;
+            if (index < 0 || index >= days || seen != null && !seen.Add(Verification.Key(item))) continue;
+            var minutes = travel.Minutes(home, item, walk);
+            if (minutes <= limit) (nearby[index] ??= []).Add(new(item, minutes));
+        }
         for (var i = 0; i < days; i++)
         {
             var date = today.AddDays(i);
-            var candidates = nearby[date];
-            yield return (date, candidates.Count(), Ranking.Eligible(family, date, now, candidates, buffers, faith));
+            var candidates = nearby[i];
+            yield return (date, candidates?.Count ?? 0, candidates == null
+                ? [] : Ranking.Eligible(family, date, now, candidates, buffers, faith));
         }
     }
 }

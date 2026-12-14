@@ -50,6 +50,7 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         else db.Add(new FeedRow { Id = id, Data = data, CheckedAt = snapshot.CheckedAt });
         await db.SaveChangesAsync(token);
     }
+    public bool IsMerged => true; // PublicCalendarIndex uses Verification.Merge once per revision.
     public bool AwaitingCalendars => index.AwaitingCalendars;
     public Task<Listing[]> Read(CancellationToken token) => index.Read(
         cancellation => db.Feeds.AsNoTracking().Select(row => new { row.Id, row.CheckedAt })

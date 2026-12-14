@@ -9,6 +9,7 @@ public sealed class GetTodayHandler(IHouseholds homes, IListings listings, ITrav
     {
         var family = await homes.Require(request.Id, token);
         var events = await listings.Read(token);
-        return Schedule.Build(family, events, travel, clock.GetUtcNow(), 1, catalog, listings.AwaitingCalendars)[0];
+        return Schedule.Build(family, events, travel, clock.GetUtcNow(), 1, catalog,
+            awaitingCalendars: listings.AwaitingCalendars, merged: listings.IsMerged)[0];
     }
 }

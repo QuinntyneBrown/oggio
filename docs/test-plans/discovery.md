@@ -99,7 +99,8 @@ rebuild with no fresh city data cannot publish replacement facts.
 For the warm in-process HTTP test, use a quiet machine. It creates an
 in-memory SQLite database with 50 test feeds and 500 listings in each.
 The environment flag enables 200 requests per path and the L2-097 latency
-limits. No publisher is involved.
+limits for Today and Forecast. It also reports the time to serve a compressed
+30-day discovery response with 25,000 matching events. No publisher is involved.
 
 ```sh
 OGGIO_PERF=1 dotnet test backend/tests/Oggio.Tests -c Release \

@@ -26,6 +26,27 @@ public class DiscoverySearchTests
         ["faith"] = ["PrivateFaith"], ["travel"] = ["30"]
     }, new(43.65, -79.38, "America/Toronto"));
 
+    [Theory]
+    [InlineData("2026-03-08T05:00:00Z", 23)]
+    [InlineData("2026-11-01T04:00:00Z", 25)]
+    public void SharedAndRawCalendarsAgreeOverClockChanges(string midnight, int hours)
+    {
+        var now = DateTimeOffset.Parse(midnight);
+        var next = now.AddHours(hours);
+        var starts = new[] { now.AddMinutes(-1), now.AddHours(1), next.AddMinutes(-1), next, next.AddDays(1) };
+        var raw = starts.SelectMany(at =>
+        {
+            var session = Event with { Start = at, End = at.AddHours(1), VerifiedAt = now };
+            return new[] { session, session with { Venue = "  CLUBHOUSE " } };
+        }).ToArray();
+        var merged = Verification.Merge([new("https://example.org/meetings", now, null, null, raw)], now);
+        var source = Schedule.Build(Family, raw, new FakeListings(), now, 2);
+        var shared = Schedule.Build(Family, merged, new FakeListings(), now, 2, merged: true);
+        Assert.Equal([2, 1], shared.Select(day => day.CheckedCount));
+        Assert.Equal([2, 1], shared.Select(day => day.OptionCount));
+        Assert.Equal(JsonSerializer.Serialize(source), JsonSerializer.Serialize(shared));
+    }
+
     [Fact]
     public async Task RequiresAHouseholdAndLimitsTheHorizon()
     {

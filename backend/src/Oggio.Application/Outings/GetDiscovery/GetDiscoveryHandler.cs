@@ -14,7 +14,7 @@ public sealed class GetDiscoveryHandler(IHouseholds homes, IListings listings, I
         DateTimeOffset Local(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone);
         var events = await listings.Read(token);
         var now = clock.GetUtcNow();
-        var days = Schedule.Options(family, events, travel, now, request.Days, catalog);
+        var days = Schedule.Options(family, events, travel, now, request.Days, catalog, listings.IsMerged);
         var results = new List<DiscoveryEvent>();
         var screened = 0;
         foreach (var day in days)
