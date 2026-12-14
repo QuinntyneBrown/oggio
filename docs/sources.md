@@ -222,6 +222,13 @@ on the linked event page. This data stays on the device.
 ## Refresh rules
 
 The job checks robots once per host per pass and applies its rules to each URL.
+Each refresh prints aggregate `Calendar traffic` counters. `Requests`
+includes policy fetches and attempts without a response. `Policies` counts
+robots requests. `Conditional` and `NotModified` count requests with
+validators and HTTP 304 responses. `BodyBytes` uses available buffered
+body lengths, excluding 304s. `UnknownSize` counts other responses with
+no length. Use these figures to compare refreshes. They exclude headers
+and cannot measure compressed network traffic or a bill.
 It waits at least 10 seconds or the requested crawl delay between requests,
 refuses redirects and noindex responses, and stops contacting a host on 429
 or 503 for the rest of that pass. At most four hosts run concurrently. Each

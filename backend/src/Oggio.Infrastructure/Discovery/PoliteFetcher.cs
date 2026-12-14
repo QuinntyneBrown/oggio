@@ -8,6 +8,31 @@ namespace Oggio.Infrastructure.Discovery;
 
 public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, CancellationToken, Task> pause) : IFetcher
 {
+    private int requests, policies, conditional, notModified, responses, unknownSize;
+    private long bodyBytes;
+
+    // Per-pass totals only. Content length here is for the buffered body,
+    // excluding headers, transport framing and any network-level compression.
+    public record Traffic(int Hosts, int Requests, int Policies, int Conditional, int NotModified,
+        int Responses, long BodyBytes, int UnknownSize);
+
+    public Traffic Totals => new(hosts.Count, requests, policies, conditional, notModified,
+        responses, Interlocked.Read(ref bodyBytes), unknownSize);
+
+    private async Task<HttpResponseMessage> Send(HttpRequestMessage request, bool policy, CancellationToken token)
+    {
+        Interlocked.Increment(ref requests);
+        if (policy) Interlocked.Increment(ref policies);
+        if (request.Headers.IfNoneMatch.Count > 0 || request.Headers.IfModifiedSince != null)
+            Interlocked.Increment(ref conditional);
+        var response = await client.SendAsync(request, token);
+        Interlocked.Increment(ref responses);
+        if (response.StatusCode == HttpStatusCode.NotModified) Interlocked.Increment(ref notModified);
+        else if (response.Content.Headers.ContentLength is { } length) Interlocked.Add(ref bodyBytes, length);
+        else Interlocked.Increment(ref unknownSize);
+        return response;
+    }
+
     private sealed class HostAccess
     {
         public SemaphoreSlim Gate { get; } = new(1);
@@ -41,7 +66,7 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
             {
                 host.Unavailable = true;
                 using var robots = Request(new Uri(uri, "/robots.txt"));
-                using var policy = await client.SendAsync(robots, token);
+                using var policy = await Send(robots, true, token);
                 if (!policy.IsSuccessStatusCode && policy.StatusCode != HttpStatusCode.NotFound) return null;
                 host.Policy = policy.IsSuccessStatusCode ? await policy.Content.ReadAsStringAsync(token) : "";
                 host.Unavailable = false;
@@ -58,7 +83,7 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
             if (source.Format == "artsdata") request.Headers.Accept.ParseAdd("application/sparql-results+json");
             if (previous?.Tag is { } tag) request.Headers.IfNoneMatch.ParseAdd(tag);
             request.Headers.IfModifiedSince = previous?.Modified;
-            using var response = await client.SendAsync(request, token);
+            using var response = await Send(request, false, token);
             if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
                 host.Unavailable = true;
             if (response.Headers.TryGetValues("X-Robots-Tag", out var directives) &&

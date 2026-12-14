@@ -13,8 +13,11 @@ public class FetchingTests
         var fetch = new PoliteFetcher(client, (_, _) => Task.CompletedTask);
         await fetch.Read(source with { Approved = false }, null, default);
         Assert.Empty(stub.Calls);
+        Assert.Equal(0, fetch.Totals.Requests);
         Assert.Null(await fetch.Read(source, null, default));
         Assert.Single(stub.Calls);
+        Assert.Equal(1, fetch.Totals.Policies);
+        Assert.Equal(1, fetch.Totals.Requests);
     }
     [Fact]
     public async Task IdentifiesWaitsAndRevalidates()
@@ -29,5 +32,38 @@ public class FetchingTests
         Assert.True(delay >= TimeSpan.FromSeconds(15));
         Assert.Contains("Oggio", stub.Calls.Last().Headers.UserAgent.ToString());
         Assert.Equal("\"abc\"", stub.Calls.Last().Headers.IfNoneMatch.Single().Tag);
+        Assert.Equal(1, fetch.Totals.Conditional);
+        Assert.Equal(1, fetch.Totals.NotModified);
+    }
+
+    [Fact]
+    public async Task CountsOnePolicyPerHostAndOnlyDownloadedResponseBodies()
+    {
+        using var stub = new Responses();
+        using var client = new HttpClient(stub);
+        var fetch = new PoliteFetcher(client, (_, _) => Task.CompletedTask);
+        var first = await fetch.Read(source, null, default);
+        await fetch.Read(source with { Url = new(source.Url, "next") },
+            new("url", default, null, DateTimeOffset.UnixEpoch, []), default);
+        await fetch.Read(source with { Url = new("https://other.example/data") }, null, default);
+        Assert.Equal("café", first!.Body);
+        Assert.Equal(new PoliteFetcher.Traffic(2, 5, 2, 1, 1, 5, 10, 0), fetch.Totals);
+    }
+
+    private sealed class Responses : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            if (request.Headers.IfModifiedSince != null)
+            {
+                var response = new HttpResponseMessage(System.Net.HttpStatusCode.NotModified);
+                response.Content.Headers.ContentLength = 500;
+                return Task.FromResult(response);
+            }
+            return Task.FromResult(new HttpResponseMessage
+            {
+                Content = new StringContent(request.RequestUri!.AbsolutePath == "/robots.txt" ? "" : "café")
+            });
+        }
     }
 }

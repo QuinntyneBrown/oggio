@@ -227,6 +227,8 @@ static async Task RefreshCalendars(IServiceProvider services, Source[] sources, 
             }
         }
     }, token);
+    if (services.GetRequiredService<IFetcher>() is PoliteFetcher publisher)
+        Console.WriteLine("Calendar traffic {0}", System.Text.Json.JsonSerializer.Serialize(publisher.Totals));
     if (!completed)
     {
         Console.Error.WriteLine("Calendar refresh exceeded its {0}s budget. Unfinished feeds keep their previous data.",
