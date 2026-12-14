@@ -47,7 +47,8 @@ public sealed record Registry(Source[] Sources)
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
-            "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" &&
+            "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" &&
+        ValidWeek(source) &&
         ValidDetails(source) && ValidProgrammes(source) && ValidFacilities(source) && ValidSeries(source) && ValidPool(source) &&
         (source.Format != "local-kakiout" || Public(source.Url) && source.Url.AbsolutePath == "/api/v1/events" &&
             source.Url.Query is { Length: > 6 and <= 72 } query && query.StartsWith("?city=", StringComparison.Ordinal) &&
@@ -62,12 +63,26 @@ public sealed record Registry(Source[] Sources)
         TimeZoneInfo.TryFindSystemTimeZoneById(source.Zone, out _) && !string.IsNullOrWhiteSpace(source.Region) &&
         Uri.TryCreate(source.Terms, UriKind.Absolute, out var terms) && terms.Scheme == "https" &&
         source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 } &&
-            (point.Street == null || source.Format == "local-drop-in" && point.Street.Length is >= 3 and <= 120 &&
+            (point.Street == null || source.Format is ("local-drop-in" or "local-weekly") && point.Street.Length is >= 3 and <= 120 &&
                 point.Street.Trim() == point.Street && point.Street.Any(char.IsLetter) &&
                 point.Street.Any(char.IsAsciiDigit) && !point.Street.Any(char.IsControl)));
 
     private static bool Public(Uri? url) => url is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
         IsLoopback: false, HostNameType: UriHostNameType.Dns, UserInfo.Length: 0, Fragment.Length: 0 };
+
+    private static bool ValidWeek(Source source) => source.Format != "local-weekly"
+        ? source.Weekly == null
+        : source.Weekly is { Heading.Length: > 0 and <= 120, Province: "ON" } guide &&
+            !string.IsNullOrWhiteSpace(guide.Heading) && Public(guide.Centre) && guide.Centre.Query.Length == 0 &&
+            source.Venues.Count == 1 && source.Venues.Single() is { Key.Length: > 0, Value.Street: not null } &&
+            Public(source.Url) && source.Url.AbsolutePath == "/classes/week/" &&
+            source.Url.Query is { Length: > 0 and <= 150 } query && query[1..].Split('&') is
+                [var activity, "embedded=1", var club] && PositiveId(activity, "event_type=") &&
+            PositiveId(club, "pref_club=");
+
+    private static bool PositiveId(string field, string prefix) =>
+        field.StartsWith(prefix, StringComparison.Ordinal) && field.Length > prefix.Length &&
+        field.Length <= prefix.Length + 10 && field[prefix.Length] != '0' && field[prefix.Length..].All(char.IsAsciiDigit);
 
     private static bool ValidPool(Source source)
     {

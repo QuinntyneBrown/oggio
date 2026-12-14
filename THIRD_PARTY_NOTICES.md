@@ -83,6 +83,10 @@ details.
 - [Central package versions](backend/Directory.Packages.props) and the
   `packages.lock.json` files in each backend project identify the NuGet
   dependencies. Each package provides its own license information.
+  [PublicHoliday](https://www.nuget.org/packages/PublicHoliday/4.1.0)
+  provides offline holiday calculations under the MIT License.
+  Local weekly centre locations are rounded from the public
+  [YMCA of Greater Toronto](https://www.ymcagta.org/find-a-y) centre pages.
 - The API uses [SkiaSharp](https://github.com/mono/SkiaSharp) to decode and
   re-encode event photos. The published server includes the MIT license and
   native dependency notices from the Linux package in `licenses/SkiaSharp/`.

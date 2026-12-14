@@ -22,6 +22,7 @@ public static class CalendarPass
         return source.Format switch
         {
             "local-schema" => SchemaPageLimit,
+            "local-weekly" => 4,
             "toronto-drop-in" => source.Facilities?.Approved == true ? 4 : 2,
             _ => 1
         };

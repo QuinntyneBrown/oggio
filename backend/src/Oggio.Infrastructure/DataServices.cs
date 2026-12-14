@@ -50,6 +50,7 @@ public static class DataServices
         services.AddSingleton<IEventAdapter, LocalProgramAdapter>();
         services.AddSingleton<IEventAdapter, LocalVenueAdapter>();
         services.AddSingleton<IEventAdapter, TimetableCalendar>();
+        services.AddSingleton<IEventAdapter, WeeklyCalendar>();
         services.AddSingleton<IEventAdapter, RegistrationCalendar>();
         services.AddSingleton<IEventAdapter, KakioutCalendar>();
         services.AddSingleton(_ => CalendarClient());

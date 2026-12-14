@@ -65,6 +65,10 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             if (root?.Body == null) return Refresh.Unavailable;
             items = await TeamSchedule.Read(source, board, root.Body, catalog, fetch, token);
         }
+        else if (source.Weekly != null && parser is IWeeklyCalendar weeks)
+        {
+            items = await WeeklyWindow.Read(source, weeks, fetch, clock.GetUtcNow(), token);
+        }
         else if (parser is IPagedCalendar pages)
         {
             // One page's validator cannot revalidate an entire rolling window.

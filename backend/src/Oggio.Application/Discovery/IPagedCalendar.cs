@@ -8,6 +8,11 @@ public interface IPagedCalendar : IEventAdapter
     string? NextCursor(string content, int page = 1);
 }
 
+public interface IWeeklyCalendar : IEventAdapter
+{
+    bool ConfirmsCentre(Source source, string html);
+}
+
 public interface IFacilityCalendar
 {
     bool Applies(Listing item);

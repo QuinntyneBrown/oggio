@@ -228,6 +228,7 @@ lists exact venue names and rounded coordinates.
 
 | Publisher | Scope |
 | --- | --- |
+| [West End YMCA](https://www.ymcagta.org/find-a-y/west-end-ymca) and [Mississauga YMCA](https://www.ymcagta.org/find-a-y/mississauga-ymca) · [terms](https://www.ymcagta.org/terms-of-use) | Read only public, dated Virtuagym child and youth programme facts with an explicit age range. Skip registered sessions and public holidays. Confirm day-pass access, fees, adult supervision and space with the centre. |
 | [Scotiabank Arena](https://www.scotiabankarena.com/events) · [policy](https://www.scotiabankarena.com/privacy-policy) | On-sale games with a dated start and a venue detail link on the upcoming page. The arena schedule takes precedence over syndicated game times. For cards marked as team games without an overriding age restriction, apply the [arena child ticket policy](https://www.scotiabankarena.com/plan-your-visit/plan-your-visit-faq). Check seats and adult accompaniment before attending. |
 | [Coca-Cola Coliseum](https://www.coca-colacoliseum.com/events) · [policy](https://www.coca-colacoliseum.com/privacy-policy) | Same schedule checks for home games. The [children's ticket policy](https://www.coca-colacoliseum.com/plan-your-visit/faq) requires an adult and a ticket for children older than 24 months. Use the [Coliseum coordinates](https://en.wikipedia.org/wiki/Coca-Cola_Coliseum). |
 | [Destination Toronto](https://www.destinationtoronto.com/events) · [policy](https://www.destinationtoronto.com/privacy-policy) | Share one embedded calendar across music, nightlife, arts, family events, festivals and arena VIP tours. Require coordinates near the mapped venue or inside the approved area for new venues. For direct listings treat inverted ends, one-hour placeholders and long spans as unknown. Family screenings require a specific duration, the film and children’s categories, a readable description and no conflicting restriction. Confirm the rating before booking. |
@@ -414,8 +415,8 @@ calendars verify the pipeline, while live reports measure publisher supply.
 2. For shared discovery, use a supported adapter or implement one with a
    bounded response. The registry accepts `ical`, `rss` (including Atom),
    `jsonld`, `toronto-drop-in`, `toronto-library`, `library-ical`, `613cal`, `shared-events`
-   and `artsdata`. The `local-program`, `local-schema`, `local-drop-in` and `local-venue` formats are restricted to personal local
-   use. Use exact venue keys where the feed omits coordinates.
+   and `artsdata`. All `local-` formats are restricted to personal use
+   with the local database. Use exact venue keys where the feed omits coordinates.
    A single-venue team calendar can specify `AccompaniedTeamGames`
    with a reviewed on-site policy URL. This enables the arena schedule
    reader. Confirm the publisher allows children with an adult and
@@ -492,6 +493,20 @@ calendars verify the pipeline, while live reports measure publisher supply.
    A `local-timetable` board can publish several performances on the
    same date. Match the first start and programme heading across pages,
    then keep the age, admission and category evidence for each time.
+
+   For an embedded `local-weekly` timetable, review the centre, full
+   street address and the exact embedded URL for the family programme.
+   On each due check, confirm all three on the public centre page. This
+   matters for [locations that move](https://www.ymcagta.org/health-and-fitness/mississauga-YMCA-q-and-as).
+   The application adds Monday dates to the approved URL for the two
+   or three weeks covering the next 14 local dates. It caps the centre
+   and timetable responses at 4 MiB combined. Verify the venue name,
+   ISO week, seven headings and full date on every slot. The Ontario
+   configuration uses [PublicHoliday](https://www.nuget.org/packages/PublicHoliday/)
+   offline to exclude holiday and observed dates when regular hours
+   may be unreliable. This can leave out real holiday programmes. No
+   booking, membership or payment pages are requested. A missing or
+   changed centre page fails the check and never renews stale listings.
 
    Optional `NewVenues` bounds accept coordinates within a reviewed area
    of at most one degree per axis. A mapped venue still has to agree with

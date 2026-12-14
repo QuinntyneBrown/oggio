@@ -161,6 +161,38 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-weekly",
+      "Url": "https://ymcanorthyork.virtuagym.com/classes/week/?event_type=14&embedded=1&pref_club=15851",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.ymcagta.org/terms-of-use",
+      "Weekly": {
+        "Heading": "Child, Youth, and Family Programs",
+        "Province": "ON",
+        "Centre": "https://www.ymcagta.org/find-a-y/west-end-ymca"
+      },
+      "Venues": {
+        "Toronto West End College St YMCA": { "Name": "West End YMCA", "Latitude": 43.6535, "Longitude": -79.4261, "Street": "931 College Street, Toronto, ON M6H 1A1" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-weekly",
+      "Url": "https://ymcanorthyork.virtuagym.com/classes/week/?event_type=18&embedded=1&pref_club=18980",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.ymcagta.org/terms-of-use",
+      "Weekly": {
+        "Heading": "Child, Youth and Family Programs",
+        "Province": "ON",
+        "Centre": "https://www.ymcagta.org/find-a-y/mississauga-ymca"
+      },
+      "Venues": {
+        "Mississauga YMCA": { "Latitude": 43.5867, "Longitude": -79.6435, "Street": "325 Burnhamthorpe Road West, Mississauga, ON L5B 3R2" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-venue",
       "Url": "https://www.scotiabankarena.com/events",
       "AccompaniedTeamGames": "https://www.scotiabankarena.com/plan-your-visit/plan-your-visit-faq",
