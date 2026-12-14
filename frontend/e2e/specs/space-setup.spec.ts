@@ -1,6 +1,7 @@
 // Acceptance Test
 // Traces to: L2-009, L2-082, L2-083, L2-084, L2-085
 // Description: Every setup question uses the space rules of #23 at phone, tablet and desktop sizes.
+import { expect } from '@playwright/test';
 import { test } from '../fixtures/app';
 import type { Home } from '../pages/home';
 import { expectNoSidewaysScroll, expectSpaceRules, sizes } from '../fixtures/space';
@@ -66,6 +67,40 @@ for (const key of checked) {
         shell: width >= 992 ? page.locator('.onboard__aside') : undefined,
         footer: page.locator('.onboard__footer'),
       });
+      if (width === 390) await expectNoSidewaysScroll(page);
+    });
+  }
+}
+
+// The last question keeps the setup header and shell, with one main action in view (#39).
+for (const plans of [0, 3]) {
+  for (const [width, height] of sizes) {
+    test(`commitments with ${plans} plans at ${width}×${height}`, async ({ home, page }) => {
+      await page.setViewportSize({ width, height });
+      await reach(home, 'commitments');
+      await page.waitForURL('**/setup/commitments');
+      for (let i = 1; i <= plans; i++) {
+        await home.go('Add a plan');
+        await home.activity.fill('Plan ' + i);
+        await home.go('Add plan');
+        await page.getByText('Plan ' + i, { exact: true }).waitFor();
+      }
+      await page.evaluate(() => scrollTo(0, 0));
+      const finish = page.getByRole('button', {
+        name: plans ? 'Finish' : 'No regular plans — finish',
+        exact: true,
+      });
+      await expectSpaceRules(page, {
+        content: page.locator('.onboard__content'),
+        action: finish,
+        shell: width >= 992 ? page.locator('.onboard__aside') : undefined,
+        footer: page.locator('.onboard__footer'),
+      });
+      await expect(home.brand.first()).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Privacy' }).first()).toBeVisible();
+      if (width >= 992) await expect(page.getByText('7 of 7')).toBeVisible();
+      // Adding a plan is secondary: only Finish is a filled button.
+      await expect(page.locator('.onboard__bar og-button')).toHaveCount(1);
       if (width === 390) await expectNoSidewaysScroll(page);
     });
   }
