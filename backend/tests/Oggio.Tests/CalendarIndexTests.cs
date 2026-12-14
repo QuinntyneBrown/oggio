@@ -71,7 +71,7 @@ public class CalendarIndexTests
             <a href="/events/skip" rel="nofollow">Skip</a><a href="/event/show/">Wrong path</a>
             <a href="https://calendar.example/events/late-show/">Late</a></html>
             """);
-        Assert.Equal(["/events/early-show/", "/events/late-show/"], links.Select(x => x.AbsolutePath));
+        Assert.Equal(["/events/early-show/", "/events/late-show/"], links.Select(x => x.Url.AbsolutePath));
         Assert.Throws<InvalidDataException>(() => new CalendarIndex().Details(Calendar, "<html>"));
         Assert.Throws<InvalidDataException>(() => new CalendarIndex().Details(Calendar,
             "<meta name=robots content=nofollow><a href='/events/example'>None</a></html>"));

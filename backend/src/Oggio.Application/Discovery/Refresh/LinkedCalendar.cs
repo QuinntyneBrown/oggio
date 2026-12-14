@@ -11,14 +11,47 @@ internal static class LinkedCalendar
         ICalendarIndex index, string html, FeedSnapshot? previous, Catalog catalog, TimeProvider clock,
         bool due, string mapping, CancellationToken token)
     {
-        var links = index.Details(source, html);
+        var remaining = 12 * 1024 * 1024 - Encoding.UTF8.GetByteCount(html);
+        var calendar = index.Details(source, html);
+        var missingGuide = false;
+        if (source.Guide is { Approved: true } guide)
+        {
+            try
+            {
+                // Spend at most two requests on discovery. Leave at least
+                // half the combined budget for authoritative details.
+                async Task<string> ReadGuide(Uri url)
+                {
+                    var download = await fetch.Read(source with
+                    {
+                        Url = url, Approved = guide.Approved, Terms = guide.Terms, Guide = null
+                    }, null, token);
+                    if (download?.Body is not { } body) throw new InvalidDataException("Guide unavailable.");
+                    remaining -= Encoding.UTF8.GetByteCount(body);
+                    return remaining >= 6 * 1024 * 1024 ? body : throw new InvalidDataException("Guide too large.");
+                }
+                var article = index.Article(guide, await ReadGuide(guide.Url))
+                    ?? throw new InvalidDataException("Missing current guide.");
+                var supplement = index.Details(source, await ReadGuide(article), article);
+                missingGuide = supplement.Length == 0;
+                calendar = [.. calendar, .. supplement];
+            }
+            catch (Exception error) when (!token.IsCancellationRequested &&
+                error is InvalidDataException or HttpRequestException or OperationCanceledException)
+            {
+                missingGuide = true;
+            }
+        }
+        var local = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(clock.GetUtcNow(), source.Zone);
+        var first = DateOnly.FromDateTime(local.Date);
+        var links = calendar.OrderBy(link => link.Priority(first))
+            .Select(link => link.Url).DistinctBy(url => url.AbsolutePath.TrimEnd('/')).ToArray();
         if (links.Length == 0) throw new InvalidDataException("No approved event links found.");
         var seen = previous?.Mapping == mapping ? previous.Details?.Attempts : null;
         var selected = links.Take(4).Concat(links.Skip(4)
             .OrderBy(url => seen?.GetValueOrDefault(url.AbsolutePath) ?? DateTimeOffset.MinValue).Take(4));
         var attempts = new Dictionary<string, DateTimeOffset>();
         var results = new List<Listing>();
-        var remaining = 12 * 1024 * 1024 - Encoding.UTF8.GetByteCount(html);
         var failed = 0;
         foreach (var url in selected)
         {
@@ -63,7 +96,7 @@ internal static class LinkedCalendar
         return new FeedSnapshot(source.Url.AbsoluteUri, now, null, null,
             fresh.Concat(retained).DistinctBy(Verification.Key).ToArray())
         {
-            Mapping = mapping, Details = new(attempts, failed, deferred.Count)
+            Mapping = mapping, Details = new(attempts, failed + (missingGuide ? 1 : 0), deferred.Count)
         };
     }
 }

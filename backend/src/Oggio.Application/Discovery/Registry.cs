@@ -38,10 +38,16 @@ public sealed record Registry(Source[] Sources)
 
     private static bool ValidDetails(Source source)
     {
-        if (source.DetailPath == null) return source.DetailSuffixes == null;
+        if (source.DetailPath == null) return source.DetailSuffixes == null && source.Guide == null;
         if (source.Format is not ("local-program" or "local-venue" or "local-schema") ||
             !source.Url.IsDefaultPort || source.Url.HostNameType != UriHostNameType.Dns) return false;
         static bool Slug(string part) => part.Length > 0 && part.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
+        if (source.Guide is { } guide && (guide.Url is not { IsAbsoluteUri: true, Scheme: "https",
+                IsDefaultPort: true, IsLoopback: false, HostNameType: UriHostNameType.Dns,
+                UserInfo.Length: 0, Query.Length: 0, Fragment.Length: 0 } ||
+            !Uri.TryCreate(guide.Terms, UriKind.Absolute, out var terms) || terms.Scheme != "https" ||
+            guide.ArticlePrefix is not { Length: >= 6 and <= 160 } prefix || !prefix.StartsWith('/') ||
+            !prefix.EndsWith('-') || !prefix[1..].Split('/').All(Slug))) return false;
         if (source.DetailSuffixes?.All(s => s is { Length: >= 4 and <= 64 } && Slug(s)) == false) return false;
         if (source.DetailPath == "/") return source.DetailSuffixes is { Length: > 0 };
         return source.DetailPath is { Length: > 2 and <= 160 } path && path.StartsWith('/') && path.EndsWith('/') &&

@@ -5,6 +5,8 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     public string? DetailPath { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string[]? DetailSuffixes { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CalendarGuide? Guide { get; init; }
     public VenueBounds? NewVenues { get; init; }
 
     public bool AcceptsLocation(string name, double latitude, double longitude) =>
@@ -21,7 +23,24 @@ public record VenueBounds(double South, double North, double West, double East)
         Valid && latitude >= South && latitude <= North && longitude >= West && longitude <= East;
 }
 
+// A reviewed guide can point to an organiser's events. Its copy never supplies
+// dates, prices or attendance rules to a listing.
+public record CalendarGuide(Uri Url, string Terms, bool Approved, string ArticlePrefix);
+
+public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
+{
+    public int Priority(DateOnly first) => Day switch
+    {
+        { } day when day.DayNumber - first.DayNumber is >= 0 and < 30 => 0,
+        _ when Series => 1,
+        null => 2,
+        { } day when day > first => 3,
+        _ => 4
+    };
+}
+
 public interface ICalendarIndex
 {
-    Uri[] Details(Source source, string html);
+    CalendarLink[] Details(Source source, string html, Uri? origin = null);
+    Uri? Article(CalendarGuide guide, string html);
 }
