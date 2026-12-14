@@ -20,6 +20,9 @@
             [heading]="(day.date | date: 'EEE, MMM d') || day.date"
             [detail]="day.confidence"
           >
+            @if (day.picks.at(0)?.afterPlan; as plan) {
+              <span summaryTag class="tag"><og-icon name="repeat" />After {{ plan }}</span>
+            }
             @for (item of day.picks; track $index) {
               <og-event-card [pick]="item" />
             } @empty {

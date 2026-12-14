@@ -9,11 +9,18 @@ import unittest
 from unittest.mock import patch
 
 from encode import soundtrack, timeline, FFMPEG
-from series import Episode, journeys, read, references
+from series import Episode, journey_fields, journeys, read, references
 import speech
 
 
 class SeriesTest(unittest.TestCase):
+    def test_linking_a_journey_keeps_its_episode_title(self):
+        for title in ("Picks adjust", "[Picks adjust](test-plans/picks-adjust.md)"):
+            row = f"| {title} | Fit around [plans](plans.md). | L2-044, L2-049 | 100% | 3 |"
+            self.assertEqual(
+                journey_fields(row), ("Picks adjust", "Fit around [plans](plans.md).", "L2-044, L2-049")
+            )
+
     def test_source_mapping(self):
         episodes = [Episode(n) for n in range(1, len(journeys) + 1)]
         self.assertEqual(len(episodes), 29)

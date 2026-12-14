@@ -1,6 +1,6 @@
 # Producing the Oggio journey films
 
-[Watch locally](../../docs/videos/index.html) · [Episode directory](../../docs/videos/README.md) · [Journey catalogue](../../docs/jouneys.md)
+[Watch locally](../../docs/videos/index.html) · [Episode directory](../../docs/videos/README.md) · [Journey catalogue](../../docs/journeys.md)
 
 Every numbered directory contains the spoken script, a twelve-scene storyboard, an editable HTML deck, a poster and a guide. Each guide links the requirements and their individual criteria to the closest scenes. The films describe the intended experience for the product delivery team. Shared requirements may span multiple episodes.
 

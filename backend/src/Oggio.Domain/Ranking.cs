@@ -35,13 +35,14 @@ public static class Ranking
             var score = Score(matches.Count, minutes, limit, item.Price, ageHours);
             if (score < 35) continue;
             var mode = walk ? "walk" : "drive";
-            var reason = matches.Count > 0 ? $"{matches[0].Name} loves {matches[0].Interest.ToLowerInvariant()}, a {minutes}-minute {mode} away." :
-                $"A {minutes}-minute {mode} that fits your schedule.";
+            var (reason, afterPlan) = ReasonText.For(matches.FirstOrDefault(), minutes, mode, item.Start, zone, family.Plans);
             string Time(DateTime value) => value.ToString("h:mm tt", CultureInfo.InvariantCulture);
             var when = item.UnknownEnd ? $"{Time(start)} · end unlisted" : $"{Time(start)} – {Time(Local(item.End))}";
             var price = item.Price switch { 0 => "Free", null => "Check price", _ => $"${item.Price:0.##}" };
-            scored.Add((score, item.Start, new(item.Title, when, item.Venue, minutes, mode, price, item.Url, ReasonText.For(reason, start, family.Plans), verified && !item.Sample, item.Sample, item.Sample ? "Sample" : Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources),
-                item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true ? item.ImagePath : null)));
+            scored.Add((score, item.Start, new(item.Title, when, item.Venue, minutes, mode, price, item.Url, reason,
+                verified && !item.Sample, item.Sample,
+                item.Sample ? "Sample" : Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources),
+                item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true ? item.ImagePath : null, afterPlan)));
         }
         return scored.OrderByDescending(x => x.Score).ThenBy(x => x.Start).ThenBy(x => x.Pick.Title, StringComparer.Ordinal).Take(2).Select(x => x.Pick).ToArray();
     }
@@ -58,26 +59,10 @@ public static class Ranking
             var last = TimeZoneInfo.ConvertTime(until, zone).Date;
             for (var date = TimeZoneInfo.ConvertTime(from, zone).Date; date <= last; date = date.AddDays(1))
             {
-                if (plan.Day != date.DayOfWeek.ToString()) continue;
-                var begin = Occurrences(date + TimeSpan.Parse(plan.Start, CultureInfo.InvariantCulture), zone);
-                var end = Occurrences(date + TimeSpan.Parse(plan.End, CultureInfo.InvariantCulture), zone);
-                if (begin.First == end.First) continue;
-                if (from < end.First && until > begin.First || from < end.Last && until > begin.Last) return true;
+                foreach (var (begin, end) in plan.WindowsOn(date, zone))
+                    if (from < end && until > begin) return true;
             }
         }
         return false;
-    }
-
-    private static (DateTimeOffset First, DateTimeOffset Last) Occurrences(DateTime local, TimeZoneInfo zone)
-    {
-        // Clip a skipped hour to the next real minute. Check both occurrences of a repeated hour.
-        while (zone.IsInvalidTime(local)) local = local.AddMinutes(1);
-        if (zone.IsAmbiguousTime(local))
-        {
-            var offsets = zone.GetAmbiguousTimeOffsets(local);
-            return (new(local, offsets.Max()), new(local, offsets.Min()));
-        }
-        var instant = new DateTimeOffset(local, zone.GetUtcOffset(local));
-        return (instant, instant);
     }
 }

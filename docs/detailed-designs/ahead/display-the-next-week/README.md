@@ -6,7 +6,7 @@ The weekly view shows the strongest candidate on each of seven days. A plan tag 
 
 ## Description
 
-`Forecast.count` starts at seven. The proposed rows use the first pick, its day label and a structured optional `afterPlan` title from ranking. The client avoids extracting a title from free-form reason text.
+`Forecast.count` starts at seven. Each date shows “After {plan title}” when its first pick has an `afterPlan` title from ranking. The tag stays visible when the date is collapsed. Expanding the date reveals each pick’s own [explanation](../../recommendations/explain-a-recommendation/README.md).
 
 Loading keeps the range switch in place. Retry reloads the active range. The all-empty mock supplies introductory copy. The design retains each dated home-day row to satisfy the per-day requirement.
 

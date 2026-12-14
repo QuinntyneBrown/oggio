@@ -6,18 +6,20 @@ A reason explains a suggestion using a household interest or the available trave
 
 ## Description
 
-`Ranking.ForDay` uses the first matching person and interest or a mode-specific schedule template. The proposed `ReasonText` formatter finds the latest same-day plan ending at most two hours before the start. Everyone omits the possessive name.
+`Ranking.ForDay` gives `ReasonText` the first matching person and interest, travel minutes and mode. When nobody matches, the explanation describes a walk or drive that fits the schedule.
 
-The formatter emits plain text. If the extra sentence exceeds the 135-character budget, the design shortens the plan title at a text boundary. The structured plan tag remains available to Ahead. Rephrasing receives only the bounded reason.
+Each pick uses its own start time. `Commitment.WindowsOn` supplies the same local plan times used by the conflict check. Of the plans ending in the previous 120 elapsed minutes on that local date, the most recent supplies the second sentence. A named attendee gives “It starts after Ada’s Ballet.” A plan for Everyone gives “It starts after Ballet.”
 
-**Proposed design elements** — `ReasonText`.
+The formatter removes markup and normalizes line breaks. It shortens the title at a word boundary or, for a long single word, a complete text element. If the attendee’s name would leave no room for a title, it shortens that name too. The explanation stays within 135 characters including punctuation. Only this text reaches optional local rephrasing.
+
+The API returns the complete plain title separately as `pick.afterPlan`. Ahead displays it for the top pick, even when the explanation ends in an ellipsis. The day’s `planLabel` still supplies context for an empty day.
 
 | Mock | States |
 |---|---|
 | Today | [default](../../../mocks/pages/today/default.html) · [edge](../../../mocks/pages/today/edge.html) |
 | Ahead | [default](../../../mocks/pages/ahead/default.html) |
 
-**Implementation references** — [Ranking.cs](../../../../backend/src/Oggio.Domain/Ranking.cs) · [Commitment.cs](../../../../backend/src/Oggio.Domain/Commitment.cs)
+**Implementation references** — [Ranking.cs](../../../../backend/src/Oggio.Domain/Ranking.cs) · [ReasonText.cs](../../../../backend/src/Oggio.Domain/ReasonText.cs) · [Commitment.cs](../../../../backend/src/Oggio.Domain/Commitment.cs) · [Ahead](../../../../frontend/projects/forecast/src/lib/forecast/forecast.html) · [Acceptance checks](../../../test-plans/see-why-it-fits.md)
 
 ## Requirements
 

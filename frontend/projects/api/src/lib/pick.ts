@@ -9,6 +9,7 @@ export interface Pick {
   url: string;
   imagePath?: string | null;
   reason: string;
+  afterPlan?: string | null;
   verifiedToday: boolean;
   sample: boolean;
 }

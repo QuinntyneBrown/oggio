@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-035, L2-037
+// Traces to: L2-035, L2-037, L2-048
 import { provideRouter } from '@angular/router';
 import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
@@ -31,7 +31,16 @@ it('distinguishes an empty day from a loading error and retries', async () => {
   f.nativeElement.querySelector('button').click();
   TestBed.tick();
   http.expectOne('/api/today').flush({ date: '2026-07-11', checkedCount: 0, picks: [] });
-  await vi.waitFor(() => http.expectOne('/api/forecast?days=7').flush([]));
+  const reason = 'A 9-minute walk that fits your schedule. It starts after Mass.';
+  await vi.waitFor(() =>
+    http.expectOne('/api/forecast?days=7').flush([
+      { date: '2026-07-11', picks: [] },
+      { date: '2026-07-12', picks: [{ title: 'Storytime', reason }] },
+    ]),
+  );
   await f.whenStable();
   expect(f.nativeElement.textContent).toContain('Nothing worth');
+  expect(f.nativeElement.querySelector('og-next-card').textContent).toContain(
+    'Why it fits: ' + reason,
+  );
 });

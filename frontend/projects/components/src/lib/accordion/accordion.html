@@ -6,10 +6,15 @@
     [attr.name]="group() || null"
   >
     <summary>
-      {{ heading() }}
-      @if (detail()) {
-        <span>{{ detail() }}</span>
-      }
+      <span class="accordion__labels">
+        <span class="accordion__heading">
+          {{ heading() }}
+          @if (detail()) {
+            <span class="accordion__detail">{{ detail() }}</span>
+          }
+        </span>
+        <ng-content select="[summaryTag]" />
+      </span>
     </summary>
     <div class="accordion__body"><ng-content /></div>
   </details>

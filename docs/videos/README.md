@@ -44,4 +44,4 @@ Open the gallery from disk in a browser. Keep the episode folders beside it. The
 
 Every episode uses [Beautiful Boom Bap](https://pixabay.com/music/beats-beautiful-boom-bap-113776/) by Music_Unlimited on Pixabay.
 
-[Journey list](../jouneys.md) · [Design system](../design-system/index.html) · [Mock gallery](../mocks/index.html) · [Detailed designs](../detailed-designs/README.md) · [Build instructions](../../tools/videos/README.md)
+[Journey list](../journeys.md) · [Design system](../design-system/index.html) · [Mock gallery](../mocks/index.html) · [Detailed designs](../detailed-designs/README.md) · [Build instructions](../../tools/videos/README.md)

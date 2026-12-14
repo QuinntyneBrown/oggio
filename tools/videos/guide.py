@@ -268,7 +268,7 @@ def index() -> None:
     overview.append("Every episode uses [{0}]({2}) by {1} on Pixabay.".format(*TRACK))
     overview += [
         "",
-        "[Journey list](../jouneys.md) · [Design system](../design-system/index.html) · "
+        "[Journey list](../journeys.md) · [Design system](../design-system/index.html) · "
         "[Mock gallery](../mocks/index.html) · [Detailed designs](../detailed-designs/README.md) · "
         f"[Build instructions]({BUILD})",
     ]
