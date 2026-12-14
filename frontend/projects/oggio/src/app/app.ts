@@ -18,9 +18,10 @@ export class App {
   protected readonly path = computed(
     () => this.navigation()?.finalUrl?.toString().split(/[?#]/)[0],
   );
-  protected readonly tabs = computed(
-    () => this.api.state()?.next === null && !this.path()?.startsWith('/setup/'),
-  );
+  protected readonly tabs = computed(() => {
+    const path = this.path();
+    return path !== undefined && !path.startsWith('/setup/') && this.api.state()?.next === null;
+  });
   private readonly destinations: readonly NavigationItem[] = [
     { label: 'Today', href: '/today', icon: 'home' },
     { label: 'Ahead', href: '/ahead', icon: 'calendar' },

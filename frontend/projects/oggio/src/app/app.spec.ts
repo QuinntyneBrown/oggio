@@ -1,7 +1,8 @@
 // Acceptance Test
-// Traces to: L2-079
+// Traces to: L2-075, L2-076, L2-079
 import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 it('identifies the app', async () => {
   TestBed.configureTestingModule({
@@ -12,4 +13,22 @@ it('identifies the app', async () => {
   expect(fixture.nativeElement.querySelector('[role="img"]').getAttribute('aria-label')).toBe(
     'Oggio',
   );
+});
+
+it('waits for the initial route before offering household navigation', async () => {
+  const household = { next: null, steps: [] };
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([{ path: 'today', children: [] }]),
+      { provide: FAMILY, useValue: { state: () => household } },
+    ],
+  });
+  const fixture = TestBed.createComponent(App);
+  const link = () => fixture.nativeElement.querySelector('a[href="/household"]');
+  // The session can finish loading before the first lazy route is ready.
+  fixture.detectChanges();
+  expect(link()).toBeNull();
+  await TestBed.inject(Router).navigateByUrl('/today');
+  await fixture.whenStable();
+  expect(link()).not.toBeNull();
 });
