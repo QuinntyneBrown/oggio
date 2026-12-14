@@ -30,7 +30,7 @@ public sealed record Registry(Source[] Sources)
     private static bool Valid(Source? source) =>
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or "local-drop-in" &&
-        ValidDetails(source) && ValidProgrammes(source) && ValidFacilities(source) &&
+        ValidDetails(source) && ValidProgrammes(source) && ValidFacilities(source) && ValidSeries(source) &&
         (source.AccompaniedTeamGames == null || source.Format == "local-venue" &&
             source.DetailPath == null && source.NewVenues == null && source.Venues.Count == 1 &&
             source.AccompaniedTeamGames is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
@@ -43,6 +43,18 @@ public sealed record Registry(Source[] Sources)
 
     private static bool Public(Uri? url) => url is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
         IsLoopback: false, HostNameType: UriHostNameType.Dns, UserInfo.Length: 0, Fragment.Length: 0 };
+
+    private static bool ValidSeries(Source source)
+    {
+        if (source.Series is not { } rules) return true;
+        return source.Format == "local-venue" && source.DetailPath != null && source.DetailSuffixes == null &&
+            source.Guide == null && rules.Priority is { Length: > 0 and <= 24 } &&
+            rules.Priority.Distinct().Count() == rules.Priority.Length &&
+            rules.Priority.All(tag => tag is { Length: > 0 and <= 64 } &&
+                tag.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')) &&
+            rules.FamilyAdmission is { Count: <= 64 } && rules.FamilyAdmission.All(pair =>
+                source.Venues.ContainsKey(pair.Key) && Public(pair.Value) && pair.Value.Query.Length == 0);
+    }
 
     private static bool ValidFacilities(Source source)
     {

@@ -15,6 +15,8 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     public ProgrammePolicy[]? Programmes { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public FacilityGuide? Facilities { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SeriesPolicy? Series { get; init; }
     public VenueBounds? NewVenues { get; init; }
 
     public bool AcceptsLocation(string name, double latitude, double longitude) =>
@@ -30,6 +32,10 @@ public record ProgrammePolicy(string Category, string Audience, int MinAge, int 
 
 // An optional inventory and service notices covering many locations at once.
 public record FacilityGuide(Uri Indoor, Uri Notices, Uri Page, bool Approved, string Terms);
+
+// Category priority only controls which detail pages get checked first.
+// General visitor admission applies only at the explicitly reviewed venues.
+public record SeriesPolicy(string[] Priority, Dictionary<string, Uri> FamilyAdmission);
 
 public record VenueBounds(double South, double North, double West, double East)
 {

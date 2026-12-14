@@ -12,7 +12,14 @@ internal static class LinkedCalendar
         bool due, string mapping, CancellationToken token)
     {
         var remaining = 12 * 1024 * 1024 - Encoding.UTF8.GetByteCount(html);
-        var calendar = index.Details(source, html);
+        var local = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(clock.GetUtcNow(), source.Zone);
+        var first = DateOnly.FromDateTime(local.Date);
+        var reader = source.Series == null ? null :
+            parser as ISeriesCalendar ?? throw new InvalidDataException("Unsupported series reader.");
+        var overview = reader?.Index(source, html, first);
+        var calendar = overview?.Series ?? index.Details(source, html);
+        if (overview != null && calendar.Any(link => !Approved(source, link.Url)))
+            throw new InvalidDataException("Series link outside the approved calendar.");
         var missingGuide = false;
         if (source.Guide is { Approved: true } guide)
         {
@@ -42,20 +49,20 @@ internal static class LinkedCalendar
                 missingGuide = true;
             }
         }
-        var local = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(clock.GetUtcNow(), source.Zone);
-        var first = DateOnly.FromDateTime(local.Date);
         var links = calendar.OrderBy(link => link.Priority(first))
-            .Select(link => link.Url).DistinctBy(url => url.AbsolutePath.TrimEnd('/')).ToArray();
-        if (links.Length == 0) throw new InvalidDataException("No approved event links found.");
+            .DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
+        if (links.Length == 0 && overview?.Direct.Length is not > 0)
+            throw new InvalidDataException("No approved event links found.");
         var seen = previous?.Mapping == mapping ? previous.Details?.Attempts : null;
         var selected = links.Take(4).Concat(links.Skip(4)
-            .OrderBy(url => seen?.GetValueOrDefault(url.AbsolutePath) ?? DateTimeOffset.MinValue).Take(4));
+            .OrderBy(link => seen?.GetValueOrDefault(link.Url.AbsolutePath) ?? DateTimeOffset.MinValue).Take(4));
         var attempts = new Dictionary<string, DateTimeOffset>();
         var results = new List<Listing>();
         var failed = 0;
-        foreach (var url in selected)
+        foreach (var link in selected)
         {
             token.ThrowIfCancellationRequested();
+            var url = link.Url;
             var detail = source with { Url = url };
             attempts[url.AbsolutePath] = clock.GetUtcNow();
             try
@@ -64,7 +71,7 @@ internal static class LinkedCalendar
                 if (download?.Body is not { } body) { failed++; continue; }
                 if ((remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                     throw new InvalidDataException("Event detail budget exceeded.");
-                var page = parser.Parse(detail, body).ToArray();
+                var page = (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
                 results.AddRange(page.Where(item => new Uri(item.Url).GetLeftPart(UriPartial.Path) ==
                     url.GetLeftPart(UriPartial.Path)));
             }
@@ -75,13 +82,27 @@ internal static class LinkedCalendar
             }
         }
         token.ThrowIfCancellationRequested();
-        if (failed == attempts.Count) throw new InvalidDataException("All event details unavailable.");
+        if (failed == attempts.Count && overview?.Direct.Length is not > 0)
+            throw new InvalidDataException("All event details unavailable.");
 
         var now = clock.GetUtcNow();
+        var seriesPaths = links.Select(l => l.Url.AbsolutePath).ToHashSet();
+        var deferred = seriesPaths.Where(p => !attempts.ContainsKey(p)).ToHashSet();
+        if (overview != null)
+        {
+            // No series date can be verified from the index's broad date
+            // range. Only mark independent, directly published starts fresh.
+            foreach (var item in overview.Direct)
+            {
+                var url = new Uri(item.Url);
+                if (!Approved(source, url) || seriesPaths.Contains(url.AbsolutePath)) continue;
+                results.Add(item);
+                attempts.TryAdd(url.AbsolutePath, now);
+            }
+        }
         var fresh = Verification.Check(previous, results, now, catalog, scheduledRecheck: due);
         // Keep only still-linked, unvisited pages. Do not re-verify them or
         // extend their expiry merely because the publisher index was refreshed.
-        var deferred = links.Select(u => u.AbsolutePath).Where(p => !attempts.ContainsKey(p)).ToHashSet();
         var retained = new List<Listing>();
         if (seen != null)
         {
@@ -98,5 +119,15 @@ internal static class LinkedCalendar
         {
             Mapping = mapping, Details = new(attempts, failed + (missingGuide ? 1 : 0), deferred.Count)
         };
+    }
+
+    private static bool Approved(Source source, Uri url)
+    {
+        if (source.DetailPath is not { } path || !url.IsAbsoluteUri || url.Scheme != "https" ||
+            !url.IsDefaultPort || url.IdnHost != source.Url.IdnHost || url.UserInfo.Length > 0 ||
+            url.Query.Length > 0 || url.Fragment.Length > 0 || url.AbsolutePath == source.Url.AbsolutePath ||
+            !url.AbsolutePath.StartsWith(path, StringComparison.Ordinal)) return false;
+        var slug = url.AbsolutePath[path.Length..];
+        return slug.Length is > 0 and <= 180 && slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }
 }
