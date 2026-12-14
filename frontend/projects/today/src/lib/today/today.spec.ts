@@ -71,3 +71,15 @@ it('uses the limit actually checked when a legacy drive exceeds the slider range
     'We checked 1 listing within a 120-minute drive. It didn’t suit your household. A slow day at home is a fine plan, Sam.',
   );
 });
+
+it.each([undefined, null, -1, 1.5, '0'])(
+  'offers a retry instead of claiming a quiet day for checkedCount %s',
+  async (checkedCount) => {
+    const { f, http } = render();
+    http.expectOne('/api/today').flush({ date: '2026-07-11', picks: [], checkedCount });
+    await f.whenStable();
+    expect(f.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('Try again');
+    expect(f.nativeElement.textContent).not.toContain('We checked');
+    http.expectNone('/api/forecast?days=7');
+  },
+);
