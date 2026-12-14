@@ -1,0 +1,50 @@
+# Household data in Oggio
+
+Oggio uses a browser cookie to resume a household. **Anyone using the same
+browser profile can read, change or delete that household.** There is no
+password, sign-in or account recovery. Use fictional details when trying
+the app or reporting a bug.
+
+## What Oggio stores
+
+| Where | Data and purpose |
+| --- | --- |
+| Browser cookie | A random token identifies the household for up to a year. The [API](backend/src/Oggio.Api/BrowserSession.cs) uses a hash of the token to find the saved record. |
+| Current tab | Draft answers in session storage let you reload an unfinished setup question. |
+| Server database | Submitted names, ages, interests, optional faith preference, travel settings, approximate home location, time zone and weekly plans help select outings. The record also tracks where to resume setup. |
+
+When you type your home city or postal code, the API uses a
+[local place catalog](backend/src/Oggio.Infrastructure/catalog.json) to look
+it up. It saves coordinates and a time zone in place of the typed home
+location. If you choose device location, the browser rounds the coordinates
+to two decimal places before sending them. Text you enter as a weekly plan’s
+location is stored with that plan.
+
+## Who receives the information
+
+The discovery job reads [public calendars](docs/sources.md) independently
+of household requests. The API matches listings to the household. Opening
+a listing takes you to the publisher’s website, where its own privacy
+practices apply.
+
+On supported browsers, **Rephrase on this device** uses an
+[already installed model](frontend/projects/today/src/lib/local-reasons.ts)
+to rewrite the explanation for a pick. The explanation can include names
+and interests. Oggio keeps the original wording if the model is unavailable.
+
+A local checkout uses SQLite by default. The [Azure deployment](docs/deployment.md)
+uses Azure SQL and can send server telemetry to Application Insights. Ask
+the operator of a hosted instance about access to logs, backups and retention.
+
+## Delete a household
+
+1. In the original browser profile, open **Household → Your data → Delete
+   everything**. During setup, open **Privacy** instead.
+2. Confirm **Delete everything**. This removes the saved household and plans,
+   clears its cookie and removes drafts from the current tab.
+3. Close any other Oggio tabs that might still display information or hold
+   separate drafts.
+
+Deleting the cookie alone leaves the household on the server and loses your
+access to it. If you suspect an unintended disclosure, follow the
+[private reporting instructions](SECURITY.md).
