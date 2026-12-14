@@ -16,6 +16,7 @@ import {
   Button,
   ChipGroup,
   RadioGroup,
+  RowLink,
   Landscape,
   StepLayout,
   TextField,
@@ -30,6 +31,7 @@ import {
     Button,
     ChipGroup,
     RadioGroup,
+    RowLink,
     Landscape,
     StepLayout,
     TextField,
@@ -59,6 +61,38 @@ export class Wizard {
     this.steps().findIndex((s) => s.key === this.route().get('key')),
   );
   protected readonly step = computed(() => this.steps()[this.index()]);
+  protected readonly related = computed(() => {
+    if (!this.singleEdit()) return [];
+    const key = this.step()?.key;
+    const rows: { key: string; label: string; value: string }[] = [];
+    const add = (target: string, label?: string) => {
+      const step = this.steps().find((item) => item.key === target);
+      if (!step?.values) return;
+      const value =
+        target === 'travel'
+          ? (this.api.state()?.travelLimit ?? step.values[0]) + ' min'
+          : step.values.join(', ');
+      rows.push({ key: target, label: label ?? step.question, value });
+    };
+    if (key === 'cars') add('travel', 'Travel limit');
+    if (key === 'partner-name') {
+      add('partner-age');
+      add('partner-interests');
+    }
+    if (key === 'child1-name') {
+      for (const step of this.steps()) {
+        const child = /^child(\d+)-name$/.exec(step.key);
+        if (!child) continue;
+        const id = 'child' + child[1];
+        if (step.key !== key) add(step.key, 'Child ' + child[1] + '’s first name');
+        add(id + '-age');
+        add(id + '-interests');
+        add(id + '-more', 'Add another child after ' + step.values?.[0] + '?');
+      }
+    }
+    if (key === 'name' || key === 'partner-name' || key === 'child1-name') add('home');
+    return rows;
+  });
   protected readonly options = computed(() =>
     (this.step()?.options ?? []).map((value) => ({ label: value, value })),
   );

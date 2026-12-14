@@ -3,7 +3,7 @@
 // Description: Review every applicable answer, edit the saved questions and return to Household.
 import { expect } from '@playwright/test';
 import { test } from '../fixtures/app';
-import { household } from '../fixtures/household';
+import { editHousehold, household } from '../fixtures/household';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -70,4 +70,57 @@ test('shows unbroken names and the effective limit even for a legacy household',
   const text = home.link('You ' + name).getByText(name);
   expect(await text.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('reaches both people and their individual questions without replaying setup', async ({
+  page,
+  home,
+}) => {
+  const saved = await editHousehold(page);
+  await home.link(ottawa[1]).click();
+  await expect(home.answer).toHaveValue('Luca');
+  await home.link('How old is Luca? 38').click();
+  await expect(home.answer).toHaveValue('38');
+  await home.enter('39');
+  const partner = home.link('Partner Luca, 39 · Live music, Cooking, Cycling');
+  await partner.click();
+  await home.link('What does Luca love? Live music, Cooking, Cycling').click();
+  await expect(home.button('Live music')).toHaveAttribute('aria-pressed', 'true');
+  await home.choose('Cooking');
+  await expect(home.link('Partner Luca, 39 · Live music, Cycling')).toBeVisible();
+
+  await home.link(ottawa[2]).click();
+  await expect(home.answer).toHaveValue('Leo');
+  await expect(home.link('What does Leo love? Swimming')).toBeVisible();
+  await expect(home.link('Add another child after Leo? Yes')).toBeVisible();
+  await expect(home.link('Child 2’s first name Ada')).toBeVisible();
+  await expect(home.link('What does Ada love? Science')).toBeVisible();
+  await expect(home.link('Add another child after Ada? No')).toBeVisible();
+  await home.link('How old is Ada? 5').click();
+  await expect(home.answer).toHaveValue('5');
+  await home.enter('6');
+  await expect(home.link('Children Leo, 8 · Ada, 6')).toBeVisible();
+  expect(saved).toEqual([
+    ['partner-age', ['39']],
+    ['partner-interests', ['Live music', 'Cycling']],
+    ['child2-age', ['6']],
+  ]);
+});
+
+test('changes car availability and the travel limit independently', async ({ page, home }) => {
+  const saved = await editHousehold(page);
+  await home.link(ottawa[5]).press('Enter');
+  await expect(home.button('One')).toHaveAttribute('aria-pressed', 'true');
+  await home.choose('Two or more');
+  await home.link('Getting about Two or more cars · up to 25 min').press('Enter');
+  await home.link('Travel limit 25 min').press('Enter');
+  const slider = page.getByRole('slider', { name: "Furthest you'll drive" });
+  await slider.press('ArrowLeft');
+  await expect(slider).toHaveAttribute('aria-valuetext', '20 minutes');
+  await home.go();
+  await expect(home.link('Getting about Two or more cars · up to 20 min')).toBeVisible();
+  expect(saved).toEqual([
+    ['cars', ['Two or more']],
+    ['travel', ['20']],
+  ]);
 });

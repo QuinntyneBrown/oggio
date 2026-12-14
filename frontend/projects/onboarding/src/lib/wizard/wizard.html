@@ -5,7 +5,7 @@
     [back]="singleEdit() || index() > 0"
     (previous)="back()"
   >
-    @if (current.kind !== 'interests') {
+    @if (!editing() && current.kind !== 'interests') {
       <og-landscape art />
     }
     <div class="wizard">
@@ -83,6 +83,22 @@
       </og-form-layout>
       @if (current.optional) {
         <og-button variant="ghost" (activated)="save([])" [disabled]="busy()">Skip</og-button>
+      }
+      @if (related().length) {
+        <nav class="related" aria-labelledby="other-answers">
+          <h2 id="other-answers">Other answers</h2>
+          <ul>
+            @for (row of related(); track row.key) {
+              <li>
+                <og-row-link
+                  [href]="'/setup/' + row.key + '?from=household'"
+                  [label]="row.label"
+                  [value]="row.value"
+                />
+              </li>
+            }
+          </ul>
+        </nav>
       }
       <og-inline-message icon="lock">Private to your family. No sign-in.</og-inline-message>
     </div></og-step-layout

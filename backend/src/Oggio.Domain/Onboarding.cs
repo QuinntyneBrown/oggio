@@ -66,7 +66,7 @@ public static class Onboarding
         }
         yield return new("faith", "Do you follow a faith?", 72, "text", Optional: true);
         yield return new("location", "Where do you live?", 78, "location");
-        yield return new("cars", "How many cars do you have?", 84, "choice", ["None", "One", "Two or more"]);
+        yield return new("cars", "How do you get about?", 84, "choice", ["None", "One", "Two or more"]);
         yield return new("travel", family.Answer("cars") == "None" ? "Furthest you'll travel" : "Furthest you'll drive", 90, "travel");
         yield return new("commitments", "Any regular commitments?", 96, "plans", Optional: true);
     }

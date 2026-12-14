@@ -96,7 +96,9 @@ public class ChangeAnswerTests
         Assert.Equal("partner-name", (await Edit(browser, "home", "Me, a partner and kids")).Next);
         Assert.Equal("partner-age", (await Edit(browser, "partner-name", "Luca")).Next);
         Assert.Equal("partner-interests", (await Edit(browser, "partner-age", "38")).Next);
-        Assert.Equal("child1-name", (await Edit(browser, "partner-interests", "Music")).Next);
+        var children = await Edit(browser, "partner-interests", "Live music", "Cooking", "Cycling");
+        Assert.Equal("child1-name", children.Next);
+        Assert.Equal(["Live music", "Cooking", "Cycling"], children.Steps.Single(s => s.Key == "partner-interests").Values!);
         await Edit(browser, "child1-name", "Leo");
         await Edit(browser, "child1-age", "8");
         await Edit(browser, "child1-interests", "Swimming");

@@ -21,7 +21,7 @@ export const setup: Step[] = [
   {
     key: 'partner-name',
     kind: 'name',
-    question: 'partner-name',
+    question: 'What’s your partner’s first name?',
     optional: false,
     options: null,
     values: null,
@@ -41,14 +41,14 @@ export const setup: Step[] = [
     kind: 'interests',
     question: 'partner-interests',
     optional: false,
-    options: ['Music', 'Science'],
+    options: ['Music', 'Science', 'Live music', 'Cooking', 'Cycling'],
     values: null,
     percent: 30,
   },
   {
     key: 'child1-name',
     kind: 'name',
-    question: 'child1-name',
+    question: 'What’s your child’s first name?',
     optional: false,
     options: null,
     values: null,
@@ -75,7 +75,7 @@ export const setup: Step[] = [
   {
     key: 'child1-more',
     kind: 'choice',
-    question: 'child1-more',
+    question: 'Add another child?',
     optional: false,
     options: ['Yes', 'No'],
     values: null,
@@ -93,7 +93,7 @@ export const setup: Step[] = [
   {
     key: 'location',
     kind: 'location',
-    question: 'location',
+    question: 'Where do you live?',
     optional: false,
     options: null,
     values: null,
@@ -102,7 +102,7 @@ export const setup: Step[] = [
   {
     key: 'cars',
     kind: 'choice',
-    question: 'cars',
+    question: 'How do you get about?',
     optional: false,
     options: ['None', 'One', 'Two or more'],
     values: null,
