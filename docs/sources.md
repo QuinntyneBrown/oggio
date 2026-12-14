@@ -8,9 +8,9 @@ for changes, closures, prices, registration and admission rules.
 
 ## Shared calendars
 
-[The registry](../backend/src/Oggio.Discovery/sources.json) currently has 16
-shared entries, six [local programmes](#local-programmes) and four local
-[sports and music sources](#sports-and-music). Four shared
+[The registry](../backend/src/Oggio.Discovery/sources.json) lists the
+shared entries, [local programmes](#local-programmes), personal
+drop-in boards and [sports and music sources](#sports-and-music). Four shared
 entries cover different categories at the same provider.
 
 | Source | What qualifies for household matching |
@@ -156,6 +156,7 @@ lists exact venue names and rounded coordinates.
 | Publisher | Scope |
 | --- | --- |
 | [Scotiabank Arena](https://www.scotiabankarena.com/events) · [policy](https://www.scotiabankarena.com/privacy-policy) | On-sale games with a dated start and a venue detail link on the upcoming page. The arena schedule takes precedence over syndicated game times. For cards marked as team games without an overriding age restriction, apply the [arena child ticket policy](https://www.scotiabankarena.com/plan-your-visit/plan-your-visit-faq). Check seats and adult accompaniment before attending. |
+| [Coca-Cola Coliseum](https://www.coca-colacoliseum.com/events) · [policy](https://www.coca-colacoliseum.com/privacy-policy) | Same schedule checks for home games. The [children's ticket policy](https://www.coca-colacoliseum.com/plan-your-visit/faq) requires an adult and a ticket for children older than 24 months. Use the [Coliseum coordinates](https://en.wikipedia.org/wiki/Coca-Cola_Coliseum). |
 | [Destination Toronto](https://www.destinationtoronto.com/events) · [policy](https://www.destinationtoronto.com/privacy-policy) | Read embedded JSON for music, nightlife, arts, family events, festivals and arena VIP tours. Require coordinates near the mapped venue or inside the approved area for new venues. Treat inverted ends, one-hour placeholders and long multi-session spans as unknown. |
 | [Tonightlife](https://tonightlife.co/events) · [listing checks](https://tonightlife.co/about/how-we-check) | Headliner cards at CODA, the Phoenix and REBEL. Require the link date and section date to agree. Check ID and doors with the club. |
 | [Tourism Hamilton](https://tourismhamilton.com/events-calendar/partner/td-coliseum/) · [city terms](https://www.hamilton.ca/terms-use) | Follow the venue calendar’s sports and music listings with a mapped venue and a dated local start. No automated requests to the league or Coliseum. |
@@ -163,7 +164,7 @@ lists exact venue names and rounded coordinates.
 To run the offline tests use
 `dotnet test backend/tests/Oggio.Tests --filter FullyQualifiedName~LocalVenueTests`.
 The same replay process as above accepts `OGGIO_VENUE_REPLAY` and
-`OGGIO_VENUE_RUNS` for the five December 2026 responses. Use
+`OGGIO_VENUE_RUNS` for the six December 2026 responses. Use
 `tourismhamilton.com.html` for the game and
 `tourismhamilton.com-performance.html` for the concert. It checks nine
 highlights, their times, venues and absence of duplicates in the lineup.
@@ -286,8 +287,12 @@ calendars verify the pipeline, while live reports measure publisher supply.
 2. For shared discovery, use a supported adapter or implement one with a
    bounded response. The registry accepts `ical`, `rss` (including Atom),
    `jsonld`, `toronto-drop-in`, `toronto-library`, `library-ical`, `613cal`, `shared-events`
-   and `artsdata`. The `local-program`, `local-schema` and `local-venue` formats are restricted to personal local
+   and `artsdata`. The `local-program`, `local-schema`, `local-drop-in` and `local-venue` formats are restricted to personal local
    use. Use exact venue keys where the feed omits coordinates.
+   A single-venue team calendar can specify `AccompaniedTeamGames`
+   with a reviewed on-site policy URL. This enables the arena schedule
+   reader. Confirm the publisher allows children with an adult and
+   identifies team games separately from concerts and private events.
    When changing adapter semantics independently of the registry, update
    the mapping version in [RefreshHandler](../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs).
    For a local publisher that embeds schema.org Event objects, start with

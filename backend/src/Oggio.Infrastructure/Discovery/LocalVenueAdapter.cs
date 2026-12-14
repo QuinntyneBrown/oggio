@@ -21,9 +21,8 @@ public sealed class LocalVenueAdapter : IEventAdapter
             throw new InvalidDataException("Truncated venue calendar.");
         using var page = new HtmlParser().ParseDocument(content);
         if (SchemaAdapter.NoIndex(page)) return [];
-        var events = source.Url.Host switch
+        var events = source.AccompaniedTeamGames != null ? Arena(source, page) : source.Url.Host switch
         {
-            "www.scotiabankarena.com" => Arena(source, page),
             "www.destinationtoronto.com" => Toronto(source, page),
             "tonightlife.co" => Headliners(source, page),
             "tourismhamilton.com" => Hamilton(source, page),
@@ -53,6 +52,7 @@ public sealed class LocalVenueAdapter : IEventAdapter
 
     private static IEnumerable<Listing> Arena(Source source, IDocument page)
     {
+        var venue = source.Venues.Keys.Single();
         var cards = page.QuerySelectorAll(".eventItem");
         if (cards.Length == 0) throw new InvalidDataException("Missing arena schedule.");
         foreach (var card in cards)
@@ -62,14 +62,16 @@ public sealed class LocalVenueAdapter : IEventAdapter
             var date = Text(card.QuerySelector(".m-date__singleDate")).Replace(" / ", " ");
             var time = Text(card.QuerySelector(".time .start"));
             var evidence = Text(card);
-            if (Attendance.Unavailable(evidence) || card.QuerySelector("a.tickets.onsalenow") == null ||
+            if (link?.GetAttribute("href") is not { Length: > 0 } path ||
+                !Uri.TryCreate(source.Url, path, out var detail) || detail.AbsolutePath == source.Url.AbsolutePath ||
+                detail.Fragment.Length > 0 || Attendance.Unavailable(evidence) || card.QuerySelector("a.tickets.onsalenow") == null ||
                 !name.Contains(" vs ", StringComparison.OrdinalIgnoreCase)) continue;
             var start = Local(source, $"{date} {time}", "dddd MMM d, yyyy h:mm tt");
             // The arena's child ticket policy applies to regular team games.
             // A matchup title alone is insufficient for a family recommendation.
             var supervised = card.ClassList.Contains("team") && !Attendance.AgeLimited(evidence);
-            if (Session(source, name, source.Venues.Keys.Single(), link?.GetAttribute("href"), start,
-                "Scotiabank Arena", "Live sports", supervised ? 0 : Attendance.AdultMinimum(evidence)) is { } game)
+            if (Session(source, name, venue, path, start,
+                venue, "Live sports", supervised ? 0 : Attendance.AdultMinimum(evidence)) is { } game)
                 yield return supervised ? game with { Audience = "Children with an adult · check ticket requirements" } : game;
         }
     }

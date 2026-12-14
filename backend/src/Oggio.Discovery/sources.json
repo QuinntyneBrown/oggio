@@ -85,11 +85,24 @@
       "Region": "Greater Toronto",
       "Format": "local-venue",
       "Url": "https://www.scotiabankarena.com/events",
+      "AccompaniedTeamGames": "https://www.scotiabankarena.com/plan-your-visit/plan-your-visit-faq",
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://www.scotiabankarena.com/privacy-policy",
       "Venues": {
         "Scotiabank Arena": { "Latitude": 43.6439, "Longitude": -79.3783 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-venue",
+      "Url": "https://www.coca-colacoliseum.com/events",
+      "AccompaniedTeamGames": "https://www.coca-colacoliseum.com/plan-your-visit/faq",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.coca-colacoliseum.com/privacy-policy",
+      "Venues": {
+        "Coca-Cola Coliseum": { "Latitude": 43.63583, "Longitude": -79.415 }
       }
     },
     {

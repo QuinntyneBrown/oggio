@@ -31,6 +31,11 @@ public sealed record Registry(Source[] Sources)
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or "local-drop-in" &&
         ValidDetails(source) &&
+        (source.AccompaniedTeamGames == null || source.Format == "local-venue" &&
+            source.DetailPath == null && source.NewVenues == null && source.Venues.Count == 1 &&
+            source.AccompaniedTeamGames is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
+                UserInfo.Length: 0, Query.Length: 0, Fragment.Length: 0, AbsolutePath.Length: > 1 } policy &&
+            policy.IdnHost == source.Url.IdnHost) &&
         (source.NewVenues == null || source.Format is ("local-venue" or "local-schema") && source.NewVenues.Valid) &&
         TimeZoneInfo.TryFindSystemTimeZoneById(source.Zone, out _) && !string.IsNullOrWhiteSpace(source.Region) &&
         Uri.TryCreate(source.Terms, UriKind.Absolute, out var terms) && terms.Scheme == "https" &&

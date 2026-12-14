@@ -29,6 +29,8 @@ public class LocalVenueTests(ITestOutputHelper output)
         ["www.scotiabankarena.com"] =
             Game("Friday / Dec 18, 2026", "7:30 PM", "Toronto Raptors vs Golden State Warriors") +
             Game("Saturday / Dec 19, 2026", "7:00 PM", "Toronto Maple Leafs vs Tampa Bay Lightning"),
+        ["www.coca-colacoliseum.com"] =
+            Game("Tuesday / Dec 22, 2026", "7:00 PM", "Tigers vs Owls").Replace("eventItem", "eventItem team"),
         ["tonightlife.co"] =
             Night("2026-12-19", "9 p.m.", "TroyBoi: Hear2Move", "Phoenix Concert Theatre") +
             Night("2026-12-19", "10 p.m.", "Ian Asher", "Rebel<!-- -->, Port Lands") +
@@ -68,7 +70,7 @@ public class LocalVenueTests(ITestOutputHelper output)
                 Assert.Contains(match, featured);
                 Assert.InRange(match.Minutes, 1, 120);
                 Assert.True(match.Event.FitsAges([]));
-                Assert.False(match.Event.FitsAges([10]));
+                Assert.Equal(match.Event.Audience?.Contains("with an adult") == true, match.Event.FitsAges([10]));
                 Assert.True(Facts.PublicLink(match.Event.Url));
                 return match.Event;
             }
@@ -89,6 +91,9 @@ public class LocalVenueTests(ITestOutputHelper output)
     [InlineData("www.scotiabankarena.com", "onsalenow", "soldout", 0)]
     [InlineData("www.scotiabankarena.com", "Friday", "Monday", 1)]
     [InlineData("www.scotiabankarena.com", "/events/detail/game", "https://other.example/game", 0)]
+    [InlineData("www.coca-colacoliseum.com", "/events/detail/game", "#other", 0)]
+    [InlineData("www.coca-colacoliseum.com", "/events/detail/game", "", 0)]
+    [InlineData("www.coca-colacoliseum.com", "/events/detail/game", "/events", 0)]
     [InlineData("tonightlife.co", "Headliner", "Weekly", 0)]
     [InlineData("tonightlife.co", "show-2026", "show-2027", 0)]
     [InlineData("tourismhamilton.com", "TD Coliseum", "Other venue", 0)]

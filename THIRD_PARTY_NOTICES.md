@@ -34,6 +34,8 @@ their respective sources.
 - Local arts programme links © City of Mississauga, [www.mississauga.ca](https://www.mississauga.ca/arts-and-culture/)
   and [Visit Mississauga](https://www.visitmississauga.ca/). Personal use only under the
   [city's terms](https://www.mississauga.ca/home/privacy-and-terms/).
+- Local team schedule © [Coca-Cola Coliseum](https://www.coca-colacoliseum.com/events).
+  Approximate point from [Coca-Cola Coliseum](https://en.wikipedia.org/wiki/Coca-Cola_Coliseum).
 - Mississauga postal areas use [GeoNames](https://download.geonames.org/export/zip/readme.txt)
   coordinates rounded to two decimals under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Public calendar subscriptions from [Ajax Public Library](https://ajaxlibrary.libnet.info/events),
