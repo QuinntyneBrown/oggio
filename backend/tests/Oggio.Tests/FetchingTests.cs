@@ -48,6 +48,10 @@ public class FetchingTests
         await fetch.Read(source with { Url = new("https://other.example/data") }, null, default);
         Assert.Equal("café", first!.Body);
         Assert.Equal(new PoliteFetcher.Traffic(2, 5, 2, 1, 1, 5, 10, 0), fetch.Totals);
+        Assert.Equal([
+            new PoliteFetcher.Publisher("example.org", 3, 1, 1, 1, 3, 5, 0, 20),
+            new PoliteFetcher.Publisher("other.example", 2, 1, 0, 0, 2, 5, 0, 10)
+        ], fetch.ByHost);
     }
 
     [Theory]
@@ -64,6 +68,7 @@ public class FetchingTests
             await fetch.Read(source with { Url = new(source.Url, "/upcoming/" + i) }, null, default);
         Assert.Equal(1, fetch.Totals.Policies);
         Assert.Equal(Enumerable.Repeat(TimeSpan.FromSeconds(seconds), 3), pauses);
+        Assert.Equal(seconds * 3, Assert.Single(fetch.ByHost).RequestedDelaySeconds);
     }
 
     private sealed class Responses : HttpMessageHandler

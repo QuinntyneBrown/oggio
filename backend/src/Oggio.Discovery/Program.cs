@@ -90,11 +90,12 @@ if (at >= 0)
 // A scheduled cloud execution always runs once. Local watch passes get fresh HTTP policy and DI scopes.
 var watch = args.Contains("--watch");
 var health = args.Contains("--health");
+var traffic = args.Contains("--traffic");
 if (health && args is not ["--health"])
     throw new ArgumentException("Use --health alone or with --region.");
 do
 {
-    var builder = Host.CreateApplicationBuilder(args.Where(a => a is not ("--watch" or "--health")).ToArray());
+    var builder = Host.CreateApplicationBuilder(args.Where(a => a is not ("--watch" or "--health" or "--traffic")).ToArray());
     var sql = builder.Configuration.GetConnectionString("Sql");
     var registry = Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql));
     var sources = registry.Sources;
@@ -144,7 +145,7 @@ do
             await ReportHealth(host.Services, sources, true, token);
             return;
         }
-        await RefreshCalendars(host.Services, sources, output != null, watch, token);
+        await RefreshCalendars(host.Services, sources, output != null, watch, traffic, token);
         try { await ReportHealth(host.Services, sources, false, token); }
         catch (Exception error) when (watch && !token.IsCancellationRequested)
         {
@@ -193,7 +194,7 @@ do
     }
 } while (watch);
 
-static async Task RefreshCalendars(IServiceProvider services, Source[] sources, bool exporting, bool watch, CancellationToken token)
+static async Task RefreshCalendars(IServiceProvider services, Source[] sources, bool exporting, bool watch, bool traffic, CancellationToken token)
 {
     var completed = await CalendarPass.Run(sources, services.GetRequiredService<TimeProvider>(), async (source, cancellation) =>
     {
@@ -228,7 +229,11 @@ static async Task RefreshCalendars(IServiceProvider services, Source[] sources, 
         }
     }, token);
     if (services.GetRequiredService<IFetcher>() is PoliteFetcher publisher)
+    {
         Console.WriteLine("Calendar traffic {0}", System.Text.Json.JsonSerializer.Serialize(publisher.Totals));
+        if (traffic)
+            Console.WriteLine("Calendar publishers {0}", System.Text.Json.JsonSerializer.Serialize(publisher.ByHost));
+    }
     if (!completed)
     {
         Console.Error.WriteLine("Calendar refresh exceeded its {0}s budget. Unfinished feeds keep their previous data.",

@@ -277,6 +277,12 @@ validators and HTTP 304 responses. `BodyBytes` uses available buffered
 body lengths, excluding 304s. `UnknownSize` counts other responses with
 no length. Use these figures to compare refreshes. They exclude headers
 and cannot measure compressed network traffic or a bill.
+Run `./ingest --traffic` for a second JSON line, `Calendar publishers`,
+with those counts per host. `RequestedDelaySeconds` is the sum of
+rate-limit pauses requested on that host. Multiple hosts can be
+waiting at once, so the sum can exceed elapsed time. No event URLs or
+family information are included in either counter report.
+
 It waits at least 10 seconds or the requested crawl delay between requests,
 refuses redirects and noindex responses, and stops contacting a host on 429
 or 503 for the rest of that pass. At most four hosts run concurrently. Each
