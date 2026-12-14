@@ -116,10 +116,14 @@ test('searches the shared Toronto file without a session or a cross-site request
   await page.route('**/*', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
-    if (url.origin === origin && !url.pathname.startsWith('/api/')) return route.continue();
+    if (
+      url.origin === origin &&
+      !url.pathname.startsWith('/api/') &&
+      url.pathname !== '/toronto-v1.json'
+    )
+      return route.continue();
     calls.push(url.origin + url.pathname + url.search);
-    if (url.origin !== origin || url.pathname !== '/api/calendars/toronto-v1.json')
-      return route.abort();
+    if (url.origin !== origin || url.pathname !== '/toronto-v1.json') return route.abort();
     expect((await request.allHeaders())['cookie']).toBeUndefined();
     expect(request.headers()['referer']).toBeUndefined();
     return route.fulfill({
@@ -160,6 +164,6 @@ test('searches the shared Toronto file without a session or a cross-site request
   await page.getByRole('searchbox').fill('free crafts for age 8');
   await expect(page.getByRole('heading', { name: 'Paper workshop' })).toBeVisible();
   await expect(page.getByRole('article')).not.toContainText('Verified today');
-  expect(calls).toEqual([origin + '/api/calendars/toronto-v1.json']);
+  expect(calls).toEqual([origin + '/toronto-v1.json']);
   expect(await accessibilityIssues(page)).toEqual([]);
 });

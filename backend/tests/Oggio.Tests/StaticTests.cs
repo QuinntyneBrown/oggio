@@ -30,6 +30,30 @@ public class StaticTests
     }
 
     [Fact]
+    public async Task ConstrainsPageConnectionsAndKeepsTheCalendarWorkerOffline()
+    {
+        await using var app = new FamilyHost();
+        using var client = app.Browser();
+        foreach (var name in new[] { "/explore", "/ahead", "/index.html" })
+        {
+            using var shell = await client.GetAsync(name);
+            var policy = Assert.Single(shell.Headers.GetValues("Content-Security-Policy"));
+            Assert.Contains("script-src 'self';", policy);
+            Assert.Contains("frame-ancestors 'none'", policy);
+            Assert.Contains("worker-src 'self';", policy);
+            Assert.Contains("connect-src 'self' https://query.artsdata.ca", policy);
+            Assert.Contains("https://data.ottrec.ca", policy);
+            Assert.DoesNotContain("*", policy);
+            Assert.Equal("no-referrer", Assert.Single(shell.Headers.GetValues("Referrer-Policy")));
+            Assert.Equal("nosniff", Assert.Single(shell.Headers.GetValues("X-Content-Type-Options")));
+            Assert.Contains("camera=()", Assert.Single(shell.Headers.GetValues("Permissions-Policy")));
+            Assert.Contains("max-age=31536000", Assert.Single(shell.Headers.GetValues("Strict-Transport-Security")));
+        }
+        using var worker = await client.GetAsync("/worker-a1_B2-z9.js");
+        Assert.Contains("connect-src 'none'", Assert.Single(worker.Headers.GetValues("Content-Security-Policy")));
+    }
+
+    [Fact]
     public async Task ServesDeepLinksButLeavesUnknownApiPathsAsProblems()
     {
         await using var host = new FamilyHost();

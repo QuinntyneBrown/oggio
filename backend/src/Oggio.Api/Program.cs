@@ -51,9 +51,18 @@ if (app.Environment.IsDevelopment())
 // Published scripts, styles and workers already have compressed variants.
 app.UseWhen(context => HttpMethods.IsGet(context.Request.Method) &&
     (context.Request.Path.StartsWithSegments("/api/discovery") ||
-     context.Request.Path.StartsWithSegments("/api/calendars") ||
+     context.Request.Path == "/toronto-v1.json" ||
      !context.Request.Path.StartsWithSegments("/api") && !Path.HasExtension(context.Request.Path.Value)),
     branch => branch.UseResponseCompression());
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        BrowserPolicy.Apply(context, app.Environment.IsDevelopment());
+        return Task.CompletedTask;
+    });
+    await next();
+});
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.Use(async (context, next) =>

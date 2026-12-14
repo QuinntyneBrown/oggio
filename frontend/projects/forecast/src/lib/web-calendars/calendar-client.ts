@@ -86,10 +86,7 @@ export class CalendarClient {
   private readonly cache = new Map<string, { until: number; page: CalendarPage }>();
 
   async cityFile(days: 7 | 30, parent: AbortSignal, bundled: boolean): Promise<PublicCollection> {
-    const url = new URL(
-      bundled ? 'toronto-v1.json' : '/api/calendars/toronto-v1.json',
-      document.baseURI,
-    );
+    const url = new URL('toronto-v1.json', document.baseURI);
     if (url.origin !== location.origin) throw new Error('Unexpected calendar origin');
     const signal = AbortSignal.any([parent, AbortSignal.timeout(25_000)]);
     const response = await fetch(url, {

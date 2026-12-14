@@ -41,12 +41,7 @@
                 "input": "projects/oggio/src/calendars.html",
                 "output": "index.html"
               },
-              "outputPath": "dist/calendars",
-              "optimization": {
-                "styles": {
-                  "inlineCritical": false
-                }
-              }
+              "outputPath": "dist/calendars"
             },
             "catalog": {
               "browser": "projects/components/catalog/main.ts",
@@ -55,6 +50,11 @@
               "optimization": false
             },
             "production": {
+              "optimization": {
+                "styles": {
+                  "inlineCritical": false
+                }
+              },
               "budgets": [
                 {
                   "type": "initial",

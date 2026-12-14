@@ -74,7 +74,7 @@ public class TorontoCalendarTests
             services.AddSingleton<IFeedStore>(feeds);
         }));
         using var client = app.CreateClient();
-        const string url = "/api/calendars/toronto-v1.json";
+        const string url = "/toronto-v1.json";
         using var file = await client.GetAsync(url);
         file.EnsureSuccessStatusCode();
         Assert.Equal("application/json", file.Content.Headers.ContentType?.MediaType);

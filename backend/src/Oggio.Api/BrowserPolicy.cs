@@ -1,0 +1,32 @@
+namespace Oggio.Api;
+
+internal static class BrowserPolicy
+{
+    // Keep this list aligned with the static calendar entry point. Only the
+    // user's explicit area selection enables a request to one of these APIs.
+    private const string Calendars =
+        "https://query.artsdata.ca https://staging.toronto.togather.foundation https://613cal.ca " +
+        "https://data.ottrec.ca https://www.donneesquebec.ca https://data.calgary.ca https://data.edmonton.ca";
+
+    public static void Apply(HttpContext context, bool development)
+    {
+        var headers = context.Response.Headers;
+        headers.XContentTypeOptions = "nosniff";
+        headers["Referrer-Policy"] = "no-referrer";
+        headers["Permissions-Policy"] = "geolocation=(self), camera=(), microphone=()";
+        if (!development) headers.StrictTransportSecurity = "max-age=31536000; includeSubDomains";
+        if (context.Response.ContentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            // Angular uses inline styles for components and a same-origin base for routing.
+            headers.ContentSecurityPolicy =
+                "default-src 'self'; script-src 'self'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; " +
+                "base-uri 'self'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+                "connect-src 'self' " + Calendars;
+        }
+        else if (context.Request.Path.Value?.StartsWith("/worker-", StringComparison.Ordinal) == true)
+        {
+            // Parsing saved pages and searching a loaded calendar require no network.
+            headers.ContentSecurityPolicy = "default-src 'none'; script-src 'self'; connect-src 'none'";
+        }
+    }
+}
