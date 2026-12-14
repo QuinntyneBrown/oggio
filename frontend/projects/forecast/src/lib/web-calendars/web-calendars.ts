@@ -23,6 +23,7 @@ import { domains } from './public-feeds';
 })
 export class WebCalendars {
   readonly visible = input.required<boolean>();
+  readonly dismissible = input(true);
   readonly homeZone = input.required<string>();
   readonly days = input.required<7 | 30>();
   readonly currentTime = input.required<number>();
@@ -58,7 +59,7 @@ export class WebCalendars {
 
   protected cancel() {
     this.controller?.abort();
-    this.dismissed.emit();
+    if (this.dismissible()) this.dismissed.emit();
   }
 
   protected finish() {

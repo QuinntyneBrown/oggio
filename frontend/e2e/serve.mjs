@@ -1,12 +1,14 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, basename } from 'node:path';
-const root = 'dist/oggio/browser/';
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  const ext = extname(url.pathname);
+  const standalone = url.pathname.startsWith('/static-calendars/');
+  const root = standalone ? 'dist/calendars/browser/' : 'dist/oggio/browser/';
+  const path = standalone ? url.pathname.slice('/static-calendars'.length) : url.pathname;
+  const ext = extname(path);
   const file = ext
-    ? (url.pathname.startsWith('/media/') ? 'media/' : '') + basename(url.pathname)
+    ? (path.startsWith('/media/') ? 'media/' : '') + basename(path)
     : 'index.html';
   try {
     const data = await readFile(root + file);

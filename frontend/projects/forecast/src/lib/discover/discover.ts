@@ -10,13 +10,14 @@ import {
   Injector,
   linkedSignal,
   resource,
+  type ResourceRef,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { DecimalPipe, formatDate } from '@angular/common';
 import { form, FormField, maxLength } from '@angular/forms/signals';
-import { OutingsClient } from '@oggio/api';
+import type { DiscoveryWindow } from '@oggio/api';
 import { Button, Icon, InlineMessage } from '@oggio/components';
 import { addDays, emptyFilters, periods } from '../search/intent';
 import { askOnDevice } from '../search/prompt-search';
@@ -36,10 +37,12 @@ import { SearchResults } from '../search-results/search-results';
 })
 export class Discover {
   readonly days = input.required<7 | 30>();
+  // The public calendar page works without a household, HTTP client or API.
+  readonly listings = input<ResourceRef<DiscoveryWindow | undefined>>();
   readonly initialDay = input('');
   readonly openCalendars = input(false);
   private readonly heading = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
-  protected readonly listings = inject(OutingsClient).discovery(this.days);
+  protected readonly deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   protected readonly filters = signal(emptyFilters());
   protected readonly fields = form(this.filters, (path) => maxLength(path.query, 240));
   protected readonly periods = periods;
@@ -50,8 +53,9 @@ export class Discover {
   protected readonly choosing = signal(false);
   protected readonly external = signal<PublicCollection | undefined>(undefined);
   private readonly scheduled = computed(() => {
-    if (!this.listings.hasValue()) return;
-    const data = this.listings.value();
+    const source = this.listings();
+    if (!source?.hasValue()) return;
+    const data = source.value();
     return { ...data, first: data.asOf.slice(0, 10), received: Date.now() };
   });
   protected readonly window = computed(() => this.external() ?? this.scheduled());
@@ -139,7 +143,9 @@ export class Discover {
   });
 
   constructor() {
-    afterNextRender(() => this.heading().nativeElement.focus());
+    afterNextRender(() => {
+      if (this.listings()) this.heading().nativeElement.focus();
+    });
     effect((onCleanup) => {
       const engine = this.engine();
       onCleanup(() => engine?.close());
@@ -151,7 +157,7 @@ export class Discover {
       const now = Date.now();
       this.tick.set(now);
       const data = this.window();
-      if (!data || this.listings.isLoading()) return;
+      if (!data || this.listings()?.isLoading()) return;
       const instant = this.currentTime();
       const parts = new Intl.DateTimeFormat('en', {
         timeZone: data.timeZone,
@@ -164,12 +170,12 @@ export class Discover {
         .join('-');
       if (today !== data.first || instant >= (this.external()?.expiresAt ?? Infinity)) {
         if (this.external()) this.switchCalendar();
-        else this.listings.reload();
+        else this.listings()?.reload();
         return;
       }
       const interval = this.scheduled()?.awaitingCalendars ? 20_000 : 15 * 60_000;
       if (!this.external() && now - data.received >= interval) {
-        this.listings.reload();
+        this.listings()?.reload();
         return;
       }
       // A time-only recheck preserves the existing cards, pagination and keyboard
@@ -197,7 +203,7 @@ export class Discover {
   }
 
   protected switchCalendar(next?: PublicCollection) {
-    this.choosing.set(false);
+    this.choosing.set(!next && !this.listings());
     const previous = this.external();
     this.external.set(next);
     this.tick.set(Date.now());
@@ -208,7 +214,7 @@ export class Discover {
       local &&
       Date.now() - local.received >= (local.awaitingCalendars ? 20_000 : 15 * 60_000)
     )
-      this.listings.reload();
+      this.listings()?.reload();
     this.filters.update((filters) => ({
       ...filters,
       day: '',

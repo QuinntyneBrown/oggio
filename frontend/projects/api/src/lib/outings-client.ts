@@ -39,10 +39,16 @@ export class OutingsClient {
     );
     return resource;
   }
-  discovery(count: () => 7 | 30) {
-    return httpResource(() => '/api/discovery?days=' + count(), {
-      parse: (value) => readDiscovery(value, count()),
-    });
+  discovery(count: () => 7 | 30 | undefined) {
+    return httpResource(
+      () => {
+        const days = count();
+        return days === undefined ? undefined : '/api/discovery?days=' + days;
+      },
+      {
+        parse: (value) => readDiscovery(value, count()),
+      },
+    );
   }
   today() {
     const resource = httpResource<Day>(() => '/api/today', {

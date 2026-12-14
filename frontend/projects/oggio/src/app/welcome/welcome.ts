@@ -1,10 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FAMILY } from '@oggio/api';
-import { Alert, Button, Icon, WelcomeScreen } from '@oggio/components';
+import { Alert, Button, Icon, Link, WelcomeScreen } from '@oggio/components';
 
 @Component({
-  imports: [Alert, Button, Icon, WelcomeScreen],
+  imports: [Alert, Button, Icon, Link, WelcomeScreen],
   selector: 'og-welcome',
   styleUrl: './welcome.scss',
   templateUrl: './welcome.html',

@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve oggio --proxy-config proxy.json",
     "build": "ng build oggio",
+    "build:calendars": "ng build oggio -c production,calendars",
     "watch": "ng build --watch --configuration development",
     "test": "ng test oggio --watch=false",
     "lint": "eslint projects e2e && tsc -p e2e",

@@ -43,6 +43,7 @@
         @if (browsing() !== null) {
           @defer (when browsing() !== null) {
             <og-discover
+              [listings]="listings"
               [days]="count()"
               [initialDay]="browsing() ?? ''"
               [openCalendars]="empty() && !total()"

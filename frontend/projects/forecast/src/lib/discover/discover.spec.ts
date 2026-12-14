@@ -2,7 +2,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { type DiscoveryEvent, type DiscoveryWindow } from '@oggio/api';
+import { OutingsClient, type DiscoveryEvent, type DiscoveryWindow } from '@oggio/api';
 import { Discover } from './discover';
 
 const entry: DiscoveryEvent = {
@@ -44,6 +44,10 @@ function start() {
   TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
   const view = TestBed.createComponent(Discover);
   view.componentRef.setInput('days', 7);
+  view.componentRef.setInput(
+    'listings',
+    TestBed.runInInjectionContext(() => TestBed.inject(OutingsClient).discovery(() => 7)),
+  );
   const host: HTMLElement = view.nativeElement;
   const http = TestBed.inject(HttpTestingController);
   const button = (label: string) =>

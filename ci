@@ -21,7 +21,8 @@ install)
  fi ;;
 build)
  cd frontend
- npm run build ;;
+ npm run build
+ npm run build:calendars ;;
 check)
  cd frontend
  npm run lint & lint=$!

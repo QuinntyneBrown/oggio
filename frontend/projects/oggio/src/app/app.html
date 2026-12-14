@@ -1,5 +1,5 @@
-<!-- Welcome and Unavailable use the welcome layout, which brings its own wordmark. -->
-@if (!tabs() && path() !== '/' && path() !== '/unavailable') {
+<!-- The public pages bring their own wordmark. -->
+@if (!tabs() && path() !== '/' && path() !== '/unavailable' && path() !== '/explore') {
   <og-header [class.setup]="path()?.startsWith('/setup/')"><og-privacy /></og-header>
 }
 <og-app-shell

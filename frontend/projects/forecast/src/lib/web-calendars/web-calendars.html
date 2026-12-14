@@ -1,6 +1,10 @@
 <section aria-label="Public calendars">
-  <h3>Explore public calendars</h3>
-  <p>Check more listings, including events without travel estimates or published age limits.</p>
+  @if (dismissible()) {
+    <h3>Explore public calendars</h3>
+    <p>Check more listings, including events without travel estimates or published age limits.</p>
+  } @else {
+    <p>Choose an area to check its calendars, or open event files from your device.</p>
+  }
   <div class="inputs" [inert]="busy()">
     <label
       >Area
@@ -77,7 +81,9 @@
         {{ busy() ? 'Checking calendars…' : 'Check calendars' }}
       </og-button>
     }
-    <og-button size="sm" variant="link" (activated)="cancel()">Cancel</og-button>
+    @if (busy() || dismissible()) {
+      <og-button size="sm" variant="link" (activated)="cancel()">Cancel</og-button>
+    }
   </div>
   <details>
     <summary>Open a calendar file</summary>

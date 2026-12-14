@@ -90,6 +90,9 @@ export class Forecast {
     this.count,
     () => this.browsing() !== null,
   );
+  protected readonly listings = inject(OutingsClient).discovery(() =>
+    this.browsing() === null ? undefined : this.count(),
+  );
   protected readonly week = computed(() =>
     this.days.hasValue() ? this.days.value().map(preview) : [],
   );
