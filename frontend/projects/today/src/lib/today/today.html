@@ -32,7 +32,7 @@
                 <og-pick-summary [pick]="alternative" />
               </section>
             }
-            @if (upcoming().length) {
+            @if (previewDays().length) {
               <og-coming-up [days]="previewDays()" href="/ahead" more="Whole week →" />
             }
           </div>
@@ -44,7 +44,7 @@
         heading="Nothing worth going out for today."
         [message]="summary()"
       >
-        @if (upcoming()[0]?.picks?.[0]; as tomorrow) {
+        @if (tomorrowPick(); as tomorrow) {
           <og-next-card
             href="/ahead"
             kicker="Tomorrow looks good"

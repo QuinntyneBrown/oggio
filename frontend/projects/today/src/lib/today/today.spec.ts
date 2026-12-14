@@ -83,3 +83,42 @@ it.each([undefined, null, -1, 1.5, '0'])(
     http.expectNone('/api/forecast?days=7');
   },
 );
+
+const quiet = { date: '2026-12-31', checkedCount: 3, picks: [] };
+const next = {
+  date: '2027-01-01',
+  picks: [
+    { title: 'New Year swim', reason: 'A short walk away.' },
+    { title: 'Ice skating', reason: 'Free skating.' },
+  ],
+};
+const later = { ...next, date: '2027-01-03' };
+
+it.each([
+  { scenario: 'tomorrow has no picks', week: [quiet, { ...next, picks: [] }, later] },
+  { scenario: 'tomorrow is missing', week: [quiet, later] },
+  { scenario: 'the forecast starts on another day', week: [next, later] },
+  { scenario: 'the forecast is empty', week: [] },
+  { scenario: 'the preview has no reason', week: [quiet, { ...next, picks: [{ title: 'Swim' }] }] },
+])('keeps today without a preview when $scenario', async ({ week }) => {
+  const { f, http } = render({ name: 'Jo', cars: 'None', travel: '15' });
+  http.expectOne('/api/today').flush(quiet);
+  await vi.waitFor(() => http.expectOne('/api/forecast?days=7').flush(week));
+  await f.whenStable();
+  expect(f.nativeElement.querySelector('main p').textContent).toBe(
+    'We checked 3 listings within a 15-minute walk. None suited your household. A slow day at home is a fine plan, Jo.',
+  );
+  expect(f.nativeElement.querySelector('main a')).toBeNull();
+});
+
+it('previews only the first pick for the next household date across New Year', async () => {
+  const { f, http } = render();
+  http.expectOne('/api/today').flush(quiet);
+  await vi.waitFor(() => http.expectOne('/api/forecast?days=7').flush([quiet, next, later]));
+  await f.whenStable();
+  const link = f.nativeElement.querySelector('main a');
+  expect(link.getAttribute('href')).toBe('/ahead');
+  expect(link.textContent).toContain('New Year swim');
+  expect(link.textContent).toContain('A short walk away.');
+  expect(f.nativeElement.textContent).not.toContain('Ice skating');
+});
