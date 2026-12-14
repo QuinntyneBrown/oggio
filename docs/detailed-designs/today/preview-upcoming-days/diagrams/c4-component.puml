@@ -9,7 +9,7 @@ Container_Boundary(cF, "Oggio web app") {
   Component(nr, "Router", "Angular", "route transitions")
 }
 Container_Boundary(cA, "Oggio API") {
-  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(napi, "OutingsController", "ASP.NET Core MVC", "today and forecast actions")
   Component(nforecast, "GetForecastHandler", ".NET", "forecast query")
 }
 Rel(ntd, noc, "Request week")

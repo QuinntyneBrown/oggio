@@ -7,7 +7,7 @@ Container_Boundary(cF, "Oggio web app") {
   Component(npc, "PlansClient", "Angular", "plan transport")
 }
 Container_Boundary(cA, "Oggio API") {
-  Component(npe, "PlanEndpoints", "ASP.NET Core", "weekly plan routes")
+  Component(npe, "PlansController", "ASP.NET Core MVC", "weekly plan actions")
   Component(ngp, "GetPlansHandler", ".NET", "saved commitments")
   Component(ndb, "Households", ".NET", "household JSON persistence")
 }

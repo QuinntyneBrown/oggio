@@ -5,7 +5,7 @@ title Container — Return safe API errors
 Person(person, "Household member")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "FamilyClient")
-  Container(cA, "Oggio API", "ASP.NET Core", "Program, HouseholdEndpoints")
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, ApiBehaviorOptions,\nHouseholdController")
   Container(cB, "Browser runtime", "Web APIs", "Document")
 }
 Rel(person, cF, "Submit step")

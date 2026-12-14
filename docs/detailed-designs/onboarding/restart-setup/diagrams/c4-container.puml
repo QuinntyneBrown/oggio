@@ -5,7 +5,7 @@ title Container — Restart setup
 Person(person, "Visitor")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "Welcome, FamilyClient,\nHouseholdPage")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController")
   Container(cB, "Browser runtime", "Web APIs", "sessionStorage")
 }
 Rel(person, cF, "Start over")

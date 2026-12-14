@@ -6,7 +6,7 @@ Container_Boundary(cF, "Oggio web app") {
   Component(noc, "OutingsClient", "Angular", "reactive outing queries")
 }
 Container_Boundary(cA, "Oggio API") {
-  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(napi, "OutingsController", "ASP.NET Core MVC", "today and forecast actions")
   Component(nforecast, "GetForecastHandler", ".NET", "forecast query")
   Component(ndb, "Households", ".NET", "household JSON persistence")
   Component(nfs, "FeedStore", ".NET", "feed snapshot persistence")

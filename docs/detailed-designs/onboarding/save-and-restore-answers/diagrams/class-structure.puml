@@ -28,8 +28,11 @@ class "FamilyClient" as nf {
   +save(key: string, values: string[]): Promise<Household>
   +erase(): Promise<void>
 }
-class "HouseholdEndpoints" as nhe {
-  +MapHouseholds(app: WebApplication): void
+class "HouseholdController" as nhe <<ApiController>> {
+  +Open(token: CancellationToken): Task<ActionResult<Journey>>
+  +Get(token: CancellationToken): Task<ActionResult<Journey>>
+  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +Delete(token: CancellationToken): Task<IActionResult>
 }
 class "SaveStepHandler" as nsh {
   +Handle(request: SaveStep, token: CancellationToken): ValueTask<Journey>

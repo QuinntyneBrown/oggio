@@ -16,7 +16,7 @@ Deletion from Household sets a transient flag in memory before routing to Welcom
 |---|---|
 | Welcome | [resume](../../../mocks/pages/welcome/resume.html) · [deleted](../../../mocks/pages/welcome/deleted.html) · [error](../../../mocks/pages/welcome/error.html) |
 
-**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdEndpoints.cs](../../../../backend/src/Oggio.Api/HouseholdEndpoints.cs)
+**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs)
 
 ## Requirements
 

@@ -17,7 +17,7 @@ The web app uses same-origin API calls and locally bundled fonts. `EventCard` op
 | Household | [default](../../../mocks/pages/household/default.html) |
 | Today | [default](../../../mocks/pages/today/default.html) |
 
-**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdEndpoints.cs](../../../../backend/src/Oggio.Api/HouseholdEndpoints.cs) · [RefreshHandler.cs](../../../../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs) · [PoliteFetcher.cs](../../../../backend/src/Oggio.Infrastructure/Discovery/PoliteFetcher.cs)
+**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [RefreshHandler.cs](../../../../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs) · [PoliteFetcher.cs](../../../../backend/src/Oggio.Infrastructure/Discovery/PoliteFetcher.cs)
 
 ## Requirements
 

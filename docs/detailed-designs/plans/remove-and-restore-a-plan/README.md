@@ -18,7 +18,7 @@ A successful DELETE removes the row and retains its fields in a transient notice
 | Plan message | [with-action](../../../mocks/notifications/plan-toast/with-action.html) |
 | Add or change a plan | [edit](../../../mocks/dialogs/plan-editor/edit.html) |
 
-**Implementation references** — [plans.ts](../../../../frontend/projects/commitments/src/lib/plans/plans.ts) · [plans-client.ts](../../../../frontend/projects/api/src/lib/plans-client.ts) · [PlanEndpoints.cs](../../../../backend/src/Oggio.Api/PlanEndpoints.cs) · [DeletePlanHandler.cs](../../../../backend/src/Oggio.Application/Commitments/DeletePlan/DeletePlanHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
+**Implementation references** — [plans.ts](../../../../frontend/projects/commitments/src/lib/plans/plans.ts) · [plans-client.ts](../../../../frontend/projects/api/src/lib/plans-client.ts) · [PlansController.cs](../../../../backend/src/Oggio.Api/Controllers/PlansController.cs) · [DeletePlanHandler.cs](../../../../backend/src/Oggio.Application/Commitments/DeletePlan/DeletePlanHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
 
 ## Requirements
 

@@ -15,7 +15,7 @@ Both outing handlers call `Schedule.Build`. `Household.ReadyHome()` requires a h
 | Setup · Weekly plans | [default](../../../mocks/pages/setup-plans/default.html) |
 | Today | [default](../../../mocks/pages/today/default.html) |
 
-**Implementation references** — [app.routes.ts](../../../../frontend/projects/oggio/src/app/app.routes.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [Schedule.cs](../../../../backend/src/Oggio.Application/Outings/Schedule.cs) · [Household.cs](../../../../backend/src/Oggio.Domain/Household.cs)
+**Implementation references** — [app.routes.ts](../../../../frontend/projects/oggio/src/app/app.routes.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [OutingsController.cs](../../../../backend/src/Oggio.Api/Controllers/OutingsController.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [Schedule.cs](../../../../backend/src/Oggio.Application/Outings/Schedule.cs) · [Household.cs](../../../../backend/src/Oggio.Domain/Household.cs)
 
 ## Requirements
 

@@ -12,7 +12,7 @@ The middleware covers POST, PUT and DELETE under `/api`, including initial creat
 
 **Proposed design elements** — `OriginPolicy`.
 
-**Implementation references** — [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [HouseholdEndpoints.cs](../../../../backend/src/Oggio.Api/HouseholdEndpoints.cs)
+**Implementation references** — [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs)
 
 ## Requirements
 
@@ -38,19 +38,19 @@ Oggio checks the provenance of browser mutations before changing household data.
 
 ### Containers
 
-The Oggio API boundary contains `Program`, `OriginPolicy` and `HouseholdEndpoints`.
+The Oggio API boundary contains `Program`, `OriginPolicy` and `HouseholdController`.
 
 ![Containers — Reject cross-site writes](diagrams/c4-container.png)
 
 ### Components
 
-`OriginPolicy` checks the browser signals before household endpoints receive the request.
+`OriginPolicy` checks the browser signals before any `HouseholdController` action receives the request.
 
 ![Components — Reject cross-site writes](diagrams/c4-component.png)
 
 ### Class structure
 
-The origin policy returns a decision before endpoint dispatch.
+The origin policy returns a decision before controller dispatch.
 
 ![Class structure — Reject cross-site writes](diagrams/class-structure.png)
 

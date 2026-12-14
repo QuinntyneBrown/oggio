@@ -17,7 +17,7 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Backend — Oggio.Api" #D1FADF
-  participant "Program" as napi
+  participant "OutingsController" as napi
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
   participant "Schedule" as nsc

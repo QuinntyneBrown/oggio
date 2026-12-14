@@ -17,8 +17,11 @@ class "OriginPolicy" as norg <<proposed>> {
   +origin: Uri
   +Allows(request: HttpRequest): bool
 }
-class "HouseholdEndpoints" as nhe {
-  +MapHouseholds(app: WebApplication): void
+class "HouseholdController" as nhe <<ApiController>> {
+  +Open(token: CancellationToken): Task<ActionResult<Journey>>
+  +Get(token: CancellationToken): Task<ActionResult<Journey>>
+  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +Delete(token: CancellationToken): Task<IActionResult>
 }
 napi ..> norg : Evaluate Origin and\nSec-Fetch-Site
 napi ..> nhe : Dispatch household\noperation

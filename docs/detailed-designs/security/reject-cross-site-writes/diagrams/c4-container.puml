@@ -4,7 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Container — Reject cross-site writes
 Person(person, "Household member")
 System_Boundary(og, "Oggio") {
-  Container(cA, "Oggio API", "ASP.NET Core", "Program, OriginPolicy,\nHouseholdEndpoints")
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, OriginPolicy,\nHouseholdController")
 }
 Rel(person, cA, "Submit API mutation")
 @enduml

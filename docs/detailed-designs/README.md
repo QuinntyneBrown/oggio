@@ -18,6 +18,8 @@ The [specification decisions](../specs/L2.md#decisions) govern behavior and copy
 
 The status column records the specification snapshot. The application now implements the [walking and driving slider](household/configure-travel-limits/README.md) (`L2-023`), [quiet days and tomorrow’s pick](../test-plans/nothing-today.md) (`L2-035`), [pick explanations](recommendations/explain-a-recommendation/README.md) (`L2-048`) and [time reserved around weekly plans](recommendations/reserve-time-around-plans/README.md) (`L2-049`). [Week ahead](../test-plans/week-ahead.md) covers the local forecast, seven-day list and confidence dialog (`L2-040`, `L2-041`, `L2-043`). [Change an answer](../test-plans/change-an-answer.md) covers the saved Household rows and how edits affect picks (`L2-064`, `L2-065`). Each expandable requirement contains its original criteria. The linked ID opens the source section.
 
+The API exposes every `/api` operation through an attribute-routed MVC controller marked `[ApiController]`: `HouseholdController` for the session and setup answers, `PlansController` for weekly plans and `OutingsController` for Today and the forecast. Each action resolves the browser session, sends one Mediator request and shapes the HTTP result. `Program` keeps the middleware, exception mapping, health check and fallbacks. Diagrams name the controller that owns a route, and `Program` where the pipeline itself acts.
+
 The C4 views move from actors and external services to runtime containers and components. Class views show the contracts involved in each feature. Configuration and build diagrams model tools and resources as logical types. Sequence messages carry the applicable L2 identifiers.
 
 ## Feature directory

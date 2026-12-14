@@ -19,7 +19,7 @@ actor "Household member" as n0
 box "Backend — Oggio.Api" #D1FADF
   participant "Program" as napi
   participant "OriginPolicy" as norg
-  participant "HouseholdEndpoints" as nhe
+  participant "HouseholdController" as nhe
 end box
 n0 -> napi : Submit API mutation
 napi -> norg : L2-091 Evaluate Origin and Sec-Fetch-Site

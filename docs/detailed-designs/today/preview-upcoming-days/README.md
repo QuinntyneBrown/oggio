@@ -17,7 +17,7 @@ Each row pairs its date with the first title or the home-day fallback and a labe
 | Today | [default](../../../mocks/pages/today/default.html) · [empty](../../../mocks/pages/today/empty.html) |
 | Ahead | [default](../../../mocks/pages/ahead/default.html) |
 
-**Implementation references** — [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts) · [outings-client.ts](../../../../frontend/projects/api/src/lib/outings-client.ts) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [GetForecastHandler.cs](../../../../backend/src/Oggio.Application/Outings/GetForecast/GetForecastHandler.cs)
+**Implementation references** — [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts) · [outings-client.ts](../../../../frontend/projects/api/src/lib/outings-client.ts) · [OutingsController.cs](../../../../backend/src/Oggio.Api/Controllers/OutingsController.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [GetForecastHandler.cs](../../../../backend/src/Oggio.Application/Outings/GetForecast/GetForecastHandler.cs)
 
 ## Requirements
 

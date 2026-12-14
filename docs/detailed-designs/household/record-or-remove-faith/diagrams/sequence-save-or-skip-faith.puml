@@ -21,7 +21,7 @@ box "Frontend — Oggio Angular" #E0F2FE
   participant "FamilyClient" as nf
 end box
 box "Backend — Oggio.Api" #D1FADF
-  participant "HouseholdEndpoints" as nhe
+  participant "HouseholdController" as nhe
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
   participant "SaveStepHandler" as nsh

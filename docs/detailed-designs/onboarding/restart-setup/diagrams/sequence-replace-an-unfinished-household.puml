@@ -21,7 +21,7 @@ box "Frontend — Oggio Angular" #E0F2FE
   participant "FamilyClient" as nf
 end box
 box "Backend — Oggio.Api" #D1FADF
-  participant "HouseholdEndpoints" as nhe
+  participant "HouseholdController" as nhe
 end box
 box "Frontend — Browser services" #E0F2FE
   participant "sessionStorage" as nss

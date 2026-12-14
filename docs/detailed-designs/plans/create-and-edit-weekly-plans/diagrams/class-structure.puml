@@ -26,8 +26,11 @@ class "PlansClient" as npc {
   +save(plan: Commitment): Promise<Commitment>
   +remove(id: string): Promise<void>
 }
-class "PlanEndpoints" as npe {
-  +MapPlans(app: WebApplication): void
+class "PlansController" as npe <<ApiController>> {
+  +List(token: CancellationToken): Task<ActionResult<Commitment[]>>
+  +Create(input: PlanInput, token: CancellationToken): Task<ActionResult<Commitment>>
+  +Update(id: Guid, input: PlanInput, token: CancellationToken): Task<ActionResult<Commitment>>
+  +Delete(id: Guid, token: CancellationToken): Task<IActionResult>
 }
 class "SavePlanHandler" as nsp {
   +Handle(request: SavePlan, token: CancellationToken): ValueTask<Commitment>

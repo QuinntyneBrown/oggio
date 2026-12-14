@@ -15,7 +15,7 @@ Opening a session is the creation exception. A matching POST reuses the journey 
 | Welcome | [resume](../../../mocks/pages/welcome/resume.html) |
 | Household | [default](../../../mocks/pages/household/default.html) |
 
-**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdEndpoints.cs](../../../../backend/src/Oggio.Api/HouseholdEndpoints.cs) · [BrowserSession.cs](../../../../backend/src/Oggio.Api/BrowserSession.cs) · [GetHouseholdHandler.cs](../../../../backend/src/Oggio.Application/Households/GetHousehold/GetHouseholdHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs) · [OpenHouseholdHandler.cs](../../../../backend/src/Oggio.Application/Households/OpenHousehold/OpenHouseholdHandler.cs)
+**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [BrowserSession.cs](../../../../backend/src/Oggio.Api/BrowserSession.cs) · [GetHouseholdHandler.cs](../../../../backend/src/Oggio.Application/Households/GetHousehold/GetHouseholdHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs) · [OpenHouseholdHandler.cs](../../../../backend/src/Oggio.Application/Households/OpenHousehold/OpenHouseholdHandler.cs)
 
 ## Requirements
 

@@ -6,7 +6,7 @@ A browser secret is a random cookie value that identifies a household without an
 
 ## Description
 
-`HouseholdEndpoints` generates 32 random bytes and encodes them as 64 hexadecimal characters. `BrowserSession.Hash` computes the uppercase SHA-256 digest of the encoded token. `OpenHouseholdHandler` uses that digest as the new row identifier.
+`HouseholdController` generates 32 random bytes and encodes them as 64 hexadecimal characters. `BrowserSession.Hash` computes the uppercase SHA-256 digest of the encoded token. `OpenHouseholdHandler` uses that digest as the new row identifier.
 
 Only a newly created session receives the cookie. Its host prefix, root path, Secure, HttpOnly and SameSite=Lax attributes restrict browser handling. The token expires after 365 days. Responses contain the journey alone.
 
@@ -14,7 +14,7 @@ Only a newly created session receives the cookie. Its host prefix, root path, Se
 |---|---|
 | Welcome | [default](../../../mocks/pages/welcome/default.html) · [resume](../../../mocks/pages/welcome/resume.html) |
 
-**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdEndpoints.cs](../../../../backend/src/Oggio.Api/HouseholdEndpoints.cs) · [BrowserSession.cs](../../../../backend/src/Oggio.Api/BrowserSession.cs) · [OpenHouseholdHandler.cs](../../../../backend/src/Oggio.Application/Households/OpenHousehold/OpenHouseholdHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
+**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [BrowserSession.cs](../../../../backend/src/Oggio.Api/BrowserSession.cs) · [OpenHouseholdHandler.cs](../../../../backend/src/Oggio.Application/Households/OpenHousehold/OpenHouseholdHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
 
 ## Requirements
 

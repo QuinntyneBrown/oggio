@@ -14,8 +14,9 @@ class "OutingsClient" as noc {
   +today(): HttpResourceRef<Day>
   +forecast(count: Function): HttpResourceRef<Day[]>
 }
-class "Program" as napi {
-  +app: WebApplication
+class "OutingsController" as napi <<ApiController>> {
+  +Today(token: CancellationToken): Task<ActionResult<OutingDay>>
+  +Forecast(days: string?, token: CancellationToken): Task<ActionResult<OutingDay[]>>
 }
 class "GetForecastHandler" as nforecast {
   +Handle(request: GetForecast, token: CancellationToken): ValueTask<OutingDay[]>

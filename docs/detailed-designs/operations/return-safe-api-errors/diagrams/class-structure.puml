@@ -18,9 +18,18 @@ class "FamilyClient" as nf {
 }
 class "Program" as napi {
   +app: WebApplication
+  +AddControllers(): IMvcBuilder
+  +MapControllers(): ControllerActionEndpointConventionBuilder
+  +MapFallback(pattern: string): void
 }
-class "HouseholdEndpoints" as nhe {
-  +MapHouseholds(app: WebApplication): void
+class "ApiBehaviorOptions" as nabo {
+  +InvalidModelStateResponseFactory: Func<ActionContext, IActionResult>
+}
+class "HouseholdController" as nhe <<ApiController>> {
+  +Open(token: CancellationToken): Task<ActionResult<Journey>>
+  +Get(token: CancellationToken): Task<ActionResult<Journey>>
+  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +Delete(token: CancellationToken): Task<IActionResult>
 }
 class "Document" as nbr {
   +title: string
@@ -28,6 +37,8 @@ class "Document" as nbr {
   +querySelector(selector: string): Element
 }
 nf ..> napi : PUT /api/steps/{key}
-napi ..> nhe : Invoke endpoint
+napi ..> nhe : Invoke controller action
+napi ..> nabo : Replace binding errors\nwith safe text
+nhe ..> nabo : Reject unbound body
 nbr ..> napi : GET unknown path
 @enduml

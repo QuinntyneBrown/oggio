@@ -15,7 +15,7 @@ The recovery screen renders its own heading, connection hint and action without 
 | Unavailable | [default](../../../mocks/pages/unavailable/default.html) |
 | Welcome | [error](../../../mocks/pages/welcome/error.html) |
 
-**Implementation references** — [app.routes.ts](../../../../frontend/projects/oggio/src/app/app.routes.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdEndpoints.cs](../../../../backend/src/Oggio.Api/HouseholdEndpoints.cs) · [unavailable.ts](../../../../frontend/projects/oggio/src/app/unavailable/unavailable.ts)
+**Implementation references** — [app.routes.ts](../../../../frontend/projects/oggio/src/app/app.routes.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [unavailable.ts](../../../../frontend/projects/oggio/src/app/unavailable/unavailable.ts)
 
 ## Requirements
 

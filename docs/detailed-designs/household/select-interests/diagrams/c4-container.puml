@@ -5,7 +5,7 @@ title Container — Select interests
 Person(person, "Visitor")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "Wizard, Chip, FamilyClient")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints,\nSaveStepHandler, Onboarding,\nCatalog")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nSaveStepHandler, Onboarding,\nCatalog")
 }
 Rel(person, cF, "Restore or expand options")
 Rel(cF, cA, "PUT interests")

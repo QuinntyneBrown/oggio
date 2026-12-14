@@ -18,7 +18,7 @@ The [Nothing today walkthrough](../../../test-plans/nothing-today.md) covers all
 |---|---|
 | Today | [empty](../../../mocks/pages/today/empty.html) · [loading](../../../mocks/pages/today/loading.html) · [error](../../../mocks/pages/today/error.html) |
 
-**Implementation references** — [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts) · [outings-client.ts](../../../../frontend/projects/api/src/lib/outings-client.ts) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [GetTodayHandler.cs](../../../../backend/src/Oggio.Application/Outings/GetToday/GetTodayHandler.cs) · [Schedule.cs](../../../../backend/src/Oggio.Application/Outings/Schedule.cs)
+**Implementation references** — [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts) · [outings-client.ts](../../../../frontend/projects/api/src/lib/outings-client.ts) · [OutingsController.cs](../../../../backend/src/Oggio.Api/Controllers/OutingsController.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [GetTodayHandler.cs](../../../../backend/src/Oggio.Application/Outings/GetToday/GetTodayHandler.cs) · [Schedule.cs](../../../../backend/src/Oggio.Application/Outings/Schedule.cs)
 
 ## Requirements
 

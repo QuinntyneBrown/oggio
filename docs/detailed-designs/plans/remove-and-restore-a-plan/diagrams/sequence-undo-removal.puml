@@ -22,7 +22,7 @@ box "Frontend — Oggio Angular" #E0F2FE
   participant "PlansClient" as npc
 end box
 box "Backend — Oggio.Api" #D1FADF
-  participant "PlanEndpoints" as npe
+  participant "PlansController" as npe
 end box
 n0 -> nnt : Undo within 4.5 s
 nnt -> npl : L2-028 Restore captured fields

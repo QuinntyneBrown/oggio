@@ -6,11 +6,13 @@ API callers need predictable error bodies and private responses. A missing API r
 
 ## Description
 
-The API registers ProblemDetails and status code handling. The exception mapping converts validation, missing identity, absent resources and concurrency failures into 400, 401, 404 and 409. Error detail contains only safe corrective text.
+The API registers ProblemDetails, status code handling and attribute-routed MVC controllers marked `[ApiController]`. The exception middleware in `Program` wraps every controller action. It converts validation, missing identity, absent resources and concurrency failures into 400, 401, 404 and 409. Error detail contains only safe corrective text.
 
-The `/api` middleware sets `Cache-Control: no-store`. The API fallback returns a problem response before the SPA fallback serves other paths. Tests check headers on errors as well as successful responses.
+A request body that cannot bind never reaches an action. `ApiBehaviorOptions.InvalidModelStateResponseFactory` replaces MVC's default validation response, which echoes JSON parser messages, with a 400 ProblemDetails. Its detail is the same "Check your answer" text the validation pipeline uses. Implicit `[Required]` inference for non-nullable reference types is off, so a well-formed body with missing fields reaches the application layer, which returns its own corrective 400 detail.
 
-**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [HouseholdEndpoints.cs](../../../../backend/src/Oggio.Api/HouseholdEndpoints.cs)
+The `/api` middleware sets `Cache-Control: no-store`. `MapControllers` registers the action routes. The `/api/{**path}` fallback returns a problem response for any unmatched API path before the SPA fallback serves other paths. Tests check headers on errors as well as successful responses.
+
+**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [ControllerBindingTests.cs](../../../../backend/tests/Oggio.Tests/ControllerBindingTests.cs)
 
 ## Requirements
 
@@ -43,21 +45,21 @@ The feature spans the Angular application, the HTTP API and browser services.
 
 ### Components
 
-API middleware maps exceptions and evaluates the API fallback before serving the web application.
+API middleware maps controller exceptions and evaluates the API fallback before serving the web application.
 
 ![Components — Return safe API errors](diagrams/c4-component.png)
 
 ### Class structure
 
-The middleware applies the cache policy independently of the error mapping.
+The middleware applies the cache policy independently of the error mapping. MVC owns binding failures through `ApiBehaviorOptions`.
 
 ![Class structure — Return safe API errors](diagrams/class-structure.png)
 
-### Behaviour — Map an endpoint failure
+### Behaviour — Map a controller failure
 
-A failed save returns a machine-readable status and keeps the draft in the browser.
+A failed save returns a machine-readable status and keeps the draft in the browser. A binding failure and a handler exception produce the same problem format.
 
-![Behaviour — Map an endpoint failure — Return safe API errors](diagrams/sequence-map-an-endpoint-failure.png)
+![Behaviour — Map a controller failure — Return safe API errors](diagrams/sequence-map-a-controller-failure.png)
 
 ### Behaviour — Resolve an unknown route
 
