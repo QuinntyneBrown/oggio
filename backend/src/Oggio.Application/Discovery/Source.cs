@@ -55,6 +55,11 @@ public record CalendarGuide(Uri Url, string Terms, bool Approved, string Article
 
 public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
 {
+    public PublishedStart? Slot { get; init; }
+
+    public bool Matches(Listing item) => Slot == null ||
+        Slot.Start == item.Start && Slot.Title.Equals(item.Title, StringComparison.OrdinalIgnoreCase);
+
     public int Priority(DateOnly first) => Day switch
     {
         { } day when day.DayNumber - first.DayNumber is >= 0 and < 30 => 0,
@@ -64,6 +69,8 @@ public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
         _ => 4
     };
 }
+
+public record PublishedStart(string Title, DateTimeOffset Start);
 
 public interface ICalendarIndex
 {

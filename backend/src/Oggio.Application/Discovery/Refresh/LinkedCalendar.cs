@@ -72,8 +72,8 @@ internal static class LinkedCalendar
                 if ((remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                     throw new InvalidDataException("Event detail budget exceeded.");
                 var page = (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
-                results.AddRange(page.Where(item => new Uri(item.Url).GetLeftPart(UriPartial.Path) ==
-                    url.GetLeftPart(UriPartial.Path)));
+                results.AddRange(page.Where(item => link.Matches(item) &&
+                    new Uri(item.Url).GetLeftPart(UriPartial.Path) == url.GetLeftPart(UriPartial.Path)));
             }
             catch (Exception error) when (!token.IsCancellationRequested && remaining >= 0 &&
                 error is InvalidDataException or HttpRequestException or OperationCanceledException)
@@ -86,8 +86,8 @@ internal static class LinkedCalendar
             throw new InvalidDataException("All event details unavailable.");
 
         var now = clock.GetUtcNow();
-        var seriesPaths = links.Select(l => l.Url.AbsolutePath).ToHashSet();
-        var deferred = seriesPaths.Where(p => !attempts.ContainsKey(p)).ToHashSet();
+        var byPath = links.ToDictionary(l => l.Url.AbsolutePath);
+        var deferred = byPath.Keys.Where(p => !attempts.ContainsKey(p)).ToHashSet();
         if (overview != null)
         {
             // No series date can be verified from the index's broad date
@@ -95,7 +95,7 @@ internal static class LinkedCalendar
             foreach (var item in overview.Direct)
             {
                 var url = new Uri(item.Url);
-                if (!Approved(source, url) || seriesPaths.Contains(url.AbsolutePath)) continue;
+                if (!Approved(source, url) || byPath.ContainsKey(url.AbsolutePath)) continue;
                 results.Add(item);
                 attempts.TryAdd(url.AbsolutePath, now);
             }
@@ -111,7 +111,8 @@ internal static class LinkedCalendar
             foreach (var item in previous!.Listings)
             {
                 var path = new Uri(item.Url).AbsolutePath;
-                if (item.End > now && deferred.Contains(path) && attempts.ContainsKey(path)) retained.Add(item);
+                if (item.End > now && deferred.Contains(path) && attempts.ContainsKey(path) &&
+                    byPath[path].Matches(item)) retained.Add(item);
             }
         }
         return new FeedSnapshot(source.Url.AbsoluteUri, now, null, null,

@@ -63,9 +63,17 @@ public sealed partial class CalendarIndex : ICalendarIndex
         if (source.DetailPath is not { } prefix) throw new InvalidDataException("Missing event scope.");
         using var page = Parse(html);
         var links = new List<CalendarLink>();
+        var grid = origin == null && source.Format == "local-program" &&
+            page.QuerySelector("section.post-listing__month") != null;
         foreach (var (uri, slug, anchor) in Links(page, origin ?? source.Url, source.Url, prefix))
         {
             if (source.DetailSuffixes is { Length: > 0 } suffixes && !suffixes.Any(s => slug.EndsWith(s, StringComparison.Ordinal))) continue;
+            if (grid)
+            {
+                if (uri.Query.Length == 0 && MonthEntry(uri, anchor, source.Zone) is { } entry)
+                    links.Add(entry);
+                continue;
+            }
             DateOnly? day = null;
             if (uri.Query.Length > 0)
             {
@@ -78,5 +86,23 @@ public sealed partial class CalendarIndex : ICalendarIndex
             links.Add(new(uri, day, day != null && text.Length <= 2048 && Recurring().IsMatch(text)));
         }
         return links.DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
+    }
+
+    private static CalendarLink? MonthEntry(Uri uri, IElement anchor, string zone)
+    {
+        if (!anchor.ClassList.Contains("post-listing__day-event") || Attendance.UnavailableIn(anchor) ||
+            anchor.Closest(".post-listing__day") is not { } cell ||
+            cell.Closest("section.post-listing__month")?.GetAttribute("aria-labelledby") is not { Length: 13 } month ||
+            !month.StartsWith("month-", StringComparison.Ordinal) ||
+            cell.QuerySelector(".post-listing__day-number")?.TextContent.Trim() is not { } number ||
+            anchor.QuerySelector(".post-listing__day-time")?.TextContent.Trim() is not { } hour ||
+            anchor.QuerySelector(".post-listing__day-title") is not { } label ||
+            !DateOnly.TryParseExact(month[6..] + "-" + number, "yyyy-MM-d", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var day) ||
+            !TimeOnly.TryParseExact(hour, "h:mm tt", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time) ||
+            Facts.ParseDate(day.ToDateTime(time).ToString("s", CultureInfo.InvariantCulture), zone) is not { } start)
+            return null;
+        var title = Attendance.WordsIn(label);
+        return title.Length is > 0 and <= 240 ? new(uri, day, false) { Slot = new(title, start) } : null;
     }
 }
