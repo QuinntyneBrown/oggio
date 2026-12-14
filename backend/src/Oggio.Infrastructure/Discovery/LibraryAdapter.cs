@@ -35,7 +35,7 @@ public sealed partial class LibraryAdapter : IEventAdapter
 
             var url = "https://tpl.bibliocommons.com/events/" + id;
             if (Facts.Make(source, title, branch, url, Facts.ParseDate(start, source.Zone), Facts.ParseDate(end, source.Zone),
-                min: audience.Min, max: audience.Max) is { } item)
+                price: FreeProgram(title!, audience.Min) ? 0 : null, min: audience.Min, max: audience.Max) is { } item)
                 yield return item with
                 {
                     Category = row.Field("EventTypes") is { Length: <= 180 } category ? category : null,
@@ -48,6 +48,18 @@ public sealed partial class LibraryAdapter : IEventAdapter
 
     private static bool False(string? text) => bool.TryParse(text, out var flag) && !flag;
 
+    // CKAN has no price column. Only claim the named programs covered by the
+    // library's Ready for Reading / Leading to Reading and Ontario's EarlyON guidance.
+    private static bool FreeProgram(string title, int minimumAge) => title switch
+    {
+        "Baby Time" or "Toddler Time" or "Preschool Time" or "Family Time" or "Baby & Toddler Time" => minimumAge <= 5,
+        "EarlyON Together Time" or "EarlyON Music and Movement" or "EarlyON Baby Lap Time" or
+        "EarlyON Family Resource Program" or "EarlyON Play & Learn" or "EarlyON Story, Craft & Play" or
+        "EarlyON Family Fun Time" => minimumAge <= 6,
+        "Leading to Reading" => minimumAge == 6,
+        _ => false
+    };
+
     [GeneratedRegex(@"\b(\d{1,2})\s*(?:\+|&\s*up\b)|(?:\bages?\s+|\()(\d{1,2})\s*[-–]\s*(\d{1,2})(?!\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AgeRule();
 
@@ -56,6 +68,8 @@ public sealed partial class LibraryAdapter : IEventAdapter
     private static (int Min, int Max, bool Adults, string Label)? Audience(string? value, string title)
     {
         if (Bands(value) is not { } band) return null;
+        if (title.Equals("After School Club", StringComparison.OrdinalIgnoreCase))
+            return band.Min <= 6 && band.Max >= 12 ? (6, 12, false, "Ages 6–12") : null;
         if (band.Min == 0)
         {
             if (title.StartsWith("Baby Time", StringComparison.OrdinalIgnoreCase)) return (0, 1, false, "Birth to 18 months");

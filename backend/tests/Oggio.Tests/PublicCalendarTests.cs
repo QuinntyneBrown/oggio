@@ -82,6 +82,31 @@ public class PublicCalendarTests
     }
 
     [Theory]
+    [InlineData("Family Time", true)]
+    [InlineData("Baby Time", true)]
+    [InlineData("Toddler Time", true)]
+    [InlineData("Preschool Time", true)]
+    [InlineData("EarlyON Together Time", true)]
+    [InlineData("EarlyON Music and Movement", true)]
+    [InlineData("EarlyON Together Time fundraiser", false)]
+    [InlineData("Baby Time + craft materials", false)]
+    [InlineData("LEGO Free Play", false)]
+    public void OnlyNamedLibraryProgramsHaveConfirmedFreeAdmission(string title, bool free)
+    {
+        var listing = Assert.Single(Programs(Replace(Replace(Program, "Title", title), "Audiences", "Preschool Children (0-5)")));
+        Assert.Equal(free ? 0m : (decimal?)null, listing.Price);
+    }
+
+    [Fact]
+    public void AfterSchoolClubRequiresSchoolAgeEvenIfTheFeedConflicts()
+    {
+        var club = Replace(Program, "Title", "After School Club");
+        Assert.Empty(Programs(Replace(club, "Audiences", "Preschool Children (0-5)")));
+        Assert.True(Assert.Single(Programs(club)).FitsAges([7]));
+        Assert.Null(Assert.Single(Programs(club)).Price);
+    }
+
+    [Theory]
     [InlineData("Baby Time", "Preschool Children (0-5)", 0, 1, "Birth to 18 months")]
     [InlineData("Toddler Time", "Preschool Children (0-5)", 1, 3, "19 months to 3 years")]
     [InlineData("Preschool Time", "Preschool Children (0-5)", 3, 5, "Ages 3–5")]
