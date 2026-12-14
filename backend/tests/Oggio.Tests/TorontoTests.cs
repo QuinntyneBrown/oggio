@@ -63,6 +63,7 @@ public class TorontoTests
         }
 
         var session = Assert.Single(Parse(columns, record));
+        Assert.Equal(0, session.Price);
         Assert.Equal(TimeSpan.FromMinutes(75), session.End - session.Start);
         Assert.True(session.FitsAges([8]));
         Assert.False(session.FitsAges([]));
@@ -71,5 +72,25 @@ public class TorontoTests
         Assert.Throws<InvalidDataException>(() => Parse(columns[..^1], record[..^1]));
         Assert.Throws<InvalidDataException>(() => Parse([.. columns[..^1], "Start Minute"], record));
         Assert.Throws<InvalidDataException>(() => Parse(columns, record, true));
+    }
+
+    [Fact]
+    public void OnlyAnExplicitlyListedFreeCentreMakesAnUnpricedClassFree()
+    {
+        var city = Registry.Load().Sources.Single(s => s.Format == "toronto-drop-in");
+        var free = city.Venues.Single(p => p.Value.Name == "York Recreation Centre");
+        Assert.True(free.Value.FreeDropIns);
+        var other = city.Venues.Single(p => p.Value.Name == "Etobicoke Olympium");
+        Assert.False(other.Value.FreeDropIns);
+        var rows = new[] { free.Key, other.Key }.Select(id => new Dictionary<string, object>
+        {
+            ["Course Title"] = "Tai Chi", ["Age Min"] = "13", ["Age Max"] = "None", ["Location ID"] = id,
+            ["First Date"] = "2026-07-11", ["Last Date"] = "2026-07-11", ["DayOftheWeek"] = "Saturday",
+            ["Start Hour"] = 10, ["Start Minute"] = 0, ["End Hour"] = 11, ["End Min"] = 0
+        });
+        var content = JsonSerializer.Serialize(new { success = true, result = new { total = 2, records = rows } });
+        var sessions = new TorontoAdapter().Parse(city, content).ToArray();
+        Assert.Equal(0, sessions[0].Price);
+        Assert.Null(sessions[1].Price);
     }
 }
