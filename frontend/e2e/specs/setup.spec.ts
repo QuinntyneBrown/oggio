@@ -1,16 +1,16 @@
 // Acceptance Test
-// Traces to: L2-006, L2-008, L2-023, L2-038
+// Traces to: L2-005, L2-006, L2-008, L2-013, L2-023, L2-038
 // Description: Adjust the travel limit by keyboard and resume from a draft.
 import { test } from '../fixtures/app';
 import { expect } from '@playwright/test';
 test('sets up a family, skips faith and reaches Today', async ({ home, page }) => {
   await home.open();
   await home.enter('Ada');
-  await home.choose('With a partner');
+  await page.getByRole('radio', { name: 'Me, a partner and kids' }).check();
+  await home.go();
   await home.enter('Jo');
   await home.enter('32');
   await home.choose('Music');
-  await home.choose('Yes');
   await home.enter('Mia');
   await home.enter('6');
   await home.go('Science');

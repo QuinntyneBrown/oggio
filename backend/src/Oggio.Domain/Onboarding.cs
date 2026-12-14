@@ -3,8 +3,31 @@ namespace Oggio.Domain;
 
 public static class Onboarding
 {
+    private const string Alone = "Just me";
+    private const string Couple = "Me and a partner";
+    private const string Parent = "Me and my kids";
+    private const string Family = "Me, a partner and kids";
+
+    // Read both generations of stored answers. Only a successful save rewrites the row.
+    private static Household WithHomeAnswer(Household family)
+    {
+        if (family.Answer("partner") is not { } partner || family.Answer("kids") is not { } kids) return family;
+        var home = (partner, kids) switch
+        {
+            ("With a partner", "Yes") => Family,
+            ("With a partner", _) => Couple,
+            (_, "Yes") => Parent,
+            _ => Alone
+        };
+        var answers = new Dictionary<string, string[]>(family.Answers) { ["home"] = [home] };
+        answers.Remove("partner");
+        answers.Remove("kids");
+        return family with { Answers = answers, ResumeKey = family.ResumeKey is "partner" or "kids" ? "home" : family.ResumeKey };
+    }
+
     public static Journey View(Household family, Catalog data)
     {
+        family = WithHomeAnswer(family);
         var steps = new List<Step>();
         foreach (var step in Path(family, data))
         {
@@ -25,20 +48,19 @@ public static class Onboarding
     private static IEnumerable<Step> Path(Household family, Catalog data)
     {
         yield return new("name", "What’s your first name?", 6);
-        yield return new("partner", "Are you with a partner?", 15, "choice", ["On my own", "With a partner"]);
-        if (family.Answer("partner") == "With a partner")
+        yield return new("home", "Who’s at home?", 15, "choice", [Alone, Couple, Parent, Family]);
+        if (family.Answer("home") is Couple or Family)
         {
             foreach (var step in Person(family, "partner", "your partner", 20, data)) yield return step;
         }
-        yield return new("kids", "Do you have kids?", 36, "choice", ["Yes", "No"]);
-        if (family.Answer("kids") == "Yes")
+        if (family.Answer("home") is Parent or Family)
         {
             for (var i = 1; ; i++)
             {
                 var id = $"child{i}";
                 var percent = 65 - 27 / i;
                 foreach (var step in Person(family, id, i == 1 ? "your child" : "your next child", percent, data)) yield return step;
-                yield return new(id + "-more", "Add another child?", percent + 6, "choice", ["Yes", "No"]);
+                yield return new(id + "-more", "Add another child?", percent + 6, "choice", i >= 10 ? ["No"] : ["Yes", "No"]);
                 if (family.Answer(id + "-more") != "Yes") break;
             }
         }
@@ -59,6 +81,7 @@ public static class Onboarding
 
     public static Household Save(Household family, string key, string[] values, Catalog data, bool returnToHousehold = false)
     {
+        family = WithHomeAnswer(family);
         var journey = View(family, data);
         if (returnToHousehold && journey.Next != null && !family.ReturnToHousehold)
             throw new ArgumentException("Finish setup first.");

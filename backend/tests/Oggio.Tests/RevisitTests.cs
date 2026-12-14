@@ -9,8 +9,9 @@ public class RevisitTests
         var data = new Catalog(["Music"], new());
         var current = new Household(new() { ["name"] = ["Ada"], ["partner"] = ["On my own"], ["kids"] = ["No"] });
         var edited = Onboarding.Save(current, "name", ["Ava"], data);
-        Assert.Equal("partner", Onboarding.View(edited, data).Next);
-        Assert.Equal("No", edited.Answer("kids"));
+        Assert.Equal("home", Onboarding.View(edited, data).Next);
+        Assert.Equal("Just me", edited.Answer("home"));
+        Assert.Equal("No", current.Answer("kids"));
         Assert.Equal("Ada", current.Answer("name"));
     }
     [Fact]

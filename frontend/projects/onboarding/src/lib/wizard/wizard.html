@@ -33,6 +33,15 @@
               plans.
             }
           </p>
+        } @else if (current.key === 'home') {
+          <og-radio-group
+            [cards]="true"
+            [label]="current.question"
+            [options]="options()"
+            [value]="data().text"
+            (valueChange)="select([$event])"
+            [disabled]="busy()"
+          />
         } @else if (current.options) {
           <og-chip-group
             [buttons]="true"

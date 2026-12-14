@@ -51,6 +51,89 @@ public class ChangeAnswerTests
     }
 
     [Fact]
+    public async Task AddingChildrenResumesOnlyMissingAnswersAndChangesEligibility()
+    {
+        var now = DateTimeOffset.Parse("2026-07-11T12:00:00Z");
+        var workshop = new Listing("Music", now.AddHours(3), now.AddHours(4), "Park", 45.42, -75.7,
+            "https://example.org/music", 0, 8, 12, ["Music"], now);
+        await using var host = new FamilyHost(new FakeListings(workshop));
+        using var browser = await Open(host);
+        var original = await browser.GetFromJsonAsync<Journey>("/api/household");
+        Assert.Equal("Just me", Assert.Single(original!.Steps.Single(s => s.Key == "home").Values!));
+        Assert.Single((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks);
+
+        Assert.Equal("child1-name", (await Edit(browser, "home", "Me and my kids")).Next);
+        Assert.Equal("child1-age", (await Edit(browser, "child1-name", "Ada")).Next);
+        var resumed = await browser.GetFromJsonAsync<Journey>("/api/household");
+        Assert.True(resumed!.ReturnToHousehold);
+        Assert.Equal("child1-age", resumed.Next);
+        foreach (var url in new[] { "/api/today", "/api/forecast?days=7" })
+            Assert.Equal(HttpStatusCode.BadRequest, (await browser.GetAsync(url)).StatusCode);
+        foreach (var (key, answer) in new[] { ("child1-age", "18"), ("child1-more", "No"), ("home", "Maybe") })
+        {
+            var rejected = await browser.PutAsJsonAsync($"/api/steps/{key}?returnToHousehold=true", new[] { answer });
+            Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+        }
+
+        Assert.Equal("child1-interests", (await Edit(browser, "child1-age", "5")).Next);
+        Assert.Equal("child1-more", (await Edit(browser, "child1-interests", "Music")).Next);
+        Assert.Equal(HttpStatusCode.BadRequest, (await browser.GetAsync("/api/today")).StatusCode);
+        var complete = await Edit(browser, "child1-more", "No");
+        Assert.Null(complete.Next);
+        Assert.False(complete.ReturnToHousehold);
+        Assert.Equal("Ottawa", complete.PlaceName);
+        Assert.Empty((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks);
+        Assert.Null((await Edit(browser, "child1-age", "8")).Next);
+        var pick = Assert.Single((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks);
+        Assert.Contains("Ada loves music", pick.Reason);
+    }
+
+    [Fact]
+    public async Task RetainsApplicablePeopleAndPrunesEveryoneWhoLeft()
+    {
+        await using var host = new FamilyHost();
+        using var browser = await Open(host);
+        Assert.Equal("partner-name", (await Edit(browser, "home", "Me, a partner and kids")).Next);
+        Assert.Equal("partner-age", (await Edit(browser, "partner-name", "Luca")).Next);
+        Assert.Equal("partner-interests", (await Edit(browser, "partner-age", "38")).Next);
+        Assert.Equal("child1-name", (await Edit(browser, "partner-interests", "Music")).Next);
+        await Edit(browser, "child1-name", "Leo");
+        await Edit(browser, "child1-age", "8");
+        await Edit(browser, "child1-interests", "Swimming");
+        Assert.Equal("child2-name", (await Edit(browser, "child1-more", "Yes")).Next);
+        await Edit(browser, "child2-name", "Ada");
+        Assert.Null((await Edit(browser, "child1-more", "No")).Next);
+        Assert.Null((await Edit(browser, "home", "Me and my kids")).Next);
+        var family = host.Store.Families.Values.Single();
+        Assert.DoesNotContain(family.Answers.Keys, k => k.StartsWith("partner") || k.StartsWith("child2"));
+        Assert.Equal("Leo", family.Answer("child1-name"));
+        Assert.Equal("Catholic", family.Answer("faith"));
+        Assert.Equal("partner-name", (await Edit(browser, "home", "Me, a partner and kids")).Next);
+    }
+
+    [Fact]
+    public async Task RepeatsInOrderThroughTenChildrenAndStops()
+    {
+        await using var host = new FamilyHost();
+        using var browser = await Open(host);
+        var state = await Edit(browser, "home", "Me and my kids");
+        for (var i = 1; i <= 10; i++)
+        {
+            var id = $"child{i}";
+            Assert.Equal(id + "-name", state.Next);
+            Assert.Equal(id + "-age", (await Edit(browser, id + "-name", "Ada")).Next);
+            Assert.Equal(id + "-interests", (await Edit(browser, id + "-age", "0")).Next);
+            state = await Edit(browser, id + "-interests", "Music");
+            Assert.Equal(id + "-more", state.Next);
+            if (i < 10) state = await Edit(browser, id + "-more", "Yes");
+        }
+        Assert.Equal(["No"], state.Steps.Last().Options!);
+        var rejected = await browser.PutAsJsonAsync("/api/steps/child10-more?returnToHousehold=true", new[] { "Yes" });
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+        Assert.Null((await Edit(browser, "child10-more", "No")).Next);
+    }
+
+    [Fact]
     public async Task AppliesTheSavedTravelLimitToTheNextPick()
     {
         var now = DateTimeOffset.Parse("2026-07-11T12:00:00Z");
