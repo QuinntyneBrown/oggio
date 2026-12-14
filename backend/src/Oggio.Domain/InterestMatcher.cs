@@ -8,10 +8,20 @@ public sealed partial class InterestMatcher
 {
     private readonly (string Interest, string[] Phrases)[] terms;
 
-    public InterestMatcher(IEnumerable<string> interests, IReadOnlyDictionary<string, string[]>? keywords)
+    public InterestMatcher(IEnumerable<string> interests, IReadOnlyDictionary<string, string[]>? keywords,
+        bool includeName = true)
     {
         terms = interests.Select(i => (i, (keywords?.GetValueOrDefault(i) ?? [])
-            .Append(i).Select(Words).Where(w => w.Length > 2).Distinct().ToArray())).ToArray();
+            .Append(includeName ? i : "").Select(Words).Where(w => w.Length > 2).Distinct().ToArray())).ToArray();
+    }
+
+    // Descriptions are temporary. Return only configured topic names, with
+    // no matching across paragraphs or unrelated metadata fields.
+    public string[] InFields(IEnumerable<string> fields)
+    {
+        var words = fields.Take(16).Where(v => v.Length is > 0 and <= 2048).Select(Words).ToArray();
+        return terms.Where(t => t.Phrases.Any(w => words.Any(value => value.Contains(w, StringComparison.Ordinal))))
+            .Select(t => t.Interest).ToArray();
     }
 
     public string[] Match(Listing item)

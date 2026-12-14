@@ -20,7 +20,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         // Reparse after changing a venue, policy, or adapter contract.
         var version = source.Format switch
         {
-            "local-program" when source.DetailPath != null => 3,
+            "local-program" when source.DetailPath != null => 4,
             "local-venue" => 5,
             "toronto-drop-in" => 2,
             "shared-events" => 3,
@@ -29,7 +29,9 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         };
         var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
-            Version = version, source, catalog.Interests, catalog.Keywords
+            Version = source.Format == "local-program" && source.DetailPath != null
+                ? (object)new { version, catalog.ActivityKeywords } : version,
+            source, catalog.Interests, catalog.Keywords
         })));
         if (!due && previous?.Mapping == mapping) return "Not due";
         var parser = parsers.Single(p => p.Format == source.Format);

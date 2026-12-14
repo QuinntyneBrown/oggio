@@ -23,6 +23,15 @@
     "Books": ["storytime", "story time", "reading", "book club", "storytimes", "book", "literary", "poetry"],
     "Markets": ["market", "marketplace", "bazaar", "craft fair"]
   },
+  "ActivityKeywords": {
+    "Crafts": ["arts and crafts", "crafts", "a craft", "craft project", "craft table", "craft workshop"],
+    "Board games": ["board games", "board game", "table games", "tabletop games"],
+    "Play": ["outdoor games", "indoor games", "free play", "creative play", "interactive play"],
+    "Museums": ["exhibition", "exhibitions", "museum tour", "gallery tour", "heritage tour"],
+    "Science": ["community science", "citizen science", "science experiment", "science workshop"],
+    "Animals": ["wildlife watching", "bird count", "birdwatching", "bird watching"],
+    "Nature walks": ["guided walk", "nature hike", "nature walk", "guided hike", "birding walk"]
+  },
   "SearchKeywords": {
     "Skating": ["skate", "skates", "ice rink"],
     "Play": ["playtime", "playgroup", "family time", "baby time", "toddler time", "storytime", "sensory exploration", "physical literacy", "movement", "earlyon", "family drop-in"],

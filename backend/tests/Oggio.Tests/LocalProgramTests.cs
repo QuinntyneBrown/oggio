@@ -79,6 +79,31 @@ public class LocalProgramTests(ITestOutputHelper output)
     public void RejectsContradictions(string host, string from, string to) => Assert.Empty(Parse(host, from, to));
 
     [Fact]
+    public void FamilySearchKeepsRecognisedActivitiesAndDiscardsOriginalDescription()
+    {
+        var source = Programs.Single(s => s.Url.Host == "www.mississauga.ca");
+        var catalog = Infrastructure.LocalData.Load();
+        var parser = new LocalProgramAdapter(catalog);
+        var html = """
+            <h1 class="event-title">Afternoon with friends</h1>
+            <div aria-label="Event location"><a>Living Arts Centre</a></div>
+            <div aria-label="Event age groups"><span class="small">Family</span></div>
+            <div class="event-content"><p>Choose a craft project and try table games.</p>
+            <p>Explore an exhibition or play outdoor games.</p></div>
+            <footer>Bird count</footer>
+            <script type="application/ld+json">
+            {"@type":"Event","name":"Afternoon with friends","location":{"name":"Living Arts Centre"},
+             "startDate":"2033-02-16T16:00","endDate":"2033-02-16T17:00"}
+            </script></html>
+            """;
+        var raw = parser.Parse(source, html);
+        var stored = Verification.Check(null, raw, DateTimeOffset.UnixEpoch, catalog);
+        var item = Assert.Single(SearchTopics.Include(stored, catalog));
+        Assert.Equal(["Board games", "Crafts", "Museums", "Play"], item.Interests.Order(StringComparer.Ordinal));
+        Assert.DoesNotContain("Choose a", System.Text.Json.JsonSerializer.Serialize(stored));
+    }
+
+    [Fact]
     public void CityAcceptsSingleAndRepeatingAllAgesPerformancesWithMatchingVenues()
     {
         var source = Programs.Single(s => s.Url.Host == "www.mississauga.ca");
@@ -96,6 +121,8 @@ public class LocalProgramTests(ITestOutputHelper output)
         var show = Assert.Single(parser.Parse(source, html));
         Assert.Null(show.Price);
         Assert.Contains("Theatre", show.Tags);
+        Assert.Equal("Live music", Assert.Single(parser.Parse(source, html.Replace("Theatre", "Music"))).Category);
+        Assert.NotEqual("Live music", Assert.Single(parser.Parse(source, html.Replace("Theatre", "Music, Exhibitions"))).Category);
         Assert.Equal("All Ages", show.Audience);
         Assert.Empty(parser.Parse(source, html.Replace("All Ages", "19+")));
         Assert.Empty(parser.Parse(source, html.Replace("\"Living Arts Centre\"", "\"Bradley Museum\"")));
