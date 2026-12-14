@@ -2,9 +2,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Oggio.Application.Discovery;
 using Oggio.Application.Outings;
 using Oggio.Domain;
+using Oggio.Infrastructure;
 using Oggio.Infrastructure.Discovery;
 
 namespace Oggio.Tests;
@@ -118,19 +123,89 @@ public class DiscoverySearchTests
     public async Task CacheCoalescesReadsAndNeverExtendsFeedFreshness()
     {
         var clock = new Clock(Now);
-        using var cache = new PublicCalendarIndex(clock);
+        const string url = "https://club.example/";
+        var stamp = Now.AddHours(-48).AddSeconds(2);
+        using var cache = new PublicCalendarIndex(clock, new([Calendar(url)]));
+        Task<Dictionary<string, DateTimeOffset?>> Check(CancellationToken token) =>
+            Task.FromResult(new Dictionary<string, DateTimeOffset?> { [url] = stamp });
         var reads = 0;
-        async Task<FeedSnapshot[]> Load(CancellationToken token)
+        async Task<FeedSnapshot[]> Load(string[] keys, CancellationToken token)
         {
             Interlocked.Increment(ref reads);
             await Task.Yield();
-            return [new("https://club.example/", Now.AddHours(-48).AddSeconds(2), null, null, [Event])];
+            return [new(url, stamp, null, null, [Event])];
         }
-        var results = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => cache.Read(Load, default)));
+        var results = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => cache.Read(Check, Load, default)));
         Assert.All(results, result => Assert.Single(result));
         Assert.Equal(1, reads);
         clock.Advance(TimeSpan.FromSeconds(3));
-        Assert.Empty(await cache.Read(Load, default));
-        Assert.Equal(2, reads);
+        Assert.Empty(await cache.Read(Check, Load, default));
+        Assert.Equal(1, reads);
+    }
+
+    private static Source Calendar(string url) =>
+        new("Canada", "rss", new Uri(url), "America/Toronto", true, "https://example.org/terms", new());
+
+    [Fact]
+    public async Task MigratesStoredFeedsInPlaceAndLoadsOnlyApprovedIntactRevisions()
+    {
+        using var database = new SqliteConnection("Data Source=:memory:");
+        await database.OpenAsync();
+        await using var db = new FamilyDb(new DbContextOptionsBuilder<FamilyDb>().UseSqlite(database).Options);
+        await db.GetService<IMigrator>().MigrateAsync("20261213190115_Events");
+        var legacy = new FeedSnapshot("https://club.example/", Now, null, null, [Event]);
+        var invalid = "https://invalid.example/";
+        var longUrl = "https://long.example/?id=" + new string('a', 480);
+        var data = JsonSerializer.Serialize(legacy);
+        await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO Feeds (Id, Data) VALUES ({legacy.Source}, {data})");
+        await db.Database.MigrateAsync();
+        var clock = new Clock(Now);
+        using var index = new PublicCalendarIndex(clock, new([Calendar(legacy.Source), Calendar(longUrl), Calendar(invalid)]));
+        var store = new FeedStore(db, index);
+        db.Add(new FeedRow { Id = invalid, Data = "{bad" });
+        await store.Put(legacy with { Source = "https://removed.example/", Listings = [Event with { Title = "Removed" }] }, default);
+        await store.Put(legacy with { Source = longUrl, Listings = [Event with { Title = "Long" }] }, default);
+        db.ChangeTracker.Clear();
+        Assert.Null(await store.Find(invalid, default));
+        Assert.Equal(longUrl, (await store.Find(longUrl, default))!.Source);
+        Assert.Equal(["Garden club", "Long"], (await store.Read(default)).Select(x => x.Title).Order().ToArray());
+        clock.Advance(TimeSpan.FromHours(2));
+        await store.Put(legacy with { CheckedAt = clock.GetUtcNow(), Listings = [] }, default);
+        Assert.Equal("Long", Assert.Single(await store.Read(default)).Title);
+        clock.Advance(TimeSpan.FromHours(46));
+        Assert.Empty(await store.Read(default));
+    }
+
+    [Fact]
+    public async Task LoadsOnlyChangedApprovedCalendarsIncludingLegacyRowsAndNoticesRemoval()
+    {
+        var clock = new Clock(Now);
+        const string one = "https://one.example/";
+        const string two = "https://two.example/";
+        const string revoked = "https://revoked.example/";
+        using var cache = new PublicCalendarIndex(clock, new([Calendar(one), Calendar(two), Calendar(revoked) with { Approved = false }]));
+        var stamps = new Dictionary<string, DateTimeOffset?> { [one] = Now, [two] = null, [revoked] = Now, ["https://removed.example"] = Now };
+        var loads = new List<string[]>();
+        Task<FeedSnapshot[]> Load(string[] keys, CancellationToken token)
+        {
+            loads.Add(keys);
+            return Task.FromResult(keys.Select(key => new FeedSnapshot(key, stamps[key] ?? Now, null, null,
+                [Event with { Title = key }])).ToArray());
+        }
+        Task<Listing[]> Read() => cache.Read(_ => Task.FromResult(stamps), Load, default);
+        Assert.Equal(2, (await Read()).Length);
+        Assert.Equal([one, two], Assert.Single(loads).Order().ToArray());
+        clock.Advance(TimeSpan.FromMinutes(3));
+        stamps[two] = clock.GetUtcNow();
+        Assert.Equal(2, (await Read()).Length);
+        Assert.Equal(two, Assert.Single(loads.Last()));
+        clock.Advance(TimeSpan.FromMinutes(3));
+        stamps.Remove(one);
+        Assert.Equal(two, Assert.Single(await Read()).Title);
+        Assert.Equal(2, loads.Count);
+        clock.Advance(TimeSpan.FromMinutes(3));
+        stamps[two] = clock.GetUtcNow().AddDays(1);
+        Assert.Empty(await Read());
+        Assert.Equal(2, loads.Count);
     }
 }

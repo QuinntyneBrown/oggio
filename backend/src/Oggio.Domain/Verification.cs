@@ -4,6 +4,10 @@ namespace Oggio.Domain;
 
 public static partial class Verification
 {
+    public static readonly TimeSpan MaxAge = TimeSpan.FromHours(48);
+    public static bool Fresh(DateTimeOffset checkedAt, DateTimeOffset now) =>
+        checkedAt <= now && now - checkedAt < MaxAge;
+
     private static string Normalize(string text) =>
         string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
 
@@ -39,7 +43,7 @@ public static partial class Verification
     }
 
     public static Listing[] Merge(IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>
-        feeds.Where(s => s.CheckedAt <= now && now - s.CheckedAt < TimeSpan.FromHours(48))
+        feeds.Where(s => Fresh(s.CheckedAt, now))
         .SelectMany(s =>
         {
             var host = new Uri(s.Source).Host;

@@ -5,6 +5,12 @@ namespace Oggio.Application.Discovery;
 
 public sealed record Registry(Source[] Sources)
 {
+    public static Registry Load()
+    {
+        using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "sources.json"));
+        return Read(file);
+    }
+
     public static Registry Read(Stream json)
     {
         // The configuration binder can silently drop a source with an empty venues object.

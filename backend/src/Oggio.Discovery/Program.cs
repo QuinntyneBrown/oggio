@@ -7,8 +7,8 @@ using Oggio.Infrastructure;
 using Oggio.Application.Discovery;
 using MediatR;
 
-using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "sources.json"));
-var sources = Registry.Read(file).Sources;
+var registry = Registry.Load();
+var sources = registry.Sources;
 if (args.Contains("--list"))
 {
     foreach (var source in sources) Console.WriteLine("{0} {1} {2}", source.Region, source.Format, source.Url.Host);
@@ -24,7 +24,7 @@ do
     var sql = builder.Configuration.GetConnectionString("Sql");
     if (watch && (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql)))
         throw new InvalidOperationException("Continuous calendar refresh requires local development with SQLite.");
-    builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"]);
+    builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"], registry);
     builder.Services.AddOggioRequests();
     using var host = builder.Build();
     await host.StartAsync();
