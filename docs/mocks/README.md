@@ -39,10 +39,12 @@ Reasons follow L2-048. Pick times use `h:mm AM – h:mm PM` or “· end unliste
 - Each mock has a bar listing its sibling states, a theme toggle and a × that hides the mock chrome. The bar sits at the top on questions and dialogs and at the bottom elsewhere. Press `t` to switch theme.
 - Add `?theme=dark` or `?theme=light` to force a theme. Add `?chrome=0` to hide the bar and notes for screenshots.
 - Buttons that open a dialog or the next question link to that mock (`data-mock-href`). Escape on a dialog returns to its page, except while it is busy.
-- Breakpoints are the L2 viewport classes: XS < 576, SM ≥ 576, MD ≥ 768, LG ≥ 992, XL ≥ 1200 px. Review at 360, 768 and 1280 px:
-  - Below MD, phones get bottom tabs and dialogs open as bottom sheets.
-  - From MD there is a sidebar, Welcome splits into two columns, and Today shows *Coming up*.
-  - From LG, questions use the split view with the step list and “{n} of 7”.
+- Breakpoints are the L2 viewport classes: XS < 576, SM ≥ 576, MD ≥ 768, LG ≥ 992, XL ≥ 1200 px. Review at 390×844, 768×1024, 1024×768 and 1440×900:
+  - Below MD, phones get bottom tabs and dialogs open as bottom sheets. One column with a 20 px gutter; the main button of a question is full width in a sticky footer and Back shows only the arrow.
+  - From MD there is a sidebar, Welcome splits into two columns, and Today shows *Coming up*. Questions sit in the middle of the space above the footer, and the footer buttons sit side by side, each at least 220 px wide.
+  - From LG, questions use the split view with the step list and “{n} of 7”: a left panel (38%, at most 520 px) and a question pane whose content block grows to 768 px.
+  - From XL, app pages that have something to put beside their main content use the 12-column grid: a main region of 8 columns and a side region of 4 (`.page-grid`, `--layout-region-main`, `--layout-region-side`).
+- Space rules, checked at the four sizes above: from LG no blank side gutter is wider than 20% of the viewport and the content (panel or sidebar plus pane) spans at least 60% of the width; at MD the content does not hug the top over an empty bottom half; at every size the main action and any skip link are visible without scrolling, and nothing scrolls sideways at 320 px.
 
 ## Structure
 

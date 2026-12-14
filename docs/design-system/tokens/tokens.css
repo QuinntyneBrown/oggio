@@ -276,6 +276,8 @@
   --layout-col-date: 4.5rem;
   --layout-col-confidence: 6.5rem;
   --layout-sidebar-width-xl: 16rem;
+  --layout-region-main: 8;          /* main region of the 12-column app grid from XL */
+  --layout-region-side: 4;          /* side region beside it */
 
   /* ---------- Semantic: shape ------------------------------------------ */
   --radius-xs: 0.125rem;
