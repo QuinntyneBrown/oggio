@@ -11,8 +11,10 @@ public sealed partial class CalendarIndex : ICalendarIndex
     private static partial Regex CitySession();
 
     internal static bool Restricted(AngleSharp.Dom.IDocument page) => SchemaAdapter.NoIndex(page) ||
-        page.QuerySelectorAll("meta[name=robots]").Any(m =>
-            m.GetAttribute("content")?.Contains("nofollow", StringComparison.OrdinalIgnoreCase) == true);
+        page.QuerySelectorAll("meta").Any(m =>
+            m.GetAttribute("name")?.Equals("robots", StringComparison.OrdinalIgnoreCase) == true &&
+            (m.GetAttribute("content")?.Contains("nofollow", StringComparison.OrdinalIgnoreCase) == true ||
+             m.GetAttribute("content")?.Trim().Equals("none", StringComparison.OrdinalIgnoreCase) == true));
 
     public Uri[] Details(Source source, string html)
     {
@@ -34,6 +36,7 @@ public sealed partial class CalendarIndex : ICalendarIndex
                 !(uri.Host == "www.mississauga.ca" && CitySession().IsMatch(uri.Query))) continue;
             var slug = uri.AbsolutePath[prefix.Length..].TrimEnd('/');
             if (slug.Length is 0 or > 180 || !slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')) continue;
+            if (source.DetailSuffixes is { Length: > 0 } suffixes && !suffixes.Any(s => slug.EndsWith(s, StringComparison.Ordinal))) continue;
             links.Add(uri);
         }
         return links.DistinctBy(link => link.AbsolutePath.TrimEnd('/')).ToArray();

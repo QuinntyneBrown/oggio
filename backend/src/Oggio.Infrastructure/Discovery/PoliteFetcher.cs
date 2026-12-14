@@ -62,7 +62,10 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
             if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
                 host.Unavailable = true;
             if (response.Headers.TryGetValues("X-Robots-Tag", out var directives) &&
-                directives.Any(x => x.Contains("noindex", StringComparison.OrdinalIgnoreCase))) return null;
+                directives.Any(x => x.Contains("noindex", StringComparison.OrdinalIgnoreCase) ||
+                    x.Trim().Equals("none", StringComparison.OrdinalIgnoreCase) ||
+                    (source.DetailPath != null || source.Format == "local-schema") &&
+                    x.Contains("nofollow", StringComparison.OrdinalIgnoreCase))) return null;
             if (response.StatusCode == HttpStatusCode.NotModified && previous != null) return new(null);
             if (response.StatusCode != HttpStatusCode.OK) return null;
             return new(await response.Content.ReadAsStringAsync(token), response.Headers.ETag?.ToString(), response.Content.Headers.LastModified);

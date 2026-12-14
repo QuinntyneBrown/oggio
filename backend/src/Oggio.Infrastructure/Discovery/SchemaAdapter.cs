@@ -43,9 +43,11 @@ public class SchemaAdapter : IEventAdapter
                 if (offers.Length > 0 && offers.All(offer => offer is JsonObject row &&
                     Term(row["availability"]) is "SoldOut" or "OutOfStock" or "Discontinued")) continue;
                 var geo = location["geo"] as JsonObject;
-                var ages = Ages(Text(item["typicalAgeRange"]));
+                var ageText = Text(item["typicalAgeRange"]);
+                if (item["typicalAgeRange"] != null && ageText == null) continue;
+                var ages = Ages(ageText);
                 if (ages is not { } range) continue;
-                var min = Attendance.AdultOnly(name!) ? Math.Max(18, range.Min) : range.Min;
+                var min = Attendance.AdultOnly(name!) ? Math.Max(Attendance.AdultMinimum(name!), range.Min) : range.Min;
                 if (requireAudience)
                 {
                     var description = Text(item["description"]) ?? "";
@@ -53,7 +55,7 @@ public class SchemaAdapter : IEventAdapter
                         !Attendance.InPerson(description, Text(location["name"]) ?? ""))) continue;
                     var evidence = name + " " + description;
                     if (Attendance.AdultOnly(evidence) || item["typicalAgeRange"] == null && !Attendance.Unrestricted(evidence))
-                        min = Math.Max(18, min);
+                        min = Math.Max(Attendance.AdultMinimum(evidence), min);
                 }
                 if (Facts.Make(source, name, Text(location["name"]), Text(item["url"]),
                     Facts.ParseDate(Text(item["startDate"]), source.Zone), Facts.ParseDate(Text(item["endDate"]), source.Zone),

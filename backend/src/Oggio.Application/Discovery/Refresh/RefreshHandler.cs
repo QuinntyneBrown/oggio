@@ -20,8 +20,10 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         // Reparse after changing a venue, policy, or adapter contract.
         var version = source.Format switch
         {
-            "local-venue" => 3,
-            "library-ical" or "shared-events" or "613cal" or "artsdata" or "local-program" => 2,
+            "local-program" when source.DetailPath != null => 3,
+            "local-venue" => 4,
+            "shared-events" => 3,
+            "library-ical" or "613cal" or "artsdata" or "local-program" or "local-schema" or "jsonld" => 2,
             _ => 1
         };
         var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new

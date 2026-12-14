@@ -96,7 +96,8 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-program",
-      "Url": "https://www.rbg.ca/events-experiences/featured-experiences/winter-wonders/",
+      "Url": "https://www.rbg.ca/events-experiences/",
+      "DetailPath": "/events-experiences/featured-experiences/",
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://www.rbg.ca/website-terms-policies/",
@@ -107,7 +108,9 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-program",
-      "Url": "https://downeysfarm.com/christmas-at-the-farm/",
+      "Url": "https://downeysfarm.com/",
+      "DetailPath": "/",
+      "DetailSuffixes": [ "-at-the-farm", "fest", "festival" ],
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://downeysfarm.com/privacy-policy/",

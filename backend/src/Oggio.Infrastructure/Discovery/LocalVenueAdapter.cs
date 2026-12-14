@@ -148,8 +148,7 @@ public sealed class LocalVenueAdapter : IEventAdapter
                 var details = row.Field("description") ?? "";
                 if (details.Length > 0 && Attendance.Unavailable(details)) continue;
                 var ages = title + " " + details;
-                var min = ages.Contains("21+") ? 21 : ages.Contains("19+") ? 19 :
-                    !Has("event-nightlife") && Attendance.Unrestricted(ages) ? 0 : 18;
+                var min = !Has("event-nightlife") && Attendance.Unrestricted(ages) ? 0 : Attendance.AdultMinimum(ages);
                 // Some rows span multiple performances or have an inverted end. Keep
                 // only the published start. A one-hour ticketing placeholder is also unreliable.
                 DateTimeOffset? end = row.Instant("endDate", out var finish) && finish > start &&

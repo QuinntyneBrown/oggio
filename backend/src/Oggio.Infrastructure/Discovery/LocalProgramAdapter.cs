@@ -28,9 +28,12 @@ public sealed class LocalProgramAdapter : IEventAdapter
         {
             "ca.tickets.secondcity.com" => Shows(source, page).ToArray(),
             "www.thechristmasstory.ca" => Pageant(source, page).ToArray(),
-            "www.mississauga.ca" => Museum(source, page).ToArray(),
-            "www.rbg.ca" => Gardens(source, page).ToArray(),
-            "downeysfarm.com" => Farm(source, page).ToArray(),
+            "www.mississauga.ca" => City(source, page).ToArray(),
+            "www.rbg.ca" when page.QuerySelectorAll("h2").Any(h =>
+                Text(h).EndsWith(" Operational Dates", StringComparison.Ordinal)) => Gardens(source, page).ToArray(),
+            "downeysfarm.com" when page.Body!.TextContent.Contains("Santa Dates", StringComparison.Ordinal) =>
+                Farm(source, page).ToArray(),
+            "www.rbg.ca" or "downeysfarm.com" => LocalSchemaAdapter.Events(source, page).ToArray(),
             _ => throw new InvalidDataException("Unknown programme publisher.")
         };
     }
@@ -85,15 +88,33 @@ public sealed class LocalProgramAdapter : IEventAdapter
         }
     }
 
-    private static IEnumerable<Listing> Museum(Source source, IDocument page)
+    private static IEnumerable<Listing> City(Source source, IDocument page)
     {
         var title = Text(page.QuerySelector("h1.event-title"));
         var venue = Text(page.QuerySelector("[aria-label='Event location'] a"));
         if (title.Length == 0) throw new InvalidDataException("Missing event title.");
-        if (!source.Venues.ContainsKey(venue) || page.QuerySelector(".recurring-events-schedule") == null) yield break;
-        if (Attendance.Unavailable(title) || Attendance.AdultOnly(title) ||
-            Text(page.QuerySelector("[aria-label='Event age groups'] .small")) != "Family") yield break;
+        var audience = Text(page.QuerySelector("[aria-label='Event age groups'] .small"));
+        if (!source.Venues.ContainsKey(venue) || Attendance.Unavailable(title) || Attendance.AdultOnly(title) ||
+            audience is not ("Family" or "All Ages" or "All ages")) yield break;
+        var tags = Text(page.QuerySelector("[aria-label='Event categories'] .small")).Split(',', StringSplitOptions.TrimEntries);
         var free = Text(page.QuerySelector(".price-free")) == "Free";
+        Listing Label(Listing item) => item with
+        {
+            Provider = "City of Mississauga", Category = item.Category ?? "Arts and culture",
+            Audience = audience, Tags = [.. item.Tags, .. tags]
+        };
+        if (page.QuerySelector(".recurring-events-schedule") == null)
+        {
+            // A one-off performance has a single published time pair in JSON-LD.
+            foreach (var item in SchemaAdapter.Events(source, page))
+            {
+                if (item.Title != title || item.Venue != venue || item.MinAge != 0 || item.MaxAge != 120 ||
+                    !source.AcceptsLocation(venue, item.Latitude, item.Longitude) ||
+                    new Uri(item.Url).GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path)) continue;
+                yield return Label(item with { Price = free ? 0 : item.Price, Url = source.Url.AbsoluteUri });
+            }
+            yield break;
+        }
         foreach (var row in page.QuerySelectorAll(".recurring-events-schedule > li"))
         {
             var date = row.QuerySelector("a, .font-weight-bold");
@@ -104,7 +125,7 @@ public sealed class LocalProgramAdapter : IEventAdapter
             if (!Uri.TryCreate(source.Url, url, out var link) || link.GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path))
                 continue;
             if (Session(source, title, venue, day, time[0], time[1], link.AbsoluteUri, free ? 0 : null) is { } item)
-                yield return item with { Provider = "City of Mississauga", Category = "Arts and culture" };
+                yield return Label(item);
         }
     }
 

@@ -20,10 +20,10 @@ internal static class CalendarReplay
             if (source.DetailPath is { } path)
             {
                 if (source.Url.AbsolutePath.EndsWith("/performance/", StringComparison.Ordinal)) key += "-performance";
-                else if (!source.Url.AbsolutePath.EndsWith("/session/", StringComparison.Ordinal))
+                else if (!source.Url.AbsolutePath.EndsWith("/sessionfest/", StringComparison.Ordinal))
                 {
                     var concert = pages.ContainsKey(key + "-performance") ? $"<a href='{path}performance/'>Music</a>" : "";
-                    return Task.FromResult<Download?>(new($"<a href='{path}session/'>Session</a>{concert}</html>"));
+                    return Task.FromResult<Download?>(new($"<a href='{path}sessionfest/'>Session</a>{concert}</html>"));
                 }
             }
             return Task.FromResult<Download?>(new(pages[key]));

@@ -29,6 +29,11 @@ public sealed class LocalSchemaAdapter : IPagedCalendar
             throw new InvalidDataException("Incomplete structured calendar.");
         using var page = new HtmlParser().ParseDocument(content);
         if (SchemaAdapter.NoIndex(page)) yield break;
+        foreach (var item in Events(source, page)) yield return item;
+    }
+
+    internal static IEnumerable<Listing> Events(Source source, AngleSharp.Dom.IDocument page)
+    {
         foreach (var item in SchemaAdapter.Events(source, page, requireAudience: true))
         {
             if (!source.AcceptsLocation(item.Venue, item.Latitude, item.Longitude) ||

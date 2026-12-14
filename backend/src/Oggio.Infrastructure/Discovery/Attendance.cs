@@ -31,6 +31,17 @@ internal static partial class Attendance
     private static partial Regex AdultRestriction();
 
     public static bool AdultOnly(string name) => AdultRestriction().IsMatch(name);
+
+    public static int AdultMinimum(string evidence)
+    {
+        var minimum = 18;
+        foreach (Match match in AdultRestriction().Matches(evidence))
+        {
+            var number = match.Groups[1].Success ? match.Groups[1] : match.Groups[2];
+            if (number.Success) minimum = Math.Max(minimum, int.Parse(number.Value, System.Globalization.CultureInfo.InvariantCulture));
+        }
+        return minimum;
+    }
     [GeneratedRegex(@"\b(all[ -]ages|tous les âges|tous âges)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AllAgesPattern();
 

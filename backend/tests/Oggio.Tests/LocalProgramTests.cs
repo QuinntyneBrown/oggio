@@ -79,6 +79,30 @@ public class LocalProgramTests(ITestOutputHelper output)
     public void RejectsContradictions(string host, string from, string to) => Assert.Empty(Parse(host, from, to));
 
     [Fact]
+    public void CityAcceptsSingleAndRepeatingAllAgesPerformancesWithMatchingVenues()
+    {
+        var source = Programs.Single(s => s.Url.Host == "www.mississauga.ca");
+        var html = """
+            <h1 class="event-title">Amateur dramatics</h1>
+            <div aria-label="Event location"><a>Living Arts Centre</a></div>
+            <div aria-label="Event age groups"><span class="small">All Ages</span></div>
+            <div aria-label="Event categories"><span class="small">Culture, Theatre</span></div>
+            <script type="application/ld+json">
+            {"@type":"Event","name":"Amateur dramatics","location":{"name":"Living Arts Centre"},
+             "startDate":"2034-05-10T16:00","endDate":"2034-05-10T17:00"}
+            </script></html>
+            """;
+        var parser = Parser(source);
+        var show = Assert.Single(parser.Parse(source, html));
+        Assert.Null(show.Price);
+        Assert.Contains("Theatre", show.Tags);
+        Assert.Equal("All Ages", show.Audience);
+        Assert.Empty(parser.Parse(source, html.Replace("All Ages", "19+")));
+        Assert.Empty(parser.Parse(source, html.Replace("\"Living Arts Centre\"", "\"Bradley Museum\"")));
+        Assert.Single(Parse("www.mississauga.ca", ">Family<", ">All Ages<"));
+    }
+
+    [Fact]
     public void LocalOnlyAndRejectsIncompleteSchedules()
     {
         Assert.DoesNotContain(Registry.Load().Sources, s => s.Format == "local-program");

@@ -66,8 +66,8 @@ public sealed class SharedEventsAdapter : IPagedCalendar
             DateTimeOffset? end = unknown ? Facts.NextMidnight(start, source.Zone) :
                 row.Instant("endDate", out var time) ? time : null;
 
-            var family = !Attendance.AdultOnly(name!) && Attendance.AllAges(name!);
-            if (Facts.Make(source, name, venue, url, start, end, lat, lon, min: family ? 0 : 18, unknownEnd: unknown) is { } item)
+            var family = Attendance.Unrestricted(name!);
+            if (Facts.Make(source, name, venue, url, start, end, lat, lon, min: family ? 0 : Attendance.AdultMinimum(name!), unknownEnd: unknown) is { } item)
                 yield return item with
                 {
                     Provider = "Togather", Category = category, Audience = family ? "All ages" : "Check age limits",
