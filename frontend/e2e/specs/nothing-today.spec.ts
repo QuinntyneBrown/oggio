@@ -1,12 +1,12 @@
 // Acceptance Test
-// Traces to: L2-035, L2-037, L2-086, L2-087
+// Traces to: L2-035, L2-037, L2-048, L2-086, L2-087
 // Description: Read a quiet day, follow tomorrow by keyboard and distinguish failed checks.
 import { expect, test, type Route } from '@playwright/test';
 import { openToday } from '../fixtures/today';
 import { Home } from '../pages/home';
 
 const heading = 'Nothing worth going out for today.';
-const reason = 'Luca loves live music, a 9-minute drive away. It starts after Mass.';
+const reason = 'Why it fits: Luca loves live music, a 9-minute drive away. It starts after Mass.';
 
 for (const layout of ['phone', 'desktop']) {
   test('Nothing today links to the same Sunday outing in Ahead on ' + layout, async ({ page }) => {
