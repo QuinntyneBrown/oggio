@@ -18,7 +18,7 @@ import {
 import { DecimalPipe, formatDate } from '@angular/common';
 import { form, FormField, maxLength } from '@angular/forms/signals';
 import { outingRefresh, type DiscoveryWindow } from '@oggio/api';
-import { Button, Icon, InlineMessage } from '@oggio/components';
+import { Button, Icon, InlineMessage, Select, type Choice } from '@oggio/components';
 import { addDays, emptyFilters, periods } from '../search/intent';
 import { askOnDevice } from '../search/prompt-search';
 import { prioritize } from '../search/search-tools';
@@ -29,10 +29,20 @@ import { WebCalendars } from '../web-calendars/web-calendars';
 import type { PublicCollection } from '../web-calendars/calendar-client';
 import { SearchResults } from '../search-results/search-results';
 
+const titleCase = (text: string) => text.replace(/(^|\s)\p{L}/gu, (letter) => letter.toUpperCase());
 const calendarInterval = (starting?: boolean) => (starting ? 20_000 : 2 * 60 * 60_000);
 
 @Component({
-  imports: [Button, DecimalPipe, FormField, Icon, InlineMessage, SearchResults, WebCalendars],
+  imports: [
+    Button,
+    DecimalPipe,
+    FormField,
+    Icon,
+    InlineMessage,
+    SearchResults,
+    Select,
+    WebCalendars,
+  ],
   selector: 'og-discover',
   styleUrl: './discover.scss',
   templateUrl: './discover.html',
@@ -47,8 +57,6 @@ export class Discover {
   protected readonly deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   protected readonly filters = signal(emptyFilters());
   protected readonly fields = form(this.filters, (path) => maxLength(path.query, 240));
-  protected readonly periods = periods;
-  protected readonly topics = topics;
   private readonly tick = signal(Date.now());
   protected readonly refresh = outingRefresh(() => this.listings()?.reload());
 
@@ -81,14 +89,30 @@ export class Discover {
     const data = this.window();
     return data && new SearchEngine(data.events, data.first, data.days);
   });
-  protected readonly dates = computed(() => {
+  protected readonly dayChoices = computed((): Choice[] => {
     const data = this.window();
     if (!data) return [];
     return Array.from({ length: data.days }, (_, index) => {
-      const date = addDays(data.first, index);
-      return { date, label: formatDate(date, 'EEE, MMM d', 'en') };
+      const value = addDays(data.first, index);
+      return { value, label: formatDate(value, 'EEE, MMM d', 'en') };
     });
   });
+  protected readonly periodChoices: Choice[] = periods.map((value) => ({
+    value,
+    label: titleCase(value),
+  }));
+  protected readonly topicChoices = computed((): Choice[] =>
+    topics.map((value) => ({
+      value,
+      label: `${titleCase(value)} (${this.counts().get(value) ?? 0})`,
+    })),
+  );
+  protected readonly sortChoices = computed((): Choice[] => [
+    { value: 'variety', label: 'Variety' },
+    { value: 'daily', label: 'One Per Day' },
+    { value: 'time', label: 'Soonest' },
+    ...(this.external() ? [] : [{ value: 'near', label: 'Closest' }]),
+  ]);
   private readonly request = computed(() => {
     const data = this.window();
     if (!data) return;
