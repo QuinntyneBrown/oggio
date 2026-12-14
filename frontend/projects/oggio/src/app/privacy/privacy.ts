@@ -1,5 +1,5 @@
 import { Button, Dialog, Icon, InlineMessage } from '@oggio/components';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { FAMILY } from '@oggio/api';
 
 @Component({
@@ -9,6 +9,7 @@ import { FAMILY } from '@oggio/api';
   styleUrl: './privacy.scss',
 })
 export class Privacy {
+  readonly household = input(false);
   protected readonly open = signal(false);
   protected readonly error = signal(false);
   protected readonly api = inject(FAMILY);

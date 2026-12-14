@@ -17,9 +17,16 @@ export const test = base.extend<{ home: Home; complete: boolean; empty: boolean 
     const plans: Commitment[] = [];
     let steps = structuredClone(setup);
     if (complete) {
+      steps = steps.filter(
+        (step) => !step.key.startsWith('partner-') && !step.key.startsWith('child'),
+      );
       steps.find((s) => s.key === 'name')!.values = ['Ada'];
+      steps.find((s) => s.key === 'home')!.values = ['Just me'];
+      steps.find((s) => s.key === 'faith')!.values = [];
       steps.find((s) => s.key === 'location')!.values = ['43.65', '-79.38', 'America/Toronto'];
+      steps.find((s) => s.key === 'cars')!.values = ['One'];
       steps.find((s) => s.key === 'travel')!.values = ['25'];
+      steps.find((s) => s.key === 'commitments')!.values = [];
     }
     let index = complete ? steps.length : 0;
     const state = (): Household => ({
