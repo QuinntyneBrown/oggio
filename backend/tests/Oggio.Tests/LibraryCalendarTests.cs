@@ -29,6 +29,23 @@ public class LibraryCalendarTests
         $"BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//{provider}//Event Calendar//EN\nMETHOD:PUBLISH\n{session}\nEND:VCALENDAR";
 
     [Fact]
+    public void AssignsOnlyConfiguredDescriptionTopicsToLibraryProgrammes()
+    {
+        var catalog = Infrastructure.LocalData.Load();
+        var reader = new LibraryCalendarAdapter(catalog);
+        Domain.Listing Event(string description)
+        {
+            var sessions = reader.Parse(Library("Brampton"), File(Session.Replace("Transient text.", description)));
+            return Assert.Single(Domain.Verification.Check(null, sessions, DateTimeOffset.UnixEpoch, catalog));
+        }
+        var item = Event("New hands-on STEM projects with friends.");
+        Assert.Contains("Science", item.Interests);
+        Assert.DoesNotContain("projects", item.ToString());
+        Assert.DoesNotContain("Science", Event("Read a science fiction book about a steam train.").Interests);
+        Assert.DoesNotContain("Science", Event("Unrelated activities.").Interests);
+    }
+
+    [Fact]
     public void ValidatesPublisherTimestampsBranchAndLinkWithoutStoringDescription()
     {
         var source = Library("Brampton");

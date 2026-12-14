@@ -28,7 +28,7 @@
     "Board games": ["board games", "board game", "table games", "tabletop games"],
     "Play": ["outdoor games", "indoor games", "free play", "creative play", "interactive play"],
     "Museums": ["exhibition", "exhibitions", "museum tour", "gallery tour", "heritage tour"],
-    "Science": ["community science", "citizen science", "science experiment", "science workshop"],
+    "Science": ["community science", "citizen science", "science experiment", "science workshop", "STEM activities", "STEAM activities", "STEM challenges", "STEAM challenges", "hands-on STEM", "hands-on STEAM", "coding and robotics"],
     "Animals": ["wildlife watching", "bird count", "birdwatching", "bird watching"],
     "Nature walks": ["guided walk", "nature hike", "nature walk", "guided hike", "birding walk"]
   },

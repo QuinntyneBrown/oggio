@@ -29,7 +29,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         };
         var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
-            Version = source.Format == "local-program" && source.DetailPath != null
+            Version = source.Format == "library-ical" || source.Format == "local-program" && source.DetailPath != null
                 ? (object)new { version, catalog.ActivityKeywords } : version,
             source, catalog.Interests, catalog.Keywords
         })));
