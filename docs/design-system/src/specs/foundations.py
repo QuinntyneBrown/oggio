@@ -116,7 +116,45 @@ page("layout", "Layout", "One readable column, three shells and four breakpoints
          ["Onboarding", "Progress bar, question, sticky actions", "Step list beside the question from 992px", '<a href="../components/onboarding-shell.html">Onboarding shell</a>'],
          ["Welcome", "One column", "Two columns from 768px", '<a href="../components/welcome-screen.html">Welcome screen</a>']])),
      ("usage", "Usage", ul("App pages use <code>.page</code> (44rem); Today and Ahead use <code>.page--wide</code> (72rem) with a side column from 992px.",
-                           "Sheets and dialogs come from the bottom on phones and centre from 768px.", "Nothing scrolls sideways at 360px.")))
+                           "Sheets and dialogs come from the bottom on phones and centre from 768px.", "Nothing scrolls sideways at 360px.")),
+     ("system", "Responsive layout system",
+      "<p>The target that every screen issue of epic #46 builds on (issue #23). The design is the Magic Patterns project "
+      '<a href="https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt">Oggio</a>, design “Oggio App”: its responsive shells and the in-app '
+      "“Edit Answer” screen. Today the mocks and the app still use the narrow centred columns described above. Each screen moves to this system in its own issue, "
+      "with the mock and the app changed together.</p>"
+      + table(["Class", "Columns", "Gutter", "Margin", "Reading text", "Working area"], [
+          ["XS &lt; 576", "4", "16px", "20px", "Full width", "Full width"],
+          ["SM ≥ 576", "4", "16px", "20px", "<code>--layout-measure</code> (36rem)", "Full width"],
+          ["MD ≥ 768", "8", "24px", "40px", "<code>--layout-measure</code>", "The pane, less its margins"],
+          ["LG ≥ 992", "12", "32px", "56px", "<code>--layout-measure</code>", "8 of 12 columns, or 12 with no side column"],
+          ["XL ≥ 1200", "12", "32px", "56px", "<code>--layout-measure</code>", "8 of 12 columns, or 12 with no side column"]])
+      + "<p>Reading text (paragraphs, reasons, help) stops at the measure. Working areas (option grids, forms, lists, calendars) take the columns they are given, so they grow with the pane rather than sitting in a fixed column.</p>"),
+     ("question-shell", "Question shell",
+      table(["Width", "Layout"], [
+          ["390 (XS)", "One column with a 20px gutter. Back is the arrow alone. The main button is full width in a sticky footer (L2-082 c1); a skip link sits above it."],
+          ["768 (MD)", "One column, balanced vertically: the question block is centred in the space above the footer, not pinned to the top. Footer buttons sit side by side, each at least <code>--layout-action-min</code> (220px, L2-083 c2)."],
+          ["1024 and 1440 (LG, XL)", "Split view. Left panel <code>--layout-onboard-aside</code> (38%, at most 520px) with the wordmark, “Setting up your household”, the step list, the save note and “{n} of 7” (L2-009 c2, L2-084 c1). "
+                                     "The right pane holds the question; its content block is sized to the pane (its margins taken off), not a fixed 416px, and options use the extra width as larger cards."]])),
+     ("app-shell-grid", "App-tab shell",
+      table(["Width", "Layout"], [
+          ["390 (XS)", "Top wordmark, bottom tabs, one column with a 20px gutter."],
+          ["768 (MD)", "Sidebar <code>--layout-sidebar-width</code> (224px) and an 8-column content grid."],
+          ["1024 (LG)", "Sidebar 224px and a 12-column content grid: main <code>--layout-region-main</code> (8) plus side <code>--layout-region-side</code> (4), as in L2-084 c2."],
+          ["1440 (XL)", "Sidebar <code>--layout-sidebar-width-xl</code> (256px); the same 8/4 regions."]])
+      + ul("List pages (Household, Plans, Ahead) put the list in the main region and a supporting panel in the side region: your data, the plan form, the day panel.",
+           "Pages with nothing for a side column span all 12 columns; they do not centre a narrow column in the pane.",
+           "Empty and unavailable states centre their message in the content region, both ways.")),
+     ("edit-pattern", "Editing from Household",
+      "<p>Changing an answer from Household keeps the app shell (sidebar or bottom tabs). The edit page puts the question in the main region with a back arrow and "
+      "“Your household &gt; {answer}” as its heading, and lists “Your other answers” in the side region. Below LG the other answers follow the form. Cancel and "
+      "“Save changes” sit in the footer under the same button rules as the question shell.</p>"),
+     ("space-rules", "Space rules",
+      "<p>Every screen must pass these at 390×844, 768×1024, 1024×768 and 1440×900, checked with playwright-cli screenshots.</p>"
+      + table(["Size", "Rule"], [
+          ["Desktop (≥ 992px)", "No blank side gutter wider than <code>--layout-gutter-max-share</code> (20%) of the viewport. The content (panel plus pane) spans at least <code>--layout-content-min-share</code> (60%) of the width and sits on the shell grid rather than floating in the middle."],
+          ["Tablet (768–991px)", "Content is balanced vertically and doesn't hug the top over an empty bottom half. Footer buttons sit side by side, each at least 220px wide (L2-083 c2)."],
+          ["Phone (&lt; 768px)", "One column with a 20px gutter. The main button is full width in a sticky footer (L2-082 c1). Back shows only the arrow."],
+          ["All sizes", "The main action and any skip link are visible without scrolling at all four sizes. No horizontal scroll at 320px (L2-085)."]])))
 
 page("elevation", "Elevation", "Mostly flat paper: borders separate, shadows are for things that float.",
      "<p>Cards and rows are separated by <code>--color-border-default</code>. Shadows mark what floats above the page: selected segments, toasts, sheets.</p>",

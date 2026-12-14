@@ -278,6 +278,9 @@
   --layout-sidebar-width-xl: 16rem;
   --layout-region-main: 8;          /* main region of the 12-column app grid from XL */
   --layout-region-side: 4;          /* side region beside it */
+  /* Space rules (issue #23). Checked with playwright-cli, not applied by CSS. */
+  --layout-gutter-max-share: 20%;   /* from LG: widest blank side gutter, as a share of the viewport */
+  --layout-content-min-share: 60%;  /* from LG: narrowest content (panel plus pane), as a share of the viewport */
 
   /* ---------- Semantic: shape ------------------------------------------ */
   --radius-xs: 0.125rem;
