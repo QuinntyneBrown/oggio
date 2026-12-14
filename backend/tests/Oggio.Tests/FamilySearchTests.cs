@@ -37,6 +37,21 @@ public class FamilySearchTests
     }
 
     [Fact]
+    public void PrefersNearbyAgeSpecificSessionsOverIncidentalExtraTopics()
+    {
+        var start = new DateTimeOffset(2028, 3, 5, 15, 0, 0, TimeSpan.Zero);
+        var infant = At(start) with { Title = "Baby play", MinAge = 0, MaxAge = 0, Interests = ["Play"] };
+        var broad = infant with { Title = "Family play", MaxAge = 17, Interests = ["Play", "Books"] };
+        var distant = infant with { Title = "Baby stories and play", Latitude = 43.08, Interests = ["Play", "Books"] };
+        var query = Family with { Ages = [0], Interests = ["Play", "Books"] };
+        var result = FamilySearch.Find([query, query with { Id = "two", Ages = [0, 6] }],
+            [broad, distant, infant], new StraightLine(Data), Now, Data);
+        Assert.Equal(3, result[0].Options.Length);
+        Assert.Equal(infant.Title, result[0].Options[0].Event.Title);
+        Assert.Equal(broad.Title, Assert.Single(result[1].Options).Event.Title);
+    }
+
+    [Fact]
     public void PlansForTheWholeGroupWithTheTightestApplicableRatio()
     {
         var rules = new SupervisionPolicy(new("https://example.org/admission"), [new(4, 2), new(8, 4)]);

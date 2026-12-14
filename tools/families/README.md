@@ -31,7 +31,9 @@ Use one row per family, UTF-8 text, tabs between columns and no embedded tabs or
 
 ## Results
 
-The default horizon covers today through local day 13. Use `--days` to choose 1–30 calendar days. The current day requires a scheduled confirmation. Travel time, every child's age and the start window must fit. Only matching interests qualify. A family's first matching interest takes precedence, followed by its free preference and the regular ranking score.
+The default horizon covers today through local day 13. Use `--days` to choose 1–30 calendar days. The current day requires a scheduled confirmation. Travel time, every child's age and the start window must fit. Only matching interests qualify. The first matching topic matters most, then any preference for free events, then rink conditions where known. Within those groups the score uses travel, price, freshness, age range and other shared interests. An additional topic adds six points, up to two topics. A child-specific age band adds 18 points divided by one plus the age span in years divided by six. For example, a session for ages 4–10 gets nine points. All-ages options remain eligible without this bonus.
+
+Check the audience, child attendance requirement, category and provider where available. A published age range expressed in years can hide age limits expressed in months.
 
 The JSON includes each ID, local date range, time zone, eligible session count and up to three different activity titles. Use `--all` to include every qualifying occurrence in rank order. A family with no options still has a row. Times include the local UTC offset. Unknown prices and unlisted end times are null. The listing link is the place to check remaining space, exact age rules, weather and admission before leaving. A calendar recheck does not reserve seats or confirm ticket inventory.
 

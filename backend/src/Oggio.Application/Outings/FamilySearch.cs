@@ -44,6 +44,18 @@ public static class FamilySearch
                 return query.Days.Contains(local.DayOfWeek) && time >= query.Earliest && time <= query.Latest;
             }
 
+            // Interests here are ordered alternatives for the whole family.
+            // Incidental extra topics should not outweigh a substantially
+            // shorter trip or a session designed for the children's ages.
+            double Fit(RankedOuting match)
+            {
+                var item = match.Event;
+                var hours = item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
+                var extra = Math.Min(2, query.Interests.Count(item.Interests.Contains) - 1);
+                var ageFit = item.MaxAge < 18 ? 18d / (1 + (item.MaxAge - item.MinAge) / 6d) : 0;
+                return Ranking.Score(1, match.Minutes, query.Minutes, item.Price, hours) + 6 * extra + ageFit;
+            }
+
             var candidates = events.Where(Fits).ToArray();
             var ranked = Schedule.Options(household, candidates, travel, now, days, catalog)
                 .SelectMany(day => day.Eligible)
@@ -51,7 +63,7 @@ public static class FamilySearch
                 .ThenByDescending(match => query.Admission == AdmissionPreference.PreferFree && match.Event.Price == 0)
                 .ThenBy(match => match.Event.Facility?.Status is Notice.Alert or Notice.ClosureReported)
                 .ThenByDescending(match => match.Event.Facility?.ConfirmedIndoor == true)
-                .ThenByDescending(match => match.Score)
+                .ThenByDescending(Fit)
                 .ThenBy(match => match.Event.Start)
                 .ThenBy(match => match.Event.Title, StringComparer.Ordinal)
                 .ThenBy(match => match.Event.Venue, StringComparer.Ordinal)
