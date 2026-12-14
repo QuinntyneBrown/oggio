@@ -12,8 +12,12 @@ using MediatR;
 
 if (args.Contains("--lineup"))
 {
-    if (args is not ["--lineup", var area] || area.StartsWith("--"))
-        throw new ArgumentException("Use --lineup with a city or postal area on its own.");
+    if (args is not ["--lineup", var area, ..] || area.StartsWith("--"))
+    {
+        Console.Error.WriteLine("Use --lineup followed by a city or postal area.");
+        Environment.ExitCode = 2;
+        return;
+    }
     var local = Host.CreateApplicationBuilder();
     if (!local.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(local.Configuration.GetConnectionString("Sql")))
         throw new InvalidOperationException("Lineups require local development with SQLite.");
@@ -22,6 +26,14 @@ if (args.Contains("--lineup"))
     await using var scope = app.Services.CreateAsyncScope();
     var services = scope.ServiceProvider;
     var catalog = services.GetRequiredService<Catalog>();
+    LineupProfile? preferences;
+    try { preferences = LineupOptions.Parse(args[2..], catalog); }
+    catch (ArgumentException error)
+    {
+        Console.Error.WriteLine(error.Message);
+        Environment.ExitCode = 2;
+        return;
+    }
     var origin = Place.Find(area, catalog);
     if (origin == null)
     {
@@ -36,12 +48,15 @@ if (args.Contains("--lineup"))
         return;
     }
     var events = await services.GetRequiredService<IListings>().Read(default);
-    var results = LiveLineup.Find(origin, events, services.GetRequiredService<ITravel>(), DateTimeOffset.UtcNow, catalog);
-    Console.WriteLine("Sports and music · next 14 days · estimated drive up to 120 minutes · {0}", origin.Zone);
+    var results = LiveLineup.Find(origin, events, services.GetRequiredService<ITravel>(), DateTimeOffset.UtcNow, catalog, preferences);
+    var profile = preferences ?? catalog.Lineup!;
+    Console.WriteLine("{0} · next {1} days · estimated {2} up to {3} minutes · {4}",
+        profile.Interests.Length == 0 ? "All interests" : string.Join(", ", profile.Interests),
+        profile.Days, profile.Walk ? "walk" : "drive", profile.Minutes, origin.Zone);
     if (results.Length == 0) Console.WriteLine("No matching listings. Run ingest to refresh due sources.");
-    foreach (var group in results.GroupBy(x => LiveLineup.Highlight(x.Event)))
+    foreach (var group in results.GroupBy(x => preferences == null && LiveLineup.Highlight(x.Event)))
     {
-        Console.WriteLine(group.Key ? "Games, tours and headliners" : "More live events");
+        if (preferences == null) Console.WriteLine(group.Key ? "Games, tours and headliners" : "More live events");
         foreach (var result in group)
         {
             var start = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(result.Event.Start, origin.Zone);

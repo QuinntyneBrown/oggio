@@ -5,13 +5,16 @@ import { join, resolve } from 'node:path';
 // Ingest public events into the local SQLite database with the built-in discovery job.
 // Works on macOS, Linux and Windows. Leaves running servers alone: the API reads new listings.
 const usage = `Usage: ./ingest [--list | --health | --watch] [--region <name>]
-       ./ingest --lineup <city-or-postal-area>
+       ./ingest --lineup <city-or-postal-area> [preferences]
 
   (no options)      Fetch every approved source that is due and store its events
   --list            Show the configured sources instead of fetching
   --health          Report stored source health and coverage without fetching
   --region <name>   Only use sources in one region, for example Toronto
   --lineup <area>   Read 14 days of local sports and music, Saturdays first
+  Preferences       --ages 7,11 --interests "Books,Science" --prefer Sunday
+                    --mode walk|drive --travel <1-240 minutes> --days <1-30>
+                    With preferences, all interests and weekdays are included by default.
   --watch           Keep running and check again every two hours`;
 
 const args = process.argv.slice(2);
@@ -19,7 +22,7 @@ if (args.includes('--help') || args.includes('-h')) {
   console.log(usage);
   process.exit(0);
 }
-const lineup = args[0] === '--lineup' && args.length === 2 && !args[1].startsWith('--');
+const lineup = args[0] === '--lineup';
 for (let i = 0; !lineup && i < args.length; i++) {
   if (args[i] === '--region' && args[i + 1] && !args[i + 1].startsWith('--')) i++;
   else if (!['--list', '--watch', '--health'].includes(args[i])) {
