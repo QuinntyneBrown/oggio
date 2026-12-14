@@ -5,7 +5,7 @@
   [class.empty--error]="error()"
 >
   @if (quiet()) {
-    <og-brand-mark [muted]="true" />
+    <og-brand-mark [muted]="true" aria-hidden="true" />
   } @else if (!card()) {
     <div class="empty__icon"><og-icon [name]="error() ? 'alert-circle' : 'calendar'" /></div>
   }

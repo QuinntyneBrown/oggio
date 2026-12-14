@@ -55,18 +55,30 @@ export class Today {
     const lead = this.day.value().picks[0];
     return !lead || (!lead.sample && this.wide?.()) ? 7 : undefined;
   });
-  protected readonly upcoming = computed(() => {
+  private readonly week = computed(() => {
     if (!this.preview.hasValue() || !this.day.hasValue()) return [];
     const week = this.preview.value();
-    return week[0]?.date === this.day.value().date ? week.slice(1, 5) : [];
+    return Array.isArray(week) && week[0]?.date === this.day.value().date ? week : [];
+  });
+  protected readonly tomorrowPick = computed(() => {
+    const week = this.week();
+    if (!week.length) return undefined;
+    // Advance the household's calendar date without applying the browser's time zone.
+    const next = new Date(week[0].date);
+    next.setUTCDate(next.getUTCDate() + 1);
+    const tomorrow = next.toISOString().slice(0, 10);
+    const pick = week.find((day) => day?.date === tomorrow)?.picks?.[0];
+    return pick?.title && pick.reason ? pick : undefined;
   });
   protected readonly previewDays = computed<DayPreview[]>(() => {
+    const upcoming = this.week().slice(1, 5);
+    if (!upcoming.length) return [];
     const formatter = new Intl.DateTimeFormat('en-GB', {
       weekday: 'short',
       day: 'numeric',
       timeZone: 'UTC',
     });
-    return this.upcoming().map((day) => ({
+    return upcoming.map((day) => ({
       isoDate: day.date,
       date: formatter.format(new Date(day.date)),
       pick: day.picks[0]?.title,
@@ -84,9 +96,10 @@ export class Today {
   protected readonly name = computed(() => this.answer('name'));
   protected readonly summary = computed(() => {
     if (!this.day.hasValue()) return '';
-    const { checkedCount, planLabel } = this.day.value();
-    const limit = this.answer('travel');
-    const mode = this.answer('cars') === 'None' ? 'walk' : 'drive';
+    const { checkedCount, travelLimit, travelMode, planLabel } = this.day.value();
+    // Legacy households can have a larger limit than the setup slider displays.
+    const limit = travelLimit ?? this.answer('travel');
+    const mode = travelMode ?? (this.answer('cars') === 'None' ? 'walk' : 'drive');
     const range = limit ? ` within a ${limit}-minute ${mode}` : ' nearby';
     const checked = `We checked ${checkedCount} ${checkedCount === 1 ? 'listing' : 'listings'}${range}.`;
     const children = this.household()

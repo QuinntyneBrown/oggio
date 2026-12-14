@@ -2,7 +2,9 @@
   ><span class="today-date">{{ date() }}</span></og-top-bar
 >
 <main class="today">
-  @if (day.error()) {
+  @if (day.isLoading()) {
+    <og-today-status />
+  } @else if (day.error()) {
     <h1 ogPageHeading>Today</h1>
     <og-today-status [failed]="true" (retry)="day.reload()" />
   } @else if (day.value(); as result) {
@@ -32,7 +34,7 @@
                 <og-pick-summary [pick]="alternative" />
               </section>
             }
-            @if (upcoming().length) {
+            @if (previewDays().length) {
               <og-coming-up [days]="previewDays()" href="/ahead" more="Whole week →" />
             }
           </div>
@@ -44,7 +46,7 @@
         heading="Nothing worth going out for today."
         [message]="summary()"
       >
-        @if (upcoming()[0]?.picks?.[0]; as tomorrow) {
+        @if (tomorrowPick(); as tomorrow) {
           <og-next-card
             href="/ahead"
             kicker="Tomorrow looks good"
@@ -55,8 +57,6 @@
         }
       </og-empty-state>
     }
-  } @else {
-    <og-today-status />
   }
   @if (day.hasValue() && message(); as kind) {
     <og-toast
