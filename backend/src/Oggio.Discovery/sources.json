@@ -134,6 +134,13 @@
       "DetailPath": "/events/",
       "Series": {
         "Priority": ["classes-and-workshops", "theatre-opera", "markets", "performing-arts"],
+        "Schedule": {
+          "Url": "https://www.ttc.ca/riding-the-ttc/Updates",
+          "Topic": "events",
+          "Approved": true,
+          "Terms": "https://www.ttc.ca/transparency-and-accountability/policies/web-site-terms-and-conditions-of-use",
+          "Calendar": "https://www.toronto.ca/explore-enjoy/history-art-culture/exhibits-events/"
+        },
         "FamilyAdmission": {
           "Royal Ontario Museum": "https://www.rom.on.ca/visit/visit-kids"
         }

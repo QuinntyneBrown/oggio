@@ -47,7 +47,15 @@ public record FacilityGuide(Uri Indoor, Uri Notices, Uri Page, bool Approved, st
 
 // Category priority only controls which detail pages get checked first.
 // General visitor admission applies only at the explicitly reviewed venues.
-public record SeriesPolicy(string[] Priority, Dictionary<string, Uri> FamilyAdmission);
+public record SeriesPolicy(string[] Priority, Dictionary<string, Uri> FamilyAdmission)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ProgrammeGuide? Schedule { get; init; }
+}
+
+// A public guide can corroborate individual starts inside a programme's
+// advertised hours. Calendar is an identity check only and is never fetched.
+public record ProgrammeGuide(Uri Url, string Terms, bool Approved, Uri Calendar, string Topic);
 
 public record VenueBounds(double South, double North, double West, double East)
 {

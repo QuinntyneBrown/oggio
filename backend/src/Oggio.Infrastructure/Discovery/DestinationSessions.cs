@@ -36,8 +36,14 @@ public sealed partial class LocalVenueAdapter
         if (overviews is not [var overview] || overview.Closest("section") is not { } section) yield break;
         var visible = Attendance.WordsIn(section);
         var summary = string.Join(' ', description.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if (!visible.Contains(summary, StringComparison.Ordinal) || Attendance.Unavailable(visible) ||
-            Attendance.AgeLimited(visible)) yield break;
+        if (!visible.Contains(summary, StringComparison.Ordinal) || Attendance.Unavailable(visible)) yield break;
+        if (run.Times.Length > 0)
+        {
+            foreach (var appointment in Appointments(detail, run, page, item, summary, visible, from, through))
+                yield return appointment;
+            yield break;
+        }
+        if (Attendance.AgeLimited(visible)) yield break;
         var text = card.Title + " " + description;
         var reviewed = card.Has("exhibition") && detail.Series.FamilyAdmission.ContainsKey(card.Venue);
         if (item.MinAge > 17 || Attendance.AgeLimited(text) || Attendance.AgeLimited(card.Description) ||

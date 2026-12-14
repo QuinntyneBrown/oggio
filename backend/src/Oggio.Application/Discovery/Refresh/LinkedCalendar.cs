@@ -23,25 +23,50 @@ internal static class LinkedCalendar
         if (overview != null && calendar.Any(link => !Approved(source, link.Url)))
             throw new InvalidDataException("Series link outside the approved calendar.");
         var missingGuide = false;
+        // Leave at least half the combined budget for event details. Only
+        // current guide pages can corroborate a new calendar snapshot.
+        async Task<string> ReadGuide(Uri url, string terms)
+        {
+            var download = await fetch.Read(source with
+            {
+                Url = url, Approved = true, Terms = terms, Guide = null
+            }, null, token);
+            if (download?.Body is not { } body) throw new InvalidDataException("Guide unavailable.");
+            remaining -= Encoding.UTF8.GetByteCount(body);
+            return remaining >= 6 * 1024 * 1024 ? body : throw new InvalidDataException("Guide too large.");
+        }
+        if (source.Series?.Schedule is { Approved: true } schedule && reader is IProgrammeGuide programmes &&
+            calendar.Any(programmes.NeedsSchedule))
+        {
+            try
+            {
+                var article = programmes.Article(schedule, await ReadGuide(schedule.Url, schedule.Terms));
+                // A rolling bulletin may have no current events guide.
+                if (article != null)
+                {
+                    var root = schedule.Url.AbsolutePath.TrimEnd('/') + "/";
+                    if (!Approved(source with { Url = schedule.Url }, article, root))
+                        throw new InvalidDataException("Outside the approved updates path.");
+                    var checkedLinks = programmes.Confirm(source, calendar, article,
+                        await ReadGuide(article, schedule.Terms));
+                    if (!calendar.Select(c => c.Url).SequenceEqual(checkedLinks.Select(c => c.Url)))
+                        throw new InvalidDataException("Guide changed the calendar links.");
+                    calendar = checkedLinks;
+                }
+            }
+            catch (Exception error) when (!token.IsCancellationRequested &&
+                error is InvalidDataException or HttpRequestException or OperationCanceledException)
+            {
+                missingGuide = true;
+            }
+        }
         if (source.Guide is { Approved: true } guide)
         {
             try
             {
-                // Spend at most two requests on discovery. Leave at least
-                // half the combined budget for authoritative details.
-                async Task<string> ReadGuide(Uri url)
-                {
-                    var download = await fetch.Read(source with
-                    {
-                        Url = url, Approved = guide.Approved, Terms = guide.Terms, Guide = null
-                    }, null, token);
-                    if (download?.Body is not { } body) throw new InvalidDataException("Guide unavailable.");
-                    remaining -= Encoding.UTF8.GetByteCount(body);
-                    return remaining >= 6 * 1024 * 1024 ? body : throw new InvalidDataException("Guide too large.");
-                }
-                var article = index.Article(guide, await ReadGuide(guide.Url))
+                var article = index.Article(guide, await ReadGuide(guide.Url, guide.Terms))
                     ?? throw new InvalidDataException("Missing current guide.");
-                var supplement = index.Details(source, await ReadGuide(article), article);
+                var supplement = index.Details(source, await ReadGuide(article, guide.Terms), article);
                 missingGuide = supplement.Length == 0;
                 calendar = [.. calendar, .. supplement];
             }

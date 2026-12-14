@@ -209,6 +209,7 @@ lists exact venue names and rounded coordinates.
 | [Scotiabank Arena](https://www.scotiabankarena.com/events) · [policy](https://www.scotiabankarena.com/privacy-policy) | On-sale games with a dated start and a venue detail link on the upcoming page. The arena schedule takes precedence over syndicated game times. For cards marked as team games without an overriding age restriction, apply the [arena child ticket policy](https://www.scotiabankarena.com/plan-your-visit/plan-your-visit-faq). Check seats and adult accompaniment before attending. |
 | [Coca-Cola Coliseum](https://www.coca-colacoliseum.com/events) · [policy](https://www.coca-colacoliseum.com/privacy-policy) | Same schedule checks for home games. The [children's ticket policy](https://www.coca-colacoliseum.com/plan-your-visit/faq) requires an adult and a ticket for children older than 24 months. Use the [Coliseum coordinates](https://en.wikipedia.org/wiki/Coca-Cola_Coliseum). |
 | [Destination Toronto](https://www.destinationtoronto.com/events) · [policy](https://www.destinationtoronto.com/privacy-policy) | Share one embedded calendar across music, nightlife, arts, family events, festivals and arena VIP tours. Require coordinates near the mapped venue or inside the approved area for new venues. For direct listings treat inverted ends, one-hour placeholders and long spans as unknown. Family screenings require a specific duration, the film and children’s categories, a readable description and no conflicting restriction. Confirm the rating before booking. |
+| [TTC service updates](https://www.ttc.ca/riding-the-ttc/Updates) · [website terms](https://www.ttc.ca/transparency-and-accountability/policies/web-site-terms-and-conditions-of-use) | For personal, non-commercial use only. When a tourism calendar lists workshops, check the current TTC events article if available. Require a matching city listing link, programme name, venue and first start. Interpret only printed dates and times within verified calendar rows. The schedule can narrow a run but cannot introduce an event. Store no article text. No request goes to the embedded city link. |
 | [Tonightlife](https://tonightlife.co/events) · [listing checks](https://tonightlife.co/about/how-we-check) | Headliner cards at CODA, the Phoenix and REBEL. Require the link date and section date to agree. Check ID and doors with the club. |
 | [Tourism Hamilton](https://tourismhamilton.com/events-calendar/partner/td-coliseum/) · [city terms](https://www.hamilton.ca/terms-use) | Follow the venue calendar’s sports and music listings with a mapped venue and a dated local start. No automated requests to the league or Coliseum. |
 
@@ -383,8 +384,12 @@ calendars verify the pipeline, while live reports measure publisher supply.
    `DetailSuffixes` or the exact same-site URL of an `EventMenu`.
    Menu discovery stays within immediate children in navigation and
    requires each menu label to match its event heading, allowing an
-   optional leading year matching the session. Queries are disallowed except the city’s documented
-   occurrence format. The reader checks four leading links plus four
+   optional leading year matching the session. Two query formats have
+   separate rules. A city occurrence selector still belongs to the same
+   schedule. A `local-imis` calendar uses the event and website keys from
+   each dated row as separate detail identities. Configure the reviewed
+   directory for the public display endpoint and map full addresses to
+   named venues. The reader checks four leading links plus four
    unseen or least recently attempted pages per pass. Deferred pages keep
    their original expiry. Use `ConfirmStarts` when a monthly grid lists
    the exact times. The page and grid must agree on the title and local
@@ -412,16 +417,25 @@ calendars verify the pipeline, while live reports measure publisher supply.
    hours, address and admission type from the event card, compare the
    detail page with its embedded schema and reject disagreements.
    A `local-venue` calendar can also use `Series` to expand multi-day runs.
-   Each venue gets a turn before a second page from the same venue in
-   each window. Priorities are publisher categories. The series reader
+   The first group spans venues, allowing a second programme at a venue
+   when its heading names an additional family activity. Priorities
+   use publisher categories. The series reader
    checks family categories and descriptions, or the specific exhibition
    category at a venue with a reviewed [child admission policy](https://www.rom.on.ca/visit/visit-kids).
    It compares the visible title and description with the structured
    data and requires matching URLs, coordinates and venue names. Each
    actual start and end must agree with the localized timetable. Classes
-   also need matching weekdays and hours in their descriptions.
+   also need matching weekdays and hours in their descriptions. If a
+   `Schedule` is configured, explicit appointment times inside those
+   hours can instead come from one linked schedule with an exact first
+   start, venue, subject, end date and independent municipal reference.
+   Keep only the listed starts and indicate the finish is unknown.
+   A changed guide invalidates old appointment counts and cached details.
    Index dates alone never establish individual sessions of a series.
    Direct listings remain available if a separate detail page fails.
+   A `local-timetable` board can publish several performances on the
+   same date. Match the first start and programme heading across pages,
+   then keep the age, admission and category evidence for each time.
 
    Optional `NewVenues` bounds accept coordinates within a reviewed area
    of at most one degree per axis. A mapped venue still has to agree with

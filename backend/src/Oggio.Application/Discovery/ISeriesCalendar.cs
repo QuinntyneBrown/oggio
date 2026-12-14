@@ -16,3 +16,10 @@ public interface ISeriesCalendar : IEventAdapter
     CalendarOverview Index(Source source, string content, DateOnly first);
     IEnumerable<Listing> Sessions(Source detail, CalendarLink link, string content);
 }
+
+public interface IProgrammeGuide
+{
+    bool NeedsSchedule(CalendarLink link);
+    Uri? Article(ProgrammeGuide policy, string index);
+    CalendarLink[] Confirm(Source source, CalendarLink[] links, Uri article, string content);
+}

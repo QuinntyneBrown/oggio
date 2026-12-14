@@ -64,6 +64,12 @@ public sealed record Registry(Source[] Sources)
     private static bool ValidSeries(Source source)
     {
         if (source.Series is not { } rules) return source.Format is not ("local-timetable" or "local-imis");
+        if (rules.Schedule is { } schedule && (source.Format != "local-venue" || !Public(schedule.Url) ||
+            schedule.Url.Query.Length > 0 || schedule.Url.AbsolutePath.Trim('/').Length < 2 ||
+            !Public(schedule.Calendar) || schedule.Calendar.Query.Length > 0 ||
+            schedule.Calendar.AbsolutePath.Trim('/').Length < 2 ||
+            schedule.Topic is not { Length: > 2 and <= 32 } || !schedule.Topic.All(char.IsAsciiLetter) ||
+            !Uri.TryCreate(schedule.Terms, UriKind.Absolute, out var agreement) || !Public(agreement))) return false;
         if (source.Format == "local-imis" && (source.Url.Query.Length != 0 ||
             !source.Url.AbsolutePath.EndsWith("/Events_List.aspx", StringComparison.Ordinal) ||
             source.Venues.Any(pair => string.IsNullOrWhiteSpace(pair.Value?.Name) ||
