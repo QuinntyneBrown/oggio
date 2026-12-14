@@ -39,6 +39,22 @@ public class DropInCalendarTests
     }
 
     [Fact]
+    public void UsesTheEarlyYearsActivityCategoryAndRejectsConflictingInfantLimits()
+    {
+        var page = Page("Family", "Ages 0 to 6").Replace("class=\"session\"", "class=\"session cat-early_years\"");
+        var reader = new DropInCalendar();
+        var activity = Assert.Single(reader.Parse(Board, page));
+        var result = Oggio.Application.Outings.SearchTopics.Include([activity], Oggio.Infrastructure.LocalData.Load());
+        Assert.Contains("Play", Assert.Single(result).Interests);
+        Assert.Empty(activity.Interests);
+        Assert.Empty(reader.Parse(Board, page.Replace("Future Shapes", "Baby Circle")));
+        Assert.Empty(reader.Parse(Board, page.Replace("Future Shapes", "Toddlers making music")));
+        Assert.Empty(reader.Parse(Board, Page("All ages", "").Replace("Future Shapes", "Building ages 5 to 8")));
+        Assert.Equal("Drop-in", Assert.Single(reader.Parse(Board, page.Replace("Future Shapes", "Registration"))).Category);
+        Assert.Equal("Drop-in", Assert.Single(reader.Parse(Board, Page("Family", "Ages 0 to 6"))).Category);
+    }
+
+    [Fact]
     public void RequiresTrustedVenueSourceAndAudience()
     {
         var reader = new DropInCalendar();

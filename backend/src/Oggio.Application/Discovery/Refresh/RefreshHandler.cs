@@ -22,7 +22,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         {
             "local-program" when source.DetailPath != null => 4,
             "local-venue" => 6,
-            "toronto-drop-in" => 2,
+            "toronto-drop-in" or "local-drop-in" => 2,
             "shared-events" or "library-ical" => 3,
             "613cal" or "artsdata" or "local-program" or "local-schema" or "jsonld" => 2,
             _ => 1

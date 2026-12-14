@@ -61,6 +61,9 @@ public sealed partial class DropInCalendar : IEventAdapter
             band = (policy.MinAge, policy.MaxAge, tag);
         if (band is not { } audience || policy != null &&
             (audience.Low < policy.MinAge || audience.High > policy.MaxAge)) return null;
+        if (tag == "All ages" && Attendance.AgeLimited(title) ||
+            audience.High > 1 && Infant().IsMatch(title) && !Toddler().IsMatch(title) ||
+            audience.High > 3 && Toddler().IsMatch(title)) return null;
         var times = row.QuerySelectorAll(".s-time bdi");
         if (times.Length != 2) return null;
         DateTimeOffset? At(IElement element) =>
@@ -73,9 +76,19 @@ public sealed partial class DropInCalendar : IEventAdapter
         return listing == null ? null : listing with
         {
             Provider = source.Url.Host, Audience = audience.Label, ChildRequired = tag != "All ages",
-            Category = row.ClassList.Contains("cat-library") ? "Library" : "Drop-in"
+            Category = row.ClassList.Contains("cat-library") ? "Library"
+                : tag == "Family" && audience.High <= 6 && row.ClassList.Contains("cat-early_years") &&
+                    !NonActivity().IsMatch(title) ? "Early years play" : "Drop-in"
         };
     }
+
+    [GeneratedRegex(@"\b(?:infants?|baby|babies)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Infant();
+    [GeneratedRegex(@"\btoddlers?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Toddler();
+    [GeneratedRegex(@"\b(?:special event|intake|screening|registration|support group|assessment|clinic|appointments?|consultation)\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NonActivity();
 
     // Display the publisher's registration link only when its origin, tenant,
     // human-readable slug and numeric activity id agree. Never request it.
