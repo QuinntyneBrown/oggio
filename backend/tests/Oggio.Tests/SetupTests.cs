@@ -14,14 +14,14 @@ public class SetupTests
         {
             var key = Onboarding.View(family, Data).Next;
             Assert.NotNull(key);
-            family = Onboarding.Save(family, key, text.Split(','), Data);
+            family = Onboarding.Save(family, key, key == "home" ? [text] : text.Split(','), Data);
         }
         return family;
     }
     [Fact]
     public void AsksWalkersForTravelTimeAndCoarsensLocation()
     {
-        var family = Answer("Ada", "On my own", "No", "", "Toronto", "None");
+        var family = Answer("Ada", "Just me", "", "Toronto", "None");
         var path = Onboarding.View(family, Data);
         Assert.Equal("travel", path.Next);
         Assert.Equal("Furthest you'll travel", path.Steps.Last().Question);
@@ -32,12 +32,12 @@ public class SetupTests
         Assert.Equal("America/Toronto", family.Home?.Zone);
         Assert.Equal("43.65", family.Answers["location"][0]);
         Assert.Empty(family.Answers["faith"]);
-        Assert.Equal("location", Onboarding.View(Answer("A", "On my own", "No", "Other"), Data).Next);
+        Assert.Equal("location", Onboarding.View(Answer("A", "Just me", "Something else"), Data).Next);
     }
     [Fact]
     public void KeepsLegacyDriveLimitUntilTheSliderIsSaved()
     {
-        var old = Answer("Ada", "On my own", "No", "", "Toronto", "One") with { ResumeKey = null };
+        var old = Answer("Ada", "Just me", "", "Toronto", "One") with { ResumeKey = null };
         old.Answers["drive"] = ["90+ minutes"];
         old.Answers["commitments"] = [];
         var journey = Onboarding.View(old, Data);
@@ -53,33 +53,33 @@ public class SetupTests
     [Fact]
     public void CollectsPartnerAndRepeatedChildrenAndForgetsRemovedPeople()
     {
-        var family = Answer("Ada", "With a partner", "Jo", "34", "Music", "Yes", "Mia", "6", "Swimming,Music", "Yes", "Ben", "2", "Music", "No", "", "43.653231,-79.381091,America/Toronto", "One", "30");
+        var family = Answer("Ada", "Me, a partner and kids", "Jo", "34", "Music", "Mia", "6", "Swimming,Music", "Yes", "Ben", "2", "Music", "No", "", "43.653231,-79.381091,America/Toronto", "One", "30");
         Assert.Equal(43.65, family.Home?.Latitude);
         Assert.Equal(-79.38, family.Home?.Longitude);
         Assert.Contains("Ben", Onboarding.View(family, Data).Steps.Single(s => s.Key == "child2-interests").Question);
         Assert.Equal(2, family.Answers["child1-interests"].Length);
-        var single = Onboarding.Save(family, "partner", ["On my own"], Data);
+        var single = Onboarding.Save(family, "home", ["Me and my kids"], Data);
         Assert.DoesNotContain("partner-name", single.Answers.Keys);
-        var none = Onboarding.Save(single, "kids", ["No"], Data);
+        var none = Onboarding.Save(single, "home", ["Just me"], Data);
         Assert.DoesNotContain(none.Answers.Keys, k => k.StartsWith("child", StringComparison.Ordinal));
     }
     [Fact]
     public void RefusesBadAgesTypedInterestsAndUnknownLocations()
     {
-        Assert.Throws<ArgumentException>(() => Answer("A", "With a partner", "B", "-1"));
-        Assert.Throws<ArgumentException>(() => Answer("A", "On my own", "Yes", "B", "18"));
-        Assert.Throws<ArgumentException>(() => Answer("A", "On my own", "Yes", "B", "4", "anything"));
-        Assert.Throws<ArgumentException>(() => Answer("A", "On my own", "No", "", "Atlantis"));
-        Assert.Throws<ArgumentException>(() => Answer("A", "On my own", "No", "", "-91,0,America/Toronto"));
+        Assert.Throws<ArgumentException>(() => Answer("A", "Me and a partner", "B", "-1"));
+        Assert.Throws<ArgumentException>(() => Answer("A", "Me and my kids", "B", "18"));
+        Assert.Throws<ArgumentException>(() => Answer("A", "Me and my kids", "B", "4", "anything"));
+        Assert.Throws<ArgumentException>(() => Answer("A", "Just me", "", "Atlantis"));
+        Assert.Throws<ArgumentException>(() => Answer("A", "Just me", "", "-91,0,America/Toronto"));
     }
     [Fact]
     public async Task PersistsEachAnswerBeforeReturningTheFollowingQuestion()
     {
         var store = new FakeHouseholds();
         store.Families["id"] = Answer("Ada");
-        var result = await new SaveStepHandler(store, Data).Handle(new("id", "partner", ["On my own"]), default);
-        Assert.Equal("kids", result.Next);
-        Assert.Equal("On my own", store.Families["id"].Answers["partner"][0]);
+        var result = await new SaveStepHandler(store, Data).Handle(new("id", "home", ["Just me"]), default);
+        Assert.Equal("faith", result.Next);
+        Assert.Equal("Just me", store.Families["id"].Answers["home"][0]);
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class SetupTests
             ["Toronto"] = new(43.65, -79.38, "America/Toronto"),
             ["Ottawa"] = new(45.42, -75.70, "America/Toronto")
         });
-        var family = Answer("Ada", "On my own", "No", "", "45.43,-75.71,America/Toronto", "One", "30", "");
+        var family = Answer("Ada", "Just me", "", "45.43,-75.71,America/Toronto", "One", "30", "");
         Assert.Equal("Ottawa", Onboarding.View(family, data).PlaceName);
         Assert.Equal(["45.43", "-75.71", "America/Toronto"], family.Answers["location"]);
     }

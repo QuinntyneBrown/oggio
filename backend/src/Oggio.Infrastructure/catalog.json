@@ -1,5 +1,14 @@
 {
   "Keywords":{"Skating":["Leisure Skate"],"Reading":["storytime","story time"],"Music":["songs","concert"],"Swimming":["splash","swim"]},
+  "Faiths": {
+    "Christian": { "Keywords": ["Christian", "Christmas", "Easter"], "Day": "Sunday", "From": "09:00", "Until": "12:00" },
+    "Catholic": { "Keywords": ["Catholic", "Christmas", "Easter"], "Day": "Sunday", "From": "09:00", "Until": "12:00" },
+    "Jewish": { "Keywords": ["Jewish", "Hanukkah", "Passover"], "Day": "Saturday", "From": "09:00", "Until": "12:00" },
+    "Muslim": { "Keywords": ["Muslim", "Eid", "Ramadan"], "Day": "Friday", "From": "12:00", "Until": "14:00" },
+    "Hindu": { "Keywords": ["Hindu", "Diwali", "Holi"] },
+    "Sikh": { "Keywords": ["Sikh", "Vaisakhi"] },
+    "Buddhist": { "Keywords": ["Buddhist", "Vesak"] }
+  },
   "Interests": [
     "Volleyball",
     "Dance",
@@ -7,6 +16,9 @@
     "Swimming",
     "Crafts",
     "Music",
+    "Live music",
+    "Cooking",
+    "Cycling",
     "Nature",
     "Animals",
     "Science",

@@ -1,14 +1,30 @@
-<og-button variant="ghost" (activated)="open.set(true)"><og-icon name="shield" />Privacy</og-button>
-<og-dialog heading="Your family’s privacy" [(open)]="open">
-  <p>
-    Anyone using this browser can see your answers. A cookie connects you to them. We keep only a
-    rough location.
-  </p>
+@if (household()) {
+  <og-button variant="danger-quiet" (activated)="open.set(true)"
+    ><og-icon name="trash" />Delete everything</og-button
+  >
+} @else {
+  <og-button variant="ghost" (activated)="open.set(true)"
+    ><og-icon name="shield" />Privacy</og-button
+  >
+}
+<og-dialog
+  [heading]="household() ? 'Delete your household?' : 'Your family’s privacy'"
+  [(open)]="open"
+>
+  @if (!household()) {
+    <p>
+      Anyone using this browser can see your answers. A cookie connects you to them. We keep only a
+      rough location.
+    </p>
+  }
   <p>
     Deleting removes this household, including all answers and regular plans. You can’t undo this.
   </p>
   @if (error()) {
     <og-inline-message tone="danger">Couldn’t delete. Please try again.</og-inline-message>
+  }
+  @if (household()) {
+    <og-button actions variant="secondary" (activated)="open.set(false)">Cancel</og-button>
   }
   <og-button actions variant="danger" (activated)="erase()">Delete everything</og-button>
 </og-dialog>

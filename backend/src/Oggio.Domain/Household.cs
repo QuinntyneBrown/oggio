@@ -3,12 +3,16 @@ namespace Oggio.Domain;
 public record Household(Dictionary<string, string[]> Answers, Place? Home = null)
 {
     public string? ResumeKey { get; init; }
+    public bool ReturnToHousehold { get; init; }
     public Commitment[] Plans { get; init; } = [];
     public Place ReadyHome() => Home is not null && ResumeKey is null
         ? Home
         : throw new ArgumentException("Finish setup first.");
 
     public string? Answer(string key) => Answers.GetValueOrDefault(key)?.FirstOrDefault();
+
+    public bool HasMember(string name) => Answers.Any(pair =>
+        (pair.Key == "name" || pair.Key.EndsWith("-name", StringComparison.Ordinal)) && pair.Value.Contains(name));
 
     public int TravelLimit()
     {

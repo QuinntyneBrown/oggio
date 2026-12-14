@@ -1,13 +1,26 @@
-import { Component } from '@angular/core';
-import { afterRenderEffect, computed, inject, linkedSignal, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { form, FormField } from '@angular/forms/signals';
+import { disabled, form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FAMILY } from '@oggio/api';
 import {
+  Alert,
   Button,
   ChipGroup,
+  Divider,
+  FormField as Field,
+  Icon,
+  RadioGroup,
+  RowLink,
   Landscape,
   StepLayout,
   TextField,
@@ -15,12 +28,20 @@ import {
   InlineMessage,
   FormLayout,
 } from '@oggio/components';
+import { relatedAnswers, removal } from './household-edit';
+
 @Component({
   selector: 'og-wizard',
   imports: [
     FormField,
+    Alert,
     Button,
     ChipGroup,
+    Divider,
+    Field,
+    Icon,
+    RadioGroup,
+    RowLink,
     Landscape,
     StepLayout,
     TextField,
@@ -33,28 +54,61 @@ import {
 })
 export class Wizard {
   private readonly api = inject(FAMILY);
+  private readonly lifetime = inject(DestroyRef);
   private readonly router = inject(Router);
-  private readonly route = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
+  private readonly activated = inject(ActivatedRoute);
+  private readonly route = toSignal(this.activated.paramMap, { requireSync: true });
+  private readonly query = toSignal(this.activated.queryParamMap, { requireSync: true });
+  protected readonly editing = computed(() => {
+    const state = this.api.state();
+    return (
+      state?.returnToHousehold || (state?.next === null && this.query().get('from') === 'household')
+    );
+  });
+  protected readonly singleEdit = computed(() => this.editing() && !this.api.state()?.next);
   protected readonly steps = computed(() => this.api.state()?.steps ?? []);
   protected readonly index = computed(() =>
     this.steps().findIndex((s) => s.key === this.route().get('key')),
   );
   protected readonly step = computed(() => this.steps()[this.index()]);
+  protected readonly related = computed(() => {
+    const state = this.api.state();
+    return state && this.singleEdit() && this.step() ? relatedAnswers(state, this.step().key) : [];
+  });
+  protected readonly removal = computed(() => removal(this.step(), this.data().text, this.steps()));
   protected readonly options = computed(() =>
     (this.step()?.options ?? []).map((value) => ({ label: value, value })),
   );
   protected readonly minutes = computed(() => Number(this.data().text));
-  protected readonly busy = linkedSignal({ source: this.route, computation: () => false });
-  protected readonly error = signal('');
+  protected readonly previousLimit = computed(() => this.api.state()?.travelLimit ?? 0);
+  protected readonly pending = linkedSignal({
+    source: this.route,
+    computation: (): 'location' | 'save' | undefined => undefined,
+  });
+  protected readonly busy = computed(() => !!this.pending());
+  protected readonly error = linkedSignal({ source: this.route, computation: () => '' });
+  private readonly draftKey = computed(
+    () => (this.editing() ? 'draft.edit.' : 'draft.') + this.route().get('key'),
+  );
   protected readonly data = linkedSignal(() => {
     const step = this.step();
-    const draft = sessionStorage.getItem('draft.' + step?.key);
+    const draft = sessionStorage.getItem(this.draftKey());
     const values: string[] = draft ? JSON.parse(draft) : (step?.values ?? []);
     const fallback = step?.kind === 'travel' ? '25' : '';
     return {
       text: step?.kind === 'location' && values.length === 3 ? '' : (values[0] ?? fallback),
       values,
     };
+  });
+  protected readonly savedLocation = computed(() => {
+    const step = this.step();
+    return step?.kind === 'location' && step.values?.length === 3 ? step.values : null;
+  });
+  protected readonly incomplete = computed(() => {
+    const step = this.step();
+    if (step?.key === 'faith') return !step.options?.includes(this.data().text);
+    if (step?.kind === 'name' && step.key !== 'name') return !this.data().text.trim();
+    return step?.kind === 'location' && !this.savedLocation() && !this.data().text.trim();
   });
   protected readonly walking = computed(
     () => this.steps().find((step) => step.key === 'cars')?.values?.[0] === 'None',
@@ -63,24 +117,34 @@ export class Wizard {
   protected readonly driveKm = computed(() =>
     Math.round(((Number(this.data().text) - 4) * 35) / (60 * 1.25)),
   );
-  protected readonly fields = form(this.data);
+  protected readonly fields = form(this.data, (path) => disabled(path.text, this.busy));
   constructor() {
+    // Keep reloadable drafts separate from setup and discard them on leaving the question.
+    effect((onCleanup) => {
+      if (!this.editing()) return;
+      const key = this.draftKey();
+      onCleanup(() => sessionStorage.removeItem(key));
+    });
     afterRenderEffect(() => {
       this.route();
       document.querySelector<HTMLElement>('h1')?.focus();
     });
   }
   protected remember(text: string) {
-    sessionStorage.setItem('draft.' + this.step().key, JSON.stringify([text]));
+    sessionStorage.setItem(this.draftKey(), JSON.stringify([text]));
   }
   protected select(values: string[]) {
     this.data.set({ text: values[0] ?? '', values });
-    sessionStorage.setItem('draft.' + this.step().key, JSON.stringify(values));
+    sessionStorage.setItem(this.draftKey(), JSON.stringify(values));
   }
   protected travel(minutes: number) {
     this.select([String(minutes)]);
   }
   protected back() {
+    if (this.singleEdit()) {
+      void this.router.navigate(['/household'], { replaceUrl: true });
+      return;
+    }
     const previous = this.steps()[this.index() - 1];
     this.error.set('');
     if (previous) void this.router.navigate(['/setup', previous.key]);
@@ -91,40 +155,58 @@ export class Wizard {
       return;
     }
     const requestRoute = this.route();
-    this.busy.set(true);
+    this.error.set('');
+    this.pending.set('location');
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        if (requestRoute !== this.route()) return;
-        this.busy.set(false);
-        void this.save(undefined, [
+        if (this.lifetime.destroyed || requestRoute !== this.route()) return;
+        this.pending.set(undefined);
+        void this.save([
           position.coords.latitude.toFixed(2),
           position.coords.longitude.toFixed(2),
           Intl.DateTimeFormat().resolvedOptions().timeZone,
         ]);
       },
       () => {
-        if (requestRoute !== this.route()) return;
-        this.busy.set(false);
-        this.error.set('Location unavailable. Try your city or postal code.');
+        if (this.lifetime.destroyed || requestRoute !== this.route()) return;
+        this.pending.set(undefined);
+        this.error.set(
+          'Your browser didn’t share a location. Type your city above instead — it works just as well.',
+        );
       },
       { timeout: 10000 },
     );
   }
-  protected async save(event?: Event, override?: string[]) {
-    event?.preventDefault();
+  protected async save(override?: string[]) {
     if (this.busy()) return;
-    this.busy.set(true);
-    this.error.set('');
     const step = this.step();
+    if (step.key === 'name' && !this.data().text.trim()) {
+      this.error.set('Add your first name so we know what to call you.');
+      return;
+    }
+    this.pending.set('save');
+    this.error.set('');
+    const editing = this.editing();
+    const removed = this.removal();
+    const route = this.route();
     try {
       const { text, values } = this.data();
-      const answer =
-        step.kind === 'interests' || (step.kind === 'location' && !text && values.length === 3)
-          ? values
-          : [text];
-      const state = await this.api.save(step.key, override ?? answer);
+      const location = !text.trim() && this.savedLocation();
+      const answer = location || (step.kind === 'interests' ? values : [text]);
+      const state = await this.api.save(step.key, override ?? answer, editing);
       sessionStorage.removeItem('draft.' + step.key);
-      await this.router.navigate(state.next ? ['/setup', state.next] : ['/today']);
+      if (removed) {
+        for (const key of Object.keys(sessionStorage)) {
+          const draft = /^draft\.(?:edit\.)?(.+)$/.exec(key);
+          if (draft && removed.drops(draft[1])) sessionStorage.removeItem(key);
+        }
+      }
+      if (this.lifetime.destroyed || route !== this.route()) return;
+      const destination = editing ? '/household' : '/today';
+      await this.router.navigate(state.next ? ['/setup', state.next] : [destination], {
+        replaceUrl: editing,
+        queryParams: editing && state.next ? { from: 'household' } : {},
+      });
     } catch (e) {
       this.error.set(
         e instanceof HttpErrorResponse && e.error?.detail
@@ -132,7 +214,7 @@ export class Wizard {
           : 'Couldn’t save. Please try again.',
       );
     } finally {
-      this.busy.set(false);
+      if (route === this.route()) this.pending.set(undefined);
     }
   }
 }

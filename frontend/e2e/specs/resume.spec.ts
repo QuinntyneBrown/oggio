@@ -9,9 +9,9 @@ test('keeps a draft, resumes the next step and restores earlier answers', async 
   await page.reload();
   await expect(home.answer).toHaveValue('Ada');
   await home.go();
-  await expect(home.button('With a partner')).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Me and a partner' })).toBeVisible();
   await home.open();
-  await expect(home.button('On my own')).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Just me' })).toBeVisible();
   await home.go('Back');
   await expect(home.answer).toHaveValue('Ada');
 });

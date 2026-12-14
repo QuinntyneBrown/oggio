@@ -16,8 +16,9 @@ public static class HouseholdEndpoints
         });
         app.MapGet("/api/household", async (HttpContext context, IMediator bus, CancellationToken token) =>
             TypedResults.Ok(await bus.Send(new GetHousehold(context.Require()), token)));
-        app.MapPut("/api/steps/{key}", async (string key, string[] values, HttpContext context, IMediator bus, CancellationToken token) =>
-            TypedResults.Ok(await bus.Send(new SaveStep(context.Require(), key, values), token)));
+        app.MapPut("/api/steps/{key}", async (string key, string[] values, HttpContext context, IMediator bus, CancellationToken token,
+            bool returnToHousehold = false) =>
+            TypedResults.Ok(await bus.Send(new SaveStep(context.Require(), key, values, returnToHousehold), token)));
         app.MapDelete("/api/household", async (HttpContext context, IMediator bus, CancellationToken token) =>
         {
             await bus.Send(new DeleteHousehold(context.Require()), token);

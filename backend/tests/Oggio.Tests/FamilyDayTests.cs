@@ -17,8 +17,7 @@ public class FamilyDayTests
         var answers = new Dictionary<string, string[]>
         {
             ["name"] = ["Ada"],
-            ["partner"] = ["On my own"],
-            ["kids"] = ["Yes"],
+            ["home"] = ["Me and my kids"],
             ["child1-name"] = ["Mia"],
             ["child1-age"] = ["6"],
             ["child1-interests"] = ["Swimming"],

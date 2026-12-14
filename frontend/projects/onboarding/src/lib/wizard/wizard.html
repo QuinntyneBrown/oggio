@@ -2,14 +2,32 @@
   <og-step-layout
     [question]="current.kind === 'travel' ? 'How far would you go?' : current.question"
     [percent]="current.percent"
-    [back]="index() > 0"
+    [back]="singleEdit() || index() > 0"
+    [backDisabled]="pending() === 'save'"
     (previous)="back()"
   >
-    @if (current.kind !== 'interests') {
+    @if (!editing() && current.kind !== 'interests') {
       <og-landscape art />
     }
     <div class="wizard">
-      <og-form-layout [submitting]="busy()" submitLabel="Continue" (submitted)="save()">
+      <og-form-layout
+        [submitting]="busy()"
+        [disabled]="incomplete()"
+        submitLabel="Continue"
+        (submitted)="save()"
+      >
+        @if (current.key === 'home') {
+          <p class="lead">We’ll only ask about the people who live with you.</p>
+        } @else if (current.key === 'cars') {
+          <p class="lead">
+            So we never pick something you can’t reach, or that has you driving all afternoon.
+          </p>
+        } @else if (current.key === 'faith') {
+          <p class="lead">
+            It helps us suggest festivals and community events, and steer clear of clashes with
+            services. Entirely optional.
+          </p>
+        }
         @if (current.kind === 'travel') {
           <og-slider
             [label]="current.question"
@@ -26,6 +44,10 @@
             (valueChange)="travel($event)"
           />
           <p id="travel-help">
+            @if (singleEdit() && previousLimit() > 60) {
+              Your saved limit is {{ previousLimit() }} minutes. Continue changes it to
+              {{ minutes() }} minutes. Use Back to keep your saved limit.
+            }
             @if (walking()) {
               We'll stick to places you can walk to within {{ data().text }} minutes.
             } @else {
@@ -33,49 +55,93 @@
               plans.
             }
           </p>
+        } @else if (current.key === 'home') {
+          <og-radio-group
+            [cards]="true"
+            [hideLabel]="true"
+            [label]="current.question"
+            [options]="options()"
+            [value]="data().text"
+            (valueChange)="select([$event])"
+            [disabled]="busy()"
+          />
         } @else if (current.options) {
           <og-chip-group
             [buttons]="true"
             [single]="current.kind !== 'interests'"
+            [allowClear]="current.optional"
             [label]="current.question"
             [options]="options()"
             [value]="data().values"
             (valueChange)="select($event)"
             [disabled]="busy()"
           />
+        } @else if (current.kind === 'location') {
+          <p class="lead">
+            We only need a rough area to find what’s near. A city or the start of your postal code
+            is plenty.
+          </p>
+          <og-form-field label="City or postal code" [error]="error()">
+            <og-text-field
+              [formField]="fields.text"
+              [placeholder]="savedLocation() ? 'Saved location' : 'e.g. Ottawa or K1M'"
+              autocomplete="postal-code"
+              (valueChange)="remember($event)"
+            />
+          </og-form-field>
+          <og-divider label="or" />
+          <og-button variant="tile" (activated)="locate()" [disabled]="busy()">
+            @if (pending() === 'location') {
+              <og-icon name="loader" class="spin" />Finding you…
+            } @else {
+              <og-icon name="locate" />Use my location
+            }
+          </og-button>
         } @else {
           <og-text-field
             [label]="current.question"
             [formField]="fields.text"
             [inputMode]="current.kind === 'age' ? 'numeric' : 'text'"
-            [placeholder]="
-              current.kind === 'name'
-                ? 'First name'
-                : current.kind === 'age'
-                  ? 'Age in years'
-                  : current.kind === 'location'
-                    ? data().values.length === 3
-                      ? 'Saved location'
-                      : 'City or postal code'
-                    : 'Faith or religion (optional)'
-            "
+            [placeholder]="current.kind === 'age' ? 'Age in years' : 'First name'"
             [autocomplete]="current.key === 'name' ? 'given-name' : 'off'"
             (valueChange)="remember($event)"
           />
         }
-        @if (current.kind === 'location') {
-          <og-button variant="secondary" (activated)="locate()" [disabled]="busy()"
-            >Use my location</og-button
-          >
+        @if (current.key === 'faith') {
+          <og-inline-message icon="shield">
+            We never share this, and you can change or remove it any time from Household.
+          </og-inline-message>
         }
-        @if (error()) {
+        @if (removal(); as removed) {
+          <og-alert tone="warning">
+            Continuing removes the saved answers for {{ removed.who }}. We’ll keep their weekly
+            plans under Everyone.
+          </og-alert>
+        }
+        @if (error() && current.kind !== 'location') {
           <og-inline-message tone="danger">{{ error() }}</og-inline-message>
         }
       </og-form-layout>
       @if (current.optional) {
-        <og-button variant="ghost" (activated)="save(undefined, [])" [disabled]="busy()"
-          >Skip</og-button
+        <og-button variant="ghost" (activated)="save([])" [disabled]="busy()"
+          >Skip this question</og-button
         >
+      }
+      @if (related().length) {
+        <nav class="related" aria-labelledby="other-answers" [inert]="busy()">
+          <h2 id="other-answers">Other answers</h2>
+          <ul>
+            @for (row of related(); track row.key) {
+              <li>
+                <og-row-link
+                  [href]="'/setup/' + row.key + '?from=household'"
+                  [label]="row.label"
+                  [value]="row.value"
+                />
+              </li>
+            }
+          </ul>
+        </nav>
       }
       <og-inline-message icon="lock">Private to your family. No sign-in.</og-inline-message>
     </div></og-step-layout

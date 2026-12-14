@@ -3,4 +3,26 @@
   gap: var(--space-4);
   margin: auto;
   max-width: var(--column);
+  grid-template-columns: minmax(0, 1fr);
+  og-form-field,
+  og-alert {
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+}
+.related {
+  margin-top: var(--space-4);
+  text-align: left;
+  h2 {
+    font: var(--text-h3);
+  }
+  ul {
+    margin: var(--space-3) 0 0;
+    list-style: none;
+    padding: 0;
+    border-bottom: var(--border-width-hairline) solid var(--color-border-default);
+  }
+  li {
+    border-top: var(--border-width-hairline) solid var(--color-border-default);
+  }
 }

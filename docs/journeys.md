@@ -10,7 +10,7 @@ Journeys are ordered by value to families. Completion is measured against the de
 | [See why it fits](test-plans/see-why-it-fits.md) | See who each outing suits, how long the trip takes and which plan it follows. | L2-048 | 100% | 1.5 |
 | [Nothing today](test-plans/nothing-today.md) | Know when nothing nearby fits, with the real number checked and tomorrow's pick. | L2-035 | 100% | 1.5 |
 | [Week ahead](test-plans/week-ahead.md) | Plan the next seven days with a confidence meter and plan tags. | L2-040, L2-041, L2-043 | 100% | 3 |
-| Change an answer | Review every answer on the Household screen and change any of them. | L2-064, L2-065 | 0% | 3 |
+| [Change an answer](test-plans/change-an-answer.md) | Review every answer on the Household screen and change any of them. | L2-064, L2-065 | 100% | 3 |
 | Add children | Enter each child’s first name, age and interests, one question at a time, for up to 10 children. | L2-014–L2-016 | 70% | 2.5 |
 | Location | Enter a city or postal code, or share approximate location, and see where Oggio found you. | L2-019–L2-021 | 75% | 3 |
 | Leave and resume | Return to a welcome-back screen and carry on from the saved question. | L2-002, L2-006, L2-008 | 80% | 2.5 |

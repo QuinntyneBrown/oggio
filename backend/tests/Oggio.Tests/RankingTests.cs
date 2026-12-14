@@ -1,10 +1,23 @@
 // Acceptance Test
-// Traces to: L2-033, L2-041, L2-044, L2-045, L2-047, L2-048, L2-049, L2-051
+// Traces to: L2-033, L2-041, L2-044, L2-045, L2-046, L2-047, L2-048, L2-049, L2-051
 using Oggio.Domain;
 namespace Oggio.Tests;
 
 public class RankingTests
 {
+    [Fact]
+    public void FaithUsesWholeKeywordsOnceAndTheLocalRoundTrip()
+    {
+        var sunday = new DateTime(2026, 7, 12);
+        var preference = new FaithPreference(["Catholic", "Easter"], "Sunday", new(9, 0), new(12, 0));
+        var noon = sunday.AddHours(12);
+        Assert.Equal(10, preference.Adjustment("CATHOLIC: Easter fair", noon, noon.AddHours(2)));
+        Assert.Equal(0, preference.Adjustment("Eastern fair", noon, noon.AddHours(2)));
+        Assert.Equal(-15, preference.Adjustment("Games", noon.AddMinutes(-1), noon.AddHours(2)));
+        Assert.Equal(-5, preference.Adjustment("Easter", sunday.AddHours(8), sunday.AddHours(9).AddMinutes(1)));
+        Assert.Equal(0, preference.Adjustment("Games", sunday.AddHours(8), sunday.AddHours(9)));
+    }
+
     private static readonly DateTimeOffset Now = new(2026, 7, 11, 12, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly Today = new(2026, 7, 11);
     private static readonly Household Family = new(new()

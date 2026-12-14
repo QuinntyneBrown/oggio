@@ -46,6 +46,14 @@ TODAY_REVIEW=1 npm run e2e -- today-visual
 
 The [visual tests](frontend/e2e/specs/today-visual.spec.ts) render the production build and the original HTML with the same bundled Fredoka and DM Sans fonts. They hide the mock viewer controls, use [fixed household and listing data](frontend/e2e/fixtures/today.ts) and simulate the optional local model. Each full-page PNG must match exactly. The expanded review saves both images under `docs/mocks/.cache/today-review/` and runs axe at 360 and 1280 pixels in both themes. Rebuild with `./ci build` from the root after app changes.
 
+## Changing an answer
+
+Open **Household** and select a row. **Continue** saves the answer and returns to the summary. **Back** leaves the answer unchanged. To remove a faith preference, select **Skip this question**.
+
+Use **You → Who’s at home?** to add or remove people. The **Partner** and **Children** questions link to ages and interests under **Other answers**. **Getting about → Travel limit** opens the slider. New household members need their details filled in before picks resume. The next **Today** or **Ahead** request uses the saved changes.
+
+The [Change an answer test plan](docs/test-plans/change-an-answer.md) covers keyboard navigation, edits, interrupted setup and changes to recommendations.
+
 ## Public calendars
 
 ```sh
@@ -57,6 +65,6 @@ The first command checks the registry without accessing sites or storage. The se
 
 ## Privacy and operations
 
-Use **Household → Privacy → Delete everything** to remove the server row, cookie and current tab’s drafts. During setup, **Privacy** is in the header. Clearing the cookie alone loses access to the household. There is no sign-in or recovery. A browser with the cookie can see and edit the household. No profile details go to the event publisher. Today’s optional rephrasing uses the [browser Prompt API](https://developer.chrome.com/docs/ai/get-started) on demand with an already installed model.
+Use **Household → Your data → Delete everything** to remove the server row, cookie and current tab’s drafts. During setup, **Privacy** is in the header. Clearing the cookie alone loses access to the household. There is no sign-in or recovery. A browser with the cookie can see and edit the household. No profile details go to the event publisher. Today’s optional rephrasing uses the [browser Prompt API](https://developer.chrome.com/docs/ai/get-started) on demand with an already installed model.
 
 See [decisions](docs/decisions.md) and [deployment](docs/deployment.md). No provisioning or publishing runs in CI.

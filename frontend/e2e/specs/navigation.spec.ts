@@ -23,9 +23,11 @@ test('opens household privacy and preserves legacy links', async ({ home, page }
   await home.open();
   await home.link('Household').click();
   await expect(home.heading('Your household')).toBeVisible();
-  await home.go('Privacy');
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await home.go('Close');
+  await home.go('Delete everything');
+  await expect(page.getByRole('dialog', { name: 'Delete your household?' })).toBeVisible();
+  await home.go('Cancel');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(home.button('Delete everything')).toBeFocused();
   for (const [old, current] of [
     ['forecast', 'ahead'],
     ['commitments', 'plans'],

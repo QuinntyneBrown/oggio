@@ -15,9 +15,9 @@ public class HouseholdTests
         var cookie = open.Headers.GetValues("Set-Cookie").Single().ToLowerInvariant();
         foreach (var attribute in new[] { "secure", "httponly", "samesite=lax", "max-age" }) Assert.Contains(attribute, cookie);
         Assert.Equal("name", await Next(open));
-        Assert.Equal("partner", await Next(await browser.PutAsJsonAsync("/api/steps/name", new[] { "Ada" })));
-        Assert.Equal("partner", await Next(await browser.GetAsync("/api/household")));
-        Assert.Equal("partner", await Next(await browser.PostAsync("/api/household", null)));
+        Assert.Equal("home", await Next(await browser.PutAsJsonAsync("/api/steps/name", new[] { "Ada" })));
+        Assert.Equal("home", await Next(await browser.GetAsync("/api/household")));
+        Assert.Equal("home", await Next(await browser.PostAsync("/api/household", null)));
         using var other = host.Browser();
         Assert.Equal(HttpStatusCode.Unauthorized, (await other.GetAsync("/api/household")).StatusCode);
         Assert.Single(host.Store.Families);
@@ -31,7 +31,7 @@ public class HouseholdTests
         await using var host = new FamilyHost();
         using var browser = host.Browser();
         await browser.PostAsync("/api/household", null);
-        foreach (var key in new[] { "name", "kids" })
+        foreach (var key in new[] { "name", "home" })
         {
             var result = await browser.PutAsJsonAsync("/api/steps/" + key, new[] { " " });
             Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);

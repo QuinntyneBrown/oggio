@@ -11,8 +11,7 @@ public sealed class SavePlanHandler(IHouseholds store) : ICommandHandler<SavePla
         var input = request.Input;
         var plan = new Commitment(request.Key ?? Guid.NewGuid(), input.Name?.Trim() ?? "", input.Day, input.Start, input.End,
             input.Who, input.Where?.Trim() ?? "");
-        if (plan.Who != "Everyone" && !family.Answers.Any(pair =>
-            (pair.Key == "name" || pair.Key.EndsWith("-name", StringComparison.Ordinal)) && pair.Value.Contains(plan.Who)))
+        if (plan.Who != "Everyone" && !family.HasMember(plan.Who))
             throw new ArgumentException("Choose a household member or Everyone.");
         if (!plan.IsValid()) throw new ArgumentException("Enter an activity, weekday and an end time after the start.");
         var updated = family.Plans.ToList();

@@ -11,7 +11,7 @@ public static class Ranking
     }
 
     public static Pick[] ForDay(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events,
-        IReadOnlyDictionary<Guid, int>? buffers = null)
+        IReadOnlyDictionary<Guid, int>? buffers = null, FaithPreference? faith = null)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(family.Home!.Zone);
         DateTime Local(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone).DateTime;
@@ -33,6 +33,7 @@ public static class Ranking
                 .SelectMany(a => a.Value.Intersect(item.Interests).Select(interest => (Name: family.Answer(a.Key.Replace("-interests", "-name")), Interest: interest))).ToList();
             var ageHours = item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
             var score = Score(matches.Count, minutes, limit, item.Price, ageHours);
+            if (faith != null) score += faith.Adjustment(item.Title, Local(leave), Local(item.End.AddMinutes(minutes)));
             if (score < 35) continue;
             var mode = walk ? "walk" : "drive";
             var (reason, afterPlan) = ReasonText.For(matches.FirstOrDefault(), minutes, mode, item.Start, zone, family.Plans);
