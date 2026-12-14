@@ -109,6 +109,47 @@ public class SetupTests
         Assert.Equal("Just me", store.Families["id"].Answers["home"][0]);
     }
 
+    [Theory]
+    [InlineData("St. John’s", "St. John's", "America/St_Johns")]
+    [InlineData("St John's", "St. John's", "America/St_Johns")]
+    [InlineData("Saint John", "Saint John", "America/Moncton")]
+    [InlineData("Halifax Regional Municipality", "Halifax", "America/Halifax")]
+    [InlineData("Trois-Rivieres", "Trois-Rivières", "America/Toronto")]
+    [InlineData("Quebec City", "Québec", "America/Toronto")]
+    [InlineData("London, ON", "London", "America/Toronto")]
+    [InlineData("Edmonton", "Edmonton", "America/Edmonton")]
+    [InlineData("Regina", "Regina", "America/Regina")]
+    [InlineData("St Boniface", "Saint-Boniface", "America/Winnipeg")]
+    [InlineData("Victoria", "Victoria", "America/Vancouver")]
+    [InlineData("M2N 1A1", "North York", "America/Toronto")]
+    public void CalendarCitiesAndAliasesResolveOfflineToTheCorrectTimeZone(string name, string canonical, string zone)
+    {
+        var catalog = Infrastructure.LocalData.Load();
+        var place = Place.Resolve([name], catalog);
+        Assert.Equal(catalog.Places[canonical], place);
+        Assert.Equal(zone, place.Zone);
+        Assert.Equal(canonical, place.NearestCity(catalog));
+    }
+
+    [Fact]
+    public void CatalogPlacesKeepTheirProvinceAndCoarsePrecision()
+    {
+        var catalog = Infrastructure.LocalData.Load();
+        Assert.All(catalog.PlaceAliases.Values, key => Assert.True(catalog.Places.ContainsKey(key)));
+        foreach (var (name, point) in catalog.Places)
+        {
+            Assert.True(TimeZoneInfo.TryFindSystemTimeZoneById(point.Zone, out _));
+            Assert.Equal(Math.Round(point.Latitude, 2), point.Latitude);
+            Assert.Equal(Math.Round(point.Longitude, 2), point.Longitude);
+            if (name.Length > 3) Assert.Equal(point, Place.Find(name, catalog));
+        }
+        Assert.Equal(new Place(45.4, -75.84, "America/Toronto"), Place.Find("Aylmer", catalog));
+        Assert.Equal(new Place(51.21, -114.47, "America/Edmonton"), Place.Find("Cochrane", catalog));
+        Assert.Equal(new Place(49.16, -123.16, "America/Vancouver"), Place.Find("Richmond", catalog));
+        Assert.Null(Place.Find("Springfield", catalog));
+        Assert.Null(Place.Find("M", catalog));
+    }
+
     [Fact]
     public void NamesTheNearestCityForTheSidebarWithoutRetainingTypedLocationText()
     {
