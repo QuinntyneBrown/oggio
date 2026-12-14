@@ -14,7 +14,7 @@ const vocabulary = {
   Sports:
     'sport|sports|soccer|basketball|gym|badminton|volleyball|tennis|pickleball|football|hockey|shinny|cricket|sportive|sportif|patinage|natation|swimming|swim|skating|skate',
   'Fitness & dance':
-    'exercise|running|walking|cycle|cycling|fitness class|yoga|pilates|dance|dancing|zumba|salsa|tai chi|qigong|meditation|cardio|breakdancing',
+    'exercise|running|walking|cycle|cycling|fitness class|yoga|pilates|dance|dancing|zumba|aquafit|hiit|strength|salsa|tai chi|qigong|meditation|cardio|breakdancing',
   Outdoors:
     'outdoor|outdoors|birds|birding|nature|garden|gardening|forest|trail|wildlife|hike|hiking',
   'Food & markets':

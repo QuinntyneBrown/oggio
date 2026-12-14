@@ -51,21 +51,8 @@
       </p>
     } @else {
       <p>
-        Your browser will contact Artsdata
-        @if (place.extra === 'toronto') {
-          and Togather
-        }
-        @if (place.extra === 'ottawa') {
-          and 613cal
-        }
-        @if (place.extra === 'quebec') {
-          and Données Québec
-        }
-        @if (place.extra === 'calgary' || place.extra === 'edmonton') {
-          and the City of {{ place.name }}
-        }
-        for this area. The sites see your IP address and the requested calendar. Your profile and
-        search text stay private.
+        Your browser will contact {{ sites() }} for this area. The sites see your IP address and the
+        requested calendar. Your profile and search text stay private.
       </p>
     }
     @if (broad()) {

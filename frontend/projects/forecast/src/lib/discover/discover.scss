@@ -119,3 +119,11 @@ button:hover {
 [role='status'] strong {
   font: var(--text-h4);
 }
+.ottawa-credit {
+  overflow-wrap: anywhere;
+  font: var(--caption);
+}
+.ottawa-credit a {
+  color: inherit;
+  text-decoration: underline;
+}

@@ -3,8 +3,8 @@
   @if (external(); as other) {
     <strong>{{ other.area }}</strong>
     <p>
-      From {{ other.sources.join(' and ') }}. Times are local to the venue. Check travel, age limits
-      and your plans before going.
+      From {{ sources() }}. Times are local to the venue. Check travel, age limits and your plans
+      before going.
     </p>
     @if (other.skippedFiles) {
       <p>
@@ -238,4 +238,23 @@
   }
 } @else if (listings()) {
   <og-inline-message tone="pending">Checking calendars…</og-inline-message>
+}
+
+@if (external()?.sources?.includes('OttRec')) {
+  <p class="ottawa-credit">
+    Drop-ins via
+    <a href="https://ottrec.ca/" target="_blank" rel="noopener noreferrer">OttRec</a>. Check
+    reservations and closures before leaving. Compiled data © Patrick Gaskin.
+    <a href="https://github.com/ottrec/scraper" target="_blank" rel="noopener noreferrer"
+      >https://github.com/ottrec/scraper</a
+    >
+    Facility information and schedules © City of Ottawa.
+    <a
+      href="https://ottawa.ca/en/recreation-and-parks/facilities/place-listing"
+      target="_blank"
+      rel="noopener noreferrer"
+      >https://ottawa.ca/en/recreation-and-parks/facilities/place-listing</a
+    >
+    Address data © Patrick Gaskin.
+  </p>
 }

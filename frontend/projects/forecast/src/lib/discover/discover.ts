@@ -55,6 +55,9 @@ export class Discover {
   private readonly injector = inject(Injector);
   protected readonly choosing = signal(false);
   protected readonly external = signal<PublicCollection | undefined>(undefined);
+  protected readonly sources = computed(() =>
+    new Intl.ListFormat('en-CA').format(this.external()?.sources ?? []),
+  );
   private readonly scheduled = computed(() => {
     const source = this.listings();
     if (!source?.hasValue()) return;

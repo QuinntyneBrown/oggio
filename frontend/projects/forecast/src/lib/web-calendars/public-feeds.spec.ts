@@ -240,7 +240,7 @@ it('rejects oversized declarations and streamed responses, unusable media and no
     new Response(' '.repeat(4200000), { headers: { 'content-type': 'application/json' } }),
     new Response('{"broken"', { headers: { 'content-type': 'application/json' } }),
   ]) {
-    fetch.mockResolvedValueOnce(response).mockRejectedValueOnce(new TypeError());
+    fetch.mockRejectedValue(new TypeError()).mockResolvedValueOnce(response);
     await expect(
       new CalendarClient().load(other.name, 'music', 7, now, new AbortController().signal),
     ).rejects.toThrow();
@@ -250,7 +250,11 @@ it('rejects oversized declarations and streamed responses, unusable media and no
   await expect(
     new CalendarClient().load(other.name, 'music', 7, now, controller.signal),
   ).rejects.toThrow();
-  expect(fetch).toHaveBeenCalledTimes(10);
+  // Each attempt contacted the three independent Ottawa calendars. Aborting made no request.
+  expect(fetch).toHaveBeenCalledTimes(15);
+  expect(new Set(fetch.mock.calls.map(([url]) => new URL(url).hostname))).toEqual(
+    new Set(['query.artsdata.ca', '613cal.ca', 'data.ottrec.ca']),
+  );
 });
 
 it('checks every requested discipline before following cursors on the same host and detects cycles', async () => {

@@ -43,6 +43,25 @@ export class WebCalendars {
   protected readonly cityOnly = computed(
     () => this.cityAvailable && this.area()?.extra === 'toronto' && this.choice().domain === 'city',
   );
+  protected readonly sites = computed(() => {
+    const names = ['Artsdata'];
+    const area = this.area();
+    switch (area?.extra) {
+      case 'ottawa':
+        names.push('613cal', 'OttRec');
+        break;
+      case 'toronto':
+        names.push('Togather');
+        break;
+      case 'quebec':
+        names.push('Données Québec');
+        break;
+      case 'edmonton':
+      case 'calgary':
+        names.push('the City of ' + area.name);
+    }
+    return new Intl.ListFormat('en-CA').format(names);
+  });
   protected readonly busy = signal(false);
   protected readonly broad = computed(
     () => this.area()?.extra === 'toronto' && this.choice().domain === 'all',

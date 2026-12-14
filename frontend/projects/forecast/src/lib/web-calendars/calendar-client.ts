@@ -1,17 +1,9 @@
 import type { SearchEvent } from '../search/event-index';
 import { areas } from './areas';
-import { openFiles } from './import-client';
-import { quebecCalendar } from './quebec-calendar';
-import { calgaryCalendar, edmontonCalendar } from './city-calendars';
+import { openFiles, openPage } from './import-client';
+import { providerFor, type CalendarSource } from './provider-page';
 import { calendarWindow, distinct, type CalendarPage, type CalendarWindow } from './calendar-facts';
-import {
-  artsCalendar,
-  domains,
-  ottawaCalendar,
-  torontoCalendar,
-  type Domain,
-  type Provider,
-} from './public-feeds';
+import { domains, type Domain, type Provider } from './public-feeds';
 
 export interface PublicCollection {
   area: string;
@@ -151,14 +143,15 @@ export class CalendarClient {
         travelLimit: 0,
       };
     };
-    const read = async (provider: Provider) => {
+    const read = async (source: CalendarSource) => {
+      const provider = providerFor(source, range);
       try {
-        const page = await this.read(provider, range, timeout, budget);
+        const page = await this.read(source, provider, range, timeout, budget);
         timeout.throwIfAborted();
         // The Québec CSV is province-wide. Share the parsed facts across searches
         // while showing only the selected municipalities in each result.
         pages.push(
-          provider === quebecCalendar
+          source.kind === 'quebec'
             ? {
                 ...page,
                 events: page.events.filter((item) => item.city && area.cities.includes(item.city)),
@@ -174,11 +167,9 @@ export class CalendarClient {
         return undefined;
       }
     };
-    const jobs: Promise<unknown>[] = [read(artsCalendar(area))];
-    if (area.extra === 'ottawa') jobs.push(read(ottawaCalendar));
-    if (area.extra === 'quebec') jobs.push(read(quebecCalendar));
-    if (area.extra === 'calgary') jobs.push(read(calgaryCalendar));
-    if (area.extra === 'edmonton') jobs.push(read(edmontonCalendar(range)));
+    const jobs: Promise<unknown>[] = [read({ kind: 'arts', area })];
+    if (area.extra && area.extra !== 'toronto') jobs.push(read({ kind: area.extra }));
+    if (area.extra === 'ottawa') jobs.push(read({ kind: 'ottRec' }));
     if (area.extra === 'toronto') {
       const queue: { topic: Domain; cursor?: string }[] = (domain ? [domain] : domains).map(
         (topic) => ({ topic }),
@@ -189,13 +180,14 @@ export class CalendarClient {
       const scan = async () => {
         while (queue.length && visited.size < 10 && !timeout.aborted && budget.remaining > 0) {
           const { topic, cursor } = queue.shift()!;
-          const provider = torontoCalendar(area, topic, range, cursor);
+          const source = { kind: 'toronto', area, topic, cursor } as const;
+          const provider = providerFor(source, range);
           if (visited.has(provider.url)) {
             limited.add(provider.name);
             continue;
           }
           visited.add(provider.url);
-          const page = await read(provider);
+          const page = await read(source);
           if (!page) {
             if (
               (this.blocked.get(new URL(provider.url).host) ?? 0) > Date.now() ||
@@ -217,6 +209,7 @@ export class CalendarClient {
   }
 
   private async read(
+    source: CalendarSource,
     provider: Provider,
     range: CalendarWindow,
     parent: AbortSignal,
@@ -253,9 +246,8 @@ export class CalendarClient {
     }
     const csv = provider.accept === 'text/csv';
     const text = await readBody(response, budget, csv);
-    const content: unknown = csv ? text : JSON.parse(text);
+    const page = await openPage({ source, range, text }, signal);
     signal.throwIfAborted();
-    const page = { provider: provider.name, ...provider.parse(content, range) };
     if (this.cache.size >= 12) this.cache.delete(this.cache.keys().next().value ?? '');
     this.cache.set(key, { until: Date.now() + 5 * 60_000, page });
     return page;
