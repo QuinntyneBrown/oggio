@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
-import type { Pick } from '@oggio/api';
+import type { Pick as OutingPick } from '@oggio/api';
+type Source = Pick<OutingPick, 'title' | 'url' | 'audience' | 'provider' | 'verifiedToday'>;
 
 @Component({
   selector: 'og-listing-source',
@@ -7,7 +8,7 @@ import type { Pick } from '@oggio/api';
   styleUrl: './listing-source.scss',
 })
 export class ListingSource {
-  readonly pick = input.required<Pick>();
+  readonly pick = input.required<Source>();
   readonly action = input('See the listing');
   readonly compact = input(false);
   protected readonly listing = computed(() => {
@@ -19,7 +20,8 @@ export class ListingSource {
     return {
       url,
       ottawa: host === 'biblioottawalibrary.ca' || host.endsWith('.biblioottawalibrary.ca'),
-      toronto: host === 'toronto.ca' || host.endsWith('.toronto.ca'),
+      toronto:
+        host === 'tpl.bibliocommons.com' || host === 'toronto.ca' || host.endsWith('.toronto.ca'),
     };
   });
 }

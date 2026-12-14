@@ -1,0 +1,138 @@
+import { EventIndex, type SearchEvent } from './event-index';
+import { emptyFilters, parseIntent, type Refinement, type SearchFilters } from './intent';
+import { SearchEngine } from './search-engine';
+
+const monday = '2026-07-06';
+const now = Date.parse(monday + 'T10:00:00-04:00');
+function outing(title: string, start: string, rest: Partial<SearchEvent> = {}): SearchEvent {
+  return {
+    title,
+    start: start + ':00-04:00',
+    end: null,
+    category: null,
+    venue: 'Riverside hall',
+    minutes: 10,
+    price: null,
+    interests: [],
+    audience: null,
+    provider: null,
+    url: 'https://example.com/show',
+    verifiedToday: false,
+    ...rest,
+  };
+}
+const events = [
+  outing('City swim', '2026-07-06T11:00', { price: 0, minutes: 15, minAge: 0 }),
+  outing('City swim', '2026-07-07T17:00', { price: 0 }),
+  outing('Yoga', '2026-07-06T20:00', { venue: 'City pool', price: 10, minutes: 18 }),
+  outing('Watercolour painting', '2026-07-07T15:00', {
+    venue: 'L’École',
+    price: 9.99,
+    minutes: 14,
+  }),
+  outing('Pottery', '2026-07-07T15:30', { venue: 'Market' }),
+  outing('Start a choir', '2026-07-11T19:00', {
+    venue: 'North York Library',
+    price: 0,
+    minutes: 25,
+  }),
+  outing('Jazz performance', '2026-07-12T16:00', { price: 20, minutes: 20 }),
+  outing('Adult Storytime', '2026-07-12T13:00', { category: 'Book clubs', minAge: 18 }),
+  outing('Sing-along', '2026-07-12T13:00', { audience: 'Ages 4–12', minAge: 4, maxAge: 12 }),
+  outing('Already too far', '2026-07-06T10:05', { minutes: 6 }),
+];
+const index = new EventIndex(events, monday);
+const search = (query: string, filters: Partial<SearchFilters> = {}, refinement?: Refinement) =>
+  index.search({ filters: { ...emptyFilters(), query, ...filters }, refinement, now });
+
+it('uses the calendar date, leave time and each local start, not the browser zone', () => {
+  expect(search('today').ids).toEqual([0, 2]);
+  expect(search('tonight after 6pm').ids).toEqual([2]);
+  expect(search('tomorrow after 3 pm before 4:00pm').ids).toEqual([4]);
+  expect(search('tuesday afternoon from 15:00').ids).toEqual([3, 4]);
+  expect(search('2026-07-12 before 2 pm').ids).toEqual([7, 8]);
+  expect(search('tomorrow', { day: monday }).ids).toEqual([]);
+  expect(search('Saturday or Sunday except evenings').ids).toEqual([6, 7, 8]);
+  expect([...parseIntent('this weekend', '2026-07-12').dates]).toEqual(['2026-07-12']);
+  expect([...parseIntent('next weekend', '2026-07-12').dates]).toEqual([
+    '2026-07-18',
+    '2026-07-19',
+  ]);
+});
+
+it('understands alternatives, exclusions, topics, venues and family ages without promoting the venue to an activity', () => {
+  expect(search('show me painting or pottery').ids).toEqual([3, 4]);
+  expect(search('swimming').ids).toEqual([0, 1]);
+  expect(search('yoga at city pool').ids).toEqual([2]);
+  expect(search('anything but swimming today').ids).toEqual([2]);
+  expect(search('free music this weekend').ids).toEqual([5]);
+  expect(search('kids').ids).toEqual([0, 8]);
+  expect(search('kid friendly').ids).toEqual([0, 8]);
+  expect(search('story time').ids).toEqual([7]);
+  expect(search('l école').ids).toEqual([3]);
+  expect(search('libraries', { topic: 'Music' }).ids).toEqual([5]);
+  expect(search('start', { topic: 'Arts & crafts' }).ids).toEqual([]);
+});
+
+it('keeps unknown prices and missing travel out of constrained searches', () => {
+  expect(search('free within 15 min').ids).toEqual([0, 1]);
+  expect(search('under $10 tomorrow').ids).toEqual([1, 3]);
+  expect(search('not free under $10').ids).toEqual([3]);
+  expect(search('yoga under $10').ids).toEqual([]);
+  expect(search('up to $10', { period: 'evening' }).ids).toEqual([1, 2, 5]);
+  expect(search('under 15 minutes').ids).toEqual([1, 3, 4, 7, 8]);
+  const remote = new EventIndex([outing('Games', '2026-07-06T12:00', { minutes: null })], monday);
+  expect(remote.search({ filters: { ...emptyFilters(), near: true }, now }).ids).toEqual([]);
+});
+
+it('offers different titles first and keeps every repeat available by time or distance', () => {
+  expect(search('').ids).toEqual([0, 2, 3, 4, 5, 6, 7, 8, 1]);
+  expect(search('', { sort: 'time' }).ids).toEqual([0, 2, 3, 4, 1, 5, 7, 8, 6]);
+  expect(search('', { sort: 'near' }).ids.slice(0, 3)).toEqual([4, 1, 7]);
+  expect(search('tomorrow', { topic: 'Sports' }).counts).toContainEqual({
+    name: 'Arts & crafts',
+    count: 2,
+  });
+});
+
+it('keeps explicit constraints and exclusions when the model proposes related topics', () => {
+  const plan: Refinement = { topics: ['Music', 'Sports'], keywords: ['painting'] };
+  expect(search('free no swimming', {}, plan).ids).toEqual([5]);
+  expect(search('something melodic this weekend', { near: true }, plan).ids).toEqual([]);
+  expect(search('tomorrow after 3 pm', { free: true }, plan).ids).toEqual([1]);
+  expect(search('tomorrow', { period: 'morning' }, plan).ids).toEqual([]);
+});
+
+it('replays pending requests if workers are disabled or fail, then tears down', async () => {
+  const terminate = vi.fn();
+  let fail = () => {};
+  vi.stubGlobal(
+    'Worker',
+    class {
+      onerror?: (event: ErrorEvent) => void;
+      constructor() {
+        fail = () => this.onerror?.(new ErrorEvent('error'));
+      }
+      terminate = terminate;
+      postMessage() {}
+    },
+  );
+  try {
+    const engine = new SearchEngine(events, monday);
+    const request = { filters: { ...emptyFilters(), query: 'games' }, now };
+    const controller = new AbortController();
+    const cancelled = engine.search(request, controller.signal);
+    controller.abort();
+    await expect(cancelled).rejects.toMatchObject({ name: 'AbortError' });
+    const waiting = engine.search(request, new AbortController().signal);
+    fail();
+    expect(await waiting).toEqual(search('games'));
+    expect(terminate).toHaveBeenCalledOnce();
+    engine.close();
+    await expect(engine.search(request, new AbortController().signal)).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

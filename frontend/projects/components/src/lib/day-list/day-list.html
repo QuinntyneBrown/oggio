@@ -7,7 +7,7 @@
           ><span class="day__date">{{ d.date }}</span></span
         ><span
           ><span class="day__pick" [class.day__pick--none]="!d.pick">{{
-            d.pick || emptyText()
+            d.pick || (d.optionCount ? 'No top pick' : emptyText())
           }}</span>
           @if (d.note) {
             <span class="day__note">{{ d.note }}</span>
@@ -21,8 +21,15 @@
                 ><og-icon [name]="d.warning ? 'alert-triangle' : 'repeat'" />{{ d.tag }}</span
               >
             }
-          </span></span
-        >
+          </span>
+          @if (d.isoDate && d.optionCount) {
+            <button type="button" class="more" (click)="browse.emit(d.isoDate)">
+              {{ d.optionCount === 1 ? 'View outing' : 'View ' + d.optionCount + ' outings' }}
+              <span class="sr-only"> for {{ d.name }}, {{ d.date }}</span>
+              <og-icon name="chevron-right" />
+            </button>
+          }
+        </span>
       </div>
     </li>
   }

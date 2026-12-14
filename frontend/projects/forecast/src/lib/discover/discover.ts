@@ -1,0 +1,183 @@
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { DecimalPipe, formatDate } from '@angular/common';
+import { form, FormField, maxLength } from '@angular/forms/signals';
+import { OutingsClient } from '@oggio/api';
+import { Button, Icon, InlineMessage } from '@oggio/components';
+import { addDays, emptyFilters, periods } from '../search/intent';
+import { askOnDevice } from '../search/prompt-search';
+import { prioritize } from '../search/search-tools';
+import type { SearchRequest } from '../search/event-index';
+import { SearchEngine } from '../search/search-engine';
+import { topics } from '../search/topics';
+import { SearchResults } from '../search-results/search-results';
+
+@Component({
+  imports: [Button, DecimalPipe, FormField, Icon, InlineMessage, SearchResults],
+  selector: 'og-discover',
+  styleUrl: './discover.scss',
+  templateUrl: './discover.html',
+})
+export class Discover {
+  readonly days = input.required<7 | 30>();
+  readonly initialDay = input('');
+  private readonly heading = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
+  protected readonly listings = inject(OutingsClient).discovery(this.days);
+  protected readonly filters = signal(emptyFilters());
+  protected readonly fields = form(this.filters, (path) => maxLength(path.query, 240));
+  protected readonly periods = periods;
+  protected readonly topics = topics;
+  private readonly tick = signal(Date.now());
+
+  protected readonly window = computed(() => {
+    if (!this.listings.hasValue()) return;
+    const data = this.listings.value();
+    return { ...data, first: data.asOf.slice(0, 10), received: Date.now() };
+  });
+  private readonly engine = computed(() => {
+    const data = this.window();
+    return data && new SearchEngine(data.events, data.first);
+  });
+  protected readonly dates = computed(() => {
+    const data = this.window();
+    if (!data) return [];
+    return Array.from({ length: data.days }, (_, index) => {
+      const date = addDays(data.first, index);
+      return { date, label: formatDate(date, 'EEE, MMM d', 'en') };
+    });
+  });
+  private readonly request = computed(() => {
+    const data = this.window();
+    if (!data) return;
+    return {
+      filters: this.filters(),
+      now: Date.parse(data.asOf) + Math.max(0, this.tick() - data.received),
+    };
+  });
+  protected readonly expanded = signal(
+    typeof matchMedia === 'function' && matchMedia('(min-width: 48rem)').matches,
+  );
+  protected readonly activeFilters = computed(() => {
+    const { day, period, topic, free, near, sort } = this.filters();
+    return [
+      day && formatDate(day, 'EEE, MMM d', 'en'),
+      period,
+      topic,
+      free && 'Free',
+      near && '15 min',
+      sort === 'near' && 'Closest',
+      sort === 'time' && 'Soonest',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  });
+  private readonly ask = linkedSignal<
+    object,
+    { engine: SearchEngine; request: SearchRequest; days: number } | undefined
+  >({
+    source: () => ({ filters: this.filters(), engine: this.engine() }),
+    computation: () => undefined,
+  });
+  protected readonly assistant = resource({
+    params: this.ask,
+    loader: ({ params, abortSignal }) =>
+      askOnDevice(params.engine, params.request, params.days, abortSignal),
+  });
+  protected readonly suggestion = computed(() => {
+    const answer = this.assistant.hasValue() && this.assistant.value();
+    return answer && answer.status === 'matched' ? answer.suggestion : undefined;
+  });
+  protected readonly result = resource({
+    params: () => {
+      const engine = this.engine();
+      const request = this.request();
+      const suggestion = this.suggestion();
+      return (
+        engine &&
+        request && {
+          engine,
+          request: { ...request, refinement: suggestion?.refinement },
+          priority: suggestion?.priority,
+        }
+      );
+    },
+    loader: async ({ params, abortSignal }) => {
+      const matches = await params.engine.search(params.request, abortSignal);
+      return params.request.filters.sort === 'variety'
+        ? prioritize(matches, params.priority)
+        : matches;
+    },
+  });
+  protected readonly counts = computed(() => {
+    const buckets = this.result.hasValue() ? this.result.value().counts : [];
+    return new Map(buckets.map(({ name, count }) => [name, count]));
+  });
+
+  constructor() {
+    afterNextRender(() => this.heading().nativeElement.focus());
+    effect((onCleanup) => {
+      const engine = this.engine();
+      onCleanup(() => engine?.close());
+    });
+    // The response is the time authority. Advance its clock without assuming the
+    // device lives in the same zone or that its wall clock is set correctly.
+    const refresh = () => {
+      if (document.hidden) return;
+      const now = Date.now();
+      this.tick.set(now);
+      const data = this.window();
+      if (!data || this.listings.isLoading()) return;
+      const instant = Date.parse(data.asOf) + now - data.received;
+      const parts = new Intl.DateTimeFormat('en', {
+        timeZone: data.timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(instant);
+      const today = ['year', 'month', 'day']
+        .map((key) => parts.find((part) => part.type === key)?.value)
+        .join('-');
+      if (now - data.received >= 15 * 60_000 || today !== data.first) this.listings.reload();
+    };
+    const timer = setInterval(refresh, 60_000);
+    document.addEventListener('visibilitychange', refresh);
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    });
+  }
+
+  ngOnInit() {
+    this.filters.set(emptyFilters(this.initialDay()));
+  }
+
+  protected askOrCancel() {
+    if (this.assistant.isLoading() || this.suggestion()) {
+      this.ask.set(undefined);
+      return;
+    }
+    const request = this.request();
+    const engine = this.engine();
+    if (request && engine) this.ask.set({ request, engine, days: this.days() });
+  }
+
+  protected toggle(key: 'free' | 'near') {
+    this.filters.update((value) => ({ ...value, [key]: !value[key] }));
+  }
+
+  protected reset() {
+    this.filters.set(emptyFilters());
+  }
+}

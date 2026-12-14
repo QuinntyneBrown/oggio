@@ -26,7 +26,7 @@ public sealed class GetDiscoveryHandler(IHouseholds homes, IListings listings, I
                 var item = fit.Event;
                 results.Add(new(item.Title, item.Venue, item.Url, Local(item.Start), item.UnknownEnd ? null : Local(item.End),
                     fit.Minutes, item.Price, item.Category, item.Interests, item.Audience, item.Provider,
-                    fit.VerifiedToday, fit.Confidence));
+                    fit.VerifiedToday, fit.Confidence, item.MinAge, item.MaxAge));
             }
         }
         return new(Local(now), request.Days, zone.Id, family.Answer("cars") == "None" ? "walk" : "drive",

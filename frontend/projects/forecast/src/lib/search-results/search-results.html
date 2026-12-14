@@ -1,0 +1,29 @@
+<ol class="choices" aria-label="Outing results">
+  @for (entry of visible(); track entry.id) {
+    @let item = entry.item;
+    <li>
+      <article [attr.aria-label]="item.title">
+        <div class="date-cost">
+          <time [attr.datetime]="item.start">{{ entry.day }}</time>
+          <span [class.free]="item.price === 0">{{ entry.price }}</span>
+        </div>
+        <h3 #itemHeading tabindex="-1">{{ item.title }}</h3>
+        <p><og-icon name="clock" />{{ entry.when }}</p>
+        <p>
+          <og-icon name="map-pin" />{{ item.venue }}
+          @if (item.minutes !== null) {
+            · {{ item.minutes }} min {{ travel() }}
+          }
+        </p>
+        <div class="listing">
+          <og-listing-source [pick]="item" [compact]="true" />
+        </div>
+      </article>
+    </li>
+  }
+</ol>
+@if (ids().length > limit()) {
+  <og-button variant="secondary" [block]="true" (activated)="more()">
+    Show more ({{ ids().length - limit() | number }} left)
+  </og-button>
+}

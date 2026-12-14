@@ -22,6 +22,7 @@ public class TorontoTests
         var events = Verification.Check(null, rows, now, LocalData.Load());
 
         Assert.Equal(2, events.Length);
+        Assert.All(events, row => Assert.Equal(0, row.Price));
         Assert.Equal("Park Centre", events[0].Venue);
         Assert.Equal(43.63, events[0].Latitude);
         Assert.Equal("https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-and-recreation-facilities/location/?id=12", events[0].Url);

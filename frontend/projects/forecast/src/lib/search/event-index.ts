@@ -1,0 +1,179 @@
+import type { CalendarEvent } from '@oggio/api';
+import { parseIntent, type Refinement, type SearchFilters, timeOfDay } from './intent';
+import { classify, contains, fold, type Topic, topics } from './topics';
+
+export interface SearchEvent extends CalendarEvent {
+  minutes: number | null;
+  verifiedToday: boolean;
+}
+
+export interface SearchRequest {
+  filters: SearchFilters;
+  refinement?: Refinement;
+  now: number;
+}
+
+export interface SearchResult {
+  ids: number[];
+  counts: { name: Topic; count: number }[];
+  constraints: string[];
+}
+
+function indexEvent(event: SearchEvent, id: number) {
+  const venue = fold(event.venue);
+  const title = fold(event.title);
+  const activity = fold([title, event.category, ...event.interests].join(' '));
+  const family = event.minAge !== undefined && event.minAge < 13;
+  const kinds = classify(activity).filter((kind) => kind !== 'Family' || family);
+  if (family && !kinds.includes('Family')) kinds.push('Family');
+  const words = ' ' + fold([activity, ...kinds].join(' ')) + ' ';
+  const location = ' ' + fold([venue, event.provider].join(' ')) + ' ';
+  // The API serializes with the event's own local offset. A traveller's device zone is irrelevant.
+  const date = event.start.slice(0, 10);
+  const hour = Number(event.start.slice(11, 13));
+  const minute = hour * 60 + Number(event.start.slice(14, 16));
+  const starts = Date.parse(event.start);
+  const leaveBy = starts - (event.minutes ?? 0) * 60000;
+  return {
+    id,
+    event,
+    title,
+    words,
+    location,
+    date,
+    minute,
+    starts,
+    leaveBy,
+    period: timeOfDay(hour),
+    kinds,
+  };
+}
+
+type Indexed = ReturnType<typeof indexEvent>;
+
+// A venue named "Swimming Pool" may host yoga. Expand activity synonyms
+// only in descriptions of the activity itself. Venue searches stay literal.
+function matches(item: Indexed, term: string) {
+  if (['kid', 'kids', 'child', 'children', 'family', 'families'].includes(term))
+    return item.kinds.includes('Family');
+  if (/^(toddler|preschool|baby)/.test(term) && (item.event.minAge ?? 18) > 5) return false;
+  if (term === 'libraries') return contains(item.location, term);
+  return contains(item.words, term) || item.location.includes(' ' + term + ' ');
+}
+
+function varied(items: Indexed[]) {
+  // Every activity gets a turn before repeated swim sessions or duplicate performances.
+  const rounds: number[][] = [];
+  const seen = new Map<string, number>();
+  for (const item of items) {
+    const key = item.title.replace(/^leisure swim .+$/, 'leisure swim');
+    const count = seen.get(key) ?? 0;
+    (rounds[count] ??= []).push(item.id);
+    seen.set(key, count + 1);
+  }
+  return rounds.flat();
+}
+
+export class EventIndex {
+  private readonly records: Indexed[];
+  constructor(
+    events: SearchEvent[],
+    private readonly first: string,
+  ) {
+    this.records = events.map(indexEvent);
+  }
+
+  search({ filters, refinement: plan, now }: SearchRequest): SearchResult {
+    const intent = parseIntent(filters.query, this.first);
+    const budget = filters.free || plan?.free ? 0 : intent.maxPrice;
+    const distance = Math.min(
+      filters.near ? 15 : Infinity,
+      plan?.withinMinutes ?? Infinity,
+      intent.maxMinutes ?? Infinity,
+    );
+    const exclude = [...intent.excluded, ...(plan?.exclude ?? []).map(fold)];
+    const keywords = plan?.keywords?.map(fold).filter(Boolean) ?? [];
+    const suggestions = plan?.topics ?? [];
+    const narrowed = keywords.length + suggestions.length > 0;
+    const hits: Indexed[] = [];
+    const counts = new Map<Topic, number>();
+    for (const item of this.records) {
+      const { event, date, period, minute, kinds } = item;
+      if (
+        item.leaveBy < now ||
+        (filters.day && date !== filters.day) ||
+        (plan?.date && date !== plan.date) ||
+        (intent.dates.size && !intent.dates.has(date)) ||
+        intent.skipDates.has(date) ||
+        intent.skipTimes.has(period) ||
+        (filters.period && filters.period !== period) ||
+        (plan?.period && period !== plan.period) ||
+        (intent.times.size && !intent.times.has(period)) ||
+        minute < intent.from ||
+        minute >= intent.until ||
+        (intent.paid && !event.price) ||
+        (budget !== undefined && (event.price === null || event.price > budget)) ||
+        (Number.isFinite(distance) && (event.minutes === null || event.minutes > distance)) ||
+        exclude.some((term) => matches(item, term))
+      )
+        continue;
+      if (narrowed) {
+        if (
+          intent.alternatives.some((group) =>
+            group.some((term) =>
+              ['kid', 'kids', 'child', 'children', 'family', 'families'].includes(term),
+            ),
+          ) &&
+          !kinds.includes('Family')
+        )
+          continue;
+        if (
+          !suggestions.some((topic) => kinds.includes(topic)) &&
+          !keywords.some((term) => matches(item, term))
+        )
+          continue;
+      } else if (
+        intent.alternatives.length &&
+        !intent.alternatives.some((group) => group.every((term) => matches(item, term)))
+      )
+        continue;
+
+      for (const kind of kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+      if (filters.topic && !kinds.some((kind) => kind === filters.topic)) continue;
+      hits.push(item);
+    }
+    if (filters.sort === 'time') hits.sort((a, b) => a.starts - b.starts);
+    if (filters.sort === 'near')
+      hits.sort(
+        (a, b) =>
+          (a.event.minutes ?? Infinity) - (b.event.minutes ?? Infinity) || a.starts - b.starts,
+      );
+    const constraints: string[] = [];
+    if (intent.dates.size) constraints.push(...intent.dates);
+    if (intent.paid) constraints.push('Paid only');
+    if (intent.skipDates.size || intent.skipTimes.size)
+      constraints.push('Except ' + [...intent.skipDates, ...intent.skipTimes].join(', '));
+    constraints.push(...intent.times);
+    if (intent.from > 0) constraints.push('From ' + formatClock(intent.from));
+    if (intent.until < 1440) constraints.push('Before ' + formatClock(intent.until));
+    if (intent.maxPrice !== undefined)
+      constraints.push(intent.maxPrice === 0 ? 'Free' : 'Up to $' + intent.maxPrice.toFixed(2));
+    if (intent.maxMinutes !== undefined) constraints.push('Within ' + intent.maxMinutes + ' min');
+    if (exclude.length) constraints.push('Excluding ' + exclude.join(', '));
+    return {
+      ids: filters.sort === 'variety' ? varied(hits) : hits.map((hit) => hit.id),
+      counts: topics
+        .filter((name) => counts.has(name))
+        .map((name) => ({ name, count: counts.get(name) ?? 0 }))
+        .sort((a, b) => b.count - a.count),
+      constraints,
+    };
+  }
+}
+
+function formatClock(minutes: number) {
+  const hour = Math.floor(minutes / 60);
+  return (
+    (hour % 12 || 12) + ':' + String(minutes % 60).padStart(2, '0') + (hour >= 12 ? ' pm' : ' am')
+  );
+}

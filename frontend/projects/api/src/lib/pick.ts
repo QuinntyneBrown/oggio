@@ -6,6 +6,8 @@ export interface Pick {
   minutes: number;
   travel: string;
   price: string;
+  audience?: string | null;
+  provider?: string | null;
   url: string;
   imagePath?: string | null;
   reason: string;

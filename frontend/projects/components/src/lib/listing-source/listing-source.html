@@ -1,4 +1,7 @@
 @let item = pick();
+@if (item.audience) {
+  <span class="audience">{{ item.audience }}</span>
+}
 <div class="actions" [class.compact]="compact()">
   <p class="verified" [class.unverified]="!item.verifiedToday">
     @if (item.verifiedToday) {
@@ -32,7 +35,18 @@
   }
 </div>
 <ng-content />
-@if (listing()?.ottawa) {
+@if (item.provider === '613cal') {
+  <small
+    >Via <a href="https://613cal.ca/" target="_blank" rel="noopener noreferrer">613cal</a></small
+  >
+} @else if (item.provider === 'Togather') {
+  <small
+    >Via
+    <a href="https://togather.foundation/" target="_blank" rel="noopener noreferrer"
+      >Togather</a
+    ></small
+  >
+} @else if (listing()?.ottawa) {
   <small
     >Contains information licensed under the
     <a

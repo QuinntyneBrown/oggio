@@ -36,3 +36,8 @@ small a {
     text-decoration-thickness: 2px;
   }
 }
+.audience {
+  display: block;
+  color: var(--color-fg-muted);
+  font: var(--text-body-sm);
+}

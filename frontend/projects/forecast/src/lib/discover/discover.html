@@ -1,0 +1,157 @@
+<header>
+  <h2 #heading tabindex="-1">Find outings</h2>
+  @if (window(); as data) {
+    <p>
+      Fits your plans and a {{ data.travelLimit }} min {{ data.travel }}. Check the listing for
+      tickets and age limits.
+    </p>
+  }
+</header>
+@if (listings.error()) {
+  <og-inline-message tone="danger">We couldn’t load nearby outings.</og-inline-message>
+  <og-button (activated)="listings.reload()">Try again</og-button>
+} @else if (window(); as data) {
+  <search aria-label="Find outings">
+    <label class="query">
+      <span class="sr-only">Search outings</span>
+      <og-icon name="search" />
+      <input
+        type="search"
+        [formField]="fields.query"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Activity, venue or day"
+        aria-describedby="local-search"
+      />
+    </label>
+    <p id="local-search">Search stays on this device. Try “tomorrow after 3 pm”.</p>
+    <div class="actions">
+      <button
+        type="button"
+        [attr.aria-expanded]="expanded()"
+        aria-controls="outing-filters"
+        (click)="expanded.set(!expanded())"
+      >
+        Filters <og-icon name="chevron-down" />
+      </button>
+      @if (filters().query.trim()) {
+        <og-button size="sm" variant="link" (activated)="askOrCancel()">
+          <og-icon name="sparkles" />
+          @if (assistant.isLoading()) {
+            Stop AI search
+          } @else if (suggestion()) {
+            Use exact search
+          } @else {
+            Ask on-device AI
+          }
+        </og-button>
+      }
+      @if (!expanded() && (activeFilters() || filters().query)) {
+        <og-button variant="link" size="sm" (activated)="reset()">Clear filters</og-button>
+      }
+    </div>
+    @if (!expanded() && activeFilters()) {
+      <p>{{ activeFilters() }}</p>
+    }
+    <div id="outing-filters" [hidden]="!expanded()">
+      <div class="selects">
+        <label
+          >Day
+          <select [formField]="fields.day">
+            <option value="">All {{ data.days }} days</option>
+            @for (choice of dates(); track choice.date) {
+              <option [value]="choice.date">{{ choice.label }}</option>
+            }
+          </select>
+        </label>
+        <label
+          >Time
+          <select [formField]="fields.period">
+            <option value="">Any time</option>
+            @for (period of periods; track period) {
+              <option [value]="period">{{ period }}</option>
+            }
+          </select>
+        </label>
+        <label
+          >Activity
+          <select [formField]="fields.topic">
+            <option value="">All activities</option>
+            @for (topic of topics; track topic) {
+              <option [value]="topic">{{ topic }} ({{ counts().get(topic) ?? 0 }})</option>
+            }
+          </select>
+        </label>
+        <label
+          >Sort by
+          <select [formField]="fields.sort">
+            <option value="variety">Variety</option>
+            <option value="time">Soonest</option>
+            <option value="near">Closest</option>
+          </select>
+        </label>
+      </div>
+      <div class="toggles">
+        <button type="button" [attr.aria-pressed]="filters().free" (click)="toggle('free')">
+          @if (filters().free) {
+            <og-icon name="check" />
+          }
+          Free only
+        </button>
+        @if (data.travelLimit > 15) {
+          <button type="button" [attr.aria-pressed]="filters().near" (click)="toggle('near')">
+            @if (filters().near) {
+              <og-icon name="check" />
+            }
+            Within 15 min
+          </button>
+        }
+        <og-button variant="link" size="sm" (activated)="reset()">Clear filters</og-button>
+      </div>
+    </div>
+  </search>
+  <div role="status" aria-atomic="true">
+    @if (assistant.isLoading()) {
+      <p>Looking for related activities on this device…</p>
+    } @else if (assistant.hasValue()) {
+      @switch (assistant.value().status) {
+        @case ('matched') {
+          <p>On-device AI found related listings. Check the details against your request.</p>
+        }
+        @case ('unavailable') {
+          <p>No compatible AI is available on this device. Showing regular search results.</p>
+        }
+        @case ('interrupted') {
+          <p>The on-device search took too long. Showing regular search results.</p>
+        }
+        @default {
+          <p>AI found no alternatives. Showing regular search results.</p>
+        }
+      }
+    }
+    @if (result.hasValue()) {
+      @let matches = result.value();
+      <strong
+        >{{ matches.ids.length | number }}
+        {{ matches.ids.length === 1 ? 'outing' : 'outings' }}</strong
+      >
+      @if (matches.constraints.length) {
+        <p>{{ matches.constraints.join(' · ') }}</p>
+      }
+      @if (!matches.ids.length) {
+        @if (data.events.length) {
+          <p>Nothing matches. Try a different day or clear the filters.</p>
+        } @else {
+          <p>We haven’t found a fit in the calendars we check. More dates may open up later.</p>
+        }
+      }
+    } @else if (result.error()) {
+      <og-inline-message tone="danger">Search couldn’t finish. Try again.</og-inline-message>
+    }
+  </div>
+  @if (result.hasValue() && result.value().ids.length) {
+    <og-search-results [events]="data.events" [travel]="data.travel" [ids]="result.value().ids" />
+  }
+} @else {
+  <og-inline-message tone="pending">Checking calendars…</og-inline-message>
+}

@@ -4,6 +4,7 @@ export type ConfidenceLevel = 'verified' | 'likely' | 'early';
 export interface DayPreview {
   date: string;
   isoDate?: string;
+  optionCount?: number;
   name?: string;
   pick?: string;
   confidence?: ConfidenceLevel;

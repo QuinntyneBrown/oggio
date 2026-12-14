@@ -1,5 +1,15 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { formatDate } from '@angular/common';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  Injector,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { Discover } from '../discover/discover';
+import { DecimalPipe, formatDate } from '@angular/common';
 import { OutingsClient, type Day } from '@oggio/api';
 import {
   Button,
@@ -23,10 +33,12 @@ import {
 function preview(day: Day, index: number): DayPreview {
   const pick = day.picks[0];
   return {
+    isoDate: day.date,
+    optionCount: day.optionCount,
     name: ['Today', 'Tomorrow'][index] ?? formatDate(day.date, 'EEEE', 'en'),
     date: formatDate(day.date, 'EEE d', 'en'),
     pick: pick && [pick.title, pick.venue].filter(Boolean).join(', '),
-    note: pick ? undefined : 'Nothing fits yet',
+    note: pick ? undefined : day.optionCount ? 'More nearby options' : 'Nothing fits yet',
     confidence: confidenceLevel(day.confidence),
     tag: pick?.afterPlan ? 'After ' + pick.afterPlan : undefined,
   };
@@ -35,6 +47,8 @@ function preview(day: Day, index: number): DayPreview {
 @Component({
   selector: 'og-forecast',
   imports: [
+    Discover,
+    DecimalPipe,
     PageHeading,
     ContainerGridStack,
     DatePicker,
@@ -67,9 +81,18 @@ export class Forecast {
     { level: 'early', text: 'An early look from listings further out. Expect it to change.' },
   ];
   protected readonly range = signal(0);
+  protected readonly browsing = linkedSignal<number, string | null>({
+    source: this.range,
+    computation: () => null,
+  });
   protected readonly count = computed(() => (this.range() === 0 ? 7 : 30));
   protected readonly days = inject(OutingsClient).forecast(this.count);
-  protected readonly week = computed(() => this.days.value()?.map(preview) ?? []);
+  protected readonly week = computed(() =>
+    this.days.hasValue() ? this.days.value().map(preview) : [],
+  );
+  protected readonly total = computed(() =>
+    this.week().reduce((sum, d) => sum + (d.optionCount ?? 0), 0),
+  );
   protected readonly empty = computed(() => this.week().every((day) => !day.pick));
   protected readonly month = computed(() =>
     (this.days.hasValue() ? this.days.value() : []).map((day) => {
@@ -77,6 +100,7 @@ export class Forecast {
       const confidence = confidenceLevel(day.confidence);
       return {
         date: day.date,
+        optionCount: day.optionCount,
         label: date + ': ' + day.confidence,
         confidence,
         preview: { date, confidence, pick: day.picks[0]?.title },
@@ -94,4 +118,11 @@ export class Forecast {
       .join(' to ');
   });
   protected readonly explaining = signal(false);
+  private readonly browse = viewChild<Button>('browse');
+  private readonly injector = inject(Injector);
+
+  protected closeSearch() {
+    this.browsing.set(null);
+    afterNextRender(() => this.browse()?.focus(), { injector: this.injector });
+  }
 }

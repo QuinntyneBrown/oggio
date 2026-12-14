@@ -32,8 +32,10 @@ public sealed class TorontoAdapter : IEventAdapter
                 return Facts.ParseDate(FormattableString.Invariant($"{day}T{hour:00}:{minute:00}:00"), source.Zone);
             }
             var link = "https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-and-recreation-facilities/location/?id=" + id;
+            // Admission only. The City publishes these fees separately from the CKAN schedule (see docs/sources.md).
+            decimal? fee = title is "Leisure Swim" or "Leisure Swim: Preschool" or "Leisure Skate" ? 0 : null;
             if (Facts.Make(source, title, id, link, Time("Start Hour", "Start Minute"), Time("End Hour", "End Min"),
-                min: audience.Min, max: audience.Max) is { } item)
+                price: fee, min: audience.Min, max: audience.Max) is { } item)
                 yield return item with
                 {
                     Provider = "Toronto recreation",

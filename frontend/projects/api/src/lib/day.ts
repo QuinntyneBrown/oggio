@@ -3,6 +3,7 @@ export interface Day {
   confidence: string;
   date: string;
   checkedCount: number;
+  optionCount?: number;
   travelLimit?: number;
   travelMode?: 'walk' | 'drive';
   planLabel?: string | null;

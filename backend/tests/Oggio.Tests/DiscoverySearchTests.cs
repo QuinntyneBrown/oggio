@@ -107,6 +107,8 @@ public class DiscoverySearchTests
         Assert.Equal(2, items.Length);
         Assert.All(items, x => Assert.False(x.FitsAges([])));
         Assert.True(items[0].FitsAges([4]));
+        Assert.Equal(0, items[0].Price);
+        Assert.Null(items[1].Price);
         Assert.False(items[0].FitsAges([8]));
         Assert.True(items[1].FitsAges([8]));
         Assert.False(items[1].FitsAges([5, 8]));
