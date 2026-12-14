@@ -9,6 +9,7 @@ public class ControllerBindingTests
 {
     [Theory]
     [InlineData("PUT", "/api/steps/interests", "{\"not\":\"an array\"}")]
+    [InlineData("POST", "/api/location", "{\"lat\":43.65}")]
     [InlineData("POST", "/api/commitments", "[1,2,3]")]
     [InlineData("POST", "/api/commitments", "{\"name\":")]
     public async Task MalformedBodiesReturnSafeProblems(string method, string path, string body)

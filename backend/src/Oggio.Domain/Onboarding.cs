@@ -28,8 +28,10 @@ public static class Onboarding
     public static Journey View(Household family, Catalog data)
     {
         family = WithHomeAnswer(family);
+        var path = Path(family, data).ToArray();
+        var placeName = family.Home?.NearestCity(data);
         var steps = new List<Step>();
-        foreach (var step in Path(family, data))
+        foreach (var step in path)
         {
             var values = family.Answers.GetValueOrDefault(step.Key);
             // Keep old journeys complete and offer the nearest slider value on edit.
@@ -38,46 +40,46 @@ public static class Onboarding
                 var legacyLimit = family.TravelLimit();
                 if (legacyLimit > 0) values = [Math.Min(60, legacyLimit).ToString(CultureInfo.InvariantCulture)];
             }
-            steps.Add(step with { Values = values });
+            var percent = Math.Max(6, 100d * (steps.Count + 1) / (path.Length + 1));
+            steps.Add(step with { Values = values, Percent = percent });
             if (values is null || step.Key == family.ResumeKey)
-                return new(step.Key, steps, ReturnToHousehold: family.ReturnToHousehold);
+                return new(step.Key, steps, path.Length, placeName, ReturnToHousehold: family.ReturnToHousehold);
         }
-        return new(null, steps, family.Home?.NearestCity(data), family.TravelLimit());
+        return new(null, steps, path.Length, placeName, family.TravelLimit());
     }
 
     private static IEnumerable<Step> Path(Household family, Catalog data)
     {
-        yield return new("name", "What’s your first name?", 6);
-        yield return new("home", "Who’s at home?", 15, "choice", [Alone, Couple, Parent, Family]);
+        yield return new("name", "First, who's this for?");
+        yield return new("home", "Who's at home?", "choice", [Alone, Couple, Parent, Family]);
         if (family.Answer("home") is Couple or Family)
         {
-            foreach (var step in Person(family, "partner", "your partner", 20, data)) yield return step;
+            foreach (var step in Person(family, "partner", "your partner", data)) yield return step;
         }
         if (family.Answer("home") is Parent or Family)
         {
             for (var i = 1; ; i++)
             {
                 var id = $"child{i}";
-                var percent = 65 - 27 / i;
-                foreach (var step in Person(family, id, i == 1 ? "your child" : "your next child", percent, data)) yield return step;
-                yield return new(id + "-more", "Add another child?", percent + 6, "choice", i >= 10 ? ["No"] : ["Yes", "No"]);
+                foreach (var step in Person(family, id, i == 1 ? "your child" : "your next child", data)) yield return step;
+                yield return new(id + "-more", "Add another child?", "choice", i >= 10 ? ["No"] : ["Yes", "No"]);
                 if (family.Answer(id + "-more") != "Yes") break;
             }
         }
-        yield return new("faith", "Does your family follow a faith?", 72, "choice",
+        yield return new("faith", "Does your family follow a faith?", "choice",
             ["Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh", "Buddhist", "Something else", "No faith"], Optional: true);
-        yield return new("location", "Where do you live?", 78, "location");
-        yield return new("cars", "How do you get about?", 84, "choice", ["None", "One", "Two or more"]);
-        yield return new("travel", family.Answer("cars") == "None" ? "Furthest you'll travel" : "Furthest you'll drive", 90, "travel");
-        yield return new("commitments", "Any regular commitments?", 96, "plans", Optional: true);
+        yield return new("location", "Where do you live?", "location");
+        yield return new("cars", "How do you get about?", "choice", ["None", "One", "Two or more"]);
+        yield return new("travel", family.Answer("cars") == "None" ? "Furthest you'll travel" : "Furthest you'll drive", "travel");
+        yield return new("commitments", "Anything you do every week?", "plans", Optional: true);
     }
 
-    private static IEnumerable<Step> Person(Household family, string id, string who, int percent, Catalog data)
+    private static IEnumerable<Step> Person(Household family, string id, string who, Catalog data)
     {
-        yield return new(id + "-name", $"What’s {who}’s first name?", percent);
+        yield return new(id + "-name", $"What’s {who}’s first name?");
         var name = family.Answer(id + "-name");
-        yield return new(id + "-age", $"How old is {name}?", percent + 2, "age");
-        yield return new(id + "-interests", $"What does {name} love?", percent + 4, "interests", data.Interests);
+        yield return new(id + "-age", $"How old is {name}?", "age");
+        yield return new(id + "-interests", $"What does {name} love?", "interests", data.Interests);
     }
 
     public static Household Save(Household family, string key, string[] values, Catalog data, bool returnToHousehold = false)
@@ -87,7 +89,7 @@ public static class Onboarding
         if (returnToHousehold && journey.Next != null && !family.ReturnToHousehold)
             throw new ArgumentException("Finish setup first.");
         var step = journey.Steps.Find(s => s.Key == key) ?? throw new ArgumentException("Return to your current question.");
-        values = values.Select(v => v.Trim()).Where(v => v.Length > 0).ToArray();
+        values = values.Select(v => v.Trim()).ToArray();
         if (step.Kind == "location")
         {
             var home = Place.Resolve(values, data);

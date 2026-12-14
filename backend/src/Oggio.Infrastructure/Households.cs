@@ -21,6 +21,6 @@ public sealed class Households(FamilyDb db) : IHouseholds
         await db.SaveChangesAsync(token);
     }
 
-    public async Task Delete(string id, CancellationToken token) =>
-        await db.Families.Where(x => x.Id == id).ExecuteDeleteAsync(token);
+    public async Task<bool> Delete(string id, CancellationToken token) =>
+        await db.Families.Where(x => x.Id == id).ExecuteDeleteAsync(token) == 1;
 }

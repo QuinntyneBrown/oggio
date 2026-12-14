@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-060
+// Description: Assign catalog interests only to mapped Toronto drop-in titles.
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 using Oggio.Infrastructure;
@@ -28,7 +31,7 @@ public class TorontoTests
         Assert.Null(events[0].VerifiedAt);
         Assert.Equal("Leisure Skate", events[1].Title);
         Assert.Equal(new DateTimeOffset(2026, 12, 13, 15, 15, 0, TimeSpan.Zero), events[1].Start);
-        Assert.Contains("Skating", events[1].Interests);
+        Assert.Empty(events[1].Interests);
     }
 
     [Fact]

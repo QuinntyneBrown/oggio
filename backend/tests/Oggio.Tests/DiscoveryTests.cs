@@ -1,6 +1,6 @@
 // Acceptance Test
-// Traces to: L2-035, L2-051, L2-057
-// Description: Verify listings on recheck and count one session across duplicate feeds.
+// Traces to: L2-015, L2-035, L2-051, L2-057, L2-060
+// Description: Tag and verify listings on recheck and count one session across duplicate feeds.
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 namespace Oggio.Tests;
@@ -12,6 +12,32 @@ public class DiscoveryTests
     private readonly FakeFeed feed = new();
     private Listing Event => new("Swimming lesson", clock.GetUtcNow().AddHours(8), clock.GetUtcNow().AddHours(9), "Pool", 43, -79, "https://example.org", 0, 0, 99, [], null);
     private async Task Run() => await new RefreshHandler(feed, feed, [feed], new(["Swimming"], []), clock).Handle(new(source), default);
+
+    [Fact]
+    public void DiscoveryUsesTheSetupCatalogAndMatchesKeywordsIgnoringCase()
+    {
+        var catalog = Infrastructure.LocalData.Load();
+        Assert.Equal(["Animals", "Nature walks", "Painting", "Dancing", "Live music", "Swimming", "Dinosaurs",
+            "Lego", "Football", "Cooking", "Cycling", "Theatre", "Science", "Books", "Markets"], catalog.Interests);
+        Assert.Contains("storytime", catalog.Keywords!["Books"]);
+        Assert.Contains("story time", catalog.Keywords["Books"]);
+        Assert.Contains("swim", catalog.Keywords["Swimming"]);
+        Assert.Contains("splash", catalog.Keywords["Swimming"]);
+        Assert.Contains("Leisure Swim", catalog.Keywords["Swimming"]);
+        Assert.Contains("concert", catalog.Keywords["Live music"]);
+        Assert.Contains("dance", catalog.Keywords["Dancing"]);
+        foreach (var interest in catalog.Interests)
+        {
+            Assert.NotEmpty(catalog.Keywords[interest]);
+            foreach (var keyword in catalog.Keywords[interest])
+            {
+                var listing = Event with { Title = $"Family {keyword.ToUpperInvariant()} day" };
+                var tagged = Assert.Single(Verification.Check(null, [listing], clock.GetUtcNow(), catalog));
+                Assert.Contains(interest, tagged.Interests);
+            }
+        }
+    }
+
     [Fact]
     public async Task RechecksNearEventsAndConfirmsUnchangedIncludes304()
     {

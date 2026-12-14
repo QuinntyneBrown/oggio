@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-064, L2-065, L2-011, L2-017, L2-018, L2-019, L2-021, L2-046
+// Traces to: L2-005, L2-007, L2-011, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-021, L2-046, L2-064, L2-065
 // Description: Edit a completed household, resume new questions and rank the very next request.
 using System.Net;
 using System.Net.Http.Json;
@@ -93,7 +93,7 @@ public class ChangeAnswerTests
     {
         var now = DateTimeOffset.Parse("2026-07-11T12:00:00Z");
         var workshop = new Listing("Music", now.AddHours(3), now.AddHours(4), "Park", 45.42, -75.7,
-            "https://example.org/music", 0, 8, 12, ["Music"], now);
+            "https://example.org/music", 0, 8, 12, ["Live music"], now);
         await using var host = new FamilyHost(new FakeListings(workshop));
         using var browser = await Open(host);
         var original = await browser.GetFromJsonAsync<Journey>("/api/household");
@@ -114,7 +114,7 @@ public class ChangeAnswerTests
         }
 
         Assert.Equal("child1-interests", (await Edit(browser, "child1-age", "5")).Next);
-        Assert.Equal("child1-more", (await Edit(browser, "child1-interests", "Music")).Next);
+        Assert.Equal("child1-more", (await Edit(browser, "child1-interests", "Live music")).Next);
         Assert.Equal(HttpStatusCode.BadRequest, (await browser.GetAsync("/api/today")).StatusCode);
         var complete = await Edit(browser, "child1-more", "No");
         Assert.Null(complete.Next);
@@ -123,7 +123,7 @@ public class ChangeAnswerTests
         Assert.Empty((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks);
         Assert.Null((await Edit(browser, "child1-age", "8")).Next);
         var pick = Assert.Single((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks);
-        Assert.Contains("Ada loves music", pick.Reason);
+        Assert.Contains("Ada loves live music", pick.Reason);
     }
 
     [Fact]
@@ -189,7 +189,7 @@ public class ChangeAnswerTests
         await Edit(browser, "home", "Me and a partner");
         await Edit(browser, "partner-name", "Maya");
         await Edit(browser, "partner-age", "38");
-        await Edit(browser, "partner-interests", "Music");
+        await Edit(browser, "partner-interests", "Live music");
         var created = await browser.PostAsJsonAsync("/api/commitments",
             new PlanInput("Choir", "Saturday", "09:00", "10:00", "Maya"));
         created.EnsureSuccessStatusCode();
@@ -211,7 +211,7 @@ public class ChangeAnswerTests
             Assert.Equal(id + "-name", state.Next);
             Assert.Equal(id + "-age", (await Edit(browser, id + "-name", "Ada")).Next);
             Assert.Equal(id + "-interests", (await Edit(browser, id + "-age", "0")).Next);
-            state = await Edit(browser, id + "-interests", "Music");
+            state = await Edit(browser, id + "-interests", "Live music");
             Assert.Equal(id + "-more", state.Next);
             if (i < 10) state = await Edit(browser, id + "-more", "Yes");
         }
@@ -280,7 +280,7 @@ public class ChangeAnswerTests
     {
         var now = DateTimeOffset.Parse("2026-07-11T12:00:00Z");
         var eventAt25Minutes = new Listing("Music", now.AddHours(3), now.AddHours(4), "Park", 45.507, -75.7,
-            "https://example.org/music", 0, 8, 12, ["Music"], now);
+            "https://example.org/music", 0, 8, 12, ["Live music"], now);
         await using var host = new FamilyHost(new FakeListings(eventAt25Minutes));
         using var browser = await Open(host);
 

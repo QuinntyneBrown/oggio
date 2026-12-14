@@ -7,6 +7,7 @@ public sealed class DeleteHouseholdHandler(IHouseholds store) : ICommandHandler<
 {
     public async ValueTask<Unit> Handle(DeleteHousehold request, CancellationToken token)
     {
-        await store.Delete(request.Id, token); return Unit.Value;
+        if (!await store.Delete(request.Id, token)) throw new UnauthorizedAccessException();
+        return Unit.Value;
     }
 }
