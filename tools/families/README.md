@@ -34,3 +34,16 @@ Use one row per family, UTF-8 text, tabs between columns and no embedded tabs or
 The default horizon covers today through local day 13. Use `--days` to choose 1–30 calendar days. The current day requires a scheduled confirmation. Travel time, every child's age and the start window must fit. Only matching interests qualify. A family's first matching interest takes precedence, followed by its free preference and the regular ranking score.
 
 The JSON includes each ID, local date range, time zone, eligible session count and up to three different activity titles. Use `--all` to include every qualifying occurrence in rank order. A family with no options still has a row. Times include the local UTC offset. Unknown prices and unlisted end times are null. The listing link is the place to check remaining space, exact age rules, weather and admission before leaving. A calendar recheck does not reserve seats or confirm ticket inventory.
+
+## Measure exact rediscovery
+
+Have a reviewer select real events independently of the importer. Save their choices before searching the local snapshot. Supply one or more private JSON files, each containing a `families` array. Each row needs the query `id` and a nonempty `reference` array with the primary choice first. Each choice has `title`, `venue`, `start` and optionally `end`. Use ISO 8601 timestamps including offsets. Do not put these files in the source registry.
+
+```sh
+node tools/families/compare.mjs .oggio/eligible.json .oggio/review-*.json
+node --test tools/families/*.test.mjs
+```
+
+The comparison uses the entire eligible list for the same family. It requires a matching title, venue and start instant. If the reviewer knows the end, that instant must match too. The text comparison normalizes Unicode composition, letter case and whitespace only. A different performance, another branch or a similar title earns no credit. The output separates the primary choice, first rank, first three distinct titles, any choice and all choices. It reports the number assessed separately when you provide a subset of the families. A missing family, incomplete row or duplicate reference is an error. A missing event may be absent from the calendar or ineligible for that family.
+
+Never give the importer the reference file. Keep the input dates and source evidence for each comparison. Schedule changes and expiring listings can change results across runs.
