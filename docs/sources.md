@@ -9,7 +9,7 @@ for changes, closures, prices, registration and admission rules.
 ## Shared calendars
 
 [The registry](../backend/src/Oggio.Discovery/sources.json) currently has 16
-shared entries, six [local programmes](#local-programmes) and five local
+shared entries, six [local programmes](#local-programmes) and four local
 [sports and music sources](#sports-and-music). Four shared
 entries cover different categories at the same provider.
 
@@ -103,24 +103,31 @@ publisher terms before any other use.
 
 | Calendar | Selection |
 | --- | --- |
-| [The Oakville Digest](https://oakvilledigest.ca/terms/) | Scheduled event metadata on a reviewed detail page. Require the mapped venue, matching link and explicit all-ages wording. |
+| [The Oakville Digest](https://oakvilledigest.ca/events/) · [terms](https://oakvilledigest.ca/terms/) | Read structured event data on up to eight upcoming pages. Check publisher links and venue locations. Child eligibility requires explicit age evidence. |
 | [The Christmas Story](https://www.thechristmasstory.ca/faq) | Match the weekday and time on reservation links with the year in the booking path. Children are welcome. Suggested donations are optional. |
 | [Second City Toronto](https://ca.tickets.secondcity.com/agb) | Public ticket calendar, single on-sale Kids performances at the Mainstage. Use the displayed minute and leave hidden end times and starting prices unknown. |
-| [Royal Botanical Gardens](https://www.rbg.ca/website-terms-policies/) | Hendrie Park winter operating dates, including the January rollover. Remove closures and use the evening window. |
-| [Downey’s Farm](https://downeysfarm.com/christmas-at-the-farm/) | Farm hours on explicit pairs of Santa dates. The visit includes activities with separate reservation times. |
-| [City of Mississauga](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. Use the family series at Bradley Museum, including the individual session links. The registry URL opens one occurrence because the undated page can return 404. |
+| [Royal Botanical Gardens](https://www.rbg.ca/events-experiences/) · [terms](https://www.rbg.ca/website-terms-policies/) | Follow featured experiences and read structured events at Hendrie Park. For the winter operating calendar, account for the January rollover and closures. |
+| [Downey’s Farm](https://downeysfarm.com/) | Check linked festival and farm event pages for structured schedules. Use explicit Santa dates and farm hours where published. Individual activities can require separate reservations. |
+| [City of Mississauga](https://www.mississauga.ca/arts-and-culture/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. Check featured links for Family or All Ages events at Bradley Museum and Living Arts Centre. Use the session list or a matching single structured performance. Featured links cover only part of the city calendar. |
 
 The adapter reads public listing facts only. It never follows ticket links.
 Garden and farm hours describe the entire event window. Confirm timed entry,
 seats and fees with the organiser. These pages and their markup can change.
-Review seasonal URLs before the next season.
+The index can follow new links automatically. Review empty or partial
+results when publishers change their markup or publish a new programme.
+Rounded locations use [Living Arts Centre](https://mapcarta.com/W142306241)
+and [Sixteen Mile Sports Complex](https://mapcarta.com/W137173079)
+(© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright))
+and [Oakville Centre for the Performing Arts](https://en.wikipedia.org/wiki/Oakville_Centre_for_the_Performing_Arts).
 
 ### Checking family weekend coverage
 
 Run `dotnet test backend/tests/Oggio.Tests --filter FullyQualifiedName~LocalProgramTests`
 for offline examples. The December 2026 comparison can also replay privately
 captured responses from that week. Set `OGGIO_PROGRAM_REPLAY` to an absolute
-directory with one `<hostname>.html` per local programme. Set
+directory with one `<hostname>.html` per local programme. Use the current
+calendar format for Oakville and detail pages for linked sources.
+The replay supplies synthetic index links for those pages. Set
 `OGGIO_PROGRAM_RUNS` to 1–400 (default 300). The test shuffles publisher order,
 clears its temporary SQLite feeds, runs discovery, reads the merged index and
 checks seven sessions, the Boxing Day closure and both Saturday forecasts.
@@ -148,15 +155,16 @@ lists exact venue names and rounded coordinates.
 | Publisher | Scope |
 | --- | --- |
 | [Scotiabank Arena](https://www.scotiabankarena.com/events) · [policy](https://www.scotiabankarena.com/privacy-policy) | On-sale games with a dated start and a venue detail link on the upcoming page. The arena schedule takes precedence over syndicated game times. |
-| [Destination Toronto](https://www.destinationtoronto.com/events) · [policy](https://www.destinationtoronto.com/privacy-policy) | Read the public calendar's embedded JSON. Check venue coordinates and take arena VIP tours, music and nightlife at mapped venues. Treat inverted ends, one-hour placeholders and long multi-session spans as unknown. |
+| [Destination Toronto](https://www.destinationtoronto.com/events) · [policy](https://www.destinationtoronto.com/privacy-policy) | Read embedded JSON for music, nightlife, arts, family events, festivals and arena VIP tours. Require coordinates near the mapped venue or inside the approved area for new venues. Treat inverted ends, one-hour placeholders and long multi-session spans as unknown. |
 | [Tonightlife](https://tonightlife.co/events) · [listing checks](https://tonightlife.co/about/how-we-check) | Headliner cards at CODA, the Phoenix and REBEL. Require the link date and section date to agree. Check ID and doors with the club. |
-| [Andrea Bocelli](https://andreabocelli.com/tickets/) · [policy](https://andreabocelli.com/privacy-policy/) | Hamilton tour stops at TD Coliseum with a full local date and time. |
-| [Tourism Hamilton](https://tourismhamilton.com/event/pwhl-hamilton-vs-toronto-sceptres/) · [city terms](https://www.hamilton.ca/terms-use) | A reviewed TD Coliseum game detail page. Revisit this URL after the fixture. No automated requests to the league or Coliseum. |
+| [Tourism Hamilton](https://tourismhamilton.com/events-calendar/partner/td-coliseum/) · [city terms](https://www.hamilton.ca/terms-use) | Follow the venue calendar’s sports and music listings with a mapped venue and a dated local start. No automated requests to the league or Coliseum. |
 
 To run the offline tests use
 `dotnet test backend/tests/Oggio.Tests --filter FullyQualifiedName~LocalVenueTests`.
 The same replay process as above accepts `OGGIO_VENUE_REPLAY` and
-`OGGIO_VENUE_RUNS` for the five December 2026 responses. It checks nine
+`OGGIO_VENUE_RUNS` for the five December 2026 responses. Use
+`tourismhamilton.com.html` for the game and
+`tourismhamilton.com-performance.html` for the concert. It checks nine
 highlights, their times, venues and absence of duplicates in the lineup.
 
 ## Public calendars in the browser
@@ -235,6 +243,38 @@ mapping digest and public listing facts. It discards the original body,
 descriptions and images. Removed and unapproved URLs stop contributing to
 the index. Keep publisher examples in tests only.
 
+## Monitoring coverage
+
+`./ingest --health` reads stored diagnostics for approved calendars. Add
+`--region` to narrow the report. The source ID is a short hash of the
+registered URL so multiple feeds at one host can be distinguished without
+logging their query strings. Routine refreshes print warnings automatically.
+
+- `ok` means the latest observation has upcoming dates within 30 days.
+- `unobserved` or `missing` means no recorded health or no successful
+  download. A migration alone cannot reconstruct historical counts.
+- `failed` and `stale` flag a failed attempt and expired data respectively.
+  Check the last error type, attempt time, data timestamp and failure count.
+- `partial` indicates inaccessible or malformed details. Good pages remain
+  usable. A fully failed index preserves the previous snapshot until expiry.
+- `empty` and `no-near-dates` may be normal between seasons. Check the
+  publisher before changing matching rules. A `drop` means 30-day volume
+  fell to a quarter or less of a baseline of at least ten. The baseline is
+  the larger of today's peak and the median of up to 14 previous UTC daily
+  peaks. Source counts precede cross-calendar deduplication.
+
+The health command exits 1 if any selected source needs review. The
+7- and 30-day counts are snapshots at the last successful observation.
+Classified, venue and category counts describe that 30-day window.
+They measure available supply before household filters. Watch for a
+decline in matching or venue diversity even when total volume is stable.
+Raw keyword tags are discarded after matching against the setup catalog.
+
+Run `dotnet test backend/tests/Oggio.Tests --filter FullyQualifiedName~YearRoundDiscoveryTests`
+to replay changing event links, locations, categories and dates across
+27 months, including leap day and daylight-saving transitions. Synthetic
+calendars verify the pipeline, while live reports measure publisher supply.
+
 ## Adding a source
 
 1. Review publication terms, rate limits, attribution, robots and the data
@@ -245,10 +285,21 @@ the index. Keep publisher examples in tests only.
 2. For shared discovery, use a supported adapter or implement one with a
    bounded response. The registry accepts `ical`, `rss` (including Atom),
    `jsonld`, `toronto-drop-in`, `toronto-library`, `library-ical`, `613cal`, `shared-events`
-   and `artsdata`. The `local-program` and `local-venue` formats are restricted to personal local
+   and `artsdata`. The `local-program`, `local-schema` and `local-venue` formats are restricted to personal local
    use. Use exact venue keys where the feed omits coordinates.
    When changing adapter semantics independently of the registry, update
    the mapping version in [RefreshHandler](../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs).
+   For a local publisher that embeds schema.org Event objects, start with
+   `local-schema`. For a calendar that links to events, configure
+   `DetailPath` as the approved path prefix. The reader accepts one plain
+   slug below that path on the same HTTPS host. Root paths require
+   `DetailSuffixes`. Queries are disallowed except the city’s documented
+   occurrence format. The reader checks four leading links plus four
+   unseen or least recently attempted pages per pass. Deferred pages keep
+   their original expiry. No detail page supplies additional crawl targets.
+   Optional `NewVenues` bounds accept coordinates within a reviewed area
+   of at most one degree per axis. A mapped venue still has to agree with
+   supplied coordinates within 0.002 degrees.
 3. Test missing and contradictory facts, closures, capacity, age limits,
    time zones, partial responses and expiry. Follow the [walkthrough](test-plans/discovery.md).
    Revisit approval, age and price rules when the publisher changes them.

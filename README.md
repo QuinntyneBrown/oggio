@@ -134,19 +134,33 @@ running API reads the new listings.
 ```sh
 ./ingest                          # fetch every due source
 ./ingest --list                   # show the configured sources
+./ingest --health                 # inspect stored health without fetching
 ./ingest --region Toronto         # only one region
 ./ingest --region "Greater Toronto"        # refresh local arena and concert listings
 ./ingest --lineup Mississauga              # read 14 days of sports and music
+./ingest --lineup Mississauga --ages "7,11" --interests "Books,Science" --days 30 --prefer Sunday --travel 45
 ./ingest --region "Greater Toronto" --watch   # check again every two hours
 ```
 
 `./ingest` passes these options to
 `dotnet run --project backend/src/Oggio.Discovery`, which you can also run
-directly. In development with SQLite, `--lineup` reads saved listings for
+directly. In development with SQLite, the default `--lineup` preset reads saved listings for
 an adult aged 25–45 using a city or postal area. It shows games, tours and
 headliners first, with Saturdays first in each section. Drive estimates are
 capped at two hours. Prices do not affect the order. See
 [sports and music coverage](docs/sources.md#sports-and-music) for details.
+
+Add a preference to search across categories, ranked by fit within each
+day. Use `--ages` for the group, `--interests` for a comma-separated list
+or `all`, `--prefer` for preferred weekdays and `--days` for 1–30 days.
+`--mode walk` defaults to 20 minutes and `--mode drive` to 120 minutes.
+`--travel` accepts 1–240 minutes each way. Omitted ages and days use the
+[preset](backend/src/Oggio.Infrastructure/catalog.json). The command reads
+local data without saving a household. Your shell may retain arguments.
+
+Check [calendar health](docs/sources.md#monitoring-coverage) with
+`./ingest --health --region "Greater Toronto"`. A nonzero status flags
+sources for review, including quiet calendars outside their season.
 
 A new listing can appear in Ahead after the first fetch. Today requires a
 matching recheck on the household’s current local date. An empty database
