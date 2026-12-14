@@ -194,9 +194,12 @@ internal static class LinkedCalendar
     {
         if ((categoryPath ?? source.DetailPath) is not { } path || !url.IsAbsoluteUri || url.Scheme != "https" ||
             !url.IsDefaultPort || url.IdnHost != source.Url.IdnHost || url.UserInfo.Length > 0 ||
-            url.Query.Length > 0 || url.Fragment.Length > 0 || url.AbsolutePath == source.Url.AbsolutePath ||
+            url.Fragment.Length > 0 || url.AbsolutePath == source.Url.AbsolutePath ||
             !url.AbsolutePath.StartsWith(path, StringComparison.Ordinal)) return false;
         var slug = url.AbsolutePath[path.Length..];
+        if (source.Format == "local-imis")
+            return categoryPath == null && slug == RegistrationLink.Page && RegistrationLink.Read(url, out _);
+        if (url.Query.Length > 0) return false;
         if (slug.EndsWith('/') && (categoryPath != null || source.Format == "local-timetable")) slug = slug[..^1];
         return slug.Length is > 0 and <= 180 && slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }

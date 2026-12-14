@@ -249,6 +249,25 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-imis",
+      "Url": "https://pama.imiscloud.com/PAMA/PAMA/Events/Events_List.aspx",
+      "DetailPath": "/PAMA/Events/",
+      "Series": {
+        "Priority": ["family", "children", "kids", "youth", "workshop"],
+        "FamilyAdmission": {}
+      },
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.pama.peelregion.ca/about/privacy",
+      "Venues": {
+        "9 Wellington St E L6W1Y1": {
+          "Name": "Peel Art Gallery, Museum and Archives",
+          "Latitude": 43.68516, "Longitude": -79.75712
+        }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-timetable",
       "Url": "https://harbourfrontcentre.com/whats-on/",
       "DetailPath": "/event/",
