@@ -105,11 +105,18 @@
 }
 .onboard__content {
   flex: 1;
-  padding: var(--space-6) var(--space-6) var(--space-10);
+  padding: var(--space-6) var(--layout-margin) var(--space-10);
 }
 @media (min-width: 48rem) {
   .onboard__content {
     padding: var(--space-10);
+  }
+}
+@media (min-width: 48rem) and (max-width: 61.99rem) {
+  .onboard__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 }
 @media (min-width: 62rem) {
