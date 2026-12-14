@@ -3,6 +3,7 @@ WORKDIR /client
 COPY frontend/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ .
+COPY docs/design-system/tokens/tokens.css /docs/design-system/tokens/tokens.css
 ENV NG_CLI_ANALYTICS=false
 RUN npm run build
 
