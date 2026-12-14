@@ -8,6 +8,8 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ConfirmStarts { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CardCalendar? DayCards { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string[]? DetailSuffixes { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public CalendarGuide? Guide { get; init; }
@@ -58,9 +60,11 @@ public record CalendarGuide(Uri Url, string Terms, bool Approved, string Article
 public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
 {
     public PublishedStart? Slot { get; init; }
+    public DatedCard? DateHint { get; init; }
 
-    public bool Matches(Listing item) => Slot == null ||
-        Slot.Start == item.Start && Slot.Title.Equals(item.Title, StringComparison.OrdinalIgnoreCase);
+    public bool Matches(Listing item) => (Slot == null ||
+        Slot.Start == item.Start && Slot.Title.Equals(item.Title, StringComparison.OrdinalIgnoreCase)) &&
+        (DateHint == null || DateHint.Matches(item, Day));
 
     public int Priority(DateOnly first) => Day switch
     {

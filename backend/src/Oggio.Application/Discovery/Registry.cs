@@ -100,6 +100,12 @@ public sealed record Registry(Source[] Sources)
 
     private static bool ValidDetails(Source source)
     {
+        if (source.DayCards is { } cards && (source.Format != "local-program" || source.DetailPath == null ||
+            source.Guide != null || source.ConfirmStarts || source.DetailSuffixes != null ||
+            cards.AdmissionPages is not { Length: <= 2 } pages || pages.Distinct().Count() != pages.Length ||
+            !pages.All(url => Public(url) && url.IdnHost == source.Url.IdnHost && url.Query.Length == 0 &&
+                url.AbsolutePath.Length > 1 && url != source.Url &&
+                !url.AbsolutePath.StartsWith(source.DetailPath, StringComparison.Ordinal)))) return false;
         if (source.ConfirmStarts && (source.Format != "local-program" || source.DetailPath == null ||
             source.Guide != null || source.DetailSuffixes != null)) return false;
         if (source.DetailPath == null) return source.DetailSuffixes == null && source.Guide == null;

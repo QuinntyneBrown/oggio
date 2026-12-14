@@ -51,7 +51,10 @@ internal static class LinkedCalendar
         }
         if (source.ConfirmStarts && calendar.Any(l => l.Slot == null))
             throw new InvalidDataException("Missing published event starts.");
-        var links = calendar.Where(l => l.Slot == null || l.Slot.Start >= local)
+        if (source.DayCards != null && calendar.Any(l => l.DateHint == null))
+            throw new InvalidDataException("Missing event date on card.");
+        var links = calendar.Select(l => l.DateHint == null ? l : l with { Day = l.DateHint.Upcoming(first) })
+            .Where(l => (l.Slot == null || l.Slot.Start >= local) && (l.DateHint == null || l.Day != null))
             .OrderBy(link => link.Priority(first))
             .DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
         if (calendar.Length == 0 && overview?.Direct.Length is not > 0)

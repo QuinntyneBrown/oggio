@@ -68,6 +68,12 @@ public sealed partial class CalendarIndex : ICalendarIndex
         foreach (var (uri, slug, anchor) in Links(page, origin ?? source.Url, source.Url, prefix))
         {
             if (source.DetailSuffixes is { Length: > 0 } suffixes && !suffixes.Any(s => slug.EndsWith(s, StringComparison.Ordinal))) continue;
+            if (source.DayCards != null)
+            {
+                if (uri.Query.Length == 0 && Card(anchor, source.Zone) is { } card)
+                    links.Add(new(uri, null, false) { DateHint = card });
+                continue;
+            }
             if (grid)
             {
                 if (uri.Query.Length == 0 && MonthEntry(uri, anchor, source.Zone) is { } entry)
@@ -86,6 +92,26 @@ public sealed partial class CalendarIndex : ICalendarIndex
             links.Add(new(uri, day, day != null && text.Length <= 2048 && Recurring().IsMatch(text)));
         }
         return links.DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
+    }
+
+    private static DatedCard? Card(IElement anchor, string zone)
+    {
+        if (anchor.ParentElement?.Matches("article.node--type-event.node--view-mode-card") != true ||
+            anchor.QuerySelectorAll(".event-dates") is not [var dates] ||
+            dates.QuerySelector(".event-end-date") != null ||
+            dates.QuerySelectorAll(".event-start-date") is not [var start] ||
+            start.QuerySelectorAll(".month") is not [var month] || start.QuerySelectorAll(".day") is not [var day] ||
+            anchor.QuerySelectorAll("h3 .field--name-title") is not [var heading] ||
+            !int.TryParse(day.TextContent.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ||
+            number is < 1 or > 31 || Attendance.UnavailableIn(anchor)) return null;
+        var name = month.TextContent.Trim();
+        var index = Array.FindIndex(CultureInfo.InvariantCulture.DateTimeFormat.AbbreviatedMonthNames,
+            m => string.Equals(m, name, StringComparison.OrdinalIgnoreCase));
+        var title = Attendance.WordsIn(heading);
+        var trimmed = title.EndsWith("...", StringComparison.Ordinal) || title.EndsWith('…');
+        if (trimmed) title = title.TrimEnd('.', '…').TrimEnd();
+        if (index is < 0 or >= 12 || title.Length is 0 or > 240 || trimmed && title.Length < 12) return null;
+        return new(index + 1, number, title, trimmed, zone);
     }
 
     private static CalendarLink? MonthEntry(Uri uri, IElement anchor, string zone)
