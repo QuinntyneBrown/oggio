@@ -18,6 +18,13 @@ export class App {
   protected readonly path = computed(
     () => this.navigation()?.finalUrl?.toString().split(/[?#]/)[0],
   );
+  /** An answer opened from Household keeps the app shell, with Household selected (#22). */
+  private readonly editing = computed(
+    () =>
+      !!this.path()?.startsWith('/setup/') &&
+      this.path() !== '/setup/commitments' &&
+      this.navigation()?.finalUrl?.queryParamMap.get('from') === 'household',
+  );
   protected readonly tabs = computed(
     () => this.api.state()?.next === null && this.items().some((item) => item.current),
   );
@@ -28,7 +35,10 @@ export class App {
     { label: 'Household', href: '/household', icon: 'users' },
   ];
   protected readonly items = computed(() =>
-    this.destinations.map((item) => ({ ...item, current: this.path() === item.href })),
+    this.destinations.map((item) => ({
+      ...item,
+      current: this.path() === item.href || (this.editing() && item.href === '/household'),
+    })),
   );
   protected readonly householdLabel = computed(() => {
     const state = this.api.state();

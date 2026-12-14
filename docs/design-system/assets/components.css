@@ -475,6 +475,21 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 @media (min-width: 48rem) { .onboard__content { padding: var(--space-10); } }
 @media (min-width: 48rem) and (max-width: 61.99rem) { .onboard__content { display: flex; flex-direction: column; justify-content: center; } }
 @media (min-width: 62rem) { .onboard__content { padding: var(--space-14) var(--space-16) var(--space-10); } }
+/* An answer edited from Household stays in the app shell (#22, L2-065). */
+.onboard__panes { display: contents; }
+.app__main:has(> .onboard--embedded) { padding: 0; }
+.onboard--embedded { min-height: auto; padding-bottom: calc(var(--layout-bottom-nav-height) + env(safe-area-inset-bottom)); }
+.onboard--embedded .onboard__col { min-height: auto; }
+.onboard--embedded .onboard__footer { bottom: calc(var(--layout-bottom-nav-height) + env(safe-area-inset-bottom)); }
+.onboard--embedded .onboard__panes { display: block; flex: 1; width: 100%; max-width: var(--layout-question-max); margin-inline: auto; }
+.onboard--embedded .onboard__content { max-width: none; }
+@media (min-width: 48rem) { .onboard--embedded { padding-bottom: 0; } .onboard--embedded .onboard__footer { bottom: 0; } }
+@media (min-width: 62rem) { .onboard--embedded .onboard__top, .onboard--embedded .onboard__panes, .onboard--embedded .onboard__bar { max-width: var(--layout-content-wide); } .onboard--embedded .onboard__panes:has(> .related) { display: grid; grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); column-gap: var(--layout-gutter); align-items: start; } .onboard--embedded .onboard__panes:has(> .related) > .onboard__content { grid-column: span var(--layout-region-main); } }
+.related { padding: 0 var(--layout-margin) var(--space-10); }
+.related h2 { font: var(--text-h3); }
+.related .rows { margin-top: var(--space-3); }
+@media (min-width: 48rem) { .related { padding-inline: var(--space-10); } }
+@media (min-width: 62rem) { .related { grid-column: span var(--layout-region-side); padding: var(--space-14) var(--space-16) var(--space-10) 0; } }
 .question { font: var(--text-question); letter-spacing: var(--letter-spacing-tight); }
 .question:focus { outline: none; }
 .question-lead { margin-top: var(--space-3); }

@@ -1,7 +1,8 @@
 // Acceptance Test
-// Traces to: L2-041, L2-043, L2-064, L2-070, L2-083, L2-084, L2-085
+// Traces to: L2-041, L2-043, L2-064, L2-065, L2-070, L2-083, L2-084, L2-085
 // Description: App tabs use the width of phone, tablet and desktop screens.
 import { expect, test } from '../fixtures/app';
+import { editHousehold } from '../fixtures/household';
 import { expectNoSidewaysScroll, expectSpaceRules, sizes } from '../fixtures/space';
 
 test.use({ complete: true });
@@ -53,6 +54,46 @@ for (const [width, height] of sizes) {
       skip: width >= 1200 ? remove : undefined,
       shell: width >= 768 ? page.locator('.app__side') : undefined,
     });
+    if (width === 390) await expectNoSidewaysScroll(page);
+  });
+}
+
+for (const [width, height] of sizes) {
+  test(`a child's name edited from Household at ${width}×${height}`, async ({ setup, page }) => {
+    await page.setViewportSize({ width, height });
+    await editHousehold(page);
+    await page.goto('/setup/child1-name?from=household');
+    await expect(setup.question('What’s your child’s first name?')).toBeVisible();
+    // The app shell stays, with Household selected, and setup's panel and progress go (L2-065).
+    const nav = page.getByRole('navigation', { name: 'Primary' }).filter({ visible: true });
+    await expect(nav.getByRole('link', { name: 'Household' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(page.locator('.onboard__aside')).toHaveCount(0);
+    await expect(page.getByRole('progressbar')).toHaveCount(0);
+    const others = page.getByRole('navigation', { name: 'Other answers' });
+    await expect(others.getByRole('link')).toHaveCount(8);
+    const [question, side] = [
+      await page.locator('.onboard__content').boundingBox(),
+      await others.boundingBox(),
+    ];
+    if (width >= 992) expect(side!.x).toBeGreaterThanOrEqual(question!.x + question!.width);
+    else expect(side!.y).toBeGreaterThanOrEqual(question!.y + question!.height - 1);
+    await expectSpaceRules(page, {
+      content: page.locator(width >= 992 ? '.onboard__panes' : '.onboard__content'),
+      action: page.locator('.onboard__bar button[type=submit]'),
+      shell: width >= 768 ? page.locator('.app__side') : undefined,
+      footer: page.locator('.onboard__footer'),
+    });
+    if (width < 768) {
+      // The sticky footer clears the bottom tabs.
+      const [footer, tabs] = [
+        await page.locator('.onboard__footer').boundingBox(),
+        await nav.boundingBox(),
+      ];
+      expect(footer!.y + footer!.height).toBeLessThanOrEqual(tabs!.y + 1);
+    }
     if (width === 390) await expectNoSidewaysScroll(page);
   });
 }

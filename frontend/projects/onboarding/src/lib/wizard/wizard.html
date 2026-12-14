@@ -8,6 +8,7 @@
       [total]="progress().total"
       [backLabel]="singleEdit() ? 'Back' : 'Back to the previous question'"
       [backDisabled]="pending() === 'save'"
+      [embedded]="singleEdit()"
       (previous)="back()"
     >
       <div class="wizard">
@@ -155,23 +156,23 @@
         @if (error() && (current.options || current.kind === 'travel')) {
           <og-inline-message id="choice-error" tone="danger">{{ error() }}</og-inline-message>
         }
-        @if (related().length) {
-          <nav class="related" aria-labelledby="other-answers" [inert]="busy()">
-            <h2 id="other-answers">Other answers</h2>
-            <ul>
-              @for (row of related(); track row.key) {
-                <li>
-                  <og-row-link
-                    [href]="'/setup/' + row.key + '?from=household'"
-                    [label]="row.label"
-                    [value]="row.value"
-                  />
-                </li>
-              }
-            </ul>
-          </nav>
-        }
       </div>
+      @if (related().length) {
+        <nav side class="related" aria-labelledby="other-answers" [inert]="busy()">
+          <h2 id="other-answers">Other answers</h2>
+          <ul>
+            @for (row of related(); track row.key) {
+              <li>
+                <og-row-link
+                  [href]="'/setup/' + row.key + '?from=household'"
+                  [label]="row.label"
+                  [value]="row.value"
+                />
+              </li>
+            }
+          </ul>
+        </nav>
+      }
       <og-footer
         [onboarding]="true"
         [submit]="true"

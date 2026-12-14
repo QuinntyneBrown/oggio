@@ -214,6 +214,7 @@
       "states": [
         "default",
         "next",
+        "household",
         "empty",
         "loading",
         "error",
