@@ -87,6 +87,30 @@ it('reads folded public iCalendar entries, local dates and UTC, never alarms or 
   expect((await load(cal(event.replace('America/Toronto', 'Unknown/Zone')))).events).toHaveLength(
     0,
   );
+  expect((await load(cal('METHOD:REQUEST', event))).events).toHaveLength(0);
+  expect((await load(cal('METHOD:PUBLISH', event))).events).toHaveLength(1);
+  expect(
+    (await load(cal(event.replace('UID:show', 'CLASS:PRIVATE\nCLASS:PUBLIC')))).events,
+  ).toHaveLength(0);
+});
+
+it('matches places by document-local identifiers and declines unclear prices and attendance', async () => {
+  const room = {
+    '@id': 'https://venue.example/about#room',
+    '@type': 'MusicVenue',
+    name: 'Town Hall',
+  };
+  const show = { ...data, location: { '@id': room['@id'] }, isAccessibleForFree: true };
+  const graph = async (...nodes: unknown[]) =>
+    (await load(file('calendar.jsonld', JSON.stringify({ '@graph': nodes })))).events;
+  expect((await graph(show, room))[0]).toMatchObject({ venue: 'Town Hall', price: null });
+  expect(await graph(room, show, { ...room, name: 'A different room' })).toHaveLength(0);
+  expect(await graph({ ...show, location: [room, room] })).toHaveLength(0);
+  expect(
+    await graph({ ...show, location: { ...room, '@type': 'https://schema.org/VirtualLocation' } }),
+  ).toHaveLength(0);
+  expect((await graph({ ...show, offers: [{ price: 0 }, data.offers] }, room))[0].price).toBeNull();
+  expect((await graph({ ...show, offers: undefined }, room))[0].price).toBe(0);
 });
 
 it('extracts public facts only from saved structured data, without resolving URLs or running HTML', async () => {

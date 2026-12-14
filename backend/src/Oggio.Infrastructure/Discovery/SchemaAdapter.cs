@@ -9,34 +9,80 @@ namespace Oggio.Infrastructure.Discovery;
 public class SchemaAdapter : IEventAdapter
 {
     public string Format => "jsonld";
+
     public IEnumerable<Listing> Parse(Source source, string content)
     {
-        var html = new HtmlParser().ParseDocument(content);
-        if (html.QuerySelectorAll("meta[name=robots]").Any(m => m.GetAttribute("content")?.Contains("noindex", StringComparison.OrdinalIgnoreCase) == true)) yield break;
+        using var html = new HtmlParser().ParseDocument(content);
+        if (html.QuerySelectorAll("meta").Any(m =>
+            m.GetAttribute("name")?.Equals("robots", StringComparison.OrdinalIgnoreCase) == true &&
+            m.GetAttribute("content")?.Contains("noindex", StringComparison.OrdinalIgnoreCase) == true)) yield break;
         foreach (var script in html.QuerySelectorAll("script[type='application/ld+json']"))
         {
             JsonNode? root;
             try { root = JsonNode.Parse(script.TextContent); } catch (JsonException) { continue; }
             foreach (var item in Objects(root))
             {
-                string? Read(string key) => item[key]?.ToString();
-                if (!Types(item["@type"]).Any(x => x.EndsWith("Event", StringComparison.Ordinal)) ||
-                Read("eventStatus") is { } status && !status.EndsWith("EventScheduled", StringComparison.Ordinal)) continue;
-                var location = First(item["location"]);
-                var geo = location?["geo"] as JsonObject;
-                var cost = First(item["offers"])?["price"]?.ToString();
-                var ages = Read("typicalAgeRange")?.Split('-');
-                if (Facts.Make(source, Read("name"), location?["name"]?.ToString(), Read("url"),
-                Facts.ParseDate(Read("startDate"), source.Zone), Facts.ParseDate(Read("endDate"), source.Zone),
-                Number(geo?["latitude"]), Number(geo?["longitude"]), decimal.TryParse(cost, NumberStyles.Number, CultureInfo.InvariantCulture, out var price) ? price : null,
-                int.TryParse(ages?.FirstOrDefault()?.TrimEnd('+'), out var low) ? low : 0,
-                ages?.Length == 2 && int.TryParse(ages[1], out var high) ? high : 120) is { } result) yield return result;
+                var name = Text(item["name"]);
+                if (Attendance.Unavailable(name) || !Many(item["@type"]).Any(IsEvent) ||
+                    item["eventStatus"] != null && Term(item["eventStatus"]) != "EventScheduled" ||
+                    item["eventAttendanceMode"] != null && Term(item["eventAttendanceMode"]) != "OfflineEventAttendanceMode")
+                    continue;
+                var places = Many(item["location"]);
+                if (places is not [JsonObject location] || Many(location["@type"]).Any(t => Term(t) == "VirtualLocation"))
+                    continue;
+                var offers = Many(item["offers"]);
+                if (offers.Length > 0 && offers.All(offer => offer is JsonObject row &&
+                    Term(row["availability"]) is "SoldOut" or "OutOfStock" or "Discontinued")) continue;
+                var geo = location["geo"] as JsonObject;
+                var ages = Ages(Text(item["typicalAgeRange"]));
+                if (ages is not { } range) continue;
+                var min = Attendance.AdultOnly(name!) ? Math.Max(18, range.Min) : range.Min;
+                if (Facts.Make(source, name, Text(location["name"]), Text(item["url"]),
+                    Facts.ParseDate(Text(item["startDate"]), source.Zone), Facts.ParseDate(Text(item["endDate"]), source.Zone),
+                    Number(geo?["latitude"]), Number(geo?["longitude"]), Price(offers, item["isAccessibleForFree"]),
+                    min, range.Max) is { } result)
+                    yield return result with { ChildRequired = range.Max < 18 };
             }
         }
     }
-    private static double? Number(JsonNode? node) => double.TryParse(node?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : null;
-    private static JsonObject? First(JsonNode? node) => node is JsonArray a ? a.FirstOrDefault() as JsonObject : node as JsonObject;
-    private static IEnumerable<string> Types(JsonNode? node) => node is JsonArray a ? a.Select(x => x?.ToString() ?? "") : [node?.ToString() ?? ""];
+
+    private static decimal? Price(JsonNode?[] offers, JsonNode? free)
+    {
+        var saysFree = free is JsonValue flag && flag.TryGetValue<bool>(out var value) && value;
+        if (offers.Length == 0) return saysFree ? 0 : null;
+        if (offers is not [JsonObject offer] || !decimal.TryParse(offer["price"]?.ToString(), NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture, out var price)) return null;
+        if (price == 0) return free == null || saysFree ? 0 : null;
+        return !saysFree && Text(offer["priceCurrency"]) == "CAD" ? price : null;
+    }
+
+    private static (int Min, int Max)? Ages(string? age)
+    {
+        if (age == null) return (0, 120);
+        var bounds = age.Split('-');
+        if (bounds.Length > 2 || !int.TryParse(bounds[0].TrimEnd('+'), out var low)) return null;
+        var high = 120;
+        if (bounds.Length == 2 && bounds[1].Length != 0 && !int.TryParse(bounds[1], out high)) return null;
+        return (low, high);
+    }
+
+    private static bool IsEvent(JsonNode? node) =>
+        Term(node) is { } type && type.EndsWith("Event", StringComparison.Ordinal) && type.All(char.IsAsciiLetter);
+    private static string? Term(JsonNode? node)
+    {
+        var text = Text(node);
+        foreach (var prefix in new[] { "https://schema.org/", "http://schema.org/" })
+            if (text?.StartsWith(prefix, StringComparison.Ordinal) == true) return text[prefix.Length..];
+        return text;
+    }
+    private static string? Text(JsonNode? node) =>
+        node is JsonValue value && value.TryGetValue<string>(out var text) ? text.Trim() : null;
+    private static double? Number(JsonNode? node) =>
+        double.TryParse(node?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : null;
+    private static JsonNode?[] Many(JsonNode? node) => node switch
+    {
+        null => [], JsonArray values => values.ToArray(), _ => [node]
+    };
     private static IEnumerable<JsonObject> Objects(JsonNode? node)
     {
         if (node is JsonObject obj)

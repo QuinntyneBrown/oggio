@@ -37,8 +37,11 @@ export interface DiscoveryWindow {
 function instant(value: unknown): value is string {
   return (
     typeof value === 'string' &&
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,7})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
-    Number.isFinite(Date.parse(value))
+    /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,7})?)?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/.test(
+      value,
+    ) &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value.slice(0, 10)).toISOString().slice(0, 10) === value.slice(0, 10)
   );
 }
 
@@ -56,15 +59,24 @@ function validEvent(item: DiscoveryEvent): boolean {
   const link = typeof item?.url === 'string' ? URL.parse(item.url) : null;
   return (
     !!link &&
-    ['http:', 'https:'].includes(link.protocol) &&
+    link.protocol === 'https:' &&
+    !link.port &&
+    /\.[a-z]{2,}\.?$/i.test(link.hostname) &&
+    !/\.(?:local|internal|localhost|test|invalid)\.?$/i.test(link.hostname) &&
+    item.url.length <= 2048 &&
     !link.username &&
     !link.password &&
     typeof item.title === 'string' &&
     !!item.title.trim() &&
+    item.title.length <= 240 &&
     typeof item.venue === 'string' &&
     !!item.venue.trim() &&
+    item.venue.length <= 240 &&
     instant(item.start) &&
-    (item.end === null || (instant(item.end) && Date.parse(item.end) > Date.parse(item.start))) &&
+    (item.end === null ||
+      (instant(item.end) &&
+        Date.parse(item.end) > Date.parse(item.start) &&
+        Date.parse(item.end) - Date.parse(item.start) <= 86400000)) &&
     Number.isInteger(item.minutes) &&
     item.minutes >= 0 &&
     Number.isInteger(item.minAge) &&
@@ -90,15 +102,27 @@ export function readDiscovery(value: unknown, expectedDays?: number): DiscoveryW
     !['drive', 'walk'].includes(data.travel) ||
     !Number.isInteger(data.travelLimit) ||
     data.travelLimit < 1 ||
-    !Number.isInteger(data.checkedCount) ||
+    !Number.isSafeInteger(data.checkedCount) ||
     (data.awaitingCalendars !== undefined && typeof data.awaitingCalendars !== 'boolean') ||
     (expectedDays !== undefined && data.days !== expectedDays) ||
     !validZone(data.timeZone) ||
     !Array.isArray(data.events) ||
-    data.events.length > data.checkedCount ||
-    !data.events.every((item) => validEvent(item) && item.minutes <= data.travelLimit)
+    data.events.length > data.checkedCount
   ) {
     throw new Error('Incomplete discovery response');
   }
+  // Bound the local date index to this window even across changes of UTC offset.
+  const first = data.asOf.slice(0, 10);
+  const until = new Date(Date.parse(first) + data.days * 86400000).toISOString().slice(0, 10);
+  if (
+    !data.events.every(
+      (item) =>
+        validEvent(item) &&
+        item.minutes <= data.travelLimit &&
+        item.start.slice(0, 10) >= first &&
+        item.start.slice(0, 10) < until,
+    )
+  )
+    throw new Error('Invalid discovery event');
   return data;
 }

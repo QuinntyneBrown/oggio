@@ -242,6 +242,10 @@ public class DiscoverySearchTests
         await store.Put(legacy with { Source = longUrl, Listings = [Event with { Title = "Long" }] }, default);
         db.ChangeTracker.Clear();
         Assert.Null(await store.Find(invalid, default));
+        await store.Put(legacy with { Source = invalid, Listings = [null!] }, default);
+        Assert.Null(await store.Find(invalid, default));
+        await store.Put(legacy with { Source = invalid, Listings = [Event with { Url = "https://localhost/app" }] }, default);
+        Assert.Null(await store.Find(invalid, default));
         Assert.Equal(longUrl, (await store.Find(longUrl, default))!.Source);
         Assert.Equal(["Garden club", "Long"], (await store.Read(default)).Select(x => x.Title).Order().ToArray());
         clock.Advance(TimeSpan.FromHours(2));

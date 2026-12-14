@@ -31,7 +31,7 @@ function ics(text: string, window: CalendarWindow) {
   if (
     !/^BEGIN:VCALENDAR\s*$/im.test(text) ||
     !/^END:VCALENDAR\s*$/im.test(text) ||
-    /^METHOD:CANCEL\s*$/im.test(text)
+    /^METHOD[:;](?!PUBLISH\s*$)/im.test(text)
   )
     return [];
   const events: SearchEvent[] = [];
@@ -79,6 +79,7 @@ function ics(text: string, window: CalendarWindow) {
         'RRULE',
         'RDATE',
         'EXDATE',
+        'EXRULE',
         'RECURRENCE-ID',
         'STATUS',
         'CLASS',
@@ -88,13 +89,16 @@ function ics(text: string, window: CalendarWindow) {
     const value = line
       .slice(separator + 1)
       .replace(/\\([nN\\,;])/g, (_, char: string) => (char.toLowerCase() === 'n' ? ' ' : char));
+    if (fields.has(name)) fields.set('DUPLICATE', { key: name, value: '' });
     fields.set(name, { key, value });
   }
   for (const item of records) {
     const read = (key: string) => item.get(key)?.value;
     if (
       cancelled.has(read('UID') ?? '') ||
-      ['RRULE', 'EXDATE', 'RDATE', 'RECURRENCE-ID'].some((key) => item.has(key)) ||
+      ['RRULE', 'EXDATE', 'EXRULE', 'RDATE', 'RECURRENCE-ID', 'DUPLICATE'].some((key) =>
+        item.has(key),
+      ) ||
       (read('STATUS') ?? 'CONFIRMED').toUpperCase() !== 'CONFIRMED' ||
       (read('CLASS') ?? 'PUBLIC').toUpperCase() !== 'PUBLIC'
     )
@@ -123,9 +127,21 @@ function many(value: unknown): unknown[] {
   return Array.isArray(value) ? value : value == null ? [] : [value];
 }
 
+function admission(offers: Record<string, unknown>[], free: unknown) {
+  if (!offers.length && free === true) return 0;
+  if (offers.length !== 1) return null;
+  const amount = String(offers[0]['price'] ?? '');
+  if (!/^\d{1,5}(?:\.\d{1,2})?$/.test(amount)) return null;
+  const price = Number(amount);
+  if (price === 0) return free === false ? null : 0;
+  return free !== true && offers[0]['priceCurrency'] === 'CAD' ? price : null;
+}
+
 function structured(data: unknown, window: CalendarWindow) {
   const events: SearchEvent[] = [];
   const stack = many(data).slice();
+  const candidates: Record<string, unknown>[] = [];
+  const places = new Map<string, Record<string, unknown> | null>();
   let inspected = 0;
   while (stack.length) {
     if (++inspected > maxEntries * 8) throw new Error('Too many objects');
@@ -134,6 +150,24 @@ function structured(data: unknown, window: CalendarWindow) {
     const children = Array.isArray(value) ? value : Object.values(row);
     for (const child of children) if (child && typeof child === 'object') stack.push(child);
     const types = many(row['@type']);
+    const id = row['@id'];
+    // A saved graph may describe a room in a separate node. Follow exact,
+    // unambiguous references inside this document only, never an external URL.
+    if (
+      typeof id === 'string' &&
+      id.length &&
+      id.length <= 2048 &&
+      row['name'] &&
+      types.some(
+        (type) =>
+          typeof type === 'string' &&
+          /^(?:https?:\/\/schema\.org\/)?(?:Place|EventVenue|PerformingArtsTheater|MusicVenue|Library|CivicStructure|Theater|Museum|Park)$/.test(
+            type,
+          ),
+      )
+    ) {
+      places.set(id, places.has(id) ? null : row);
+    }
     if (
       !types.some(
         (type) =>
@@ -141,6 +175,10 @@ function structured(data: unknown, window: CalendarWindow) {
       )
     )
       continue;
+    candidates.push(row);
+    if (candidates.length > maxEntries) throw new Error('Too many listings');
+  }
+  for (const row of candidates) {
     const mode = row['eventAttendanceMode'];
     if (
       mode != null &&
@@ -150,42 +188,35 @@ function structured(data: unknown, window: CalendarWindow) {
     const status = row['eventStatus'];
     if (status != null && !/^(?:https?:\/\/schema\.org\/)?EventScheduled$/.test(String(status)))
       continue;
-    const place = many(row['location'])[0];
-    if (object(place)['@type'] === 'VirtualLocation') continue;
-    const offers = many(row['offers']).map(object);
-    if (
-      offers.length &&
-      offers.every((offer) =>
-        /(?:SoldOut|OutOfStock|Discontinued)$/.test(String(offer['availability'])),
-      )
-    )
+    const locations = many(row['location']);
+    if (locations.length !== 1) continue;
+    const location = locations[0];
+    const ref = object(location)['@id'];
+    const place = typeof ref === 'string' && !object(location)['name'] ? places.get(ref) : location;
+    if (many(object(place)['@type']).some((type) => /(?:^|\/)VirtualLocation$/.test(String(type))))
       continue;
-    const offer = offers[0] ?? {};
-    const amount = String(offer['price'] ?? '');
-    const price =
-      offers.length === 1 &&
-      (offer['priceCurrency'] === 'CAD' || amount === '0') &&
-      /^\d{1,5}(?:\.\d{1,2})?$/.test(amount)
-        ? Number(amount)
-        : null;
+    const offers = many(row['offers']).map(object);
+    const offer = offers.find(
+      (item) => !/(?:SoldOut|OutOfStock|Discontinued)$/.test(String(item['availability'])),
+    );
+    if (offers.length && !offer) continue;
     const start = row['startDate'];
     const event = listing(
       {
         provider: 'Calendar file',
         title: row['name'],
         venue: typeof place === 'string' ? place : object(place)['name'],
-        url: publicLink(row['url']) ?? publicLink(offer['url']) ?? row['@id'],
+        url: publicLink(row['url']) ?? publicLink(offer?.['url']) ?? row['@id'],
         start,
         end: row['endDate'],
         dateOnly: typeof start === 'string' && start.length === 10,
-        price: row['isAccessibleForFree'] === true && !price ? 0 : price,
+        price: admission(offers, row['isAccessibleForFree']),
         category: row['genre'],
         ageRange: row['typicalAgeRange'],
       },
       window,
     );
     if (event) events.push(event);
-    if (events.length > maxEntries) throw new Error('Too many listings');
   }
   return events;
 }
