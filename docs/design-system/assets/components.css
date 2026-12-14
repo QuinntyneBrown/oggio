@@ -828,6 +828,7 @@ body:has(.bottom-nav) .toast-region { bottom: var(--layout-toast-offset-xs); }
 .data-section h2 { font: var(--text-h3); }
 .data-section p { margin-top: var(--space-2); font: var(--text-body-compact); color: var(--color-fg-muted); }
 .data-section .btn { margin-top: var(--space-5); }
+@media (min-width: 75rem) { .answers-layout { display: grid; grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); gap: 0 var(--layout-gutter); align-items: start; } .answers-layout > .rows { grid-column: span var(--layout-region-main); } .answers-layout > .data-section { grid-column: span var(--layout-region-side); margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); } }
 
 /* == utilities (last, so they win over component display rules) ============ */
 .only-phone { display: revert; }
