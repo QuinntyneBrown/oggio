@@ -23,7 +23,12 @@ public class SchemaAdapter : IEventAdapter
             m.GetAttribute("name")?.Equals("robots", StringComparison.OrdinalIgnoreCase) == true &&
             m.GetAttribute("content")?.Contains("noindex", StringComparison.OrdinalIgnoreCase) == true);
 
-    internal static IEnumerable<Listing> Events(Source source, IDocument html, bool requireAudience = false)
+    internal sealed record ScheduledEvent(JsonObject Data, string Name, JsonObject Location,
+        decimal? Price, int MinAge, int MaxAge);
+
+    // The same availability and location checks apply to a single event,
+    // a complete listing on an index and a run with individual dates.
+    internal static IEnumerable<ScheduledEvent> Scheduled(IDocument html)
     {
         foreach (var script in html.QuerySelectorAll("script[type='application/ld+json']"))
         {
@@ -42,34 +47,43 @@ public class SchemaAdapter : IEventAdapter
                 var offers = Many(item["offers"]);
                 if (offers.Length > 0 && offers.All(offer => offer is JsonObject row &&
                     Term(row["availability"]) is "SoldOut" or "OutOfStock" or "Discontinued")) continue;
-                var geo = location["geo"] as JsonObject;
                 var ageText = Text(item["typicalAgeRange"]);
                 if (item["typicalAgeRange"] != null && ageText == null) continue;
                 var ages = Ages(ageText);
                 if (ages is not { } range) continue;
                 var min = Attendance.AdultOnly(name!) ? Math.Max(Attendance.AdultMinimum(name!), range.Min) : range.Min;
-                if (requireAudience)
-                {
-                    var description = Text(item["description"]) ?? "";
-                    if (description.Length > 0 && (Attendance.Unavailable(description) ||
-                        !Attendance.InPerson(description, Text(location["name"]) ?? ""))) continue;
-                    var evidence = name + " " + description;
-                    if (Attendance.AdultOnly(evidence) || item["typicalAgeRange"] == null && !Attendance.Unrestricted(evidence))
-                        min = Math.Max(Attendance.AdultMinimum(evidence), min);
-                }
-                if (Facts.Make(source, name, Text(location["name"]), Text(item["url"]),
-                    Facts.ParseDate(Text(item["startDate"]), source.Zone), Facts.ParseDate(Text(item["endDate"]), source.Zone),
-                    Number(geo?["latitude"]), Number(geo?["longitude"]), Price(offers, item["isAccessibleForFree"]),
-                    min, range.Max) is { } result)
-                    yield return result with
-                    {
-                        ChildRequired = range.Max < 18, Category = Category(item),
-                        Audience = !requireAudience ? null : min >= 18 ? "Check age limits" :
-                            min == 0 && range.Max == 120 ? "All ages" : $"Ages {min}–{range.Max}",
-                        Tags = Many(item["keywords"]).Select(Text).OfType<string>().Where(s => s.Length <= 1024)
-                            .SelectMany(s => s.Split(',', StringSplitOptions.TrimEntries)).Take(24).ToArray()
-                    };
+                yield return new(item, name!, location, Price(offers, item["isAccessibleForFree"]), min, range.Max);
             }
+        }
+    }
+
+    internal static IEnumerable<Listing> Events(Source source, IDocument html, bool requireAudience = false)
+    {
+        foreach (var (item, name, location, price, lower, upper) in Scheduled(html))
+        {
+            var geo = location["geo"] as JsonObject;
+            var min = lower;
+            if (requireAudience)
+            {
+                var description = Text(item["description"]) ?? "";
+                if (description.Length > 0 && (Attendance.Unavailable(description) ||
+                    !Attendance.InPerson(description, Text(location["name"]) ?? ""))) continue;
+                var evidence = name + " " + description;
+                if (Attendance.AdultOnly(evidence) || item["typicalAgeRange"] == null && !Attendance.Unrestricted(evidence))
+                    min = Math.Max(Attendance.AdultMinimum(evidence), min);
+            }
+            if (Facts.Make(source, name, Text(location["name"]), Text(item["url"]),
+                Facts.ParseDate(Text(item["startDate"]), source.Zone), Facts.ParseDate(Text(item["endDate"]), source.Zone),
+                Number(geo?["latitude"]), Number(geo?["longitude"]), price,
+                min, upper) is { } result)
+                yield return result with
+                {
+                    ChildRequired = upper < 18, Category = Category(item),
+                    Audience = !requireAudience ? null : min >= 18 ? "Check age limits" :
+                        min == 0 && upper == 120 ? "All ages" : $"Ages {min}–{upper}",
+                    Tags = Many(item["keywords"]).Select(Text).OfType<string>().Where(s => s.Length <= 1024)
+                        .SelectMany(s => s.Split(',', StringSplitOptions.TrimEntries)).Take(24).ToArray()
+                };
         }
     }
 
