@@ -3,7 +3,7 @@ export default defineConfig({
   testDir: 'e2e/specs',
   timeout: 10000,
   fullyParallel: true,
-  workers: 3,
+  workers: process.env['CI'] ? 4 : 6,
   use: {
     browserName: 'chromium',
     baseURL: 'http://127.0.0.1:4782',
