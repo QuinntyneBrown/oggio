@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Order outings by price and occasion
+Person(person, "Household member")
+System(og, "Oggio", "Find outings orders matching outings\nby price or by occasion on the device.")
+Rel(person, og, "Choose a sort order")
+@enduml

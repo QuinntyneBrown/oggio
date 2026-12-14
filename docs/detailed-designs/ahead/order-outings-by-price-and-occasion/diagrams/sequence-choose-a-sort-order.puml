@@ -1,0 +1,47 @@
+@startuml
+title UML sequence behaviour — Choose a sort order
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Discover" as d
+  participant "SearchEngine" as se
+  participant "SearchResults" as sr
+end box
+box "Frontend — Search worker" #DCFCE7
+  participant "EventIndex" as ei
+  participant "occasionScore" as oc
+end box
+== Index once per loaded period ==
+d -> se : Create with loaded outings
+se -> ei : Index outings
+ei -> ei : Count sessions per activity
+loop each outing
+ei -> oc : L2-111 Score from title, topics, price and session count
+oc --> ei : Occasion score
+end
+== Change the order ==
+n0 -> d : Choose "Sort by"
+d -> se : Search with filters.sort
+se -> ei : Search request
+ei -> ei : Apply filters (unchanged)
+alt price-high or price-low
+ei -> ei : L2-110 Order by price, unknown last, then start
+else memorable or casual
+ei -> ei : L2-111 Order by occasion score, then start
+else variety, daily, time or near
+ei -> ei : Existing order
+end
+ei --> se : Ordered ids
+se --> d : Result
+d -> sr : Ordered ids
+sr --> n0 : Cards in the chosen order
+@enduml
