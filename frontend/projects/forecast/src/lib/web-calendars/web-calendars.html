@@ -1,0 +1,84 @@
+<section aria-label="Public calendars">
+  <h3>Explore public calendars</h3>
+  <p>Check more listings, including events without travel estimates or published age limits.</p>
+  <div class="inputs" [inert]="busy()">
+    <label
+      >Area
+      <select [formField]="fields.area">
+        <option value="">Choose an area</option>
+        @for (place of areas; track place.name) {
+          <option [value]="place.name">{{ place.name }}</option>
+        }
+      </select>
+    </label>
+    @if (area()?.extra === 'toronto') {
+      <label
+        >Togather category
+        <select [formField]="fields.domain">
+          @for (domain of domains; track domain) {
+            <option [value]="domain">{{ domain }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+  @if (area(); as place) {
+    @if (place.calendars?.length) {
+      <details>
+        <summary>Local calendars to open directly</summary>
+        @for (calendar of place.calendars; track calendar.url) {
+          <a [href]="calendar.url" target="_blank" rel="noopener noreferrer"
+            >{{ calendar.label }}<span class="sr-only"> (opens in a new tab)</span></a
+          >
+        }
+      </details>
+    }
+    <p>
+      Your browser will contact Artsdata
+      @if (place.extra === 'toronto') {
+        and Togather
+      }
+      @if (place.extra === 'ottawa') {
+        and 613cal
+      }
+      for this area. The sites see your IP address and the requested calendar. Your profile and
+      search text stay private.
+    </p>
+  }
+  @if (failed()) {
+    <og-inline-message tone="danger"
+      >These calendars couldn’t be reached. Your nearby results are still here.</og-inline-message
+    >
+  }
+  <div class="actions">
+    <og-button size="sm" [disabled]="!area()" [loading]="busy()" (activated)="open()">
+      {{ busy() ? 'Checking calendars…' : 'Check calendars' }}
+    </og-button>
+    <og-button size="sm" variant="link" (activated)="cancel()">Cancel</og-button>
+  </div>
+  <details>
+    <summary>Open a calendar file</summary>
+    <p id="file-info">
+      Choose an iCalendar file, JSON-LD or saved web page with event data, up to 2 MB. Events need a
+      date, place and public link. Repeating rules are skipped. Times use {{ fileZone() }}. The file
+      stays on this device.
+    </p>
+    <label
+      >Calendar file
+      <input
+        #local
+        type="file"
+        accept=".ics,.json,.jsonld,.html,.htm"
+        [disabled]="busy()"
+        aria-describedby="file-info"
+        (change)="import(local)"
+      />
+    </label>
+    @if (invalidFile()) {
+      <og-inline-message tone="danger"
+        >We couldn’t read eligible events in this file for the next
+        {{ days() }} days.</og-inline-message
+      >
+    }
+  </details>
+</section>

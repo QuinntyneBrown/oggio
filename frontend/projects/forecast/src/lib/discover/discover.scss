@@ -78,6 +78,7 @@ button {
 select {
   text-transform: capitalize;
 }
+.sources,
 .actions,
 .toggles,
 button {
@@ -85,6 +86,7 @@ button {
   align-items: center;
   gap: var(--space-2);
 }
+.sources,
 .actions,
 .toggles {
   flex-wrap: wrap;

@@ -1,0 +1,116 @@
+import { readFile } from './import-calendar';
+
+const now = Date.parse('2026-06-08T16:00:00Z');
+function file(name: string, text: string, size = text.length) {
+  return { name, size, text: async () => text } as File;
+}
+const load = (input: File, signal = new AbortController().signal) =>
+  readFile(input, 'America/Toronto', 7, now, signal);
+const data = {
+  '@type': 'MusicEvent',
+  name: 'Concert',
+  location: { name: 'Grand Hall' },
+  url: 'https://venue.example/concert',
+  startDate: '2026-06-12T19:00:00-04:00',
+  offers: { price: '10', priceCurrency: 'CAD' },
+};
+const event = String.raw`BEGIN:VEVENT
+UID:show
+DTSTART;TZID=America/Toronto:20260612T190000
+DTEND:20260613T010000Z
+SUMMARY:Summer
+  music
+LOCATION:Grand Hall\, first floor
+URL;VALUE=URI:https://venue.example/concert
+BEGIN:VALARM
+SUMMARY:Ignore this
+END:VALARM
+END:VEVENT`;
+function cal(...rows: string[]) {
+  return file('town.ics', ['BEGIN:VCALENDAR', ...rows, 'END:VCALENDAR'].join('\r\n'));
+}
+afterEach(() => vi.unstubAllGlobals());
+
+it('reads folded public iCalendar entries, local dates and UTC, never alarms or repeated rules', async () => {
+  const result = await load(
+    cal(event, event, event.replace('UID:show', 'RRULE:FREQ=WEEKLY').replace('190000', '193000')),
+  );
+  expect(result.events).toHaveLength(1);
+  expect(result.events[0]).toMatchObject({
+    title: 'Summer music',
+    venue: 'Grand Hall, first floor',
+    minutes: null,
+    url: data.url,
+    start: data.startDate,
+    end: '2026-06-12T21:00:00-04:00',
+  });
+  const allDay = event
+    .replace('DTSTART;TZID=America/Toronto:20260612T190000', 'DTSTART;VALUE=DATE:20260612')
+    .replace('DTEND:20260613T010000Z', 'DTEND;VALUE=DATE:20260613');
+  expect((await load(cal(allDay))).events[0].start).toBe('2026-06-12');
+  for (const line of [
+    'CLASS:PRIVATE',
+    'STATUS:TENTATIVE',
+    'STATUS:CANCELLED',
+    'EXDATE:20260612T190000Z',
+    'RDATE:20260613T190000Z',
+  ]) {
+    expect((await load(cal(event.replace('UID:show', line)))).events).toHaveLength(0);
+  }
+  expect(
+    (await load(cal(event, event.replace('UID:show', 'UID:show\nSTATUS:CANCELLED')))).events,
+  ).toHaveLength(0);
+  expect((await load(cal(event.replace('America/Toronto', 'Unknown/Zone')))).events).toHaveLength(
+    0,
+  );
+});
+
+it('extracts public facts only from saved structured data, without resolving URLs or running HTML', async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  const json = JSON.stringify({
+    '@context': 'https://malicious.example',
+    '@graph': [
+      data,
+      {
+        ...data,
+        eventStatus: 'https://schema.org/EventCancelled',
+        name: 'Off',
+        url: 'https://example.org/off',
+      },
+      { ...data, location: { '@type': 'VirtualLocation', name: 'Online' } },
+      { ...data, offers: { availability: 'SoldOut' } },
+      { ...data, name: '<img src=x onerror=alert(1)>' },
+      { ...data, url: 'javascript:alert(1)' },
+    ],
+  });
+  const html =
+    '<img src="https://malicious.example/track"><script>throw Error()</script><script type="application/ld+json">broken</script><script type="application/ld+json">' +
+    json +
+    '</script>';
+  for (const input of [file('events.jsonld', json), file('events.html', html)]) {
+    const result = await load(input);
+    expect(result.events).toHaveLength(1);
+    expect(result.events[0]).toMatchObject({
+      title: 'Concert',
+      venue: 'Grand Hall',
+      price: 10,
+      minutes: null,
+      verifiedToday: false,
+    });
+  }
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it('rejects huge files, unexpected types, cancellation and stale or incomplete listings', async () => {
+  await expect(load(file('huge.ics', event, 3_000_000))).rejects.toThrow();
+  await expect(load(file('upload.exe', event))).rejects.toThrow();
+  await expect(load(file('broken.json', 'no'))).rejects.toThrow();
+  await expect(load(cal(event), AbortSignal.abort())).rejects.toThrow();
+  const records = [
+    { ...data, startDate: '2020-06-12' },
+    { ...data, location: null },
+    { ...data, url: 'http://127.0.0.1/' },
+  ];
+  expect((await load(file('events.json', JSON.stringify(records)))).events).toHaveLength(0);
+});

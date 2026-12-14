@@ -1,13 +1,64 @@
 <header>
   <h2 #heading tabindex="-1">Find outings</h2>
-  @if (window(); as data) {
+  @if (external(); as other) {
+    <strong>{{ other.area }}</strong>
+    <p>
+      From {{ other.sources.join(' and ') }}. Times are local to the venue. Check travel, age limits
+      and your plans before going.
+    </p>
+    @if (other.failed.length) {
+      <p role="alert">
+        Couldn’t reach {{ other.failed.join(' or ') }}. Showing the calendars that loaded.
+      </p>
+    }
+    @if (other.limited.length) {
+      <p>
+        {{ other.limited.join(' and ') }} returned a partial list. More events may be available.
+      </p>
+    }
+  } @else if (scheduled(); as data) {
     <p>
       Fits your plans and a {{ data.travelLimit }} min {{ data.travel }}. Check the listing for
       tickets and age limits.
     </p>
   }
+  <div class="sources">
+    @if (external()) {
+      <og-button size="sm" variant="secondary" (activated)="switchCalendar()"
+        >My schedule</og-button
+      >
+    }
+    <og-button
+      #moreCalendars
+      size="sm"
+      variant="link"
+      [expanded]="choosing()"
+      (activated)="choosing.set(!choosing())"
+    >
+      <og-icon name="calendar" />{{
+        choosing() ? 'Close calendars' : external() ? 'Change calendar' : 'More calendars'
+      }}
+    </og-button>
+  </div>
 </header>
-@if (listings.error()) {
+@defer (when choosing()) {
+  <og-web-calendars
+    [visible]="choosing()"
+    [hidden]="!choosing()"
+    [homeZone]="scheduled()?.timeZone ?? 'UTC'"
+    [days]="days()"
+    [currentTime]="currentTime()"
+    (opened)="switchCalendar($event)"
+    (dismissed)="choosing.set(false); moreCalendars.focus()"
+  />
+} @loading {
+  <og-inline-message tone="pending">Opening calendars…</og-inline-message>
+} @error {
+  <og-inline-message tone="danger"
+    >We couldn’t open public calendars. Reload the page to try again.</og-inline-message
+  >
+}
+@if (listings.error() && !external()) {
   <og-inline-message tone="danger">We couldn’t load nearby outings.</og-inline-message>
   <og-button (activated)="listings.reload()">Try again</og-button>
 } @else if (window(); as data) {
@@ -87,7 +138,9 @@
           <select [formField]="fields.sort">
             <option value="variety">Variety</option>
             <option value="time">Soonest</option>
-            <option value="near">Closest</option>
+            @if (!external()) {
+              <option value="near">Closest</option>
+            }
           </select>
         </label>
       </div>
@@ -142,7 +195,17 @@
         @if (data.events.length) {
           <p>Nothing matches. Try a different day or clear the filters.</p>
         } @else {
-          <p>We haven’t found a fit in the calendars we check. More dates may open up later.</p>
+          @if (external()) {
+            <p>
+              We didn’t find listings for these dates. Check another calendar or try the next 30
+              days.
+            </p>
+          } @else {
+            <p>
+              We haven’t found a fit in the calendars we check. Try More calendars for events beyond
+              your schedule.
+            </p>
+          }
         }
       }
     } @else if (result.error()) {

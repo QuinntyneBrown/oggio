@@ -30,13 +30,15 @@ function indexEvent(event: SearchEvent, id: number) {
   const location = ' ' + fold([venue, event.provider].join(' ')) + ' ';
   // The API serializes with the event's own local offset. A traveller's device zone is irrelevant.
   const date = event.start.slice(0, 10);
+  const timed = event.start.length > 10;
   const hour = Number(event.start.slice(11, 13));
   const minute = hour * 60 + Number(event.start.slice(14, 16));
   const starts = Date.parse(event.start);
-  const leaveBy = starts - (event.minutes ?? 0) * 60000;
+  const leaveBy = !timed ? Infinity : starts - (event.minutes ?? 0) * 60000;
   return {
     id,
     event,
+    timed,
     title,
     words,
     location,
@@ -101,6 +103,13 @@ export class EventIndex {
       const { event, date, period, minute, kinds } = item;
       if (
         item.leaveBy < now ||
+        (!item.timed &&
+          (filters.period ||
+            plan?.period ||
+            intent.times.size ||
+            intent.skipTimes.size ||
+            intent.from ||
+            intent.until < 1440)) ||
         (filters.day && date !== filters.day) ||
         (plan?.date && date !== plan.date) ||
         (intent.dates.size && !intent.dates.has(date)) ||

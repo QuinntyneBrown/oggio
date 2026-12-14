@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  Injector,
   linkedSignal,
   resource,
   signal,
@@ -22,10 +23,12 @@ import { prioritize } from '../search/search-tools';
 import type { SearchRequest } from '../search/event-index';
 import { SearchEngine } from '../search/search-engine';
 import { topics } from '../search/topics';
+import { WebCalendars } from '../web-calendars/web-calendars';
+import type { PublicCollection } from '../web-calendars/calendar-client';
 import { SearchResults } from '../search-results/search-results';
 
 @Component({
-  imports: [Button, DecimalPipe, FormField, Icon, InlineMessage, SearchResults],
+  imports: [Button, DecimalPipe, FormField, Icon, InlineMessage, SearchResults, WebCalendars],
   selector: 'og-discover',
   styleUrl: './discover.scss',
   templateUrl: './discover.html',
@@ -41,10 +44,18 @@ export class Discover {
   protected readonly topics = topics;
   private readonly tick = signal(Date.now());
 
-  protected readonly window = computed(() => {
+  private readonly injector = inject(Injector);
+  protected readonly choosing = signal(false);
+  protected readonly external = signal<PublicCollection | undefined>(undefined);
+  private readonly scheduled = computed(() => {
     if (!this.listings.hasValue()) return;
     const data = this.listings.value();
     return { ...data, first: data.asOf.slice(0, 10), received: Date.now() };
+  });
+  protected readonly window = computed(() => this.external() ?? this.scheduled());
+  protected readonly currentTime = computed(() => {
+    const data = this.window();
+    return data ? Date.parse(data.asOf) + Math.max(0, this.tick() - data.received) : this.tick();
   });
   private readonly engine = computed(() => {
     const data = this.window();
@@ -63,7 +74,7 @@ export class Discover {
     if (!data) return;
     return {
       filters: this.filters(),
-      now: Date.parse(data.asOf) + Math.max(0, this.tick() - data.received),
+      now: this.currentTime(),
     };
   });
   protected readonly expanded = signal(
@@ -149,6 +160,10 @@ export class Discover {
       const today = ['year', 'month', 'day']
         .map((key) => parts.find((part) => part.type === key)?.value)
         .join('-');
+      if (this.external()) {
+        if (today !== data.first) this.switchCalendar();
+        return;
+      }
       if (now - data.received >= 15 * 60_000 || today !== data.first) this.listings.reload();
     };
     const timer = setInterval(refresh, 60_000);
@@ -161,6 +176,23 @@ export class Discover {
 
   ngOnInit() {
     this.filters.set(emptyFilters(this.initialDay()));
+  }
+
+  protected switchCalendar(next?: PublicCollection) {
+    this.choosing.set(false);
+    const previous = this.external();
+    this.external.set(next);
+    this.tick.set(Date.now());
+    const local = this.scheduled();
+    if (previous && !next && local && Date.now() - local.received >= 15 * 60_000)
+      this.listings.reload();
+    this.filters.update((filters) => ({
+      ...filters,
+      day: '',
+      near: false,
+      sort: filters.sort === 'near' ? 'variety' : filters.sort,
+    }));
+    afterNextRender(() => this.heading().nativeElement.focus(), { injector: this.injector });
   }
 
   protected askOrCancel() {

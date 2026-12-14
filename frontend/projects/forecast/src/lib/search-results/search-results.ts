@@ -45,7 +45,13 @@ export class SearchResults {
             clock(item.end) +
             (item.end.slice(0, 10) === item.start.slice(0, 10) ? '' : ' next day')
           : ' · end unlisted';
-        return { id, item, day, when: clock(item.start) + end, price };
+        return {
+          id,
+          item,
+          day,
+          when: item.start.length === 10 ? 'Date only · check start time' : clock(item.start) + end,
+          price,
+        };
       }),
   );
 

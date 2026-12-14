@@ -1,0 +1,107 @@
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
+import { Button, InlineMessage } from '@oggio/components';
+import { areas } from './areas';
+import { CalendarClient, type PublicCollection } from './calendar-client';
+import { readFile } from './import-calendar';
+import { domains } from './public-feeds';
+
+@Component({
+  imports: [Button, FormField, InlineMessage],
+  selector: 'og-web-calendars',
+  styleUrl: './web-calendars.scss',
+  templateUrl: './web-calendars.html',
+})
+export class WebCalendars {
+  readonly visible = input.required<boolean>();
+  readonly homeZone = input.required<string>();
+  readonly days = input.required<7 | 30>();
+  readonly currentTime = input.required<number>();
+  readonly opened = output<PublicCollection>();
+  readonly dismissed = output<void>();
+  private readonly client = new CalendarClient();
+  private controller?: AbortController;
+  private readonly choice = signal({ area: '', domain: 'music' });
+  protected readonly areas = areas;
+  protected readonly domains = domains;
+  protected readonly fields = form(this.choice);
+  protected readonly area = computed(() => areas.find((area) => area.name === this.choice().area));
+  protected readonly busy = signal(false);
+  protected readonly invalidFile = signal(false);
+  protected readonly fileZone = computed(() => this.area()?.zone ?? this.homeZone());
+  protected readonly failed = signal(false);
+
+  constructor() {
+    effect(() => {
+      if (!this.visible()) {
+        this.controller?.abort();
+        this.invalidFile.set(false);
+        this.failed.set(false);
+      }
+    });
+    inject(DestroyRef).onDestroy(() => this.controller?.abort());
+  }
+
+  protected cancel() {
+    this.controller?.abort();
+    this.dismissed.emit();
+  }
+
+  protected async import(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || this.busy()) return;
+    this.busy.set(true);
+    this.failed.set(false);
+    this.invalidFile.set(false);
+    this.controller = new AbortController();
+    try {
+      const result = await readFile(
+        file,
+        this.fileZone(),
+        this.days(),
+        this.currentTime(),
+        this.controller.signal,
+      );
+      if (this.controller.signal.aborted) return;
+      if (!result.events.length) this.invalidFile.set(true);
+      else this.opened.emit(result);
+    } catch {
+      if (!this.controller.signal.aborted) this.invalidFile.set(true);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async open() {
+    this.invalidFile.set(false);
+    if (this.busy() || !this.area()) return;
+    this.busy.set(true);
+    this.failed.set(false);
+    this.controller = new AbortController();
+    const { area, domain } = this.choice();
+    try {
+      const result = await this.client.load(
+        area,
+        domain,
+        this.days(),
+        this.currentTime(),
+        this.controller.signal,
+      );
+      if (!this.controller.signal.aborted) this.opened.emit(result);
+    } catch {
+      if (!this.controller.signal.aborted) this.failed.set(true);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}

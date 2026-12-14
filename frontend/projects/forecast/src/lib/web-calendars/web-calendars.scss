@@ -1,0 +1,86 @@
+:host {
+  display: block;
+}
+:host([hidden]) {
+  display: none;
+}
+details {
+  min-width: 0;
+  border-top: 1px solid var(--color-border-default);
+  padding-top: var(--space-2);
+}
+summary {
+  cursor: pointer;
+  font: var(--text-label);
+  padding-block: var(--space-3);
+}
+details a {
+  display: flex;
+  align-items: center;
+  color: var(--color-fg-link);
+  font: var(--text-body-sm);
+  min-height: 44px;
+}
+details label {
+  margin-top: var(--space-3);
+}
+input {
+  width: 100%;
+  min-width: 0;
+  font: var(--text-body-sm);
+}
+input::file-selector-button {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font: var(--text-label);
+  min-height: 44px;
+  background: var(--color-bg-canvas);
+  color: var(--color-fg-default);
+  padding-inline: var(--space-3);
+  cursor: pointer;
+}
+section {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+}
+h3 {
+  font: var(--text-h3);
+  margin: 0;
+}
+p {
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+  margin: 0;
+}
+.inputs {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+label {
+  display: grid;
+  gap: var(--space-1);
+  font: var(--text-label);
+  min-width: 0;
+}
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: var(--space-2);
+  color: var(--color-fg-default);
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font: var(--text-body);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
