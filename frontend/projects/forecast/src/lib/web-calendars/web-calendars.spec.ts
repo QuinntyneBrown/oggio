@@ -4,7 +4,9 @@ import { WebCalendars } from './web-calendars';
 afterEach(() => vi.unstubAllGlobals());
 
 it('keeps public calendar access optional, never sends typed input and leaves local file handling available', async () => {
-  const fetch = vi.fn().mockResolvedValue(Response.json({ results: { bindings: [] } }));
+  const fetch = vi.fn((url: string) =>
+    Promise.resolve(Response.json(url.includes('artsdata') ? { results: { bindings: [] } } : [])),
+  );
   vi.stubGlobal('fetch', fetch);
   const view = TestBed.createComponent(WebCalendars);
   const host: HTMLElement = view.nativeElement;
@@ -35,9 +37,9 @@ it('keeps public calendar access optional, never sends typed input and leaves lo
   expect(opened.mock.calls[0][0]).toMatchObject({
     area: 'Calgary',
     events: [],
-    sources: ['Artsdata'],
+    sources: expect.arrayContaining(['Artsdata', 'City of Calgary']),
   });
-  expect(fetch).toHaveBeenCalledOnce();
+  expect(fetch).toHaveBeenCalledTimes(2);
   buttons()[1].click();
   expect(dismissed).toHaveBeenCalledOnce();
   view.destroy();

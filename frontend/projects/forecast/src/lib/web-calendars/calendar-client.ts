@@ -1,5 +1,6 @@
 import type { SearchEvent } from '../search/event-index';
 import { areas } from './areas';
+import { calgaryCalendar, edmontonCalendar } from './city-calendars';
 import { calendarWindow, distinct, type CalendarPage, type CalendarWindow } from './calendar-facts';
 import {
   artsCalendar,
@@ -144,6 +145,8 @@ export class CalendarClient {
     };
     const jobs: Promise<unknown>[] = [read(artsCalendar(area))];
     if (area.extra === 'ottawa') jobs.push(read(ottawaCalendar));
+    if (area.extra === 'calgary') jobs.push(read(calgaryCalendar));
+    if (area.extra === 'edmonton') jobs.push(read(edmontonCalendar(range)));
     if (area.extra === 'toronto') {
       const queue: { topic: Domain; cursor?: string }[] = (domain ? [domain] : domains).map(
         (topic) => ({ topic }),

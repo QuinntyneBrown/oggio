@@ -47,7 +47,30 @@
     ></small
   >
 } @else if (item.provider === 'Artsdata') {
-  <small>Via <a href="https://www.artsdata.ca/" target="_blank" rel="noopener noreferrer">Artsdata</a></small>
+  <small
+    >Via
+    <a href="https://www.artsdata.ca/" target="_blank" rel="noopener noreferrer">Artsdata</a></small
+  >
+} @else if (item.provider === 'City of Calgary') {
+  <small
+    >Contains information licensed under the
+    <a
+      href="https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa/"
+      target="_blank"
+      rel="noopener noreferrer"
+      >Open Government Licence – City of Calgary</a
+    >.</small
+  >
+} @else if (item.provider === 'City of Edmonton') {
+  <small
+    >Contains information licensed under the
+    <a
+      href="https://data.edmonton.ca/stories/s/Open-Government-Licence-Edmonton/msh8-if28/"
+      target="_blank"
+      rel="noopener noreferrer"
+      >Open Government Licence – City of Edmonton</a
+    >.</small
+  >
 } @else if (listing()?.ottawa) {
   <small
     >Contains information licensed under the

@@ -3,7 +3,7 @@ export interface Area {
   cities: string[];
   calendars?: { label: string; url: string }[];
   zone: string;
-  extra?: 'ottawa' | 'toronto';
+  extra?: 'ottawa' | 'toronto' | 'edmonton' | 'calgary';
 }
 
 const eastern = 'America/Toronto';
@@ -95,12 +95,14 @@ export const areas: Area[] = [
   },
   {
     name: 'Calgary',
+    extra: 'calgary',
     cities: ['Calgary', 'Airdrie', 'Cochrane', 'Okotoks'],
     zone: 'America/Edmonton',
   },
   { name: 'Charlottetown', cities: ['Charlottetown', 'Summerside'], zone: 'America/Halifax' },
   {
     name: 'Edmonton',
+    extra: 'edmonton',
     cities: ['Edmonton', 'St. Albert', 'Sherwood Park'],
     zone: 'America/Edmonton',
   },

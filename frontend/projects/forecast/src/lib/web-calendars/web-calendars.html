@@ -42,6 +42,9 @@
       @if (place.extra === 'ottawa') {
         and 613cal
       }
+      @if (place.extra === 'calgary' || place.extra === 'edmonton') {
+        and the City of {{ place.name }}
+      }
       for this area. The sites see your IP address and the requested calendar. Your profile and
       search text stay private.
     </p>

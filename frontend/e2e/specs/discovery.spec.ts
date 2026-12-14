@@ -237,6 +237,22 @@ test('requires activation and sends only public region choices to calendar APIs'
 }) => {
   const outgoing: string[] = [];
   const requestLinks: (string | undefined)[] = [];
+  await page.route('https://data.calgary.ca/**', async (r) => {
+    const headers = await r.request().allHeaders();
+    outgoing.push(decodeURIComponent(r.request().url()));
+    requestLinks.push(headers['cookie'], headers['referer']);
+    return r.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: [
+        {
+          title: 'Learn to skate',
+          address: 'Central Square',
+          more_info_url: 'https://venue.example/learn',
+          all_dates: 'Jul 12 2026 6 - 8 p.m.',
+        },
+      ],
+    });
+  });
   await page.route('https://query.artsdata.ca/**', async (r) => {
     const headers = await r.request().allHeaders();
     outgoing.push(decodeURIComponent(r.request().url()));
@@ -273,13 +289,21 @@ test('requires activation and sends only public region choices to calendar APIs'
   ).toBeVisible();
   await page.getByRole('searchbox').fill('');
   await expect(ahead.heading('Live orchestra')).toBeVisible();
-  await expect(page.getByRole('article')).toContainText('7:15 pm');
-  await expect(page.getByRole('article')).not.toContainText(/min walk|Verified today/);
+  await expect(page.getByRole('article').filter({ hasText: 'Live orchestra' })).toContainText(
+    '7:15 pm',
+  );
+  const city = page.getByRole('article').filter({ hasText: 'Learn to skate' });
+  await expect(city).toContainText('6:00 pm – 8:00 pm');
+  await expect(
+    city.getByRole('link', { name: 'Open Government Licence – City of Calgary' }),
+  ).toBeVisible();
+  await expect(page.locator('og-search-results')).not.toContainText(/min walk|Verified today/);
   await expect(page.getByRole('link', { name: 'Artsdata', exact: true })).toBeVisible();
-  expect(outgoing).toHaveLength(1);
-  expect(outgoing[0]).toContain('Calgary');
-  expect(outgoing[0]).not.toMatch(/my very private request|Ada|43\.65|-79\.38|Toronto/);
-  expect(requestLinks).toEqual([undefined, undefined]);
+  expect(outgoing).toHaveLength(2);
+  expect(outgoing.join(' ')).toContain('Calgary');
+  expect(outgoing.join(' ')).toContain('data.calgary.ca/resource/n625-9k5x.json');
+  expect(outgoing.join(' ')).not.toMatch(/my very private request|Ada|43\.65|-79\.38|Toronto/);
+  expect(requestLinks).toEqual([undefined, undefined, undefined, undefined]);
   await ahead.button('My schedule').click();
   await expect(ahead.heading(session.title)).toBeVisible();
 });
