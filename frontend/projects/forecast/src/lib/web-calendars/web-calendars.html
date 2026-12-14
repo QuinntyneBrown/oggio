@@ -15,6 +15,7 @@
       <label
         >Togather category
         <select [formField]="fields.domain">
+          <option value="all">All categories</option>
           @for (domain of domains; track domain) {
             <option [value]="domain">{{ domain }}</option>
           }
@@ -44,6 +45,18 @@
       for this area. The sites see your IP address and the requested calendar. Your profile and
       search text stay private.
     </p>
+    @if (broad()) {
+      <p>
+        Checking seven categories usually takes 1–2 minutes. You can stop early and view the
+        listings found so far.
+      </p>
+    }
+  }
+  @if (progress(); as scan) {
+    <p role="status">
+      {{ scan.pages }} {{ scan.pages === 1 ? 'page' : 'pages' }} checked ·
+      {{ scan.result.events.length }} listings found
+    </p>
   }
   @if (failed()) {
     <og-inline-message tone="danger"
@@ -51,9 +64,13 @@
     >
   }
   <div class="actions">
-    <og-button size="sm" [disabled]="!area()" [loading]="busy()" (activated)="open()">
-      {{ busy() ? 'Checking calendars…' : 'Check calendars' }}
-    </og-button>
+    @if (progress()?.result?.events?.length) {
+      <og-button size="sm" (activated)="finish()">View results so far</og-button>
+    } @else {
+      <og-button size="sm" [disabled]="!area()" [loading]="busy()" (activated)="open()">
+        {{ busy() ? 'Checking calendars…' : 'Check calendars' }}
+      </og-button>
+    }
     <og-button size="sm" variant="link" (activated)="cancel()">Cancel</og-button>
   </div>
   <details>

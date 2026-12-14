@@ -11,7 +11,7 @@ import {
 import { form, FormField } from '@angular/forms/signals';
 import { Button, InlineMessage } from '@oggio/components';
 import { areas } from './areas';
-import { CalendarClient, type PublicCollection } from './calendar-client';
+import { CalendarClient, type Progress, type PublicCollection } from './calendar-client';
 import { readFile } from './import-calendar';
 import { domains } from './public-feeds';
 
@@ -36,6 +36,10 @@ export class WebCalendars {
   protected readonly fields = form(this.choice);
   protected readonly area = computed(() => areas.find((area) => area.name === this.choice().area));
   protected readonly busy = signal(false);
+  protected readonly broad = computed(
+    () => this.area()?.extra === 'toronto' && this.choice().domain === 'all',
+  );
+  protected readonly progress = signal<Progress | undefined>(undefined);
   protected readonly invalidFile = signal(false);
   protected readonly fileZone = computed(() => this.area()?.zone ?? this.homeZone());
   protected readonly failed = signal(false);
@@ -44,6 +48,7 @@ export class WebCalendars {
     effect(() => {
       if (!this.visible()) {
         this.controller?.abort();
+        this.progress.set(undefined);
         this.invalidFile.set(false);
         this.failed.set(false);
       }
@@ -54,6 +59,13 @@ export class WebCalendars {
   protected cancel() {
     this.controller?.abort();
     this.dismissed.emit();
+  }
+
+  protected finish() {
+    const progress = this.progress();
+    if (!progress) return;
+    this.controller?.abort();
+    this.opened.emit(progress.result);
   }
 
   protected async import(input: HTMLInputElement) {
@@ -86,6 +98,7 @@ export class WebCalendars {
     this.invalidFile.set(false);
     if (this.busy() || !this.area()) return;
     this.busy.set(true);
+    this.progress.set(undefined);
     this.failed.set(false);
     this.controller = new AbortController();
     const { area, domain } = this.choice();
@@ -96,12 +109,14 @@ export class WebCalendars {
         this.days(),
         this.currentTime(),
         this.controller.signal,
+        (value) => this.progress.set(value),
       );
       if (!this.controller.signal.aborted) this.opened.emit(result);
     } catch {
       if (!this.controller.signal.aborted) this.failed.set(true);
     } finally {
       this.busy.set(false);
+      this.progress.set(undefined);
     }
   }
 }

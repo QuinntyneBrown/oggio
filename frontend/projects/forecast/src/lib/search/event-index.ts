@@ -25,7 +25,14 @@ function indexEvent(event: SearchEvent, id: number) {
   const venue = fold(event.venue);
   const title = fold(event.title);
   const activity = fold([title, event.category, ...event.interests].join(' '));
-  const family = event.minAge !== undefined && event.minAge < 13;
+  // A public lead can describe a family event without an age range. A specific
+  // age search still requires explicit lower and upper bounds in the listing.
+  const family =
+    event.minAge !== undefined
+      ? event.minAge < 13
+      : event.minutes === null &&
+        !event.audience?.startsWith('Adults') &&
+        /\b(kids|children|family|families|preschool|tout petits|enfants|famille)\b/.test(title);
   const kinds = classify(activity).filter((kind) => kind !== 'Family' || family);
   if (family && !kinds.includes('Family')) kinds.push('Family');
   const words = ' ' + fold([activity, ...kinds].join(' ')) + ' ';

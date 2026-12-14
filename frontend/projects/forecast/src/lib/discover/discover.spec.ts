@@ -1,0 +1,94 @@
+// Traces to L2-040, L2-041 and L2-042.
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { type DiscoveryEvent, type DiscoveryWindow } from '@oggio/api';
+import { Discover } from './discover';
+
+const entry: DiscoveryEvent = {
+  title: 'School choir',
+  venue: 'Hall',
+  url: 'https://arts.example/choir',
+  start: '2026-12-24T18:30:00-05:00',
+  end: '2026-12-24T19:30:00-05:00',
+  minutes: 10,
+  price: 0,
+  category: 'Music',
+  interests: [],
+  audience: 'Ages 8–12',
+  minAge: 8,
+  maxAge: 12,
+  provider: 'Library',
+  verifiedToday: false,
+  confidence: 'Likely',
+};
+const calendar: DiscoveryWindow = {
+  asOf: '2026-12-23T18:30:00-05:00',
+  days: 7,
+  timeZone: 'America/Toronto',
+  travel: 'walk',
+  travelLimit: 15,
+  checkedCount: 12,
+  events: [
+    entry,
+    ...Array.from({ length: 9 }, (_, i) => ({
+      ...entry,
+      title: 'Workshop ' + i,
+      price: null,
+      end: null,
+    })),
+  ],
+};
+
+function start() {
+  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  const view = TestBed.createComponent(Discover);
+  view.componentRef.setInput('days', 7);
+  const host: HTMLElement = view.nativeElement;
+  const http = TestBed.inject(HttpTestingController);
+  const button = (label: string) =>
+    Array.from(host.querySelectorAll('button')).find((b) => b.textContent.includes(label))!;
+  TestBed.tick();
+  const request = () => http.expectOne('/api/discovery?days=7');
+  return { view, host, http, button, request };
+}
+
+it('renders a batch of publisher facts in local time, expands it, and reuses it for private searches', async () => {
+  const { view, host, http, button, request } = start();
+  request().flush(calendar);
+  await view.whenStable();
+  expect(host.querySelectorAll('article')).toHaveLength(8);
+  expect(host.querySelector('article')?.textContent).toContain('6:30 pm – 7:30 pm');
+  expect(host.querySelector('article')?.textContent).toContain('Free');
+  button('Show more').click();
+  await view.whenStable();
+  expect(host.querySelectorAll('article')).toHaveLength(10);
+  expect(host.querySelectorAll('article')[9].textContent).toContain('Check price');
+  const input = host.querySelector<HTMLInputElement>('input[type=search]')!;
+  input.value = 'tomorrow music for ages 6 and 8';
+  input.dispatchEvent(new Event('input'));
+  await view.whenStable();
+  expect(host.querySelectorAll('article')).toHaveLength(0);
+  expect(host.textContent).toContain('Nothing matches');
+  button('Clear filters').click();
+  await view.whenStable();
+  expect(host.querySelectorAll('article')).toHaveLength(8);
+  button('Free only').click();
+  await view.whenStable();
+  expect(host.querySelectorAll('article')).toHaveLength(1);
+  http.verify();
+  view.destroy();
+});
+
+it('does not display broken or mismatched responses and retries a clean calendar', async () => {
+  const { host, request, button, view } = start();
+  request().flush({ ...calendar, days: 30 });
+  await view.whenStable();
+  expect(host.textContent).toContain('couldn’t load');
+  button('Try again').click();
+  TestBed.tick();
+  request().flush({ ...calendar, events: [] });
+  await view.whenStable();
+  expect(host.textContent).toContain('More calendars');
+  expect(host.querySelectorAll('article')).toHaveLength(0);
+});

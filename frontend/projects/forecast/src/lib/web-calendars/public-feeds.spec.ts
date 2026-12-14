@@ -107,6 +107,20 @@ it('keeps one translation, suppresses cancellations and limits the source to the
   expect(() => source.parse({}, range)).toThrow();
 });
 
+it('can find family leads without turning an unknown age range into a numeric claim', () => {
+  const data = [
+    listing({ ...base, title: 'Family workshop' }, range)!,
+    listing({ ...base, title: 'Family stories for adults only' }, range)!,
+    listing({ ...base, title: 'All ages clay class' }, range)!,
+    listing({ ...base, title: 'Programme pour enfants' }, range)!,
+  ];
+  const index = new EventIndex(data, range.first);
+  const find = (query: string) => index.search({ filters: { ...emptyFilters(), query }, now }).ids;
+  expect(find('kids')).toEqual([0, 2, 3]);
+  expect(find('kids ages 4 and 8')).toEqual([2]);
+  expect(data[0].audience).toBe('Check age limits');
+});
+
 it('requires CC0 and keeps date-only listings separate from timed searches', () => {
   const source = torontoCalendar(toronto, 'music', range);
   const response = source.parse(
@@ -234,4 +248,107 @@ it('rejects oversized declarations and streamed responses, unusable media and no
     new CalendarClient().load(other.name, 'music', 7, now, controller.signal),
   ).rejects.toThrow();
   expect(fetch).toHaveBeenCalledTimes(10);
+});
+
+it('checks every requested discipline before following cursors on the same host and detects cycles', async () => {
+  vi.useFakeTimers();
+  try {
+    const calls: { domain: string; date: number; after: string | null }[] = [];
+    const cursor = 'https://bad.example/other?state=draft&extra=true';
+    const progress: number[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (value: string) => {
+        const url = new URL(value);
+        if (url.hostname === 'query.artsdata.ca')
+          return Response.json({ results: { bindings: [arts] } });
+        expect(url.origin + url.pathname).toBe(
+          'https://staging.toronto.togather.foundation/api/v1/events',
+        );
+        const domain = url.searchParams.get('domain') ?? '';
+        const after = url.searchParams.get('after');
+        calls.push({ domain, date: Date.now(), after });
+        return Response.json({
+          items: [{ ...item, name: domain + (after ? ' late' : '') }],
+          next_cursor: domain === 'music' ? cursor : null,
+        });
+      }),
+    );
+    const pending = new CalendarClient().load(
+      toronto.name,
+      'all',
+      7,
+      now,
+      new AbortController().signal,
+      (scan) => {
+        expect(scan.result.limited).toContain('Calendar search');
+        progress.push(scan.result.events.length);
+      },
+    );
+    await vi.advanceTimersByTimeAsync(90000);
+    const result = await pending;
+    expect(calls.map((c) => c.domain)).toEqual([
+      'music',
+      'arts',
+      'community',
+      'culture',
+      'education',
+      'sports',
+      'general',
+      'music',
+    ]);
+    for (let i = 1; i < calls.length; i++)
+      expect(calls[i].date - calls[i - 1].date).toBeGreaterThanOrEqual(10_000);
+    expect(calls.at(-1)?.after).toBe(cursor);
+    expect(result.limited).toEqual(['Togather']);
+    expect(result.events).toHaveLength(9);
+    expect(progress.at(-1)).toBe(9);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('cancels the remaining categories as soon as a user opens early results', async () => {
+  const controller = new AbortController();
+  const request = vi.fn(async (url: string) =>
+    Response.json(
+      url.includes('artsdata.ca') ? { results: { bindings: [arts] } } : { items: [item] },
+    ),
+  );
+  vi.stubGlobal('fetch', request);
+  const pending = new CalendarClient().load(toronto.name, 'all', 7, now, controller.signal, () =>
+    controller.abort(),
+  );
+  await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
+it('honours a publisher backoff and keeps the other healthy calendar available', async () => {
+  const request = vi.fn(async (url: string) =>
+    url.includes('artsdata.ca')
+      ? Response.json({ results: { bindings: [arts] } })
+      : new Response(null, { status: 429, headers: { 'Retry-After': '600' } }),
+  );
+  vi.stubGlobal('fetch', request);
+  const client = new CalendarClient();
+  for (const query of ['all', 'arts']) {
+    const result = await client.load(toronto.name, query, 7, now, new AbortController().signal);
+    expect(result.failed).toEqual(['Togather']);
+    expect(result.events).toHaveLength(1);
+  }
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
+it('retains venues in range with coordinates but no city and rejects contradictory addresses', () => {
+  const read = (geo: unknown, city?: string) =>
+    torontoCalendar(toronto, 'arts', range).parse(
+      {
+        items: [{ ...item, location: { name: 'Stage', geo, address: { addressLocality: city } } }],
+      },
+      range,
+    ).events;
+  const location = { latitude: 43.55, longitude: -79.58 };
+  expect(read(location)[0].venue).toBe('Stage · Greater Toronto');
+  expect(read(location, 'Another City')).toHaveLength(0);
+  expect(read({ latitude: 45.4, longitude: -75.7 })).toHaveLength(0);
 });

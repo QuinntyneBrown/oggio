@@ -9,13 +9,14 @@ import {
   publicLink,
   unavailable,
   type CalendarWindow,
+  type CalendarPage,
 } from './calendar-facts';
 
 export interface Provider {
   name: string;
   url: string;
   accept: string;
-  parse: (data: unknown, window: CalendarWindow) => { events: SearchEvent[]; truncated: boolean };
+  parse: (data: unknown, window: CalendarWindow) => Omit<CalendarPage, 'provider'>;
 }
 
 function entries(value: unknown): unknown[] {
@@ -164,7 +165,25 @@ export const domains = [
   'general',
 ] as const;
 export type Domain = (typeof domains)[number];
-export function torontoCalendar(area: Area, domain: Domain, window: CalendarWindow): Provider {
+// Some venues have only public event coordinates. Check these against the Toronto
+// region on the device, without ever using or transmitting a household location.
+function locality(place: Record<string, unknown>, area: Area) {
+  const address = object(place['address']);
+  const city = label(address['addressLocality'], 65);
+  if (city) return area.cities.includes(city) ? city : null;
+  const geo = object(place['geo']);
+  const lat = geo['latitude'],
+    lon = geo['longitude'];
+  if (typeof lat !== 'number' || typeof lon !== 'number') return null;
+  return Math.hypot((lat - 43.65) * 111, (lon + 79.38) * 80.4) <= 60 ? area.name : null;
+}
+
+export function torontoCalendar(
+  area: Area,
+  domain: Domain,
+  window: CalendarWindow,
+  cursor?: string,
+): Provider {
   const host = 'https://staging.toronto.togather.foundation';
   const params = new URLSearchParams({
     domain,
@@ -174,6 +193,7 @@ export function torontoCalendar(area: Area, domain: Domain, window: CalendarWind
     context: 'document',
     limit: '200',
   });
+  if (cursor) params.set('after', cursor);
   return {
     name: 'Togather',
     url: host + '/api/v1/events?' + params,
@@ -198,9 +218,9 @@ export function torontoCalendar(area: Area, domain: Domain, window: CalendarWind
         )
           continue;
         const place = object(row['location']);
-        const city = label(object(place['address'])['addressLocality'], 65);
+        const city = locality(place, area);
         const name = label(place['name'], 150);
-        if (!name || !city || !area.cities.includes(city)) continue;
+        if (!name || !city) continue;
         const id = publicLink(row['@id']);
         const url = publicLink(row['url']) ?? (id?.startsWith(host + '/events/') ? id : null);
         // The library publishes current capacity and age bands only in its direct data.
@@ -221,7 +241,12 @@ export function torontoCalendar(area: Area, domain: Domain, window: CalendarWind
         );
         if (event) events.push(event);
       }
-      return { events, truncated: !!object(data)['next_cursor'] };
+      const next = object(data)['next_cursor'];
+      return {
+        events,
+        truncated: !!next,
+        next: typeof next === 'string' && next.length <= 512 && next.length > 0 ? next : undefined,
+      };
     },
   };
 }

@@ -13,6 +13,7 @@ export interface CalendarPage {
   provider: string;
   events: SearchEvent[];
   truncated?: boolean;
+  next?: string;
 }
 
 export function object(value: unknown): Record<string, unknown> {

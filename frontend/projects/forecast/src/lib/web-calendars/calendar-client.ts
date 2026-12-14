@@ -6,6 +6,7 @@ import {
   domains,
   ottawaCalendar,
   torontoCalendar,
+  type Domain,
   type Provider,
 } from './public-feeds';
 
@@ -25,12 +26,13 @@ export interface PublicCollection {
 }
 
 const sizeLimit = 4 * 1024 * 1024;
-async function json(response: Response) {
+type Budget = { remaining: number };
+async function json(response: Response, budget: Budget) {
   if (
-    !response.ok ||
+    response.status !== 200 ||
     response.redirected ||
     !response.body ||
-    Number(response.headers.get('content-length')) > sizeLimit ||
+    Number(response.headers.get('content-length')) > Math.min(sizeLimit, budget.remaining) ||
     /noindex/i.test(response.headers.get('x-robots-tag') ?? '') ||
     !/^application\/(?:sparql-results\+)?json(?:;|$)/i.test(
       response.headers.get('content-type') ?? '',
@@ -48,7 +50,8 @@ async function json(response: Response) {
       const part = await reader.read();
       if (part.done) break;
       bytes += part.value.byteLength;
-      if (bytes > sizeLimit) throw new Error('Calendar too large');
+      budget.remaining -= part.value.byteLength;
+      if (bytes > sizeLimit || budget.remaining < 0) throw new Error('Calendar too large');
       text += decoder.decode(part.value, { stream: true });
     }
     return JSON.parse(text + decoder.decode()) as unknown;
@@ -73,10 +76,16 @@ function waitFor(ms: number, signal: AbortSignal) {
   });
 }
 
-// One user-initiated read per selected API. No arbitrary URLs, following of links,
+export interface Progress {
+  pages: number;
+  result: PublicCollection;
+}
+
+// User-initiated public API reads. No arbitrary URLs, following of links,
 // background polling, model-triggered requests, cookies, or search terms.
 export class CalendarClient {
   private readonly available = new Map<string, number>();
+  private readonly blocked = new Map<string, number>();
   private readonly cache = new Map<string, { until: number; page: CalendarPage }>();
 
   async load(
@@ -85,56 +94,112 @@ export class CalendarClient {
     days: 7 | 30,
     now: number,
     signal: AbortSignal,
+    progress?: (value: Progress) => void,
   ): Promise<PublicCollection> {
     const area = areas.find((candidate) => candidate.name === name);
     const domain = domains.find((candidate) => candidate === domainName);
-    if (!area || !domain) throw new Error('Choose an area');
+    if (!area || (domainName !== 'all' && !domain)) throw new Error('Choose an area');
+    const all = domainName === 'all' && area.extra === 'toronto';
+    signal.throwIfAborted();
     const received = Date.now();
     const range = calendarWindow(now, days, area.zone);
-    const providers = [artsCalendar(area)];
-    if (area.extra === 'ottawa') providers.push(ottawaCalendar);
-    if (area.extra === 'toronto') providers.push(torontoCalendar(area, domain, range));
-    const responses = await Promise.allSettled(
-      providers.map((provider) => this.read(provider, range, signal)),
-    );
-    signal.throwIfAborted();
     const pages: CalendarPage[] = [];
-    const failed: string[] = [];
-    responses.forEach((response, index) => {
-      if (response.status === 'fulfilled') pages.push(response.value);
-      else failed.push(providers[index].name);
-    });
-    if (!pages.length) throw new Error('Could not load public calendars');
-    return {
-      area: area.name,
-      sources: pages.map((p) => p.provider),
-      failed,
-      limited: pages.filter((p) => p.truncated).map((p) => p.provider),
-      events: distinct(pages.flatMap((page) => page.events)),
-      days,
-      first: range.first,
-      timeZone: area.zone,
-      asOf: new Date(now).toISOString(),
-      received,
-      travel: '',
-      travelLimit: 0,
+    const failed = new Set<string>();
+    const limited = new Set<string>();
+    const budget = { remaining: 12 * 1024 * 1024 };
+    const timeout = AbortSignal.any([signal, AbortSignal.timeout(all ? 180_000 : 45_000)]);
+    const collection = (inProgress = false): PublicCollection => {
+      const sources = [...new Set(pages.map((p) => p.provider))];
+      const incomplete = new Set(limited);
+      if (inProgress) incomplete.add('Calendar search');
+      for (const provider of failed) if (sources.includes(provider)) incomplete.add(provider);
+      return {
+        area: area.name,
+        sources,
+        failed: [...failed].filter((name) => !sources.includes(name)),
+        limited: [...incomplete],
+        events: distinct(pages.flatMap((p) => p.events)),
+        days,
+        first: range.first,
+        timeZone: area.zone,
+        asOf: new Date(now).toISOString(),
+        received,
+        travel: '',
+        travelLimit: 0,
+      };
     };
+    const read = async (provider: Provider) => {
+      try {
+        const page = await this.read(provider, range, timeout, budget);
+        timeout.throwIfAborted();
+        pages.push(page);
+        if (page.truncated && (!all || !page.next)) limited.add(page.provider);
+        if (all && progress) progress({ pages: pages.length, result: collection(true) });
+        return page;
+      } catch {
+        signal.throwIfAborted();
+        failed.add(provider.name);
+        return undefined;
+      }
+    };
+    const jobs: Promise<unknown>[] = [read(artsCalendar(area))];
+    if (area.extra === 'ottawa') jobs.push(read(ottawaCalendar));
+    if (area.extra === 'toronto') {
+      const queue: { topic: Domain; cursor?: string }[] = (domain ? [domain] : domains).map(
+        (topic) => ({ topic }),
+      );
+      // Try every category before spending any remaining requests on continuation pages.
+      // Opaque cursors are encoded into the same approved path. Never follow a publisher URL.
+      const visited = new Set<string>();
+      const scan = async () => {
+        while (queue.length && visited.size < 10 && !timeout.aborted && budget.remaining > 0) {
+          const { topic, cursor } = queue.shift()!;
+          const provider = torontoCalendar(area, topic, range, cursor);
+          if (visited.has(provider.url)) {
+            limited.add(provider.name);
+            continue;
+          }
+          visited.add(provider.url);
+          const page = await read(provider);
+          if (!page) {
+            if (
+              (this.blocked.get(new URL(provider.url).host) ?? 0) > Date.now() ||
+              !navigator.onLine
+            )
+              break;
+            continue;
+          }
+          if (all && page.next) queue.push({ topic, cursor: page.next });
+        }
+        if (queue.length && pages.some((p) => p.provider === 'Togather')) limited.add('Togather');
+      };
+      jobs.push(scan());
+    }
+    await Promise.all(jobs);
+    signal.throwIfAborted();
+    if (!pages.length) throw new Error('Could not load public calendars');
+    return collection();
   }
 
   private async read(
     provider: Provider,
     range: CalendarWindow,
     parent: AbortSignal,
+    budget: Budget,
   ): Promise<CalendarPage> {
     parent.throwIfAborted();
     const key = provider.url + '|' + range.first + '|' + range.days;
     const saved = this.cache.get(key);
     if (saved && saved.until > Date.now()) return saved.page;
-    const signal = AbortSignal.any([parent, AbortSignal.timeout(25_000)]);
     const host = new URL(provider.url).host;
-    await waitFor((this.available.get(host) ?? 0) - Date.now(), signal);
-    signal.throwIfAborted();
+    if ((this.blocked.get(host) ?? 0) > Date.now()) throw new Error('Publisher busy');
+    while ((this.available.get(host) ?? 0) > Date.now()) {
+      await waitFor(this.available.get(host)! - Date.now(), parent);
+    }
+    parent.throwIfAborted();
+    if ((this.blocked.get(host) ?? 0) > Date.now()) throw new Error('Publisher busy');
     this.available.set(host, Date.now() + 10_000);
+    const signal = AbortSignal.any([parent, AbortSignal.timeout(25_000)]);
     const response = await fetch(provider.url, {
       signal,
       credentials: 'omit',
@@ -144,10 +209,16 @@ export class CalendarClient {
       cache: 'no-store',
       headers: { Accept: provider.accept },
     });
-    const content = await json(response);
+    if (response.status === 429 || response.status === 503) {
+      const retry = response.headers.get('retry-after');
+      const after =
+        retry && /^\d+$/.test(retry) ? Date.now() + Number(retry) * 1000 : Date.parse(retry ?? '');
+      this.blocked.set(host, Math.max(Date.now() + 300_000, after || 0));
+    }
+    const content = await json(response, budget);
     signal.throwIfAborted();
     const page = { provider: provider.name, ...provider.parse(content, range) };
-    if (this.cache.size >= 5) this.cache.delete(this.cache.keys().next().value ?? '');
+    if (this.cache.size >= 12) this.cache.delete(this.cache.keys().next().value ?? '');
     this.cache.set(key, { until: Date.now() + 5 * 60_000, page });
     return page;
   }
