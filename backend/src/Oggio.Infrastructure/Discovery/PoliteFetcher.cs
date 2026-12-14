@@ -29,7 +29,14 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
         Interlocked.Increment(ref responses);
         if (response.StatusCode == HttpStatusCode.NotModified) Interlocked.Increment(ref notModified);
         else if (response.Content.Headers.ContentLength is { } length) Interlocked.Add(ref bodyBytes, length);
-        else Interlocked.Increment(ref unknownSize);
+        else
+        {
+            // Default completion has already buffered the decoded body under
+            // the client's size limit. Inspect it without consuming or copying it.
+            var buffered = await response.Content.ReadAsStreamAsync(token);
+            if (buffered.CanSeek) Interlocked.Add(ref bodyBytes, buffered.Length);
+            else Interlocked.Increment(ref unknownSize);
+        }
         return response;
     }
 

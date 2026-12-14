@@ -60,10 +60,10 @@ public class FetchingTests
                 response.Content.Headers.ContentLength = 500;
                 return Task.FromResult(response);
             }
-            return Task.FromResult(new HttpResponseMessage
-            {
-                Content = new StringContent(request.RequestUri!.AbsolutePath == "/robots.txt" ? "" : "café")
-            });
+            var content = new StringContent(request.RequestUri!.AbsolutePath == "/robots.txt" ? "" : "café");
+            // Decoding and chunked transfers can remove the length header.
+            if (request.RequestUri.Host == "example.org") content.Headers.ContentLength = null;
+            return Task.FromResult(new HttpResponseMessage { Content = content });
         }
     }
 }
