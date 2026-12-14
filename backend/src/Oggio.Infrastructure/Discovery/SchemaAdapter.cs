@@ -28,7 +28,7 @@ public class SchemaAdapter : IEventAdapter
 
     // The same availability and location checks apply to a single event,
     // a complete listing on an index and a run with individual dates.
-    internal static IEnumerable<ScheduledEvent> Scheduled(IDocument html)
+    internal static IEnumerable<ScheduledEvent> Scheduled(IDocument html, bool allowCapitalLocation = false)
     {
         foreach (var script in html.QuerySelectorAll("script[type='application/ld+json']"))
         {
@@ -41,7 +41,8 @@ public class SchemaAdapter : IEventAdapter
                     item["eventStatus"] != null && Term(item["eventStatus"]) != "EventScheduled" ||
                     item["eventAttendanceMode"] != null && Term(item["eventAttendanceMode"]) != "OfflineEventAttendanceMode")
                     continue;
-                var places = Many(item["location"]);
+                if (allowCapitalLocation && item.ContainsKey("Location") && item.ContainsKey("location")) continue;
+                var places = Many(item["location"] ?? (allowCapitalLocation ? item["Location"] : null));
                 if (places is not [JsonObject location] || Many(location["@type"]).Any(t => Term(t) == "VirtualLocation"))
                     continue;
                 var offers = Many(item["offers"]);

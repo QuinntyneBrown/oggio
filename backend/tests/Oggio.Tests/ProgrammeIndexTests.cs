@@ -26,6 +26,107 @@ public class ProgrammeIndexTests
         </div>
         """;
 
+    private static string Session(string slug, string title, string description, string fee = "Free")
+    {
+        var data = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object>
+        {
+            ["@type"] = "Event", ["name"] = title, ["description"] = description,
+            ["startDate"] = "2035-02-03 13:00:00", ["endDate"] = "2035-02-03 14:00:00",
+            ["eventStatus"] = "EventScheduled", ["eventAttendanceMode"] = "OfflineEventAttendanceMode",
+            ["Location"] = new Dictionary<string, string>
+            {
+                ["@type"] = "Place", ["name"] = "10 Trail Road", ["address"] = "10 Trail Road"
+            }
+        });
+        return $"""
+            <link rel=canonical href="https://calendar.example/events/{slug}/">
+            <script type="application/ld+json">{data}</script>
+            <div class="wpem-event-title"><h3>{title}</h3></div>
+            <div class="wpem-single-event-body-content">{description}</div>
+            <div class="wpem-single-event-sidebar-info">
+              <span class="wpem-event-date-time-text">2035-02-03 @ 1:00 PM</span>
+              <span class="wpem-event-date-time-text">2035-02-03 @ 2:00 PM</span>
+              <h3>Location</h3><div>10 Trail Road</div>
+              <h3>Entry Fee</h3><div>Ticket Price: {fee}</div>
+            </div><div class="wpem-venue-name">Hall</div></html>
+            """;
+    }
+
+    [Fact]
+    public void RequiresTheVisibleAndMachineReadableFactsToAgree()
+    {
+        const string body = "Ages 7+ with activities for all ages. Cost $20.00 + HST. Will be cancelled if it rains.";
+        var source = Calendar with { Url = new("https://calendar.example/events/ice/") };
+        var reader = new LocalSchemaAdapter();
+        var html = Session("ice", "Snowshoeing", body, "$20 + HST");
+        var item = Assert.Single(reader.Parse(source, html));
+        Assert.False(item.FitsAges([6, 15]));
+        Assert.True(item.FitsAges([7, 15]));
+        Assert.Null(item.Price);
+        foreach (var (from, to) in new[] { ("EventScheduled", "EventCancelled"), ("OfflineEvent", "OnlineEvent"),
+            ("13:00:00", "12:30:00"), ("@ 2:00 PM", "@ 2:05 PM"), ("Hall", "Other"),
+            (">Snowshoeing", ">Snow"), (">Ages 7", ">Ages 8"), ("/ice/", "/snow/"), ("$20 + HST", "Free") })
+            Assert.Empty(reader.Parse(source, html.Replace(from, to)));
+        foreach (var condition in new[] { "All ages. Adults only.", "Family friendly. Sold out.", "All ages. Cancelled.",
+            "Not for children. All ages.", "Ages 6+ and ages 12–15.", "Fees $6 + tax.", "Zoom meeting for all ages." })
+            Assert.Empty(reader.Parse(source, Session("ice", "Snowshoeing", condition)));
+    }
+
+    [Fact]
+    public void DistinguishesSuggestedAgesFromPriceBandsAndOtherEvents()
+    {
+        const string content = """
+            <p>For families with children ages 5 to 9. Want a workshop for ages 13+? Try
+              <a href="/events/studio/">the studio</a>.</p>
+            <table><tr><th>Age</th><th>Fee</th></tr>
+              <tr><td>Adults (ages 18–64)</td><td>$12</td></tr>
+              <tr><td>Children (ages 4 to 15)</td><td>$7</td></tr>
+              <tr><td>Members</td><td>Free (included)</td></tr>
+            </table>
+            """;
+        var source = Calendar with { Url = new("https://calendar.example/events/craft/") };
+        var reader = new LocalSchemaAdapter();
+        var item = Assert.Single(reader.Parse(source, Session("craft", "Crafts", content, "$7 to $12")));
+        Assert.True(item.FitsAges([5, 9]));
+        Assert.False(item.FitsAges([4]));
+        Assert.False(item.FitsAges([10]));
+        Assert.True(item.ChildRequired);
+        Assert.Empty(reader.Parse(source, Session("craft", "Crafts", content.Replace("studio/", "craft/"), "$7 to $12")));
+        Assert.Empty(reader.Parse(source, Session("craft", "Crafts", content.Replace("Members", "Adults only"), "$7 to $12")));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ChecksOneRelatedCalendarWhileKeepingThePrimaryIfItFails(bool available)
+    {
+        var pages = new CalendarIndexTests.Pages();
+        var store = new FakeFeed();
+        var clock = new Clock(new DateTimeOffset(2035, 2, 1, 12, 0, 0, TimeSpan.Zero));
+        var catalog = Infrastructure.LocalData.Load();
+        var handler = new RefreshHandler(store, pages, [new LocalSchemaAdapter(catalog)],
+            catalog, clock, new CalendarIndex());
+        const string path = "/event_category/nature-club/";
+        pages.Bodies["/whats-on/"] = Page("/whats-on/",
+            Row("one", "Nature Club Snow") + Row("two", "Nature Club Trails", "Paid"));
+        pages.Bodies["/events/one/"] = Session("one", "Nature Club Snow", "All ages.");
+        pages.Bodies["/events/two/"] = Session("two", "Nature Club Trails", "For the whole family. A light display.", "$2");
+        if (available)
+        {
+            pages.Bodies[path] = Page(path, Row("three", "Nature Club Plants") +
+                Row("past", "Nature Club Acorns").Replace("2035", "2034"));
+            pages.Bodies["/events/three/"] = Session("three", "Nature Club Plants", "Ages 9+. Guided nature hike.");
+        }
+        await handler.Handle(new(Calendar), default);
+        var feed = store.Latest!;
+        Assert.Equal(available ? 3 : 2, feed.Listings.Length);
+        Assert.Equal(available ? 0 : 1, feed.Details!.Failed);
+        Assert.Equal(available ? 5 : 4, pages.Visits.Count);
+        Assert.Single(pages.Visits, url => url.AbsolutePath == path);
+        Assert.Contains(feed.Listings, x => x.Category == "Lights");
+        if (available) Assert.Contains(feed.Listings, x => x.MinAge == 9 && x.Price == 0);
+    }
+
     [Fact]
     public void RequiresARepeatedCategoryOnDifferentUpcomingTitlesAndFullConfirmation()
     {

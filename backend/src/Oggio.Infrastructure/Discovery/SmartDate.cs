@@ -85,10 +85,11 @@ public sealed partial class LocalProgramAdapter
         if (Facts.Make(detail, title, venue, null, start, end, price: free ? 0m : null) is not { } item) return [];
         var audience = AccompaniedByAdult().IsMatch(evidence)
             ? "All ages · adult supervision required for children" : "All ages";
+        var topics = activities?.InFields([title, Attendance.WordsIn(description)]) ?? [];
         return [item with
         {
             Audience = audience + " · check registration", Provider = detail.Url.IdnHost,
-            Tags = activities?.InFields([title, Attendance.WordsIn(description)]) ?? []
+            Category = topics.Length == 0 ? null : string.Join(", ", topics)
         }];
     }
 }

@@ -30,7 +30,8 @@
     "Museums": ["exhibition", "exhibitions", "museum tour", "gallery tour", "heritage tour"],
     "Science": ["community science", "citizen science", "science experiment", "science workshop", "STEM activities", "STEAM activities", "STEM challenges", "STEAM challenges", "hands-on STEM", "hands-on STEAM", "coding and robotics"],
     "Animals": ["wildlife watching", "bird count", "birdwatching", "bird watching"],
-    "Nature walks": ["guided walk", "nature hike", "nature walk", "guided hike", "birding walk"]
+    "Nature walks": ["guided walk", "nature hike", "nature walk", "guided hike", "birding", "guided nature hike"],
+    "Lights": ["lantern walk", "light installation", "light show", "illuminations", "filled with lights", "light display", "light displays", "festival of lights"]
   },
   "SearchKeywords": {
     "Cooking": ["cookie decorating", "cake decorating", "make pasta", "bread making", "pizza making", "cooking class"],
