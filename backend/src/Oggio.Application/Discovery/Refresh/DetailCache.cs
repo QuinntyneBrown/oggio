@@ -14,6 +14,29 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
     private static string Identity(CalendarLink link) => Convert.ToHexString(SHA256.HashData(
         JsonSerializer.SerializeToUtf8Bytes(new { link.Url.AbsoluteUri, Card = link.Evidence() })));
 
+    // A long index can start with the same sold-out or unrelated programmes
+    // every day. Give those cards a turn in the rotation without spending
+    // the priority slots on them again at each two-hour refresh.
+    public CalendarLink[] Select(CalendarLink[] links, DateTimeOffset now)
+    {
+        if (links.Length <= 8 || prior?.Details is not { } details || prior.CheckedAt > now)
+            return [.. links.Take(8)];
+        var current = prior.Listings.Where(item => item.End > now)
+            .Select(item => checks.Key(new Uri(item.Url))).ToHashSet();
+        string Key(CalendarLink link) => checks.Key(link.Url);
+        bool RecentMiss(CalendarLink link)
+        {
+            var key = Key(link);
+            return !current.Contains(key) && details.Attempts.TryGetValue(key, out var at) && at <= now &&
+                now - at < TimeSpan.FromHours(12) &&
+                details.Validators?.GetValueOrDefault(key)?.Identity == Identity(link);
+        }
+        var priority = links.Where(link => !RecentMiss(link)).Take(4).ToArray();
+        var rotate = links.ExceptBy(priority.Select(Key), Key)
+            .OrderBy(link => details.Attempts.GetValueOrDefault(Key(link)));
+        return [.. priority, .. rotate.Take(8 - priority.Length)];
+    }
+
     public void Record(CalendarLink link, string? tag, DateTimeOffset? modified)
     {
         Next[checks.Key(link.Url)] = new(Identity(link), tag, modified);

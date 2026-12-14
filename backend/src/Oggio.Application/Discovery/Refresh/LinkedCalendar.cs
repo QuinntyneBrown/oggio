@@ -5,8 +5,8 @@ namespace Oggio.Application.Discovery;
 
 internal static class LinkedCalendar
 {
-    // Keep a publisher inside its share of the pass. Always recheck the first
-    // few events. Other slots go to unseen details, then the oldest attempts.
+    // Keep a publisher inside its share of the pass. Recheck priority
+    // events and rotate through unseen details, then the oldest attempts.
     public static async Task<FeedSnapshot> Read(Source source, IEventAdapter parser, IFetcher fetch,
         ICalendarIndex index, string html, FeedSnapshot? previous, Catalog catalog, TimeProvider clock,
         bool due, string mapping, CancellationToken token)
@@ -111,8 +111,6 @@ internal static class LinkedCalendar
             throw new InvalidDataException("No approved event links found.");
         var seen = previous?.Mapping == mapping && previous.Details?.IncludeQuery == checks.IncludeQuery
             ? previous.Details.Attempts : null;
-        var selected = links.Take(4).Concat(links.Skip(4)
-            .OrderBy(link => seen?.GetValueOrDefault(checks.Key(link.Url)) ?? DateTimeOffset.MinValue).Take(4));
         var attempts = checks.Attempts;
         var results = new List<Listing>();
         var unchanged = new List<Listing>();
@@ -134,12 +132,15 @@ internal static class LinkedCalendar
                 throw new InvalidDataException("Missing admission information.");
             return policies[url] = policy;
         }
-        foreach (var link in selected)
+        foreach (var link in cache.Select(links, clock.GetUtcNow()))
         {
             token.ThrowIfCancellationRequested();
             var url = link.Url;
             var detail = source with { Url = url };
             attempts[checks.Key(url)] = clock.GetUtcNow();
+            // Keep only the digest and time of an unsuccessful attempt.
+            // Never revalidate an empty or failed page with HTTP headers.
+            cache.Record(link, null, null);
             try
             {
                 // An admission decision depending on a second page cannot be

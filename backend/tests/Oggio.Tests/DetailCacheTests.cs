@@ -18,6 +18,9 @@ public class DetailCacheTests
         public string? Tag = "\"edition\"";
         public DateTimeOffset? Modified = Now.AddDays(-1);
         public bool Unavailable;
+        public readonly List<Uri> Visits = [];
+        public readonly HashSet<Uri> NoMatches = [];
+        public readonly HashSet<Uri> Failures = [];
         public readonly List<FeedSnapshot?> Previous = [];
         public int Parses;
 
@@ -32,13 +35,15 @@ public class DetailCacheTests
                 return Task.FromResult<Download?>(new("Index", "\"root\""));
             }
             Previous.Add(previous);
-            return Task.FromResult<Download?>(Unavailable ? null :
+            Visits.Add(source.Url);
+            return Task.FromResult<Download?>(Unavailable || Failures.Contains(source.Url) ? null :
                 previous == null ? new("Detail", Tag, Modified) : new(null));
         }
 
         public IEnumerable<Listing> Parse(Source source, string content)
         {
             Parses++;
+            if (NoMatches.Contains(source.Url)) return [];
             return [new("Session " + source.Url.Segments[^1], Start, Start.AddHours(1), "Hall",
                 43.6, -79.6, source.Url.AbsoluteUri, null, 0, 120, [], null) { Tags = ["Science"] }];
         }
@@ -125,6 +130,70 @@ public class DetailCacheTests
         Assert.Equal(2, pages.Parses);
         Assert.All(pages.Previous, Assert.Null);
         if (change == "policy") Assert.Null(Assert.Single(store.Latest!.Listings).VerifiedAt);
+    }
+
+    [Fact]
+    public async Task EmptyOrFailedProgrammesDoNotStrandNewOnesOrGainValidators()
+    {
+        var links = pages.Links = Enumerable.Range(0, 21).Select(n =>
+            new Card(new(Board.Url, $"/events/id-{n}"), "First edition")).ToArray();
+        pages.Failures.Add(links[0].Page);
+        pages.NoMatches.UnionWith(links.Skip(1).Take(19).Select(x => x.Page));
+        await Run();
+        Assert.Equal(1, store.Latest!.Details!.Failed);
+        Assert.Empty(store.Latest.Listings);
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        Assert.Equal(links.Take(16).Select(l => l.Page), pages.Visits);
+        Assert.Equal(16, store.Latest!.Details!.Attempts.Count);
+        Assert.All(store.Latest.Details.Validators!.Values, page =>
+        {
+            Assert.Null(page.Tag);
+            Assert.Null(page.Modified);
+        });
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        Assert.Equal(24, pages.Visits.Count);
+        Assert.Equal(links.Select(l => l.Page), pages.Visits.Take(21));
+        Assert.Equal(links.Last().Page.AbsoluteUri, Assert.Single(store.Latest!.Listings).Url);
+        Assert.All(pages.Previous, Assert.Null);
+    }
+
+    [Fact]
+    public async Task NegativeResultsExpireAndDoNotCrowdOutPublishedPerformances()
+    {
+        pages.Links = Enumerable.Range(0, 40).Select(n =>
+            new Card(new(Board.Url, $"/events/detail-{n}"), "First")).ToArray();
+        var empty = pages.Links[0].Page;
+        var current = pages.Links[1].Page;
+        pages.NoMatches.Add(empty);
+        await Run();
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        Assert.Equal(current, pages.Visits[8]);
+        Assert.NotNull(pages.Previous[8]);
+        pages.NoMatches.Clear();
+        clock.Advance(TimeSpan.FromHours(10));
+        await Run();
+        Assert.Equal(empty, pages.Visits[16]);
+        Assert.Null(pages.Previous[16]);
+        Assert.Contains(store.Latest!.Listings, item => item.Url == empty.AbsoluteUri);
+    }
+
+    [Fact]
+    public async Task UpdatedCardGetsPriorityEvenIfTheLastVisitYieldedNothing()
+    {
+        pages.Links = Enumerable.Range(0, 18).Select(n =>
+            new Card(new(Board.Url, $"/events/id-{n}"), "Original")).ToArray();
+        pages.NoMatches.UnionWith(pages.Links.Select(x => x.Page));
+        await Run();
+        var changed = pages.Links[2] = pages.Links[2] with { Published = "Now available" };
+        pages.NoMatches.Remove(changed.Page);
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        Assert.Equal(changed.Page, pages.Visits[8]);
+        Assert.Equal(changed.Page.AbsoluteUri, Assert.Single(store.Latest!.Listings).Url);
+        Assert.Null(pages.Previous[8]);
     }
 
     [Fact]

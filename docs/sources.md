@@ -323,6 +323,13 @@ It keeps the parsed sessions and their topics after a valid 304. Pages
 that need a separate admission check still require a full read. An
 unrequested 304 cannot confirm any session.
 
+On an index with more than eight details, four requests favour high
+priority events. Other slots go to unvisited pages and then the oldest
+attempts. A failed or empty page keeps only the card digest and attempt
+time. For the next 12 hours the same card participates in the rotation
+without using a priority slot. An edited card can immediately qualify
+again. Deferral never renews the check time of a saved event.
+
 The job stores the source URL, freshness and revalidation information, a
 mapping digest and public listing facts. It discards the original body,
 descriptions and images. Removed and unapproved URLs stop contributing to
