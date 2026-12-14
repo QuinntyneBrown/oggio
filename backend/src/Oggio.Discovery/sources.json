@@ -2,6 +2,74 @@
   "Sources": [
     {
       "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/mississauga-valley-community-centre/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Mississauga Valley Community Centre": { "Latitude": 43.597, "Longitude": -79.6237 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/earlyon-dundas/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Dundas EarlyON": { "Latitude": 43.5829, "Longitude": -79.6123 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/library-programs/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Churchill Meadows Library": { "Latitude": 43.5531, "Longitude": -79.7467 },
+        "Clarkson Community Centre": { "Latitude": 43.5116, "Longitude": -79.6503 },
+        "Cooksville Library": { "Latitude": 43.5805, "Longitude": -79.6177 },
+        "Courtneypark Library": { "Latitude": 43.624, "Longitude": -79.7106 },
+        "Erin Meadows Community Centre": { "Latitude": 43.5566, "Longitude": -79.7171 },
+        "Frank McKechnie Community Centre": { "Latitude": 43.6164, "Longitude": -79.653 },
+        "Hazel McCallion Central Library": { "Latitude": 43.5876, "Longitude": -79.6436 },
+        "Lakeview Library": { "Latitude": 43.5834, "Longitude": -79.5633 },
+        "Lorne Park Library": { "Latitude": 43.531, "Longitude": -79.6277 },
+        "Malton Community Centre": { "Latitude": 43.7235, "Longitude": -79.6385 },
+        "Meadowvale Community Centre": { "Latitude": 43.5856, "Longitude": -79.7557 },
+        "Mississauga Valley Community Centre": { "Latitude": 43.597, "Longitude": -79.6237 },
+        "Sheridan Library": { "Latitude": 43.5306, "Longitude": -79.6531 },
+        "Streetsville Library": { "Latitude": 43.5837, "Longitude": -79.7169 },
+        "Woodlands Library": { "Latitude": 43.5627, "Longitude": -79.6495 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/drop-in-sports/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Burnhamthorpe Community Centre": { "Latitude": 43.6226, "Longitude": -79.5989 },
+        "Carmen Corbasson Community Centre": { "Latitude": 43.5782, "Longitude": -79.5767 },
+        "Churchill Meadows Community Centre": { "Latitude": 43.5407, "Longitude": -79.7438 },
+        "Clarkson Community Centre": { "Latitude": 43.5116, "Longitude": -79.6503 },
+        "Erin Meadows Community Centre": { "Latitude": 43.5566, "Longitude": -79.7171 },
+        "Frank McKechnie Community Centre": { "Latitude": 43.6164, "Longitude": -79.653 },
+        "Huron Park Recreation Centre": { "Latitude": 43.5591, "Longitude": -79.6331 },
+        "Malton Community Centre": { "Latitude": 43.7235, "Longitude": -79.6385 },
+        "Meadowvale Community Centre": { "Latitude": 43.5856, "Longitude": -79.7557 },
+        "Mississauga Valley Gymnasium": { "Latitude": 43.5969, "Longitude": -79.6252 },
+        "River Grove Community Centre": { "Latitude": 43.5896, "Longitude": -79.7123 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-venue",
       "Url": "https://tonightlife.co/events",
       "Zone": "America/Toronto",

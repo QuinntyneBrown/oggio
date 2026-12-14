@@ -31,6 +31,7 @@ public static class DataServices
         services.AddSingleton<IEventAdapter, OttawaCalendarAdapter>();
         services.AddSingleton<IEventAdapter, SharedEventsAdapter>();
         services.AddSingleton<IEventAdapter, ArtsdataAdapter>();
+        services.AddSingleton<IEventAdapter, DropInCalendar>();
         services.AddSingleton<IEventAdapter, LocalProgramAdapter>();
         services.AddSingleton<IEventAdapter, LocalVenueAdapter>();
         services.AddSingleton(_ => new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = System.Net.DecompressionMethods.All }) { MaxResponseContentBufferSize = 4 * 1024 * 1024, Timeout = TimeSpan.FromSeconds(30) });

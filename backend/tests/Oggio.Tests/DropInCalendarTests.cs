@@ -54,4 +54,37 @@ public class DropInCalendarTests
         Assert.Throws<InvalidDataException>(() => reader.Read(Board, html.Replace("Last checked", "Unknown")));
         Assert.Throws<InvalidDataException>(() => reader.Read(Board, html.Replace("</html>", "")));
     }
+
+    [Fact]
+    public async Task SourcesStayPrivateAndNewDatesWorkWithoutRefreshingForEveryFamily()
+    {
+        Assert.DoesNotContain(Registry.Load().Sources, s => s.Format == "local-drop-in");
+        Assert.Contains(Registry.Load(true).Sources, s => s.Format == "local-drop-in");
+        var start = DateTimeOffset.UtcNow.Date.AddYears(1);
+        var clock = new Clock(new DateTimeOffset(start, TimeSpan.Zero).AddHours(16));
+        var feed = new FakeFeed();
+        var refresh = new RefreshHandler(feed, feed, [new DropInCalendar()], new(["Science"], []), clock);
+        var format = System.Globalization.CultureInfo.InvariantCulture;
+        foreach (var month in Enumerable.Range(0, 13))
+        {
+            var date = start.AddMonths(month);
+            clock.Advance(new DateTimeOffset(date, TimeSpan.Zero).AddHours(16) - clock.GetUtcNow());
+            var html = Page("All ages", "<a class='venue'>Town Hall</a> · Free")
+                .Replace("<h1>Town Hall", "<h1>All programmes")
+                .Replace("2029-01-18", date.ToString("yyyy-MM-dd", format))
+                .Replace("2029-01-23", date.AddDays(1).ToString("yyyy-MM-dd", format))
+                .Replace("Future Shapes", $"New science topic {month}");
+            feed.Response = new(html);
+            await refresh.Handle(new(Board), default);
+            var item = Assert.Single(feed.Latest!.Listings);
+            Assert.Equal(date.AddDays(1), item.Start.UtcDateTime.Date);
+            Assert.Equal($"New science topic {month}", item.Title);
+            Assert.Equal(["Science"], item.Interests);
+            Assert.Equal("Not due", await refresh.Handle(new(Board), default));
+        }
+        Assert.Equal(13, feed.Reads);
+        clock.Advance(TimeSpan.FromHours(48));
+        feed.Response = new(null);
+        await Assert.ThrowsAsync<InvalidDataException>(() => refresh.Handle(new(Board), default));
+    }
 }
