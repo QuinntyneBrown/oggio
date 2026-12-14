@@ -3,7 +3,7 @@ main {
     calc(var(--layout-bottom-nav-height) + var(--space-12) + env(safe-area-inset-bottom));
 }
 .page {
-  max-width: var(--layout-content-max);
+  max-width: var(--layout-content-wide);
   margin-inline: auto;
 }
 .page-sub {
@@ -43,4 +43,24 @@ main {
   margin-top: var(--space-2);
   font: var(--text-body-compact);
   color: var(--color-fg-muted);
+}
+// From XL the answers take the main region of the 12-column grid and
+// "Your data" sits beside them, so Delete everything is in view at 1440 × 900.
+@media (min-width: 75rem) {
+  .answers-layout {
+    display: grid;
+    grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr));
+    gap: 0 var(--layout-gutter);
+    align-items: start;
+  }
+  .answers-layout > .rows {
+    grid-column: span var(--layout-region-main);
+  }
+  .answers-layout > .data-section {
+    grid-column: span var(--layout-region-side);
+    margin-top: var(--space-6);
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-subtle);
+  }
 }

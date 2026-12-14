@@ -576,7 +576,7 @@ screen("setup-partner-age", "page", "Setup · Partner’s age", ["default", "loa
 
 
 def age_body(fid, value, help_text, error="", disabled=False):
-    return "        " + field(fid, "Age in years", value, typ="text", help_text="" if error else help_text, error=error, extra=" field--narrow",
+    return "        " + field(fid, "Age in years", value, typ="text", help_text="" if error else help_text, error=error, extra=" field--narrow field--age",
                                 attrs=' inputmode="numeric" autocomplete="off"', readonly=disabled)
 
 
@@ -722,6 +722,8 @@ screen("setup-travel", "page", "Setup · How far", ["default", "walk", "loading"
        reqs="L2-005 L2-023 L2-024 " + R_SETUP,
        na={"empty": NO_COLLECTION, "invalid": "The slider only offers 5–60 in steps of 5, so the browser cannot send an invalid value."})
 TRAVEL_L = "We’ll never pick anything further than this."
+# From LG the slider spans the pane, so 20, 30, 40 and 50 minutes are labelled between the ends.
+TICKS = "".join(f'<span class="range-field__tick" style="--at: {(t - 5) / 55:.4f}">{t} min</span>' for t in (20, 30, 40, 50))
 
 
 def travel_body(minutes=25, walk=False, disabled=False):
@@ -732,7 +734,7 @@ def travel_body(minutes=25, walk=False, disabled=False):
     return f'''        <div class="range-field">
           <div class="range-field__head"><label class="field__label" for="travel">{label}</label><output class="range-field__value" for="travel" aria-hidden="true">{minutes} min</output></div>
           <input class="range" id="travel" name="travel" type="range" min="5" max="60" step="5" value="{minutes}" aria-valuetext="{minutes} minutes" aria-describedby="travel-help"{" disabled" if disabled else ""}>
-          <div class="range-field__ends" aria-hidden="true"><span>Round the corner</span><span>An hour</span></div>
+          <div class="range-field__ends" aria-hidden="true"><span>Round the corner</span>{TICKS}<span>An hour</span></div>
         </div>
         <p class="well" id="travel-help" style="margin-top: var(--space-6);">{helper}</p>'''
 
@@ -952,11 +954,36 @@ def range_bar(current: str) -> str:
       </div>'''
 
 
-def ahead(inner, current="week"):
-    return app("ahead", f'''      <div class="page">
+EXPLAIN = [("verified", "The organiser’s listing was checked again today and it fits everyone’s plans."),
+           ("likely", "Listed recently and a good fit, but not yet checked again for that day."),
+           ("early", "An early look from listings further out. Expect it to change.")]
+
+
+def sure_side() -> str:
+    """The confidence key beside the week from XL (L2-043); the How sure? dialog covers smaller screens."""
+    levels = "".join(f"<div><dt>{confidence(c)}</dt><dd>{t}</dd></div>" for c, t in EXPLAIN)
+    return f'''<aside class="sure" aria-labelledby="sure-title">
+          <h2 class="sure__title" id="sure-title">How sure are we?</h2>
+          <p class="sure__lead">Picks firm up as the day gets closer. Today’s are always checked that morning.</p>
+          <dl class="sure__levels">{levels}</dl>
+        </aside>'''
+
+
+def ahead(inner, current="week", legend=True):
+    if current == "month":
+        return app("ahead", f'''      <div class="page">
         <h1 class="page-title">Coming up</h1>
         {range_bar(current)}
         {inner}
+      </div>''')
+    body = f'''<div class="page-grid">
+        <div class="page-grid__main">{inner}</div>
+        {sure_side()}
+      </div>''' if legend else inner
+    return app("ahead", f'''      <div class="page page--wide">
+        <h1 class="page-title">Coming up</h1>
+        {range_bar(current)}
+        {body}
       </div>''')
 
 
@@ -1015,11 +1042,11 @@ add("ahead", "month", "Thirty days on a Monday-first grid with a dot per day, a 
 add("ahead", "loading", "Placeholder rows shaped like the week list.", ahead(
     '<ol class="days" aria-hidden="true">' + "".join(
         '<li style="padding: var(--space-4) 0;"><span class="skeleton skeleton--text" style="width: 30%;"></span><span class="skeleton skeleton--text" style="width: 75%;"></span></li>' for _ in range(5))
-    + "</ol>" + status("Checking the forecast…")))
+    + "</ol>" + status("Checking the forecast…"), legend=False))
 add("ahead", "error", "The forecast failed: the switch stays; retry or go back to Today.", ahead(
     page_error("We couldn’t load the forecast.", "Today’s picks still work. Try again in a moment.",
                f'<button class="btn btn--primary" type="button" data-mock-href="{P("ahead", "loading")}">{icon("refresh")}Try again</button>'
-               f'<a class="btn" href="{P("today")}">Back to Today</a>')))
+               f'<a class="btn" href="{P("today")}">Back to Today</a>'), legend=False))
 add("ahead", "empty", "No day has a pick yet: seven “A day at home” rows would hide why, so say it once.", ahead(
     f'''<div class="empty-card" style="margin-top: var(--space-8);">
         <h2 class="empty-card__title">Nothing fits yet</h2>
@@ -1078,15 +1105,17 @@ def household_page(rows, household=HOUSEHOLD_LINE):
         f'<li><a class="row-link" href="{P(target)}"><span class="row-link__text"><span class="row-link__label">{label}</span>'
         f'<span class="row-link__value truncate">{value}</span></span>{icon("chevron-right")}</a></li>'
         for label, value, target in rows)
-    return app("household", f'''      <div class="page">
+    return app("household", f'''      <div class="page page--wide">
         <h1 class="page-title">Your household</h1>
         <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
-        <ul class="rows">{items}</ul>
-        <section class="data-section" aria-labelledby="data">
-          <h2 id="data">Your data</h2>
-          <p>There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.</p>
-          <button class="btn btn--danger-quiet" type="button" data-mock-href="{D("delete-household")}">{icon("trash")}Delete everything</button>
-        </section>
+        <div class="answers-layout">
+          <ul class="rows">{items}</ul>
+          <section class="data-section" aria-labelledby="data">
+            <h2 id="data">Your data</h2>
+            <p>There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.</p>
+            <button class="btn btn--danger-quiet" type="button" data-mock-href="{D("delete-household")}">{icon("trash")}Delete everything</button>
+          </section>
+        </div>
       </div>''', household=household)
 
 
@@ -1254,9 +1283,6 @@ add("delete-household", "failed", "Deleting failed: the household remains; try a
 # ---- How sure (L2-043) ---------------------------------------------------------------------------
 screen("how-sure", "dialog", "How sure are we?", ["default"], opens_from="ahead", reqs="L2-043 " + R_DIALOG,
        na={"busy": "Read-only explainer; it performs no action.", "invalid": "No inputs."})
-EXPLAIN = [("verified", "The organiser’s listing was checked again today and it fits everyone’s plans."),
-           ("likely", "Listed recently and a good fit, but not yet checked again for that day."),
-           ("early", "An early look from listings further out. Expect it to change.")]
 add("how-sure", "default", "What Verified, Likely and Early look mean: slides up on phones, centred from MD.", dialog(
     "How sure are we?",
     '<ul class="explain">' + "".join(f"<li>{confidence(c)}<span>{t}</span></li>" for c, t in EXPLAIN) + "</ul>",

@@ -23,8 +23,12 @@
     (input)="value.set(el.valueAsNumber)"
   />
   <div class="range-field__ends">
-    <span>{{ startLabel() || (min() ?? 0) + unit() }}</span><span>{{
-      endLabel() || (max() ?? 100) + unit()
-    }}</span>
+    <span>{{ startLabel() || (min() ?? 0) + unit() }}</span>
+    @for (tick of ticks(); track tick) {
+      <span class="range-field__tick" aria-hidden="true" [style.--at]="at(tick)"
+        >{{ tick }}{{ unit() }}</span
+      >
+    }
+    <span>{{ endLabel() || (max() ?? 100) + unit() }}</span>
   </div>
 </div>

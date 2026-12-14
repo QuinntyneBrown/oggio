@@ -37,6 +37,7 @@
             accessibleUnit=" minutes"
             startLabel="Round the corner"
             endLabel="An hour"
+            [ticks]="[20, 30, 40, 50]"
             hintId="travel-help"
             (valueChange)="travel($event)"
           />
@@ -130,12 +131,9 @@
             <og-text-field
               [formField]="fields.text"
               [inputMode]="current.kind === 'age' ? 'numeric' : 'text'"
+              [width]="current.kind === 'age' ? 'age' : 'full'"
               [placeholder]="
-                current.key === 'name'
-                  ? 'e.g. Maya'
-                  : current.kind === 'age'
-                    ? 'Age in years'
-                    : 'First name'
+                current.key === 'name' ? 'e.g. Maya' : current.kind === 'age' ? '' : 'First name'
               "
               [autocomplete]="current.key === 'name' ? 'given-name' : 'off'"
               (valueChange)="remember($event)"

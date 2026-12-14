@@ -3,6 +3,7 @@
   class="input"
   [type]="type()"
   [class]="'input--' + size()"
+  [class.input--age]="width() === 'age'"
   #el
   [id]="id"
   [name]="name()"

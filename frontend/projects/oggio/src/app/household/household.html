@@ -2,24 +2,26 @@
   <div class="page">
     <h1 ogPageHeading>Your household</h1>
     <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
-    <ul class="rows">
-      @for (row of rows(); track row.key) {
-        <li>
-          <og-row-link
-            [href]="'/setup/' + row.key + '?from=household'"
-            [label]="row.label"
-            [value]="row.value"
-          />
-        </li>
-      }
-    </ul>
-    <section class="data-section" aria-labelledby="data">
-      <h2 id="data">Your data</h2>
-      <p>
-        There's no account. Your answers are tied to this browser and used only to choose picks.
-        Anyone using this browser can see them.
-      </p>
-      <og-privacy [household]="true" />
-    </section>
+    <div class="answers-layout">
+      <ul class="rows">
+        @for (row of rows(); track row.key) {
+          <li>
+            <og-row-link
+              [href]="'/setup/' + row.key + '?from=household'"
+              [label]="row.label"
+              [value]="row.value"
+            />
+          </li>
+        }
+      </ul>
+      <section class="data-section" aria-labelledby="data">
+        <h2 id="data">Your data</h2>
+        <p>
+          There's no account. Your answers are tied to this browser and used only to choose picks.
+          Anyone using this browser can see them.
+        </p>
+        <og-privacy [household]="true" />
+      </section>
+    </div>
   </div>
 </main>

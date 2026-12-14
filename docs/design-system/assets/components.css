@@ -123,6 +123,7 @@ a:hover, a[data-state="hover"] { color: var(--color-fg-link-hover); text-decorat
 /* == component: form-field ================================================= */
 .field { display: flex; flex-direction: column; gap: var(--space-1-5); }
 .field--narrow { max-width: var(--layout-narrow); }
+.field--age .input { max-width: var(--layout-col-age); }
 .field__label { font: var(--text-label); color: var(--color-fg-default); display: flex; gap: var(--space-1); }
 .field__label .optional { color: var(--color-fg-subtle); font-weight: var(--font-weight-regular); }
 .field__help { font: var(--text-body-sm); color: var(--color-fg-muted); }
@@ -291,7 +292,9 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .range { width: 100%; height: var(--target-comfortable); margin: 0; accent-color: var(--color-fg-accent); cursor: pointer; }
 .range:focus-visible, .range[data-state="focus"] { outline-offset: 0; }
 .range:disabled { opacity: 0.45; cursor: not-allowed; }
-.range-field__ends { display: flex; justify-content: space-between; font: var(--text-caption); color: var(--color-fg-muted); }
+.range-field__ends { position: relative; display: flex; justify-content: space-between; font: var(--text-caption); color: var(--color-fg-muted); }
+.range-field__tick { display: none; position: absolute; top: 0; left: calc(var(--space-2) + (100% - var(--space-4)) * var(--at)); translate: -50% 0; }
+@media (min-width: 62rem) { .range-field__tick { display: block; } }
 
 /* == component: date-picker ================================================ */
 .month-layout { display: grid; gap: var(--space-6); margin-top: var(--space-5); }
@@ -479,7 +482,7 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 @media (min-width: 48rem) { .question-body { margin-top: var(--space-10); } }
 
 /* == component: welcome-screen ============================================= */
-.welcome { display: flex; flex-direction: column; width: 100%; max-width: var(--layout-welcome-max); min-height: 100dvh; margin-inline: auto; padding: var(--space-10) var(--space-6) var(--space-6); }
+.welcome { display: flex; flex-direction: column; width: 100%; max-width: var(--layout-welcome-max); min-height: 100dvh; margin-inline: auto; padding: var(--space-10) var(--layout-margin) var(--space-6); }
 .welcome__art { margin-top: var(--space-10); max-width: var(--layout-popover-max); }
 .welcome__copy { margin-top: auto; padding-bottom: var(--space-10); }
 .welcome__title { font: var(--text-display); letter-spacing: var(--letter-spacing-display); }
@@ -763,6 +766,13 @@ body:has(.bottom-nav) .toast-region { bottom: var(--layout-toast-offset-xs); }
 .explain { display: flex; flex-direction: column; gap: var(--space-5); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
 .explain li { display: flex; gap: var(--space-4); font-size: var(--font-size-compact); line-height: var(--line-height-snug); }
 .explain .confidence { width: var(--layout-col-confidence); flex: none; margin-top: var(--space-1); }
+.sure { display: none; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
+@media (min-width: 75rem) { .page-grid > .sure { display: block; grid-column: span var(--layout-region-side); margin-top: var(--space-4); } }
+.sure__title { font: var(--text-h3); }
+.sure__lead { margin-top: var(--space-2); font: var(--text-body-compact); color: var(--color-fg-muted); }
+.sure__levels { display: grid; gap: var(--space-4); margin: var(--space-5) 0 0; }
+.sure__levels div { display: grid; gap: var(--space-1); font: var(--text-body-compact); }
+.sure__levels dd { margin: 0; }
 
 /* == component: day-list =================================================== */
 .range-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-5); }
@@ -819,6 +829,7 @@ body:has(.bottom-nav) .toast-region { bottom: var(--layout-toast-offset-xs); }
 .data-section h2 { font: var(--text-h3); }
 .data-section p { margin-top: var(--space-2); font: var(--text-body-compact); color: var(--color-fg-muted); }
 .data-section .btn { margin-top: var(--space-5); }
+@media (min-width: 75rem) { .answers-layout { display: grid; grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); gap: 0 var(--layout-gutter); align-items: start; } .answers-layout > .rows { grid-column: span var(--layout-region-main); } .answers-layout > .data-section { grid-column: span var(--layout-region-side); margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); } }
 
 /* == utilities (last, so they win over component display rules) ============ */
 .only-phone { display: revert; }

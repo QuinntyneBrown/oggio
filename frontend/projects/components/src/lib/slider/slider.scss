@@ -29,6 +29,19 @@
 .range-field__ends {
   display: flex;
   justify-content: space-between;
+  position: relative;
   font: var(--text-caption);
   color: var(--color-fg-muted);
+}
+.range-field__tick {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: calc(var(--space-2) + (100% - var(--space-4)) * var(--at));
+  translate: -50% 0;
+}
+@media (min-width: 62rem) {
+  .range-field__tick {
+    display: block;
+  }
 }
