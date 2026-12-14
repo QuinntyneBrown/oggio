@@ -28,6 +28,7 @@ const path: [string, (home: Home) => Promise<unknown>][] = [
 /** The questions checked against the space rules. */
 const checked = [
   'name',
+  'home',
   'partner-name',
   'partner-interests',
   'child1-age',
