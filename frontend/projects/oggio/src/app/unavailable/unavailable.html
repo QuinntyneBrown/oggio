@@ -1,7 +1,6 @@
-<main>
-  <og-error-page
-    heading="We couldn’t load your family’s plans."
-    message="Check your connection and try again."
-    ><og-link href="/" [reload]="true" [pill]="true">Try again</og-link></og-error-page
-  >
-</main>
+<og-welcome-screen
+  heading="We couldn’t load your family’s plans."
+  lead="Check your connection and try again."
+>
+  <og-link href="/" [reload]="true" [primary]="true"><og-icon name="refresh" />Try again</og-link>
+</og-welcome-screen>

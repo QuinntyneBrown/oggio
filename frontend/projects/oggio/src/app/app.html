@@ -1,4 +1,5 @@
-@if (!tabs() && path() !== '/') {
+<!-- Welcome and Unavailable use the welcome layout, which brings its own wordmark. -->
+@if (!tabs() && path() !== '/' && path() !== '/unavailable') {
   <og-header [class.setup]="path()?.startsWith('/setup/')"><og-privacy /></og-header>
 }
 <og-app-shell
