@@ -1,5 +1,6 @@
 // Acceptance Test
-// Traces to: L2-025, L2-026, L2-049
+// Traces to: L2-025, L2-026, L2-031, L2-049
+// Description: Validate and persist weekly plans, including the per-household limit.
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -16,16 +17,77 @@ public class PlanTests
         const string url = "/api/commitments";
         var plan = new { name = "Swimming", day = "Saturday", start = "15:00", end = "16:00" };
         var created = await browser.PostAsJsonAsync(url, plan);
-        created.EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var plans = await browser.GetFromJsonAsync<JsonElement[]>(url);
         var first = Assert.Single(plans!);
         Assert.Equal("15:00", first.GetProperty("start").GetString());
         var item = url + "/" + first.GetProperty("id").GetGuid();
+        Assert.Equal(item, created.Headers.Location?.ToString());
         Assert.Equal(HttpStatusCode.BadRequest, (await browser.PutAsJsonAsync(item, plan with { end = "14:00" })).StatusCode);
         (await browser.PutAsJsonAsync(item, plan with { day = "Sunday" })).EnsureSuccessStatusCode();
         Assert.Equal("Sunday", (await browser.GetFromJsonAsync<JsonElement[]>(url))![0].GetProperty("day").GetString());
-        (await browser.DeleteAsync(item)).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.NoContent, (await browser.DeleteAsync(item)).StatusCode);
         Assert.Empty((await browser.GetFromJsonAsync<JsonElement[]>(url))!);
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.PutAsJsonAsync(item, plan)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.DeleteAsync(item)).StatusCode);
+    }
+
+    [Fact]
+    public async Task RequiresAHouseholdForAllPlanOperations()
+    {
+        await using var host = new FamilyHost();
+        using var browser = host.Browser();
+        const string url = "/api/commitments";
+        var item = $"{url}/{Guid.NewGuid()}";
+        var plan = new { name = "Ballet", day = "Tuesday", start = "10:00", end = "11:00" };
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.PostAsJsonAsync(url, plan)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.PutAsJsonAsync(item, plan)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.DeleteAsync(item)).StatusCode);
+    }
+
+    [Fact]
+    public async Task RejectsInvalidPlansWithoutStoringThem()
+    {
+        await using var host = new FamilyHost();
+        using var browser = host.Browser();
+        await browser.PostAsync("/api/household", null);
+        const string url = "/api/commitments";
+        var plan = new { name = "Swimming", day = "Saturday", start = "09:00", end = "10:00" };
+        foreach (var invalid in new[] {
+            plan with { name = " " }, plan with { name = new string('x', 61) },
+            plan with { day = "7" }, plan with { start = "9:00" }, plan with { end = "24:00" },
+            plan with { end = "09:00" }, plan with { end = "08:30" }
+        })
+        {
+            var response = await browser.PostAsJsonAsync(url, invalid);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("Enter an activity, weekday and an end time after the start.", body.GetProperty("detail").GetString());
+        }
+        Assert.Empty((await browser.GetFromJsonAsync<JsonElement[]>(url))!);
+    }
+
+    [Fact]
+    public async Task RejectsTheThirtyFirstPlanButAllowsChangesAtTheLimit()
+    {
+        await using var host = new FamilyHost();
+        using var browser = host.Browser();
+        await browser.PostAsync("/api/household", null);
+        const string url = "/api/commitments";
+        var plan = new { name = "Swimming", day = "Saturday", start = "09:00", end = "10:00" };
+        for (var i = 1; i <= 30; i++)
+            (await browser.PostAsJsonAsync(url, plan with { name = $"Plan {i}" })).EnsureSuccessStatusCode();
+        var response = await browser.PostAsJsonAsync(url, plan);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("You can keep up to 30 weekly plans.", body.GetProperty("detail").GetString());
+        var plans = (await browser.GetFromJsonAsync<Oggio.Domain.Commitment[]>(url))!;
+        Assert.Equal(30, plans.Length);
+        var item = $"{url}/{plans[0].Id}";
+        (await browser.PutAsJsonAsync(item, plan)).EnsureSuccessStatusCode();
+        (await browser.DeleteAsync(item)).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Created, (await browser.PostAsJsonAsync(url, plan)).StatusCode);
     }
 
     [Fact]
