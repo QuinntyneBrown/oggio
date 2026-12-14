@@ -30,6 +30,7 @@ export type LocalAnswer =
 const text = { type: 'text', languages: ['en'] };
 const plain = { expectedInputs: [text], expectedOutputs: [text] };
 const native = {
+  tools: calendarTools,
   expectedInputs: [text, { type: 'tool-response' }],
   expectedOutputs: [text, { type: 'tool-call' }],
 };
@@ -106,7 +107,6 @@ async function invoke(
         ...capabilities,
         signal,
         initialPrompts: [{ role: 'system', content: system }],
-        ...(useTools ? { tools: calendarTools } : {}),
       });
       signal.throwIfAborted();
       signal.addEventListener('abort', cleanup, { once: true });

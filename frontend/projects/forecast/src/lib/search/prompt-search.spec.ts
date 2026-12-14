@@ -94,11 +94,15 @@ it('feeds bounded tool responses back by call ID and promotes only actual matchi
   const destroy = vi.fn();
   const create = vi.fn().mockResolvedValue({ prompt, destroy });
   vi.stubGlobal('LanguageModelToolSuccess', Success);
-  vi.stubGlobal('LanguageModel', { availability: async () => 'available', create });
+  const availability = vi.fn().mockResolvedValue('available');
+  vi.stubGlobal('LanguageModel', { availability, create });
   expect(await run()).toEqual({
     status: 'matched',
     suggestion: { refinement: plan, priority: [1] },
   });
+  expect(availability.mock.calls[0][0].tools).toEqual(create.mock.calls[0][0].tools);
+  expect(availability.mock.calls[0][0].expectedOutputs).toContainEqual({ type: 'tool-call' });
+  expect(availability.mock.calls[0][0].expectedInputs).toContainEqual({ type: 'tool-response' });
   expect(create.mock.calls[0][0].tools.map((t: { name: string }) => t.name)).toEqual([
     'list_topics',
     'list_days',
