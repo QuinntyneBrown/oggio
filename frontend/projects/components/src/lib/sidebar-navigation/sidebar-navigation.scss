@@ -34,6 +34,11 @@
   gap: var(--space-1);
   margin-top: var(--space-10);
 }
+@media (height < 27rem) {
+  .side-nav {
+    margin-top: var(--space-4);
+  }
+}
 .side-nav a {
   display: flex;
   align-items: center;

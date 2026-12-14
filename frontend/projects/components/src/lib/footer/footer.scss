@@ -14,13 +14,14 @@
 :host:has(.onboard__footer) {
   display: block;
   position: sticky;
-  bottom: var(--onboard-footer-offset, 0);
+  bottom: 0;
   z-index: var(--z-sticky);
+  // Cover the whole gap behind the fixed tabs, even when they are shorter than the offset.
+  padding-bottom: var(--onboard-footer-offset, env(safe-area-inset-bottom));
+  background: var(--color-bg-canvas);
 }
 .onboard__footer {
-  padding-bottom: env(safe-area-inset-bottom);
   border-top: var(--border-width-hairline) solid var(--color-border-default);
-  background: var(--color-bg-canvas);
 }
 .onboard__bar {
   display: flex;
@@ -33,12 +34,13 @@
 @media (min-width: 48rem) {
   .onboard__bar {
     flex-direction: row-reverse;
+    flex-wrap: wrap-reverse;
     align-items: center;
     padding-inline: var(--space-10);
   }
   .onboard__bar og-button {
     display: block;
-    min-width: 220px;
+    min-width: var(--layout-action-min);
   }
 }
 @media (min-width: 62rem) {
@@ -47,11 +49,15 @@
     padding: var(--space-6) var(--space-16);
   }
 }
-.onboard__bar .hint {
+.onboard__hint {
+  display: flex;
   justify-content: center;
 }
+.onboard__hint:empty {
+  display: none;
+}
 @media (min-width: 48rem) {
-  .onboard__bar .hint {
+  .onboard__hint {
     margin-right: auto;
   }
 }

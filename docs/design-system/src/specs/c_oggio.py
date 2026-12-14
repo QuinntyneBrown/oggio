@@ -802,8 +802,9 @@ confidence_meter = {
 # ---------------------------------------------------------------- day list ----
 def day(name, date, title, tags="", note=""):
     none = " day__pick--none" if note else ""
+    cls = "day day--none" if note else "day"
     extra = f'<span class="day__note">{note}</span>' if note else f'<span class="day__tags">{tags}</span>'
-    return (f'<li class="day"><div class="day__row"><span><span class="day__name">{name}</span><span class="day__date">{date}</span></span>'
+    return (f'<li class="{cls}"><div class="day__row"><span><span class="day__name">{name}</span><span class="day__date">{date}</span></span>'
             f'<span><span class="day__pick{none}">{title}</span>{extra}</span></div></li>')
 
 
@@ -820,7 +821,7 @@ day_list = {
     "slug": "day-list",
     "name": "Day list",
     "group": "Oggio",
-    "lead": "The week ahead, one row per day, including the days with nothing.",
+    "lead": "Seven days in order, including quiet days. Today leads the list.",
     "native": "Ordered list",
     "overview": "<p>Use for the next seven days on Ahead. Every day appears in order so a quiet day is visible, not missing.</p>",
     "anatomy": {
@@ -834,8 +835,8 @@ day_list = {
                           '    <span><span class="day__pick">Animal tales storytime, Rockcliffe Park branch</span><span class="day__tags">…</span></span>\n  </div></li>\n</ol>'}],
     "sizes": {"na": "One density."},
     "states": {"na": "Rows are not interactive."},
-    "responsive": ["The day column is fixed at <code>--layout-col-day</code>; the pick column wraps.", "Tags wrap under the title."],
-    "theming": "Hairlines between rows on the canvas; quiet days are muted.",
+    "responsive": ["Phones show one row per day. From MD, Today spans the available width and the next six days form two or three columns.", "Tags wrap under the title."],
+    "theming": "Hairlines separate rows on phones. Cards highlight Today and use a muted background for quiet days.",
     "a11y": a11y("An ordered list; each item reads day, date, pick, confidence.", "Text only, so no extra labels are needed. Icons are hidden.",
                  [TEXT, MUTED, ("Tag text", "--color-fg-muted", "--color-bg-subtle", 4.5)]),
     "content": ["Today, Tomorrow, then weekday names; dates as <code>Sat 13</code>.", "A quiet day reads \"A day at home\" and \"Nothing fits yet\"."],

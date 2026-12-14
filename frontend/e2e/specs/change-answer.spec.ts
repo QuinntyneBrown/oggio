@@ -176,6 +176,50 @@ test('reaches both people and their individual questions without replaying setup
   ]);
 });
 
+test('switches between saved answers without saving drafts or exposing coordinates', async ({
+  page,
+  household,
+  setup,
+}) => {
+  const changes = await editHousehold(page);
+  await household.row(ottawa[2]).click();
+  await setup.answer.fill('Unsaved');
+  const others = page.getByRole('navigation', { name: 'Other answers' });
+  await expect(others.getByRole('link', { name: /^Children / })).toHaveCount(0);
+  await expect(others).not.toContainText('45.42');
+  await setup.related('Where you live Ottawa').press('Enter');
+  await expect(setup.place).toHaveAttribute('placeholder', 'Saved location');
+  await page.setViewportSize({ width: 992, height: 768 });
+  const field = await setup.place.boundingBox();
+  const locate = await setup.useMyLocation.boundingBox();
+  expect(locate!.y).toBeGreaterThan(field!.y + field!.height);
+  await expect(others.getByRole('link', { name: /^Where you live / })).toHaveCount(0);
+  await setup.related('Children Leo, Ada').press('Enter');
+  await expect(setup.answer).toHaveValue('Leo');
+  await setup.related('Travel limit 25 min').press('Enter');
+  await expect(setup.slider()).toHaveValue('25');
+  await setup.back.click();
+  await expect(household.headline).toBeFocused();
+  expect(changes).toEqual([]);
+});
+
+test('omits absent people and skipped answers and keeps a saved point private', async ({
+  page,
+  household,
+  setup,
+}) => {
+  const state = saved(true);
+  state.placeName = null;
+  await editHousehold(page, state);
+  await household.row(toronto[0]).click();
+  const others = page.getByRole('navigation', { name: 'Other answers' });
+  await expect(others.getByRole('link')).toHaveCount(4);
+  await expect(setup.related('Where you live Saved location')).toBeVisible();
+  await expect(others).not.toContainText('43.65');
+  await expect(others).not.toContainText('America/Toronto');
+  await expect(others).not.toContainText(/Partner|Children|Faith/);
+});
+
 test('warns before removing people and discards only their drafts after saving', async ({
   page,
   household,

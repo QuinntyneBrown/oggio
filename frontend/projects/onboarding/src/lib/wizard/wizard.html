@@ -89,7 +89,7 @@
             We only need a rough area to find what's near. A city or the start of your postal code
             is plenty.
           </p>
-          <div class="place-pick">
+          <div class="place-pick" [class.place-pick--split]="!singleEdit()">
             <og-form-field label="City or postal code" [error]="error()">
               <og-text-field
                 [formField]="fields.text"
@@ -101,7 +101,7 @@
               />
             </og-form-field>
             @if (canLocate) {
-              <og-divider label="or" [split]="true" />
+              <og-divider label="or" [split]="!singleEdit()" />
               <og-button
                 variant="tile"
                 (activated)="locate()"
@@ -171,6 +171,7 @@
               </li>
             }
           </ul>
+          <og-inline-message icon="info">Changes apply from tomorrow’s picks.</og-inline-message>
         </nav>
       }
       <og-footer
@@ -180,7 +181,13 @@
         [disabled]="incomplete()"
         [skip]="current.optional ? 'Skip this question' : ''"
         (skipped)="save([])"
-      />
+      >
+        @if (!singleEdit()) {
+          <og-inline-message hint icon="lock"
+            >Private to your family. No sign-in.</og-inline-message
+          >
+        }
+      </og-footer>
     </og-onboarding-shell>
   </form>
 }

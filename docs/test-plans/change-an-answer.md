@@ -14,6 +14,7 @@ Open **Household** after setup. The [walkthrough](../videos/07-change-an-answer/
 
 ## Check related answers
 
+- Open [Leo’s name on a landscape tablet](../assets/household-edit.png). Change the name without continuing, follow **Where you live** and return through **Children**. Leo’s saved name should be intact. The location shortcut shows Ottawa or **Saved location** and keeps coordinates and postal codes out of the list.
 - **Partner** and **Children** open the first name question. Use **Other answers** to reach each age, interest list and additional child. Removing someone warns before saving. Back keeps the previous answers. Saving clears only the people who left and retains their weekly plans under Everyone, unless another member still uses that name.
 - **Where you live** shows **Saved location**. Continue keeps the existing point. An unsupported city leaves the edit open. Entering `M5V 3L9` replaces the point with Toronto. Reopen the question and check that the postal code is gone.
 - **Getting about** changes the car count. **Travel limit** changes minutes independently. A household with the old 90+ minute driving band sees its effective 120-minute limit and an explanation before replacing it with a slider value.

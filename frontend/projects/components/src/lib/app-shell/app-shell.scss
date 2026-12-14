@@ -109,6 +109,11 @@
   overflow-y: auto;
   padding-inline: min(1rem, 2.2vw);
 }
+@media (height < 27rem) {
+  .app__side {
+    padding-block: var(--space-3);
+  }
+}
 @media (min-width: 48rem) {
   .app {
     grid-template-columns: min(var(--layout-sidebar-width), 38vw) minmax(0, 1fr);

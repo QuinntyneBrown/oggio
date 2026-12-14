@@ -51,9 +51,14 @@ main {
   font: var(--text-body-compact);
   color: var(--color-fg-muted);
 }
-// From XL the answers take the main region of the 12-column grid and
-// "Your data" sits beside them, so Delete everything is in view at 1440 × 900.
-@media (min-width: 75rem) {
+// Leave enough room for all three appearance choices on a landscape tablet.
+@media (62rem <= width < 75rem) {
+  .answers-layout {
+    --layout-region-main: 7;
+    --layout-region-side: 5;
+  }
+}
+@media (min-width: 62rem) {
   .answers-layout {
     display: grid;
     grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr));
@@ -65,6 +70,8 @@ main {
   }
   .answers-layout > .answers-side {
     grid-column: span var(--layout-region-side);
+    position: sticky;
+    top: var(--space-8);
   }
   .appearance-section {
     margin-top: var(--space-6);

@@ -27,7 +27,9 @@
           >
         </button>
       }
-      @if (!embedded()) {
+      @if (embedded()) {
+        <span class="onboard__section" aria-current="page">{{ steps()[current()] }}</span>
+      } @else {
         <div
           class="onboard__progress"
           role="progressbar"

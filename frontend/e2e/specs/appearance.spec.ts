@@ -4,6 +4,7 @@
 // with the household.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures/app';
+import { editHousehold } from '../fixtures/household';
 
 const root = (page: Page) => page.locator('html');
 const stored = (page: Page) => page.evaluate(() => localStorage.getItem('oggio.appearance'));
@@ -33,6 +34,13 @@ for (const [stored, device, scheme] of [
 
 test.describe('completed household', () => {
   test.use({ complete: true });
+
+  test('keeps the sidebar switch in view on a landscape phone', async ({ household, page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await editHousehold(page);
+    await expect(household.headline).toBeVisible();
+    await expect(group(household.nav.rail)).toBeInViewport({ ratio: 1 });
+  });
 
   test('switches from the sidebar, remembers it and follows the device on Auto', async ({
     today,
@@ -96,7 +104,7 @@ test('offers the switch beside the setup steps from LG only', async ({ welcome, 
 test.describe('narrow side column', () => {
   test.use({ complete: true });
 
-  for (const width of [320, 390, 575, 1200, 1280]) {
+  for (const width of [320, 390, 575, 992, 1024, 1200, 1280]) {
     test(`keeps the worded switch inside its section at ${width}`, async ({ household, page }) => {
       await page.setViewportSize({ width, height: 800 });
       await household.open();

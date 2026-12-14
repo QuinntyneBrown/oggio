@@ -1,7 +1,15 @@
 @use '../../components/src/tokens';
 
 html:has(og-onboarding-shell) {
-  scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+}
+html:has(.onboard--embedded) {
+  scroll-padding-top: 5rem;
+  @media (width < 48rem) {
+    scroll-padding-bottom: calc(
+      9rem + var(--layout-bottom-nav-height) + env(safe-area-inset-bottom)
+    );
+  }
 }
 
 // Keep keyboard targets above the fixed tabs and any open Today notice.
