@@ -129,6 +129,10 @@ do
     if (watch && (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql)))
         throw new InvalidOperationException("Continuous calendar refresh requires local development with SQLite.");
     builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"], registry);
+    if (OperatingSystem.IsMacOS() && builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql) &&
+        Environment.GetEnvironmentVariable("OGGIO_LOCAL_NODE") is { } node && Path.IsPathFullyQualified(node) &&
+        Path.GetFileName(node) == "node")
+        builder.Services.AddSingleton(_ => LocalHttps.Client(node));
     builder.Services.AddOggioRequests();
     using var host = builder.Build();
     await host.StartAsync();

@@ -292,6 +292,15 @@ response has a 30 second and 4 MiB limit. A paged feed must complete within
 response cannot replace a good snapshot. Each pass has 440 seconds for
 refresh work. The hosted job allows 480 seconds including startup and shutdown.
 
+For the local macOS launcher, a rejected TLS protocol version during
+the connection handshake can trigger a verified TLS 1.3 connection
+using the Node runtime already running the CLI. It sends the same
+public GET through the same host queue and keeps that transport for
+that host in this pass. It does not retry certificate or HTTP errors.
+Both transports enforce the same size, timeout, redirect and robots
+constraints. Traffic counters cover HTTP requests, excluding failed
+TLS handshakes. This path is disabled for hosted runs and SQL Server.
+
 An empty feed or one with near events becomes due after two hours. A feed
 with distant events waits a day. A snapshot expires 48 hours after the
 earlier of its check and publisher generation time, when supplied. A first

@@ -55,6 +55,7 @@ const result = spawnSync(
     stdio: 'inherit',
     env: {
       ...process.env,
+      OGGIO_LOCAL_NODE: process.execPath,
       DOTNET_CLI_TELEMETRY_OPTOUT: '1',
       // --watch only runs against local development SQLite, never a configured server.
       DOTNET_ENVIRONMENT: process.env.DOTNET_ENVIRONMENT ?? 'Development',
