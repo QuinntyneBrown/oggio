@@ -73,6 +73,37 @@ public class CalendarIndexTests
     }
 
     [Fact]
+    public async Task RotatesThroughLargeCalendarsAndNeverRenewsUnseenOrUnavailablePages()
+    {
+        var pages = new Pages();
+        var store = new FakeFeed();
+        var clock = new Clock(new DateTimeOffset(2030, 6, 12, 10, 0, 0, TimeSpan.Zero));
+        var handler = new RefreshHandler(store, pages, [new LocalSchemaAdapter()], Infrastructure.LocalData.Load(),
+            clock, new CalendarIndex());
+        var paths = Enumerable.Range(1, 12).Select(i => $"/events/show-{i}/").ToArray();
+        pages.Bodies["/whats-on/"] = string.Concat(paths.Select(path => $"<a href='{path}'>Show</a>")) + "</html>";
+        foreach (var path in paths)
+            pages.Bodies[path] = $$$"""
+                <script type="application/ld+json">
+                {"@type":"MusicEvent","name":"{{{path}}}","startDate":"2030-06-17T14:00","endDate":"2030-06-17T16:00",
+                 "location":{"name":"Hall"},"description":"All ages welcome"}</script></html>
+                """;
+        await handler.Handle(new(Calendar), default);
+        Assert.Equal(8, store.Latest!.Listings.Length);
+        Assert.Equal(9, pages.Visits.Count);
+        clock.Advance(TimeSpan.FromHours(2));
+        pages.Bodies.Remove(paths[0]);
+        await handler.Handle(new(Calendar), default);
+        var updated = store.Latest!;
+        Assert.Equal(11, updated.Listings.Length);
+        Assert.Equal(3, updated.Listings.Count(item => item.VerifiedAt != null));
+        Assert.Equal("partial", FeedHealth.Success(updated, null).Status(clock.GetUtcNow()));
+        Assert.DoesNotContain(updated.Listings, item => item.Title == paths[0]);
+        clock.Advance(TimeSpan.FromHours(46));
+        Assert.Equal(7, Verification.Merge([updated], clock.GetUtcNow()).Length);
+    }
+
+    [Fact]
     public async Task RechecksDetailsIndependentlyOfIndexAndPreservesSnapshotOnFailure()
     {
         var pages = new Pages();

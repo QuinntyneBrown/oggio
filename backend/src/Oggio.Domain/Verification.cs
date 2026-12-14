@@ -17,7 +17,8 @@ public static partial class Verification
     public static bool Due(FeedSnapshot? prior, DateTimeOffset now)
     {
         if (prior == null || prior.CheckedAt > now) return true;
-        var urgent = !Fresh(prior.AsOf(), now) || prior.Listings.Length == 0 || prior.Listings.Any(x => x.Start < now.AddHours(48) && x.End > now);
+        var urgent = !Fresh(prior.AsOf(), now) || prior.Details is { Failed: > 0 } or { Deferred: > 0 } ||
+            prior.Listings.Length == 0 || prior.Listings.Any(x => x.Start < now.AddHours(48) && x.End > now);
         return now - prior.CheckedAt >= TimeSpan.FromHours(urgent ? 2 : 24);
     }
 
@@ -58,7 +59,9 @@ public static partial class Verification
         .SelectMany(s =>
         {
             var host = new Uri(s.Source).Host;
-            return s.Listings.Select(x => (Host: host, Item: x));
+            return s.Listings.Where(x => s.Details == null ||
+                s.Details.Attempts.TryGetValue(new Uri(x.Url).AbsolutePath, out var at) && Fresh(at, now))
+                .Select(x => (Host: host, Item: x));
         })
         .GroupBy(x => Key(x.Item)).Select(group =>
         {

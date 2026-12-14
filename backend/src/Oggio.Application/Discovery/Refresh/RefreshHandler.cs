@@ -40,21 +40,11 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             // A validator on the index cannot confirm any of its detail pages.
             var root = await fetch.Read(source, null, token);
             if (root?.Body == null) return Refresh.Unavailable;
-            var links = (index ?? throw new InvalidOperationException("Missing calendar index reader."))
-                .Details(source, root.Body);
-            if (links.Length == 0) throw new InvalidDataException("No approved event links found.");
-            var results = new List<Listing>();
-            var remaining = 12 * 1024 * 1024 - Encoding.UTF8.GetByteCount(root.Body);
-            foreach (var url in links.Take(8))
-            {
-                token.ThrowIfCancellationRequested();
-                var detail = source with { Url = url };
-                var download = await fetch.Read(detail, null, token);
-                if (download?.Body is not { } body || (remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
-                    throw new InvalidDataException("Incomplete event details.");
-                results.AddRange(parser.Parse(detail, body));
-            }
-            items = results;
+            var linked = await LinkedCalendar.Read(source, parser, fetch,
+                index ?? throw new InvalidOperationException("Missing calendar index reader."), root.Body,
+                previous, catalog, clock, due, mapping, token);
+            await store.Put(linked, token);
+            return $"Checked {linked.Listings.Length} listings, {linked.Details!.Failed} failed details, {linked.Details.Deferred} deferred";
         }
         else if (parser is IPagedCalendar pages)
         {

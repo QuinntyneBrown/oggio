@@ -223,10 +223,10 @@ static async Task ReportHealth(IServiceProvider services, Source[] sources, bool
         if (!all && status == "ok") continue;
         var id = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             System.Text.Encoding.UTF8.GetBytes(source.Url.AbsoluteUri)))[..10];
-        Console.WriteLine("Health {0} {1} {2} {3} {4} attempt={5:u} asOf={6:u} failures={7} lastError={8} upcoming={9} 7d={10} 30d={11} classified={12} venues={13} categories={14} lastStart={15:u}",
+        Console.WriteLine("Health {0} {1} {2} {3} {4} attempt={5:u} asOf={6:u} failures={7} lastError={8} upcoming={9} 7d={10} 30d={11} classified={12} venues={13} categories={14} lastStart={15:u} failedDetails={16} deferred={17}",
             source.Region, source.Format, source.Url.Host, id, status, report?.Attempt, report?.AsOf, report?.Failures,
             report?.Failure, report?.Upcoming, report?.NextWeek, report?.NextMonth, report?.Classified, report?.Venues,
-            report?.Categories, report?.LastStart);
+            report?.Categories, report?.LastStart, report?.FailedDetails, report?.DeferredDetails);
         if (all && status != "ok") Environment.ExitCode = 1;
     }
 }

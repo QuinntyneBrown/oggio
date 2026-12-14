@@ -7,6 +7,8 @@ public record FeedHealth(DateTimeOffset Attempt, DateTimeOffset? AsOf, int Failu
     FeedHealth.DailyCount[] History)
 {
     public record DailyCount(DateOnly Day, int Count);
+    public int FailedDetails { get; init; }
+    public int DeferredDetails { get; init; }
 
     public static FeedHealth Success(FeedSnapshot snapshot, FeedHealth? previous)
     {
@@ -20,7 +22,10 @@ public record FeedHealth(DateTimeOffset Attempt, DateTimeOffset? AsOf, int Failu
             .Append(new(today, peak)).ToArray();
         return new(now, snapshot.AsOf(), 0, null, upcoming.Length, month.Count(l => l.Start < now.AddDays(7)),
             month.Length, month.Count(l => l.Interests.Length > 0), month.Select(l => l.Venue).Distinct().Count(),
-            month.Select(l => l.Category).OfType<string>().Distinct().Count(), upcoming.Max(l => (DateTimeOffset?)l.Start), history);
+            month.Select(l => l.Category).OfType<string>().Distinct().Count(), upcoming.Max(l => (DateTimeOffset?)l.Start), history)
+        {
+            FailedDetails = snapshot.Details?.Failed ?? 0, DeferredDetails = snapshot.Details?.Deferred ?? 0
+        };
     }
 
     public static FeedHealth Failed(FeedHealth? previous, DateTimeOffset now, string reason) =>
@@ -32,6 +37,7 @@ public record FeedHealth(DateTimeOffset Attempt, DateTimeOffset? AsOf, int Failu
         if (AsOf == null) return "missing";
         if (!Verification.Fresh(AsOf.Value, now)) return "stale";
         if (Failures > 0) return "failed";
+        if (FailedDetails > 0) return "partial";
         if (Upcoming == 0 || LastStart < now) return "empty";
         if (NextMonth == 0) return "no-near-dates";
         var prior = History.SkipLast(1).Select(h => h.Count).Order().ToArray();
