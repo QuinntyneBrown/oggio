@@ -135,8 +135,9 @@ public class RankingTests
     [Fact]
     public void BoundsReasonsAndRemovesMarkup()
     {
-        var plan = new Commitment(Guid.NewGuid(), new string('x', 60), "Saturday", "09:00", "11:00", new string('y', 40));
-        var text = ReasonText.For("<b>A 30-minute drive that fits your schedule.</b>", Today.ToDateTime(new(12, 0)), [plan]);
+        var title = "<b>" + new string('x', 53) + "</b>";
+        var plan = new Commitment(Guid.NewGuid(), title, "Saturday", "09:00", "11:00", new string('y', 40));
+        var text = Assert.Single(Ranking.ForDay(Family with { Plans = [plan] }, Today, Now, [new(Swim, 30)])).Reason;
         Assert.DoesNotContain('<', text);
         Assert.EndsWith("…", text);
         Assert.Equal(135, text.Length);
