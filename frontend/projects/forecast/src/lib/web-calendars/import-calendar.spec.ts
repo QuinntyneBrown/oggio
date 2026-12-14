@@ -1,11 +1,11 @@
-import { readFile } from './import-calendar';
+import { readFiles } from './import-calendar';
 
 const now = Date.parse('2026-06-08T16:00:00Z');
 function file(name: string, text: string, size = text.length) {
   return { name, size, text: async () => text } as File;
 }
 const load = (input: File, signal = new AbortController().signal) =>
-  readFile(input, 'America/Toronto', 7, now, signal);
+  readFiles({ files: [input], zone: 'America/Toronto', days: 7, now }, signal);
 const data = {
   '@type': 'MusicEvent',
   name: 'Concert',
@@ -137,4 +137,18 @@ it('rejects huge files, unexpected types, cancellation and stale or incomplete l
     { ...data, url: 'http://127.0.0.1/' },
   ];
   expect((await load(file('events.json', JSON.stringify(records)))).events).toHaveLength(0);
+});
+
+it('combines calendars locally, skips broken siblings, drops duplicate sessions and excludes filenames', async () => {
+  const show = file('sensitive-location.json', JSON.stringify(data));
+  const bad = file('hidden.json', 'broken');
+  const read = (files: File[]) =>
+    readFiles({ files, zone: 'America/Toronto', days: 7, now }, new AbortController().signal);
+  const result = await read([show, cal(event), show, bad]);
+  expect(result.events.map((item) => item.title).sort()).toEqual(['Concert', 'Summer music']);
+  expect(result.skippedFiles).toBe(1);
+  expect(JSON.stringify(result)).not.toMatch(/sensitive-location|hidden/);
+  await expect(read(Array(9).fill(show))).rejects.toThrow();
+  await expect(read(Array(5).fill(file('big.ics', event, 2_000_000)))).rejects.toThrow();
+  await expect(read([])).rejects.toThrow();
 });

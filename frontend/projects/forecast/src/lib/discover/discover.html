@@ -6,6 +6,12 @@
       From {{ other.sources.join(' and ') }}. Times are local to the venue. Check travel, age limits
       and your plans before going.
     </p>
+    @if (other.skippedFiles) {
+      <p>
+        {{ other.skippedFiles }} {{ other.skippedFiles === 1 ? 'file had' : 'files had' }} no
+        readable events in this period.
+      </p>
+    }
     @if (other.failed.length) {
       <p role="alert">
         Couldn’t reach {{ other.failed.join(' or ') }}. Showing the calendars that loaded.

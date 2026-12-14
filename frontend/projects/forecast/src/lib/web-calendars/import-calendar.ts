@@ -212,28 +212,58 @@ function scripts(source: string) {
   return fragments;
 }
 
-export async function readFile(
-  file: File,
-  zone: string,
-  days: 7 | 30,
-  now: number,
+export interface ImportRequest {
+  files: File[];
+  zone: string;
+  days: 7 | 30;
+  now: number;
+}
+
+export async function readFiles(
+  { files, zone, days, now }: ImportRequest,
   signal: AbortSignal,
 ): Promise<PublicCollection> {
   const received = Date.now();
   signal.throwIfAborted();
-  if (!file.size || file.size > maxBytes || !/\.(ics|json|jsonld|html?)$/i.test(file.name))
-    throw new Error('Unexpected file');
-  const source = await file.text();
-  signal.throwIfAborted();
+  if (
+    !files.length ||
+    files.length > 8 ||
+    files.some(
+      (file) =>
+        !file.size || file.size > maxBytes || !/\.(ics|json|jsonld|html?)$/i.test(file.name),
+    ) ||
+    files.reduce((sum, file) => sum + file.size, 0) > 8 * 1024 * 1024
+  )
+    throw new Error('Unexpected file selection');
   const range = calendarWindow(now, days, zone);
-  const rows = /\.ics$/i.test(file.name)
-    ? ics(source, range)
-    : structured(/\.html?$/i.test(file.name) ? scripts(source) : JSON.parse(source), range);
+  const rows: SearchEvent[] = [];
+  let skipped = 0;
+  let read = 0;
+  // Read one document at a time. Neither file names nor source text are retained.
+  for (const file of files) {
+    signal.throwIfAborted();
+    try {
+      const source = await file.text();
+      signal.throwIfAborted();
+      const items = /\.ics$/i.test(file.name)
+        ? ics(source, range)
+        : structured(/\.html?$/i.test(file.name) ? scripts(source) : JSON.parse(source), range);
+      read++;
+      if (!items.length) skipped++;
+      rows.push(...items);
+    } catch {
+      signal.throwIfAborted();
+      skipped++;
+    }
+    if (rows.length > maxEntries) throw new Error('Too many listings');
+  }
+  if (!read) throw new Error('No readable calendar');
   return {
-    area: 'Calendar file',
-    sources: ['your file'],
+    area: files.length === 1 ? 'Calendar file' : 'Calendar files',
+    sources: [files.length === 1 ? 'your file' : 'your files'],
     failed: [],
     limited: [],
+    skippedFiles: skipped,
     events: distinct(rows),
     days,
     first: range.first,

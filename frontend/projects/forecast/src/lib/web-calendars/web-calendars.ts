@@ -12,7 +12,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { Button, InlineMessage } from '@oggio/components';
 import { areas } from './areas';
 import { CalendarClient, type Progress, type PublicCollection } from './calendar-client';
-import { readFile } from './import-calendar';
+import { openFiles } from './import-client';
 import { domains } from './public-feeds';
 
 @Component({
@@ -69,19 +69,21 @@ export class WebCalendars {
   }
 
   protected async import(input: HTMLInputElement) {
-    const file = input.files?.[0];
+    const files = Array.from(input.files ?? []);
     input.value = '';
-    if (!file || this.busy()) return;
+    if (!files.length || this.busy()) return;
     this.busy.set(true);
     this.failed.set(false);
     this.invalidFile.set(false);
     this.controller = new AbortController();
     try {
-      const result = await readFile(
-        file,
-        this.fileZone(),
-        this.days(),
-        this.currentTime(),
+      const result = await openFiles(
+        {
+          files,
+          zone: this.fileZone(),
+          days: this.days(),
+          now: this.currentTime(),
+        },
         this.controller.signal,
       );
       if (this.controller.signal.aborted) return;

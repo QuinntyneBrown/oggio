@@ -79,15 +79,16 @@
   <details>
     <summary>Open a calendar file</summary>
     <p id="file-info">
-      Choose an iCalendar file, JSON-LD or saved web page with event data, up to 2 MB. Events need a
-      date, place and public link. Repeating rules are skipped. Times use {{ fileZone() }}. The file
-      stays on this device.
+      Choose up to 8 iCalendar or JSON-LD files or saved web pages with event data. Each file can be
+      up to 2 MB, with 8 MB and 4,000 events in total. Events need a date, place and public link.
+      Repeating rules are skipped. Times use {{ fileZone() }}. Files stay on this device.
     </p>
     <label
-      >Calendar file
+      >Calendar files
       <input
         #local
         type="file"
+        multiple
         accept=".ics,.json,.jsonld,.html,.htm"
         [disabled]="busy()"
         aria-describedby="file-info"
@@ -96,8 +97,8 @@
     </label>
     @if (invalidFile()) {
       <og-inline-message tone="danger"
-        >We couldn’t read eligible events in this file for the next
-        {{ days() }} days.</og-inline-message
+        >We couldn’t read events for the next {{ days() }} days. Check the file format, size and
+        dates.</og-inline-message
       >
     }
   </details>

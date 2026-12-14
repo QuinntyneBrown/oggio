@@ -316,6 +316,12 @@ test('opens saved structured events without executing scripts, requesting assets
   await ahead.button('Browse 10 outings').click();
   await ahead.button('More calendars').click();
   await page.getByText('Open a calendar file', { exact: true }).click();
+  const outside: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.hostname !== '127.0.0.1' || request.method() !== 'GET') outside.push(url.hostname);
+  });
+  const worker = page.waitForEvent('worker', (w) => w.url().includes('worker'));
   const event = {
     '@type': 'TheaterEvent',
     name: 'Outdoor play',
@@ -327,9 +333,15 @@ test('opens saved structured events without executing scripts, requesting assets
     '<img src="https://other.example/image"><script>throw Error()</script><script type="application/ld+json">' +
     JSON.stringify(event) +
     '</script>';
-  await page
-    .getByLabel('Calendar file', { exact: true })
-    .setInputFiles({ name: 'listing.html', mimeType: 'text/html', buffer: Buffer.from(html) });
+  await page.getByLabel('Calendar files', { exact: true }).setInputFiles([
+    { name: 'listing.html', mimeType: 'text/html', buffer: Buffer.from(html) },
+    { name: 'same.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(event)) },
+    { name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{') },
+  ]);
+  await worker;
+  await expect(page.locator('og-discover header')).toContainText('1 file had no readable events');
+  expect(outside).toEqual([]);
+  await expect(page.getByRole('article')).toHaveCount(1);
   await expect(ahead.heading('Outdoor play')).toBeVisible();
   await expect(page.getByRole('link', { name: /See the listing/ })).toHaveAttribute(
     'href',

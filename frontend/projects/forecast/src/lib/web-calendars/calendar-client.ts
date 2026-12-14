@@ -23,6 +23,7 @@ export interface PublicCollection {
   asOf: string;
   received: number;
   expiresAt?: number;
+  skippedFiles?: number;
   travel: string;
   travelLimit: number;
 }
