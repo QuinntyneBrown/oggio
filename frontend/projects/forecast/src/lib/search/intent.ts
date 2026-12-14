@@ -1,4 +1,6 @@
 import { fold, type Topic } from './topics';
+import { addDays, datePhrases } from './date-phrases';
+export { addDays } from './date-phrases';
 
 const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 export const periods = ['morning', 'afternoon', 'evening'] as const;
@@ -35,12 +37,6 @@ const stop = new Set(
   ),
 );
 
-export function addDays(day: string, increment: number) {
-  const value = new Date(day + 'T00:00:00Z');
-  value.setUTCDate(value.getUTCDate() + increment);
-  return value.toISOString().slice(0, 10);
-}
-
 function weekday(day: string) {
   return new Date(day + 'T00:00:00Z').getUTCDay();
 }
@@ -49,7 +45,7 @@ export function timeOfDay(hour: number): Period {
   return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
 }
 
-export function parseIntent(text: string, first: string) {
+export function parseIntent(text: string, first: string, days: 7 | 30 = 30) {
   const alternatives: string[][] = [[]];
   const excluded: string[] = [];
   const dates = new Set<string>();
@@ -82,7 +78,7 @@ export function parseIntent(text: string, first: string) {
       collect,
     )
     .replace(
-      /\b\d{1,2}(?:(?:\s*,\s*|\s+(?:and|to)\s+)\d{1,2})*[ -]?(?:years?[- ]olds?|yrs?[- ]olds?|yo)\b/g,
+      /\b\d{1,2}(?:(?:\s*[,–&-]\s*|\s+(?:and|to)\s+)\d{1,2})*[ -]?(?:years?[- ]olds?|yrs?[- ]olds?|yo)\b/g,
       collect,
     );
   raw = raw.replace(
@@ -114,10 +110,8 @@ export function parseIntent(text: string, first: string) {
       return ' ';
     },
   );
-  raw = raw.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (day) => {
-    dates.add(day);
-    return ' ';
-  });
+  const { words, spans } = datePhrases(raw, first, days);
+  raw = words;
   raw = raw.replace(/\b(?:not free|paid only)\b/g, () => {
     paid = true;
     return ' ';
@@ -168,13 +162,18 @@ export function parseIntent(text: string, first: string) {
     }
     const on = negateTime ? skipDates : dates;
     const during = negateTime ? skipTimes : times;
+    const span = spans.get(word);
+    if (span) {
+      for (const date of span) if (!negateTime || date !== 'No matching date') on.add(date);
+      continue;
+    }
     if (word === 'today' || word === 'tonight') on.add(first);
     if (word === 'tomorrow') on.add(addDays(first, 1));
     if (word === 'tonight') during.add('evening');
     if (word === 'week' || word === 'weekdays') {
       const untilSunday = (7 - firstDay) % 7;
-      const start = raw.includes('next week') ? untilSunday + 1 : 0;
-      const end = word === 'weekdays' ? 29 : start > 0 ? start + 6 : untilSunday;
+      const start = /\bnext week\b/.test(raw) ? untilSunday + 1 : 0;
+      const end = word === 'weekdays' ? days - 1 : start > 0 ? start + 6 : untilSunday;
       for (let i = start; i <= end; i++) {
         const day = (firstDay + i) % 7;
         if (word === 'week' || (day !== 0 && day !== 6)) on.add(addDays(first, i));
@@ -183,12 +182,13 @@ export function parseIntent(text: string, first: string) {
     }
     if (word === 'weekend' || word === 'weekends') {
       const start = firstDay === 0 ? -1 : 6 - firstDay;
-      const next = raw.includes('next weekend') && start <= 0 ? 7 : 0;
-      for (let offset = start + next; offset < 30; offset += 7) {
+      const next = word === 'weekend' && raw.includes('next weekend') && start <= 0 ? 7 : 0;
+      let offset = start + next;
+      do {
         if (offset >= 0) on.add(addDays(first, offset));
-        on.add(addDays(first, offset + 1));
-        if (word === 'weekend') break;
-      }
+        if (offset + 1 < days || word === 'weekend') on.add(addDays(first, offset + 1));
+        offset += 7;
+      } while (word === 'weekends' && offset < days);
       continue;
     }
     if (['today', 'tonight', 'tomorrow'].includes(word)) continue;
@@ -199,10 +199,10 @@ export function parseIntent(text: string, first: string) {
       const repeat = word === weekdays[day] + 's';
       let offset = (day - firstDay + 7) % 7;
       if (offset === 0 && raw.includes('next ' + word)) offset += 7;
-      for (; offset < 30; offset += 7) {
+      do {
         on.add(addDays(first, offset));
-        if (!repeat) break;
-      }
+        offset += 7;
+      } while (repeat && offset < days);
       continue;
     }
     const time = periods.find((value) => value === word || value + 's' === word);

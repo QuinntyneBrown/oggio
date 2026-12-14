@@ -58,6 +58,37 @@ it('uses the calendar date, leave time and each local start, not the browser zon
     '2026-07-18',
     '2026-07-19',
   ]);
+  expect([...parseIntent('next weekend', '2026-07-11', 7).dates]).toEqual([
+    '2026-07-18',
+    '2026-07-19',
+  ]);
+});
+
+it('uses the calendar year for named dates, inclusive ranges, exclusions and rolling windows', () => {
+  expect(search('Saturday, July 11th music').ids).toEqual([5]);
+  expect(search('Jul. 11–12, 2026 except Sunday').ids).toEqual([5]);
+  expect(search('July 7 through July 11 after 3 pm').ids).toEqual([1, 4, 5]);
+  expect(search('2026-07-07 to 2026-07-11 except July 7').ids).toEqual([5]);
+  expect(search('in the next 2 days except July 6').ids).toEqual([1, 3, 4]);
+  expect(search('this month except Jul 7-12').ids).toEqual([0, 2]);
+  expect(search('next month').ids).toEqual([]);
+  expect(search('July 33rd', {}, { topics: ['Music'] }).ids).toEqual([]);
+  expect(search('February 29, 2027').ids).toEqual([]);
+  expect(search('next 0 days').ids).toEqual([]);
+  expect([...parseIntent('Dec 30 through Jan 2', '2026-12-14').dates]).toEqual([
+    '2026-12-30',
+    '2026-12-31',
+    '2027-01-01',
+    '2027-01-02',
+  ]);
+  expect([...parseIntent('Jan 1', '2026-12-14').dates]).toEqual(['2027-01-01']);
+  expect([...parseIntent('January 2, 2026', '2026-12-14').dates]).toEqual(['No matching date']);
+  expect(parseIntent('over the next 90 days', monday).dates.size).toBe(30);
+  expect(parseIntent('over the next 30 days', monday, 7).dates.size).toBe(7);
+  const holidays = parseIntent('Dec 22 to New Year’s Day except Christmas Eve', '2026-12-14');
+  expect(holidays.dates.size).toBe(11);
+  expect(holidays.skipDates.has('2026-12-24')).toBe(true);
+  expect(parseIntent('Christmas markets', '2026-12-14').dates.size).toBe(0);
 });
 
 it('understands alternatives, exclusions, topics, venues and family ages without promoting the venue to an activity', () => {
@@ -76,6 +107,7 @@ it('understands alternatives, exclusions, topics, venues and family ages without
 
 it('keeps every stated age and group as a constraint across related searches', () => {
   expect(search('for my 4-year-old and 8 year old').ids).toEqual([8]);
+  expect(search('for my 4 & 14 year olds', {}, { topics: ['Family'] }).ids).toEqual([]);
   expect(search('ages 4 and 13').ids).toEqual([]);
   expect(search('my 9yo this weekend').ids).toEqual([8]);
   expect(search('something for ages 4–8 this week').ids).toEqual([8]);

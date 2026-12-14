@@ -153,12 +153,13 @@ export class EventIndex {
   constructor(
     events: SearchEvent[],
     private readonly first: string,
+    private readonly days: 7 | 30 = 30,
   ) {
     this.records = events.map(indexEvent);
   }
 
   search({ filters, refinement: plan, now }: SearchRequest): SearchResult {
-    const intent = parseIntent(filters.query, this.first);
+    const intent = parseIntent(filters.query, this.first, this.days);
     const budget = filters.free || plan?.free ? 0 : intent.maxPrice;
     const distance = Math.min(
       filters.near ? 15 : Infinity,

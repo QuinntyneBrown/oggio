@@ -18,6 +18,7 @@ export class SearchEngine {
   constructor(
     readonly events: SearchEvent[],
     readonly first: string,
+    private readonly days: 7 | 30 = 30,
   ) {
     if (typeof Worker === 'undefined') return;
     try {
@@ -31,7 +32,7 @@ export class SearchEngine {
         this.fallback();
       };
       worker.onmessageerror = () => this.fallback();
-      worker.postMessage({ type: 'index', events, first } satisfies Work);
+      worker.postMessage({ type: 'index', events, first, days } satisfies Work);
     } catch {
       this.fallback();
     }
@@ -83,7 +84,7 @@ export class SearchEngine {
   }
 
   private local(request: SearchRequest) {
-    return (this.index ??= new EventIndex(this.events, this.first)).search(request);
+    return (this.index ??= new EventIndex(this.events, this.first, this.days)).search(request);
   }
 
   private fallback() {

@@ -61,7 +61,7 @@ export class Discover {
   });
   private readonly engine = computed(() => {
     const data = this.window();
-    return data && new SearchEngine(data.events, data.first);
+    return data && new SearchEngine(data.events, data.first, data.days);
   });
   protected readonly dates = computed(() => {
     const data = this.window();
