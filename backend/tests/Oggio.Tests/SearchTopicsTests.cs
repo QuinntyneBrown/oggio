@@ -7,6 +7,19 @@ namespace Oggio.Tests;
 public class SearchTopicsTests
 {
     [Fact]
+    public void IdentifiesMusicAndMovementAndDanceStylesWithoutClassifyingEveryMovementAsPlay()
+    {
+        var item = new Listing("Music and Movement", default, default, "Club", 0, 0,
+            "https://club.example/music", null, 0, 17, [], null);
+        var rows = SearchTopics.Include([item, item with { Title = "Creative music & movement" },
+            item with { Title = "Breakdance" }, item with { Title = "A social movement" }], LocalData.Load());
+        Assert.Equal(["Play", "Dancing"], rows[0].Interests);
+        Assert.Equal(rows[0].Interests, rows[1].Interests);
+        Assert.Equal(["Dancing"], rows[2].Interests);
+        Assert.Empty(rows[3].Interests);
+    }
+
+    [Fact]
     public void DistinguishesFoodWorkshopsFromGeneralDecorating()
     {
         var data = LocalData.Load();
