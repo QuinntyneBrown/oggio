@@ -97,6 +97,23 @@ public class DestinationCalendarTests
     }
 
     [Fact]
+    public void PromotesOnlyOneDistinctHeadingAtAMultiProgrammeVenue()
+    {
+        var board = Board(
+            Card("crafts-day", "2032-11-01", "2032-11-08", ["exhibition"], "Gallery"),
+            Card("more-crafts", "2032-11-01", "2032-11-09", ["exhibition"], "Gallery"),
+            Card("third", "2032-11-01", "2032-11-10", ["exhibition"], "Gallery", "Enjoy a nature walk."),
+            Card("exhibition-of-board-games", "2032-11-01", "2033-01-10", ["exhibition"], "Gallery"),
+            Card("guided-walk", "2032-11-01", "2033-02-10", ["exhibition"], "Gallery"),
+            Card("alternate", "2032-11-05", "2032-11-12"),
+            Card("another", "2032-11-15", "2032-11-22", venue: "Pier"));
+        var adapter = new LocalVenueAdapter(Infrastructure.LocalData.Load());
+        var links = adapter.Index(Source, board, new(2032, 11, 1)).Series;
+        Assert.Equal(["crafts-day", "exhibition-of-board-games", "alternate", "more-crafts",
+            "third", "guided-walk", "another"], links.Select(s => s.Url.Segments.Last()));
+    }
+
+    [Fact]
     public void LimitsDetailReadsToRelevantRunsInARollingLocalWindow()
     {
         var page = "<a rel=nofollow href='/public/hidden'>Not for indexing</a>" + Board(

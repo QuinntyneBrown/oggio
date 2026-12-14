@@ -59,13 +59,34 @@ public sealed partial class LocalVenueAdapter
         }
         // Conflicting cards for the same page need a new calendar check.
         var runs = series.GroupBy(s => s.Url).Where(g => g.Count() == 1).Select(g => g.Single());
-        // Give each venue a turn in the near window before spending more on
-        // the same institution. The fetcher rotates the rest by last visit.
+        // The first round normally covers one programme per venue. Allow a
+        // second if its heading explicitly names a different family activity.
+        // A venue with many similar exhibits still cannot fill the round.
         bool Later(Run run) => run.First.DayNumber - first.DayNumber >= 14;
+        IEnumerable<(Run item, int rank)> Spread(IEnumerable<Run> venue)
+        {
+            var named = new HashSet<string>(StringComparer.Ordinal);
+            var extra = false;
+            var rank = 0;
+            foreach (var run in venue.OrderBy(Later).ThenBy(s => s.PriorityGroup)
+                .ThenBy(s => s.Last).ThenBy(s => s.First).ThenBy(s => s.Url.AbsolutePath, StringComparer.Ordinal))
+            {
+                if (!extra && !Later(run) && activities != null)
+                {
+                    var count = named.Count;
+                    named.UnionWith(activities.InFields([run.Card.Title]));
+                    if (rank > 0 && named.Count > count)
+                    {
+                        extra = true;
+                        yield return (run, 0);
+                        continue;
+                    }
+                }
+                yield return (run, rank++);
+            }
+        }
         var grouped = runs.GroupBy(run => run.Card.Venue, StringComparer.OrdinalIgnoreCase)
-            .SelectMany(venue => venue.OrderBy(Later).ThenBy(s => s.PriorityGroup)
-                .ThenBy(s => s.Last).ThenBy(s => s.First).ThenBy(s => s.Url.AbsolutePath, StringComparer.Ordinal)
-                .Select((item, rank) => (item, rank)))
+            .SelectMany(Spread)
             .OrderBy(x => Later(x.item)).ThenBy(x => x.rank)
             .ThenBy(x => x.item.PriorityGroup).ThenBy(x => x.item.Last).ThenBy(x => x.item.First)
             .ThenBy(x => x.item.Url.AbsolutePath, StringComparer.Ordinal);
