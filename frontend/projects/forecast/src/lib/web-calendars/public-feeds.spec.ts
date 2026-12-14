@@ -86,6 +86,31 @@ it('rejects insecure links, unpublished times, past or out-of-window records and
   });
 });
 
+it('uses the publisher province for ambiguous cities and rejects a conflicting country', () => {
+  const source = artsCalendar(areas.find((a) => a.name === 'London & Middlesex')!);
+  const locations = (region?: string, country = 'CA') =>
+    source.parse(
+      {
+        results: {
+          bindings: [
+            {
+              ...arts,
+              city: { value: 'Melbourne' },
+              region: { value: region },
+              country: { value: country },
+            },
+          ],
+        },
+      },
+      range,
+    ).events;
+  expect(locations('CA-ON')).toHaveLength(1);
+  expect(locations('Ontario', 'Canada')).toHaveLength(1);
+  expect(locations()).toEqual([]);
+  expect(locations('Québec')).toEqual([]);
+  expect(locations('ON', 'Australia')).toEqual([]);
+});
+
 it('keeps one translation, suppresses cancellations and limits the source to the chosen localities', () => {
   const source = artsCalendar(toronto);
   const french = { ...arts, name: { value: 'Atelier', 'xml:lang': 'fr' } };

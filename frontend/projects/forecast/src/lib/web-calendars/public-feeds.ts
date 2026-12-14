@@ -1,3 +1,4 @@
+import { fold } from '../search/topics';
 import { addDays } from '../search/intent';
 import type { SearchEvent } from '../search/event-index';
 import type { Area } from './areas';
@@ -24,16 +25,33 @@ function entries(value: unknown): unknown[] {
   return value;
 }
 
+// Only a publisher-supplied province can distinguish these Canadian names.
+const ambiguous = new Set([
+  'Richmond',
+  'Dorchester',
+  'Melbourne',
+  'Glencoe',
+  'Aylmer',
+  'Armstrong',
+  'Sackville',
+]);
+function inRegion(area: Area, city: string | null, province: unknown, country: unknown) {
+  const clean = (value: unknown) => fold(label(value, 80) ?? '').replace(/^ca /, '');
+  if (country != null && !['ca', 'can', 'canada'].includes(clean(country))) return false;
+  if (province == null) return !city || !ambiguous.has(city);
+  return area.provinces.includes(clean(province));
+}
+
 export function artsCalendar(area: Area): Provider {
   const cities = area.cities.map((city) => JSON.stringify(city)).join(',');
   // No arbitrary SPARQL, user search input, model output, coordinates or profile data.
   const query = [
     'PREFIX s: <http://schema.org/> PREFIX x: <http://www.w3.org/2001/XMLSchema#>',
-    'SELECT DISTINCT ?name ?start ?end ?venue ?city ?url ?status ?mode ?free ?age WHERE {',
+    'SELECT DISTINCT ?name ?start ?end ?venue ?city ?region ?country ?url ?status ?mode ?free ?age WHERE {',
     '?e a s:Event; s:startDate ?start; s:name ?name; s:location ?v; s:url ?url .',
     '?v s:address ?a; s:name ?venue . ?a s:addressLocality ?city .',
     'FILTER(?start>NOW() && ?start<NOW()+"P31D"^^x:duration && STR(?city) IN (' + cities + '))',
-    'OPTIONAL { ?a s:addressCountry ?country }',
+    'OPTIONAL { ?a s:addressCountry ?country } OPTIONAL { ?a s:addressRegion ?region }',
     'FILTER(!BOUND(?country) || LCASE(STR(?country)) IN ("canada","ca","can"))',
     'OPTIONAL { ?e s:endDate ?end } OPTIONAL { ?e s:eventStatus ?status } OPTIONAL { ?e s:typicalAgeRange ?age }',
     'OPTIONAL { ?e s:eventAttendanceMode ?mode } OPTIONAL { ?e s:isAccessibleForFree ?free }',
@@ -54,7 +72,15 @@ export function artsCalendar(area: Area): Provider {
         const venue = label(value('venue'), 150);
         const title = label(value('name'));
         const url = publicLink(value('url'));
-        if (!city || !area.cities.includes(city) || !venue || !title || !url) continue;
+        if (
+          !city ||
+          !area.cities.includes(city) ||
+          !venue ||
+          !title ||
+          !url ||
+          !inRegion(area, city, value('region'), value('country'))
+        )
+          continue;
         const start = localInstant(value('start'), window.zone);
         if (!start) continue;
         const key = JSON.stringify([city, venue, url, start]);
@@ -179,6 +205,7 @@ export type Domain = (typeof domains)[number];
 function locality(place: Record<string, unknown>, area: Area) {
   const address = object(place['address']);
   const city = label(address['addressLocality'], 65);
+  if (!inRegion(area, city, address['addressRegion'], address['addressCountry'])) return null;
   if (city) return area.cities.includes(city) ? city : null;
   const geo = object(place['geo']);
   const lat = geo['latitude'],
