@@ -3,6 +3,7 @@ using Oggio.Domain;
 using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.Globalization;
+using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 namespace Oggio.Infrastructure.Discovery;
 
@@ -13,9 +14,17 @@ public class SchemaAdapter : IEventAdapter
     public IEnumerable<Listing> Parse(Source source, string content)
     {
         using var html = new HtmlParser().ParseDocument(content);
-        if (html.QuerySelectorAll("meta").Any(m =>
+        if (NoIndex(html)) yield break;
+        foreach (var item in Events(source, html)) yield return item;
+    }
+
+    internal static bool NoIndex(IDocument html) =>
+        html.QuerySelectorAll("meta").Any(m =>
             m.GetAttribute("name")?.Equals("robots", StringComparison.OrdinalIgnoreCase) == true &&
-            m.GetAttribute("content")?.Contains("noindex", StringComparison.OrdinalIgnoreCase) == true)) yield break;
+            m.GetAttribute("content")?.Contains("noindex", StringComparison.OrdinalIgnoreCase) == true);
+
+    internal static IEnumerable<Listing> Events(Source source, IDocument html)
+    {
         foreach (var script in html.QuerySelectorAll("script[type='application/ld+json']"))
         {
             JsonNode? root;

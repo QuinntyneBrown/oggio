@@ -9,7 +9,8 @@ for changes, closures, prices, registration and admission rules.
 ## Shared calendars
 
 [The registry](../backend/src/Oggio.Discovery/sources.json) currently has 16
-entries. Four cover different categories at the same provider.
+shared entries and six [local programmes](#local-programmes). Four shared
+entries cover different categories at the same provider.
 
 | Source | What qualifies for household matching |
 | --- | --- |
@@ -89,6 +90,42 @@ Most of its branch entries lacked coordinates when checked.
   explicit virtual events, placeholder venues and holiday closures, even
   when an aggregator marks them as in person. A class about online safety or
   virtual reality can still take place at a branch.
+
+## Local programmes
+
+For personal use, run `./ingest --region "Greater Toronto"` (Windows
+`.\ingest.cmd --region "Greater Toronto"`). Development with SQLite also
+reads a small set of reviewed publisher pages. The local API needs a restart
+after a registry change. Hosted discovery, SQL Server, calendar exports and
+browser fetches exclude these sources. Keep these facts local and check
+publisher terms before any other use.
+
+| Calendar | Selection |
+| --- | --- |
+| [The Oakville Digest](https://oakvilledigest.ca/terms/) | Scheduled event metadata on a reviewed detail page. Require the mapped venue, matching link and explicit all-ages wording. |
+| [The Christmas Story](https://www.thechristmasstory.ca/faq) | Match the weekday and time on reservation links with the year in the booking path. Children are welcome. Suggested donations are optional. |
+| [Second City Toronto](https://ca.tickets.secondcity.com/agb) | Public ticket calendar, single on-sale Kids performances at the Mainstage. Use the displayed minute and leave hidden end times and starting prices unknown. |
+| [Royal Botanical Gardens](https://www.rbg.ca/website-terms-policies/) | Hendrie Park winter operating dates, including the January rollover. Remove closures and use the evening window. |
+| [Downey’s Farm](https://downeysfarm.com/christmas-at-the-farm/) | Farm hours on explicit pairs of Santa dates. The visit includes activities with separate reservation times. |
+| [City of Mississauga](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. Use the family series at Bradley Museum, including the individual session links. The registry URL opens one occurrence because the undated page can return 404. |
+
+The adapter reads public listing facts only. It never follows ticket links.
+Garden and farm hours describe the entire event window. Confirm timed entry,
+seats and fees with the organiser. These pages and their markup can change.
+Review seasonal URLs before the next season.
+
+### Checking family weekend coverage
+
+Run `dotnet test backend/tests/Oggio.Tests --filter FullyQualifiedName~LocalProgramTests`
+for offline examples. The December 2026 comparison can also replay privately
+captured responses from that week. Set `OGGIO_PROGRAM_REPLAY` to an absolute
+directory with one `<hostname>.html` per local programme. Set
+`OGGIO_PROGRAM_RUNS` to 1–400 (default 300). The test shuffles publisher order,
+clears its temporary SQLite feeds, runs discovery, reads the merged index and
+checks seven sessions, the Boxing Day closure and both Saturday forecasts.
+Only the HTTP fetcher and clock are substituted. Replays measure repeatability
+on the same inputs. They cannot establish ongoing publisher availability.
+Keep raw pages out of version control and discard them after testing.
 
 ## Public calendars in the browser
 
@@ -176,7 +213,8 @@ the index. Keep publisher examples in tests only.
 2. For shared discovery, use a supported adapter or implement one with a
    bounded response. The registry accepts `ical`, `rss` (including Atom),
    `jsonld`, `toronto-drop-in`, `toronto-library`, `library-ical`, `613cal`, `shared-events`
-   and `artsdata`. Use exact venue keys where the feed omits coordinates.
+   and `artsdata`. The `local-program` format is restricted to personal local
+   use. Use exact venue keys where the feed omits coordinates.
    When changing adapter semantics independently of the registry, update
    the mapping version in [RefreshHandler](../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs).
 3. Test missing and contradictory facts, closures, capacity, age limits,

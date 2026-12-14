@@ -1,0 +1,51 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+// Ingest public events into the local SQLite database with the built-in discovery job.
+// Works on macOS, Linux and Windows. Leaves running servers alone: the API reads new listings.
+const usage = `Usage: ./ingest [--list] [--region <name>] [--watch]
+
+  (no options)      Fetch every approved source that is due and store its events
+  --list            Show the configured sources instead of fetching
+  --region <name>   Only use sources in one region, for example Toronto
+  --watch           Keep running and check again every two hours`;
+
+const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) {
+  console.log(usage);
+  process.exit(0);
+}
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--region' && args[i + 1] && !args[i + 1].startsWith('--')) i++;
+  else if (!['--list', '--watch'].includes(args[i])) {
+    console.error(`Unknown option: ${args[i]}\n\n${usage}`);
+    process.exit(2);
+  }
+}
+
+const root = resolve(import.meta.dirname, '..');
+mkdirSync(join(root, '.oggio'), { recursive: true, mode: 0o700 });
+const sdk = join(root, '.dotnet', process.platform === 'win32' ? 'dotnet.exe' : 'dotnet');
+const dotnet = existsSync(sdk) ? sdk : 'dotnet';
+if (!args.includes('--list')) console.log('Ingesting public events. Sources that are not due yet are skipped.');
+const result = spawnSync(
+  dotnet,
+  ['run', '--project', join(root, 'backend/src/Oggio.Discovery'), '--', ...args],
+  {
+    cwd: root,
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1',
+      // --watch only runs against local development SQLite, never a configured server.
+      DOTNET_ENVIRONMENT: process.env.DOTNET_ENVIRONMENT ?? 'Development',
+      Logging__LogLevel__Default: process.env.Logging__LogLevel__Default ?? 'Warning',
+    },
+  },
+);
+if (result.error) {
+  console.error(result.error.code === 'ENOENT' ? 'The .NET SDK is missing. Install it, then try again.' : result.error.message);
+  process.exit(1);
+}
+process.exit(result.status ?? 1);
