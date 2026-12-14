@@ -43,3 +43,26 @@ test.describe('a returning household', () => {
     await expect(page.locator('main.welcome')).toHaveCount(0);
   });
 });
+
+for (const [width, height] of sizes) {
+  test(`Unavailable at ${width}×${height}`, async ({ unavailable, page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(unavailable.path);
+    await expect(unavailable.headline).toBeVisible();
+    // The message sits in the welcome layout, with Try again as the main button (#45).
+    const action = unavailable.tryAgain;
+    await expect(action).toHaveClass(/btn--primary/);
+    if (width >= 768) {
+      const [copy, art] = [
+        await page.locator('main.welcome').boundingBox(),
+        await page.locator('.welcome-side').boundingBox(),
+      ];
+      expect(art!.x).toBeGreaterThanOrEqual(copy!.x + copy!.width - 1);
+    }
+    await expectSpaceRules(page, {
+      content: page.locator(width >= 768 ? '.welcome-layout' : 'main.welcome'),
+      action,
+    });
+    if (width === 390) await expectNoSidewaysScroll(page);
+  });
+}

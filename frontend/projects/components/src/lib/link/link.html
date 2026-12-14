@@ -1,7 +1,10 @@
 <a
   [ogDestination]="href()"
   [reload]="reload() || external()"
-  [class.btn]="pill()"
+  [class.btn]="pill() || primary()"
+  [class.btn--primary]="primary()"
+  [class.btn--lg]="primary()"
+  [class.btn--block]="primary()"
   [attr.target]="external() ? '_blank' : null"
   [attr.rel]="external() ? 'noopener noreferrer' : null"
   ><ng-content />

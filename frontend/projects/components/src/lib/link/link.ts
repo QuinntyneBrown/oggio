@@ -13,5 +13,7 @@ export class Link {
   readonly href = input.required<string>();
   readonly reload = input(false);
   readonly pill = input(false);
+  /** Styles the link as the page's main button: a large, full-width primary pill. */
+  readonly primary = input(false);
   readonly external = input(false);
 }

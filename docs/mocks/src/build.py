@@ -475,7 +475,14 @@ screen("welcome", "page", "Welcome", ["default", "resume", "deleted", "loading",
        na={"empty": "The welcome page has no collection."})
 
 
-def welcome(copy: str, actions: str, top: str = "") -> str:
+def welcome(copy: str, actions: str, top: str = "", sample: bool = True) -> str:
+    card = f'''
+    <div class="sample-card">
+      <span class="verified">{icon("badge-check")}Verified today</span>
+      <span class="sample-card__title">{PICK_STORY["title"]}</span>
+      <span class="pick-mini__meta">11:00 AM · 6 min drive · Free</span>
+      <span class="why">{mark()}<span>Ada loves animals, a 6-minute drive away.</span></span>
+    </div>''' if sample else ""
     return f'''<div class="welcome-layout">
 <main id="main" class="welcome">
   {wordmark("xl")}
@@ -485,13 +492,7 @@ def welcome(copy: str, actions: str, top: str = "") -> str:
 </main>
 <div class="welcome-side" aria-hidden="true">
   <div class="welcome-side__inner">
-    {art("art--pick")}
-    <div class="sample-card">
-      <span class="verified">{icon("badge-check")}Verified today</span>
-      <span class="sample-card__title">{PICK_STORY["title"]}</span>
-      <span class="pick-mini__meta">11:00 AM · 6 min drive · Free</span>
-      <span class="why">{mark()}<span>Ada loves animals, a 6-minute drive away.</span></span>
-    </div>
+    {art("art--pick")}{card}
   </div>
 </div>
 </div>'''
@@ -1191,15 +1192,10 @@ add("household", "edge", "One person on foot, faith skipped, a very long name: o
 screen("unavailable", "page", "Unavailable", ["default"], route="/unavailable", reqs="L2-076 L2-077 L2-078 L2-085",
        na={"loading": "Static page shown after opening the household failed; nothing loads.",
            "empty": "No collection.", "error": "This page is the error state for opening the app."})
-add("unavailable", "default", "Opening the household failed: the message and a Try again link to /.", f'''<main id="main" class="welcome">
-  {wordmark("xl")}
-  <div class="welcome__art">{art("art--pick", "leaf")}</div>
-  <div class="welcome__copy">
-    <h1 class="welcome__title">We couldn’t load your family’s plans.</h1>
-    <p class="welcome__lead">Check your connection and try again.</p>
-  </div>
-  <div class="welcome__actions"><a class="btn btn--primary btn--lg" href="{P("welcome", "loading")}">{icon("refresh")}Try again</a></div>
-</main>''')
+add("unavailable", "default", "Opening the household failed: the welcome layout, centred like Welcome, with the message and Try again as the main button (#45).", welcome(
+    '<h1 class="welcome__title">We couldn’t load your family’s plans.</h1><p class="welcome__lead">Check your connection and try again.</p>',
+    f'<a class="btn btn--primary btn--lg btn--block" href="{P("welcome", "loading")}">{icon("refresh")}Try again</a>',
+    sample=False))
 
 # ==========================================================================
 # DIALOGS
