@@ -10,7 +10,15 @@ backend)
  dotnet test -c Release --no-build --settings coverage.runsettings --collect:"XPlat Code Coverage" ;;
 install)
  cd frontend
- npm ci --prefer-offline --no-audit --no-fund ;;
+ # Reuse node_modules when it was installed from this exact lockfile.
+ stamp=node_modules/.ci-lock-hash
+ hash=$(node -p 'require("crypto").createHash("sha256").update(require("fs").readFileSync("package-lock.json")).digest("hex")')
+ if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$hash" ]; then
+   echo "node_modules matches package-lock.json; skipping npm ci"
+ else
+   npm ci --prefer-offline --no-audit --no-fund
+   echo "$hash" > "$stamp"
+ fi ;;
 build)
  cd frontend
  npm run build ;;
