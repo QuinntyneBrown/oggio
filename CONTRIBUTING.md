@@ -89,7 +89,10 @@ paired images in `docs/mocks/.cache/today-review/` when a comparison fails.
 - For a new feed, document its terms, attribution and venue coverage in
   [event sources](docs/sources.md). Test the adapter with a small fixture in
   [the test project](backend/tests/Oggio.Tests/Fixtures) so CI stays independent
-  of the publisher.
+  of the publisher. For a browser source, test the parser, allowed origin,
+  attribution, cancellation and failure states using the
+  [discovery walkthrough](docs/test-plans/discovery.md). Keep saved pages,
+  real feeds, household records and model simulations out of app assets.
 
 ## Open a pull request
 

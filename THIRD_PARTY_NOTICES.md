@@ -17,12 +17,28 @@ Third-party code, fonts and data retain their respective terms.
 
 ## Calendar and location data
 
-The [source registry](backend/src/Oggio.Discovery/sources.json) includes
-Toronto recreation facilities and Ottawa Public Library branches.
+The [shared registry](backend/src/Oggio.Discovery/sources.json) and
+[browser directory](frontend/projects/forecast/src/lib/web-calendars/areas.ts)
+use public event facts and place data. The following credits apply to
+their respective sources.
 
 - Contains information licensed under the Open Government Licence – Toronto.
 - Contains information licensed under the Open Government Licence – City of Ottawa.
-- Ottawa branch coordinates © OpenStreetMap contributors.
+- Selected Ottawa branch coordinates © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- Contains information licensed under the Open Government Licence – Canada,
+  including Canadian Geographical Names Database records.
+- [613cal](https://613cal.ca/) provides Ottawa-area calendar facts.
+  [Togather](https://togather.foundation/), [Artsdata](https://www.artsdata.ca/)
+  and [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) supply CC0 facts.
+- [OttRec](https://ottrec.ca/) drop-ins use compiled data © Patrick Gaskin.
+  [Source](https://github.com/ottrec/scraper). Facility information and
+  schedules © [City of Ottawa](https://ottawa.ca/en/recreation-and-parks/facilities/place-listing).
+  Address data © Patrick Gaskin.
+- Contains information licensed under the Open Government Licence – City
+  of Calgary and Open Government Licence – City of Edmonton.
+- Event openings and venue names adapted from [SIT Québec · Ministère du
+  Tourisme](https://www.donneesquebec.ca/recherche/dataset/sit-quebec-evenements)
+  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 See [event sources and attribution](docs/sources.md) for the original datasets,
 license links and coverage. Check the publisher’s listing for current event
