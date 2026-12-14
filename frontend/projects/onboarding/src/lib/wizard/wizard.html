@@ -12,7 +12,7 @@
     <div class="wizard">
       <og-form-layout
         [submitting]="busy()"
-        [disabled]="current.key === 'faith' && !current.options?.includes(data().text)"
+        [disabled]="incomplete()"
         submitLabel="Continue"
         (submitted)="save()"
       >
@@ -66,35 +66,43 @@
             (valueChange)="select($event)"
             [disabled]="busy()"
           />
+        } @else if (current.kind === 'location') {
+          <p class="lead">
+            We only need a rough area to find what’s near. A city or the start of your postal code
+            is plenty.
+          </p>
+          <og-form-field label="City or postal code" [error]="error()">
+            <og-text-field
+              [formField]="fields.text"
+              [placeholder]="savedLocation() ? 'Saved location' : 'e.g. Ottawa or K1M'"
+              autocomplete="postal-code"
+              (valueChange)="remember($event)"
+            />
+          </og-form-field>
+          <og-divider label="or" />
+          <og-button variant="tile" (activated)="locate()" [disabled]="busy()">
+            @if (pending() === 'location') {
+              <og-icon name="loader" class="spin" />Finding you…
+            } @else {
+              <og-icon name="locate" />Use my location
+            }
+          </og-button>
         } @else {
           <og-text-field
             [label]="current.question"
             [formField]="fields.text"
             [inputMode]="current.kind === 'age' ? 'numeric' : 'text'"
-            [placeholder]="
-              current.kind === 'name'
-                ? 'First name'
-                : current.kind === 'age'
-                  ? 'Age in years'
-                  : data().values.length === 3
-                    ? 'Saved location'
-                    : 'City or postal code'
-            "
+            [placeholder]="current.kind === 'age' ? 'Age in years' : 'First name'"
             [autocomplete]="current.key === 'name' ? 'given-name' : 'off'"
             (valueChange)="remember($event)"
           />
-        }
-        @if (current.kind === 'location') {
-          <og-button variant="secondary" (activated)="locate()" [disabled]="busy()"
-            >Use my location</og-button
-          >
         }
         @if (current.key === 'faith') {
           <og-inline-message icon="shield">
             We never share this, and you can change or remove it any time from Household.
           </og-inline-message>
         }
-        @if (error()) {
+        @if (error() && current.kind !== 'location') {
           <og-inline-message tone="danger">{{ error() }}</og-inline-message>
         }
       </og-form-layout>

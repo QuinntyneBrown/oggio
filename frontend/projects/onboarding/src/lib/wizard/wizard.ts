@@ -15,6 +15,9 @@ import { FAMILY } from '@oggio/api';
 import {
   Button,
   ChipGroup,
+  Divider,
+  FormField as Field,
+  Icon,
   RadioGroup,
   RowLink,
   Landscape,
@@ -30,6 +33,9 @@ import {
     FormField,
     Button,
     ChipGroup,
+    Divider,
+    Field,
+    Icon,
     RadioGroup,
     RowLink,
     Landscape,
@@ -116,6 +122,15 @@ export class Wizard {
       values,
     };
   });
+  protected readonly savedLocation = computed(() => {
+    const step = this.step();
+    return step?.kind === 'location' && step.values?.length === 3 ? step.values : null;
+  });
+  protected readonly incomplete = computed(() => {
+    const step = this.step();
+    if (step?.key === 'faith') return !step.options?.includes(this.data().text);
+    return step?.kind === 'location' && !this.savedLocation() && !this.data().text.trim();
+  });
   protected readonly walking = computed(
     () => this.steps().find((step) => step.key === 'cars')?.values?.[0] === 'None',
   );
@@ -161,6 +176,7 @@ export class Wizard {
       return;
     }
     const requestRoute = this.route();
+    this.error.set('');
     this.pending.set('location');
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -175,7 +191,9 @@ export class Wizard {
       () => {
         if (this.lifetime.destroyed || requestRoute !== this.route()) return;
         this.pending.set(undefined);
-        this.error.set('Location unavailable. Try your city or postal code.');
+        this.error.set(
+          'Your browser didn’t share a location. Type your city above instead — it works just as well.',
+        );
       },
       { timeout: 10000 },
     );
@@ -189,10 +207,8 @@ export class Wizard {
     const route = this.route();
     try {
       const { text, values } = this.data();
-      const answer =
-        step.kind === 'interests' || (step.kind === 'location' && !text && values.length === 3)
-          ? values
-          : [text];
+      const location = !text.trim() && this.savedLocation();
+      const answer = location || (step.kind === 'interests' ? values : [text]);
       const state = await this.api.save(step.key, override ?? answer, editing);
       sessionStorage.removeItem('draft.' + step.key);
       if (this.lifetime.destroyed || route !== this.route()) return;

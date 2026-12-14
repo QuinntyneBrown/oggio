@@ -106,13 +106,35 @@ it('keeps an unsaved answer visible after a rejected save', async () => {
   const { save, harness, host } = await start(next);
   save.mockRejectedValue(new Error('offline'));
   const input = host.querySelector('input')!;
+  const submit = host.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  expect(submit.disabled).toBe(true);
   input.value = 'Toronto';
   input.dispatchEvent(new Event('input'));
-  host.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+  harness.detectChanges();
+  expect(submit.disabled).toBe(false);
+  submit.click();
   await Promise.resolve();
   await harness.fixture.whenStable();
   expect(host.textContent).toContain('Couldn’t save');
   expect(input.value).toBe('Toronto');
+});
+
+it('shows the pending device lookup and allows typing after permission is denied', async () => {
+  const locate = vi.fn();
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
+  const { save, host, harness } = await start(next, first, true);
+  const [back, device, submit] = host.querySelectorAll('button');
+  device.click();
+  harness.detectChanges();
+  expect(device.disabled).toBe(true);
+  expect(device.textContent).toContain('Finding you');
+  expect(submit.disabled).toBe(true);
+  expect(back.disabled).toBe(false);
+  locate.mock.calls[0][1]();
+  harness.detectChanges();
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain('Type your city');
+  expect(host.querySelector('input')!.disabled).toBe(false);
+  expect(save).not.toHaveBeenCalled();
 });
 
 it('keeps a saved point on Continue and returns to Household', async () => {

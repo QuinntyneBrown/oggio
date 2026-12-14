@@ -125,6 +125,44 @@ test('changes car availability and the travel limit independently', async ({ pag
   ]);
 });
 
+test('keeps a saved point after clearing a reloaded draft and allows a move', async ({
+  page,
+  home,
+}) => {
+  const state = household();
+  const location = state.steps.find((step) => step.key === 'location')!;
+  const ottawaPoint = location.values;
+  const saved = await editHousehold(page, state, () => {
+    if (location.values?.[0] === 'M5V 3L9') {
+      state.placeName = 'Toronto';
+      location.values = ['43.65', '-79.38', 'America/Toronto'];
+    }
+  });
+  await home.link(ottawa[4]).press('Enter');
+  const city = page.getByRole('textbox', { name: 'City or postal code' });
+  await expect(city).toHaveAttribute('placeholder', 'Saved location');
+  await expect(city).toHaveAttribute('autocomplete', 'postal-code');
+  await expect(city).toHaveValue('');
+  await expect(home.button('Continue')).toBeEnabled();
+  expect(await home.accessibilityIssues()).toEqual([]);
+  await city.fill('Toronto');
+  await page.reload();
+  await expect(city).toHaveValue('Toronto');
+  await city.clear();
+  await home.go();
+  await home.link(ottawa[4]).click();
+  await home.enter('M5V 3L9');
+  await expect(home.link('Where you live Toronto')).toBeVisible();
+  await page.reload();
+  await home.link('Where you live Toronto').click();
+  await expect(city).toHaveValue('');
+  await expect(city).toHaveAttribute('placeholder', 'Saved location');
+  expect(saved).toEqual([
+    ['location', ottawaPoint],
+    ['location', ['M5V 3L9']],
+  ]);
+});
+
 test('saves, abandons and removes a preference by keyboard, including after reload', async ({
   home,
   page,

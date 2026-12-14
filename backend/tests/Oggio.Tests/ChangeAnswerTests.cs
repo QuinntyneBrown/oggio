@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-064, L2-065, L2-011, L2-017, L2-018, L2-046
+// Traces to: L2-064, L2-065, L2-011, L2-017, L2-018, L2-019, L2-021, L2-046
 // Description: Edit a completed household, resume new questions and rank the very next request.
 using System.Net;
 using System.Net.Http.Json;
@@ -171,6 +171,29 @@ public class ChangeAnswerTests
             foreach (var day in new[] { today!, week![0] })
                 Assert.Equal([first.Title, second.Title], day.Picks.Select(p => p.Title));
         }
+    }
+
+    [Fact]
+    public async Task KeepsTheCoarsePointUntilAValidMoveAndUsesTheNewAreaImmediately()
+    {
+        await using var host = new FamilyHost();
+        using var browser = await Open(host);
+        var ottawa = new[] { "45.42", "-75.7", "America/Toronto" };
+        var unchanged = await Edit(browser, "location", ottawa);
+        Assert.Equal("Ottawa", unchanged.PlaceName);
+        Assert.Null(unchanged.Next);
+        var rejected = await browser.PutAsJsonAsync("/api/steps/location?returnToHousehold=true", new[] { "Springfield" });
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+        Assert.Equal(ottawa, host.Store.Families.Values.Single().Answers["location"]);
+        Assert.Empty((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks);
+
+        var moved = await Edit(browser, "location", "M5V 3L9");
+        Assert.Null(moved.Next);
+        Assert.Equal("Toronto", moved.PlaceName);
+        var stored = host.Store.Families.Values.Single();
+        Assert.Equal(["43.65", "-79.38", "America/Toronto"], stored.Answers["location"]);
+        Assert.Equal(stored.Answers["location"], stored.Home!.Coordinates());
+        Assert.Equal("Swimming", Assert.Single((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks).Title);
     }
 
     [Fact]

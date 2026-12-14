@@ -4,6 +4,9 @@
   margin: auto;
   max-width: var(--column);
   grid-template-columns: minmax(0, 1fr);
+  og-form-field {
+    text-align: left;
+  }
 }
 .related {
   margin-top: var(--space-4);
