@@ -22,7 +22,7 @@ The child loop repeats after an affirmative answer. The proposed tenth iteration
 | Setup · Child’s age | [default](../../../mocks/pages/setup-child-age/default.html) · [loading](../../../mocks/pages/setup-child-age/loading.html) · [error](../../../mocks/pages/setup-child-age/error.html) · [invalid](../../../mocks/pages/setup-child-age/invalid.html) · [submitting](../../../mocks/pages/setup-child-age/submitting.html) |
 | Setup · Another child | [default](../../../mocks/pages/setup-child-more/default.html) · [limit](../../../mocks/pages/setup-child-more/limit.html) · [loading](../../../mocks/pages/setup-child-more/loading.html) · [error](../../../mocks/pages/setup-child-more/error.html) · [submitting](../../../mocks/pages/setup-child-more/submitting.html) |
 
-**Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdEndpoints.cs](../../../../backend/src/Oggio.Api/HouseholdEndpoints.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs)
+**Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs)
 
 ## Requirements
 

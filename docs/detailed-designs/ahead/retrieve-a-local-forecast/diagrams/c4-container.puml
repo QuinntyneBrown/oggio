@@ -5,7 +5,7 @@ title Container — Retrieve a local forecast
 Person(person, "Household member")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "OutingsClient")
-  Container(cA, "Oggio API", "ASP.NET Core", "Program, GetForecastHandler,\nHouseholds, FeedStore, Schedule")
+  Container(cA, "Oggio API", "ASP.NET Core", "OutingsController, GetForecastHandler,\nHouseholds, FeedStore, Schedule")
   ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families, Feeds")
 }
 Rel(person, cF, "Request date range")

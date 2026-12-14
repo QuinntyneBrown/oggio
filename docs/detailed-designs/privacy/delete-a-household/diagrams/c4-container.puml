@@ -5,7 +5,7 @@ title Container — Delete a household
 Person(person, "Household member")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "HouseholdPage, DeleteDialog,\nFamilyClient")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints,\nDeleteHouseholdHandler,\nHouseholds")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nDeleteHouseholdHandler,\nHouseholds")
   ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
   Container(cB, "Browser runtime", "Web APIs", "sessionStorage")
 }

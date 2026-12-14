@@ -5,7 +5,7 @@ title Container — Create and edit weekly plans
 Person(person, "Household member")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "PlanForm, Plans, PlansClient,\nNotices, Router")
-  Container(cA, "Oggio API", "ASP.NET Core", "PlanEndpoints, SavePlanHandler,\nCommitment, Households")
+  Container(cA, "Oggio API", "ASP.NET Core", "PlansController, SavePlanHandler,\nCommitment, Households")
   ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
 }
 Rel(person, cF, "Enter plan")

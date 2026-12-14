@@ -5,7 +5,7 @@ title Container — Keep household data private
 Person(person, "Household member")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "HouseholdPage, FamilyClient")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController")
   Container(cJ, "Discovery job", ".NET worker", "RefreshHandler, PoliteFetcher")
 }
 System_Ext(cX, "Calendar publisher")

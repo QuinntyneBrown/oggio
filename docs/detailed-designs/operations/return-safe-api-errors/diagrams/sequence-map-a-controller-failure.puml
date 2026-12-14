@@ -1,5 +1,5 @@
 @startuml
-title UML sequence behaviour — Map an endpoint failure
+title UML sequence behaviour — Map a controller failure
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -21,13 +21,20 @@ box "Frontend — Oggio Angular" #E0F2FE
 end box
 box "Backend — Oggio.Api" #D1FADF
   participant "Program" as napi
-  participant "HouseholdEndpoints" as nhe
+  participant "ApiBehaviorOptions" as nabo
+  participant "HouseholdController" as nhe
 end box
 n0 -> nf : Submit step
 nf -> napi : PUT /api/steps/{key}
-napi -> nhe : Invoke endpoint
-nhe --> napi : Argument or access exception
-napi -> napi : L2-102 Select ProblemDetails and no-store
+napi -> napi : Set no-store for /api
+napi -> nhe : Route to controller action
+alt body cannot bind
+nhe -> nabo : Invalid model state
+nabo --> napi : L2-102 400 ProblemDetails "Check your answer."
+else action runs
+nhe --> napi : Argument, access, missing or concurrency exception
+napi -> napi : L2-102 Map to 400, 401, 404 or 409 ProblemDetails
+end
 napi --> nf : Problem response
 nf --> n0 : Corrective feedback
 @enduml

@@ -5,7 +5,7 @@ title Container — Welcome and resume a household
 Person(person, "Visitor")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "Welcome, FamilyClient")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints,\nGetHouseholdHandler,\nOpenHouseholdHandler")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nGetHouseholdHandler,\nOpenHouseholdHandler")
 }
 Rel(person, cF, "Open /")
 Rel(cF, cA, "GET /api/household")

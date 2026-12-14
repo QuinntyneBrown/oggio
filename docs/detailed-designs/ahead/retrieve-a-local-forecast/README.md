@@ -6,7 +6,7 @@ A forecast is an ordered set of local calendar days starting today. The househol
 
 ## Description
 
-`OutingsClient.forecast` calls `GET /api/forecast?days=7` or requests 30. `GetForecastHandler` validates the range, requires the household and reads stored listings. A proposed nullable route parameter directs missing input to the same validation detail.
+`OutingsClient.forecast` calls `GET /api/forecast?days=7` or requests 30. `GetForecastHandler` validates the range, requires the household and reads stored listings. `OutingsController.Forecast` binds `days` as an optional query string, so missing or malformed input reaches the same validation detail instead of failing model binding.
 
 `Schedule.Build` converts a single clock reading into a local date. It advances by calendar days and ranks the same candidate set for each date. Empty days retain their positions.
 
@@ -14,7 +14,7 @@ A forecast is an ordered set of local calendar days starting today. The househol
 |---|---|
 | Ahead | [default](../../../mocks/pages/ahead/default.html) · [month](../../../mocks/pages/ahead/month.html) · [error](../../../mocks/pages/ahead/error.html) |
 
-**Implementation references** — [outings-client.ts](../../../../frontend/projects/api/src/lib/outings-client.ts) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [GetForecastHandler.cs](../../../../backend/src/Oggio.Application/Outings/GetForecast/GetForecastHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs) · [FeedStore.cs](../../../../backend/src/Oggio.Infrastructure/Discovery/FeedStore.cs) · [Schedule.cs](../../../../backend/src/Oggio.Application/Outings/Schedule.cs)
+**Implementation references** — [outings-client.ts](../../../../frontend/projects/api/src/lib/outings-client.ts) · [OutingsController.cs](../../../../backend/src/Oggio.Api/Controllers/OutingsController.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [GetForecastHandler.cs](../../../../backend/src/Oggio.Application/Outings/GetForecast/GetForecastHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs) · [FeedStore.cs](../../../../backend/src/Oggio.Infrastructure/Discovery/FeedStore.cs) · [Schedule.cs](../../../../backend/src/Oggio.Application/Outings/Schedule.cs)
 
 ## Requirements
 

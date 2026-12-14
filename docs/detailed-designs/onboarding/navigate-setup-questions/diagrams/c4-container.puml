@@ -5,7 +5,7 @@ title Container — Navigate setup questions
 Person(person, "Visitor")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "Wizard, FamilyClient, StepLayout,\nRouter")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints,\nSaveStepHandler, Onboarding,\nHouseholds")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nSaveStepHandler, Onboarding,\nHouseholds")
   ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
 }
 Rel(person, cF, "Change household composition")

@@ -7,7 +7,7 @@ Container_Boundary(cF, "Oggio web app") {
   Component(nf, "FamilyClient", "Angular", "browser household state")
 }
 Container_Boundary(cA, "Oggio API") {
-  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
 }
 Container_Boundary(cJ, "Discovery job") {
   Component(nrh, "RefreshHandler", ".NET worker", "single source refresh")

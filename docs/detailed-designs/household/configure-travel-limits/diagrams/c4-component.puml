@@ -10,11 +10,11 @@ Container_Boundary(cB, "Browser runtime") {
   Component(nss, "sessionStorage", "Web APIs", "tab-scoped drafts")
 }
 Container_Boundary(cA, "Oggio API") {
-  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
   Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
   Component(non, "Onboarding", ".NET", "question order and validation")
   Component(ndb, "Households", ".NET", "household JSON persistence")
-  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
+  Component(napi, "OutingsController", "ASP.NET Core MVC", "today and forecast actions")
   Component(nsc, "Schedule", ".NET", "local date range")
   Component(ntr, "StraightLine", ".NET", "travel estimate")
   Component(nrk, "Ranking", ".NET", "suitability and ordering")

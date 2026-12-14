@@ -17,7 +17,7 @@ The lead `EventCard` uses a 16:10 illustration, widening to 16:8 from MD. A prop
 | Today | [default](../../../mocks/pages/today/default.html) · [one](../../../mocks/pages/today/one.html) · [sample](../../../mocks/pages/today/sample.html) · [edge](../../../mocks/pages/today/edge.html) |
 | Today message | [info](../../../mocks/notifications/today-toast/info.html) · [success](../../../mocks/notifications/today-toast/success.html) |
 
-**Implementation references** — [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts) · [outings-client.ts](../../../../frontend/projects/api/src/lib/outings-client.ts) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [GetTodayHandler.cs](../../../../backend/src/Oggio.Application/Outings/GetToday/GetTodayHandler.cs) · [Schedule.cs](../../../../backend/src/Oggio.Application/Outings/Schedule.cs) · [event-card.ts](../../../../frontend/projects/components/src/lib/event-card/event-card.ts)
+**Implementation references** — [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts) · [outings-client.ts](../../../../frontend/projects/api/src/lib/outings-client.ts) · [OutingsController.cs](../../../../backend/src/Oggio.Api/Controllers/OutingsController.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [GetTodayHandler.cs](../../../../backend/src/Oggio.Application/Outings/GetToday/GetTodayHandler.cs) · [Schedule.cs](../../../../backend/src/Oggio.Application/Outings/Schedule.cs) · [event-card.ts](../../../../frontend/projects/components/src/lib/event-card/event-card.ts)
 
 ## Requirements
 

@@ -5,7 +5,7 @@ title Container — Preview upcoming days
 Person(person, "Household member")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "Today, OutingsClient,\nConfidenceMeter, Router")
-  Container(cA, "Oggio API", "ASP.NET Core", "Program, GetForecastHandler")
+  Container(cA, "Oggio API", "ASP.NET Core", "OutingsController, GetForecastHandler")
 }
 Rel(person, cF, "Open at MD or wider")
 Rel(cF, cA, "GET forecast days=7")

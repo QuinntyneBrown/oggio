@@ -5,7 +5,7 @@ title Container — Display daily picks
 Person(person, "Household member")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "Today, OutingsClient, EventCard,\nNotices, Router")
-  Container(cA, "Oggio API", "ASP.NET Core", "Program, GetTodayHandler,\nSchedule")
+  Container(cA, "Oggio API", "ASP.NET Core", "OutingsController, GetTodayHandler,\nSchedule")
 }
 Rel(person, cF, "Open Today")
 Rel(cF, cA, "GET /api/today")

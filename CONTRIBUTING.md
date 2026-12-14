@@ -26,7 +26,7 @@ in Bash. The SDK resolver also checks the ignored `.dotnet/` directory.
 | Screens and navigation | [Angular app](frontend/projects/oggio/src/app) and [feature libraries](frontend/projects) |
 | Reusable controls | [Component guide](frontend/projects/components/README.md) and [design system](docs/design-system/README.md) |
 | Scheduling and recommendations | [Domain rules](backend/src/Oggio.Domain) and [outing queries](backend/src/Oggio.Application/Outings) |
-| HTTP endpoints and storage | [API](backend/src/Oggio.Api) and [infrastructure](backend/src/Oggio.Infrastructure) |
+| HTTP controllers and storage | [API controllers](backend/src/Oggio.Api/Controllers) and [infrastructure](backend/src/Oggio.Infrastructure) |
 | Public calendars | [Discovery job](backend/src/Oggio.Discovery) and [source requirements](docs/sources.md) |
 
 Follow the [editor settings](.editorconfig) and nearby code. For Angular

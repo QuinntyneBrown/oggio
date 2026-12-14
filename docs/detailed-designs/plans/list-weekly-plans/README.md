@@ -14,7 +14,7 @@ The proposed list reserves rows during loading. A failed request exposes retry. 
 |---|---|
 | Plans | [default](../../../mocks/pages/plans/default.html) · [loading](../../../mocks/pages/plans/loading.html) · [empty](../../../mocks/pages/plans/empty.html) · [error](../../../mocks/pages/plans/error.html) · [limit](../../../mocks/pages/plans/limit.html) |
 
-**Implementation references** — [plans.ts](../../../../frontend/projects/commitments/src/lib/plans/plans.ts) · [plans-client.ts](../../../../frontend/projects/api/src/lib/plans-client.ts) · [PlanEndpoints.cs](../../../../backend/src/Oggio.Api/PlanEndpoints.cs) · [GetPlansHandler.cs](../../../../backend/src/Oggio.Application/Commitments/GetPlans/GetPlansHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
+**Implementation references** — [plans.ts](../../../../frontend/projects/commitments/src/lib/plans/plans.ts) · [plans-client.ts](../../../../frontend/projects/api/src/lib/plans-client.ts) · [PlansController.cs](../../../../backend/src/Oggio.Api/Controllers/PlansController.cs) · [GetPlansHandler.cs](../../../../backend/src/Oggio.Application/Commitments/GetPlans/GetPlansHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
 
 ## Requirements
 
@@ -47,7 +47,7 @@ The feature spans the Angular application, the HTTP API and relational storage. 
 
 ### Components
 
-`PlansClient` reads the scoped agenda through `PlanEndpoints` and `GetPlansHandler`.
+`PlansClient` reads the scoped agenda through `PlansController` and `GetPlansHandler`.
 
 ![Components — List weekly plans](diagrams/c4-component.png)
 

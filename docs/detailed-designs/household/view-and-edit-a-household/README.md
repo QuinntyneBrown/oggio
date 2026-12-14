@@ -21,7 +21,7 @@ See the [five acceptance checks](../../../test-plans/change-an-answer.md) for ex
 | Setup · Location | [saved](../../../mocks/pages/setup-location/saved.html) |
 | Delete household | [default](../../../mocks/dialogs/delete-household/default.html) |
 
-**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [HouseholdEndpoints.cs](../../../../backend/src/Oggio.Api/HouseholdEndpoints.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs)
+**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs)
 
 ## Requirements
 

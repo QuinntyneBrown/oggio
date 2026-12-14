@@ -8,7 +8,7 @@ Deletion removes the browser household, including answers and weekly plans. Outi
 
 The proposed `DeleteDialog` replaces the header action. It names the affected people, traps focus and disables both buttons while pending. Busy state also blocks Escape and backdrop dismissal. Failure keeps the dialog open with a retry message.
 
-`DeleteHouseholdHandler` calls `Households.Delete` for the session digest. The endpoint expires the cookie after deletion. `FamilyClient.erase` clears cached state and drafts. The target navigation presents Welcome with a transient confirmation.
+`DeleteHouseholdHandler` calls `Households.Delete` for the session digest. `HouseholdController.Delete` expires the cookie after deletion and returns 204. `FamilyClient.erase` clears cached state and drafts. The target navigation presents Welcome with a transient confirmation.
 
 **Proposed design elements** — `HouseholdPage`, `DeleteDialog`.
 
@@ -18,7 +18,7 @@ The proposed `DeleteDialog` replaces the header action. It names the affected pe
 | Delete household | [default](../../../mocks/dialogs/delete-household/default.html) · [busy](../../../mocks/dialogs/delete-household/busy.html) · [failed](../../../mocks/dialogs/delete-household/failed.html) |
 | Welcome | [deleted](../../../mocks/pages/welcome/deleted.html) |
 
-**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdEndpoints.cs](../../../../backend/src/Oggio.Api/HouseholdEndpoints.cs) · [DeleteHouseholdHandler.cs](../../../../backend/src/Oggio.Application/Households/DeleteHousehold/DeleteHouseholdHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
+**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [DeleteHouseholdHandler.cs](../../../../backend/src/Oggio.Application/Households/DeleteHousehold/DeleteHouseholdHandler.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
 
 ## Requirements
 
@@ -61,7 +61,7 @@ The feature spans the Angular application, the HTTP API, relational storage and 
 
 ### Components
 
-`DeleteDialog` controls dismissal and `FamilyClient` handles cleanup after the endpoint succeeds.
+`DeleteDialog` controls dismissal and `FamilyClient` handles cleanup after `DELETE /api/household` succeeds.
 
 ![Components — Delete a household](diagrams/c4-component.png)
 

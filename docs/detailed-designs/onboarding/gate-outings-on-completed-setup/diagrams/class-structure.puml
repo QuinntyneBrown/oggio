@@ -24,8 +24,9 @@ class "Router" as nr {
   +url: string
   +navigate(commands: any[]): Promise<boolean>
 }
-class "Program" as napi {
-  +app: WebApplication
+class "OutingsController" as napi <<ApiController>> {
+  +Today(token: CancellationToken): Task<ActionResult<OutingDay>>
+  +Forecast(days: string?, token: CancellationToken): Task<ActionResult<OutingDay[]>>
 }
 class "Schedule" as nsc {
   +Build(family: Household, events: Listing[], travel: ITravel, now: DateTimeOffset, days: int): OutingDay[]

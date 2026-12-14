@@ -21,7 +21,7 @@ The planned `Notices` queue announces confirmed changes politely. Each message o
 | Plans | [limit](../../../mocks/pages/plans/limit.html) |
 | Today message | [info](../../../mocks/notifications/today-toast/info.html) |
 
-**Implementation references** — [plan-form.ts](../../../../frontend/projects/components/src/lib/plan-form/plan-form.ts) · [plans.ts](../../../../frontend/projects/commitments/src/lib/plans/plans.ts) · [plans-client.ts](../../../../frontend/projects/api/src/lib/plans-client.ts) · [PlanEndpoints.cs](../../../../backend/src/Oggio.Api/PlanEndpoints.cs) · [SavePlanHandler.cs](../../../../backend/src/Oggio.Application/Commitments/SavePlan/SavePlanHandler.cs) · [Commitment.cs](../../../../backend/src/Oggio.Domain/Commitment.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
+**Implementation references** — [plan-form.ts](../../../../frontend/projects/components/src/lib/plan-form/plan-form.ts) · [plans.ts](../../../../frontend/projects/commitments/src/lib/plans/plans.ts) · [plans-client.ts](../../../../frontend/projects/api/src/lib/plans-client.ts) · [PlansController.cs](../../../../backend/src/Oggio.Api/Controllers/PlansController.cs) · [SavePlanHandler.cs](../../../../backend/src/Oggio.Application/Commitments/SavePlan/SavePlanHandler.cs) · [Commitment.cs](../../../../backend/src/Oggio.Domain/Commitment.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
 
 ## Requirements
 

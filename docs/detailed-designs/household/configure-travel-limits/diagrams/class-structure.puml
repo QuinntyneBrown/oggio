@@ -28,8 +28,11 @@ class "sessionStorage" as nss {
   +getItem(key: string): string?
   +removeItem(key: string): void
 }
-class "HouseholdEndpoints" as nhe {
-  +MapHouseholds(app: WebApplication): void
+class "HouseholdController" as nhe <<ApiController>> {
+  +Open(token: CancellationToken): Task<ActionResult<Journey>>
+  +Get(token: CancellationToken): Task<ActionResult<Journey>>
+  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +Delete(token: CancellationToken): Task<IActionResult>
 }
 class "SaveStepHandler" as nsh {
   +Handle(request: SaveStep, token: CancellationToken): ValueTask<Journey>
@@ -43,8 +46,9 @@ class "Households" as ndb {
   +Save(id: string, household: Household, token: CancellationToken): Task
   +Delete(id: string, token: CancellationToken): Task
 }
-class "Program" as napi {
-  +app: WebApplication
+class "OutingsController" as napi <<ApiController>> {
+  +Today(token: CancellationToken): Task<ActionResult<OutingDay>>
+  +Forecast(days: string?, token: CancellationToken): Task<ActionResult<OutingDay[]>>
 }
 class "Schedule" as nsc {
   +Build(family: Household, events: Listing[], travel: ITravel, now: DateTimeOffset, days: int): OutingDay[]

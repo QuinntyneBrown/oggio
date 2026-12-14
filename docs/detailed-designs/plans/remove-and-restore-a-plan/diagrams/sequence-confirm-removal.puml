@@ -23,7 +23,7 @@ box "Frontend — Oggio Angular" #E0F2FE
   participant "Notices" as nnt
 end box
 box "Backend — Oggio.Api" #D1FADF
-  participant "PlanEndpoints" as npe
+  participant "PlansController" as npe
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
   participant "DeletePlanHandler" as ndp

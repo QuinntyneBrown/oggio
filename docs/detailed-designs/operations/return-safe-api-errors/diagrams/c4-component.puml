@@ -6,8 +6,9 @@ Container_Boundary(cF, "Oggio web app") {
   Component(nf, "FamilyClient", "Angular", "browser household state")
 }
 Container_Boundary(cA, "Oggio API") {
-  Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
-  Component(nhe, "HouseholdEndpoints", "ASP.NET Core", "household and step routes")
+  Component(napi, "Program", "ASP.NET Core", "middleware, exception mapping and fallbacks")
+  Component(nabo, "ApiBehaviorOptions", "ASP.NET Core MVC", "safe model binding response")
+  Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
 }
 Container_Boundary(cB, "Browser runtime") {
   Component(nbr, "Document", "Web APIs", "browser document")
@@ -16,6 +17,7 @@ Person(person, "Household member")
 Rel(person, nf, "Submit step")
 Rel(person, nbr, "Open unknown resource")
 Rel(nf, napi, "PUT /api/steps/{key}")
-Rel(napi, nhe, "Invoke endpoint")
+Rel(napi, nhe, "Invoke controller action")
+Rel(nhe, nabo, "Reject unbound body")
 Rel(nbr, napi, "GET unknown path")
 @enduml

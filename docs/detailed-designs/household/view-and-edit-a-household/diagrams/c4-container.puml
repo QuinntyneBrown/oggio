@@ -5,7 +5,7 @@ title Container — View and edit a household
 Person(person, "Household member")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "HouseholdPage, FamilyClient,\nWizard")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdEndpoints,\nSaveStepHandler, Onboarding")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nSaveStepHandler, Onboarding")
 }
 Rel(person, cF, "Open Household")
 Rel(cF, cA, "PUT step")
