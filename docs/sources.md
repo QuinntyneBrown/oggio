@@ -83,6 +83,13 @@ Most of its branch entries lacked coordinates when checked.
   Only the reviewed source can replace a missing upper bound. Conflicting
   numeric values disqualify the row.
   A free admission label covers the session. Equipment, rentals and reservations may have separate conditions.
+- For swimming, `PoolSupervision` records the applicable city's age bands.
+  Check Toronto's swimming policy above and [Mississauga's wristband rules](https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/swimming-wristbands/)
+  when updating these limits. Use the category on a community calendar
+  or a recognized municipal swim programme to attach the rules. Family
+  search plans for the strictest ratio among the supervised children
+  present without assuming swim tests or extra equipment. Review the
+  linked policy for mixed groups and current admission conditions.
 - When the recreation windows contain ice sessions, two optional requests
   check the [indoor arena list](https://open.toronto.ca/dataset/indoor-ice-rinks/)
   and [rink service notices](https://www.toronto.ca/data/parks/live/skate_allupdates.json).

@@ -17,6 +17,34 @@ public class DropInCalendarTests
         </li></ul></section></html>
         """;
 
+    [Fact]
+    public void OnlyActualSwimmingActivitiesUseReviewedPoolLimits()
+    {
+        var board = Board with { PoolSupervision = new(new("https://pool.example/entry"), [new(5, 2)]) };
+        var html = Page("Family", "Ages 0 to 6").Replace("Future Shapes", "Pool Party");
+        var reader = new DropInCalendar();
+        Assert.Null(Assert.Single(reader.Parse(board, html)).Supervision);
+        var item = Assert.Single(reader.Parse(board, html.Replace("class=\"session\"", "class=\"session cat-swim\"")));
+        Assert.Equal(board.PoolSupervision, item.Supervision);
+    }
+
+    [Fact]
+    public void RequiresOrderedNonzeroBoundedPoolLimitsWithEvidence()
+    {
+        static Registry Validate(Source source)
+        {
+            using var stream = new MemoryStream(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new Registry([source])));
+            return Registry.Read(stream);
+        }
+        var city = Registry.Load().Sources.Single(s => s.Format == "toronto-drop-in");
+        var policy = city.PoolSupervision!;
+        Assert.Equal(2, policy.PlanFor([3, 5, 7]));
+        Assert.Throws<InvalidDataException>(() => Validate(city with { PoolSupervision = policy with { Bands = [] } }));
+        Assert.Throws<InvalidDataException>(() => Validate(city with { PoolSupervision = policy with { Bands = [new(7, 0)] } }));
+        Assert.Throws<InvalidDataException>(() => Validate(city with { PoolSupervision = policy with { Bands = [new(7, 4), new(3, 2)] } }));
+        Assert.Throws<InvalidDataException>(() => Validate(city with { PoolSupervision = policy with { Evidence = new("http://example.org") } }));
+    }
+
     [Theory]
     [InlineData("Ages 0 to 6", 0, 6)]
     [InlineData("Birth to 12 months", 0, 0)]

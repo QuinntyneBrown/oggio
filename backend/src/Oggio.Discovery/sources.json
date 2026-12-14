@@ -4,6 +4,13 @@
       "Region": "Greater Toronto",
       "Format": "local-drop-in",
       "Url": "https://onkids.ca/mississauga/mississauga-valley-community-centre/",
+      "PoolSupervision": {
+        "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/swimming-wristbands/",
+        "Bands": [
+          { "ThroughAge": 5, "ChildrenPerCaregiver": 2 },
+          { "ThroughAge": 9, "ChildrenPerCaregiver": 4 }
+        ]
+      },
       "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
       "Programmes": [
         { "Category": "swim", "Audience": "Family", "Qualifier": "Parent Tot", "Activity": "Swim", "MinAge": 0, "MaxAge": 6, "Evidence": "https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf" },
@@ -421,6 +428,13 @@
         "Page": "https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-recreation-service-alerts/outdoor-rink-closures-service-alerts/",
         "Approved": true,
         "Terms": "https://open.toronto.ca/open-data-licence/"
+      },
+      "PoolSupervision": {
+        "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/",
+        "Bands": [
+          { "ThroughAge": 5, "ChildrenPerCaregiver": 2 },
+          { "ThroughAge": 9, "ChildrenPerCaregiver": 4 }
+        ]
       },
       "Programmes": [
         { "Category": "swim", "Audience": "Preschool", "MinAge": 0, "MaxAge": 5, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/" }

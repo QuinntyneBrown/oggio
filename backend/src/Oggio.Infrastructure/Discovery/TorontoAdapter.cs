@@ -62,6 +62,8 @@ public sealed partial class TorontoAdapter : IPagedCalendar
                 yield return item with
                 {
                     Provider = "Toronto recreation",
+                    Supervision = title.StartsWith("Leisure Swim", StringComparison.OrdinalIgnoreCase)
+                        ? source.PoolSupervision : null,
                     Category = audience.Category,
                     Audience = audience.Label,
                     ChildRequired = audience.ChildRequired

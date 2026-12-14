@@ -1,3 +1,5 @@
+using Oggio.Domain;
+
 namespace Oggio.Application.Discovery;
 
 public record Source(string Region, string Format, Uri Url, string Zone, bool Approved, string Terms, Dictionary<string, Venue> Venues)
@@ -17,6 +19,8 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     public FacilityGuide? Facilities { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SeriesPolicy? Series { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SupervisionPolicy? PoolSupervision { get; init; }
     public VenueBounds? NewVenues { get; init; }
 
     public bool AcceptsLocation(string name, double latitude, double longitude) =>

@@ -37,6 +37,8 @@ The JSON includes each ID, local date range, time zone, eligible session count a
 
 Toronto ice sessions can include a `facility` record. A service alert or reported closure rules out a same-day choice. For future dates, the warning stays attached and unflagged sessions take priority within the same interest and free preference. Confirmed indoor rinks receive priority next. A false `confirmedIndoor` value means the facility did not match the indoor inventory. The notice time is the last calendar check. Neither `NoneListed` nor `Unknown` guarantees access. Follow the supplied link for current conditions.
 
+For swims with reviewed age limits, `supervision` links to the city's policy and gives a caregiver estimate. The search counts only accompanying adults, assumes no swim tests or extra equipment and applies the strictest relevant ratio to the children who need supervision. It leaves out sessions if the estimated number of caregivers exceeds the adult count. This conservative estimate can exclude a group the pool would admit. A missing estimate provides no assurance of entry.
+
 ## Measure exact rediscovery
 
 Have a reviewer select real events independently of the importer. Save their choices before searching the local snapshot. Supply one or more private JSON files, each containing a `families` array. Each row needs the query `id` and a nonempty `reference` array with the primary choice first. Each choice has `title`, `venue`, `start` and optionally `end`. Use ISO 8601 timestamps including offsets. Do not put these files in the source registry.

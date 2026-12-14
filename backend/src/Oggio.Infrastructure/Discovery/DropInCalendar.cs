@@ -76,6 +76,7 @@ public sealed partial class DropInCalendar : IEventAdapter
         return listing == null ? null : listing with
         {
             Provider = source.Url.Host, Audience = audience.Label, ChildRequired = tag != "All ages",
+            Supervision = row.ClassList.Contains("cat-swim") ? source.PoolSupervision : null,
             Category = row.ClassList.Contains("cat-library") ? "Library"
                 : tag == "Family" && audience.High <= 6 && row.ClassList.Contains("cat-early_years") &&
                     !NonActivity().IsMatch(title) ? "Early years play" : "Drop-in"

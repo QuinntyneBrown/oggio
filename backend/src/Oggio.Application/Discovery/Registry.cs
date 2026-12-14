@@ -30,7 +30,7 @@ public sealed record Registry(Source[] Sources)
     private static bool Valid(Source? source) =>
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or "local-drop-in" &&
-        ValidDetails(source) && ValidProgrammes(source) && ValidFacilities(source) && ValidSeries(source) &&
+        ValidDetails(source) && ValidProgrammes(source) && ValidFacilities(source) && ValidSeries(source) && ValidPool(source) &&
         (source.AccompaniedTeamGames == null || source.Format == "local-venue" &&
             source.DetailPath == null && source.NewVenues == null && source.Venues.Count == 1 &&
             source.AccompaniedTeamGames is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
@@ -43,6 +43,21 @@ public sealed record Registry(Source[] Sources)
 
     private static bool Public(Uri? url) => url is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
         IsLoopback: false, HostNameType: UriHostNameType.Dns, UserInfo.Length: 0, Fragment.Length: 0 };
+
+    private static bool ValidPool(Source source)
+    {
+        if (source.PoolSupervision is not { } policy) return true;
+        if (source.Format is not ("toronto-drop-in" or "local-drop-in") || !Public(policy.Evidence) ||
+            policy.Bands is not { Length: > 0 and <= 18 }) return false;
+        var last = -1;
+        foreach (var band in policy.Bands)
+        {
+            if (band == null || band.ThroughAge <= last || band.ThroughAge > 17 ||
+                band.ChildrenPerCaregiver is < 1 or > 32) return false;
+            last = band.ThroughAge;
+        }
+        return true;
+    }
 
     private static bool ValidSeries(Source source)
     {

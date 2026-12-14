@@ -19,6 +19,7 @@ public class FamilySportsTests
         Assert.False(session.FitsAges([7, 13]));
         Assert.True(session.FitsAges([7, 11]));
         Assert.Equal(title, session.Title);
+        Assert.Equal(title.StartsWith("Leisure Swim"), session.Supervision != null);
     }
 
     [Theory]
@@ -31,7 +32,10 @@ public class FamilySportsTests
     private static Oggio.Domain.Listing[] Read(string title)
     {
         var city = new Source("Example", "toronto-drop-in", new Uri("https://example.org/"),
-            "America/Toronto", true, "https://example.org/terms", new() { ["32"] = new(43.66, -79.44, "Centre") });
+            "America/Toronto", true, "https://example.org/terms", new() { ["32"] = new(43.66, -79.44, "Centre") })
+        {
+            PoolSupervision = new(new("https://pool.example/entry"), [new(8, 3)])
+        };
         var date = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(1);
         var row = new Dictionary<string, object>
         {
