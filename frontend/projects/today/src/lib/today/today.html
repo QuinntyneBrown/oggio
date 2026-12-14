@@ -26,19 +26,17 @@
             </div>
           }
         </og-pick-card>
-        @if (!item.sample || result.picks[1]) {
-          <div class="side-col">
-            @if (result.picks[1]; as alternative) {
-              <section aria-labelledby="also">
-                <h2 id="also">Also good today</h2>
-                <og-pick-summary [pick]="alternative" />
-              </section>
-            }
-            @if (previewDays().length) {
-              <og-coming-up [days]="previewDays()" href="/ahead" more="Whole week →" />
-            }
-          </div>
-        }
+        <div class="side-col">
+          @if (result.picks[1]; as alternative) {
+            <section aria-labelledby="also">
+              <h2 id="also">Also good today</h2>
+              <og-pick-summary [pick]="alternative" />
+            </section>
+          }
+          @if (previewDays().length) {
+            <og-coming-up [days]="previewDays()" href="/ahead" more="Whole week →" />
+          }
+        </div>
       </og-container-grid-stack>
     } @else {
       <og-empty-state

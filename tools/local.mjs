@@ -187,16 +187,20 @@ async function start() {
   }
   console.log('Building Oggio and starting local services…');
   execFileSync(dotnet, ['build', api, '--nologo', '-v:q'], { stdio: 'inherit' });
+  console.log('Refreshing public calendars…');
+  try {
+    execFileSync(dotnet, ['run', '--project', 'backend/src/Oggio.Discovery'], {
+      stdio: 'inherit',
+    });
+  } catch (error) {
+    if (error.signal || error.status !== 1) throw error;
+    console.warn('Calendar refresh incomplete. Only stored public listings will be available.');
+  }
   const target = 'http://127.0.0.1:' + (await freePort(5080));
   const backend = launch(
     'api',
     dotnet,
-    [
-      join(api, 'bin/Debug/net10.0/Oggio.Api.dll'),
-      '--urls',
-      target,
-      '--Samples=' + (process.env.Samples ?? 'true'),
-    ],
+    [join(api, 'bin/Debug/net10.0/Oggio.Api.dll'), '--urls', target],
     api,
   );
   await ready(backend, 'api', () => responds(target + '/health', 'Healthy'));

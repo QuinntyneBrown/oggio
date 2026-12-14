@@ -22,19 +22,11 @@ The [scheduling tests](../../backend/tests/Oggio.Tests/PicksAdjustTests.cs) use 
 | L2-049 2 | A matched city or postal code reserves the whole walk or drive on both sides. The outing limit never shortens that time. |
 | L2-049 3 | Leo’s piano lesson can exclude Mia’s swim. Editing or removing the lesson changes the next response for the entire household. |
 
-## Try a location change in the app
+## Try a schedule change in the app
 
-Start the [local app with sample picks](../../README.md#local-use). Use a Toronto household with one car, a 30-minute limit, Mia who likes swimming, and Leo. Choose a weekday in the next six days so the check works at any time of day. In **Ahead**, choose **Next 30 days** and open that date. **Family splash** finishes at noon, seven minutes from home.
-
-In **Plans**, add a piano lesson for Leo on that weekday ending at 13:00. Save each change below, then reopen the date under **Next 30 days**. Check the same weekday next week too. Other weekdays should be unchanged.
-
-| Lesson start | Where | Expected result for Family splash |
-|---|---|---|
-| 12:22 | Blank | Offered. The family returns at 12:07, exactly 15 minutes before piano. |
-| 12:21 | Studio Mouvement | Excluded. The unknown place still requires 15 minutes. |
-| 12:21 | Toronto | Offered. The trip to piano takes four minutes. |
-| 12:21 | North York | Excluded. The trip to piano takes 34 minutes. |
-| 12:41 | North York | Offered. The 34-minute trip fits exactly. |
-| 12:40 | M2N | Excluded. The same trip is one minute short. |
-
-Remove the plan and confirm **Family splash** returns. To check **Today** too, repeat with today’s weekday before 10:53 Toronto time. After 10:53 the family has already missed the departure.
+Start the [local app](../../README.md#local-use) and open **Ahead → Next 30 days**.
+Choose an upcoming listing and note its weekday, time and venue. In **Plans**,
+add a weekly commitment that overlaps that outing. Reopen the date and confirm
+the outing disappears. Remove the commitment and check again while the listing
+is still current. If no local listings qualify, use the fixed-clock tests above
+to check the travel and scheduling boundaries.

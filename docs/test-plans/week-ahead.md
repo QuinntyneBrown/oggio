@@ -32,4 +32,4 @@ The [API tests](../../backend/tests/Oggio.Tests/ForecastTests.cs) use a fixed cl
 | L2-043 2 | How sure? opens the introduction and all three explanations. Escape and Got it return focus. |
 | L2-043 3 | The sheet slides up at 320 px and centres at 768 and 1280 px. |
 
-The [Angular test](../../frontend/projects/forecast/src/lib/forecast/forecast.spec.ts) switches ranges while loading, simulates a failed request and retries the active range. Development samples are labelled Sample and carry no confidence rating.
+The [Angular test](../../frontend/projects/forecast/src/lib/forecast/forecast.spec.ts) switches ranges while loading, simulates a failed request and retries the active range.

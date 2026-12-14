@@ -14,7 +14,6 @@ export const day: Day = {
       url: 'https://example.org/pool',
       reason: 'Mia loves swimming.',
       verifiedToday: true,
-      sample: false,
       confidence: 'Verified',
     },
   ],

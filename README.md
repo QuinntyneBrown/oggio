@@ -28,8 +28,8 @@ an outing. Each pick explains why it fits. Live picks link to the original listi
 
 Install [Node.js 24](https://nodejs.org/) with npm 11 and the
 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) specified in
-[global.json](global.json). The local app uses SQLite. You can try it with
-sample listings without an Azure account or access to event feeds.
+[global.json](global.json). The local app uses SQLite and reads public calendars.
+You do not need an Azure account.
 
 Clone the repository once if you haven't already.
 
@@ -44,8 +44,8 @@ On macOS or Linux, start Oggio from the repository root.
 ./start
 ```
 
-It installs missing frontend dependencies, builds the API, starts both
-servers and opens Oggio in a dedicated Chrome window. If Chrome is missing,
+It installs missing frontend dependencies, builds the API, refreshes
+public calendars that are due, starts both servers and opens Oggio in a dedicated Chrome window. If Chrome is missing,
 Playwright installs Chromium. The first run can take a few minutes.
 
 Run `./start` again to replace this checkout’s previous servers and browser.
@@ -64,16 +64,12 @@ Other browser profiles and unrelated services stay open. Logs and the
 development browser profile live in the ignored `.oggio/` directory.
 See [manual setup](SUPPORT.md#manual-setup) to run the services separately.
 
-### Try sample outings
+### Find outings
 
-In the browser, try a fictional household.
-
-1. Enter a first name, choose **Just me** and skip the optional faith question.
-2. Enter **Toronto**, choose **One** car and keep the 25-minute travel limit.
-3. Skip regular plans. Open **Ahead → Next 30 days** and expand tomorrow’s date.
-
-You should see **Family splash** and **Songs in the park**, both marked
-**Sample only**. Today can be empty once the departure times have passed.
+Complete setup and open **Ahead** to see upcoming listings. The app uses
+only events collected from public calendars. When no listings fit, you’ll
+see an empty day. Coverage depends on location and when each source was
+last checked.
 
 ## How it works
 
@@ -97,9 +93,9 @@ Coverage includes all-ages swims and skates in Toronto and selected Ottawa
 Public Library storytimes. See [event sources and attribution](docs/sources.md)
 for coverage, refresh intervals and exclusions.
 
-To use public listings, run `Samples=false ./start`. Run the
-following from the repository root to list configured sources, then fetch
-feeds that are due for a refresh.
+The launcher checks for updates automatically. To inspect the configured
+sources or run discovery separately, use the following commands from the
+repository root. Discovery skips feeds that are not due yet.
 
 ```sh
 dotnet run --project backend/src/Oggio.Discovery -- --list

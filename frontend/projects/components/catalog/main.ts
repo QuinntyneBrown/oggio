@@ -177,7 +177,6 @@ class Catalog {
     url: 'https://example.org',
     confidence: 'Verified',
     verifiedToday: true,
-    sample: false,
   };
   readonly details = form(signal({ name: 'Ada', subscription: false }));
 }
