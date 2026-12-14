@@ -24,9 +24,9 @@ The [scheduling tests](../../backend/tests/Oggio.Tests/PicksAdjustTests.cs) use 
 
 ## Try a location change in the app
 
-Start the [local app with sample picks](../../README.md#local-use). Use a Toronto household with one car, a 30-minute limit, Mia who likes swimming, and Leo. Choose a weekday in the next six days so the check works at any time of day. In **Ahead**, open that date. **Family splash** finishes at noon, seven minutes from home.
+Start the [local app with sample picks](../../README.md#local-use). Use a Toronto household with one car, a 30-minute limit, Mia who likes swimming, and Leo. Choose a weekday in the next six days so the check works at any time of day. In **Ahead**, choose **Next 30 days** and open that date. **Family splash** finishes at noon, seven minutes from home.
 
-In **Plans**, add a piano lesson for Leo on that weekday ending at 13:00. Save each change below, then reopen the date in **Ahead**. Check the same weekday next week under **30 days**. Other weekdays should be unchanged.
+In **Plans**, add a piano lesson for Leo on that weekday ending at 13:00. Save each change below, then reopen the date under **Next 30 days**. Check the same weekday next week too. Other weekdays should be unchanged.
 
 | Lesson start | Where | Expected result for Family splash |
 |---|---|---|

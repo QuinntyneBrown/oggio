@@ -23,7 +23,7 @@ The [visual checks](../../frontend/e2e/specs/today-visual.spec.ts) compare the f
 
 ## Follow tomorrow’s pick
 
-From Ahead, return to Today. Focus should land on the heading. Press Tab once. The single link should announce “Tomorrow looks good”, “Sunday songs and stories” and “Why it fits” followed by the complete reason about Luca, the nine-minute drive and Mass. Press Enter and open Sunday in Ahead. Check that the title and reason match.
+From Ahead, return to Today. Focus should land on the heading. Press Tab once. The single link should announce “Tomorrow looks good”, “Sunday songs and stories” and “Why it fits” followed by the complete reason about Luca, the nine-minute drive and Mass. Press Enter, check Sunday in Ahead, then select **Next 30 days** and open Sunday. Check that the title and reason match.
 
 The [Today component tests](../../frontend/projects/today/src/lib/today/today.spec.ts) check the first pick across New Year and omit the preview when tomorrow is empty or missing, even with a later pick. A failed forecast leaves the daily answer visible.
 
