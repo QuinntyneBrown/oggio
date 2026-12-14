@@ -108,6 +108,22 @@ public class LocalVenueTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void ReadsIndependentCalendarRecordsWithoutRunningPageCode()
+    {
+        var source = Sources.Single(s => s.Url.Host == "www.destinationtoronto.com");
+        const string show = """
+            f:["$","$K",null,{"events":[{"title":"Late concert","venue":"Stage","slug":"show","coordinates":{"lat":43.61,"lng":-79.59},"categories":["live-music"],"startDate":"2032-08-12T19:00:00Z"}]}]
+            """;
+        static string Page(string body) => "<script>self.__next_f.push([1," + JsonSerializer.Serialize(body) + "]);</script></html>";
+        var parser = new LocalVenueAdapter();
+        var result = parser.Parse(source, Page("13:I[13]\n" + show + "\n2:[1,2]\n"));
+        Assert.Equal("Late concert", Assert.Single(result).Title);
+        Assert.Throws<InvalidDataException>(() => parser.Parse(source, Page("ignored:" + show)));
+        Assert.Throws<InvalidDataException>(() => parser.Parse(source, Page(show[..^2])));
+        Assert.Throws<InvalidDataException>(() => parser.Parse(source, Page(show).Replace("]);</script>", "]);runMore()</script>")));
+    }
+
+    [Fact]
     public void FamilyScreeningsNeedACompleteIndividualTimeAndCompatibleAudience()
     {
         var source = Sources.Single(s => s.Url.Host == "www.destinationtoronto.com");

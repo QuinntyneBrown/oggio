@@ -119,18 +119,9 @@ public sealed class LocalVenueAdapter : IEventAdapter
     // Decode the two JSON layers without evaluating scripts or requesting detail pages.
     private static IEnumerable<Listing> Toronto(Source source, IDocument page)
     {
-        const string prefix = "self.__next_f.push(";
         var found = false;
-        foreach (var script in page.QuerySelectorAll("script"))
+        foreach (var record in CalendarFrames.Read(page, "events"))
         {
-            var raw = script.TextContent.Trim().TrimEnd(';');
-            if (!raw.StartsWith(prefix, StringComparison.Ordinal) || !raw.EndsWith(')') ||
-                !raw.Contains("\\\"events\\\":", StringComparison.Ordinal) &&
-                !raw.Contains("\\u0022events\\u0022:", StringComparison.Ordinal)) continue;
-            using var frame = JsonDocument.Parse(raw.AsMemory(prefix.Length, raw.Length - prefix.Length - 1));
-            var payload = frame.RootElement[1].GetString() ?? throw new InvalidDataException("Missing calendar frame.");
-            using var data = JsonDocument.Parse(payload.AsMemory(payload.IndexOf(':') + 1));
-            var record = data.RootElement;
             if (record.ValueKind != JsonValueKind.Array || record.GetArrayLength() != 4 ||
                 record[3].ValueKind != JsonValueKind.Object || !record[3].TryGetProperty("events", out var events)) continue;
             found = true;
