@@ -1,0 +1,52 @@
+// Synthetic fixtures deliberately cross local midnight and a daylight saving change.
+using Oggio.Application.Outings;
+using Oggio.Domain;
+using Oggio.Infrastructure;
+
+namespace Oggio.Tests;
+
+public class FamilySearchTests
+{
+    private static readonly Catalog Data = LocalData.Load();
+    private static readonly Place Home = new(43, -79, "America/Toronto");
+    private static readonly FamilyQuery Family = new("one", Home, 1, [5, 9], false, 35,
+        [DayOfWeek.Sunday], new(10, 0), new(15, 0), AdmissionPreference.Free, ["Skating", "Books"]);
+    private static readonly DateTimeOffset Now = new(2028, 3, 5, 1, 0, 0, TimeSpan.Zero);
+
+    private static Listing At(DateTimeOffset start) =>
+        new("Skate", start, start.AddHours(1), "Arena", Home.Latitude, Home.Longitude, "https://example.org/ice",
+            0, 5, 9, [], null, ChildRequired: true);
+
+    [Fact]
+    public void EnforcesEachChildPriceDayLocalClockAndTravelAcrossTheSpringChange()
+    {
+        var first = At(new(2028, 3, 5, 15, 0, 0, TimeSpan.Zero));
+        var last = At(new(2028, 3, 12, 19, 0, 0, TimeSpan.Zero));
+        var results = FamilySearch.Find([Family, Family with { Id = "two", Ages = [5, 10] }],
+            [first, first, last, At(first.Start.AddMinutes(-1)), At(last.Start.AddMinutes(1)),
+                At(first.Start.AddDays(1)), At(last.Start.AddDays(7)),
+                first with { Title = "Paid skate", Price = 1 }, first with { Title = "Private skate", Price = null },
+                first with { Title = "Far skate", Latitude = 45 }, first with { Title = "Older skate", MinAge = 6 },
+                first with { Title = "Younger skate", MaxAge = 8 }, first with { Title = "Badminton" }],
+            new StraightLine(Data), Now, Data);
+        Assert.Equal(new DateOnly(2028, 3, 4), results[0].From);
+        Assert.Equal(new DateOnly(2028, 3, 17), results[0].Through);
+        Assert.Equal([first.Start, last.Start], results[0].Options.Select(o => o.Event.Start));
+        Assert.All(results[0].Options, o => Assert.Equal(["Skating"], o.Interests));
+        Assert.Empty(results[1].Options);
+    }
+
+    [Fact]
+    public void PreservesSameDayConfirmationAndRanksFirstInterestBeforeFallbacks()
+    {
+        var now = Now.AddHours(12);
+        var skate = At(now.AddHours(2)) with { VerifiedAt = now, Price = null };
+        var query = Family with { Admission = AdmissionPreference.PreferFree };
+        var result = Assert.Single(FamilySearch.Find([query],
+            [skate with { Title = "Unchecked skate", VerifiedAt = null },
+                skate with { Title = "Stories", Price = 0 }, skate,
+                skate with { Title = "Afternoon skate", Price = 0, Start = skate.Start.AddMinutes(30) }],
+            new StraightLine(Data), now, Data, 1));
+        Assert.Equal(["Afternoon skate", "Skate", "Stories"], result.Options.Select(x => x.Event.Title));
+    }
+}

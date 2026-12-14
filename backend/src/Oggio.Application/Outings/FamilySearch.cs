@@ -1,0 +1,58 @@
+using System.Globalization;
+using Oggio.Domain;
+
+namespace Oggio.Application.Outings;
+
+public record FamilyOption(Listing Event, int Minutes, string[] Interests, string Confidence);
+public record FamilyResult(string Id, string Zone, DateOnly From, DateOnly Through, FamilyOption[] Options);
+
+public static class FamilySearch
+{
+    // Reuse one timestamp and one public calendar. A household only exists
+    // during evaluation. Even a family with no qualifying activity gets a row.
+    public static FamilyResult[] Find(IEnumerable<FamilyQuery> queries, Listing[] listings, ITravel travel,
+        DateTimeOffset now, Catalog catalog, int days = 14)
+    {
+        if (days is < 1 or > 30) throw new ArgumentOutOfRangeException(nameof(days));
+        var events = SearchTopics.Include(listings, catalog);
+        return queries.Select(ForFamily).ToArray();
+
+        FamilyResult ForFamily(FamilyQuery query)
+        {
+            var answers = new Dictionary<string, string[]>
+            {
+                ["travel"] = [query.Minutes.ToString(CultureInfo.InvariantCulture)],
+                ["cars"] = [query.Walk ? "None" : "One"],
+                ["family-interests"] = query.Interests
+            };
+            for (var i = 0; i < query.Ages.Length; i++)
+                answers[$"child{i + 1}-age"] = [query.Ages[i].ToString(CultureInfo.InvariantCulture)];
+            var household = new Household(answers, query.Origin);
+            var zone = TimeZoneInfo.FindSystemTimeZoneById(query.Origin.Zone);
+            var from = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
+
+            bool Fits(Listing item)
+            {
+                if (query.Admission == AdmissionPreference.Free && item.Price != 0 ||
+                    !query.Interests.Any(item.Interests.Contains)) return false;
+                var local = TimeZoneInfo.ConvertTime(item.Start, zone);
+                var time = TimeOnly.FromTimeSpan(local.TimeOfDay);
+                return query.Days.Contains(local.DayOfWeek) && time >= query.Earliest && time <= query.Latest;
+            }
+
+            var candidates = events.Where(Fits).ToArray();
+            var ranked = Schedule.Options(household, candidates, travel, now, days, catalog)
+                .SelectMany(day => day.Eligible)
+                .OrderBy(match => Array.IndexOf(query.Interests, match.MatchInterest))
+                .ThenByDescending(match => query.Admission == AdmissionPreference.PreferFree && match.Event.Price == 0)
+                .ThenByDescending(match => match.Score)
+                .ThenBy(match => match.Event.Start)
+                .ThenBy(match => match.Event.Title, StringComparer.Ordinal)
+                .ThenBy(match => match.Event.Venue, StringComparer.Ordinal)
+                .ThenBy(match => match.Event.Url, StringComparer.Ordinal)
+                .Select(x => new FamilyOption(x.Event, x.Minutes, query.Interests.Intersect(x.Event.Interests).ToArray(),
+                    x.Confidence)).ToArray();
+            return new(query.Id, query.Origin.Zone, from, from.AddDays(days - 1), ranked);
+        }
+    }
+}
