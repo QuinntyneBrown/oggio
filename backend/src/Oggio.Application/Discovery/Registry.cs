@@ -119,6 +119,12 @@ public sealed record Registry(Source[] Sources)
 
     private static bool ValidProgrammes(Source source)
     {
+        static bool CityProgramme(ProgrammePolicy rule) =>
+            rule is { Qualifier: null, Activity: null, Free: false } && rule is
+                { Category: "swim", Audience: "Preschool", MinAge: 0, MaxAge: <= 5 } or
+                { Category: "skate", Audience: "Early Years with Caregiver", MinAge: 0, MaxAge: <= 5 } or
+                { Category: "skate", Audience: "Child" or "Child with Caregiver", MinAge: >= 6, MaxAge: <= 12 } or
+                { Category: "skate", Audience: "Youth", MinAge: >= 13, MaxAge: <= 24 };
         static bool Words(string? text) => text is { Length: > 0 and <= 52 } && text.Trim() == text &&
             text.All(c => char.IsLetter(c) || c == ' ');
         if (source.BookingPath is { } root && (source.Format != "local-drop-in" || !Public(root) ||
@@ -128,10 +134,9 @@ public sealed record Registry(Source[] Sources)
         if (!city && source.BookingPath == null) return false;
         return policies.Length is > 0 and <= 24 && policies.All(p => p != null &&
             Words(p.Category) && Words(p.Audience) && Public(p.Evidence) &&
-            (city ? p is { Category: "swim", Audience: "Preschool", MinAge: 0, MaxAge: <= 5,
-                Qualifier: null, Activity: null, Free: false } : Words(p.Qualifier)) &&
+            (city ? CityProgramme(p) : Words(p.Qualifier)) &&
             (p.Activity == null || Words(p.Activity)) && p.MinAge is >= 0 and < 18 &&
-            p.MaxAge >= p.MinAge && (p.MaxAge <= 17 || p.MaxAge == 120)) &&
+            p.MaxAge >= p.MinAge && (city || p.MaxAge <= 17 || p.MaxAge == 120)) &&
             policies.DistinctBy(p => (p.Category, p.Audience, p.Qualifier, p.Activity)).Count() == policies.Length;
     }
 

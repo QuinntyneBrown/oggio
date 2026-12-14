@@ -113,6 +113,18 @@ public sealed partial class TorontoAdapter : IPagedCalendar
         if ((category == "Youth activities" || title.StartsWith("Shinny:", StringComparison.Ordinal) ||
             title.StartsWith("Leisure Skate:", StringComparison.Ordinal)) && max > 24) return null;
 
+        // Some facilities publish a narrower band, others a generic lower
+        // bound of zero. A child must qualify under both published rules.
+        if ((title.StartsWith("Shinny: ", StringComparison.Ordinal) ||
+            title.StartsWith("Leisure Skate: ", StringComparison.Ordinal)) &&
+            source.Programmes?.SingleOrDefault(rule => rule.Category == "skate" &&
+                title.AsSpan(title.IndexOf(':') + 2).SequenceEqual(rule.Audience)) is { } band)
+        {
+            min = Math.Max(min, band.MinAge);
+            max = Math.Min(max, band.MaxAge);
+            if (min > max) return null;
+        }
+
         if (family && min >= 18) return null;
         var child = family || title.Contains("with Family", StringComparison.OrdinalIgnoreCase) ||
             title.Contains("with Caregiver", StringComparison.Ordinal) || title == "Leisure Swim: Preschool" || max < 18;

@@ -637,7 +637,11 @@
         ]
       },
       "Programmes": [
-        { "Category": "swim", "Audience": "Preschool", "MinAge": 0, "MaxAge": 5, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/" }
+        { "Category": "swim", "Audience": "Preschool", "MinAge": 0, "MaxAge": 5, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/" },
+        { "Category": "skate", "Audience": "Child", "MinAge": 6, "MaxAge": 12, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" },
+        { "Category": "skate", "Audience": "Child with Caregiver", "MinAge": 6, "MaxAge": 12, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" },
+        { "Category": "skate", "Audience": "Early Years with Caregiver", "MinAge": 0, "MaxAge": 5, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" },
+        { "Category": "skate", "Audience": "Youth", "MinAge": 13, "MaxAge": 24, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" }
       ],
       "Venues": {
         "7": { "Name": "Broadlands Community Recreation Centre", "Latitude": 43.7459, "Longitude": -79.3228 },

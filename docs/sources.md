@@ -91,6 +91,9 @@ Most of its branch entries lacked coordinates when checked.
   caregivers for preschool swim. An explicit younger maximum still applies.
   Only the reviewed source can replace a missing upper bound. Conflicting
   numeric values disqualify the row.
+  For age-specific shinny and leisure skating, use the intersection of
+  the facility ages and the city's published audience band. A narrower
+  local session keeps its limits. Skip sessions with no ages in common.
   A free admission label covers the session. Equipment, rentals and reservations may have separate conditions.
 - For swimming, `PoolSupervision` records the applicable city's age bands.
   Check Toronto's swimming policy above and [Mississauga's wristband rules](https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/swimming-wristbands/)
