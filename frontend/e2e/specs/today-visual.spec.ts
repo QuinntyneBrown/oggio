@@ -1,10 +1,9 @@
 // Acceptance Test
 // Traces to: L2-032, L2-033, L2-034, L2-035, L2-036, L2-037, L2-073, L2-074,
 // L2-038, L2-078, L2-079, L2-080, L2-082, L2-083, L2-084, L2-085, L2-086
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures/pages';
 import { expectMock, visualOptions } from '../fixtures/visual';
 import { messages, openToday, states } from '../fixtures/today';
-import { Home } from '../pages/home';
 
 const review = process.env['TODAY_REVIEW'];
 const viewports = review
@@ -42,7 +41,7 @@ for (const state of states) {
     for (const theme of ['light', 'dark'] as const) {
       if (!review && theme !== (width === 360 ? 'light' : 'dark')) continue;
       const id = `${state}-${width}-${theme}`;
-      test(id, async ({ page, context }, testInfo) => {
+      test(id, async ({ page, context, today }, testInfo) => {
         const reference = await context.newPage();
         for (const tab of [page, reference]) {
           await tab.setViewportSize({ width, height });
@@ -61,7 +60,7 @@ for (const state of states) {
         );
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
         if (width === 360 || width === 1280) {
-          expect(await new Home(page).accessibilityIssues()).toEqual([]);
+          expect(await today.accessibilityIssues()).toEqual([]);
         }
       });
     }

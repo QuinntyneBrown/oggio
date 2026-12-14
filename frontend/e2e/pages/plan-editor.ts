@@ -1,0 +1,78 @@
+import type { Commitment } from '@oggio/api';
+import type { Page } from '@playwright/test';
+
+/** The weekly plan editor, the same on the last setup question and on the Plans tab. */
+export class PlanEditor {
+  constructor(readonly page: Page) {}
+
+  get activity() {
+    return this.page.getByLabel('What is it?');
+  }
+  get where() {
+    return this.page.getByLabel('Where');
+  }
+  get from() {
+    return this.page.getByLabel('From');
+  }
+  get until() {
+    return this.page.getByLabel('Until');
+  }
+  /** The person and weekday choices together. */
+  get choices() {
+    return this.page.getByRole('radio');
+  }
+  who(name: string) {
+    return this.page.getByRole('radio', { name, exact: true });
+  }
+  day(name: string) {
+    return this.page.getByRole('radio', { name, exact: true });
+  }
+  get add() {
+    return this.page.getByRole('button', { name: 'Add plan', exact: true });
+  }
+  get save() {
+    return this.page.getByRole('button', { name: 'Save changes', exact: true });
+  }
+  get remove() {
+    return this.page.getByRole('button', { name: 'Remove this plan', exact: true });
+  }
+  /** The confirmation shown before a plan is removed outside setup. */
+  confirmation(name?: string) {
+    return this.page.getByRole('alertdialog', name ? { name: `Remove ${name}?` } : {});
+  }
+  get keep() {
+    return this.page.getByRole('button', { name: 'Keep it', exact: true });
+  }
+  get confirmRemove() {
+    return this.page.getByRole('button', { name: 'Remove plan', exact: true });
+  }
+  /** The listed plan's button, which opens it in the editor. */
+  plan(name: string) {
+    return this.page.getByRole('button', { name: 'Change ' + name, exact: true });
+  }
+  get titles() {
+    return this.page.locator('main li h2');
+  }
+
+  async fill(plan: Partial<Omit<Commitment, 'id'>>) {
+    if (plan.name !== undefined) await this.activity.fill(plan.name);
+    if (plan.who) await this.who(plan.who).check();
+    if (plan.day) await this.day(plan.day).check();
+    if (plan.start) await this.from.fill(plan.start);
+    if (plan.end) await this.until.fill(plan.end);
+    if (plan.where) await this.where.fill(plan.where);
+  }
+  async addPlan(plan: Partial<Omit<Commitment, 'id'>>) {
+    await this.fill(plan);
+    await this.add.click();
+  }
+  change(name: string) {
+    return this.plan(name).click();
+  }
+  /** Opens a plan and removes it; outside setup the removal is confirmed first. */
+  async removePlan(name: string, confirm = true) {
+    await this.change(name);
+    await this.remove.click();
+    if (confirm) await this.confirmRemove.click();
+  }
+}

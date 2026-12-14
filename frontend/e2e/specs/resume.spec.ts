@@ -1,76 +1,81 @@
 // Acceptance Test
 // Traces to: L2-002, L2-003, L2-006, L2-007, L2-008, L2-009, L2-023
 // Description: Restore partial answers, return to the saved question or discard setup.
-import { test } from '../fixtures/app';
-import { expect } from '@playwright/test';
-const back = 'Back to the previous question';
+import { expect, test } from '../fixtures/app';
 
 test('keeps a draft, resumes the next step and restores earlier answers', async ({
-  home,
+  welcome,
+  setup,
   page,
 }) => {
-  await home.open();
-  await home.go('Get started');
-  await home.answer.fill('Ada');
+  await welcome.open();
+  await welcome.start();
+  await setup.answer.fill('Ada');
   await page.reload();
-  await expect(home.answer).toHaveValue('Ada');
-  await home.go(back);
-  await expect(home.heading('Welcome back.')).toBeVisible();
-  await home.go('Carry on');
-  await expect(home.answer).toHaveValue('Ada');
-  await home.go();
-  await expect(page.getByRole('radio', { name: 'Me and a partner' })).toBeVisible();
+  await expect(setup.answer).toHaveValue('Ada');
+  await setup.previous.click();
+  await expect(welcome.welcomeBack()).toBeVisible();
+  await welcome.resume();
+  await expect(setup.answer).toHaveValue('Ada');
+  await setup.next();
+  await expect(setup.radio('Me and a partner')).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('draft.name'))).toBeNull();
-  await home.open();
-  await expect(home.heading('Welcome back, Ada.')).toBeVisible();
-  await expect(home.plan("“Who's at home?”")).toBeVisible();
-  await home.go('Carry on');
-  await expect(page.getByRole('radio', { name: 'Just me' })).toBeVisible();
-  await home.go(back);
-  await expect(home.answer).toHaveValue('Ada');
+  await welcome.open();
+  await expect(welcome.welcomeBack('Ada')).toBeVisible();
+  await expect(welcome.stoppedAt("Who's at home?")).toBeVisible();
+  await welcome.resume();
+  await expect(setup.radio('Just me')).toBeVisible();
+  await setup.previous.click();
+  await expect(setup.answer).toHaveValue('Ada');
 });
 
 test('redirects unreachable questions and resumes on faith with walking defaults', async ({
-  home,
+  welcome,
+  setup,
   page,
 }) => {
-  await home.open();
-  await home.go('Get started');
-  await home.enter('Maya');
-  await page.getByRole('radio', { name: 'Just me' }).check();
-  await home.go();
+  await welcome.open();
+  await welcome.start();
+  await setup.enter('Maya');
+  await setup.chooseRadio('Just me');
   await expect(page).toHaveURL('/setup/faith');
-  await page.goto('/setup/cars');
+  await setup.open('cars');
   await expect(page).toHaveURL('/setup/faith');
-  await home.open();
-  await expect(home.heading('Welcome back, Maya.')).toBeVisible();
-  await expect(home.plan('Your answers are saved. You stopped at')).toBeVisible();
-  await expect(home.plan('“Does your family follow a faith?”')).toBeVisible();
-  await home.go('Carry on');
-  await home.go('Skip this question');
-  await home.enter('Toronto');
-  await home.chooseRadio('None');
-  await expect(page.getByRole('slider', { name: "Furthest you'll travel" })).toHaveValue('25');
-  await expect(home.plan("We'll stick to places you can walk to within 25 minutes.")).toBeVisible();
-  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '75');
-  await home.go();
-  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '87.5');
-  await home.go(back);
-  await expect(page.getByRole('slider')).toHaveValue('25');
+  await welcome.open();
+  await expect(welcome.welcomeBack('Maya')).toBeVisible();
+  await expect(welcome.text('Your answers are saved. You stopped at')).toBeVisible();
+  await expect(welcome.stoppedAt('Does your family follow a faith?')).toBeVisible();
+  await welcome.resume();
+  await setup.skipQuestion();
+  await setup.enter('Toronto');
+  await setup.chooseRadio('None');
+  await expect(setup.slider("Furthest you'll travel")).toHaveValue('25');
+  await expect(
+    setup.text("We'll stick to places you can walk to within 25 minutes."),
+  ).toBeVisible();
+  await expect(setup.progress).toHaveAttribute('aria-valuenow', '75');
+  await setup.next();
+  await expect(setup.progress).toHaveAttribute('aria-valuenow', '87.5');
+  await setup.previous.click();
+  await expect(setup.slider()).toHaveValue('25');
 });
 
-test('starts over with a new household and removes only Oggio drafts', async ({ home, page }) => {
-  await home.open();
-  await home.go('Get started');
-  await home.enter('Maya');
+test('starts over with a new household and removes only Oggio drafts', async ({
+  welcome,
+  setup,
+  page,
+}) => {
+  await welcome.open();
+  await welcome.start();
+  await setup.enter('Maya');
   await expect(page).toHaveURL('/setup/home');
   await page.evaluate(() => {
     sessionStorage.setItem('draft.name', '["Lou"]');
     sessionStorage.setItem('draft.edit.home', '[]');
     sessionStorage.setItem('keep', 'true');
   });
-  await home.open();
-  await home.go('Start over');
-  await expect(home.answer).toHaveValue('');
+  await welcome.open();
+  await welcome.startOver.click();
+  await expect(setup.answer).toHaveValue('');
   expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual(['keep']);
 });

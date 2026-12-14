@@ -1,14 +1,13 @@
 // Acceptance Test
 // Traces to: L2-039, L2-061, L2-072
 // Description: Credit both publishers and visit a listing in a separate tab only on activation.
-import { expect } from '@playwright/test';
-import { test } from '../fixtures/app';
+import { expect, test } from '../fixtures/app';
 import { day } from '../fixtures/day';
 
 test.use({ complete: true });
 
 test('links to each publisher without sending the referring page', async ({
-  home,
+  today,
   page,
   context,
 }) => {
@@ -24,9 +23,9 @@ test('links to each publisher without sending the referring page', async ({
     });
   }
   await page.route('**/api/today', (route) => route.fulfill({ json: { ...day, picks } }));
-  await home.open();
-  const first = page.getByRole('article', { name: picks[0].title });
-  const second = page.getByRole('article', { name: picks[1].title });
+  await today.open();
+  const first = today.pick(picks[0].title);
+  const second = today.pick(picks[1].title);
   await expect(
     first.getByRole('link', { name: 'Open Government Licence – Toronto' }),
   ).toHaveAttribute('href', 'https://open.toronto.ca/open-data-licence/');
@@ -39,7 +38,7 @@ test('links to each publisher without sending the referring page', async ({
   );
   expect(visits).toEqual([]);
   for (const { title, url } of picks) {
-    const link = home.link('See the listing for ' + title + ' (opens in a new tab)');
+    const link = today.listing(title);
     await expect(link).toHaveAttribute('href', url);
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -52,7 +51,7 @@ test('links to each publisher without sending the referring page', async ({
       '',
     ]);
     await listing.close();
-    await expect(page).toHaveURL('/today');
+    await expect(page).toHaveURL(today.path);
   }
   expect(visits).toEqual(picks.map((pick) => pick.url));
 });

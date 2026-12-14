@@ -1,9 +1,8 @@
 // Acceptance Test
 // Traces to: L2-041, L2-042, L2-043, L2-053, L2-086
 // Description: Read a local week, switch ranges and inspect confidence.
-import { test } from '../fixtures/app';
+import { expect, test } from '../fixtures/app';
 import { day } from '../fixtures/day';
-import { expect } from '@playwright/test';
 
 test.use({ complete: true, timezoneId: 'America/Vancouver' });
 
@@ -28,17 +27,21 @@ const week = [
   };
 });
 
-test('shows the top pick and plan on seven consecutive local dates', async ({ home, page }) => {
+test('shows the top pick and plan on seven consecutive local dates', async ({
+  today,
+  ahead,
+  page,
+}) => {
   await page.route('**/api/forecast?days=7', (r) => r.fulfill({ json: week }));
-  await home.open();
-  await home.link('Ahead').click();
+  await today.open();
+  await today.nav.tab('Ahead').click();
   await expect(page.getByRole('heading', { name: 'Coming up' })).toBeVisible();
-  const seven = page.getByRole('tab', { name: 'Next 7 days' });
+  const seven = ahead.week;
   await expect(seven).toHaveAttribute('aria-selected', 'true');
   await seven.focus();
   await page.keyboard.press('Tab');
-  await expect(home.button('How sure?')).toBeFocused();
-  const list = page.locator('og-day-list');
+  await expect(ahead.howSure).toBeFocused();
+  const list = ahead.list;
   await expect(list.locator('.day__name')).toHaveText([
     'Today',
     'Tomorrow',
@@ -73,16 +76,16 @@ test('shows the top pick and plan on seven consecutive local dates', async ({ ho
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect
     .poll(async () => {
-      const last = (await home.days.last().boundingBox())!;
+      const last = (await ahead.days.last().boundingBox())!;
       return last.y + last.height;
     })
-    .toBeLessThan((await home.link('Ahead').boundingBox())!.y);
+    .toBeLessThan((await ahead.nav.tab('Ahead').boundingBox())!.y);
   for (const [index, filled] of [
     [0, 3],
     [1, 2],
     [6, 1],
   ]) {
-    const bars = home.days.nth(index).locator('i');
+    const bars = ahead.days.nth(index).locator('i');
     await expect(bars).toHaveCount(3);
     const colours = await bars.evaluateAll((nodes) =>
       nodes.map((node) => getComputedStyle(node).backgroundColor),
@@ -90,25 +93,22 @@ test('shows the top pick and plan on seven consecutive local dates', async ({ ho
     expect(colours.filter((c) => c === colours[0])).toHaveLength(filled);
     expect(colours[0]).not.toBe('rgba(0, 0, 0, 0)');
   }
-  expect(await home.accessibilityIssues()).toEqual([]);
+  expect(await ahead.accessibilityIssues()).toEqual([]);
   await seven.press('ArrowRight');
-  await expect(page.getByRole('tab', { name: 'Next 30 days' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
-  await expect(page.locator('og-date-picker button')).toHaveCount(30);
-  await expect(page.locator('og-day-panel og-confidence-meter')).toHaveText('Verified');
+  await expect(ahead.month).toHaveAttribute('aria-selected', 'true');
+  await expect(ahead.picker.locator('button')).toHaveCount(30);
+  await expect(ahead.detail.locator('og-confidence-meter')).toHaveText('Verified');
   await seven.click();
-  await expect(home.days).toHaveCount(7);
+  await expect(ahead.days).toHaveCount(7);
 });
 
-test('keeps all seven dates under the quiet week introduction', async ({ home, page }) => {
+test('keeps all seven dates under the quiet week introduction', async ({ ahead, page }) => {
   await page.route('**/api/forecast?days=7', (r) =>
     r.fulfill({ json: week.map((d) => ({ ...d, picks: [], confidence: 'No picks' })) }),
   );
-  await page.goto('/ahead');
+  await ahead.open();
   await expect(page.getByText(/approved public calendars/)).toBeVisible();
-  await expect(home.days).toHaveCount(7);
+  await expect(ahead.days).toHaveCount(7);
   await expect(page.getByText('A day at home')).toHaveCount(7);
   await expect(page.getByText('Nothing fits yet')).toHaveCount(7);
   await expect(page.locator('og-day-list og-confidence-meter, .tag')).toHaveCount(0);
@@ -117,7 +117,7 @@ test('keeps all seven dates under the quiet week introduction', async ({ home, p
 for (const width of [320, 1280]) {
   test(
     'reads thirty local dates without refetching on selection at ' + width,
-    async ({ home, page }) => {
+    async ({ ahead, page }) => {
       await page.setViewportSize({ width, height: 850 });
       await page.emulateMedia({ colorScheme: width === 320 ? 'light' : 'dark' });
       const dates = Array.from({ length: 30 }, (_, i) => ({
@@ -129,11 +129,11 @@ for (const width of [320, 1280]) {
         requests++;
         return route.fulfill({ json: dates });
       });
-      await page.goto('/ahead');
-      await page.getByRole('tab', { name: 'Next 30 days' }).click();
-      const grid = page.getByRole('group', { name: '13 June to 12 July' });
+      await ahead.open();
+      await ahead.month.click();
+      const grid = ahead.calendar('13 June to 12 July');
       const buttons = grid.getByRole('button');
-      const detail = page.locator('og-day-panel');
+      const detail = ahead.detail;
       await expect(
         page.getByText(
           'An early look. Most of these will change as organisers publish and confirm.',
@@ -152,7 +152,7 @@ for (const width of [320, 1280]) {
       expect(
         await buttons.evaluateAll((cells) => cells.map((c) => c.getAttribute('aria-label'))),
       ).toEqual(dates.map((d) => formatter.format(new Date(d.date)) + ': ' + d.confidence));
-      const legend = page.locator('og-date-picker .legend span');
+      const legend = ahead.picker.locator('.legend span');
       await expect(legend).toHaveText(['Verified', 'Likely', 'Early look']);
       const colours = await legend
         .locator('i')
@@ -188,7 +188,7 @@ for (const width of [320, 1280]) {
       await expect(detail.locator('.confidence')).toHaveCount(0);
       await expect(page.getByRole('article')).toHaveCount(0);
       await buttons.last().press('Space');
-      await expect(home.heading('Sunday 12 July')).toBeVisible();
+      await expect(ahead.heading('Sunday 12 July')).toBeVisible();
       await expect(detail).toContainText('Family movie night');
       await expect(detail.locator('.confidence')).toHaveText('Early look');
       await expect(grid.getByRole('button', { pressed: true })).toHaveCount(1);
@@ -196,29 +196,29 @@ for (const width of [320, 1280]) {
       await page.locator('og-tabs').evaluate(async (tabs) => {
         await Promise.all(tabs.getAnimations({ subtree: true }).map((a) => a.finished));
       });
-      expect(await home.accessibilityIssues()).toEqual([]);
-      await home.go('How sure?');
+      expect(await ahead.accessibilityIssues()).toEqual([]);
+      await ahead.howSure.click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await page.keyboard.press('Escape');
-      await expect(home.button('How sure?')).toBeFocused();
+      await expect(ahead.howSure).toBeFocused();
       await expect(buttons.last()).toHaveAttribute('aria-pressed', 'true');
       expect(requests).toBe(1);
-      await page.getByRole('tab', { name: 'Next 7 days' }).click();
-      await expect(home.days).toHaveCount(7);
-      await page.getByRole('tab', { name: 'Next 30 days' }).click();
+      await ahead.week.click();
+      await expect(ahead.days).toHaveCount(7);
+      await ahead.month.click();
       await expect(buttons.first()).toHaveAttribute('aria-pressed', 'true');
     },
   );
 }
 
 for (const width of [320, 768, 1280]) {
-  test('explains confidence and restores focus at ' + width, async ({ home, page }) => {
+  test('explains confidence and restores focus at ' + width, async ({ ahead, page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.emulateMedia({ colorScheme: width === 1280 ? 'dark' : 'light' });
-    await page.goto('/ahead');
-    const help = home.button('How sure?');
+    await ahead.open();
+    const help = ahead.howSure;
     await help.click();
-    const dialog = page.getByRole('dialog', { name: 'How sure are we?' });
+    const dialog = ahead.help;
     await expect(dialog).toBeVisible();
     await expect(
       dialog.getByText(
@@ -242,16 +242,16 @@ for (const width of [320, 768, 1280]) {
     ).toBeLessThan(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     // The response can arrive while the period buttons are still swapping colors.
-    await page.getByRole('tablist', { name: 'Forecast period' }).evaluate(async (group) => {
+    await ahead.periods.evaluate(async (group) => {
       await Promise.all(
         group.getAnimations({ subtree: true }).map((animation) => animation.finished),
       );
     });
-    expect(await home.accessibilityIssues()).toEqual([]);
+    expect(await ahead.accessibilityIssues()).toEqual([]);
     await page.keyboard.press('Escape');
     await expect(help).toBeFocused();
     await help.click();
-    await home.go('Got it');
+    await ahead.gotIt.click();
     await expect(help).toBeFocused();
   });
 }

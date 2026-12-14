@@ -1,18 +1,18 @@
 // Acceptance Test
 // Traces to: L2-032, L2-033, L2-034, L2-037
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures/pages';
 import { openToday } from '../fixtures/today';
 import { day } from '../fixtures/day';
 
 for (const layout of ['phone', 'desktop']) {
   const phone = layout === 'phone';
-  test('See today’s picks on ' + layout, async ({ page }) => {
+  test('See today’s picks on ' + layout, async ({ today, page }) => {
     if (!process.env['PWDEBUG']) test.setTimeout(45000);
     await page.setViewportSize(phone ? { width: 360, height: 780 } : { width: 1280, height: 900 });
     await page.emulateMedia({ colorScheme: phone ? 'light' : 'dark' });
-    const second = page.getByRole('region', { name: 'Also good today' });
-    const lead = page.getByRole('article', { name: 'Animal tales storytime' });
-    const heading = page.locator('main h1');
+    const second = today.alternative;
+    const lead = today.pick('Animal tales storytime');
+    const heading = today.main.locator('h1');
     for (const state of ['default', 'one', 'edge', 'loading', 'error'] as const) {
       await test.step(state, async () => {
         await openToday(page, state);
@@ -76,21 +76,21 @@ for (const layout of ['phone', 'desktop']) {
           ).toBeTruthy();
         }
         if (state === 'loading') {
-          const region = page.getByRole('region', { name: "Finding today's picks" });
+          const region = today.loading;
           await expect(region).toHaveAttribute('aria-busy', 'true');
           await expect(region.locator('og-skeleton[shape="art"]')).toBeVisible();
         }
         if (state === 'error') {
-          await expect(page.getByRole('alert')).toContainText('We couldn’t check today’s plans.');
+          await expect(today.alert).toContainText('We couldn’t check today’s plans.');
           const navigations: string[] = [];
           page.on('framenavigated', (f) => navigations.push(f.url()));
           await page.route('**/api/today', (r) => r.fulfill({ json: day }));
           await page.route('**/api/forecast?days=7', (r) => r.fulfill({ status: 503 }));
           const forecast = phone ? undefined : page.waitForResponse('**/api/forecast?days=7');
-          await page.getByRole('button', { name: 'Try again' }).click();
+          await today.tryAgain.click();
           if (forecast) expect((await forecast).status()).toBe(503);
           await expect(page.getByRole('heading', { name: 'Splash morning' })).toBeVisible();
-          await expect(page.getByRole('alert')).toHaveCount(0);
+          await expect(today.alert).toHaveCount(0);
           expect(navigations).toEqual([]);
         }
       });
