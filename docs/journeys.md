@@ -7,7 +7,7 @@ Journeys are ordered by value to families. Completion is measured against the de
 | [See today's picks](../README.md#reviewing-today) | Find one or two verified outings that suit your family today, in a lead card and a second pick. | L2-032–L2-034, L2-037, L2-044, L2-045, L2-047, L2-050, L2-051 | 100% | 12 |
 | [Picks adjust](test-plans/picks-adjust.md) | Get outings that leave time for weekly plans, round-trip travel and a buffer around each plan. | L2-044, L2-049 | 100% | 3 |
 | Go to the event | Open the original listing to confirm details before leaving. | L2-039, L2-061 | 100% | 0.5 |
-| See why it fits | See in one sentence who each outing suits and which plan it follows. | L2-048 | 70% | 1.5 |
+| [See why it fits](test-plans/see-why-it-fits.md) | See who each outing suits, how long the trip takes and which plan it follows. | L2-048 | 100% | 1.5 |
 | Nothing today | Know when nothing nearby fits, with the real number checked and tomorrow's pick. | L2-035 | 50% | 1.5 |
 | Week ahead | Plan the next seven days with a confidence meter and plan tags. | L2-040, L2-041, L2-043 | 60% | 3 |
 | Change an answer | Review every answer on the Household screen and change any of them. | L2-064, L2-065 | 0% | 3 |

@@ -1,6 +1,6 @@
 # 04 · See why it fits
 
-See in one sentence who each outing suits and which plan it follows.
+See who each outing suits, how long the trip takes and which plan it follows.
 
 **[Narrated video](04-see-why-it-fits.mp4) · 05:15.433** · 12 scenes · 835 script words
 
