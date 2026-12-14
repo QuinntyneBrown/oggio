@@ -53,12 +53,32 @@ function indexEvent(event: SearchEvent, id: number) {
 
 type Indexed = ReturnType<typeof indexEvent>;
 
+const audiences = new Map<string, [number, number]>([
+  ['baby', [0, 1]],
+  ['babies', [0, 1]],
+  ['infant', [0, 1]],
+  ['infants', [0, 1]],
+  ['toddler', [1, 3]],
+  ['toddlers', [1, 3]],
+  ['preschool', [0, 5]],
+  ['preschooler', [3, 5]],
+  ['preschoolers', [3, 5]],
+  ['teen', [13, 17]],
+  ['teens', [13, 17]],
+  ['teenager', [13, 17]],
+  ['teenagers', [13, 17]],
+]);
+const familyTerms = new Set(['kid', 'kids', 'child', 'children', 'family', 'families']);
+
 // A venue named "Swimming Pool" may host yoga. Expand activity synonyms
 // only in descriptions of the activity itself. Venue searches stay literal.
 function matches(item: Indexed, term: string) {
-  if (['kid', 'kids', 'child', 'children', 'family', 'families'].includes(term))
-    return item.kinds.includes('Family');
-  if (/^(toddler|preschool|baby)/.test(term) && (item.event.minAge ?? 18) > 5) return false;
+  if (familyTerms.has(term)) return item.kinds.includes('Family');
+  const range = audiences.get(term);
+  if (range) {
+    const { minAge, maxAge } = item.event;
+    return minAge !== undefined && maxAge !== undefined && minAge <= range[1] && maxAge >= range[0];
+  }
   if (term === 'libraries') return contains(item.location, term);
   return contains(item.words, term) || item.location.includes(' ' + term + ' ');
 }
@@ -68,7 +88,7 @@ function varied(items: Indexed[]) {
   const rounds: number[][] = [];
   const seen = new Map<string, number>();
   for (const item of items) {
-    const key = item.title.replace(/^leisure swim .+$/, 'leisure swim');
+    const key = item.title.replace(/^(leisure swim|leisure skate|open gym|shinny) .+$/, '$1');
     const count = seen.get(key) ?? 0;
     (rounds[count] ??= []).push(item.id);
     seen.set(key, count + 1);
@@ -97,12 +117,22 @@ export class EventIndex {
     const keywords = plan?.keywords?.map(fold).filter(Boolean) ?? [];
     const suggestions = plan?.topics ?? [];
     const narrowed = keywords.length + suggestions.length > 0;
+    const groups = intent.alternatives.map((group) =>
+      group.filter((term) => familyTerms.has(term) || audiences.has(term)),
+    );
     const hits: Indexed[] = [];
     const counts = new Map<Topic, number>();
     for (const item of this.records) {
       const { event, date, period, minute, kinds } = item;
       if (
         item.leaveBy < now ||
+        intent.ages.some(
+          (age) =>
+            event.minAge === undefined ||
+            event.maxAge === undefined ||
+            age < event.minAge ||
+            age > event.maxAge,
+        ) ||
         (!item.timed &&
           (filters.period ||
             plan?.period ||
@@ -127,14 +157,7 @@ export class EventIndex {
       )
         continue;
       if (narrowed) {
-        if (
-          intent.alternatives.some((group) =>
-            group.some((term) =>
-              ['kid', 'kids', 'child', 'children', 'family', 'families'].includes(term),
-            ),
-          ) &&
-          !kinds.includes('Family')
-        )
+        if (groups.length && !groups.some((group) => group.every((term) => matches(item, term))))
           continue;
         if (
           !suggestions.some((topic) => kinds.includes(topic)) &&
@@ -158,7 +181,10 @@ export class EventIndex {
           (a.event.minutes ?? Infinity) - (b.event.minutes ?? Infinity) || a.starts - b.starts,
       );
     const constraints: string[] = [];
-    if (intent.dates.size) constraints.push(...intent.dates);
+    if (intent.dates.size > 5) constraints.push(intent.dates.size + ' dates');
+    else if (intent.dates.size) constraints.push(...intent.dates);
+    if (intent.ages.length)
+      constraints.push((intent.ages.length === 1 ? 'Age ' : 'Ages ') + intent.ages.join(', '));
     if (intent.paid) constraints.push('Paid only');
     if (intent.skipDates.size || intent.skipTimes.size)
       constraints.push('Except ' + [...intent.skipDates, ...intent.skipTimes].join(', '));

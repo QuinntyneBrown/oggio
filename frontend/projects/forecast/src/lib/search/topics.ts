@@ -12,9 +12,9 @@ const vocabulary = {
   'Science & tech':
     'science|stem|astronomy|robotics|engineering|coding|computer|tech|technology|experiment|planetarium',
   Sports:
-    'sport|sports|soccer|basketball|gym|badminton|volleyball|tennis|pickleball|football|hockey|swimming|swim|skating|skate',
+    'sport|sports|soccer|basketball|gym|badminton|volleyball|tennis|pickleball|football|hockey|shinny|cricket|swimming|swim|skating|skate',
   'Fitness & dance':
-    'exercise|running|walking|cycle|cycling|fitness class|yoga|pilates|dance|dancing|zumba|salsa',
+    'exercise|running|walking|cycle|cycling|fitness class|yoga|pilates|dance|dancing|zumba|salsa|tai chi|qigong|meditation|cardio|breakdancing',
   Outdoors:
     'outdoor|outdoors|birds|birding|nature|garden|gardening|forest|trail|wildlife|hike|hiking',
   'Food & markets': 'food|cooking|baking|market|markets|tasting|culinary|farmers|bazaar|craft fair',
@@ -71,6 +71,7 @@ const variants = [
   'food foodie',
   'run running',
   'basketball hoops',
+  'hockey shinny',
 ].map((group) => group.split(' '));
 const synonyms = new Map(variants.flatMap((group) => group.map((word) => [word, group] as const)));
 

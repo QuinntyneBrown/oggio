@@ -180,6 +180,7 @@ function structured(data: unknown, window: CalendarWindow) {
         dateOnly: typeof start === 'string' && start.length === 10,
         price: row['isAccessibleForFree'] === true && !price ? 0 : price,
         category: row['genre'],
+        ageRange: row['typicalAgeRange'],
       },
       window,
     );
@@ -194,17 +195,18 @@ function structured(data: unknown, window: CalendarWindow) {
 function scripts(source: string) {
   const fragments: unknown[] = [];
   const tags = /<script\b[^>]{0,2048}>/gi;
-  const lower = source.toLowerCase();
+  const endTag = /<\/script\s*>/gi;
   for (let tag = tags.exec(source); tag; tag = tags.exec(source)) {
     if (!/\btype\s*=\s*["']application\/ld\+json["']/i.test(tag[0])) continue;
-    const end = lower.indexOf('</script>', tags.lastIndex);
-    if (end < 0) break;
+    endTag.lastIndex = tags.lastIndex;
+    const end = endTag.exec(source);
+    if (!end) break;
     try {
-      fragments.push(JSON.parse(source.slice(tags.lastIndex, end)));
+      fragments.push(JSON.parse(source.slice(tags.lastIndex, end.index)));
     } catch {
       /* A malformed metadata block does not invalidate its siblings. */
     }
-    tags.lastIndex = end + 9;
+    tags.lastIndex = endTag.lastIndex;
     if (fragments.length > 500) throw new Error('Too many metadata blocks');
   }
   return fragments;

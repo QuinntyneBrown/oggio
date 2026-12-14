@@ -74,6 +74,20 @@ it('understands alternatives, exclusions, topics, venues and family ages without
   expect(search('start', { topic: 'Arts & crafts' }).ids).toEqual([]);
 });
 
+it('keeps every stated age and group as a constraint across related searches', () => {
+  expect(search('for my 4-year-old and 8 year old').ids).toEqual([8]);
+  expect(search('ages 4 and 13').ids).toEqual([]);
+  expect(search('my 9yo this weekend').ids).toEqual([8]);
+  expect(search('something for ages 4–8 this week').ids).toEqual([8]);
+  expect(search('ages 5 and 6', {}, { keywords: ['sing'] }).ids).toEqual([8]);
+  expect(search('teens', {}, { keywords: ['sing'] }).ids).toEqual([]);
+  expect(search('something for toddlers', {}, { topics: ['Music', 'Sports'] }).ids).toEqual([]);
+  expect(search('weekdays', { topic: 'Music' }).ids).toEqual([]);
+  expect(search('Saturdays').ids).toEqual([5]);
+  expect(search('next Monday').ids).toEqual([]);
+  expect(search('next week').ids).toEqual([]);
+});
+
 it('keeps unknown prices and missing travel out of constrained searches', () => {
   expect(search('free within 15 min').ids).toEqual([0, 1]);
   expect(search('under $10 tomorrow').ids).toEqual([1, 3]);

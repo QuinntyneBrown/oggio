@@ -31,6 +31,30 @@ function cal(...rows: string[]) {
 }
 afterEach(() => vi.unstubAllGlobals());
 
+it('reads explicit ages and distinct concurrent events linked from the same programme page', async () => {
+  const html =
+    'İ<script type="application/ld+json">' +
+    JSON.stringify([
+      data,
+      { ...data, name: 'Lego', typicalAgeRange: '6-12' },
+      { ...data, name: 'Film', typicalAgeRange: '18+' },
+      { ...data, name: 'Other', typicalAgeRange: '9-5' },
+    ]) +
+    '</SCRIPT >';
+  const result = await load(file('library.html', html));
+  expect(result.events).toHaveLength(4);
+  expect(result.events.find((item) => item.title === 'Lego')).toMatchObject({
+    minAge: 6,
+    maxAge: 12,
+    audience: 'Ages 6-12',
+  });
+  expect(result.events.find((item) => item.title === 'Film')).toMatchObject({
+    minAge: 18,
+    maxAge: 120,
+  });
+  expect(result.events.find((item) => item.title === 'Other')?.minAge).toBeUndefined();
+});
+
 it('reads folded public iCalendar entries, local dates and UTC, never alarms or repeated rules', async () => {
   const result = await load(
     cal(event, event, event.replace('UID:show', 'RRULE:FREQ=WEEKLY').replace('190000', '193000')),

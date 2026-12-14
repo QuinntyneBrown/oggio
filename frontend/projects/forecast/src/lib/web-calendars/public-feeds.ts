@@ -28,13 +28,13 @@ export function artsCalendar(area: Area): Provider {
   // No arbitrary SPARQL, user search input, model output, coordinates or profile data.
   const query = [
     'PREFIX s: <http://schema.org/> PREFIX x: <http://www.w3.org/2001/XMLSchema#>',
-    'SELECT DISTINCT ?name ?start ?end ?venue ?city ?url ?status ?mode ?free WHERE {',
+    'SELECT DISTINCT ?name ?start ?end ?venue ?city ?url ?status ?mode ?free ?age WHERE {',
     '?e a s:Event; s:startDate ?start; s:name ?name; s:location ?v; s:url ?url .',
     '?v s:address ?a; s:name ?venue . ?a s:addressLocality ?city .',
     'FILTER(?start>NOW() && ?start<NOW()+"P31D"^^x:duration && STR(?city) IN (' + cities + '))',
     'OPTIONAL { ?a s:addressCountry ?country }',
     'FILTER(!BOUND(?country) || LCASE(STR(?country)) IN ("canada","ca","can"))',
-    'OPTIONAL { ?e s:endDate ?end } OPTIONAL { ?e s:eventStatus ?status }',
+    'OPTIONAL { ?e s:endDate ?end } OPTIONAL { ?e s:eventStatus ?status } OPTIONAL { ?e s:typicalAgeRange ?age }',
     'OPTIONAL { ?e s:eventAttendanceMode ?mode } OPTIONAL { ?e s:isAccessibleForFree ?free }',
     '} ORDER BY ?start LIMIT 2200',
   ].join(' ');
@@ -56,7 +56,7 @@ export function artsCalendar(area: Area): Provider {
         if (!city || !area.cities.includes(city) || !venue || !title || !url) continue;
         const start = localInstant(value('start'), window.zone);
         if (!start) continue;
-        const key = city + '|' + url + '|' + start;
+        const key = JSON.stringify([city, venue, url, start]);
         const status = value('status');
         const mode = value('mode');
         if (
@@ -78,6 +78,7 @@ export function artsCalendar(area: Area): Provider {
             end: value('end'),
             venue: venue + ' · ' + city,
             category: 'Arts & culture',
+            ageRange: value('age'),
             price: String(value('free')).toLowerCase() === 'true' ? 0 : null,
           },
           window,
@@ -211,6 +212,7 @@ export function torontoCalendar(area: Area, domain: Domain, window: CalendarWind
             venue: name + ' · ' + city,
             url,
             category: domain,
+            ageRange: row['typicalAgeRange'],
             start: row['startDate'],
             end: row['endDate'],
             dateOnly: row['allDay'] === true,

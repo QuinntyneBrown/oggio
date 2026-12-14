@@ -124,6 +124,29 @@ export interface PublicFacts {
   category?: unknown;
   audience?: unknown;
   family?: boolean;
+  ageRange?: unknown;
+}
+
+function audience(facts: PublicFacts, title: string) {
+  if (
+    facts.audience === 'Adults' ||
+    /\b(1[89]|21)\s*\+|adults? only|adultes seulement/i.test(title)
+  )
+    return { audience: 'Adults · check age limits' };
+  if (typeof facts.ageRange === 'string' && facts.ageRange.trim()) {
+    const age = /^(\d{1,2})(?:[-–](\d{1,3})|\+)$/.exec(facts.ageRange.trim());
+    if (!age) return { audience: 'Check age limits' };
+    const minAge = Number(age[1]);
+    const maxAge = Number(age[2] ?? 120);
+    if (minAge > maxAge || maxAge > 120) return { audience: 'Check age limits' };
+    return { minAge, maxAge, audience: 'Ages ' + age[0] };
+  }
+  if (facts.audience === 'All ages' || /\b(all[ -]ages|tous (les )?âges)\b/i.test(title))
+    return { minAge: 0, maxAge: 120, audience: 'All ages' };
+  return {
+    audience: label(facts.audience, 100) ?? 'Check age limits',
+    ...(facts.family ? { minAge: 0 } : {}),
+  };
 }
 
 export function listing(facts: PublicFacts, window: CalendarWindow): SearchEvent | undefined {
@@ -152,9 +175,6 @@ export function listing(facts: PublicFacts, window: CalendarWindow): SearchEvent
   )
     return;
   const price = facts.price;
-  const family =
-    (facts.family || /\b(all[ -]ages|tous (les )?âges)\b/i.test(title)) &&
-    !/\b(1[89]|21)\s*\+|adults? only|adultes seulement/i.test(title);
   return {
     provider,
     title,
@@ -167,24 +187,20 @@ export function listing(facts: PublicFacts, window: CalendarWindow): SearchEvent
     interests: [],
     price: typeof price === 'number' && Number.isFinite(price) && price >= 0 ? price : null,
     category: label(facts.category, 120),
-    audience: label(facts.audience, 100) ?? 'Check age limits',
-    ...(family ? { minAge: 0 } : {}),
+    ...audience(facts, title),
   };
 }
 
 // Keep dates and venues distinct even for recurring performances at the same listing URL.
 export function distinct(events: SearchEvent[]) {
   const titles = new Set<string>();
-  const links = new Set<string>();
   return events
     .sort((a, b) => a.start.localeCompare(b.start))
     .filter((item) => {
       const when = item.start + '|' + fold(item.venue) + '|';
       const name = when + fold(item.title);
-      const link = when + item.url;
-      if (titles.has(name) || links.has(link)) return false;
+      if (titles.has(name)) return false;
       titles.add(name);
-      links.add(link);
       return true;
     });
 }

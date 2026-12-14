@@ -55,12 +55,27 @@ export function parseIntent(text: string, first: string) {
   const times = new Set<Period>();
   const skipDates = new Set<string>();
   const skipTimes = new Set<Period>();
+  const ages = new Set<number>();
   let from = 0;
   let until = 1440;
   let maxPrice: number | undefined;
   let maxMinutes: number | undefined;
   let paid = false;
   let raw = text.toLowerCase().slice(0, 240).replace(/[’']/g, '');
+  // Keep explicit age constraints outside the model. All stated ages must fit the same outing.
+  const collect = (value: string) => {
+    for (const age of value.match(/\d+/g) ?? []) ages.add(Number(age));
+    return ' ';
+  };
+  raw = raw
+    .replace(
+      /\b(?:aged?|ages)\s*:?\s*\d{1,2}(?:(?:\s*(?:,|&|[-–])\s*|\s+(?:and|to)\s+)\d{1,2})*\b/g,
+      collect,
+    )
+    .replace(
+      /\b\d{1,2}(?:(?:\s*,\s*|\s+(?:and|to)\s+)\d{1,2})*[ -]?(?:years?[- ]olds?|yrs?[- ]olds?|yo)\b/g,
+      collect,
+    );
   raw = raw.replace(
     /\b(?:under|within|less than|up to|at most|no more than)\s+(\d{1,3})[ -]?min(?:ute)?s?(?:\s+(?:drive|walk|away))?\b/g,
     (full: string, n: string) => {
@@ -147,6 +162,16 @@ export function parseIntent(text: string, first: string) {
     if (word === 'today' || word === 'tonight') on.add(first);
     if (word === 'tomorrow') on.add(addDays(first, 1));
     if (word === 'tonight') during.add('evening');
+    if (word === 'week' || word === 'weekdays') {
+      const untilSunday = (7 - firstDay) % 7;
+      const start = raw.includes('next week') ? untilSunday + 1 : 0;
+      const end = word === 'weekdays' ? 29 : start > 0 ? start + 6 : untilSunday;
+      for (let i = start; i <= end; i++) {
+        const day = (firstDay + i) % 7;
+        if (word === 'week' || (day !== 0 && day !== 6)) on.add(addDays(first, i));
+      }
+      continue;
+    }
     if (word === 'weekend' || word === 'weekends') {
       const start = firstDay === 0 ? -1 : 6 - firstDay;
       const next = raw.includes('next weekend') && start <= 0 ? 7 : 0;
@@ -158,9 +183,17 @@ export function parseIntent(text: string, first: string) {
       continue;
     }
     if (['today', 'tonight', 'tomorrow'].includes(word)) continue;
-    const day = weekdays.findIndex((name) => name === word || name.slice(0, 3) === word);
+    const day = weekdays.findIndex(
+      (name) => name === word || name.slice(0, 3) === word || name + 's' === word,
+    );
     if (day >= 0) {
-      on.add(addDays(first, (day - firstDay + 7) % 7));
+      const repeat = word === weekdays[day] + 's';
+      let offset = (day - firstDay + 7) % 7;
+      if (offset === 0 && raw.includes('next ' + word)) offset += 7;
+      for (; offset < 30; offset += 7) {
+        on.add(addDays(first, offset));
+        if (!repeat) break;
+      }
       continue;
     }
     const time = periods.find((value) => value === word || value + 's' === word);
@@ -185,5 +218,6 @@ export function parseIntent(text: string, first: string) {
     maxPrice,
     paid,
     maxMinutes,
+    ages: [...ages].sort((a, b) => a - b),
   };
 }
