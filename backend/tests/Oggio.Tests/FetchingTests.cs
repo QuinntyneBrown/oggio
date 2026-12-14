@@ -50,6 +50,22 @@ public class FetchingTests
         Assert.Equal(new PoliteFetcher.Traffic(2, 5, 2, 1, 1, 5, 10, 0), fetch.Totals);
     }
 
+    [Theory]
+    [InlineData("User-agent: * \nCrawl-Delay: 20\n", 20)]
+    [InlineData("User-agent: *\n\n# Leave some room\nCrawl-delay: 120\n", 120)]
+    [InlineData("User-agent: *\nCrawl-delay: 2\n", 10)]
+    public async Task RespectsLongDelaysOnEveryPage(string policy, int seconds)
+    {
+        using var stub = new WebStub(policy);
+        using var client = new HttpClient(stub);
+        var pauses = new List<TimeSpan>();
+        var fetch = new PoliteFetcher(client, (d, _) => { pauses.Add(d); return Task.CompletedTask; });
+        for (var i = 0; i < 3; i++)
+            await fetch.Read(source with { Url = new(source.Url, "/upcoming/" + i) }, null, default);
+        Assert.Equal(1, fetch.Totals.Policies);
+        Assert.Equal(Enumerable.Repeat(TimeSpan.FromSeconds(seconds), 3), pauses);
+    }
+
     private sealed class Responses : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
