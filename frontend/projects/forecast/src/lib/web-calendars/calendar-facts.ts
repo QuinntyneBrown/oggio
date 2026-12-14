@@ -194,13 +194,21 @@ export function listing(facts: PublicFacts, window: CalendarWindow): SearchEvent
 }
 
 // Keep dates and venues distinct even for recurring performances at the same listing URL.
+export function eventKey(item: SearchEvent) {
+  // The two city calendars omit the Toronto suffix shown on regional cards.
+  const venue =
+    item.provider === 'Artsdata' || item.provider === 'Togather'
+      ? item.venue.replace(/ · Toronto(?: ON)?$/, '')
+      : item.venue;
+  return item.start + '|' + fold(venue) + '|' + fold(item.title);
+}
+
 export function distinct(events: SearchEvent[]) {
   const titles = new Set<string>();
   return events
     .sort((a, b) => a.start.localeCompare(b.start))
     .filter((item) => {
-      const when = item.start + '|' + fold(item.venue) + '|';
-      const name = when + fold(item.title);
+      const name = eventKey(item);
       if (titles.has(name)) return false;
       titles.add(name);
       return true;

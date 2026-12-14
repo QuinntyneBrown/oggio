@@ -47,7 +47,9 @@ publisher will be online.
   parameters and referrer. Only explicit public selections should leave
   the device. Check the credits and source links. Confirm that a public
   card shows no household verification, trip estimate or invented finish.
-- Start the all-category GTA check. View results early, then try cancelling
+- Select **All calendars** in Greater Toronto. Verify the city file and regional
+  listings share one search without duplicates. Repeat with the file missing.
+  View results early, then try cancelling
   a second scan. Late results must never replace the current calendar.
   Simulate one offline site, a 429 and a partial page in tests. Expect a
   source warning, retained good results and bounded request counts.

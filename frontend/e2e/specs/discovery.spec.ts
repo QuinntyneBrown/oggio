@@ -406,6 +406,31 @@ test('allows an early stop during an all-category search and keeps the partial l
   page,
 }) => {
   const domains: string[] = [];
+  await page.clock.setFixedTime(new Date(listings.asOf));
+  await page.route('**/toronto-v1.json', (route) =>
+    route.fulfill({
+      json: {
+        version: 1,
+        asOf: listings.asOf,
+        count: 1,
+        events: [
+          {
+            details: {
+              title: 'Leisure skate',
+              provider: 'Toronto recreation',
+              venue: 'Arena',
+              url: 'https://www.toronto.ca/arena',
+              audience: 'All ages',
+              minAge: 0,
+              maxAge: 120,
+              price: 0,
+            },
+            times: [[session.start, session.end]],
+          },
+        ],
+      },
+    }),
+  );
   await page.route('https://query.artsdata.ca/**', (r) =>
     r.fulfill({
       headers: { 'access-control-allow-origin': '*' },
@@ -439,14 +464,18 @@ test('allows an early stop during an all-category search and keeps the partial l
   await box.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Greater Toronto' });
   await box.getByRole('combobox', { name: 'Calendar', exact: true }).selectOption('all');
   await expect(box).toContainText('seven categories');
+  await expect(box).toContainText('Toronto recreation and library listings from this site');
   await ahead.button('Check calendars').click();
+  await expect(box.getByRole('status')).toContainText('2 listings found');
   await ahead.button('View results so far').click();
+  await expect(ahead.heading('Leisure skate')).toBeVisible();
   await expect(ahead.heading('Live in the park')).toBeVisible();
   await expect(page.locator('og-discover header')).toContainText('partial list');
-  await expect(page.getByRole('link', { name: /See the listing/ })).toHaveAttribute(
-    'href',
-    'https://venue.example/show',
-  );
+  await expect(
+    page
+      .getByRole('article', { name: 'Live in the park' })
+      .getByRole('link', { name: /See the listing/ }),
+  ).toHaveAttribute('href', 'https://venue.example/show');
   expect(domains).toEqual(['music']);
   await ahead.button('My schedule').click();
   await expect(ahead.heading(session.title)).toBeVisible();

@@ -2,7 +2,7 @@ import type { SearchEvent } from '../search/event-index';
 import { areas } from './areas';
 import { openFiles, openPage } from './import-client';
 import { providerFor, type CalendarSource } from './provider-page';
-import { calendarWindow, distinct, type CalendarPage, type CalendarWindow } from './calendar-facts';
+import { calendarWindow, eventKey, type CalendarPage, type CalendarWindow } from './calendar-facts';
 import { domains, type Domain, type Provider } from './public-feeds';
 
 export interface PublicCollection {
@@ -85,7 +85,12 @@ export class CalendarClient {
   private readonly blocked = new Map<string, number>();
   private readonly cache = new Map<string, { until: number; page: CalendarPage }>();
 
-  async cityFile(days: 7 | 30, parent: AbortSignal, bundled: boolean): Promise<PublicCollection> {
+  async cityFile(
+    days: 7 | 30,
+    parent: AbortSignal,
+    bundled: boolean,
+    budget: Budget = { remaining: sizeLimit },
+  ): Promise<PublicCollection> {
     const url = new URL('toronto-v1.json', document.baseURI);
     if (url.origin !== location.origin) throw new Error('Unexpected calendar origin');
     const signal = AbortSignal.any([parent, AbortSignal.timeout(25_000)]);
@@ -98,7 +103,7 @@ export class CalendarClient {
       cache: bundled ? 'no-cache' : 'default',
       headers: { Accept: 'application/json' },
     });
-    const toronto = await readBody(response, { remaining: sizeLimit }, false);
+    const toronto = await readBody(response, budget, false);
     return openFiles({ toronto, now: Date.now(), days }, signal);
   }
 
@@ -109,6 +114,7 @@ export class CalendarClient {
     now: number,
     signal: AbortSignal,
     progress?: (value: Progress) => void,
+    city?: 'bundled' | 'shared',
   ): Promise<PublicCollection> {
     const area = areas.find((candidate) => candidate.name === name);
     const domain = domains.find((candidate) => candidate === domainName);
@@ -118,12 +124,24 @@ export class CalendarClient {
     const received = Date.now();
     const range = calendarWindow(now, days, area.zone);
     const pages: CalendarPage[] = [];
+    let municipal: PublicCollection | undefined;
+    // Index each page once. The municipal feed can contain thousands of sessions,
+    // and progress updates should never have to normalise those titles again.
+    const listings = new Map<string, SearchEvent>();
+    const include = (events: SearchEvent[], primary = false) => {
+      for (const item of events) {
+        const key = eventKey(item);
+        if (primary || !listings.has(key)) listings.set(key, item);
+      }
+    };
     const failed = new Set<string>();
     const limited = new Set<string>();
     const budget = { remaining: 12 * 1024 * 1024 };
     const timeout = AbortSignal.any([signal, AbortSignal.timeout(all ? 180_000 : 45_000)]);
     const collection = (inProgress = false): PublicCollection => {
-      const sources = [...new Set(pages.map((p) => p.provider))];
+      const sources = [
+        ...new Set([...(municipal?.sources ?? []), ...pages.map((p) => p.provider)]),
+      ];
       const incomplete = new Set(limited);
       if (inProgress) incomplete.add('Calendar search');
       for (const provider of failed) if (sources.includes(provider)) incomplete.add(provider);
@@ -132,16 +150,36 @@ export class CalendarClient {
         sources,
         failed: [...failed].filter((name) => !sources.includes(name)),
         limited: [...incomplete],
-        events: distinct(pages.flatMap((p) => p.events)),
+        events: [...listings.values()].sort((a, b) => a.start.localeCompare(b.start)),
         days,
         first: range.first,
         timeZone: area.zone,
         asOf: new Date(now).toISOString(),
         received,
-        expiresAt: Math.min(...pages.map((p) => p.expiresAt ?? Infinity)),
+        expiresAt: Math.min(
+          municipal?.expiresAt ?? Infinity,
+          ...pages.map((p) => p.expiresAt ?? Infinity),
+        ),
         travel: '',
         travelLimit: 0,
       };
+    };
+    const report = () => {
+      if (all && progress)
+        progress({ pages: pages.length + Number(!!municipal), result: collection(true) });
+    };
+    const readCity = async (bundled: boolean) => {
+      try {
+        const snapshot = await this.cityFile(days, timeout, bundled, budget);
+        timeout.throwIfAborted();
+        if (snapshot.first !== range.first) throw new Error('Calendar date changed');
+        municipal = snapshot;
+        include(snapshot.events, true);
+        report();
+      } catch {
+        signal.throwIfAborted();
+        failed.add('Toronto recreation and library');
+      }
     };
     const read = async (source: CalendarSource) => {
       const provider = providerFor(source, range);
@@ -150,16 +188,14 @@ export class CalendarClient {
         timeout.throwIfAborted();
         // The Québec CSV is province-wide. Share the parsed facts across searches
         // while showing only the selected municipalities in each result.
-        pages.push(
+        pages.push(page);
+        include(
           source.kind === 'quebec'
-            ? {
-                ...page,
-                events: page.events.filter((item) => item.city && area.cities.includes(item.city)),
-              }
-            : page,
+            ? page.events.filter((item) => item.city && area.cities.includes(item.city))
+            : page.events,
         );
         if (page.truncated && (!all || !page.next)) limited.add(page.provider);
-        if (all && progress) progress({ pages: pages.length, result: collection(true) });
+        report();
         return page;
       } catch {
         signal.throwIfAborted();
@@ -168,6 +204,7 @@ export class CalendarClient {
       }
     };
     const jobs: Promise<unknown>[] = [read({ kind: 'arts', area })];
+    if (all && city) jobs.push(readCity(city === 'bundled'));
     if (area.extra && area.extra !== 'toronto') jobs.push(read({ kind: area.extra }));
     if (area.extra === 'ottawa') jobs.push(read({ kind: 'ottRec' }));
     if (area.extra === 'toronto') {
@@ -204,7 +241,7 @@ export class CalendarClient {
     }
     await Promise.all(jobs);
     signal.throwIfAborted();
-    if (!pages.length) throw new Error('Could not load public calendars');
+    if (!municipal && !pages.length) throw new Error('Could not load public calendars');
     return collection();
   }
 

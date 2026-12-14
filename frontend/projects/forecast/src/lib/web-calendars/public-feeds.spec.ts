@@ -330,6 +330,100 @@ it('cancels the remaining categories as soon as a user opens early results', asy
   expect(request).toHaveBeenCalledTimes(2);
 });
 
+it('combines a municipal calendar with the regional scan and keeps the authoritative session', async () => {
+  const city = {
+    version: 1,
+    asOf: new Date(now - 3600_000).toISOString(),
+    count: 2,
+    events: [
+      {
+        details: {
+          title: 'Art class',
+          provider: 'Toronto Public Library',
+          url: 'https://tpl.bibliocommons.com/events/1',
+          venue: 'Grand Hall',
+          minAge: 6,
+          maxAge: 12,
+          audience: 'Ages 6–12',
+          price: null,
+        },
+        times: [
+          ['2026-06-11T17:00:00-04:00', '2026-06-11T19:00:00-04:00'],
+          ['2026-06-12T17:00:00-04:00', '2026-06-12T19:00:00-04:00'],
+        ],
+      },
+    ],
+  };
+  vi.useFakeTimers();
+  vi.setSystemTime(now);
+  try {
+    const request = vi.fn(async (url: string | URL, init: RequestInit) => {
+      const target = new URL(url);
+      if (target.hostname === 'query.artsdata.ca')
+        return Response.json({ results: { bindings: [arts] } });
+      if (target.hostname === 'staging.toronto.togather.foundation')
+        return Response.json({ items: [item] });
+      expect(target.origin).toBe(location.origin);
+      expect(target.pathname).toBe('/toronto-v1.json');
+      expect(init).toMatchObject({
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        mode: 'same-origin',
+        cache: 'no-cache',
+      });
+      return Response.json(city);
+    });
+    vi.stubGlobal('fetch', request);
+    const scans: number[] = [];
+    const pending = new CalendarClient().load(
+      toronto.name,
+      'all',
+      7,
+      now,
+      new AbortController().signal,
+      (scan) => scans.push(scan.pages),
+      'bundled',
+    );
+    await vi.advanceTimersByTimeAsync(80000);
+    const result = await pending;
+    expect(result.failed).toEqual([]);
+    expect(result.limited).toEqual([]);
+    expect(result.expiresAt).toBe(now + 47 * 3600_000);
+    expect(result.events.map((e) => e.provider)).toEqual([
+      'Togather',
+      'Toronto Public Library',
+      'Toronto Public Library',
+    ]);
+    expect(result.events[1]).toMatchObject({ minAge: 6, maxAge: 12, price: null });
+    expect(scans).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(request).toHaveBeenCalledTimes(9);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('keeps working regional calendars when the shared city file is absent', async () => {
+  vi.stubGlobal('fetch', async (url: string | URL) =>
+    new URL(url).hostname === 'query.artsdata.ca'
+      ? Response.json({ results: { bindings: [arts] } })
+      : new Response(null, { status: 503 }),
+  );
+  const result = await new CalendarClient().load(
+    toronto.name,
+    'all',
+    7,
+    now,
+    new AbortController().signal,
+    undefined,
+    'shared',
+  );
+  expect(result.events).toHaveLength(1);
+  expect(result.failed).toEqual(
+    expect.arrayContaining(['Toronto recreation and library', 'Togather']),
+  );
+  expect(result.sources).toEqual(['Artsdata']);
+});
+
 it('honours a publisher backoff and keeps the other healthy calendar available', async () => {
   const request = vi.fn(async (url: string) =>
     url.includes('artsdata.ca')

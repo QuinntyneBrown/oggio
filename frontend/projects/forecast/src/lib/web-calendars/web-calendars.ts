@@ -143,6 +143,7 @@ export class WebCalendars {
             this.currentTime(),
             this.controller.signal,
             (value) => this.progress.set(value),
+            this.broad() && this.cityAvailable ? (this.bundled ? 'bundled' : 'shared') : undefined,
           );
       if (!this.controller.signal.aborted) this.opened.emit(result);
     } catch {

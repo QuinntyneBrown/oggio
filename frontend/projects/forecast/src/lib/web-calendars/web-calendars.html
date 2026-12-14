@@ -23,7 +23,7 @@
             <option value="city">Toronto recreation and library</option>
           }
           <option value="all">
-            {{ cityAvailable ? 'Togather · all categories and Artsdata' : 'All categories' }}
+            {{ cityAvailable ? 'All calendars' : 'All categories' }}
           </option>
           @for (domain of domains; track domain) {
             <option [value]="domain">
@@ -57,8 +57,11 @@
     }
     @if (broad()) {
       <p>
-        Checking seven categories usually takes 1–2 minutes. You can stop early and view the
-        listings found so far.
+        @if (cityAvailable) {
+          This includes Toronto recreation and library listings from this site.
+        }
+        Checking seven categories on Togather usually takes 1–2 minutes. You can stop early and view
+        the listings found so far.
       </p>
     }
   }

@@ -79,7 +79,8 @@ To add or remove people, open **Household → You → Who's at home?**
 
 - **Without setup**, choose **Browse public events** or visit `/explore`.
   Choose an area and **Check calendars**. For Greater Toronto, try the
-  city’s recreation and library listings or choose all Togather categories.
+  city’s recreation and library listings or choose **All calendars** to
+  include Artsdata and seven Togather categories.
   The page names any outside sites before connecting. You can also open
   saved event files directly on your device.
 - **With a household**, open **Ahead**. Choose **Browse outings** to

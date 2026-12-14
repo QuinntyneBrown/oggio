@@ -18,10 +18,12 @@ or coverage of every neighbourhood.
 
 Choose **Greater Toronto** and **Toronto recreation and library** to search
 two city calendars in one download. This option is available in the full
-app and in the Toronto static build. The other GTA options check Togather
-and Artsdata directly. All categories checks seven categories and can take
-a minute or two. **View results so far** stops the remaining requests and
-marks the list as partial.
+app and in the Toronto static build. Choose **All calendars** for the same
+city listings plus Artsdata and all seven Togather categories in one search.
+The basic static site offers **All categories** without the city file.
+A full check can take a minute or two. **View results so far** stops the
+remaining requests and marks the list as partial. A single Togather category
+also checks Artsdata and skips the city file.
 
 For other areas, the picker lists the publishers it will contact. **Check
 calendars** makes the requests. The browser sends the selected public area
