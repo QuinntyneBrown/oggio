@@ -71,6 +71,7 @@ return in the same browser, **Carry on** opens the saved question.
 **Start over** deletes the unfinished household. After setup, use
 **Household** to [change an answer](docs/test-plans/change-an-answer.md)
 and **Plans** to [manage weekly plans](docs/test-plans/weekly-plans.md).
+To add or remove people, open **Household → You → Who's at home?**
 
 ### Find outings
 
@@ -83,9 +84,10 @@ last checked.
 
 - **Today** shows up to two outings you can still reach. If none fit, it
   shows how many listings were within your travel limit.
-- **Ahead** shows the top pick for each of the next seven days. Switch to
-  **Next 30 days** to see more options or select **How sure?** to read about
-  forecast confidence.
+- **Ahead** shows the top pick for each day in the
+  [weekly forecast](docs/test-plans/week-ahead.md). Choose **Next 30 days**
+  to [explore the calendar](docs/test-plans/month-ahead.md) or **How sure?**
+  to read about [forecast confidence](docs/test-plans/check-confidence.md).
 - **Plans** reserves time for weekly commitments and the trip there and back.
   **Household** lets you change answers and see how the next set of picks changes.
 

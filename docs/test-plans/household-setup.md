@@ -11,6 +11,7 @@ Begin at `/` in a fresh browser profile. Use sample names and a local database. 
 | L2-003 | Return to Welcome before finishing, select **Start over**, then repeat with a failing delete request. | A successful restart clears the drafts, creates a new household and leaves the name empty. A failed restart retains the original answers and offers another attempt. |
 | L2-007, L2-009 | Use Back from home, then from name. On a wide screen, choose a family with a partner and children. Revisit home and remove the partner. | The previous question is filled in. Back from name reaches Welcome. The side panel tracks applicable sections. On smaller screens the progress bar counts applicable questions and stays below 100%. Removing a person clears their answers and updates the remaining questions. |
 | L2-010, L2-077 | Break the connection during a save and retry. Repeat when starting a household. | A failed save keeps the answer in place. A failed start opens the recovery screen. **Try again** returns to Welcome. |
+| L2-037 | After setup, [retry a failed Today request](see-todays-picks.md). | **Try again** reloads the picks in place and preserves the saved household. |
 
 ## About you, partner and children
 
