@@ -12,7 +12,8 @@ public sealed class TorontoAdapter : IEventAdapter
     public IEnumerable<Listing> Parse(Source source, string content)
     {
         using var document = JsonDocument.Parse(content);
-        foreach (var row in CityData.Records(document))
+        foreach (var row in CityData.Records(document, "Location ID", "Course Title", "Age Min", "Age Max",
+            "First Date", "Last Date", "DayOftheWeek", "Start Hour", "Start Minute", "End Hour", "End Min"))
         {
             var title = row.Field("Course Title");
             var id = row.Field("Location ID");
@@ -46,15 +47,22 @@ public sealed class TorontoAdapter : IEventAdapter
         }
     }
 
-    private static (int Min, int Max, bool ChildRequired, string Category, string Label)? Audience(JsonElement row, string title)
+    private static (int Min, int Max, bool ChildRequired, string Category, string Label)? Audience(CityData.Row row, string title)
     {
         var category = title switch
         {
             "Leisure Swim" or "Leisure Skate" or "Leisure Swim: Preschool" or "Badminton with Family" or
             "Pickleball with Family" or "Badminton" or "Basketball" or "Table Tennis" or "Volleyball" or
-            "Soccer" or "Walking/Running Track" or "Yoga" or "Pickleball" or "Open Gym" => "Sports & fitness",
+            "Soccer" or "Walking/Running Track" or "Yoga" or "Pickleball" or "Open Gym" or "Ball Hockey" or
+            "Cricket" or "Multi-Sport" or "Shinny: Child" or "Shinny: Child with Caregiver" or
+            "Shinny: Early Years with Caregiver" or "Shinny: Youth" or "Leisure Skate: Child with Caregiver" or
+            "Leisure Skate: Early Years with Caregiver" or "Leisure Skate: Youth" or "Figure Skating" or
+            "Qigong" or "Tai Chi" or "Meditation" or "Pilates" or "Fit Flow" or "Yoga/Pilates Fusion" or
+            "Walking" or "Walk Fit" => "Sports & fitness",
+            "Ice Breakdancing" or "Cardio Dance" or "Zumba®" => "Dance",
+            "Youth Zone" or "Youth Council" or "Tween Zone" => "Youth activities",
             "Art Club" or "Multi Arts with Family" => "Arts & crafts",
-            "Games: Board" or "Games: Chess" => "Games",
+            "Games: Board" or "Games: Chess" or "Games" => "Games",
             "Indoor Playground with Caregiver" or "Open Gym with Caregiver" or "Open Gym with Family" or
             "Open Gym With Family" or "Recreation Fun and Play with Caregiver" => "Family play",
             _ => null
@@ -64,6 +72,8 @@ public sealed class TorontoAdapter : IEventAdapter
             max < min || max > 120) return null;
         if (title is "Leisure Skate" or "Leisure Swim" && (min != 0 || max != 120)) return null;
         if (title == "Leisure Swim: Preschool" && max > 5) return null;
+        if ((category == "Youth activities" || title.StartsWith("Shinny:", StringComparison.Ordinal) ||
+            title.StartsWith("Leisure Skate:", StringComparison.Ordinal)) && max > 24) return null;
 
         var child = title.Contains("with Family", StringComparison.OrdinalIgnoreCase) ||
             title.Contains("with Caregiver", StringComparison.Ordinal) || title == "Leisure Swim: Preschool" || max < 18;

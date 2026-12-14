@@ -1,6 +1,7 @@
 // Acceptance Test
 // Traces to: L2-060
 // Description: Assign catalog interests only to mapped Toronto drop-in titles.
+using System.Text.Json;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 using Oggio.Infrastructure;
@@ -40,5 +41,35 @@ public class TorontoTests
     {
         const string partial = """{"success":true,"result":{"total":12,"records":[]}}""";
         Assert.Throws<InvalidDataException>(() => new TorontoAdapter().Parse(Toronto, partial).ToArray());
+    }
+
+    [Fact]
+    public void CompactSchedulesMapByNameAndRejectBrokenRowsAndEstimatedTotals()
+    {
+        string[] columns = ["Age Max", "Course Title", "Location ID", "Age Min", "First Date", "Last Date",
+            "DayOftheWeek", "Start Hour", "End Hour", "Start Minute", "End Min"];
+        object[] record = ["12", "Shinny: Child with Caregiver", 12, "6", "2026-07-11", "2026-07-11", "Saturday", 10, 11, 30, 45];
+        Listing[] Parse(string[] names, object[] row, bool estimated = false)
+        {
+            var payload = JsonSerializer.Serialize(new
+            {
+                success = true, result = new
+                {
+                    records_format = "lists", fields = names.Select(id => new { id }),
+                    total = 1, total_was_estimated = estimated, records = new[] { row }
+                }
+            });
+            return new TorontoAdapter().Parse(Toronto, payload).ToArray();
+        }
+
+        var session = Assert.Single(Parse(columns, record));
+        Assert.Equal(TimeSpan.FromMinutes(75), session.End - session.Start);
+        Assert.True(session.FitsAges([8]));
+        Assert.False(session.FitsAges([]));
+        Assert.False(session.FitsAges([3]));
+        Assert.Throws<InvalidDataException>(() => Parse(columns, record[..^1]));
+        Assert.Throws<InvalidDataException>(() => Parse(columns[..^1], record[..^1]));
+        Assert.Throws<InvalidDataException>(() => Parse([.. columns[..^1], "Start Minute"], record));
+        Assert.Throws<InvalidDataException>(() => Parse(columns, record, true));
     }
 }

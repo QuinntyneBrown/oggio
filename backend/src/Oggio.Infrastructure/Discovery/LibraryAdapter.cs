@@ -12,7 +12,8 @@ public sealed class LibraryAdapter : IEventAdapter
     public IEnumerable<Listing> Parse(Source source, string content)
     {
         using var document = JsonDocument.Parse(content);
-        foreach (var row in CityData.Records(document))
+        foreach (var row in CityData.Records(document, "EventID", "LocationName", "Title", "Status", "IsFull",
+            "RegistrationClosed", "RegistrationIsFull", "Audiences", "StartTime", "EndTime", "StartDateLocal"))
         {
             var id = row.Field("EventID");
             var branch = row.Field("LocationName");
