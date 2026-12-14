@@ -52,6 +52,10 @@ public class YearRoundDiscoveryTests
             var page = city.DetailPath + "new-" + key + "/";
             var concert = arena.DetailPath + "show-" + key + "/";
             pages.Bodies.Clear();
+            var guide = Assert.IsType<CalendarGuide>(city.Guide);
+            var current = guide.ArticlePrefix + key + "/";
+            pages.Bodies[guide.Url.AbsolutePath] = $"<a href='{current}'>Guide</a></html>";
+            pages.Bodies[current] = $"<a href='{new Uri(city.Url, page)}?eventdate={key}T16:00:00&amp;schedule=123'>Guide link</a></html>";
             pages.Bodies[city.Url.AbsolutePath] = $"<a href='{page}?eventdate={key}T16:00:00&amp;schedule=123'>New</a></html>";
             pages.Bodies[page + $"?eventdate={key}T16:00:00&schedule=123"] = $$"""
                 <h1 class="event-title">Discovery {{key}}</h1>

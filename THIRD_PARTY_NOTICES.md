@@ -31,6 +31,9 @@ their respective sources.
   (Landmarks, © City of Mississauga), rounded public facility locations and the
   [Churchill Meadows Community Centre](https://en.wikipedia.org/wiki/Churchill_Meadows_Community_Centre)
   location. Local schedule links credit [OnKids](https://onkids.ca/terms/), by Horizonstone Technology.
+- Local arts programme links © City of Mississauga, [www.mississauga.ca](https://www.mississauga.ca/arts-and-culture/)
+  and [Visit Mississauga](https://www.visitmississauga.ca/). Personal use only under the
+  [city's terms](https://www.mississauga.ca/home/privacy-and-terms/).
 - Mississauga postal areas use [GeoNames](https://download.geonames.org/export/zip/readme.txt)
   coordinates rounded to two decimals under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Public calendar subscriptions from [Ajax Public Library](https://ajaxlibrary.libnet.info/events),

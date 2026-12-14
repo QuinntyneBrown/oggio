@@ -109,7 +109,7 @@ publisher terms before any other use.
 | [Royal Botanical Gardens](https://www.rbg.ca/events-experiences/) · [terms](https://www.rbg.ca/website-terms-policies/) | Follow featured experiences and read structured events at Hendrie Park. For the winter operating calendar, account for the January rollover and closures. |
 | [Downey’s Farm](https://downeysfarm.com/) | Check linked festival and farm event pages for structured schedules. Use explicit Santa dates and farm hours where published. Individual activities can require separate reservations. |
 | [Mississauga neighbourhood schedules](https://onkids.ca/mississauga/) · [personal use terms](https://onkids.ca/terms/) | Use four small public boards for local, non-commercial planning only. Read the dated sessions for reviewed locations. The publication date must be fresh. Do not fetch the individual calendar downloads or crawl booking systems. Check the linked schedule and confirm exceptions with the operator. |
-| [City of Mississauga](https://www.mississauga.ca/arts-and-culture/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. Check featured links for Family or All Ages events at Bradley Museum and Living Arts Centre. Use the session list or a matching single structured performance. Featured links cover only part of the city calendar. |
+| [City of Mississauga](https://www.mississauga.ca/arts-and-culture/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. Combine featured links with the current guide linked by [Visit Mississauga](https://www.visitmississauga.ca/). The city supplies the Family or All Ages designation, venue and either the session list or a matching structured performance. Check Adamson Estate, Benares Historic House, Bradley Museum, Meadowvale Theatre and Living Arts Centre. Local searches use recognised activity terms from the programme text. |
 
 The adapter reads public listing facts only. It never follows ticket links.
 Garden and farm hours describe the entire event window. Confirm timed entry,
@@ -298,6 +298,13 @@ calendars verify the pipeline, while live reports measure publisher supply.
    occurrence format. The reader checks four leading links plus four
    unseen or least recently attempted pages per pass. Deferred pages keep
    their original expiry. No detail page supplies additional crawl targets.
+   A reviewed local index can also specify a single optional `Guide` with
+   its own homepage, terms and approval. Set `ArticlePrefix` to a bounded
+   recurring column path ending in a hyphen. The first matching article
+   can supply links to the original publisher within the same detail
+   scope and request limits. A guide failure is recorded as partial
+   coverage. An occurrence date in a link can help prioritise new or
+   recurring programmes, but every session must come from a detail page.
    Optional `NewVenues` bounds accept coordinates within a reviewed area
    of at most one degree per axis. A mapped venue still has to agree with
    supplied coordinates within 0.002 degrees.
