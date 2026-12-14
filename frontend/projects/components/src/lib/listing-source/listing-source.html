@@ -15,12 +15,12 @@
       >Check source
     }
   </p>
-  @if (listingUrl(); as url) {
+  @if (listing(); as source) {
     <a
       class="pill"
       [class.primary]="!compact()"
       [class.small]="compact()"
-      [href]="url"
+      [href]="source.url"
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -32,7 +32,7 @@
   }
 </div>
 <ng-content />
-@if (item.url.startsWith('https://booking.biblioottawalibrary.ca/')) {
+@if (listing()?.ottawa) {
   <small
     >Contains information licensed under the
     <a
@@ -45,7 +45,7 @@
       >OpenStreetMap contributors</a
     >.</small
   >
-} @else if (item.url.startsWith('https://www.toronto.ca/')) {
+} @else if (listing()?.toronto) {
   <small
     >Contains information licensed under the
     <a href="https://open.toronto.ca/open-data-licence/" target="_blank" rel="noopener noreferrer"

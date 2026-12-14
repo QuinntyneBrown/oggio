@@ -10,8 +10,16 @@ export class ListingSource {
   readonly pick = input.required<Pick>();
   readonly action = input('See the listing');
   readonly compact = input(false);
-  protected readonly listingUrl = computed(() => {
-    const url = this.pick().url;
-    return /^https?:\/\//i.test(url) ? url : null;
+  protected readonly listing = computed(() => {
+    const { url } = this.pick();
+    if (!/^https?:\/\//i.test(url)) return null;
+    const parsed = URL.parse(url);
+    if (!parsed || parsed.username || parsed.password) return null;
+    const host = parsed.hostname.replace(/\.$/, '');
+    return {
+      url,
+      ottawa: host === 'biblioottawalibrary.ca' || host.endsWith('.biblioottawalibrary.ca'),
+      toronto: host === 'toronto.ca' || host.endsWith('.toronto.ca'),
+    };
   });
 }
