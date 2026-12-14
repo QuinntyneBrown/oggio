@@ -1,0 +1,69 @@
+using Oggio.Application.Discovery;
+using Oggio.Domain;
+
+namespace Oggio.Infrastructure.Discovery;
+
+// Only public snapshots are shared. Check small revisions on demand and read the full JSON
+// only for changed sources. A removed or unapproved source must disappear on deployment.
+public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, bool refreshingLocally = false) : IDisposable
+{
+    private readonly SemaphoreSlim gate = new(1);
+    private readonly Dictionary<string, string> approved = registry.Sources.Where(s => s.Approved)
+        .Select(s => s.Url.AbsoluteUri).ToDictionary(FeedStore.Id, StringComparer.Ordinal);
+    private Dictionary<string, FeedSnapshot> snapshots = [];
+    private Listing[] listings = [];
+    private DateTimeOffset expires;
+    private DateTimeOffset nextExpiry;
+    private readonly DateTimeOffset startupEnds = clock.GetUtcNow().AddMinutes(2);
+    private volatile bool missing;
+
+    public bool AwaitingCalendars => refreshingLocally && missing && clock.GetUtcNow() < startupEnds;
+
+    public async Task<Listing[]> Read(
+        Func<CancellationToken, Task<Dictionary<string, DateTimeOffset?>>> revisions,
+        Func<string[], CancellationToken, Task<FeedSnapshot[]>> load, CancellationToken token)
+    {
+        await gate.WaitAsync(token);
+        try
+        {
+            if (clock.GetUtcNow() < expires) return listings;
+            var versions = await revisions(token);
+            var now = clock.GetUtcNow();
+            var current = new Dictionary<string, FeedSnapshot>();
+            var changed = new HashSet<string>();
+            foreach (var (key, time) in versions)
+            {
+                if (!approved.ContainsKey(key) || time is { } at && !Verification.Fresh(at, now)) continue;
+                if (snapshots.TryGetValue(key, out var saved) && saved.CheckedAt == time) current.Add(key, saved);
+                else changed.Add(key);
+            }
+            if (changed.Count > 0 || current.Count != snapshots.Count || nextExpiry <= now)
+            {
+                if (changed.Count > 0)
+                {
+                    foreach (var snapshot in await load(changed.ToArray(), token))
+                    {
+                        var key = FeedStore.Id(snapshot.Source);
+                        if (changed.Contains(key) && approved[key] == snapshot.Source && Verification.Fresh(snapshot.CheckedAt, now))
+                            current[key] = snapshot;
+                    }
+                }
+                now = clock.GetUtcNow();
+                listings = Verification.Merge(current.Values, now);
+                nextExpiry = current.Values.Select(s => s.AsOf().Add(Verification.MaxAge))
+                    .Where(expiry => expiry > now).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
+                snapshots = current;
+            }
+            missing = current.Count < approved.Count;
+            var refresh = AwaitingCalendars ? now.AddSeconds(10) : now.AddMinutes(2);
+            expires = refresh < nextExpiry ? refresh : nextExpiry;
+            return listings;
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    public void Dispose() => gate.Dispose();
+}

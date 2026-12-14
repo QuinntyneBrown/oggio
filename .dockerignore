@@ -1,9 +1,16 @@
 **
 !global.json
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!tools/browser-notices.mjs
+!docs/licenses/lucide.txt
+!docs/videos/assets/dm-sans-LICENSE.txt
+!docs/videos/assets/fredoka-LICENSE.txt
 !backend/
 !backend/**
 !frontend/
 !frontend/**
+!docs/design-system/tokens/tokens.css
 **/node_modules
 **/.angular
 **/bin

@@ -1,25 +1,63 @@
 using System.Text.Json;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Oggio.Application;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed class FeedStore(FamilyDb db, TimeProvider clock) : IFeedStore, IListings
+public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedStore, IListings
 {
-    private static FeedSnapshot Decode(FeedRow row) => JsonSerializer.Deserialize<FeedSnapshot>(row.Data)!;
+    private static readonly JsonSerializerOptions ReadOptions = new()
+    {
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true
+    };
+
+    private static FeedSnapshot? Decode(FeedRow row)
+    {
+        try
+        {
+            var snapshot = JsonSerializer.Deserialize<FeedSnapshot>(row.Data, ReadOptions);
+            return snapshot is { Source.Length: > 0, Listings: not null } && Id(snapshot.Source) == row.Id &&
+                snapshot.Listings.All(item => item is { Title.Length: > 0 and <= 240, Venue.Length: > 0 and <= 240 } &&
+                    item.End > item.Start && item.End - item.Start <= TimeSpan.FromDays(1) &&
+                    item.Latitude is >= -90 and <= 90 && item.Longitude is >= -180 and <= 180 &&
+                    item.MinAge >= 0 && item.MaxAge >= item.MinAge && item.MaxAge <= 120 && item.Price is not < 0 &&
+                    Facts.PublicLink(item.Url) && item.Interests.All(term => term != null)) &&
+                (row.CheckedAt == null || row.CheckedAt == snapshot.CheckedAt) ? snapshot : null;
+        }
+        catch (JsonException)
+        {
+            // Isolate an unreadable snapshot. The job will re-fetch it without conditional headers.
+            return null;
+        }
+    }
+    // SQL Server's indexed key is limited to 450 characters. Retain the full approved URL in the snapshot.
+    internal static string Id(string url) => url.Length <= 450 ? url : "sha256:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url)));
     public async Task<FeedSnapshot?> Find(string url, CancellationToken token) =>
-    await db.Feeds.FindAsync([url], token) is { } row ? Decode(row) : null;
+        await db.Feeds.FindAsync([Id(url)], token) is { } row ? Decode(row) : null;
     public async Task Put(FeedSnapshot snapshot, CancellationToken token)
     {
         var data = JsonSerializer.Serialize(snapshot);
-        if (await db.Feeds.FindAsync([snapshot.Source], token) is { } row) row.Data = data;
-        else db.Add(new FeedRow { Id = snapshot.Source, Data = data });
+        var id = Id(snapshot.Source);
+        if (await db.Feeds.FindAsync([id], token) is { } row)
+        {
+            row.Data = data;
+            row.CheckedAt = snapshot.CheckedAt;
+        }
+        else db.Add(new FeedRow { Id = id, Data = data, CheckedAt = snapshot.CheckedAt });
         await db.SaveChangesAsync(token);
     }
-    public async Task<Listing[]> Read(CancellationToken token)
-    {
-        var rows = await db.Feeds.AsNoTracking().ToListAsync(token);
-        return Verification.Merge(rows.Select(Decode), clock.GetUtcNow());
-    }
+    public bool IsMerged => true; // PublicCalendarIndex uses Verification.Merge once per revision.
+    public bool AwaitingCalendars => index.AwaitingCalendars;
+    public Task<Listing[]> Read(CancellationToken token) => index.Read(
+        cancellation => db.Feeds.AsNoTracking().Select(row => new { row.Id, row.CheckedAt })
+            .ToDictionaryAsync(row => row.Id, row => row.CheckedAt, cancellation),
+        async (keys, cancellation) =>
+        {
+            var rows = await db.Feeds.AsNoTracking().Where(row => keys.Contains(row.Id)).ToListAsync(cancellation);
+            return rows.Select(Decode).OfType<FeedSnapshot>().ToArray();
+        }, token);
 }

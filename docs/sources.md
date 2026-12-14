@@ -1,11 +1,184 @@
 # Event sources
 
-`backend/src/Oggio.Discovery/sources.json` is an operator-maintained registry by region. Only enable a public HTTPS URL after reviewing its terms. Revisit approval when terms change. Never put credentials in it. The process checks robots before every request, respects crawl delay and refuses redirects. Use formats `ical`, `rss` (including Atom), `jsonld` or `toronto-drop-in`. Supply exact venue names or numeric Toronto IDs with names and coordinates where the publisher omits GEO. Each successful fetch replaces that source's facts. A second matching start and end, including HTTP 304, verifies the listing.
+[Household picks](discovery.md#household-results) come from an operator-reviewed
+registry. Public search can also check specific calendars from the visitor's
+browser. Coverage varies by area, time of year and publisher. A mapped location
+is no guarantee that a calendar has events there. Check the linked organiser
+for changes, closures, prices, registration and admission rules.
 
-- [Ottawa Public Library programs](https://booking.biblioottawalibrary.ca/en/rss-events) are published through [Open Ottawa](https://ottawa.ca/en/open-data-ottawa). Contains information licensed under the [Open Government Licence – City of Ottawa](https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20). Initial coverage is all-ages storytime at four mapped branches. The feed publishes a start without an end. Oggio blocks the rest of that local day and labels the missing finish. Publication dates are never substituted for event times.
-- Branch coordinates are rounded from [Rockcliffe Park](https://mapcarta.com/W68586564), [Vanier](https://mapcarta.com/W68586552), [St-Laurent](https://mapcarta.com/N1036653494) and [Main](https://mapcarta.com/N465516286), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
-- [Toronto drop-ins](https://open.toronto.ca/dataset/registered-programs-and-drop-in-courses-offering/) use the permitted DataStore API, filtered to all-ages Leisure Swim and Leisure Skate. The registry maps 119 location IDs to names and rounded coordinates from [Parks and Recreation Facilities](https://open.toronto.ca/dataset/parks-and-recreation-facilities/). Contains information licensed under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-licence/). Each listing links to its facility schedule. Only explicit single-day sessions with a matching weekday qualify. Location IDs 251 and 1220 have no matching map entry, so they are excluded. If the API returns more than 6,000 records, the job rejects the partial response. Check the city’s page for closures before leaving.
-- Toronto Festivals & Events is excluded. The public catalog API identifies a file under a download path disallowed by [robots.txt](https://ckan0.cf.opendata.inter.prod-toronto.ca/robots.txt).
-- No Eventbrite pages enabled. No permission to automate access was established. JSON-LD and iCalendar are exercised with local fixtures. The iCalendar adapter reads explicit occurrences only. Recurrence rules are not expanded.
+## Shared calendars
 
-The job runs once per invocation. A near event or empty feed is eligible again after two hours. Distant feeds wait a day. Snapshots older than 48 hours are excluded. Descriptions and raw payloads are never saved.
+[The registry](../backend/src/Oggio.Discovery/sources.json) currently has 16
+entries. Four cover different categories at the same provider.
+
+| Source | What qualifies for household matching |
+| --- | --- |
+| [Toronto recreation](https://open.toronto.ca/dataset/registered-programs-and-drop-in-courses-offering/) | 49 named drop-in activities, from badminton and family play to dance, chess and skating. Each session needs a single date, matching weekday, times, age limits and one of 203 [mapped facilities](https://open.toronto.ca/dataset/parks-and-recreation-facilities/). Skip ambiguous, age-restricted or unmapped sessions we cannot match safely. |
+| [Toronto Public Library programs](https://open.toronto.ca/dataset/library-branch-programs-and-events-feed/) | In-person events at 100 [mapped branches](https://open.toronto.ca/dataset/library-branch-general-information/). Require an active or upcoming event, open registration flags, a recognised audience and local times. Link straight to the event. Exclude full, closed and unrecognised listings. |
+| [Ottawa Public Library RSS](https://booking.biblioottawalibrary.ca/en/rss-events) | Programs at 25 mapped branches. Require a start and an explicit audience such as all ages, adults or one age range. Ignore publication dates and ambiguous ages. |
+| [Brampton](https://bramlib.libnet.info/events), [Hamilton](https://events.hpl.ca/events), [Oakville](https://attend.opl.on.ca/events) and [Waterloo](https://calendar.wpl.ca/events) public libraries | Selected in-person programs from each Communico **Add To Calendar** subscription. The maps cover 9, 24, 7 and 4 branches respectively. A subscription includes up to 500 sessions before filtering. Later dates may be missing. |
+| [Ajax](https://ajaxlibrary.libnet.info/events), [Cambridge](https://ideaexchange.libnet.info/events) and [Middlesex County](https://middlesex.libnet.info/events) public libraries | The same subscription checks cover 4, 5 and 14 locations respectively, including River Heights EarlyON in Middlesex. Exclude placeholder locations even when they have coordinates. |
+| [613cal](https://613cal.ca/agents.txt) | Ottawa-area single, timed events with known venues, coordinates and a family, all-ages or adult audience. Exclude nightlife, conferences and incomplete calendars. [613cal](https://613cal.ca/) invites readers to use and cite the event feed. Show the source and original listing. |
+| [Togather](https://togather.foundation/llms.txt) | Greater Toronto music, arts, culture and community events. Query a fixed 75 km area around Toronto. Require published in-person events with usable coordinates and a [CC0](https://creativecommons.org/publicdomain/zero/1.0/) declaration on each record. Leave library events to the direct feed. Assume no child eligibility without all-ages evidence. The [public Toronto node](https://staging.toronto.togather.foundation/api/v1/events) is a staging service. Availability and identifiers can change. |
+| [Artsdata](https://docs.artsdata.ca/architecture/overview.html) | Canadian performances and cultural events at [59 mapped venues](arts-venues.md). Query the [public knowledge graph](https://docs.artsdata.ca/architecture/sparql.html) with known place identifiers. Check the municipality, time zone, attendance mode and status. Titles alone never determine a location. Artsdata and the underlying Wikidata coordinate statements use CC0. |
+
+Contains information licensed under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-licence/)
+and the [Open Government Licence – City of Ottawa](https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20).
+Ottawa locations use the [city facilities layer](https://maps.ottawa.ca/arcgis/rest/services/City_Facilities/MapServer/0)
+and existing rounded branch coordinates © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+See the [Canadian place directory](discovery-places.md) for the Natural Resources Canada
+records, terms and time zones. The app makes no geocoding requests.
+
+### Library subscriptions
+
+Each `library-ical` source has a specific library, publisher host, export
+identifier and branch map. Keep confirmed, individually timed UTC sessions
+at a known branch. Both coordinates must match the branch to within 0.001
+degrees. Build the publisher's event link from the numeric iCalendar UID.
+The earliest export timestamp limits freshness. Skip closures, virtual,
+private, recurring and unrecognised programs. Discard descriptions after
+checking the audience and availability. Use the listing for registration,
+accessibility, fees and capacity. The subscription can omit changes to
+availability. These calendars do not carry a municipal open data licence.
+
+[Audience rules](../backend/src/Oggio.Infrastructure/Discovery/LibraryAudience.cs)
+vary by library. Check [Brampton's children's guide](https://www.bramptonlibrary.ca/children),
+[Movers and Shakers](https://bramlib.libnet.info/event/17171492),
+[school age programs](https://bramlib.libnet.info/event/17156335),
+[Game On!](https://bramlib.libnet.info/event/17171328) and
+[Hamilton's program listings](https://events.hpl.ca/event/17526600)
+before changing title mappings. [Oakville](https://attend.opl.on.ca/event/17413214)
+and [Waterloo](https://www.wpl.ca/policies/programming/) also specify
+audiences in their exports. Check a child's age in months with the branch
+when a whole year overlaps a boundary. Library membership alone is no
+evidence that materials, registration or admission are free.
+
+Other reference listings include Ajax's [Family Storytime](https://ajaxlibrary.libnet.info/event/4417961)
+and [EarlyON music](https://ajaxlibrary.libnet.info/event/4418243),
+[Cambridge meet-ups](https://ideaexchange.libnet.info/event/17507112) and
+[Middlesex Play & Learn](https://middlesex.libnet.info/event/16771062).
+A title like Holiday LEGO has a children's audience without a precise range.
+Use the school-age band for matching and ask the visitor to check ages.
+Exclude series with known unreported waitlists. The subscription's
+`CONFIRMED` status means the program is scheduled. All seats may be taken.
+For instance, compare the event pages for [Makerspace Coding Club](https://ajaxlibrary.libnet.info/event/4418469)
+and [Mahjong Morning](https://ideaexchange.libnet.info/event/17137868).
+See [Lambton County Library](https://lclibrary.libnet.info/events) directly.
+Most of its branch entries lacked coordinates when checked.
+
+### Age and admission rules
+
+- Check [public swimming](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/),
+  [skating and ice programs](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/)
+  and [free recreation centres](https://www.toronto.ca/explore-enjoy/parks-recreation/how-to-use-our-services/how-to-register-for-recreation-programs/free-lower-cost-recreation-options/)
+  when changing [the city's free admission rules](../backend/src/Oggio.Infrastructure/Discovery/TorontoAdapter.cs).
+  A free admission label covers the session. Equipment, rentals and reservations may have separate conditions.
+- [Library matching](../backend/src/Oggio.Infrastructure/Discovery/LibraryAdapter.cs)
+  narrows audience bands using published titles and [Ready for Reading](https://tpl.ca/ready-for-reading/programs/),
+  [After School Club](https://tpl.ca/programs-and-classes/programs-for-kids-families/after-school-clubs/)
+  and [children's program](https://tpl.ca/programs-and-classes/programs-for-kids-families/) guidance.
+  Ages in setup are whole years. For a one-year-old, check the exact month range
+  on the listing. Only explicitly identified free programs, including selected
+  [EarlyON](https://www.ontario.ca/page/early-child-development) sessions and
+  [Leading to Reading](https://tpl.ca/using-the-library/services/leading-to-reading/),
+  receive a zero price.
+- A missing price or a range never qualifies as free by itself. When a source
+  omits the finish time and its adapter supports that case, reserve the rest
+  of the local day and show that the end is unlisted.
+- A map pin does not establish that visitors can attend. Both paths reject
+  explicit virtual events, placeholder venues and holiday closures, even
+  when an aggregator marks them as in person. A class about online safety or
+  virtual reality can still take place at a branch.
+
+## Public calendars in the browser
+
+[The area directory](../frontend/projects/forecast/src/lib/web-calendars/areas.ts)
+defines the places visitors can select. Opening the picker makes no publisher
+request. After **Check calendars**, these additional rules apply.
+
+| Selection | Source and restrictions |
+| --- | --- |
+| Toronto recreation and library | Read `toronto-v1.json` from the Oggio origin only. Available in the full app and both enhanced [static builds](discovery.md#static-site). Same municipal terms as above. |
+| Seven Communico subscriptions | Read only the selected `calendars/{key}-v1.json` on the Oggio origin. Available in the full app and Ontario static build. **All calendars** adds the participating libraries for the selected region. Each file expires independently. |
+| Other public searches | Check Artsdata for named municipalities. Check province and country where supplied and require a province for ambiguous names such as Richmond and Melbourne. Preserve the venue's local time. Unmapped venues can appear as public leads. |
+| Greater Toronto, Togather | Choose music, arts, community, culture, education, sports or general. The broad scan checks each category before following any cursors. Only CC0 entries qualify. **All calendars** also includes the city file. A matching city session takes precedence for price and age limits. |
+| Ottawa & Gatineau | Also check 613cal and [OttRec](https://ottrec.ca/). [OttRec's simplified export](https://data.ottrec.ca/docs) supplies date ranges and daily timetables. Skip facility warnings, parse errors, unknown exceptions and sessions on or after a change to special hours. Require a current facility observation. Confirm reservations with the city. |
+| Calgary | [City of Calgary](https://data.calgary.ca/resource/n625-9k5x.json) event dates, including separately published sessions. Contains information licensed under the [Open Government Licence – City of Calgary](https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa/). |
+| Edmonton | [City of Edmonton](https://data.edmonton.ca/resource/64u3-c7bh.json) event openings. A multi-day span only supplies the first day. Contains information licensed under the [Open Government Licence – City of Edmonton](https://data.edmonton.ca/stories/s/Open-Government-Licence-Edmonton/msh8-if28/). |
+| Selected Québec regions | Confirmed opening dates and venues adapted from [SIT Québec · Ministère du Tourisme](https://www.donneesquebec.ca/recherche/dataset/sit-quebec-evenements), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filter the provincial download by municipality. |
+
+In Greater Toronto a single category starts with one Togather page.
+The broad search checks up to ten Togather pages within three minutes.
+Each **Check next Togather page** activation requests one additional page
+using the next token on the same publisher endpoint. A search is limited
+to 30 Togather pages, 20 minutes from the first check, 4 MiB per file and
+12 MiB of downloaded data overall. Requests to a given external publisher
+are spaced at least ten seconds apart. Repeated tokens cannot loop.
+Stopping early keeps the results marked as partial.
+
+[OttRec data attribution](https://data.ottrec.ca/) applies to Ottawa drop-ins.
+Compiled data © Patrick Gaskin. [github.com/ottrec/scraper](https://github.com/ottrec/scraper).
+Facility information and schedules © City of Ottawa. [City facility listings](https://ottawa.ca/en/recreation-and-parks/facilities/place-listing).
+Address data © Patrick Gaskin.
+
+Some sites appear only as links. These include [Mississauga's library](https://www.mississauga.ca/library/programs/)
+under the [city's terms](https://www.mississauga.ca/home/privacy-and-terms/)
+and [Mississauga Drop-In](https://mississaugadropin.com/) whose
+[policy](https://mississaugadropin.com/robots.txt) excludes API crawling.
+The Toronto Festivals & Events file is on a
+[disallowed download path](https://ckan0.cf.opendata.inter.prod-toronto.ca/robots.txt).
+The app has no automated access to Eventbrite, paywalls, private calendars or
+general search results. A visitor can open their own saved calendar or structured
+event page. Oggio never republishes those files.
+
+For user-saved [Has Things JSON](https://toronto.hasthings.com/feeds),
+Data: Has Things (hasthings.com), [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+Only the visitor opens a download. The crawler and the automatic calendar
+checks never read this feed. The importer checks the Canadian city, time
+zone, licence, time of export and count. It uses scheduled showtimes, skips
+cancellations and sold-out listings, and treats an unknown time as a date
+only. It ignores weather and does not follow ticket links. Recheck details
+on the linked event page. This data stays on the device.
+
+## Refresh rules
+
+The job checks robots once per host per pass and applies its rules to each URL.
+It waits at least 10 seconds or the requested crawl delay between requests,
+refuses redirects and noindex responses, and stops contacting a host on 429
+or 503 for the rest of that pass. At most four hosts run concurrently. Each
+response has a 30 second and 4 MiB limit. A paged feed must complete within
+12 pages and 12 MiB. An incomplete page, failed cursor or truncated city
+response cannot replace a good snapshot. Each pass has 440 seconds for
+refresh work. The hosted job allows 480 seconds including startup and shutdown.
+
+An empty feed or one with near events becomes due after two hours. A feed
+with distant events waits a day. A snapshot expires 48 hours after the
+earlier of its check and publisher generation time, when supplied. A first
+observation can appear on a future date. A second matching title, venue,
+start and end verifies it. A valid HTTP 304 can confirm an unchanged feed.
+Changing a mapping invalidates HTTP validators and triggers a fresh read.
+An early refresh keeps the last confirmation time of an unchanged session.
+It cannot verify a new or rescheduled session. Today needs verification on
+the household's local date.
+
+The job stores the source URL, freshness and revalidation information, a
+mapping digest and public listing facts. It discards the original body,
+descriptions and images. Removed and unapproved URLs stop contributing to
+the index. Keep publisher examples in tests only.
+
+## Adding a source
+
+1. Review publication terms, rate limits, attribution, robots and the data
+   format. Enable a named HTTPS endpoint with no secrets. Record its scope
+   here. A browser source also needs CORS, user-facing disclosure and a
+   specific origin in the [static](../frontend/projects/oggio/src/calendars.html)
+   and [app](../backend/src/Oggio.Api/BrowserPolicy.cs) connection policies.
+2. For shared discovery, use a supported adapter or implement one with a
+   bounded response. The registry accepts `ical`, `rss` (including Atom),
+   `jsonld`, `toronto-drop-in`, `toronto-library`, `library-ical`, `613cal`, `shared-events`
+   and `artsdata`. Use exact venue keys where the feed omits coordinates.
+   When changing adapter semantics independently of the registry, update
+   the mapping version in [RefreshHandler](../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs).
+3. Test missing and contradictory facts, closures, capacity, age limits,
+   time zones, partial responses and expiry. Follow the [walkthrough](test-plans/discovery.md).
+   Revisit approval, age and price rules when the publisher changes them.

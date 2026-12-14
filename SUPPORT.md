@@ -24,7 +24,7 @@ npm start --prefix frontend
 Use Ctrl+C in each terminal and close any tabs you opened yourself.
 The addresses below are the defaults. With `./start`, use the ports printed
 by the launcher and check `.oggio/api.log`, `.oggio/frontend.log` and
-`.oggio/browser.log` if startup fails.
+`.oggio/browser.log` if startup fails. Calendar checks write to `.oggio/calendars.log`.
 
 ## Local development
 
@@ -39,6 +39,26 @@ In Development the API applies migrations at startup. By default the API
 and discovery job share `oggio.db` in the operating system’s local application
 data directory. To use a different SQLite file, set the `LocalDatabase`
 environment variable to the same absolute path in both terminals.
+
+## Finding more events
+
+- **I'm only seeing swims.** Ahead highlights up to two options per day.
+  Use **Browse outings** to see all qualifying times. An activity can
+  repeat when the other listings fall outside your travel limit, age
+  ranges or plans. **More calendars** lets you check the wider area.
+- **Nothing today after a fresh install.** A first observation can populate
+  future dates. Today needs the same listing again on today's local date.
+  Leave `./start` running for the next check. Manually repeating the command
+  before a source is due won't verify it. To browse public listings before
+  verification, open `/explore`.
+- **A calendar didn't load.** Results can be partial. Check the named
+  publisher, browser network settings and the calendar log. The city
+  file needs two current Toronto feeds. Saved calendar files work offline
+  once the app and its calendar code have loaded.
+- **AI is unavailable.** Filtering, sorting and one outing per day work on
+  their own. The optional Prompt API requires a secure context and a
+  compatible English model available on that device. Oggio never starts
+  a model download or calls a remote AI service.
 
 ## Understanding a pick
 

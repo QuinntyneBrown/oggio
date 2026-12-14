@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { ConfidenceMeter } from '../confidence-meter/confidence-meter';
 import { Icon } from '../icon/icon';
 import type { DayPreview } from '../confidence-meter/confidence-meter';
@@ -10,6 +10,7 @@ import type { DayPreview } from '../confidence-meter/confidence-meter';
   templateUrl: './day-list.html',
 })
 export class DayList {
+  readonly browse = output<string>();
   readonly days = input.required<readonly DayPreview[]>();
   readonly emptyText = input('A day at home');
 }

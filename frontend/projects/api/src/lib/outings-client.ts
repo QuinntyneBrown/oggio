@@ -1,16 +1,61 @@
-import { Service } from '@angular/core';
+import { computed, effect, Service } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import type { Day } from './day';
+import { readDiscovery } from './discovery';
+import { outingRefresh } from './outing-refresh';
+
+function recheck(read: () => Day | undefined, reload: () => void, paused: () => boolean) {
+  const refresh = outingRefresh(reload);
+  const deadline = computed(() => {
+    const seconds = read()?.recheckAfterSeconds;
+    return seconds && Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 86400
+      ? Date.now() + seconds * 1000
+      : undefined;
+  });
+  effect((onCleanup) => {
+    refresh.cancel();
+    const due = deadline();
+    if (!due || paused()) return;
+    const check = () => {
+      if (Date.now() >= due) refresh.request();
+    };
+    const timer = setTimeout(check, Math.max(0, due - Date.now()));
+    document.addEventListener('visibilitychange', check);
+    onCleanup(() => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', check);
+    });
+  });
+  return refresh.pending;
+}
+
 @Service()
 export class OutingsClient {
-  forecast(count: () => number | undefined) {
-    return httpResource<Day[]>(() => {
+  forecast(count: () => number | undefined, paused: () => boolean = () => false) {
+    const resource = httpResource<Day[]>(() => {
       const days = count();
       return days === undefined ? undefined : '/api/forecast?days=' + days;
     });
+    const refreshPending = recheck(
+      () => (resource.hasValue() ? resource.value()[0] : undefined),
+      () => resource.reload(),
+      paused,
+    );
+    return { resource, refreshPending };
+  }
+  discovery(count: () => 7 | 30 | undefined) {
+    return httpResource(
+      () => {
+        const days = count();
+        return days === undefined ? undefined : '/api/discovery?days=' + days;
+      },
+      {
+        parse: (value) => readDiscovery(value, count()),
+      },
+    );
   }
   today() {
-    return httpResource<Day>(() => '/api/today', {
+    const resource = httpResource<Day>(() => '/api/today', {
       parse: (response) => {
         const day = response as Day;
         if (
@@ -23,5 +68,11 @@ export class OutingsClient {
         return day;
       },
     });
+    const refreshPending = recheck(
+      () => (resource.hasValue() ? resource.value() : undefined),
+      () => resource.reload(),
+      () => false,
+    );
+    return { resource, refreshPending };
   }
 }

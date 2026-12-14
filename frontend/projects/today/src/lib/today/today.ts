@@ -39,7 +39,8 @@ import { REASONS } from '../reasons';
   templateUrl: './today.html',
 })
 export class Today {
-  protected readonly day = inject(OutingsClient).today();
+  protected readonly schedule = inject(OutingsClient).today();
+  protected readonly day = this.schedule.resource;
   private readonly desktop = window.matchMedia?.('(min-width: 48rem)');
   private readonly wide =
     this.desktop &&
@@ -55,7 +56,7 @@ export class Today {
     if (!this.day.hasValue()) return undefined;
     const lead = this.day.value().picks[0];
     return !lead || this.wide?.() ? 7 : undefined;
-  });
+  }).resource;
   private readonly week = computed(() => {
     if (!this.preview.hasValue() || !this.day.hasValue()) return [];
     const week = this.preview.value();

@@ -28,6 +28,11 @@ export const routes: Routes = [
     loadComponent: () => import('./welcome/welcome').then((m) => m.Welcome),
   },
   {
+    path: 'explore',
+    title: 'Explore public events · Oggio',
+    loadComponent: () => import('./explore/explore').then((m) => m.Explore),
+  },
+  {
     path: 'unavailable',
     title: 'Unavailable · Oggio',
     loadComponent: () => import('./unavailable/unavailable').then((m) => m.Unavailable),

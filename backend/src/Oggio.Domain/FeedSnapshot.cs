@@ -1,3 +1,9 @@
 namespace Oggio.Domain;
 
-public record FeedSnapshot(string Source, DateTimeOffset CheckedAt, string? Tag, DateTimeOffset? Modified, Listing[] Listings);
+public record FeedSnapshot(string Source, DateTimeOffset CheckedAt, string? Tag, DateTimeOffset? Modified, Listing[] Listings)
+{
+    // A publisher can return 304 for a feed that has stopped updating.
+    public DateTimeOffset? GeneratedAt { get; init; }
+    public string? Mapping { get; init; }
+    public DateTimeOffset AsOf() => GeneratedAt is { } sent && sent < CheckedAt ? sent : CheckedAt;
+}

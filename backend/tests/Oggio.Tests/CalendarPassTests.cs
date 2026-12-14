@@ -1,0 +1,81 @@
+using Oggio.Application.Discovery;
+
+namespace Oggio.Tests;
+
+public class CalendarPassTests
+{
+    private sealed class PassClock : TimeProvider
+    {
+        private Action? expire;
+        public TimeSpan Due { get; private set; }
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            Due = dueTime;
+            expire = () => callback(state);
+            return base.CreateTimer(callback, state, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        }
+
+        public void Expire() => expire!();
+    }
+
+    [Fact]
+    public async Task Refreshes_all_sources_with_at_most_four_active_hosts_and_never_overlaps_a_host()
+    {
+        var sources = Registry.Load().Sources;
+        var longest = sources.GroupBy(s => s.Url.Host).MaxBy(g => g.Count())!.Key;
+        var busy = new HashSet<string>();
+        var visited = new List<Source>();
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var completed = await CalendarPass.Run(sources, TimeProvider.System, async (source, cancellation) =>
+        {
+            lock (busy)
+            {
+                Assert.True(busy.Add(source.Url.Host));
+                Assert.InRange(busy.Count, 1, 4);
+                visited.Add(source);
+                if (busy.Count == 4) ready.TrySetResult();
+            }
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellation);
+            await Task.Yield();
+            lock (busy) Assert.True(busy.Remove(source.Url.Host));
+        }, CancellationToken.None);
+
+        Assert.True(completed);
+        Assert.Contains(longest, visited.Take(4).Select(s => s.Url.Host));
+        Assert.Equal(sources.Length, visited.Count);
+        foreach (var group in sources.GroupBy(s => s.Url.Host))
+            Assert.Equal(group, visited.Where(s => s.Url.Host == group.Key));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Cancels_a_stalled_publisher_without_starting_its_next_feed(bool shutdown)
+    {
+        var clock = new PassClock();
+        using var stopping = new CancellationTokenSource();
+        var first = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sources = Registry.Load().Sources.GroupBy(s => s.Url.Host).First(g => g.Count() > 1);
+        var calls = 0;
+        var pass = CalendarPass.Run(sources, clock, async (_, cancellation) =>
+        {
+            Interlocked.Increment(ref calls);
+            first.TrySetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellation);
+        }, stopping.Token);
+        await first.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(TimeSpan.FromSeconds(440), clock.Due);
+        if (shutdown)
+        {
+            stopping.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pass.WaitAsync(TimeSpan.FromSeconds(5)));
+        }
+        else
+        {
+            clock.Expire();
+            Assert.False(await pass.WaitAsync(TimeSpan.FromSeconds(5)));
+        }
+        Assert.Equal(1, calls);
+    }
+}

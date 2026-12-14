@@ -6,4 +6,7 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="../Oggio.Discovery/sources.json" Link="sources.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

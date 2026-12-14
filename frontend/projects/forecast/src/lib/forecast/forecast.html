@@ -2,8 +2,17 @@
   <h1 ogPageHeading>Coming up</h1>
 
   <og-tabs [segmented]="true" label="Forecast period" [items]="ranges" [(selected)]="range">
-    <og-button tabActions variant="ghost" size="sm" (activated)="explaining.set(true)">
-      <og-icon name="info" />How sure?
+    <og-button
+      tabActions
+      variant="ghost"
+      size="sm"
+      (activated)="browsing() === null ? explaining.set(true) : closeSearch()"
+    >
+      @if (browsing() === null) {
+        <og-icon name="info" />How sure?
+      } @else {
+        <og-icon name="arrow-left" />Back to forecast
+      }
     </og-button>
     <div class="results">
       @if (days.error()) {
@@ -13,68 +22,117 @@
           <og-button (activated)="days.reload()">Try again</og-button>
           <a href="/today">Back to Today</a>
         </div>
-      } @else if (days.isLoading()) {
+      } @else if (schedule.refreshPending() && browsing() === null) {
+        <p role="status">Your forecast needs a fresh check.</p>
+        <og-button (activated)="days.reload()">Refresh forecast</og-button>
+      } @else if (days.isLoading() && !days.hasValue()) {
         <og-inline-message tone="pending">Checking the forecast…</og-inline-message>
-      } @else if (count() === 7) {
-        <div class="week">
-          <div class="week__main">
-            @if (empty()) {
-              <p>
-                We only read approved public calendars, and none list anything that suits your
-                family in the next 7 days. We check again every morning.
-              </p>
-            }
-            <og-day-list [days]="week()" />
-          </div>
-          <aside class="sure" aria-labelledby="sure-title">
-            <h2 class="sure__title" id="sure-title">How sure are we?</h2>
-            <p class="sure__lead">
-              Picks firm up as the day gets closer. Today's are always checked that morning.
-            </p>
-            <dl class="sure__levels">
-              @for (item of levels; track item.level) {
-                <div>
-                  <dt><og-confidence-meter [level]="item.level" /></dt>
-                  <dd>{{ item.text }}</dd>
-                </div>
-              }
-            </dl>
-          </aside>
-        </div>
       } @else {
-        <p class="month-intro">
-          An early look. Most of these will change as organisers publish and confirm.
-        </p>
-        <og-container-grid-stack layout="month-layout">
-          <div class="calendar">
-            <og-date-picker
-              [days]="month()"
-              [label]="period()"
-              [(value)]="selected"
-              [showLegend]="true"
-            />
-          </div>
-          @if (detail(); as day) {
-            <div class="details">
-              <og-day-panel [day]="day.preview" emptyText="Nothing yet — we'll keep looking.">
-                @if (day.picks[0]; as item) {
-                  <article [attr.aria-label]="item.title">
-                    @if (item.afterPlan; as plan) {
-                      <span class="tag"><og-icon name="repeat" />After {{ plan }}</span>
-                    }
-                    <p>{{ item.venue }} · {{ item.when }}</p>
-                    <p>{{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
-                    <p><span class="sr-only">Why it fits: </span>{{ item.reason }}</p>
-                    <og-listing-source [pick]="item" [compact]="true" />
-                  </article>
-                }
-              </og-day-panel>
-              @if (day.picks[1]; as alternative) {
-                <og-event-card [pick]="alternative" />
-              }
-            </div>
+        @if (browsing() === null) {
+          @if (days.hasValue() && days.value()[0]?.awaitingCalendars) {
+            <p role="status">Checking public calendars. This page will update automatically.</p>
           }
-        </og-container-grid-stack>
+          <div class="browse">
+            <og-button #browse (activated)="browsing.set('')" [block]="true">
+              <og-icon name="search" />
+              @if (total()) {
+                Browse {{ total() | number }} {{ total() === 1 ? 'outing' : 'outings' }}
+              } @else {
+                Find outings
+              }
+            </og-button>
+          </div>
+        }
+        @if (browsing() !== null) {
+          @defer (when browsing() !== null) {
+            <og-discover
+              [listings]="listings"
+              [days]="count()"
+              [initialDay]="browsing() ?? ''"
+              [openCalendars]="empty() && !total()"
+            />
+          } @loading {
+            <og-inline-message tone="pending">Opening search…</og-inline-message>
+          } @error {
+            <og-inline-message tone="danger"
+              >Search didn’t load. Reload the page to try again.</og-inline-message
+            >
+          }
+        } @else if (count() === 7) {
+          <div class="week">
+            <div class="week__main">
+              @if (empty() && !total()) {
+                <p>
+                  No nearby matches yet in our approved public calendars. Choose Find outings to
+                  check more calendars or open a saved event file.
+                </p>
+              }
+              <og-day-list
+                [days]="week()"
+                emptyText="A day at home"
+                (browse)="browsing.set($event)"
+              />
+            </div>
+            <aside class="sure" aria-labelledby="sure-title">
+              <h2 class="sure__title" id="sure-title">How sure are we?</h2>
+              <p class="sure__lead">
+                Picks firm up as the day gets closer. Today's are always checked that morning.
+              </p>
+              <dl class="sure__levels">
+                @for (item of levels; track item.level) {
+                  <div>
+                    <dt><og-confidence-meter [level]="item.level" /></dt>
+                    <dd>{{ item.text }}</dd>
+                  </div>
+                }
+              </dl>
+            </aside>
+          </div>
+        } @else {
+          <p class="month-intro">
+            An early look. Most of these will change as organisers publish and confirm.
+          </p>
+          <og-container-grid-stack layout="month-layout">
+            <div class="calendar">
+              <og-date-picker
+                [days]="month()"
+                [label]="period()"
+                [(value)]="selected"
+                [showLegend]="true"
+              />
+            </div>
+            @if (detail(); as day) {
+              <div class="details">
+                <og-day-panel [day]="day.preview" emptyText="Nothing yet — we'll keep looking.">
+                  @if (day.picks[0]; as item) {
+                    <article [attr.aria-label]="item.title">
+                      @if (item.afterPlan; as plan) {
+                        <span class="tag"><og-icon name="repeat" />After {{ plan }}</span>
+                      }
+                      <p>{{ item.venue }} · {{ item.when }}</p>
+                      <p>{{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
+                      <p><span class="sr-only">Why it fits: </span>{{ item.reason }}</p>
+                      <og-listing-source [pick]="item" [compact]="true" />
+                    </article>
+                  }
+                </og-day-panel>
+                @if (day.picks[1]; as alternative) {
+                  <og-event-card [pick]="alternative" />
+                }
+                @if (day.optionCount) {
+                  <og-button
+                    variant="secondary"
+                    [block]="true"
+                    (activated)="browsing.set(day.date)"
+                  >
+                    Browse {{ day.optionCount | number }}
+                    {{ day.optionCount === 1 ? 'outing' : 'outings' }} on this day
+                  </og-button>
+                }
+              </div>
+            }
+          </og-container-grid-stack>
+        }
       }
     </div>
   </og-tabs>

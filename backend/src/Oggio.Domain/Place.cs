@@ -21,12 +21,22 @@ public record Place(double Latitude, double Longitude, string Zone)
     {
         var name = input.Replace(" ", "").ToUpperInvariant();
         // Only a postal area or full code can match a short catalog prefix.
-        var postal = Regex.IsMatch(name, @"\A[A-Z][0-9][A-Z]([0-9][A-Z][0-9])?\z");
-        foreach (var (key, place) in data.Places.OrderByDescending(p => p.Key.Length))
+        if (Regex.IsMatch(name, @"\A[A-Z][0-9][A-Z]([0-9][A-Z][0-9])?\z"))
         {
-            if (key.Length > 3 && name == key.Replace(" ", "").ToUpperInvariant()) return place;
-            if (key.Length <= 3 && postal && name.StartsWith(key, StringComparison.Ordinal)) return place;
+            for (var length = 3; length > 0; length--)
+                if (data.Places.TryGetValue(name[..length], out var point)) return point;
+            return null;
         }
+        // Accent and punctuation variants should resolve locally, including St. John’s.
+        static string City(string text) => text.Replace(" ", "").Replace(".", "").Replace(",", "")
+            .Replace("-", "").Replace("’", "").Replace("'", "");
+        var city = City(name);
+        bool Same(string key) => CultureInfo.InvariantCulture.CompareInfo.Compare(city, City(key),
+            CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0;
+        foreach (var (key, place) in data.Places)
+            if (key.Length > 3 && Same(key)) return place;
+        foreach (var (alias, key) in data.PlaceAliases)
+            if (Same(alias)) return data.Places.GetValueOrDefault(key);
         return null;
     }
 

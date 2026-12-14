@@ -3,6 +3,15 @@ import type { Page } from '@playwright/test';
 
 /** Lists axe violations by rule, with the failing targets, so a failure names what to fix. */
 export async function accessibilityIssues(page: Page) {
+  // Sample the settled foreground and background, not a frame of a toast or route fade.
+  // Do not wait for progress indicators or long-running animations.
+  await page.evaluate(async () => {
+    const entering = document.getAnimations().filter((animation) => {
+      const duration = animation.effect?.getComputedTiming().endTime;
+      return animation.playState === 'running' && typeof duration === 'number' && duration <= 1000;
+    });
+    await Promise.allSettled(entering.map((animation) => animation.finished));
+  });
   const results = await new AxeBuilder({ page }).analyze();
   return results.violations.map((rule) => [
     rule.id,

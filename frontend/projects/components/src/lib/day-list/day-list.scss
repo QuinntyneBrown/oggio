@@ -63,3 +63,19 @@
   background: var(--color-bg-subtle);
   font: var(--text-caption);
 }
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-fg-link);
+  font: var(--text-body-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.more:hover {
+  text-decoration: underline;
+}

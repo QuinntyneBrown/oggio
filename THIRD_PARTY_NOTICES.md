@@ -17,12 +17,40 @@ Third-party code, fonts and data retain their respective terms.
 
 ## Calendar and location data
 
-The [source registry](backend/src/Oggio.Discovery/sources.json) includes
-Toronto recreation facilities and Ottawa Public Library branches.
+The [shared registry](backend/src/Oggio.Discovery/sources.json) and
+[browser directory](frontend/projects/forecast/src/lib/web-calendars/areas.ts)
+use public event facts and place data. The following credits apply to
+their respective sources.
 
 - Contains information licensed under the Open Government Licence – Toronto.
 - Contains information licensed under the Open Government Licence – City of Ottawa.
-- Ottawa branch coordinates © OpenStreetMap contributors.
+- Selected Ottawa branch coordinates © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- Contains information licensed under the Open Government Licence – Canada,
+  including Canadian Geographical Names Database records.
+- Public calendar subscriptions from [Ajax Public Library](https://ajaxlibrary.libnet.info/events),
+  [Cambridge Public Library](https://ideaexchange.libnet.info/events),
+  [Middlesex County Library](https://middlesex.libnet.info/events),
+  [Brampton Library](https://bramlib.libnet.info/events),
+  [Oakville Public Library](https://attend.opl.on.ca/events),
+  [Hamilton Public Library](https://events.hpl.ca/events) and
+  [Waterloo Public Library](https://calendar.wpl.ca/events) via Communico
+  supply selected program facts. The libraries retain their respective
+  rights. See each program link for conditions and registration.
+- For imported [Has Things files](https://toronto.hasthings.com/feeds),
+  Data: Has Things (hasthings.com), [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+  These files stay on the visitor’s device. Oggio omits the weather data.
+- [613cal](https://613cal.ca/) provides Ottawa-area calendar facts.
+  [Togather](https://togather.foundation/), [Artsdata](https://www.artsdata.ca/)
+  and [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) supply CC0 facts.
+- [OttRec](https://ottrec.ca/) drop-ins use compiled data © Patrick Gaskin.
+  [Source](https://github.com/ottrec/scraper). Facility information and
+  schedules © [City of Ottawa](https://ottawa.ca/en/recreation-and-parks/facilities/place-listing).
+  Address data © Patrick Gaskin.
+- Contains information licensed under the Open Government Licence – City
+  of Calgary and Open Government Licence – City of Edmonton.
+- Event openings and venue names adapted from [SIT Québec · Ministère du
+  Tourisme](https://www.donneesquebec.ca/recherche/dataset/sit-quebec-evenements)
+  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 See [event sources and attribution](docs/sources.md) for the original datasets,
 license links and coverage. Check the publisher’s listing for current event
@@ -32,7 +60,8 @@ details.
 
 - The [frontend lockfile](frontend/package-lock.json) records the web
   dependencies. The Angular build writes bundled notices to
-  `frontend/dist/oggio/3rdpartylicenses.txt`.
+  `frontend/dist/oggio/3rdpartylicenses.txt`. The production npm builds
+  include `notices.txt` in each published browser directory.
 - [Central package versions](backend/Directory.Packages.props) and the
   `packages.lock.json` files in each backend project identify the NuGet
   dependencies. Each package provides its own license information.

@@ -1,0 +1,13 @@
+<og-header>
+  @if (hasApp) {
+    <og-link href="/">Back to Oggio</og-link>
+  }
+</og-header>
+<main>
+  <h1 ogPageHeading>Find local events</h1>
+  <p>
+    Search public calendars without setting up a household. Your searches and files stay in this
+    tab.
+  </p>
+  <og-discover [days]="30" [openCalendars]="true" />
+</main>

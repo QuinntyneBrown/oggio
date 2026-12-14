@@ -6,7 +6,7 @@
 h1 {
   font: var(--text-h1);
 }
-.forecast:has(.calendar) {
+.forecast:has(.calendar, og-discover) {
   max-width: var(--layout-container-max);
 }
 @media (width < 48rem) {

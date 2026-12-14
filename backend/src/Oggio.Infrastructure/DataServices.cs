@@ -7,18 +7,27 @@ namespace Oggio.Infrastructure;
 
 public static class DataServices
 {
-    public static void AddOggioData(this IServiceCollection services, string? sql, string? file)
+    public static void AddOggioData(this IServiceCollection services, string? sql, string? file, Registry? registry = null, bool refreshingLocally = false)
     {
         services.AddSingleton(LocalData.Load());
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ITravel, StraightLine>();
         services.AddScoped<IHouseholds, Households>();
+        services.AddSingleton(registry ?? Registry.Load());
+        services.AddSingleton(s => new PublicCalendarIndex(s.GetRequiredService<TimeProvider>(),
+            s.GetRequiredService<Registry>(), refreshingLocally));
+        services.AddSingleton<PublishedCalendarCache>();
         services.AddScoped<IFeedStore, FeedStore>();
         services.AddScoped<IListings, FeedStore>();
         services.AddSingleton<IEventAdapter, CalendarAdapter>();
+        services.AddSingleton<IEventAdapter, LibraryCalendarAdapter>();
         services.AddSingleton<IEventAdapter, SchemaAdapter>();
         services.AddSingleton<IEventAdapter, FeedAdapter>();
         services.AddSingleton<IEventAdapter, TorontoAdapter>();
+        services.AddSingleton<IEventAdapter, LibraryAdapter>();
+        services.AddSingleton<IEventAdapter, OttawaCalendarAdapter>();
+        services.AddSingleton<IEventAdapter, SharedEventsAdapter>();
+        services.AddSingleton<IEventAdapter, ArtsdataAdapter>();
         services.AddSingleton(_ => new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = System.Net.DecompressionMethods.All }) { MaxResponseContentBufferSize = 4 * 1024 * 1024, Timeout = TimeSpan.FromSeconds(30) });
         services.AddSingleton<IFetcher>(s => new PoliteFetcher(s.GetRequiredService<HttpClient>(), (delay, token) => Task.Delay(delay, s.GetRequiredService<TimeProvider>(), token)));
         services.AddDbContext<FamilyDb>(options =>

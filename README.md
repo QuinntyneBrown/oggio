@@ -44,16 +44,18 @@ On macOS or Linux, start Oggio from the repository root.
 ./start
 ```
 
-It installs missing frontend dependencies, builds the API, refreshes
-public calendars that are due, starts both servers and opens Oggio in a dedicated Chrome window. If Chrome is missing,
-Playwright installs Chromium. The first run can take a few minutes.
+It installs missing frontend dependencies, builds the API, starts
+both servers and a calendar job, then opens Oggio in a dedicated Chrome
+window. The job checks for updates at startup and every two hours while
+the app runs. If Chrome is missing, Playwright installs Chromium. The
+first run can take a few minutes.
 
 Run `./start` again to replace this checkout’s previous servers and browser.
 The launcher prefers ports 4200 and 5080, automatically selects free ports
 when needed and prints the addresses. Use the window it opens to keep your
 household in the same browser profile across runs.
 
-To close the dedicated browser and stop both servers, run the following
+To close the dedicated browser and stop both servers and the job, run the following
 from the same directory.
 
 ```sh
@@ -75,10 +77,25 @@ To add or remove people, open **Household → You → Who's at home?**
 
 ### Find outings
 
-Complete setup and open **Ahead** to see upcoming listings. The app uses
-only events collected from public calendars. When no listings fit, you’ll
-see an empty day. Coverage depends on location and when each source was
-last checked.
+- **Without setup**, choose **Browse public events** or visit `/explore`.
+  Choose an area and **Check calendars**. For Greater Toronto, try the
+  city’s recreation and library listings or select Ajax, Brampton or Oakville
+  library programs. **All calendars** includes those sources, Artsdata
+  and seven Togather categories.
+  The page names any outside sites before connecting. You can also open
+  saved event files directly on your device.
+- **With a household**, open **Ahead**. Choose **Browse outings** to
+  search all the events that fit your schedule over 7 or 30 days. Try
+  `free this weekend except swimming`, `music or theatre` or
+  `one thing each day`. **More calendars** opens the public search
+  separately. Those events have no household checks.
+- Ordinary search works without AI. **Ask on-device AI** can refine a
+  search with a compatible model already installed in the browser.
+  Every result still comes from a listing. Empty days stay empty.
+
+See the [discovery guide](docs/discovery.md) for search examples, coverage
+limits and the [static website build](docs/discovery.md#static-site)
+that runs without an Oggio server or database.
 
 ## How it works
 
@@ -99,9 +116,14 @@ to event publishers.
 
 ### Public calendars
 
-Coverage includes all-ages swims and skates in Toronto and selected Ottawa
-Public Library storytimes. See [event sources and attribution](docs/sources.md)
-for coverage, refresh intervals and exclusions.
+Coverage includes Toronto recreation, GTA music and community events,
+Ottawa events, performing arts at mapped Canadian venues and library
+programs in Toronto, Ottawa, Ajax, Brampton, Cambridge, Hamilton, Middlesex
+County, Oakville and Waterloo.
+Public search covers 25 areas and also reads Ottawa recreation, Calgary,
+Edmonton and Québec calendars. Some subscriptions cover only their next
+500 sessions. Open a library’s own calendar to check additional dates. See
+[event sources and attribution](docs/sources.md) for limits and licences.
 
 The launcher checks for updates automatically. To inspect the configured
 sources or run discovery separately, use the following commands from the
@@ -124,12 +146,13 @@ cookie loses access and leaves the saved household on the server.
 
 To erase it, choose **Household → Your data → Delete everything**, or open
 **Privacy** during setup. Read [how Oggio handles household data](PRIVACY.md)
-for details about storage, deletion and optional on-device rephrasing.
+for details about storage, deletion, calendar connections and on-device AI.
 
 ## Documentation
 
 | Topic | Resources |
 | --- | --- |
+| Discovery | [Search and hosting](docs/discovery.md) · [Sources](docs/sources.md) · [Walkthrough](docs/test-plans/discovery.md) |
 | Product | [User journeys and progress](docs/journeys.md) · [Requirements](docs/specs/L2.md) |
 | Design | [Design system](docs/design-system/README.md) · [Screen mockups](docs/mocks/README.md) · [Accessibility](ACCESSIBILITY.md) |
 | Engineering | [Architecture decisions](docs/decisions.md) · [Detailed designs](docs/detailed-designs/README.md) · [Azure deployment](docs/deployment.md) |

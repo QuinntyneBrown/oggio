@@ -7,6 +7,8 @@ export * from './lib/family-api';
 export * from './lib/commitment';
 export * from './lib/plans-client';
 export * from './lib/day';
+export * from './lib/discovery';
 export * from './lib/pick';
 export * from './lib/outings-client';
+export * from './lib/outing-refresh';
 export * from './lib/notices';

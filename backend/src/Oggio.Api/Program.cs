@@ -5,6 +5,8 @@ using Oggio.Api;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.ResponseCompression;
+using System.Text.RegularExpressions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +19,14 @@ if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_
     });
 }
 builder.Services.AddHealthChecks();
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    // At the default fast settings gzip compresses the repeated event fields better.
+    // Static assets use the SDK's precomputed Brotli and gzip variants instead.
+    options.Providers.Add<GzipCompressionProvider>();
+    options.Providers.Add<BrotliCompressionProvider>();
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
     .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
@@ -27,7 +37,8 @@ builder.Services.AddControllers(options => options.SuppressImplicitRequiredAttri
         return new ObjectResult(problem) { StatusCode = 400, ContentTypes = { "application/problem+json" } };
     });
 builder.Services.AddOpenApi();
-builder.Services.AddOggioData(builder.Configuration.GetConnectionString("Sql"), builder.Configuration["LocalDatabase"]);
+builder.Services.AddOggioData(builder.Configuration.GetConnectionString("Sql"), builder.Configuration["LocalDatabase"],
+    refreshingLocally: builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalCalendarRefresh"));
 builder.Services.AddOggioRequests();
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
@@ -36,22 +47,54 @@ if (app.Environment.IsDevelopment())
     await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.MigrateAsync();
     app.MapOpenApi();
 }
+// The index and read-only calendar reflect no search input or credentials.
+// Published scripts, styles and workers already have compressed variants.
+app.UseWhen(context => HttpMethods.IsGet(context.Request.Method) &&
+    (context.Request.Path.StartsWithSegments("/api/discovery") ||
+     context.Request.Path == "/toronto-v1.json" || context.Request.Path.StartsWithSegments("/calendars") ||
+     !context.Request.Path.StartsWithSegments("/api") && !Path.HasExtension(context.Request.Path.Value)),
+    branch => branch.UseResponseCompression());
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        BrowserPolicy.Apply(context, app.Environment.IsDevelopment());
+        return Task.CompletedTask;
+    });
+    await next();
+});
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.Use(async (context, next) =>
 {
     if (context.Request.Path.StartsWithSegments("/api")) context.Response.Headers.CacheControl = "no-store";
+    else if (Program.AngularAsset().IsMatch(context.Request.Path.Value ?? ""))
+        context.Response.OnStarting(() =>
+        {
+            if (context.Response.StatusCode is 200 or 206 or 304)
+                context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+            return Task.CompletedTask;
+        });
     try { await next(); }
     catch (KeyNotFoundException) { await Results.Problem(statusCode: 404).ExecuteAsync(context); }
     catch (ArgumentException ex) { await Results.Problem(statusCode: 400, detail: ex.Message).ExecuteAsync(context); }
     catch (UnauthorizedAccessException) { await Results.Problem(statusCode: 401).ExecuteAsync(context); }
     catch (DbUpdateConcurrencyException) { await Results.Problem(statusCode: 409).ExecuteAsync(context); }
 });
-app.UseStaticFiles();
+app.MapStaticAssets();
+app.UseStaticFiles(); // Also support a web root supplied after publish.
 app.MapFallback("/api/{**path}", () => TypedResults.Problem(statusCode: 404));
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", new StaticFileOptions
+{
+    OnPrepareResponse = file => file.Context.Response.Headers.CacheControl = "no-cache"
+});
 app.MapHealthChecks("/health");
 app.MapControllers();
 app.Run();
 
-public partial class Program;
+public partial class Program
+{
+    // Angular fingerprints its own imports, including lazily loaded chunks and workers.
+    [GeneratedRegex(@"\A/(?:main|chunk|worker|polyfills|styles|media/[\w-]+)-[a-zA-Z0-9_-]{8}\.(?:js|css|woff2)\z")]
+    internal static partial Regex AngularAsset();
+}

@@ -1,4 +1,7 @@
 @let item = pick();
+@if (item.audience) {
+  <span class="audience">{{ item.audience }}</span>
+}
 <div class="actions" [class.compact]="compact()">
   <p class="verified" [class.unverified]="!item.verifiedToday">
     @if (item.verifiedToday) {
@@ -32,7 +35,87 @@
   }
 </div>
 <ng-content />
-@if (listing()?.ottawa) {
+@if (item.provider === '613cal') {
+  <small
+    >Via <a href="https://613cal.ca/" target="_blank" rel="noopener noreferrer">613cal</a></small
+  >
+} @else if (item.provider === 'OttRec') {
+  <small
+    >Via <a href="https://ottrec.ca/" target="_blank" rel="noopener noreferrer">OttRec</a></small
+  >
+} @else if (item.provider === 'Togather') {
+  <small
+    >Via
+    <a href="https://togather.foundation/" target="_blank" rel="noopener noreferrer"
+      >Togather</a
+    ></small
+  >
+} @else if (item.provider === 'Has Things') {
+  <small>
+    Data:
+    <a href="https://hasthings.com/" target="_blank" rel="noopener noreferrer"
+      >Has Things (hasthings.com)</a
+    >
+    ·
+    <a
+      href="https://opendatacommons.org/licenses/odbl/1-0/"
+      target="_blank"
+      rel="noopener noreferrer"
+      >ODbL 1.0</a
+    >
+  </small>
+} @else if (item.provider === 'Artsdata') {
+  <small
+    >Via
+    <a href="https://www.artsdata.ca/" target="_blank" rel="noopener noreferrer">Artsdata</a></small
+  >
+} @else if (item.provider === 'SIT Québec') {
+  <small>
+    Opening date and venue adapted from
+    <a
+      href="https://www.donneesquebec.ca/recherche/dataset/sit-quebec-evenements"
+      target="_blank"
+      rel="noopener noreferrer"
+      >SIT Québec · Ministère du Tourisme</a
+    >
+    (<a
+      href="https://creativecommons.org/licenses/by/4.0/"
+      target="_blank"
+      rel="noopener noreferrer"
+      >CC BY 4.0</a
+    >).
+  </small>
+} @else if (item.provider === 'City of Calgary') {
+  <small
+    >Contains information licensed under the
+    <a
+      href="https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa/"
+      target="_blank"
+      rel="noopener noreferrer"
+      >Open Government Licence – City of Calgary</a
+    >.</small
+  >
+} @else if (item.provider === 'City of Edmonton') {
+  <small
+    >Contains information licensed under the
+    <a
+      href="https://data.edmonton.ca/stories/s/Open-Government-Licence-Edmonton/msh8-if28/"
+      target="_blank"
+      rel="noopener noreferrer"
+      >Open Government Licence – City of Edmonton</a
+    >.</small
+  >
+} @else if (
+  item.provider === 'Ajax Public Library' ||
+  item.provider === 'Cambridge Public Library' ||
+  item.provider === 'Middlesex County Library' ||
+  item.provider === 'Brampton Library' ||
+  item.provider === 'Oakville Public Library' ||
+  item.provider === 'Hamilton Public Library' ||
+  item.provider === 'Waterloo Public Library'
+) {
+  <small>Via {{ item.provider }} · Communico. Check registration and availability.</small>
+} @else if (listing()?.ottawa) {
   <small
     >Contains information licensed under the
     <a

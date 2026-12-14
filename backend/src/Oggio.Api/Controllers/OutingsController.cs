@@ -16,4 +16,8 @@ public sealed class OutingsController(IMediator bus) : ControllerBase
     [HttpGet("forecast")]
     public async Task<ActionResult<OutingDay[]>> Forecast([FromQuery] string? days, CancellationToken token) =>
         Ok(await bus.Send(new GetForecast(HttpContext.Require(), int.TryParse(days, out var count) ? count : 0), token));
+
+    [HttpGet("discovery")]
+    public async Task<ActionResult<DiscoveryWindow>> Discover([FromQuery] string? days, CancellationToken token) =>
+        Ok(await bus.Send(new GetDiscovery(HttpContext.Require(), int.TryParse(days, out var count) ? count : 0), token));
 }

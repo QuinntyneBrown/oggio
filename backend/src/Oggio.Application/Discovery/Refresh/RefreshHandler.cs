@@ -1,5 +1,9 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using MediatR;
 using Oggio.Domain;
+
 namespace Oggio.Application.Discovery;
 
 public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable<IEventAdapter> parsers, Catalog catalog, TimeProvider clock) : IRequestHandler<Refresh, string>
@@ -10,15 +14,72 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         if (!source.Approved) return "Terms not approved";
         var key = source.Url.AbsoluteUri;
         var previous = await store.Find(key, token);
-        if (!Verification.Due(previous, clock.GetUtcNow())) return "Not due";
-        var download = await fetch.Read(source, previous, token);
-        if (download == null) return "Access declined or unavailable";
+        var due = Verification.Due(previous, clock.GetUtcNow());
+        // The validators belong to the source bytes, not to the derived calendar.
+        // Reparse after changing a venue, policy, or adapter contract.
+        var version = source.Format is "library-ical" or "shared-events" or "613cal" or "artsdata" ? 2 : 1;
+        var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { Version = version, source })));
+        if (!due && previous?.Mapping == mapping) return "Not due";
         var parser = parsers.Single(p => p.Format == source.Format);
-        var unchanged = download.Body == null;
-        var items = unchanged ? previous!.Listings : parser.Parse(source, download.Body!);
+        DateTimeOffset? generatedAt = null;
+        IEnumerable<Listing> items;
+        string? tag = null;
+        DateTimeOffset? modified = null;
+        if (parser is IPagedCalendar pages)
+        {
+            // One page's validator cannot revalidate an entire rolling window.
+            items = await ReadWindow(pages, source, token);
+        }
+        else
+        {
+            var cached = previous?.Mapping == mapping ? previous : null;
+            var download = await fetch.Read(source, cached, token);
+            if (download == null) return Refresh.Unavailable;
+            if (download.Body is { } body)
+            {
+                (items, generatedAt) = parser.Read(source, body);
+                tag = download.Tag;
+                modified = download.Modified;
+            }
+            else
+            {
+                if (cached == null) throw new InvalidDataException("No calendar for revalidation.");
+                items = cached.Listings;
+                generatedAt = cached.GeneratedAt;
+                tag = cached.Tag;
+                modified = cached.Modified;
+            }
+        }
         var now = clock.GetUtcNow();
-        var listings = Verification.Check(previous, items, now, catalog);
-        await store.Put(new(key, now, unchanged ? previous!.Tag : download.Tag, unchanged ? previous!.Modified : download.Modified, listings), token);
+        if (generatedAt is { } stamp && (stamp > now.AddMinutes(5) || now - stamp >= Verification.MaxAge))
+            throw new InvalidDataException("Outdated calendar publication.");
+        // A policy change can force an early download. It cannot count as an
+        // independent scheduled recheck for today's recommendations. Retain
+        // the last scheduled confirmation only for unchanged sessions.
+        var listings = Verification.Check(previous, items, now, catalog, scheduledRecheck: due);
+        await store.Put(new(key, now, tag, modified, listings) { GeneratedAt = generatedAt, Mapping = mapping }, token);
         return $"Checked {listings.Length} listings";
+    }
+
+    private async Task<List<Listing>> ReadWindow(IPagedCalendar adapter, Source source, CancellationToken token)
+    {
+        var first = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(clock.GetUtcNow(), source.Zone).Date);
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var items = new List<Listing>();
+        var remaining = 12 * 1024 * 1024;
+        string? cursor = null;
+        do
+        {
+            var url = adapter.Page(source, first, cursor);
+            if (!url.IsAbsoluteUri || url.GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path) ||
+                !visited.Add(url.AbsoluteUri) || visited.Count > 12)
+                throw new InvalidDataException("Unexpected calendar page.");
+            var download = await fetch.Read(source with { Url = url }, null, token);
+            if (download?.Body is not { } body || (remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
+                throw new InvalidDataException("Incomplete calendar window.");
+            items.AddRange(adapter.Parse(source, body));
+            cursor = adapter.NextCursor(body);
+        } while (cursor != null);
+        return items;
     }
 }

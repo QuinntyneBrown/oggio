@@ -5,7 +5,7 @@ html:has(og-onboarding-shell) {
 }
 
 // Keep keyboard targets above the fixed tabs and any open Today notice.
-html:has(og-today, og-household, og-plans) {
+html:has(og-today, og-household, og-plans, og-forecast) {
   --focus-clearance: 5rem;
   scroll-padding-bottom: calc(var(--focus-clearance) + env(safe-area-inset-bottom));
   @media (min-width: 48rem) {
