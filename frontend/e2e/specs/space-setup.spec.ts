@@ -49,6 +49,7 @@ for (const key of checked) {
     test(`${key} at ${width}×${height}`, async ({ home, page }) => {
       await page.setViewportSize({ width, height });
       await reach(home, key);
+      await page.waitForURL('**/setup/' + key);
       await page.locator('h1.question').waitFor();
       const skip = page.getByRole('button', { name: 'Skip this question', exact: true });
       await expectSpaceRules(page, {
