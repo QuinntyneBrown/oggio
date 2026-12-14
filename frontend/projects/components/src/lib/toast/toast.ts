@@ -48,14 +48,7 @@ export class Toast {
         this.focus.set(false);
         return;
       }
-      if (
-        this.tone() === 'danger' ||
-        this.action() ||
-        this.hover() ||
-        this.focus() ||
-        this.duration() <= 0
-      )
-        return;
+      if (this.tone() === 'danger' || this.hover() || this.focus() || this.duration() <= 0) return;
       const timer = setTimeout(() => this.open.set(false), this.duration());
       cleanup(() => clearTimeout(timer));
     });
