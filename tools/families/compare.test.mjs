@@ -18,10 +18,24 @@ test('checks actual family results, repeated local hours, exact venue, end and u
   assert.equal(report.candidates, 6);
   assert.equal(report.assessed, 5);
   assert.equal(report.exact, 2);
+  assert.equal(report.unique, 2);
+  assert.equal(report.uniqueExact, 2);
+  assert.equal(report.uniqueForEveryFamily, 1);
+  assert.equal(report.uniqueWithoutEnd, 0);
   assert.equal(report.primaryFeatured, 0);
   assert.equal(report.primary, 1);
   assert.deepEqual(report.results[0].checks.map(c => [c.rank, c.featured]), [[2, false], [1, true]]);
   assert.deepEqual(report.results.map(r => r.checks[0].status), ['exact', 'start', 'end', 'absent', 'absent']);
+});
+
+test('rejects impossible dates and compares the full timestamp even below a millisecond', () => {
+  const tiny = { ...same, start: '2031-11-02T05:30:00.0000001Z' };
+  const search = { all: true, families: [observed('x', tiny), observed('y', same)] };
+  assert.equal(compare(search, [reference('x', slot)]).exact, 0);
+  assert.throws(() => compare(search, [reference('x', slot), reference('y', { ...slot, end: null })]));
+  for (const start of ['2031-02-29T10:30Z', '2031-11-02T24:00Z', '2031-11-02T06:00-14:15', 'xT05:30:00Z'])
+    assert.throws(() => compare(search, [reference('x', { ...slot, start })]));
+  assert.equal(compare(search, [reference('y', { ...slot, end: null })]).uniqueWithoutEnd, 1);
 });
 
 test('incomplete reports, duplicate cases and timestamps without offsets fail loudly', () => {
