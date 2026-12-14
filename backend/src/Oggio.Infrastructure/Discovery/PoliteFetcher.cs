@@ -63,8 +63,7 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
             Responses, Bytes, UnknownSize, DelaySeconds);
 
         public SemaphoreSlim Gate { get; } = new(1);
-        public TimeSpan Delay { get; set; } = TimeSpan.FromSeconds(10);
-        public string? Policy { get; set; }
+        public PublisherPolicy? Policy { get; set; }
         public bool Unavailable { get; set; }
     }
 
@@ -95,18 +94,13 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
                 using var robots = Request(new Uri(uri, "/robots.txt"));
                 using var policy = await Send(host, robots, true, token);
                 if (!policy.IsSuccessStatusCode && policy.StatusCode != HttpStatusCode.NotFound) return null;
-                host.Policy = policy.IsSuccessStatusCode ? await policy.Content.ReadAsStringAsync(token) : "";
+                host.Policy = PublisherPolicy.Read(policy.IsSuccessStatusCode ?
+                    await policy.Content.ReadAsStringAsync(token) : "", uri);
                 host.Unavailable = false;
             }
-            if (host.Policy.Length > 0)
-            {
-                var rules = new RobotsFileParser().FromString(host.Policy, uri);
-                if (!rules.IsAllowedAccess(uri, Product.Name)) return null;
-                if (rules.TryGetEntryForUserAgent(Product.Name, out var entry) && entry.CrawlDelay is { } seconds)
-                    host.Delay = TimeSpan.FromSeconds(Math.Max(10, (double)seconds));
-            }
-            host.DelaySeconds += host.Delay.TotalSeconds;
-            await pause(host.Delay, token);
+            if (!host.Policy.Paths.IsAllowedAccess(uri, Product.Name)) return null;
+            host.DelaySeconds += host.Policy.Delay.TotalSeconds;
+            await pause(host.Policy.Delay, token);
             using var request = Request(uri);
             if (source.Format == "artsdata") request.Headers.Accept.ParseAdd("application/sparql-results+json");
             if (previous?.Source == uri.AbsoluteUri)

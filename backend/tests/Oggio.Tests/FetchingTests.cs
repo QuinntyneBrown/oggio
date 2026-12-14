@@ -20,6 +20,80 @@ public class FetchingTests
         Assert.Equal(1, fetch.Totals.Requests);
     }
     [Fact]
+    public async Task KeepsUnrelatedNumberedCrawlersInTheirOwnGroups()
+    {
+        const string rules = """
+            User-agent: *
+            Disallow: /staff
+            Crawl-delay: 21
+            User-agent: Index42Bot
+            Disallow: /
+            User-agent: Other
+            Allow: /
+            User-agent: *
+            Disallow: /private
+            Crawl-delay: 33
+            """;
+        using var stub = new Responses(rules);
+        using var client = new HttpClient(stub);
+        var pauses = new List<TimeSpan>();
+        var fetch = new PoliteFetcher(client, (d, _) => { pauses.Add(d); return Task.CompletedTask; });
+        Assert.NotNull(await fetch.Read(source, null, default));
+        Assert.Null(await fetch.Read(source with { Url = new(source.Url, "/staff/shifts") }, null, default));
+        Assert.Null(await fetch.Read(source with { Url = new(source.Url, "/private") }, null, default));
+        Assert.Equal(TimeSpan.FromSeconds(33), Assert.Single(pauses));
+        Assert.Equal(2, fetch.Totals.Requests);
+    }
+
+    [Theory]
+    [InlineData("User-agent: *\nDisallow: /\nUser-agent: Tool7\nAllow: /")]
+    [InlineData("User-agent: Tool7\nUser-agent: *\nDisallow: /public\n")]
+    [InlineData("User-agent: *\nUser-agent: Tool7\nDisallow: /public\n")]
+    [InlineData("User-agent: *\nDisallow: /public\nUser-agent: *\nDisallow: /other\n")]
+    [InlineData("User-agent: *\nDisallow: /other\nUser-agent: *\nDisallow: /public\n")]
+    [InlineData("User-agent: oggio\nDisallow: /public\nUser-agent: OGGIO\nDisallow: /other\n")]
+    [InlineData("User-agent: oggio\nDisallow: /other\nUser-agent: OGGIO\nDisallow: /public\n")]
+    [InlineData("User-agent: *\nAllow: /\nUser-agent: Oggio\nDisallow: /public\n")]
+    [InlineData("User-agent: Oggio\nDisallow: /public\nUser-agent: *\nAllow: /\n")]
+    [InlineData("User-agent: *\nAllow: /\nDisallow: /public\n")]
+    [InlineData("User-agent: *\nAllow: /\nUser-agent: *\nDisallow: /public\n")]
+    [InlineData("User-agent: *\nAllow: /\nUser-agent: Case10\nUser-agent: OgGiO\nDisallow: /public # private")]
+    [InlineData("User-agent: *\nAllow: /\nUser-agent: Oggio\nCrawl-delay: 10\nDisallow: /public")]
+    public async Task CombinesRestrictionsForTheSameAgent(string policy)
+    {
+        using var stub = new Responses(policy);
+        using var client = new HttpClient(stub);
+        var fetch = new PoliteFetcher(client, (_, _) => Task.CompletedTask);
+        Assert.Null(await fetch.Read(source, null, default));
+        Assert.Equal(1, fetch.Totals.Requests);
+    }
+
+    [Fact]
+    public async Task CombinesPathRulesFromMultipleGroupsAndChecksEachQuery()
+    {
+        const string lines = """
+            User-Agent: *
+            Disallow: /private/
+            Disallow: /*?export=
+            Disallow: /*&export=
+            User-agent: Feed9
+            Allow: /
+            User-agent: * # all other agents
+            Allow: /private/open/
+            Disallow: /events/photo/
+            """;
+        using var stub = new Responses("\uFEFF" + lines.Replace("\n", "\r\n"));
+        using var client = new HttpClient(stub);
+        var fetch = new PoliteFetcher(client, (_, _) => Task.CompletedTask);
+        foreach (var path in new[] { "/private/open/show", "/events/month/", "/events/name/", "/private" })
+            Assert.NotNull(await fetch.Read(source with { Url = new(source.Url, path) }, null, default));
+        foreach (var path in new[] { "/private/show", "/events/photo/", "/events/month/?export=yes", "/?k=v&export=1" })
+            Assert.Null(await fetch.Read(source with { Url = new(source.Url, path) }, null, default));
+        Assert.Equal(5, fetch.Totals.Requests);
+        Assert.Equal(1, fetch.Totals.Policies);
+    }
+
+    [Fact]
     public async Task IdentifiesWaitsAndRevalidates()
     {
         using var stub = new WebStub("User-agent: *\nCrawl-delay: 15\nAllow: /\n");
@@ -71,6 +145,10 @@ public class FetchingTests
     [InlineData("User-agent: * \nCrawl-Delay: 20\n", 20)]
     [InlineData("User-agent: *\n\n# Leave some room\nCrawl-delay: 120\n", 120)]
     [InlineData("User-agent: *\nCrawl-delay: 2\n", 10)]
+    [InlineData("User-agent: *\nCrawl-delay: 61\nUser-agent: *\nCrawl-delay: 11\n", 61)]
+    [InlineData("User-agent: OGGIO\nCrawl-delay: 17 # seconds\nUser-agent: oGgIo\nCrawl-delay: 9\n", 17)]
+    [InlineData("User-agent: *\nUser-agent: ABC7\nCrawl-delay: 19\n", 19)]
+    [InlineData("User-agent: *\nCrawl-delay: 15\nUser-agent: Other8\nCrawl-delay: 60\n", 15)]
     public async Task RespectsLongDelaysOnEveryPage(string policy, int seconds)
     {
         using var stub = new WebStub(policy);
@@ -84,7 +162,7 @@ public class FetchingTests
         Assert.Equal(seconds * 3, Assert.Single(fetch.ByHost).RequestedDelaySeconds);
     }
 
-    private sealed class Responses : HttpMessageHandler
+    private sealed class Responses(string robots = "") : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
@@ -94,7 +172,7 @@ public class FetchingTests
                 response.Content.Headers.ContentLength = 500;
                 return Task.FromResult(response);
             }
-            var content = new StringContent(request.RequestUri!.AbsolutePath == "/robots.txt" ? "" : "café");
+            var content = new StringContent(request.RequestUri!.AbsolutePath == "/robots.txt" ? robots : "café");
             // Decoding and chunked transfers can remove the length header.
             if (request.RequestUri.Host == "example.org") content.Headers.ContentLength = null;
             return Task.FromResult(new HttpResponseMessage { Content = content });

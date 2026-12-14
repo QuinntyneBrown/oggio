@@ -306,7 +306,12 @@ rate-limit pauses requested on that host. Multiple hosts can be
 waiting at once, so the sum can exceed elapsed time. No event URLs or
 family information are included in either counter report.
 
-It waits at least 10 seconds or the requested crawl delay between requests,
+The reader checks each requested URL against the publisher's robots policy.
+It combines groups naming Oggio, or all wildcard groups when there is no
+named match, and gives more specific paths priority under
+[RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html#section-2.2.1).
+It also recognizes crawler names containing digits as separate names.
+It waits at least 10 seconds or the longest applicable crawl delay between requests,
 refuses redirects and noindex responses, and stops contacting a host on 429
 or 503 for the rest of that pass. At most four hosts run concurrently. Queues
 with more expected requests start first, including detail and guide pages.
