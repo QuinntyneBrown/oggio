@@ -6,6 +6,15 @@ browser. Coverage varies by area, time of year and publisher. A mapped location
 is no guarantee that a calendar has events there. Check the linked organiser
 for changes, closures, prices, registration and admission rules.
 
+## Optional school calendar
+
+The [family search](../tools/families/README.md#school-holidays) can read a school year table once
+on request. Source and table settings are in `SchoolCalendars` in the registry. Scheduled
+refreshes exclude this table. Only the [Ontario Ministry of Education calendar](https://www.ontario.ca/page/school-year-calendars)
+is configured. © King's Printer for Ontario. Use it for private, non-commercial planning and retain
+the credit. See the [copyright information](https://www.ontario.ca/page/copyright-information).
+The release time, age range and vacation months are local planning assumptions.
+
 ## Shared calendars
 
 [The registry](../backend/src/Oggio.Discovery/sources.json) lists the

@@ -3,8 +3,15 @@ using System.Text.Json.Serialization;
 
 namespace Oggio.Application.Discovery;
 
+// Optional reference tables for local trip planning. These can never be
+// scheduled or published as event feeds, including on a local refresh.
+public record SchoolCalendar(string Region, Uri Url, bool Approved, string Terms, string Credit,
+    string Heading, int FirstMonth, int LastMonth, int MinAge);
+
 public sealed record Registry(Source[] Sources)
 {
+    public SchoolCalendar[] SchoolCalendars { get; init; } = [];
+
     public static Registry Load(bool includeLocal = false)
     {
         using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "sources.json"));
@@ -21,11 +28,20 @@ public sealed record Registry(Source[] Sources)
             RespectNullableAnnotations = true,
             UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
         });
-        if (registry is not { Sources.Length: > 0 } || !registry.Sources.All(Valid) ||
+        if (registry is not { Sources.Length: > 0, SchoolCalendars: not null } || !registry.Sources.All(Valid) ||
+            !registry.SchoolCalendars.All(ValidSchool) || registry.SchoolCalendars.Select(s => s.Region)
+                .Distinct(StringComparer.OrdinalIgnoreCase).Count() != registry.SchoolCalendars.Length ||
             registry.Sources.DistinctBy(s => s.Url.AbsoluteUri).Count() != registry.Sources.Length)
             throw new InvalidDataException("Invalid or duplicate calendar source.");
         return registry;
     }
+
+    private static bool ValidSchool(SchoolCalendar? school) =>
+        school is { FirstMonth: >= 3 and <= 12, LastMonth: >= 1, MinAge: >= 0 and <= 17 } &&
+        school.LastMonth < school.FirstMonth - 1 && !string.IsNullOrWhiteSpace(school.Region) &&
+        !string.IsNullOrWhiteSpace(school.Heading) && !string.IsNullOrWhiteSpace(school.Credit) &&
+        Public(school.Url) && school.Url.Query.Length == 0 &&
+        Uri.TryCreate(school.Terms, UriKind.Absolute, out var agreement) && Public(agreement);
 
     private static bool Valid(Source? source) =>
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&

@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 const usage = `Usage: ./ingest [--list | --health | --watch] [--region <name>] [--traffic]
        ./ingest --lineup <city-or-postal-area> [preferences]
        ./ingest --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>]
+       ./ingest --school-release <region> HH:mm
 
   (no options)      Fetch every approved source that is due and store its events
   --list            Show the configured sources instead of fetching
@@ -17,6 +18,7 @@ const usage = `Usage: ./ingest [--list | --health | --watch] [--region <name>] [
                     Defaults to three distinct activities per family over 14 days.
                     --all includes every eligible session. See tools/families/.
   --availability    Check local departure and return times with the family search
+  --school-release  Get school holidays once and write optional availability JSON
   --lineup <area>   Read 14 days of local sports and music, Saturdays first
   Preferences       --ages 7,11 --interests "Books,Science" --prefer Sunday
                     --mode walk|drive --travel <1-240 minutes> --days <1-30>
@@ -28,7 +30,7 @@ if (args.includes('--help') || args.includes('-h')) {
   console.log(usage);
   process.exit(0);
 }
-const lineup = ['--lineup', '--families'].includes(args[0]);
+const lineup = ['--lineup', '--families', '--school-release'].includes(args[0]);
 if (args[0] === '--families') {
   for (let i = 1; i < args.length; i++) {
     if ((i === 1 || args[i - 1] === '--availability') && args[i] && !args[i].startsWith('--')) args[i] = resolve(args[i]);

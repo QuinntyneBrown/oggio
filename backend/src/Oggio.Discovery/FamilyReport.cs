@@ -3,12 +3,39 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Application;
+using Oggio.Application.Discovery;
 using Oggio.Application.Outings;
 using Oggio.Domain;
 using Oggio.Infrastructure;
+using Oggio.Infrastructure.Discovery;
 
 internal static class FamilyReport
 {
+    public static async Task<int> School(string[] args, IServiceProvider services)
+    {
+        var approved = services.GetRequiredService<Registry>().SchoolCalendars.Where(s => s.Approved).ToArray();
+        if (args is not [var region, var release] || !TimeOnly.TryParseExact(release, "HH:mm",
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out var time) ||
+            approved.FirstOrDefault(s => s.Region.Equals(region, StringComparison.OrdinalIgnoreCase)) is not { } calendar)
+        {
+            Console.Error.WriteLine("Use --school-release <region> HH:mm. Regions include " +
+                string.Join(", ", approved.Select(s => s.Region)) + ".");
+            return 2;
+        }
+        try
+        {
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            var plan = await SchoolHolidays.Read(services.GetRequiredService<IFetcher>(), calendar, time, limit.Token);
+            Console.WriteLine(plan.Json());
+            return 0;
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or HttpRequestException or OperationCanceledException)
+        {
+            Console.Error.WriteLine("Could not verify school holidays. Check the published calendar at " + calendar.Url);
+            return 1;
+        }
+    }
+
     public static async Task<int> Run(string[] args, IServiceProvider services)
     {
         var all = false;

@@ -54,6 +54,19 @@ Limits use the household's zone on the event date, with inclusive 24-hour `HH:mm
 
 The travel buffer accepts 0–100 percent and early arrival accepts 0–240 minutes. Either can be used with an empty `rules` array. Times and IDs stay local. The search checks only listed constraints. Confirm routes, school calendars, traffic and session lengths before setting out.
 
+### School holidays
+
+For local, non-commercial planning, generate a reusable rule with a weekday departure time you choose. For example, this command uses 3:15 p.m.
+
+```sh
+./ingest --school-release Ontario 15:15 > .oggio/school.json
+./ingest --families tools/families/households.tsv --availability .oggio/school.json
+```
+
+Only the first command in this pair fetches the [Ontario Ministry of Education calendar](https://www.ontario.ca/page/school-year-calendars). It reads the published school-year columns and dates under School holidays. It includes the source credit in the output. Reuse the file while its dates are current. Generate it again before the coverage ends or when the ministry announces changes. Check for a successful exit before replacing an existing file.
+
+The planning assumptions are a September–June school year, weekdays and children aged six through seventeen. July and August are treated as time off. The rule does not account for professional activity days, local changes or a particular child's schedule. Check your board and adjust the local rules as needed. The departure time should allow for travel from school.
+
 ## Results
 
 The default horizon covers today through local day 13. Use `--days` to choose 1–30 calendar days. The current day requires a scheduled confirmation. Travel time, every child's age and the start window must fit. Only matching interests qualify. The first matching interest matters most. Within that interest, undisputed start times come first, followed by any preference for free admission, then rink conditions where known. When venue schedules disagree on a game, `startConflict` gives the other page and time. Check with the venue before travelling.

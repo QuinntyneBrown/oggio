@@ -11,23 +11,29 @@ using Oggio.Application.Outings;
 using Oggio.Domain;
 using MediatR;
 
-if (args.Contains("--lineup") || args.Contains("--families"))
+if (args.Contains("--lineup") || args.Contains("--families") || args.Contains("--school-release"))
 {
     var families = args[0] == "--families";
-    if (!families && (args is not ["--lineup", _, ..] || args[1].StartsWith("--")))
+    var school = args[0] == "--school-release";
+    if (!families && !school && (args is not ["--lineup", _, ..] || args[1].StartsWith("--")))
     {
         Console.Error.WriteLine("Use --lineup followed by a city or postal area.");
         Environment.ExitCode = 2;
         return;
     }
     var local = Host.CreateApplicationBuilder();
-    if (families) local.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
+    if (families || school) local.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
     if (!local.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(local.Configuration.GetConnectionString("Sql")))
         throw new InvalidOperationException("Lineups require local development with SQLite.");
     local.Services.AddOggioData(null, local.Configuration["LocalDatabase"], Registry.Load(includeLocal: true));
     using var app = local.Build();
     await using var scope = app.Services.CreateAsyncScope();
     var services = scope.ServiceProvider;
+    if (school)
+    {
+        Environment.ExitCode = await FamilyReport.School(args[1..], services);
+        return;
+    }
     if (families)
     {
         Environment.ExitCode = await FamilyReport.Run(args[1..], services);

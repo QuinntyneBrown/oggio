@@ -1,4 +1,17 @@
 {
+  "SchoolCalendars": [
+    {
+      "Region": "Ontario",
+      "Url": "https://www.ontario.ca/page/school-year-calendars",
+      "Approved": true,
+      "Terms": "https://www.ontario.ca/page/copyright-information",
+      "Credit": "Ontario Ministry of Education, School year calendars. © King's Printer for Ontario.",
+      "Heading": "School holidays",
+      "FirstMonth": 9,
+      "LastMonth": 6,
+      "MinAge": 6
+    }
+  ],
   "Sources": [
     {
       "Region": "Greater Toronto",
