@@ -13,7 +13,15 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? PublisherVenue { get; init; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FacilityCheck? Facility { get; init; }
+
     public bool FitsAges(int[] ages) => ages.Length == 0
         ? !ChildRequired
         : ages.All(age => age >= MinAge && age <= MaxAge);
 }
+
+public record FacilityCheck(string Page, bool ConfirmedIndoor, Notice Status, DateTimeOffset? CheckedAt);
+
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Notice>))]
+public enum Notice { Unknown, NoneListed, Alert, ClosureReported }

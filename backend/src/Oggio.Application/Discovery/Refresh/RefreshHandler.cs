@@ -108,6 +108,34 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             items.AddRange(adapter.Parse(source, body));
             cursor = adapter.NextCursor(body, visited.Count);
         } while (cursor != null);
+        if (adapter is IFacilityCalendar facilities && source.Facilities is { Approved: true } guide &&
+            items.Any(facilities.Applies))
+        {
+            // Optional shared evidence. A missing service notice never means
+            // a facility is open or cancels a future event.
+            async Task<string?> Supplement(Uri url)
+            {
+                if (remaining <= 0 || !visited.Add(url.AbsoluteUri)) return null;
+                try
+                {
+                    var endpoint = source with { Url = url, Terms = guide.Terms, Facilities = null };
+                    var page = await fetch.Read(endpoint, null, token);
+                    if (page?.Body is not { } body) return null;
+                    var size = Encoding.UTF8.GetByteCount(body);
+                    remaining -= size;
+                    return remaining >= 0 && size <= 512 * 1024 ? body : null;
+                }
+                catch (Exception error) when (!token.IsCancellationRequested &&
+                    error is HttpRequestException or InvalidDataException or OperationCanceledException)
+                {
+                    return null;
+                }
+            }
+            var indoor = await Supplement(guide.Indoor);
+            var notices = await Supplement(guide.Notices);
+            token.ThrowIfCancellationRequested();
+            return facilities.Annotate(items, guide, indoor, notices, clock.GetUtcNow());
+        }
         return items;
     }
 }

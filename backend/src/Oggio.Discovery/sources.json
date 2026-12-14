@@ -415,6 +415,13 @@
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://open.toronto.ca/open-data-licence/",
+      "Facilities": {
+        "Indoor": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=5b1b1c0f-e189-4448-8463-cd76b129cf96&limit=300&fields=locationid",
+        "Notices": "https://www.toronto.ca/data/parks/live/skate_allupdates.json",
+        "Page": "https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-recreation-service-alerts/outdoor-rink-closures-service-alerts/",
+        "Approved": true,
+        "Terms": "https://open.toronto.ca/open-data-licence/"
+      },
       "Programmes": [
         { "Category": "swim", "Audience": "Preschool", "MinAge": 0, "MaxAge": 5, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/" }
       ],

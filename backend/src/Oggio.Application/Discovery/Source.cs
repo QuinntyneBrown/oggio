@@ -13,6 +13,8 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     public Uri? BookingPath { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ProgrammePolicy[]? Programmes { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FacilityGuide? Facilities { get; init; }
     public VenueBounds? NewVenues { get; init; }
 
     public bool AcceptsLocation(string name, double latitude, double longitude) =>
@@ -25,6 +27,9 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
 // No event IDs, dates or individual session overrides.
 public record ProgrammePolicy(string Category, string Audience, int MinAge, int MaxAge,
     Uri Evidence, string? Qualifier = null, string? Activity = null, bool Free = false);
+
+// An optional inventory and service notices covering many locations at once.
+public record FacilityGuide(Uri Indoor, Uri Notices, Uri Page, bool Approved, string Terms);
 
 public record VenueBounds(double South, double North, double West, double East)
 {

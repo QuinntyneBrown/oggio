@@ -30,7 +30,7 @@ public sealed record Registry(Source[] Sources)
     private static bool Valid(Source? source) =>
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or "local-drop-in" &&
-        ValidDetails(source) && ValidProgrammes(source) &&
+        ValidDetails(source) && ValidProgrammes(source) && ValidFacilities(source) &&
         (source.AccompaniedTeamGames == null || source.Format == "local-venue" &&
             source.DetailPath == null && source.NewVenues == null && source.Venues.Count == 1 &&
             source.AccompaniedTeamGames is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
@@ -41,10 +41,20 @@ public sealed record Registry(Source[] Sources)
         Uri.TryCreate(source.Terms, UriKind.Absolute, out var terms) && terms.Scheme == "https" &&
         source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 });
 
+    private static bool Public(Uri? url) => url is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
+        IsLoopback: false, HostNameType: UriHostNameType.Dns, UserInfo.Length: 0, Fragment.Length: 0 };
+
+    private static bool ValidFacilities(Source source)
+    {
+        if (source.Facilities is not { } guide) return true;
+        return source.Format == "toronto-drop-in" && Public(guide.Indoor) && Public(guide.Notices) &&
+            Public(guide.Page) && guide.Page.IdnHost == guide.Notices.IdnHost &&
+            guide.Indoor.GetLeftPart(UriPartial.Path) == source.Url.GetLeftPart(UriPartial.Path) &&
+            Uri.TryCreate(guide.Terms, UriKind.Absolute, out var terms) && Public(terms);
+    }
+
     private static bool ValidProgrammes(Source source)
     {
-        static bool Public(Uri? url) => url is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
-            IsLoopback: false, HostNameType: UriHostNameType.Dns, UserInfo.Length: 0, Fragment.Length: 0 };
         static bool Words(string? text) => text is { Length: > 0 and <= 52 } && text.Trim() == text &&
             text.All(c => char.IsLetter(c) || c == ' ');
         if (source.BookingPath is { } root && (source.Format != "local-drop-in" || !Public(root) ||

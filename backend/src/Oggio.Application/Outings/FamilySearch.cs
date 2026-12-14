@@ -36,6 +36,8 @@ public static class FamilySearch
                 if (query.Admission == AdmissionPreference.Free && item.Price != 0 ||
                     !query.Interests.Any(item.Interests.Contains)) return false;
                 var local = TimeZoneInfo.ConvertTime(item.Start, zone);
+                if (DateOnly.FromDateTime(local.DateTime) == from &&
+                    item.Facility?.Status is Notice.Alert or Notice.ClosureReported) return false;
                 var time = TimeOnly.FromTimeSpan(local.TimeOfDay);
                 return query.Days.Contains(local.DayOfWeek) && time >= query.Earliest && time <= query.Latest;
             }
@@ -45,6 +47,8 @@ public static class FamilySearch
                 .SelectMany(day => day.Eligible)
                 .OrderBy(match => Array.IndexOf(query.Interests, match.MatchInterest))
                 .ThenByDescending(match => query.Admission == AdmissionPreference.PreferFree && match.Event.Price == 0)
+                .ThenBy(match => match.Event.Facility?.Status is Notice.Alert or Notice.ClosureReported)
+                .ThenByDescending(match => match.Event.Facility?.ConfirmedIndoor == true)
                 .ThenByDescending(match => match.Score)
                 .ThenBy(match => match.Event.Start)
                 .ThenBy(match => match.Event.Title, StringComparer.Ordinal)

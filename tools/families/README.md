@@ -35,6 +35,8 @@ The default horizon covers today through local day 13. Use `--days` to choose 1â
 
 The JSON includes each ID, local date range, time zone, eligible session count and up to three different activity titles. Use `--all` to include every qualifying occurrence in rank order. A family with no options still has a row. Times include the local UTC offset. Unknown prices and unlisted end times are null. The listing link is the place to check remaining space, exact age rules, weather and admission before leaving. A calendar recheck does not reserve seats or confirm ticket inventory.
 
+Toronto ice sessions can include a `facility` record. A service alert or reported closure rules out a same-day choice. For future dates, the warning stays attached and unflagged sessions take priority within the same interest and free preference. Confirmed indoor rinks receive priority next. A false `confirmedIndoor` value means the facility did not match the indoor inventory. The notice time is the last calendar check. Neither `NoneListed` nor `Unknown` guarantees access. Follow the supplied link for current conditions.
+
 ## Measure exact rediscovery
 
 Have a reviewer select real events independently of the importer. Save their choices before searching the local snapshot. Supply one or more private JSON files, each containing a `families` array. Each row needs the query `id` and a nonempty `reference` array with the primary choice first. Each choice has `title`, `venue`, `start` and optionally `end`. Use ISO 8601 timestamps including offsets. Do not put these files in the source registry.

@@ -83,6 +83,15 @@ Most of its branch entries lacked coordinates when checked.
   Only the reviewed source can replace a missing upper bound. Conflicting
   numeric values disqualify the row.
   A free admission label covers the session. Equipment, rentals and reservations may have separate conditions.
+- When the recreation windows contain ice sessions, two optional requests
+  check the [indoor arena list](https://open.toronto.ca/dataset/indoor-ice-rinks/)
+  and [rink service notices](https://www.toronto.ca/data/parks/live/skate_allupdates.json).
+  Match the exact municipal location ID. Missing data and empty notice
+  lists are distinct. Neither proves a rink is open. The status of one
+  pad cannot establish a future closure or a pool's availability.
+  Check [current alerts](https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-recreation-service-alerts/outdoor-rink-closures-service-alerts/)
+  before leaving. Both supplements are limited to 512 KiB each within
+  the same calendar budget. Their absence preserves the schedule.
 - [Library matching](../backend/src/Oggio.Infrastructure/Discovery/LibraryAdapter.cs)
   narrows audience bands using published titles and [Ready for Reading](https://tpl.ca/ready-for-reading/programs/),
   [After School Club](https://tpl.ca/programs-and-classes/programs-for-kids-families/after-school-clubs/)
