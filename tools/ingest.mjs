@@ -6,11 +6,15 @@ import { join, resolve } from 'node:path';
 // Works on macOS, Linux and Windows. Leaves running servers alone: the API reads new listings.
 const usage = `Usage: ./ingest [--list | --health | --watch] [--region <name>]
        ./ingest --lineup <city-or-postal-area> [preferences]
+       ./ingest --families <file.tsv> [--days 1-30] [--all]
 
   (no options)      Fetch every approved source that is due and store its events
   --list            Show the configured sources instead of fetching
   --health          Report stored source health and coverage without fetching
   --region <name>   Only use sources in one region, for example Toronto
+  --families <file> Search one local snapshot for every row and write JSON.
+                    Defaults to three distinct activities per family over 14 days.
+                    --all includes every eligible session. See tools/families/.
   --lineup <area>   Read 14 days of local sports and music, Saturdays first
   Preferences       --ages 7,11 --interests "Books,Science" --prefer Sunday
                     --mode walk|drive --travel <1-240 minutes> --days <1-30>
@@ -22,7 +26,8 @@ if (args.includes('--help') || args.includes('-h')) {
   console.log(usage);
   process.exit(0);
 }
-const lineup = args[0] === '--lineup';
+const lineup = ['--lineup', '--families'].includes(args[0]);
+if (args[0] === '--families' && args[1] && !args[1].startsWith('--')) args[1] = resolve(args[1]);
 for (let i = 0; !lineup && i < args.length; i++) {
   if (args[i] === '--region' && args[i + 1] && !args[i + 1].startsWith('--')) i++;
   else if (!['--list', '--watch', '--health'].includes(args[i])) {

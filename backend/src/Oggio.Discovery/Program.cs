@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
@@ -10,21 +11,29 @@ using Oggio.Application.Outings;
 using Oggio.Domain;
 using MediatR;
 
-if (args.Contains("--lineup"))
+if (args.Contains("--lineup") || args.Contains("--families"))
 {
-    if (args is not ["--lineup", var area, ..] || area.StartsWith("--"))
+    var families = args[0] == "--families";
+    if (!families && (args is not ["--lineup", _, ..] || args[1].StartsWith("--")))
     {
         Console.Error.WriteLine("Use --lineup followed by a city or postal area.");
         Environment.ExitCode = 2;
         return;
     }
     var local = Host.CreateApplicationBuilder();
+    if (families) local.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
     if (!local.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(local.Configuration.GetConnectionString("Sql")))
         throw new InvalidOperationException("Lineups require local development with SQLite.");
     local.Services.AddOggioData(null, local.Configuration["LocalDatabase"], Registry.Load(includeLocal: true));
     using var app = local.Build();
     await using var scope = app.Services.CreateAsyncScope();
     var services = scope.ServiceProvider;
+    if (families)
+    {
+        Environment.ExitCode = await FamilyReport.Run(args[1..], services);
+        return;
+    }
+    var area = args[1];
     var catalog = services.GetRequiredService<Catalog>();
     LineupProfile? preferences;
     try { preferences = LineupOptions.Parse(args[2..], catalog); }
