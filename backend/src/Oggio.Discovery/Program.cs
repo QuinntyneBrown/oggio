@@ -22,6 +22,13 @@ do
 {
     var builder = Host.CreateApplicationBuilder(args.Where(a => a != "--watch").ToArray());
     var sql = builder.Configuration.GetConnectionString("Sql");
+    var output = builder.Configuration["export-toronto"];
+    if (output != null)
+    {
+        if (watch || !string.IsNullOrWhiteSpace(sql) || !Path.IsPathFullyQualified(output) || !Directory.Exists(output))
+            throw new ArgumentException("Provide an existing absolute directory and local SQLite for --export-toronto.");
+        sources = TorontoCalendar.Sources(registry);
+    }
     if (watch && (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql)))
         throw new InvalidOperationException("Continuous calendar refresh requires local development with SQLite.");
     builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"], registry);
@@ -37,6 +44,21 @@ do
             await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.MigrateAsync(token);
         }
         await RefreshCalendars(host.Services, token);
+        if (output != null && Environment.ExitCode == 0)
+        {
+            await using var scope = host.Services.CreateAsyncScope();
+            var bytes = await TorontoCalendar.Create(registry, scope.ServiceProvider.GetRequiredService<IFeedStore>(),
+                DateTimeOffset.UtcNow, token);
+            var path = Path.Combine(output, "toronto-v1.json");
+            var temp = path + "." + Guid.NewGuid().ToString("N");
+            try
+            {
+                await File.WriteAllBytesAsync(temp, bytes, token);
+                File.Move(temp, path, overwrite: true);
+            }
+            finally { File.Delete(temp); }
+            Console.WriteLine("Wrote {0} bytes of public Toronto calendar data.", bytes.Length);
+        }
         if (!watch) break;
         Console.WriteLine("Next local calendar check in two hours.");
         await Task.Delay(TimeSpan.FromHours(2), token);

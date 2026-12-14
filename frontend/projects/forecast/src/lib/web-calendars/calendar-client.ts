@@ -1,5 +1,6 @@
 import type { SearchEvent } from '../search/event-index';
 import { areas } from './areas';
+import { openFiles } from './import-client';
 import { quebecCalendar } from './quebec-calendar';
 import { calgaryCalendar, edmontonCalendar } from './city-calendars';
 import { calendarWindow, distinct, type CalendarPage, type CalendarWindow } from './calendar-facts';
@@ -58,7 +59,7 @@ async function readBody(response: Response, budget: Budget, csv: boolean) {
       text += decoder.decode(part.value, { stream: true });
     }
     text += decoder.decode();
-    return csv ? text : (JSON.parse(text) as unknown);
+    return text;
   } finally {
     await reader.cancel();
   }
@@ -91,6 +92,23 @@ export class CalendarClient {
   private readonly available = new Map<string, number>();
   private readonly blocked = new Map<string, number>();
   private readonly cache = new Map<string, { until: number; page: CalendarPage }>();
+
+  async cityFile(days: 7 | 30, parent: AbortSignal): Promise<PublicCollection> {
+    const url = new URL('toronto-v1.json', document.baseURI);
+    if (url.origin !== location.origin) throw new Error('Unexpected calendar origin');
+    const signal = AbortSignal.any([parent, AbortSignal.timeout(25_000)]);
+    const response = await fetch(url, {
+      signal,
+      credentials: 'omit',
+      redirect: 'error',
+      referrerPolicy: 'no-referrer',
+      mode: 'same-origin',
+      cache: 'no-cache',
+      headers: { Accept: 'application/json' },
+    });
+    const toronto = await readBody(response, { remaining: sizeLimit }, false);
+    return openFiles({ toronto, now: Date.now(), days }, signal);
+  }
 
   async load(
     name: string,
@@ -233,7 +251,9 @@ export class CalendarClient {
         retry && /^\d+$/.test(retry) ? Date.now() + Number(retry) * 1000 : Date.parse(retry ?? '');
       this.blocked.set(host, Math.max(Date.now() + 300_000, after || 0));
     }
-    const content = await readBody(response, budget, provider.accept === 'text/csv');
+    const csv = provider.accept === 'text/csv';
+    const text = await readBody(response, budget, csv);
+    const content: unknown = csv ? text : JSON.parse(text);
     signal.throwIfAborted();
     const page = { provider: provider.name, ...provider.parse(content, range) };
     if (this.cache.size >= 12) this.cache.delete(this.cache.keys().next().value ?? '');

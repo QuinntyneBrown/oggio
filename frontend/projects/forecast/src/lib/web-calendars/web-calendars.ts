@@ -15,6 +15,9 @@ import { CalendarClient, type Progress, type PublicCollection } from './calendar
 import { openFiles } from './import-client';
 import { domains } from './public-feeds';
 
+// Set only for the static build that includes an operator-generated city file.
+declare const OGGIO_TORONTO: boolean;
+
 @Component({
   imports: [Button, FormField, InlineMessage],
   selector: 'og-web-calendars',
@@ -31,11 +34,15 @@ export class WebCalendars {
   readonly dismissed = output<void>();
   private readonly client = new CalendarClient();
   private controller?: AbortController;
-  private readonly choice = signal({ area: '', domain: 'music' });
+  protected readonly cityAvailable = typeof OGGIO_TORONTO !== 'undefined' && OGGIO_TORONTO;
+  private readonly choice = signal({ area: '', domain: this.cityAvailable ? 'city' : 'music' });
   protected readonly areas = areas;
   protected readonly domains = domains;
   protected readonly fields = form(this.choice);
   protected readonly area = computed(() => areas.find((area) => area.name === this.choice().area));
+  protected readonly cityOnly = computed(
+    () => this.cityAvailable && this.area()?.extra === 'toronto' && this.choice().domain === 'city',
+  );
   protected readonly busy = signal(false);
   protected readonly broad = computed(
     () => this.area()?.extra === 'toronto' && this.choice().domain === 'all',
@@ -106,14 +113,16 @@ export class WebCalendars {
     this.controller = new AbortController();
     const { area, domain } = this.choice();
     try {
-      const result = await this.client.load(
-        area,
-        domain,
-        this.days(),
-        this.currentTime(),
-        this.controller.signal,
-        (value) => this.progress.set(value),
-      );
+      const result = this.cityOnly()
+        ? await this.client.cityFile(this.days(), this.controller.signal)
+        : await this.client.load(
+            area,
+            domain === 'city' ? 'music' : domain,
+            this.days(),
+            this.currentTime(),
+            this.controller.signal,
+            (value) => this.progress.set(value),
+          );
       if (!this.controller.signal.aborted) this.opened.emit(result);
     } catch {
       if (!this.controller.signal.aborted) this.failed.set(true);

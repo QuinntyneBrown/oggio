@@ -17,11 +17,18 @@
     </label>
     @if (area()?.extra === 'toronto') {
       <label
-        >Togather category
+        >{{ cityAvailable ? 'Calendar' : 'Togather category' }}
         <select [formField]="fields.domain">
-          <option value="all">All categories</option>
+          @if (cityAvailable) {
+            <option value="city">Toronto recreation and library</option>
+          }
+          <option value="all">
+            {{ cityAvailable ? 'Togather · all categories and Artsdata' : 'All categories' }}
+          </option>
           @for (domain of domains; track domain) {
-            <option [value]="domain">{{ domain }}</option>
+            <option [value]="domain">
+              {{ cityAvailable ? 'Togather · ' + domain + ' and Artsdata' : domain }}
+            </option>
           }
         </select>
       </label>
@@ -38,23 +45,29 @@
         }
       </details>
     }
-    <p>
-      Your browser will contact Artsdata
-      @if (place.extra === 'toronto') {
-        and Togather
-      }
-      @if (place.extra === 'ottawa') {
-        and 613cal
-      }
-      @if (place.extra === 'quebec') {
-        and Données Québec
-      }
-      @if (place.extra === 'calgary' || place.extra === 'edmonton') {
-        and the City of {{ place.name }}
-      }
-      for this area. The sites see your IP address and the requested calendar. Your profile and
-      search text stay private.
-    </p>
+    @if (cityOnly()) {
+      <p>
+        Read the city’s recreation and library listings from this site. No other site is contacted.
+      </p>
+    } @else {
+      <p>
+        Your browser will contact Artsdata
+        @if (place.extra === 'toronto') {
+          and Togather
+        }
+        @if (place.extra === 'ottawa') {
+          and 613cal
+        }
+        @if (place.extra === 'quebec') {
+          and Données Québec
+        }
+        @if (place.extra === 'calgary' || place.extra === 'edmonton') {
+          and the City of {{ place.name }}
+        }
+        for this area. The sites see your IP address and the requested calendar. Your profile and
+        search text stay private.
+      </p>
+    }
     @if (broad()) {
       <p>
         Checking seven categories usually takes 1–2 minutes. You can stop early and view the
@@ -69,9 +82,11 @@
     </p>
   }
   @if (failed()) {
-    <og-inline-message tone="danger"
-      >These calendars couldn’t be reached. Your nearby results are still here.</og-inline-message
-    >
+    <og-inline-message tone="danger">{{
+      cityOnly()
+        ? 'The city calendar is unavailable or out of date. Choose another calendar or try again later.'
+        : 'These calendars couldn’t be reached. Try a different area or check back later.'
+    }}</og-inline-message>
   }
   <div class="actions">
     @if (progress()?.result?.events?.length) {

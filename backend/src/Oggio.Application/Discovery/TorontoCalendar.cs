@@ -1,0 +1,65 @@
+using System.Text.Json;
+using Oggio.Domain;
+
+namespace Oggio.Application.Discovery;
+
+// A static host only needs the two municipal calendars that cannot be fetched
+// directly from the browser. Export public facts, never EF rows or a database.
+public static class TorontoCalendar
+{
+    public static Source[] Sources(Registry registry)
+    {
+        var selected = registry.Sources.Where(source => source.Approved &&
+            source.Region == "Toronto" && source.Zone == "America/Toronto" &&
+            source.Url.Host == "ckan0.cf.opendata.inter.prod-toronto.ca" &&
+            source.Format is "toronto-drop-in" or "toronto-library").ToArray();
+        if (selected.Length != 2 || selected[0].Format == selected[1].Format)
+            throw new InvalidDataException("Both Toronto city calendars must be approved.");
+        return selected;
+    }
+
+    public static async Task<byte[]> Create(Registry registry, IFeedStore store, DateTimeOffset now, CancellationToken token)
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+        DateTimeOffset Local(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, zone);
+        var end = Local(now).Date.AddDays(30);
+        var listings = new List<Listing>();
+        var asOf = now;
+        foreach (var source in Sources(registry))
+        {
+            var url = source.Url.AbsoluteUri;
+            var data = await store.Find(url, token);
+            if (data == null || data.Source != url || !Verification.Fresh(data.CheckedAt, now) ||
+                !Verification.Fresh(data.AsOf(), now))
+                throw new InvalidDataException("Missing or expired Toronto calendar.");
+            if (data.AsOf() < asOf) asOf = data.AsOf();
+            var library = source.Format == "toronto-library";
+            var provider = library ? "Toronto Public Library" : "Toronto recreation";
+            var origin = library ? "tpl.bibliocommons.com" : "www.toronto.ca";
+            foreach (var item in data.Listings)
+            {
+                if (item.Start < now || Local(item.Start).Date >= end) continue;
+                if (item.Provider != provider || item.UnknownEnd || item.End <= item.Start ||
+                    !Uri.TryCreate(item.Url, UriKind.Absolute, out var link) ||
+                    link.Scheme != "https" || link.Host != origin || !link.IsDefaultPort || link.UserInfo.Length != 0)
+                    throw new InvalidDataException("Unexpected Toronto calendar record.");
+                listings.Add(item);
+            }
+        }
+        if (listings.Count is 0 or > 48000) throw new InvalidDataException("Unexpected Toronto calendar size.");
+        // Share each repeated activity's title, link, venue and audience across its sessions.
+        var events = listings.GroupBy(item => new
+        {
+            item.Title, item.Venue, item.Url, item.Category, item.Audience, item.Provider,
+            item.MinAge, item.MaxAge, item.Price
+        }).Select(group => new
+        {
+            details = group.Key,
+            times = group.Select(item => new[] { Local(item.Start), Local(item.End) })
+        });
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(new { version = 1, asOf, count = listings.Count, events },
+            JsonSerializerOptions.Web);
+        if (bytes.Length > 4 * 1024 * 1024) throw new InvalidDataException("Toronto calendar exceeds 4 MiB.");
+        return bytes;
+    }
+}
