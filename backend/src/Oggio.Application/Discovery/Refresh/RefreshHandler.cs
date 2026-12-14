@@ -22,6 +22,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         {
             "local-program" when source.DetailPath != null => 4,
             "local-venue" when source.Series != null => 8,
+            "local-venue" when source.AccompaniedTeamGames != null => 7,
             "local-venue" => 6,
             "toronto-drop-in" or "local-drop-in" => 2,
             "shared-events" or "library-ical" => 3,
@@ -32,7 +33,8 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         {
             Version = source.Format == "library-ical" || source.Series != null || source.CategoryPath != null ||
                 source.Format == "local-program" && source.DetailPath != null
-                ? (object)new { version, catalog.ActivityKeywords } : version,
+                ? (object)new { version, catalog.ActivityKeywords }
+                : source.AccompaniedTeamGames != null ? new { version, Topics = catalog.SearchKeywords.Keys } : version,
             source, catalog.Interests, catalog.Keywords
         })));
         if (!due && previous?.Mapping == mapping) return "Not due";
@@ -52,6 +54,13 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
                 previous, catalog, clock, due, mapping, token);
             await store.Put(linked, token);
             return $"Checked {linked.Listings.Length} listings, {linked.Details!.Failed} failed details, {linked.Details.Deferred} deferred";
+        }
+        else if (source.AccompaniedTeamGames != null && parser is ITeamSchedule board)
+        {
+            // A validator on the index cannot refresh the supplementary schedule.
+            var root = await fetch.Read(source, null, token);
+            if (root?.Body == null) return Refresh.Unavailable;
+            items = await TeamSchedule.Read(source, board, root.Body, catalog, fetch, token);
         }
         else if (parser is IPagedCalendar pages)
         {

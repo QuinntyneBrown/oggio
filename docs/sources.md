@@ -383,6 +383,12 @@ calendars verify the pipeline, while live reports measure publisher supply.
    with a reviewed on-site policy URL. This enables the arena schedule
    reader. Confirm the publisher allows children with an adult and
    identifies team games separately from concerts and private events.
+   The reader can check two linked category or team schedules on the
+   same host. They can add a sport when the venue, game, timestamp
+   and detail link agree. They cannot add games or change eligibility.
+   If two schedules give different starts for one match, retain the
+   primary listing for planning and report the conflicting time and
+   page. Require two fresh, consistent checks for same-day use.
    When changing adapter semantics independently of the registry, update
    the mapping version in [RefreshHandler](../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs).
    For a local publisher that embeds schema.org Event objects, start with

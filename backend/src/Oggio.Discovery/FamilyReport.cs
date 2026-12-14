@@ -58,7 +58,8 @@ internal static class FamilyReport
                         end = o.Event.UnknownEnd ? (DateTimeOffset?)null : TimeZoneInfo.ConvertTime(o.Event.End, zone),
                         o.Event.Url, o.Event.OrganizerUrl, o.Event.Price, o.Event.MinAge, o.Event.MaxAge,
                         o.Event.Audience, o.Event.ChildRequired, o.Event.Category, o.Event.Provider,
-                        o.Minutes, o.Interests, o.Confidence, o.Event.VerifiedAt, o.Event.Facility, o.Supervision
+                        o.Minutes, o.Interests, o.Confidence, o.Event.VerifiedAt, o.Event.Facility, o.Supervision,
+                        o.Event.StartConflict
                     })
                 };
             })

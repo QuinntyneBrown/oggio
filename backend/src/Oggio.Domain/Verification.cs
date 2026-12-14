@@ -25,12 +25,12 @@ public static class Verification
     {
         var old = new Dictionary<((string, DateTimeOffset, string), DateTimeOffset), DateTimeOffset?>();
         if (prior != null && prior.CheckedAt <= now)
-            foreach (var item in prior.Listings)
+            foreach (var item in prior.Listings.Where(x => x.StartConflict == null))
                 old[(Key(item), item.End)] = scheduledRecheck ? now : item.VerifiedAt;
         var matcher = revalidated ? null : new InterestMatcher(catalog.Interests, catalog.Keywords);
         return listings.Where(x => x.End > now).DistinctBy(Key).Select(item => item with
         {
-            VerifiedAt = old.GetValueOrDefault((Key(item), item.End)),
+            VerifiedAt = item.StartConflict == null ? old.GetValueOrDefault((Key(item), item.End)) : null,
             Tags = [],
             Interests = matcher?.Match(item) ?? item.Interests
         }).ToArray();

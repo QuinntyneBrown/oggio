@@ -60,6 +60,7 @@ public static class FamilySearch
             var ranked = Schedule.Options(household, candidates, travel, now, days, catalog)
                 .SelectMany(day => day.Eligible)
                 .OrderBy(match => Array.IndexOf(query.Interests, match.MatchInterest))
+                .ThenBy(match => match.Event.StartConflict != null)
                 .ThenByDescending(match => query.Admission == AdmissionPreference.PreferFree && match.Event.Price == 0)
                 .ThenBy(match => match.Event.Facility?.Status is Notice.Alert or Notice.ClosureReported)
                 .ThenByDescending(match => match.Event.Facility?.ConfirmedIndoor == true)

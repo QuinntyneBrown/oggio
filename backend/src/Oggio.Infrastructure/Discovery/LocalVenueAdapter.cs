@@ -61,7 +61,7 @@ public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeries
             var name = Text(link);
             var date = Text(card.QuerySelector(".m-date__singleDate")).Replace(" / ", " ");
             var time = Text(card.QuerySelector(".time .start"));
-            var evidence = Text(card);
+            var evidence = Attendance.WordsIn(card);
             if (link?.GetAttribute("href") is not { Length: > 0 } path ||
                 !Uri.TryCreate(source.Url, path, out var detail) || detail.AbsolutePath == source.Url.AbsolutePath ||
                 detail.Fragment.Length > 0 || Attendance.Unavailable(evidence) || card.QuerySelector("a.tickets.onsalenow") == null ||
