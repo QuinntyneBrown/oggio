@@ -26,3 +26,6 @@ tools/videos/node_modules/
 docs/videos/.cache/
 docs/videos/*/*.mp4
 docs/videos/*/*.mp3
+
+# Local servers, logs and dedicated development browser profile
+.oggio/

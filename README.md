@@ -31,22 +31,42 @@ Install [Node.js 24](https://nodejs.org/) with npm 11 and the
 [global.json](global.json). The local app uses SQLite. You can try it with
 sample listings without an Azure account or access to event feeds.
 
-Clone the repository and start the API in your first terminal.
+Clone the repository once if you haven't already.
 
 ```sh
 git clone https://github.com/QuinntyneBrown/oggio.git
 cd oggio
-dotnet run --project backend/src/Oggio.Api -- --Samples=true
 ```
 
-In a second terminal, run these commands from the repository root.
+On macOS or Linux, start Oggio from the repository root.
 
 ```sh
-npm ci --prefix frontend
-npm start --prefix frontend
+./start
 ```
 
-Open [localhost:4200](http://localhost:4200) and try a fictional household.
+It installs missing frontend dependencies, builds the API, starts both
+servers and opens Oggio in a dedicated Chrome window. If Chrome is missing,
+Playwright installs Chromium. The first run can take a few minutes.
+
+Run `./start` again to replace this checkout’s previous servers and browser.
+The launcher prefers ports 4200 and 5080, automatically selects free ports
+when needed and prints the addresses. Use the window it opens to keep your
+household in the same browser profile across runs.
+
+To close the dedicated browser and stop both servers, run the following
+from the same directory.
+
+```sh
+./stop
+```
+
+Other browser profiles and unrelated services stay open. Logs and the
+development browser profile live in the ignored `.oggio/` directory.
+See [manual setup](SUPPORT.md#manual-setup) to run the services separately.
+
+### Try sample outings
+
+In the browser, try a fictional household.
 
 1. Enter a first name, choose **Just me** and skip the optional faith question.
 2. Enter **Toronto**, choose **One** car and keep the 25-minute travel limit.
@@ -77,7 +97,7 @@ Coverage includes all-ages swims and skates in Toronto and selected Ottawa
 Public Library storytimes. See [event sources and attribution](docs/sources.md)
 for coverage, refresh intervals and exclusions.
 
-To use public listings, restart the API without `--Samples=true`. Run the
+To use public listings, run `Samples=false ./start`. Run the
 following from the repository root to list configured sources, then fetch
 feeds that are due for a refresh.
 
