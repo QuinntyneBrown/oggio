@@ -9,7 +9,8 @@ for changes, closures, prices, registration and admission rules.
 ## Shared calendars
 
 [The registry](../backend/src/Oggio.Discovery/sources.json) currently has 16
-shared entries and six [local programmes](#local-programmes). Four shared
+shared entries, six [local programmes](#local-programmes) and five local
+[sports and music sources](#sports-and-music). Four shared
 entries cover different categories at the same provider.
 
 | Source | What qualifies for household matching |
@@ -127,6 +128,37 @@ Only the HTTP fetcher and clock are substituted. Replays measure repeatability
 on the same inputs. They cannot establish ongoing publisher availability.
 Keep raw pages out of version control and discard them after testing.
 
+### Sports and music
+
+Run `./ingest --region "Greater Toronto"` then `./ingest --lineup Mississauga`
+or use `.\ingest.cmd` on Windows. The second command searches the local merged
+index without sending the origin to publishers or saving a household. It
+selects live sports and music for an adult aged 25–45, today through day 14
+inclusive, using the usual verification checks. It estimates up to 120
+minutes each way from an approximate origin. Allow for traffic and parking.
+Games, tours and publisher-designated headliners lead the results. This
+indicates editorial selection, not ticket sales. The command combines
+matching headliner and ticket listings at the same venue and start time.
+
+The following sources are for personal use in development SQLite only.
+They have no general open-data licence. The links below document the
+publishers' calendars and policies. The [registry](../backend/src/Oggio.Discovery/sources.json)
+lists exact venue names and rounded coordinates.
+
+| Publisher | Scope |
+| --- | --- |
+| [Scotiabank Arena](https://www.scotiabankarena.com/events) · [policy](https://www.scotiabankarena.com/privacy-policy) | On-sale games with a dated start and a venue detail link on the upcoming page. The arena schedule takes precedence over syndicated game times. |
+| [Destination Toronto](https://www.destinationtoronto.com/events) · [policy](https://www.destinationtoronto.com/privacy-policy) | Read the public calendar's embedded JSON. Check venue coordinates and take arena VIP tours, music and nightlife at mapped venues. Treat inverted ends, one-hour placeholders and long multi-session spans as unknown. |
+| [Tonightlife](https://tonightlife.co/events) · [listing checks](https://tonightlife.co/about/how-we-check) | Headliner cards at CODA, the Phoenix and REBEL. Require the link date and section date to agree. Check ID and doors with the club. |
+| [Andrea Bocelli](https://andreabocelli.com/tickets/) · [policy](https://andreabocelli.com/privacy-policy/) | Hamilton tour stops at TD Coliseum with a full local date and time. |
+| [Tourism Hamilton](https://tourismhamilton.com/event/pwhl-hamilton-vs-toronto-sceptres/) · [city terms](https://www.hamilton.ca/terms-use) | A reviewed TD Coliseum game detail page. Revisit this URL after the fixture. No automated requests to the league or Coliseum. |
+
+To run the offline tests use
+`dotnet test backend/tests/Oggio.Tests --filter FullyQualifiedName~LocalVenueTests`.
+The same replay process as above accepts `OGGIO_VENUE_REPLAY` and
+`OGGIO_VENUE_RUNS` for the five December 2026 responses. It checks nine
+highlights, their times, venues and absence of duplicates in the lineup.
+
 ## Public calendars in the browser
 
 [The area directory](../frontend/projects/forecast/src/lib/web-calendars/areas.ts)
@@ -213,7 +245,7 @@ the index. Keep publisher examples in tests only.
 2. For shared discovery, use a supported adapter or implement one with a
    bounded response. The registry accepts `ical`, `rss` (including Atom),
    `jsonld`, `toronto-drop-in`, `toronto-library`, `library-ical`, `613cal`, `shared-events`
-   and `artsdata`. The `local-program` format is restricted to personal local
+   and `artsdata`. The `local-program` and `local-venue` formats are restricted to personal local
    use. Use exact venue keys where the feed omits coordinates.
    When changing adapter semantics independently of the registry, update
    the mapping version in [RefreshHandler](../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs).

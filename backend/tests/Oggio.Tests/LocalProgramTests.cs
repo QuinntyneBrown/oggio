@@ -1,12 +1,6 @@
-using MediatR;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Oggio.Application;
 using Oggio.Application.Discovery;
 using Oggio.Application.Outings;
 using Oggio.Domain;
-using Oggio.Infrastructure;
 using Oggio.Infrastructure.Discovery;
 using Xunit.Abstractions;
 
@@ -95,96 +89,43 @@ public class LocalProgramTests(ITestOutputHelper output)
         Assert.DoesNotContain(dates, x => x.Start.Day is 24 or 25 or 26);
     }
 
-    private sealed class Replay(Dictionary<string, string> pages) : IFetcher
-    {
-        public Task<Download?> Read(Source source, FeedSnapshot? previous, CancellationToken token) =>
-            Task.FromResult<Download?>(new(pages[source.Url.Host]));
-    }
-
     [Fact]
-    public async Task FamilyWeekendIngest()
-    {
-        var directory = Environment.GetEnvironmentVariable("OGGIO_PROGRAM_REPLAY");
-        var pages = Programs.ToDictionary(s => s.Url.Host, s => directory == null
-            ? Examples[s.Url.Host] + "</html>" : File.ReadAllText(Path.Combine(directory, s.Url.Host + ".html")));
-        var runs = directory == null ? 1 : int.Parse(Environment.GetEnvironmentVariable("OGGIO_PROGRAM_RUNS") ?? "300");
-        Assert.InRange(runs, 1, 400);
-        var folder = Directory.CreateTempSubdirectory();
-        var file = Path.Combine(folder.FullName, "replay.db");
-        try
+    public Task FamilyWeekendIngest() =>
+        CalendarReplay.Run(Programs, Examples, "OGGIO_PROGRAM", (items, travel, catalog, now, run, runs) =>
         {
-            var services = new ServiceCollection();
-            services.AddLogging();
-            services.AddOggioData(null, file, new Registry(Programs));
-            services.AddOggioRequests();
-            services.AddSingleton<IFetcher>(new Replay(pages));
-            var clock = new Clock(new DateTimeOffset(2026, 12, 14, 14, 0, 0, TimeSpan.Zero));
-            services.AddSingleton<TimeProvider>(clock);
-            await using var provider = services.BuildServiceProvider();
-            await using var reader = provider.CreateAsyncScope();
-            var db = reader.ServiceProvider.GetRequiredService<FamilyDb>();
-            await db.Database.MigrateAsync();
-            var travel = provider.GetRequiredService<ITravel>();
-            var catalog = provider.GetRequiredService<Catalog>();
             var family = new Household(new()
             {
                 ["child1-age"] = ["7"], ["child2-age"] = ["9"], ["child3-age"] = ["11"],
                 ["faith"] = ["Catholic"], ["travel"] = ["90"],
                 ["adult1-interests"] = ["Theatre", "Animals", "Markets", "Nature walks"]
             }, Place.Find("Mississauga", catalog));
-            var sources = Programs.ToArray();
-            var random = new Random(19);
-            for (var run = 1; run <= runs; run++)
+            var days = Schedule.Options(family, items, travel, now, 14, catalog, merged: true).ToArray();
+            Listing Match(int day, int hour, int minute, string title, string venue)
             {
-                await db.Feeds.ExecuteDeleteAsync();
-                random.Shuffle(sources);
-                Assert.True(await CalendarPass.Run(sources, clock, async (source, token) =>
-                {
-                    await using var scope = provider.CreateAsyncScope();
-                    var result = await scope.ServiceProvider.GetRequiredService<IMediator>().Send(new Refresh(source), token);
-                    Assert.StartsWith("Checked ", result);
-                }, default));
-                var now = clock.GetUtcNow();
-                var items = await reader.ServiceProvider.GetRequiredService<IListings>().Read(default);
-                Assert.Equal(sources.Length, await db.Feeds.CountAsync());
-                Assert.All(items, item => Assert.Null(item.VerifiedAt));
-                var days = Schedule.Options(family, items, travel, now, 14, catalog, merged: true).ToArray();
-                Listing Match(int day, int hour, int minute, string title, string venue)
-                {
-                    var at = new DateTimeOffset(2026, 12, day, hour, minute, 0, TimeSpan.FromHours(-5));
-                    return Assert.Single(days[day - 14].Eligible, x => x.Event.Start == at &&
-                        x.Event.Title == title && x.Event.Venue == venue).Event;
-                }
-                var play = Match(19, 16, 30, "The Christmas Story", "The Church of the Holy Trinity");
-                Assert.Equal(TimeSpan.FromMinutes(75), play.End - play.Start);
-                var market = Match(19, 13, 0, "Oakville Christmas Market & Music Performance", "Queen Elizabeth Park Community and Cultural Centre");
-                Assert.Equal(0m, market.Price);
-                Assert.Equal(TimeSpan.FromHours(4), market.End - market.Start);
-                Assert.Contains("Markets", market.Interests);
-                Assert.Contains("Live music", market.Interests);
-                Assert.Equal(0m, Match(19, 13, 0, "Saturday Family Fun at Bradley Museum", "Bradley Museum").Price);
-                var farm = Match(19, 10, 0, "Christmas at the Farm", "Downey's Farm");
-                Assert.Equal(TimeSpan.FromMinutes(330), farm.End - farm.Start);
-                foreach (var hour in new[] { 12, 15 })
-                    Assert.True(Match(26, hour, 0, "Rudolph Runs Wild - Toronto", "The Second City Toronto Mainstage").UnknownEnd);
-                Assert.DoesNotContain(days[12].Eligible, x => x.Event.Title == "Winter Wonders");
-                var lights = Match(27, 17, 30, "Winter Wonders", "Hendrie Park");
-                Assert.Equal(TimeSpan.FromMinutes(270), lights.End - lights.Start);
-                var forecast = Schedule.Build(family, items, travel, now, 14, catalog, merged: true);
-                Assert.Equal([market.Title, play.Title], forecast[5].Picks.Select(p => p.Title));
-                Assert.Equal("Rudolph Runs Wild - Toronto", forecast[12].Picks.First().Title);
-                if (run == 1 || run % 50 == 0 || run == runs)
-                    output.WriteLine($"Pass {run}: {items.Length} listings, all 7 sessions matched. Saturday leads: " +
-                        string.Join(", ", days.Where(d => d.Date.DayOfWeek == DayOfWeek.Saturday).Select(d => d.Eligible.First().Event.Title)));
-                // Expire both the index and revision timestamps before the next cold start.
-                clock.Advance(TimeSpan.FromMinutes(2));
+                var at = new DateTimeOffset(2026, 12, day, hour, minute, 0, TimeSpan.FromHours(-5));
+                return Assert.Single(days[day - 14].Eligible, x => x.Event.Start == at &&
+                    x.Event.Title == title && x.Event.Venue == venue).Event;
             }
-        }
-        finally
-        {
-            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file }.ToString());
-            SqliteConnection.ClearPool(connection);
-            folder.Delete(recursive: true);
-        }
-    }
+            var play = Match(19, 16, 30, "The Christmas Story", "The Church of the Holy Trinity");
+            Assert.Equal(TimeSpan.FromMinutes(75), play.End - play.Start);
+            var market = Match(19, 13, 0, "Oakville Christmas Market & Music Performance", "Queen Elizabeth Park Community and Cultural Centre");
+            Assert.Equal(0m, market.Price);
+            Assert.Equal(TimeSpan.FromHours(4), market.End - market.Start);
+            Assert.Contains("Markets", market.Interests);
+            Assert.Contains("Live music", market.Interests);
+            Assert.Equal(0m, Match(19, 13, 0, "Saturday Family Fun at Bradley Museum", "Bradley Museum").Price);
+            var farm = Match(19, 10, 0, "Christmas at the Farm", "Downey's Farm");
+            Assert.Equal(TimeSpan.FromMinutes(330), farm.End - farm.Start);
+            foreach (var hour in new[] { 12, 15 })
+                Assert.True(Match(26, hour, 0, "Rudolph Runs Wild - Toronto", "The Second City Toronto Mainstage").UnknownEnd);
+            Assert.DoesNotContain(days[12].Eligible, x => x.Event.Title == "Winter Wonders");
+            var lights = Match(27, 17, 30, "Winter Wonders", "Hendrie Park");
+            Assert.Equal(TimeSpan.FromMinutes(270), lights.End - lights.Start);
+            var forecast = Schedule.Build(family, items, travel, now, 14, catalog, merged: true);
+            Assert.Equal([market.Title, play.Title], forecast[5].Picks.Select(p => p.Title));
+            Assert.Equal("Rudolph Runs Wild - Toronto", forecast[12].Picks.First().Title);
+            if (run == 1 || run % 50 == 0 || run == runs)
+                output.WriteLine($"Pass {run}: {items.Length} listings, all 7 sessions matched. Saturday leads: " +
+                    string.Join(", ", days.Where(d => d.Date.DayOfWeek == DayOfWeek.Saturday).Select(d => d.Eligible.First().Event.Title)));
+        });
 }

@@ -1,0 +1,74 @@
+using MediatR;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Oggio.Application;
+using Oggio.Application.Discovery;
+using Oggio.Domain;
+using Oggio.Infrastructure;
+using Oggio.Infrastructure.Discovery;
+
+namespace Oggio.Tests;
+
+internal static class CalendarReplay
+{
+    private sealed class Replay(Dictionary<string, string> pages) : IFetcher
+    {
+        public Task<Download?> Read(Source source, FeedSnapshot? previous, CancellationToken token) =>
+            Task.FromResult<Download?>(new(pages[source.Url.Host]));
+    }
+
+    public static async Task Run(Source[] programs, Dictionary<string, string> examples, string prefix,
+        Action<Listing[], ITravel, Catalog, DateTimeOffset, int, int> check)
+    {
+        var directory = Environment.GetEnvironmentVariable(prefix + "_REPLAY");
+        var pages = programs.ToDictionary(s => s.Url.Host, s => directory == null
+            ? examples[s.Url.Host] + "</html>" : File.ReadAllText(Path.Combine(directory, s.Url.Host + ".html")));
+        var runs = directory == null ? 1 : int.Parse(Environment.GetEnvironmentVariable(prefix + "_RUNS") ?? "300");
+        Assert.InRange(runs, 1, 400);
+        var folder = Directory.CreateTempSubdirectory();
+        var file = Path.Combine(folder.FullName, "replay.db");
+        try
+        {
+            var services = new ServiceCollection();
+            services.AddLogging();
+            services.AddOggioData(null, file, new Registry(programs));
+            services.AddOggioRequests();
+            services.AddSingleton<IFetcher>(new Replay(pages));
+            var clock = new Clock(new DateTimeOffset(2026, 12, 14, 14, 0, 0, TimeSpan.Zero));
+            services.AddSingleton<TimeProvider>(clock);
+            await using var provider = services.BuildServiceProvider();
+            await using var reader = provider.CreateAsyncScope();
+            var db = reader.ServiceProvider.GetRequiredService<FamilyDb>();
+            await db.Database.MigrateAsync();
+            var travel = provider.GetRequiredService<ITravel>();
+            var catalog = provider.GetRequiredService<Catalog>();
+            var sources = programs.ToArray();
+            var random = new Random(19);
+            for (var run = 1; run <= runs; run++)
+            {
+                await db.Feeds.ExecuteDeleteAsync();
+                random.Shuffle(sources);
+                Assert.True(await CalendarPass.Run(sources, clock, async (source, token) =>
+                {
+                    await using var scope = provider.CreateAsyncScope();
+                    var result = await scope.ServiceProvider.GetRequiredService<IMediator>().Send(new Refresh(source), token);
+                    Assert.StartsWith("Checked ", result);
+                }, default));
+                var now = clock.GetUtcNow();
+                var items = await reader.ServiceProvider.GetRequiredService<IListings>().Read(default);
+                Assert.Equal(sources.Length, await db.Feeds.CountAsync());
+                Assert.All(items, item => Assert.Null(item.VerifiedAt));
+                check(items, travel, catalog, now, run, runs);
+                // Expire both the index and revision timestamps before the next cold start.
+                clock.Advance(TimeSpan.FromMinutes(2));
+            }
+        }
+        finally
+        {
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file }.ToString());
+            SqliteConnection.ClearPool(connection);
+            folder.Delete(recursive: true);
+        }
+    }
+}
