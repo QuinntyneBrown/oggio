@@ -22,6 +22,10 @@ public sealed class HouseholdController(IMediator bus) : ControllerBase
     public async Task<ActionResult<Journey>> Get(CancellationToken token) =>
         Ok(await bus.Send(new GetHousehold(HttpContext.Require()), token));
 
+    [HttpPost("location")]
+    public async Task<IActionResult> Preview([FromBody] string[] values, CancellationToken token) =>
+        Ok(new { placeName = await bus.Send(new PreviewLocation(HttpContext.Require(), values), token) });
+
     [HttpPut("steps/{key}")]
     public async Task<ActionResult<Journey>> SaveStep(string key, [FromBody] string[] values, CancellationToken token,
         [FromQuery] bool returnToHousehold = false) =>

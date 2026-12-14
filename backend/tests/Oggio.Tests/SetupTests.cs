@@ -1,5 +1,6 @@
 // Acceptance Test
-// Traces to: L2-019, L2-021, L2-083
+// Traces to: L2-005, L2-007, L2-009, L2-012, L2-013, L2-019, L2-021, L2-022, L2-023, L2-030, L2-083
+// Description: Follow the current household path, check progress, and retain only the coarse location.
 using Oggio.Domain;
 using Oggio.Application.Households;
 namespace Oggio.Tests;
@@ -14,10 +15,36 @@ public class SetupTests
         {
             var key = Onboarding.View(family, Data).Next;
             Assert.NotNull(key);
-            family = Onboarding.Save(family, key, key == "home" ? [text] : text.Split(','), Data);
+            family = Onboarding.Save(family, key, text.Length == 0 ? [] : key == "home" ? [text] : text.Split(','), Data);
         }
         return family;
     }
+
+    [Fact]
+    public void ProgressCountsApplicableQuestionsWithoutUnlockingUnansweredSteps()
+    {
+        var start = Onboarding.View(Answer(), Data);
+        Assert.Equal(7, start.Total);
+        Assert.Equal("First, who's this for?", Assert.Single(start.Steps).Question);
+        Assert.Equal(12.5, start.Steps[0].Percent);
+        var firstChild = Onboarding.View(Answer("Maya", "Me, a partner and kids", "Luca", "38", "Swimming"), Data);
+        Assert.Equal(14, firstChild.Total);
+        Assert.Equal(6, firstChild.Steps.Count);
+        Assert.Equal("Who's at home?", firstChild.Steps[1].Question);
+        Assert.Equal("What’s your child’s first name?", firstChild.Steps.Last().Question);
+        Assert.Equal(40, firstChild.Steps.Last().Percent);
+        var secondChild = Onboarding.View(Answer("Maya", "Me, a partner and kids", "Luca", "38", "Swimming",
+            "Leo", "8", "Swimming", "Yes"), Data);
+        Assert.Equal(18, secondChild.Total);
+        Assert.Equal(6, secondChild.Steps[0].Percent);
+        Assert.Equal("What’s your next child’s first name?", secondChild.Steps.Last().Question);
+        var finish = Onboarding.View(Answer("Maya", "Just me", "", "Toronto", "One", "25"), Data);
+        Assert.Equal("Toronto", finish.PlaceName);
+        Assert.Equal(finish.Total, finish.Steps.Count);
+        Assert.Equal("Anything you do every week?", finish.Steps.Last().Question);
+        Assert.Equal(87.5, finish.Steps.Last().Percent);
+    }
+
     [Fact]
     public void AsksWalkersForTravelTimeAndCoarsensLocation()
     {

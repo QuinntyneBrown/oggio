@@ -8,6 +8,8 @@ public sealed class SavePlanHandler(IHouseholds store) : ICommandHandler<SavePla
     public async ValueTask<Commitment> Handle(SavePlan request, CancellationToken token)
     {
         var family = await store.Require(request.Id, token);
+        if (request.Key is null && family.Plans.Length >= 30)
+            throw new ArgumentException("You can keep up to 30 weekly plans.");
         var input = request.Input;
         var plan = new Commitment(request.Key ?? Guid.NewGuid(), input.Name?.Trim() ?? "", input.Day, input.Start, input.End,
             input.Who, input.Where?.Trim() ?? "");

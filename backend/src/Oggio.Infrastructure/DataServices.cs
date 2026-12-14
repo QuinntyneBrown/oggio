@@ -23,7 +23,7 @@ public static class DataServices
         services.AddSingleton<IFetcher>(s => new PoliteFetcher(s.GetRequiredService<HttpClient>(), (delay, token) => Task.Delay(delay, s.GetRequiredService<TimeProvider>(), token)));
         services.AddDbContext<FamilyDb>(options =>
         {
-            if (sql != null) options.UseSqlServer(sql, server => server.EnableRetryOnFailure());
+            if (!string.IsNullOrWhiteSpace(sql)) options.UseSqlServer(sql, server => server.EnableRetryOnFailure());
             else
             {
                 var path = file ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "oggio.db");

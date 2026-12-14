@@ -14,4 +14,5 @@ export class RadioGroup extends Control implements FormValueControl<string> {
   readonly options = input.required<readonly Choice[]>();
   readonly cards = input(false);
   readonly hideLabel = input(false);
+  readonly describedBy = input<string | null>(null);
 }

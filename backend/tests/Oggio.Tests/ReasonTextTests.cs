@@ -51,7 +51,7 @@ public class ReasonTextTests
         var family = Family with { Plans = [new(Guid.NewGuid(), "Ballet", "Saturday", "19:00", end, "Ada")] };
         var pick = Rank(family, start);
         Assert.Equal(follows ? "Ballet" : null, pick.AfterPlan);
-        Assert.Equal("A 9-minute drive that fits your schedule." + (follows ? " It starts after Ada’s Ballet." : ""), pick.Reason);
+        Assert.Equal("A 9-minute drive that fits your schedule." + (follows ? " It starts after Ada's Ballet." : ""), pick.Reason);
     }
 
     [Theory]
@@ -73,7 +73,7 @@ public class ReasonTextTests
             Plans = [new(Guid.NewGuid(), "“Art!”\r\n <i>Music</i>。", "Saturday", "09:00", "10:00", "Ada")]
         };
         var pick = Rank(family, "2026-07-11T15:00Z", "Swimming");
-        Assert.Equal("Leo loves swimming, a 9-minute drive away. It starts after Ada’s “Art” Music.", pick.Reason);
+        Assert.Equal("Leo loves swimming, a 9-minute drive away. It starts after Ada's “Art” Music.", pick.Reason);
         Assert.Equal("“Art!” Music。", pick.AfterPlan);
     }
 
@@ -97,7 +97,7 @@ public class ReasonTextTests
             Plans = [new(Guid.NewGuid(), title, "Saturday", "09:00", "10:00", "Leo")]
         };
         var pick = Rank(family, "2026-07-11T15:00Z", "Swimming");
-        var prefix = $"{name} loves swimming, a 9-minute drive away. It starts after Leo’s ";
+        var prefix = $"{name} loves swimming, a 9-minute drive away. It starts after Leo's ";
         var pairs = (135 - prefix.Length - 1) / 2;
         Assert.Equal(prefix + title[..(pairs * 2)] + "…", pick.Reason);
         Assert.Equal(title, pick.AfterPlan);
@@ -115,7 +115,7 @@ public class ReasonTextTests
         };
         var pick = Rank(family, "2026-07-11T15:00Z", "Swimming");
         Assert.StartsWith($"{name} loves swimming, a 9-minute drive away. It starts after B", pick.Reason);
-        Assert.EndsWith("…’s Piano.", pick.Reason);
+        Assert.EndsWith("…'s Piano.", pick.Reason);
         Assert.Equal(135, pick.Reason.Length);
         Assert.Equal("Piano", pick.AfterPlan);
     }

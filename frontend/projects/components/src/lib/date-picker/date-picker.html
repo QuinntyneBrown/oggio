@@ -15,10 +15,21 @@
         (blur)="touch.emit()"
       >
         {{ +d.date.slice(-2)
-        }}<span class="cal__dot" [class]="'cal__dot--' + d.confidence" aria-hidden="true"></span>
+        }}<span
+          class="cal__dot"
+          [class]="d.confidence ? 'cal__dot--' + d.confidence : ''"
+          aria-hidden="true"
+        ></span>
       </button>
     }
   </div>
+  @if (showLegend()) {
+    <div class="legend">
+      <span><i class="cal__dot cal__dot--verified"></i>Verified</span>
+      <span><i class="cal__dot cal__dot--likely"></i>Likely</span>
+      <span><i class="cal__dot cal__dot--early"></i>Early look</span>
+    </div>
+  }
 } @else {
   <input
     #el

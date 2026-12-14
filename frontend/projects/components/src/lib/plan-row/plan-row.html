@@ -4,13 +4,16 @@
     ><span class="plan-row__time">{{ start() }}</span></span
   >
   <div class="plan-row__body">
-    <h2 class="plan-row__title truncate">{{ title() }}</h2>
+    <h2 class="plan-row__title">{{ title() }}</h2>
     <p class="plan-row__meta">
-      <span>{{ person() }}{{ location() ? ' · ' + location() : '' }}</span>
+      <span>{{ person() }}</span>
       <span
         ><og-icon name="clock" /><span class="visually-hidden">{{ day() }}, </span>{{ start() }} –
         {{ end() }}</span
       >
+      @if (location()) {
+        <span><og-icon name="map-pin" />{{ location() }}</span>
+      }
     </p>
   </div>
   <og-button

@@ -1,12 +1,15 @@
-import { Component, input, output } from '@angular/core';
-import { model } from '@angular/core';
-import { form, FormField } from '@angular/forms/signals';
+import { Component, computed, input, model, output } from '@angular/core';
+import { form, FormField, maxLength } from '@angular/forms/signals';
 import type { Commitment } from '@oggio/api';
 import { Button } from '../button/button';
+import { Icon } from '../icon/icon';
+import { InlineMessage } from '../inline-message/inline-message';
 import { weekdays } from './weekdays';
+
 @Component({
   selector: 'og-plan-form',
-  imports: [Button, FormField],
+  host: { class: 'og-ui' },
+  imports: [Button, FormField, Icon, InlineMessage],
   styleUrl: './plan-form.scss',
   templateUrl: './plan-form.html',
 })
@@ -14,7 +17,18 @@ export class PlanForm {
   readonly value = model.required<Commitment>();
   readonly names = input.required<string[]>();
   readonly busy = input(false);
+  readonly error = input('');
   readonly submitted = output<void>();
-  protected readonly fields = form(this.value);
+  readonly remove = output<void>();
+
+  protected readonly fields = form(this.value, (plan) => {
+    maxLength(plan.name, 60);
+    maxLength(plan.where, 80);
+  });
   protected readonly days = weekdays;
+  protected readonly people = computed(() => [...new Set([...this.names(), 'Everyone'])]);
+  protected readonly invalidTime = computed(() => {
+    const { start, end } = this.value();
+    return this.error() && (!start || !end || start >= end) ? true : null;
+  });
 }

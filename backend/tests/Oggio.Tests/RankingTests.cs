@@ -1,5 +1,6 @@
 // Acceptance Test
-// Traces to: L2-033, L2-041, L2-044, L2-045, L2-046, L2-047, L2-048, L2-049, L2-051
+// Traces to: L2-024, L2-033, L2-041, L2-044, L2-045, L2-046, L2-047, L2-048, L2-049, L2-051
+// Description: Rank eligible outings using local travel, plans, faith, interests, age and verification.
 using Oggio.Domain;
 namespace Oggio.Tests;
 
@@ -31,6 +32,19 @@ public class RankingTests
     }, new(43, -79, "America/Toronto"));
     private static readonly Listing Swim = new("Pool", Now.AddHours(5), Now.AddHours(6), "Park", 43, -79, "https://example.org", 0, 0, 12, ["Swimming"], Now);
     private static Pick[] Rank(params Candidate[] candidates) => Ranking.ForDay(Family, Today, Now, candidates);
+    [Theory]
+    [InlineData(0, 1.111949, 7, 20)]
+    [InlineData(60, 0.55597463, 6, 11)]
+    public void TravelIncludesTheDistanceAllowanceAndRoundsUpAfterApplyingTheMode(double latitude, double km, int drive, int walk)
+    {
+        var model = new Infrastructure.StraightLine(Infrastructure.LocalData.Load());
+        var origin = new Place(latitude, 0, "UTC");
+        var listing = Swim with { Latitude = latitude, Longitude = 0.01 };
+        Assert.Equal(km, origin.KilometresTo(listing.Latitude, listing.Longitude), 5);
+        Assert.Equal(drive, model.Minutes(origin, listing, false));
+        Assert.Equal(walk, model.Minutes(origin, listing, true));
+    }
+
     [Fact]
     public void RewardsInterestCostAndProximityAndCapsAtTwo()
     {
@@ -132,7 +146,7 @@ public class RankingTests
     }
 
     [Theory]
-    [InlineData("Mia", "11:00", " It starts after Mia’s Ballet.")]
+    [InlineData("Mia", "11:00", " It starts after Mia's Ballet.")]
     [InlineData("Everyone", "11:30", " It starts after Ballet.")]
     [InlineData("Everyone", "10:59", "")]
     public void ExplainsTheMostRecentSameDayPlanWithinTwoHours(string who, string end, string suffix)

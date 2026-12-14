@@ -46,7 +46,7 @@ for (const solo of [false, true]) {
     await home.open();
     await home.link('Household').press('Enter');
     await expect(home.heading('Your household')).toBeFocused();
-    await expect(home.plan('Change an answer and tomorrow’s picks follow.')).toBeVisible();
+    await expect(home.plan("Change an answer and tomorrow's picks follow.")).toBeVisible();
     await expect(page.getByRole('main').getByRole('link')).toHaveCount(rows.length);
     for (const row of rows) {
       await page.keyboard.press('Tab');
@@ -55,7 +55,7 @@ for (const solo of [false, true]) {
     await page.keyboard.press('Tab');
     await expect(home.button('Delete everything')).toBeFocused();
     await expect(page.getByRole('region', { name: 'Your data' })).toContainText(
-      'There’s no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.',
+      "There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.",
     );
     for (const width of [320, 640, 768, 1280]) {
       await page.setViewportSize({ width, height: 780 });
@@ -175,7 +175,7 @@ test('warns before removing people and discards only their drafts after saving',
   const warning = page.getByRole('status').filter({ hasText: 'under Everyone' });
   await home.link(ottawa[2]).click();
   await home.link('Add another child after Leo? Yes').click();
-  await home.go('No');
+  await page.getByRole('radio', { name: 'No' }).check();
   await expect(warning).toContainText('the children listed after Leo');
   await home.go('Back');
   await expect(home.link(ottawa[2])).toBeVisible();
@@ -183,7 +183,7 @@ test('warns before removing people and discards only their drafts after saving',
   expect(saved).toEqual([]);
 
   await home.link(ottawa[1]).click();
-  await home.link('Who’s at home? Me, a partner and kids').click();
+  await home.link("Who's at home? Me, a partner and kids").click();
   const choose = (name: string) => page.getByRole('radio', { name, exact: true }).check();
   await choose('Just me');
   await expect(warning).toContainText('your partner and children');
@@ -205,8 +205,8 @@ test('warns before removing people and discards only their drafts after saving',
 test('changes car availability and the travel limit independently', async ({ page, home }) => {
   const saved = await editHousehold(page);
   await home.link(ottawa[5]).press('Enter');
-  await expect(home.button('One')).toHaveAttribute('aria-pressed', 'true');
-  await home.choose('Two or more');
+  await expect(page.getByRole('radio', { name: 'One', exact: true })).toBeChecked();
+  await home.chooseRadio('Two or more');
   await home.link('Getting about Two or more cars · up to 25 min').press('Enter');
   await home.link('Travel limit 25 min').press('Enter');
   const slider = page.getByRole('slider', { name: "Furthest you'll drive" });
@@ -328,8 +328,8 @@ test('collects new child details in order, gates picks and resumes back to House
     else state.steps.push(...later);
   });
   await home.link(toronto[0]).click();
-  await home.link('Who’s at home? Just me').click();
-  await expect(home.heading('Who’s at home?')).toBeFocused();
+  await home.link("Who's at home? Just me").click();
+  await expect(home.heading("Who's at home?")).toBeFocused();
   await expect(page.getByRole('radio')).toHaveCount(4);
   const back = await home.button('Back').boundingBox();
   const progress = await page.getByRole('progressbar').boundingBox();
@@ -351,7 +351,7 @@ test('collects new child details in order, gates picks and resumes back to House
   await expect(home.heading('What does Leo love?')).toBeFocused();
   await home.choose('Swimming');
   await expect(home.heading('Add another child?')).toBeFocused();
-  await home.choose('No');
+  await home.chooseRadio('No');
   await expect(home.heading('Your household')).toBeFocused();
   await expect(home.link('Children Leo, 8')).toBeVisible();
   await expect(home.link('Where you live Toronto')).toBeVisible();

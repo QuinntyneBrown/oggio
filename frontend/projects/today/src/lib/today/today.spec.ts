@@ -27,9 +27,9 @@ function render(answers: Record<string, string> = {}) {
 it('distinguishes an empty day from a loading error and retries', async () => {
   const { f, http } = render();
   expect(f.nativeElement.querySelector('[aria-busy="true"]').getAttribute('aria-label')).toBe(
-    'Finding today’s picks',
+    "Finding today's picks",
   );
-  expect(f.nativeElement.textContent).toContain('Checking this morning’s listings…');
+  expect(f.nativeElement.textContent).toContain("Checking this morning's listings…");
   http.expectOne('/api/today').flush('', { status: 503, statusText: 'offline' });
   await f.whenStable();
   expect(f.nativeElement.textContent).not.toContain('Nothing worth');

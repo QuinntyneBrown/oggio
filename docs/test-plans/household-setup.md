@@ -1,0 +1,48 @@
+# Setting up a household
+
+Begin at `/` in a fresh browser profile. Use sample names and a local database. For [Change an answer](change-an-answer.md), complete setup first.
+
+## Start, leave and resume
+
+| Requirement | Action | Expected result |
+|---|---|---|
+| L2-001 | Open Welcome on a phone and then at 800 px wide. Check the network log. | The phone shows the wordmark above the illustration and the action near the bottom. Wider screens preview the recommendation layout beside the introduction. Only **Get started** creates a household. |
+| L2-002, L2-006, L2-008 | Enter part of a name and reload the question. Save Maya, choose **Just me**, and open `/` again. | The partial name survives reload in that tab. The saved name replaces the draft. Welcome quotes the faith question and **Carry on** restores it. An unreachable setup link goes to the saved question. After completion, `/` opens Today. |
+| L2-003 | Return to Welcome before finishing, select **Start over**, then repeat with a failing delete request. | A successful restart clears the drafts, creates a new household and leaves the name empty. A failed restart retains the original answers and offers another attempt. |
+| L2-007, L2-009 | Use Back from home, then from name. On a wide screen, choose a family with a partner and children. Revisit home and remove the partner. | The previous question is filled in. Back from name reaches Welcome. The side panel tracks applicable sections. On smaller screens the progress bar counts applicable questions and stays below 100%. Removing a person clears their answers and updates the remaining questions. |
+| L2-010, L2-077 | Break the connection during a save and retry. Repeat when starting a household. | A failed save keeps the answer in place. A failed start opens the recovery screen. **Try again** returns to Welcome. |
+| L2-037 | After setup, [retry a failed Today request](see-todays-picks.md). | **Try again** reloads the picks in place and preserves the saved household. |
+
+## About you, partner and children
+
+| Requirement | Action | Expected result |
+|---|---|---|
+| L2-005, L2-012, L2-013 | Submit spaces, a full name, then a first name with surrounding spaces. Try each household choice. | A blank answer stays local with an announced error. The API rejects full names and trims the saved name. Only relevant people appear, partner first. |
+| L2-014, L2-015 | Enter 17 and 18 for a partner, then 18 and 0 for a child. Reveal more interests, select Books, reload, then save. | Partner ages range from 18 to 120, children from 0 to 17. Nine interests show initially, six more on request. A selected later chip stays visible. At least one valid choice is required. |
+| L2-016 | Add ten children, one at a time. Revisit the first child's **Add another child?** and select No. | The tenth child offers only No. The server rejects Yes there. After the edit only the first child remains. |
+
+## Faith, location and travel
+
+| Requirement | Action | Expected result |
+|---|---|---|
+| L2-017, L2-018, L2-046 | Select Catholic twice, then select it again and continue. After finishing, open **Household → Faith** and skip. | The second activation clears the chip. Skipping removes the stored preference. [Ranking tests](../../backend/tests/Oggio.Tests/FaithTests.cs) cover keyword matches, local worship times, actual plan conflicts and privacy. |
+| L2-019–L2-021 | Try Springfield, Montréal and M5V 3L9. Preview device coordinates near Toronto, reload, then continue. Repeat with access denied, an unanswered prompt and a stalled city preview. Go back during a lookup. | Unsupported text leaves an editable answer. The preview sends only rounded coordinates and a zone. The nearby city appears before saving. Manual entry works after denial or ten seconds without a result. A late reply cannot replace typed text or affect the next question. Revisiting shows **Saved location**. |
+| L2-022–L2-024 | Choose None and then try a household with a car. Move the slider by keyboard and check the bounds. | Both modes default to 25 minutes. Arrow keys change the limit by five between 5 and 60. Walking shows a time limit. Driving shows a straight-line distance. |
+| L2-030, L2-038 | [Finish with or without weekly plans](weekly-plans.md). | Today welcomes the household once. Reloading clears the notice. |
+
+## Review privacy and delete everything
+
+| Requirement | Action | Expected result |
+|---|---|---|
+| L2-066, L2-072 | Read **Household → Your data** and inspect network requests. | The text explains browser access and the purpose of stored answers. Reading picks sends no family data to publishers. |
+| L2-004, L2-070, L2-071 | Cancel a deletion. Retry with a failed request, then complete it on a test household. | The confirmation lists the people affected. A pending deletion disables all actions including Escape. Failure preserves the household. Success removes the row, plans, location, cookie and drafts. Welcome displays the confirmation only until reload. |
+
+## Automated checks
+
+Run `./ci` at the repository root. The [browser fixtures](../../frontend/e2e/fixtures/app.ts) isolate failure and retry paths. The [HTTP tests](../../backend/tests/Oggio.Tests/HouseholdTests.cs) exercise validation, cookie replay and deletion. [Location tests](../../backend/tests/Oggio.Tests/LocationTests.cs) check rounding, resolution and storage.
+
+After the Release build and Angular build, run the following from `frontend` to test the [complete journeys](../../frontend/e2e/live/household.spec.ts) against the local API and a fresh SQLite database.
+
+```sh
+npx playwright test -c e2e/live.config.ts
+```

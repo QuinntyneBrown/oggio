@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-005, L2-007, L2-065
+// Traces to: L2-005, L2-007, L2-008, L2-010, L2-015, L2-020, L2-023, L2-065
 // Description: Keep answers local to each question until a successful save.
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -26,6 +26,7 @@ const next: Step = {
 };
 async function start(step: Step, previous = first, edit = false) {
   const save = vi.fn().mockResolvedValue({ next: edit ? null : 'name', steps: [first] });
+  const previewLocation = vi.fn().mockResolvedValue('Toronto');
   TestBed.configureTestingModule({
     providers: [
       provideRouter([
@@ -36,6 +37,7 @@ async function start(step: Step, previous = first, edit = false) {
         provide: FAMILY,
         useValue: {
           save,
+          previewLocation,
           state: () => ({ next: edit ? null : step.key, steps: [previous, step] }),
         },
       },
@@ -44,11 +46,12 @@ async function start(step: Step, previous = first, edit = false) {
   const harness = await RouterTestingHarness.create(
     '/setup/' + step.key + (edit ? '?from=household' : ''),
   );
-  return { save, harness, host: harness.routeNativeElement! };
+  return { save, previewLocation, harness, host: harness.routeNativeElement! };
 }
 afterEach(() => {
   sessionStorage.clear();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 it('restores and adjusts a walking limit in minutes', async () => {
   const { host, harness, save } = await start(
@@ -67,24 +70,94 @@ it('restores and adjusts a walking limit in minutes', async () => {
 it('sends only rounded device coordinates and a zone', async () => {
   const locate = vi.fn();
   vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
-  const { save, host } = await start(next);
+  const { save, previewLocation, host, harness } = await start(next);
   host.querySelectorAll('button')[1].click();
-  locate.mock.calls[0][0]({ coords: { latitude: 43.65432, longitude: -79.38123 } });
+  expect(locate.mock.calls[0][2]).toMatchObject({ timeout: 10000 });
+  await locate.mock.calls[0][0]({ coords: { latitude: 43.65432, longitude: -79.38123 } });
+  harness.detectChanges();
+  expect(previewLocation).toHaveBeenCalledWith([
+    '43.65',
+    '-79.38',
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+  ]);
+  expect(host.textContent).toContain('Found you near Toronto');
+  expect(save).not.toHaveBeenCalled();
+  host.querySelector('form')!.requestSubmit();
   expect(save).toHaveBeenCalledWith(
     'location',
     ['43.65', '-79.38', Intl.DateTimeFormat().resolvedOptions().timeZone],
     false,
   );
 });
+it('times out both a silent browser and a stalled preview without disrupting the next attempt', async () => {
+  const locate = vi.fn();
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
+  const { host, previewLocation, harness } = await start(next);
+  const first = new AbortController();
+  const second = new AbortController();
+  const timeout = vi
+    .spyOn(AbortSignal, 'timeout')
+    .mockReturnValueOnce(first.signal)
+    .mockReturnValueOnce(second.signal);
+  const device = host.querySelectorAll('button')[1];
+  const position = { coords: { latitude: 43.65, longitude: -79.38 } };
+  device.click();
+  expect(timeout).toHaveBeenCalledWith(10000);
+  first.abort();
+  harness.detectChanges();
+  expect(host.textContent).toContain('Type your city above');
+  expect(host.querySelector('input')!.disabled).toBe(false);
+  device.click();
+  await locate.mock.calls[0][0](position);
+  expect(previewLocation).not.toHaveBeenCalled();
+  let reply!: (place: string) => void;
+  previewLocation.mockReturnValueOnce(new Promise<string>((resolve) => (reply = resolve)));
+  const pending = locate.mock.calls[1][0](position);
+  second.abort();
+  harness.detectChanges();
+  expect(device.disabled).toBe(false);
+  const field = host.querySelector('input')!;
+  field.value = 'Ottawa';
+  field.dispatchEvent(new Event('input'));
+  reply('Toronto');
+  await pending;
+  harness.detectChanges();
+  expect(field.value).toBe('Ottawa');
+  expect(sessionStorage.getItem('draft.location')).toBe('["Ottawa"]');
+  expect(host.textContent).not.toContain('Found you near');
+});
 it('ignores a delayed device position after going back', async () => {
   const locate = vi.fn();
   vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
-  const { save, harness, host } = await start(next);
+  const { save, previewLocation, harness, host } = await start(next);
   host.querySelectorAll('button')[1].click();
   host.querySelector('button')!.click();
   await harness.fixture.whenStable();
   expect(TestBed.inject(Router).url).toBe('/setup/name');
   locate.mock.calls[0][0]({ coords: { latitude: 43.65432, longitude: -79.38123 } });
+  expect(previewLocation).not.toHaveBeenCalled();
+  expect(save).not.toHaveBeenCalled();
+});
+it('offers manual entry without a device action when geolocation is unsupported', async () => {
+  vi.stubGlobal('navigator', {});
+  const { host } = await start(next);
+  expect(host.textContent).not.toContain('Use my location');
+  expect(host.querySelector('input')?.autocomplete).toBe('postal-code');
+});
+it('ignores a late city preview after leaving the question', async () => {
+  const locate = vi.fn();
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
+  const { previewLocation, save, harness, host } = await start(next);
+  let resolve!: (value: string) => void;
+  previewLocation.mockReturnValueOnce(new Promise<string>((done) => (resolve = done)));
+  host.querySelectorAll('button')[1].click();
+  const pending = locate.mock.calls[0][0]({ coords: { latitude: 43.65, longitude: -79.38 } });
+  host.querySelector('button')!.click();
+  await harness.fixture.whenStable();
+  resolve('Toronto');
+  await pending;
+  expect(sessionStorage.getItem('draft.name')).toBeNull();
+  expect(host.textContent).not.toContain('Toronto');
   expect(save).not.toHaveBeenCalled();
 });
 it('restores a chip draft and submits only selected interests', async () => {

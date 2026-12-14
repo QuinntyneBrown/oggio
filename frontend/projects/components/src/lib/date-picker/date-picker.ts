@@ -25,6 +25,7 @@ export class DatePicker extends Control implements FormValueControl<string> {
     return !!((min && date < min) || (max && date > max));
   }
   readonly days = input<readonly CalendarDay[]>([]);
+  readonly showLegend = input(false);
   readonly firstColumn = computed(() =>
     this.days().length ? new Date(this.days()[0].date).getUTCDay() || 7 : 1,
   );

@@ -1,16 +1,18 @@
 // Acceptance Test
-// Traces to: L2-025, L2-038, L2-049
+// Traces to: L2-025, L2-027, L2-029, L2-038, L2-049
+// Description: Add a plan and follow the update to Today and Ahead.
 import { test } from '../fixtures/app';
 import { expect } from '@playwright/test';
 test.use({ complete: true });
 test('adds a Saturday lesson', async ({ home }) => {
   await home.open();
   await home.link('Plans').click();
-  await home.page.getByLabel('Where').fill('Ottawa');
-  await home.addPlan('Swimming');
+  await home.addPlan('Swimming', 'Ottawa');
   await expect(home.plan('Swimming')).toBeVisible();
-  await expect(home.plan('Ada · Ottawa')).toBeVisible();
-  await expect(home.activity).toHaveValue('');
+  await expect(home.plan('Ottawa')).toBeVisible();
+  await expect(home.plan('Ada')).toBeVisible();
+  await expect(home.activity).not.toBeVisible();
+  await expect(home.plan('Plan added. Picks now work around Swimming.')).toBeVisible();
   expect(await home.accessibilityIssues()).toEqual([]);
   await home.link('Today').click();
   await expect(home.plan('Picks updated around your plans.')).toBeVisible();

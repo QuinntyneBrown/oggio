@@ -218,7 +218,7 @@ def more_plans(n):
 
 
 PICK_STORY = {"title": "Animal tales storytime", "when": "11:00 AM – 11:45 AM", "where": "Rockcliffe Park branch, Ottawa Public Library",
-              "travel": "6 min drive", "price": "Free", "why": "Ada loves animals, a 6-minute drive away. It starts after Ada’s Ballet.",
+              "travel": "6 min drive", "price": "Free", "why": "Ada loves animals, a 6-minute drive away. It starts after Ada's Ballet.",
               "check": "Verified today"}
 PICK_DINO = {"title": "Dinosaur dig and Lego build", "when": "2:00 PM – 3:30 PM", "where": "Main branch, Ottawa Public Library",
              "travel": "14 min drive", "price": "Free", "why": "Leo loves dinosaurs, a 14-minute drive away.", "check": "Verified today"}
@@ -902,12 +902,12 @@ add("today", "empty", "Nothing qualifies: the real number checked, an honest qui
       </section>'''))
 add("today", "loading", "Placeholder blocks shaped like the picks while today is checked.", today_page(
     '<h1 class="visually-hidden">Today</h1>',
-    f'''<section aria-label="Finding today’s picks" aria-busy="true">
+    f'''<section aria-label="Finding today's picks" aria-busy="true">
       <div class="today-grid" aria-hidden="true">
         <div class="stack"><span class="skeleton skeleton--title" style="width: 80%;"></span><span class="skeleton skeleton--art"></span><span class="skeleton skeleton--text" style="width: 50%;"></span><span class="skeleton skeleton--title" style="width: 70%;"></span><span class="skeleton skeleton--text"></span></div>
         <div class="stack only-md"><span class="skeleton skeleton--text" style="width: 40%;"></span><span class="skeleton skeleton--row"></span><span class="skeleton skeleton--text"></span></div>
       </div>
-      {status("Checking this morning’s listings…")}
+      {status("Checking this morning's listings…")}
       </section>'''))
 add("today", "error", "The request failed: the message and Try again, which retries without a reload.", today_page(
     '<h1 class="page-title">Today</h1>',
@@ -1074,11 +1074,11 @@ def household_page(rows, household=HOUSEHOLD_LINE):
         for label, value, target in rows)
     return app("household", f'''      <div class="page">
         <h1 class="page-title">Your household</h1>
-        <p class="page-sub">Change an answer and tomorrow’s picks follow.</p>
+        <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
         <ul class="rows">{items}</ul>
         <section class="data-section" aria-labelledby="data">
           <h2 id="data">Your data</h2>
-          <p>There’s no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.</p>
+          <p>There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.</p>
           <button class="btn btn--danger-quiet" type="button" data-mock-href="{D("delete-household")}">{icon("trash")}Delete everything</button>
         </section>
       </div>''', household=household)
@@ -1092,7 +1092,7 @@ add("household", "default", "Every answer in one list, each opening its question
     note("After an edit, Continue returns here with the new value (L2-065). Where you live opens the “Saved location” state.", "top: 5rem; right: 1rem;"))
 add("household", "loading", "Placeholder rows while answers load.", app("household", '''      <div class="page">
         <h1 class="page-title">Your household</h1>
-        <p class="page-sub">Change an answer and tomorrow’s picks follow.</p>
+        <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
         <ul class="rows" aria-hidden="true">''' + "".join(
     '<li style="padding: var(--space-4) 0;"><span class="skeleton skeleton--text" style="width: 25%;"></span><span class="skeleton skeleton--text" style="width: 60%;"></span></li>' for _ in range(6))
     + "</ul>" + status("Loading your answers…") + "</div>"))
@@ -1264,7 +1264,7 @@ screen("today-toast", "notification", "Today message", ["success", "info", "warn
        reqs="L2-029 L2-030 L2-038 L2-074 " + R_MSG,
        na={"danger": "Today’s failures are shown in the page with Try again (pages/today/error), never as a passing message."})
 add("today-toast", "success", "Setup just finished: the welcome message with OK; it doesn’t come back on reload.",
-    TODAY_DEFAULT + toast_region(toast("success", f"You’re all set, {YOU}. Here’s today.", "OK", P("today"))),
+    TODAY_DEFAULT + toast_region(toast("success", f"You're all set, {YOU}. Here's today.", "OK", P("today"))),
     note("Sits 96 px above the bottom on phones; 32 px and at most 448 px wide from MD.", "bottom: 10rem; right: 1rem;"))
 add("today-toast", "info", "A plan changed since Today was last shown.",
     TODAY_DEFAULT + toast_region(toast("info", "Picks updated around your plans.", "See week", P("ahead"), "repeat")),

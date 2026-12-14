@@ -12,14 +12,13 @@ export class Home {
     return this.page.getByText(name, { exact: true });
   }
   get activity() {
-    return this.page.getByLabel('Activity');
+    return this.page.getByLabel('What is it?');
   }
-  async addPlan(name: string) {
-    await this.page.getByLabel('Activity').fill(name);
-    await this.page.getByRole('combobox', { name: 'Day', exact: true }).selectOption('Saturday');
-    await this.page.getByLabel('Start').fill('15:00');
-    await this.page.getByLabel('End').fill('16:00');
-    await this.go('Add commitment');
+  async addPlan(name: string, place = '') {
+    await this.go('Add');
+    await this.activity.fill(name);
+    if (place) await this.page.getByLabel('Where').fill(place);
+    await this.go('Add plan');
   }
   get days() {
     return this.page.getByRole('listitem');
@@ -52,6 +51,10 @@ export class Home {
   }
   async choose(name: string) {
     await this.go(name);
+    await this.go();
+  }
+  async chooseRadio(name: string) {
+    await this.page.getByRole('radio', { name, exact: true }).check();
     await this.go();
   }
 }

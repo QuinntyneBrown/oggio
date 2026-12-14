@@ -28,7 +28,7 @@ public class ReasonApiTests
         var lesson = new PlanInput("Ballet", "Saturday", "09:30", "10:00", "Leo");
         var ballet = await browser.PostAsJsonAsync("/api/commitments", lesson);
         var balletUrl = ballet.EnsureSuccessStatusCode().Headers.Location!;
-        await CheckReason(" It starts after Leo’s Ballet.", "Ballet");
+        await CheckReason(" It starts after Leo's Ballet.", "Ballet");
 
         (await browser.PutAsJsonAsync(balletUrl, lesson with { Name = "Piano", Who = "Everyone" })).EnsureSuccessStatusCode();
         await CheckReason(" It starts after Piano.", "Piano");

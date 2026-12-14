@@ -1,0 +1,25 @@
+og-alert {
+  display: block;
+  margin-bottom: var(--space-6);
+}
+.preview {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-3);
+  strong {
+    font: var(--text-h3);
+  }
+  span {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    color: var(--color-success-fg);
+    font: var(--text-label);
+  }
+  p {
+    font: var(--text-body-sm);
+  }
+}

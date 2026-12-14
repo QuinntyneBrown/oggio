@@ -23,17 +23,25 @@ export class OnboardingShell {
   readonly current = input(0);
   readonly question = input.required<string>();
   readonly lead = input('');
-  readonly heading = input('Getting started');
+  readonly heading = input('Setting up your household');
+  readonly number = input<number>();
+  readonly total = input<number>();
   readonly back = input(true);
+  readonly backDisabled = input(false);
+  readonly backLabel = input('Back to the previous question');
   readonly previous = output<void>();
   protected progress = computed(() =>
-    Math.min(100, Math.round(((this.current() + 1) * 100) / Math.max(this.steps().length, 1))),
+    Math.max(
+      6,
+      ((this.number() ?? this.current() + 1) * 100) / ((this.total() ?? this.steps().length) + 1),
+    ),
   );
   private title = viewChild.required<ElementRef<HTMLElement>>('title');
   constructor() {
     afterRenderEffect(() => {
       this.question();
-      this.title().nativeElement.focus();
+      this.number();
+      this.title().nativeElement.focus({ preventScroll: true });
     });
   }
 }

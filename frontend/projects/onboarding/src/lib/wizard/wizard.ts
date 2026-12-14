@@ -1,17 +1,9 @@
-import {
-  Component,
-  DestroyRef,
-  afterRenderEffect,
-  computed,
-  effect,
-  inject,
-  linkedSignal,
-} from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, linkedSignal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FAMILY } from '@oggio/api';
+import { FAMILY, setupProgress } from '@oggio/api';
 import {
   Alert,
   Button,
@@ -21,12 +13,11 @@ import {
   Icon,
   RadioGroup,
   RowLink,
-  Landscape,
-  StepLayout,
+  OnboardingShell,
   TextField,
   Slider,
   InlineMessage,
-  FormLayout,
+  Footer,
 } from '@oggio/components';
 import { relatedAnswers, removal } from './household-edit';
 
@@ -42,12 +33,11 @@ import { relatedAnswers, removal } from './household-edit';
     Icon,
     RadioGroup,
     RowLink,
-    Landscape,
-    StepLayout,
+    OnboardingShell,
     TextField,
     Slider,
     InlineMessage,
-    FormLayout,
+    Footer,
   ],
   styleUrl: './wizard.scss',
   templateUrl: './wizard.html',
@@ -71,14 +61,25 @@ export class Wizard {
     this.steps().findIndex((s) => s.key === this.route().get('key')),
   );
   protected readonly step = computed(() => this.steps()[this.index()]);
+  protected readonly progress = computed(() =>
+    setupProgress(this.api.state(), this.step()?.key ?? ''),
+  );
   protected readonly related = computed(() => {
     const state = this.api.state();
     return state && this.singleEdit() && this.step() ? relatedAnswers(state, this.step().key) : [];
   });
   protected readonly removal = computed(() => removal(this.step(), this.data().text, this.steps()));
-  protected readonly options = computed(() =>
-    (this.step()?.options ?? []).map((value) => ({ label: value, value })),
+  private readonly extra = computed(() =>
+    this.step()?.kind === 'interests' ? (this.step().options?.slice(9) ?? []) : [],
   );
+  protected readonly expanded = linkedSignal(() =>
+    this.extra().some((value) => this.initial().values.includes(value)),
+  );
+  protected readonly more = computed(() => this.extra().length > 0 && !this.expanded());
+  protected readonly options = computed(() => {
+    const options = this.step()?.options ?? [];
+    return (this.more() ? options.slice(0, 9) : options).map((value) => ({ label: value, value }));
+  });
   protected readonly minutes = computed(() => Number(this.data().text));
   protected readonly previousLimit = computed(() => this.api.state()?.travelLimit ?? 0);
   protected readonly pending = linkedSignal({
@@ -87,28 +88,43 @@ export class Wizard {
   });
   protected readonly busy = computed(() => !!this.pending());
   protected readonly error = linkedSignal({ source: this.route, computation: () => '' });
+  protected readonly canLocate = !!navigator.geolocation;
   private readonly draftKey = computed(
     () => (this.editing() ? 'draft.edit.' : 'draft.') + this.route().get('key'),
   );
-  protected readonly data = linkedSignal(() => {
+  private readonly initial = computed(() => {
     const step = this.step();
     const draft = sessionStorage.getItem(this.draftKey());
-    const values: string[] = draft ? JSON.parse(draft) : (step?.values ?? []);
+    const saved: string[] = draft ? JSON.parse(draft) : (step?.values ?? []);
+    const values =
+      step?.kind === 'interests' ? saved.filter((value) => step.options?.includes(value)) : saved;
     const fallback = step?.kind === 'travel' ? '25' : '';
     return {
-      text: step?.kind === 'location' && values.length === 3 ? '' : (values[0] ?? fallback),
+      text: step?.kind === 'location' && values.length >= 3 ? '' : (values[0] ?? fallback),
       values,
     };
   });
+  protected readonly data = linkedSignal(this.initial);
   protected readonly savedLocation = computed(() => {
     const step = this.step();
     return step?.kind === 'location' && step.values?.length === 3 ? step.values : null;
+  });
+  protected readonly found = computed(() => {
+    const values = this.data().values;
+    return this.step()?.kind === 'location' && values.length === 4
+      ? { placeName: values[3], coordinates: values.slice(0, 3) }
+      : undefined;
   });
   protected readonly incomplete = computed(() => {
     const step = this.step();
     if (step?.key === 'faith') return !step.options?.includes(this.data().text);
     if (step?.kind === 'name' && step.key !== 'name') return !this.data().text.trim();
-    return step?.kind === 'location' && !this.savedLocation() && !this.data().text.trim();
+    return (
+      step?.kind === 'location' &&
+      !this.savedLocation() &&
+      !this.found() &&
+      !this.data().text.trim()
+    );
   });
   protected readonly walking = computed(
     () => this.steps().find((step) => step.key === 'cars')?.values?.[0] === 'None',
@@ -125,12 +141,9 @@ export class Wizard {
       const key = this.draftKey();
       onCleanup(() => sessionStorage.removeItem(key));
     });
-    afterRenderEffect(() => {
-      this.route();
-      document.querySelector<HTMLElement>('h1')?.focus();
-    });
   }
   protected remember(text: string) {
+    if (this.found()) this.data.set({ text, values: [] });
     sessionStorage.setItem(this.draftKey(), JSON.stringify([text]));
   }
   protected select(values: string[]) {
@@ -147,9 +160,10 @@ export class Wizard {
     }
     const previous = this.steps()[this.index() - 1];
     this.error.set('');
-    if (previous) void this.router.navigate(['/setup', previous.key]);
+    void this.router.navigate(previous ? ['/setup', previous.key] : ['/']);
   }
   protected locate() {
+    if (this.busy()) return;
     if (!navigator.geolocation) {
       this.error.set('Enter a city or postal code instead.');
       return;
@@ -157,28 +171,49 @@ export class Wizard {
     const requestRoute = this.route();
     this.error.set('');
     this.pending.set('location');
+    // Browser permission prompts and the city preview can outlast the native position timeout.
+    const deadline = AbortSignal.timeout(10000);
+    const current = () =>
+      !deadline.aborted && !this.lifetime.destroyed && requestRoute === this.route();
+    const finish = (error = '') => {
+      deadline.removeEventListener('abort', denied);
+      if (this.lifetime.destroyed || requestRoute !== this.route()) return;
+      this.pending.set(undefined);
+      this.error.set(error);
+    };
+    const denied = () =>
+      finish(
+        "Your browser didn't share a location. Type your city above instead — it works just as well.",
+      );
+    deadline.addEventListener('abort', denied, { once: true });
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        if (this.lifetime.destroyed || requestRoute !== this.route()) return;
-        this.pending.set(undefined);
-        void this.save([
+      async (position) => {
+        if (!current()) return;
+        const coordinates = [
           position.coords.latitude.toFixed(2),
           position.coords.longitude.toFixed(2),
           Intl.DateTimeFormat().resolvedOptions().timeZone,
-        ]);
+        ];
+        try {
+          const placeName = await this.api.previewLocation(coordinates);
+          if (!current()) return;
+          const values = [...coordinates, placeName];
+          this.data.set({ text: '', values });
+          sessionStorage.setItem(this.draftKey(), JSON.stringify(values));
+          finish();
+        } catch {
+          if (current())
+            finish('Couldn’t find your location. Try again or enter a city or postal code.');
+        }
       },
       () => {
-        if (this.lifetime.destroyed || requestRoute !== this.route()) return;
-        this.pending.set(undefined);
-        this.error.set(
-          'Your browser didn’t share a location. Type your city above instead — it works just as well.',
-        );
+        if (current()) denied();
       },
       { timeout: 10000 },
     );
   }
   protected async save(override?: string[]) {
-    if (this.busy()) return;
+    if (this.busy() || (!override && this.incomplete())) return;
     const step = this.step();
     if (step.key === 'name' && !this.data().text.trim()) {
       this.error.set('Add your first name so we know what to call you.');
@@ -191,7 +226,7 @@ export class Wizard {
     const route = this.route();
     try {
       const { text, values } = this.data();
-      const location = !text.trim() && this.savedLocation();
+      const location = !text.trim() && (this.found()?.coordinates ?? this.savedLocation());
       const answer = location || (step.kind === 'interests' ? values : [text]);
       const state = await this.api.save(step.key, override ?? answer, editing);
       sessionStorage.removeItem('draft.' + step.key);

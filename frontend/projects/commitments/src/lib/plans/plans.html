@@ -1,31 +1,142 @@
-<main class="plans">
-  @if (setup) {
-    <og-button variant="ghost" (activated)="back()">Back</og-button><og-progress [percent]="96" />
+@if (setup) {
+  <og-onboarding-shell
+    [steps]="progress().sections"
+    [current]="progress().current"
+    [number]="progress().number"
+    [total]="progress().total"
+    [backDisabled]="busy()"
+    (previous)="back()"
+    question="Anything you do every week?"
+    lead="Lessons, clubs, church. We'll plan around them, with time to get there and back."
+  >
+    <ng-container [ngTemplateOutlet]="list" />
+    @if (loaded()) {
+      <og-add-button [disabled]="busy() || full()" (activated)="edit()">Add a plan</og-add-button>
+    }
+    <og-footer
+      [onboarding]="true"
+      [primary]="items().length ? 'Finish' : 'No regular plans — finish'"
+      [disabled]="busy() || !loaded()"
+      (continued)="finish()"
+    />
+  </og-onboarding-shell>
+} @else {
+  <main>
+    <div class="page">
+      <header>
+        <div>
+          <h1 ogPageHeading>Every week</h1>
+          <p>Picks always leave room for these.</p>
+        </div>
+        <og-button
+          #addButton
+          [disabled]="busy() || !loaded() || full()"
+          [describedBy]="full() ? 'plan-limit' : ''"
+          (activated)="edit()"
+        >
+          <og-icon name="plus" />Add
+        </og-button>
+      </header>
+      <ng-container [ngTemplateOutlet]="list" />
+    </div>
+  </main>
+}
+
+<ng-template #list>
+  @if (!loaded() && busy()) {
+    <og-inline-message tone="pending">Loading your plans…</og-inline-message>
+  } @else if (loaded()) {
+    @if (items().length) {
+      <ul class="rows">
+        @for (item of items(); track item.id) {
+          <li>
+            <og-plan-row
+              [day]="item.day"
+              [start]="item.start"
+              [end]="item.end"
+              [title]="item.name"
+              [person]="item.who"
+              [location]="item.where"
+              [disabled]="busy()"
+              (change)="edit(item)"
+            />
+          </li>
+        }
+      </ul>
+    } @else if (!setup) {
+      <og-empty-state
+        [card]="true"
+        heading="No regular plans"
+        message="Add lessons, clubs or services and we'll pick around them, travel included."
+      >
+        <og-button variant="secondary" [disabled]="busy()" (activated)="edit()">
+          <og-icon name="plus" />Add a plan
+        </og-button>
+      </og-empty-state>
+    }
+    @if (full()) {
+      <p id="plan-limit">You can keep up to 30 weekly plans.</p>
+    }
   }
-  <h1 ogPageHeading>{{ setup ? 'Any regular commitments?' : 'Commitments' }}</h1>
-  <p>We’ll keep these times free every week.</p>
-  @for (item of items(); track item.id) {
-    <og-plan-row
-      [day]="item.day"
-      [start]="item.start"
-      [end]="item.end"
-      [title]="item.name"
-      [person]="item.who"
-      [location]="item.where"
-      [disabled]="busy()"
-      [removable]="true"
-      editLabel="Edit"
-      (change)="draft.set(item)"
-      (remove)="remove(item.id)"
+  @if (error() && !editing()) {
+    <og-inline-message tone="danger">{{ error() }}</og-inline-message>
+    @if (!loaded()) {
+      <og-button variant="secondary" (activated)="load()">Try again</og-button>
+    }
+  }
+</ng-template>
+
+<og-dialog
+  [open]="editing()"
+  (openChange)="close()"
+  [busy]="busy()"
+  [heading]="draft().id ? 'Change plan' : 'Add a regular plan'"
+>
+  @if (editing()) {
+    <og-plan-form
+      [value]="draft()"
+      (valueChange)="remember($event)"
+      [names]="names"
+      [busy]="busy()"
+      [error]="confirming() ? '' : error()"
+      (submitted)="save()"
+      (remove)="remove()"
     />
   }
-  <og-plan-form [(value)]="draft" [names]="names" [busy]="busy()" (submitted)="save()" />
-  @if (error()) {
-    <og-inline-message tone="danger">{{ error() }}</og-inline-message>
-  }
-  @if (setup) {
-    <og-button (activated)="finish()" [disabled]="busy()">
-      {{ items().length ? 'Finish' : 'Skip' }}
+</og-dialog>
+
+@if (original(); as plan) {
+  <og-dialog
+    [open]="confirming()"
+    (openChange)="cancelRemoval()"
+    [busy]="busy()"
+    [confirmation]="true"
+    [heading]="'Remove ' + plan.name + '?'"
+  >
+    <p>
+      {{ plan.who }}'s {{ plan.day.slice(0, 3) }} {{ plan.start }} slot will be free for picks
+      again.
+    </p>
+    @if (error()) {
+      <og-inline-message tone="danger">{{ error() }}</og-inline-message>
+    }
+    <og-button actions variant="secondary" [disabled]="busy()" (activated)="cancelRemoval()"
+      >Keep it</og-button
+    >
+    <og-button actions variant="danger" [disabled]="busy()" (activated)="remove()">
+      {{ busy() ? 'Removing…' : 'Remove plan' }}
     </og-button>
-  }
-</main>
+  </og-dialog>
+}
+
+@if (notice(); as message) {
+  <og-toast
+    [duration]="4500"
+    [actionHref]="message.removed ? '' : '/ahead'"
+    linkLabel="See week"
+    [action]="message.removed ? 'Undo' : ''"
+    (activated)="undo(message.removed!)"
+    (openChange)="notice.set(undefined)"
+    >{{ message.text }}</og-toast
+  >
+}

@@ -51,6 +51,23 @@ public class ForecastTests
     {
         Assert.Equal(expected, Confidence.Label(days, TimeSpan.FromHours(hours), sources));
     }
+
+    [Fact]
+    public void DayUsesTheLeadingPickEvenWhenTheOtherPickHasStrongerEvidence()
+    {
+        var now = DateTimeOffset.Parse("2026-07-11T13:00:00Z");
+        var start = now.AddDays(6);
+        var family = new Household(new() { ["travel"] = ["30"] }, new Place(43, -79, "America/Toronto"));
+        var library = new Listing("Storytime", start, start.AddHours(1), "Library", 43, -79,
+            "https://example.org/library", 0, 0, 99, [], now.AddHours(-30));
+        var theatre = library with { Title = "Play", Price = 12, Sources = 2 };
+        var days = Schedule.Build(family, [theatre, library], new FakeListings(), now, 7, new([], []));
+
+        Assert.Equal("No picks", days[0].Confidence);
+        Assert.Equal(["Early look", "Likely"], days[6].Picks.Select(p => p.Confidence));
+        Assert.Equal("Early look", days[6].Confidence);
+    }
+
     [Fact]
     public async Task CoversTheRequestedHorizonIncludingEmptyDays()
     {

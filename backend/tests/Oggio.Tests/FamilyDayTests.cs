@@ -24,7 +24,7 @@ public class FamilyDayTests
             ["child1-more"] = ["Yes"],
             ["child2-name"] = ["Leo"],
             ["child2-age"] = ["4"],
-            ["child2-interests"] = ["Music"],
+            ["child2-interests"] = ["Live music"],
             ["child2-more"] = ["No"],
             ["faith"] = [],
             ["location"] = ["Toronto"],

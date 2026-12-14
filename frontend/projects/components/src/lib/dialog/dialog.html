@@ -4,14 +4,19 @@
   [attr.aria-labelledby]="id"
   aria-modal="true"
   [attr.role]="confirmation() ? 'alertdialog' : 'dialog'"
-  (cancel)="open.set(false)"
+  (cancel)="busy() ? $event.preventDefault() : open.set(false)"
   (close)="sync()"
   (click)="backdrop($event)"
 >
   <div class="dialog__panel" [class]="'dialog__panel--' + size()">
     <header class="dialog__header">
       <h2 class="dialog__title" [id]="id">{{ heading() }}</h2>
-      <og-button variant="ghost" [iconOnly]="true" label="Close" (activated)="open.set(false)"
+      <og-button
+        variant="ghost"
+        [iconOnly]="true"
+        label="Close"
+        [disabled]="busy()"
+        (activated)="open.set(false)"
         ><og-icon name="x"
       /></og-button>
     </header>

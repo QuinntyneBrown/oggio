@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-033, L2-034, L2-041, L2-048
+// Traces to: L2-033, L2-034, L2-041, L2-042, L2-048
 // Description: Read each reason in context and keep the full plan title on Ahead.
 import { expect } from '@playwright/test';
 import { test } from '../fixtures/app';
@@ -13,7 +13,7 @@ for (const width of [320, 1280]) {
     const first = {
       ...day.picks[0],
       minutes: 9,
-      reason: 'Leo loves swimming, a 9-minute drive away. It starts after Ada’s Ballet.',
+      reason: "Leo loves swimming, a 9-minute drive away. It starts after Ada's Ballet.",
       afterPlan: 'Ballet',
     };
     const second = {
@@ -29,7 +29,7 @@ for (const width of [320, 1280]) {
       ...first,
       afterPlan: 'Ballet and contemporary dance rehearsal with the orchestra',
       reason:
-        'Leo loves swimming, a 9-minute drive away. It starts after Alexandra-Marguerite’s Ballet and contemporary dance rehearsal with the…',
+        "Leo loves swimming, a 9-minute drive away. It starts after Alexandra-Marguerite's Ballet and contemporary dance rehearsal with the…",
     };
     const days = [today, { ...day, picks: [long] }, { ...day, picks: [second, first] }];
     await page.route('**/api/today', (route) => route.fulfill({ json: today }));
@@ -62,11 +62,12 @@ for (const width of [320, 1280]) {
     await expect(home.days.nth(2)).not.toContainText('After');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.getByRole('tab', { name: 'Next 30 days' }).click();
-    const summaries = page.locator('main summary');
-    await expect(summaries.first()).toContainText('After Ballet');
-    await expect(summaries.nth(1)).toContainText('After ' + long.afterPlan);
-    await expect(summaries.nth(2)).not.toContainText('After');
-    await summaries.nth(1).press('Enter');
+    const detail = page.locator('og-day-panel');
+    await expect(detail).toContainText('After Ballet');
+    await home.button('Monday 13 July: Verified').press('Enter');
+    await expect(detail).not.toContainText('After');
+    await home.button('Sunday 12 July: Verified').press('Enter');
+    await expect(detail).toContainText('After ' + long.afterPlan);
     await expect(page.getByText('Why it fits: ' + long.reason)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     expect(await home.accessibilityIssues()).toEqual([]);

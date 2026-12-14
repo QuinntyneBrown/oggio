@@ -11,6 +11,7 @@ import { uniqueId } from '../unique-id';
 })
 export class Dialog {
   readonly open = model(false);
+  readonly busy = input(false);
   readonly confirmation = input(false);
   readonly stacked = input(false);
   readonly size = input<'sm' | 'md' | 'lg'>('md');
@@ -29,6 +30,6 @@ export class Dialog {
     if (!this.dialog().nativeElement.open) this.open.set(false);
   }
   protected backdrop(e: MouseEvent) {
-    if (e.target === e.currentTarget && !this.confirmation()) this.open.set(false);
+    if (e.target === e.currentTarget && !this.confirmation() && !this.busy()) this.open.set(false);
   }
 }

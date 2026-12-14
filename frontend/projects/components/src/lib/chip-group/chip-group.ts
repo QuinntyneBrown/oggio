@@ -13,6 +13,8 @@ export class ChipGroup extends Control implements FormValueControl<string[]> {
   readonly value = model<string[]>([]);
   readonly options = input.required<readonly Choice[]>();
   readonly buttons = input(false);
+  readonly hideLabel = input(false);
+  readonly describedBy = input<string | null>(null);
   readonly single = input(false);
   readonly allowClear = input(false);
   readonly large = input(false);

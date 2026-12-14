@@ -1,7 +1,11 @@
 @let d = day();
 <section class="day-panel" aria-live="polite" [attr.aria-label]="d.date">
   <h2 class="day-panel__date">{{ d.date }}</h2>
-  <p class="day-panel__pick" [class.day-panel__pick--none]="!d.pick">{{ d.pick || emptyText() }}</p>
+  @if (d.pick) {
+    <h3 class="day-panel__pick">{{ d.pick }}</h3>
+  } @else {
+    <p class="day-panel__pick day-panel__pick--none">{{ emptyText() }}</p>
+  }
   @if (d.confidence && d.pick) {
     <og-confidence-meter [level]="d.confidence" />
   }

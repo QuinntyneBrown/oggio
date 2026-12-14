@@ -1,6 +1,6 @@
 <fieldset
   [disabled]="disabled()"
-  [attr.aria-describedby]="description()"
+  [attr.aria-describedby]="describedBy() ?? description()"
   [attr.aria-invalid]="hasError() || null"
 >
   <legend class="field__label" [class.sr-only]="hideLabel()">{{ label() }}</legend>

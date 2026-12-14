@@ -1,0 +1,29 @@
+<og-welcome-screen [resume]="resume()" [note]="resume() ? '' : 'No sign-up. About three minutes.'">
+  <div notice>
+    @if (deleted) {
+      <og-alert tone="success">Everything's deleted. Your household is gone from Oggio.</og-alert>
+    }
+    @if (error()) {
+      <og-alert tone="danger">Couldn’t delete. Please try again.</og-alert>
+    }
+  </div>
+  <og-button size="lg" [block]="true" [disabled]="pending()" (activated)="start()">
+    {{ resume() ? 'Carry on' : 'Get started' }}
+  </og-button>
+  @if (resume()) {
+    <og-button
+      size="lg"
+      variant="secondary"
+      [block]="true"
+      [disabled]="pending()"
+      (activated)="start(true)"
+      >Start over</og-button
+    >
+  }
+  <div preview class="preview" aria-hidden="true">
+    <span><og-icon name="calendar" />Today</span>
+    <strong>Your daily pick</strong>
+    <p>Start time · Travel time · Cost</p>
+    <p>Why it fits your family and your plans.</p>
+  </div>
+</og-welcome-screen>

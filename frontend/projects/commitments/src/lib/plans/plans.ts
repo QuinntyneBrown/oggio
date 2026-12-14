@@ -1,12 +1,50 @@
-import { Component } from '@angular/core';
-import { inject, signal, effect } from '@angular/core';
-import { Router } from '@angular/router';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FAMILY, Notices, PlansClient, type Commitment } from '@oggio/api';
-import { PageHeading, PlanForm, PlanRow, Button, InlineMessage, Progress } from '@oggio/components';
+import { FAMILY, Notices, PlansClient, setupProgress, type Commitment } from '@oggio/api';
+import {
+  AddButton,
+  Button,
+  Dialog,
+  EmptyState,
+  Footer,
+  Icon,
+  InlineMessage,
+  OnboardingShell,
+  PageHeading,
+  PlanForm,
+  PlanRow,
+  Toast,
+  weekdays,
+} from '@oggio/components';
+
 @Component({
   selector: 'og-plans',
-  imports: [PageHeading, PlanForm, PlanRow, Button, InlineMessage, Progress],
+  host: { class: 'og-ui' },
+  imports: [
+    NgTemplateOutlet,
+    AddButton,
+    Button,
+    Dialog,
+    EmptyState,
+    Footer,
+    Icon,
+    InlineMessage,
+    OnboardingShell,
+    PageHeading,
+    PlanForm,
+    PlanRow,
+    Toast,
+  ],
   styleUrl: './plans.scss',
   templateUrl: './plans.html',
 })
@@ -15,37 +53,78 @@ export class Plans {
   private readonly notices = inject(Notices);
   private readonly api = inject(PlansClient);
   private readonly router = inject(Router);
-  protected readonly setup = this.family.state()?.next === 'commitments';
-  protected readonly names = [
-    ...new Set(
-      this.family
-        .state()
-        ?.steps.filter((step) => step.key === 'name' || step.key.endsWith('-name'))
-        .flatMap((step) => step.values ?? []),
+  private readonly injector = inject(Injector);
+  private readonly addButton = viewChild<Button>('addButton');
+  protected readonly setup = inject(ActivatedRoute).snapshot.data['step'] === 'commitments';
+  protected readonly progress = computed(() => setupProgress(this.family.state(), 'commitments'));
+  protected readonly names =
+    this.family
+      .state()
+      ?.steps.filter((step) => step.key === 'name' || step.key.endsWith('-name'))
+      .flatMap((step) => step.values ?? []) ?? [];
+
+  private readonly plans = signal<Commitment[]>([]);
+  protected readonly items = computed(() =>
+    [...this.plans()].sort(
+      (a, b) => weekdays.indexOf(a.day) - weekdays.indexOf(b.day) || a.start.localeCompare(b.start),
     ),
-  ];
-  protected readonly items = signal<Commitment[]>([]);
+  );
+  protected readonly full = computed(() => this.items().length >= 30);
+  protected readonly loaded = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
-  protected readonly draft = signal<Commitment>({
-    ...this.blank(),
-    ...JSON.parse(sessionStorage.getItem('draft.plan') ?? '{}'),
-  });
+  protected readonly editing = signal(false);
+  protected readonly confirming = signal(false);
+  protected readonly draft = signal(this.blank());
+  protected readonly original = computed(() =>
+    this.plans().find((item) => item.id === this.draft().id),
+  );
+  protected readonly notice = signal<{ text: string; removed?: Commitment } | undefined>(undefined);
+
+  constructor() {
+    this.load();
+  }
+
   private blank(): Commitment {
     return {
       id: '',
       name: '',
       day: 'Saturday',
-      start: '15:00',
-      end: '16:00',
+      start: '10:00',
+      end: '11:00',
       who: this.names[0] ?? 'Everyone',
       where: '',
     };
   }
-  constructor() {
-    effect(() => sessionStorage.setItem('draft.plan', JSON.stringify(this.draft())));
-    void this.request(async () => this.items.set(await this.api.list()));
+
+  protected load() {
+    void this.request(async () => {
+      this.plans.set(await this.api.list());
+      this.loaded.set(true);
+      this.restoreDraft();
+    });
   }
+
+  private restoreDraft() {
+    const stored = sessionStorage.getItem('draft.plan');
+    if (!stored) return;
+    try {
+      const draft: Commitment = JSON.parse(stored);
+      const valid = Object.keys(this.blank()).every(
+        (key) => typeof draft[key as keyof Commitment] === 'string',
+      );
+      const available = draft.id ? this.plans().some((item) => item.id === draft.id) : !this.full();
+      if (valid && available) {
+        if (!this.names.includes(draft.who) && draft.who !== 'Everyone')
+          draft.who = this.blank().who;
+        return this.edit(draft);
+      }
+    } catch {
+      // A damaged draft must not prevent the saved plans from loading.
+    }
+    sessionStorage.removeItem('draft.plan');
+  }
+
   private async request(work: () => Promise<void>) {
     if (this.busy()) return;
     this.busy.set(true);
@@ -62,26 +141,83 @@ export class Plans {
       this.busy.set(false);
     }
   }
-  protected save() {
+
+  protected edit(plan = this.blank()) {
+    this.notice.set(undefined);
+    this.error.set('');
+    this.draft.set(plan);
+    this.editing.set(true);
+  }
+
+  protected remember(draft: Commitment) {
+    this.draft.set(draft);
+    sessionStorage.setItem('draft.plan', JSON.stringify(draft));
+  }
+
+  protected close() {
+    this.error.set('');
+    this.confirming.set(false);
+    this.editing.set(false);
+    sessionStorage.removeItem('draft.plan');
+  }
+
+  protected save(plan = this.draft()) {
+    if (!plan.name.trim()) return;
     void this.request(async () => {
-      const saved = await this.api.save(this.draft());
-      this.items.update((all) => [...all.filter((x) => x.id !== saved.id), saved]);
-      if (!this.setup) this.notices.pending = 'info';
-      this.draft.set(this.blank());
+      const saved = await this.api.save(plan).catch((error) => {
+        // If Undo fails, keep the exact details available for another attempt.
+        if (!this.editing()) this.edit(plan);
+        throw error;
+      });
+      this.plans.update((all) => [...all.filter((item) => item.id !== saved.id), saved]);
+      this.close();
+      if (!this.setup) {
+        this.notices.pending = 'info';
+        this.notice.set({
+          text: `Plan ${plan.id ? 'changed' : 'added'}. Picks now work around ${saved.name}.`,
+        });
+      }
     });
   }
-  protected remove(id: string) {
+
+  protected cancelRemoval() {
+    this.confirming.set(false);
+    this.error.set('');
+  }
+
+  protected remove() {
+    const plan = this.original();
+    if (!plan) return;
+    if (!this.setup && !this.confirming()) {
+      this.error.set('');
+      this.confirming.set(true);
+      return;
+    }
     void this.request(async () => {
-      await this.api.remove(id);
-      if (!this.setup) this.notices.pending = 'info';
-      this.items.update((all) => all.filter((item) => item.id !== id));
-      if (id === this.draft().id) this.draft.set(this.blank());
+      await this.api.remove(plan.id);
+      this.close();
+      this.plans.update((all) => all.filter((item) => item.id !== plan.id));
+      if (!this.setup) {
+        this.notices.pending = 'info';
+        this.notice.set({
+          text: `${plan.name} removed. Picks can use that time again.`,
+          removed: plan,
+        });
+        afterNextRender(() => this.addButton()?.focus(), { injector: this.injector });
+      }
     });
   }
+
+  protected undo(plan: Commitment) {
+    this.notice.set(undefined);
+    this.save({ ...plan, id: '' });
+  }
+
   protected back() {
     const previous = this.family.state()?.steps.at(-2);
     if (previous) void this.router.navigate(['/setup', previous.key]);
   }
+
   protected finish() {
     void this.request(async () => {
       const state = await this.family.save('commitments', []);

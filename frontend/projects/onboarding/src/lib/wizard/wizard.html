@@ -1,26 +1,23 @@
 @if (step(); as current) {
-  <og-step-layout
-    [question]="current.kind === 'travel' ? 'How far would you go?' : current.question"
-    [percent]="current.percent"
-    [back]="singleEdit() || index() > 0"
-    [backDisabled]="pending() === 'save'"
-    (previous)="back()"
-  >
-    @if (!editing() && current.kind !== 'interests') {
-      <og-landscape art />
-    }
-    <div class="wizard">
-      <og-form-layout
-        [submitting]="busy()"
-        [disabled]="incomplete()"
-        submitLabel="Continue"
-        (submitted)="save()"
-      >
-        @if (current.key === 'home') {
+  <form [attr.aria-busy]="busy() || null" (submit)="$event.preventDefault(); save()">
+    <og-onboarding-shell
+      [question]="current.kind === 'travel' ? 'How far would you go?' : current.question"
+      [steps]="progress().sections"
+      [current]="progress().current"
+      [number]="progress().number"
+      [total]="progress().total"
+      [backLabel]="singleEdit() ? 'Back' : 'Back to the previous question'"
+      [backDisabled]="pending() === 'save'"
+      (previous)="back()"
+    >
+      <div class="wizard">
+        @if (current.key === 'name') {
+          <p class="lead">We'll use your name and who's at home to shape every pick.</p>
+        } @else if (current.key === 'home') {
           <p class="lead">We’ll only ask about the people who live with you.</p>
         } @else if (current.key === 'cars') {
           <p class="lead">
-            So we never pick something you can’t reach, or that has you driving all afternoon.
+            So we never pick something you can't reach, or that has you driving all afternoon.
           </p>
         } @else if (current.key === 'faith') {
           <p class="lead">
@@ -59,6 +56,7 @@
           <og-radio-group
             [cards]="true"
             [hideLabel]="true"
+            [describedBy]="error() ? 'choice-error' : null"
             [label]="current.question"
             [options]="options()"
             [value]="data().text"
@@ -67,7 +65,9 @@
           />
         } @else if (current.options) {
           <og-chip-group
-            [buttons]="true"
+            [buttons]="current.kind === 'interests' || current.optional"
+            [hideLabel]="true"
+            [describedBy]="error() ? 'choice-error' : null"
             [single]="current.kind !== 'interests'"
             [allowClear]="current.optional"
             [label]="current.question"
@@ -76,36 +76,62 @@
             (valueChange)="select($event)"
             [disabled]="busy()"
           />
+          @if (more()) {
+            <og-button variant="secondary" [disabled]="busy()" (activated)="expanded.set(true)"
+              >More…</og-button
+            >
+          }
         } @else if (current.kind === 'location') {
           <p class="lead">
-            We only need a rough area to find what’s near. A city or the start of your postal code
+            We only need a rough area to find what's near. A city or the start of your postal code
             is plenty.
           </p>
           <og-form-field label="City or postal code" [error]="error()">
             <og-text-field
               [formField]="fields.text"
-              [placeholder]="savedLocation() ? 'Saved location' : 'e.g. Ottawa or K1M'"
+              [placeholder]="savedLocation() && !found() ? 'Saved location' : 'e.g. Ottawa or K1M'"
               autocomplete="postal-code"
               (valueChange)="remember($event)"
             />
           </og-form-field>
-          <og-divider label="or" />
-          <og-button variant="tile" (activated)="locate()" [disabled]="busy()">
-            @if (pending() === 'location') {
-              <og-icon name="loader" class="spin" />Finding you…
-            } @else {
-              <og-icon name="locate" />Use my location
-            }
-          </og-button>
+          @if (canLocate) {
+            <og-divider label="or" />
+            <og-button variant="tile" (activated)="locate()" [disabled]="busy()" aria-live="polite">
+              @if (pending() === 'location') {
+                <og-icon name="loader" class="spin" />Finding you…
+              } @else {
+                <og-icon name="locate" />Use my location
+              }
+            </og-button>
+          }
+          @if (found(); as location) {
+            <og-alert tone="success">Found you near {{ location.placeName }}</og-alert>
+          }
         } @else {
-          <og-text-field
-            [label]="current.question"
-            [formField]="fields.text"
-            [inputMode]="current.kind === 'age' ? 'numeric' : 'text'"
-            [placeholder]="current.kind === 'age' ? 'Age in years' : 'First name'"
-            [autocomplete]="current.key === 'name' ? 'given-name' : 'off'"
-            (valueChange)="remember($event)"
-          />
+          <og-form-field
+            [label]="
+              current.key === 'name'
+                ? 'Your first name'
+                : current.kind === 'age'
+                  ? 'Age in years'
+                  : 'First name'
+            "
+            [error]="error()"
+          >
+            <og-text-field
+              [formField]="fields.text"
+              [inputMode]="current.kind === 'age' ? 'numeric' : 'text'"
+              [placeholder]="
+                current.key === 'name'
+                  ? 'e.g. Maya'
+                  : current.kind === 'age'
+                    ? 'Age in years'
+                    : 'First name'
+              "
+              [autocomplete]="current.key === 'name' ? 'given-name' : 'off'"
+              (valueChange)="remember($event)"
+            />
+          </og-form-field>
         }
         @if (current.key === 'faith') {
           <og-inline-message icon="shield">
@@ -118,32 +144,34 @@
             plans under Everyone.
           </og-alert>
         }
-        @if (error() && current.kind !== 'location') {
-          <og-inline-message tone="danger">{{ error() }}</og-inline-message>
+        @if (error() && (current.options || current.kind === 'travel')) {
+          <og-inline-message id="choice-error" tone="danger">{{ error() }}</og-inline-message>
         }
-      </og-form-layout>
-      @if (current.optional) {
-        <og-button variant="ghost" (activated)="save([])" [disabled]="busy()"
-          >Skip this question</og-button
-        >
-      }
-      @if (related().length) {
-        <nav class="related" aria-labelledby="other-answers" [inert]="busy()">
-          <h2 id="other-answers">Other answers</h2>
-          <ul>
-            @for (row of related(); track row.key) {
-              <li>
-                <og-row-link
-                  [href]="'/setup/' + row.key + '?from=household'"
-                  [label]="row.label"
-                  [value]="row.value"
-                />
-              </li>
-            }
-          </ul>
-        </nav>
-      }
-      <og-inline-message icon="lock">Private to your family. No sign-in.</og-inline-message>
-    </div></og-step-layout
-  >
+        @if (related().length) {
+          <nav class="related" aria-labelledby="other-answers" [inert]="busy()">
+            <h2 id="other-answers">Other answers</h2>
+            <ul>
+              @for (row of related(); track row.key) {
+                <li>
+                  <og-row-link
+                    [href]="'/setup/' + row.key + '?from=household'"
+                    [label]="row.label"
+                    [value]="row.value"
+                  />
+                </li>
+              }
+            </ul>
+          </nav>
+        }
+      </div>
+      <og-footer
+        [onboarding]="true"
+        [submit]="true"
+        [busy]="busy()"
+        [disabled]="incomplete()"
+        [skip]="current.optional ? 'Skip this question' : ''"
+        (skipped)="save([])"
+      />
+    </og-onboarding-shell>
+  </form>
 }

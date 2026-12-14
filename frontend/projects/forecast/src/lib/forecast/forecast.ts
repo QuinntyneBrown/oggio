@@ -1,17 +1,20 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { DatePipe, formatDate } from '@angular/common';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { formatDate } from '@angular/common';
 import { OutingsClient, type Day } from '@oggio/api';
 import {
-  Accordion,
   Button,
   ConfidenceMeter,
   confidenceLevel,
+  ContainerGridStack,
+  DatePicker,
   DayList,
+  DayPanel,
   type DayPreview,
   Dialog,
   EventCard,
   Icon,
   InlineMessage,
+  ListingSource,
   PageHeading,
   Tabs,
 } from '@oggio/components';
@@ -32,8 +35,10 @@ function preview(day: Day, index: number): DayPreview {
   selector: 'og-forecast',
   imports: [
     PageHeading,
-    DatePipe,
-    Accordion,
+    ContainerGridStack,
+    DatePicker,
+    DayPanel,
+    ListingSource,
     Button,
     InlineMessage,
     Tabs,
@@ -53,6 +58,27 @@ export class Forecast {
   protected readonly days = inject(OutingsClient).forecast(this.count);
   protected readonly week = computed(() => this.days.value()?.map(preview) ?? []);
   protected readonly empty = computed(() => this.week().every((day) => !day.pick));
-  protected readonly confidenceLevel = confidenceLevel;
+  protected readonly month = computed(() =>
+    (this.days.hasValue() ? this.days.value() : []).map((day) => {
+      const date = formatDate(day.date, 'EEEE d MMMM', 'en');
+      const confidence = confidenceLevel(day.confidence);
+      return {
+        date: day.date,
+        label: date + ': ' + day.confidence,
+        confidence,
+        preview: { date, confidence, pick: day.picks[0]?.title },
+        picks: day.picks,
+      };
+    }),
+  );
+  protected readonly selected = linkedSignal(() => this.month()[0]?.date ?? '');
+  protected readonly detail = computed(() => this.month().find((d) => d.date === this.selected()));
+  protected readonly period = computed(() => {
+    const days = this.month();
+    if (!days.length) return '';
+    return [days[0], days[days.length - 1]]
+      .map((day) => formatDate(day.date, 'd MMMM', 'en'))
+      .join(' to ');
+  });
   protected readonly explaining = signal(false);
 }

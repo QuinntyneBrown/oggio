@@ -64,6 +64,15 @@ Other browser profiles and unrelated services stay open. Logs and the
 development browser profile live in the ignored `.oggio/` directory.
 See [manual setup](SUPPORT.md#manual-setup) to run the services separately.
 
+### Set up your household
+
+Choose **Get started**. Oggio saves each answer as you continue. When you
+return in the same browser, **Carry on** opens the saved question.
+**Start over** deletes the unfinished household. After setup, use
+**Household** to [change an answer](docs/test-plans/change-an-answer.md)
+and **Plans** to [manage weekly plans](docs/test-plans/weekly-plans.md).
+To add or remove people, open **Household → You → Who's at home?**
+
 ### Find outings
 
 Complete setup and open **Ahead** to see upcoming listings. The app uses
@@ -75,9 +84,10 @@ last checked.
 
 - **Today** shows up to two outings you can still reach. If none fit, it
   shows how many listings were within your travel limit.
-- **Ahead** shows the top pick for each of the next seven days. Switch to
-  **Next 30 days** to see more options or select **How sure?** to read about
-  forecast confidence.
+- **Ahead** shows the top pick for each day in the
+  [weekly forecast](docs/test-plans/week-ahead.md). Choose **Next 30 days**
+  to [explore the calendar](docs/test-plans/month-ahead.md) or **How sure?**
+  to read about [forecast confidence](docs/test-plans/check-confidence.md).
 - **Plans** reserves time for weekly commitments and the trip there and back.
   **Household** lets you change answers and see how the next set of picks changes.
 
@@ -124,6 +134,16 @@ for details about storage, deletion and optional on-device rephrasing.
 | Design | [Design system](docs/design-system/README.md) · [Screen mockups](docs/mocks/README.md) · [Accessibility](ACCESSIBILITY.md) |
 | Engineering | [Architecture decisions](docs/decisions.md) · [Detailed designs](docs/detailed-designs/README.md) · [Azure deployment](docs/deployment.md) |
 | Walkthroughs | [Scripts and slide decks](docs/videos/README.md) · [Build the journey films locally](tools/videos/README.md) |
+
+### Testing household setup
+
+After `./ci`, run the [setup walkthrough](docs/test-plans/household-setup.md)
+against the built Angular app and local API with a fresh SQLite database.
+
+```sh
+cd frontend
+npx playwright test -c e2e/live.config.ts
+```
 
 ### Reviewing Today
 
