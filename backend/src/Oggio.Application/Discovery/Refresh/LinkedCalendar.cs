@@ -75,21 +75,23 @@ internal static class LinkedCalendar
             throw new InvalidDataException("Missing published event starts.");
         if (source.DayCards != null && calendar.Any(l => l.DateHint == null))
             throw new InvalidDataException("Missing event date on card.");
+        var checks = new DetailChecks([], 0, 0) { IncludeQuery = source.Format == "local-imis" };
         var links = calendar.Select(l => l.DateHint == null ? l : l with { Day = l.DateHint.Upcoming(first) })
             .Where(l => (l.Slot == null || l.Slot.Start >= local && l.Priority(first) == 0) &&
                 (l.DateHint == null || l.Day != null))
             .OrderBy(l => l.Slot?.Free == true ? 0 : 1)
             .ThenBy(link => link.Priority(first))
-            .DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
+            .DistinctBy(link => checks.Key(link.Url).TrimEnd('/')).ToArray();
         if (calendar.Length == 0 && overview?.Direct.Length is not > 0 && overview?.ConfirmedEmpty != true)
             throw new InvalidDataException("No approved event links found.");
-        var seen = previous?.Mapping == mapping ? previous.Details?.Attempts : null;
+        var seen = previous?.Mapping == mapping && previous.Details?.IncludeQuery == checks.IncludeQuery
+            ? previous.Details.Attempts : null;
         var selected = links.Take(4).Concat(links.Skip(4)
-            .OrderBy(link => seen?.GetValueOrDefault(link.Url.AbsolutePath) ?? DateTimeOffset.MinValue).Take(4));
-        var attempts = new Dictionary<string, DateTimeOffset>();
+            .OrderBy(link => seen?.GetValueOrDefault(checks.Key(link.Url)) ?? DateTimeOffset.MinValue).Take(4));
+        var attempts = checks.Attempts;
         var results = new List<Listing>();
         var unchanged = new List<Listing>();
-        var cache = new DetailCache(seen == null ? null : previous);
+        var cache = new DetailCache(seen == null ? null : previous, checks);
         var failed = 0;
         var policies = new Dictionary<Uri, string?>();
         async Task<string> Admission(Uri url)
@@ -112,7 +114,7 @@ internal static class LinkedCalendar
             token.ThrowIfCancellationRequested();
             var url = link.Url;
             var detail = source with { Url = url };
-            attempts[url.AbsolutePath] = clock.GetUtcNow();
+            attempts[checks.Key(url)] = clock.GetUtcNow();
             try
             {
                 // An admission decision depending on a second page cannot be
@@ -131,8 +133,7 @@ internal static class LinkedCalendar
                 var page = cards != null ? await cards.ReadCard(detail, link.DateHint!, body, Admission) :
                     (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
                 var before = results.Count;
-                results.AddRange(page.Where(item => link.Matches(item) &&
-                    new Uri(item.Url).GetLeftPart(UriPartial.Path) == url.GetLeftPart(UriPartial.Path)));
+                results.AddRange(page.Where(item => link.Matches(item) && checks.SamePage(url, item.Url)));
                 if (results.Count > before) cache.Record(link, download.Tag, download.Modified);
             }
             catch (Exception error) when (!token.IsCancellationRequested && remaining >= 0 &&
@@ -146,7 +147,7 @@ internal static class LinkedCalendar
             throw new InvalidDataException("All event details unavailable.");
 
         var now = clock.GetUtcNow();
-        var byPath = links.ToDictionary(l => l.Url.AbsolutePath);
+        var byPath = links.ToDictionary(l => checks.Key(l.Url));
         var deferred = byPath.Keys.Where(p => !attempts.ContainsKey(p)).ToHashSet();
         if (overview != null)
         {
@@ -155,9 +156,9 @@ internal static class LinkedCalendar
             foreach (var item in overview.Direct)
             {
                 var url = new Uri(item.Url);
-                if (!Approved(source, url) || byPath.ContainsKey(url.AbsolutePath)) continue;
+                if (!Approved(source, url) || byPath.ContainsKey(checks.Key(url))) continue;
                 results.Add(item);
-                attempts.TryAdd(url.AbsolutePath, now);
+                attempts.TryAdd(checks.Key(url), now);
             }
         }
         var fresh = Verification.Check(previous, results, now, catalog, scheduledRecheck: due);
@@ -173,7 +174,7 @@ internal static class LinkedCalendar
                     attempts[path] = at;
             foreach (var item in previous!.Listings)
             {
-                var path = new Uri(item.Url).AbsolutePath;
+                var path = checks.Key(new Uri(item.Url));
                 if (item.End > now && deferred.Contains(path) && attempts.ContainsKey(path) &&
                     byPath[path].Matches(item)) retained.Add(item);
             }
@@ -181,8 +182,9 @@ internal static class LinkedCalendar
         return new FeedSnapshot(source.Url.AbsoluteUri, now, null, null,
             fresh.Concat(confirmed).Concat(retained).DistinctBy(Verification.Key).ToArray())
         {
-            Mapping = mapping, Details = new(attempts, failed + (missingGuide ? 1 : 0), deferred.Count)
+            Mapping = mapping, Details = checks with
             {
+                Failed = failed + (missingGuide ? 1 : 0), Deferred = deferred.Count,
                 Validators = cache.Next.Count == 0 ? null : cache.Next
             }
         };

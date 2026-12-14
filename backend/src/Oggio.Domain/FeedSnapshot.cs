@@ -12,6 +12,20 @@ public record FeedSnapshot(string Source, DateTimeOffset CheckedAt, string? Tag,
 public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Failed, int Deferred)
 {
     public Dictionary<string, PageValidator>? Validators { get; init; }
+
+    // A schedule may link several performances on one page. Other publishers
+    // route every programme through a single endpoint keyed by its query.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IncludeQuery { get; init; }
+
+    public string Key(Uri page) => IncludeQuery ? page.PathAndQuery : page.AbsolutePath;
+
+    public bool SamePage(Uri expected, string address)
+    {
+        var actual = new Uri(address);
+        return expected.GetLeftPart(UriPartial.Authority) == actual.GetLeftPart(UriPartial.Authority)
+            && Key(expected) == Key(actual);
+    }
 }
 
 public record PageValidator(string Identity, string? Tag, DateTimeOffset? Modified);

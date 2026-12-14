@@ -42,7 +42,7 @@ public static class Verification
         {
             var host = new Uri(s.Source).Host;
             return s.Listings.Where(x => s.Details == null ||
-                s.Details.Attempts.TryGetValue(new Uri(x.Url).AbsolutePath, out var at) && Fresh(at, now))
+                s.Details.Attempts.TryGetValue(s.Details.Key(new Uri(x.Url)), out var at) && Fresh(at, now))
                 .Select(x => (Host: host, Item: x));
         })
         .GroupBy(x => Key(x.Item)).Select(group =>

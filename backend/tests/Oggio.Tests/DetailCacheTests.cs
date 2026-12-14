@@ -45,6 +45,31 @@ public class DetailCacheTests
     }
 
     private readonly Publisher pages = new();
+
+    [Fact]
+    public void IdentifiersAndScheduleSelectorsHaveDifferentExpirySemantics()
+    {
+        var first = new Uri(Board.Url, "/register?event=one");
+        var second = new Uri(Board.Url, "/register?event=two");
+        var checks = new DetailChecks([], 0, 0) { IncludeQuery = true };
+        Assert.False(checks.SamePage(first, second.AbsoluteUri));
+        Assert.False(checks.SamePage(first, "https://another.example/register?event=one"));
+        checks.Attempts[checks.Key(first)] = Now.AddHours(-48);
+        checks.Attempts[checks.Key(second)] = Now;
+        Assert.Equal(2, checks.Attempts.Count);
+        var a = new Listing("One", Now.AddDays(1), Now.AddDays(1).AddHours(1), "Hall",
+            43.6, -79.6, first.AbsoluteUri, null, 0, 120, [], null);
+        var b = a with { Title = "Two", Url = second.AbsoluteUri };
+        var feed = new FeedSnapshot(Board.Url.AbsoluteUri, Now, null, null, [a, b]) { Details = checks };
+        var copy = JsonSerializer.Deserialize<FeedSnapshot>(JsonSerializer.Serialize(feed))!;
+        Assert.Equal("Two", Assert.Single(Verification.Merge([copy], Now)).Title);
+
+        var schedule = new DetailChecks([], 0, 0);
+        Assert.True(schedule.SamePage(first, second.AbsoluteUri));
+        schedule.Attempts[schedule.Key(first)] = Now;
+        Assert.Equal(2, Verification.Merge([feed with { Details = schedule }], Now).Length);
+    }
+
     private readonly FakeFeed store = new();
     private readonly Clock clock = new(Now);
     private Task<string> Run(Source? changed = null) => new RefreshHandler(store, pages, [pages],
