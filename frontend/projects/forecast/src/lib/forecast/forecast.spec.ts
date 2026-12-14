@@ -1,5 +1,6 @@
 // Acceptance Test
-// Traces to: L2-040, L2-041, L2-048
+// Traces to: L2-040, L2-041, L2-042, L2-048
+// Description: Open month details and retry the latest range after a failed request.
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
@@ -32,6 +33,8 @@ it('shows the first pick’s full plan in the summary independently of its short
     .flush([{ date: '2026-07-11', confidence: 'Likely', picks: [pick, other] }]);
   await f.whenStable();
   expect(host.querySelector('article')?.textContent).toContain('Why it fits: ' + reason);
+  expect(host.querySelector('og-day-panel .tag')?.textContent).toBe('After ' + afterPlan);
+  expect(host.querySelector('og-event-card')?.textContent).toContain('Theatre');
 });
 
 it('keeps the newest range when requests race and retries that range', async () => {
@@ -56,6 +59,6 @@ it('keeps the newest range when requests race and retries that range', async () 
     },
   ]);
   await f.whenStable();
-  expect(f.nativeElement.querySelector('summary').textContent).toContain('Likely');
+  expect(f.nativeElement.querySelector('og-day-panel').textContent).toContain('Likely');
   http.verify();
 });

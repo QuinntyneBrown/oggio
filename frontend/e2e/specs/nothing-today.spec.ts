@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-035, L2-037, L2-048, L2-086, L2-087
+// Traces to: L2-035, L2-037, L2-042, L2-048, L2-086, L2-087
 // Description: Read a quiet day, follow tomorrow by keyboard and distinguish failed checks.
 import { expect, test, type Route } from '@playwright/test';
 import { openToday } from '../fixtures/today';
@@ -37,7 +37,7 @@ for (const layout of ['phone', 'desktop']) {
     await expect(page).toHaveTitle('Ahead · Oggio');
     await expect(home.days.nth(1)).toContainText('Sunday songs and stories');
     await page.getByRole('tab', { name: 'Next 30 days' }).click();
-    await page.locator('summary').filter({ hasText: 'Sun, Jun 14' }).click();
+    await home.button('Sunday 14 June: Likely').click();
     await expect(home.heading('Sunday songs and stories')).toBeVisible();
     await expect(page.getByRole('article').getByText(reason, { exact: true })).toBeVisible();
   });
@@ -86,7 +86,7 @@ test('a failed daily check retries in place and a failed preview keeps the answe
   const preview = hold('**/api/forecast?days=7');
   await page.getByRole('button', { name: 'Try again' }).click();
   const retry = await daily;
-  await expect(page.getByRole('region', { name: 'Finding today’s picks' })).toBeVisible();
+  await expect(page.getByRole('region', { name: "Finding today's picks" })).toBeVisible();
   await expect(main).not.toContainText('We checked');
   await retry.fulfill({
     json: { date: '2026-06-13', checkedCount: 3, travelMode: 'walk', travelLimit: 15, picks: [] },

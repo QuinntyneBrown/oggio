@@ -24,32 +24,39 @@
         }
         <og-day-list [days]="week()" />
       } @else {
-        <ul>
-          @for (day of days.value(); track day.date) {
-            <li>
-              <og-accordion
-                group="forecast"
-                [heading]="(day.date | date: 'EEE, MMM d') || day.date"
-              >
-                <span summaryDetail>
-                  @if (confidenceLevel(day.confidence); as level) {
-                    <og-confidence-meter [level]="level" />
-                  } @else {
-                    {{ day.confidence }}
-                  }
-                </span>
-                @if (day.picks.at(0)?.afterPlan; as plan) {
-                  <span summaryTag class="tag"><og-icon name="repeat" />After {{ plan }}</span>
+        <p class="month-intro">
+          An early look. Most of these will change as organisers publish and confirm.
+        </p>
+        <og-container-grid-stack layout="month-layout">
+          <div class="calendar">
+            <og-date-picker
+              [days]="month()"
+              [label]="period()"
+              [(value)]="selected"
+              [showLegend]="true"
+            />
+          </div>
+          @if (detail(); as day) {
+            <div class="details">
+              <og-day-panel [day]="day.preview" emptyText="Nothing yet — we'll keep looking.">
+                @if (day.picks[0]; as item) {
+                  <article [attr.aria-label]="item.title">
+                    @if (item.afterPlan; as plan) {
+                      <span class="tag"><og-icon name="repeat" />After {{ plan }}</span>
+                    }
+                    <p>{{ item.venue }} · {{ item.when }}</p>
+                    <p>{{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
+                    <p><span class="sr-only">Why it fits: </span>{{ item.reason }}</p>
+                    <og-listing-source [pick]="item" [compact]="true" />
+                  </article>
                 }
-                @for (item of day.picks; track $index) {
-                  <og-event-card [pick]="item" />
-                } @empty {
-                  <p>No good match yet.</p>
-                }
-              </og-accordion>
-            </li>
+              </og-day-panel>
+              @if (day.picks[1]; as alternative) {
+                <og-event-card [pick]="alternative" />
+              }
+            </div>
           }
-        </ul>
+        </og-container-grid-stack>
       }
     </div>
   </og-tabs>

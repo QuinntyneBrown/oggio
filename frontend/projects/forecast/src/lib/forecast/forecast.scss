@@ -6,6 +6,35 @@
 h1 {
   font: var(--text-h1);
 }
+.forecast:has(.calendar) {
+  max-width: var(--layout-container-max);
+}
+@media (width < 48rem) {
+  .forecast {
+    padding-top: var(--space-2);
+  }
+}
+.month-intro {
+  font: var(--text-body-compact);
+  color: var(--color-fg-muted);
+}
+@media (width < 22.5rem) {
+  .calendar {
+    // Allow seven 44px targets and six 1px gaps at 320px.
+    margin-inline: calc(3px - var(--layout-margin));
+  }
+}
+.details {
+  display: grid;
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
+}
+article {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font: var(--text-body-compact);
+}
 .results > :not(og-day-list) {
   margin-top: var(--space-4);
 }
@@ -31,6 +60,7 @@ ul {
   font: var(--text-body-compact);
 }
 .tag {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
