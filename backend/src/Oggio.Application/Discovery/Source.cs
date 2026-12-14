@@ -67,6 +67,9 @@ public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
     public DatedCard? DateHint { get; init; }
     public string? MenuTitle { get; init; }
 
+    // Include all evidence the reader uses, excluding transient priority.
+    public virtual object Evidence() => this;
+
     public bool Matches(Listing item) => (Slot == null || Slot.Matches(item)) &&
         (DateHint == null || DateHint.Matches(item, Day)) &&
         (MenuTitle == null || MenuTitle.Equals(item.Title, StringComparison.OrdinalIgnoreCase) ||

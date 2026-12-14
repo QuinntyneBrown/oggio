@@ -302,6 +302,14 @@ An early refresh keeps the last confirmation time of an unchanged session.
 It cannot verify a new or rescheduled session. Today needs verification on
 the household's local date.
 
+The index of a linked calendar always gets a fresh request. A detail page
+can reuse its own ETag or modification date for up to 48 hours when the
+full URL, published card, reader settings and venue rules still agree.
+The cache stores a digest of the index evidence alongside the validators.
+It keeps the parsed sessions and their topics after a valid 304. Pages
+that need a separate admission check still require a full read. An
+unrequested 304 cannot confirm any session.
+
 The job stores the source URL, freshness and revalidation information, a
 mapping digest and public listing facts. It discards the original body,
 descriptions and images. Removed and unapproved URLs stop contributing to

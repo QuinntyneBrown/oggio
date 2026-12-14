@@ -86,6 +86,27 @@ public class DayCardTests
     }
 
     [Fact]
+    public async Task RechecksIndependentAdmissionPolicyEvenWhenDetailsAdvertiseValidators()
+    {
+        var pages = new CalendarIndexTests.Pages { Tag = "\"unchanged\"" };
+        pages.Bodies["/whats-on/"] = Card + "</html>";
+        pages.Bodies["/events/winter/"] = Detail;
+        pages.Bodies["/admission"] = Rules;
+        var store = new FakeFeed();
+        var clock = new Clock(new DateTimeOffset(2032, 1, 1, 16, 0, 0, TimeSpan.Zero));
+        var catalog = Infrastructure.LocalData.Load();
+        var handler = new RefreshHandler(store, pages, [new LocalProgramAdapter(catalog)], catalog,
+            clock, new CalendarIndex());
+        await handler.Handle(new(Calendar), default);
+        Assert.Single(store.Latest!.Listings);
+        clock.Advance(TimeSpan.FromHours(2));
+        pages.Bodies["/admission"] = Rules.Replace("All ages welcome", "Adults only");
+        await handler.Handle(new(Calendar), default);
+        Assert.Empty(store.Latest!.Listings);
+        Assert.Equal(2, pages.Visits.Count(x => x.AbsolutePath == "/admission"));
+    }
+
+    [Fact]
     public async Task DiscardsConflictingRulesAndUnknownLinksWithoutFollowingThem()
     {
         var reader = new LocalProgramAdapter();

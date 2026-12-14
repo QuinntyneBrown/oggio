@@ -26,7 +26,7 @@ public class FetchingTests
         using var client = new HttpClient(stub);
         var delay = TimeSpan.Zero;
         var fetch = new PoliteFetcher(client, (d, _) => { delay += d; return Task.CompletedTask; });
-        var download = await fetch.Read(source, new("url", default, "\"abc\"", default, []), default);
+        var download = await fetch.Read(source, new(source.Url.AbsoluteUri, default, "\"abc\"", default, []), default);
         Assert.NotNull(download);
         Assert.Null(download.Body);
         Assert.True(delay >= TimeSpan.FromSeconds(15));
@@ -37,6 +37,19 @@ public class FetchingTests
     }
 
     [Fact]
+    public async Task UnsolicitedNotModifiedCannotRefreshAnotherUrlOrAFeedWithoutValidators()
+    {
+        using var stub = new WebStub("User-agent: *\nAllow: /\n");
+        using var client = new HttpClient(stub);
+        var fetch = new PoliteFetcher(client, (_, _) => Task.CompletedTask);
+        Assert.Null(await fetch.Read(source,
+            new(source.Url.AbsoluteUri + "?tomorrow", default, "\"abc\"", DateTimeOffset.UnixEpoch, []), default));
+        foreach (var tag in new string?[] { "*", "bogus", null })
+            Assert.Null(await fetch.Read(source, new(source.Url.AbsoluteUri, default, tag, null, []), default));
+        Assert.Equal(0, fetch.Totals.Conditional);
+    }
+
+    [Fact]
     public async Task CountsOnePolicyPerHostAndOnlyDownloadedResponseBodies()
     {
         using var stub = new Responses();
@@ -44,7 +57,7 @@ public class FetchingTests
         var fetch = new PoliteFetcher(client, (_, _) => Task.CompletedTask);
         var first = await fetch.Read(source, null, default);
         await fetch.Read(source with { Url = new(source.Url, "next") },
-            new("url", default, null, DateTimeOffset.UnixEpoch, []), default);
+            new(new Uri(source.Url, "next").AbsoluteUri, default, null, DateTimeOffset.UnixEpoch, []), default);
         await fetch.Read(source with { Url = new("https://other.example/data") }, null, default);
         Assert.Equal("café", first!.Body);
         Assert.Equal(new PoliteFetcher.Traffic(2, 5, 2, 1, 1, 5, 10, 0), fetch.Totals);

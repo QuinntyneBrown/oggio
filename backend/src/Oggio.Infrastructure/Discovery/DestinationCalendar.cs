@@ -15,7 +15,10 @@ public sealed partial class LocalVenueAdapter
     }
 
     private sealed record Run(Entry Card, DateOnly First, DateOnly Last, int PriorityGroup)
-        : CalendarLink(Card.Url, First, true);
+        : CalendarLink(Card.Url, First, true)
+    {
+        public override object Evidence() => Card;
+    }
 
     public CalendarOverview Index(Source source, string content, DateOnly first)
     {

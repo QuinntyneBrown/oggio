@@ -88,6 +88,8 @@ internal static class LinkedCalendar
             .OrderBy(link => seen?.GetValueOrDefault(link.Url.AbsolutePath) ?? DateTimeOffset.MinValue).Take(4));
         var attempts = new Dictionary<string, DateTimeOffset>();
         var results = new List<Listing>();
+        var unchanged = new List<Listing>();
+        var cache = new DetailCache(seen == null ? null : previous);
         var failed = 0;
         var policies = new Dictionary<Uri, string?>();
         async Task<string> Admission(Uri url)
@@ -113,14 +115,25 @@ internal static class LinkedCalendar
             attempts[url.AbsolutePath] = clock.GetUtcNow();
             try
             {
-                var download = await fetch.Read(detail, null, token);
+                // An admission decision depending on a second page cannot be
+                // revalidated using the event page's HTTP headers alone.
+                var prior = cards == null ? cache.Conditional(link, clock.GetUtcNow()) : null;
+                var download = await fetch.Read(detail, prior, token);
+                if (download is { Body: null } && prior != null)
+                {
+                    unchanged.AddRange(prior.Listings);
+                    cache.Record(link, prior.Tag, prior.Modified);
+                    continue;
+                }
                 if (download?.Body is not { } body) { failed++; continue; }
                 if ((remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                     throw new InvalidDataException("Event detail budget exceeded.");
                 var page = cards != null ? await cards.ReadCard(detail, link.DateHint!, body, Admission) :
                     (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
+                var before = results.Count;
                 results.AddRange(page.Where(item => link.Matches(item) &&
                     new Uri(item.Url).GetLeftPart(UriPartial.Path) == url.GetLeftPart(UriPartial.Path)));
+                if (results.Count > before) cache.Record(link, download.Tag, download.Modified);
             }
             catch (Exception error) when (!token.IsCancellationRequested && remaining >= 0 &&
                 error is InvalidDataException or HttpRequestException or OperationCanceledException)
@@ -148,13 +161,16 @@ internal static class LinkedCalendar
             }
         }
         var fresh = Verification.Check(previous, results, now, catalog, scheduledRecheck: due);
+        var confirmed = unchanged.Count == 0 ? [] :
+            Verification.Check(previous, unchanged, now, catalog, scheduledRecheck: due, revalidated: true);
         // Keep only still-linked, unvisited pages. Do not re-verify them or
         // extend their expiry merely because the publisher index was refreshed.
         var retained = new List<Listing>();
         if (seen != null)
         {
             foreach (var path in deferred)
-                if (seen.TryGetValue(path, out var at) && Verification.Fresh(at, now)) attempts[path] = at;
+                if (seen.TryGetValue(path, out var at) && Verification.Fresh(at, now) && cache.Retain(byPath[path]))
+                    attempts[path] = at;
             foreach (var item in previous!.Listings)
             {
                 var path = new Uri(item.Url).AbsolutePath;
@@ -163,9 +179,12 @@ internal static class LinkedCalendar
             }
         }
         return new FeedSnapshot(source.Url.AbsoluteUri, now, null, null,
-            fresh.Concat(retained).DistinctBy(Verification.Key).ToArray())
+            fresh.Concat(confirmed).Concat(retained).DistinctBy(Verification.Key).ToArray())
         {
             Mapping = mapping, Details = new(attempts, failed + (missingGuide ? 1 : 0), deferred.Count)
+            {
+                Validators = cache.Next.Count == 0 ? null : cache.Next
+            }
         };
     }
 

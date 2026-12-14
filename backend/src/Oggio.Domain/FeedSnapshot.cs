@@ -9,4 +9,9 @@ public record FeedSnapshot(string Source, DateTimeOffset CheckedAt, string? Tag,
     public DateTimeOffset AsOf() => GeneratedAt is { } sent && sent < CheckedAt ? sent : CheckedAt;
 }
 
-public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Failed, int Deferred);
+public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Failed, int Deferred)
+{
+    public Dictionary<string, PageValidator>? Validators { get; init; }
+}
+
+public record PageValidator(string Identity, string? Tag, DateTimeOffset? Modified);

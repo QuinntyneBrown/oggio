@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Net;
+using System.Net.Http.Headers;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 using TurnerSoftware.RobotsExclusionTools;
@@ -108,8 +109,12 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
             await pause(host.Delay, token);
             using var request = Request(uri);
             if (source.Format == "artsdata") request.Headers.Accept.ParseAdd("application/sparql-results+json");
-            if (previous?.Tag is { } tag) request.Headers.IfNoneMatch.ParseAdd(tag);
-            request.Headers.IfModifiedSince = previous?.Modified;
+            if (previous?.Source == uri.AbsoluteUri)
+            {
+                if (EntityTagHeaderValue.TryParse(previous.Tag, out var tag) && tag.Tag != "*")
+                    request.Headers.IfNoneMatch.Add(tag);
+                request.Headers.IfModifiedSince = previous.Modified;
+            }
             using var response = await Send(host, request, false, token);
             if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
                 host.Unavailable = true;
@@ -118,7 +123,8 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
                     x.Trim().Equals("none", StringComparison.OrdinalIgnoreCase) ||
                     (source.DetailPath != null || source.Format == "local-schema") &&
                     x.Contains("nofollow", StringComparison.OrdinalIgnoreCase))) return null;
-            if (response.StatusCode == HttpStatusCode.NotModified && previous != null) return new(null);
+            if (response.StatusCode == HttpStatusCode.NotModified &&
+                (request.Headers.IfNoneMatch.Count > 0 || request.Headers.IfModifiedSince != null)) return new(null);
             if (response.StatusCode != HttpStatusCode.OK) return null;
             return new(await response.Content.ReadAsStringAsync(token), response.Headers.ETag?.ToString(), response.Content.Headers.LastModified);
         }

@@ -85,13 +85,14 @@ public class CalendarIndexTests
 
     internal class Pages : IFetcher
     {
+        public string? Tag { get; init; }
         public Dictionary<string, string> Bodies { get; } = [];
         public List<Uri> Visits { get; } = [];
         public Task<Download?> Read(Source source, FeedSnapshot? previous, CancellationToken token)
         {
             Assert.Null(previous);
             Visits.Add(source.Url);
-            return Task.FromResult<Download?>(Bodies.TryGetValue(source.Url.PathAndQuery, out var body) ? new(body) : null);
+            return Task.FromResult<Download?>(Bodies.TryGetValue(source.Url.PathAndQuery, out var body) ? new(body, Tag) : null);
         }
     }
 
