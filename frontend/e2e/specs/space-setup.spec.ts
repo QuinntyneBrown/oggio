@@ -36,6 +36,7 @@ const checked = [
   'child1-age',
   'child1-interests',
   'child1-more',
+  'faith',
   'location',
   'travel',
 ];
