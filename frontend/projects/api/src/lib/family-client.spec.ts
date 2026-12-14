@@ -1,10 +1,28 @@
 // Acceptance Test
-// Traces to: L2-005, L2-065
+// Traces to: L2-001, L2-002, L2-005, L2-065
 // Description: Publish confirmed household changes and distinguish edits from ordinary setup.
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { FamilyClient } from './family-client';
+it('checks for a saved household without creating one on a first visit', async () => {
+  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  const api = TestBed.inject(FamilyClient);
+  const http = TestBed.inject(HttpTestingController);
+  const first = api.restore();
+  const get = { method: 'GET', url: '/api/household' };
+  http.expectOne(get).flush(null, { status: 401, statusText: 'Unauthorized' });
+  expect(await first).toBeUndefined();
+  expect(api.state()).toBeUndefined();
+
+  const again = api.restore();
+  const saved = { next: 'faith', steps: [] };
+  http.expectOne(get).flush(saved);
+  expect(await again).toEqual(saved);
+  expect(api.state()).toEqual(saved);
+  expect(await api.restore()).toEqual(saved);
+  http.verify();
+});
 it('resumes and then follows the saved server step', async () => {
   TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
   const api = TestBed.inject(FamilyClient);

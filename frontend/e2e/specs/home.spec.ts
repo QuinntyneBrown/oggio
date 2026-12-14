@@ -27,6 +27,7 @@ test('waits for Get started and shows an accessible responsive welcome', async (
   await expect(welcome.text('Your daily pick')).toBeVisible();
   await expect(welcome.text('Verified today')).toHaveCount(0);
   await expect(welcome.aside).toHaveCSS('height', '800px');
+  expect(await welcome.accessibilityIssues()).toEqual([]);
   expect(requests).toEqual(['GET']);
   await welcome.start();
   await expect(setup.question("First, who's this for?")).toBeFocused();

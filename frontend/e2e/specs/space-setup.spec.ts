@@ -60,6 +60,7 @@ for (const key of checked) {
       await reach(welcome, setup, key);
       await setup.waitFor(key);
       await setup.current.waitFor();
+      await expect(setup.footer.getByText('Private to your family. No sign-in.')).toBeVisible();
       const skip = setup.skip;
       await expectSpaceRules(page, {
         content: setup.content,
@@ -101,6 +102,7 @@ for (const count of [0, 3]) {
       if (width >= 992) await expect(page.getByText('7 of 7')).toBeVisible();
       // Adding a plan is secondary: only Finish is a filled button.
       await expect(page.locator('.onboard__bar og-button')).toHaveCount(1);
+      await expect(setup.footer.getByText('Private to your family. No sign-in.')).toBeVisible();
       if (width === 390) await expectNoSidewaysScroll(page);
     });
   }

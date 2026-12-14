@@ -48,6 +48,13 @@ async function start(step: Step, previous = first, edit = false) {
   );
   return { save, previewLocation, harness, host: harness.routeNativeElement! };
 }
+function button(host: HTMLElement, name: string) {
+  const match = [...host.querySelectorAll('button')].find(
+    (item) => (item.getAttribute('aria-label') ?? item.textContent).trim() === name,
+  );
+  if (!match) throw new Error('Missing button ' + name);
+  return match;
+}
 afterEach(() => {
   sessionStorage.clear();
   vi.unstubAllGlobals();
@@ -71,7 +78,7 @@ it('sends only rounded device coordinates and a zone', async () => {
   const locate = vi.fn();
   vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
   const { save, previewLocation, host, harness } = await start(next);
-  host.querySelectorAll('button')[1].click();
+  button(host, 'Use my location').click();
   expect(locate.mock.calls[0][2]).toMatchObject({ timeout: 10000 });
   await locate.mock.calls[0][0]({ coords: { latitude: 43.65432, longitude: -79.38123 } });
   harness.detectChanges();
@@ -99,7 +106,7 @@ it('times out both a silent browser and a stalled preview without disrupting the
     .spyOn(AbortSignal, 'timeout')
     .mockReturnValueOnce(first.signal)
     .mockReturnValueOnce(second.signal);
-  const device = host.querySelectorAll('button')[1];
+  const device = button(host, 'Use my location');
   const position = { coords: { latitude: 43.65, longitude: -79.38 } };
   device.click();
   expect(timeout).toHaveBeenCalledWith(10000);
@@ -130,8 +137,8 @@ it('ignores a delayed device position after going back', async () => {
   const locate = vi.fn();
   vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
   const { save, previewLocation, harness, host } = await start(next);
-  host.querySelectorAll('button')[1].click();
-  host.querySelector('button')!.click();
+  button(host, 'Use my location').click();
+  button(host, 'Back to the previous question').click();
   await harness.fixture.whenStable();
   expect(TestBed.inject(Router).url).toBe('/setup/name');
   locate.mock.calls[0][0]({ coords: { latitude: 43.65432, longitude: -79.38123 } });
@@ -150,9 +157,9 @@ it('ignores a late city preview after leaving the question', async () => {
   const { previewLocation, save, harness, host } = await start(next);
   let resolve!: (value: string) => void;
   previewLocation.mockReturnValueOnce(new Promise<string>((done) => (resolve = done)));
-  host.querySelectorAll('button')[1].click();
+  button(host, 'Use my location').click();
   const pending = locate.mock.calls[0][0]({ coords: { latitude: 43.65, longitude: -79.38 } });
-  host.querySelector('button')!.click();
+  button(host, 'Back to the previous question').click();
   await harness.fixture.whenStable();
   resolve('Toronto');
   await pending;
@@ -168,18 +175,17 @@ it('restores a chip draft and submits only selected interests', async () => {
     kind: 'interests',
     options: ['Dance', 'Music'],
   });
-  const buttons = host.querySelectorAll('button');
-  expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
-  buttons[1].click();
-  buttons[2].click();
-  buttons[3].click();
+  expect(button(host, 'Dance').getAttribute('aria-pressed')).toBe('true');
+  button(host, 'Dance').click();
+  button(host, 'Music').click();
+  button(host, 'Continue').click();
   expect(save).toHaveBeenCalledWith('child1-interests', ['Music'], false);
 });
 it('keeps an unsaved answer visible after a rejected save', async () => {
   const { save, harness, host } = await start(next);
   save.mockRejectedValue(new Error('offline'));
   const input = host.querySelector<HTMLInputElement>('main input')!;
-  const submit = host.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const submit = button(host, 'Continue');
   expect(submit.disabled).toBe(true);
   input.value = 'Toronto';
   input.dispatchEvent(new Event('input'));
@@ -196,7 +202,9 @@ it('shows the pending device lookup and allows typing after permission is denied
   const locate = vi.fn();
   vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
   const { save, host, harness } = await start(next, first, true);
-  const [back, device, submit] = host.querySelectorAll('button');
+  const back = button(host, 'Back');
+  const device = button(host, 'Use my location');
+  const submit = button(host, 'Continue');
   device.click();
   harness.detectChanges();
   expect(device.disabled).toBe(true);
@@ -250,7 +258,7 @@ it('keeps a rejected edit and submits it only once while retrying', async () => 
   expect(save).toHaveBeenCalledTimes(2);
   expect(save).toHaveBeenLastCalledWith('location', ['Toronto'], true);
   expect(field.disabled).toBe(true);
-  expect(host.querySelector<HTMLButtonElement>('button[aria-label="Back"]')?.disabled).toBe(true);
+  expect(button(host, 'Back').disabled).toBe(true);
   expect(host.querySelector('[role="alert"]')).toBeNull();
   finish();
   await Promise.resolve();
@@ -267,8 +275,8 @@ it('discards a typed edit and a late device reply after returning to Household',
   input.value = 'Toronto';
   input.dispatchEvent(new Event('input'));
   expect(sessionStorage.getItem('draft.edit.location')).toBe('["Toronto"]');
-  host.querySelectorAll('button')[1].click();
-  host.querySelector('button')!.click();
+  button(host, 'Use my location').click();
+  button(host, 'Back').click();
   await harness.fixture.whenStable();
   expect(TestBed.inject(Router).url).toBe('/household');
   expect(sessionStorage.getItem('draft.edit.location')).toBeNull();

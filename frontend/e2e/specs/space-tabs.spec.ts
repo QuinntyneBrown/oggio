@@ -12,6 +12,21 @@ for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await ahead.open();
     await expect(ahead.days).toHaveCount(7);
+    const [today, tomorrow, third] = await ahead.days.evaluateAll((days) =>
+      days.slice(0, 3).map((day) => {
+        const { x, y, width } = day.getBoundingClientRect();
+        return { x, y, width };
+      }),
+    );
+    expect(tomorrow.y).toBeGreaterThan(today.y);
+    if (width >= 768) {
+      expect(today.width).toBeGreaterThan(tomorrow.width);
+      expect(third.y).toBe(tomorrow.y);
+      expect(third.x).toBeGreaterThan(tomorrow.x + tomorrow.width);
+    } else {
+      expect(third.y).toBeGreaterThan(tomorrow.y);
+      expect(third.x).toBe(tomorrow.x);
+    }
     const key = page.getByRole('complementary', { name: 'How sure are we?' });
     if (width >= 1200) {
       // The confidence key sits beside the week in the side region (L2-043, L2-084).
@@ -39,10 +54,10 @@ for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await household.open();
     await expect(household.headline).toBeVisible();
-    const rows = page.locator('.rows');
+    const rows = page.getByRole('list', { name: 'Your answers' });
     const data = household.yourData;
     const remove = household.privacy.deleteEverything;
-    if (width >= 1200) {
+    if (width >= 992) {
       // Appearance, then Your data and Delete everything, sit beside the answers, in view
       // (L2-064, L2-070, L2-109).
       const appearance = page.getByRole('region', { name: 'Appearance' });
@@ -54,7 +69,7 @@ for (const [width, height] of sizes) {
     await expectSpaceRules(page, {
       content: page.locator('og-household main'),
       action: page.locator('.rows a').first(),
-      skip: width >= 1200 ? remove : undefined,
+      skip: width >= 992 ? remove : undefined,
       shell: width >= 768 ? page.locator('.app__side') : undefined,
     });
     if (width === 390) await expectNoSidewaysScroll(page);
@@ -76,7 +91,9 @@ for (const [width, height] of sizes) {
     await expect(page.locator('.onboard__aside')).toHaveCount(0);
     await expect(page.getByRole('progressbar')).toHaveCount(0);
     const others = page.getByRole('navigation', { name: 'Other answers' });
-    await expect(others.getByRole('link')).toHaveCount(8);
+    await expect(others.getByRole('link')).toHaveCount(14);
+    await expect(others.getByRole('link').first()).toHaveAccessibleName('How old is Leo? 8');
+    await expect(page.getByRole('navigation', { name: 'Edit' })).toContainText('Children');
     const [question, side] = [
       await page.locator('.onboard__content').boundingBox(),
       await others.boundingBox(),
@@ -96,8 +113,14 @@ for (const [width, height] of sizes) {
         await nav.boundingBox(),
       ];
       expect(footer!.y + footer!.height).toBeLessThanOrEqual(tabs!.y + 1);
+      // The bar's background reaches the tabs even if they use less than the reserved height.
+      const bar = await page.locator('og-footer').boundingBox();
+      expect(bar!.y + bar!.height).toBeGreaterThanOrEqual(tabs!.y);
     }
     if (width === 390) await expectNoSidewaysScroll(page);
+    await others.getByRole('link').last().scrollIntoViewIfNeeded();
+    await expect(setup.back).toBeInViewport();
+    await expect(setup.continue).toBeInViewport();
   });
 }
 

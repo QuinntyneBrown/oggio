@@ -23,6 +23,7 @@ test('keeps a draft, resumes the next step and restores earlier answers', async 
   await welcome.open();
   await expect(welcome.welcomeBack('Ada')).toBeVisible();
   await expect(welcome.stoppedAt("Who's at home?")).toBeVisible();
+  expect(await welcome.accessibilityIssues()).toEqual([]);
   await welcome.resume();
   await expect(setup.radio('Just me')).toBeVisible();
   await setup.previous.click();

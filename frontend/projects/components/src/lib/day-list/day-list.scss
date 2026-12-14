@@ -4,8 +4,10 @@
   list-style: none;
   border-block: var(--border-width-hairline) solid var(--color-border-default);
 }
-.days > li + li {
-  border-top: var(--border-width-hairline) solid var(--color-border-default);
+@media (width < 48rem) {
+  .days > li + li {
+    border-top: var(--border-width-hairline) solid var(--color-border-default);
+  }
 }
 .day__row {
   display: grid;
@@ -78,4 +80,37 @@
 }
 .more:hover {
   text-decoration: underline;
+}
+
+// Today leads the week. The other six dates share two or three columns
+// depending on the space left by the navigation and confidence key.
+@media (min-width: 48rem) {
+  .days {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(clamp(30%, 12rem, 100%), 1fr));
+    gap: var(--space-3);
+    border: 0;
+  }
+  .day {
+    padding: var(--space-4);
+    border: var(--border-width-hairline) solid var(--color-border-default);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-surface);
+    overflow-wrap: anywhere;
+  }
+  .day--none {
+    border-color: transparent;
+    background: var(--color-bg-subtle);
+  }
+  .day:first-child {
+    grid-column: 1 / -1;
+    border-color: var(--color-fg-default);
+    box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-fg-default);
+  }
+  .day__row {
+    padding: 0;
+  }
+  .day:not(:first-child) .day__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

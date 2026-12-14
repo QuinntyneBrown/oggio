@@ -1,6 +1,6 @@
 <ol class="days">
   @for (d of days(); track d.date) {
-    <li class="day">
+    <li class="day" [class.day--none]="!d.pick && !d.optionCount">
       <div class="day__row">
         <span
           ><span class="day__name">{{ d.name }}</span

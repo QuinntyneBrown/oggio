@@ -96,7 +96,7 @@ test('offers the switch beside the setup steps from LG only', async ({ welcome, 
 test.describe('narrow side column', () => {
   test.use({ complete: true });
 
-  for (const width of [320, 390, 575, 1200, 1280]) {
+  for (const width of [320, 390, 575, 992, 1024, 1200, 1280]) {
     test(`keeps the worded switch inside its section at ${width}`, async ({ household, page }) => {
       await page.setViewportSize({ width, height: 800 });
       await household.open();
