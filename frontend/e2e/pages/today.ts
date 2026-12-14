@@ -28,7 +28,7 @@ export class TodayPage extends AppScreen {
   }
   /** The quiet-day link to tomorrow's outing in Ahead. */
   get tomorrow() {
-    return this.main.getByRole('link');
+    return this.main.getByRole('link', { name: /^Tomorrow looks good/ });
   }
   get wholeWeek() {
     return this.link('Whole week →');

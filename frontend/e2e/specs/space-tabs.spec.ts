@@ -132,3 +132,35 @@ for (const count of [0, 3]) {
     });
   }
 }
+
+for (const empty of [false, true]) {
+  test.describe(empty ? 'Today with nothing today' : 'Today with picks', () => {
+    test.use({ empty });
+    for (const [width, height] of sizes) {
+      test(`at ${width}×${height}`, async ({ today, page }) => {
+        await page.setViewportSize({ width, height });
+        await today.open();
+        const action = empty
+          ? today.tomorrow
+          : page.getByRole('link', { name: /See the listing/ }).first();
+        await expect(action).toBeVisible();
+        if (width >= 992) {
+          // Every state keeps the 8/4 grid: Coming up sits beside the main column (#41).
+          const main = empty ? page.locator('section.quiet-day') : today.picks.first();
+          const [lead, side] = [
+            await main.boundingBox(),
+            await page.locator('.side-col').boundingBox(),
+          ];
+          expect(side!.x).toBeGreaterThan(lead!.x + lead!.width);
+          await expect(today.wholeWeek).toBeVisible();
+        }
+        await expectSpaceRules(page, {
+          content: page.locator('main.today'),
+          action,
+          shell: width >= 768 ? page.locator('.app__side') : undefined,
+        });
+        if (width === 390) await expectNoSidewaysScroll(page);
+      });
+    }
+  });
+}
