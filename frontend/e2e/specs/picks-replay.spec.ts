@@ -32,7 +32,7 @@ for (const layout of ['phone', 'desktop']) {
             '11:00 AM – 11:45 AM',
             '6 min drive',
             'Free',
-            'Why it fits: Ada loves animals, a 6-minute drive away. It starts after Ada’s Ballet.',
+            "Why it fits: Ada loves animals, a 6-minute drive away. It starts after Ada's Ballet.",
             'Verified today',
           ])
             await expect(lead.getByText(detail)).toBeVisible();
@@ -76,7 +76,7 @@ for (const layout of ['phone', 'desktop']) {
           ).toBeTruthy();
         }
         if (state === 'loading') {
-          const region = page.getByRole('region', { name: 'Finding today’s picks' });
+          const region = page.getByRole('region', { name: "Finding today's picks" });
           await expect(region).toHaveAttribute('aria-busy', 'true');
           await expect(region.locator('og-skeleton[shape="art"]')).toBeVisible();
         }

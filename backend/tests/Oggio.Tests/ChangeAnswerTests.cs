@@ -169,7 +169,7 @@ public class ChangeAnswerTests
         var renamed = (await browser.GetFromJsonAsync<OutingDay>("/api/today"))!;
         Assert.Equal("Lou’s Choir", renamed.PlanLabel);
         Assert.Contains("Lou loves swimming", Assert.Single(renamed.Picks).Reason);
-        Assert.Contains("after Lou’s Choir.", renamed.Picks[0].Reason);
+        Assert.Contains("after Lou's Choir.", renamed.Picks[0].Reason);
 
         Assert.Null((await Edit(browser, "home", "Just me")).Next);
         var solo = (await browser.GetFromJsonAsync<OutingDay>("/api/today"))!;

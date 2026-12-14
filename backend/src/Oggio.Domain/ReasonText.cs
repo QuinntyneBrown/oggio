@@ -56,7 +56,7 @@ public static class ReasonText
         var space = Limit - prefix.Length;
         if (space < 2) return (Shorten(reason, Limit), title);
         var who = recent.Who == "Everyone" ? "" : Phrase(Plain(recent.Who));
-        const string possessive = "’s ";
+        const string possessive = "'s ";
         var available = space - possessive.Length;
         if (who.Length > 0 && available >= 4)
         {

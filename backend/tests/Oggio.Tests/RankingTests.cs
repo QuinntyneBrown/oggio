@@ -146,7 +146,7 @@ public class RankingTests
     }
 
     [Theory]
-    [InlineData("Mia", "11:00", " It starts after Mia’s Ballet.")]
+    [InlineData("Mia", "11:00", " It starts after Mia's Ballet.")]
     [InlineData("Everyone", "11:30", " It starts after Ballet.")]
     [InlineData("Everyone", "10:59", "")]
     public void ExplainsTheMostRecentSameDayPlanWithinTwoHours(string who, string end, string suffix)

@@ -22,7 +22,7 @@ const lead: Pick = {
   minutes: 6,
   travel: 'drive',
   price: 'Free',
-  reason: 'Ada loves animals, a 6-minute drive away. It starts after Ada’s Ballet.',
+  reason: "Ada loves animals, a 6-minute drive away. It starts after Ada's Ballet.",
   verifiedToday: true,
   confidence: 'Verified',
   url: 'https://booking.biblioottawalibrary.ca/en/rss-events',
@@ -148,11 +148,12 @@ export async function openToday(page: Page, state: TodayState) {
     if (state === 'success') {
       await page.route('**/api/steps/commitments', (route) => route.fulfill({ json: household }));
       await page.goto('/setup/commitments');
-      await page.getByRole('button', { name: 'Skip' }).click();
+      await page.getByRole('button', { name: 'No regular plans — finish' }).click();
     } else {
       await page.goto('/plans');
-      await page.getByLabel('Activity').fill('Ballet');
-      await page.getByRole('button', { name: 'Add commitment' }).click();
+      await page.getByRole('button', { name: 'Add', exact: true }).click();
+      await page.getByLabel('What is it?').fill('Ballet');
+      await page.getByRole('button', { name: 'Add plan', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Ballet' })).toBeVisible();
       await page.getByRole('link', { name: 'Today', exact: true }).click();
     }
@@ -161,7 +162,7 @@ export async function openToday(page: Page, state: TodayState) {
     await page.goto('/today');
   }
   if (state === 'loading')
-    return expect(page.getByText('Checking this morning’s listings…')).toBeVisible();
+    return expect(page.getByText("Checking this morning's listings…")).toBeVisible();
   if (state === 'error') return expect(page.getByRole('alert')).toBeVisible();
   if (state === 'empty') return expect(page.getByText('Tomorrow looks good')).toBeVisible();
   const rephrase = page.getByRole('button', { name: 'Rephrase on this device' });
