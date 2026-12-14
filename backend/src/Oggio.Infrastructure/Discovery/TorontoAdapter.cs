@@ -6,9 +6,27 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class TorontoAdapter : IEventAdapter
+public sealed partial class TorontoAdapter : IPagedCalendar
 {
     public string Format => "toronto-drop-in";
+
+    // Partition on local dates so a change in the schedule between requests
+    // cannot move an occurrence across an offset-based page boundary.
+    private const int DaysPerRequest = 15;
+    public Uri Page(Source source, DateOnly first, string? cursor)
+    {
+        var offset = cursor switch
+        {
+            null => 0,
+            "second" => DaysPerRequest,
+            _ => throw new InvalidDataException("Unexpected recreation window.")
+        };
+        var dates = Enumerable.Range(offset, DaysPerRequest).Select(first.AddDays).ToArray();
+        var filter = JsonSerializer.Serialize(new Dictionary<string, DateOnly[]> { ["First Date"] = dates });
+        return new(source.Url.AbsoluteUri + "&filters=" + Uri.EscapeDataString(filter));
+    }
+
+    public string? NextCursor(string content, int page = 1) => page == 1 ? "second" : null;
 
     public IEnumerable<Listing> Parse(Source source, string content)
     {

@@ -70,6 +70,10 @@ Most of its branch entries lacked coordinates when checked.
 
 ### Age and admission rules
 
+- Request Toronto recreation by local date in two 15-day windows.
+  Keep the activity rules in the reader so a new programme category does
+  not require a matching change to an upstream title filter. Both windows
+  must be complete before the saved calendar changes.
 - Check [public swimming](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/),
   [skating and ice programs](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/)
   and [free recreation centres](https://www.toronto.ca/explore-enjoy/parks-recreation/how-to-use-our-services/how-to-register-for-recreation-programs/free-lower-cost-recreation-options/)
