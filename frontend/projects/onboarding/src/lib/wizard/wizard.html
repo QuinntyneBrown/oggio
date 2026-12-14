@@ -53,9 +53,10 @@
               plans.
             }
           </p>
-        } @else if (current.key === 'home') {
+        } @else if (current.key === 'home' || current.key === 'cars') {
           <og-radio-group
             [cards]="true"
+            [columns]="current.key === 'cars' ? 3 : 2"
             [hideLabel]="true"
             [describedBy]="error() ? 'choice-error' : null"
             [label]="current.question"
