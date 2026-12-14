@@ -3,7 +3,7 @@
     <h1 ogPageHeading>Your household</h1>
     <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
     <div class="answers-layout">
-      <ul class="rows" aria-label="Your answers">
+      <og-list class="rows" label="Your answers">
         @for (row of rows(); track row.key) {
           <li>
             <og-row-link
@@ -13,7 +13,7 @@
             />
           </li>
         }
-      </ul>
+      </og-list>
       <div class="answers-side">
         <section class="appearance-section" aria-labelledby="appearance">
           <h2 id="appearance">Appearance</h2>

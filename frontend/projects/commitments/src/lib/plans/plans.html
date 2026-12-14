@@ -49,7 +49,7 @@
     <og-inline-message tone="pending">Loading your plans…</og-inline-message>
   } @else if (loaded()) {
     @if (items().length) {
-      <ul class="rows">
+      <og-list columns>
         @for (item of items(); track item.id) {
           <li>
             <og-plan-row
@@ -64,7 +64,7 @@
             />
           </li>
         }
-      </ul>
+      </og-list>
     } @else if (!setup) {
       <og-empty-state
         [card]="true"

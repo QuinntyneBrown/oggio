@@ -110,6 +110,10 @@
           </div>
           <og-description-list [items]="[{ term: 'Name', description: 'Ada' }]" />
           <og-list [items]="[{ title: 'Settings', href: '#main' }]" />
+          <og-list label="Answers" columns>
+            <li><og-row-link href="#main" label="You" value="Maya" /></li>
+            <li><og-row-link href="#main" label="Travel limit" value="25 min" /></li>
+          </og-list>
           <og-table
             caption="People"
             [columns]="[{ key: 'person', label: 'Person', sortable: true }]"
