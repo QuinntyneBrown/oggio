@@ -2,6 +2,72 @@
   "Sources": [
     {
       "Region": "Greater Toronto",
+      "Format": "local-venue",
+      "Url": "https://tonightlife.co/events",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://tonightlife.co/about/how-we-check",
+      "Venues": {
+        "Coda": { "Latitude": 43.6654, "Longitude": -79.4115, "Name": "CODA" },
+        "Phoenix Concert Theatre": { "Latitude": 43.6646, "Longitude": -79.374, "Name": "The Phoenix Concert Theatre" },
+        "Rebel, Port Lands": { "Latitude": 43.6409, "Longitude": -79.3546, "Name": "REBEL" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-venue",
+      "Url": "https://www.scotiabankarena.com/events",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.scotiabankarena.com/privacy-policy",
+      "Venues": {
+        "Scotiabank Arena": { "Latitude": 43.6439, "Longitude": -79.3783 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-venue",
+      "Url": "https://www.destinationtoronto.com/events",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.destinationtoronto.com/privacy-policy",
+      "Venues": {
+        "Scotiabank Arena": { "Latitude": 43.6439, "Longitude": -79.3783 },
+        "Phoenix Concert Theatre": { "Latitude": 43.6646, "Longitude": -79.374, "Name": "The Phoenix Concert Theatre" },
+        "History Toronto": { "Latitude": 43.6668, "Longitude": -79.3135, "Name": "HISTORY" },
+        "CODA": { "Latitude": 43.6654, "Longitude": -79.4115 },
+        "The Danforth Music Hall": { "Latitude": 43.6762, "Longitude": -79.357 },
+        "The Opera House": { "Latitude": 43.6589, "Longitude": -79.3488 },
+        "Lee's Palace": { "Latitude": 43.6653, "Longitude": -79.4095 },
+        "The Mod Club": { "Latitude": 43.6553, "Longitude": -79.4193 },
+        "Wiggle Room Toronto": { "Latitude": 43.6521, "Longitude": -79.4075 },
+        "The Drake Hotel": { "Latitude": 43.6431, "Longitude": -79.4246 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-venue",
+      "Url": "https://andreabocelli.com/tickets/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://andreabocelli.com/privacy-policy/",
+      "Venues": {
+        "TD Coliseum": { "Latitude": 43.2592, "Longitude": -79.8725 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-venue",
+      "Url": "https://tourismhamilton.com/event/pwhl-hamilton-vs-toronto-sceptres/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.hamilton.ca/terms-use",
+      "Venues": {
+        "TD Coliseum": { "Latitude": 43.2592, "Longitude": -79.8725 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-program",
       "Url": "https://oakvilledigest.ca/events/230131/oakville-christmas-market-music-performance/",
       "Zone": "America/Toronto",

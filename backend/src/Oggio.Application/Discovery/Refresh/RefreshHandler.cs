@@ -17,7 +17,12 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         var due = Verification.Due(previous, clock.GetUtcNow());
         // The validators belong to the source bytes, not to the derived calendar.
         // Reparse after changing a venue, policy, or adapter contract.
-        var version = source.Format is "library-ical" or "shared-events" or "613cal" or "artsdata" or "local-program" ? 2 : 1;
+        var version = source.Format switch
+        {
+            "local-venue" => 3,
+            "library-ical" or "shared-events" or "613cal" or "artsdata" or "local-program" => 2,
+            _ => 1
+        };
         var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { Version = version, source })));
         if (!due && previous?.Mapping == mapping) return "Not due";
         var parser = parsers.Single(p => p.Format == source.Format);

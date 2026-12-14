@@ -5,7 +5,51 @@ using Microsoft.EntityFrameworkCore;
 using Oggio.Application;
 using Oggio.Infrastructure;
 using Oggio.Application.Discovery;
+using Oggio.Application.Outings;
+using Oggio.Domain;
 using MediatR;
+
+if (args.Contains("--lineup"))
+{
+    if (args is not ["--lineup", var area] || area.StartsWith("--"))
+        throw new ArgumentException("Use --lineup with a city or postal area on its own.");
+    var local = Host.CreateApplicationBuilder();
+    if (!local.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(local.Configuration.GetConnectionString("Sql")))
+        throw new InvalidOperationException("Lineups require local development with SQLite.");
+    local.Services.AddOggioData(null, local.Configuration["LocalDatabase"], Registry.Load(includeLocal: true));
+    using var app = local.Build();
+    await using var scope = app.Services.CreateAsyncScope();
+    var services = scope.ServiceProvider;
+    var catalog = services.GetRequiredService<Catalog>();
+    var origin = Place.Find(area, catalog);
+    if (origin == null)
+    {
+        Console.Error.WriteLine("Unknown city or postal area.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    if (!await services.GetRequiredService<FamilyDb>().Database.CanConnectAsync())
+    {
+        Console.Error.WriteLine("No local calendar yet. Run ingest first.");
+        Environment.ExitCode = 1;
+        return;
+    }
+    var events = await services.GetRequiredService<IListings>().Read(default);
+    var results = LiveLineup.Find(origin, events, services.GetRequiredService<ITravel>(), DateTimeOffset.UtcNow, catalog);
+    Console.WriteLine("Sports and music · next 14 days · estimated drive up to 120 minutes · {0}", origin.Zone);
+    if (results.Length == 0) Console.WriteLine("No matching listings. Run ingest to refresh due sources.");
+    foreach (var group in results.GroupBy(x => LiveLineup.Highlight(x.Event)))
+    {
+        Console.WriteLine(group.Key ? "Games, tours and headliners" : "More live events");
+        foreach (var result in group)
+        {
+            var start = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(result.Event.Start, origin.Zone);
+            Console.WriteLine("{0:ddd MMM dd HH:mm} | {1} | {2} | ~{3} min | {4}", start, result.Event.Title,
+                result.Event.Venue, result.Minutes, result.Event.Url);
+        }
+    }
+    return;
+}
 
 // --region <name> limits the list or refresh to one registry region, such as Toronto.
 var at = Array.IndexOf(args, "--region");

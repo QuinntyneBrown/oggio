@@ -135,12 +135,18 @@ running API reads the new listings.
 ./ingest                          # fetch every due source
 ./ingest --list                   # show the configured sources
 ./ingest --region Toronto         # only one region
+./ingest --region "Greater Toronto"        # refresh local arena and concert listings
+./ingest --lineup Mississauga              # read 14 days of sports and music
 ./ingest --region "Greater Toronto" --watch   # check again every two hours
 ```
 
 `./ingest` passes these options to
 `dotnet run --project backend/src/Oggio.Discovery`, which you can also run
-directly.
+directly. In development with SQLite, `--lineup` reads saved listings for
+an adult aged 25–45 using a city or postal area. It shows games, tours and
+headliners first, with Saturdays first in each section. Drive estimates are
+capped at two hours. Prices do not affect the order. See
+[sports and music coverage](docs/sources.md#sports-and-music) for details.
 
 A new listing can appear in Ahead after the first fetch. Today requires a
 matching recheck on the household’s current local date. An empty database
