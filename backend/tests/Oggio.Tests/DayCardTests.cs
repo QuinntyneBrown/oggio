@@ -19,9 +19,93 @@ public class DayCardTests
               <span class="event-start-date"><span class="month">JAN</span><span class="day">2</span></span>
             </div>
             <h3><span class="field--name-title"><p>Family walk at...</p></span></h3>
+            <div class="field--name-field-interests"><div class="field__item">Free</div></div>
           </a>
         </article>
         """;
+
+    private const string Detail = """
+        <link rel="canonical" href="https://calendar.example/events/winter/">
+        <h1><span class="field--name-title">Family walk at dawn: Wildflowers</span></h1>
+        <article class="node--type-event node--view-mode-full">
+          <div class="field--name-field-event-date field--type-smartdate">
+            <div class="start-date-wrapper"><div class="field__item">January 2, 2032 - 7:15am</div></div>
+            <div class="end-date-wrapper"><div class="field__item">January 2, 2032 - 8:15am</div></div>
+          </div>
+          <div class="field--name-field-wayfinding-term"><div class="field--name-name">Hall</div></div>
+          <div class="field--name-body">Join a community science project. Children under the age of 14
+            must be accompanied by an adult.</div><a href="/admission">FAQ</a>
+        </article>
+        <article class="node--view-mode-teaser">Sold out. Adults only.</article></html>
+        """;
+
+    private const string Rules = """
+        <link rel="canonical" href="https://calendar.example/admission">
+        <article class="node--type-page node--view-mode-full">
+        <h2>Family walk at dawn</h2>
+        <p>All ages welcome. Please register.</p></article></html>
+        """;
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ChecksRulesOnceAndFiltersOldAndDistantDatesBeforeFetching(bool available)
+    {
+        var pages = new CalendarIndexTests.Pages();
+        var store = new FakeFeed();
+        var clock = new Clock(new DateTimeOffset(2031, 12, 28, 16, 0, 0, TimeSpan.Zero));
+        var catalog = Infrastructure.LocalData.Load();
+        var reader = new LocalProgramAdapter(catalog);
+        var handler = new RefreshHandler(store, pages, [reader], catalog, clock, new CalendarIndex());
+        pages.Bodies["/whats-on/"] = Card + Card.Replace("winter", "other").Replace("Free", "Outdoors") +
+            Card.Replace("winter", "old").Replace("JAN", "DEC") +
+            Card.Replace("winter", "future").Replace("JAN", "JUN") + "</html>";
+        pages.Bodies["/events/winter/"] = Detail;
+        pages.Bodies["/events/other/"] = Detail.Replace("winter", "other").Replace("Wildflowers", "Trees");
+        if (available) pages.Bodies["/admission"] = Rules;
+        if (available)
+        {
+            await handler.Handle(new(Calendar), default);
+            var items = store.Latest!.Listings;
+            Assert.Equal(2, items.Length);
+            var first = Assert.Single(items, x => x.Price == 0m);
+            Assert.Null(Assert.Single(items, x => x.Title.EndsWith("Trees", StringComparison.Ordinal)).Price);
+            Assert.Equal(12, first.Start.UtcDateTime.Hour);
+            Assert.Contains("Science", first.Interests);
+            Assert.Contains("supervision", first.Audience);
+            var changed = new CalendarIndex().Details(Calendar, Card.Replace("Free", "Outdoors") + "</html>")[0];
+            Assert.False((changed with { Day = new(2032, 1, 2) }).Matches(first));
+        }
+        else
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() => handler.Handle(new(Calendar), default));
+            Assert.Null(store.Latest);
+        }
+        Assert.Single(pages.Visits, x => x.AbsolutePath == "/admission");
+        Assert.Equal(4, pages.Visits.Count);
+    }
+
+    [Fact]
+    public async Task DiscardsConflictingRulesAndUnknownLinksWithoutFollowingThem()
+    {
+        var reader = new LocalProgramAdapter();
+        var link = new CalendarIndex().Details(Calendar, Card + "</html>")[0];
+        var detail = Calendar with { Url = link.Url };
+        Task<Listing[]> Read(string content, string rules = Rules) =>
+            reader.ReadCard(detail, link.DateHint!, content, uri => Task.FromResult(rules));
+        Assert.Null(Assert.Single(await Read(Detail.Replace("Join", "Fee $12. Join"))).Price);
+        foreach (var text in new[] { "Ages 8+", "No minors", "Adult only", "Zoom meeting", "Postponed", "Sold out" })
+            Assert.Empty(await Read(Detail.Replace("Join", text + ". Join")));
+        foreach (var text in new[] { "Not all ages", "Ages 10 and older", "Adult only", "Registration is closed" })
+            Assert.Empty(await Read(Detail, Rules.Replace("All ages", text)));
+        Assert.Empty(await Read(Detail.Replace("Hall", "Other place")));
+        Assert.Empty(await Read(Detail.Replace("7:15am", "9:15am")));
+        Assert.Empty(await Read(Detail, Rules.Replace("at dawn", "in daylight")));
+        Assert.Empty(await reader.ReadCard(detail, link.DateHint!, Detail.Replace("/admission", "/other"),
+            _ => throw new InvalidOperationException()));
+        await Assert.ThrowsAsync<InvalidDataException>(() => Read(Detail.Replace("winter/", "other/")));
+        await Assert.ThrowsAsync<InvalidDataException>(() => Read(Detail, Rules.Replace("admission", "other")));
+    }
 
     [Fact]
     public void LooksAcrossNewYearWithoutConfusingLastYearsSessions()

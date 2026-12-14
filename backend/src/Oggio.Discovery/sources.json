@@ -185,6 +185,19 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-program",
+      "Url": "https://downsviewpark.ca/events",
+      "DetailPath": "/events/",
+      "DayCards": { "AdmissionPages": [ "https://downsviewpark.ca/nature-connection" ] },
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://downsviewpark.ca/terms-and-conditions",
+      "Venues": {
+        "Park": { "Latitude": 43.744, "Longitude": -79.4841, "Name": "Downsview Park" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
       "Url": "https://experiencebrampton.ca/events/",
       "DetailPath": "/events/",
       "ConfirmStarts": true,

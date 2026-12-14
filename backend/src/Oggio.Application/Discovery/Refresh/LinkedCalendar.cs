@@ -16,6 +16,8 @@ internal static class LinkedCalendar
         var first = DateOnly.FromDateTime(local.Date);
         var reader = source.Series == null ? null :
             parser as ISeriesCalendar ?? throw new InvalidDataException("Unsupported series reader.");
+        var cards = source.DayCards == null ? null :
+            parser as ICardCalendar ?? throw new InvalidDataException("Unsupported calendar cards.");
         var overview = reader?.Index(source, html, first);
         var calendar = overview?.Series ?? index.Details(source, html);
         if (overview != null && calendar.Any(link => !Approved(source, link.Url)))
@@ -65,6 +67,22 @@ internal static class LinkedCalendar
         var attempts = new Dictionary<string, DateTimeOffset>();
         var results = new List<Listing>();
         var failed = 0;
+        var policies = new Dictionary<Uri, string?>();
+        async Task<string> Admission(Uri url)
+        {
+            if (!url.IsAbsoluteUri || source.DayCards?.AdmissionPages.Any(page =>
+                    page.AbsoluteUri == url.AbsoluteUri) != true)
+                throw new InvalidDataException("Unreviewed admissions page.");
+            if (policies.TryGetValue(url, out var body))
+                return body ?? throw new InvalidDataException("Admission information unavailable.");
+            // Record even failures, so multiple dates of one programme never
+            // make repeated requests for the same policy in a single pass.
+            policies[url] = null;
+            var page = await fetch.Read(source with { Url = url }, null, token);
+            if (page?.Body is not { } policy || (remaining -= Encoding.UTF8.GetByteCount(policy)) < 0)
+                throw new InvalidDataException("Missing admission information.");
+            return policies[url] = policy;
+        }
         foreach (var link in selected)
         {
             token.ThrowIfCancellationRequested();
@@ -77,7 +95,8 @@ internal static class LinkedCalendar
                 if (download?.Body is not { } body) { failed++; continue; }
                 if ((remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                     throw new InvalidDataException("Event detail budget exceeded.");
-                var page = (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
+                var page = cards != null ? await cards.ReadCard(detail, link.DateHint!, body, Admission) :
+                    (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
                 results.AddRange(page.Where(item => link.Matches(item) &&
                     new Uri(item.Url).GetLeftPart(UriPartial.Path) == url.GetLeftPart(UriPartial.Path)));
             }

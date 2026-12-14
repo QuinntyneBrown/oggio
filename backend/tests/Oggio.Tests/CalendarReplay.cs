@@ -29,6 +29,14 @@ internal static class CalendarReplay
                 if (source.Url.AbsolutePath.EndsWith("/performance/", StringComparison.Ordinal)) key += "-performance";
                 else if (!source.Url.AbsolutePath.EndsWith("/sessionfest/", StringComparison.Ordinal))
                 {
+                    if (source.DayCards != null)
+                        return Task.FromResult<Download?>(new($"""
+                            <article class="node--type-event node--view-mode-card"><a href="{path}sessionfest/">
+                              <div class="event-dates"><span class="event-start-date">
+                                <span class="month">DEC</span><span class="day">22</span>
+                              </span></div><h3><span class="field--name-title">Open studio</span></h3>
+                            </a></article></html>
+                            """));
                     if (source.ConfirmStarts)
                         return Task.FromResult<Download?>(new($"""
                             <section class="post-listing__month" aria-labelledby="month-2034-04">

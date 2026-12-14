@@ -9,7 +9,7 @@ using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
 // Reviewed programmes for personal local use. Never infer daily openings from a season.
-public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : IEventAdapter
+public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICardCalendar
 {
     private readonly InterestMatcher? activities = catalog == null ? null :
         new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);
@@ -26,6 +26,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : IEven
         using var page = new HtmlParser().ParseDocument(content);
         if (SchemaAdapter.NoIndex(page)) return [];
 
+        if (source.DayCards != null) throw new InvalidDataException("This programme requires a dated calendar card.");
         if (source.DetailPath != null && page.QuerySelector("section.event-hero") != null)
             return ProgrammePage(source, page).ToArray();
 

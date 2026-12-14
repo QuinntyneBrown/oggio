@@ -111,7 +111,9 @@ public sealed partial class CalendarIndex : ICalendarIndex
         var trimmed = title.EndsWith("...", StringComparison.Ordinal) || title.EndsWith('…');
         if (trimmed) title = title.TrimEnd('.', '…').TrimEnd();
         if (index is < 0 or >= 12 || title.Length is 0 or > 240 || trimmed && title.Length < 12) return null;
-        return new(index + 1, number, title, trimmed, zone);
+        var free = anchor.QuerySelectorAll(".field--name-field-interests .field__item")
+            .Any(item => Attendance.WordsIn(item).Equals("Free", StringComparison.OrdinalIgnoreCase));
+        return new(index + 1, number, title, trimmed, zone, free);
     }
 
     private static CalendarLink? MonthEntry(Uri uri, IElement anchor, string zone)

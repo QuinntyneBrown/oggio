@@ -18,6 +18,18 @@ public class LocalProgramTests(ITestOutputHelper output)
     // responses for this same week, one per publisher. Never commit publisher HTML.
     private static readonly Dictionary<string, string> Examples = new()
     {
+        ["downsviewpark.ca"] = """
+            <link rel="canonical" href="https://downsviewpark.ca/events/sessionfest/">
+            <h1><span class="field--name-title">Open studio</span></h1>
+            <article class="node--type-event node--view-mode-full">
+              <div class="field--name-field-event-date field--type-smartdate">
+                <div class="start-date-wrapper"><div class="field__item">December 22, 2026 - 1:00pm</div></div>
+                <div class="end-date-wrapper"><div class="field__item">December 22, 2026 - 2:00pm</div></div>
+              </div>
+              <div class="field--name-field-wayfinding-term"><span class="field--name-name">Park</span></div>
+              <div class="field--name-body">All ages welcome.</div>
+            </article>
+            """,
         ["experiencebrampton.ca"] = """
             <link rel="canonical" href="https://experiencebrampton.ca/events/sessionfest/">
             <section class="event-hero">

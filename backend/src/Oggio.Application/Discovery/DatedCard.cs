@@ -5,9 +5,15 @@ namespace Oggio.Application.Discovery;
 // Optional pages on the same site that explain enrolment for whole programmes.
 public record CardCalendar(Uri[] AdmissionPages);
 
+public interface ICardCalendar : IEventAdapter
+{
+    // The caller owns access control, caching and download budgets.
+    Task<Listing[]> ReadCard(Source detail, DatedCard card, string content, Func<Uri, Task<string>> admission);
+}
+
 // A yearless card narrows discovery. Only a full, unambiguous date on the
 // organiser's detail page can become a listing.
-public record DatedCard(int Month, int Day, string Caption, bool Truncated, string Zone)
+public record DatedCard(int Month, int Day, string Caption, bool Truncated, string Zone, bool Free)
 {
     public DateOnly? Upcoming(DateOnly first)
     {
@@ -21,7 +27,8 @@ public record DatedCard(int Month, int Day, string Caption, bool Truncated, stri
     public bool Matches(Listing item, DateOnly? expected)
     {
         var local = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(item.Start, Zone);
-        return expected == DateOnly.FromDateTime(local.Date) && local.Month == Month && local.Day == Day &&
+        return (item.Price != 0 || Free) && expected == DateOnly.FromDateTime(local.Date) &&
+            local.Month == Month && local.Day == Day &&
             (Truncated ? item.Title.StartsWith(Caption, StringComparison.OrdinalIgnoreCase) :
                 item.Title.Equals(Caption, StringComparison.OrdinalIgnoreCase));
     }
