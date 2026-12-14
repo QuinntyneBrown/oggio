@@ -37,6 +37,10 @@ public class LibraryCalendarTests
         Assert.Equal(new DateTimeOffset(2026, 12, 14, 13, 14, 15, TimeSpan.Zero), data.GeneratedAt);
         Assert.Equal("https://bramlib.libnet.info/event/12345", item.Url);
         Assert.Equal("Central Library", item.Venue);
+        Assert.Equal("Central", item.PublisherVenue);
+        Assert.DoesNotContain("Room 4", item.ToString());
+        var stored = System.Text.Json.JsonSerializer.Serialize(item);
+        Assert.Equal("Central", System.Text.Json.JsonSerializer.Deserialize<Domain.Listing>(stored)!.PublisherVenue);
         Assert.Equal("Brampton Library", item.Provider);
         Assert.True(item.FitsAges([6, 12]));
         Assert.False(item.FitsAges([4, 8]));

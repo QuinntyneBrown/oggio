@@ -63,6 +63,7 @@ public sealed class LibraryCalendarAdapter : IEventAdapter
                 {
                     Category = "Library",
                     Provider = provider,
+                    PublisherVenue = listing.Venue == branch ? null : branch,
                     Audience = band.Label,
                     ChildRequired = band.ChildRequired
                 });

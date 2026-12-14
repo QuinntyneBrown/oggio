@@ -9,6 +9,10 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore]
     public string[] Tags { get; init; } = [];
 
+    // Some feeds name a branch without the city used in the display name.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? PublisherVenue { get; init; }
+
     public bool FitsAges(int[] ages) => ages.Length == 0
         ? !ChildRequired
         : ages.All(age => age >= MinAge && age <= MaxAge);

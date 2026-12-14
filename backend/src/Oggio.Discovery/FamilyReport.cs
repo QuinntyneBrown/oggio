@@ -54,7 +54,7 @@ internal static class FamilyReport
                     row.Id, row.Zone, row.From, row.Through, eligible = row.Options.Length,
                     options = options.Select(o => new
                     {
-                        o.Event.Title, o.Event.Venue, start = TimeZoneInfo.ConvertTime(o.Event.Start, zone),
+                        o.Event.Title, o.Event.Venue, o.Event.PublisherVenue, start = TimeZoneInfo.ConvertTime(o.Event.Start, zone),
                         end = o.Event.UnknownEnd ? (DateTimeOffset?)null : TimeZoneInfo.ConvertTime(o.Event.End, zone),
                         o.Event.Url, o.Event.Price, o.Event.MinAge, o.Event.MaxAge,
                         o.Minutes, o.Interests, o.Confidence, o.Event.VerifiedAt
