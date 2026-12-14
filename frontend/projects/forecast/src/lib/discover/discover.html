@@ -162,11 +162,10 @@
         <label
           >Sort by
           <select [formField]="fields.sort">
-            <option value="variety">Variety</option>
-            <option value="daily">One per day</option>
-            <option value="time">Soonest</option>
-            @if (!external()) {
-              <option value="near">Closest</option>
+            @for (order of orders; track order.value) {
+              @if (!order.household || !external()) {
+                <option [value]="order.value">{{ order.label }}</option>
+              }
             }
           </select>
         </label>

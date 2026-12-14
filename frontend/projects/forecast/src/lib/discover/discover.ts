@@ -19,7 +19,7 @@ import { DecimalPipe, formatDate } from '@angular/common';
 import { form, FormField, maxLength } from '@angular/forms/signals';
 import { outingRefresh, type DiscoveryWindow } from '@oggio/api';
 import { Button, Icon, InlineMessage } from '@oggio/components';
-import { addDays, emptyFilters, periods } from '../search/intent';
+import { addDays, emptyFilters, periods, sortOrders } from '../search/intent';
 import { askOnDevice } from '../search/prompt-search';
 import { prioritize } from '../search/search-tools';
 import type { SearchRequest } from '../search/event-index';
@@ -48,6 +48,7 @@ export class Discover {
   protected readonly filters = signal(emptyFilters());
   protected readonly fields = form(this.filters, (path) => maxLength(path.query, 240));
   protected readonly periods = periods;
+  protected readonly orders = sortOrders;
   protected readonly topics = topics;
   private readonly tick = signal(Date.now());
   protected readonly refresh = outingRefresh(() => this.listings()?.reload());
@@ -108,9 +109,7 @@ export class Discover {
       topic,
       free && 'Free',
       near && '15 min',
-      sort === 'near' && 'Closest',
-      sort === 'time' && 'Soonest',
-      sort === 'daily' && 'One per day',
+      sort !== 'variety' && sortOrders.find((order) => order.value === sort)?.label,
     ]
       .filter(Boolean)
       .join(' · ');
