@@ -41,9 +41,11 @@ Have a reviewer select real events independently of the importer. Save their cho
 
 ```sh
 node tools/families/compare.mjs .oggio/eligible.json .oggio/review-*.json
-node --test tools/families/*.test.mjs
+./ci families
 ```
 
 The comparison uses the entire eligible list for the same family. It requires a matching title, venue and start instant. If the reviewer knows the end, that instant must match too. The text comparison normalizes Unicode composition, letter case and whitespace only. A different performance, another branch or a similar title earns no credit. The output separates the primary choice, first rank, first three distinct titles, any choice and all choices. It reports the number assessed separately when you provide a subset of the families. A missing family, incomplete row or duplicate reference is an error. A missing event may be absent from the calendar or ineligible for that family.
+
+`unique` counts each requested occurrence once across households. `uniqueExact` counts occurrences returned to at least one family that requested them. `uniqueForEveryFamily` counts those returned to all the requesting families. `uniqueWithoutEnd` shows how many only have a confirmed start. Inconsistent reference durations for the same occurrence are an error.
 
 Never give the importer the reference file. Keep the input dates and source evidence for each comparison. Schedule changes and expiring listings can change results across runs.
