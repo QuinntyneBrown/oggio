@@ -9,7 +9,9 @@ for (const [stored, device, scheme] of [
   [null, 'dark', 'dark'],
   ['purple', 'light', 'light'],
 ] as const) {
-  test(`paints ${scheme} with ${stored ?? 'nothing'} stored on a ${device} device`, async ({ page }) => {
+  test(`paints ${scheme} with ${stored ?? 'nothing'} stored on a ${device} device`, async ({
+    page,
+  }) => {
     await page.emulateMedia({ colorScheme: device });
     if (stored) {
       await page.addInitScript((value) => localStorage.setItem('oggio.appearance', value), stored);

@@ -69,10 +69,13 @@
               label="All"
               [indeterminate]="true"
             />
-            <og-switch label="Notifications" /><og-radio-group
-              label="Favourite"
+            <og-appearance-switch /><og-appearance-switch [compact]="true" /><og-switch
+              label="Notifications"
+            /><og-radio-group label="Favourite" [options]="interests" /><og-radio-group
+              label="Next activity"
               [options]="interests"
-            /><og-radio-group label="Next activity" [options]="interests" [cards]="true" />
+              [cards]="true"
+            />
             <og-slider label="Travel" unit=" min" [value]="15" />
             <og-date-picker label="Date" /><og-date-picker
               label="June"

@@ -1,0 +1,23 @@
+<div
+  class="appearance"
+  [class.appearance--compact]="compact()"
+  role="radiogroup"
+  aria-label="Appearance"
+>
+  @for (option of options; track option.value) {
+    <label class="appearance__option" [attr.title]="compact() ? option.tip : null">
+      <input
+        type="radio"
+        [name]="name"
+        [value]="option.value"
+        [checked]="appearance.value() === option.value"
+        [attr.aria-label]="compact() ? option.label : null"
+        (change)="appearance.set(option.value)"
+      />
+      <og-icon [name]="option.icon" />
+      @if (!compact()) {
+        <span>{{ option.label }}</span>
+      }
+    </label>
+  }
+</div>
