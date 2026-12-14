@@ -18,4 +18,6 @@ export class TextField extends Control implements FormValueControl<string> {
   readonly autocomplete = input<string | null>(null);
   readonly type = input<'text' | 'email' | 'tel' | 'time' | 'search' | 'password' | 'url'>('text');
   readonly size = input<'sm' | 'md' | 'lg'>('md');
+  /** `age` sizes the box to a two- or three-digit number instead of the full column. */
+  readonly width = input<'full' | 'age'>('full');
 }

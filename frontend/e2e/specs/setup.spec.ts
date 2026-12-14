@@ -12,6 +12,8 @@ test('sets up a family, skips faith and reaches Today', async ({ home, page }) =
   await expect(home.button('Continue')).toBeDisabled();
   await home.enter('Jo');
   await expect(home.answer).toHaveAttribute('inputmode', 'numeric');
+  // An age box is sized to a short number, not the whole question column (#29).
+  expect((await home.answer.boundingBox())!.width).toBeLessThanOrEqual(120);
   await home.enter('32');
   await expect(page.locator('button[aria-pressed]')).toHaveCount(9);
   await home.choose('Live music');

@@ -576,7 +576,7 @@ screen("setup-partner-age", "page", "Setup · Partner’s age", ["default", "loa
 
 
 def age_body(fid, value, help_text, error="", disabled=False):
-    return "        " + field(fid, "Age in years", value, typ="text", help_text="" if error else help_text, error=error, extra=" field--narrow",
+    return "        " + field(fid, "Age in years", value, typ="text", help_text="" if error else help_text, error=error, extra=" field--narrow field--age",
                                 attrs=' inputmode="numeric" autocomplete="off"', readonly=disabled)
 
 
