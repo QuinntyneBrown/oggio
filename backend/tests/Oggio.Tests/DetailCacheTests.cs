@@ -8,7 +8,10 @@ public class DetailCacheTests
 {
     private static readonly DateTimeOffset Now = new(2031, 2, 2, 16, 0, 0, TimeSpan.Zero);
     private static readonly Source Board = CalendarIndexTests.Calendar;
-    private sealed record Card(Uri Page, string Published) : CalendarLink(Page, null, true);
+    private sealed record Card(Uri Page, string Published) : CalendarLink(Page, null, true)
+    {
+        public override bool PublishesSchedule() => true;
+    }
 
     private sealed class Publisher : ICalendarIndex, IFetcher, IEventAdapter
     {
@@ -73,6 +76,15 @@ public class DetailCacheTests
         Assert.True(schedule.SamePage(first, second.AbsoluteUri));
         schedule.Attempts[schedule.Key(first)] = Now;
         Assert.Equal(2, Verification.Merge([feed with { Details = schedule }], Now).Length);
+    }
+
+    [Fact]
+    public void ADateOrMenuTitleAloneDoesNotEstablishASchedule()
+    {
+        var link = new CalendarLink(new(Board.Url, "/events/dinner"), new(2032, 2, 29), false);
+        Assert.False(link.PublishesSchedule());
+        Assert.False((link with { MenuTitle = "Family Dinner" }).PublishesSchedule());
+        Assert.True((link with { Slot = new("Family Dinner", Now.AddDays(6)) }).PublishesSchedule());
     }
 
     private readonly FakeFeed store = new();
@@ -214,5 +226,79 @@ public class DetailCacheTests
         Assert.DoesNotContain(store.Latest.Listings, item => item.Url == edited.Page.AbsoluteUri);
         Assert.Equal(4, store.Latest.Listings.Count(item => item.VerifiedAt != null));
         Assert.Equal(12, pages.Parses);
+    }
+
+    [Fact]
+    public async Task UsesTheFullBudgetForUnseenProgrammesWhenTheKnownOnesAreDistant()
+    {
+        pages.Start = Now.AddDays(6);
+        pages.Links = Enumerable.Range(0, 19).Select(n =>
+            new Card(new(Board.Url, $"/events/future-{n}"), "First")).ToArray();
+        await Run();
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        var second = store.Latest!;
+        Assert.Equal(16, pages.Visits.Distinct().Count());
+        Assert.Equal(8, second.Details!.Reused);
+        Assert.Equal(3, second.Details.Deferred);
+        Assert.Equal(8, second.Details.Attempts.Values.Count(at => at == Now));
+        Assert.All(second.Listings, item => Assert.Null(item.VerifiedAt));
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        Assert.Equal(19, pages.Visits.Count);
+        Assert.Equal(19, store.Latest!.Listings.Length);
+        Assert.Equal(16, store.Latest.Details!.Reused);
+        Assert.Equal(0, store.Latest.Details.Deferred);
+        Assert.All(store.Latest.Listings, item => Assert.Null(item.VerifiedAt));
+    }
+
+    [Fact]
+    public async Task DoesNotMakeDistantDetailsLookNewAndRevisitsThemAfterSixHours()
+    {
+        pages.Start = Now.AddDays(5);
+        await Run();
+        var far = pages.Links.Single();
+        // A newly discovered session elsewhere keeps this calendar due.
+        var next = new Card(new(Board.Url, "/events/next"), "Tomorrow");
+        pages.Links = [far, next];
+        pages.Start = Now.AddHours(25);
+        store.Latest = store.Latest! with { Details = store.Latest.Details! with { Deferred = 1 } };
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        Assert.Equal([far.Page, next.Page], pages.Visits);
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        var saved = store.Latest!;
+        Assert.Equal(1, saved.Details!.Reused);
+        Assert.Equal(0, saved.Details.Deferred);
+        Assert.Equal(Now, saved.Details.Attempts[far.Page.AbsolutePath]);
+        Assert.Null(saved.Listings.Single(x => x.Url == far.Page.AbsoluteUri).VerifiedAt);
+        Assert.Equal(clock.GetUtcNow(), saved.Listings.Single(x => x.Url == next.Page.AbsoluteUri).VerifiedAt);
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        Assert.Equal(2, pages.Visits.Count(url => url == far.Page));
+        Assert.Equal(3, pages.Visits.Count(url => url == next.Page));
+        Assert.Equal(0, store.Latest!.Details!.Reused);
+        Assert.Equal(clock.GetUtcNow(), store.Latest.Details.Attempts[far.Page.AbsolutePath]);
+    }
+
+    [Theory]
+    [InlineData("approaching")]
+    [InlineData("change")]
+    [InlineData("mapping")]
+    [InlineData("no digest")]
+    public async Task RechecksUrgentDistantOrUncorroboratedPages(string reason)
+    {
+        pages.Start = Now.AddHours(reason == "approaching" ? 50 : 120);
+        await Run();
+        var saved = store.Latest!;
+        var checks = saved.Details! with { Deferred = 1 };
+        if (reason == "no digest") checks = checks with { Validators = null };
+        store.Latest = saved with { Details = checks };
+        if (reason == "change") pages.Links[0] = pages.Links[0] with { Published = "Revised" };
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run(reason == "mapping" ? Board with { Terms = "https://calendar.example.org/new" } : Board);
+        Assert.Equal(2, pages.Visits.Count);
+        Assert.Equal(0, store.Latest!.Details!.Reused);
     }
 }

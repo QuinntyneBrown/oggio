@@ -19,6 +19,7 @@ public sealed partial class LocalVenueAdapter
     {
         public DateTimeOffset[] Times { get; init; } = [];
         public override object Evidence() => Times.Length > 0 ? new { Card, Times } : Card;
+        public override bool PublishesSchedule() => Card.End != null;
     }
 
     public CalendarOverview Index(Source source, string content, DateOnly first)

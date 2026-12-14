@@ -55,7 +55,8 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
                 index ?? throw new InvalidOperationException("Missing calendar index reader."), root.Body,
                 previous, catalog, clock, due, mapping, token);
             await store.Put(linked, token);
-            return $"Checked {linked.Listings.Length} listings, {linked.Details!.Failed} failed details, {linked.Details.Deferred} deferred";
+            return $"Checked {linked.Listings.Length} listings, {linked.Details!.Failed} failed details, " +
+                $"{linked.Details.Deferred} deferred, {linked.Details.Reused} reused";
         }
         else if (source.AccompaniedTeamGames != null && parser is ITeamSchedule board)
         {

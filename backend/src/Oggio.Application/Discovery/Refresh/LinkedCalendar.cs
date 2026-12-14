@@ -210,7 +210,8 @@ internal static class LinkedCalendar
         {
             Mapping = mapping, Details = checks with
             {
-                Failed = failed + (missingGuide ? 1 : 0), Deferred = deferred.Count,
+                Failed = failed + (missingGuide ? 1 : 0), Deferred = deferred.Count - cache.Reused,
+                Reused = cache.Reused,
                 Validators = cache.Next.Count == 0 ? null : cache.Next
             }
         };

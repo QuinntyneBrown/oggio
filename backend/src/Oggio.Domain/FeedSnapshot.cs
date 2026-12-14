@@ -11,6 +11,8 @@ public record FeedSnapshot(string Source, DateTimeOffset CheckedAt, string? Tag,
 
 public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Failed, int Deferred)
 {
+    // Details deliberately retained at their original check time.
+    public int Reused { get; init; }
     public Dictionary<string, PageValidator>? Validators { get; init; }
 
     // A schedule may link several performances on one page. Other publishers

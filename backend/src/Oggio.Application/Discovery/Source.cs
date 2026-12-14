@@ -78,6 +78,9 @@ public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
     // Include all evidence the reader uses, excluding transient priority.
     public virtual object Evidence() => this;
 
+    // A bare link, menu title or date hint cannot corroborate a schedule.
+    public virtual bool PublishesSchedule() => Slot != null && DateHint == null;
+
     public bool Matches(Listing item) => (Slot == null || Slot.Matches(item)) &&
         (DateHint == null || DateHint.Matches(item, Day)) &&
         (MenuTitle == null || MenuTitle.Equals(item.Title, StringComparison.OrdinalIgnoreCase) ||

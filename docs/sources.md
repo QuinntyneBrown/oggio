@@ -342,6 +342,14 @@ It keeps the parsed sessions and their topics after a valid 304. Pages
 that need a separate admission check still require a full read. An
 unrequested 304 cannot confirm any session.
 
+When the same index card publishes a matching schedule and every remaining
+session on the page is more than 48 hours away, a refresh can keep the
+detail result for six hours from its original check. This frees requests
+for unseen programmes. Bare links, menu titles, date hints, changed cards
+and pages with no current sessions do not qualify. The refresh reports
+reused pages separately from deferred work. Reuse never bumps the date
+of a check or confirms a session for today.
+
 On an index with more than eight details, four requests favour high
 priority events. Other slots go to unvisited pages and then the oldest
 attempts. A failed or empty page keeps only the card digest and attempt

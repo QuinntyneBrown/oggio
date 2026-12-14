@@ -10,6 +10,8 @@ namespace Oggio.Application.Discovery;
 internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
 {
     public const int RequestLimit = 8;
+    private static readonly TimeSpan ReuseWindow = TimeSpan.FromHours(6);
+    public int Reused { get; private set; }
     public Dictionary<string, PageValidator> Next { get; } = [];
 
     private static string Identity(CalendarLink link) => Convert.ToHexString(SHA256.HashData(
@@ -20,11 +22,28 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
     // the priority slots on them again at each two-hour refresh.
     public CalendarLink[] Select(CalendarLink[] links, DateTimeOffset now)
     {
-        if (links.Length <= RequestLimit || prior?.Details is not { } details || prior.CheckedAt > now)
+        if (prior?.Details is not { } details || prior.CheckedAt > now)
             return [.. links.Take(RequestLimit)];
         var current = prior.Listings.Where(item => item.End > now)
-            .Select(item => checks.Key(new Uri(item.Url))).ToHashSet();
+            .ToLookup(item => checks.Key(new Uri(item.Url)));
         string Key(CalendarLink link) => checks.Key(link.Url);
+        // Do not let a large index or an unrelated near event trigger
+        // repeated downloads of every far-future performance. The current
+        // index must still include exactly the same evidence. Retention
+        // below keeps the original clocks and never verifies an event.
+        bool NeedsVisit(CalendarLink link)
+        {
+            var key = Key(link);
+            if (!link.PublishesSchedule() || !details.Attempts.TryGetValue(key, out var at) ||
+                at > now || now - at >= ReuseWindow ||
+                !current.Contains(key) || details.Validators?.GetValueOrDefault(key)?.Identity != Identity(link))
+                return true;
+            return current[key].Any(item => item.Start <= now.AddHours(48) || !link.Matches(item) ||
+                !checks.SamePage(link.Url, item.Url));
+        }
+        var candidates = links.Where(NeedsVisit).ToArray();
+        Reused = links.Length - candidates.Length;
+        if (candidates.Length <= RequestLimit) return candidates;
         bool RecentMiss(CalendarLink link)
         {
             var key = Key(link);
@@ -32,8 +51,8 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
                 now - at < TimeSpan.FromHours(12) &&
                 details.Validators?.GetValueOrDefault(key)?.Identity == Identity(link);
         }
-        var priority = links.Where(link => !RecentMiss(link)).Take(RequestLimit / 2).ToArray();
-        var rotate = links.ExceptBy(priority.Select(Key), Key)
+        var priority = candidates.Where(link => !RecentMiss(link)).Take(RequestLimit / 2).ToArray();
+        var rotate = candidates.ExceptBy(priority.Select(Key), Key)
             .OrderBy(link => details.Attempts.GetValueOrDefault(Key(link)));
         return [.. priority, .. rotate.Take(RequestLimit - priority.Length)];
     }
