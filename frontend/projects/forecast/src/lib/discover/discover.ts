@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import { DecimalPipe, formatDate } from '@angular/common';
 import { form, FormField, maxLength } from '@angular/forms/signals';
-import type { DiscoveryWindow } from '@oggio/api';
+import { outingRefresh, type DiscoveryWindow } from '@oggio/api';
 import { Button, Icon, InlineMessage } from '@oggio/components';
 import { addDays, emptyFilters, periods } from '../search/intent';
 import { askOnDevice } from '../search/prompt-search';
@@ -28,6 +28,8 @@ import { topics } from '../search/topics';
 import { WebCalendars } from '../web-calendars/web-calendars';
 import type { PublicCollection } from '../web-calendars/calendar-client';
 import { SearchResults } from '../search-results/search-results';
+
+const calendarInterval = (starting?: boolean) => (starting ? 20_000 : 2 * 60 * 60_000);
 
 @Component({
   imports: [Button, DecimalPipe, FormField, Icon, InlineMessage, SearchResults, WebCalendars],
@@ -48,6 +50,7 @@ export class Discover {
   protected readonly periods = periods;
   protected readonly topics = topics;
   private readonly tick = signal(Date.now());
+  protected readonly refresh = outingRefresh(() => this.listings()?.reload());
 
   private readonly injector = inject(Injector);
   protected readonly choosing = signal(false);
@@ -150,39 +153,7 @@ export class Discover {
       const engine = this.engine();
       onCleanup(() => engine?.close());
     });
-    // The response is the time authority. Advance its clock without assuming the
-    // device lives in the same zone or that its wall clock is set correctly.
-    const refresh = () => {
-      if (document.hidden) return;
-      const now = Date.now();
-      this.tick.set(now);
-      const data = this.window();
-      if (!data || this.listings()?.isLoading()) return;
-      const instant = this.currentTime();
-      const parts = new Intl.DateTimeFormat('en', {
-        timeZone: data.timeZone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).formatToParts(instant);
-      const today = ['year', 'month', 'day']
-        .map((key) => parts.find((part) => part.type === key)?.value)
-        .join('-');
-      if (today !== data.first || instant >= (this.external()?.expiresAt ?? Infinity)) {
-        if (this.external()) this.switchCalendar();
-        else this.listings()?.reload();
-        return;
-      }
-      const interval = this.scheduled()?.awaitingCalendars ? 20_000 : 15 * 60_000;
-      if (!this.external() && now - data.received >= interval) {
-        this.listings()?.reload();
-        return;
-      }
-      // A time-only recheck preserves the existing cards, pagination and keyboard
-      // focus while the worker removes a listing whose departure just passed.
-      if (this.result.hasValue() && (this.result.value().validUntil ?? Infinity) < instant)
-        this.result.reload();
-    };
+    const refresh = () => this.checkTime();
     effect((onCleanup) => {
       if (!this.external() && this.scheduled()?.awaitingCalendars) {
         const startup = setTimeout(refresh, 20_050);
@@ -197,6 +168,40 @@ export class Discover {
     });
   }
 
+  // The response is the time authority. Advance its clock without assuming the
+  // device lives in the same zone or that its wall clock is set correctly.
+  private checkTime() {
+    if (document.hidden) return;
+    const now = Date.now();
+    this.tick.set(now);
+    const data = this.window();
+    if (!data || this.listings()?.isLoading()) return;
+    const instant = this.currentTime();
+    const parts = new Intl.DateTimeFormat('en', {
+      timeZone: data.timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(instant);
+    const today = ['year', 'month', 'day']
+      .map((key) => parts.find((part) => part.type === key)?.value)
+      .join('-');
+    if (today !== data.first || instant >= (this.external()?.expiresAt ?? Infinity)) {
+      if (this.external()) this.switchCalendar();
+      else this.refresh.request();
+      return;
+    }
+    const interval = calendarInterval(this.scheduled()?.awaitingCalendars);
+    if (!this.external() && now - data.received >= interval) {
+      this.refresh.request();
+      return;
+    }
+    // A time-only recheck preserves the existing cards, pagination and keyboard
+    // focus while the worker removes a listing whose departure just passed.
+    if (this.result.hasValue() && (this.result.value().validUntil ?? Infinity) < instant)
+      this.result.reload();
+  }
+
   ngOnInit() {
     this.filters.set(emptyFilters(this.initialDay()));
     this.choosing.set(this.openCalendars());
@@ -204,17 +209,11 @@ export class Discover {
 
   protected switchCalendar(next?: PublicCollection) {
     this.choosing.set(!next && !this.listings());
+    this.refresh.cancel();
     const previous = this.external();
     this.external.set(next);
     this.tick.set(Date.now());
-    const local = this.scheduled();
-    if (
-      previous &&
-      !next &&
-      local &&
-      Date.now() - local.received >= (local.awaitingCalendars ? 20_000 : 15 * 60_000)
-    )
-      this.listings()?.reload();
+    if (previous && !next) this.checkTime();
     this.filters.update((filters) => ({
       ...filters,
       day: '',

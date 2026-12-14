@@ -96,3 +96,36 @@ it('does not display broken or mismatched responses and retries a clean calendar
   expect(host.textContent).toContain('More calendars');
   expect(host.querySelectorAll('article')).toHaveLength(0);
 });
+
+it('does not poll during an idle afternoon and restores the same search when someone returns', async () => {
+  vi.useFakeTimers();
+  try {
+    const { view, request, host, http } = start();
+    request().flush(calendar);
+    await vi.advanceTimersByTimeAsync(50);
+    TestBed.tick();
+    const input = host.querySelector<HTMLInputElement>('input[type=search]')!;
+    input.value = 'choir';
+    input.dispatchEvent(new Event('input'));
+    await vi.advanceTimersByTimeAsync(16 * 60_000);
+    TestBed.tick();
+    http.expectNone('/api/discovery?days=7');
+    expect(host.querySelectorAll('article')).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(3 * 60 * 60_000);
+    TestBed.tick();
+    http.expectNone('/api/discovery?days=7');
+    expect(host.querySelectorAll('article')).toHaveLength(0);
+    expect(host.textContent).toContain('Refresh outings');
+    window.dispatchEvent(new Event('focus'));
+    TestBed.tick();
+    request().flush({ ...calendar, asOf: '2026-12-23T21:46:00-05:00' });
+    await vi.advanceTimersByTimeAsync(50);
+    TestBed.tick();
+    expect(host.querySelector<HTMLInputElement>('input[type=search]')?.value).toBe('choir');
+    expect(host.querySelectorAll('article')).toHaveLength(1);
+    http.verify();
+    view.destroy();
+  } finally {
+    vi.useRealTimers();
+  }
+});

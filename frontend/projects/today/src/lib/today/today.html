@@ -2,7 +2,11 @@
   ><span class="today-date">{{ date() }}</span></og-top-bar
 >
 <main class="today">
-  @if (day.isLoading() && !day.hasValue()) {
+  @if (schedule.refreshPending()) {
+    <h1 ogPageHeading>Today</h1>
+    <p role="status">Today’s outings need a fresh check.</p>
+    <og-button (activated)="day.reload()">Refresh outings</og-button>
+  } @else if (day.isLoading() && !day.hasValue()) {
     <og-today-status />
   } @else if (day.error()) {
     <h1 ogPageHeading>Today</h1>

@@ -74,6 +74,9 @@
 @if (listings()?.error() && !external()) {
   <og-inline-message tone="danger">We couldn’t load nearby outings.</og-inline-message>
   <og-button (activated)="listings()?.reload()">Try again</og-button>
+} @else if (refresh.pending() && !external()) {
+  <p role="status">Your outings need a fresh check. We’ll keep your search.</p>
+  <og-button (activated)="refresh.resume()">Refresh outings</og-button>
 } @else if (window(); as data) {
   <search aria-label="Find outings">
     <label class="query">

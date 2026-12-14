@@ -2,8 +2,10 @@ import { computed, effect, Service } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import type { Day } from './day';
 import { readDiscovery } from './discovery';
+import { outingRefresh } from './outing-refresh';
 
 function recheck(read: () => Day | undefined, reload: () => void, paused: () => boolean) {
+  const refresh = outingRefresh(reload);
   const deadline = computed(() => {
     const seconds = read()?.recheckAfterSeconds;
     return seconds && Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 86400
@@ -11,10 +13,11 @@ function recheck(read: () => Day | undefined, reload: () => void, paused: () => 
       : undefined;
   });
   effect((onCleanup) => {
+    refresh.cancel();
     const due = deadline();
     if (!due || paused()) return;
     const check = () => {
-      if (!document.hidden && Date.now() >= due) reload();
+      if (Date.now() >= due) refresh.request();
     };
     const timer = setTimeout(check, Math.max(0, due - Date.now()));
     document.addEventListener('visibilitychange', check);
@@ -23,6 +26,7 @@ function recheck(read: () => Day | undefined, reload: () => void, paused: () => 
       document.removeEventListener('visibilitychange', check);
     });
   });
+  return refresh.pending;
 }
 
 @Service()
@@ -32,12 +36,12 @@ export class OutingsClient {
       const days = count();
       return days === undefined ? undefined : '/api/forecast?days=' + days;
     });
-    recheck(
+    const refreshPending = recheck(
       () => (resource.hasValue() ? resource.value()[0] : undefined),
       () => resource.reload(),
       paused,
     );
-    return resource;
+    return { resource, refreshPending };
   }
   discovery(count: () => 7 | 30 | undefined) {
     return httpResource(
@@ -64,11 +68,11 @@ export class OutingsClient {
         return day;
       },
     });
-    recheck(
+    const refreshPending = recheck(
       () => (resource.hasValue() ? resource.value() : undefined),
       () => resource.reload(),
       () => false,
     );
-    return resource;
+    return { resource, refreshPending };
   }
 }
