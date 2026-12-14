@@ -81,7 +81,7 @@ internal static class LinkedCalendar
             .OrderBy(l => l.Slot?.Free == true ? 0 : 1)
             .ThenBy(link => link.Priority(first))
             .DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
-        if (calendar.Length == 0 && overview?.Direct.Length is not > 0)
+        if (calendar.Length == 0 && overview?.Direct.Length is not > 0 && overview?.ConfirmedEmpty != true)
             throw new InvalidDataException("No approved event links found.");
         var seen = previous?.Mapping == mapping ? previous.Details?.Attempts : null;
         var selected = links.Take(4).Concat(links.Skip(4)
@@ -195,7 +195,7 @@ internal static class LinkedCalendar
             url.Query.Length > 0 || url.Fragment.Length > 0 || url.AbsolutePath == source.Url.AbsolutePath ||
             !url.AbsolutePath.StartsWith(path, StringComparison.Ordinal)) return false;
         var slug = url.AbsolutePath[path.Length..];
-        if (slug.EndsWith('/') && categoryPath != null) slug = slug[..^1];
+        if (slug.EndsWith('/') && (categoryPath != null || source.Format == "local-timetable")) slug = slug[..^1];
         return slug.Length is > 0 and <= 180 && slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }
 }

@@ -29,7 +29,7 @@ public sealed record Registry(Source[] Sources)
 
     private static bool Valid(Source? source) =>
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
-        source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or "local-drop-in" &&
+        source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or "local-drop-in" or "local-timetable" &&
         ValidDetails(source) && ValidProgrammes(source) && ValidFacilities(source) && ValidSeries(source) && ValidPool(source) &&
         (source.AccompaniedTeamGames == null || source.Format == "local-venue" &&
             source.DetailPath == null && source.NewVenues == null && source.Venues.Count == 1 &&
@@ -61,8 +61,10 @@ public sealed record Registry(Source[] Sources)
 
     private static bool ValidSeries(Source source)
     {
-        if (source.Series is not { } rules) return true;
-        return source.Format == "local-venue" && source.DetailPath != null && source.DetailSuffixes == null &&
+        if (source.Series is not { } rules) return source.Format != "local-timetable";
+        return (source.Format == "local-venue" || source.Format == "local-timetable" &&
+                rules.FamilyAdmission is { Count: 0 } && source.Venues.Count > 0) &&
+            source.DetailPath != null && source.DetailSuffixes == null &&
             source.Guide == null && rules.Priority is { Length: > 0 and <= 24 } &&
             rules.Priority.Distinct().Count() == rules.Priority.Length &&
             rules.Priority.All(tag => tag is { Length: > 0 and <= 64 } &&
@@ -117,7 +119,7 @@ public sealed record Registry(Source[] Sources)
         if (source.ConfirmStarts && (source.Format != "local-program" || source.DetailPath == null ||
             source.Guide != null || source.DetailSuffixes != null)) return false;
         if (source.DetailPath == null) return source.DetailSuffixes == null && source.Guide == null;
-        if (source.Format is not ("local-program" or "local-venue" or "local-schema") ||
+        if (source.Format is not ("local-program" or "local-venue" or "local-schema" or "local-timetable") ||
             !source.Url.IsDefaultPort || source.Url.HostNameType != UriHostNameType.Dns) return false;
         static bool Slug(string part) => part.Length > 0 && part.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
         if (source.Guide is { } guide && (guide.Url is not { IsAbsoluteUri: true, Scheme: "https",

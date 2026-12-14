@@ -32,7 +32,7 @@ public sealed partial class CalendarIndex : ICalendarIndex
         throw new InvalidDataException("Restricted event index.");
     }
 
-    private static IEnumerable<(Uri Url, string Slug, IElement Anchor)> Links(
+    internal static IEnumerable<(Uri Url, string Slug, IElement Anchor)> Links(
         IDocument page, Uri origin, Uri destination, string prefix)
     {
         foreach (var anchor in page.QuerySelectorAll("a[href]"))

@@ -4,7 +4,12 @@ namespace Oggio.Application.Discovery;
 
 // A single publisher index may contain both complete one-off sessions and
 // runs that need a second page to resolve their individual performances.
-public record CalendarOverview(Listing[] Direct, CalendarLink[] Series);
+public record CalendarOverview(Listing[] Direct, CalendarLink[] Series)
+{
+    // Some boards list other audiences and prices. An intact calendar
+    // with no qualifying entries is different from a broken page.
+    public bool ConfirmedEmpty { get; init; }
+}
 
 public interface ISeriesCalendar : IEventAdapter
 {

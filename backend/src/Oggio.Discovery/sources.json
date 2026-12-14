@@ -249,6 +249,24 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-timetable",
+      "Url": "https://harbourfrontcentre.com/whats-on/",
+      "DetailPath": "/event/",
+      "Series": {
+        "Priority": ["kids", "culture", "recreation", "art"],
+        "FamilyAdmission": {}
+      },
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://harbourfrontcentre.com/privacy-policy/",
+      "Venues": {
+        "Community Square": { "Latitude": 43.63859, "Longitude": -79.38332 },
+        "Main Building": { "Latitude": 43.63859, "Longitude": -79.38332 },
+        "Harbourfront Centre Campus": { "Latitude": 43.63859, "Longitude": -79.38332 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-program",
       "Url": "https://experiencebrampton.ca/events/",
       "DetailPath": "/events/",
