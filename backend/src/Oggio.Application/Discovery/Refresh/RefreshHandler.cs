@@ -14,11 +14,13 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         if (!source.Approved) return "Terms not approved";
         var key = source.Url.AbsoluteUri;
         var previous = await store.Find(key, token);
-        if (!Verification.Due(previous, clock.GetUtcNow())) return "Not due";
-        var parser = parsers.Single(p => p.Format == source.Format);
+        var due = Verification.Due(previous, clock.GetUtcNow());
         // The validators belong to the source bytes, not to the derived calendar.
         // Reparse after changing a venue, policy, or adapter contract.
-        var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { Version = 1, source })));
+        var version = source.Format == "library-ical" ? 2 : 1;
+        var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { Version = version, source })));
+        if (!due && previous?.Mapping == mapping) return "Not due";
+        var parser = parsers.Single(p => p.Format == source.Format);
         DateTimeOffset? generatedAt = null;
         IEnumerable<Listing> items;
         string? tag = null;
@@ -51,7 +53,9 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         var now = clock.GetUtcNow();
         if (generatedAt is { } stamp && (stamp > now.AddMinutes(5) || now - stamp >= Verification.MaxAge))
             throw new InvalidDataException("Outdated calendar publication.");
-        var listings = Verification.Check(previous, items, now, catalog);
+        // A policy change can force an early download. It cannot count as an
+        // independent scheduled recheck for today's recommendations.
+        var listings = Verification.Check(due ? previous : null, items, now, catalog);
         await store.Put(new(key, now, tag, modified, listings) { GeneratedAt = generatedAt, Mapping = mapping }, token);
         return $"Checked {listings.Length} listings";
     }

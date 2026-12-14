@@ -120,6 +120,59 @@
       }
     },
     {
+      "Region": "Cambridge",
+      "Format": "library-ical",
+      "Url": "https://ideaexchange.libnet.info/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0=",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://ideaexchange.libnet.info/events",
+      "Venues": {
+        "Clemens Mill": { "Latitude": 43.39241, "Longitude": -80.2999, "Name": "Clemens Mill Library, Cambridge" },
+        "Hespeler": { "Latitude": 43.43054, "Longitude": -80.30969, "Name": "Hespeler Library, Cambridge" },
+        "Old Post Office": { "Latitude": 43.35835, "Longitude": -80.31553, "Name": "Old Post Office Library, Cambridge" },
+        "Preston": { "Latitude": 43.39771, "Longitude": -80.3616, "Name": "Preston Library, Cambridge" },
+        "Queen's Square": { "Latitude": 43.35953, "Longitude": -80.31809, "Name": "Queen's Square Library, Cambridge" }
+      }
+    },
+    {
+      "Region": "Ajax",
+      "Format": "library-ical",
+      "Url": "https://ajaxlibrary.libnet.info/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0=",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://ajaxlibrary.libnet.info/events",
+      "Venues": {
+        "Audley Branch": { "Latitude": 43.89745, "Longitude": -79.00765, "Name": "Audley Branch, Ajax" },
+        "Grandview Kids Express Branch": { "Latitude": 43.88661, "Longitude": -79.03497, "Name": "Grandview Kids Express Branch, Ajax" },
+        "Main Branch": { "Latitude": 43.85137, "Longitude": -79.02081, "Name": "Main Branch, Ajax" },
+        "McLean Branch & Makerspace": { "Latitude": 43.86575, "Longitude": -79.03665, "Name": "McLean Branch & Makerspace, Ajax" }
+      }
+    },
+    {
+      "Region": "Middlesex",
+      "Format": "library-ical",
+      "Url": "https://middlesex.libnet.info/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0=",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://middlesex.libnet.info/events",
+      "Venues": {
+        "Ailsa Craig": { "Latitude": 43.14742, "Longitude": -81.53667, "Name": "Ailsa Craig Library" },
+        "Delaware": { "Latitude": 42.91254, "Longitude": -81.41916, "Name": "Delaware Library" },
+        "Dorchester": { "Latitude": 42.98491, "Longitude": -81.05817, "Name": "Dorchester Library" },
+        "Glencoe": { "Latitude": 42.7466, "Longitude": -81.71325, "Name": "Glencoe Library" },
+        "Ilderton": { "Latitude": 43.07806, "Longitude": -81.37539, "Name": "Ilderton Library" },
+        "Komoka": { "Latitude": 42.95181, "Longitude": -81.42498, "Name": "Komoka Library" },
+        "Lucan": { "Latitude": 43.19241, "Longitude": -81.41228, "Name": "Lucan Library" },
+        "Melbourne": { "Latitude": 42.81659, "Longitude": -81.5528, "Name": "Melbourne Library" },
+        "Mt. Brydges": { "Latitude": 42.90877, "Longitude": -81.49443, "Name": "Mt. Brydges Library" },
+        "Parkhill": { "Latitude": 43.16265, "Longitude": -81.68532, "Name": "Parkhill Library" },
+        "River Heights EarlyON": { "Latitude": 42.98607, "Longitude": -81.0514, "Name": "River Heights EarlyON" },
+        "Strathroy": { "Latitude": 42.956, "Longitude": -81.62454, "Name": "Strathroy Library" },
+        "Thorndale": { "Latitude": 43.10524, "Longitude": -81.13954, "Name": "Thorndale Library" },
+        "Wardsville": { "Latitude": 42.65539, "Longitude": -81.75599, "Name": "Wardsville Library" }
+      }
+    },
+    {
       "Region": "Toronto",
       "Format": "toronto-drop-in",
       "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c99ec04f-4540-482c-9ee4-efb38774eab4&limit=32000&fields=Location%20ID,Course%20Title,Age%20Min,Age%20Max,Start%20Hour,Start%20Minute,End%20Hour,End%20Min,First%20Date,Last%20Date,DayOftheWeek&filters=%7B%22Course%20Title%22%3A%5B%22Leisure%20Swim%22%2C%22Leisure%20Skate%22%2C%22Art%20Club%22%2C%22Badminton%20with%20Family%22%2C%22Games%3A%20Board%22%2C%22Games%3A%20Chess%22%2C%22Indoor%20Playground%20with%20Caregiver%22%2C%22Leisure%20Swim%3A%20Preschool%22%2C%22Multi%20Arts%20with%20Family%22%2C%22Open%20Gym%20with%20Caregiver%22%2C%22Open%20Gym%20with%20Family%22%2C%22Open%20Gym%20With%20Family%22%2C%22Pickleball%20with%20Family%22%2C%22Recreation%20Fun%20and%20Play%20with%20Caregiver%22%2C%22Badminton%22%2C%22Basketball%22%2C%22Table%20Tennis%22%2C%22Volleyball%22%2C%22Soccer%22%2C%22Walking/Running%20Track%22%2C%22Yoga%22%2C%22Pickleball%22%2C%22Open%20Gym%22%2C%22Ball%20Hockey%22%2C%22Cricket%22%2C%22Games%22%2C%22Multi-Sport%22%2C%22Shinny%3A%20Child%22%2C%22Shinny%3A%20Child%20with%20Caregiver%22%2C%22Shinny%3A%20Early%20Years%20with%20Caregiver%22%2C%22Shinny%3A%20Youth%22%2C%22Leisure%20Skate%3A%20Child%20with%20Caregiver%22%2C%22Leisure%20Skate%3A%20Early%20Years%20with%20Caregiver%22%2C%22Leisure%20Skate%3A%20Youth%22%2C%22Ice%20Breakdancing%22%2C%22Figure%20Skating%22%2C%22Youth%20Zone%22%2C%22Youth%20Council%22%2C%22Tween%20Zone%22%2C%22Qigong%22%2C%22Tai%20Chi%22%2C%22Meditation%22%2C%22Pilates%22%2C%22Fit%20Flow%22%2C%22Yoga/Pilates%20Fusion%22%2C%22Zumba%5Cu00ae%22%2C%22Cardio%20Dance%22%2C%22Walking%22%2C%22Walk%20Fit%22%5D%7D&records_format=lists",

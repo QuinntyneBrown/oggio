@@ -106,12 +106,15 @@
     >.</small
   >
 } @else if (
+  item.provider === 'Ajax Public Library' ||
+  item.provider === 'Cambridge Public Library' ||
+  item.provider === 'Middlesex County Library' ||
   item.provider === 'Brampton Library' ||
   item.provider === 'Oakville Public Library' ||
   item.provider === 'Hamilton Public Library' ||
   item.provider === 'Waterloo Public Library'
 ) {
-  <small>Via {{ item.provider }} · Communico</small>
+  <small>Via {{ item.provider }} · Communico. Check registration and availability.</small>
 } @else if (listing()?.ottawa) {
   <small
     >Contains information licensed under the

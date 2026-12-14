@@ -56,6 +56,9 @@ public class LibraryCalendarTests
     [InlineData("CONFIRMED", "CONFIRMED\nCLASS:PRIVATE")]
     [InlineData("CONFIRMED", "CONFIRMED\nRRULE:FREQ=DAILY")]
     [InlineData("Transient text.", "Registration closed")]
+    [InlineData("Transient text.", "This event is full")]
+    [InlineData("Transient text.", "Registration is now closed")]
+    [InlineData("Transient text.", "Join the wait list")]
     [InlineData("Kids Discovery Club", "Cancelled: Kids Discovery Club")]
     [InlineData("Kids Discovery Club", "Unclassified evening")]
     [InlineData("233000Z", "233000")]
@@ -81,6 +84,20 @@ public class LibraryCalendarTests
     }
 
     [Theory]
+    [InlineData("Oakville", "Sewing Workshop: Pencil case", "Ages 16+.")]
+    [InlineData("Waterloo", "Chess Club", "Everyone Welcome")]
+    [InlineData("Cambridge", "Mahjong Morning", "")]
+    [InlineData("Ajax", "Makerspace Coding Club", "")]
+    [InlineData("Middlesex", "Play & Learn", "Check dates and times")]
+    public void SkipsUnconfirmedAudiencesAndSeriesWithUnreportedWaitlists(string city, string title, string description)
+    {
+        var source = Library(city);
+        var text = Session.Replace("Kids Discovery Club", title).Replace("Transient text.", description);
+        var content = File(text, PublicLibrary.For(source)!.Provider);
+        Assert.Empty(new LibraryCalendarAdapter().Parse(source, content));
+    }
+
+    [Theory]
     [InlineData("Brampton", "Baby Storytime", "", 0, 1, false)]
     [InlineData("Brampton", "Movers and Shakers", "", 1, 3, false)]
     [InlineData("Brampton", "LEGO® Mania", "", 6, 12, false)]
@@ -88,7 +105,13 @@ public class LibraryCalendarTests
     [InlineData("Waterloo", "Crafts", "For kids ages 6 to 10 years old.", 6, 10, false)]
     [InlineData("Waterloo", "Chess", "Everyone Welcome", 0, 120, true)]
     [InlineData("Oakville", "STEAM Play", "Ages 5-8", 5, 8, false)]
-    [InlineData("Oakville", "Maker workshop", "Ages 16+.", 16, 120, true)]
+    [InlineData("Oakville", "Meditation Mondays", "Ages 16+.", 16, 120, true)]
+    [InlineData("Cambridge", "Tween Crochet and Knit Drop-in", "", 10, 13, false)]
+    [InlineData("Cambridge", "Ukulele Meet-Up", "", 18, 120, true)]
+    [InlineData("Ajax", "Family Storytime + Ajax Reading Circle", "", 3, 12, false)]
+    [InlineData("Ajax", "Art Hive", "", 0, 120, true)]
+    [InlineData("Middlesex", "Glencoe Storytime", "All are welcome!", 0, 120, true)]
+    [InlineData("Middlesex", "Play & Learn", "Free drop-in program for families with children 0-6 years old.", 0, 6, false)]
     [InlineData("Oakville", "Family Storytime", "Ages 6M-5Y", 0, 5, false)]
     [InlineData("Hamilton", "LEGO Build and Play", "", 6, 12, false)]
     [InlineData("Hamilton", "Family Storytime: Get Ready to Read", "", 0, 5, false)]

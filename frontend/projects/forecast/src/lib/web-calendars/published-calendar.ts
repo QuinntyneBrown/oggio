@@ -6,6 +6,9 @@ export const libraries = {
   brampton: { provider: 'Brampton Library', host: 'bramlib.libnet.info' },
   oakville: { provider: 'Oakville Public Library', host: 'attend.opl.on.ca' },
   hamilton: { provider: 'Hamilton Public Library', host: 'events.hpl.ca' },
+  ajax: { provider: 'Ajax Public Library', host: 'ajaxlibrary.libnet.info' },
+  cambridge: { provider: 'Cambridge Public Library', host: 'ideaexchange.libnet.info' },
+  middlesex: { provider: 'Middlesex County Library', host: 'middlesex.libnet.info' },
   waterloo: { provider: 'Waterloo Public Library', host: 'calendar.wpl.ca' },
 } as const;
 

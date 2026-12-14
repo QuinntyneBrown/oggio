@@ -470,7 +470,7 @@ test('allows an early stop during an all-category search and keeps the partial l
   await box.getByRole('combobox', { name: 'Calendar', exact: true }).selectOption('all');
   await expect(box).toContainText('seven categories');
   await expect(box).toContainText(
-    'Toronto recreation and library, Brampton Library and Oakville Public Library',
+    'Toronto recreation and library, Brampton Library, Oakville Public Library and Ajax Public Library',
   );
   await ahead.button('Check calendars').click();
   await expect(box.getByRole('status')).toContainText('2 listings found');

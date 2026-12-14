@@ -116,6 +116,8 @@ public class SetupTests
     [InlineData("Halifax Regional Municipality", "Halifax", "America/Halifax")]
     [InlineData("Trois-Rivieres", "Trois-Rivières", "America/Toronto")]
     [InlineData("Quebec City", "Québec", "America/Toronto")]
+    [InlineData("Mt. Brydges", "Mount Brydges", "America/Toronto")]
+    [InlineData("Dorchester", "Dorchester", "America/Toronto")]
     [InlineData("London, ON", "London", "America/Toronto")]
     [InlineData("Edmonton", "Edmonton", "America/Edmonton")]
     [InlineData("Regina", "Regina", "America/Regina")]

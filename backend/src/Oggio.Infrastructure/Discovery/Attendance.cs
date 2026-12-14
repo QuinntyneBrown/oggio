@@ -4,7 +4,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 internal static partial class Attendance
 {
-    [GeneratedRegex(@"\b(cancelled|canceled|postponed|sold[ -]?out|private (rental|event|function)|members only|registration closed|waitlist only|online only|virtual only|test event|annulée?s?|reportée?s?|à guichets fermés|complet|complète)\b",
+    [GeneratedRegex(@"\b(cancelled|canceled|postponed|sold[ -]?out|private (rental|event|function)|members only|registration (?:is |is now )?(?:closed|full)|(?:event|session) is full|join the wait ?list|wait ?list only|online only|virtual only|test event|annulée?s?|reportée?s?|à guichets fermés|complet|complète)\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Status();
 

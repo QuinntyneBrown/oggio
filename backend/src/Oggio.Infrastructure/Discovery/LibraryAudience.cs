@@ -23,7 +23,10 @@ internal sealed partial record LibraryAudience(int Min, int Max, bool ChildRequi
             "Brampton" => Brampton(title),
             "Hamilton" => Hamilton(title),
             "Oakville" => Oakville(title, description),
-            "Waterloo" => Waterloo(description),
+            "Waterloo" => Waterloo(title, description),
+            "Cambridge" => Cambridge(title),
+            "Ajax" => Ajax(title),
+            "Middlesex" => Middlesex(title, description),
             _ => null
         };
     }
@@ -41,10 +44,8 @@ internal sealed partial record LibraryAudience(int Min, int Max, bool ChildRequi
         "Kids Discovery Club" or "Book Bingo" or "STEM Station" => Children(6, 12),
         "Sit 'n' Stitch" or "Pride Book Club" or "English Conversation Circle" or
             "After Hours Study Hall" or "Extended After Hours Study Hall" or "Protect Yourself Online" => From(18),
-        _ when title.StartsWith("Technology Basics: ", StringComparison.Ordinal) => From(18),
+        "Technology Basics: Spreadsheets" => From(18),
         _ when title.StartsWith("Teen Meetup: ", StringComparison.Ordinal) => Children(13, 18),
-        _ when title.StartsWith("Maker Basics: ", StringComparison.Ordinal) &&
-            title.EndsWith("(14+ years)", StringComparison.Ordinal) => From(14),
         _ => null
     };
 
@@ -61,6 +62,48 @@ internal sealed partial record LibraryAudience(int Min, int Max, bool ChildRequi
         "Movies for Adults at Central" => From(18) with { Free = true },
         _ => null
     };
+
+    // These calendars can confirm an occurrence without disclosing a waitlist.
+    // Keep known drop-ins and reviewed series. Do not infer availability for
+    // other workshops, appointments or programs from the calendar status.
+    private static LibraryAudience? Cambridge(string title) => title switch
+    {
+        "Knit 'n' Chat Meet-Up" or "Fibre Arts Meet-Up" or "Hespeler Knitting Circle" or
+            "Ukulele Meet-Up" => From(18),
+        "Ukulele Holiday Concert" => new(0, 120, false, "Everyone welcome"),
+        "Santa on the Air" or "Noon Year's Eve" or "Winter Stay and Play" =>
+            Children(0, 12, "Children and caregivers"),
+        "Tween Crochet and Knit Drop-in" => Children(10, 13),
+        _ => null
+    };
+
+    private static LibraryAudience? Ajax(string title) => title switch
+    {
+        "Stay Connected" or "Friendly Euchre" or "Ajax Chess Club" or "Aud Readers" or
+            "Make and Mend" or "Headline Hunters" or "Biblio Banter" or "The Pageturners" => From(18),
+        "Art Hive" or "Beyond Barriers Art Show Viewings" => new(0, 120, false, "All ages"),
+        "EarlyON Family Music & Movement" or "EarlyON: Family Music and Movement" or
+            "EarlyON Holiday Circle Time" => Children(0, 6, free: true),
+        "Family Storytime + Ajax Reading Circle" => Children(3, 12),
+        "Holiday LEGO" => Children(6, 12, "Children and families · check ages"),
+        _ => null
+    };
+
+    private static LibraryAudience? Middlesex(string title, string description)
+    {
+        if (title == "Play & Learn" && description.Contains("Free drop-in program for families with children 0-6 years old", StringComparison.OrdinalIgnoreCase))
+            return Children(0, 6, free: true);
+        if (title == "Baby Time Program" && description.Contains("Free drop-in program for families with children 0-12 months old", StringComparison.OrdinalIgnoreCase))
+            return Children(0, 1, "Birth to 12 months", free: true);
+        if (title.EndsWith(" Storytime", StringComparison.Ordinal) && description.Contains("All are welcome", StringComparison.OrdinalIgnoreCase))
+            return new(0, 120, false, "Everyone welcome");
+        if (title is "Lego Club" or "Pursuit of Trivia" && Attendance.AllAges(description))
+            return new(0, 120, false, "All ages");
+        if (title is "Monday Moments" or "Knitting and Crochet Circle" &&
+            description.Contains("Everyone is welcome", StringComparison.OrdinalIgnoreCase))
+            return new(0, 120, false, "Everyone welcome");
+        return null;
+    }
 
     // Limit extraction to explicit age statements, never times, grades, prices or dates.
     [GeneratedRegex(@"\bages?\s+(birth|[0-9]{1,2})\s*(?:-|–|to)\s*([0-9]{1,2})\b",
@@ -89,12 +132,18 @@ internal sealed partial record LibraryAudience(int Min, int Max, bool ChildRequi
         if (title == "Board Games" && Attendance.AllAges(description))
             return new(0, 120, false, "All ages", description.Contains("free board games", StringComparison.OrdinalIgnoreCase));
         if (title == "Adult Book Club") return From(18);
+        if (title is not ("STEAM Play" or "Preschool Exploration Station" or "Preschool Discovery Lab" or
+            "Reading Wonders" or "Tween STEAM Lab" or "Tween Book Hub" or "Noon Year's Eve" or
+            "Meditation Sessions" or "Meditation Mondays")) return null;
         var minimum = Minimum().Match(description);
         return minimum.Success && !Range().IsMatch(description) ? From(int.Parse(minimum.Groups[1].Value)) : Years(description);
     }
 
-    private static LibraryAudience? Waterloo(string description) => description.TrimEnd('.') switch
+    private static LibraryAudience? Waterloo(string title, string description) => description.TrimEnd('.') switch
     {
+        _ when title is "Chess Club" or "Creative Art Studio" or "Majestic Tiles (Mahjong) Club" or "Merry Musical Babies" ||
+            title.StartsWith("Stuffie Sleepover", StringComparison.Ordinal) ||
+            title.Contains("Appointment", StringComparison.OrdinalIgnoreCase) => null,
         "For Adults" or "For Adults and Older Adults" => From(18),
         "Everyone Welcome" => new(0, 120, false, "Everyone welcome"),
         "For babies ages birth to 18 months with a caregiver" => Children(0, 1, "Birth to 18 months"),

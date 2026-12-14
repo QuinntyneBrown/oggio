@@ -19,7 +19,7 @@ export const areas: Area[] = [
   {
     name: 'Greater Toronto',
     shows: 'toronto',
-    libraries: ['brampton', 'oakville'],
+    libraries: ['brampton', 'oakville', 'ajax'],
     cities: [
       'Toronto',
       'Toronto ON',
@@ -128,14 +128,35 @@ export const areas: Area[] = [
   { name: 'Kingston', cities: ['Kingston', 'Gananoque', 'Napanee'], zone: eastern },
   {
     name: 'Kitchener, Waterloo & Guelph',
-    libraries: ['waterloo'],
+    libraries: ['waterloo', 'cambridge'],
     cities: ['Kitchener', 'Waterloo', 'Cambridge', 'Guelph', 'Stratford', 'Elora'],
     zone: eastern,
   },
   {
-    name: 'London, Ontario',
-    calendars: [{ label: 'Tourism London', url: 'https://www.londontourism.ca/events' }],
-    cities: ['London', 'London ON', 'St. Thomas'],
+    name: 'London & Middlesex',
+    libraries: ['middlesex'],
+    calendars: [
+      { label: 'Tourism London', url: 'https://www.londontourism.ca/events' },
+      { label: 'Lambton County Library', url: 'https://lclibrary.libnet.info/events' },
+    ],
+    cities: [
+      'London',
+      'London ON',
+      'St. Thomas',
+      'Ailsa Craig',
+      'Delaware',
+      'Dorchester',
+      'Glencoe',
+      'Ilderton',
+      'Komoka',
+      'Lucan',
+      'Melbourne',
+      'Mount Brydges',
+      'Parkhill',
+      'Strathroy',
+      'Thorndale',
+      'Wardsville',
+    ],
     zone: eastern,
   },
   {

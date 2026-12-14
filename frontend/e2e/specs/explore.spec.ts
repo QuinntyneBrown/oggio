@@ -217,6 +217,7 @@ test('changes libraries without contacting the publisher or carrying the last ci
   const calendar = page.getByRole('combobox', { name: 'Calendar', exact: true });
   await area.selectOption({ label: 'Greater Toronto' });
   await expect(page.getByText(/up to 500 sessions/)).toHaveCount(0);
+  await expect(calendar.getByRole('option', { name: 'Ajax Public Library' })).toHaveCount(1);
   await calendar.selectOption('brampton');
   await expect(page.getByText(/up to 500 sessions/)).toBeVisible();
   await page.getByText('Local calendars to open directly').click();
@@ -237,6 +238,7 @@ test('changes libraries without contacting the publisher or carrying the last ci
   await area.selectOption({ label: 'Kitchener, Waterloo & Guelph' });
   await expect(calendar).toHaveValue('all');
   await expect(calendar.getByRole('option', { name: 'Brampton Library' })).toHaveCount(0);
+  await expect(calendar.getByRole('option', { name: 'Cambridge Public Library' })).toHaveCount(1);
   await calendar.selectOption('waterloo');
   await expect(full).toHaveCount(0);
   await expect(page.locator('a[href="https://calendar.wpl.ca/events"]')).toHaveCount(1);
@@ -247,6 +249,12 @@ test('changes libraries without contacting the publisher or carrying the last ci
   await expect(page.getByRole('article', { name: 'Block building' })).toHaveCount(0);
   await page.getByRole('searchbox').fill('for age 4');
   await expect(page.getByText(/Nothing matches/)).toBeVisible();
+  await page.getByRole('button', { name: 'Change calendar' }).click();
+  await area.selectOption({ label: 'London & Middlesex' });
+  await calendar.selectOption('middlesex');
+  await expect(page.getByText(/No other site is contacted/)).toContainText(
+    'Middlesex County Library',
+  );
   expect(calls).toEqual(['/calendars/brampton-v1.json', '/calendars/waterloo-v1.json']);
   expect(await accessibilityIssues(page)).toEqual([]);
 });

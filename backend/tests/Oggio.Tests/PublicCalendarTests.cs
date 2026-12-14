@@ -231,7 +231,8 @@ public class PublicCalendarTests
         var handler = new RefreshHandler(store, fetcher, [store], new([], []), clock);
         await handler.Handle(new(source), default);
         var before = store.Latest!.Mapping;
-        clock.Advance(TimeSpan.FromHours(2));
+        Assert.Equal("Not due", await handler.Handle(new(source), default));
+        clock.Advance(TimeSpan.FromMinutes(1));
         await handler.Handle(new(source with { Venues = new() { ["Centre"] = new(43.6, -79.4) } }), default);
         Assert.Equal(2, fetcher.Calls.Count);
         Assert.NotEqual(before, store.Latest!.Mapping);

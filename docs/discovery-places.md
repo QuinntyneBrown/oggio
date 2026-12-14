@@ -7,6 +7,7 @@ Each identifier below links to the [GeoNames service](https://natural-resources.
 | Place | CGNDB record | Calendar time zone |
 | --- | --- | --- |
 | Abbotsford | [JABNO](https://geogratis.gc.ca/services/geoname/en/geonames/JABNO) | America/Vancouver |
+| Ailsa Craig | [FABYS](https://geogratis.gc.ca/services/geoname/en/geonames/FABYS) | America/Toronto |
 | Airdrie | [IAQFR](https://geogratis.gc.ca/services/geoname/en/geonames/IAQFR) | America/Edmonton |
 | Ajax | [FACAG](https://geogratis.gc.ca/services/geoname/en/geonames/FACAG) | America/Toronto |
 | Ancaster | [FACYB](https://geogratis.gc.ca/services/geoname/en/geonames/FACYB) | America/Toronto |
@@ -24,7 +25,9 @@ Each identifier below links to the [GeoNames service](https://natural-resources.
 | Coquitlam | [JAXHI](https://geogratis.gc.ca/services/geoname/en/geonames/JAXHI) | America/Vancouver |
 | Courtenay | [JAHJY](https://geogratis.gc.ca/services/geoname/en/geonames/JAHJY) | America/Vancouver |
 | Dartmouth | [CAIYJ](https://geogratis.gc.ca/services/geoname/en/geonames/CAIYJ) | America/Halifax |
+| Delaware | [FAWGM](https://geogratis.gc.ca/services/geoname/en/geonames/FAWGM) | America/Toronto |
 | Dieppe | [DBAKL](https://geogratis.gc.ca/services/geoname/en/geonames/DBAKL) | America/Moncton |
+| Dorchester | [FAZIA](https://geogratis.gc.ca/services/geoname/en/geonames/FAZIA) | America/Toronto |
 | Dorval | [ESAWB](https://geogratis.gc.ca/services/geoname/en/geonames/ESAWB) | America/Toronto |
 | Duncan | [JBBWA](https://geogratis.gc.ca/services/geoname/en/geonames/JBBWA) | America/Vancouver |
 | Dundas | [FBALG](https://geogratis.gc.ca/services/geoname/en/geonames/FBALG) | America/Toronto |
@@ -33,22 +36,28 @@ Each identifier below links to the [GeoNames service](https://natural-resources.
 | Fredericton | [DAFMJ](https://geogratis.gc.ca/services/geoname/en/geonames/DAFMJ) | America/Moncton |
 | Gananoque | [FBGLX](https://geogratis.gc.ca/services/geoname/en/geonames/FBGLX) | America/Toronto |
 | Gatineau | [EGLTT](https://geogratis.gc.ca/services/geoname/en/geonames/EGLTT) | America/Toronto |
+| Glencoe | [FBHSI](https://geogratis.gc.ca/services/geoname/en/geonames/FBHSI) | America/Toronto |
 | Grimsby | [FBKFL](https://geogratis.gc.ca/services/geoname/en/geonames/FBKFL) | America/Toronto |
 | Guelph | [FBKKK](https://geogratis.gc.ca/services/geoname/en/geonames/FBKKK) | America/Toronto |
 | Halifax | [CAPHL](https://geogratis.gc.ca/services/geoname/en/geonames/CAPHL) | America/Halifax |
+| Ilderton | [FBPXS](https://geogratis.gc.ca/services/geoname/en/geonames/FBPXS) | America/Toronto |
 | Kanata | [FECTW](https://geogratis.gc.ca/services/geoname/en/geonames/FECTW) | America/Toronto |
 | Kelowna | [JAFUV](https://geogratis.gc.ca/services/geoname/en/geonames/JAFUV) | America/Vancouver |
 | Kingston | [FEVJR](https://geogratis.gc.ca/services/geoname/en/geonames/FEVJR) | America/Toronto |
 | Kitchener | [FEBWC](https://geogratis.gc.ca/services/geoname/en/geonames/FEBWC) | America/Toronto |
+| Komoka | [FBVID](https://geogratis.gc.ca/services/geoname/en/geonames/FBVID) | America/Toronto |
 | Laval | [EGYIC](https://geogratis.gc.ca/services/geoname/en/geonames/EGYIC) | America/Toronto |
 | Lennoxville | [ERGPM](https://geogratis.gc.ca/services/geoname/en/geonames/ERGPM) | America/Toronto |
 | London | [FCAEN](https://geogratis.gc.ca/services/geoname/en/geonames/FCAEN) | America/Toronto |
 | Longueuil | [EHAYB](https://geogratis.gc.ca/services/geoname/en/geonames/EHAYB) | America/Toronto |
+| Lucan | [FCBYU](https://geogratis.gc.ca/services/geoname/en/geonames/FCBYU) | America/Toronto |
 | Lévis | [EGZSK](https://geogratis.gc.ca/services/geoname/en/geonames/EGZSK) | America/Toronto |
 | Magog | [EKMVW](https://geogratis.gc.ca/services/geoname/en/geonames/EKMVW) | America/Toronto |
+| Melbourne | [FEBNU](https://geogratis.gc.ca/services/geoname/en/geonames/FEBNU) | America/Toronto |
 | Milton | [FDGEM](https://geogratis.gc.ca/services/geoname/en/geonames/FDGEM) | America/Toronto |
 | Moncton | [DADHJ](https://geogratis.gc.ca/services/geoname/en/geonames/DADHJ) | America/Moncton |
 | Moose Jaw | [HALTS](https://geogratis.gc.ca/services/geoname/en/geonames/HALTS) | America/Regina |
+| Mount Brydges | [FCFAB](https://geogratis.gc.ca/services/geoname/en/geonames/FCFAB) | America/Toronto |
 | Mount Pearl | [ABFRS](https://geogratis.gc.ca/services/geoname/en/geonames/ABFRS) | America/St_Johns |
 | Nanaimo | [JAQAL](https://geogratis.gc.ca/services/geoname/en/geonames/JAQAL) | America/Vancouver |
 | Napanee | [FDGEA](https://geogratis.gc.ca/services/geoname/en/geonames/FDGEA) | America/Toronto |
@@ -61,6 +70,7 @@ Each identifier below links to the [GeoNames service](https://natural-resources.
 | Orléans | [FESEL](https://geogratis.gc.ca/services/geoname/en/geonames/FESEL) | America/Toronto |
 | Oromocto | [DATWJ](https://geogratis.gc.ca/services/geoname/en/geonames/DATWJ) | America/Moncton |
 | Oshawa | [FDMOP](https://geogratis.gc.ca/services/geoname/en/geonames/FDMOP) | America/Toronto |
+| Parkhill | [FDSSN](https://geogratis.gc.ca/services/geoname/en/geonames/FDSSN) | America/Toronto |
 | Parksville | [JCCAG](https://geogratis.gc.ca/services/geoname/en/geonames/JCCAG) | America/Vancouver |
 | Penticton | [JCVCH](https://geogratis.gc.ca/services/geoname/en/geonames/JCVCH) | America/Vancouver |
 | Pickering | [FAASQ](https://geogratis.gc.ca/services/geoname/en/geonames/FAASQ) | America/Toronto |
@@ -89,12 +99,15 @@ Each identifier below links to the [GeoNames service](https://natural-resources.
 | St. John's | [ABEFS](https://geogratis.gc.ca/services/geoname/en/geonames/ABEFS) | America/St_Johns |
 | St. Thomas | [FDTCR](https://geogratis.gc.ca/services/geoname/en/geonames/FDTCR) | America/Toronto |
 | Stratford | [FCTBX](https://geogratis.gc.ca/services/geoname/en/geonames/FCTBX) | America/Toronto |
+| Strathroy | [FCTCN](https://geogratis.gc.ca/services/geoname/en/geonames/FCTCN) | America/Toronto |
 | Summerside | [BADSZ](https://geogratis.gc.ca/services/geoname/en/geonames/BADSZ) | America/Halifax |
 | Surrey | [JAZBU](https://geogratis.gc.ca/services/geoname/en/geonames/JAZBU) | America/Vancouver |
 | Terrebonne | [EIGOG](https://geogratis.gc.ca/services/geoname/en/geonames/EIGOG) | America/Toronto |
+| Thorndale | [FCVZV](https://geogratis.gc.ca/services/geoname/en/geonames/FCVZV) | America/Toronto |
 | Trois-Rivières | [EIITR](https://geogratis.gc.ca/services/geoname/en/geonames/EIITR) | America/Toronto |
 | Vernon | [JBOAP](https://geogratis.gc.ca/services/geoname/en/geonames/JBOAP) | America/Vancouver |
 | Victoria | [JBOBQ](https://geogratis.gc.ca/services/geoname/en/geonames/JBOBQ) | America/Vancouver |
+| Wardsville | [FDBCH](https://geogratis.gc.ca/services/geoname/en/geonames/FDBCH) | America/Toronto |
 | Warman | [HATVB](https://geogratis.gc.ca/services/geoname/en/geonames/HATVB) | America/Regina |
 | Waterloo | [FDBJZ](https://geogratis.gc.ca/services/geoname/en/geonames/FDBJZ) | America/Toronto |
 | Welland | [FDOAX](https://geogratis.gc.ca/services/geoname/en/geonames/FDOAX) | America/Toronto |

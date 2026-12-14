@@ -11,6 +11,9 @@ public sealed record PublicLibrary(string City, string Host, string Provider)
         new("Brampton", "bramlib.libnet.info", "Brampton Library"),
         new("Oakville", "attend.opl.on.ca", "Oakville Public Library"),
         new("Hamilton", "events.hpl.ca", "Hamilton Public Library"),
+        new("Cambridge", "ideaexchange.libnet.info", "Cambridge Public Library"),
+        new("Ajax", "ajaxlibrary.libnet.info", "Ajax Public Library"),
+        new("Middlesex", "middlesex.libnet.info", "Middlesex County Library"),
         new("Waterloo", "calendar.wpl.ca", "Waterloo Public Library")
     ];
 
