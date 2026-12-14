@@ -1,0 +1,30 @@
+import { defineConfig } from '@playwright/test';
+import { resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
+
+// Exercise the built Angular client and the real HTTP-only cookie against a fresh local SQLite store.
+const baseURL = 'http://localhost:4784';
+export default defineConfig({
+  testDir: './live',
+  timeout: 60000,
+  workers: 1,
+  use: {
+    baseURL,
+    actionTimeout: 6000,
+    timezoneId: 'America/Toronto',
+    viewport: { width: 390, height: 844 },
+  },
+  webServer: {
+    cwd: resolve('..'),
+    command: 'dotnet run -c Release --no-build --no-launch-profile --project backend/src/Oggio.Api',
+    url: baseURL + '/health',
+    env: {
+      ASPNETCORE_URLS: baseURL,
+      ASPNETCORE_ENVIRONMENT: 'Development',
+      ASPNETCORE_WEBROOT: resolve('dist/oggio/browser'),
+      APPLICATIONINSIGHTS_CONNECTION_STRING: '',
+      ConnectionStrings__Sql: '',
+      LocalDatabase: resolve('dist', 'journeys-' + randomUUID() + '.db'),
+    },
+  },
+});
