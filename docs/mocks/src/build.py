@@ -86,6 +86,9 @@ ICONS = {
     "alert-circle": '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
     "sparkles": '<path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/>',
     "loader": '<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',
+    "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
+    "moon": '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    "monitor": '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
 }
 
 
@@ -242,9 +245,26 @@ def confidence(level: str) -> str:
             f'<i></i><i></i><i></i></span>{CONF_LABEL[level]}</span>')
 
 
+APPEARANCE = [("light", "Light", "sun"), ("dark", "Dark", "moon"), ("system", "Auto", "monitor")]
+
+
+def appearance(compact: bool = False) -> str:
+    """The Appearance switch (L2-109). Icon-only when compact; mock.js drives the theme from it."""
+    name = "appearance-rail" if compact else "appearance-page"
+    options = []
+    for value, label, ic in APPEARANCE:
+        checked = " checked" if value == "system" else ""
+        aria = f' aria-label="{label}"' if compact else ""
+        tip = f' title="{"Match this device" if value == "system" else label}"' if compact else ""
+        text = "" if compact else f"<span>{label}</span>"
+        options.append(f'<label class="appearance__option"{tip}><input type="radio" name="{name}" value="{value}"{checked}{aria}>{icon(ic)}{text}</label>')
+    cls = "appearance appearance--compact" if compact else "appearance"
+    return f'<div class="{cls}" role="radiogroup" aria-label="Appearance">{"".join(options)}</div>'
+
+
 # Requirement IDs shared by every screen of a kind (docs/specs/L2.md).
-R_SETUP = "L2-006 L2-008 L2-009 L2-010 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089"
-R_APP = "L2-075 L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089"
+R_SETUP = "L2-006 L2-008 L2-009 L2-010 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109"
+R_APP = "L2-075 L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109"
 R_DIALOG = "L2-081 L2-087 L2-088 L2-089"
 R_MSG = "L2-081 L2-088"
 
@@ -267,7 +287,10 @@ def app(active: str, main: str, *, top_right: str = "", household: str = HOUSEHO
     <nav class="side-nav" aria-label="Primary">
       {side}
     </nav>
-    <p class="app__household">{household}</p>
+    <div class="app__household">
+      <p>{household}</p>
+      {appearance(compact=True)}
+    </div>
   </aside>
   <div class="app__body">
     <header class="app__top">{wordmark(link=P("today"))}{top_right}</header>
@@ -348,7 +371,7 @@ def onboard(key: str, back: str, title: str, lead: str, body: str, *, primary: s
     pct = percent(key)
     return f'''<div class="onboard">
   <aside class="onboard__aside" aria-label="Setup steps">
-    {wordmark("xl")}
+    <div class="onboard__brand">{wordmark("xl")}{appearance(compact=True)}</div>
     <p class="onboard__aside-title">Setting up your household</p>
     <ol class="onboard__steps">{"".join(items)}</ol>
     <p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p>
@@ -1156,11 +1179,18 @@ def household_page(rows, household=HOUSEHOLD_LINE):
         <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
         <div class="answers-layout">
           <ul class="rows">{items}</ul>
-          <section class="data-section" aria-labelledby="data">
-            <h2 id="data">Your data</h2>
-            <p>There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.</p>
-            <button class="btn btn--danger-quiet" type="button" data-mock-href="{D("delete-household")}">{icon("trash")}Delete everything</button>
-          </section>
+          <div class="answers-side">
+            <section class="appearance-section" aria-labelledby="appearance">
+              <h2 id="appearance">Appearance</h2>
+              <p>Auto follows this device’s setting.</p>
+              {appearance()}
+            </section>
+            <section class="data-section" aria-labelledby="data">
+              <h2 id="data">Your data</h2>
+              <p>There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.</p>
+              <button class="btn btn--danger-quiet" type="button" data-mock-href="{D("delete-household")}">{icon("trash")}Delete everything</button>
+            </section>
+          </div>
         </div>
       </div>''', household=household)
 

@@ -7,6 +7,18 @@ FIELD = BASE + [("Read-only", "readonly"), ("Invalid", 'aria-invalid="true"')]
 INTERESTS = ["Animals", "Painting", "Swimming"]
 
 
+def appearance(compact=False, attrs=""):
+    out = ""
+    for value, label, ic in (("light", "Light", "sun"), ("dark", "Dark", "moon"), ("system", "Auto", "monitor")):
+        checked = " checked" if value == "system" else ""
+        extra = f' {attrs}' if attrs and value == "light" else ""
+        aria = f' aria-label="{label}"' if compact else ""
+        text = "" if compact else f"<span>{label}</span>"
+        out += f'<label class="appearance__option"><input type="radio" name="appearance" value="{value}"{checked}{aria}{extra}>{icon(ic)}{text}</label>'
+    cls = "appearance appearance--compact" if compact else "appearance"
+    return f'<div class="{cls}" role="radiogroup" aria-label="Appearance">{out}</div>'
+
+
 def block(html):
     return f'<div class="ds-block">{html}</div>'
 
@@ -464,6 +476,40 @@ COMPONENTS = [
         "code": '<fieldset>\n  <legend>Cars in the household</legend>\n  <label class="choice"><input type="radio" name="cars" value="one"><span>One</span></label>\n</fieldset>',
         "classes": [(".choice", "Plain radio row."), (".option-grid / .option-card", "Card style."), (".chip-grid / .chip", "Chip style.")],
         "sources": ["pages/setup-home/default", "pages/setup-child-more/default", "pages/setup-cars/default", "pages/setup-faith/default", "dialogs/plan-editor/default"],
+    },
+    {
+        "slug": "appearance-switch", "name": "Appearance switch", "group": "Inputs",
+        "lead": "Light, dark or follow the device, applied at once.",
+        "native": "Native radios in a <code>role=\"radiogroup\"</code>",
+        "overview": "<p>The visitor's override for the theme (L2-109). The icon-only form sits in the sidebar and the setup side panel; the worded form sits on Household, which is how phones reach it. Auto is the default.</p>",
+        "anatomy": {"figure": appearance(), "callouts": [(3, 30), (22, 30), (70, 30)],
+                    "parts": [("Track", "A pill on the subtle surface with a hairline border."), ("Selected option", "Raised surface, heavier icon stroke."),
+                              ("Option", "Icon and word; icon only when compact.")]},
+        "variants": [
+            {"title": "With words", "html": appearance(), "caption": "Full width on XS; sized to content from SM."},
+            {"title": "Compact", "html": appearance(compact=True), "caption": "Icons with tooltips; Auto's reads “Match this device”."},
+        ],
+        "sizes": {"na": "One height; the compact form only drops the words."},
+        "states": {"note": "Selection is applied as soon as it changes; there is no save step.",
+                   "columns": [("Default", ""), ("Hover", 'data-state="hover"'), ("Focus", 'data-state="focus"')],
+                   "rows": [("Compact", appearance(compact=True, attrs="{s}"))]},
+        "responsive": ["The sidebar form appears from MD and the setup panel form from LG.", "The Household form stretches on XS."],
+        "theming": "Track <code>--color-bg-subtle</code>, selected <code>--color-bg-surface</code>. The compact form inverts the two so it reads on the sidebar.",
+        "a11y": {"role": "Three native radios sharing a <code>name</code>, in a <code>role=\"radiogroup\"</code> named “Appearance”.",
+                 "keys": [("<kbd>Tab</kbd>", "Enters the group at the checked radio and leaves it."), ("Arrow keys", "Move and select.")],
+                 "focus": RING + " Drawn around the whole option.",
+                 "labelling": "Each radio is named Light, Dark or Auto: by its text, or by <code>aria-label</code> when compact.",
+                 "contrast": CHOICE_CONTRAST,
+                 "motion": "Colour transitions over <code>--duration-fast</code>.",
+                 "touch": "Options are at least 40px wide and as tall as a small control."},
+        "content": ["The words are Light, Dark and Auto.", "Say what Auto does beside the worded form."],
+        "dos": [
+            (appearance(), "Offer Auto, and make it the default.", appearance(compact=True), "Do not use the icon form where there is room for words."),
+            (appearance(compact=True), "Name every icon with a tooltip and a label.", appearance(), "Do not add a second switch beside an existing one on a phone."),
+        ],
+        "code": appearance(),
+        "classes": [(".appearance", "The track."), (".appearance--compact", "Icon-only form."), (".appearance__option", "A label wrapping one radio.")],
+        "sources": ["pages/household/default", "pages/today/default", "pages/setup-name/default"],
     },
     {
         "slug": "switch", "name": "Switch", "group": "Inputs",

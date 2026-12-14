@@ -35,7 +35,7 @@ Journeys are ordered by value to families. Completion is measured against the de
 | [Rephrase on this device](test-plans/rephrase-on-this-device.md) | Request different wording without sending family details off your device. | L2-073, L2-074 | 100% | 1.5 |
 
 Cross-cutting work is outside these journeys and has its own requirements:
-- brand and dark theme: L2-078–L2-081
+- brand and dark theme: L2-078–L2-081, L2-109
 - layouts by screen size: L2-082–L2-085
 - accessibility: L2-086–L2-089
 - security: L2-090–L2-096
