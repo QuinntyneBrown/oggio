@@ -4,6 +4,13 @@ The [place catalog](../backend/src/Oggio.Infrastructure/catalog.json) resolves a
 
 Each identifier below links to the [GeoNames service](https://natural-resources.canada.ca/maps-tools-publications/maps/geographical-names-canada/geoname-service-api). Select the province for the relevant calendar, prefer populated places over geographic regions, and round both coordinates to two decimal places. The time zone follows the local calendar. A city point is approximate and can be some distance from downtown. A device location usually gives a better travel estimate. A place in this list can have public leads even when there are no listings that fit a household schedule.
 
+For Mississauga we also match the first three characters of a Canadian
+postal code against 23 local postal areas. The points come from the
+[GeoNames Canada postal download](https://download.geonames.org/export/zip/CA.zip),
+rounded to two decimals ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+This is an estimate for a neighbourhood. Walking distances can vary substantially
+within a single area. Neither the postal code nor a household address goes to event sites.
+
 | Place | CGNDB record | Calendar time zone |
 | --- | --- | --- |
 | Abbotsford | [JABNO](https://geogratis.gc.ca/services/geoname/en/geonames/JABNO) | America/Vancouver |

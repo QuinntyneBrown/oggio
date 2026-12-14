@@ -27,6 +27,8 @@ their respective sources.
 - Selected Ottawa branch coordinates © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - Contains information licensed under the Open Government Licence – Canada,
   including Canadian Geographical Names Database records.
+- Mississauga postal areas use [GeoNames](https://download.geonames.org/export/zip/readme.txt)
+  coordinates rounded to two decimals under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Public calendar subscriptions from [Ajax Public Library](https://ajaxlibrary.libnet.info/events),
   [Cambridge Public Library](https://ideaexchange.libnet.info/events),
   [Middlesex County Library](https://middlesex.libnet.info/events),
