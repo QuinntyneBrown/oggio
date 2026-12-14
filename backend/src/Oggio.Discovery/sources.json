@@ -161,6 +161,22 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-classes",
+      "Url": "https://www.tadatreats.ca/workshops",
+      "DetailPath": "/workshops/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.tadatreats.ca/",
+      "Series": {
+        "Priority": ["kids", "children", "family", "youth"],
+        "FamilyAdmission": {}
+      },
+      "Venues": {
+        "Touchdown Coworking Space": { "Latitude": 43.5096, "Longitude": -79.6707, "Street": "2030 Bristol Circle, Suite 210, Oakville, Ontario, L6H 6P5, Canada" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-roundup",
       "Url": "https://liveportcredit.com/feed/",
       "Zone": "America/Toronto",

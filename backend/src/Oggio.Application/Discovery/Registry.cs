@@ -47,7 +47,8 @@ public sealed record Registry(Source[] Sources)
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
-            "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" &&
+            "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" or
+            "local-classes" &&
         (source.Format != "local-roundup" || Public(source.Url) && source.Url.Query.Length == 0 &&
             source.Url.AbsolutePath.Length > 1 && source.Venues.Count > 0 &&
             source.Venues.All(v => v.Key is { Length: > 0 and <= 240 } && v.Key.Any(char.IsAsciiDigit) &&
@@ -67,7 +68,7 @@ public sealed record Registry(Source[] Sources)
         TimeZoneInfo.TryFindSystemTimeZoneById(source.Zone, out _) && !string.IsNullOrWhiteSpace(source.Region) &&
         Uri.TryCreate(source.Terms, UriKind.Absolute, out var terms) && terms.Scheme == "https" &&
         source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 } &&
-            (point.Street == null || source.Format is ("local-drop-in" or "local-weekly") && point.Street.Length is >= 3 and <= 120 &&
+            (point.Street == null || source.Format is ("local-drop-in" or "local-weekly" or "local-classes") && point.Street.Length is >= 3 and <= 120 &&
                 point.Street.Trim() == point.Street && point.Street.Any(char.IsLetter) &&
                 point.Street.Any(char.IsAsciiDigit) && !point.Street.Any(char.IsControl)));
 
@@ -105,7 +106,10 @@ public sealed record Registry(Source[] Sources)
 
     private static bool ValidSeries(Source source)
     {
-        if (source.Series is not { } rules) return source.Format is not ("local-timetable" or "local-imis");
+        if (source.Series is not { } rules) return source.Format is not ("local-timetable" or "local-imis" or "local-classes");
+        if (source.Format == "local-classes" && (source.Url.Query.Length != 0 ||
+            source.DetailPath != source.Url.AbsolutePath.TrimEnd('/') + "/" ||
+            source.Venues.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value?.Street == null))) return false;
         if (rules.Schedule is { } schedule && (source.Format != "local-venue" || !Public(schedule.Url) ||
             schedule.Url.Query.Length > 0 || schedule.Url.AbsolutePath.Trim('/').Length < 2 ||
             !Public(schedule.Calendar) || schedule.Calendar.Query.Length > 0 ||
@@ -116,7 +120,7 @@ public sealed record Registry(Source[] Sources)
             !source.Url.AbsolutePath.EndsWith("/Events_List.aspx", StringComparison.Ordinal) ||
             source.Venues.Any(pair => string.IsNullOrWhiteSpace(pair.Value?.Name) ||
                 pair.Key.Length is < 4 or > 240))) return false;
-        return (source.Format == "local-venue" || source.Format is ("local-timetable" or "local-imis") &&
+        return (source.Format == "local-venue" || source.Format is ("local-timetable" or "local-imis" or "local-classes") &&
                 rules.FamilyAdmission is { Count: 0 } && source.Venues.Count > 0) &&
             source.DetailPath != null && source.DetailSuffixes == null &&
             source.Guide == null && rules.Priority is { Length: > 0 and <= 24 } &&
@@ -178,7 +182,7 @@ public sealed record Registry(Source[] Sources)
         if (source.ConfirmStarts && (source.Format != "local-program" || source.DetailPath == null ||
             source.Guide != null || source.DetailSuffixes != null)) return false;
         if (source.DetailPath == null) return source.DetailSuffixes == null && source.Guide == null;
-        if (source.Format is not ("local-program" or "local-venue" or "local-schema" or "local-timetable" or "local-imis") ||
+        if (source.Format is not ("local-program" or "local-venue" or "local-schema" or "local-timetable" or "local-imis" or "local-classes") ||
             !source.Url.IsDefaultPort || source.Url.HostNameType != UriHostNameType.Dns) return false;
         static bool Slug(string part) => part.Length > 0 && part.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
         if (source.Guide is { } guide && (guide.Url is not { IsAbsoluteUri: true, Scheme: "https",

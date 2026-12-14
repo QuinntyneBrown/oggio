@@ -227,7 +227,7 @@ internal static class LinkedCalendar
         if (source.Format == "local-imis")
             return categoryPath == null && slug == RegistrationLink.Page && RegistrationLink.Read(url, out _);
         if (url.Query.Length > 0) return false;
-        if (slug.EndsWith('/') && (categoryPath != null || source.Format == "local-timetable")) slug = slug[..^1];
+        if (slug.EndsWith('/') && (categoryPath != null || source.Format is "local-timetable" or "local-classes")) slug = slug[..^1];
         return slug.Length is > 0 and <= 180 && slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }
 }

@@ -32,6 +32,17 @@ public sealed partial class CalendarIndex : ICalendarIndex
         throw new InvalidDataException("Restricted event index.");
     }
 
+    internal static IDocument Canonical(string content, Uri expected, bool allowEmptyBase = false)
+    {
+        var page = Parse(content);
+        var bases = page.QuerySelectorAll("base[href]");
+        if ((bases.Length == 0 || allowEmptyBase && bases is [var root] && root.GetAttribute("href") == "") &&
+            page.QuerySelectorAll("link[rel=canonical]") is [var link] &&
+            link.GetAttribute("href") == expected.AbsoluteUri) return page;
+        page.Dispose();
+        throw new InvalidDataException("Unexpected calendar page identity.");
+    }
+
     internal static IEnumerable<(Uri Url, string Slug, IElement Anchor)> Links(
         IDocument page, Uri origin, Uri destination, string prefix)
     {

@@ -13,7 +13,7 @@ public sealed partial class RegistrationCalendar
     {
         if (link is not Appointment entry || entry.Page != detail.Url)
             throw new InvalidDataException("Missing registration card.");
-        using var page = PublicPage(content, entry.Canonical);
+        using var page = CalendarIndex.Canonical(content, entry.Canonical);
         if (page.QuerySelectorAll("form[action]") is not [var form] ||
             !Uri.TryCreate(detail.Url, form.GetAttribute("action"), out var posted) || posted != detail.Url ||
             form.QuerySelectorAll("h2.panel-title") is not [var title] || WordsIn(title) != entry.Title ||
