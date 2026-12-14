@@ -123,6 +123,7 @@ a:hover, a[data-state="hover"] { color: var(--color-fg-link-hover); text-decorat
 /* == component: form-field ================================================= */
 .field { display: flex; flex-direction: column; gap: var(--space-1-5); }
 .field--narrow { max-width: var(--layout-narrow); }
+.field--age .input { max-width: var(--layout-col-age); }
 .field__label { font: var(--text-label); color: var(--color-fg-default); display: flex; gap: var(--space-1); }
 .field__label .optional { color: var(--color-fg-subtle); font-weight: var(--font-weight-regular); }
 .field__help { font: var(--text-body-sm); color: var(--color-fg-muted); }
