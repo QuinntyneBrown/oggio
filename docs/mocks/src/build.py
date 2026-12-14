@@ -417,11 +417,11 @@ def field(fid: str, label: str, value: str = "", *, typ: str = "text", help_text
             f'<input class="input" id="{fid}" name="{fid}" type="{typ}"{val}{ph}{db}{inv}{" readonly" if readonly else ""}{attrs}>{err_html}{help_html}</div>')
 
 
-def options(name: str, labels: list[str], picked: str | None, *, disabled=False, cols2=False) -> str:
+def options(name: str, labels: list[str], picked: str | None, *, disabled=False, cols2=False, cols3=False) -> str:
     cards = "".join(
         f'<label class="option-card"><input type="radio" name="{name}" value="{esc(l)}"{" checked" if l == picked else ""}{" disabled" if disabled else ""}>{l}'
         f'<span class="option-card__tick">{icon("check")}</span></label>' for l in labels)
-    return f'<div class="option-grid{" option-grid--2" if cols2 else ""}" role="radiogroup" aria-labelledby="q">{cards}</div>'
+    return f'<div class="option-grid{" option-grid--2" if cols2 else ""}{" option-grid--3" if cols3 else ""}" role="radiogroup" aria-labelledby="q">{cards}</div>'
 
 
 def save_failed(msg: str = "Couldn’t save. Please try again.") -> str:
@@ -709,8 +709,8 @@ CARS = ["None", "One", "Two or more"]
 
 
 def cars_body(picked="One", disabled=False):
-    chips = "".join(chip_input("cars", c, c == picked, extra=" chip--lg", disabled=disabled) for c in CARS)
-    return f'        <fieldset><legend>Cars in the household</legend><div class="chip-grid">{chips}</div></fieldset>'
+    # Three cards across the pane from SM, full-width rows on phones (#37).
+    return "        " + options("cars", CARS, picked, disabled=disabled, cols3=True)
 
 
 setup_states("setup-cars", "cars", P("setup-location"), "How do you get about?",

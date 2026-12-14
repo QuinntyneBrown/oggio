@@ -38,6 +38,7 @@ const checked = [
   'child1-more',
   'faith',
   'location',
+  'cars',
   'travel',
 ];
 
