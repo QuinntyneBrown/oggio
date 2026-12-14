@@ -1,4 +1,4 @@
-import type { ImportRequest } from './import-calendar';
+import { readFiles, type ImportRequest } from './import-calendar';
 import type { PublicCollection } from './calendar-client';
 
 // A worker keeps large calendars off the UI thread and can be terminated in
@@ -13,7 +13,6 @@ export async function openFiles(
     if (typeof Worker === 'undefined') throw new Error('No worker');
     worker = new Worker(new URL('./calendar.worker', import.meta.url), { type: 'module' });
   } catch {
-    const { readFiles } = await import('./import-calendar');
     return readFiles(request, signal);
   }
   let timer: ReturnType<typeof setTimeout> | undefined;
