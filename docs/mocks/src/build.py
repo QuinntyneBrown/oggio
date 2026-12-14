@@ -379,6 +379,7 @@ def onboard(key: str, back: str, title: str, lead: str, body: str, *, primary: s
   </aside>
   <div class="onboard__col">
     <header class="onboard__top">
+      <div class="onboard__brand">{wordmark()}</div>
       <a class="onboard__back" href="{back}" aria-label="Back to the previous question">{icon("arrow-left")}<span class="onboard__back-label" aria-hidden="true">Back</span></a>
       <div class="onboard__progress" role="progressbar" aria-label="Setup progress" aria-valuenow="{pct}" aria-valuemin="0" aria-valuemax="100" style="--value: {pct}%"><span></span></div>
       <span class="onboard__balance" aria-hidden="true"></span>
@@ -637,12 +638,13 @@ def household_edit(title: str, body: str, rows: list[tuple[str, str, str]]) -> s
     the related answers sit beside the question from LG and under it below (#22, L2-065)."""
     items = "".join(
         f'<li><a class="row-link" href="{P(target)}"><span class="row-link__text"><span class="row-link__label">{label}</span>'
-        f'<span class="row-link__value truncate">{value}</span></span>{icon("chevron-right")}</a></li>'
+        f'<span class="row-link__value">{value}</span></span>{icon("chevron-right")}</a></li>'
         for label, value, target in rows)
     return app("household", f'''      <div class="onboard onboard--embedded">
         <div class="onboard__col">
           <nav class="onboard__top" aria-label="Edit">
             <a class="onboard__back" href="{P("household")}" aria-label="Back">{icon("arrow-left")}<span class="onboard__back-label" aria-hidden="true">Back</span></a>
+            <span class="onboard__section" aria-current="page">Children</span>
           </nav>
           <div class="onboard__panes">
             <div class="onboard__content">
@@ -654,6 +656,7 @@ def household_edit(title: str, body: str, rows: list[tuple[str, str, str]]) -> s
             <nav class="related" aria-labelledby="other-answers">
               <h2 id="other-answers">Other answers</h2>
               <ul class="rows">{items}</ul>
+              <p class="hint">{icon("info")}Changes apply from tomorrow’s picks.</p>
             </nav>
           </div>
           <footer class="onboard__footer">
@@ -665,12 +668,14 @@ def household_edit(title: str, body: str, rows: list[tuple[str, str, str]]) -> s
       </div>''')
 
 
-add("setup-child-name", "household", "Leo’s name opened from Household: the app shell stays with Household selected, and Leo’s other answers sit beside the question from LG.",
+add("setup-child-name", "household", "Edit Leo’s name alongside the children’s other answers and shortcuts to the rest of the household.",
     household_edit("What’s your child’s first name?", pname_body("Leo", fid="child1-name", ph="e.g. Leo"), [
         ("How old is Leo?", "8", "setup-child-age"), ("What does Leo love?", ", ".join(LEO), "setup-child-interests"),
         ("Add another child after Leo?", "Yes", "setup-child-more"), ("Child 2’s first name", "Ada", "setup-child-name"),
         ("How old is Ada?", "5", "setup-child-age"), ("What does Ada love?", ", ".join(ADA), "setup-child-interests"),
-        ("Add another child after Ada?", "No", "setup-child-more"), ("Who’s at home?", "Me, a partner and kids", "setup-home")]),
+        ("Add another child after Ada?", "No", "setup-child-more"), ("Who’s at home?", "Me, a partner and kids", "setup-home"),
+        ("You", YOU, "setup-name"), ("Partner", "Luca", "setup-partner-name"), ("Faith", "Catholic", "setup-faith"),
+        ("Where you live", "Ottawa", "setup-location"), ("Cars", "One", "setup-cars"), ("Travel limit", "25 min", "setup-travel")]),
     note("Continue saves and returns to Household (L2-065). On phones the footer sits above the bottom tabs.", "top: 5rem; right: 1rem;"))
 
 screen("setup-child-age", "page", "Setup · Child’s age", ["default", "loading", "error", "invalid", "submitting"],
@@ -1062,7 +1067,8 @@ def week_list():
     for name, date, pick, conf, after in WEEK:
         p = f'<span class="day__pick">{pick}</span>' if pick else '<span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span>'
         tags = (confidence(conf) if conf else "") + (f'<span class="tag">{icon("repeat")}{after}</span>' if after else "")
-        items.append(f'''<li class="day"><div class="day__row"><span><span class="day__name">{name}</span><span class="day__date">{date}</span></span>
+        cls = "day" if pick else "day day--none"
+        items.append(f'''<li class="{cls}"><div class="day__row"><span><span class="day__name">{name}</span><span class="day__date">{date}</span></span>
           <span>{p}{f'<span class="day__tags">{tags}</span>' if tags else ""}</span></div></li>''')
     return f'<ol class="days">{"".join(items)}</ol>'
 
@@ -1172,14 +1178,14 @@ screen("household", "page", "Household", ["default", "loading", "error", "edge"]
 
 def household_page(rows, household=HOUSEHOLD_LINE):
     items = "".join(
-        f'<li><a class="row-link" href="{P(target)}"><span class="row-link__text"><span class="row-link__label">{label}</span>'
+        f'<li><a class="row-link" href="{P(target, "household" if target == "setup-child-name" else "default")}"><span class="row-link__text"><span class="row-link__label">{label}</span>'
         f'<span class="row-link__value truncate">{value}</span></span>{icon("chevron-right")}</a></li>'
         for label, value, target in rows)
     return app("household", f'''      <div class="page page--wide">
         <h1 class="page-title">Your household</h1>
         <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
         <div class="answers-layout">
-          <ul class="rows">{items}</ul>
+          <ul class="rows" aria-label="Your answers">{items}</ul>
           <div class="answers-side">
             <section class="appearance-section" aria-labelledby="appearance">
               <h2 id="appearance">Appearance</h2>
@@ -1200,7 +1206,7 @@ HH_ROWS = [("You", YOU, "setup-name"), ("Partner", "Luca, 38 · Live music, Cook
            ("Children", "Leo, 8 · Ada, 5", "setup-child-name"), ("Faith", "Catholic", "setup-faith"),
            ("Where you live", "Ottawa", "setup-location"), ("Getting about", "One car · up to 25 min", "setup-cars")]
 HH_DEFAULT = household_page(HH_ROWS)
-add("household", "default", "Every answer in one list, each opening its question; Your data and Delete everything below.", HH_DEFAULT,
+add("household", "default", "Each answer opens its question. From LG, Appearance and Your data sit beside the answers.", HH_DEFAULT,
     note("After an edit, Continue returns here with the new value (L2-065). Where you live opens the “Saved location” state.", "top: 5rem; right: 1rem;"))
 add("household", "loading", "Placeholder rows while answers load.", app("household", '''      <div class="page">
         <h1 class="page-title">Your household</h1>
