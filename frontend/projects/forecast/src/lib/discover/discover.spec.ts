@@ -152,9 +152,9 @@ it('reorders the same outings by price or occasion without another request', asy
     ],
   });
   await view.whenStable();
-  const select = Array.from(host.querySelectorAll('label'))
-    .find((label) => label.textContent.includes('Sort by'))!
-    .querySelector('select')!;
+  const select = Array.from(host.querySelectorAll('label')).find((label) =>
+    label.textContent.includes('Sort by'),
+  )!.control as HTMLSelectElement;
   expect(Array.from(select.options, (option) => option.textContent.trim())).toEqual([
     'Variety',
     'One Per Day',

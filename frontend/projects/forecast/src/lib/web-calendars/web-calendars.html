@@ -6,56 +6,38 @@
     <p>Choose an area to check its calendars, or open event files from your device.</p>
   }
   <div class="inputs" [inert]="busy()">
-    <label
-      >Area
-      <select #placeInput [formField]="fields.area" (change)="resetCalendar(placeInput.value)">
-        <option value="">Choose an area</option>
-        @for (place of areas; track place.name) {
-          <option [value]="place.name">{{ place.name }}</option>
-        }
-      </select>
-    </label>
+    <og-form-field label="Area">
+      <og-select
+        [formField]="fields.area"
+        [options]="areaChoices"
+        placeholder="Choose an area"
+        (valueChange)="resetCalendar($event)"
+      />
+    </og-form-field>
     @if (area()?.extra === 'toronto' || branches().length) {
-      <label
-        >{{ cityAvailable ? 'Calendar' : 'Togather category' }}
-        <select [formField]="fields.domain">
-          @if (cityAvailable && area()?.extra === 'toronto') {
-            <option value="city">Toronto recreation and library</option>
-          }
-          <option value="all">
-            {{ cityAvailable ? 'All calendars' : 'All categories' }}
-          </option>
-          @for (key of branches(); track key) {
-            <option [value]="key">{{ libraries[key].provider }}</option>
-          }
-          @if (area()?.extra === 'toronto') {
-            @for (domain of domains; track domain) {
-              <option [value]="domain">
-                {{ cityAvailable ? 'Togather · ' + domain + ' and Artsdata' : domain }}
-              </option>
-            }
-          }
-        </select>
-      </label>
+      <og-form-field [label]="cityAvailable ? 'Calendar' : 'Togather category'">
+        <og-select [formField]="fields.domain" [options]="domainChoices()" />
+      </og-form-field>
     }
   </div>
   @if (area(); as place) {
     @if (place.calendars?.length || place.libraries?.length) {
       <details>
         <summary>Local calendars to open directly</summary>
-        @for (key of place.libraries; track key) {
-          <a
-            [href]="'https://' + libraries[key].host + '/events'"
-            target="_blank"
-            rel="noopener noreferrer"
-            >{{ libraries[key].provider }}<span class="sr-only"> (opens in a new tab)</span></a
-          >
-        }
-        @for (calendar of place.calendars; track calendar.url) {
-          <a [href]="calendar.url" target="_blank" rel="noopener noreferrer"
-            >{{ calendar.label }}<span class="sr-only"> (opens in a new tab)</span></a
-          >
-        }
+        <ul class="links">
+          @for (key of place.libraries; track key) {
+            <li>
+              <og-link [href]="'https://' + libraries[key].host + '/events'" [external]="true">{{
+                libraries[key].provider
+              }}</og-link>
+            </li>
+          }
+          @for (calendar of place.calendars; track calendar.url) {
+            <li>
+              <og-link [href]="calendar.url" [external]="true">{{ calendar.label }}</og-link>
+            </li>
+          }
+        </ul>
       </details>
     }
     @if (selectedFile(); as selected) {
@@ -126,16 +108,14 @@
       <p>
         For concerts, sports and shows, save the linked JSON file and choose it below within 48
         hours. The publisher includes up to 1,000 listings.
-        <a
+        <og-link
           [href]="'https://' + city + '.hasthings.com/feeds/events.json?days=' + days()"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Has Things JSON file for {{ area()?.name
-          }}<span class="sr-only"> (opens in a new tab)</span></a
+          [external]="true"
+          >Has Things JSON file for {{ area()?.name }}</og-link
         >
       </p>
     }
-    <label
+    <label class="files"
       >Calendar files
       <input
         #local

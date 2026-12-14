@@ -18,7 +18,16 @@ import {
 import { DecimalPipe, formatDate } from '@angular/common';
 import { form, FormField, maxLength } from '@angular/forms/signals';
 import { outingRefresh, type DiscoveryWindow } from '@oggio/api';
-import { Button, Icon, InlineMessage, Select, type Choice } from '@oggio/components';
+import {
+  Button,
+  Chip,
+  FormField as Field,
+  Icon,
+  InlineMessage,
+  Select,
+  TextField,
+  type Choice,
+} from '@oggio/components';
 import { addDays, emptyFilters, periods, sortOrders } from '../search/intent';
 import { askOnDevice } from '../search/prompt-search';
 import { prioritize } from '../search/search-tools';
@@ -35,12 +44,15 @@ const calendarInterval = (starting?: boolean) => (starting ? 20_000 : 2 * 60 * 6
 @Component({
   imports: [
     Button,
+    Chip,
     DecimalPipe,
+    Field,
     FormField,
     Icon,
     InlineMessage,
     SearchResults,
     Select,
+    TextField,
     WebCalendars,
   ],
   selector: 'og-discover',

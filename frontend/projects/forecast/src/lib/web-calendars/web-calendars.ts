@@ -9,7 +9,14 @@ import {
   signal,
 } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { Button, InlineMessage } from '@oggio/components';
+import {
+  Button,
+  FormField as Field,
+  InlineMessage,
+  Link,
+  Select,
+  type Choice,
+} from '@oggio/components';
 import { FAMILY } from '@oggio/api';
 import { areas } from './areas';
 import { CalendarClient, type Progress, type PublicCollection } from './calendar-client';
@@ -22,7 +29,7 @@ declare const OGGIO_TORONTO: boolean;
 declare const OGGIO_LIBRARIES: boolean;
 
 @Component({
-  imports: [Button, FormField, InlineMessage],
+  imports: [Button, Field, FormField, InlineMessage, Link, Select],
   selector: 'og-web-calendars',
   styleUrl: './web-calendars.scss',
   templateUrl: './web-calendars.html',
@@ -44,13 +51,31 @@ export class WebCalendars {
   protected readonly cityAvailable = this.bundled || this.app;
   protected readonly libraries = libraries;
   private readonly choice = signal({ area: '', domain: this.cityAvailable ? 'city' : 'music' });
-  protected readonly areas = areas;
-  protected readonly domains = domains;
+  protected readonly areaChoices: Choice[] = areas.map(({ name }) => ({
+    value: name,
+    label: name,
+  }));
   protected readonly fields = form(this.choice);
   protected readonly area = computed(() => areas.find((area) => area.name === this.choice().area));
   protected readonly branches = computed(() =>
     this.hasLibraries ? (this.area()?.libraries ?? []) : [],
   );
+  protected readonly domainChoices = computed((): Choice[] => {
+    const toronto = this.area()?.extra === 'toronto';
+    return [
+      ...(this.cityAvailable && toronto
+        ? [{ value: 'city', label: 'Toronto recreation and library' }]
+        : []),
+      { value: 'all', label: this.cityAvailable ? 'All calendars' : 'All categories' },
+      ...this.branches().map((key) => ({ value: key, label: libraries[key].provider })),
+      ...(toronto
+        ? domains.map((domain) => ({
+            value: domain,
+            label: this.cityAvailable ? 'Togather · ' + domain + ' and Artsdata' : domain,
+          }))
+        : []),
+    ];
+  });
   private readonly localFiles = computed<CalendarKey[]>(() => {
     const keys: CalendarKey[] = [...this.branches()];
     if (this.cityAvailable && this.area()?.extra === 'toronto') keys.unshift('city');

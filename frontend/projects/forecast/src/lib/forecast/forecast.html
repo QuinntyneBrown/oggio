@@ -20,7 +20,7 @@
         <p>Today’s picks still work. Try again in a moment.</p>
         <div class="actions">
           <og-button (activated)="days.reload()">Try again</og-button>
-          <a href="/today">Back to Today</a>
+          <og-link href="/today">Back to Today</og-link>
         </div>
       } @else if (schedule.refreshPending() && browsing() === null) {
         <p role="status">Your forecast needs a fresh check.</p>

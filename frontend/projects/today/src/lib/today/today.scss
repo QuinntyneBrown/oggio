@@ -1,47 +1,47 @@
 :host {
   display: block;
   container-type: inline-size;
-  max-width: calc(72rem + 2 * var(--margin));
+  max-width: calc(var(--layout-content-wide) + 2 * var(--margin));
   margin-inline: auto;
-  padding: 1.25rem var(--margin) calc(7.25rem + env(safe-area-inset-bottom));
+  padding: var(--space-5) var(--margin) calc(7.25rem + env(safe-area-inset-bottom));
 }
 .today-date {
-  color: var(--muted);
-  font: var(--label);
+  color: var(--color-fg-muted);
+  font: var(--text-label);
 }
 .today {
   margin: 0;
-  padding: 2rem 0 0;
+  padding: var(--space-8) 0 0;
   max-width: none;
 }
 h1 {
-  font: 600 2rem/1.08 var(--brand);
+  font: var(--text-h1);
 }
 @media (min-width: 48rem) {
   :host {
-    padding-block: 2.5rem 3rem;
+    padding-block: var(--space-10) var(--space-12);
   }
 
   .today {
     padding: 0;
   }
   h1 {
-    font-size: 2.5rem;
+    font-size: var(--font-size-4xl);
   }
 }
 @media (min-width: 75rem) {
   :host {
-    padding-top: 3rem;
+    padding-top: var(--space-12);
   }
 }
 .side-col {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: var(--space-10);
 }
 h2 {
-  font: var(--label);
-  font-weight: 600;
-  color: var(--muted);
-  letter-spacing: var(--tight);
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-muted);
+  letter-spacing: var(--letter-spacing-tight);
 }

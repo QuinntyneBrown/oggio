@@ -19,6 +19,8 @@ export class Button {
     this.native().nativeElement.focus();
   }
   readonly expanded = input<boolean | null>(null);
+  /** The id of the region this button shows or hides, for `aria-controls`. */
+  readonly controls = input('');
   readonly menu = input(false);
   readonly label = input('');
   readonly describedBy = input('');
