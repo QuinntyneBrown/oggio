@@ -26,7 +26,6 @@ public sealed class LocalVenueAdapter : IEventAdapter
             "www.scotiabankarena.com" => Arena(source, page),
             "www.destinationtoronto.com" => Toronto(source, page),
             "tonightlife.co" => Headliners(source, page),
-            "andreabocelli.com" => Tour(source, page),
             "tourismhamilton.com" => Hamilton(source, page),
             _ => throw new InvalidDataException("Unknown venue calendar.")
         };
@@ -38,15 +37,17 @@ public sealed class LocalVenueAdapter : IEventAdapter
             ? Facts.ParseDate(time.ToString("s", CultureInfo.InvariantCulture), source.Zone) : null;
 
     private static Listing? Session(Source source, string title, string venue, string? path, DateTimeOffset? start,
-        string provider, string category, int min = 18, DateTimeOffset? end = null)
+        string provider, string category, int min = 18, DateTimeOffset? end = null, double? lat = null, double? lon = null)
     {
-        if (start == null || Attendance.Unavailable(title) || !source.Venues.ContainsKey(venue) ||
+        if (start == null || Attendance.Unavailable(title) ||
+            (lat.HasValue && lon.HasValue ? !source.AcceptsLocation(venue, lat.Value, lon.Value) : !source.Venues.ContainsKey(venue)) ||
             !Uri.TryCreate(source.Url, path, out var url) || url.Host != source.Url.Host) return null;
         var listing = Facts.Make(source, title, venue, url.AbsoluteUri, start,
-            end ?? Facts.NextMidnight(start.Value, source.Zone), min: min, unknownEnd: end == null);
+            end ?? Facts.NextMidnight(start.Value, source.Zone), lat, lon, min: min, unknownEnd: end == null);
         return listing == null ? null : listing with
         {
-            Provider = provider, Category = category, Audience = min > 18 ? $"Ages {min}+" : "Check age limits"
+            Provider = provider, Category = category, Audience = min == 0 ? "All ages" :
+                min > 18 ? $"Ages {min}+" : "Check age limits"
         };
     }
 
@@ -74,26 +75,12 @@ public sealed class LocalVenueAdapter : IEventAdapter
         var venue = Text(page.QuerySelector("a[href^='/partner/']"));
         var date = page.QuerySelector("h2.info__date") ?? throw new InvalidDataException("Missing Hamilton date.");
         var text = string.Join(" ", date.ChildNodes.Select(n => n.TextContent.Trim())).Replace(".", "");
-        if (page.QuerySelector("a[href='/events-calendar/category/sports']") == null) yield break;
+        var category = page.QuerySelector("a[href='/events-calendar/category/sports']") != null ? "Live sports" :
+            page.QuerySelector("a[href='/events-calendar/category/music']") != null ? "Arena concert" : null;
+        if (category == null) yield break;
         var start = Local(source, text, "MMMM d, yyyy h:mm tt");
-        if (Session(source, title, venue, source.Url.AbsoluteUri, start, "Tourism Hamilton", "Live sports") is { } game)
-            yield return game;
-    }
-
-    private static IEnumerable<Listing> Tour(Source source, IDocument page)
-    {
-        var artist = page.QuerySelector("meta[property='og:site_name']")?.GetAttribute("content");
-        var shows = page.QuerySelectorAll("li.m-gig");
-        if (artist == null || shows.Length == 0) throw new InvalidDataException("Missing artist tour dates.");
-        foreach (var show in shows)
-        {
-            if (Text(show.QuerySelector(".m-gig__title")) != "Hamilton, Canada" || Attendance.Unavailable(Text(show))) continue;
-            var venue = Text(show.QuerySelector(".m-gig__location"));
-            var date = show.QuerySelector(".m-gig-detail__description p")?.FirstChild?.TextContent.Trim() ?? "";
-            var start = Local(source, Regex.Replace(date, @"(?<=\d)(st|nd|rd|th)\b", ""), "dddd, MMMM d yyyy, h:mm tt");
-            var link = show.QuerySelector("a.m-gig__link")?.GetAttribute("href");
-            if (Session(source, artist, venue, link, start, artist, "Live music tour") is { } concert) yield return concert;
-        }
+        if (Session(source, title, venue, source.Url.AbsoluteUri, start, "Tourism Hamilton", category) is { } show)
+            yield return show;
     }
 
     private static IEnumerable<Listing> Headliners(Source source, IDocument page)
@@ -144,28 +131,32 @@ public sealed class LocalVenueAdapter : IEventAdapter
                 var venue = row.Field("venue");
                 var title = row.Field("title");
                 var slug = row.Field("slug");
-                if (venue == null || !source.Venues.TryGetValue(venue, out var place) || title == null ||
+                if (string.IsNullOrWhiteSpace(venue) || title == null ||
                     slug is not { Length: > 0 } || !slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') ||
                     !row.TryGetProperty("coordinates", out var point) ||
                     !point.Coordinate("lat", out var lat) || !point.Coordinate("lng", out var lon) ||
-                    Math.Abs(lat - place.Latitude) > .002 || Math.Abs(lon - place.Longitude) > .002 ||
                     !row.Instant("startDate", out var start) || !row.TryGetProperty("categories", out var tags) ||
                     tags.ValueKind != JsonValueKind.Array || title.Contains("parking", StringComparison.OrdinalIgnoreCase)) continue;
 
                 bool Has(string tag) => tags.EnumerateArray().Any(t => t.ValueKind == JsonValueKind.String && t.ValueEquals(tag));
                 // Prefer the arena's own schedule for games. Syndicated copies can disagree on start times.
                 var tour = venue == "Scotiabank Arena" && Has("tours") && title.Contains("VIP Guided Tour", StringComparison.OrdinalIgnoreCase);
-                if (!tour && !Has("live-music") && !Has("event-nightlife")) continue;
+                var category = tour ? "Sports tour" : Has("live-music") ? "Live music" :
+                    Has("event-nightlife") ? "Nightlife" : Has("festivals") ? "Festival" :
+                    Has("arts-culture") ? "Arts and culture" : Has("family") ? "Family" : null;
+                if (category == null) continue;
                 var details = row.Field("description") ?? "";
                 if (details.Length > 0 && Attendance.Unavailable(details)) continue;
                 var ages = title + " " + details;
-                var min = ages.Contains("21+") ? 21 : ages.Contains("19+") ? 19 : 18;
+                var min = !Has("event-nightlife") && Attendance.Unrestricted(ages) ? 0 : Attendance.AdultMinimum(ages);
                 // Some rows span multiple performances or have an inverted end. Keep
                 // only the published start. A one-hour ticketing placeholder is also unreliable.
                 DateTimeOffset? end = row.Instant("endDate", out var finish) && finish > start &&
                     finish - start <= TimeSpan.FromHours(8) && finish - start != TimeSpan.FromHours(1) ? finish : null;
                 if (Session(source, title, venue, "/events/" + slug, start, "Destination Toronto",
-                    tour ? "Sports tour" : "Live music", min, end) is { } item) yield return item;
+                    category, min, end, lat, lon) is { } item)
+                    yield return item with { Tags = tags.EnumerateArray().Where(t => t.ValueKind == JsonValueKind.String)
+                        .Take(24).Select(t => t.GetString()!).ToArray() };
             }
         }
         if (!found) throw new InvalidDataException("Missing Toronto calendar data.");

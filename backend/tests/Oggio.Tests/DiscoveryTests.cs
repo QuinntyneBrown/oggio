@@ -14,6 +14,39 @@ public class DiscoveryTests
     private async Task Run() => await new RefreshHandler(feed, feed, [feed], new(["Swimming"], []), clock).Handle(new(source), default);
 
     [Fact]
+    public async Task ClassifiesStructuredTypesAndTagsAndInvalidatesOnCatalogChange()
+    {
+        var schema = source with { Format = "jsonld", Venues = new() { ["Hall"] = new(43, -79) } };
+        var catalog = Infrastructure.LocalData.Load();
+        var page = new Download("""
+            <script type="application/ld+json">
+            {"@type":["Event","https://schema.org/MusicEvent"],"name":"Summer Days",
+             "keywords":["repainting","fossils, book-club", "unsaved marker"],
+             "location":{"name":"Hall"},"startDate":"2026-07-11T19:00","endDate":"2026-07-11T20:00"}
+            </script>
+            """, "tag");
+        Task<string> RefreshWith(Catalog settings) =>
+            new RefreshHandler(feed, feed, [new Infrastructure.Discovery.SchemaAdapter()], settings, clock)
+                .Handle(new(schema), default);
+        feed.Response = page;
+        await RefreshWith(catalog);
+        var first = Assert.Single(feed.Latest!.Listings);
+        Assert.Equal(["Live music", "Dinosaurs", "Books"], first.Interests);
+        Assert.Empty(first.Tags);
+        clock.Advance(TimeSpan.FromHours(2));
+        feed.Response = new(null);
+        await RefreshWith(catalog);
+        var confirmed = Assert.Single(feed.Latest.Listings);
+        Assert.Equal(first.Interests, confirmed.Interests);
+        feed.Response = page;
+        clock.Advance(TimeSpan.FromMinutes(1));
+        await RefreshWith(new(["Reading"], [], new() { ["Reading"] = ["book club"] }));
+        var updated = Assert.Single(feed.Latest.Listings);
+        Assert.Equal(["Reading"], updated.Interests);
+        Assert.Equal(confirmed.VerifiedAt, updated.VerifiedAt);
+    }
+
+    [Fact]
     public void DiscoveryUsesTheSetupCatalogAndMatchesKeywordsIgnoringCase()
     {
         var catalog = Infrastructure.LocalData.Load();

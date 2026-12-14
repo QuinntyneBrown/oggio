@@ -17,7 +17,7 @@ public sealed class SharedEventsAdapter : IPagedCalendar
         return new(source.Url.AbsoluteUri + window + after);
     }
 
-    public string? NextCursor(string content)
+    public string? NextCursor(string content, int page = 1)
     {
         using var document = JsonDocument.Parse(content);
         if (!document.RootElement.TryGetProperty("next_cursor", out var cursor) || cursor.ValueKind == JsonValueKind.Null)
@@ -66,9 +66,15 @@ public sealed class SharedEventsAdapter : IPagedCalendar
             DateTimeOffset? end = unknown ? Facts.NextMidnight(start, source.Zone) :
                 row.Instant("endDate", out var time) ? time : null;
 
-            var family = !Attendance.AdultOnly(name!) && Attendance.AllAges(name!);
-            if (Facts.Make(source, name, venue, url, start, end, lat, lon, min: family ? 0 : 18, unknownEnd: unknown) is { } item)
-                yield return item with { Provider = "Togather", Category = category, Audience = family ? "All ages" : "Check age limits" };
+            var family = Attendance.Unrestricted(name!);
+            if (Facts.Make(source, name, venue, url, start, end, lat, lon, min: family ? 0 : Attendance.AdultMinimum(name!), unknownEnd: unknown) is { } item)
+                yield return item with
+                {
+                    Provider = "Togather", Category = category, Audience = family ? "All ages" : "Check age limits",
+                    Tags = row.TryGetProperty("keywords", out var keywords) && keywords.ValueKind == JsonValueKind.Array
+                        ? keywords.EnumerateArray().Where(k => k.ValueKind == JsonValueKind.String)
+                            .Take(24).Select(k => k.GetString()!).ToArray() : []
+                };
         }
     }
 }

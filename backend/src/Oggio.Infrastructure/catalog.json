@@ -1,4 +1,11 @@
 {
+  "Lineup": {
+    "Days": 14,
+    "Minutes": 120,
+    "Ages": [25, 45],
+    "Interests": ["Live sports", "Live music"],
+    "PreferredDays": ["Saturday"]
+  },
   "Keywords": {
     "Animals": ["animal", "wildlife", "petting zoo", "zoo", "birding", "birds", "pets"],
     "Nature walks": ["nature walk", "guided hike", "trail walk", "hike", "hiking", "forest walk", "birding", "nature trail"],

@@ -18,10 +18,13 @@ public static class DataServices
             s.GetRequiredService<Registry>(), refreshingLocally));
         services.AddSingleton<PublishedCalendarCache>();
         services.AddScoped<IFeedStore, FeedStore>();
+        services.AddScoped<CalendarMonitor>();
         services.AddScoped<IListings, FeedStore>();
         services.AddSingleton<IEventAdapter, CalendarAdapter>();
         services.AddSingleton<IEventAdapter, LibraryCalendarAdapter>();
         services.AddSingleton<IEventAdapter, SchemaAdapter>();
+        services.AddSingleton<ICalendarIndex, CalendarIndex>();
+        services.AddSingleton<IEventAdapter, LocalSchemaAdapter>();
         services.AddSingleton<IEventAdapter, FeedAdapter>();
         services.AddSingleton<IEventAdapter, TorontoAdapter>();
         services.AddSingleton<IEventAdapter, LibraryAdapter>();

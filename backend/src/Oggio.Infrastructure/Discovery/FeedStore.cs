@@ -42,12 +42,15 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
     {
         var data = JsonSerializer.Serialize(snapshot);
         var id = Id(snapshot.Source);
-        if (await db.Feeds.FindAsync([id], token) is { } row)
+        var row = await db.Feeds.FindAsync([id], token);
+        if (row == null)
         {
-            row.Data = data;
-            row.CheckedAt = snapshot.CheckedAt;
+            row = new FeedRow { Id = id, Data = data };
+            db.Add(row);
         }
-        else db.Add(new FeedRow { Id = id, Data = data, CheckedAt = snapshot.CheckedAt });
+        row.Data = data;
+        row.CheckedAt = snapshot.CheckedAt;
+        row.Health = JsonSerializer.Serialize(FeedHealth.Success(snapshot, CalendarMonitor.Decode(row.Health)));
         await db.SaveChangesAsync(token);
     }
     public bool IsMerged => true; // PublicCalendarIndex uses Verification.Merge once per revision.

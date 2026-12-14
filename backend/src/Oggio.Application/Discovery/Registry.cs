@@ -29,8 +29,22 @@ public sealed record Registry(Source[] Sources)
 
     private static bool Valid(Source? source) =>
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
-        source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" &&
+        source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" &&
+        ValidDetails(source) &&
+        (source.NewVenues == null || source.Format is ("local-venue" or "local-schema") && source.NewVenues.Valid) &&
         TimeZoneInfo.TryFindSystemTimeZoneById(source.Zone, out _) && !string.IsNullOrWhiteSpace(source.Region) &&
         Uri.TryCreate(source.Terms, UriKind.Absolute, out var terms) && terms.Scheme == "https" &&
         source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 });
+
+    private static bool ValidDetails(Source source)
+    {
+        if (source.DetailPath == null) return source.DetailSuffixes == null;
+        if (source.Format is not ("local-program" or "local-venue" or "local-schema") ||
+            !source.Url.IsDefaultPort || source.Url.HostNameType != UriHostNameType.Dns) return false;
+        static bool Slug(string part) => part.Length > 0 && part.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
+        if (source.DetailSuffixes?.All(s => s is { Length: >= 4 and <= 64 } && Slug(s)) == false) return false;
+        if (source.DetailPath == "/") return source.DetailSuffixes is { Length: > 0 };
+        return source.DetailPath is { Length: > 2 and <= 160 } path && path.StartsWith('/') && path.EndsWith('/') &&
+            path[1..^1].Split('/').All(Slug);
+    }
 }

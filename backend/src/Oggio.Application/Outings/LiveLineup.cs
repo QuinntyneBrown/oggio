@@ -4,18 +4,30 @@ namespace Oggio.Application.Outings;
 
 public static class LiveLineup
 {
-    // A separate, transient adult search. Keep the normal travel, schedule and
-    // freshness rules. Order by local day and time without rewarding lower prices.
-    public static RankedOuting[] Find(Place origin, Listing[] listings, ITravel travel, DateTimeOffset now, Catalog catalog)
+    // This transient search never reads a saved household or contacts a publisher.
+    public static RankedOuting[] Find(Place origin, Listing[] listings, ITravel travel, DateTimeOffset now, Catalog catalog,
+        LineupProfile? preferences = null)
     {
-        var adult = new Household(new() { ["travel"] = ["120"] }, origin);
-        var candidates = Schedule.Options(adult, listings, travel, now, 14, catalog)
-            .OrderByDescending(day => day.Date.DayOfWeek == DayOfWeek.Saturday)
-            .SelectMany(day => day.Eligible
-                .Where(x => x.Event.MinAge <= 25 && x.Event.MaxAge >= 45 &&
-                    (x.Event.Category is "Live sports" or "Sports tour" || x.Event.Interests.Contains("Live music")))
-                .OrderBy(x => x.Event.Start)
-                .ThenBy(x => x.Event.Title, StringComparer.Ordinal))
+        var profile = preferences ?? catalog.Lineup ?? throw new ArgumentException("Missing lineup preset.");
+        var answers = new Dictionary<string, string[]>
+        {
+            ["travel"] = [profile.Minutes.ToString(System.Globalization.CultureInfo.InvariantCulture)],
+            ["cars"] = [profile.Walk ? "None" : "One"],
+            ["visitor-interests"] = profile.Interests
+        };
+        var children = profile.Ages.Where(age => age < 18).ToArray();
+        for (var i = 0; i < children.Length; i++)
+            answers[$"child{i + 1}-age"] = [children[i].ToString(System.Globalization.CultureInfo.InvariantCulture)];
+        var group = new Household(answers, origin);
+        bool Matches(Listing item) =>
+            (item.ChildRequired ? children.Length > 0 : item.FitsAges(profile.Ages)) &&
+            (profile.Interests.Length == 0 || profile.Interests.Any(interest => item.Interests.Contains(interest) ||
+                interest == "Live sports" && item.Category is "Live sports" or "Sports tour"));
+        var candidates = Schedule.Options(group, listings, travel, now, profile.Days, catalog)
+            .OrderByDescending(day => profile.PreferredDays.Contains(day.Date.DayOfWeek.ToString()))
+            .SelectMany(day => day.Eligible.Where(x => Matches(x.Event))
+                .OrderByDescending(x => preferences == null ? 0 : x.Score)
+                .ThenBy(x => x.Event.Start).ThenBy(x => x.Event.Title, StringComparer.Ordinal))
             .ToArray();
 
         // A nightlife editor can append a tour subtitle or use a colon where
@@ -26,10 +38,10 @@ public static class LiveLineup
             !headliners[(x.Event.Venue, x.Event.Start)].Any(h =>
                 h.Event.Title.Replace(": ", " | ").Equals(x.Event.Title.Replace(": ", " | "), StringComparison.OrdinalIgnoreCase) ||
                 h.Event.Title.StartsWith(x.Event.Title + ": ", StringComparison.OrdinalIgnoreCase)))
-            .OrderByDescending(x => Highlight(x.Event)).ToArray();
+            .OrderByDescending(x => preferences == null && Highlight(x.Event)).ToArray();
     }
 
     public static bool Highlight(Listing item) =>
-        item.Category is "Live sports" or "Sports tour" or "Live music headliner" or "Live music tour" ||
+        item.Category is "Live sports" or "Sports tour" or "Live music headliner" or "Live music tour" or "Arena concert" ||
         item.Title.Split(' ').Contains("tour", StringComparer.OrdinalIgnoreCase);
 }

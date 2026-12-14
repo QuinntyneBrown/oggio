@@ -50,7 +50,7 @@ azd env set OGGIO_IMAGE disabled
 azd provision
 ```
 
-2. Apply migrations before upgrading either workload. The `CalendarRevision` migration adds nullable `Feeds.CheckedAt`. Older rows stay readable. Each successful refresh populates its timestamp. Verify the database is on the free tier with AutoPause. Temporarily allow only the migration operator's IP in addition to the Azure services rule. Generate and review the idempotent SQL Server script offline, then run it as administrator and apply the two grants. Use the managed identities' **client** IDs. Remove the temporary IP rule.
+2. Apply migrations before upgrading either workload. `CalendarRevision` adds nullable `Feeds.CheckedAt` and `CalendarHealth` adds nullable `Feeds.Health`. Older rows stay readable. Each successful refresh populates its timestamp and coverage statistics. Verify the database is on the free tier with AutoPause. Temporarily allow only the migration operator's IP in addition to the Azure services rule. Generate and review the idempotent SQL Server script offline, then run it as administrator and apply the two grants. Use the managed identities' **client** IDs. Remove the temporary IP rule.
 
 ```sh
 server=$(azd env get-value AZURE_SQL_SERVER)

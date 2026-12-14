@@ -14,8 +14,20 @@ internal static class CalendarReplay
 {
     private sealed class Replay(Dictionary<string, string> pages) : IFetcher
     {
-        public Task<Download?> Read(Source source, FeedSnapshot? previous, CancellationToken token) =>
-            Task.FromResult<Download?>(new(pages[source.Url.Host]));
+        public Task<Download?> Read(Source source, FeedSnapshot? previous, CancellationToken token)
+        {
+            var key = source.Url.Host;
+            if (source.DetailPath is { } path)
+            {
+                if (source.Url.AbsolutePath.EndsWith("/performance/", StringComparison.Ordinal)) key += "-performance";
+                else if (!source.Url.AbsolutePath.EndsWith("/sessionfest/", StringComparison.Ordinal))
+                {
+                    var concert = pages.ContainsKey(key + "-performance") ? $"<a href='{path}performance/'>Music</a>" : "";
+                    return Task.FromResult<Download?>(new($"<a href='{path}sessionfest/'>Session</a>{concert}</html>"));
+                }
+            }
+            return Task.FromResult<Download?>(new(pages[key]));
+        }
     }
 
     public static async Task Run(Source[] programs, Dictionary<string, string> examples, string prefix,
@@ -24,6 +36,8 @@ internal static class CalendarReplay
         var directory = Environment.GetEnvironmentVariable(prefix + "_REPLAY");
         var pages = programs.ToDictionary(s => s.Url.Host, s => directory == null
             ? examples[s.Url.Host] + "</html>" : File.ReadAllText(Path.Combine(directory, s.Url.Host + ".html")));
+        foreach (var key in examples.Keys.Where(k => k.EndsWith("-performance", StringComparison.Ordinal)))
+            pages[key] = directory == null ? examples[key] + "</html>" : File.ReadAllText(Path.Combine(directory, key + ".html"));
         var runs = directory == null ? 1 : int.Parse(Environment.GetEnvironmentVariable(prefix + "_RUNS") ?? "300");
         Assert.InRange(runs, 1, 400);
         var folder = Directory.CreateTempSubdirectory();
