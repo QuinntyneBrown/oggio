@@ -47,12 +47,22 @@ publisher will be online.
   parameters and referrer. Only explicit public selections should leave
   the device. Check the credits and source links. Confirm that a public
   card shows no household verification, trip estimate or invented finish.
-- Select **All calendars** in Greater Toronto. Verify the city file and regional
-  listings share one search without duplicates. Repeat with the file missing.
+- Check each of Brampton, Hamilton, Oakville and Waterloo independently.
+  Expect one public file from the Oggio origin with no referrer or cookies.
+  Check attribution, age labels, the subscription limit and the direct
+  calendar links. Switch from Greater Toronto to Waterloo. Brampton choices
+  and results should disappear.
+- Select **All calendars** in Greater Toronto. Verify the city file, Brampton,
+  Oakville and regional listings share one search without duplicates.
+  Repeat with one file missing.
   View results early, then try cancelling
   a second scan. Late results must never replace the current calendar.
   Simulate one offline site, a 429 and a partial page in tests. Expect a
   source warning, retained good results and bounded request counts.
+- Import a saved Has Things JSON file in its city. Confirm the credit,
+  licence link, local date, age limits, missing prices and truncation notice.
+  No requests should run when reading it. Cancelled and sold-out sessions
+  must not appear. Reject expired, truncated-in-transit and out-of-zone files.
 - Open your own saved calendar and event page together. Verify local time
   and links. Confirm that the files, scripts, images, styles and embedded
   URLs make no requests. Repeat with no usable dates, an invalid time,
@@ -80,7 +90,9 @@ publisher will be online.
 Follow [the static instructions](../discovery.md#static-site). Serve the
 directory under a path prefix as well as at the root. Verify a production
 build loads both workers and requests no household API. Check the ordinary
-build first, then the optional Toronto variant. A file older than 48 hours,
+build first, then the Toronto and Ontario builds. Confirm that the Ontario
+export produces five public files. Refresh the files without rebuilding JS.
+A file older than 48 hours,
 a missing group or a foreign listing link must be rejected. Check that a
 rebuild with no fresh city data cannot publish replacement facts.
 

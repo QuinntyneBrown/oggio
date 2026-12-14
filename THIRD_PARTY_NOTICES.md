@@ -27,6 +27,15 @@ their respective sources.
 - Selected Ottawa branch coordinates © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - Contains information licensed under the Open Government Licence – Canada,
   including Canadian Geographical Names Database records.
+- Public calendar subscriptions from [Brampton Library](https://bramlib.libnet.info/events),
+  [Oakville Public Library](https://attend.opl.on.ca/events),
+  [Hamilton Public Library](https://events.hpl.ca/events) and
+  [Waterloo Public Library](https://calendar.wpl.ca/events) via Communico
+  supply selected program facts. The libraries retain their respective
+  rights. See each program link for conditions and registration.
+- For imported [Has Things files](https://toronto.hasthings.com/feeds),
+  Data: Has Things (hasthings.com), [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+  These files stay on the visitor’s device. Oggio omits the weather data.
 - [613cal](https://613cal.ca/) provides Ottawa-area calendar facts.
   [Togather](https://togather.foundation/), [Artsdata](https://www.artsdata.ca/)
   and [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) supply CC0 facts.

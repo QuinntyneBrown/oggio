@@ -31,7 +31,10 @@ has no guarantee of a zero-dollar month or production uptime.
 
 Keep `/health` as the probe. Polling household or calendar endpoints for
 health can wake the database. The app serves hashed assets with long cache
-lives and a public `/toronto-v1.json` with a maximum 15-minute lifetime.
+lives. The public `/toronto-v1.json` and `/calendars/{key}-v1.json` files
+have a maximum 15-minute lifetime. The job cancels outstanding publisher
+requests after 440 seconds to leave time for shutdown before the 480-second
+platform limit. An unfinished feed keeps its previous snapshot until expiry.
 Respect Cache-Control and Vary. Never cache `/api/*`.
 
 ## After approval

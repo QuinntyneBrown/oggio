@@ -18,12 +18,26 @@ or coverage of every neighbourhood.
 
 Choose **Greater Toronto** and **Toronto recreation and library** to search
 two city calendars in one download. This option is available in the full
-app and in the Toronto static build. Choose **All calendars** for the same
-city listings plus Artsdata and all seven Togather categories in one search.
-The basic static site offers **All categories** without the city file.
+app and both enhanced static builds. Choose **All calendars** for the same
+city listings plus available libraries, Artsdata and all seven Togather
+categories in one search. The basic static site offers **All categories**
+without the local files.
 A full check can take a minute or two. **View results so far** stops the
 remaining requests and marks the list as partial. A single Togather category
 also checks Artsdata and skips the city file.
+
+In the full app or Ontario static build, choose a library for a single
+download with no outside connections. **All calendars** includes these
+libraries in the following areas.
+
+| Area | Participating libraries outside Toronto |
+| --- | --- |
+| Greater Toronto | Brampton and Oakville |
+| Hamilton & Burlington | Hamilton and Oakville |
+| Kitchener, Waterloo & Guelph | Waterloo |
+
+Each subscription covers up to 500 sessions before age and venue checks.
+For later dates or registration, open **Local calendars to open directly**.
 
 For other areas, the picker lists the publishers it will contact. **Check
 calendars** makes the requests. The browser sends the selected public area
@@ -99,6 +113,13 @@ Private invitations, recurrence rules and incomplete listings are skipped.
 Floating times use the zone shown in the file picker. The file worker has
 a 15 second timeout and can be cancelled.
 
+For shows, concerts and sports, select Greater Toronto, Ottawa, Montréal,
+Québec City or Halifax and expand **Open a calendar file**. Save the linked
+[Has Things JSON](https://toronto.hasthings.com/feeds) and choose that
+file in the same area. Its time zone must match. Each download covers up
+to 1,000 listings and expires after 48 hours. A partial result is labelled.
+Only the visitor opens the download link. Imported calendars stay local.
+
 ## Household results
 
 The background job reads approved feeds independently of households. In
@@ -155,37 +176,35 @@ and fonts for up to a year. Keep the CSP in [calendars.html](../frontend/project
 If the host supports headers, add `frame-ancestors 'none'` for pages and
 `connect-src 'none'` for the two worker scripts.
 
-### Optional Toronto city file
+### Optional Ontario calendar files
 
-To include the city calendars without a live backend, run this instead of
-the regular static build. It also requires the repository's .NET SDK and
-network access to the City of Toronto.
+For a site with no live backend, choose one command below in place of the
+regular static build. These variants also require the repository's .NET SDK
+and network access to the corresponding publishers on the build machine.
 
-```sh
-npm --prefix frontend run build:calendars:toronto
-```
+| Included files | Build from the repository root | Refresh a prepared build |
+| --- | --- | --- |
+| Toronto recreation and library | `npm --prefix frontend run build:calendars:toronto` | `node tools/toronto-calendar.mjs` |
+| Toronto plus Brampton, Hamilton, Oakville and Waterloo library subscriptions | `npm --prefix frontend run build:calendars:ontario` | `node tools/toronto-calendar.mjs --libraries` |
 
-The [exporter](../tools/toronto-calendar.mjs) uses a separate ignored SQLite
-file at `.oggio/public-calendars.db` by default. It reads the two approved
-Toronto feeds and writes only public fields to `toronto-v1.json`. No upload
-takes place. Never publish SQLite, the working directory, cookies or logs.
-
-Refresh a prepared build daily using the following command, then replace
-the public JSON file on the host after a successful export.
-
-```sh
-node tools/toronto-calendar.mjs
-```
+The [exporter](../tools/toronto-calendar.mjs) uses an ignored SQLite file
+at `.oggio/public-calendars.db` by default. It writes only public fields
+to `toronto-v1.json` and, in the Ontario build, `calendars/{key}-v1.json`
+for each of the four additional libraries. It makes no upload. Never publish
+SQLite, the working directory, cookies or logs.
 
 Keep the local database between exports so a source is only checked when
-due. File replacement is atomic. The browser rejects missing, malformed,
-incomplete and expired files. Data expires 48 hours after the older source
-observation. An outage leaves the other calendar choices available. Revalidate
-the JSON at the host and avoid a long-lived CDN copy. A normal static build
-or `./ci build` replaces this variant, so prepare the Toronto build last.
+due. Refresh daily. The exporter checks the selected set before replacing
+each file atomically. Update the public files on the host only after a
+successful export. The browser rejects missing, malformed, incomplete and
+expired files. Each expires 48 hours after its oldest observation, including
+publisher timestamps when available. An outage leaves other calendar choices
+available. Revalidate the JSON at the host and avoid a long-lived CDN copy.
+A normal static build or `./ci build` replaces this variant, so prepare the
+enhanced build last.
 
-The full app serves the same path from a shared cache. A request for this
-file omits credentials. The cache coalesces concurrent reads and rechecks at
+The full app serves the same paths from a shared cache. Requests for these
+files omit credentials. The cache coalesces concurrent reads and rechecks at
 the earliest of 15 minutes, Toronto midnight and expiry. Missing data returns
 503 with a short retry interval. No request to this route starts a crawl.
 

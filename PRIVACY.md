@@ -29,15 +29,17 @@ practices apply.
 
 In Ahead, the browser asks Oggio for a 7 or 30 day window of matching
 events. It searches those results locally. The public page at `/explore`
-doesn't require a household. The Toronto recreation and library file
-contains public facts and can be cached. It uses no household cookie.
+doesn't require a household. The Toronto city file and separate files for
+Brampton, Oakville, Hamilton and Waterloo libraries contain public facts.
+The browser can cache these files and requests them without cookies.
 
 **Check calendars** can connect your browser directly to the sites named
 beside the button. Those sites see your IP address, the site's origin and
 the requested calendar, which can identify the selected area, category
 or dates. The requests omit cookies and the referring page. Oggio sends
 no household answers, coordinates, search text or files to them. Opening
-a link is a separate visit to that site.
+a link, including a link to save a Has Things calendar, is a separate
+visit to that site.
 
 Saved files are parsed in the browser. Oggio doesn't upload them, execute
 embedded scripts, or follow links while importing. Searches and imported

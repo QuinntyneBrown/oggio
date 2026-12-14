@@ -79,8 +79,9 @@ To add or remove people, open **Household → You → Who's at home?**
 
 - **Without setup**, choose **Browse public events** or visit `/explore`.
   Choose an area and **Check calendars**. For Greater Toronto, try the
-  city’s recreation and library listings or choose **All calendars** to
-  include Artsdata and seven Togather categories.
+  city’s recreation and library listings or select Brampton or Oakville
+  library programs. **All calendars** includes those sources, Artsdata
+  and seven Togather categories.
   The page names any outside sites before connecting. You can also open
   saved event files directly on your device.
 - **With a household**, open **Ahead**. Choose **Browse outings** to
@@ -115,10 +116,12 @@ to event publishers.
 
 ### Public calendars
 
-Coverage includes Toronto recreation and library programs, GTA music and
-community events, Ottawa library and community listings, and performing
-arts at mapped Canadian venues. Public search covers 25 areas and also
-reads Ottawa recreation, Calgary, Edmonton and Québec calendars. See
+Coverage includes Toronto recreation, GTA music and community events,
+Ottawa events, performing arts at mapped Canadian venues and library
+programs in Toronto, Ottawa, Brampton, Hamilton, Oakville and Waterloo.
+Public search covers 25 areas and also reads Ottawa recreation, Calgary,
+Edmonton and Québec calendars. Some subscriptions cover only their next
+500 sessions. Open a library’s own calendar to check additional dates. See
 [event sources and attribution](docs/sources.md) for limits and licences.
 
 The launcher checks for updates automatically. To inspect the configured
