@@ -202,6 +202,19 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-program",
+      "Url": "https://theriverwoodconservancy.org/",
+      "DetailPath": "/",
+      "EventMenu": "https://theriverwoodconservancy.org/events/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://theriverwoodconservancy.org/privacy-policy/",
+      "Venues": {
+        "Chappell House": { "Latitude": 43.565, "Longitude": -79.6743 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
       "Url": "https://christmasfair.ca/",
       "Zone": "America/Toronto",
       "Approved": true,

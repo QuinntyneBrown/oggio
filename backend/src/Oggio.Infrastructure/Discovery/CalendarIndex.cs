@@ -69,6 +69,18 @@ public sealed partial class CalendarIndex : ICalendarIndex
         foreach (var (uri, slug, anchor) in Links(page, origin ?? source.Url, source.Url, prefix))
         {
             if (source.DetailSuffixes is { Length: > 0 } suffixes && !suffixes.Any(s => slug.EndsWith(s, StringComparison.Ordinal))) continue;
+            if (source.EventMenu != null)
+            {
+                if (uri.Query.Length == 0 && uri != source.EventMenu && anchor.Closest("nav") != null &&
+                    anchor.ParentElement is { LocalName: "li", ParentElement: { LocalName: "ul" } list } &&
+                    list.ParentElement is { LocalName: "li", FirstElementChild: { LocalName: "a" } parent } &&
+                    Uri.TryCreate(source.Url, parent.GetAttribute("href"), out var menu) &&
+                    menu.AbsoluteUri == source.EventMenu.AbsoluteUri &&
+                    parent.GetAttribute("rel")?.Contains("nofollow", StringComparison.OrdinalIgnoreCase) != true &&
+                    Attendance.WordsIn(anchor) is { Length: > 2 and <= 240 } title && !Attendance.Unavailable(title))
+                    links.Add(new(uri, null, false) { MenuTitle = title });
+                continue;
+            }
             if (source.DayCards != null)
             {
                 if (uri.Query.Length == 0 && Card(anchor, source.Zone) is { } card)

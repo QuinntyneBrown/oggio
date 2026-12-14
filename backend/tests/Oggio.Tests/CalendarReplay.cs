@@ -29,6 +29,12 @@ internal static class CalendarReplay
                 if (source.Url.AbsolutePath.EndsWith("/performance/", StringComparison.Ordinal)) key += "-performance";
                 else if (!source.Url.AbsolutePath.EndsWith("/sessionfest/", StringComparison.Ordinal))
                 {
+                    if (source.EventMenu != null)
+                        return Task.FromResult<Download?>(new($"""
+                            <nav><ul><li><a href="{source.EventMenu}">Events</a><ul>
+                              <li><a href="/sessionfest/">Spring Walk</a></li>
+                            </ul></li></ul></nav></html>
+                            """));
                     if (source.CategoryPath != null)
                         return Task.FromResult<Download?>(new($"""
                             <link rel=canonical href="{source.Url.AbsoluteUri}">

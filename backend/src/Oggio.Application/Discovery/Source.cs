@@ -12,6 +12,8 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? CategoryPath { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Uri? EventMenu { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string[]? DetailSuffixes { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public CalendarGuide? Guide { get; init; }
@@ -63,9 +65,12 @@ public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
 {
     public PublishedStart? Slot { get; init; }
     public DatedCard? DateHint { get; init; }
+    public string? MenuTitle { get; init; }
 
     public bool Matches(Listing item) => (Slot == null || Slot.Matches(item)) &&
-        (DateHint == null || DateHint.Matches(item, Day));
+        (DateHint == null || DateHint.Matches(item, Day)) &&
+        (MenuTitle == null || MenuTitle.Equals(item.Title, StringComparison.OrdinalIgnoreCase) ||
+            $"{item.Start.Year} {MenuTitle}".Equals(item.Title, StringComparison.OrdinalIgnoreCase));
 
     public int Priority(DateOnly first) => Day switch
     {

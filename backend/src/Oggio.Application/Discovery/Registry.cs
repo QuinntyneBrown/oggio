@@ -100,6 +100,10 @@ public sealed record Registry(Source[] Sources)
 
     private static bool ValidDetails(Source source)
     {
+        if (source.EventMenu is { } menu && (source.Format != "local-program" || source.DetailPath != "/" ||
+            !Public(menu) || menu.IdnHost != source.Url.IdnHost || menu.AbsolutePath.Length < 3 ||
+            menu.Query.Length != 0 || menu == source.Url || source.DayCards != null || source.ConfirmStarts ||
+            source.Guide != null || source.DetailSuffixes != null)) return false;
         if (source.CategoryPath is { } category && (source.Format != "local-schema" || source.DetailPath == null ||
             source.Guide != null || source.DetailSuffixes != null || category == source.DetailPath ||
             category.Length is < 4 or > 64 || category[0] != '/' || category[^1] != '/' ||
@@ -123,7 +127,7 @@ public sealed record Registry(Source[] Sources)
             guide.ArticlePrefix is not { Length: >= 6 and <= 160 } prefix || !prefix.StartsWith('/') ||
             !prefix.EndsWith('-') || !prefix[1..].Split('/').All(Slug))) return false;
         if (source.DetailSuffixes?.All(s => s is { Length: >= 4 and <= 64 } && Slug(s)) == false) return false;
-        if (source.DetailPath == "/") return source.DetailSuffixes is { Length: > 0 };
+        if (source.DetailPath == "/") return source.DetailSuffixes is { Length: > 0 } || source.EventMenu != null;
         return source.DetailPath is { Length: > 2 and <= 160 } path && path.StartsWith('/') && path.EndsWith('/') &&
             path[1..^1].Split('/').All(Slug);
     }

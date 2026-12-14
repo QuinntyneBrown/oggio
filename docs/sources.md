@@ -132,6 +132,7 @@ publisher terms before any other use.
 | [Downsview Park](https://downsviewpark.ca/events) · [terms](https://downsviewpark.ca/terms-and-conditions) | Follow upcoming single dates. Verify each against its full Smart Date fields, title, park zone and any linked [programme rules](https://downsviewpark.ca/nature-connection). Free admission requires an explicit tag. Register with the park and check the meeting point. |
 | [Toronto and Region Conservation Authority](https://calendar.trca.ca/) · [terms](https://trca.ca/terms-of-service/) | Read current programmes for temporary personal planning. Match a reviewed address, venue, title, times, admission type and age guidance across the index and detail page. Verify tickets with the organiser. Keep these facts local. |
 | [Christmas Fair Etobicoke](https://christmasfair.ca/) | Read dates from the organiser’s calendar link on its public homepage. Confirm the address and displayed market hours for each day. Admission and the hours for individual attractions are separate. |
+| [The Riverwood Conservancy](https://theriverwoodconservancy.org/) · [privacy](https://theriverwoodconservancy.org/privacy-policy/) | Follow links directly under the events menu. Match the heading, weekday, complete date, start and end times, family eligibility and meeting point. Check registration and donations on the event page. |
 | [The Christmas Story](https://www.thechristmasstory.ca/faq) | Match the weekday and time on reservation links with the year in the booking path. Children are welcome. Suggested donations are optional. |
 | [Second City Toronto](https://ca.tickets.secondcity.com/agb) | Public ticket calendar, single on-sale Kids performances at the Mainstage. Use the displayed minute and leave hidden end times and starting prices unknown. |
 | [Royal Botanical Gardens](https://www.rbg.ca/events-experiences/) · [terms](https://www.rbg.ca/website-terms-policies/) | Follow featured experiences and read structured events at Hendrie Park. For the winter operating calendar, account for the January rollover and closures. |
@@ -353,7 +354,10 @@ calendars verify the pipeline, while live reports measure publisher supply.
    `local-schema`. For a calendar that links to events, configure
    `DetailPath` as the approved path prefix. The reader accepts one plain
    slug below that path on the same HTTPS host. Root paths require
-   `DetailSuffixes`. Queries are disallowed except the city’s documented
+   `DetailSuffixes` or the exact same-site URL of an `EventMenu`.
+   Menu discovery stays within immediate children in navigation and
+   requires each menu label to match its event heading, allowing an
+   optional leading year matching the session. Queries are disallowed except the city’s documented
    occurrence format. The reader checks four leading links plus four
    unseen or least recently attempted pages per pass. Deferred pages keep
    their original expiry. Use `ConfirmStarts` when a monthly grid lists
