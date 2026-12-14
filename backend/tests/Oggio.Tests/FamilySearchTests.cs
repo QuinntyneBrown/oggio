@@ -52,6 +52,39 @@ public class FamilySearchTests
     }
 
     [Fact]
+    public void PrefersAConfirmedFamilySessionOverGeneralHoursWithTheSameTrip()
+    {
+        var early = At(new(2028, 3, 5, 15, 0, 0, TimeSpan.Zero)) with
+        {
+            MinAge = 0, MaxAge = 120, ChildRequired = false, VerifiedAt = Now
+        };
+        var shared = early with
+        {
+            Title = "Family skate", Start = early.Start.AddHours(1), End = early.End.AddHours(1),
+            ChildRequired = true, VerifiedAt = null
+        };
+        var results = FamilySearch.Find([Family], [early, shared], new StraightLine(Data), Now, Data);
+        Assert.Equal(shared.Title, results.Single().Options.First().Event.Title);
+    }
+
+    [Fact]
+    public void DistinguishesTwoExplicitInterestsFromOneOrTwoIncidentalTags()
+    {
+        var one = At(new(2028, 3, 5, 15, 0, 0, TimeSpan.Zero)) with
+        {
+            Title = "Practice", Category = "Sports", Interests = ["Football"], MinAge = 0,
+            MaxAge = 120, ChildRequired = false
+        };
+        var words = one with { Title = "An afternoon", Interests = ["Football", "Live sports"] };
+        var game = words with { Title = "League fixture", Category = "Live sports · Football", Price = null };
+        var fan = Family with { Interests = ["Football", "Live sports"], Admission = AdmissionPreference.Any };
+        var results = FamilySearch.Find([fan, fan with { Admission = AdmissionPreference.PreferFree }],
+            [one, words, game], new StraightLine(Data), Now, Data);
+        Assert.Equal([game.Title, words.Title, one.Title], results[0].Options.Select(x => x.Event.Title));
+        Assert.Equal(words.Title, results[1].Options[0].Event.Title);
+    }
+
+    [Fact]
     public void PlansForTheWholeGroupWithTheTightestApplicableRatio()
     {
         var rules = new SupervisionPolicy(new("https://example.org/admission"), [new(4, 2), new(8, 4)]);

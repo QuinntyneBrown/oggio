@@ -31,7 +31,13 @@ Use one row per family, UTF-8 text, tabs between columns and no embedded tabs or
 
 ## Results
 
-The default horizon covers today through local day 13. Use `--days` to choose 1–30 calendar days. The current day requires a scheduled confirmation. Travel time, every child's age and the start window must fit. Only matching interests qualify. The first matching topic matters most, then any preference for free events, then rink conditions where known. Within those groups the score uses travel, price, freshness, age range and other shared interests. An additional topic adds six points, up to two topics. A child-specific age band adds 18 points divided by one plus the age span in years divided by six. For example, a session for ages 4–10 gets nine points. All-ages options remain eligible without this bonus.
+The default horizon covers today through local day 13. Use `--days` to choose 1–30 calendar days. The current day requires a scheduled confirmation. Travel time, every child's age and the start window must fit. Only matching interests qualify. The first matching interest matters most. Within that interest, undisputed start times come first, followed by any preference for free admission, then rink conditions where known. When venue schedules disagree on a game, `startConflict` gives the other page and time. Check with the venue before travelling.
+
+For otherwise similar choices, shorter travel, lower cost, freshness, the audience and additional interests guide the order.
+
+- Extra topics contribute six points each, up to two. An explicit pair of matching programme categories adds another six.
+- A child-specific age range adds 18 points divided by one plus the age span in years divided by six. For example, a session for ages 4–10 gets nine points. An explicit child attendance requirement gives a minimum audience bonus of eight, even with no upper age limit.
+- A recent confirmation adds up to four points. When admission is `any`, cost carries a third of its usual weight. Free admission adds four points in that case.
 
 Check the audience, child attendance requirement, category and provider where available. A published age range expressed in years can hide age limits expressed in months.
 

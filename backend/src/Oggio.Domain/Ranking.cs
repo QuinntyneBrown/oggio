@@ -3,11 +3,13 @@ namespace Oggio.Domain;
 
 public static class Ranking
 {
-    public static double Score(int matches, int minutes, int limit, decimal? price, double ageHours)
+    public static double Score(int matches, int minutes, int limit, decimal? price, double ageHours,
+        double priceWeight = 1, double freshnessWeight = 1)
     {
         var cost = price == 0 ? 12 : price is null ? 0 : -Math.Min(20, (double)price / 3);
         var freshness = Math.Max(0, 12 - ageHours / 4);
-        return 50 + Math.Min(3, matches) * 24 - 30d * minutes / limit + cost + freshness;
+        return 50 + Math.Min(3, matches) * 24 - 30d * minutes / limit +
+            cost * priceWeight + freshness * freshnessWeight;
     }
 
     public static Pick[] ForDay(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events,

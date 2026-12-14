@@ -53,7 +53,15 @@ public static class FamilySearch
                 var hours = item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
                 var extra = Math.Min(2, query.Interests.Count(item.Interests.Contains) - 1);
                 var ageFit = item.MaxAge < 18 ? 18d / (1 + (item.MaxAge - item.MinAge) / 6d) : 0;
-                return Ranking.Score(1, match.Minutes, query.Minutes, item.Price, hours) + 6 * extra + ageFit;
+                // Two explicit programme categories are stronger evidence than
+                // incidental title words. Never add two bonuses for the same
+                // child audience. A refresh must not swamp a short trip.
+                var combined = extra > 0 && item.Category?.Split([',', '·', ';'], StringSplitOptions.TrimEntries)
+                    .Intersect(query.Interests, StringComparer.OrdinalIgnoreCase).Take(2).Count() == 2;
+                var audience = Math.Max(ageFit, item.ChildRequired ? 8 : 0);
+                return Ranking.Score(1, match.Minutes, query.Minutes, item.Price, hours,
+                    priceWeight: query.Admission == AdmissionPreference.Any ? 1d / 3 : 1,
+                    freshnessWeight: 1d / 3) + 6 * extra + (combined ? 6 : 0) + audience;
             }
 
             var candidates = events.Where(Fits).ToArray();
