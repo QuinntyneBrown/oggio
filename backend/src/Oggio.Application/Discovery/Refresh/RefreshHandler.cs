@@ -21,7 +21,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         var version = source.Format switch
         {
             "local-program" when source.DetailPath != null => 4,
-            "local-venue" when source.Series != null => 7,
+            "local-venue" when source.Series != null => 8,
             "local-venue" => 6,
             "toronto-drop-in" or "local-drop-in" => 2,
             "shared-events" or "library-ical" => 3,

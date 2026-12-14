@@ -9,6 +9,41 @@ internal static class CalendarFrames
 {
     private const string Prefix = "self.__next_f.push(";
 
+    // A streamed page stages some markup in a hidden div until the matching
+    // placeholder is filled. Require the entire chain up to the page body.
+    // Compare literal frame markers only, without evaluating JavaScript.
+    public static bool Placed(IDocument page, IElement element)
+    {
+        for (var depth = 0; depth < 8; depth++)
+        {
+            var holder = element.Closest("[hidden],[aria-hidden=true],template");
+            if (holder == null) return true;
+            if (holder.LocalName != "div" || !holder.HasAttribute("hidden") ||
+                holder.GetAttribute("aria-hidden") == "true" || holder.ParentElement != page.Body ||
+                holder.Id is not { Length: > 2 and <= 14 } id || !id.StartsWith("S:", StringComparison.Ordinal) ||
+                !id[2..].All(char.IsAsciiHexDigit) || !Unique(page, holder, id)) return false;
+            var slot = "P:" + id[2..];
+            var command = $"$RS(\"{id}\",\"{slot}\")";
+            if (page.GetElementById(slot) == null)
+            {
+                slot = "B:" + id[2..];
+                command = $"$RC(\"{slot}\",\"{id}\")";
+            }
+            if (page.GetElementById(slot) is not { LocalName: "template", ParentElement: { } parent } target ||
+                !Unique(page, target, slot) || target.HasAttribute("hidden") ||
+                !page.QuerySelectorAll("body > script:not([src]):not([type])").Any(script =>
+                {
+                    var text = script.TextContent.Trim().TrimEnd(';');
+                    return text == command || text.EndsWith(';' + command, StringComparison.Ordinal);
+                })) return false;
+            element = parent;
+        }
+        return false;
+    }
+
+    private static bool Unique(IDocument page, IElement element, string id) =>
+        page.QuerySelectorAll($"[id='{id}']") is [var single] && single == element;
+
     // Consume the elements during enumeration, before the owning document
     // is disposed. An entire calendar can be several megabytes.
     public static IEnumerable<JsonElement> Read(IDocument page, string field)

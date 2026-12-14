@@ -83,6 +83,52 @@ public class DestinationCalendarTests
     }
 
     [Fact]
+    public void KeepsOnlyMatchingOrganizerLinksOnReviewedDomains()
+    {
+        const string direct = "https://gallery.example/exhibitions/studio-tales";
+        const string tracked = direct + "?utm_source=community&utm_medium=calendar";
+        var parser = new LocalVenueAdapter();
+        var board = Board(Card("studio-tales", "2033-05-04", "2033-05-11", ["exhibition"], "Gallery"));
+        var link = Assert.Single(parser.Index(Source, board, new(2033, 5, 1)).Series);
+        var start = new DateTimeOffset(2033, 5, 4, 16, 0, 0, TimeSpan.Zero);
+        var html = """
+            <main><h1>studio-tales</h1>
+            <section><h2>Event Overview</h2><p>All ages.</p></section>
+            <a data-track=booking data-item-name=studio-tales href="LINK">Tickets</a></main>
+            <script type="application/ld+json">
+            {"@graph":[{"@type":"Event","name":"studio-tales","url":"https://travel.example/public/studio-tales",
+             "description":"All ages.","startDate":"2033-05-04T16:00:00Z","endDate":"2033-05-11T19:00:00Z",
+             "location":{"name":"Gallery","geo":{"latitude":43.62,"longitude":-79.55}},
+             "offers":{"priceCurrency":"CAD","price":7,"url":"OFFER"}}]}</script>
+            """ + PublishedSessionsTests.Page(PublishedSessionsTests.Row(start),
+                PublishedSessionsTests.Row(start.AddDays(7))) + "</html>";
+        string? Read(string offer, string? display = null, string attr = "")
+        {
+            var page = html.Replace("LINK", display ?? offer).Replace("OFFER", offer).Replace("<a ", $"<a {attr} ");
+            var result = parser.Sessions(Source with { Url = link.Url }, link, page).ToArray();
+            Assert.Equal(2, result.Length);
+            Assert.All(result, row => Assert.Equal(link.Url.AbsoluteUri, row.Url));
+            return Assert.Single(result.Select(row => row.OrganizerUrl).Distinct());
+        }
+        Assert.Equal(direct, Read(tracked));
+        Assert.Equal(direct, Read(direct));
+        Assert.Null(Read(tracked, direct));
+        Assert.Null(Read(tracked, attr: "hidden"));
+        Assert.Null(Read(tracked, attr: "rel=nofollow"));
+        Assert.Null(Read(direct.Replace("gallery.", "outside.")));
+        Assert.Null(Read(direct.Replace("https:", "http:")));
+        Assert.Null(Read(direct + "#other"));
+        Assert.Null(Read(direct + "?event=other"));
+        Assert.Null(Read(tracked + "&next=elsewhere"));
+        Assert.Null(Read("https://gallery.example/tickets"));
+        html = html.Replace("<a ", """<template id="B:3"></template></main><div hidden id="S:3"><a """)
+            .Replace("</a></main>", """</a></div><script>$RC("B:3","S:3")</script>""");
+        Assert.Equal(direct, Read(tracked));
+        html = html.Replace("$RC", "$other");
+        Assert.Null(Read(tracked));
+    }
+
+    [Fact]
     public void SpreadsLimitedDetailLookupsAcrossVenuesWithinTheWindow()
     {
         var board = Board(

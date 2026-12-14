@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
@@ -47,6 +48,7 @@ public sealed partial class LocalVenueAdapter
         if (rows.Length == 0 || !rows.Any(d => d.Start == card.Start) || rows[^1].End != through ||
             card.Has("classes-and-workshops") && !WorkshopHours.Agrees(description, detail.Zone, rows)) yield break;
         var tags = activities?.InFields(description.Split('\n')) ?? [];
+        var organizer = OrganizerPage(detail.Series, page, item);
         var category = card.Has("exhibition") ? "Exhibition" : card.Has("theatre-opera") ? "Theatre" :
             card.Has("film-media") ? "Movies" : card.Has("markets") ? "Markets" : "Family";
         foreach (var (start, end) in rows)
@@ -55,12 +57,38 @@ public sealed partial class LocalVenueAdapter
                 card.Longitude, item.Price, item.MinAge, item.MaxAge) is not { } session) continue;
             yield return session with
             {
-                Provider = "Destination Toronto", Category = string.Join(", ", tags.Prepend(category).Distinct()),
+                Provider = "Destination Toronto", OrganizerUrl = organizer,
+                Category = string.Join(", ", tags.Prepend(category).Distinct()),
                 Audience = "Family programme · confirm age limits and tickets", ChildRequired = item.MaxAge < 18,
                 Tags = [.. tags, .. card.Tags]
             };
         }
     }
+
+    // Keep only an unambiguous, event-specific link. Do not issue a request,
+    // follow redirects or drop arbitrary query parameters (which can identify
+    // a different event). The same link must be present in both representations.
+    private static string? OrganizerPage(SeriesPolicy rules, IDocument page, SchemaAdapter.ScheduledEvent item)
+    {
+        if (!rules.FamilyAdmission.TryGetValue(item.Location["name"]!.ToString(), out var approved) ||
+            item.Data["offers"] is not JsonObject offer || offer["url"] is not JsonValue value ||
+            !value.TryGetValue<string>(out var href) || !Facts.PublicLink(href) ||
+            !Uri.TryCreate(href, UriKind.Absolute, out var url) || url.IdnHost != approved.IdnHost ||
+            url.AbsoluteUri != href || url.Fragment.Length != 0 || url.Segments.Length < 3 ||
+            url.AbsolutePath == approved.AbsolutePath ||
+            url.AbsolutePath.Length > 512 || url.AbsolutePath.Contains("//", StringComparison.Ordinal) ||
+            url.AbsolutePath.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('/' or '-' or '_')) ||
+            url.Query.Length > 0 && !TrackingOnly().IsMatch(url.Query)) return null;
+        var links = page.QuerySelectorAll("a[data-track=booking][data-item-name][href]")
+            .Where(a => a.GetAttribute("data-item-name") == item.Name &&
+                CalendarFrames.Placed(page, a) && Attendance.WordsIn(a).Length > 0 &&
+                !(a.GetAttribute("rel") ?? "").Contains("nofollow", StringComparison.OrdinalIgnoreCase))
+            .Select(a => a.GetAttribute("href")).Distinct().Take(2).ToArray();
+        return links is [var link] && link == href ? url.GetLeftPart(UriPartial.Path) : null;
+    }
+
+    [GeneratedRegex(@"^\?utm_[a-z]+=[A-Za-z0-9_.-]+(?:&utm_[a-z]+=[A-Za-z0-9_.-]+)*\z")]
+    private static partial Regex TrackingOnly();
 
     private static bool Close(JsonNode? node, double coordinate) =>
         node is JsonValue value && value.TryGetValue<double>(out var number) &&
