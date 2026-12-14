@@ -21,24 +21,41 @@ it('shows the first pick’s full plan in the summary independently of its short
     ]);
   await f.whenStable();
   const host: HTMLElement = f.nativeElement;
-  const [first, second] = host.querySelectorAll('summary');
+  const [first, second] = host.querySelectorAll('.day');
   expect(first.textContent).toContain('Likely');
   expect(first.querySelector('.tag')?.textContent).toBe('After ' + afterPlan);
   expect(second.querySelector('.tag')).toBeNull();
+  host.querySelectorAll<HTMLButtonElement>('[role=tab]')[1].click();
+  TestBed.tick();
+  TestBed.inject(HttpTestingController)
+    .expectOne('/api/forecast?days=30')
+    .flush([{ date: '2026-07-11', confidence: 'Likely', picks: [pick, other] }]);
+  await f.whenStable();
   expect(host.querySelector('article')?.textContent).toContain('Why it fits: ' + reason);
 });
 
-it('shows day confidence then requests the selected month', async () => {
+it('keeps the newest range when requests race and retries that range', async () => {
   TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
   const f = TestBed.createComponent(Forecast);
   const http = TestBed.inject(HttpTestingController);
   TestBed.tick();
-  http
-    .expectOne('/api/forecast?days=7')
-    .flush([{ date: '2026-07-11', confidence: 'Likely', picks: [] }]);
-  await f.whenStable();
-  expect(f.nativeElement.textContent).toContain('Likely');
-  f.nativeElement.querySelectorAll('button')[1].click();
+  const week = http.expectOne('/api/forecast?days=7');
+  expect(f.nativeElement.textContent).toContain('Checking the forecast');
+  f.nativeElement.querySelectorAll('[role=tab]')[1].click();
   TestBed.tick();
-  http.expectOne('/api/forecast?days=30').flush([]);
+  expect(week.cancelled).toBe(true);
+  http.expectOne('/api/forecast?days=30').flush(null, { status: 503, statusText: 'Unavailable' });
+  await f.whenStable();
+  f.nativeElement.querySelector('.actions button').click();
+  TestBed.tick();
+  http.expectOne('/api/forecast?days=30').flush([
+    {
+      date: '2026-07-11',
+      confidence: 'Likely',
+      picks: [{ title: 'Splash', url: 'https://example.org/pool' }],
+    },
+  ]);
+  await f.whenStable();
+  expect(f.nativeElement.querySelector('summary').textContent).toContain('Likely');
+  http.verify();
 });

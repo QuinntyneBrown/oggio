@@ -137,6 +137,20 @@ export async function openToday(page: Page, state: TodayState) {
     route.fulfill({ json: state === 'success' ? setup : household }),
   );
   await page.route('**/api/forecast?days=7', (route) => route.fulfill({ json: week }));
+  await page.route('**/api/forecast?days=30', (route) =>
+    route.fulfill({
+      json: Array.from(
+        { length: 30 },
+        (_, i) =>
+          week[i] ?? {
+            date: new Date(Date.UTC(2026, 5, 13 + i)).toISOString().slice(0, 10),
+            checkedCount: 0,
+            picks: [],
+            confidence: 'No picks',
+          },
+      ),
+    }),
+  );
   await page.route('**/api/today', (route) => {
     if (state === 'loading') return;
     if (state === 'error') return route.fulfill({ status: 503 });

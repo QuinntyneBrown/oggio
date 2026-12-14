@@ -35,6 +35,8 @@ for (const layout of ['phone', 'desktop']) {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('/ahead');
     await expect(page).toHaveTitle('Ahead · Oggio');
+    await expect(home.days.nth(1)).toContainText('Sunday songs and stories');
+    await page.getByRole('tab', { name: 'Next 30 days' }).click();
     await page.locator('summary').filter({ hasText: 'Sun, Jun 14' }).click();
     await expect(home.heading('Sunday songs and stories')).toBeVisible();
     await expect(page.getByRole('article').getByText(reason, { exact: true })).toBeVisible();
