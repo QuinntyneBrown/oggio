@@ -10,7 +10,7 @@ public class PublishedSessionsTests
     private static readonly DateTimeOffset Start = new(2032, 12, 31, 16, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset End = Start.AddMonths(6).AddHours(3);
 
-    private static object Row(DateTimeOffset start)
+    internal static object Row(DateTimeOffset start)
     {
         var end = start.AddHours(3);
         var local = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(start, Zone);
@@ -22,7 +22,7 @@ public class PublishedSessionsTests
         };
     }
 
-    private static string Page(params object[] rows)
+    internal static string Page(params object[] rows)
     {
         var payload = "af:I[4008]\n1e:" + JsonSerializer.Serialize(new object[] { "card", new { rows } }) + "\n";
         var label = JsonSerializer.SerializeToElement(rows[0]).GetProperty("label").GetString();

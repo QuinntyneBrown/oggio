@@ -13,18 +13,21 @@ internal static partial class Attendance
 
     // Adjacent elements may have no intervening whitespace. Preserve word
     // boundaries around a status even when the preceding time ends in "pm".
-    public static bool UnavailableIn(IElement row)
+    public static bool UnavailableIn(IElement row) => Unavailable(WordsIn(row));
+
+    public static string WordsIn(IElement row)
     {
         var stack = new Stack<INode>();
         stack.Push(row);
         var words = new List<string>();
         while (stack.TryPop(out var current))
         {
+            if (current is IElement { LocalName: "script" or "style" or "template" }) continue;
             if (current is IText text) words.Add(text.Data);
             else for (var child = current.LastChild; child != null; child = child.PreviousSibling) stack.Push(child);
         }
         var content = string.Join(' ', words);
-        return Unavailable(string.Join(' ', content.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
+        return string.Join(' ', content.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 
     // Aggregators can attach a city's coordinates and an offline flag to a

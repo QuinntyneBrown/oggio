@@ -29,6 +29,45 @@ public class DestinationCalendarTests
     }
 
     [Fact]
+    public void RequiresTheSameEventAndUnambiguousWorkshopTimesOnTheSecondPage()
+    {
+        var parser = new LocalVenueAdapter();
+        var index = Board(Card("pottery", "2033-05-04", "2033-05-11",
+            ["event-kids-family", "classes-and-workshops"]));
+        var link = Assert.Single(parser.Index(Source, index, new(2033, 5, 1)).Series);
+        var start = new DateTimeOffset(2033, 5, 4, 16, 0, 0, TimeSpan.Zero);
+        var html = """
+            <main><h1>pottery</h1>
+            <section><h2>Event Overview</h2>
+            <p>All ages. Join our workshop on Wednesdays from 12 until 3 pm.</p></section></main>
+            <script type="application/ld+json">
+            {"@graph":[{"@type":"Event","name":"pottery","url":"https://travel.example/public/pottery",
+             "description":"All ages. Join our workshop on Wednesdays from 12 until 3 pm.",
+             "startDate":"2033-05-04T16:00:00Z","endDate":"2033-05-11T19:00:00Z",
+             "location":{"name":"Stage","geo":{"latitude":43.62,"longitude":-79.55}},
+             "offers":{"priceCurrency":"CAD","price":7,"availability":"InStock"}}]}</script>
+            """ + PublishedSessionsTests.Page(PublishedSessionsTests.Row(start),
+                PublishedSessionsTests.Row(start.AddDays(7))) + "</html>";
+        Oggio.Domain.Listing[] Check(string page) => parser.Sessions(Source with { Url = link.Url }, link, page).ToArray();
+        var matches = Check(html);
+        Assert.Equal([start, start.AddDays(7)], matches.Select(m => m.Start));
+        Assert.All(matches, m => Assert.Equal(7m, m.Price));
+        Assert.Empty(Check(html.Replace("Wednesdays", "Mondays")));
+        Assert.Empty(Check(html.Replace("12 until 3 pm", "12 until 4 pm")));
+        Assert.Empty(Check(html.Replace("on Wednesdays from 12 until 3 pm", "over the holidays")));
+        Assert.Empty(Check(html.Replace("All ages", "Ages 10–14")));
+        Assert.Empty(Check(html.Replace("Stage", "Elsewhere")));
+        Assert.Empty(Check(html.Replace("-79.55", "-79.56")));
+        Assert.Empty(Check(html.Replace("public/pottery", "public/pottery-2")));
+        Assert.Empty(Check(html.Replace("<h1>pottery", "<h1>another")));
+        Assert.Empty(Check(html.Replace("InStock", "SoldOut")));
+        Assert.Empty(Check(html.Replace("</p>", " Sold <strong>out</strong></p>")));
+        Assert.Empty(Check(html.Replace("<p>All ages", "<p>Adults only. All ages")));
+        Assert.Empty(Check(html.Replace("pm.</p>", "pm!</p>")));
+        Assert.Empty(Check(html.Replace("Join our", "Virtual workshop. Join our")));
+    }
+
+    [Fact]
     public void SpreadsLimitedDetailLookupsAcrossVenuesWithinTheWindow()
     {
         var board = Board(
