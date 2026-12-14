@@ -115,18 +115,14 @@
         >
       </p>
     }
-    <label class="files"
-      >Calendar files
-      <input
-        #local
-        type="file"
-        multiple
+    <og-form-field class="files" label="Calendar files"
+      ><og-file-field
+        [multiple]="true"
         accept=".ics,.json,.jsonld,.html,.htm"
         [disabled]="busy()"
-        aria-describedby="file-info"
-        (change)="import(local)"
-      />
-    </label>
+        describedBy="file-info"
+        (selected)="import($event)"
+    /></og-form-field>
     @if (invalidFile()) {
       <og-inline-message tone="danger"
         >We couldn’t read events for the next {{ days() }} days. Check the file format, size and

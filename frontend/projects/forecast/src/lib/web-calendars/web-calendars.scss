@@ -29,31 +29,12 @@ og-link {
   align-items: center;
   min-height: var(--target-comfortable);
 }
-details p + p,
-.files {
+details p + p {
   margin-top: var(--space-3);
 }
 .files {
-  display: grid;
-  gap: var(--space-1);
-  font: var(--text-label);
-  min-width: 0;
-}
-// No shared file control yet: the picker button follows the secondary button.
-input[type='file'] {
-  width: 100%;
-  min-width: 0;
-  font: var(--text-body-sm);
-}
-input[type='file']::file-selector-button {
-  border: var(--border-width-hairline) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  font: var(--text-label);
-  min-height: var(--control-height-md);
-  background: var(--color-bg-canvas);
-  color: var(--color-fg-default);
-  padding-inline: var(--space-3);
-  cursor: pointer;
+  display: block;
+  margin-top: var(--space-3);
 }
 section {
   display: grid;
