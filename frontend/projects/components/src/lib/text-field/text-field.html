@@ -1,22 +1,30 @@
-<input
-  [attr.inputmode]="inputMode()"
-  class="input"
-  [type]="type()"
-  [class]="'input--' + size()"
-  [class.input--age]="width() === 'age'"
-  #el
-  [id]="id"
-  [name]="name()"
-  [attr.aria-label]="label() || null"
-  [attr.aria-describedby]="description()"
-  [attr.aria-invalid]="hasError() || null"
-  [required]="required()"
-  [disabled]="disabled()"
-  (blur)="touch.emit()"
-  [value]="value()"
-  (input)="value.set(el.value)"
-  [readOnly]="readonly()"
-  [placeholder]="placeholder()"
-  [attr.maxlength]="maxLength()"
-  [attr.autocomplete]="autocomplete()"
-/>
+@if (icon(); as name) {
+  <div class="search"><og-icon [name]="name" /><ng-container [ngTemplateOutlet]="field" /></div>
+} @else {
+  <ng-container [ngTemplateOutlet]="field" />
+}
+<ng-template #field>
+  <input
+    [attr.inputmode]="inputMode()"
+    class="input"
+    [type]="type()"
+    [class]="'input--' + size()"
+    [class.input--age]="width() === 'age'"
+    #el
+    [id]="id"
+    [name]="name()"
+    [attr.aria-label]="label() || null"
+    [attr.aria-describedby]="describedByIds()"
+    [attr.aria-invalid]="hasError() || null"
+    [required]="required()"
+    [disabled]="disabled()"
+    (blur)="touch.emit()"
+    [value]="value()"
+    (input)="value.set(el.value)"
+    [readOnly]="readonly()"
+    [placeholder]="placeholder()"
+    [attr.maxlength]="maxLength()"
+    [attr.autocomplete]="autocomplete()"
+    [attr.spellcheck]="spellcheck()"
+  />
+</ng-template>

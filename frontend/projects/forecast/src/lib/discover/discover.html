@@ -89,28 +89,27 @@
   <og-button (activated)="refresh.resume()">Refresh outings</og-button>
 } @else if (window(); as data) {
   <search aria-label="Find outings">
-    <label class="query">
-      <span class="sr-only">Search outings</span>
-      <og-icon name="search" />
-      <input
-        type="search"
-        [formField]="fields.query"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="Activity, venue or day"
-        aria-describedby="local-search"
-      />
-    </label>
+    <og-text-field
+      type="search"
+      icon="search"
+      label="Search outings"
+      [formField]="fields.query"
+      autocomplete="off"
+      [spellcheck]="false"
+      placeholder="Activity, venue or day"
+      describedBy="local-search"
+    />
     <p id="local-search">Search stays on this device. Try “tomorrow after 3 pm”.</p>
     <div class="actions">
-      <button
-        type="button"
-        [attr.aria-expanded]="expanded()"
-        aria-controls="outing-filters"
-        (click)="expanded.set(!expanded())"
+      <og-button
+        size="sm"
+        variant="secondary"
+        [expanded]="expanded()"
+        controls="outing-filters"
+        (activated)="expanded.set(!expanded())"
       >
-        Filters <og-icon name="chevron-down" />
-      </button>
+        Filters <og-icon name="chevron-down" [class.flipped]="expanded()" />
+      </og-button>
       @if (filters().query.trim()) {
         <og-button size="sm" variant="link" (activated)="askOrCancel()">
           <og-icon name="sparkles" />
@@ -132,40 +131,31 @@
     }
     <div id="outing-filters" [hidden]="!expanded()">
       <div class="selects">
-        <label
-          >Day
+        <og-form-field label="Day">
           <og-select
             [formField]="fields.day"
             [options]="dayChoices()"
             [placeholder]="'All ' + data.days + ' days'"
-        /></label>
-        <label
-          >Time
-          <og-select [formField]="fields.period" [options]="periodChoices" placeholder="Any Time"
-        /></label>
-        <label
-          >Activity
+          />
+        </og-form-field>
+        <og-form-field label="Time">
+          <og-select [formField]="fields.period" [options]="periodChoices" placeholder="Any Time" />
+        </og-form-field>
+        <og-form-field label="Activity">
           <og-select
             [formField]="fields.topic"
             [options]="topicChoices()"
             placeholder="All Activities"
-        /></label>
-        <label>Sort by <og-select [formField]="fields.sort" [options]="sortChoices()" /></label>
+          />
+        </og-form-field>
+        <og-form-field label="Sort by">
+          <og-select [formField]="fields.sort" [options]="sortChoices()" />
+        </og-form-field>
       </div>
       <div class="toggles">
-        <button type="button" [attr.aria-pressed]="filters().free" (click)="toggle('free')">
-          @if (filters().free) {
-            <og-icon name="check" />
-          }
-          Free only
-        </button>
+        <og-chip [selected]="filters().free" (toggled)="toggle('free')">Free only</og-chip>
         @if (data.travelLimit > 15) {
-          <button type="button" [attr.aria-pressed]="filters().near" (click)="toggle('near')">
-            @if (filters().near) {
-              <og-icon name="check" />
-            }
-            Within 15 min
-          </button>
+          <og-chip [selected]="filters().near" (toggled)="toggle('near')">Within 15 min</og-chip>
         }
         <og-button variant="link" size="sm" (activated)="reset()">Clear filters</og-button>
       </div>

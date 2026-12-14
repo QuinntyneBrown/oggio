@@ -206,6 +206,14 @@ og-icon.og-ui {
     height: var(--icon-size-sm);
     margin-top: 0.15em;
   }
+  // The new-tab arrow follows the link text instead of breaking onto its own line.
+  a.link--external .icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-inline-start: var(--space-1);
+    vertical-align: -0.125em;
+  }
   .search .icon {
     position: absolute;
     left: var(--space-3);
