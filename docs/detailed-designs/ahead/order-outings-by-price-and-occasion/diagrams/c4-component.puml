@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Order outings by price and occasion
+Container_Boundary(web, "Oggio web app") {
+  Component(disc, "Discover", "Angular", "Filters, Sort by select,\nsummary line")
+  Component(orders, "sortOrders", "TypeScript", "Values and labels of\nthe eight orders")
+  Component(engine, "SearchEngine", "TypeScript", "Worker proxy with\nlocal fallback")
+  Component(results, "SearchResults", "Angular", "Cards in the given order")
+}
+Container_Boundary(worker, "Search worker") {
+  Component(index, "EventIndex", "TypeScript", "Filters, then orders hits")
+  Component(score, "occasionScore", "TypeScript", "Fixed-rule score\nper outing")
+}
+Rel(disc, orders, "Reads options and labels")
+Rel(disc, engine, "Search with filters.sort")
+Rel(engine, index, "Forwards request")
+Rel(index, score, "Scores each outing at index time")
+Rel(disc, results, "Passes ordered ids")
+@enduml

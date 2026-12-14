@@ -1,6 +1,8 @@
 import { EventIndex, type SearchEvent } from './event-index';
 import { emptyFilters, parseIntent, type Refinement, type SearchFilters } from './intent';
+import { occasionScore } from './occasion';
 import { SearchEngine } from './search-engine';
+import { fold } from './topics';
 
 const monday = '2026-07-06';
 const now = Date.parse(monday + 'T10:00:00-04:00');
@@ -129,6 +131,45 @@ it('keeps unknown prices and missing travel out of constrained searches', () => 
   expect(search('under 15 minutes').ids).toEqual([1, 3, 4, 7, 8]);
   const remote = new EventIndex([outing('Games', '2026-07-06T12:00', { minutes: null })], monday);
   expect(remote.search({ filters: { ...emptyFilters(), near: true }, now }).ids).toEqual([]);
+});
+
+// Acceptance Test
+// Traces to: L2-110
+// Description: Price orders list priced outings first, unknown prices last and ties by start.
+it('orders by price in either direction with unknown prices last', () => {
+  expect(search('', { sort: 'price-high' }).ids).toEqual([6, 2, 3, 0, 1, 5, 4, 7, 8]);
+  expect(search('', { sort: 'price-low' }).ids).toEqual([0, 1, 5, 3, 2, 6, 4, 7, 8]);
+  expect(search('tomorrow', { sort: 'price-high' }).ids).toEqual([3, 1, 4]);
+  // A daily request in the text only shapes the default order.
+  const daily = search('one each day', { sort: 'price-low' });
+  expect(daily.ids).toHaveLength(9);
+  expect(daily.constraints).toEqual([]);
+});
+
+// Acceptance Test
+// Traces to: L2-111
+// Description: Occasion orders rank rare, ticketed events above everyday drop-ins.
+it('orders from memorable to casual and back by fixed rules', () => {
+  expect(search('', { sort: 'memorable' }).ids).toEqual([6, 5, 2, 3, 4, 8, 0, 1, 7]);
+  expect(search('', { sort: 'casual' }).ids).toEqual([7, 0, 1, 4, 8, 2, 3, 5, 6]);
+  // The swim keeps the rarity of its two sessions when a filter leaves one.
+  expect(search('tomorrow', { sort: 'casual' }).ids).toEqual([1, 4, 3]);
+
+  expect(occasionScore('winter festival concert', ['Music', 'Community'], 25, 1)).toBe(9);
+  expect(occasionScore('leisure swim', ['Sports'], 0, 12)).toBe(-3);
+  expect(occasionScore(fold('FÊTE du quartier'), [], null, 5)).toBe(4);
+  expect(occasionScore('classical guitar', [], null, 2)).toBe(2);
+  expect(occasionScore('drop in basketball', ['Sports'], 4, 8)).toBe(-2);
+
+  const swims = Array.from({ length: 12 }, (_, day) =>
+    outing('Leisure swim - 25m pool', '2026-07-' + String(day + 6).padStart(2, '0') + 'T12:00'),
+  );
+  const mixed = new EventIndex(
+    [...swims, outing('Winter festival concert', '2026-07-17T19:00', { price: 25 })],
+    monday,
+  );
+  const ordered = mixed.search({ filters: { ...emptyFilters(), sort: 'memorable' }, now }).ids;
+  expect(ordered).toEqual([12, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 });
 
 it('offers different titles first and keeps every repeat available by time or distance', () => {

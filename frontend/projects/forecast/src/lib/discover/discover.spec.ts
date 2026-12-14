@@ -129,3 +129,63 @@ it('does not poll during an idle afternoon and restores the same search when som
     vi.useRealTimers();
   }
 });
+
+// Acceptance Test
+// Traces to: L2-110, L2-111
+// Description: Sort by offers the price and occasion orders, reorders locally and names the order when collapsed.
+it('reorders the same outings by price or occasion without another request', async () => {
+  const { view, host, http, button, request } = start();
+  request().flush({
+    ...calendar,
+    events: [
+      { ...entry, title: 'Leisure swim', category: 'Swimming', price: 4 },
+      { ...entry, title: 'Pottery', category: null, price: null },
+      { ...entry, title: 'Winter festival concert', price: 25 },
+      {
+        ...entry,
+        title: 'Leisure swim',
+        category: 'Swimming',
+        price: 4,
+        start: '2026-12-25T10:00:00-05:00',
+        end: null,
+      },
+    ],
+  });
+  await view.whenStable();
+  const select = Array.from(host.querySelectorAll('label')).find((label) =>
+    label.textContent.includes('Sort by'),
+  )!.control as HTMLSelectElement;
+  expect(Array.from(select.options, (option) => option.textContent.trim())).toEqual([
+    'Variety',
+    'One Per Day',
+    'Soonest',
+    'Closest',
+    'Highest Price',
+    'Lowest Price',
+    'Memorable',
+    'Casual',
+  ]);
+  const titles = () => Array.from(host.querySelectorAll('article h3'), (h) => h.textContent.trim());
+  const choose = async (value: string) => {
+    select.value = value;
+    select.dispatchEvent(new Event('input'));
+    select.dispatchEvent(new Event('change'));
+    await view.whenStable();
+  };
+  await choose('price-high');
+  expect(titles()).toEqual(['Winter festival concert', 'Leisure swim', 'Leisure swim', 'Pottery']);
+  await choose('price-low');
+  expect(titles()).toEqual(['Leisure swim', 'Leisure swim', 'Winter festival concert', 'Pottery']);
+  await choose('memorable');
+  expect(titles()).toEqual(['Winter festival concert', 'Pottery', 'Leisure swim', 'Leisure swim']);
+  await choose('casual');
+  expect(titles()).toEqual(['Leisure swim', 'Leisure swim', 'Pottery', 'Winter festival concert']);
+  if (button('Filters').getAttribute('aria-expanded') === 'true') button('Filters').click();
+  await view.whenStable();
+  expect(host.querySelector('search')?.textContent).toContain('Casual');
+  button('Clear filters').click();
+  await view.whenStable();
+  expect(select.value).toBe('variety');
+  http.verify();
+  view.destroy();
+});

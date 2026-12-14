@@ -1,0 +1,53 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Order outings by price and occasion
+class "SearchFilters" as sf {
+  +query: string
+  +day: string
+  +period: string
+  +topic: string
+  +free: boolean
+  +near: boolean
+  +sort: string
+}
+class "SortOrder" as so <<proposed>> {
+  +value: string
+  +label: string
+  +household?: boolean
+}
+class "Discover" as d {
+  #filters: Signal<SearchFilters>
+  #orders: SortOrder[]
+  #activeFilters: Signal<string>
+  #reset(): void
+}
+class "EventIndex" as ei {
+  -records: Indexed[]
+  +search(request: SearchRequest): SearchResult
+}
+class "Indexed" as ix {
+  +id: number
+  +event: SearchEvent
+  +starts: number
+  +kinds: Topic[]
+  +occasion: number <<proposed>>
+}
+class "occasion" as oc <<proposed module>> {
+  +occasionScore(text: string, kinds: Topic[], price: number | null, sessions: number): number
+}
+d --> sf : edits
+d ..> so : lists
+d ..> ei : searches through SearchEngine
+ei *-- "*" ix
+ei ..> oc : scores at index time
+ei ..> sf : reads sort
+@enduml

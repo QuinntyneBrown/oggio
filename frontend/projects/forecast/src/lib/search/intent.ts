@@ -20,6 +20,18 @@ export function emptyFilters(day = ''): SearchFilters {
   return { query: '', day, period: '', topic: '', free: false, near: false, sort: 'variety' };
 }
 
+/** Every order offered by "Sort by". Travel time exists only for the household schedule. */
+export const sortOrders: { value: string; label: string; household?: boolean }[] = [
+  { value: 'variety', label: 'Variety' },
+  { value: 'daily', label: 'One per day' },
+  { value: 'time', label: 'Soonest' },
+  { value: 'near', label: 'Closest', household: true },
+  { value: 'price-high', label: 'Highest price' },
+  { value: 'price-low', label: 'Lowest price' },
+  { value: 'memorable', label: 'Memorable' },
+  { value: 'casual', label: 'Casual' },
+];
+
 export interface Refinement {
   keywords?: string[];
   topics?: Topic[];

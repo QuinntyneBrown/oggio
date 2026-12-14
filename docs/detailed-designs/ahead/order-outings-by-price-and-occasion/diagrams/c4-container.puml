@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Order outings by price and occasion
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Oggio web app", "Angular", "Discover, SearchResults")
+  Container(worker, "Search worker", "Web Worker", "EventIndex, occasionScore")
+  Container(api, "Oggio API", "ASP.NET Core", "Serves eligible outings\nonce per period")
+}
+Rel(person, web, "Choose Sort by")
+Rel(web, worker, "Search request with sort", "postMessage")
+Rel(web, api, "Load outings for 7 or 30 days", "JSON/HTTPS")
+@enduml

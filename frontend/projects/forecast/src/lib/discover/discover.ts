@@ -28,7 +28,7 @@ import {
   TextField,
   type Choice,
 } from '@oggio/components';
-import { addDays, emptyFilters, periods } from '../search/intent';
+import { addDays, emptyFilters, periods, sortOrders } from '../search/intent';
 import { askOnDevice } from '../search/prompt-search';
 import { prioritize } from '../search/search-tools';
 import type { SearchRequest } from '../search/event-index';
@@ -119,12 +119,11 @@ export class Discover {
       label: `${titleCase(value)} (${this.counts().get(value) ?? 0})`,
     })),
   );
-  protected readonly sortChoices = computed((): Choice[] => [
-    { value: 'variety', label: 'Variety' },
-    { value: 'daily', label: 'One Per Day' },
-    { value: 'time', label: 'Soonest' },
-    ...(this.external() ? [] : [{ value: 'near', label: 'Closest' }]),
-  ]);
+  protected readonly sortChoices = computed((): Choice[] =>
+    sortOrders
+      .filter((order) => !order.household || !this.external())
+      .map(({ value, label }) => ({ value, label: titleCase(label) })),
+  );
   private readonly request = computed(() => {
     const data = this.window();
     if (!data) return;
@@ -144,9 +143,7 @@ export class Discover {
       topic,
       free && 'Free',
       near && '15 min',
-      sort === 'near' && 'Closest',
-      sort === 'time' && 'Soonest',
-      sort === 'daily' && 'One per day',
+      sort !== 'variety' && sortOrders.find((order) => order.value === sort)?.label,
     ]
       .filter(Boolean)
       .join(' · ');
