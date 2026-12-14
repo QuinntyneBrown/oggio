@@ -4,8 +4,9 @@
 import { expect } from '@playwright/test';
 import { test } from '../fixtures/app';
 import { editHousehold, household } from '../fixtures/household';
+import { expectMock, visualOptions } from '../fixtures/visual';
 
-test.use({ reducedMotion: 'reduce' });
+test.use(visualOptions);
 
 const ottawa = [
   'You Maya',
@@ -23,6 +24,18 @@ const toronto = [
 ];
 
 for (const solo of [false, true]) {
+  const mock = solo ? 'edge' : 'default';
+  test(`matches the ${mock} Household mock`, async ({ page, context }, info) => {
+    const reference = await context.newPage();
+    for (const tab of [page, reference]) {
+      await tab.setViewportSize(solo ? { width: 320, height: 680 } : { width: 1280, height: 900 });
+      await tab.emulateMedia({ colorScheme: solo ? 'dark' : 'light' });
+    }
+    await editHousehold(page, household(solo));
+    await expect(page.getByRole('heading', { name: 'Your household' })).toBeVisible();
+    await expectMock(page, reference, `pages/household/${mock}.html`, info);
+  });
+
   test(`one keyboard stop per row for ${solo ? 'one person' : 'a family'}`, async ({
     home,
     page,
