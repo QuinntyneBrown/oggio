@@ -33,6 +33,7 @@ const checked = [
   'child1-age',
   'child1-more',
   'location',
+  'travel',
 ];
 
 async function reach(home: Home, key: string) {

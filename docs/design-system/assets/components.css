@@ -291,7 +291,9 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .range { width: 100%; height: var(--target-comfortable); margin: 0; accent-color: var(--color-fg-accent); cursor: pointer; }
 .range:focus-visible, .range[data-state="focus"] { outline-offset: 0; }
 .range:disabled { opacity: 0.45; cursor: not-allowed; }
-.range-field__ends { display: flex; justify-content: space-between; font: var(--text-caption); color: var(--color-fg-muted); }
+.range-field__ends { position: relative; display: flex; justify-content: space-between; font: var(--text-caption); color: var(--color-fg-muted); }
+.range-field__tick { display: none; position: absolute; top: 0; left: calc(var(--space-2) + (100% - var(--space-4)) * var(--at)); translate: -50% 0; }
+@media (min-width: 62rem) { .range-field__tick { display: block; } }
 
 /* == component: date-picker ================================================ */
 .month-layout { display: grid; gap: var(--space-6); margin-top: var(--space-5); }
