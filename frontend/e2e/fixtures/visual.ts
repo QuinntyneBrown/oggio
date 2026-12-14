@@ -24,7 +24,9 @@ export const visualOptions = {
   reducedMotion: 'reduce' as const,
   // Paint both pages in full. Reusing partial tiles rounds the edges of pills
   // differently after the app replaces its initial loading state.
-  launchOptions: { args: ['--disable-partial-raster'] },
+  // Use grayscale text on both pages. Linux LCD rendering paints coloured
+  // subpixels outside a glyph when the app wraps text and the mock clips it.
+  launchOptions: { args: ['--disable-partial-raster', '--disable-lcd-text'] },
 };
 
 export async function expectMock(
