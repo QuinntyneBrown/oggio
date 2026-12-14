@@ -34,6 +34,7 @@ const checked = [
   'partner-interests',
   'child1-name',
   'child1-age',
+  'child1-interests',
   'child1-more',
   'location',
   'travel',
