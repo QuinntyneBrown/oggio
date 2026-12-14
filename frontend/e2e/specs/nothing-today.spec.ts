@@ -15,8 +15,11 @@ for (const layout of ['phone', 'desktop']) {
     await page.emulateMedia({ colorScheme: phone ? 'light' : 'dark' });
     await openToday(page, 'empty');
     const home = new Home(page);
+    await home.link('Ahead').click();
+    await expect(home.link('Ahead')).toHaveAttribute('aria-current', 'page');
+    await home.link('Today').click();
     const main = page.getByRole('main');
-    await expect(home.heading(heading)).toBeVisible();
+    await expect(home.heading(heading)).toBeFocused();
     await expect(main.locator('p')).toHaveText(
       'We checked 14 listings within a 25-minute drive. None suited Leo and Ada around Ada’s Ballet. A slow day at home is a fine plan, Maya.',
     );
@@ -26,7 +29,6 @@ for (const layout of ['phone', 'desktop']) {
       'Tomorrow looks good Sunday songs and stories ' + reason,
     );
     await expect(preview).toHaveAttribute('href', '/ahead');
-    await home.heading(heading).focus();
     await page.keyboard.press('Tab');
     await expect(preview).toBeFocused();
     await expect(preview).toHaveCSS('outline-width', '2px');

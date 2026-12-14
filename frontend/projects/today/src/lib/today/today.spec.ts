@@ -99,11 +99,14 @@ it.each([
   { scenario: 'tomorrow is missing', week: [quiet, later] },
   { scenario: 'the forecast starts on another day', week: [next, later] },
   { scenario: 'the forecast is empty', week: [] },
+  { scenario: 'the forecast request fails', week: undefined },
   { scenario: 'the preview has no reason', week: [quiet, { ...next, picks: [{ title: 'Swim' }] }] },
 ])('keeps today without a preview when $scenario', async ({ week }) => {
   const { f, http } = render({ name: 'Jo', cars: 'None', travel: '15' });
   http.expectOne('/api/today').flush(quiet);
-  await vi.waitFor(() => http.expectOne('/api/forecast?days=7').flush(week));
+  const forecast = await vi.waitFor(() => http.expectOne('/api/forecast?days=7'));
+  if (week) forecast.flush(week);
+  else forecast.flush('', { status: 503, statusText: 'offline' });
   await f.whenStable();
   expect(f.nativeElement.querySelector('main p').textContent).toBe(
     'We checked 3 listings within a 15-minute walk. None suited your household. A slow day at home is a fine plan, Jo.',
