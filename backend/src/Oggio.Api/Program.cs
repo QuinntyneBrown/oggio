@@ -37,7 +37,9 @@ builder.Services.AddControllers(options => options.SuppressImplicitRequiredAttri
         return new ObjectResult(problem) { StatusCode = 400, ContentTypes = { "application/problem+json" } };
     });
 builder.Services.AddOpenApi();
-builder.Services.AddOggioData(builder.Configuration.GetConnectionString("Sql"), builder.Configuration["LocalDatabase"],
+var sql = builder.Configuration.GetConnectionString("Sql");
+builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"],
+    Oggio.Application.Discovery.Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql)),
     refreshingLocally: builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalCalendarRefresh"));
 builder.Services.AddOggioRequests();
 var app = builder.Build();

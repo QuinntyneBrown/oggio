@@ -7,27 +7,48 @@ using Oggio.Infrastructure;
 using Oggio.Application.Discovery;
 using MediatR;
 
-var registry = Registry.Load();
-var sources = registry.Sources;
-if (args.Contains("--list"))
+// --region <name> limits the list or refresh to one registry region, such as Toronto.
+var at = Array.IndexOf(args, "--region");
+string? region = null;
+if (at >= 0)
 {
-    foreach (var source in sources) Console.WriteLine("{0} {1} {2}", source.Region, source.Format, source.Url.Host);
-    return;
+    if (at + 1 >= args.Length || args[at + 1].StartsWith("--"))
+        throw new ArgumentException("--region needs a region name. Use --list to see them.");
+    region = args[at + 1];
+    args = [..args[..at], ..args[(at + 2)..]];
 }
 
-// A scheduled cloud execution always runs once. Only ./start opts into a local SQLite loop.
-// Each pass gets fresh HTTP policy, DI scopes and host cancellation, just like a separate invocation.
+// A scheduled cloud execution always runs once. Local watch passes get fresh HTTP policy and DI scopes.
 var watch = args.Contains("--watch");
 do
 {
     var builder = Host.CreateApplicationBuilder(args.Where(a => a != "--watch").ToArray());
     var sql = builder.Configuration.GetConnectionString("Sql");
+    var registry = Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql));
+    var sources = registry.Sources;
+    if (region != null)
+    {
+        sources = sources.Where(s => s.Region.Equals(region, StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (sources.Length == 0)
+        {
+            Console.Error.WriteLine("No sources in region '{0}'. Regions: {1}.", region,
+                string.Join(", ", registry.Sources.Select(s => s.Region).Distinct().Order()));
+            Environment.ExitCode = 2;
+            return;
+        }
+    }
+    if (args.Contains("--list"))
+    {
+        foreach (var source in sources) Console.WriteLine("{0} {1} {2}", source.Region, source.Format, source.Url.Host);
+        return;
+    }
     var includeLibraries = builder.Configuration["export-ontario"] != null;
     var output = builder.Configuration["export-ontario"] ?? builder.Configuration["export-toronto"];
     if (output != null)
     {
         if (watch || !string.IsNullOrWhiteSpace(sql) || !Path.IsPathFullyQualified(output) || !Directory.Exists(output))
             throw new ArgumentException("Calendar exports require an existing absolute directory and local SQLite.");
+        if (region != null) throw new ArgumentException("Calendar exports always include every region.");
         sources = CalendarExport.Sources(registry);
         if (includeLibraries)
             sources = [..sources, ..PublicLibrary.Approved.SelectMany(library => CalendarExport.Sources(registry, library))];
@@ -46,7 +67,7 @@ do
             await using var scope = host.Services.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.MigrateAsync(token);
         }
-        await RefreshCalendars(host.Services, output != null, token);
+        await RefreshCalendars(host.Services, sources, output != null, watch, token);
         if (output != null && Environment.ExitCode == 0)
         {
             await using var scope = host.Services.CreateAsyncScope();
@@ -90,7 +111,7 @@ do
     }
 } while (watch);
 
-async Task RefreshCalendars(IServiceProvider services, bool exporting, CancellationToken token)
+static async Task RefreshCalendars(IServiceProvider services, Source[] sources, bool exporting, bool watch, CancellationToken token)
 {
     var completed = await CalendarPass.Run(sources, services.GetRequiredService<TimeProvider>(), async (source, cancellation) =>
     {

@@ -1,6 +1,72 @@
 {
   "Sources": [
     {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
+      "Url": "https://oakvilledigest.ca/events/230131/oakville-christmas-market-music-performance/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://oakvilledigest.ca/terms/",
+      "Venues": {
+        "Queen Elizabeth Park Community and Cultural Centre": { "Latitude": 43.406, "Longitude": -79.72 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
+      "Url": "https://www.thechristmasstory.ca/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.thechristmasstory.ca/reservations",
+      "Venues": {
+        "The Church of the Holy Trinity": { "Latitude": 43.6545, "Longitude": -79.3817 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
+      "Url": "https://ca.tickets.secondcity.com/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://ca.tickets.secondcity.com/agb",
+      "Venues": {
+        "The Second City Toronto Mainstage": { "Latitude": 43.641, "Longitude": -79.381 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
+      "Url": "https://www.rbg.ca/events-experiences/featured-experiences/winter-wonders/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.rbg.ca/website-terms-policies/",
+      "Venues": {
+        "Hendrie Park": { "Latitude": 43.2915, "Longitude": -79.8789 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
+      "Url": "https://downeysfarm.com/christmas-at-the-farm/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://downeysfarm.com/privacy-policy/",
+      "Venues": {
+        "Downey's Farm": { "Latitude": 43.786, "Longitude": -79.849 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
+      "Url": "https://www.mississauga.ca/arts-and-culture/events/saturday-family-fun-at-bradley-2026/?eventdate=2026-12-12T13%253A00%253A00&schedule=24867",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
+      "Venues": {
+        "Bradley Museum": { "Latitude": 43.512, "Longitude": -79.611 }
+      }
+    },
+    {
       "Region": "Ottawa",
       "Format": "rss",
       "Url": "https://booking.biblioottawalibrary.ca/en/rss-events",

@@ -125,14 +125,22 @@ Edmonton and Québec calendars. Some subscriptions cover only their next
 500 sessions. Open a library’s own calendar to check additional dates. See
 [event sources and attribution](docs/sources.md) for limits and licences.
 
-The launcher checks for updates automatically. To inspect the configured
-sources or run discovery separately, use the following commands from the
-repository root. Discovery skips feeds that are not due yet.
+The launcher checks for updates automatically. To ingest events without
+restarting Oggio, run `./ingest` from the repository root. On Windows, use
+`.\ingest.cmd` in PowerShell or Command Prompt. It runs the discovery job
+once against the local database and skips feeds that are not due yet. The
+running API reads the new listings.
 
 ```sh
-dotnet run --project backend/src/Oggio.Discovery -- --list
-dotnet run --project backend/src/Oggio.Discovery
+./ingest                          # fetch every due source
+./ingest --list                   # show the configured sources
+./ingest --region Toronto         # only one region
+./ingest --region "Greater Toronto" --watch   # check again every two hours
 ```
+
+`./ingest` passes these options to
+`dotnet run --project backend/src/Oggio.Discovery`, which you can also run
+directly.
 
 A new listing can appear in Ahead after the first fetch. Today requires a
 matching recheck on the household’s current local date. An empty database
