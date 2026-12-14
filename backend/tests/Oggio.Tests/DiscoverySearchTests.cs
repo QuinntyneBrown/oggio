@@ -96,6 +96,22 @@ public class DiscoverySearchTests
     }
 
     [Fact]
+    public void AWeekCanFeatureSevenDifferentActivitiesWithoutLosingTheStrongestFit()
+    {
+        var titles = new[] { "Leisure Swim", "Leisure Swim: Preschool", "Birding", "Crafts", "Dance", "Games", "Reading", "Science" };
+        var events = Enumerable.Range(0, 7).SelectMany(i => titles.Select(title => Event with
+        {
+            Title = title, Start = Event.Start.AddDays(i), End = Event.End.AddDays(i),
+            Interests = title.StartsWith("Leisure Swim", StringComparison.Ordinal) ? ["Books"] : [],
+            Price = title.StartsWith("Leisure Swim", StringComparison.Ordinal) ? 0 : null
+        })).ToArray();
+        var week = Schedule.Build(Family, events, new FakeListings(), Now, 7);
+        Assert.Equal(7, week.Select(day => day.Picks[0].Title).Distinct().Count());
+        Assert.All(week, day => Assert.Contains(day.Picks, p => p.Title == "Leisure Swim"));
+        Assert.DoesNotContain(week.SelectMany(day => day.Picks), p => p.Title == "Leisure Swim: Preschool");
+    }
+
+    [Fact]
     public void FiltersConflictingPreschoolAgeLimitsAndRequiresAChildForFamilyDropIns()
     {
         var source = new Source("Toronto", "toronto-drop-in", new("https://example.org"),

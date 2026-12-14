@@ -12,9 +12,9 @@ public static class Schedule
         return Options(family, events, travel, now, days, catalog).Select((day, index) =>
         {
             var picks = Ranking.Recommend(family, day.Eligible, recent);
-            // Rotate repeated leads over the last three dates. Keep empty days and single-activity weeks honest.
+            // Across a rolling week, lead with a qualifying activity not already featured.
             recent.Enqueue(picks.FirstOrDefault()?.Title ?? "");
-            if (recent.Count > 3) recent.Dequeue();
+            if (recent.Count > 6) recent.Dequeue();
             var plan = family.Plans.Where(p => p.Day == day.Date.DayOfWeek.ToString()).MinBy(p => p.Start, StringComparer.Ordinal);
             return new OutingDay(day.Date, picks, day.CheckedCount, limit, mode,
                 plan == null ? null : ReasonText.PlanLabel(plan), day.Eligible.Length,

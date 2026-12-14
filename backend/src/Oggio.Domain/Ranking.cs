@@ -72,28 +72,35 @@ public static class Ranking
         }
 
         // Search can show every schedule fit. Recommendations still need the original minimum score.
-        var ranked = eligible.Where(x => x.Score >= 35);
-        if (recent.Count > 0)
-            ranked = ranked.OrderByDescending(x => x.Score - 12 * recent.Count(title => SameActivity(title, x.Event.Title)));
-        using var choices = ranked.GetEnumerator();
-        if (!choices.MoveNext()) return [];
-        var lead = choices.Current;
-        RankedOuting? repeated = null;
-        while (choices.MoveNext())
+        var ranked = eligible.TakeWhile(x => x.Score >= 35).ToArray();
+        if (ranked.Length == 0) return [];
+        // Already sorted by fit. Prefer an unseen lead, then the least recently featured.
+        // Keep the strongest different option on the day, even if it appeared yesterday.
+        var seen = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var index = 0;
+        foreach (var title in recent) seen[Activity(title)] = ++index;
+        var lead = ranked[0];
+        var oldest = int.MaxValue;
+        foreach (var choice in ranked)
         {
-            var next = choices.Current;
-            if (!SameActivity(next.Event.Title, lead.Event.Title))
-                return [Project(lead), Project(next)];
-            repeated ??= next;
+            var position = seen.GetValueOrDefault(Activity(choice.Event.Title));
+            if (position >= oldest) continue;
+            (lead, oldest) = (choice, position);
+            if (position == 0) break;
         }
-        return repeated == null ? [Project(lead)] : [Project(lead), Project(repeated)];
+        var key = Activity(lead.Event.Title);
+        var second = ranked.FirstOrDefault(x => !key.Equals(Activity(x.Event.Title), StringComparison.OrdinalIgnoreCase))
+            ?? ranked.FirstOrDefault(x => x != lead);
+        return second == null ? [Project(lead)] : [Project(lead), Project(second)];
     }
 
-    private static bool SameActivity(string a, string b)
+    private static string Activity(string title)
     {
-        static string Activity(string name) => name.StartsWith("Leisure Swim:", StringComparison.OrdinalIgnoreCase)
-            ? "Leisure Swim" : name;
-        return Activity(a).Equals(Activity(b), StringComparison.OrdinalIgnoreCase);
+        if (title.StartsWith("Leisure Swim:", StringComparison.OrdinalIgnoreCase)) return "Leisure Swim";
+        if (title.StartsWith("Leisure Skate:", StringComparison.OrdinalIgnoreCase)) return "Leisure Skate";
+        if (title.StartsWith("Shinny:", StringComparison.OrdinalIgnoreCase)) return "Shinny";
+        if (title.StartsWith("Open Gym with ", StringComparison.OrdinalIgnoreCase)) return "Open Gym";
+        return title;
     }
 
     private static bool Conflicts(Commitment[] plans, IReadOnlyDictionary<Guid, int>? buffers,
