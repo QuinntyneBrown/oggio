@@ -49,9 +49,12 @@ internal static class LinkedCalendar
                 missingGuide = true;
             }
         }
-        var links = calendar.OrderBy(link => link.Priority(first))
+        if (source.ConfirmStarts && calendar.Any(l => l.Slot == null))
+            throw new InvalidDataException("Missing published event starts.");
+        var links = calendar.Where(l => l.Slot == null || l.Slot.Start >= local)
+            .OrderBy(link => link.Priority(first))
             .DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
-        if (links.Length == 0 && overview?.Direct.Length is not > 0)
+        if (calendar.Length == 0 && overview?.Direct.Length is not > 0)
             throw new InvalidDataException("No approved event links found.");
         var seen = previous?.Mapping == mapping ? previous.Details?.Attempts : null;
         var selected = links.Take(4).Concat(links.Skip(4)
@@ -82,7 +85,7 @@ internal static class LinkedCalendar
             }
         }
         token.ThrowIfCancellationRequested();
-        if (failed == attempts.Count && overview?.Direct.Length is not > 0)
+        if (failed > 0 && failed == attempts.Count && overview?.Direct.Length is not > 0)
             throw new InvalidDataException("All event details unavailable.");
 
         var now = clock.GetUtcNow();

@@ -5,6 +5,8 @@ namespace Oggio.Application.Discovery;
 public record Source(string Region, string Format, Uri Url, string Zone, bool Approved, string Terms, Dictionary<string, Venue> Venues)
 {
     public string? DetailPath { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ConfirmStarts { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string[]? DetailSuffixes { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

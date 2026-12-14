@@ -22,6 +22,8 @@ public class CalendarIndexTests
         Assert.Throws<InvalidDataException>(() => Load(Calendar with { DetailPath = "/events/../" }));
         Assert.Throws<InvalidDataException>(() => Load(Calendar with { DetailPath = "/", DetailSuffixes = [""] }));
         Assert.Throws<InvalidDataException>(() => Load(Calendar with { Format = "jsonld" }));
+        Assert.Throws<InvalidDataException>(() => Load(Calendar with { ConfirmStarts = true }));
+        Assert.Throws<InvalidDataException>(() => Load(Calendar with { Format = "local-program", ConfirmStarts = true, DetailPath = null }));
         Assert.Throws<InvalidDataException>(() => Load(Calendar with { NewVenues = new(-90, 90, -180, 180) }));
         foreach (var source in Registry.Load(includeLocal: true).Sources.Where(s => s.Format.StartsWith("local-")))
         {

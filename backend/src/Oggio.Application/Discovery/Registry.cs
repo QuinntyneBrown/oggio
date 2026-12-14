@@ -100,6 +100,8 @@ public sealed record Registry(Source[] Sources)
 
     private static bool ValidDetails(Source source)
     {
+        if (source.ConfirmStarts && (source.Format != "local-program" || source.DetailPath == null ||
+            source.Guide != null || source.DetailSuffixes != null)) return false;
         if (source.DetailPath == null) return source.DetailSuffixes == null && source.Guide == null;
         if (source.Format is not ("local-program" or "local-venue" or "local-schema") ||
             !source.Url.IsDefaultPort || source.Url.HostNameType != UriHostNameType.Dns) return false;

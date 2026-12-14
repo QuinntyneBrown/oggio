@@ -185,6 +185,19 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-program",
+      "Url": "https://experiencebrampton.ca/events/",
+      "DetailPath": "/events/",
+      "ConfirmStarts": true,
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.brampton.ca/EN/Online-Services/Pages/TermsofUse.aspx",
+      "Venues": {
+        "The Rose": { "Latitude": 43.68695, "Longitude": -79.76019, "Name": "The Rose Brampton" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
       "Url": "https://www.thechristmasstory.ca/",
       "Zone": "America/Toronto",
       "Approved": true,

@@ -29,6 +29,16 @@ internal static class CalendarReplay
                 if (source.Url.AbsolutePath.EndsWith("/performance/", StringComparison.Ordinal)) key += "-performance";
                 else if (!source.Url.AbsolutePath.EndsWith("/sessionfest/", StringComparison.Ordinal))
                 {
+                    if (source.ConfirmStarts)
+                        return Task.FromResult<Download?>(new($"""
+                            <section class="post-listing__month" aria-labelledby="month-2034-04">
+                              <div class="post-listing__day"><span class="post-listing__day-number">9</span>
+                              <a class="post-listing__day-event" href="{path}sessionfest/">
+                                <span class="post-listing__day-time">1:30 pm</span>
+                                <span class="post-listing__day-title">Sunday workshop</span>
+                              </a></div>
+                            </section></html>
+                            """));
                     var concert = pages.ContainsKey(key + "-performance") ? $"<a href='{path}performance/'>Music</a>" : "";
                     return Task.FromResult<Download?>(new($"<a href='{path}sessionfest/'>Session</a>{concert}</html>"));
                 }

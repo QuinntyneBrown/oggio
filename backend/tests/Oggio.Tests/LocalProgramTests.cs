@@ -18,6 +18,15 @@ public class LocalProgramTests(ITestOutputHelper output)
     // responses for this same week, one per publisher. Never commit publisher HTML.
     private static readonly Dictionary<string, string> Examples = new()
     {
+        ["experiencebrampton.ca"] = """
+            <link rel="canonical" href="https://experiencebrampton.ca/events/sessionfest/">
+            <section class="event-hero">
+              <h1>Sunday workshop</h1>
+              <time datetime="2034-04-09T13:30:00">Apr 9 • 1:30 - 4 PM</time>
+              <a href="/places/centre">The Rose</a>
+              <p>For the whole family</p>
+            </section>
+            """,
         ["oakvilledigest.ca"] = """
             <script type="application/ld+json">
             {"@type":"MusicEvent","name":"Oakville Christmas Market & Music Performance",
