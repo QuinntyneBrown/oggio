@@ -260,7 +260,10 @@ async function browser() {
   process.once('SIGTERM', () => context.close());
   const page = context.pages()[0] ?? (await context.newPage());
   await Promise.all([
-    page.waitForResponse((r) => r.url().endsWith('/api/household') && r.ok()),
+    // A fresh profile reaches Welcome with the same 401 that FamilyClient.restore handles.
+    page.waitForResponse(
+      (r) => r.url().endsWith('/api/household') && (r.ok() || r.status() === 401),
+    ),
     page.goto(process.argv[3]),
   ]);
   await page.locator('og-root h1').first().waitFor();
