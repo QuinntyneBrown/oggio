@@ -40,6 +40,13 @@ public class ChangeAnswerTests
         Assert.Equal("Ottawa", changed.PlaceName);
         Assert.Equal(120, changed.TravelLimit);
 
+        foreach (var invalid in new[] { new[] { "Other" }, new[] { "Hindu", "Buddhist" } })
+        {
+            var rejected = await browser.PutAsJsonAsync("/api/steps/faith?returnToHousehold=true", invalid);
+            Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+            Assert.Equal("Hindu", host.Store.Families.Values.Single().Answer("faith"));
+        }
+
         Assert.Null((await Edit(browser, "faith")).Next);
         var reloaded = await browser.GetFromJsonAsync<Journey>("/api/household");
         Assert.Empty(reloaded!.Steps.Single(s => s.Key == "faith").Values!);

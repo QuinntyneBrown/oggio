@@ -16,7 +16,7 @@ test('sets up a family, skips faith and reaches Today', async ({ home, page }) =
   await home.go('Science');
   await home.choose('Swimming');
   await home.choose('No');
-  await home.go('Skip');
+  await home.go('Skip this question');
   await home.enter('Toronto');
   await home.choose('One');
   const slider = page.getByRole('slider', { name: "Furthest you'll drive" });

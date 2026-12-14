@@ -124,3 +124,56 @@ test('changes car availability and the travel limit independently', async ({ pag
     ['travel', ['20']],
   ]);
 });
+
+test('saves, abandons and removes a preference by keyboard, including after reload', async ({
+  home,
+  page,
+}) => {
+  const saved = await editHousehold(page);
+  const question = home.heading('Does your family follow a faith?');
+  await home.link('Faith Catholic').press('Enter');
+  await expect(question).toBeFocused();
+  await expect(home.button('Catholic')).toHaveAttribute('aria-pressed', 'true');
+  await home.button('Catholic').press('Space');
+  await expect(home.button('Continue')).toBeDisabled();
+  await home.button('Jewish').press('Space');
+  await expect(home.button('Catholic')).toHaveAttribute('aria-pressed', 'false');
+  await expect(home.button('Jewish')).toHaveAttribute('aria-pressed', 'true');
+  expect(await home.accessibilityIssues()).toEqual([]);
+  await home.button('Continue').press('Enter');
+  await expect(home.heading('Your household')).toBeFocused();
+  await expect(home.link('Faith Jewish')).toBeVisible();
+  await page.reload();
+  await home.link('Faith Jewish').press('Enter');
+  await home.button('Christian').press('Space');
+  await home.button('Back').press('Enter');
+  await expect(home.heading('Your household')).toBeFocused();
+  await page.reload();
+  await home.link('Faith Jewish').press('Enter');
+  await expect(home.button('Jewish')).toHaveAttribute('aria-pressed', 'true');
+  await home.button('Skip this question').press('Enter');
+  await expect(home.link('Faith Not shared')).toBeVisible();
+  await page.reload();
+  await home.link('Faith Not shared').press('Enter');
+  await expect(home.button('Continue')).toBeDisabled();
+  await expect(page.getByRole('button', { pressed: true })).toHaveCount(0);
+  expect(saved).toEqual([
+    ['faith', ['Jewish']],
+    ['faith', []],
+  ]);
+});
+
+test('abandons the edit with browser Back but restores it on a reload of the same question', async ({
+  home,
+  page,
+}) => {
+  const saved = await editHousehold(page);
+  await home.link('Faith Catholic').click();
+  await home.go('Hindu');
+  await page.reload();
+  await expect(home.button('Hindu')).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
+  await home.link('Faith Catholic').click();
+  await expect(home.button('Catholic')).toHaveAttribute('aria-pressed', 'true');
+  expect(saved).toEqual([]);
+});

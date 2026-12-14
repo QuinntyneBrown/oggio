@@ -32,7 +32,7 @@ public class SetupTests
         Assert.Equal("America/Toronto", family.Home?.Zone);
         Assert.Equal("43.65", family.Answers["location"][0]);
         Assert.Empty(family.Answers["faith"]);
-        Assert.Equal("location", Onboarding.View(Answer("A", "Just me", "Other"), Data).Next);
+        Assert.Equal("location", Onboarding.View(Answer("A", "Just me", "Something else"), Data).Next);
     }
     [Fact]
     public void KeepsLegacyDriveLimitUntilTheSliderIsSaved()

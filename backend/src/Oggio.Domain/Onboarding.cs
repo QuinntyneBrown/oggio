@@ -64,7 +64,8 @@ public static class Onboarding
                 if (family.Answer(id + "-more") != "Yes") break;
             }
         }
-        yield return new("faith", "Do you follow a faith?", 72, "text", Optional: true);
+        yield return new("faith", "Does your family follow a faith?", 72, "choice",
+            ["Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh", "Buddhist", "Something else", "No faith"], Optional: true);
         yield return new("location", "Where do you live?", 78, "location");
         yield return new("cars", "How do you get about?", 84, "choice", ["None", "One", "Two or more"]);
         yield return new("travel", family.Answer("cars") == "None" ? "Furthest you'll travel" : "Furthest you'll drive", 90, "travel");
@@ -97,11 +98,10 @@ public static class Onboarding
         {
             "name" => values is [{ Length: <= 40 } name] && name.Any(char.IsLetter) && !name.Any(char.IsWhiteSpace),
             "age" => values.Length == 1 && int.TryParse(values[0], out var age) && (key == "partner-age" ? age is >= 18 and <= 120 : age is >= 0 and <= 17),
-            "choice" => values.Length == 1 && step.Options!.Contains(values[0]),
+            "choice" => step.Optional && values.Length == 0 || values.Length == 1 && step.Options!.Contains(values[0]),
             "travel" => values is [var value] && int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var minutes) &&
                         minutes is >= 5 and <= 60 && minutes % 5 == 0,
             "interests" => values.Length > 0 && values.All(data.Interests.Contains),
-            "text" => values.Length <= 1,
             "plans" => values.Length == 0,
             "location" => true,
             _ => false

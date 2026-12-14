@@ -9,7 +9,18 @@
       <og-landscape art />
     }
     <div class="wizard">
-      <og-form-layout [submitting]="busy()" submitLabel="Continue" (submitted)="save()">
+      <og-form-layout
+        [submitting]="busy()"
+        [disabled]="current.key === 'faith' && !current.options?.includes(data().text)"
+        submitLabel="Continue"
+        (submitted)="save()"
+      >
+        @if (current.key === 'faith') {
+          <p class="lead">
+            It helps us suggest festivals and community events, and steer clear of clashes with
+            services. Entirely optional.
+          </p>
+        }
         @if (current.kind === 'travel') {
           <og-slider
             [label]="current.question"
@@ -46,6 +57,7 @@
           <og-chip-group
             [buttons]="true"
             [single]="current.kind !== 'interests'"
+            [allowClear]="current.optional"
             [label]="current.question"
             [options]="options()"
             [value]="data().values"
@@ -62,11 +74,9 @@
                 ? 'First name'
                 : current.kind === 'age'
                   ? 'Age in years'
-                  : current.kind === 'location'
-                    ? data().values.length === 3
-                      ? 'Saved location'
-                      : 'City or postal code'
-                    : 'Faith or religion (optional)'
+                  : data().values.length === 3
+                    ? 'Saved location'
+                    : 'City or postal code'
             "
             [autocomplete]="current.key === 'name' ? 'given-name' : 'off'"
             (valueChange)="remember($event)"
@@ -77,12 +87,19 @@
             >Use my location</og-button
           >
         }
+        @if (current.key === 'faith') {
+          <og-inline-message icon="shield">
+            We never share this, and you can change or remove it any time from Household.
+          </og-inline-message>
+        }
         @if (error()) {
           <og-inline-message tone="danger">{{ error() }}</og-inline-message>
         }
       </og-form-layout>
       @if (current.optional) {
-        <og-button variant="ghost" (activated)="save([])" [disabled]="busy()">Skip</og-button>
+        <og-button variant="ghost" (activated)="save([])" [disabled]="busy()"
+          >Skip this question</og-button
+        >
       }
       @if (related().length) {
         <nav class="related" aria-labelledby="other-answers">
