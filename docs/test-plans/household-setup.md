@@ -15,6 +15,8 @@ Begin at `/` in a fresh browser profile. Use sample names and a local database. 
 
 ## About you, partner and children
 
+The [desktop example in dark mode](../assets/household-interests-dark.png) shows Leo's interests before choosing **More…**.
+
 | Requirement | Action | Expected result |
 |---|---|---|
 | L2-005, L2-012, L2-013 | Submit spaces, a full name, then a first name with surrounding spaces. Try each household choice. | A blank answer stays local with an announced error. The API rejects full names and trims the saved name. Only relevant people appear, partner first. |
