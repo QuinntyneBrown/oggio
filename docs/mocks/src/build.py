@@ -1105,15 +1105,17 @@ def household_page(rows, household=HOUSEHOLD_LINE):
         f'<li><a class="row-link" href="{P(target)}"><span class="row-link__text"><span class="row-link__label">{label}</span>'
         f'<span class="row-link__value truncate">{value}</span></span>{icon("chevron-right")}</a></li>'
         for label, value, target in rows)
-    return app("household", f'''      <div class="page">
+    return app("household", f'''      <div class="page page--wide">
         <h1 class="page-title">Your household</h1>
         <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
-        <ul class="rows">{items}</ul>
-        <section class="data-section" aria-labelledby="data">
-          <h2 id="data">Your data</h2>
-          <p>There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.</p>
-          <button class="btn btn--danger-quiet" type="button" data-mock-href="{D("delete-household")}">{icon("trash")}Delete everything</button>
-        </section>
+        <div class="answers-layout">
+          <ul class="rows">{items}</ul>
+          <section class="data-section" aria-labelledby="data">
+            <h2 id="data">Your data</h2>
+            <p>There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.</p>
+            <button class="btn btn--danger-quiet" type="button" data-mock-href="{D("delete-household")}">{icon("trash")}Delete everything</button>
+          </section>
+        </div>
       </div>''', household=household)
 
 
