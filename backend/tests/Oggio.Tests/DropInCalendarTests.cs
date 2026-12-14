@@ -18,6 +18,46 @@ public class DropInCalendarTests
         """;
 
     [Fact]
+    public void SharedCalendarConfirmsTheExactAddressAndLinkBeforeUsingTravelEstimates()
+    {
+        var board = Board with { Venues = new() { ["Town Hall"] = new(43.6, -79.5) { Street = "16 Civic Road" } } };
+        var rows = Page("Family", "<a class='venue' href='/places/hall/'>Town Hall</a> · Ages 0 to 6 · Free")
+            .Replace("<h1>Town Hall", "<h1>Town Directory");
+        const string card = """
+            <a class="place" href="https://calendar.example.org/places/hall/">
+                <span class="place-t">Town Hall</span>
+                <span class="place-a">16 Civic Road, Unit 4, Town</span>
+            </a>
+            """;
+        var reader = new DropInCalendar();
+        string With(string location) => rows.Replace("</html>", location + "</html>");
+        var entry = Assert.Single(reader.Parse(board, With(card)));
+        Assert.Equal("Town Hall", entry.Venue);
+        Assert.Equal(43.6, entry.Latitude);
+        Assert.EndsWith("#d-2029-01-23", entry.Url);
+        Assert.Empty(reader.Parse(board, With(card.Replace("16 Civic Road", "160 Civic Road"))));
+        Assert.Empty(reader.Parse(board, With(card.Replace("16 Civic Road", "16 Civic Road West"))));
+        Assert.Empty(reader.Parse(board, With(card.Replace("Town Hall", "City Hall"))));
+        Assert.Empty(reader.Parse(board, With(card.Replace("places/hall", "places/office"))));
+        Assert.Empty(reader.Parse(board, With(card.Replace("calendar.example", "another.example"))));
+        Assert.Empty(reader.Parse(board, With(card + card)));
+        Assert.Empty(reader.Parse(board, With(card).Replace("href='/places/hall/'", "")));
+        Assert.Throws<InvalidDataException>(() => reader.Parse(board, rows));
+    }
+
+    [Theory]
+    [InlineData("Unnumbered road")]
+    [InlineData("160")]
+    [InlineData("22 Maple\nDrive")]
+    [InlineData(" 22 Maple Drive")]
+    public void RequiresATestableStreet(string street)
+    {
+        var board = Board with { Venues = new() { ["Town Hall"] = new(43.6, -79.5) { Street = street } } };
+        using var data = new MemoryStream(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new Registry([board])));
+        Assert.Throws<InvalidDataException>(() => Registry.Read(data));
+    }
+
+    [Fact]
     public void OnlyActualSwimmingActivitiesUseReviewedPoolLimits()
     {
         var board = Board with { PoolSupervision = new(new("https://pool.example/entry"), [new(5, 2)]) };

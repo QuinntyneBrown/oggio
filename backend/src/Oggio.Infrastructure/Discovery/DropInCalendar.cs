@@ -28,6 +28,7 @@ public sealed partial class DropInCalendar : IEventAdapter
             throw new InvalidDataException("Restricted or undated drop-in schedule.");
 
         var heading = Text(page.QuerySelector("h1"));
+        var directory = DirectoryLinks(source, page);
         var sections = page.QuerySelectorAll("section.day[id^='d-']");
         if (sections.Length == 0) throw new InvalidDataException("Missing drop-in dates.");
         var items = new List<Listing>();
@@ -37,12 +38,43 @@ public sealed partial class DropInCalendar : IEventAdapter
             if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ||
                 day.DayNumber - checkedDay.DayNumber is < 0 or > 30) continue;
             foreach (var row in section.QuerySelectorAll("li.session"))
-                if (Session(source, row, heading, date) is { } session) items.Add(session);
+                if (Session(source, row, heading, date, directory) is { } session) items.Add(session);
         }
         return (items, generated);
     }
 
-    private static Listing? Session(Source source, IElement row, string heading, string date)
+    // A programme can move without changing its name. Require a unique
+    // directory entry and the same local link in the session. Do not fetch it.
+    private static Dictionary<string, Uri> DirectoryLinks(Source source, IDocument page)
+    {
+        var verified = new Dictionary<string, Uri>(StringComparer.Ordinal);
+        if (source.Venues.Values.All(v => v.Street == null)) return verified;
+        var cards = page.QuerySelectorAll("a.place");
+        if (cards.Length == 0) throw new InvalidDataException("Missing venue directory.");
+        foreach (var group in cards.GroupBy(a => Text(a.QuerySelector(".place-t"))))
+        {
+            if (!source.Venues.TryGetValue(group.Key, out var venue) || venue.Street == null ||
+                group.Take(2).ToArray() is not [var card] || card.QuerySelectorAll(".place-t").Length != 1 ||
+                card.QuerySelectorAll(".place-a") is not [var address] ||
+                Text(address).Split(',')[0].Trim() is not { Length: > 0 } street ||
+                !street.Equals(venue.Street, StringComparison.OrdinalIgnoreCase) ||
+                DirectoryUrl(source, card) is not { } url) continue;
+            verified.Add(group.Key, url);
+        }
+        return verified;
+    }
+
+    private static Uri? DirectoryUrl(Source source, IElement? node)
+    {
+        if (node?.GetAttribute("href") is not { Length: > 1 and <= 512 } href ||
+            !Uri.TryCreate(source.Url, href, out var url) || url.Scheme != Uri.UriSchemeHttps ||
+            url.IdnHost != source.Url.IdnHost || !url.IsDefaultPort || url.UserInfo.Length > 0 ||
+            url.Query.Length > 0 || url.Fragment.Length > 0 || url.AbsolutePath is "/" || url == source.Url) return null;
+        return url;
+    }
+
+    private static Listing? Session(Source source, IElement row, string heading, string date,
+        Dictionary<string, Uri> directory)
     {
         if (row.QuerySelector(".s-title") is not { } titleNode ||
             row.QuerySelector(".s-meta") is not { } meta ||
@@ -50,8 +82,11 @@ public sealed partial class DropInCalendar : IEventAdapter
             Attendance.UnavailableIn(row)) return null;
         var title = string.Concat(titleNode.ChildNodes.OfType<IText>().Select(n => n.Data)).Trim();
         var tag = Text(titleNode.QuerySelector(".tag"));
-        var venue = meta.QuerySelector(".venue") is { } place ? Text(place) : heading;
-        if (!source.Venues.ContainsKey(venue) || Attendance.Unavailable(title) || Attendance.AdultOnly(title)) return null;
+        var place = meta.QuerySelector(".venue");
+        var venue = place == null ? heading : Text(place);
+        if (!source.Venues.TryGetValue(venue, out var location) || Attendance.Unavailable(title) ||
+            Attendance.AdultOnly(title) || location.Street != null && (meta.QuerySelectorAll(".venue").Length != 1 ||
+                !directory.TryGetValue(venue, out var expected) || DirectoryUrl(source, place) != expected)) return null;
         var fields = Text(meta).Split('·', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Where(value => value != venue).ToArray();
         var booking = Booking(source, go.GetAttribute("href")!, title);

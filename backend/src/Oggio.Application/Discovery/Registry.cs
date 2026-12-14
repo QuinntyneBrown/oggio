@@ -61,7 +61,10 @@ public sealed record Registry(Source[] Sources)
         (source.NewVenues == null || source.Format is ("local-venue" or "local-schema" or "local-kakiout") && source.NewVenues.Valid) &&
         TimeZoneInfo.TryFindSystemTimeZoneById(source.Zone, out _) && !string.IsNullOrWhiteSpace(source.Region) &&
         Uri.TryCreate(source.Terms, UriKind.Absolute, out var terms) && terms.Scheme == "https" &&
-        source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 });
+        source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 } &&
+            (point.Street == null || source.Format == "local-drop-in" && point.Street.Length is >= 3 and <= 120 &&
+                point.Street.Trim() == point.Street && point.Street.Any(char.IsLetter) &&
+                point.Street.Any(char.IsAsciiDigit) && !point.Street.Any(char.IsControl)));
 
     private static bool Public(Uri? url) => url is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
         IsLoopback: false, HostNameType: UriHostNameType.Dns, UserInfo.Length: 0, Fragment.Length: 0 };
