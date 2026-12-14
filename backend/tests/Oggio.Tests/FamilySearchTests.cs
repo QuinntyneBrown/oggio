@@ -37,6 +37,25 @@ public class FamilySearchTests
     }
 
     [Fact]
+    public void PlansForTheWholeGroupWithTheTightestApplicableRatio()
+    {
+        var rules = new SupervisionPolicy(new("https://example.org/admission"), [new(4, 2), new(8, 4)]);
+        Assert.Equal(0, rules.PlanFor([10, 11]));
+        Assert.Equal(1, rules.PlanFor([4, 5, 11]));
+        Assert.Equal(1, rules.PlanFor([5, 6, 8, 8]));
+        Assert.Equal(2, rules.PlanFor([5, 6, 8, 8, 7]));
+        var show = At(new(2028, 3, 5, 15, 0, 0, TimeSpan.Zero)) with
+        {
+            Supervision = rules, MinAge = 0, MaxAge = 17
+        };
+        var family = Family with { Ages = [4, 6, 7, 16] };
+        var rows = FamilySearch.Find([family, family with { Adults = 2, Id = "two" }],
+            [show], new StraightLine(Data), Now, Data);
+        Assert.Empty(rows[0].Options);
+        Assert.Equal(new SupervisionEstimate(2, rules.Evidence), Assert.Single(rows[1].Options).Supervision);
+    }
+
+    [Fact]
     public void PreservesSameDayConfirmationAndRanksFirstInterestBeforeFallbacks()
     {
         var now = Now.AddHours(12);

@@ -3,7 +3,8 @@ using Oggio.Domain;
 
 namespace Oggio.Application.Outings;
 
-public record FamilyOption(Listing Event, int Minutes, string[] Interests, string Confidence);
+public record SupervisionEstimate(int CaregiversToPlanFor, Uri Evidence);
+public record FamilyOption(Listing Event, int Minutes, string[] Interests, string Confidence, SupervisionEstimate? Supervision);
 public record FamilyResult(string Id, string Zone, DateOnly From, DateOnly Through, FamilyOption[] Options);
 
 public static class FamilySearch
@@ -34,6 +35,7 @@ public static class FamilySearch
             bool Fits(Listing item)
             {
                 if (query.Admission == AdmissionPreference.Free && item.Price != 0 ||
+                    item.Supervision?.PlanFor(query.Ages) > query.Adults ||
                     !query.Interests.Any(item.Interests.Contains)) return false;
                 var local = TimeZoneInfo.ConvertTime(item.Start, zone);
                 if (DateOnly.FromDateTime(local.DateTime) == from &&
@@ -55,7 +57,8 @@ public static class FamilySearch
                 .ThenBy(match => match.Event.Venue, StringComparer.Ordinal)
                 .ThenBy(match => match.Event.Url, StringComparer.Ordinal)
                 .Select(x => new FamilyOption(x.Event, x.Minutes, query.Interests.Intersect(x.Event.Interests).ToArray(),
-                    x.Confidence)).ToArray();
+                    x.Confidence, x.Event.Supervision is { } rules && rules.PlanFor(query.Ages) is > 0 and var count
+                        ? new(count, rules.Evidence) : null)).ToArray();
             return new(query.Id, query.Origin.Zone, from, from.AddDays(days - 1), ranked);
         }
     }
