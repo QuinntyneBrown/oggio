@@ -108,6 +108,37 @@ public class LocalVenueTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void FamilyScreeningsNeedACompleteIndividualTimeAndCompatibleAudience()
+    {
+        var source = Sources.Single(s => s.Url.Host == "www.destinationtoronto.com");
+        var parser = new LocalVenueAdapter();
+        Listing? Film(string details, string end = "2032-08-12T19:00:00Z", string topic = "event-kids-family")
+        {
+            var entry = new
+            {
+                title = "Moon adventures", slug = "summer-film", description = details, venue = "Screen 3",
+                coordinates = new { lat = 43.66, lng = -79.45 }, categories = new[] { "film-media", topic },
+                startDate = "2032-08-12T17:00:00Z", endDate = end
+            };
+            var frame = "4f:" + JsonSerializer.Serialize(new object?[] { "$", "$K", null, new { events = new[] { entry } } });
+            var page = "<script>self.__next_f.push([1," + JsonSerializer.Serialize(frame) + "])</script></html>";
+            return parser.Parse(source, page).SingleOrDefault();
+        }
+        var screening = Film("Sing along with the whole family.")!;
+        Assert.Equal("Movies", screening.Category);
+        Assert.True(screening.FitsAges([12, 13]));
+        Assert.False(screening.UnknownEnd);
+        foreach (var detail in new[] { "Ages 12+", "18+", "Adults only", "No minors" })
+            Assert.False(Film(detail)!.FitsAges([8]));
+        Assert.Null(Film("All ages", "2032-08-14T17:00:00Z"));
+        Assert.Null(Film("$b3"));
+        Assert.Null(Film(""));
+        Assert.Null(Film("Virtual screening for all ages"));
+        Assert.Null(Film("Family day", topic: "unclassified"));
+        Assert.Null(Film("Cancelled"));
+    }
+
+    [Fact]
     public void LocalOnlyAndRespectsNoIndex()
     {
         Assert.DoesNotContain(Registry.Load().Sources, s => s.Format == "local-venue");

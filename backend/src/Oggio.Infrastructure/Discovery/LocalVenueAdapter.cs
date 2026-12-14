@@ -125,7 +125,8 @@ public sealed class LocalVenueAdapter : IEventAdapter
         {
             var raw = script.TextContent.Trim().TrimEnd(';');
             if (!raw.StartsWith(prefix, StringComparison.Ordinal) || !raw.EndsWith(')') ||
-                !raw.Contains("\\\"events\\\":", StringComparison.Ordinal)) continue;
+                !raw.Contains("\\\"events\\\":", StringComparison.Ordinal) &&
+                !raw.Contains("\\u0022events\\u0022:", StringComparison.Ordinal)) continue;
             using var frame = JsonDocument.Parse(raw.AsMemory(prefix.Length, raw.Length - prefix.Length - 1));
             var payload = frame.RootElement[1].GetString() ?? throw new InvalidDataException("Missing calendar frame.");
             using var data = JsonDocument.Parse(payload.AsMemory(payload.IndexOf(':') + 1));
@@ -146,24 +147,36 @@ public sealed class LocalVenueAdapter : IEventAdapter
                     tags.ValueKind != JsonValueKind.Array || title.Contains("parking", StringComparison.OrdinalIgnoreCase)) continue;
 
                 bool Has(string tag) => tags.EnumerateArray().Any(t => t.ValueKind == JsonValueKind.String && t.ValueEquals(tag));
+                var familyFilm = Has("film-media") && Has("event-kids-family") && !Has("event-nightlife");
                 // Prefer the arena's own schedule for games. Syndicated copies can disagree on start times.
                 var tour = venue == "Scotiabank Arena" && Has("tours") && title.Contains("VIP Guided Tour", StringComparison.OrdinalIgnoreCase);
-                var category = tour ? "Sports tour" : Has("live-music") ? "Live music" :
+                var category = tour ? "Sports tour" : familyFilm ? "Movies" : Has("live-music") ? "Live music" :
                     Has("event-nightlife") ? "Nightlife" : Has("festivals") ? "Festival" :
                     Has("arts-culture") ? "Arts and culture" : Has("family") ? "Family" : null;
                 if (category == null) continue;
                 var details = row.Field("description") ?? "";
-                if (details.Length > 0 && Attendance.Unavailable(details)) continue;
+                if (details.Length > 0 && (Attendance.Unavailable(details) || !Attendance.InPerson(details, venue))) continue;
                 var ages = title + " " + details;
                 var min = !Has("event-nightlife") && Attendance.Unrestricted(ages) ? 0 : Attendance.AdultMinimum(ages);
                 // Some rows span multiple performances or have an inverted end. Keep
                 // only the published start. A one-hour ticketing placeholder is also unreliable.
                 DateTimeOffset? end = row.Instant("endDate", out var finish) && finish > start &&
                     finish - start <= TimeSpan.FromHours(8) && finish - start != TimeSpan.FromHours(1) ? finish : null;
+                // A single screening in the publisher's children's programme
+                // still needs a resolved description and no narrower limit.
+                if (familyFilm)
+                {
+                    if (!end.HasValue || string.IsNullOrWhiteSpace(details) || details.StartsWith('$')) continue;
+                    if (!Attendance.AgeLimited(ages)) min = 0;
+                }
                 if (Session(source, title, venue, "/events/" + slug, start, "Destination Toronto",
                     category, min, end, lat, lon) is { } item)
-                    yield return item with { Tags = tags.EnumerateArray().Where(t => t.ValueKind == JsonValueKind.String)
-                        .Take(24).Select(t => t.GetString()!).ToArray() };
+                    yield return item with
+                    {
+                        Audience = familyFilm && min == 0 ? "Family screening · check rating and accompaniment" : item.Audience,
+                        Tags = tags.EnumerateArray().Where(t => t.ValueKind == JsonValueKind.String)
+                            .Take(24).Select(t => t.GetString()!).ToArray()
+                    };
             }
         }
         if (!found) throw new InvalidDataException("Missing Toronto calendar data.");
