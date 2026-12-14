@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { Button, InlineMessage } from '@oggio/components';
+import { FAMILY } from '@oggio/api';
 import { areas } from './areas';
 import { CalendarClient, type Progress, type PublicCollection } from './calendar-client';
 import { openFiles } from './import-client';
@@ -34,7 +35,8 @@ export class WebCalendars {
   readonly dismissed = output<void>();
   private readonly client = new CalendarClient();
   private controller?: AbortController;
-  protected readonly cityAvailable = typeof OGGIO_TORONTO !== 'undefined' && OGGIO_TORONTO;
+  private readonly bundled = typeof OGGIO_TORONTO !== 'undefined' && OGGIO_TORONTO;
+  protected readonly cityAvailable = this.bundled || !!inject(FAMILY, { optional: true });
   private readonly choice = signal({ area: '', domain: this.cityAvailable ? 'city' : 'music' });
   protected readonly areas = areas;
   protected readonly domains = domains;
@@ -133,7 +135,7 @@ export class WebCalendars {
     const { area, domain } = this.choice();
     try {
       const result = this.cityOnly()
-        ? await this.client.cityFile(this.days(), this.controller.signal)
+        ? await this.client.cityFile(this.days(), this.controller.signal, this.bundled)
         : await this.client.load(
             area,
             domain === 'city' ? 'music' : domain,

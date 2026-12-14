@@ -1,4 +1,6 @@
+using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 
@@ -25,12 +27,14 @@ public class TorontoCalendarTests
     };
     private sealed class PublicFeeds : IFeedStore
     {
+        public int Reads { get; private set; }
         public FeedSnapshot? LibraryData { get; set; } = new(Library.Url.AbsoluteUri, Now.AddHours(-1), "private-tag", null,
             [Club, Club with { Start = Club.Start.AddDays(1), End = Club.End.AddDays(1) },
              Club with { Start = Now.AddDays(-1) }, Club with { Start = Now.AddDays(30) }]);
 
         public Task<FeedSnapshot?> Find(string url, CancellationToken token)
         {
+            Reads++;
             if (url == Library.Url.AbsoluteUri) return Task.FromResult(LibraryData);
             Assert.Equal(Recreation.Url.AbsoluteUri, url);
             return Task.FromResult<FeedSnapshot?>(new(url, Now, null, null, [Gym]));
@@ -42,7 +46,8 @@ public class TorontoCalendarTests
     public async Task PackagesOnlyTheUpcomingPublicCityFactsWithTheEarlierObservationTime()
     {
         var data = await TorontoCalendar.Create(Registry, new PublicFeeds(), Now, default);
-        using var document = JsonDocument.Parse(data);
+        Assert.Equal(Now.AddHours(47), data.ExpiresAt);
+        using var document = JsonDocument.Parse(data.Bytes);
         var result = document.RootElement;
         Assert.Equal(1, result.GetProperty("version").GetInt32());
         Assert.Equal(Now.AddHours(-1), result.GetProperty("asOf").GetDateTimeOffset());
@@ -54,6 +59,68 @@ public class TorontoCalendarTests
         Assert.Equal(6, groups[0].GetProperty("details").GetProperty("minAge").GetInt32());
         foreach (var field in new[] { "private-tag", "ckan0", "latitude", "longitude", "verifiedAt", "interests", "mapping" })
             Assert.DoesNotContain(field, result.GetRawText(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task ReusesOnlyThePublicFileWithoutAHouseholdAndFailsClosedWhenDataExpires()
+    {
+        var clock = new Clock(Now);
+        var feeds = new PublicFeeds();
+        await using var host = new FamilyHost();
+        await using var app = host.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+        {
+            services.AddSingleton<TimeProvider>(clock);
+            services.AddSingleton(Registry);
+            services.AddSingleton<IFeedStore>(feeds);
+        }));
+        using var client = app.CreateClient();
+        const string url = "/api/calendars/toronto-v1.json";
+        using var file = await client.GetAsync(url);
+        file.EnsureSuccessStatusCode();
+        Assert.Equal("application/json", file.Content.Headers.ContentType?.MediaType);
+        Assert.True(file.Headers.CacheControl?.Public);
+        Assert.False(file.Headers.Contains("Set-Cookie"));
+        Assert.Equal(TimeSpan.FromMinutes(15), file.Headers.CacheControl?.MaxAge);
+        Assert.Contains("Book club", await file.Content.ReadAsStringAsync());
+        Assert.Empty(host.Store.Families);
+
+        using var compressed = new HttpRequestMessage(HttpMethod.Get, url);
+        compressed.Headers.AcceptEncoding.ParseAdd("gzip");
+        compressed.Headers.Add("Cookie", "__Host-oggio=unrelated");
+        using var next = await client.SendAsync(compressed);
+        Assert.Contains("gzip", next.Content.Headers.ContentEncoding);
+        Assert.Equal(file.Headers.ETag, next.Headers.ETag);
+        client.DefaultRequestHeaders.IfNoneMatch.Add(file.Headers.ETag!);
+        using var unchanged = await client.GetAsync(url);
+        Assert.Equal(HttpStatusCode.NotModified, unchanged.StatusCode);
+        Assert.Equal(2, feeds.Reads);
+        clock.Advance(TimeSpan.FromHours(47));
+        using var failed = await client.GetAsync(url);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, failed.StatusCode);
+        Assert.True(failed.Headers.CacheControl?.NoStore);
+        Assert.Equal(TimeSpan.FromSeconds(20), failed.Headers.RetryAfter?.Delta);
+        Assert.DoesNotContain("Book club", await failed.Content.ReadAsStringAsync());
+        Assert.Empty(host.Store.Families);
+    }
+
+    [Fact]
+    public async Task CoalescesReadsLimitsTheLifetimeAndRechecksAMissingPublicFeed()
+    {
+        var feeds = new PublicFeeds();
+        var clock = new Clock(Now);
+        using var cache = new TorontoCalendarCache(Registry, clock);
+        var saved = feeds.LibraryData!;
+        feeds.LibraryData = null;
+        Assert.Null(await cache.Read(feeds, default));
+        feeds.LibraryData = saved with { CheckedAt = Now.AddHours(-48).AddMinutes(4) };
+        Assert.Null(await cache.Read(feeds, default));
+        clock.Advance(TimeSpan.FromSeconds(21));
+        var reads = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => cache.Read(feeds, default)));
+        Assert.Equal(3, feeds.Reads);
+        Assert.All(reads, result => Assert.Same(reads[0], result));
+        Assert.Equal(Now.AddMinutes(4), reads[0]?.RecheckAt);
+        clock.Advance(TimeSpan.FromMinutes(4));
+        Assert.Null(await cache.Read(feeds, default));
     }
 
     [Fact]

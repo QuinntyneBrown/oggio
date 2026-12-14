@@ -47,17 +47,17 @@ do
         if (output != null && Environment.ExitCode == 0)
         {
             await using var scope = host.Services.CreateAsyncScope();
-            var bytes = await TorontoCalendar.Create(registry, scope.ServiceProvider.GetRequiredService<IFeedStore>(),
+            var file = await TorontoCalendar.Create(registry, scope.ServiceProvider.GetRequiredService<IFeedStore>(),
                 DateTimeOffset.UtcNow, token);
             var path = Path.Combine(output, "toronto-v1.json");
             var temp = path + "." + Guid.NewGuid().ToString("N");
             try
             {
-                await File.WriteAllBytesAsync(temp, bytes, token);
+                await File.WriteAllBytesAsync(temp, file.Bytes, token);
                 File.Move(temp, path, overwrite: true);
             }
             finally { File.Delete(temp); }
-            Console.WriteLine("Wrote {0} bytes of public Toronto calendar data.", bytes.Length);
+            Console.WriteLine("Wrote {0} bytes of public Toronto calendar data.", file.Bytes.Length);
         }
         if (!watch) break;
         Console.WriteLine("Next local calendar check in two hours.");

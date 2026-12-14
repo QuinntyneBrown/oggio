@@ -103,3 +103,63 @@ test('an unavailable account service still leaves a local file search', async ({
   await expect(page.getByRole('article', { name: 'Pottery class' })).toBeVisible();
   expect(requests).toBe(1);
 });
+
+test('searches the shared Toronto file without a session or a cross-site request', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-12-14T16:00:00Z'));
+  await context.addCookies([{ name: 'consent-test', value: 'must-stay-private', url: baseURL! }]);
+  const calls: string[] = [];
+  const origin = new URL(baseURL!).origin;
+  await page.route('**/*', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin === origin && !url.pathname.startsWith('/api/')) return route.continue();
+    calls.push(url.origin + url.pathname + url.search);
+    if (url.origin !== origin || url.pathname !== '/api/calendars/toronto-v1.json')
+      return route.abort();
+    expect((await request.allHeaders())['cookie']).toBeUndefined();
+    expect(request.headers()['referer']).toBeUndefined();
+    return route.fulfill({
+      json: {
+        version: 1,
+        count: 1,
+        asOf: '2026-12-14T14:00:00+00:00',
+        events: [
+          {
+            details: {
+              title: 'Paper workshop',
+              provider: 'Toronto Public Library',
+              venue: 'Branch',
+              url: 'https://tpl.bibliocommons.com/events/1',
+              audience: 'Ages 6–12',
+              price: 0,
+              minAge: 6,
+              maxAge: 12,
+              category: 'Arts',
+            },
+            times: [['2026-12-17T13:00:00-05:00', '2026-12-17T14:00:00-05:00']],
+          },
+        ],
+      },
+    });
+  });
+  await page.goto('/explore');
+  await page
+    .getByRole('combobox', { name: 'Area', exact: true })
+    .selectOption({ label: 'Greater Toronto' });
+  await expect(page.getByRole('combobox', { name: 'Calendar', exact: true })).toHaveValue('city');
+  await expect(page.getByText(/No other site is contacted/)).toBeVisible();
+  expect(calls).toEqual([]);
+  await page.getByRole('button', { name: 'Check calendars' }).click();
+  await expect(page.getByRole('article')).toHaveCount(1);
+  await page.getByRole('searchbox').fill('free crafts for ages 4 and 8');
+  await expect(page.getByText(/Nothing matches/)).toBeVisible();
+  await page.getByRole('searchbox').fill('free crafts for age 8');
+  await expect(page.getByRole('heading', { name: 'Paper workshop' })).toBeVisible();
+  await expect(page.getByRole('article')).not.toContainText('Verified today');
+  expect(calls).toEqual([origin + '/api/calendars/toronto-v1.json']);
+  expect(await accessibilityIssues(page)).toEqual([]);
+});

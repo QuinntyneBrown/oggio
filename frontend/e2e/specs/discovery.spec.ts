@@ -437,7 +437,7 @@ test('allows an early stop during an all-category search and keeps the partial l
   await ahead.button('More calendars').click();
   const box = page.getByRole('region', { name: 'Public calendars' });
   await box.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Greater Toronto' });
-  await box.getByRole('combobox', { name: 'Togather category' }).selectOption('all');
+  await box.getByRole('combobox', { name: 'Calendar', exact: true }).selectOption('all');
   await expect(box).toContainText('seven categories');
   await ahead.button('Check calendars').click();
   await ahead.button('View results so far').click();

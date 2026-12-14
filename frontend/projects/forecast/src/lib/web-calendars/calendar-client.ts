@@ -85,8 +85,11 @@ export class CalendarClient {
   private readonly blocked = new Map<string, number>();
   private readonly cache = new Map<string, { until: number; page: CalendarPage }>();
 
-  async cityFile(days: 7 | 30, parent: AbortSignal): Promise<PublicCollection> {
-    const url = new URL('toronto-v1.json', document.baseURI);
+  async cityFile(days: 7 | 30, parent: AbortSignal, bundled: boolean): Promise<PublicCollection> {
+    const url = new URL(
+      bundled ? 'toronto-v1.json' : '/api/calendars/toronto-v1.json',
+      document.baseURI,
+    );
     if (url.origin !== location.origin) throw new Error('Unexpected calendar origin');
     const signal = AbortSignal.any([parent, AbortSignal.timeout(25_000)]);
     const response = await fetch(url, {
@@ -95,7 +98,7 @@ export class CalendarClient {
       redirect: 'error',
       referrerPolicy: 'no-referrer',
       mode: 'same-origin',
-      cache: 'no-cache',
+      cache: bundled ? 'no-cache' : 'default',
       headers: { Accept: 'application/json' },
     });
     const toronto = await readBody(response, { remaining: sizeLimit }, false);

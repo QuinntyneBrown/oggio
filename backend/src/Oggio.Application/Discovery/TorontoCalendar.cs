@@ -3,6 +3,8 @@ using Oggio.Domain;
 
 namespace Oggio.Application.Discovery;
 
+public sealed record CityCalendar(byte[] Bytes, DateTimeOffset ExpiresAt);
+
 // A static host only needs the two municipal calendars that cannot be fetched
 // directly from the browser. Export public facts, never EF rows or a database.
 public static class TorontoCalendar
@@ -18,7 +20,7 @@ public static class TorontoCalendar
         return selected;
     }
 
-    public static async Task<byte[]> Create(Registry registry, IFeedStore store, DateTimeOffset now, CancellationToken token)
+    public static async Task<CityCalendar> Create(Registry registry, IFeedStore store, DateTimeOffset now, CancellationToken token)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
         DateTimeOffset Local(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, zone);
@@ -60,6 +62,6 @@ public static class TorontoCalendar
         var bytes = JsonSerializer.SerializeToUtf8Bytes(new { version = 1, asOf, count = listings.Count, events },
             JsonSerializerOptions.Web);
         if (bytes.Length > 4 * 1024 * 1024) throw new InvalidDataException("Toronto calendar exceeds 4 MiB.");
-        return bytes;
+        return new(bytes, asOf + Verification.MaxAge);
     }
 }
