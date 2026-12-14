@@ -70,45 +70,45 @@ async function setup(page: Page) {
 for (const width of [320, 390, 768, 1280]) {
   test(
     'searches the week locally and preserves local event times at ' + width,
-    async ({ home, page }) => {
+    async ({ ahead, page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.emulateMedia({ colorScheme: width === 1280 || width === 390 ? 'dark' : 'light' });
       const calls = await setup(page);
-      await expect(home.button('Browse 10 outings')).toBeVisible();
+      await expect(ahead.button('Browse 10 outings')).toBeVisible();
       expect(calls).toEqual([]);
       const worker = page.waitForEvent('worker');
       await page.getByRole('button', { name: /View outing for Tomorrow/ }).click();
       await worker;
-      await expect(home.heading('Find outings')).toBeFocused();
-      await expect(home.heading(evening.title)).toBeVisible();
+      await expect(ahead.heading('Find outings')).toBeFocused();
+      await expect(ahead.heading(evening.title)).toBeVisible();
       await expect(page.getByRole('article')).toHaveCount(1);
       await expect(page.getByRole('article')).toContainText('6:00 pm · end unlisted');
       await expect(page.getByRole('article')).toContainText('Check price');
-      if (width < 768) await home.go('Filters');
+      if (width < 768) await ahead.button('Filters').click();
       await expect(page.getByRole('combobox', { name: 'Day' })).toHaveValue('2026-07-12');
-      await home.go('Free only');
+      await ahead.button('Free only').click();
       await expect(page.getByRole('status')).toContainText('Nothing matches');
-      await home.go('Clear filters');
+      await ahead.button('Clear filters').click();
       await expect(page.getByRole('article')).toHaveCount(8);
       await expect(page.getByRole('article').first()).toContainText('2:00 pm – 3:15 pm');
-      await home.go('Show more (2 left)');
+      await ahead.button('Show more (2 left)').click();
       await expect(page.getByRole('article')).toHaveCount(10);
-      await expect(home.heading('Craft club 6')).toBeFocused();
+      await expect(ahead.heading('Craft club 6')).toBeFocused();
       const search = page.getByRole('searchbox');
       await search.fill('concert');
       await expect(page.getByRole('article')).toHaveCount(1);
       await page.getByRole('combobox', { name: 'Time' }).selectOption('morning');
       await expect(page.getByRole('status')).toContainText('Nothing matches');
       await page.getByRole('combobox', { name: 'Time' }).selectOption('evening');
-      await expect(home.heading('Piano concert')).toBeVisible();
+      await expect(ahead.heading('Piano concert')).toBeVisible();
       expect(calls).toEqual(['?days=7']);
       expect(page.url()).toMatch(/\/ahead$/);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-      expect(await home.accessibilityIssues()).toEqual([]);
-      await home.go('Back to forecast');
-      await expect(home.button('Browse 10 outings')).toBeFocused();
-      await page.getByRole('tab', { name: 'Next 30 days' }).click();
-      await home.go('Find outings');
+      expect(await ahead.accessibilityIssues()).toEqual([]);
+      await ahead.button('Back to forecast').click();
+      await expect(ahead.button('Browse 10 outings')).toBeFocused();
+      await ahead.month.click();
+      await ahead.button('Find outings').click();
       await expect(page.getByRole('article')).toHaveCount(8);
       expect(calls).toEqual(['?days=7', '?days=30']);
     },
@@ -116,7 +116,7 @@ for (const width of [320, 390, 768, 1280]) {
 }
 
 test('falls back without a worker or installed model and never navigates to an unsafe URL', async ({
-  home,
+  ahead,
   page,
 }) => {
   await page.addInitScript(() => {
@@ -124,28 +124,28 @@ test('falls back without a worker or installed model and never navigates to an u
     Object.defineProperty(window, 'LanguageModel', { value: undefined });
   });
   const requests = await setup(page);
-  await home.go('Browse 10 outings');
+  await ahead.button('Browse 10 outings').click();
   await page.getByRole('searchbox').fill('garden');
-  await home.go('Ask on-device AI');
+  await ahead.button('Ask on-device AI').click();
   await expect(page.getByRole('status')).toContainText('No compatible AI');
-  await expect(home.heading(session.title)).toBeVisible();
+  await expect(ahead.heading(session.title)).toBeVisible();
   expect(requests).toEqual(['?days=7']);
-  await home.go('Back to forecast');
+  await ahead.button('Back to forecast').click();
   await page.route(
     '**/api/discovery**',
     (r) =>
       r.fulfill({ json: { ...listings, events: [{ ...session, url: 'javascript:alert(1)' }] } }),
     { times: 1 },
   );
-  await home.go('Browse 10 outings');
+  await ahead.button('Browse 10 outings').click();
   await expect(page.getByText('We couldn’t load nearby outings.')).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(0);
-  await home.go('Try again');
-  await expect(home.heading(session.title)).toBeVisible();
+  await ahead.button('Try again').click();
+  await expect(ahead.heading(session.title)).toBeVisible();
 });
 
 test('uses only actual matches from a structured model response and clears them on edit', async ({
-  home,
+  ahead,
   page,
 }) => {
   await page.addInitScript(() => {
@@ -161,24 +161,24 @@ test('uses only actual matches from a structured model response and clears them 
     });
   });
   const requests = await setup(page);
-  await home.go('Browse 10 outings');
+  await ahead.button('Browse 10 outings').click();
   const search = page.getByRole('searchbox');
   await search.fill('something melodic');
   await expect(page.getByRole('status')).toContainText('Nothing matches');
-  await home.go('Ask on-device AI');
-  await expect(home.heading(evening.title)).toBeVisible();
-  await home.go('Use exact search');
+  await ahead.button('Ask on-device AI').click();
+  await expect(ahead.heading(evening.title)).toBeVisible();
+  await ahead.button('Use exact search').click();
   await expect(page.getByRole('status')).toContainText('Nothing matches');
-  await home.go('Ask on-device AI');
-  await expect(home.heading(evening.title)).toBeVisible();
+  await ahead.button('Ask on-device AI').click();
+  await expect(ahead.heading(evening.title)).toBeVisible();
   await search.fill('garden');
-  await expect(home.heading(session.title)).toBeVisible();
-  await expect(home.heading(evening.title)).toHaveCount(0);
+  await expect(ahead.heading(session.title)).toBeVisible();
+  await expect(ahead.heading(evening.title)).toHaveCount(0);
   expect(requests).toEqual(['?days=7']);
 });
 
 test('refreshes the household date after midnight without destroying active search text', async ({
-  home,
+  ahead,
   page,
 }) => {
   let week = 0;
@@ -194,23 +194,23 @@ test('refreshes the household date after midnight without destroying active sear
     return r.fulfill({ json: { ...listings, asOf, events: [evening] } });
   });
   await page.goto('/ahead');
-  await home.go('Browse 1 outing');
+  await ahead.button('Browse 1 outing').click();
   await page.getByRole('searchbox').fill('tomorrow');
-  await expect(home.heading(evening.title)).toBeVisible();
+  await expect(ahead.heading(evening.title)).toBeVisible();
   await page.clock.setFixedTime(new Date('2026-07-11T12:00:08Z'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(page.getByRole('status')).toContainText('2026-07-13');
   await expect(page.getByRole('searchbox')).toHaveValue('tomorrow');
   expect(reads).toBe(2);
   expect(week).toBe(1);
-  await home.go('Back to forecast');
+  await ahead.button('Back to forecast').click();
   await expect(page.locator('.day__date').first()).toHaveText('Sun 12');
-  await expect(home.button('Browse 1 outing')).toBeFocused();
+  await expect(ahead.button('Browse 1 outing')).toBeFocused();
   expect(week).toBe(2);
 });
 
 test('requires activation and sends only public region choices to calendar APIs', async ({
-  home,
+  ahead,
   page,
 }) => {
   const outgoing: string[] = [];
@@ -237,20 +237,20 @@ test('requires activation and sends only public region choices to calendar APIs'
     });
   });
   await setup(page);
-  await home.go('Browse 10 outings');
+  await ahead.button('Browse 10 outings').click();
   await page.getByRole('searchbox').fill('my very private request');
-  await home.go('More calendars');
+  await ahead.button('More calendars').click();
   const box = page.getByRole('region', { name: 'Public calendars' });
   await box.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Calgary' });
   await expect(box).toContainText('IP address');
   expect(outgoing).toHaveLength(0);
-  await home.go('Check calendars');
-  await expect(home.heading('Find outings')).toBeFocused();
+  await ahead.button('Check calendars').click();
+  await expect(ahead.heading('Find outings')).toBeFocused();
   await expect(
     page.locator('og-discover header').getByText('Calgary', { exact: true }),
   ).toBeVisible();
   await page.getByRole('searchbox').fill('');
-  await expect(home.heading('Live orchestra')).toBeVisible();
+  await expect(ahead.heading('Live orchestra')).toBeVisible();
   await expect(page.getByRole('article')).toContainText('7:15 pm');
   await expect(page.getByRole('article')).not.toContainText(/min walk|Verified today/);
   await expect(page.getByRole('link', { name: 'Artsdata', exact: true })).toBeVisible();
@@ -258,17 +258,17 @@ test('requires activation and sends only public region choices to calendar APIs'
   expect(outgoing[0]).toContain('Calgary');
   expect(outgoing[0]).not.toMatch(/my very private request|Ada|43\.65|-79\.38|Toronto/);
   expect(requestLinks).toEqual([undefined, undefined]);
-  await home.go('My schedule');
-  await expect(home.heading(session.title)).toBeVisible();
+  await ahead.button('My schedule').click();
+  await expect(ahead.heading(session.title)).toBeVisible();
 });
 
 test('opens saved structured events without executing scripts, requesting assets or uploading the file', async ({
-  home,
+  ahead,
   page,
 }) => {
   const requests = await setup(page);
-  await home.go('Browse 10 outings');
-  await home.go('More calendars');
+  await ahead.button('Browse 10 outings').click();
+  await ahead.button('More calendars').click();
   await page.getByText('Open a calendar file', { exact: true }).click();
   const event = {
     '@type': 'TheaterEvent',
@@ -284,7 +284,7 @@ test('opens saved structured events without executing scripts, requesting assets
   await page
     .getByLabel('Calendar file', { exact: true })
     .setInputFiles({ name: 'listing.html', mimeType: 'text/html', buffer: Buffer.from(html) });
-  await expect(home.heading('Outdoor play')).toBeVisible();
+  await expect(ahead.heading('Outdoor play')).toBeVisible();
   await expect(page.getByRole('link', { name: /See the listing/ })).toHaveAttribute(
     'href',
     event.url,
