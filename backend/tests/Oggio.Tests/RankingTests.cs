@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-033, L2-044, L2-045, L2-047, L2-048, L2-049, L2-051
+// Traces to: L2-033, L2-041, L2-044, L2-045, L2-047, L2-048, L2-049, L2-051
 using Oggio.Domain;
 namespace Oggio.Tests;
 
@@ -129,6 +129,7 @@ public class RankingTests
             new(Guid.NewGuid(), "Soccer", "Sunday", "11:00", "12:00"),
             new(Guid.NewGuid(), "Piano", "Saturday", "09:00", "10:00")] };
         var pick = Assert.Single(Ranking.ForDay(family, Today, Now, [new(Swim, 9)]));
+        Assert.Equal(suffix.Length == 0 ? null : "Ballet", pick.AfterPlan);
         Assert.Equal("Mia loves swimming, a 9-minute drive away." + suffix, pick.Reason);
     }
 
