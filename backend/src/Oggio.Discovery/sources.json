@@ -161,6 +161,17 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-roundup",
+      "Url": "https://liveportcredit.com/feed/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://liveportcredit.com/",
+      "Venues": {
+        "Small Arms Inspection Building, 1352 Lakeshore Rd. E.": { "Latitude": 43.5835, "Longitude": -79.5502, "Name": "Small Arms Inspection Building" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-weekly",
       "Url": "https://ymcanorthyork.virtuagym.com/classes/week/?event_type=14&embedded=1&pref_club=15851",
       "Zone": "America/Toronto",

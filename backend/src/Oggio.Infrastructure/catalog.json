@@ -24,6 +24,7 @@
     "Markets": ["market", "marketplace", "bazaar", "craft fair"]
   },
   "ActivityKeywords": {
+    "Markets": ["local vendors", "craft market", "artisan market", "market stalls"],
     "Cooking": ["cooking workshop", "baking workshop", "cooking class", "baking class", "culinary workshop"],
     "Crafts": ["arts and crafts", "crafts", "a craft", "craft project", "craft table", "craft workshop"],
     "Board games": ["board games", "board game", "table games", "tabletop games"],

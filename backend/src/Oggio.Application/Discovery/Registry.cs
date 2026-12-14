@@ -47,7 +47,11 @@ public sealed record Registry(Source[] Sources)
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
-            "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" &&
+            "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" &&
+        (source.Format != "local-roundup" || Public(source.Url) && source.Url.Query.Length == 0 &&
+            source.Url.AbsolutePath.Length > 1 && source.Venues.Count > 0 &&
+            source.Venues.All(v => v.Key is { Length: > 0 and <= 240 } && v.Key.Any(char.IsAsciiDigit) &&
+                !string.IsNullOrWhiteSpace(v.Value?.Name))) &&
         ValidWeek(source) &&
         ValidDetails(source) && ValidProgrammes(source) && ValidFacilities(source) && ValidSeries(source) && ValidPool(source) &&
         (source.Format != "local-kakiout" || Public(source.Url) && source.Url.AbsolutePath == "/api/v1/events" &&
