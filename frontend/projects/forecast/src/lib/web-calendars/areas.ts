@@ -3,7 +3,7 @@ export interface Area {
   cities: string[];
   calendars?: { label: string; url: string }[];
   zone: string;
-  extra?: 'ottawa' | 'toronto' | 'edmonton' | 'calgary';
+  extra?: 'ottawa' | 'toronto' | 'edmonton' | 'calgary' | 'quebec';
 }
 
 const eastern = 'America/Toronto';
@@ -62,6 +62,7 @@ export const areas: Area[] = [
   },
   {
     name: 'Montréal & Laval',
+    extra: 'quebec',
     calendars: [{ label: 'Ville de Montréal', url: 'https://montreal.ca/calendrier' }],
     cities: [
       'Montréal',
@@ -147,13 +148,19 @@ export const areas: Area[] = [
   },
   {
     name: 'Québec City',
+    extra: 'quebec',
     cities: ['Québec', 'Quebec', 'Quebec City', 'Lévis', 'Levis', 'Sainte-Foy'],
     zone: eastern,
   },
   { name: 'Regina', cities: ['Regina', 'Moose Jaw'], zone: 'America/Regina' },
   { name: 'Saint John', cities: ['Saint John', 'Rothesay', 'Quispamsis'], zone: atlantic },
   { name: 'Saskatoon', cities: ['Saskatoon', 'Warman'], zone: 'America/Regina' },
-  { name: 'Sherbrooke', cities: ['Sherbrooke', 'Magog', 'Lennoxville'], zone: eastern },
+  {
+    name: 'Sherbrooke',
+    extra: 'quebec',
+    cities: ['Sherbrooke', 'Magog', 'Lennoxville'],
+    zone: eastern,
+  },
   {
     name: 'St. John’s',
     cities: ["St. John's", "St John's", 'Mount Pearl'],
@@ -161,6 +168,7 @@ export const areas: Area[] = [
   },
   {
     name: 'Trois-Rivières & Shawinigan',
+    extra: 'quebec',
     cities: ['Trois-Rivières', 'Trois-Rivieres', 'Shawinigan'],
     zone: eastern,
   },

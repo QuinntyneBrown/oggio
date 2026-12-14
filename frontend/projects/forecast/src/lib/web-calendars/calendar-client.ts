@@ -1,5 +1,6 @@
 import type { SearchEvent } from '../search/event-index';
 import { areas } from './areas';
+import { quebecCalendar } from './quebec-calendar';
 import { calgaryCalendar, edmontonCalendar } from './city-calendars';
 import { calendarWindow, distinct, type CalendarPage, type CalendarWindow } from './calendar-facts';
 import {
@@ -30,16 +31,15 @@ export interface PublicCollection {
 
 const sizeLimit = 4 * 1024 * 1024;
 type Budget = { remaining: number };
-async function json(response: Response, budget: Budget) {
+async function readBody(response: Response, budget: Budget, csv: boolean) {
+  const media = csv ? /^text\/csv(?:;|$)/i : /^application\/(?:sparql-results\+)?json(?:;|$)/i;
   if (
     response.status !== 200 ||
     response.redirected ||
     !response.body ||
     Number(response.headers.get('content-length')) > Math.min(sizeLimit, budget.remaining) ||
     /noindex/i.test(response.headers.get('x-robots-tag') ?? '') ||
-    !/^application\/(?:sparql-results\+)?json(?:;|$)/i.test(
-      response.headers.get('content-type') ?? '',
-    )
+    !media.test(response.headers.get('content-type') ?? '')
   ) {
     await response.body?.cancel();
     throw new Error('Calendar unavailable');
@@ -57,7 +57,8 @@ async function json(response: Response, budget: Budget) {
       if (bytes > sizeLimit || budget.remaining < 0) throw new Error('Calendar too large');
       text += decoder.decode(part.value, { stream: true });
     }
-    return JSON.parse(text + decoder.decode()) as unknown;
+    text += decoder.decode();
+    return csv ? text : (JSON.parse(text) as unknown);
   } finally {
     await reader.cancel();
   }
@@ -136,7 +137,16 @@ export class CalendarClient {
       try {
         const page = await this.read(provider, range, timeout, budget);
         timeout.throwIfAborted();
-        pages.push(page);
+        // The Québec CSV is province-wide. Share the parsed facts across searches
+        // while showing only the selected municipalities in each result.
+        pages.push(
+          provider === quebecCalendar
+            ? {
+                ...page,
+                events: page.events.filter((item) => item.city && area.cities.includes(item.city)),
+              }
+            : page,
+        );
         if (page.truncated && (!all || !page.next)) limited.add(page.provider);
         if (all && progress) progress({ pages: pages.length, result: collection(true) });
         return page;
@@ -148,6 +158,7 @@ export class CalendarClient {
     };
     const jobs: Promise<unknown>[] = [read(artsCalendar(area))];
     if (area.extra === 'ottawa') jobs.push(read(ottawaCalendar));
+    if (area.extra === 'quebec') jobs.push(read(quebecCalendar));
     if (area.extra === 'calgary') jobs.push(read(calgaryCalendar));
     if (area.extra === 'edmonton') jobs.push(read(edmontonCalendar(range)));
     if (area.extra === 'toronto') {
@@ -222,7 +233,7 @@ export class CalendarClient {
         retry && /^\d+$/.test(retry) ? Date.now() + Number(retry) * 1000 : Date.parse(retry ?? '');
       this.blocked.set(host, Math.max(Date.now() + 300_000, after || 0));
     }
-    const content = await json(response, budget);
+    const content = await readBody(response, budget, provider.accept === 'text/csv');
     signal.throwIfAborted();
     const page = { provider: provider.name, ...provider.parse(content, range) };
     if (this.cache.size >= 12) this.cache.delete(this.cache.keys().next().value ?? '');

@@ -3,6 +3,7 @@ import { parseIntent, type Refinement, type SearchFilters, timeOfDay } from './i
 import { classify, contains, fold, type Topic, topics } from './topics';
 
 export interface SearchEvent extends CalendarEvent {
+  city?: string;
   minutes: number | null;
   verifiedToday: boolean;
 }
