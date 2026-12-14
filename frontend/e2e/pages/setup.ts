@@ -1,0 +1,134 @@
+import type { Page } from '@playwright/test';
+import { PlanEditor } from './plan-editor';
+import { PrivacyDialog } from './privacy';
+import { Screen } from './screen';
+
+/**
+ * Every setup question, one route each at /setup/{key}. Household reopens the same
+ * questions to change a saved answer, with Back in place of the previous-question arrow.
+ */
+export class SetupPage extends Screen {
+  readonly plans: PlanEditor;
+  readonly privacy: PrivacyDialog;
+
+  constructor(page: Page) {
+    super(page);
+    this.plans = new PlanEditor(page);
+    this.privacy = new PrivacyDialog(page);
+  }
+
+  open(key: string) {
+    return this.page.goto('/setup/' + key);
+  }
+  waitFor(key: string) {
+    return this.page.waitForURL('**/setup/' + key);
+  }
+  question(text: string) {
+    return this.heading(text);
+  }
+  get answer() {
+    return this.page.getByRole('textbox');
+  }
+  get place() {
+    return this.page.getByRole('textbox', { name: 'City or postal code' });
+  }
+  get continue() {
+    return this.button('Continue');
+  }
+  get skip() {
+    return this.button('Skip this question');
+  }
+  /** Returns to the previous question during first-time setup. */
+  get previous() {
+    return this.button('Back to the previous question');
+  }
+  /** Returns to Household without saving when changing an answer. */
+  get back() {
+    return this.button('Back');
+  }
+  /** A toggle button of a many-answer question, such as interests or faith. */
+  option(name: string) {
+    return this.button(name);
+  }
+  get options() {
+    return this.page.locator('button[aria-pressed]');
+  }
+  get pressed() {
+    return this.page.getByRole('button', { pressed: true });
+  }
+  get more() {
+    return this.button('More…');
+  }
+  get radios() {
+    return this.page.getByRole('radio');
+  }
+  slider(name?: string) {
+    return this.page.getByRole('slider', name ? { name } : {});
+  }
+  get progress() {
+    return this.page.getByRole('progressbar');
+  }
+  /** The sections of setup listed beside or above the question. */
+  get sections() {
+    return this.page.getByRole('listitem');
+  }
+  get useMyLocation() {
+    return this.button('Use my location');
+  }
+  /** A link to another saved answer of the person being changed. */
+  related(name: string) {
+    return this.link(name);
+  }
+  /** Warns which saved people a new answer would remove. */
+  get removalWarning() {
+    return this.page.getByRole('status').filter({ hasText: 'under Everyone' });
+  }
+  get addPlan() {
+    return this.button('Add a plan');
+  }
+  get finish() {
+    return this.button('Finish');
+  }
+  get noPlans() {
+    return this.button('No regular plans — finish');
+  }
+
+  // Layout parts measured against the space rules.
+  get current() {
+    return this.page.locator('h1.question');
+  }
+  get content() {
+    return this.page.locator('.onboard__content');
+  }
+  get submit() {
+    return this.page.locator('.onboard__bar button[type=submit]');
+  }
+  get aside() {
+    return this.page.locator('.onboard__aside');
+  }
+  get footer() {
+    return this.page.locator('.onboard__footer');
+  }
+
+  next() {
+    return this.continue.click();
+  }
+  async enter(value: string) {
+    await this.answer.fill(value);
+    await this.next();
+  }
+  toggle(name: string) {
+    return this.option(name).click();
+  }
+  async choose(name: string) {
+    await this.toggle(name);
+    await this.next();
+  }
+  async chooseRadio(name: string) {
+    await this.radio(name).check();
+    await this.next();
+  }
+  skipQuestion() {
+    return this.skip.click();
+  }
+}

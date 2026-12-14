@@ -1,13 +1,12 @@
 // Acceptance Test
 // Traces to: L2-073, L2-074
 // Description: Load the rewrite only on request and keep the original if the local session fails.
-import { expect, type Page, type Response } from '@playwright/test';
-import { test } from '../fixtures/app';
+import type { Page, Response } from '@playwright/test';
+import { expect, test } from '../fixtures/app';
 import { openToday } from '../fixtures/today';
 
 test.use({ complete: true });
 
-const action = 'Rephrase on this device';
 const warning = 'Local wording is unavailable.';
 
 function watchScripts(page: Page) {
@@ -22,7 +21,7 @@ function watchScripts(page: Page) {
 }
 
 for (const state of ['insecure', 'missing']) {
-  test('hides rephrasing and leaves its code unloaded when ' + state, async ({ home, page }) => {
+  test('hides rephrasing and leaves its code unloaded when ' + state, async ({ today, page }) => {
     await page.addInitScript((state) => {
       Object.defineProperty(window, 'LanguageModel', {
         value: state === 'missing' ? undefined : { availability: async () => 'available' },
@@ -30,9 +29,9 @@ for (const state of ['insecure', 'missing']) {
       if (state === 'insecure') Object.defineProperty(window, 'isSecureContext', { value: false });
     }, state);
     const loaded = watchScripts(page);
-    await home.open();
-    await expect(home.heading('Splash morning')).toBeVisible();
-    await expect(home.button(action)).toHaveCount(0);
+    await today.open();
+    await expect(today.heading('Splash morning')).toBeVisible();
+    await expect(today.rephrase).toHaveCount(0);
     expect(await loaded()).toBe(false);
   });
 }
@@ -40,7 +39,7 @@ for (const state of ['insecure', 'missing']) {
 for (const state of ['downloading', 'downloadable']) {
   test(
     'rechecks English availability and avoids a model download when ' + state,
-    async ({ home, page }) => {
+    async ({ today, page }) => {
       await page.addInitScript((state) => {
         let checked = false;
         Object.defineProperty(window, 'LanguageModel', {
@@ -64,47 +63,55 @@ for (const state of ['downloading', 'downloadable']) {
           },
         });
       }, state);
-      await home.open();
-      await home.go(action);
-      await expect(page.getByRole('status')).toContainText(warning);
+      await today.open();
+      await today.rephrase.click();
+      await expect(today.status).toContainText(warning);
       await expect(page.getByText('Why it fits: Mia loves swimming.')).toBeVisible();
     },
   );
 }
 
-test('loads local wording on demand and changes only the lead reason', async ({ page }) => {
-  const loaded = watchScripts(page);
-  await openToday(page, 'default');
-  const alternative = page.getByRole('region', { name: 'Also good today' });
-  const before = await alternative.ariaSnapshot();
-  expect(await loaded()).toBe(false);
-  const requests: string[] = [];
-  await page.route('**/*', (route) => {
-    const req = route.request();
-    const url = new URL(req.url());
-    if (
-      url.origin !== new URL(page.url()).origin ||
-      req.method() !== 'GET' ||
-      url.pathname.startsWith('/api/')
-    ) {
-      requests.push(req.url());
-      return route.abort();
-    }
-    return route.continue();
-  });
-  await page.getByRole('button', { name: action }).click();
-  await expect(page.getByText('Reworded on this device')).toBeVisible();
-  await expect(page.getByText(/Ada gets an animal storytime/)).toBeVisible();
-  expect(await loaded()).toBe(true);
-  expect(requests).toEqual([]);
-  expect(await alternative.ariaSnapshot()).toBe(before);
-});
+// These open Today through their own API routes.
+test.describe(() => {
+  test.use({ mocked: false });
 
-test('announces a six-second timeout and restores the control', async ({ page }) => {
-  test.setTimeout(20000);
-  await openToday(page, 'rephrasing');
-  await expect(page.getByRole('status')).toContainText(warning, { timeout: 10000 });
-  await expect(page.getByText(/Ada loves animals, a 6-minute drive away/)).toBeVisible();
-  await expect(page.getByRole('button', { name: action })).toBeEnabled();
-  await expect(page.getByText('Reworded on this device')).toHaveCount(0);
+  test('loads local wording on demand and changes only the lead reason', async ({
+    today,
+    page,
+  }) => {
+    const loaded = watchScripts(page);
+    await openToday(page, 'default');
+    const alternative = today.alternative;
+    const before = await alternative.ariaSnapshot();
+    expect(await loaded()).toBe(false);
+    const requests: string[] = [];
+    await page.route('**/*', (route) => {
+      const req = route.request();
+      const url = new URL(req.url());
+      if (
+        url.origin !== new URL(page.url()).origin ||
+        req.method() !== 'GET' ||
+        url.pathname.startsWith('/api/')
+      ) {
+        requests.push(req.url());
+        return route.abort();
+      }
+      return route.continue();
+    });
+    await today.rephrase.click();
+    await expect(page.getByText('Reworded on this device')).toBeVisible();
+    await expect(page.getByText(/Ada gets an animal storytime/)).toBeVisible();
+    expect(await loaded()).toBe(true);
+    expect(requests).toEqual([]);
+    expect(await alternative.ariaSnapshot()).toBe(before);
+  });
+
+  test('announces a six-second timeout and restores the control', async ({ today, page }) => {
+    test.setTimeout(20000);
+    await openToday(page, 'rephrasing');
+    await expect(today.status).toContainText(warning, { timeout: 10000 });
+    await expect(page.getByText(/Ada loves animals, a 6-minute drive away/)).toBeVisible();
+    await expect(today.rephrase).toBeEnabled();
+    await expect(page.getByText('Reworded on this device')).toHaveCount(0);
+  });
 });

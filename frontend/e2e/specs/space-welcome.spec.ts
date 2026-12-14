@@ -1,18 +1,17 @@
 // Acceptance Test
 // Traces to: L2-001, L2-082, L2-083, L2-084, L2-085
 // Description: New visitors land on Welcome, which fills phone, tablet and desktop screens.
-import { expect } from '@playwright/test';
-import { test } from '../fixtures/app';
+import { expect, test } from '../fixtures/app';
 import { expectNoSidewaysScroll, expectSpaceRules, sizes } from '../fixtures/space';
 
 /** L2-084 criterion 3: 64 px from XL, 52 px at LG and 40 px below. */
 const heading = (width: number) => (width >= 1200 ? 64 : width >= 992 ? 52 : 40);
 
 for (const [width, height] of sizes) {
-  test(`Welcome at ${width}×${height}`, async ({ home, page }) => {
+  test(`Welcome at ${width}×${height}`, async ({ welcome, page }) => {
     await page.setViewportSize({ width, height });
-    await home.open();
-    const title = home.heading('One good thing to do today, picked for your family.');
+    await welcome.open();
+    const title = welcome.headline;
     await expect(title).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
     expect(await title.evaluate((el) => getComputedStyle(el).fontSize)).toBe(heading(width) + 'px');
@@ -30,7 +29,7 @@ for (const [width, height] of sizes) {
     }
     await expectSpaceRules(page, {
       content: page.locator(width >= 768 ? '.welcome-layout' : 'main.welcome'),
-      action: home.button('Get started'),
+      action: welcome.getStarted,
     });
     if (width === 390) await expectNoSidewaysScroll(page);
   });
@@ -38,9 +37,9 @@ for (const [width, height] of sizes) {
 
 test.describe('a returning household', () => {
   test.use({ complete: true });
-  test('goes from / to Today instead of Welcome', async ({ home, page }) => {
-    await home.open();
-    await expect(home.heading('One good thing today, Ada.')).toBeVisible();
+  test('goes from / to Today instead of Welcome', async ({ welcome, today, page }) => {
+    await welcome.open();
+    await expect(today.heading('One good thing today, Ada.')).toBeVisible();
     await expect(page.locator('main.welcome')).toHaveCount(0);
   });
 });
