@@ -190,6 +190,21 @@ public class PublicCalendarTests
     }
 
     [Fact]
+    public void CoordinatesDoNotTurnOnlineEventsOrClosuresIntoOutings()
+    {
+        static Listing[] Parse(string title, string venue) => new SharedEventsAdapter().Parse(Library,
+            $$"""{"items":[{{Replace(Performance.Replace("Music &amp; Arts", venue), "name", title)}}]}""").ToArray();
+        foreach (var title in new[] { "Virtual: Ballet", "Closed For The Holidays", "Happy Holidays (CLOSED)",
+            "Meet the author (online)", "Webinaire en français", "Online concert" })
+            Assert.Empty(Parse(title, "Club"));
+        foreach (var location in new[] { "Online", " Virtual ", "Zoom", "TBD", "En ligne", "Online event" })
+            Assert.Empty(Parse("Gathering", location));
+        foreach (var title in new[] { "Virtual Reality Demo", "Closed captions", "Protect Yourself Online",
+            "Digital Life Skills for Seniors: Online Safety" })
+            Assert.Single(Parse(title, "Lecture hall or by Zoom"));
+    }
+
+    [Fact]
     public async Task PublicationAgeSurvivesNotModifiedAndPreventsStaleVerification()
     {
         var source = Library with { Format = "613cal", Venues = [] };

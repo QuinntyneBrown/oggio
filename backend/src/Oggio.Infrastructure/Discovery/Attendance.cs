@@ -10,6 +10,22 @@ internal static partial class Attendance
 
     public static bool Unavailable(string? name) => string.IsNullOrWhiteSpace(name) || Status().IsMatch(name);
 
+    // Aggregators can attach a city's coordinates and an offline flag to a
+    // webcast or a holiday closure. Keep topics such as online safety and VR.
+    [GeneratedRegex(@"^(?:(?:virtual|online|en ligne)\s*[:–—-]|closed(?:$| for\b| today\b| until\b))|" +
+        @"\(\s*(?:closed|online|virtual|en ligne)\s*\)|\b(?:venue|facility|library|centre|center) (?:is )?closed\b|" +
+        @"\b(?:(?:virtual|online) (?:event|session|conference|workshop|class|seminar|concert|performance|screening)|" +
+        @"webinar|zoom meeting|via zoom|on zoom|webinaire|sur zoom|en ligne (?:seulement|uniquement))\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NoOuting();
+
+    [GeneratedRegex(@"^(?:online|virtual|zoom|webcast|livestream|en ligne|tba|tbd|to be (?:announced|determined))$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NoLocation();
+
+    public static bool InPerson(string title, string venue) =>
+        !NoOuting().IsMatch(title) && !NoLocation().IsMatch(venue) && !NoOuting().IsMatch(venue);
+
     [GeneratedRegex(@"\b(1[89]|21)\s*\+|\badults?[ -]only\b|\bmust be (18|19|21)\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AdultRestriction();

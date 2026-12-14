@@ -85,6 +85,10 @@ Most of its branch entries lacked coordinates when checked.
 - A missing price or a range never qualifies as free by itself. When a source
   omits the finish time and its adapter supports that case, reserve the rest
   of the local day and show that the end is unlisted.
+- A map pin does not establish that visitors can attend. Both paths reject
+  explicit virtual events, placeholder venues and holiday closures, even
+  when an aggregator marks them as in person. A class about online safety or
+  virtual reality can still take place at a branch.
 
 ## Public calendars in the browser
 
@@ -143,8 +147,10 @@ with distant events waits a day. A snapshot expires 48 hours after the
 earlier of its check and publisher generation time, when supplied. A first
 observation can appear on a future date. A second matching title, venue,
 start and end verifies it. A valid HTTP 304 can confirm an unchanged feed.
-Changing a mapping invalidates HTTP validators and triggers a fresh read. An early policy refresh cannot act as an independent recheck. Today needs verification
-on the household's local date.
+Changing a mapping invalidates HTTP validators and triggers a fresh read.
+An early refresh keeps the last confirmation time of an unchanged session.
+It cannot verify a new or rescheduled session. Today needs verification on
+the household's local date.
 
 The job stores the source URL, freshness and revalidation information, a
 mapping digest and public listing facts. It discards the original body,

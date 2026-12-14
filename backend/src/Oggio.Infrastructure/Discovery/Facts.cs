@@ -51,6 +51,8 @@ public static class Facts
         venue = venue.Trim();
         if (source.Venues.TryGetValue(venue, out var point)) { lat ??= point.Latitude; lon ??= point.Longitude; venue = point.Name ?? venue; }
         if (lat is not (>= -90 and <= 90) || lon is not (>= -180 and <= 180)) return null;
-        return new(string.Join(" ", name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)), start.Value, end.Value, venue, lat.Value, lon.Value, link.AbsoluteUri, price, min, max, [], null, UnknownEnd: unknownEnd);
+        name = string.Join(" ", name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (!Attendance.InPerson(name, venue)) return null;
+        return new(name, start.Value, end.Value, venue, lat.Value, lon.Value, link.AbsoluteUri, price, min, max, [], null, UnknownEnd: unknownEnd);
     }
 }

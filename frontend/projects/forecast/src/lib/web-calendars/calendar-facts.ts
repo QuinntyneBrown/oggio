@@ -52,9 +52,18 @@ export function publicLink(value: unknown) {
 }
 
 const blocked =
-  /\b(cancelled|canceled|sold[ -]?out|postponed|members only|online only|virtual only|test event|waitlist only|private (event|function|rental)|registration closed|annul[eé]e?s?|report[eé]e?s?|complet|complète)\b/i;
+  /(?<![\p{L}\p{N}])(cancelled|canceled|sold[ -]?out|postponed|members only|online only|virtual only|test event|wait ?list only|join the wait ?list|private (event|function|rental)|registration (?:is |is now )?(?:closed|full)|(?:event|session) is full|annul[eé]e?s?|report[eé]e?s?|à guichets fermés|complet|complète)(?![\p{L}\p{N}])/iu;
+// A provider's offline flag may also be set on webcasts and holiday closures.
+const closure =
+  /^closed(?:$| for\b| today\b| until\b)|\(\s*closed\s*\)|\b(?:venue|facility|library|centre|center) (?:is )?closed\b/i;
+const remote =
+  /^(?:virtual|online|en ligne)\s*[:–—-]|\(\s*(?:online|virtual|en ligne)\s*\)|\b(?:(?:virtual|online) (?:event|session|conference|workshop|class|seminar|concert|performance|screening)|webinar|zoom meeting|via zoom|on zoom|webinaire|sur zoom|en ligne (?:seulement|uniquement))\b/i;
+const missingVenue =
+  /^(?:online|virtual|zoom|webcast|livestream|en ligne|tba|tbd|to be (?:announced|determined))(?:\s*·|$)/i;
 export function unavailable(value: unknown) {
-  return typeof value !== 'string' || blocked.test(value);
+  return (
+    typeof value !== 'string' || blocked.test(value) || closure.test(value) || remote.test(value)
+  );
 }
 
 function validDay(value: string) {
@@ -156,7 +165,15 @@ export function listing(facts: PublicFacts, window: CalendarWindow): SearchEvent
   const title = label(facts.title);
   const venue = label(facts.venue);
   const url = publicLink(facts.url);
-  if (!title || !venue || !url || unavailable(title) || unavailable(venue)) return;
+  if (
+    !title ||
+    !venue ||
+    !url ||
+    unavailable(title) ||
+    unavailable(venue) ||
+    missingVenue.test(venue)
+  )
+    return;
   const start = dateOnly
     ? typeof facts.start === 'string' && validDay(facts.start)
       ? facts.start

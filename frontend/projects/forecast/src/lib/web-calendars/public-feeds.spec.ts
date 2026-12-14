@@ -175,6 +175,37 @@ it('requires CC0 and keeps date-only listings separate from timed searches', () 
   expect(results('free')).toEqual([]);
 });
 
+it('excludes closures and remote or waitlisted sessions even when marked as offline', () => {
+  const source = torontoCalendar(toronto, 'music', range);
+  const names = [
+    'Virtual: Ballet',
+    'Meet the author (online)',
+    'Online concert',
+    'Closed For The Holidays',
+    'Happy Holidays (CLOSED)',
+    'Webinaire en français',
+    'Annulé',
+    'Ce concert est à guichets fermés',
+    'Registration is now full',
+    'Join the wait list',
+    'Session is full',
+  ];
+  const places = ['Online', 'Virtual', 'En ligne', 'Zoom', 'Online event', 'TBD'];
+  const items = [
+    ...names.map((name) => ({ ...item, name })),
+    ...places.map((name) => ({ ...item, location: { ...item.location, name } })),
+  ].map((row) => ({ ...row, eventAttendanceMode: 'OfflineEventAttendanceMode' }));
+  expect(source.parse({ items }, range).events).toEqual([]);
+  const topics = [
+    'Virtual Reality Demo',
+    'Closed captions',
+    'Protect Yourself Online',
+    'Online Safety',
+  ];
+  for (const title of topics)
+    expect(listing({ ...base, title, venue: 'Lecture hall or by Zoom' }, range)).toBeDefined();
+});
+
 it('requires a fresh complete 613cal response and never infers free from a missing price', () => {
   const row = {
     title: 'Art class',
