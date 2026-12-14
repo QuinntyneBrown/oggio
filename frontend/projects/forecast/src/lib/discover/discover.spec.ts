@@ -157,11 +157,11 @@ it('reorders the same outings by price or occasion without another request', asy
     .querySelector('select')!;
   expect(Array.from(select.options, (option) => option.textContent.trim())).toEqual([
     'Variety',
-    'One per day',
+    'One Per Day',
     'Soonest',
     'Closest',
-    'Highest price',
-    'Lowest price',
+    'Highest Price',
+    'Lowest Price',
     'Memorable',
     'Casual',
   ]);

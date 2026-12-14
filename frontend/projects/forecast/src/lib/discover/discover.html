@@ -134,41 +134,23 @@
       <div class="selects">
         <label
           >Day
-          <select [formField]="fields.day">
-            <option value="">All {{ data.days }} days</option>
-            @for (choice of dates(); track choice.date) {
-              <option [value]="choice.date">{{ choice.label }}</option>
-            }
-          </select>
-        </label>
+          <og-select
+            [formField]="fields.day"
+            [options]="dayChoices()"
+            [placeholder]="'All ' + data.days + ' days'"
+        /></label>
         <label
           >Time
-          <select [formField]="fields.period">
-            <option value="">Any time</option>
-            @for (period of periods; track period) {
-              <option [value]="period">{{ period }}</option>
-            }
-          </select>
-        </label>
+          <og-select [formField]="fields.period" [options]="periodChoices" placeholder="Any Time"
+        /></label>
         <label
           >Activity
-          <select [formField]="fields.topic">
-            <option value="">All activities</option>
-            @for (topic of topics; track topic) {
-              <option [value]="topic">{{ topic }} ({{ counts().get(topic) ?? 0 }})</option>
-            }
-          </select>
-        </label>
-        <label
-          >Sort by
-          <select [formField]="fields.sort">
-            @for (order of orders; track order.value) {
-              @if (!order.household || !external()) {
-                <option [value]="order.value">{{ order.label }}</option>
-              }
-            }
-          </select>
-        </label>
+          <og-select
+            [formField]="fields.topic"
+            [options]="topicChoices()"
+            placeholder="All Activities"
+        /></label>
+        <label>Sort by <og-select [formField]="fields.sort" [options]="sortChoices()" /></label>
       </div>
       <div class="toggles">
         <button type="button" [attr.aria-pressed]="filters().free" (click)="toggle('free')">

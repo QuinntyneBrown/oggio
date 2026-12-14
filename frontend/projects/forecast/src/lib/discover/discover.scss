@@ -35,7 +35,6 @@ search {
   pointer-events: none;
 }
 input,
-select,
 button {
   color: var(--color-fg-default);
   border: 1px solid var(--color-border-strong);
@@ -46,11 +45,8 @@ button {
   min-height: 44px;
   min-width: 0;
 }
-input,
-select {
-  width: 100%;
-}
 input {
+  width: 100%;
   min-height: 52px;
   padding-inline-start: var(--space-12);
 }
@@ -67,16 +63,10 @@ input::placeholder {
   .selects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  select {
-    padding-inline: var(--space-2);
-  }
 }
 label,
 button {
   font: var(--text-label);
-}
-select {
-  text-transform: capitalize;
 }
 .sources,
 .actions,

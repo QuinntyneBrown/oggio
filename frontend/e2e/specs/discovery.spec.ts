@@ -628,9 +628,9 @@ test('orders outings by price or occasion on this device', async ({ ahead, page 
   await ahead.button('Filters').click();
   const sort = page.getByRole('combobox', { name: 'Sort by' });
   const titles = page.getByRole('article').getByRole('heading');
-  await sort.selectOption({ label: 'Highest price' });
+  await sort.selectOption({ label: 'Highest Price' });
   await expect(titles).toHaveText(['Afternoon concert', 'Leisure swim', 'Garden workshop']);
-  await sort.selectOption({ label: 'Lowest price' });
+  await sort.selectOption({ label: 'Lowest Price' });
   await expect(titles).toHaveText(['Garden workshop', 'Leisure swim', 'Afternoon concert']);
   await sort.selectOption({ label: 'Memorable' });
   await expect(titles).toHaveText(['Afternoon concert', 'Garden workshop', 'Leisure swim']);
