@@ -31,7 +31,9 @@ publisher will be online.
    After a genuinely due second pass, unchanged sessions can qualify.
    Verify their links and times against the source.
 6. Record requests while typing `free this weekend except swimming`,
-   selecting **One per day**, changing filters and pressing **Show more**.
+   selecting **One per day**, each price and occasion order under **Sort by**,
+   changing filters and pressing **Show more**. Listings marked “Check price”
+   must follow every priced one in both price orders.
    Search terms and filter changes must stay local. Test keyboard focus after
    showing more, closing search, an expired departure and a midnight change.
    Leave an idle tab open beyond its deadline. Expect a prompt for a fresh

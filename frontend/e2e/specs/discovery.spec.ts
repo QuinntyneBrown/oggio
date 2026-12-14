@@ -593,3 +593,49 @@ test('builds a different outing each day from local matches with no extra API re
   expect(calls).toEqual([]);
   expect(await ahead.accessibilityIssues()).toEqual([]);
 });
+
+// Traces to: L2-110, L2-111
+test('orders outings by price or occasion on this device', async ({ ahead, page }) => {
+  const calls = await setup(page);
+  await page.route(
+    '**/api/discovery?days=7',
+    (r) =>
+      r.fulfill({
+        json: {
+          ...listings,
+          events: [
+            session,
+            {
+              ...evening,
+              title: 'Afternoon concert',
+              start: '2026-07-11T14:15:00-04:00',
+              price: 18,
+            },
+            {
+              ...session,
+              title: 'Leisure swim',
+              category: 'Swimming',
+              price: 3,
+              start: '2026-07-12T16:00:00-04:00',
+              end: '2026-07-12T17:00:00-04:00',
+            },
+          ],
+        },
+      }),
+    { times: 1 },
+  );
+  await ahead.button('Browse 10 outings').click();
+  await ahead.button('Filters').click();
+  const sort = page.getByRole('combobox', { name: 'Sort by' });
+  const titles = page.getByRole('article').getByRole('heading');
+  await sort.selectOption({ label: 'Price: highest to lowest' });
+  await expect(titles).toHaveText(['Afternoon concert', 'Leisure swim', 'Garden workshop']);
+  await sort.selectOption({ label: 'Price: lowest to highest' });
+  await expect(titles).toHaveText(['Garden workshop', 'Leisure swim', 'Afternoon concert']);
+  await sort.selectOption({ label: 'Most memorable to casual' });
+  await expect(titles).toHaveText(['Afternoon concert', 'Garden workshop', 'Leisure swim']);
+  await sort.selectOption({ label: 'Casual to most memorable' });
+  await expect(titles).toHaveText(['Leisure swim', 'Garden workshop', 'Afternoon concert']);
+  expect(calls).toEqual([]);
+  expect(await ahead.accessibilityIssues()).toEqual([]);
+});

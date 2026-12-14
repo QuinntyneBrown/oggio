@@ -79,6 +79,15 @@ dates in the calendar's time zone, exclusions and numeric constraints.
 using up the only distinct option on a later day. The same search works
 without a worker on browsers that lack support.
 
+**Sort by** also orders the same matches by price or by occasion, in either
+direction. A listing with no published price follows every priced one.
+The occasion orders use a [fixed score](../frontend/projects/forecast/src/lib/search/occasion.ts)
+from the listing's own facts: a one-off, ticketed festival or concert ranks
+above a daily drop-in swim. The score is a rule of thumb, not a review.
+The [requirements](specs/L2.md#l2-111-order-outings-from-memorable-to-casual)
+list each rule. A one-per-day request and on-device AI priorities shape
+**Variety** only.
+
 ### Optional Prompt API tools
 
 Type a request and activate **Ask on-device AI**. The [adapter](../frontend/projects/forecast/src/lib/search/prompt-search.ts)
