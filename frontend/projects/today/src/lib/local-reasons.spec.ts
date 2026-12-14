@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-073, L2-074
+// Traces to: L2-048, L2-073, L2-074
 import { explain } from './local-reasons';
 import { installedModel } from './language-model';
 import type { Pick } from '@oggio/api';
@@ -43,6 +43,7 @@ it.each([
   '6-minute drive\r',
   '\n6-minute drive',
   'A 6-minute driveway.',
+  'Ada loves animals. It’s a 6-minute drive. It fits.',
   '6 drive' + ' '.repeat(130),
   '6 drive' + 'x'.repeat(130),
 ])('rejects unsafe wording and releases the model: %s', async (text) => {
@@ -54,6 +55,24 @@ it.each([
   });
   expect(await explain(pick)).toBe(pick.reason);
   expect(destroy).toHaveBeenCalledOnce();
+});
+
+it('sends only the bounded explanation and accepts two sentences', async () => {
+  const text = 'Ada loves animals. It’s a 6-minute drive after Ballet.';
+  const prompt = vi.fn().mockResolvedValue(text);
+  vi.stubGlobal('isSecureContext', true);
+  vi.stubGlobal('LanguageModel', {
+    availability: async () => 'available',
+    create: async () => ({ prompt, destroy: vi.fn() }),
+  });
+  const item = {
+    ...pick,
+    reason: pick.reason + ' It starts after Ballet…',
+    afterPlan: 'Ballet rehearsal',
+  };
+  expect(await explain(item)).toBe(text);
+  expect(prompt.mock.calls[0][0]).toContain(item.reason);
+  expect(prompt.mock.calls[0][0]).not.toContain(item.afterPlan);
 });
 
 it('times out an unresponsive prompt and releases the session', async () => {
