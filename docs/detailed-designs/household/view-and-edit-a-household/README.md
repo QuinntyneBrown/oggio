@@ -6,11 +6,13 @@ Household brings saved people, preferences and privacy controls into one view. E
 
 ## Description
 
-The proposed `HouseholdPage` projects `FamilyClient.state` into labelled controls. Absent members omit their rows. The area derives from the coarse point. Long names wrap. The data section replaces the header privacy action.
+The [Household component](../../../../frontend/projects/oggio/src/app/household/household.ts) reads `FamilyClient.state` and renders one link per applicable group. It shows the nearest catalog place and effective travel limit. Long names wrap. The data section separates deletion from the answer links.
 
-The proposed edit mode extends `SaveStep` with a return-to-household flag. `Onboarding.Save` prunes stale answers and resumes at the first missing required step in this mode. Normal setup retains its immediate successor rule. Back before saving discards the edit. Newly required questions keep the setup gate active until completion.
+Each link opens `/setup/{key}?from=household`. Grouped questions offer [related answers](../../../../frontend/projects/onboarding/src/lib/wizard/household-edit.ts). Edit drafts live under `draft.edit.<key>` in the current tab. Back discards the unsaved answer. Reloading the open question restores the draft.
 
-**Proposed design elements** — `HouseholdPage`.
+`PUT /api/steps/{key}?returnToHousehold=true` sends the answer in the body. `Onboarding.Save` removes obsolete answers and finds the first missing question. A skipped optional answer counts as complete. The household stores the return destination while additional questions remain. Both Today and Ahead wait for completion. Ordinary setup advances to the next question in order.
+
+See the [five acceptance checks](../../../test-plans/change-an-answer.md) for examples.
 
 | Mock | States |
 |---|---|
@@ -75,7 +77,7 @@ The feature spans the Angular application and the HTTP API.
 
 ### Components
 
-`HouseholdPage` opens `Wizard` with a return destination. `Onboarding` identifies newly required steps.
+`Household` opens `Wizard` with a return destination. `Onboarding` identifies newly required steps.
 
 ![Components — View and edit a household](diagrams/c4-component.png)
 
