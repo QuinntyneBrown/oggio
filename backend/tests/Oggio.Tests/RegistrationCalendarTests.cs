@@ -128,6 +128,33 @@ public class RegistrationCalendarTests
     }
 
     [Fact]
+    public void UsesOnlyTheVerifiedStreetAndPostcodeForALocalRegistration()
+    {
+        const string address = "87 River St W H2K1X3";
+        const string contact = "87 River St. W., Montréal QC, H2K 1X3";
+        var source = Board with { Venues = new() { [address] = new(45.5, -73.6, "Museum") } };
+        var card = Assert.Single(reader.Index(source, List(Card("key", Day)), Day).Series);
+        Listing[] Read(string where, string footer = "") => reader.Sessions(source with { Url = card.Url }, card,
+            Detail("key", Day).Replace("2 Lane", where)
+                .Replace("</html>", $"<footer><p>{footer}</p></footer></html>")).ToArray();
+
+        Assert.Equal("Museum", Assert.Single(Read("87 River St. W<br>H2K 1X3")).Venue);
+        const string transposition = "87 River St. W HK21X3";
+        Assert.Equal("Museum", Assert.Single(Read(transposition, contact)).Venue);
+        Assert.Empty(Read(transposition));
+        Assert.Empty(Read(transposition, contact.Replace("87", "187")));
+        Assert.Empty(Read(transposition, contact.Replace("H2K", "H3K")));
+        Assert.Empty(Read("87 River St. E HK21X3", contact));
+        Assert.Empty(Read("87 River St. W H2K2X3", contact));
+        Assert.Empty(Read("87 River St. W HK2X13", contact));
+        Assert.Empty(Read("87 River St. W", contact));
+        Assert.Empty(Read("Offsite at 87 River St. W H2K1X3", contact));
+        Assert.Empty(Read(transposition, $"<span hidden>{contact}</span>"));
+        source.Venues.Add("87 River St W H2K1X4", new(45.501, -73.6, "Other"));
+        Assert.Empty(Read(transposition, contact));
+    }
+
+    [Fact]
     public void RequiresAnExplicitLocalCalendarAndVettedAddress()
     {
         static void Load(Source board)

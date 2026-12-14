@@ -430,7 +430,12 @@ calendars verify the pipeline, while live reports measure publisher supply.
    schedule. A `local-imis` calendar uses the event and website keys from
    each dated row as separate detail identities. Configure the reviewed
    directory for the public display endpoint and map full addresses to
-   named venues. The reader checks four leading links plus four
+   named venues. For a single registered venue, the street and postal
+   code can also match across period and postcode spacing differences.
+   An invalid Canadian postal code with two adjacent characters swapped
+   requires a second copy of the correct address in the public footer.
+   A different well-formed code fails the check.
+   The reader checks four leading links plus four
    unseen or least recently attempted pages per pass. Deferred pages keep
    their original expiry. Use `ConfirmStarts` when a monthly grid lists
    the exact times. The page and grid must agree on the title and local

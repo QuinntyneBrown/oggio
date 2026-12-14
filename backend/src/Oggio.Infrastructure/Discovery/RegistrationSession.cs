@@ -22,8 +22,7 @@ public sealed partial class RegistrationCalendar
             body.QuerySelectorAll(".EventDetails [id$=WhenData]") is not [var when] ||
             body.QuerySelectorAll(".EventDetails [id$=AddressData]") is not [var where] ||
             !Times(when, entry.Date, detail.Zone, out var start, out var finish) ||
-            !detail.Venues.ContainsKey(WordsIn(where)) || UnavailableIn(body)) yield break;
-        var location = WordsIn(where);
+            Address(detail, WordsIn(where), page) is not { } location || UnavailableIn(body)) yield break;
         var description = WordsIn(summary);
         if (description.Length is < 1 or > 8192 || !InPerson(description, location) ||
             !Ages(entry.Title + " " + description, out var low, out var high)) yield break;
