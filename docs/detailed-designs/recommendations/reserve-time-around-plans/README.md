@@ -6,9 +6,13 @@ A buffer is time reserved on each side of a weekly plan. Even a lesson for one c
 
 ## Description
 
-The proposed schedule resolves optional `Where` text against the local catalog. A point-to-point overload of `StraightLine.Minutes` measures travel between home and the plan location. An absent or unmatched location reserves 15 minutes on each side.
+`Schedule.Build` asks `StraightLine.PlanBuffer` for each weekly plan’s travel time. `Place.Find` resolves a city or postal code against the local catalog. A match reserves the walk or drive from home on each side of the plan, even if this exceeds the outing limit. A blank or unrecognized place reserves 15 minutes on each side.
 
-`Ranking.Conflicts` compares the widened plan with departure through return. It considers neighboring dates when padding crosses midnight. A return exactly at the buffered start is allowed. The attendee affects the explanation only.
+`Ranking.Conflicts` checks every local date reached by the round trip and buffer. The family can return exactly when the reserved time starts or leave exactly when it ends. The attendee affects the explanation only.
+
+Trips and buffers use elapsed minutes. Weekly plans follow the household’s local clock. When the clock jumps forward, a skipped endpoint moves to the first valid minute. A plan entirely inside the skipped interval occupies no time that week. When the clock repeats an hour, either occurrence can block an outing.
+
+The [Picks adjust checks](../../../test-plans/picks-adjust.md) cover all three criteria in the current implementation.
 
 | Mock | States |
 |---|---|

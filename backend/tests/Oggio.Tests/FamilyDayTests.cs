@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-006, L2-011, L2-023, L2-035, L2-044
+// Traces to: L2-006, L2-011, L2-023, L2-035, L2-044, L2-049
 // Description: Save a travel limit and replan a completed household's day.
 using Oggio.Domain;
 using System.Net;
@@ -22,7 +22,11 @@ public class FamilyDayTests
             ["child1-name"] = ["Mia"],
             ["child1-age"] = ["6"],
             ["child1-interests"] = ["Swimming"],
-            ["child1-more"] = ["No"],
+            ["child1-more"] = ["Yes"],
+            ["child2-name"] = ["Leo"],
+            ["child2-age"] = ["4"],
+            ["child2-interests"] = ["Music"],
+            ["child2-more"] = ["No"],
             ["faith"] = [],
             ["location"] = ["Toronto"],
             ["cars"] = ["One"],
@@ -46,16 +50,50 @@ public class FamilyDayTests
             state = await save.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<Journey>();
         }
         Assert.Null(state!.Next);
-        var day = await browser.GetFromJsonAsync<OutingDay>("/api/today");
-        Assert.Contains("Mia", Assert.Single(day!.Picks).Reason);
-        var lesson = await browser.PostAsJsonAsync("/api/commitments", new { name = "Lesson", day = "Saturday", start = "12:05", end = "13:00" });
-        lesson.EnsureSuccessStatusCode();
-        var quiet = await browser.GetFromJsonAsync<OutingDay>("/api/today");
-        Assert.Empty(quiet!.Picks);
-        Assert.Equal(1, quiet.CheckedCount);
-        Assert.Equal("Lesson", quiet.PlanLabel);
-        var week = await browser.GetFromJsonAsync<OutingDay[]>("/api/forecast?days=7");
-        Assert.Equal(7, week!.Length);
-        Assert.Empty(week[0].Picks);
+        await CheckSwim(true, null);
+
+        // Swimming ends at noon. Returning at 12:04 leaves four minutes to reach Leo's lesson.
+        var lesson = new { name = "Piano", day = "Saturday", start = "12:08", end = "13:00", who = "Leo", where = "" };
+        var created = await browser.PostAsJsonAsync("/api/commitments", lesson);
+        var url = created.EnsureSuccessStatusCode().Headers.Location!;
+        await CheckSwim(false);
+        await ChangeLesson("Toronto", "12:08", true);
+        await ChangeLesson("Studio Mouvement", "12:08", false);
+        await ChangeLesson("Studio Mouvement", "12:19", true);
+        await ChangeLesson("North York", "12:19", false);
+        // The 34-minute trip to the lesson is independent of the 30-minute outing limit.
+        await ChangeLesson("North York", "12:37", false);
+        await ChangeLesson("North York", "12:38", true);
+        await ChangeLesson("North York", "12:08", false);
+        (await browser.DeleteAsync(url)).EnsureSuccessStatusCode();
+        await CheckSwim(true, null);
+
+        async Task ChangeLesson(string where, string start, bool fits)
+        {
+            (await browser.PutAsJsonAsync(url, lesson with { where = where, start = start })).EnsureSuccessStatusCode();
+            await CheckSwim(fits);
+        }
+
+        async Task CheckSwim(bool fits, string? label = "Leo’s Piano")
+        {
+            var today = await browser.GetFromJsonAsync<OutingDay>("/api/today");
+            var week = await browser.GetFromJsonAsync<OutingDay[]>("/api/forecast?days=7");
+            var month = await browser.GetFromJsonAsync<OutingDay[]>("/api/forecast?days=30");
+            Assert.Equal(7, week!.Length);
+            Assert.Equal(30, month!.Length);
+            Assert.Equal(today!.Date.AddDays(7), month[7].Date);
+            foreach (var day in new[] { today, week[0], month[7] })
+            {
+                Assert.Equal(1, day.CheckedCount);
+                Assert.Equal(label, day.PlanLabel);
+                if (!fits) Assert.Empty(day.Picks);
+                else
+                {
+                    var pick = Assert.Single(day.Picks);
+                    Assert.Equal(4, pick.Minutes);
+                    Assert.Contains("Mia", pick.Reason);
+                }
+            }
+        }
     }
 }

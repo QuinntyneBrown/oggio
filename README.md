@@ -33,7 +33,7 @@ To explore **sample** picks, start the API with `Samples=true dotnet run --proje
 
 Follow the [See today's picks manual test plan](docs/test-plans/see-todays-picks.md) to check the cards, retry a failed request and verify which outings qualify.
 
-After setup, open **Today** to see up to two outings for the household’s local date. **Plans** changes which outings fit. From tablet widths, **Coming up** previews the next four dates. A quiet day shows the number of nearby listings checked and links to tomorrow’s pick when available.
+After setup, open **Today** to see up to two outings for the household’s local date. The [Picks adjust walkthrough](docs/test-plans/picks-adjust.md) shows how changing a weekly plan’s location affects Today and Ahead. From tablet widths, **Coming up** previews the next four dates. A quiet day shows the number of nearby listings checked and links to tomorrow’s pick when available.
 
 The standard Playwright run compares each [Today screen](docs/mocks/pages/today/default.html) and [message](docs/mocks/notifications/today-toast/success.html) at phone and desktop sizes. After `./ci`, run the expanded review from the project root to capture 20 viewport sizes in both themes.
 

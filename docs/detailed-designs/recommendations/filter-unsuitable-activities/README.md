@@ -8,7 +8,7 @@ A candidate pairs a public listing with its one-way travel estimate. Eligibility
 
 `Schedule.Build` converts the clock to the household zone and computes travel once per listing. `Ranking.ForDay` compares the local start date, departure instant, positive duration, travel limit and every child’s age. A departure exactly at the current instant remains possible.
 
-Today requires a non-future check on the same local date. Future days admit unverified candidates. The proposed buffer calculation expands the current overlap check on every affected weekday.
+Today requires verification on the same local date, no later than the request. Future days admit unverified candidates. Every weekday reached by the round trip or a [plan buffer](../reserve-time-around-plans/README.md) participates in the conflict check. Only eligible outings move on to scoring.
 
 | Mock | States |
 |---|---|

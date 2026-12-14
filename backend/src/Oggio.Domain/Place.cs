@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 namespace Oggio.Domain;
 
 public record Place(double Latitude, double Longitude, string Zone)
@@ -19,10 +20,12 @@ public record Place(double Latitude, double Longitude, string Zone)
     public static Place? Find(string input, Catalog data)
     {
         var name = input.Replace(" ", "").ToUpperInvariant();
+        // Only a postal area or full code can match a short catalog prefix.
+        var postal = Regex.IsMatch(name, @"\A[A-Z][0-9][A-Z]([0-9][A-Z][0-9])?\z");
         foreach (var (key, place) in data.Places.OrderByDescending(p => p.Key.Length))
         {
             if (key.Length > 3 && name == key.Replace(" ", "").ToUpperInvariant()) return place;
-            if (key.Length <= 3 && name.Length is 3 or 6 && char.IsDigit(name[1]) && name.StartsWith(key, StringComparison.Ordinal)) return place;
+            if (key.Length <= 3 && postal && name.StartsWith(key, StringComparison.Ordinal)) return place;
         }
         return null;
     }
