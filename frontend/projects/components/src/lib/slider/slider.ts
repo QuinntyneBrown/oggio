@@ -19,4 +19,10 @@ export class Slider extends Control implements FormValueControl<number> {
   readonly accessibleUnit = input('');
   readonly hintId = input<string | null>(null);
   readonly unit = input('');
+  /** Values labelled between the ends from LG, where the slider is wide enough. */
+  readonly ticks = input<readonly number[]>([]);
+  protected at(tick: number) {
+    const min = this.min() ?? 0;
+    return (tick - min) / ((this.max() ?? 100) - min);
+  }
 }

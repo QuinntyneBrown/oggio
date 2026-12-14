@@ -722,6 +722,8 @@ screen("setup-travel", "page", "Setup · How far", ["default", "walk", "loading"
        reqs="L2-005 L2-023 L2-024 " + R_SETUP,
        na={"empty": NO_COLLECTION, "invalid": "The slider only offers 5–60 in steps of 5, so the browser cannot send an invalid value."})
 TRAVEL_L = "We’ll never pick anything further than this."
+# From LG the slider spans the pane, so 20, 30, 40 and 50 minutes are labelled between the ends.
+TICKS = "".join(f'<span class="range-field__tick" style="--at: {(t - 5) / 55:.4f}">{t} min</span>' for t in (20, 30, 40, 50))
 
 
 def travel_body(minutes=25, walk=False, disabled=False):
@@ -732,7 +734,7 @@ def travel_body(minutes=25, walk=False, disabled=False):
     return f'''        <div class="range-field">
           <div class="range-field__head"><label class="field__label" for="travel">{label}</label><output class="range-field__value" for="travel" aria-hidden="true">{minutes} min</output></div>
           <input class="range" id="travel" name="travel" type="range" min="5" max="60" step="5" value="{minutes}" aria-valuetext="{minutes} minutes" aria-describedby="travel-help"{" disabled" if disabled else ""}>
-          <div class="range-field__ends" aria-hidden="true"><span>Round the corner</span><span>An hour</span></div>
+          <div class="range-field__ends" aria-hidden="true"><span>Round the corner</span>{TICKS}<span>An hour</span></div>
         </div>
         <p class="well" id="travel-help" style="margin-top: var(--space-6);">{helper}</p>'''
 
