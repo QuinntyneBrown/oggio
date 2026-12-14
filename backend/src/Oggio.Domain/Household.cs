@@ -3,6 +3,7 @@ namespace Oggio.Domain;
 public record Household(Dictionary<string, string[]> Answers, Place? Home = null)
 {
     public string? ResumeKey { get; init; }
+    public bool ReturnToHousehold { get; init; }
     public Commitment[] Plans { get; init; } = [];
     public Place ReadyHome() => Home is not null && ResumeKey is null
         ? Home

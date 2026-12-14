@@ -16,9 +16,10 @@ public static class Onboarding
                 if (legacyLimit > 0) values = [Math.Min(60, legacyLimit).ToString(CultureInfo.InvariantCulture)];
             }
             steps.Add(step with { Values = values });
-            if (values is null || step.Key == family.ResumeKey) return new(step.Key, steps);
+            if (values is null || step.Key == family.ResumeKey)
+                return new(step.Key, steps, ReturnToHousehold: family.ReturnToHousehold);
         }
-        return new(null, steps, family.Home?.NearestCity(data));
+        return new(null, steps, family.Home?.NearestCity(data), family.TravelLimit());
     }
 
     private static IEnumerable<Step> Path(Household family, Catalog data)
@@ -56,9 +57,12 @@ public static class Onboarding
         yield return new(id + "-interests", $"What does {name} love?", percent + 4, "interests", data.Interests);
     }
 
-    public static Household Save(Household family, string key, string[] values, Catalog data)
+    public static Household Save(Household family, string key, string[] values, Catalog data, bool returnToHousehold = false)
     {
-        var step = View(family, data).Steps.Find(s => s.Key == key) ?? throw new ArgumentException("Return to your current question.");
+        var journey = View(family, data);
+        if (returnToHousehold && journey.Next != null && !family.ReturnToHousehold)
+            throw new ArgumentException("Finish setup first.");
+        var step = journey.Steps.Find(s => s.Key == key) ?? throw new ArgumentException("Return to your current question.");
         values = values.Select(v => v.Trim()).Where(v => v.Length > 0).ToArray();
         if (step.Kind == "location")
         {
@@ -91,6 +95,12 @@ public static class Onboarding
         var allowed = path.ToHashSet();
         if (!answers.ContainsKey("travel")) allowed.Add("drive");
         foreach (var obsolete in answers.Keys.Except(allowed).ToArray()) answers.Remove(obsolete);
+        // Re-evaluate without the old cursor. A skipped answer ([]) is still complete.
+        if (returnToHousehold || family.ReturnToHousehold)
+        {
+            var missing = View(changed with { ResumeKey = null }, data).Next;
+            return changed with { ResumeKey = missing, ReturnToHousehold = missing != null };
+        }
         return changed with { ResumeKey = path.SkipWhile(k => k != key).Skip(1).FirstOrDefault() };
     }
 }
