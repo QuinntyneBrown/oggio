@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-064, L2-065, L2-011
+// Traces to: L2-064, L2-065, L2-011, L2-017, L2-018, L2-046
 // Description: Edit a completed household, resume new questions and rank the very next request.
 using System.Net;
 using System.Net.Http.Json;
@@ -140,6 +140,37 @@ public class ChangeAnswerTests
         var rejected = await browser.PutAsJsonAsync("/api/steps/child10-more?returnToHousehold=true", new[] { "Yes" });
         Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
         Assert.Null((await Edit(browser, "child10-more", "No")).Next);
+    }
+
+    [Fact]
+    public async Task ChangingAndThenSkippingFaithReranksTheNextRequest()
+    {
+        var now = DateTimeOffset.Parse("2026-07-11T12:00:00Z");
+        var morning = new Listing("Arts and crafts", now.AddHours(3), now.AddHours(4), "Park", 45.42, -75.7,
+            "https://example.org/art", 0, 0, 99, [], now);
+        var afternoon = morning with { Title = "Vesak festival", Start = now.AddHours(5), End = now.AddHours(6) };
+        await using var host = new FamilyHost(new FakeListings(morning, afternoon));
+        using var browser = await Open(host);
+        await CheckOrder(morning, afternoon);
+        await Edit(browser, "faith", "Buddhist");
+        await CheckOrder(afternoon, morning);
+        await Edit(browser, "faith");
+        await CheckOrder(morning, afternoon);
+        await Edit(browser, "faith", "Jewish");
+        await CheckOrder(afternoon, morning);
+        foreach (var neutral in new[] { "Something else", "No faith" })
+        {
+            await Edit(browser, "faith", neutral);
+            await CheckOrder(morning, afternoon);
+        }
+
+        async Task CheckOrder(Listing first, Listing second)
+        {
+            var today = await browser.GetFromJsonAsync<OutingDay>("/api/today");
+            var week = await browser.GetFromJsonAsync<OutingDay[]>("/api/forecast?days=7");
+            foreach (var day in new[] { today!, week![0] })
+                Assert.Equal([first.Title, second.Title], day.Picks.Select(p => p.Title));
+        }
     }
 
     [Fact]
