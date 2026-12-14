@@ -40,9 +40,17 @@
     }
   </div>
   @if (area(); as place) {
-    @if (place.calendars?.length) {
+    @if (place.calendars?.length || place.libraries?.length) {
       <details>
         <summary>Local calendars to open directly</summary>
+        @for (key of place.libraries; track key) {
+          <a
+            [href]="'https://' + libraries[key].host + '/events'"
+            target="_blank"
+            rel="noopener noreferrer"
+            >{{ libraries[key].provider }}<span class="sr-only"> (opens in a new tab)</span></a
+          >
+        }
         @for (calendar of place.calendars; track calendar.url) {
           <a [href]="calendar.url" target="_blank" rel="noopener noreferrer"
             >{{ calendar.label }}<span class="sr-only"> (opens in a new tab)</span></a
@@ -68,6 +76,12 @@
     }
     @if (combined()) {
       <p>Includes {{ localCredits() }} listings from this site.</p>
+    }
+    @if (branches().length && (combined() || (selectedFile() && selectedFile() !== 'city'))) {
+      <p>
+        Library feeds outside Toronto cover up to 500 sessions each. Open the calendars above for
+        more programs and registration.
+      </p>
     }
     @if (broad()) {
       <p>

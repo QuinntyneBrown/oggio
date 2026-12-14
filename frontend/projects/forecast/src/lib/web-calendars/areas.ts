@@ -38,6 +38,7 @@ export const areas: Area[] = [
     zone: eastern,
     extra: 'toronto',
     calendars: [
+      { label: 'Mississauga Drop-In', url: 'https://mississaugadropin.com/' },
       { label: 'Mississauga Library', url: 'https://www.mississauga.ca/library/programs/' },
       {
         label: 'Visit Mississauga',

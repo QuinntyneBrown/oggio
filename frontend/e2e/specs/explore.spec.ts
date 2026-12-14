@@ -216,7 +216,17 @@ test('changes libraries without contacting the publisher or carrying the last ci
   const area = page.getByRole('combobox', { name: 'Area', exact: true });
   const calendar = page.getByRole('combobox', { name: 'Calendar', exact: true });
   await area.selectOption({ label: 'Greater Toronto' });
+  await expect(page.getByText(/up to 500 sessions/)).toHaveCount(0);
   await calendar.selectOption('brampton');
+  await expect(page.getByText(/up to 500 sessions/)).toBeVisible();
+  await page.getByText('Local calendars to open directly').click();
+  const full = page.getByRole('link', { name: /Brampton Library/ });
+  await expect(full).toHaveAttribute('href', 'https://bramlib.libnet.info/events');
+  await expect(full).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(page.getByRole('link', { name: /Mississauga Drop-In/ })).toHaveAttribute(
+    'href',
+    'https://mississaugadropin.com/',
+  );
   await expect(page.getByText(/No other site is contacted/)).toBeVisible();
   expect(calls).toEqual([]);
   await page.getByRole('button', { name: 'Check calendars' }).click();
@@ -228,6 +238,8 @@ test('changes libraries without contacting the publisher or carrying the last ci
   await expect(calendar).toHaveValue('all');
   await expect(calendar.getByRole('option', { name: 'Brampton Library' })).toHaveCount(0);
   await calendar.selectOption('waterloo');
+  await expect(full).toHaveCount(0);
+  await expect(page.locator('a[href="https://calendar.wpl.ca/events"]')).toHaveCount(1);
   await page.getByRole('button', { name: 'Check calendars' }).click();
   await expect(page.getByRole('article', { name: 'Winter board games' })).toContainText(
     'Waterloo Public Library',
