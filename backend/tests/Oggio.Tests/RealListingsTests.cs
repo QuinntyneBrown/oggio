@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Application;
 using Oggio.Infrastructure.Discovery;
@@ -13,12 +14,13 @@ public class RealListingsTests
     public async Task DevelopmentUsesOnlyStoredListingsEvenWithLegacySampleSetting()
     {
         var directory = Directory.CreateTempSubdirectory();
+        var file = Path.Combine(directory.FullName, "test.db");
         try
         {
             await using var factory = new WebApplicationFactory<Program>();
             await using var host = factory.WithWebHostBuilder(builder => builder
                 .UseEnvironment("Development")
-                .UseSetting("LocalDatabase", Path.Combine(directory.FullName, "test.db"))
+                .UseSetting("LocalDatabase", file)
                 .UseSetting("Samples", "true"));
             await using var scope = host.Services.CreateAsyncScope();
             var listings = scope.ServiceProvider.GetRequiredService<IListings>();
@@ -27,6 +29,9 @@ public class RealListingsTests
         }
         finally
         {
+            // Release this test's pooled file handles before Windows removes the directory.
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file }.ToString());
+            SqliteConnection.ClearPool(connection);
             directory.Delete(recursive: true);
         }
     }
