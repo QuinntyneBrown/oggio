@@ -13,6 +13,8 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
 {
     private readonly InterestMatcher? activities = catalog == null ? null :
         new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);
+    private readonly InterestMatcher? genres = catalog == null ? null :
+        new(catalog.Interests, catalog.Keywords);
     public string Format => "local-program";
     private static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
 
@@ -32,6 +34,8 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             return ProgrammePage(source, page).ToArray();
         if (source.DetailPath == null && page.QuerySelector(CalendarTemplate.Panel) != null)
             return CalendarTemplate.Sessions(source, page);
+        if (source.DetailPath == null && page.QuerySelectorAll("main section h2")
+            .Any(h => SeasonYear().IsMatch(Attendance.WordsIn(h)))) return Performances(source, page);
 
         return source.Url.Host switch
         {

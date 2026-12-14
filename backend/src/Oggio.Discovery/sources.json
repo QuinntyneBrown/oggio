@@ -202,6 +202,17 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-program",
+      "Url": "https://www.torontoballet.ca/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.torontoballet.ca/terms-conditions",
+      "Venues": {
+        "Bluma Appel Theatre": { "Latitude": 43.647376, "Longitude": -79.375172 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
       "Url": "https://theriverwoodconservancy.org/",
       "DetailPath": "/",
       "EventMenu": "https://theriverwoodconservancy.org/events/",

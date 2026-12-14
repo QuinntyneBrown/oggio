@@ -18,6 +18,9 @@ public class LocalProgramTests(ITestOutputHelper output)
     // responses for this same week, one per publisher. Never commit publisher HTML.
     private static readonly Dictionary<string, string> Examples = new()
     {
+        ["www.torontoballet.ca"] = PerformanceTests.Example
+            .Replace("calendar.example/whats-on/", "www.torontoballet.ca/")
+            .Replace("Hall,", "Bluma Appel Theatre,"),
         ["theriverwoodconservancy.org"] = EventMenuTests.Announcement
             .Replace("calendar.example/stroll/", "theriverwoodconservancy.org/sessionfest/")
             .Replace("Hall.", "Chappell House."),
