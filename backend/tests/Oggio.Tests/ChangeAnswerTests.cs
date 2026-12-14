@@ -3,6 +3,7 @@
 // Description: Edit a completed household, resume new questions and rank the very next request.
 using System.Net;
 using System.Net.Http.Json;
+using Oggio.Application.Commitments;
 using Oggio.Domain;
 
 namespace Oggio.Tests;
@@ -118,6 +119,54 @@ public class ChangeAnswerTests
         Assert.Equal("Leo", family.Answer("child1-name"));
         Assert.Equal("Catholic", family.Answer("faith"));
         Assert.Equal("partner-name", (await Edit(browser, "home", "Me, a partner and kids")).Next);
+    }
+
+    [Fact]
+    public async Task APlanSurvivesRenamingAndRemovingItsAttendeeWithoutLeakingOldNames()
+    {
+        await using var host = new FamilyHost();
+        using var browser = await Open(host);
+        await Edit(browser, "location", "Toronto");
+        await Edit(browser, "home", "Me and a partner");
+        await Edit(browser, "partner-name", "Luca");
+        await Edit(browser, "partner-age", "38");
+        await Edit(browser, "partner-interests", "Swimming");
+        var created = await browser.PostAsJsonAsync("/api/commitments",
+            new PlanInput("Choir", "Saturday", "09:00", "10:00", "Luca"));
+        var plan = (await created.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<Commitment>())!;
+
+        Assert.Null((await Edit(browser, "partner-name", "Lou")).Next);
+        var renamed = (await browser.GetFromJsonAsync<OutingDay>("/api/today"))!;
+        Assert.Equal("Lou’s Choir", renamed.PlanLabel);
+        Assert.Contains("Lou loves swimming", Assert.Single(renamed.Picks).Reason);
+        Assert.Contains("after Lou’s Choir.", renamed.Picks[0].Reason);
+
+        Assert.Null((await Edit(browser, "home", "Just me")).Next);
+        var solo = (await browser.GetFromJsonAsync<OutingDay>("/api/today"))!;
+        Assert.Equal("Choir", solo.PlanLabel);
+        Assert.DoesNotContain("Lou", Assert.Single(solo.Picks).Reason);
+        Assert.DoesNotContain("loves swimming", solo.Picks[0].Reason);
+        Assert.Contains("after Choir.", solo.Picks[0].Reason);
+        var plans = await browser.GetFromJsonAsync<Commitment[]>("/api/commitments");
+        Assert.Equal(plan with { Who = "Everyone" }, Assert.Single(plans!));
+    }
+
+    [Fact]
+    public async Task KeepsTheAttendeeWhenSomeoneElseStillHasThatName()
+    {
+        await using var host = new FamilyHost();
+        using var browser = await Open(host);
+        await Edit(browser, "home", "Me and a partner");
+        await Edit(browser, "partner-name", "Maya");
+        await Edit(browser, "partner-age", "38");
+        await Edit(browser, "partner-interests", "Music");
+        var created = await browser.PostAsJsonAsync("/api/commitments",
+            new PlanInput("Choir", "Saturday", "09:00", "10:00", "Maya"));
+        created.EnsureSuccessStatusCode();
+        await Edit(browser, "home", "Just me");
+        Assert.Equal("Maya", Assert.Single(host.Store.Families.Values.Single().Plans).Who);
+        await Edit(browser, "name", "Lily");
+        Assert.Equal("Lily", Assert.Single(host.Store.Families.Values.Single().Plans).Who);
     }
 
     [Fact]

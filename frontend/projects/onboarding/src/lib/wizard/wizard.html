@@ -102,6 +102,12 @@
             We never share this, and you can change or remove it any time from Household.
           </og-inline-message>
         }
+        @if (removal(); as removed) {
+          <og-alert tone="warning">
+            Continuing removes the saved answers for {{ removed.who }}. We’ll keep their weekly
+            plans under Everyone.
+          </og-alert>
+        }
         @if (error() && current.kind !== 'location') {
           <og-inline-message tone="danger">{{ error() }}</og-inline-message>
         }

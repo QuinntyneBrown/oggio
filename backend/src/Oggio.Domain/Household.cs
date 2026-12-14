@@ -11,6 +11,9 @@ public record Household(Dictionary<string, string[]> Answers, Place? Home = null
 
     public string? Answer(string key) => Answers.GetValueOrDefault(key)?.FirstOrDefault();
 
+    public bool HasMember(string name) => Answers.Any(pair =>
+        (pair.Key == "name" || pair.Key.EndsWith("-name", StringComparison.Ordinal)) && pair.Value.Contains(name));
+
     public int TravelLimit()
     {
         if (int.TryParse(Answer("travel"), out var minutes)) return minutes;

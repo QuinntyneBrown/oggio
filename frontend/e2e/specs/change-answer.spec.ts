@@ -107,6 +107,54 @@ test('reaches both people and their individual questions without replaying setup
   ]);
 });
 
+test('warns before removing people and discards only their drafts after saving', async ({
+  page,
+  home,
+}) => {
+  const state = household();
+  const saved = await editHousehold(page, state, () => {
+    state.steps = state.steps.filter((step) => !step.key.startsWith('partner-'));
+  });
+  await page.evaluate(() => {
+    sessionStorage.setItem('draft.partner-name', '["Lou"]');
+    sessionStorage.setItem('draft.child2-age', '["6"]');
+  });
+  const drafts = () =>
+    page.evaluate(() =>
+      Object.keys(sessionStorage)
+        .filter((key) => key.startsWith('draft.'))
+        .sort(),
+    );
+  const warning = page.getByRole('status').filter({ hasText: 'under Everyone' });
+  await home.link(ottawa[2]).click();
+  await home.link('Add another child after Leo? Yes').click();
+  await home.go('No');
+  await expect(warning).toContainText('the children listed after Leo');
+  await home.go('Back');
+  await expect(home.link(ottawa[2])).toBeVisible();
+  expect(await drafts()).toEqual(['draft.child2-age', 'draft.partner-name']);
+  expect(saved).toEqual([]);
+
+  await home.link(ottawa[1]).click();
+  await home.link('Who’s at home? Me, a partner and kids').click();
+  const choose = (name: string) => page.getByRole('radio', { name, exact: true }).check();
+  await choose('Just me');
+  await expect(warning).toContainText('your partner and children');
+  await choose('Me and a partner');
+  await expect(warning).toContainText('for your children.');
+  await choose('Me, a partner and kids');
+  await expect(warning).toHaveCount(0);
+  await choose('Me and my kids');
+  await expect(warning).toContainText('for your partner.');
+  expect(await home.accessibilityIssues()).toEqual([]);
+  await home.go();
+  await expect(home.heading('Your household')).toBeFocused();
+  await expect(home.link(ottawa[1])).toHaveCount(0);
+  await expect(home.link(ottawa[2])).toBeVisible();
+  expect(await drafts()).toEqual(['draft.child2-age']);
+  expect(saved).toEqual([['home', ['Me and my kids']]]);
+});
+
 test('changes car availability and the travel limit independently', async ({ page, home }) => {
   const saved = await editHousehold(page);
   await home.link(ottawa[5]).press('Enter');

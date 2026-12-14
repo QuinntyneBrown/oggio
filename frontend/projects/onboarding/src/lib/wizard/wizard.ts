@@ -13,6 +13,7 @@ import { disabled, form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FAMILY } from '@oggio/api';
 import {
+  Alert,
   Button,
   ChipGroup,
   Divider,
@@ -27,10 +28,13 @@ import {
   InlineMessage,
   FormLayout,
 } from '@oggio/components';
+import { relatedAnswers, removal } from './household-edit';
+
 @Component({
   selector: 'og-wizard',
   imports: [
     FormField,
+    Alert,
     Button,
     ChipGroup,
     Divider,
@@ -68,37 +72,10 @@ export class Wizard {
   );
   protected readonly step = computed(() => this.steps()[this.index()]);
   protected readonly related = computed(() => {
-    if (!this.singleEdit()) return [];
-    const key = this.step()?.key;
-    const rows: { key: string; label: string; value: string }[] = [];
-    const add = (target: string, label?: string) => {
-      const step = this.steps().find((item) => item.key === target);
-      if (!step?.values) return;
-      const value =
-        target === 'travel'
-          ? (this.api.state()?.travelLimit ?? step.values[0]) + ' min'
-          : step.values.join(', ');
-      rows.push({ key: target, label: label ?? step.question, value });
-    };
-    if (key === 'cars') add('travel', 'Travel limit');
-    if (key === 'partner-name') {
-      add('partner-age');
-      add('partner-interests');
-    }
-    if (key === 'child1-name') {
-      for (const step of this.steps()) {
-        const child = /^child(\d+)-name$/.exec(step.key);
-        if (!child) continue;
-        const id = 'child' + child[1];
-        if (step.key !== key) add(step.key, 'Child ' + child[1] + '’s first name');
-        add(id + '-age');
-        add(id + '-interests');
-        add(id + '-more', 'Add another child after ' + step.values?.[0] + '?');
-      }
-    }
-    if (key === 'name' || key === 'partner-name' || key === 'child1-name') add('home');
-    return rows;
+    const state = this.api.state();
+    return state && this.singleEdit() && this.step() ? relatedAnswers(state, this.step().key) : [];
   });
+  protected readonly removal = computed(() => removal(this.step(), this.data().text, this.steps()));
   protected readonly options = computed(() =>
     (this.step()?.options ?? []).map((value) => ({ label: value, value })),
   );
@@ -204,6 +181,7 @@ export class Wizard {
     this.error.set('');
     const step = this.step();
     const editing = this.editing();
+    const removed = this.removal();
     const route = this.route();
     try {
       const { text, values } = this.data();
@@ -211,6 +189,12 @@ export class Wizard {
       const answer = location || (step.kind === 'interests' ? values : [text]);
       const state = await this.api.save(step.key, override ?? answer, editing);
       sessionStorage.removeItem('draft.' + step.key);
+      if (removed) {
+        for (const key of Object.keys(sessionStorage)) {
+          const draft = /^draft\.(?:edit\.)?(.+)$/.exec(key);
+          if (draft && removed.drops(draft[1])) sessionStorage.removeItem(key);
+        }
+      }
       if (this.lifetime.destroyed || route !== this.route()) return;
       const destination = editing ? '/household' : '/today';
       await this.router.navigate(state.next ? ['/setup', state.next] : [destination], {

@@ -118,6 +118,16 @@ public static class Onboarding
         var allowed = path.ToHashSet();
         if (!answers.ContainsKey("travel")) allowed.Add("drive");
         foreach (var obsolete in answers.Keys.Except(allowed).ToArray()) answers.Remove(obsolete);
+        // Plans identify people by first name. Keep shared names intact and preserve every time slot.
+        if (family.Plans.Length > 0 && (step.Kind == "name" || key == "home" || key.EndsWith("-more", StringComparison.Ordinal)))
+        {
+            var oldName = step.Kind == "name" ? family.Answer(key) : null;
+            var plans = family.Plans.Select(plan =>
+                plan.Who == "Everyone" || changed.HasMember(plan.Who) || !family.HasMember(plan.Who)
+                    ? plan
+                    : plan with { Who = plan.Who == oldName ? values[0] : "Everyone" });
+            changed = changed with { Plans = plans.ToArray() };
+        }
         // Re-evaluate without the old cursor. A skipped answer ([]) is still complete.
         if (returnToHousehold || family.ReturnToHousehold)
         {
