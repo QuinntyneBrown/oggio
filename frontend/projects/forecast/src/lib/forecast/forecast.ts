@@ -86,7 +86,10 @@ export class Forecast {
     computation: () => null,
   });
   protected readonly count = computed(() => (this.range() === 0 ? 7 : 30));
-  protected readonly days = inject(OutingsClient).forecast(this.count);
+  protected readonly days = inject(OutingsClient).forecast(
+    this.count,
+    () => this.browsing() !== null,
+  );
   protected readonly week = computed(() =>
     this.days.hasValue() ? this.days.value().map(preview) : [],
   );

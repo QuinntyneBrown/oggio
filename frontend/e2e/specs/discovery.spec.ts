@@ -176,3 +176,119 @@ test('uses only actual matches from a structured model response and clears them 
   await expect(home.heading(evening.title)).toHaveCount(0);
   expect(requests).toEqual(['?days=7']);
 });
+
+test('refreshes the household date after midnight without destroying active search text', async ({
+  home,
+  page,
+}) => {
+  let week = 0;
+  let reads = 0;
+  await page.route('**/api/forecast?days=7', (r) => {
+    const date = week++ === 0 ? '2026-07-11' : '2026-07-12';
+    return r.fulfill({
+      json: [{ ...day, date, optionCount: 1, recheckAfterSeconds: week === 1 ? 5 : 3600 }],
+    });
+  });
+  await page.route('**/api/discovery?days=7', (r) => {
+    const asOf = reads++ === 0 ? '2026-07-11T23:59:56-04:00' : '2026-07-12T00:00:04-04:00';
+    return r.fulfill({ json: { ...listings, asOf, events: [evening] } });
+  });
+  await page.goto('/ahead');
+  await home.go('Browse 1 outing');
+  await page.getByRole('searchbox').fill('tomorrow');
+  await expect(home.heading(evening.title)).toBeVisible();
+  await page.clock.setFixedTime(new Date('2026-07-11T12:00:08Z'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.getByRole('status')).toContainText('2026-07-13');
+  await expect(page.getByRole('searchbox')).toHaveValue('tomorrow');
+  expect(reads).toBe(2);
+  expect(week).toBe(1);
+  await home.go('Back to forecast');
+  await expect(page.locator('.day__date').first()).toHaveText('Sun 12');
+  await expect(home.button('Browse 1 outing')).toBeFocused();
+  expect(week).toBe(2);
+});
+
+test('requires activation and sends only public region choices to calendar APIs', async ({
+  home,
+  page,
+}) => {
+  const outgoing: string[] = [];
+  const requestLinks: (string | undefined)[] = [];
+  await page.route('https://query.artsdata.ca/**', async (r) => {
+    const headers = await r.request().allHeaders();
+    outgoing.push(decodeURIComponent(r.request().url()));
+    requestLinks.push(headers['cookie'], headers['referer']);
+    return r.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        results: {
+          bindings: [
+            {
+              name: { value: 'Live orchestra' },
+              url: { value: 'https://venue.example/concert' },
+              venue: { value: 'West Hall' },
+              city: { value: 'Calgary' },
+              start: { value: '2026-07-12T19:15:00-06:00' },
+            },
+          ],
+        },
+      },
+    });
+  });
+  await setup(page);
+  await home.go('Browse 10 outings');
+  await page.getByRole('searchbox').fill('my very private request');
+  await home.go('More calendars');
+  const box = page.getByRole('region', { name: 'Public calendars' });
+  await box.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Calgary' });
+  await expect(box).toContainText('IP address');
+  expect(outgoing).toHaveLength(0);
+  await home.go('Check calendars');
+  await expect(home.heading('Find outings')).toBeFocused();
+  await expect(
+    page.locator('og-discover header').getByText('Calgary', { exact: true }),
+  ).toBeVisible();
+  await page.getByRole('searchbox').fill('');
+  await expect(home.heading('Live orchestra')).toBeVisible();
+  await expect(page.getByRole('article')).toContainText('7:15 pm');
+  await expect(page.getByRole('article')).not.toContainText(/min walk|Verified today/);
+  await expect(page.getByRole('link', { name: 'Artsdata', exact: true })).toBeVisible();
+  expect(outgoing).toHaveLength(1);
+  expect(outgoing[0]).toContain('Calgary');
+  expect(outgoing[0]).not.toMatch(/my very private request|Ada|43\.65|-79\.38|Toronto/);
+  expect(requestLinks).toEqual([undefined, undefined]);
+  await home.go('My schedule');
+  await expect(home.heading(session.title)).toBeVisible();
+});
+
+test('opens saved structured events without executing scripts, requesting assets or uploading the file', async ({
+  home,
+  page,
+}) => {
+  const requests = await setup(page);
+  await home.go('Browse 10 outings');
+  await home.go('More calendars');
+  await page.getByText('Open a calendar file', { exact: true }).click();
+  const event = {
+    '@type': 'TheaterEvent',
+    name: 'Outdoor play',
+    startDate: evening.start,
+    location: { name: 'River park' },
+    url: 'https://theatre.example/play',
+  };
+  const html =
+    '<img src="https://other.example/image"><script>throw Error()</script><script type="application/ld+json">' +
+    JSON.stringify(event) +
+    '</script>';
+  await page
+    .getByLabel('Calendar file', { exact: true })
+    .setInputFiles({ name: 'listing.html', mimeType: 'text/html', buffer: Buffer.from(html) });
+  await expect(home.heading('Outdoor play')).toBeVisible();
+  await expect(page.getByRole('link', { name: /See the listing/ })).toHaveAttribute(
+    'href',
+    event.url,
+  );
+  await expect(page.getByRole('article')).not.toContainText('Verified today');
+  expect(requests).toEqual(['?days=7']);
+});

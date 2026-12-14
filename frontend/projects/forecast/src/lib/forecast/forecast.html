@@ -22,7 +22,7 @@
           <og-button (activated)="days.reload()">Try again</og-button>
           <a href="/today">Back to Today</a>
         </div>
-      } @else if (days.isLoading()) {
+      } @else if (days.isLoading() && !days.hasValue()) {
         <og-inline-message tone="pending">Checking the forecast…</og-inline-message>
       } @else {
         @if (browsing() === null) {

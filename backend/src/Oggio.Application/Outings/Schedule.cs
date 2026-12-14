@@ -9,7 +9,7 @@ public static class Schedule
         var recent = new Queue<string>();
         var mode = family.Answer("cars") == "None" ? "walk" : "drive";
         var limit = family.TravelLimit();
-        return Options(family, events, travel, now, days, catalog).Select(day =>
+        return Options(family, events, travel, now, days, catalog).Select((day, index) =>
         {
             var picks = Ranking.Recommend(family, day.Eligible, recent);
             // Rotate repeated leads over the last three dates. Keep empty days and single-activity weeks honest.
@@ -17,8 +17,26 @@ public static class Schedule
             if (recent.Count > 3) recent.Dequeue();
             var plan = family.Plans.Where(p => p.Day == day.Date.DayOfWeek.ToString()).MinBy(p => p.Start, StringComparer.Ordinal);
             return new OutingDay(day.Date, picks, day.CheckedCount, limit, mode,
-                plan == null ? null : ReasonText.PlanLabel(plan), day.Eligible.Length);
+                plan == null ? null : ReasonText.PlanLabel(plan), day.Eligible.Length,
+                index == 0 ? RecheckAfter(family.ReadyHome().Zone, now, day.Eligible, picks) : null);
         }).ToArray();
+    }
+
+    // Send a relative deadline. Neither a traveller's device zone nor an inaccurate wall clock
+    // should cause the forecast to show yesterday as today. Account for 23- and 25-hour days.
+    private static int RecheckAfter(string zoneName, DateTimeOffset now, RankedOuting[] eligible, Pick[] picks)
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneName);
+        var tomorrow = TimeZoneInfo.ConvertTime(now, zone).Date.AddDays(1);
+        while (zone.IsInvalidTime(tomorrow)) tomorrow = tomorrow.AddMinutes(1);
+        DateTimeOffset next = TimeZoneInfo.ConvertTimeToUtc(tomorrow, zone);
+        foreach (var option in eligible)
+        {
+            if (!picks.Any(p => p.Title == option.Event.Title && p.Url == option.Event.Url)) continue;
+            var leave = option.Event.Start.AddMinutes(-option.Minutes);
+            if (leave < next) next = leave;
+        }
+        return Math.Clamp((int)(next - now).TotalSeconds + 1, 1, 7200);
     }
 
     public static IEnumerable<(DateOnly Date, int CheckedCount, RankedOuting[] Eligible)> Options(
