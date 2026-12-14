@@ -32,9 +32,10 @@ libraries in the following areas.
 
 | Area | Participating libraries outside Toronto |
 | --- | --- |
-| Greater Toronto | Brampton and Oakville |
+| Greater Toronto | Ajax, Brampton and Oakville |
 | Hamilton & Burlington | Hamilton and Oakville |
-| Kitchener, Waterloo & Guelph | Waterloo |
+| Kitchener, Waterloo & Guelph | Cambridge and Waterloo |
+| London & Middlesex | Middlesex County |
 
 Each subscription covers up to 500 sessions before age and venue checks.
 For later dates or registration, open **Local calendars to open directly**.
@@ -187,12 +188,12 @@ and network access to the corresponding publishers on the build machine.
 | Included files | Build from the repository root | Refresh a prepared build |
 | --- | --- | --- |
 | Toronto recreation and library | `npm --prefix frontend run build:calendars:toronto` | `node tools/toronto-calendar.mjs` |
-| Toronto plus Brampton, Hamilton, Oakville and Waterloo library subscriptions | `npm --prefix frontend run build:calendars:ontario` | `node tools/toronto-calendar.mjs --libraries` |
+| Toronto plus all seven library subscriptions listed above | `npm --prefix frontend run build:calendars:ontario` | `node tools/toronto-calendar.mjs --libraries` |
 
 The [exporter](../tools/toronto-calendar.mjs) uses an ignored SQLite file
 at `.oggio/public-calendars.db` by default. It writes only public fields
 to `toronto-v1.json` and, in the Ontario build, `calendars/{key}-v1.json`
-for each of the four additional libraries. It makes no upload. Never publish
+for each of the seven additional libraries. It makes no upload. Never publish
 SQLite, the working directory, cookies or logs.
 
 Keep the local database between exports so a source is only checked when

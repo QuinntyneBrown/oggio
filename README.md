@@ -79,7 +79,7 @@ To add or remove people, open **Household → You → Who's at home?**
 
 - **Without setup**, choose **Browse public events** or visit `/explore`.
   Choose an area and **Check calendars**. For Greater Toronto, try the
-  city’s recreation and library listings or select Brampton or Oakville
+  city’s recreation and library listings or select Ajax, Brampton or Oakville
   library programs. **All calendars** includes those sources, Artsdata
   and seven Togather categories.
   The page names any outside sites before connecting. You can also open
@@ -118,7 +118,8 @@ to event publishers.
 
 Coverage includes Toronto recreation, GTA music and community events,
 Ottawa events, performing arts at mapped Canadian venues and library
-programs in Toronto, Ottawa, Brampton, Hamilton, Oakville and Waterloo.
+programs in Toronto, Ottawa, Ajax, Brampton, Cambridge, Hamilton, Middlesex
+County, Oakville and Waterloo.
 Public search covers 25 areas and also reads Ottawa recreation, Calgary,
 Edmonton and Québec calendars. Some subscriptions cover only their next
 500 sessions. Open a library’s own calendar to check additional dates. See

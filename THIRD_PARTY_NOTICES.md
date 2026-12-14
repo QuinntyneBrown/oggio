@@ -27,7 +27,10 @@ their respective sources.
 - Selected Ottawa branch coordinates © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - Contains information licensed under the Open Government Licence – Canada,
   including Canadian Geographical Names Database records.
-- Public calendar subscriptions from [Brampton Library](https://bramlib.libnet.info/events),
+- Public calendar subscriptions from [Ajax Public Library](https://ajaxlibrary.libnet.info/events),
+  [Cambridge Public Library](https://ideaexchange.libnet.info/events),
+  [Middlesex County Library](https://middlesex.libnet.info/events),
+  [Brampton Library](https://bramlib.libnet.info/events),
   [Oakville Public Library](https://attend.opl.on.ca/events),
   [Hamilton Public Library](https://events.hpl.ca/events) and
   [Waterloo Public Library](https://calendar.wpl.ca/events) via Communico

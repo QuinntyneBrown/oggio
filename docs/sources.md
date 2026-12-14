@@ -8,7 +8,7 @@ for changes, closures, prices, registration and admission rules.
 
 ## Shared calendars
 
-[The registry](../backend/src/Oggio.Discovery/sources.json) currently has 13
+[The registry](../backend/src/Oggio.Discovery/sources.json) currently has 16
 entries. Four cover different categories at the same provider.
 
 | Source | What qualifies for household matching |
@@ -17,6 +17,7 @@ entries. Four cover different categories at the same provider.
 | [Toronto Public Library programs](https://open.toronto.ca/dataset/library-branch-programs-and-events-feed/) | In-person events at 100 [mapped branches](https://open.toronto.ca/dataset/library-branch-general-information/). Require an active or upcoming event, open registration flags, a recognised audience and local times. Link straight to the event. Exclude full, closed and unrecognised listings. |
 | [Ottawa Public Library RSS](https://booking.biblioottawalibrary.ca/en/rss-events) | Programs at 25 mapped branches. Require a start and an explicit audience such as all ages, adults or one age range. Ignore publication dates and ambiguous ages. |
 | [Brampton](https://bramlib.libnet.info/events), [Hamilton](https://events.hpl.ca/events), [Oakville](https://attend.opl.on.ca/events) and [Waterloo](https://calendar.wpl.ca/events) public libraries | Selected in-person programs from each Communico **Add To Calendar** subscription. The maps cover 9, 24, 7 and 4 branches respectively. A subscription includes up to 500 sessions before filtering. Later dates may be missing. |
+| [Ajax](https://ajaxlibrary.libnet.info/events), [Cambridge](https://ideaexchange.libnet.info/events) and [Middlesex County](https://middlesex.libnet.info/events) public libraries | The same subscription checks cover 4, 5 and 14 locations respectively, including River Heights EarlyON in Middlesex. Exclude placeholder locations even when they have coordinates. |
 | [613cal](https://613cal.ca/agents.txt) | Ottawa-area single, timed events with known venues, coordinates and a family, all-ages or adult audience. Exclude nightlife, conferences and incomplete calendars. [613cal](https://613cal.ca/) invites readers to use and cite the event feed. Show the source and original listing. |
 | [Togather](https://togather.foundation/llms.txt) | Greater Toronto music, arts, culture and community events. Query a fixed 75 km area around Toronto. Require published in-person events with usable coordinates and a [CC0](https://creativecommons.org/publicdomain/zero/1.0/) declaration on each record. Leave library events to the direct feed. Assume no child eligibility without all-ages evidence. The [public Toronto node](https://staging.toronto.togather.foundation/api/v1/events) is a staging service. Availability and identifiers can change. |
 | [Artsdata](https://docs.artsdata.ca/architecture/overview.html) | Canadian performances and cultural events at [59 mapped venues](arts-venues.md). Query the [public knowledge graph](https://docs.artsdata.ca/architecture/sparql.html) with known place identifiers. Check the municipality, time zone, attendance mode and status. Titles alone never determine a location. Artsdata and the underlying Wikidata coordinate statements use CC0. |
@@ -52,6 +53,19 @@ audiences in their exports. Check a child's age in months with the branch
 when a whole year overlaps a boundary. Library membership alone is no
 evidence that materials, registration or admission are free.
 
+Other reference listings include Ajax's [Family Storytime](https://ajaxlibrary.libnet.info/event/4417961)
+and [EarlyON music](https://ajaxlibrary.libnet.info/event/4418243),
+[Cambridge meet-ups](https://ideaexchange.libnet.info/event/17507112) and
+[Middlesex Play & Learn](https://middlesex.libnet.info/event/16771062).
+A title like Holiday LEGO has a children's audience without a precise range.
+Use the school-age band for matching and ask the visitor to check ages.
+Exclude series with known unreported waitlists. The subscription's
+`CONFIRMED` status means the program is scheduled. All seats may be taken.
+For instance, compare the event pages for [Makerspace Coding Club](https://ajaxlibrary.libnet.info/event/4418469)
+and [Mahjong Morning](https://ideaexchange.libnet.info/event/17137868).
+See [Lambton County Library](https://lclibrary.libnet.info/events) directly.
+Most of its branch entries lacked coordinates when checked.
+
 ### Age and admission rules
 
 - Check [public swimming](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/),
@@ -81,8 +95,8 @@ request. After **Check calendars**, these additional rules apply.
 | Selection | Source and restrictions |
 | --- | --- |
 | Toronto recreation and library | Read `toronto-v1.json` from the Oggio origin only. Available in the full app and both enhanced [static builds](discovery.md#static-site). Same municipal terms as above. |
-| Brampton, Oakville, Hamilton or Waterloo libraries | Read only the selected `calendars/{key}-v1.json` on the Oggio origin. Available in the full app and Ontario static build. **All calendars** adds the participating libraries for the selected region. Each file expires independently. |
-| Other public searches | Check Artsdata for named municipalities. Preserve the venue's local time. Unmapped venues can appear as public leads. |
+| Seven Communico subscriptions | Read only the selected `calendars/{key}-v1.json` on the Oggio origin. Available in the full app and Ontario static build. **All calendars** adds the participating libraries for the selected region. Each file expires independently. |
+| Other public searches | Check Artsdata for named municipalities. Check province and country where supplied and require a province for ambiguous names such as Richmond and Melbourne. Preserve the venue's local time. Unmapped venues can appear as public leads. |
 | Greater Toronto, Togather | Choose music, arts, community, culture, education, sports or general. The broad scan checks each category before following any cursors. Only CC0 entries qualify. **All calendars** also includes the city file. A matching city session takes precedence for price and age limits. |
 | Ottawa & Gatineau | Also check 613cal and [OttRec](https://ottrec.ca/). [OttRec's simplified export](https://data.ottrec.ca/docs) supplies date ranges and daily timetables. Skip facility warnings, parse errors, unknown exceptions and sessions on or after a change to special hours. Require a current facility observation. Confirm reservations with the city. |
 | Calgary | [City of Calgary](https://data.calgary.ca/resource/n625-9k5x.json) event dates, including separately published sessions. Contains information licensed under the [Open Government Licence – City of Calgary](https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa/). |
@@ -129,7 +143,7 @@ with distant events waits a day. A snapshot expires 48 hours after the
 earlier of its check and publisher generation time, when supplied. A first
 observation can appear on a future date. A second matching title, venue,
 start and end verifies it. A valid HTTP 304 can confirm an unchanged feed.
-Changing a mapping invalidates HTTP validators. Today needs verification
+Changing a mapping invalidates HTTP validators and triggers a fresh read. An early policy refresh cannot act as an independent recheck. Today needs verification
 on the household's local date.
 
 The job stores the source URL, freshness and revalidation information, a

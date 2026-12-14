@@ -30,7 +30,8 @@ practices apply.
 In Ahead, the browser asks Oggio for a 7 or 30 day window of matching
 events. It searches those results locally. The public page at `/explore`
 doesn't require a household. The Toronto city file and separate files for
-Brampton, Oakville, Hamilton and Waterloo libraries contain public facts.
+Ajax, Brampton, Cambridge, Hamilton, Middlesex County, Oakville and
+Waterloo libraries contain public facts.
 The browser can cache these files and requests them without cookies.
 
 **Check calendars** can connect your browser directly to the sites named
