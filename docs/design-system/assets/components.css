@@ -481,7 +481,7 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 @media (min-width: 48rem) { .question-body { margin-top: var(--space-10); } }
 
 /* == component: welcome-screen ============================================= */
-.welcome { display: flex; flex-direction: column; width: 100%; max-width: var(--layout-welcome-max); min-height: 100dvh; margin-inline: auto; padding: var(--space-10) var(--space-6) var(--space-6); }
+.welcome { display: flex; flex-direction: column; width: 100%; max-width: var(--layout-welcome-max); min-height: 100dvh; margin-inline: auto; padding: var(--space-10) var(--layout-margin) var(--space-6); }
 .welcome__art { margin-top: var(--space-10); max-width: var(--layout-popover-max); }
 .welcome__copy { margin-top: auto; padding-bottom: var(--space-10); }
 .welcome__title { font: var(--text-display); letter-spacing: var(--letter-spacing-display); }
