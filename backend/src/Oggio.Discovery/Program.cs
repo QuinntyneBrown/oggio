@@ -92,24 +92,25 @@ do
 
 async Task RefreshCalendars(IServiceProvider services, bool exporting, CancellationToken token)
 {
-    // Only unrelated publishers run concurrently. One queue per host also covers paginated calendars.
-    var options = new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = token };
-    await Parallel.ForEachAsync(sources.GroupBy(s => s.Url.Host), options, async (group, cancellation) =>
+    var completed = await CalendarPass.Run(sources, services.GetRequiredService<TimeProvider>(), async (source, cancellation) =>
     {
-        foreach (var source in group)
+        await using var scope = services.CreateAsyncScope();
+        try
         {
-            await using var scope = services.CreateAsyncScope();
-            try
-            {
-                var outcome = await scope.ServiceProvider.GetRequiredService<IMediator>().Send(new Refresh(source), cancellation);
-                Console.WriteLine("{0} {1} {2} {3}", source.Region, source.Format, source.Url.Host, outcome);
-                if (exporting && outcome == "Access declined or unavailable") Environment.ExitCode = 1;
-            }
-            catch (Exception error) when (!cancellation.IsCancellationRequested)
-            {
-                Console.Error.WriteLine("{0} {1} failed with {2}", source.Format, source.Url.Host, error.GetType().Name);
-                if (!watch) Environment.ExitCode = 1;
-            }
+            var outcome = await scope.ServiceProvider.GetRequiredService<IMediator>().Send(new Refresh(source), cancellation);
+            Console.WriteLine("{0} {1} {2} {3}", source.Region, source.Format, source.Url.Host, outcome);
+            if (exporting && outcome == Refresh.Unavailable) Environment.ExitCode = 1;
         }
-    });
+        catch (Exception error) when (!cancellation.IsCancellationRequested)
+        {
+            Console.Error.WriteLine("{0} {1} failed with {2}", source.Format, source.Url.Host, error.GetType().Name);
+            if (!watch) Environment.ExitCode = 1;
+        }
+    }, token);
+    if (!completed)
+    {
+        Console.Error.WriteLine("Calendar refresh exceeded its {0}s budget. Unfinished feeds keep their previous data.",
+            CalendarPass.Budget.TotalSeconds);
+        if (!watch) Environment.ExitCode = 1;
+    }
 }

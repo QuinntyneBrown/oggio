@@ -32,7 +32,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         {
             var cached = previous?.Mapping == mapping ? previous : null;
             var download = await fetch.Read(source, cached, token);
-            if (download == null) return "Access declined or unavailable";
+            if (download == null) return Refresh.Unavailable;
             if (download.Body is { } body)
             {
                 (items, generatedAt) = parser.Read(source, body);
