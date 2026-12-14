@@ -1,5 +1,6 @@
 // Acceptance Test
-// Traces to: L2-051
+// Traces to: L2-035, L2-051, L2-057
+// Description: Verify listings on recheck and count one session across duplicate feeds.
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 namespace Oggio.Tests;
@@ -46,7 +47,7 @@ public class DiscoveryTests
     {
         var now = clock.GetUtcNow();
         var a = new FeedSnapshot("https://a.example", now, null, null, [Event, Event]);
-        var b = new FeedSnapshot("https://b.example", now, null, null, [Event with { Title = " SWIMMING lesson ", VerifiedAt = now }]);
+        var b = new FeedSnapshot("https://b.example", now, null, null, [Event with { Title = " SWIMMING  lesson ", VerifiedAt = now }]);
         var result = Assert.Single(Verification.Merge([a, b], now));
         Assert.Equal(2, result.Sources);
         Assert.Equal(now, result.VerifiedAt);

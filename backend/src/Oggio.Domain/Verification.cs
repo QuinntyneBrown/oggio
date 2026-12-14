@@ -2,7 +2,11 @@ namespace Oggio.Domain;
 
 public static class Verification
 {
-    public static (string, DateTimeOffset, string) Key(Listing item) => (item.Title.Trim().ToUpperInvariant(), item.Start, item.Venue.Trim().ToUpperInvariant());
+    private static string Normalize(string text) =>
+        string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
+
+    public static (string, DateTimeOffset, string) Key(Listing item) =>
+        (Normalize(item.Title), item.Start, Normalize(item.Venue));
 
     public static bool Due(FeedSnapshot? prior, DateTimeOffset now)
     {

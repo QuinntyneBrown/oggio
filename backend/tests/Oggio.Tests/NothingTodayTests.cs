@@ -15,12 +15,12 @@ public class NothingTodayTests
     public async Task CountsNearbySessionsBeforeAgeExclusions(string cars, string mode, double at25, double at26)
     {
         var now = DateTimeOffset.Parse("2026-07-11T12:00:00Z");
-        var session = new Listing("Art", now.AddHours(3), now.AddHours(4), "Library", 45.42, -75.70,
+        var session = new Listing("Art workshop", now.AddHours(3), now.AddHours(4), "Vanier branch", 45.42, -75.70,
             "https://example.org/art", 0, 8, 12, [], now);
         // 03:59 UTC is still Saturday in Ottawa. The next minute belongs to Sunday's forecast.
         var midnight = DateTimeOffset.Parse("2026-07-12T04:00:00Z");
         await using var host = new FamilyHost(new FakeListings(
-            session, session with { Title = " ART " },
+            session, session with { Title = " ART  workshop ", Venue = "Vanier\t BRANCH" },
             session with { Title = "Drama", Latitude = at25 },
             session with { Title = "Skating", Latitude = at26 },
             session with { Start = midnight.AddMinutes(-1), End = midnight.AddHours(1) },
