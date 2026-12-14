@@ -76,14 +76,18 @@ for (const key of checked) {
 // The last question keeps the setup header and shell, with one main action in view (#39).
 for (const plans of [0, 3]) {
   for (const [width, height] of sizes) {
-    test(`commitments with ${plans} plans at ${width}×${height}`, async ({ home, page }) => {
+    test(`commitments with ${plans} plans at ${width}×${height}`, async ({
+      welcome,
+      setup,
+      page,
+    }) => {
       await page.setViewportSize({ width, height });
-      await reach(home, 'commitments');
+      await reach(welcome, setup, 'commitments');
       await page.waitForURL('**/setup/commitments');
       for (let i = 1; i <= plans; i++) {
-        await home.go('Add a plan');
-        await home.activity.fill('Plan ' + i);
-        await home.go('Add plan');
+        await setup.addPlan.click();
+        await setup.plans.activity.fill('Plan ' + i);
+        await setup.plans.add.click();
         await page.getByText('Plan ' + i, { exact: true }).waitFor();
       }
       await page.evaluate(() => scrollTo(0, 0));
@@ -97,7 +101,7 @@ for (const plans of [0, 3]) {
         shell: width >= 992 ? page.locator('.onboard__aside') : undefined,
         footer: page.locator('.onboard__footer'),
       });
-      await expect(home.brand.first()).toBeVisible();
+      await expect(page.getByRole('img', { name: 'Oggio', exact: true }).first()).toBeVisible();
       await expect(page.getByRole('button', { name: 'Privacy' }).first()).toBeVisible();
       if (width >= 992) await expect(page.getByText('7 of 7')).toBeVisible();
       // Adding a plan is secondary: only Finish is a filled button.

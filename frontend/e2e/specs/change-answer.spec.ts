@@ -348,9 +348,13 @@ test('collects new child details in order, gates picks and resumes back to House
   await setup.related("Who's at home? Just me").click();
   await expect(setup.question("Who's at home?")).toBeFocused();
   await expect(setup.radios).toHaveCount(4);
-  const back = await setup.back.boundingBox();
-  const progress = await setup.progress.boundingBox();
-  expect(back!.x + back!.width).toBeLessThan(progress!.x);
+  // A single edit stays in the app shell, without setup's progress (L2-065 criterion 4).
+  await expect(setup.back).toBeVisible();
+  await expect(setup.progress).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Household' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   expect(await setup.accessibilityIssues()).toEqual([]);
   const solo = setup.radio('Just me');
   await expect(solo).toBeChecked();

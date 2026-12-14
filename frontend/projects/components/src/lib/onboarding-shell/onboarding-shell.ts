@@ -12,7 +12,7 @@ import { Stepper } from '../stepper/stepper';
 import { Icon } from '../icon/icon';
 
 @Component({
-  styleUrl: './onboarding-shell.scss',
+  styleUrls: ['./onboarding-shell.scss', './onboarding-shell-embedded.scss'],
   selector: 'og-onboarding-shell',
   host: { class: 'og-ui' },
   imports: [BrandMark, Stepper, Icon],
@@ -29,6 +29,11 @@ export class OnboardingShell {
   readonly back = input(true);
   readonly backDisabled = input(false);
   readonly backLabel = input('Back to the previous question');
+  /**
+   * An answer edited from Household: the page sits in the app shell, so the setup
+   * panel and progress give way to the question and a side column from LG.
+   */
+  readonly embedded = input(false);
   readonly previous = output<void>();
   protected progress = computed(() =>
     Math.max(

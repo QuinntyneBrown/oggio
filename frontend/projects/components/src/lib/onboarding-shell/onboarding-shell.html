@@ -1,16 +1,18 @@
-<div class="onboard">
-  <aside class="onboard__aside">
-    <og-brand-mark [wordmark]="true" size="lg" />
-    <p class="onboard__aside-title">{{ heading() }}</p>
-    <og-stepper [steps]="steps()" [current]="current()" [vertical]="true" /><ng-content
-      select="[aside]"
-    />
-    <p class="onboard__note">
-      Your answers save as you go. Close the tab and you'll come back to this question.
-    </p>
-  </aside>
+<div class="onboard" [class.onboard--embedded]="embedded()">
+  @if (!embedded()) {
+    <aside class="onboard__aside">
+      <og-brand-mark [wordmark]="true" size="lg" />
+      <p class="onboard__aside-title">{{ heading() }}</p>
+      <og-stepper [steps]="steps()" [current]="current()" [vertical]="true" /><ng-content
+        select="[aside]"
+      />
+      <p class="onboard__note">
+        Your answers save as you go. Close the tab and you'll come back to this question.
+      </p>
+    </aside>
+  }
   <div class="onboard__col">
-    <nav class="onboard__top" aria-label="Setup">
+    <nav class="onboard__top" [attr.aria-label]="embedded() ? 'Edit' : 'Setup'">
       @if (back()) {
         <button
           type="button"
@@ -24,25 +26,30 @@
           >
         </button>
       }
-      <div
-        class="onboard__progress"
-        role="progressbar"
-        aria-label="Setup progress"
-        [attr.aria-valuenow]="progress()"
-        [style.--value]="progress() + '%'"
-      >
-        <span></span>
-      </div>
-      <span class="onboard__balance" aria-hidden="true"></span
-      ><span class="onboard__count">{{ current() + 1 }} of {{ steps().length }}</span>
-    </nav>
-    <main class="onboard__content">
-      <h1 class="question" tabindex="-1" #title>{{ question() }}</h1>
-      @if (lead()) {
-        <p class="lead question-lead">{{ lead() }}</p>
+      @if (!embedded()) {
+        <div
+          class="onboard__progress"
+          role="progressbar"
+          aria-label="Setup progress"
+          [attr.aria-valuenow]="progress()"
+          [style.--value]="progress() + '%'"
+        >
+          <span></span>
+        </div>
+        <span class="onboard__balance" aria-hidden="true"></span
+        ><span class="onboard__count">{{ current() + 1 }} of {{ steps().length }}</span>
       }
-      <div class="question-body"><ng-content /></div>
-    </main>
+    </nav>
+    <div class="onboard__panes">
+      <main class="onboard__content">
+        <h1 class="question" tabindex="-1" #title>{{ question() }}</h1>
+        @if (lead()) {
+          <p class="lead question-lead">{{ lead() }}</p>
+        }
+        <div class="question-body"><ng-content /></div>
+      </main>
+      <ng-content select="[side]" />
+    </div>
     <ng-content select="og-footer" />
   </div>
 </div>

@@ -595,7 +595,7 @@ setup_states("setup-partner-interests", "partner-interests", P("setup-partner-ag
                              note("Cooking and Cycling were chosen earlier, so they show before “More…” too (L2-015.2).", "top: 7rem; right: 1rem;"))})
 
 # ---- children (L2-016) ----------------------------------------------------------
-screen("setup-child-name", "page", "Setup · Child’s name", ["default", "next", "empty", "loading", "error", "invalid", "submitting"],
+screen("setup-child-name", "page", "Setup · Child’s name", ["default", "next", "household", "empty", "loading", "error", "invalid", "submitting"],
        route="/setup/child1-name", reqs="L2-005 L2-012 L2-016 " + R_SETUP)
 CN_L = "We’ll use it in reasons, like “Leo loves dinosaurs”."
 setup_states("setup-child-name", "child1-name", P("setup-partner-interests"), "What’s your child’s first name?", CN_L,
@@ -605,6 +605,48 @@ setup_states("setup-child-name", "child1-name", P("setup-partner-interests"), "W
              extra={"next": ("The second child: the question says “your next child’s”.",
                              onboard("child2-name", P("setup-child-more"), "What’s your next child’s first name?", CN_L,
                                      pname_body("Ada", fid="child2-name", ph="e.g. Ada"), next_href=P("setup-child-age")), "")})
+
+
+def household_edit(title: str, body: str, rows: list[tuple[str, str, str]]) -> str:
+    """An answer opened from Household: the app shell stays, Household is selected, and
+    the related answers sit beside the question from LG and under it below (#22, L2-065)."""
+    items = "".join(
+        f'<li><a class="row-link" href="{P(target)}"><span class="row-link__text"><span class="row-link__label">{label}</span>'
+        f'<span class="row-link__value truncate">{value}</span></span>{icon("chevron-right")}</a></li>'
+        for label, value, target in rows)
+    return app("household", f'''      <div class="onboard onboard--embedded">
+        <div class="onboard__col">
+          <nav class="onboard__top" aria-label="Edit">
+            <a class="onboard__back" href="{P("household")}" aria-label="Back">{icon("arrow-left")}<span class="onboard__back-label" aria-hidden="true">Back</span></a>
+          </nav>
+          <div class="onboard__panes">
+            <div class="onboard__content">
+              <h1 class="question" tabindex="-1">{title}</h1>
+              <form id="step" class="question-body" novalidate>
+{body}
+              </form>
+            </div>
+            <nav class="related" aria-labelledby="other-answers">
+              <h2 id="other-answers">Other answers</h2>
+              <ul class="rows">{items}</ul>
+            </nav>
+          </div>
+          <footer class="onboard__footer">
+            <div class="onboard__bar">
+              <button class="btn btn--primary btn--lg" type="submit" form="step" data-mock-href="{P("household")}">Continue</button>
+            </div>
+          </footer>
+        </div>
+      </div>''')
+
+
+add("setup-child-name", "household", "Leo’s name opened from Household: the app shell stays with Household selected, and Leo’s other answers sit beside the question from LG.",
+    household_edit("What’s your child’s first name?", pname_body("Leo", fid="child1-name", ph="e.g. Leo"), [
+        ("How old is Leo?", "8", "setup-child-age"), ("What does Leo love?", ", ".join(LEO), "setup-child-interests"),
+        ("Add another child after Leo?", "Yes", "setup-child-more"), ("Child 2’s first name", "Ada", "setup-child-name"),
+        ("How old is Ada?", "5", "setup-child-age"), ("What does Ada love?", ", ".join(ADA), "setup-child-interests"),
+        ("Add another child after Ada?", "No", "setup-child-more"), ("Who’s at home?", "Me, a partner and kids", "setup-home")]),
+    note("Continue saves and returns to Household (L2-065). On phones the footer sits above the bottom tabs.", "top: 5rem; right: 1rem;"))
 
 screen("setup-child-age", "page", "Setup · Child’s age", ["default", "loading", "error", "invalid", "submitting"],
        route="/setup/child1-age", reqs="L2-005 L2-014 L2-016 " + R_SETUP, na={"empty": NO_COLLECTION})
