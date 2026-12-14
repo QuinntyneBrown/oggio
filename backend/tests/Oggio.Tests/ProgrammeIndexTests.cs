@@ -63,13 +63,35 @@ public class ProgrammeIndexTests
         Assert.False(item.FitsAges([6, 15]));
         Assert.True(item.FitsAges([7, 15]));
         Assert.Null(item.Price);
+        Assert.Equal(new TicketQuote(20, 20, "HST"), item.TicketQuote);
         foreach (var (from, to) in new[] { ("EventScheduled", "EventCancelled"), ("OfflineEvent", "OnlineEvent"),
             ("13:00:00", "12:30:00"), ("@ 2:00 PM", "@ 2:05 PM"), ("Hall", "Other"),
             (">Snowshoeing", ">Snow"), (">Ages 7", ">Ages 8"), ("/ice/", "/snow/"), ("$20 + HST", "Free") })
             Assert.Empty(reader.Parse(source, html.Replace(from, to)));
         foreach (var condition in new[] { "All ages. Adults only.", "Family friendly. Sold out.", "All ages. Cancelled.",
-            "Not for children. All ages.", "Ages 6+ and ages 12–15.", "Fees $6 + tax.", "Zoom meeting for all ages." })
+            "Not for children. All ages.", "Ages 6+ and ages 12–15.", "Fees $6 + tax.", "Zoom meeting for all ages.",
+            "A virtual presentation for all ages." })
             Assert.Empty(reader.Parse(source, Session("ice", "Snowshoeing", condition)));
+    }
+
+    [Fact]
+    public void PublishesOnlyConsistentDollarRangesWithKnownSurcharges()
+    {
+        var source = Calendar with { Url = new("https://calendar.example/events/outing/") };
+        Listing Read(string fee) => Assert.Single(new LocalSchemaAdapter().Parse(source,
+            Session("outing", "Workshop", "Family friendly.", fee)));
+        var family = Read("$14.50 – $35.25 + HST");
+        Assert.Null(family.Price);
+        Assert.Equal(new TicketQuote(14.5m, 35.25m, "HST"), family.TicketQuote);
+        Assert.Equal(new TicketQuote(12, 12, "tax and fees"), Read("$12 + tax (plus processing fees)").TicketQuote);
+        Assert.Equal(new TicketQuote(6, 12, null), Read("$6 to $12").TicketQuote);
+        foreach (var fee in new[] { "$0", "$10 (under 6)", "$19 to $5", "$12-$30 USD", "$16 + optional",
+            "from $9 for members", "$15.123", "$10 - $20 and up", "$12.75 + HST per vehicle" })
+        {
+            var item = Read(fee);
+            Assert.Null(item.Price);
+            Assert.Null(item.TicketQuote);
+        }
     }
 
     [Fact]

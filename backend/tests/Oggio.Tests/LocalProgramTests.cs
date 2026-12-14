@@ -127,6 +127,39 @@ public class LocalProgramTests(ITestOutputHelper output)
     public void RejectsContradictions(string host, string from, string to) => Assert.Empty(Parse(host, from, to));
 
     [Fact]
+    public void KeepsBaseTicketPricesAndDonationsSeparateFromFreeAdmission()
+    {
+        const string venue = "www.mississauga.ca";
+        const string free = """<span class="price-free">Free</span>""";
+        const string tickets = """
+            <div class=price><span class=label>Tickets start at</span>: <span class=value>$17.25</span>
+            <span class=price-comment>+ fees</span></div>
+            """;
+        var show = Assert.Single(Parse(venue, free, tickets));
+        Assert.Null(show.Price);
+        Assert.Equal(new TicketQuote(17.25m, null, "fees"), show.TicketQuote);
+        Assert.False(show.DonationRequested);
+        var byDonation = """<div class=price><span class=label>Admission by donation</span>: <span class=value>$0</span></div>""";
+        var entry = Assert.Single(Parse(venue, free, byDonation));
+        Assert.Null(entry.Price);
+        Assert.True(entry.DonationRequested);
+        Assert.Null(entry.TicketQuote);
+        foreach (var ambiguous in new[]
+        {
+            free + tickets, tickets + tickets, tickets.Replace("Tickets start at", "Member prices"),
+            tickets.Replace("+ fees", "+ other costs"), tickets.Replace("$17.25", "$0"),
+            tickets.Replace("$17.25", "$37.340"), tickets.Replace("$17.25", "$7 - $20"),
+            tickets.Replace("$17.25", "US $14.00"), tickets.Replace("+ fees", "+ fees on weekdays")
+        })
+        {
+            var item = Assert.Single(Parse(venue, free, ambiguous));
+            Assert.Null(item.Price);
+            Assert.Null(item.TicketQuote);
+            Assert.False(item.DonationRequested);
+        }
+    }
+
+    [Fact]
     public void FamilySearchKeepsRecognisedActivitiesAndDiscardsOriginalDescription()
     {
         var source = Programs.Single(s => s.Url.Host == "www.mississauga.ca");

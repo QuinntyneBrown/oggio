@@ -21,6 +21,14 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ScheduleConflict? StartConflict { get; init; }
 
+    // A published base price or range is useful for planning but does not
+    // establish a flat admission charge or the total for a household.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public TicketQuote? TicketQuote { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DonationRequested { get; init; }
+
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public FacilityCheck? Facility { get; init; }
 
@@ -35,6 +43,8 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
 public record FacilityCheck(string Page, bool ConfirmedIndoor, Notice Status, DateTimeOffset? CheckedAt);
 
 public record ScheduleConflict(string Page, DateTimeOffset OtherStart);
+
+public record TicketQuote(decimal Minimum, decimal? Maximum, string? Extras);
 
 [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Notice>))]
 public enum Notice { Unknown, NoneListed, Alert, ClosureReported }

@@ -35,7 +35,7 @@ internal static partial class Attendance
     [GeneratedRegex(@"^(?:(?:virtual|online|en ligne)\s*[:–—-]|closed(?:$| for\b| today\b| until\b))|" +
         @"\(\s*(?:closed|online|virtual|en ligne)\s*\)|\b(?:venue|facility|library|centre|center) (?:is )?closed\b|" +
         @"\b(?:(?:virtual|online) (?:event|session|conference|workshop|class|seminar|concert|performance|screening)|" +
-        @"webinar|zoom meeting|via zoom|on zoom|webinaire|sur zoom|en ligne (?:seulement|uniquement))\b",
+        @"(?:virtual|online) presentation|webinar|zoom meeting|via zoom|on zoom|webinaire|sur zoom|en ligne (?:seulement|uniquement))\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NoOuting();
 

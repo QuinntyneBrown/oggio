@@ -110,7 +110,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
         if (!source.Venues.ContainsKey(venue) || Attendance.Unavailable(title) || Attendance.AdultOnly(title) ||
             audience is not ("Family" or "All Ages" or "All ages")) yield break;
         var tags = Text(page.QuerySelector("[aria-label='Event categories'] .small")).Split(',', StringSplitOptions.TrimEntries);
-        var free = Text(page.QuerySelector(".price-free")) == "Free";
+        var (free, donation, quote) = TicketPrices.Visible(page);
         var descriptions = page.QuerySelectorAll(".event-content > p, .event-content > ul > li").Select(Text);
         var topics = activities?.InFields(tags.Concat(descriptions)) ?? [];
         var performance = tags.Contains("Music") && !tags.Contains("Exhibitions") &&
@@ -119,7 +119,8 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
         {
             Provider = "City of Mississauga",
             Category = string.Join(", ", topics.Prepend(item.Category ?? (performance ? "Live music" : "Arts and culture")).Distinct()),
-            Audience = audience, Tags = [.. item.Tags, .. tags]
+            Audience = audience, Tags = [.. item.Tags, .. tags],
+            DonationRequested = donation, TicketQuote = item.Price == null ? quote : null
         };
         if (page.QuerySelector(".recurring-events-schedule") == null)
         {
@@ -129,7 +130,9 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
                 if (item.Title != title || item.Venue != venue || item.MinAge != 0 || item.MaxAge != 120 ||
                     !source.AcceptsLocation(venue, item.Latitude, item.Longitude) ||
                     new Uri(item.Url).GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path)) continue;
-                yield return Label(item with { Price = free ? 0 : item.Price, Url = source.Url.AbsoluteUri });
+                var price = free && item.Price > 0 || !free && item.Price == 0 && page.QuerySelector(".price,.price-free") != null
+                    ? null : free ? 0 : item.Price;
+                yield return Label(item with { Price = price, Url = source.Url.AbsoluteUri });
             }
             yield break;
         }
@@ -137,7 +140,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
         {
             var date = row.QuerySelector("a, .font-weight-bold");
             var time = Text(row.QuerySelector(".event-time")).Replace(".", "").Split(" to ");
-            if (Attendance.Unavailable(Text(row)) || time.Length != 2 ||
+            if (Attendance.UnavailableIn(row) || time.Length != 2 ||
                 !DateOnly.TryParseExact(Text(date), "dddd MMMM d, yyyy", Culture, DateTimeStyles.None, out var day)) continue;
             var url = date?.GetAttribute("href") ?? source.Url.AbsoluteUri;
             if (!Uri.TryCreate(source.Url, url, out var link) || link.GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path))
