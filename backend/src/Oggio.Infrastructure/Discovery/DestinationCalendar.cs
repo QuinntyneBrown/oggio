@@ -1,5 +1,6 @@
 using System.Text.Json;
 using AngleSharp.Dom;
+using AngleSharp.Html.Parser;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 
@@ -11,6 +12,61 @@ public sealed partial class LocalVenueAdapter
         DateTimeOffset Start, DateTimeOffset? End, string Description, string[] Tags)
     {
         public bool Has(string tag) => Tags.Contains(tag);
+    }
+
+    private sealed record Run(Entry Card, DateOnly First, DateOnly Last, int PriorityGroup)
+        : CalendarLink(Card.Url, First, true);
+
+    public CalendarOverview Index(Source source, string content, DateOnly first)
+    {
+        if (source.Series is not { } rules || source.DetailPath == null ||
+            !content.Contains("</html>", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Missing series index.");
+        using var page = new HtmlParser().ParseDocument(content);
+        if (CalendarIndex.Restricted(page)) throw new InvalidDataException("Restricted calendar.");
+
+        var denied = page.QuerySelectorAll("a[rel][href]")
+            .Where(a => a.GetAttribute("rel")!.Contains("nofollow", StringComparison.OrdinalIgnoreCase))
+            .Select(a => Uri.TryCreate(source.Url, a.GetAttribute("href"), out var url) ? url.AbsolutePath : null)
+            .OfType<string>().ToHashSet();
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(source.Zone);
+        DateOnly Day(DateTimeOffset t) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(t, zone).DateTime);
+
+        var single = new List<Entry>();
+        var series = new List<Run>();
+        foreach (var e in Entries(source, page))
+        {
+            if (denied.Contains(e.Url.AbsolutePath)) continue;
+            var reviewed = rules.FamilyAdmission.ContainsKey(e.Venue);
+            if (e.End is not { } end || Day(e.Start) == Day(end) ||
+                !(e.Has("event-kids-family") || reviewed && e.Has("exhibition")))
+            {
+                single.Add(e);
+                continue;
+            }
+            // A date envelope may start months ago. Resolve ongoing and
+            // upcoming series only, without turning the edges into sessions.
+            var start = Day(e.Start);
+            var last = Day(end);
+            if (last < first || start.DayNumber - first.DayNumber >= 30 || e.Has("event-nightlife") ||
+                Attendance.AdultOnly(e.Description + " " + e.Title)) continue;
+            var priority = Array.FindIndex(rules.Priority, e.Has);
+            var group = reviewed ? -1 : priority < 0 ? rules.Priority.Length : priority;
+            series.Add(new(e, start < first ? first : start, last, group));
+        }
+        // Conflicting cards for the same page need a new calendar check.
+        var runs = series.GroupBy(s => s.Url).Where(g => g.Count() == 1).Select(g => g.Single());
+        // Give each venue a turn in the near window before spending more on
+        // the same institution. The fetcher rotates the rest by last visit.
+        bool Later(Run run) => run.First.DayNumber - first.DayNumber >= 14;
+        var grouped = runs.GroupBy(run => run.Card.Venue, StringComparer.OrdinalIgnoreCase)
+            .SelectMany(venue => venue.OrderBy(Later).ThenBy(s => s.PriorityGroup)
+                .ThenBy(s => s.Last).ThenBy(s => s.First).ThenBy(s => s.Url.AbsolutePath, StringComparer.Ordinal)
+                .Select((item, rank) => (item, rank)))
+            .OrderBy(x => Later(x.item)).ThenBy(x => x.rank)
+            .ThenBy(x => x.item.PriorityGroup).ThenBy(x => x.item.Last).ThenBy(x => x.item.First)
+            .ThenBy(x => x.item.Url.AbsolutePath, StringComparer.Ordinal);
+        return new(Direct(source, single).ToArray(), [.. grouped.Select(x => x.item)]);
     }
 
     // Decode the publisher's public event data once for both complete sessions
