@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
-using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Oggio.Application.Discovery;
@@ -9,7 +7,7 @@ using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
 // Personal local calendars only. An adult listing never establishes eligibility for a child.
-public sealed class LocalVenueAdapter : IEventAdapter
+public sealed partial class LocalVenueAdapter : IEventAdapter
 {
     public string Format => "local-venue";
     private static string Text(IElement? element) =>
@@ -23,7 +21,7 @@ public sealed class LocalVenueAdapter : IEventAdapter
         if (SchemaAdapter.NoIndex(page)) return [];
         var events = source.AccompaniedTeamGames != null ? Arena(source, page) : source.Url.Host switch
         {
-            "www.destinationtoronto.com" => Toronto(source, page),
+            "www.destinationtoronto.com" => Direct(source, Entries(source, page)),
             "tonightlife.co" => Headliners(source, page),
             "tourismhamilton.com" => Hamilton(source, page),
             _ => throw new InvalidDataException("Unknown venue calendar.")
@@ -113,63 +111,5 @@ public sealed class LocalVenueAdapter : IEventAdapter
                     yield return show;
             }
         }
-    }
-
-    // The public calendar includes upcoming events as JSON in a Next.js data frame.
-    // Decode the two JSON layers without evaluating scripts or requesting detail pages.
-    private static IEnumerable<Listing> Toronto(Source source, IDocument page)
-    {
-        var found = false;
-        foreach (var record in CalendarFrames.Read(page, "events"))
-        {
-            if (record.ValueKind != JsonValueKind.Array || record.GetArrayLength() != 4 ||
-                record[3].ValueKind != JsonValueKind.Object || !record[3].TryGetProperty("events", out var events)) continue;
-            found = true;
-            foreach (var row in events.EnumerateArray())
-            {
-                var venue = row.Field("venue");
-                var title = row.Field("title");
-                var slug = row.Field("slug");
-                if (string.IsNullOrWhiteSpace(venue) || title == null ||
-                    slug is not { Length: > 0 } || !slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') ||
-                    !row.TryGetProperty("coordinates", out var point) ||
-                    !point.Coordinate("lat", out var lat) || !point.Coordinate("lng", out var lon) ||
-                    !row.Instant("startDate", out var start) || !row.TryGetProperty("categories", out var tags) ||
-                    tags.ValueKind != JsonValueKind.Array || title.Contains("parking", StringComparison.OrdinalIgnoreCase)) continue;
-
-                bool Has(string tag) => tags.EnumerateArray().Any(t => t.ValueKind == JsonValueKind.String && t.ValueEquals(tag));
-                var familyFilm = Has("film-media") && Has("event-kids-family") && !Has("event-nightlife");
-                // Prefer the arena's own schedule for games. Syndicated copies can disagree on start times.
-                var tour = venue == "Scotiabank Arena" && Has("tours") && title.Contains("VIP Guided Tour", StringComparison.OrdinalIgnoreCase);
-                var category = tour ? "Sports tour" : familyFilm ? "Movies" : Has("live-music") ? "Live music" :
-                    Has("event-nightlife") ? "Nightlife" : Has("festivals") ? "Festival" :
-                    Has("arts-culture") ? "Arts and culture" : Has("family") ? "Family" : null;
-                if (category == null) continue;
-                var details = row.Field("description") ?? "";
-                if (details.Length > 0 && (Attendance.Unavailable(details) || !Attendance.InPerson(details, venue))) continue;
-                var ages = title + " " + details;
-                var min = !Has("event-nightlife") && Attendance.Unrestricted(ages) ? 0 : Attendance.AdultMinimum(ages);
-                // Some rows span multiple performances or have an inverted end. Keep
-                // only the published start. A one-hour ticketing placeholder is also unreliable.
-                DateTimeOffset? end = row.Instant("endDate", out var finish) && finish > start &&
-                    finish - start <= TimeSpan.FromHours(8) && finish - start != TimeSpan.FromHours(1) ? finish : null;
-                // A single screening in the publisher's children's programme
-                // still needs a resolved description and no narrower limit.
-                if (familyFilm)
-                {
-                    if (!end.HasValue || string.IsNullOrWhiteSpace(details) || details.StartsWith('$')) continue;
-                    if (!Attendance.AgeLimited(ages)) min = 0;
-                }
-                if (Session(source, title, venue, "/events/" + slug, start, "Destination Toronto",
-                    category, min, end, lat, lon) is { } item)
-                    yield return item with
-                    {
-                        Audience = familyFilm && min == 0 ? "Family screening · check rating and accompaniment" : item.Audience,
-                        Tags = tags.EnumerateArray().Where(t => t.ValueKind == JsonValueKind.String)
-                            .Take(24).Select(t => t.GetString()!).ToArray()
-                    };
-            }
-        }
-        if (!found) throw new InvalidDataException("Missing Toronto calendar data.");
     }
 }
