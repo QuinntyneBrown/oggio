@@ -18,10 +18,10 @@ Ordering runs on the device in the search worker. It uses the listings already l
 
 | Value | Label |
 |---|---|
-| `price-high` | Price: highest to lowest |
-| `price-low` | Price: lowest to highest |
-| `memorable` | Most memorable to casual |
-| `casual` | Casual to most memorable |
+| `price-high` | Highest price |
+| `price-low` | Lowest price |
+| `memorable` | Memorable |
+| `casual` | Casual |
 
 `occasionScore` (`occasion.ts`, proposed) is a pure function. It takes the folded title and category, the outing's topics, its price and the session count of its activity. It returns the score defined in `L2-111`: rarity (0 to 3), plus 3 for an occasion word, plus 2 for a Shows, Music or Community topic, plus 1 for a price above $0, minus 3 for a routine word. Word lists are folded once at module load. Matching uses whole words on text passed through `fold`, so accents and capitals do not matter and "classical" does not match "class".
 
@@ -57,8 +57,8 @@ The sort costs one pass to score at index time and one `O(n log n)` sort per sea
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-110`](../../../specs/L2.md#l2-110-order-outings-by-price) | `L1-009` | The "Sort by" control in Find outings shall offer "Price: highest to lowest" and "Price: lowest to highest". Outings with no published price shall follow every priced outing. Equal prices shall list the earlier start first. |
-| [`L2-111`](../../../specs/L2.md#l2-111-order-outings-from-memorable-to-casual) | `L1-009` | The "Sort by" control shall offer "Most memorable to casual" and "Casual to most memorable". Each outing shall receive an occasion score from its own listing facts by fixed rules on the device. Equal scores shall list the earlier start first. |
+| [`L2-110`](../../../specs/L2.md#l2-110-order-outings-by-price) | `L1-009` | The "Sort by" control in Find outings shall offer "Highest price" and "Lowest price". Outings with no published price shall follow every priced outing. Equal prices shall list the earlier start first. |
+| [`L2-111`](../../../specs/L2.md#l2-111-order-outings-from-memorable-to-casual) | `L1-009` | The "Sort by" control shall offer "Memorable" and "Casual". Each outing shall receive an occasion score from its own listing facts by fixed rules on the device. Equal scores shall list the earlier start first. |
 
 ## Diagrams
 

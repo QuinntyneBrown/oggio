@@ -160,10 +160,10 @@ it('reorders the same outings by price or occasion without another request', asy
     'One per day',
     'Soonest',
     'Closest',
-    'Price: highest to lowest',
-    'Price: lowest to highest',
-    'Most memorable to casual',
-    'Casual to most memorable',
+    'Highest price',
+    'Lowest price',
+    'Memorable',
+    'Casual',
   ]);
   const titles = () => Array.from(host.querySelectorAll('article h3'), (h) => h.textContent.trim());
   const choose = async (value: string) => {
@@ -182,7 +182,7 @@ it('reorders the same outings by price or occasion without another request', asy
   expect(titles()).toEqual(['Leisure swim', 'Leisure swim', 'Pottery', 'Winter festival concert']);
   if (button('Filters').getAttribute('aria-expanded') === 'true') button('Filters').click();
   await view.whenStable();
-  expect(host.querySelector('search')?.textContent).toContain('Casual to most memorable');
+  expect(host.querySelector('search')?.textContent).toContain('Casual');
   button('Clear filters').click();
   await view.whenStable();
   expect(select.value).toBe('variety');

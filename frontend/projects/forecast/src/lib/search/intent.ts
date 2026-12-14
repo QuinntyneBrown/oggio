@@ -26,10 +26,10 @@ export const sortOrders: { value: string; label: string; household?: boolean }[]
   { value: 'daily', label: 'One per day' },
   { value: 'time', label: 'Soonest' },
   { value: 'near', label: 'Closest', household: true },
-  { value: 'price-high', label: 'Price: highest to lowest' },
-  { value: 'price-low', label: 'Price: lowest to highest' },
-  { value: 'memorable', label: 'Most memorable to casual' },
-  { value: 'casual', label: 'Casual to most memorable' },
+  { value: 'price-high', label: 'Highest price' },
+  { value: 'price-low', label: 'Lowest price' },
+  { value: 'memorable', label: 'Memorable' },
+  { value: 'casual', label: 'Casual' },
 ];
 
 export interface Refinement {
