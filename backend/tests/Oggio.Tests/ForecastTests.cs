@@ -10,7 +10,7 @@ namespace Oggio.Tests;
 public class ForecastTests
 {
     [Fact]
-    public async Task ForecastStartsAtVancouverMidnightAndKeepsEveryDateAcrossTheClockChange()
+    public async Task ForecastStartsOnVancouverLocalDateAndKeepsEveryDateAcrossTheClockChange()
     {
         await using var host = new FamilyHost();
         using var browser = host.Browser();
@@ -18,11 +18,11 @@ public class ForecastTests
         var id = Assert.Single(host.Store.Families.Keys);
         host.Store.Families[id] = new(new(), new Place(49, -123, "America/Vancouver"));
         var clock = Assert.IsType<Clock>(host.Services.GetRequiredService<TimeProvider>());
-        clock.Advance(DateTimeOffset.Parse("2027-03-13T23:30:00-08:00") - clock.GetUtcNow());
+        clock.Advance(DateTimeOffset.Parse("2025-03-08T23:30:00-08:00") - clock.GetUtcNow());
         foreach (var count in new[] { 7, 30 })
         {
             var days = await browser.GetFromJsonAsync<OutingDay[]>($"/api/forecast?days={count}");
-            Assert.Equal(Enumerable.Range(0, count).Select(i => new DateOnly(2027, 3, 13).AddDays(i)),
+            Assert.Equal(Enumerable.Range(0, count).Select(i => new DateOnly(2025, 3, 8).AddDays(i)),
                 days!.Select(day => day.Date));
         }
         foreach (var query in new[] { "?days=14", "?days=0", "", "?days=" })
