@@ -4,7 +4,7 @@ namespace Oggio.Application.Outings;
 
 public static class Schedule
 {
-    public static OutingDay[] Build(Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog = null)
+    public static OutingDay[] Build(Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog = null, bool awaitingCalendars = false)
     {
         var recent = new Queue<string>();
         var mode = family.Answer("cars") == "None" ? "walk" : "drive";
@@ -18,13 +18,14 @@ public static class Schedule
             var plan = family.Plans.Where(p => p.Day == day.Date.DayOfWeek.ToString()).MinBy(p => p.Start, StringComparer.Ordinal);
             return new OutingDay(day.Date, picks, day.CheckedCount, limit, mode,
                 plan == null ? null : ReasonText.PlanLabel(plan), day.Eligible.Length,
-                index == 0 ? RecheckAfter(family.ReadyHome().Zone, now, day.Eligible, picks) : null);
+                index == 0 ? RecheckAfter(family.ReadyHome().Zone, now, day.Eligible, picks, awaitingCalendars) : null,
+                index == 0 && awaitingCalendars);
         }).ToArray();
     }
 
     // Send a relative deadline. Neither a traveller's device zone nor an inaccurate wall clock
     // should cause the forecast to show yesterday as today. Account for 23- and 25-hour days.
-    private static int RecheckAfter(string zoneName, DateTimeOffset now, RankedOuting[] eligible, Pick[] picks)
+    private static int RecheckAfter(string zoneName, DateTimeOffset now, RankedOuting[] eligible, Pick[] picks, bool awaitingCalendars)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneName);
         var tomorrow = TimeZoneInfo.ConvertTime(now, zone).Date.AddDays(1);
@@ -36,7 +37,7 @@ public static class Schedule
             var leave = option.Event.Start.AddMinutes(-option.Minutes);
             if (leave < next) next = leave;
         }
-        return Math.Clamp((int)(next - now).TotalSeconds + 1, 1, 7200);
+        return Math.Clamp((int)(next - now).TotalSeconds + 1, 1, awaitingCalendars ? 20 : 7200);
     }
 
     public static IEnumerable<(DateOnly Date, int CheckedCount, RankedOuting[] Eligible)> Options(

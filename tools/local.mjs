@@ -197,7 +197,7 @@ async function start() {
   const backend = launch(
     'api',
     dotnet,
-    [join(api, 'bin/Debug/net10.0/Oggio.Api.dll'), '--urls', target],
+    [join(api, 'bin/Debug/net10.0/Oggio.Api.dll'), '--urls', target, '--LocalCalendarRefresh', 'true'],
     api,
   );
   await ready(backend, 'api', () => responds(target + '/health', 'Healthy'));

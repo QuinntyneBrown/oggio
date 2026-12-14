@@ -24,8 +24,14 @@
     }
   } @else if (scheduled(); as data) {
     <p>
-      Fits your plans and a {{ data.travelLimit }} min {{ data.travel }}. Check the listing for
-      tickets and age limits.
+      @if (data.awaitingCalendars) {
+        Checking public calendars. Nearby results will update automatically.
+      } @else if (data.events.length) {
+        Fits your plans and a {{ data.travelLimit }} min {{ data.travel }}. Check the listing for
+        tickets and age limits.
+      } @else {
+        No nearby outings fit your plans and {{ data.travelLimit }} min {{ data.travel }} yet.
+      }
     </p>
   }
   <div class="sources">
@@ -207,10 +213,9 @@
               days.
             </p>
           } @else {
-            <p>
-              We haven’t found a fit in the calendars we check. Try More calendars for events beyond
-              your schedule.
-            </p>
+            @if (!choosing()) {
+              <p>Try More calendars for events beyond your schedule.</p>
+            }
           }
         }
       }

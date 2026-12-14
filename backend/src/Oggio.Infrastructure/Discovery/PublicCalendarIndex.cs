@@ -5,7 +5,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 // Only public snapshots are shared. Check small revisions on demand and read the full JSON
 // only for changed sources. A removed or unapproved source must disappear on deployment.
-public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry) : IDisposable
+public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, bool refreshingLocally = false) : IDisposable
 {
     private readonly SemaphoreSlim gate = new(1);
     private readonly Dictionary<string, string> approved = registry.Sources.Where(s => s.Approved)
@@ -14,6 +14,10 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry) :
     private Listing[] listings = [];
     private DateTimeOffset expires;
     private DateTimeOffset nextExpiry;
+    private readonly DateTimeOffset startupEnds = clock.GetUtcNow().AddMinutes(2);
+    private volatile bool missing;
+
+    public bool AwaitingCalendars => refreshingLocally && missing && clock.GetUtcNow() < startupEnds;
 
     public async Task<Listing[]> Read(
         Func<CancellationToken, Task<Dictionary<string, DateTimeOffset?>>> revisions,
@@ -50,7 +54,8 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry) :
                     .Where(expiry => expiry > now).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
                 snapshots = current;
             }
-            var refresh = listings.Length == 0 ? now.AddSeconds(10) : now.AddMinutes(2);
+            missing = current.Count < approved.Count;
+            var refresh = AwaitingCalendars ? now.AddSeconds(10) : now.AddMinutes(2);
             expires = refresh < nextExpiry ? refresh : nextExpiry;
             return listings;
         }

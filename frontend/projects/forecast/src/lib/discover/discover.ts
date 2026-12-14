@@ -37,6 +37,7 @@ import { SearchResults } from '../search-results/search-results';
 export class Discover {
   readonly days = input.required<7 | 30>();
   readonly initialDay = input('');
+  readonly openCalendars = input(false);
   private readonly heading = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
   protected readonly listings = inject(OutingsClient).discovery(this.days);
   protected readonly filters = signal(emptyFilters());
@@ -165,7 +166,8 @@ export class Discover {
         else this.listings.reload();
         return;
       }
-      if (!this.external() && now - data.received >= 15 * 60_000) {
+      const interval = this.scheduled()?.awaitingCalendars ? 20_000 : 15 * 60_000;
+      if (!this.external() && now - data.received >= interval) {
         this.listings.reload();
         return;
       }
@@ -174,6 +176,12 @@ export class Discover {
       if (this.result.hasValue() && (this.result.value().validUntil ?? Infinity) < instant)
         this.result.reload();
     };
+    effect((onCleanup) => {
+      if (!this.external() && this.scheduled()?.awaitingCalendars) {
+        const startup = setTimeout(refresh, 20_050);
+        onCleanup(() => clearTimeout(startup));
+      }
+    });
     const timer = setInterval(refresh, 60_000);
     document.addEventListener('visibilitychange', refresh);
     inject(DestroyRef).onDestroy(() => {
@@ -184,6 +192,7 @@ export class Discover {
 
   ngOnInit() {
     this.filters.set(emptyFilters(this.initialDay()));
+    this.choosing.set(this.openCalendars());
   }
 
   protected switchCalendar(next?: PublicCollection) {
@@ -192,7 +201,12 @@ export class Discover {
     this.external.set(next);
     this.tick.set(Date.now());
     const local = this.scheduled();
-    if (previous && !next && local && Date.now() - local.received >= 15 * 60_000)
+    if (
+      previous &&
+      !next &&
+      local &&
+      Date.now() - local.received >= (local.awaitingCalendars ? 20_000 : 15 * 60_000)
+    )
       this.listings.reload();
     this.filters.update((filters) => ({
       ...filters,

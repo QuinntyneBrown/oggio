@@ -7,14 +7,15 @@ namespace Oggio.Infrastructure;
 
 public static class DataServices
 {
-    public static void AddOggioData(this IServiceCollection services, string? sql, string? file, Registry? registry = null)
+    public static void AddOggioData(this IServiceCollection services, string? sql, string? file, Registry? registry = null, bool refreshingLocally = false)
     {
         services.AddSingleton(LocalData.Load());
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ITravel, StraightLine>();
         services.AddScoped<IHouseholds, Households>();
         services.AddSingleton(registry ?? Registry.Load());
-        services.AddSingleton<PublicCalendarIndex>();
+        services.AddSingleton(s => new PublicCalendarIndex(s.GetRequiredService<TimeProvider>(),
+            s.GetRequiredService<Registry>(), refreshingLocally));
         services.AddScoped<IFeedStore, FeedStore>();
         services.AddScoped<IListings, FeedStore>();
         services.AddSingleton<IEventAdapter, CalendarAdapter>();

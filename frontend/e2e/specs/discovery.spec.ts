@@ -350,3 +350,104 @@ test('opens saved structured events without executing scripts, requesting assets
   await expect(page.getByRole('article')).not.toContainText('Verified today');
   expect(requests).toEqual(['?days=7']);
 });
+
+test('offers more calendars on an empty week without connecting and updates when a feed arrives', async ({
+  ahead,
+  page,
+}) => {
+  const outgoing: string[] = [];
+  page.on('request', (req) => {
+    const url = new URL(req.url());
+    if (url.protocol === 'https:') outgoing.push(url.hostname);
+  });
+  let reads = 0;
+  await page.route('**/api/forecast?days=7', (r) =>
+    r.fulfill({
+      json: [
+        {
+          ...day,
+          picks: [],
+          checkedCount: 0,
+          optionCount: 0,
+          awaitingCalendars: true,
+          recheckAfterSeconds: 20,
+        },
+      ],
+    }),
+  );
+  await page.route('**/api/discovery?days=7', (r) =>
+    r.fulfill({
+      json:
+        reads++ === 0
+          ? { ...listings, checkedCount: 0, events: [], awaitingCalendars: true }
+          : listings,
+    }),
+  );
+  await page.goto('/ahead');
+  await expect(page.getByRole('status')).toContainText('update automatically');
+  await ahead.button('Find outings').click();
+  const menu = page.getByRole('region', { name: 'Public calendars' });
+  await expect(menu).toBeVisible();
+  await menu.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Edmonton' });
+  await expect(menu).toContainText('City of Edmonton');
+  await expect(ahead.button('Check calendars')).toBeEnabled();
+  await expect(page.locator('og-discover header')).toContainText('update automatically');
+  await page.clock.setFixedTime(new Date('2026-07-11T12:00:21Z'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(ahead.heading(session.title)).toBeVisible();
+  await expect(menu.getByRole('combobox', { name: 'Area' })).toHaveValue('Edmonton');
+  await expect(page.locator('og-discover header')).not.toContainText('update automatically');
+  expect(reads).toBe(2);
+  expect(outgoing).toEqual([]);
+});
+
+test('allows an early stop during an all-category search and keeps the partial listing actionable', async ({
+  ahead,
+  page,
+}) => {
+  const domains: string[] = [];
+  await page.route('https://query.artsdata.ca/**', (r) =>
+    r.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: { results: { bindings: [] } },
+    }),
+  );
+  await page.route('https://staging.toronto.togather.foundation/**', (r) => {
+    domains.push(new URL(r.request().url()).searchParams.get('domain') ?? '');
+    return r.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        items: [
+          {
+            '@type': 'Event',
+            'sel:licenseStatus': 'cc0',
+            license: 'https://creativecommons.org/publicdomain/zero/1.0/',
+            url: 'https://venue.example/show',
+            startDate: '2026-07-11T15:00:00-04:00',
+            name: 'Live in the park',
+            location: { name: 'The park', address: { addressLocality: 'Toronto' } },
+          },
+        ],
+        next_cursor: 'cursor',
+      },
+    });
+  });
+  await setup(page);
+  await ahead.button('Browse 10 outings').click();
+  await ahead.button('More calendars').click();
+  const box = page.getByRole('region', { name: 'Public calendars' });
+  await box.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Greater Toronto' });
+  await box.getByRole('combobox', { name: 'Togather category' }).selectOption('all');
+  await expect(box).toContainText('seven categories');
+  await ahead.button('Check calendars').click();
+  await ahead.button('View results so far').click();
+  await expect(ahead.heading('Live in the park')).toBeVisible();
+  await expect(page.locator('og-discover header')).toContainText('partial list');
+  await expect(page.getByRole('link', { name: /See the listing/ })).toHaveAttribute(
+    'href',
+    'https://venue.example/show',
+  );
+  expect(domains).toEqual(['music']);
+  await ahead.button('My schedule').click();
+  await expect(ahead.heading(session.title)).toBeVisible();
+});

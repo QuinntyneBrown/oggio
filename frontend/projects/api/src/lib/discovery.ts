@@ -30,6 +30,7 @@ export interface DiscoveryWindow {
   travel: 'drive' | 'walk';
   travelLimit: number;
   checkedCount: number;
+  awaitingCalendars?: boolean;
   events: DiscoveryEvent[];
 }
 
@@ -90,6 +91,7 @@ export function readDiscovery(value: unknown, expectedDays?: number): DiscoveryW
     !Number.isInteger(data.travelLimit) ||
     data.travelLimit < 1 ||
     !Number.isInteger(data.checkedCount) ||
+    (data.awaitingCalendars !== undefined && typeof data.awaitingCalendars !== 'boolean') ||
     (expectedDays !== undefined && data.days !== expectedDays) ||
     !validZone(data.timeZone) ||
     !Array.isArray(data.events) ||

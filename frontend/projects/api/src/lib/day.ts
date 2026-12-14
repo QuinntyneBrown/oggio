@@ -4,6 +4,7 @@ export interface Day {
   date: string;
   checkedCount: number;
   optionCount?: number;
+  awaitingCalendars?: boolean;
   recheckAfterSeconds?: number | null;
   travelLimit?: number;
   travelMode?: 'walk' | 'drive';

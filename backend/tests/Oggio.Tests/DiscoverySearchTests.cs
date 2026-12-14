@@ -182,6 +182,33 @@ public class DiscoverySearchTests
         Assert.Equal(1, reads);
     }
 
+    [Fact]
+    public async Task OnlyTheLocalLauncherChecksBrieflyForMissingCalendarsDuringStartup()
+    {
+        var clock = new Clock(Now);
+        const string url = "https://club.example/";
+        var registry = new Registry([Calendar(url)]);
+        using var hosted = new PublicCalendarIndex(clock, registry);
+        using var local = new PublicCalendarIndex(clock, registry, refreshingLocally: true);
+        var versions = new Dictionary<string, DateTimeOffset?>();
+        Task<Listing[]> Read(PublicCalendarIndex index) => index.Read(_ => Task.FromResult(versions),
+            (_, _) => Task.FromResult<FeedSnapshot[]>([new(url, Now, null, null, [Event])]), default);
+        Assert.Empty(await Read(hosted));
+        Assert.Empty(await Read(local));
+        Assert.False(hosted.AwaitingCalendars);
+        Assert.True(local.AwaitingCalendars);
+        clock.Advance(TimeSpan.FromSeconds(10));
+        versions.Add(url, Now);
+        Assert.Single(await Read(local));
+        Assert.False(local.AwaitingCalendars);
+        using var offline = new PublicCalendarIndex(clock, registry, refreshingLocally: true);
+        versions.Clear();
+        Assert.Empty(await Read(offline));
+        Assert.True(offline.AwaitingCalendars);
+        clock.Advance(TimeSpan.FromMinutes(2));
+        Assert.False(offline.AwaitingCalendars);
+    }
+
     private static Source Calendar(string url) =>
         new("Canada", "rss", new Uri(url), "America/Toronto", true, "https://example.org/terms", new());
 

@@ -26,6 +26,9 @@
         <og-inline-message tone="pending">Checking the forecast…</og-inline-message>
       } @else {
         @if (browsing() === null) {
+          @if (days.hasValue() && days.value()[0]?.awaitingCalendars) {
+            <p role="status">Checking public calendars. This page will update automatically.</p>
+          }
           <div class="browse">
             <og-button #browse (activated)="browsing.set('')" [block]="true">
               <og-icon name="search" />
@@ -39,7 +42,11 @@
         }
         @if (browsing() !== null) {
           @defer (when browsing() !== null) {
-            <og-discover [days]="count()" [initialDay]="browsing() ?? ''" />
+            <og-discover
+              [days]="count()"
+              [initialDay]="browsing() ?? ''"
+              [openCalendars]="empty() && !total()"
+            />
           } @loading {
             <og-inline-message tone="pending">Opening search…</og-inline-message>
           } @error {
@@ -52,8 +59,8 @@
             <div class="week__main">
               @if (empty() && !total()) {
                 <p>
-                  We only read approved public calendars, and none list anything that suits your
-                  family in the next 7 days. We check again every morning.
+                  No nearby matches yet in our approved public calendars. Choose Find outings to
+                  check more calendars or open a saved event file.
                 </p>
               }
               <og-day-list
