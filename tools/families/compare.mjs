@@ -24,6 +24,13 @@ function session(event) {
   return { title, venue, start, end };
 }
 
+function publicPage(value) {
+  if (typeof value !== 'string' || !URL.canParse(value)) return false;
+  const link = new URL(value);
+  return link.protocol === 'https:' && !link.username && !link.password && !link.port && !link.hash
+    && (link.pathname !== '/' || link.search.length > 1);
+}
+
 function byId(rows) {
   const map = new Map();
   for (const row of rows) {
@@ -51,7 +58,8 @@ export function compare(search, references) {
       const facts = session(candidate);
       const featured = !titles.has(facts.title) && titles.size < 3;
       titles.add(facts.title);
-      return { ...facts, rank: index + 1, featured };
+      const branch = candidate.publisherVenue == null ? null : normalized(candidate.publisherVenue);
+      return { ...facts, rank: index + 1, featured, branch, url: candidate.url };
     });
     const seen = new Set();
     const checks = family.reference.map(expected => {
@@ -62,20 +70,28 @@ export function compare(search, references) {
       const same = options.filter(o => o.title === title && o.venue === venue);
       const at = same.filter(o => o.start === start);
       const found = at.find(o => end == null || o.end === end);
-      const shared = sessions.get(key) ?? { end, requested: 0, matched: 0 };
+      // Distinguish the publisher's own location field from our display venue.
+      // This separate measurement needs the exact publisher URL as well.
+      const original = !found && publicPage(expected.url) && options.find(o =>
+        o.title === title && o.branch === venue && o.url === expected.url && o.start === start &&
+        (end == null || o.end === end));
+      const shared = sessions.get(key) ?? { end, requested: 0, matched: 0, confirmed: 0 };
       if (shared.end !== end) throw Error('Conflicting end times for ' + id);
       shared.requested++;
       if (found) shared.matched++;
+      if (found || original) shared.confirmed++;
       sessions.set(key, shared);
       return {
         status: found ? 'exact' : at.length ? 'end' : same.length ? 'start' : 'absent',
         rank: found?.rank ?? null, featured: found?.featured ?? false,
+        originalRank: original?.rank ?? null, originalFeatured: original?.featured ?? false,
       };
     });
     results.push({ id, checks });
   }
   const count = predicate => results.filter(({ checks }) => predicate(checks)).length;
   const exact = check => check.status === 'exact';
+  const confirmed = check => exact(check) || check.originalRank != null;
   const all = results.flatMap(row => row.checks);
   const unique = [...sessions.values()];
   return {
@@ -86,6 +102,15 @@ export function compare(search, references) {
     unique: unique.length, uniqueExact: unique.filter(s => s.matched > 0).length,
     uniqueForEveryFamily: unique.filter(s => s.matched === s.requested).length,
     uniqueWithoutEnd: unique.filter(s => s.end == null).length,
+    publisher: {
+      originalOnly: all.filter(c => c.originalRank != null).length,
+      primary: count(checks => confirmed(checks[0])),
+      primaryFirst: count(checks => (checks[0].rank ?? checks[0].originalRank) === 1),
+      primaryFeatured: count(checks => checks[0].featured || checks[0].originalFeatured),
+      any: count(checks => checks.some(confirmed)), every: count(checks => checks.every(confirmed)),
+      confirmed: all.filter(confirmed).length, unique: unique.filter(s => s.confirmed > 0).length,
+      uniqueForEveryFamily: unique.filter(s => s.confirmed === s.requested).length,
+    },
     results,
   };
 }

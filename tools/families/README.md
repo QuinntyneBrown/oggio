@@ -48,4 +48,6 @@ The comparison uses the entire eligible list for the same family. It requires a 
 
 `unique` counts each requested occurrence once across households. `uniqueExact` counts occurrences returned to at least one family that requested them. `uniqueForEveryFamily` counts those returned to all the requesting families. `uniqueWithoutEnd` shows how many only have a confirmed start. Inconsistent reference durations for the same occurrence are an error.
 
+The separate `publisher` counts include exact display matches and a second kind of evidence. A reviewed feed may give a short branch name that Oggio expands with the city. To count this case, the reference must carry the same HTTPS event `url`, the original `publisherVenue` must equal the reference venue and the title and all known times must match. `originalOnly` counts only these extra cases. No approximate names or address substitutions qualify.
+
 Never give the importer the reference file. Keep the input dates and source evidence for each comparison. Schedule changes and expiring listings can change results across runs.

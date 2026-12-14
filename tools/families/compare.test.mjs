@@ -47,3 +47,24 @@ test('incomplete reports, duplicate cases and timestamps without offsets fail lo
   assert.throws(() => compare(search, [reference('other', slot)]));
   assert.throws(() => compare(search, [reference('x', { ...slot, start: '2031-11-02T01:30' })]));
 });
+
+test('the separate publisher count requires original branch, link, title and all known times', () => {
+  const request = { ...slot, url: 'https://example.org/programmes/456' };
+  const candidate = { ...same, publisherVenue: slot.venue, venue: 'Commons Library, Town', url: request.url };
+  const measure = (row, target = request) => compare({ all: true, families: [observed('x', row)] },
+    [reference('x', target)]);
+  const result = measure(candidate);
+  assert.equal(result.exact, 0);
+  assert.equal(result.uniqueExact, 0);
+  assert.equal(result.publisher.originalOnly, 1);
+  assert.equal(result.publisher.confirmed, 1);
+  assert.equal(result.publisher.primaryFirst, 1);
+  assert.equal(result.publisher.primaryFeatured, 1);
+  assert.equal(result.publisher.uniqueForEveryFamily, 1);
+  assert.equal(measure({ ...candidate, venue: slot.venue }).publisher.originalOnly, 0);
+  for (const change of [{ url: request.url + '7' }, { publisherVenue: 'Commons East' }, { title: 'Different' },
+    { end: null }, { start: later.start }])
+    assert.equal(measure({ ...candidate, ...change }).publisher.confirmed, 0);
+  for (const url of ['https://example.org/', 'http://example.org/event/1', undefined, '/event/1'])
+    assert.equal(measure({ ...candidate, url }, { ...request, url }).publisher.confirmed, 0);
+});
