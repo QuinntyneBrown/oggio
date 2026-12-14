@@ -1,5 +1,6 @@
 import type { SearchEvent } from '../search/event-index';
 import { areas } from './areas';
+import { libraries, type CalendarKey } from './published-calendar';
 import { openFiles, openPage } from './import-client';
 import { providerFor, type CalendarSource } from './provider-page';
 import { calendarWindow, eventKey, type CalendarPage, type CalendarWindow } from './calendar-facts';
@@ -85,13 +86,19 @@ export class CalendarClient {
   private readonly blocked = new Map<string, number>();
   private readonly cache = new Map<string, { until: number; page: CalendarPage }>();
 
-  async cityFile(
+  async publishedFile(
+    key: CalendarKey,
     days: 7 | 30,
     parent: AbortSignal,
     bundled: boolean,
     budget: Budget = { remaining: sizeLimit },
   ): Promise<PublicCollection> {
-    const url = new URL('toronto-v1.json', document.baseURI);
+    if (key !== 'city' && !Object.hasOwn(libraries, key))
+      throw new Error('Unknown public calendar');
+    const url = new URL(
+      key === 'city' ? 'toronto-v1.json' : 'calendars/' + key + '-v1.json',
+      document.baseURI,
+    );
     if (url.origin !== location.origin) throw new Error('Unexpected calendar origin');
     const signal = AbortSignal.any([parent, AbortSignal.timeout(25_000)]);
     const response = await fetch(url, {
@@ -103,8 +110,8 @@ export class CalendarClient {
       cache: bundled ? 'no-cache' : 'default',
       headers: { Accept: 'application/json' },
     });
-    const toronto = await readBody(response, budget, false);
-    return openFiles({ toronto, now: Date.now(), days }, signal);
+    const published = await readBody(response, budget, false);
+    return openFiles({ key, published, now: Date.now(), days }, signal);
   }
 
   async load(
@@ -114,7 +121,7 @@ export class CalendarClient {
     now: number,
     signal: AbortSignal,
     progress?: (value: Progress) => void,
-    city?: 'bundled' | 'shared',
+    files?: { bundled: boolean; keys: CalendarKey[] },
   ): Promise<PublicCollection> {
     const area = areas.find((candidate) => candidate.name === name);
     const domain = domains.find((candidate) => candidate === domainName);
@@ -124,7 +131,7 @@ export class CalendarClient {
     const received = Date.now();
     const range = calendarWindow(now, days, area.zone);
     const pages: CalendarPage[] = [];
-    let municipal: PublicCollection | undefined;
+    const municipal: PublicCollection[] = [];
     // Index each page once. The municipal feed can contain thousands of sessions,
     // and progress updates should never have to normalise those titles again.
     const listings = new Map<string, SearchEvent>();
@@ -140,7 +147,7 @@ export class CalendarClient {
     const timeout = AbortSignal.any([signal, AbortSignal.timeout(all ? 180_000 : 45_000)]);
     const collection = (inProgress = false): PublicCollection => {
       const sources = [
-        ...new Set([...(municipal?.sources ?? []), ...pages.map((p) => p.provider)]),
+        ...new Set([...municipal.flatMap((m) => m.sources), ...pages.map((p) => p.provider)]),
       ];
       const incomplete = new Set(limited);
       if (inProgress) incomplete.add('Calendar search');
@@ -157,7 +164,7 @@ export class CalendarClient {
         asOf: new Date(now).toISOString(),
         received,
         expiresAt: Math.min(
-          municipal?.expiresAt ?? Infinity,
+          ...municipal.map((m) => m.expiresAt ?? Infinity),
           ...pages.map((p) => p.expiresAt ?? Infinity),
         ),
         travel: '',
@@ -166,19 +173,19 @@ export class CalendarClient {
     };
     const report = () => {
       if (all && progress)
-        progress({ pages: pages.length + Number(!!municipal), result: collection(true) });
+        progress({ pages: pages.length + municipal.length, result: collection(true) });
     };
-    const readCity = async (bundled: boolean) => {
+    const readLocal = async (key: CalendarKey, bundled: boolean) => {
       try {
-        const snapshot = await this.cityFile(days, timeout, bundled, budget);
+        const snapshot = await this.publishedFile(key, days, timeout, bundled, budget);
         timeout.throwIfAborted();
         if (snapshot.first !== range.first) throw new Error('Calendar date changed');
-        municipal = snapshot;
+        municipal.push(snapshot);
         include(snapshot.events, true);
         report();
       } catch {
         signal.throwIfAborted();
-        failed.add('Toronto recreation and library');
+        failed.add(key === 'city' ? 'Toronto recreation and library' : libraries[key].provider);
       }
     };
     const read = async (source: CalendarSource) => {
@@ -204,7 +211,12 @@ export class CalendarClient {
       }
     };
     const jobs: Promise<unknown>[] = [read({ kind: 'arts', area })];
-    if (all && city) jobs.push(readCity(city === 'bundled'));
+    if (domainName === 'all' && files) {
+      for (const key of new Set(files.keys)) {
+        if (key === 'city' ? all : area.libraries?.includes(key))
+          jobs.push(readLocal(key, files.bundled));
+      }
+    }
     if (area.extra && area.extra !== 'toronto') jobs.push(read({ kind: area.extra }));
     if (area.extra === 'ottawa') jobs.push(read({ kind: 'ottRec' }));
     if (area.extra === 'toronto') {
@@ -241,7 +253,7 @@ export class CalendarClient {
     }
     await Promise.all(jobs);
     signal.throwIfAborted();
-    if (!municipal && !pages.length) throw new Error('Could not load public calendars');
+    if (!municipal.length && !pages.length) throw new Error('Could not load public calendars');
     return collection();
   }
 

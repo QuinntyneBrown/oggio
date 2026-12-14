@@ -382,7 +382,7 @@ it('combines a municipal calendar with the regional scan and keeps the authorita
       now,
       new AbortController().signal,
       (scan) => scans.push(scan.pages),
-      'bundled',
+      { bundled: true, keys: ['city'] },
     );
     await vi.advanceTimersByTimeAsync(80000);
     const result = await pending;
@@ -415,7 +415,7 @@ it('keeps working regional calendars when the shared city file is absent', async
     now,
     new AbortController().signal,
     undefined,
-    'shared',
+    { bundled: false, keys: ['city'] },
   );
   expect(result.events).toHaveLength(1);
   expect(result.failed).toEqual(

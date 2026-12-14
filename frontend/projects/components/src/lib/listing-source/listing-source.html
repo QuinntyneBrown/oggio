@@ -91,6 +91,13 @@
       >Open Government Licence – City of Edmonton</a
     >.</small
   >
+} @else if (
+  item.provider === 'Brampton Library' ||
+  item.provider === 'Oakville Public Library' ||
+  item.provider === 'Hamilton Public Library' ||
+  item.provider === 'Waterloo Public Library'
+) {
+  <small>Via {{ item.provider }} · Communico</small>
 } @else if (listing()?.ottawa) {
   <small
     >Contains information licensed under the

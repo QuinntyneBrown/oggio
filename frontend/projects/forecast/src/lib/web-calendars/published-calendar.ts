@@ -2,8 +2,19 @@ import type { SearchEvent } from '../search/event-index';
 import type { PublicCollection } from './calendar-client';
 import { calendarWindow, distinct, label, listing, object, publicLink } from './calendar-facts';
 
-export interface TorontoFile {
-  toronto: string;
+export const libraries = {
+  brampton: { provider: 'Brampton Library', host: 'bramlib.libnet.info' },
+  oakville: { provider: 'Oakville Public Library', host: 'attend.opl.on.ca' },
+  hamilton: { provider: 'Hamilton Public Library', host: 'events.hpl.ca' },
+  waterloo: { provider: 'Waterloo Public Library', host: 'calendar.wpl.ca' },
+} as const;
+
+export type Library = keyof typeof libraries;
+export type CalendarKey = Library | 'city';
+
+export interface PublishedFile {
+  published: string;
+  key?: CalendarKey;
   now: number;
   days: 7 | 30;
 }
@@ -12,10 +23,17 @@ function invalid(): never {
   throw new Error('Missing, incomplete or outdated city calendar');
 }
 
-// Paired with TorontoCalendar.Create. Expand sessions in the file worker. Source
-// links are restricted to the two municipal calendars even on a shared static host.
-export function readToronto({ toronto, now, days }: TorontoFile): PublicCollection {
-  const data = object(JSON.parse(toronto));
+// Paired with CalendarExport.Create. Expand sessions in a worker and restrict
+// every link to the provider selected by the visitor, even on a shared host.
+export function readPublished({
+  published: text,
+  key = 'city',
+  now,
+  days,
+}: PublishedFile): PublicCollection {
+  if (key !== 'city' && !Object.hasOwn(libraries, key)) return invalid();
+  const library = key === 'city' ? undefined : libraries[key];
+  const data = object(JSON.parse(text));
   const published = data['asOf'];
   const count = data['count'];
   const groups = data['events'];
@@ -31,8 +49,8 @@ export function readToronto({ toronto, now, days }: TorontoFile): PublicCollecti
     now >= expiresAt ||
     typeof count !== 'number' ||
     !Number.isSafeInteger(count) ||
-    count < 1 ||
-    count > 48000 ||
+    count < (library ? 0 : 1) ||
+    count > (library ? 500 : 48000) ||
     !Array.isArray(groups) ||
     groups.length > count
   )
@@ -61,11 +79,21 @@ export function readToronto({ toronto, now, days }: TorontoFile): PublicCollecti
       maxAge > 120 ||
       minAge > maxAge ||
       (price !== 0 && price !== null) ||
-      (provider !== 'Toronto recreation' && provider !== 'Toronto Public Library')
+      typeof provider !== 'string' ||
+      (library
+        ? provider !== library.provider
+        : provider !== 'Toronto recreation' && provider !== 'Toronto Public Library')
     )
       return invalid();
-    const host = provider === 'Toronto recreation' ? 'www.toronto.ca' : 'tpl.bibliocommons.com';
-    if (new URL(url).hostname !== host) return invalid();
+    const host =
+      library?.host ??
+      (provider === 'Toronto recreation' ? 'www.toronto.ca' : 'tpl.bibliocommons.com');
+    const link = new URL(url);
+    if (
+      link.hostname !== host ||
+      (library && (!/^\/event\/\d{1,12}$/.test(link.pathname) || link.search || link.hash))
+    )
+      return invalid();
     for (const time of times) {
       if (++seen > count || !Array.isArray(time) || time.length !== 2) return invalid();
       const [start, end] = time;
@@ -85,8 +113,8 @@ export function readToronto({ toronto, now, days }: TorontoFile): PublicCollecti
   }
   if (seen !== count) return invalid();
   return {
-    area: 'Toronto',
-    sources: ['Toronto recreation', 'Toronto Public Library'],
+    area: library?.provider ?? 'Toronto',
+    sources: library ? [library.provider] : ['Toronto recreation', 'Toronto Public Library'],
     events: distinct(events),
     failed: [],
     limited: [],

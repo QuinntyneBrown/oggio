@@ -16,7 +16,7 @@ public static class DataServices
         services.AddSingleton(registry ?? Registry.Load());
         services.AddSingleton(s => new PublicCalendarIndex(s.GetRequiredService<TimeProvider>(),
             s.GetRequiredService<Registry>(), refreshingLocally));
-        services.AddSingleton<TorontoCalendarCache>();
+        services.AddSingleton<PublishedCalendarCache>();
         services.AddScoped<IFeedStore, FeedStore>();
         services.AddScoped<IListings, FeedStore>();
         services.AddSingleton<IEventAdapter, CalendarAdapter>();

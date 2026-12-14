@@ -7,6 +7,7 @@
     "build": "ng build oggio",
     "build:calendars": "ng build oggio -c production,calendars",
     "build:calendars:toronto": "npm run build:calendars -- --define OGGIO_TORONTO=true && node ../tools/toronto-calendar.mjs",
+    "build:calendars:ontario": "npm run build:calendars -- --define OGGIO_TORONTO=true --define OGGIO_LIBRARIES=true && node ../tools/toronto-calendar.mjs --libraries",
     "watch": "ng build --watch --configuration development",
     "test": "ng test oggio --watch=false",
     "lint": "eslint projects e2e && tsc -p e2e",

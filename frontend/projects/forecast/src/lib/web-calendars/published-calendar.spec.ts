@@ -1,4 +1,4 @@
-import { readToronto } from './toronto-file';
+import { readPublished } from './published-calendar';
 
 const now = Date.parse('2026-07-11T12:00:00Z');
 const details = {
@@ -24,7 +24,7 @@ const data = {
   events: [{ details, times }],
 };
 const open = (changes: object = {}, days: 7 | 30 = 7) =>
-  readToronto({ toronto: JSON.stringify({ ...data, ...changes }), now, days });
+  readPublished({ published: JSON.stringify({ ...data, ...changes }), now, days });
 
 it('expands only upcoming sessions inside the calendar window without a travel or verification claim', () => {
   expect(open().events).toEqual([
@@ -61,4 +61,37 @@ it('rejects outdated, incomplete and malformed city files including foreign link
     })),
   ])
     expect(() => open(update)).toThrow();
+});
+
+it('accepts only the selected library, its own public event path and its feed limit', () => {
+  const base = {
+    ...details,
+    provider: 'Brampton Library',
+    url: 'https://bramlib.libnet.info/event/123',
+  };
+  const check = (change: object = {}, count = 3) =>
+    readPublished({
+      key: 'brampton',
+      now,
+      days: 30,
+      published: JSON.stringify({
+        ...data,
+        count,
+        events: [{ details: { ...base, ...change }, times }],
+      }),
+    });
+  const events = check();
+  expect(events.area).toBe('Brampton Library');
+  expect(events.sources).toEqual(['Brampton Library']);
+  expect(events.events).toHaveLength(2);
+  expect(() => check({}, 501)).toThrow();
+  for (const change of [
+    { provider: 'Toronto Public Library' },
+    { url: 'https://attend.opl.on.ca/event/123' },
+    { url: 'https://bramlib.libnet.info/event/123?query=hidden' },
+    { url: 'https://bramlib.libnet.info/event/123#details' },
+    { url: 'https://bramlib.libnet.info/event/extra' },
+    { url: 'https://bramlib.libnet.info/other' },
+  ])
+    expect(() => check(change)).toThrow();
 });

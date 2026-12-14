@@ -15,9 +15,11 @@ import { areas } from './areas';
 import { CalendarClient, type Progress, type PublicCollection } from './calendar-client';
 import { openFiles } from './import-client';
 import { domains } from './public-feeds';
+import { libraries, type CalendarKey } from './published-calendar';
 
 // Set only for the static build that includes an operator-generated city file.
 declare const OGGIO_TORONTO: boolean;
+declare const OGGIO_LIBRARIES: boolean;
 
 @Component({
   imports: [Button, FormField, InlineMessage],
@@ -36,15 +38,43 @@ export class WebCalendars {
   private readonly client = new CalendarClient();
   private controller?: AbortController;
   private readonly bundled = typeof OGGIO_TORONTO !== 'undefined' && OGGIO_TORONTO;
-  protected readonly cityAvailable = this.bundled || !!inject(FAMILY, { optional: true });
+  private readonly app = !!inject(FAMILY, { optional: true });
+  private readonly hasLibraries =
+    this.app || (typeof OGGIO_LIBRARIES !== 'undefined' && OGGIO_LIBRARIES);
+  protected readonly cityAvailable = this.bundled || this.app;
+  protected readonly libraries = libraries;
   private readonly choice = signal({ area: '', domain: this.cityAvailable ? 'city' : 'music' });
   protected readonly areas = areas;
   protected readonly domains = domains;
   protected readonly fields = form(this.choice);
   protected readonly area = computed(() => areas.find((area) => area.name === this.choice().area));
-  protected readonly cityOnly = computed(
-    () => this.cityAvailable && this.area()?.extra === 'toronto' && this.choice().domain === 'city',
+  protected readonly branches = computed(() =>
+    this.hasLibraries ? (this.area()?.libraries ?? []) : [],
   );
+  private readonly localFiles = computed<CalendarKey[]>(() => {
+    const keys: CalendarKey[] = [...this.branches()];
+    if (this.cityAvailable && this.area()?.extra === 'toronto') keys.unshift('city');
+    return keys;
+  });
+  protected readonly selectedFile = computed(() =>
+    this.localFiles().find((k) => k === this.choice().domain),
+  );
+  protected readonly localCredits = computed(() =>
+    new Intl.ListFormat('en-CA').format(
+      this.localFiles().map((key) =>
+        key === 'city' ? 'Toronto recreation and library' : libraries[key].provider,
+      ),
+    ),
+  );
+  protected readonly combined = computed(
+    () => this.choice().domain === 'all' && !!this.localFiles().length,
+  );
+
+  protected resetCalendar(area: string) {
+    const toronto = areas.find((entry) => entry.name === area)?.extra === 'toronto';
+    this.fields.domain().value.set(toronto ? (this.cityAvailable ? 'city' : 'music') : 'all');
+    this.failed.set(false);
+  }
   protected readonly sites = computed(() => {
     const names = ['Artsdata'];
     const area = this.area();
@@ -134,8 +164,9 @@ export class WebCalendars {
     this.controller = new AbortController();
     const { area, domain } = this.choice();
     try {
-      const result = this.cityOnly()
-        ? await this.client.cityFile(this.days(), this.controller.signal, this.bundled)
+      const file = this.selectedFile();
+      const result = file
+        ? await this.client.publishedFile(file, this.days(), this.controller.signal, this.bundled)
         : await this.client.load(
             area,
             domain === 'city' ? 'music' : domain,
@@ -143,7 +174,7 @@ export class WebCalendars {
             this.currentTime(),
             this.controller.signal,
             (value) => this.progress.set(value),
-            this.broad() && this.cityAvailable ? (this.bundled ? 'bundled' : 'shared') : undefined,
+            this.combined() ? { bundled: this.bundled, keys: this.localFiles() } : undefined,
           );
       if (!this.controller.signal.aborted) this.opened.emit(result);
     } catch {

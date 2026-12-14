@@ -205,7 +205,10 @@ async function start() {
   const calendars = launch('calendars', dotnet, [calendarJob, '--watch'], discovery);
   const port = await freePort(4200);
   const url = 'http://localhost:' + port;
-  writeFileSync(proxy, JSON.stringify({ '/api/**': { target }, '/toronto-v1.json': { target } }));
+  writeFileSync(
+    proxy,
+    JSON.stringify({ '/api/**': { target }, '/toronto-v1.json': { target }, '/calendars/**': { target } }),
+  );
   const frontend = launch(
     'frontend',
     process.execPath,

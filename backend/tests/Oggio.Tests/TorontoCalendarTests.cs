@@ -42,10 +42,77 @@ public class TorontoCalendarTests
         public Task Put(FeedSnapshot snapshot, CancellationToken token) => throw new InvalidOperationException();
     }
 
+    private sealed class Subscriptions : IFeedStore
+    {
+        public Dictionary<string, FeedSnapshot> Data { get; } = [];
+        public int Reads { get; private set; }
+        public Task<FeedSnapshot?> Find(string url, CancellationToken token)
+        {
+            Reads++;
+            return Task.FromResult(Data.GetValueOrDefault(url));
+        }
+        public Task Put(FeedSnapshot snapshot, CancellationToken token) => throw new InvalidOperationException();
+    }
+
+    [Fact]
+    public async Task EachLibraryHasASeparateCacheAndNoRequestCanChooseAnUpstreamUrl()
+    {
+        var registry = Oggio.Application.Discovery.Registry.Load();
+        var feeds = new Subscriptions();
+        var clock = new Clock(Now);
+        foreach (var library in PublicLibrary.Approved)
+        {
+            var key = Assert.Single(CalendarExport.Sources(registry, library)).Url.AbsoluteUri;
+            var session = Club with { Provider = library.Provider, Url = $"https://{library.Host}/event/15" };
+            feeds.Data.Add(key, new(key, Now, null, null, [session]));
+        }
+        await using var host = new FamilyHost();
+        await using var app = host.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+        {
+            services.AddSingleton<TimeProvider>(clock);
+            services.AddSingleton(registry);
+            services.AddSingleton<IFeedStore>(feeds);
+        }));
+        using var client = app.CreateClient();
+        foreach (var library in PublicLibrary.Approved)
+        {
+            var url = $"/calendars/{library.Key}-v1.json";
+            using var file = await client.GetAsync(url);
+            file.EnsureSuccessStatusCode();
+            Assert.True(file.Headers.CacheControl?.Public);
+            Assert.False(file.Headers.Contains("Set-Cookie"));
+            var content = await file.Content.ReadAsStringAsync();
+            Assert.Contains(library.Provider, content);
+            Assert.Contains(library.Host + "/event/15", content);
+            Assert.DoesNotContain("/feeds", content);
+            Assert.Equal(content, await client.GetStringAsync(url));
+        }
+        using var unknown = await client.GetAsync("/calendars/other-v1.json");
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        Assert.Equal(PublicLibrary.Approved.Count, feeds.Reads);
+        Assert.Empty(host.Store.Families);
+    }
+
+    [Theory]
+    [InlineData("https://bramlib.libnet.info/feeds")]
+    [InlineData("https://calendar.wpl.ca/event/123")]
+    [InlineData("https://bramlib.libnet.info/event/1?token=personal")]
+    [InlineData("https://bramlib.libnet.info/event/12#fragment")]
+    public async Task DoesNotPublishOtherSitesOrRoutes(string url)
+    {
+        var registry = Oggio.Application.Discovery.Registry.Load();
+        var library = PublicLibrary.Approved.Single(x => x.Key == "brampton");
+        var feeds = new Subscriptions();
+        var key = CalendarExport.Sources(registry, library).Single().Url.AbsoluteUri;
+        var session = Club with { Provider = library.Provider, Url = url };
+        feeds.Data.Add(key, new(key, Now, null, null, [session]));
+        await Assert.ThrowsAsync<InvalidDataException>(() => CalendarExport.Create(registry, feeds, Now, default, library));
+    }
+
     [Fact]
     public async Task PackagesOnlyTheUpcomingPublicCityFactsWithTheEarlierObservationTime()
     {
-        var data = await TorontoCalendar.Create(Registry, new PublicFeeds(), Now, default);
+        var data = await CalendarExport.Create(Registry, new PublicFeeds(), Now, default);
         Assert.Equal(Now.AddHours(47), data.ExpiresAt);
         using var document = JsonDocument.Parse(data.Bytes);
         var result = document.RootElement;
@@ -108,7 +175,7 @@ public class TorontoCalendarTests
     {
         var feeds = new PublicFeeds();
         var clock = new Clock(Now);
-        using var cache = new TorontoCalendarCache(Registry, clock);
+        using var cache = new PublishedCalendarCache(Registry, clock);
         var saved = feeds.LibraryData!;
         feeds.LibraryData = null;
         Assert.Null(await cache.Read(feeds, default));
@@ -126,7 +193,7 @@ public class TorontoCalendarTests
     [Fact]
     public async Task RequiresBothApprovedCitySourcesAndDeclinesExpiredOrMisattributedFiles()
     {
-        Assert.Throws<InvalidDataException>(() => TorontoCalendar.Sources(new([Library, Recreation with { Approved = false }])));
+        Assert.Throws<InvalidDataException>(() => CalendarExport.Sources(new([Library, Recreation with { Approved = false }])));
         var feeds = new PublicFeeds();
         var snapshot = feeds.LibraryData!;
         foreach (var bad in new FeedSnapshot?[]
@@ -137,7 +204,7 @@ public class TorontoCalendarTests
         })
         {
             feeds.LibraryData = bad;
-            await Assert.ThrowsAsync<InvalidDataException>(() => TorontoCalendar.Create(Registry, feeds, Now, default));
+            await Assert.ThrowsAsync<InvalidDataException>(() => CalendarExport.Create(Registry, feeds, Now, default));
         }
     }
 }

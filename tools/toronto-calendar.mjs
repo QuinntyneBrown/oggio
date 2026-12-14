@@ -12,10 +12,11 @@ const database = process.env.LocalDatabase
   ? resolve(process.env.LocalDatabase)
   : join(runtime, 'public-calendars.db');
 if (database === web || database.startsWith(web + '/')) throw Error('Keep the database outside the web root.');
+const mode = process.argv.includes('--libraries') ? '--export-ontario' : '--export-toronto';
 const sdk = join(root, '.dotnet/dotnet');
 execFileSync(
   existsSync(sdk) ? sdk : 'dotnet',
-  ['run', '--project', 'backend/src/Oggio.Discovery', '-c', 'Release', '--', '--export-toronto', web],
+  ['run', '--project', 'backend/src/Oggio.Discovery', '-c', 'Release', '--', mode, web],
   {
     cwd: root,
     stdio: 'inherit',

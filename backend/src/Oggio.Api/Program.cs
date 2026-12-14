@@ -51,7 +51,7 @@ if (app.Environment.IsDevelopment())
 // Published scripts, styles and workers already have compressed variants.
 app.UseWhen(context => HttpMethods.IsGet(context.Request.Method) &&
     (context.Request.Path.StartsWithSegments("/api/discovery") ||
-     context.Request.Path == "/toronto-v1.json" ||
+     context.Request.Path == "/toronto-v1.json" || context.Request.Path.StartsWithSegments("/calendars") ||
      !context.Request.Path.StartsWithSegments("/api") && !Path.HasExtension(context.Request.Path.Value)),
     branch => branch.UseResponseCompression());
 app.Use(async (context, next) =>

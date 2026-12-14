@@ -1,4 +1,7 @@
+import type { Library } from './published-calendar';
+
 export interface Area {
+  libraries?: Library[];
   name: string;
   cities: string[];
   calendars?: { label: string; url: string }[];
@@ -14,6 +17,7 @@ const atlantic = 'America/Moncton';
 export const areas: Area[] = [
   {
     name: 'Greater Toronto',
+    libraries: ['brampton', 'oakville'],
     cities: [
       'Toronto',
       'Toronto ON',
@@ -51,6 +55,8 @@ export const areas: Area[] = [
   },
   {
     name: 'Hamilton & Burlington',
+    libraries: ['hamilton', 'oakville'],
+    calendars: [{ label: 'Burlington Public Library', url: 'https://attend.bpl.on.ca/events' }],
     cities: ['Burlington', 'Hamilton', 'Dundas', 'Ancaster', 'Oakville', 'Milton'],
     zone: eastern,
   },
@@ -116,6 +122,7 @@ export const areas: Area[] = [
   { name: 'Kingston', cities: ['Kingston', 'Gananoque', 'Napanee'], zone: eastern },
   {
     name: 'Kitchener, Waterloo & Guelph',
+    libraries: ['waterloo'],
     cities: ['Kitchener', 'Waterloo', 'Cambridge', 'Guelph', 'Stratford', 'Elora'],
     zone: eastern,
   },

@@ -167,3 +167,74 @@ test('searches the shared Toronto file without a session or a cross-site request
   expect(calls).toEqual([origin + '/toronto-v1.json']);
   expect(await accessibilityIssues(page)).toEqual([]);
 });
+
+test('changes libraries without contacting the publisher or carrying the last city into the next search', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-12-14T16:00:00Z'));
+  const calls: string[] = [];
+  await page.route('**/*', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (
+      url.hostname === '127.0.0.1' &&
+      !url.pathname.startsWith('/calendars/') &&
+      !url.pathname.startsWith('/api/')
+    )
+      return route.continue();
+    calls.push(url.pathname);
+    const brampton = url.pathname === '/calendars/brampton-v1.json';
+    if (!brampton && url.pathname !== '/calendars/waterloo-v1.json') return route.abort();
+    expect((await request.allHeaders())['cookie']).toBeUndefined();
+    expect(request.headers()['referer']).toBeUndefined();
+    return route.fulfill({
+      json: {
+        version: 1,
+        asOf: '2026-12-14T15:00:00Z',
+        count: 1,
+        events: [
+          {
+            details: {
+              title: brampton ? 'Block building' : 'Winter board games',
+              provider: brampton ? 'Brampton Library' : 'Waterloo Public Library',
+              venue: 'Branch',
+              url: brampton
+                ? 'https://bramlib.libnet.info/event/1'
+                : 'https://calendar.wpl.ca/event/2',
+              audience: 'Ages 6–12',
+              minAge: 6,
+              maxAge: 12,
+              price: null,
+            },
+            times: [['2026-12-16T14:00:00-05:00', '2026-12-16T15:00:00-05:00']],
+          },
+        ],
+      },
+    });
+  });
+  await page.goto('/explore');
+  const area = page.getByRole('combobox', { name: 'Area', exact: true });
+  const calendar = page.getByRole('combobox', { name: 'Calendar', exact: true });
+  await area.selectOption({ label: 'Greater Toronto' });
+  await calendar.selectOption('brampton');
+  await expect(page.getByText(/No other site is contacted/)).toBeVisible();
+  expect(calls).toEqual([]);
+  await page.getByRole('button', { name: 'Check calendars' }).click();
+  await expect(page.getByRole('article', { name: 'Block building' })).toContainText(
+    'Brampton Library · Communico',
+  );
+  await page.getByRole('button', { name: 'Change calendar' }).click();
+  await area.selectOption({ label: 'Kitchener, Waterloo & Guelph' });
+  await expect(calendar).toHaveValue('all');
+  await expect(calendar.getByRole('option', { name: 'Brampton Library' })).toHaveCount(0);
+  await calendar.selectOption('waterloo');
+  await page.getByRole('button', { name: 'Check calendars' }).click();
+  await expect(page.getByRole('article', { name: 'Winter board games' })).toContainText(
+    'Waterloo Public Library',
+  );
+  await expect(page.getByRole('article', { name: 'Block building' })).toHaveCount(0);
+  await page.getByRole('searchbox').fill('for age 4');
+  await expect(page.getByText(/Nothing matches/)).toBeVisible();
+  expect(calls).toEqual(['/calendars/brampton-v1.json', '/calendars/waterloo-v1.json']);
+  expect(await accessibilityIssues(page)).toEqual([]);
+});

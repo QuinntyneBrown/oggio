@@ -1,14 +1,14 @@
 import { readFiles, type ImportRequest } from './import-calendar';
-import { readToronto, type TorontoFile } from './toronto-file';
+import { readPublished, type PublishedFile } from './published-calendar';
 import type { PublicCollection } from './calendar-client';
 import type { CalendarPage } from './calendar-facts';
 import { parsePage, type PageRequest } from './provider-page';
 
 // A worker keeps large calendars off the UI thread and can be terminated in
 // the middle of parsing. File blobs are cloned by reference by the browser.
-export function openFiles(request: ImportRequest | TorontoFile, signal: AbortSignal) {
+export function openFiles(request: ImportRequest | PublishedFile, signal: AbortSignal) {
   return inWorker<PublicCollection>(request, signal, () =>
-    'toronto' in request ? readToronto(request) : readFiles(request, signal),
+    'published' in request ? readPublished(request) : readFiles(request, signal),
   );
 }
 
@@ -20,7 +20,7 @@ export async function openPage(request: PageRequest, signal: AbortSignal) {
 }
 
 async function inWorker<T extends CalendarPage | PublicCollection>(
-  request: ImportRequest | TorontoFile | PageRequest,
+  request: ImportRequest | PublishedFile | PageRequest,
   signal: AbortSignal,
   fallback: () => T | Promise<T>,
 ): Promise<T> {

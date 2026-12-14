@@ -3,8 +3,10 @@
   @if (external(); as other) {
     <strong>{{ other.area }}</strong>
     <p>
-      From {{ sources() }}. Times are local to the venue. Check travel, age limits and your plans
-      before going.
+      @if (sources() !== other.area) {
+        From {{ sources() }}.
+      }
+      Times are local to the venue. Check travel, age limits and your plans before going.
     </p>
     @if (other.skippedFiles) {
       <p>

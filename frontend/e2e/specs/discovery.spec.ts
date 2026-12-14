@@ -407,6 +407,11 @@ test('allows an early stop during an all-category search and keeps the partial l
 }) => {
   const domains: string[] = [];
   await page.clock.setFixedTime(new Date(listings.asOf));
+  await page.route('**/calendars/*-v1.json', (route) =>
+    route.fulfill({
+      json: { version: 1, asOf: listings.asOf, count: 0, events: [] },
+    }),
+  );
   await page.route('**/toronto-v1.json', (route) =>
     route.fulfill({
       json: {
@@ -464,7 +469,9 @@ test('allows an early stop during an all-category search and keeps the partial l
   await box.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Greater Toronto' });
   await box.getByRole('combobox', { name: 'Calendar', exact: true }).selectOption('all');
   await expect(box).toContainText('seven categories');
-  await expect(box).toContainText('Toronto recreation and library listings from this site');
+  await expect(box).toContainText(
+    'Toronto recreation and library, Brampton Library and Oakville Public Library',
+  );
   await ahead.button('Check calendars').click();
   await expect(box.getByRole('status')).toContainText('2 listings found');
   await ahead.button('View results so far').click();

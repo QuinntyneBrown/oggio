@@ -8,27 +8,32 @@
   <div class="inputs" [inert]="busy()">
     <label
       >Area
-      <select [formField]="fields.area">
+      <select #placeInput [formField]="fields.area" (change)="resetCalendar(placeInput.value)">
         <option value="">Choose an area</option>
         @for (place of areas; track place.name) {
           <option [value]="place.name">{{ place.name }}</option>
         }
       </select>
     </label>
-    @if (area()?.extra === 'toronto') {
+    @if (area()?.extra === 'toronto' || branches().length) {
       <label
         >{{ cityAvailable ? 'Calendar' : 'Togather category' }}
         <select [formField]="fields.domain">
-          @if (cityAvailable) {
+          @if (cityAvailable && area()?.extra === 'toronto') {
             <option value="city">Toronto recreation and library</option>
           }
           <option value="all">
             {{ cityAvailable ? 'All calendars' : 'All categories' }}
           </option>
-          @for (domain of domains; track domain) {
-            <option [value]="domain">
-              {{ cityAvailable ? 'Togather · ' + domain + ' and Artsdata' : domain }}
-            </option>
+          @for (key of branches(); track key) {
+            <option [value]="key">{{ libraries[key].provider }}</option>
+          }
+          @if (area()?.extra === 'toronto') {
+            @for (domain of domains; track domain) {
+              <option [value]="domain">
+                {{ cityAvailable ? 'Togather · ' + domain + ' and Artsdata' : domain }}
+              </option>
+            }
           }
         </select>
       </label>
@@ -45,9 +50,15 @@
         }
       </details>
     }
-    @if (cityOnly()) {
+    @if (selectedFile(); as selected) {
       <p>
-        Read the city’s recreation and library listings from this site. No other site is contacted.
+        Read
+        {{
+          selected === 'city'
+            ? 'the city’s recreation and library listings'
+            : libraries[selected].provider + ' programs'
+        }}
+        from this site. No other site is contacted.
       </p>
     } @else {
       <p>
@@ -55,11 +66,11 @@
         requested calendar. Your profile and search text stay private.
       </p>
     }
+    @if (combined()) {
+      <p>Includes {{ localCredits() }} listings from this site.</p>
+    }
     @if (broad()) {
       <p>
-        @if (cityAvailable) {
-          This includes Toronto recreation and library listings from this site.
-        }
         Checking seven categories on Togather usually takes 1–2 minutes. You can stop early and view
         the listings found so far.
       </p>
@@ -73,8 +84,8 @@
   }
   @if (failed()) {
     <og-inline-message tone="danger">{{
-      cityOnly()
-        ? 'The city calendar is unavailable or out of date. Choose another calendar or try again later.'
+      selectedFile()
+        ? 'The selected calendar is unavailable or out of date. Choose another calendar or try again later.'
         : 'These calendars couldn’t be reached. Try a different area or check back later.'
     }}</og-inline-message>
   }

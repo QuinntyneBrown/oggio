@@ -1,16 +1,16 @@
 import { readFiles, type ImportRequest } from './import-calendar';
-import { readToronto, type TorontoFile } from './toronto-file';
+import { readPublished, type PublishedFile } from './published-calendar';
 import { parsePage, type PageRequest } from './provider-page';
 
 addEventListener(
   'message',
-  async ({ data }: MessageEvent<ImportRequest | TorontoFile | PageRequest>) => {
+  async ({ data }: MessageEvent<ImportRequest | PublishedFile | PageRequest>) => {
     try {
       postMessage(
         'source' in data
           ? parsePage(data)
-          : 'toronto' in data
-            ? readToronto(data)
+          : 'published' in data
+            ? readPublished(data)
             : await readFiles(data, new AbortController().signal),
       );
     } catch {
