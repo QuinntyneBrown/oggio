@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { from, fromEvent, map } from 'rxjs';
+import { animationFrameScheduler, auditTime, from, fromEvent, map } from 'rxjs';
 import { FAMILY, Notices, OutingsClient, type Pick } from '@oggio/api';
 import {
   PageHeading,
@@ -43,7 +43,11 @@ export class Today {
   private readonly wide =
     this.desktop &&
     toSignal(
-      fromEvent<MediaQueryListEvent>(this.desktop, 'change').pipe(map((event) => event.matches)),
+      // Transient breakpoint changes during layout must not clear and refetch the preview.
+      fromEvent(this.desktop, 'change').pipe(
+        auditTime(0, animationFrameScheduler),
+        map(() => this.desktop.matches),
+      ),
       { initialValue: this.desktop.matches },
     );
   private readonly preview = inject(OutingsClient).forecast(() => {
