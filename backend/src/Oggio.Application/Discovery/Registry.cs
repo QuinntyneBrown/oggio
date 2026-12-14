@@ -31,14 +31,18 @@ public sealed record Registry(Source[] Sources)
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
-            "local-drop-in" or "local-timetable" or "local-imis" &&
+            "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" &&
         ValidDetails(source) && ValidProgrammes(source) && ValidFacilities(source) && ValidSeries(source) && ValidPool(source) &&
+        (source.Format != "local-kakiout" || Public(source.Url) && source.Url.AbsolutePath == "/api/v1/events" &&
+            source.Url.Query is { Length: > 6 and <= 72 } query && query.StartsWith("?city=", StringComparison.Ordinal) &&
+            query[6..].All(c => char.IsAsciiLetterOrDigit(c) || c == '-') &&
+            (source.Venues.Count > 0 || source.NewVenues != null)) &&
         (source.AccompaniedTeamGames == null || source.Format == "local-venue" &&
             source.DetailPath == null && source.NewVenues == null && source.Venues.Count == 1 &&
             source.AccompaniedTeamGames is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
                 UserInfo.Length: 0, Query.Length: 0, Fragment.Length: 0, AbsolutePath.Length: > 1 } policy &&
             policy.IdnHost == source.Url.IdnHost) &&
-        (source.NewVenues == null || source.Format is ("local-venue" or "local-schema") && source.NewVenues.Valid) &&
+        (source.NewVenues == null || source.Format is ("local-venue" or "local-schema" or "local-kakiout") && source.NewVenues.Valid) &&
         TimeZoneInfo.TryFindSystemTimeZoneById(source.Zone, out _) && !string.IsNullOrWhiteSpace(source.Region) &&
         Uri.TryCreate(source.Terms, UriKind.Absolute, out var terms) && terms.Scheme == "https" &&
         source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 });

@@ -51,6 +51,7 @@ public static class DataServices
         services.AddSingleton<IEventAdapter, LocalVenueAdapter>();
         services.AddSingleton<IEventAdapter, TimetableCalendar>();
         services.AddSingleton<IEventAdapter, RegistrationCalendar>();
+        services.AddSingleton<IEventAdapter, KakioutCalendar>();
         services.AddSingleton(_ => CalendarClient());
         services.AddSingleton<IFetcher>(s => new PoliteFetcher(s.GetRequiredService<HttpClient>(), (delay, token) => Task.Delay(delay, s.GetRequiredService<TimeProvider>(), token)));
         services.AddDbContext<FamilyDb>(options =>

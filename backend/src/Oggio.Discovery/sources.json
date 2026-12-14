@@ -256,6 +256,20 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-kakiout",
+      "Url": "https://kakiout.com/api/v1/events?city=toronto",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://kakiout.com/terms",
+      "NewVenues": { "South": 43.58, "North": 43.86, "West": -79.64, "East": -79.11 },
+      "Venues": {
+        "Nathan Phillips Square": { "Latitude": 43.6528, "Longitude": -79.3839 },
+        "Harbourfront Centre Campus": { "Latitude": 43.63859, "Longitude": -79.38332 },
+        "Harbourfront Centre Community Square": { "Latitude": 43.63859, "Longitude": -79.38332, "Name": "Community Square" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-imis",
       "Url": "https://pama.imiscloud.com/PAMA/PAMA/Events/Events_List.aspx",
       "DetailPath": "/PAMA/Events/",
