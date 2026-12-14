@@ -32,6 +32,11 @@ const viewports = review
   : [
       [360, 780],
       [1280, 900],
+      // The four review sizes of the layout shells (#23, #25).
+      [390, 844],
+      [768, 1024],
+      [1024, 768],
+      [1440, 900],
     ];
 
 test.use(visualOptions);
@@ -39,7 +44,8 @@ test.use(visualOptions);
 for (const state of states) {
   for (const [width, height] of viewports) {
     for (const theme of ['light', 'dark'] as const) {
-      if (!review && theme !== (width === 360 ? 'light' : 'dark')) continue;
+      // Without the review flag, phones and tablets in portrait run light, wider screens dark.
+      if (!review && theme !== (width < 992 ? 'light' : 'dark')) continue;
       const id = `${state}-${width}-${theme}`;
       test(id, async ({ page, context, today }, testInfo) => {
         const reference = await context.newPage();
