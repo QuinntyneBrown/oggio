@@ -1,5 +1,6 @@
 // Acceptance Test
 // Traces to: L2-048, L2-073, L2-074
+// Description: Require an installed English model and validate its reply before displaying it.
 import { explain } from './local-reasons';
 import { installedModel } from './language-model';
 import type { Pick } from '@oggio/api';
@@ -33,6 +34,35 @@ it.each(['downloading', 'downloadable', 'unavailable'])(
   },
 );
 
+it('does not offer a browser model when the API is restricted', async () => {
+  vi.stubGlobal('isSecureContext', true);
+  vi.stubGlobal('LanguageModel', undefined);
+  Object.defineProperty(window, 'LanguageModel', {
+    configurable: true,
+    get() {
+      throw new DOMException('Disabled by browser policy');
+    },
+  });
+  expect(await installedModel()).toBeUndefined();
+});
+
+it('requires the original groups of digits in order, including digits in a plan', async () => {
+  const item = { ...pick, reason: 'A 6-minute drive after Class 12.' };
+  const prompt = vi
+    .fn()
+    .mockResolvedValueOnce('After Class 12, a 6-minute drive.')
+    .mockResolvedValueOnce('A 61-minute drive after Class 2.')
+    .mockResolvedValueOnce('A 6-minute DRIVE follows Class 12.');
+  vi.stubGlobal('isSecureContext', true);
+  vi.stubGlobal('LanguageModel', {
+    availability: async () => 'available',
+    create: async () => ({ prompt, destroy: vi.fn() }),
+  });
+  expect(await explain(item)).toBe(item.reason);
+  expect(await explain(item)).toBe(item.reason);
+  expect(await explain(item)).toBe('A 6-minute DRIVE follows Class 12.');
+});
+
 it.each([
   '',
   'a 7-minute drive',
@@ -42,6 +72,8 @@ it.each([
   '6-minute drive\r',
   '\n6-minute drive',
   'A 6-minute driveway.',
+  'A 6-minute driveé.',
+  'A 6-minute drive for ٢ kids.',
   'Ada loves animals. It’s a 6-minute drive. It fits.',
   '6 drive' + ' '.repeat(130),
   '6 drive' + 'x'.repeat(130),
