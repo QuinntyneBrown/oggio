@@ -11,6 +11,7 @@ import {
   linkedSignal,
   resource,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { DecimalPipe, formatDate } from '@angular/common';
@@ -110,24 +111,23 @@ export class Discover {
     const answer = this.assistant.hasValue() && this.assistant.value();
     return answer && answer.status === 'matched' ? answer.suggestion : undefined;
   });
+  protected readonly search = computed(() => {
+    const engine = this.engine();
+    return engine && { engine, filters: this.filters(), suggestion: this.suggestion() };
+  });
   protected readonly result = resource({
-    params: () => {
-      const engine = this.engine();
-      const request = this.request();
-      const suggestion = this.suggestion();
-      return (
-        engine &&
-        request && {
-          engine,
-          request: { ...request, refinement: suggestion?.refinement },
-          priority: suggestion?.priority,
-        }
-      );
-    },
+    params: this.search,
     loader: async ({ params, abortSignal }) => {
-      const matches = await params.engine.search(params.request, abortSignal);
-      return params.request.filters.sort === 'variety'
-        ? prioritize(matches, params.priority)
+      const matches = await params.engine.search(
+        {
+          filters: params.filters,
+          refinement: params.suggestion?.refinement,
+          now: untracked(this.currentTime),
+        },
+        abortSignal,
+      );
+      return params.filters.sort === 'variety'
+        ? prioritize(matches, params.suggestion?.priority)
         : matches;
     },
   });
@@ -150,7 +150,7 @@ export class Discover {
       this.tick.set(now);
       const data = this.window();
       if (!data || this.listings.isLoading()) return;
-      const instant = Date.parse(data.asOf) + now - data.received;
+      const instant = this.currentTime();
       const parts = new Intl.DateTimeFormat('en', {
         timeZone: data.timeZone,
         year: 'numeric',
@@ -160,11 +160,19 @@ export class Discover {
       const today = ['year', 'month', 'day']
         .map((key) => parts.find((part) => part.type === key)?.value)
         .join('-');
-      if (this.external()) {
-        if (today !== data.first) this.switchCalendar();
+      if (today !== data.first) {
+        if (this.external()) this.switchCalendar();
+        else this.listings.reload();
         return;
       }
-      if (now - data.received >= 15 * 60_000 || today !== data.first) this.listings.reload();
+      if (!this.external() && now - data.received >= 15 * 60_000) {
+        this.listings.reload();
+        return;
+      }
+      // A time-only recheck preserves the existing cards, pagination and keyboard
+      // focus while the worker removes a listing whose departure just passed.
+      if (this.result.hasValue() && (this.result.value().validUntil ?? Infinity) < instant)
+        this.result.reload();
     };
     const timer = setInterval(refresh, 60_000);
     document.addEventListener('visibilitychange', refresh);

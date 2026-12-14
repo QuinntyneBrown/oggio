@@ -28,10 +28,11 @@ function clock(instant: string) {
 export class SearchResults {
   readonly events = input.required<SearchEvent[]>();
   readonly ids = input.required<number[]>();
+  readonly search = input.required<unknown>();
   readonly travel = input.required<string>();
   private readonly injector = inject(Injector);
   private readonly headings = viewChildren<ElementRef<HTMLElement>>('itemHeading');
-  protected readonly limit = linkedSignal({ source: this.ids, computation: () => batch });
+  protected readonly limit = linkedSignal({ source: this.search, computation: () => batch });
   protected readonly visible = computed(() =>
     this.ids()
       .slice(0, this.limit())

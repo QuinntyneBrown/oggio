@@ -213,7 +213,12 @@
     }
   </div>
   @if (result.hasValue() && result.value().ids.length) {
-    <og-search-results [events]="data.events" [travel]="data.travel" [ids]="result.value().ids" />
+    <og-search-results
+      [events]="data.events"
+      [travel]="data.travel"
+      [ids]="result.value().ids"
+      [search]="search()"
+    />
   }
 } @else {
   <og-inline-message tone="pending">Checking calendars…</og-inline-message>

@@ -177,6 +177,28 @@ test('uses only actual matches from a structured model response and clears them 
   expect(requests).toEqual(['?days=7']);
 });
 
+test('removes an expired departure without collapsing the results or moving keyboard focus', async ({
+  ahead,
+  page,
+}) => {
+  const calls = await setup(page);
+  const first = { ...session, title: 'Morning club', start: '2026-07-11T08:11:00-04:00' };
+  await page.route('**/api/discovery?days=7', (r) =>
+    r.fulfill({
+      json: { ...listings, events: [first, ...listings.events.slice(1)] },
+    }),
+  );
+  await ahead.button('Browse 10 outings').click();
+  await ahead.button('Show more (2 left)').click();
+  await expect(ahead.heading('Craft club 6')).toBeFocused();
+  await page.clock.setFixedTime(new Date('2026-07-11T12:02:00Z'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(ahead.heading(first.title)).toHaveCount(0);
+  await expect(page.getByRole('article')).toHaveCount(9);
+  await expect(ahead.heading('Craft club 6')).toBeFocused();
+  expect(calls).toEqual([]);
+});
+
 test('refreshes the household date after midnight without destroying active search text', async ({
   ahead,
   page,

@@ -17,6 +17,8 @@ export interface SearchResult {
   ids: number[];
   counts: { name: Topic; count: number }[];
   constraints: string[];
+  /** First departure deadline affecting this result or its activity counts. */
+  validUntil?: number;
 }
 
 function indexEvent(event: SearchEvent, id: number) {
@@ -121,6 +123,7 @@ export class EventIndex {
       group.filter((term) => familyTerms.has(term) || audiences.has(term)),
     );
     const hits: Indexed[] = [];
+    let validUntil = Infinity;
     const counts = new Map<Topic, number>();
     for (const item of this.records) {
       const { event, date, period, minute, kinds } = item;
@@ -170,6 +173,7 @@ export class EventIndex {
       )
         continue;
 
+      validUntil = Math.min(validUntil, item.leaveBy);
       for (const kind of kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1);
       if (filters.topic && !kinds.some((kind) => kind === filters.topic)) continue;
       hits.push(item);
@@ -202,6 +206,7 @@ export class EventIndex {
         .map((name) => ({ name, count: counts.get(name) ?? 0 }))
         .sort((a, b) => b.count - a.count),
       constraints,
+      validUntil,
     };
   }
 }
