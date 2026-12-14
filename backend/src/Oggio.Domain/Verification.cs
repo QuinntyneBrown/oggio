@@ -16,8 +16,8 @@ public static partial class Verification
 
     public static bool Due(FeedSnapshot? prior, DateTimeOffset now)
     {
-        if (prior == null) return true;
-        var urgent = prior.Listings.Length == 0 || prior.Listings.Any(x => x.Start < now.AddHours(48) && x.End > now);
+        if (prior == null || prior.CheckedAt > now) return true;
+        var urgent = !Fresh(prior.AsOf(), now) || prior.Listings.Length == 0 || prior.Listings.Any(x => x.Start < now.AddHours(48) && x.End > now);
         return now - prior.CheckedAt >= TimeSpan.FromHours(urgent ? 2 : 24);
     }
 
@@ -43,7 +43,7 @@ public static partial class Verification
     }
 
     public static Listing[] Merge(IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>
-        feeds.Where(s => Fresh(s.CheckedAt, now))
+        feeds.Where(s => Fresh(s.CheckedAt, now) && Fresh(s.AsOf(), now))
         .SelectMany(s =>
         {
             var host = new Uri(s.Source).Host;

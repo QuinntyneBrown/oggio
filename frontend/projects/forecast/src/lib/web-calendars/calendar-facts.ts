@@ -14,6 +14,7 @@ export interface CalendarPage {
   events: SearchEvent[];
   truncated?: boolean;
   next?: string;
+  expiresAt?: number;
 }
 
 export function object(value: unknown): Record<string, unknown> {

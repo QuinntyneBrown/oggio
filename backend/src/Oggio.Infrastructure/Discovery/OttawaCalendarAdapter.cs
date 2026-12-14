@@ -8,15 +8,22 @@ public sealed class OttawaCalendarAdapter : IEventAdapter
 {
     public string Format => "613cal";
 
-    public IEnumerable<Listing> Parse(Source source, string content)
+    public IEnumerable<Listing> Parse(Source source, string content) => Read(source, content).Listings;
+
+    public (IEnumerable<Listing> Listings, DateTimeOffset? GeneratedAt) Read(Source source, string content)
     {
         using var document = JsonDocument.Parse(content);
         var root = document.RootElement;
         var events = root.GetProperty("events");
-        if (root.GetProperty("schema_version").GetInt32() != 1 ||
+        if (root.GetProperty("schema_version").GetInt32() != 1 || !root.Instant("generated_at", out var stamp) ||
             root.GetProperty("count").GetInt32() != events.GetArrayLength())
             throw new InvalidDataException("Unexpected 613cal feed.");
 
+        return (Events(source, events).ToArray(), stamp);
+    }
+
+    private static IEnumerable<Listing> Events(Source source, JsonElement events)
+    {
         foreach (var row in events.EnumerateArray())
         {
             var name = row.Field("title");

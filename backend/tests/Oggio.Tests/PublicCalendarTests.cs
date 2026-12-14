@@ -98,6 +98,7 @@ public class PublicCalendarTests
 
     [Theory]
     [InlineData("Title", "Restricted (Ages 14–16)")]
+    [InlineData("Title", "Crafts (Ages 7–٩)")]
     [InlineData("Title", "Crafts 55+")]
     [InlineData("IsFull", "True")]
     [InlineData("RegistrationClosed", "true")]
@@ -124,7 +125,7 @@ public class PublicCalendarTests
     }
 
     private static Listing[] Ottawa(string row) => new OttawaCalendarAdapter().Parse(Library,
-        $$"""{"schema_version":1,"count":1,"events":[{{row}}]}""").ToArray();
+        $$"""{"schema_version":1,"generated_at":"2026-07-11T09:00:00Z","count":1,"events":[{{row}}]}""").ToArray();
 
     [Fact]
     public void PreservesUnknownFinishesAndOnlyLabelsConfirmedFreeListings()
@@ -159,6 +160,54 @@ public class PublicCalendarTests
         Assert.Empty(Parse(Replace(Performance, "eventStatus", "EventPostponed")));
         Assert.Empty(Parse(Replace(Performance, "name", "Sold Out: Show")));
         Assert.Empty(Parse(Replace(Performance, "startDate", "2026-07-11")));
+    }
+
+    [Fact]
+    public async Task PublicationAgeSurvivesNotModifiedAndPreventsStaleVerification()
+    {
+        var source = Library with { Format = "613cal", Venues = [] };
+        var now = new DateTimeOffset(2026, 7, 11, 10, 0, 0, TimeSpan.Zero);
+        var date = now.AddHours(-44);
+        var clock = new Clock(now);
+        var feed = new FakeFeed();
+        var handler = new RefreshHandler(feed, feed, [new OttawaCalendarAdapter()], new([], []), clock);
+        Task Run() => handler.Handle(new(source), default);
+        Download Page(string stamp) => new($$"""{"schema_version":1,"generated_at":"{{stamp}}","count":1,"events":[{{Market}}]}""", "tag");
+        foreach (var stamp in new[] { "bad", "2026-07-11T10:06:00Z", "2026-07-09T10:00:00Z" })
+        {
+            feed.Response = Page(stamp);
+            await Assert.ThrowsAsync<InvalidDataException>(Run);
+            Assert.Null(feed.Latest);
+        }
+        feed.Response = Page(date.ToString("O"));
+        await Run();
+        Assert.Equal(date, feed.Latest!.GeneratedAt);
+        clock.Advance(TimeSpan.FromHours(2));
+        feed.Response = new(null);
+        await Run();
+        var fresh = feed.Latest!;
+        Assert.Equal(date, fresh.GeneratedAt);
+        Assert.Equal(clock.GetUtcNow(), Assert.Single(fresh.Listings).VerifiedAt);
+        clock.Advance(TimeSpan.FromHours(2));
+        await Assert.ThrowsAsync<InvalidDataException>(Run);
+        Assert.Same(fresh, feed.Latest);
+        Assert.Empty(Verification.Merge([fresh], clock.GetUtcNow()));
+    }
+
+    [Fact]
+    public async Task VenueChangesRequireFreshBytesBeforeUsingOldValidators()
+    {
+        var source = Library with { Format = "fake" };
+        var clock = new Clock(new DateTimeOffset(2026, 7, 11, 10, 0, 0, TimeSpan.Zero));
+        var store = new FakeFeed();
+        var fetcher = new Pages("first", "remapped");
+        var handler = new RefreshHandler(store, fetcher, [store], new([], []), clock);
+        await handler.Handle(new(source), default);
+        var before = store.Latest!.Mapping;
+        clock.Advance(TimeSpan.FromHours(2));
+        await handler.Handle(new(source with { Venues = new() { ["Centre"] = new(43.6, -79.4) } }), default);
+        Assert.Equal(2, fetcher.Calls.Count);
+        Assert.NotEqual(before, store.Latest!.Mapping);
     }
 
     private sealed class Pages(params string?[] bodies) : IFetcher

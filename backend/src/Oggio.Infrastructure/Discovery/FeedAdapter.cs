@@ -62,7 +62,8 @@ public sealed partial class FeedAdapter : IEventAdapter
         var ages = Ages().Matches(text);
         if (ages.Count == 0) return Attendance.AllAges(text) ? (0, 120, "All ages") : null;
         if (ages.Count > 1 || !int.TryParse(ages[0].Groups[1].Value, out var min) || min > 18) return null;
-        if (!int.TryParse(ages[0].Groups[2].Value, out var max)) return (min, 120, $"Ages {min}+");
+        if (!ages[0].Groups[2].Success) return (min, 120, $"Ages {min}+");
+        if (!int.TryParse(ages[0].Groups[2].Value, out var max)) return null;
         return max >= min ? (min, max, $"Ages {min}–{max}") : null;
     }
 }

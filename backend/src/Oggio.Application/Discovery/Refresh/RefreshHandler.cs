@@ -1,4 +1,6 @@
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using MediatR;
 using Oggio.Domain;
 
@@ -14,6 +16,10 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         var previous = await store.Find(key, token);
         if (!Verification.Due(previous, clock.GetUtcNow())) return "Not due";
         var parser = parsers.Single(p => p.Format == source.Format);
+        // The validators belong to the source bytes, not to the derived calendar.
+        // Reparse after changing a venue, policy, or adapter contract.
+        var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { Version = 1, source })));
+        DateTimeOffset? generatedAt = null;
         IEnumerable<Listing> items;
         string? tag = null;
         DateTimeOffset? modified = null;
@@ -24,16 +30,29 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         }
         else
         {
-            var download = await fetch.Read(source, previous, token);
+            var cached = previous?.Mapping == mapping ? previous : null;
+            var download = await fetch.Read(source, cached, token);
             if (download == null) return "Access declined or unavailable";
-            var unchanged = download.Body == null;
-            items = unchanged ? previous!.Listings : parser.Parse(source, download.Body!);
-            tag = unchanged ? previous!.Tag : download.Tag;
-            modified = unchanged ? previous!.Modified : download.Modified;
+            if (download.Body is { } body)
+            {
+                (items, generatedAt) = parser.Read(source, body);
+                tag = download.Tag;
+                modified = download.Modified;
+            }
+            else
+            {
+                if (cached == null) throw new InvalidDataException("No calendar for revalidation.");
+                items = cached.Listings;
+                generatedAt = cached.GeneratedAt;
+                tag = cached.Tag;
+                modified = cached.Modified;
+            }
         }
         var now = clock.GetUtcNow();
+        if (generatedAt is { } stamp && (stamp > now.AddMinutes(5) || now - stamp >= Verification.MaxAge))
+            throw new InvalidDataException("Outdated calendar publication.");
         var listings = Verification.Check(previous, items, now, catalog);
-        await store.Put(new(key, now, tag, modified, listings), token);
+        await store.Put(new(key, now, tag, modified, listings) { GeneratedAt = generatedAt, Mapping = mapping }, token);
         return $"Checked {listings.Length} listings";
     }
 

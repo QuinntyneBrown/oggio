@@ -159,6 +159,29 @@ public class DiscoverySearchTests
         Assert.Equal(1, reads);
     }
 
+    [Fact]
+    public async Task TheInMemoryIndexExpiresAtTheEarlierPublicationBoundaryWithoutRepeatedDownloads()
+    {
+        var clock = new Clock(Now);
+        const string url = "https://club.example/";
+        using var cache = new PublicCalendarIndex(clock, new([Calendar(url)]));
+        var reads = 0;
+        Task<Listing[]> Read() => cache.Read(
+            _ => Task.FromResult(new Dictionary<string, DateTimeOffset?> { [url] = Now }),
+            (_, _) =>
+            {
+                reads++;
+                return Task.FromResult<FeedSnapshot[]>([new(url, Now, null, null, [Event])
+                    { GeneratedAt = Now.AddHours(-48).AddSeconds(1) }]);
+            }, default);
+        Assert.Single(await Read());
+        clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.Empty(await Read());
+        clock.Advance(TimeSpan.FromMinutes(3));
+        Assert.Empty(await Read());
+        Assert.Equal(1, reads);
+    }
+
     private static Source Calendar(string url) =>
         new("Canada", "rss", new Uri(url), "America/Toronto", true, "https://example.org/terms", new());
 

@@ -13,6 +13,7 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry) :
     private Dictionary<string, FeedSnapshot> snapshots = [];
     private Listing[] listings = [];
     private DateTimeOffset expires;
+    private DateTimeOffset nextExpiry;
 
     public async Task<Listing[]> Read(
         Func<CancellationToken, Task<Dictionary<string, DateTimeOffset?>>> revisions,
@@ -32,7 +33,7 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry) :
                 if (snapshots.TryGetValue(key, out var saved) && saved.CheckedAt == time) current.Add(key, saved);
                 else changed.Add(key);
             }
-            if (changed.Count > 0 || current.Count != snapshots.Count)
+            if (changed.Count > 0 || current.Count != snapshots.Count || nextExpiry <= now)
             {
                 if (changed.Count > 0)
                 {
@@ -43,11 +44,14 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry) :
                             current[key] = snapshot;
                     }
                 }
-                listings = Verification.Merge(current.Values, clock.GetUtcNow());
+                now = clock.GetUtcNow();
+                listings = Verification.Merge(current.Values, now);
+                nextExpiry = current.Values.Select(s => s.AsOf().Add(Verification.MaxAge))
+                    .Where(expiry => expiry > now).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
                 snapshots = current;
             }
             var refresh = listings.Length == 0 ? now.AddSeconds(10) : now.AddMinutes(2);
-            expires = snapshots.Values.Select(s => s.CheckedAt.Add(Verification.MaxAge)).Append(refresh).Min();
+            expires = refresh < nextExpiry ? refresh : nextExpiry;
             return listings;
         }
         finally

@@ -160,7 +160,7 @@ export class Discover {
       const today = ['year', 'month', 'day']
         .map((key) => parts.find((part) => part.type === key)?.value)
         .join('-');
-      if (today !== data.first) {
+      if (today !== data.first || instant >= (this.external()?.expiresAt ?? Infinity)) {
         if (this.external()) this.switchCalendar();
         else this.listings.reload();
         return;

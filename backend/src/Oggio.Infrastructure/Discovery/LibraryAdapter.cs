@@ -70,7 +70,8 @@ public sealed partial class LibraryAdapter : IEventAdapter
         var rule = rules[0];
         var lower = rule.Groups[1].Success ? rule.Groups[1] : rule.Groups[2];
         if (!int.TryParse(lower.Value, out var from) || from > 18) return null;
-        var upper = rule.Groups[3].Success ? int.Parse(rule.Groups[3].Value, CultureInfo.InvariantCulture) : 120;
+        var upper = 120;
+        if (rule.Groups[3].Success && !int.TryParse(rule.Groups[3].Value, out upper)) return null;
         var min = Math.Max(from, band.Min);
         var max = Math.Min(upper, band.Max);
         if (max < min) return null;

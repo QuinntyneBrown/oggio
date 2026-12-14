@@ -22,6 +22,7 @@ export interface PublicCollection {
   timeZone: string;
   asOf: string;
   received: number;
+  expiresAt?: number;
   travel: string;
   travelLimit: number;
 }
@@ -125,6 +126,7 @@ export class CalendarClient {
         timeZone: area.zone,
         asOf: new Date(now).toISOString(),
         received,
+        expiresAt: Math.min(...pages.map((p) => p.expiresAt ?? Infinity)),
         travel: '',
         travelLimit: 0,
       };
@@ -193,7 +195,8 @@ export class CalendarClient {
     parent.throwIfAborted();
     const key = provider.url + '|' + range.first + '|' + range.days;
     const saved = this.cache.get(key);
-    if (saved && saved.until > Date.now()) return saved.page;
+    if (saved && saved.until > Date.now() && (saved.page.expiresAt ?? Infinity) > range.now)
+      return saved.page;
     const host = new URL(provider.url).host;
     if ((this.blocked.get(host) ?? 0) > Date.now()) throw new Error('Publisher busy');
     while ((this.available.get(host) ?? 0) > Date.now()) {

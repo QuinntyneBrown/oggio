@@ -109,19 +109,28 @@ export const ottawaCalendar: Provider = {
   parse(data, window) {
     const response = object(data);
     const rows = entries(response['events']);
-    const asOf = Date.parse(String(response['generated_at']));
+    const sent = response['generated_at'];
+    const asOf =
+      typeof sent === 'string' && /(?:Z|[+-]\d\d:\d\d)$/.test(sent)
+        ? Date.parse(localInstant(sent, window.zone) ?? '')
+        : NaN;
     if (
       response['schema_version'] !== 1 ||
       rows.length !== response['count'] ||
       !Number.isFinite(asOf) ||
       asOf > window.now + 5 * 60_000 ||
-      asOf < window.now - 48 * 3600_000
+      asOf <= window.now - 48 * 3600_000
     )
       throw new Error('Incomplete or outdated calendar');
     const events: SearchEvent[] = [];
     for (const value of rows) {
       const row = object(value);
-      if (row['recurrence_kind'] !== 'single' || typeof row['all_day'] !== 'boolean') continue;
+      if (
+        row['recurrence_kind'] !== 'single' ||
+        typeof row['all_day'] !== 'boolean' ||
+        (row['status'] != null && row['status'] !== 'scheduled')
+      )
+        continue;
       const dateOnly = row['all_day'];
       const age = row['age_group'];
       const event = listing(
@@ -151,7 +160,7 @@ export const ottawaCalendar: Provider = {
       );
       if (event) events.push(event);
     }
-    return { events, truncated: false };
+    return { events, truncated: false, expiresAt: asOf + 48 * 3600_000 };
   },
 };
 

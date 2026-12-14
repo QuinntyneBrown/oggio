@@ -166,6 +166,7 @@ it('requires a fresh complete 613cal response and never infers free from a missi
     count: 3,
     events: [row, { ...row, recurrence_kind: 'series' }, { ...row, all_day: true, is_paid: false }],
   };
+  expect(ottawaCalendar.parse(source, range).expiresAt).toBe(Date.parse('2026-06-10T12:00:00Z'));
   const results = ottawaCalendar.parse(source, range).events;
   expect(results).toHaveLength(2);
   expect(results[0]).toMatchObject({
@@ -179,6 +180,8 @@ it('requires a fresh complete 613cal response and never infers free from a missi
     { count: 0 },
     { schema_version: 2 },
     { generated_at: null },
+    { generated_at: '2026-06-08T12:00:00' },
+    { generated_at: '2026-06-06T16:00:00Z' },
     { generated_at: '2026-06-05T12:00:00Z' },
   ]) {
     expect(() => ottawaCalendar.parse({ ...source, ...broken }, range)).toThrow();
