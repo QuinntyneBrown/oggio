@@ -954,11 +954,36 @@ def range_bar(current: str) -> str:
       </div>'''
 
 
-def ahead(inner, current="week"):
-    return app("ahead", f'''      <div class="page">
+EXPLAIN = [("verified", "The organiser’s listing was checked again today and it fits everyone’s plans."),
+           ("likely", "Listed recently and a good fit, but not yet checked again for that day."),
+           ("early", "An early look from listings further out. Expect it to change.")]
+
+
+def sure_side() -> str:
+    """The confidence key beside the week from XL (L2-043); the How sure? dialog covers smaller screens."""
+    levels = "".join(f"<div><dt>{confidence(c)}</dt><dd>{t}</dd></div>" for c, t in EXPLAIN)
+    return f'''<aside class="sure" aria-labelledby="sure-title">
+          <h2 class="sure__title" id="sure-title">How sure are we?</h2>
+          <p class="sure__lead">Picks firm up as the day gets closer. Today’s are always checked that morning.</p>
+          <dl class="sure__levels">{levels}</dl>
+        </aside>'''
+
+
+def ahead(inner, current="week", legend=True):
+    if current == "month":
+        return app("ahead", f'''      <div class="page">
         <h1 class="page-title">Coming up</h1>
         {range_bar(current)}
         {inner}
+      </div>''')
+    body = f'''<div class="page-grid">
+        <div class="page-grid__main">{inner}</div>
+        {sure_side()}
+      </div>''' if legend else inner
+    return app("ahead", f'''      <div class="page page--wide">
+        <h1 class="page-title">Coming up</h1>
+        {range_bar(current)}
+        {body}
       </div>''')
 
 
@@ -1017,11 +1042,11 @@ add("ahead", "month", "Thirty days on a Monday-first grid with a dot per day, a 
 add("ahead", "loading", "Placeholder rows shaped like the week list.", ahead(
     '<ol class="days" aria-hidden="true">' + "".join(
         '<li style="padding: var(--space-4) 0;"><span class="skeleton skeleton--text" style="width: 30%;"></span><span class="skeleton skeleton--text" style="width: 75%;"></span></li>' for _ in range(5))
-    + "</ol>" + status("Checking the forecast…")))
+    + "</ol>" + status("Checking the forecast…"), legend=False))
 add("ahead", "error", "The forecast failed: the switch stays; retry or go back to Today.", ahead(
     page_error("We couldn’t load the forecast.", "Today’s picks still work. Try again in a moment.",
                f'<button class="btn btn--primary" type="button" data-mock-href="{P("ahead", "loading")}">{icon("refresh")}Try again</button>'
-               f'<a class="btn" href="{P("today")}">Back to Today</a>')))
+               f'<a class="btn" href="{P("today")}">Back to Today</a>'), legend=False))
 add("ahead", "empty", "No day has a pick yet: seven “A day at home” rows would hide why, so say it once.", ahead(
     f'''<div class="empty-card" style="margin-top: var(--space-8);">
         <h2 class="empty-card__title">Nothing fits yet</h2>
@@ -1256,9 +1281,6 @@ add("delete-household", "failed", "Deleting failed: the household remains; try a
 # ---- How sure (L2-043) ---------------------------------------------------------------------------
 screen("how-sure", "dialog", "How sure are we?", ["default"], opens_from="ahead", reqs="L2-043 " + R_DIALOG,
        na={"busy": "Read-only explainer; it performs no action.", "invalid": "No inputs."})
-EXPLAIN = [("verified", "The organiser’s listing was checked again today and it fits everyone’s plans."),
-           ("likely", "Listed recently and a good fit, but not yet checked again for that day."),
-           ("early", "An early look from listings further out. Expect it to change.")]
 add("how-sure", "default", "What Verified, Likely and Early look mean: slides up on phones, centred from MD.", dialog(
     "How sure are we?",
     '<ul class="explain">' + "".join(f"<li>{confidence(c)}<span>{t}</span></li>" for c, t in EXPLAIN) + "</ul>",

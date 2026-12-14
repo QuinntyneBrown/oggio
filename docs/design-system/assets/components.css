@@ -765,6 +765,13 @@ body:has(.bottom-nav) .toast-region { bottom: var(--layout-toast-offset-xs); }
 .explain { display: flex; flex-direction: column; gap: var(--space-5); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
 .explain li { display: flex; gap: var(--space-4); font-size: var(--font-size-compact); line-height: var(--line-height-snug); }
 .explain .confidence { width: var(--layout-col-confidence); flex: none; margin-top: var(--space-1); }
+.sure { display: none; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
+@media (min-width: 75rem) { .page-grid > .sure { display: block; grid-column: span var(--layout-region-side); margin-top: var(--space-4); } }
+.sure__title { font: var(--text-h3); }
+.sure__lead { margin-top: var(--space-2); font: var(--text-body-compact); color: var(--color-fg-muted); }
+.sure__levels { display: grid; gap: var(--space-4); margin: var(--space-5) 0 0; }
+.sure__levels div { display: grid; gap: var(--space-1); font: var(--text-body-compact); }
+.sure__levels dd { margin: 0; }
 
 /* == component: day-list =================================================== */
 .range-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-5); }

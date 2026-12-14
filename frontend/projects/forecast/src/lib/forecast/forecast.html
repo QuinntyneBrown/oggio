@@ -16,13 +16,31 @@
       } @else if (days.isLoading()) {
         <og-inline-message tone="pending">Checking the forecast…</og-inline-message>
       } @else if (count() === 7) {
-        @if (empty()) {
-          <p>
-            We only read approved public calendars, and none list anything that suits your family in
-            the next 7 days. We check again every morning.
-          </p>
-        }
-        <og-day-list [days]="week()" />
+        <div class="week">
+          <div class="week__main">
+            @if (empty()) {
+              <p>
+                We only read approved public calendars, and none list anything that suits your
+                family in the next 7 days. We check again every morning.
+              </p>
+            }
+            <og-day-list [days]="week()" />
+          </div>
+          <aside class="sure" aria-labelledby="sure-title">
+            <h2 class="sure__title" id="sure-title">How sure are we?</h2>
+            <p class="sure__lead">
+              Picks firm up as the day gets closer. Today's are always checked that morning.
+            </p>
+            <dl class="sure__levels">
+              @for (item of levels; track item.level) {
+                <div>
+                  <dt><og-confidence-meter [level]="item.level" /></dt>
+                  <dd>{{ item.text }}</dd>
+                </div>
+              }
+            </dl>
+          </aside>
+        </div>
       } @else {
         <p class="month-intro">
           An early look. Most of these will change as organisers publish and confirm.
@@ -63,18 +81,9 @@
   <og-dialog heading="How sure are we?" [(open)]="explaining" [stacked]="true">
     <p>Picks firm up as the day gets closer. Today's are always checked that morning.</p>
     <ul class="explain">
-      <li>
-        <og-confidence-meter level="verified" />The organiser's listing was checked again today and
-        it fits everyone's plans.
-      </li>
-      <li>
-        <og-confidence-meter level="likely" />Listed recently and a good fit, but not yet checked
-        again for that day.
-      </li>
-      <li>
-        <og-confidence-meter level="early" />An early look from listings further out. Expect it to
-        change.
-      </li>
+      @for (item of levels; track item.level) {
+        <li><og-confidence-meter [level]="item.level" />{{ item.text }}</li>
+      }
     </ul>
     <og-button actions size="lg" [block]="true" (activated)="explaining.set(false)"
       >Got it</og-button

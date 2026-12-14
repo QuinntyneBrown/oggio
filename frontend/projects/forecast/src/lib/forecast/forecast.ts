@@ -17,6 +17,7 @@ import {
   ListingSource,
   PageHeading,
   Tabs,
+  type ConfidenceLevel,
 } from '@oggio/components';
 
 function preview(day: Day, index: number): DayPreview {
@@ -53,6 +54,18 @@ function preview(day: Day, index: number): DayPreview {
 })
 export class Forecast {
   protected readonly ranges = [{ label: 'Next 7 days' }, { label: 'Next 30 days' }];
+  /** L2-043: what each confidence level means, in the dialog and beside the week from XL. */
+  protected readonly levels: readonly { level: ConfidenceLevel; text: string }[] = [
+    {
+      level: 'verified',
+      text: "The organiser's listing was checked again today and it fits everyone's plans.",
+    },
+    {
+      level: 'likely',
+      text: 'Listed recently and a good fit, but not yet checked again for that day.',
+    },
+    { level: 'early', text: 'An early look from listings further out. Expect it to change.' },
+  ];
   protected readonly range = signal(0);
   protected readonly count = computed(() => (this.range() === 0 ? 7 : 30));
   protected readonly days = inject(OutingsClient).forecast(this.count);
