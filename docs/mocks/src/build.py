@@ -1104,7 +1104,7 @@ screen("plans", "page", "Plans", ["default", "loading", "empty", "error", "limit
 def plans_page(inner, *, add_disabled=False, sub_extra=""):
     btn = (f'<button class="btn btn--primary" type="button" disabled aria-describedby="limit">{icon("plus")}Add</button>' if add_disabled else
            f'<button class="btn btn--primary" type="button" data-mock-href="{D("plan-editor")}">{icon("plus")}Add<span class="visually-hidden"> a weekly plan</span></button>')
-    return app("plans", f'''      <div class="page">
+    return app("plans", f'''      <div class="page page--plans">
         <div class="page-head">
           <div>
             <h1 class="page-title">Every week</h1>

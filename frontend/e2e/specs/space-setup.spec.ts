@@ -74,9 +74,9 @@ for (const key of checked) {
 }
 
 // The last question keeps the setup header and shell, with one main action in view (#39).
-for (const plans of [0, 3]) {
+for (const count of [0, 3]) {
   for (const [width, height] of sizes) {
-    test(`commitments with ${plans} plans at ${width}×${height}`, async ({
+    test(`commitments with ${count} plans at ${width}×${height}`, async ({
       welcome,
       setup,
       page,
@@ -84,22 +84,17 @@ for (const plans of [0, 3]) {
       await page.setViewportSize({ width, height });
       await reach(welcome, setup, 'commitments');
       await page.waitForURL('**/setup/commitments');
-      for (let i = 1; i <= plans; i++) {
+      for (let i = 1; i <= count; i++) {
         await setup.addPlan.click();
-        await setup.plans.activity.fill('Plan ' + i);
-        await setup.plans.add.click();
+        await setup.plans.addPlan({ name: 'Plan ' + i });
         await page.getByText('Plan ' + i, { exact: true }).waitFor();
       }
       await page.evaluate(() => scrollTo(0, 0));
-      const finish = page.getByRole('button', {
-        name: plans ? 'Finish' : 'No regular plans — finish',
-        exact: true,
-      });
       await expectSpaceRules(page, {
-        content: page.locator('.onboard__content'),
-        action: finish,
-        shell: width >= 992 ? page.locator('.onboard__aside') : undefined,
-        footer: page.locator('.onboard__footer'),
+        content: setup.content,
+        action: count ? setup.finish : setup.noPlans,
+        shell: width >= 992 ? setup.aside : undefined,
+        footer: setup.footer,
       });
       await expect(page.getByRole('img', { name: 'Oggio', exact: true }).first()).toBeVisible();
       await expect(page.getByRole('button', { name: 'Privacy' }).first()).toBeVisible();

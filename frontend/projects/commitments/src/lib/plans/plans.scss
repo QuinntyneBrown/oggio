@@ -45,3 +45,18 @@ header p,
     padding-top: var(--space-12);
   }
 }
+// From XL the Plans tab takes the wide page and lists plans in two columns,
+// so it fills the pane instead of a narrow centred column (#43).
+@media (min-width: 75rem) {
+  .page {
+    max-width: var(--layout-content-wide);
+  }
+  .page .rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--layout-gutter);
+  }
+  .page .rows > li:nth-child(2) {
+    border-top: 0;
+  }
+}

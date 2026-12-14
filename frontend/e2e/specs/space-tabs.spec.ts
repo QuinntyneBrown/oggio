@@ -97,3 +97,38 @@ for (const [width, height] of sizes) {
     if (width === 390) await expectNoSidewaysScroll(page);
   });
 }
+
+for (const count of [0, 3]) {
+  for (const [width, height] of sizes) {
+    test(`Plans with ${count} plans at ${width}×${height}`, async ({ plans, page }) => {
+      await page.setViewportSize({ width, height });
+      // The shared mock gives every new plan the same id; give each its own so all stay listed.
+      let next = 0;
+      await page.route('**/api/commitments', async (route) => {
+        if (route.request().method() !== 'POST') return route.fallback();
+        const id = `00000000-0000-4000-8000-${String(++next).padStart(12, '0')}`;
+        await route.fulfill({ status: 201, json: { ...route.request().postDataJSON(), id } });
+      });
+      await plans.open();
+      await expect(plans.headline).toBeVisible();
+      for (let i = 1; i <= count; i++) {
+        await plans.addPlan({ name: 'Plan ' + i });
+        await expect(page.getByText('Plan ' + i, { exact: true })).toBeVisible();
+      }
+      await page.evaluate(() => scrollTo(0, 0));
+      if (count && width >= 1200) {
+        // From XL the plans sit in two columns across the wide page (#43).
+        const rows = page.locator('og-plans .rows > li');
+        const [first, second] = [await rows.nth(0).boundingBox(), await rows.nth(1).boundingBox()];
+        expect(Math.abs(first!.y - second!.y)).toBeLessThan(2);
+        expect(second!.x).toBeGreaterThan(first!.x + first!.width);
+      }
+      await expectSpaceRules(page, {
+        content: page.locator('og-plans main'),
+        action: plans.add,
+        shell: width >= 768 ? page.locator('.app__side') : undefined,
+      });
+      if (width === 390) await expectNoSidewaysScroll(page);
+    });
+  }
+}
