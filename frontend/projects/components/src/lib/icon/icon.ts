@@ -30,7 +30,10 @@ export type IconName =
   | 'alert-triangle'
   | 'alert-circle'
   | 'sparkles'
-  | 'loader';
+  | 'loader'
+  | 'sun'
+  | 'moon'
+  | 'monitor';
 @Component({
   styleUrl: './icon.scss',
   selector: 'og-icon',

@@ -26,6 +26,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026. Open [index
 | [Button](components/button.html) | Actions | Primary, Secondary, Ghost, Link, Danger, Quiet danger, Icon | Default, Hover, Focus, Active, Disabled, Loading | pages/welcome/default, pages/setup-name/submitting, pages/household/default |
 | [Link](components/link.html) | Actions | Inline, With icon | Default, Hover, Focus, Active, Visited | pages/today/default |
 | [Menu](components/menu.html) | Actions | Item, Danger | Default, Hover, Focus, Active, Disabled | core set |
+| [Appearance switch](components/appearance-switch.html) | Inputs | Compact | Default, Hover, Focus | pages/household/default, pages/today/default, pages/setup-name/default |
 | [Checkbox](components/checkbox.html) | Inputs | Single, Already checked, Invalid | Default, Hover, Focus, Active, Disabled, Checked, Indeterminate | core set |
 | [Date picker](components/date-picker.html) | Inputs | Day, Selected day, Date input, Invalid date | Default, Hover, Focus, Active, Disabled | pages/ahead/month, dialogs/plan-editor/default, dialogs/plan-editor/invalid |
 | [Form field](components/form-field.html) | Inputs | With help, With error | Default, Hover, Focus, Active, Disabled, Read-only, Invalid | pages/setup-child-age/default, pages/setup-location/invalid, pages/setup-child-interests/default |

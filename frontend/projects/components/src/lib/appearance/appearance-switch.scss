@@ -1,0 +1,71 @@
+:host {
+  display: contents;
+}
+.appearance {
+  display: flex;
+  gap: var(--space-0-5);
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-default);
+}
+.appearance__option {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  color: var(--color-fg-muted);
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+// The radio covers its whole option, so it stays the click and focus target.
+input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.appearance__option:hover {
+  color: var(--color-fg-default);
+}
+.appearance__option:has(input:checked) {
+  background: var(--color-bg-surface);
+  color: var(--color-fg-default);
+  box-shadow:
+    var(--shadow-1),
+    inset 0 0 0 var(--border-width-hairline) var(--color-border-default);
+}
+.appearance__option:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.appearance--compact {
+  display: inline-flex;
+  align-self: flex-start;
+  background: var(--color-bg-surface);
+}
+.appearance--compact .appearance__option {
+  flex: none;
+  width: var(--space-10);
+  padding: 0;
+}
+.appearance--compact .appearance__option:has(input:checked) {
+  background: var(--color-bg-subtle);
+}
+// The worded form fills its column, and stops growing from SM.
+@media (min-width: 36rem) {
+  .appearance:not(.appearance--compact) {
+    max-width: 22rem;
+  }
+}

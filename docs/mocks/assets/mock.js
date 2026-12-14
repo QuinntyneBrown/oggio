@@ -16,9 +16,13 @@
     if (root.dataset.theme === 'dark' || root.dataset.theme === 'light') return root.dataset.theme;
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
-  function applyTheme(theme, persist) {
-    root.dataset.theme = theme;
-    if (persist) store('mock-theme', theme);
+  // choice is light, dark or system (Auto: no override, so the tokens follow the device).
+  function applyTheme(choice, persist) {
+    if (choice === 'system') delete root.dataset.theme;
+    else root.dataset.theme = choice;
+    if (persist) store('mock-theme', choice);
+    document.querySelectorAll('.appearance input').forEach(function (input) { input.checked = input.value === choice; });
+    var theme = currentTheme();
     document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
       button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       button.textContent = theme === 'dark' ? '☀ Light' : '☾ Dark';
@@ -28,8 +32,7 @@
 
   var requested = params.get('theme');
   if (requested === 'light' || requested === 'dark') applyTheme(requested, false);
-  else if (readStored('mock-theme')) applyTheme(readStored('mock-theme'), false);
-  else applyTheme(currentTheme(), false);
+  else applyTheme(readStored('mock-theme') || 'system', false);
 
   if (params.get('chrome') === '0') root.dataset.chrome = 'off';
 
@@ -46,6 +49,10 @@
       var target = document.querySelector(setter.getAttribute('data-target') || 'body');
       if (target) target.dataset.state = setter.getAttribute('data-set-state');
     }
+  });
+
+  document.addEventListener('change', function (event) {
+    if (event.target.closest('.appearance')) applyTheme(event.target.value, true);
   });
 
   document.addEventListener('keydown', function (event) {

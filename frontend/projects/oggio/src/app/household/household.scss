@@ -33,12 +33,19 @@ main {
 .rows > li + li {
   border-top: var(--border-width-hairline) solid var(--color-border-default);
 }
+.appearance-section,
 .data-section {
   margin-top: var(--space-14);
 }
+.appearance-section og-appearance-switch {
+  display: block;
+  margin-top: var(--space-4);
+}
+.appearance-section h2,
 .data-section h2 {
   font: var(--text-h3);
 }
+.appearance-section p,
 .data-section p {
   margin-top: var(--space-2);
   font: var(--text-body-compact);
@@ -56,8 +63,18 @@ main {
   .answers-layout > .rows {
     grid-column: span var(--layout-region-main);
   }
-  .answers-layout > .data-section {
+  .answers-layout > .answers-side {
     grid-column: span var(--layout-region-side);
+  }
+  .appearance-section {
+    margin-top: var(--space-6);
+  }
+  // The heading lines up with "Your data"; the switch takes the whole column.
+  .appearance-section h2,
+  .appearance-section p {
+    padding-inline: var(--space-5);
+  }
+  .data-section {
     margin-top: var(--space-6);
     padding: var(--space-5);
     border-radius: var(--radius-xl);

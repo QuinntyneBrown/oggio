@@ -1,4 +1,4 @@
-import { Button, Dialog, Icon, InlineMessage } from '@oggio/components';
+import { Appearance, Button, Dialog, Icon, InlineMessage } from '@oggio/components';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FAMILY } from '@oggio/api';
@@ -16,6 +16,7 @@ export class Privacy {
   protected readonly busy = signal(false);
   private readonly api = inject(FAMILY);
   private readonly router = inject(Router);
+  private readonly appearance = inject(Appearance);
   protected readonly names = computed(() => {
     const names =
       this.api
@@ -34,6 +35,7 @@ export class Privacy {
     this.error.set(false);
     try {
       await this.api.erase();
+      this.appearance.set('system');
       await this.router.navigate(['/'], { replaceUrl: true, info: 'deleted' });
     } catch {
       this.error.set(true);

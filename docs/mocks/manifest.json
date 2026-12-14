@@ -74,7 +74,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {}
     },
@@ -105,7 +106,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {
         "empty": "A single question; there is no collection to be empty."
@@ -138,7 +140,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {}
     },
@@ -168,7 +171,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {
         "empty": "A single question; there is no collection to be empty."
@@ -201,7 +205,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {
         "empty": "The catalog always has 15 interests; “none chosen” is the invalid state."
@@ -237,7 +242,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {}
     },
@@ -268,7 +274,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {
         "empty": "A single question; there is no collection to be empty."
@@ -301,7 +308,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {
         "empty": "The catalog always has 15 interests; “none chosen” is the invalid state."
@@ -334,7 +342,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {
         "empty": "A single question; there is no collection to be empty.",
@@ -368,7 +377,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {
         "invalid": "Choices are fixed and the question is optional; Skip is always offered."
@@ -408,7 +418,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {}
     },
@@ -437,7 +448,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {
         "empty": "A single question; there is no collection to be empty.",
@@ -471,7 +483,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {
         "empty": "A single question; there is no collection to be empty.",
@@ -506,7 +519,8 @@
         "L2-085",
         "L2-087",
         "L2-088",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {
         "invalid": "Each plan is checked in its own sheet (dialogs/plan-editor/invalid); Finish has nothing to check."
@@ -553,7 +567,8 @@
         "L2-083",
         "L2-085",
         "L2-086",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {}
     },
@@ -586,7 +601,8 @@
         "L2-083",
         "L2-085",
         "L2-086",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {}
     },
@@ -618,7 +634,8 @@
         "L2-083",
         "L2-085",
         "L2-086",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {}
     },
@@ -648,7 +665,8 @@
         "L2-083",
         "L2-085",
         "L2-086",
-        "L2-089"
+        "L2-089",
+        "L2-109"
       ],
       "not_applicable": {
         "empty": "A finished household always has at least you; before that the setup gate applies (L2-011)."

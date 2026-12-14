@@ -333,6 +333,9 @@ og-icon.og-ui {
   .pick .btn--lg {
     margin-top: var(--space-2);
   }
+  .appearance__option:has(input:checked) .icon {
+    stroke-width: 2.4;
+  }
   .meta .icon {
     width: var(--icon-size-sm);
     height: var(--icon-size-sm);

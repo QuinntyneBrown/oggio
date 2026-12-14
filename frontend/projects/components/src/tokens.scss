@@ -91,10 +91,19 @@
   --heading: 600 clamp(2.25rem, 5vw, 3.3rem)/1.12 var(--brand);
   --title: 600 1.5rem/1.25 var(--brand);
 }
+// The design-system tokens switch on data-theme, and every colour here is a light-dark() pair
+// that follows color-scheme.
+// No data-theme attribute means Auto (L2-109).
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     color-scheme: dark;
   }
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 @media (min-width: 48rem) {
   :root {

@@ -72,6 +72,8 @@ for (const solo of [false, true]) {
       await expect(household.row(row)).toBeFocused();
     }
     await page.keyboard.press('Tab');
+    await expect(page.getByRole('radio', { name: 'Auto', exact: true })).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(household.privacy.deleteEverything).toBeFocused();
     await expect(household.yourData).toContainText(
       "There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.",

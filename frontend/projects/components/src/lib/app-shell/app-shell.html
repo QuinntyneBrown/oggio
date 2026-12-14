@@ -8,7 +8,10 @@
         ><og-brand-mark [wordmark]="true" size="lg"
       /></a>
       <og-sidebar-navigation [label]="label()" [items]="items()" />
-      <div class="app__household"><ng-content select="[household]" /></div>
+      <div class="app__household">
+        <ng-content select="[household]" />
+        <og-appearance-switch [compact]="true" />
+      </div>
     </aside>
   }
   <div [class.app__body]="enabled()">

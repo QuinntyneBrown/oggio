@@ -43,8 +43,11 @@ for (const [width, height] of sizes) {
     const data = household.yourData;
     const remove = household.privacy.deleteEverything;
     if (width >= 1200) {
-      // Your data and Delete everything sit beside the answers, in view (L2-064, L2-070).
-      const [list, side] = [await rows.boundingBox(), await data.boundingBox()];
+      // Appearance, then Your data and Delete everything, sit beside the answers, in view
+      // (L2-064, L2-070, L2-109).
+      const appearance = page.getByRole('region', { name: 'Appearance' });
+      const [list, side] = [await rows.boundingBox(), await appearance.boundingBox()];
+      expect((await data.boundingBox())!.x).toBeGreaterThan(list!.x + list!.width);
       expect(side!.x).toBeGreaterThan(list!.x + list!.width);
       expect(Math.abs(side!.y - list!.y)).toBeLessThan(2);
     }

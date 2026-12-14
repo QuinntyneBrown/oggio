@@ -8,15 +8,16 @@ Oggio’s theme assigns shared colours, type and motion to controls and surfaces
 
 The current shared stylesheet uses Fraunces and Nunito. The target follows the [mock tokens](../../../mocks/assets/tokens.css) with Fredoka for headings and DM Sans for body text. Semantic aliases keep darker text colours available on pale surfaces. The header exposes a single accessible name.
 
-The system colour preference selects a complete palette. The ring changes to cream in dark mode. The icon retains the sun tile. The [mock styles](../../../mocks/assets/ui.css) supply pill controls and panel movement. The mock toolbar and theme shortcut serve review only.
+The system colour preference selects a complete palette unless the visitor picks one with the Appearance switch (L2-109). Every token is declared with `light-dark()`, so a choice only sets `color-scheme`: `data-theme="light"` or `"dark"` on the root overrides the preference, for both the design-system tokens and the app's own, and no attribute means Auto. `Appearance` holds the choice, sets the attribute and keeps Light or Dark in `localStorage['oggio.appearance']`. Deleting the household clears it. A small `appearance.js` in the document head applies a stored choice before first paint; it is a separate file because the content security policy (`script-src 'self'`) blocks inline scripts. `AppearanceSwitch` uses native radios, compact in the sidebar and setup panel and worded on Household. The ring changes to cream in dark mode. The icon retains the sun tile. The [mock styles](../../../mocks/assets/ui.css) supply pill controls and panel movement. The mock toolbar and theme shortcut serve review only; the switch in the mocks drives the same theme.
 
-**Proposed design elements** — `BrandTokens`, `DialogFrame`.
+**Proposed design elements** — `BrandTokens`, `DialogFrame`, `Appearance`, `AppearanceSwitch`.
 
 | Mock | States |
 |---|---|
 | Welcome | [default](../../../mocks/pages/welcome/default.html) |
 | Setup · First name | [default](../../../mocks/pages/setup-name/default.html) |
 | Today | [default](../../../mocks/pages/today/default.html) |
+| Household | [default](../../../mocks/pages/household/default.html) |
 | Add or change a plan | [default](../../../mocks/dialogs/plan-editor/default.html) |
 | Plan message | [success](../../../mocks/notifications/plan-toast/success.html) |
 
@@ -30,6 +31,7 @@ The system colour preference selects a complete palette. The ring changes to cre
 | [`L2-079`](../../../specs/L2.md#l2-079-logo-and-icon) | `L1-018` | Given any header, when rendered, then the wordmark reads "oggi" followed by a ring-and-dot mark in place of the final "o" (ink ring, sun dot), with the accessible name "Oggio". |
 | [`L2-080`](../../../specs/L2.md#l2-080-dark-theme) | `L1-018` | Given `prefers-color-scheme: dark`, when any screen renders, then every brand token resolves to a dark counterpart and `color-scheme` is `dark`. |
 | [`L2-081`](../../../specs/L2.md#l2-081-motion) | `L1-018` | Given messages, panels and dialogs, when they appear, then they animate with easing `cubic-bezier(0.23, 1, 0.32, 1)` in 0.22 s to 0.26 s. |
+| [`L2-109`](../../../specs/L2.md#l2-109-appearance-switch) | `L1-018` | Given Light or Dark is chosen, when any screen renders, then every brand token resolves to that theme and `color-scheme` matches it, whatever the device preference. |
 
 <details>
 <summary>L2-078: Brand tokens and type · Gap in the spec baseline</summary>
@@ -66,6 +68,19 @@ The system colour preference selects a complete palette. The ring changes to cre
 
 </details>
 
+<details>
+<summary>L2-109: Appearance switch · Implemented</summary>
+
+1. Given any app tab from MD, when rendered, then the sidebar holds an icon-only switch under the household line. Given a setup question from LG, then the side panel holds it under the wordmark. Given Household at any width, then an "Appearance" section above "Your data" holds a switch with words, full width on XS, with the text "Auto follows this device’s setting."
+2. Given Light or Dark is chosen, when any screen renders, then every brand token resolves to that theme and `color-scheme` matches it, whatever the device preference.
+3. Given Auto, which is the default, when the device preference changes, then the screen follows it without a reload.
+4. Given a choice of Light or Dark, when the page is reloaded, then the choice is read from `localStorage['oggio.appearance']` and applied before first paint. Auto stores nothing. Blocked storage leaves Auto in place without an error.
+5. Given the switch, when read by assistive technology, then it is a radio group named "Appearance" with radios "Light", "Dark" and "Auto", operable with Tab and the arrow keys. The icon-only Auto radio has the tooltip "Match this device".
+6. Given Delete everything succeeds, when Welcome shows, then `oggio.appearance` is removed and the appearance is Auto.
+7. Given either theme, when axe runs on a screen with the switch, then there are zero violations.
+
+</details>
+
 ## Diagrams
 
 ### System context
@@ -97,6 +112,12 @@ Shared semantic tokens supply both header and dialog styling.
 The browser preference resolves semantic colours before drawing the wordmark.
 
 ![Behaviour — Set the palette — Apply branding and themes](diagrams/sequence-set-the-palette.png)
+
+### Behaviour — Choose an appearance
+
+A choice sets the root attribute and is remembered; the next visit applies it before first paint.
+
+![Behaviour — Choose an appearance — Apply branding and themes](diagrams/sequence-choose-an-appearance.png)
 
 ### Behaviour — Respect reduced motion
 

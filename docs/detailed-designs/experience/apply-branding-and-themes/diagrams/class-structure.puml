@@ -31,6 +31,16 @@ class "DialogFrame" as ndlg <<proposed>> {
   +open(): void
   +close(): void
 }
+class "Appearance" as nap <<proposed>> {
+  +value: Signal<AppearanceChoice>
+  +set(choice): void
+  +clear(): void
+}
+class "AppearanceSwitch" as nsw <<proposed>> {
+  +compact: InputSignal<boolean>
+}
+nsw --> nap : Set choice
+nap ..> ntk : Set color-scheme
 na --> ntk : Load typography and\npalette
 ntk ..> nmd : Read colour scheme
 na ..> nh : Render accessible logo

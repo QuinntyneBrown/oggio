@@ -11,6 +11,7 @@ the app or reporting a bug.
 | --- | --- |
 | Browser cookie | A random token identifies the household for up to a year. The [API](backend/src/Oggio.Api/BrowserSession.cs) uses a hash of the token to find the saved record. |
 | Current tab | Draft answers in session storage let you reload an unfinished setup question. |
+| This device | If you choose Light or Dark, local storage keeps that theme choice. It holds no household details. |
 | Server database | Submitted names, ages, interests, optional faith preference, travel settings, approximate home location, time zone and weekly plans help select outings. The record also tracks where to resume setup. |
 
 When you type your home city or postal code, the API uses a
@@ -68,7 +69,8 @@ the operator of a hosted instance about access to logs, backups and retention.
 1. In the original browser profile, open **Household → Your data → Delete
    everything**. During setup, open **Privacy** instead.
 2. Confirm **Delete everything**. This removes the saved household and plans,
-   clears its cookie and removes drafts from the current tab.
+   clears its cookie, removes drafts from the current tab and forgets the theme
+   choice.
 3. Close any other Oggio tabs that might still display information or hold
    separate drafts.
 

@@ -1,0 +1,29 @@
+@startuml
+title UML sequence behaviour — Choose an appearance
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Visitor" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "AppearanceSwitch" as nsw
+  participant "Appearance" as nap
+  participant "appearance.js" as npp
+end box
+box "Frontend — Browser services" #E0F2FE
+  participant "Document root" as nroot
+  participant "localStorage" as nls
+end box
+n0 -> nsw : L2-109 Choose Dark
+nsw -> nap : set('dark')
+nap -> nroot : data-theme = dark
+nroot --> n0 : light-dark() tokens resolve dark
+nap -> nls : Store oggio.appearance
+== Next visit ==
+n0 -> npp : Open app
+npp -> nls : Read oggio.appearance
+nls --> npp : dark
+npp -> nroot : data-theme = dark, before first paint
+@enduml

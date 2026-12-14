@@ -31,6 +31,10 @@
   padding: 0 var(--space-3);
 }
 .app__household {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
   margin-top: auto;
   padding: 0 var(--space-3);
   font: var(--text-body-sm);
