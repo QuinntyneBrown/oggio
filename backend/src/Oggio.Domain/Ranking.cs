@@ -11,42 +11,89 @@ public static class Ranking
     }
 
     public static Pick[] ForDay(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events,
-        IReadOnlyDictionary<Guid, int>? buffers = null, FaithPreference? faith = null)
+        IReadOnlyDictionary<Guid, int>? buffers = null, FaithPreference? faith = null) =>
+        Recommend(family, Eligible(family, date, now, events, buffers, faith), []);
+
+    public static RankedOuting[] Eligible(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events,
+        IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(family.Home!.Zone);
         DateTime Local(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone).DateTime;
         var today = DateOnly.FromDateTime(Local(now));
-        var walk = family.Answer("cars") == "None";
         var limit = family.TravelLimit();
         var ages = family.Answers.Where(x => x.Key.StartsWith("child", StringComparison.Ordinal) && x.Key.EndsWith("-age", StringComparison.Ordinal))
             .Select(x => int.Parse(x.Value[0], CultureInfo.InvariantCulture)).ToArray();
-        var scored = new List<(double Score, DateTimeOffset Start, Pick Pick)>();
+        var interests = family.Answers.Where(a => a.Key.EndsWith("-interests", StringComparison.Ordinal))
+            .SelectMany(a => a.Value.Distinct().Select(interest =>
+                (Name: family.Answer(a.Key.Replace("-interests", "-name")), Interest: interest))).ToArray();
+        var scored = new List<RankedOuting>();
         foreach (var (item, minutes) in events)
         {
             var start = Local(item.Start);
             var verified = item.VerifiedAt is { } check && check <= now && DateOnly.FromDateTime(Local(check)) == today;
             var leave = item.Start.AddMinutes(-minutes);
             if (DateOnly.FromDateTime(start) != date || leave < now || item.End <= item.Start ||
-               date == today && !verified || minutes > limit || !item.FitsAges(ages) ||
-               Conflicts(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes))) continue;
-            var matches = family.Answers.Where(a => a.Key.EndsWith("-interests", StringComparison.Ordinal))
-                .SelectMany(a => a.Value.Intersect(item.Interests).Select(interest => (Name: family.Answer(a.Key.Replace("-interests", "-name")), Interest: interest))).ToList();
+                date == today && !verified || minutes > limit || !item.FitsAges(ages) ||
+                Conflicts(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes))) continue;
+
+            var matches = 0;
+            (string? Name, string? Interest) first = default;
+            foreach (var interest in interests)
+            {
+                if (!item.Interests.Contains(interest.Interest)) continue;
+                if (matches++ == 0) first = interest;
+            }
             var ageHours = item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
-            var score = Score(matches.Count, minutes, limit, item.Price, ageHours);
+            var score = Score(matches, minutes, limit, item.Price, ageHours);
             if (faith != null) score += faith.Adjustment(item.Title, Local(leave), Local(item.End.AddMinutes(minutes)));
-            if (score < 35) continue;
-            var mode = walk ? "walk" : "drive";
-            var (reason, afterPlan) = ReasonText.For(matches.FirstOrDefault(), minutes, mode, item.Start, zone, family.Plans);
-            string Time(DateTime value) => value.ToString("h:mm tt", CultureInfo.InvariantCulture);
-            var when = item.UnknownEnd ? $"{Time(start)} · end unlisted" : $"{Time(start)} – {Time(Local(item.End))}";
-            var price = item.Price switch { 0 => "Free", null => "Check price", _ => $"${item.Price:0.##}" };
-            scored.Add((score, item.Start, new(item.Title, when, item.Venue, minutes, mode, price, item.Url, reason,
-                verified,
-                Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources),
-                item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true ? item.ImagePath : null, afterPlan,
-                item.Audience, item.Provider)));
+            var label = Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources);
+            scored.Add(new(item, minutes, score, verified, label, first.Name, first.Interest));
         }
-        return scored.OrderByDescending(x => x.Score).ThenBy(x => x.Start).ThenBy(x => x.Pick.Title, StringComparer.Ordinal).Take(2).Select(x => x.Pick).ToArray();
+        return scored.OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start)
+            .ThenBy(x => x.Event.Title, StringComparer.Ordinal).ThenBy(x => x.Event.Venue, StringComparer.Ordinal)
+            .ThenBy(x => x.Event.Url, StringComparer.Ordinal).ToArray();
+    }
+
+    public static Pick[] Recommend(Household family, RankedOuting[] eligible, IReadOnlyCollection<string> recent)
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(family.Home!.Zone);
+        var mode = family.Answer("cars") == "None" ? "walk" : "drive";
+        string Time(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone).ToString("h:mm tt", CultureInfo.InvariantCulture);
+        Pick Project(RankedOuting match)
+        {
+            var item = match.Event;
+            var (reason, afterPlan) = ReasonText.For((match.MatchName, match.MatchInterest), match.Minutes, mode, item.Start, zone, family.Plans);
+            var when = item.UnknownEnd ? $"{Time(item.Start)} · end unlisted" : $"{Time(item.Start)} – {Time(item.End)}";
+            var price = item.Price switch { 0 => "Free", null => "Check price", _ => FormattableString.Invariant($"${item.Price:0.##}") };
+            return new(item.Title, when, item.Venue, match.Minutes, mode, price, item.Url, reason,
+                match.VerifiedToday, match.Confidence,
+                item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true ? item.ImagePath : null, afterPlan,
+                item.Audience, item.Provider);
+        }
+
+        // Search can show every schedule fit. Recommendations still need the original minimum score.
+        var ranked = eligible.Where(x => x.Score >= 35);
+        if (recent.Count > 0)
+            ranked = ranked.OrderByDescending(x => x.Score - 12 * recent.Count(title => SameActivity(title, x.Event.Title)));
+        using var choices = ranked.GetEnumerator();
+        if (!choices.MoveNext()) return [];
+        var lead = choices.Current;
+        RankedOuting? repeated = null;
+        while (choices.MoveNext())
+        {
+            var next = choices.Current;
+            if (!SameActivity(next.Event.Title, lead.Event.Title))
+                return [Project(lead), Project(next)];
+            repeated ??= next;
+        }
+        return repeated == null ? [Project(lead)] : [Project(lead), Project(repeated)];
+    }
+
+    private static bool SameActivity(string a, string b)
+    {
+        static string Activity(string name) => name.StartsWith("Leisure Swim:", StringComparison.OrdinalIgnoreCase)
+            ? "Leisure Swim" : name;
+        return Activity(a).Equals(Activity(b), StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool Conflicts(Commitment[] plans, IReadOnlyDictionary<Guid, int>? buffers,

@@ -1,6 +1,8 @@
+using System.Text.RegularExpressions;
+
 namespace Oggio.Domain;
 
-public static class Verification
+public static partial class Verification
 {
     private static string Normalize(string text) =>
         string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
@@ -15,23 +17,37 @@ public static class Verification
         return now - prior.CheckedAt >= TimeSpan.FromHours(urgent ? 2 : 24);
     }
 
+    [GeneratedRegex(@"[^\p{L}\p{N}]+")]
+    private static partial Regex Separators();
+    private static string Words(string text) => " " + Separators().Replace(text, " ").Trim().ToUpperInvariant() + " ";
+
     public static Listing[] Check(FeedSnapshot? prior, IEnumerable<Listing> listings, DateTimeOffset now, Catalog catalog)
     {
         var old = prior?.Listings.Select(x => (Key(x), x.End)).ToHashSet() ?? [];
-        return listings.Where(x => x.End > now).DistinctBy(Key).Select(item => item with
+        var terms = catalog.Interests.Select(i => (Interest: i, Words: (catalog.Keywords?.GetValueOrDefault(i) ?? [])
+            .Append(i).Select(Words).Distinct().ToArray())).ToArray();
+        return listings.Where(x => x.End > now).DistinctBy(Key).Select(item =>
         {
-            VerifiedAt = old.Contains((Key(item), item.End)) ? now : null,
-            Interests = catalog.Interests.Where(i => item.Title.Contains(i, StringComparison.OrdinalIgnoreCase) ||
-            (catalog.Keywords?.GetValueOrDefault(i) ?? []).Any(k => item.Title.Contains(k, StringComparison.OrdinalIgnoreCase))).ToArray()
+            var text = Words(item.Title + " " + item.Category);
+            return item with
+            {
+                VerifiedAt = old.Contains((Key(item), item.End)) ? now : null,
+                Interests = terms.Where(t => t.Words.Any(w => text.Contains(w, StringComparison.Ordinal)))
+                    .Select(t => t.Interest).ToArray()
+            };
         }).ToArray();
     }
 
     public static Listing[] Merge(IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>
-    feeds.Where(s => now - s.CheckedAt <= TimeSpan.FromHours(48))
-    .SelectMany(s => s.Listings.Select(x => (Host: new Uri(s.Source).Host, Item: x)))
-    .GroupBy(x => Key(x.Item)).Select(group =>
-    {
-        var best = group.OrderByDescending(x => x.Item.VerifiedAt).First().Item;
-        return best with { Sources = group.Where(x => x.Item.End == best.End).Select(x => x.Host).Distinct().Count() };
-    }).ToArray();
+        feeds.Where(s => s.CheckedAt <= now && now - s.CheckedAt < TimeSpan.FromHours(48))
+        .SelectMany(s =>
+        {
+            var host = new Uri(s.Source).Host;
+            return s.Listings.Select(x => (Host: host, Item: x));
+        })
+        .GroupBy(x => Key(x.Item)).Select(group =>
+        {
+            var best = group.OrderByDescending(x => x.Item.VerifiedAt).ThenBy(x => x.Item.Url, StringComparer.Ordinal).First().Item;
+            return best with { Sources = group.Where(x => x.Item.End == best.End).Select(x => x.Host).Distinct().Count() };
+        }).ToArray();
 }

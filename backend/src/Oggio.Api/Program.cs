@@ -17,6 +17,7 @@ if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_
     });
 }
 builder.Services.AddHealthChecks();
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
     .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
@@ -36,6 +37,9 @@ if (app.Environment.IsDevelopment())
     await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.MigrateAsync();
     app.MapOpenApi();
 }
+// Only the read-only discovery payload is large. It reflects no search input and contains no secrets.
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/api/discovery"),
+    branch => branch.UseResponseCompression());
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.Use(async (context, next) =>

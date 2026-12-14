@@ -7,7 +7,7 @@ using Oggio.Application.Discovery;
 using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed class FeedStore(FamilyDb db, TimeProvider clock) : IFeedStore, IListings
+public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedStore, IListings
 {
     private static FeedSnapshot Decode(FeedRow row) => JsonSerializer.Deserialize<FeedSnapshot>(row.Data)!;
     // SQL Server's indexed key is limited to 450 characters. Retain the full approved URL in the snapshot.
@@ -22,9 +22,9 @@ public sealed class FeedStore(FamilyDb db, TimeProvider clock) : IFeedStore, ILi
         else db.Add(new FeedRow { Id = id, Data = data });
         await db.SaveChangesAsync(token);
     }
-    public async Task<Listing[]> Read(CancellationToken token)
+    public Task<Listing[]> Read(CancellationToken token) => index.Read(async cancellation =>
     {
-        var rows = await db.Feeds.AsNoTracking().ToListAsync(token);
-        return Verification.Merge(rows.Select(Decode), clock.GetUtcNow());
-    }
+        var rows = await db.Feeds.AsNoTracking().ToListAsync(cancellation);
+        return rows.Select(Decode).ToArray();
+    }, token);
 }

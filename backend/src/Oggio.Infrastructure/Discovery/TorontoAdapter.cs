@@ -61,6 +61,7 @@ public sealed class TorontoAdapter : IEventAdapter
         if (category == null || !int.TryParse(row.Field("Age Min"), out var min) || min is < 0 or > 18 ||
             max < min || max > 120) return null;
         if (title is "Leisure Skate" or "Leisure Swim" && (min != 0 || max != 120)) return null;
+        if (title == "Leisure Swim: Preschool" && max > 5) return null;
 
         var child = title.Contains("with Family", StringComparison.OrdinalIgnoreCase) ||
             title.Contains("with Caregiver", StringComparison.Ordinal) || title == "Leisure Swim: Preschool" || max < 18;

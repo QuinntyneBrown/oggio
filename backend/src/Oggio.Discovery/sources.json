@@ -8,10 +8,31 @@
       "Approved": true,
       "Terms": "https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20",
       "Venues": {
+        "Alta Vista": { "Latitude": 45.37817, "Longitude": -75.66178 },
+        "Blackburn Hamlet": { "Latitude": 45.43057, "Longitude": -75.56428 },
+        "Carlingwood": { "Latitude": 45.37324, "Longitude": -75.77179 },
+        "Carp": { "Latitude": 45.35108, "Longitude": -76.04703 },
+        "Centennial": { "Latitude": 45.32115, "Longitude": -75.82566 },
+        "Elmvale Acres": { "Latitude": 45.39949, "Longitude": -75.62488 },
+        "Emerald Plaza": { "Latitude": 45.35472, "Longitude": -75.73338 },
+        "Greely": { "Latitude": 45.26132, "Longitude": -75.5576 },
+        "Hazeldean": { "Latitude": 45.29544, "Longitude": -75.88626 },
+        "Main": { "Latitude": 45.42024, "Longitude": -75.69539 },
+        "Manotick": { "Latitude": 45.23034, "Longitude": -75.6794 },
+        "Munster Hamlet": { "Latitude": 45.16528, "Longitude": -75.93916 },
+        "North Gloucester": { "Latitude": 45.43811, "Longitude": -75.60077 },
+        "North Gower": { "Latitude": 45.13293, "Longitude": -75.71753 },
+        "Orléans": { "Latitude": 45.45653, "Longitude": -75.52388 },
+        "Osgoode": { "Latitude": 45.14734, "Longitude": -75.60287 },
+        "Richmond": { "Latitude": 45.1907, "Longitude": -75.84384 },
+        "Rideau": { "Latitude": 45.43017, "Longitude": -75.68325 },
         "Rockcliffe Park": { "Latitude": 45.45, "Longitude": -75.68 },
-        "Vanier": { "Latitude": 45.44, "Longitude": -75.66 },
+        "Rosemount": { "Latitude": 45.40166, "Longitude": -75.7263 },
         "St-Laurent": { "Latitude": 45.44, "Longitude": -75.65 },
-        "Main": { "Latitude": 45.42, "Longitude": -75.7 }
+        "Stittsville": { "Latitude": 45.25421, "Longitude": -75.9149 },
+        "Sunnyside": { "Latitude": 45.39547, "Longitude": -75.68379 },
+        "Vanier": { "Latitude": 45.44437, "Longitude": -75.66049 },
+        "Vernon": { "Latitude": 45.16323, "Longitude": -75.46378 }
       }
     },
     {

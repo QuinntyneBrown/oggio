@@ -1,0 +1,134 @@
+// Traces to L2-044, L2-047, L2-055, L2-057 and L2-058.
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Oggio.Application.Discovery;
+using Oggio.Application.Outings;
+using Oggio.Domain;
+using Oggio.Infrastructure.Discovery;
+
+namespace Oggio.Tests;
+
+public class DiscoverySearchTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 7, 11, 12, 0, 0, TimeSpan.Zero);
+    private static readonly Listing Event = new("Garden club", Now.AddHours(4), Now.AddHours(5),
+        "Clubhouse", 43.65, -79.38, "https://club.example/1", null, 0, 17, [], Now,
+        Category: "Community", Audience: "Ages 0–17", ChildRequired: true);
+    private static readonly Household Family = new(new()
+    {
+        ["child1-age"] = ["8"], ["child1-name"] = ["PrivateName"], ["child1-interests"] = ["Books"],
+        ["faith"] = ["PrivateFaith"], ["travel"] = ["30"]
+    }, new(43.65, -79.38, "America/Toronto"));
+
+    [Fact]
+    public async Task RequiresAHouseholdAndLimitsTheHorizon()
+    {
+        await using var app = new FamilyHost();
+        using var browser = app.Browser();
+        const string path = "/api/discovery?days=";
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync(path + "7")).StatusCode);
+        (await browser.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.BadRequest, (await browser.GetAsync(path + "7")).StatusCode);
+        app.Store.Families[Assert.Single(app.Store.Families.Keys)] = Family;
+        foreach (var days in new[] { "", "x", "1", "8", "31" })
+            Assert.Equal(HttpStatusCode.BadRequest, (await browser.GetAsync(path + days)).StatusCode);
+        Assert.Equal(2, (await browser.GetFromJsonAsync<DiscoveryWindow>(path + "30"))!.Events.Length);
+    }
+
+    [Fact]
+    public async Task AllSearchResultsMeetTheHardRulesAndOnlyExposeListingFacts()
+    {
+        var listings = new FakeListings(Event, Event, Event with { Title = "Lost", VerifiedAt = null },
+            Event with { Title = "Teens", MinAge = 13 }, Event with { Title = "Distant", Latitude = 46 },
+            Event with { Title = "Conflict", Start = Now.AddHours(6), End = Now.AddHours(7) },
+            Event with { Title = "Too late to leave", Start = Now.AddMinutes(1) },
+            Event with { Title = "Book club", Interests = ["Books"] },
+            Event with { Title = "Unknown", UnknownEnd = true, Start = Now.AddDays(1), End = Now.AddDays(1).AddHours(3) },
+            Event with { Title = "High price", Price = 100, VerifiedAt = null, Start = Now.AddDays(2), End = Now.AddDays(2).AddHours(1) });
+        await using var app = new FamilyHost(listings);
+        using var browser = app.Browser();
+        (await browser.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
+        app.Store.Families[Assert.Single(app.Store.Families.Keys)] = Family with
+        {
+            Plans = [new(Guid.NewGuid(), "PrivatePlan", "Saturday", "14:00", "15:00")]
+        };
+        var response = await browser.GetAsync("/api/discovery?days=7");
+        response.EnsureSuccessStatusCode();
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        var json = await response.Content.ReadAsStringAsync();
+        foreach (var value in new[] { "PrivateName", "PrivateFaith", "PrivatePlan", "latitude", "longitude", "verifiedAt", "matchName", "score" })
+            Assert.DoesNotContain(value, json, StringComparison.OrdinalIgnoreCase);
+        var result = await response.Content.ReadFromJsonAsync<DiscoveryWindow>();
+        Assert.Equal(7, result!.Days);
+        Assert.Equal(TimeSpan.FromHours(-4), result.AsOf.Offset);
+        Assert.Equal(["Book club", "Garden club", "Unknown", "High price"], result.Events.Select(x => x.Title));
+        Assert.Null(result.Events[2].End);
+        Assert.Null(result.Events[2].Price);
+        var week = await browser.GetFromJsonAsync<OutingDay[]>("/api/forecast?days=7");
+        Assert.Equal(result.Events.Length, week!.Sum(day => day.OptionCount));
+        Assert.Empty(week![2].Picks);
+    }
+
+    [Fact]
+    public void HighlightsDifferentActivitiesWhenThereAreGoodAlternatives()
+    {
+        var items = Enumerable.Range(0, 7).SelectMany(i =>
+        {
+            var item = Event with { Start = Event.Start.AddDays(i), End = Event.End.AddDays(i) };
+            return new[] { item, item with { Venue = "Second venue" }, item with { Title = "Painting" } };
+        }).ToArray();
+        var week = Schedule.Build(Family, items, new FakeListings(), Now, 7);
+        var month = Schedule.Build(Family, items.Reverse().ToArray(), new FakeListings(), Now, 30);
+        Assert.Equal("Garden club", week[0].Picks[0].Title);
+        Assert.Equal("Painting", week[1].Picks[0].Title);
+        Assert.All(week, day =>
+        {
+            Assert.Equal(3, day.OptionCount);
+            Assert.Equal(2, day.Picks.Select(pick => pick.Title).Distinct().Count());
+        });
+        Assert.Equal(week.SelectMany(d => d.Picks), month.Take(7).SelectMany(d => d.Picks));
+    }
+
+    [Fact]
+    public void FiltersConflictingPreschoolAgeLimitsAndRequiresAChildForFamilyDropIns()
+    {
+        var source = new Source("Toronto", "toronto-drop-in", new("https://example.org"),
+            "America/Toronto", true, "https://example.org/terms", new() { ["12"] = new(43.65, -79.38, "Centre") });
+        var rows = new[] { ("Leisure Swim: Preschool", "0", "None"), ("Leisure Swim: Preschool", "0", "5"),
+            ("Badminton with Family", "6", "None"), ("Open Gym", "60", "None") }.Select(x => new Dictionary<string, object>
+        {
+            ["Course Title"] = x.Item1, ["Age Min"] = x.Item2, ["Age Max"] = x.Item3, ["Location ID"] = 12,
+            ["First Date"] = "2026-07-11", ["Last Date"] = "2026-07-11", ["DayOftheWeek"] = "Saturday",
+            ["Start Hour"] = 10, ["Start Minute"] = 0, ["End Hour"] = 11, ["End Min"] = 0
+        }).ToArray();
+        var data = JsonSerializer.Serialize(new { success = true, result = new { total = rows.Length, records = rows } });
+        var items = new TorontoAdapter().Parse(source, data).ToArray();
+        Assert.Equal(2, items.Length);
+        Assert.All(items, x => Assert.False(x.FitsAges([])));
+        Assert.True(items[0].FitsAges([4]));
+        Assert.False(items[0].FitsAges([8]));
+        Assert.True(items[1].FitsAges([8]));
+        Assert.False(items[1].FitsAges([5, 8]));
+    }
+
+    [Fact]
+    public async Task CacheCoalescesReadsAndNeverExtendsFeedFreshness()
+    {
+        var clock = new Clock(Now);
+        using var cache = new PublicCalendarIndex(clock);
+        var reads = 0;
+        async Task<FeedSnapshot[]> Load(CancellationToken token)
+        {
+            Interlocked.Increment(ref reads);
+            await Task.Yield();
+            return [new("https://club.example/", Now.AddHours(-48).AddSeconds(2), null, null, [Event])];
+        }
+        var results = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => cache.Read(Load, default)));
+        Assert.All(results, result => Assert.Single(result));
+        Assert.Equal(1, reads);
+        clock.Advance(TimeSpan.FromSeconds(3));
+        Assert.Empty(await cache.Read(Load, default));
+        Assert.Equal(2, reads);
+    }
+}

@@ -13,6 +13,7 @@ public static class DataServices
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ITravel, StraightLine>();
         services.AddScoped<IHouseholds, Households>();
+        services.AddSingleton<PublicCalendarIndex>();
         services.AddScoped<IFeedStore, FeedStore>();
         services.AddScoped<IListings, FeedStore>();
         services.AddSingleton<IEventAdapter, CalendarAdapter>();
