@@ -78,6 +78,15 @@ public class ReasonTextTests
     }
 
     [Fact]
+    public void SeparatesWordsWhenAPunctuationMarkIsTheOnlyBreak()
+    {
+        var family = Family with { Plans = [new(Guid.NewGuid(), "Art!Music?", "Saturday", "09:00", "10:00")] };
+        var pick = Rank(family, "2026-07-11T15:00Z", "Swimming");
+        Assert.Equal("Leo loves swimming, a 9-minute drive away. It starts after Art Music.", pick.Reason);
+        Assert.Equal("Art!Music?", pick.AfterPlan);
+    }
+
+    [Fact]
     public void ShortensOnlyTheTitleWithoutCuttingACombiningCharacter()
     {
         var name = new string('A', 40);

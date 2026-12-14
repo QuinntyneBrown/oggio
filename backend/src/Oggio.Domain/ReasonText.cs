@@ -14,8 +14,11 @@ public static class ReasonText
     }
 
     // A title can contain several sentences. Keep its full punctuation in the tag only.
-    private static string Phrase(string text) =>
-        Regex.Replace(text, @"[.!?…]+(?=[\p{Pe}\p{Pf}'""]*(?: |$))|[。！？]+", "").Trim();
+    private static string Phrase(string text)
+    {
+        var words = Regex.Replace(text, @"[.!?…。！？]+(?=[\p{Pe}\p{Pf}'""]*(?: |$))", "");
+        return Regex.Replace(words, @"[!?…。！？]+", " ").Trim();
+    }
 
     public static string PlanLabel(Commitment plan) => Plain(plan.Who == "Everyone"
         ? plan.Name
