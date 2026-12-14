@@ -7,7 +7,7 @@
       </div>
       <h2>{{ item.title }}</h2>
       <p>{{ item.venue }} · {{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
-      <p class="event-card__why">{{ item.reason }}</p>
+      <p class="event-card__why"><span class="sr-only">Why it fits: </span>{{ item.reason }}</p>
       <og-listing-source [pick]="item" /></article
   ></og-card>
 } @else {

@@ -9,10 +9,11 @@ import {
   Button,
   InlineMessage,
   ChipGroup,
+  Icon,
 } from '@oggio/components';
 @Component({
   selector: 'og-forecast',
-  imports: [PageHeading, DatePipe, Accordion, Button, InlineMessage, ChipGroup, EventCard],
+  imports: [PageHeading, DatePipe, Accordion, Button, InlineMessage, ChipGroup, EventCard, Icon],
   styleUrl: './forecast.scss',
   templateUrl: './forecast.html',
 })
