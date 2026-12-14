@@ -6,3 +6,11 @@
   gap: var(--s2);
   flex-wrap: wrap;
 }
+@media (min-width: 62rem) {
+  :host(.setup) .header {
+    padding: 0;
+    og-wordmark {
+      display: none;
+    }
+  }
+}

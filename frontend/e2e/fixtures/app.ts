@@ -11,10 +11,12 @@ export const test = base.extend<{ home: Home; complete: boolean; empty: boolean 
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => {
+      if (m.location().url === baseURL + '/api/household' && m.text().includes('401')) return;
       if (m.type() === 'error') errors.push(m.text());
     });
     await page.clock.setFixedTime(new Date('2026-07-11T12:00:00Z'));
     const plans: Commitment[] = [];
+    let exists = complete;
     let steps = structuredClone(setup);
     if (complete) {
       steps = steps.filter(
@@ -32,6 +34,7 @@ export const test = base.extend<{ home: Home; complete: boolean; empty: boolean 
     const state = (): Household => ({
       next: steps[index]?.key ?? null,
       steps: steps.slice(0, index + 1),
+      total: steps.length,
     });
     await page.route('**/*', (route) => {
       const req = route.request(),
@@ -57,13 +60,31 @@ export const test = base.extend<{ home: Home; complete: boolean; empty: boolean 
           return route.fulfill({ json: item, status: 201 });
         }
         if (call === 'DELETE /api/household') {
+          exists = false;
+          plans.length = 0;
           steps = structuredClone(setup);
           index = 0;
           return route.fulfill({ status: 204 });
         }
-        if (call === 'POST /api/household') return route.fulfill({ json: state() });
+        if (call === 'GET /api/household')
+          return route.fulfill(exists ? { json: state() } : { status: 401 });
+        if (call === 'POST /api/household') {
+          exists = true;
+          return route.fulfill({ json: state() });
+        }
         if (call === 'PUT /api/steps/' + steps[index]?.key) {
-          steps[index++].values = req.postDataJSON();
+          const values = req.postDataJSON();
+          steps[index++].values = values;
+          if (call.endsWith('/home')) {
+            steps = steps.filter(
+              (step) =>
+                (!step.key.startsWith('partner-') || values[0].includes('partner')) &&
+                (!step.key.startsWith('child') || values[0].includes('kids')),
+            );
+          }
+          if (call.endsWith('/cars') && values[0] === 'None') {
+            steps[index].question = "Furthest you'll travel";
+          }
           return route.fulfill({ json: state() });
         }
         if (

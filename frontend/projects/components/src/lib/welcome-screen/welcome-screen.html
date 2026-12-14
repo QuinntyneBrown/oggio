@@ -4,8 +4,13 @@
     <div class="welcome__art"><og-illustration /></div>
     <div class="welcome__copy">
       <ng-content select="[notice]" />
-      <h1 class="welcome__title">{{ heading() }}</h1>
-      <p class="welcome__lead">{{ lead() }}</p>
+      <h1 ogPageHeading class="welcome__title">{{ resume()?.heading ?? heading() }}</h1>
+      <p class="welcome__lead">
+        {{ resume() ? 'Your answers are saved. You stopped at' : lead() }}
+      </p>
+      @if (resume(); as saved) {
+        <p class="welcome__quote">“{{ saved.question }}”</p>
+      }
     </div>
     <div class="welcome__actions">
       <ng-content />

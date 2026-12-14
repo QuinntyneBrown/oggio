@@ -16,6 +16,7 @@
   padding-bottom: var(--space-10);
 }
 .welcome__title {
+  overflow-wrap: anywhere;
   font: var(--text-display);
   letter-spacing: var(--letter-spacing-display);
 }
@@ -25,6 +26,7 @@
   color: var(--color-fg-muted);
 }
 .welcome__quote {
+  overflow-wrap: anywhere;
   margin-top: var(--space-1);
   font: var(--font-weight-medium) var(--font-size-xl) / var(--line-height-snug)
     var(--font-family-brand);

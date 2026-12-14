@@ -1,15 +1,14 @@
 @if (household()) {
-  <og-button variant="danger-quiet" (activated)="open.set(true)"
+  <og-button variant="danger-quiet" (activated)="show()"
     ><og-icon name="trash" />Delete everything</og-button
   >
 } @else {
-  <og-button variant="ghost" (activated)="open.set(true)"
-    ><og-icon name="shield" />Privacy</og-button
-  >
+  <og-button variant="ghost" (activated)="show()"><og-icon name="shield" />Privacy</og-button>
 }
 <og-dialog
   [heading]="household() ? 'Delete your household?' : 'Your family’s privacy'"
   [(open)]="open"
+  [busy]="busy()"
 >
   @if (!household()) {
     <p>
@@ -18,13 +17,16 @@
     </p>
   }
   <p>
-    Deleting removes this household, including all answers and regular plans. You can’t undo this.
+    This erases {{ names() }}, your weekly plans, your location and every pick we've made. You can't
+    undo it — you'd start again from the first question.
   </p>
   @if (error()) {
     <og-inline-message tone="danger">Couldn’t delete. Please try again.</og-inline-message>
   }
-  @if (household()) {
-    <og-button actions variant="secondary" (activated)="open.set(false)">Cancel</og-button>
-  }
-  <og-button actions variant="danger" (activated)="erase()">Delete everything</og-button>
+  <og-button actions variant="secondary" [disabled]="busy()" (activated)="open.set(false)"
+    >Cancel</og-button
+  >
+  <og-button actions variant="danger" [disabled]="busy()" aria-live="polite" (activated)="erase()">
+    {{ busy() ? 'Deleting…' : 'Delete everything' }}
+  </og-button>
 </og-dialog>

@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-077
+// Description: Offer recovery when loading the household fails.
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -7,7 +10,7 @@ it('offers recovery if the household cannot load', async () => {
   TestBed.configureTestingModule({
     providers: [
       provideRouter(routes),
-      { provide: FAMILY, useValue: { open: vi.fn().mockRejectedValue(new Error('offline')) } },
+      { provide: FAMILY, useValue: { restore: vi.fn().mockRejectedValue(new Error('offline')) } },
     ],
   });
   const harness = await RouterTestingHarness.create('/today');

@@ -1,5 +1,5 @@
 import { Service, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type { Household } from './household';
 import type { Family } from './family';
@@ -8,6 +8,23 @@ export class FamilyClient implements Family {
   private readonly http = inject(HttpClient);
   private readonly current = signal<Household | undefined>(undefined);
   readonly state = this.current.asReadonly();
+  async restore() {
+    if (this.state()) return this.state();
+    try {
+      const existing = await firstValueFrom(this.http.get<Household>('/api/household'));
+      this.current.set(existing);
+      return existing;
+    } catch (e) {
+      if (e instanceof HttpErrorResponse && e.status === 401) return undefined;
+      throw e;
+    }
+  }
+  async previewLocation(values: string[]) {
+    const result = await firstValueFrom(
+      this.http.post<{ placeName: string }>('/api/location', values),
+    );
+    return result.placeName;
+  }
   async open() {
     const family =
       this.state() ?? (await firstValueFrom(this.http.post<Household>('/api/household', {})));

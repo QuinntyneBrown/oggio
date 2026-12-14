@@ -1,5 +1,5 @@
-@if (!tabs()) {
-  <og-header><og-privacy /></og-header>
+@if (!tabs() && path() !== '/') {
+  <og-header [class.setup]="path()?.startsWith('/setup/')"><og-privacy /></og-header>
 }
 <og-app-shell
   [enabled]="tabs()"

@@ -4,16 +4,29 @@ import { FAMILY } from '@oggio/api';
 
 const resume: CanActivateFn = async (route) => {
   const router = inject(Router);
-  const state = await inject(FAMILY)
-    .open()
-    .catch(() => undefined);
-  if (!state) return router.createUrlTree(['/unavailable']);
-  const key = route.data['step'] ?? route.paramMap.get('key');
-  if (key && state.steps.some((s) => s.key === key)) return true;
-  if (state.next) return router.createUrlTree(['/setup', state.next]);
-  return key || !route.url.length ? router.createUrlTree(['/today']) : true;
+  const api = inject(FAMILY);
+  const welcome = route.routeConfig?.path === '';
+  if (welcome && router.currentNavigation()?.extras.info === 'deleted') return true;
+  try {
+    const state = await api.restore();
+    if (!state) return welcome || router.createUrlTree(['/']);
+    if (welcome) return !!state.next || router.createUrlTree(['/today']);
+    const key = route.data['step'] ?? route.paramMap.get('key');
+    if (key && state.steps.some((s) => s.key === key)) return true;
+    if (state.next) return router.createUrlTree(['/setup', state.next]);
+    return key ? router.createUrlTree(['/today']) : true;
+  } catch {
+    return router.createUrlTree(['/unavailable']);
+  }
 };
 export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Welcome · Oggio',
+    canActivate: [resume],
+    loadComponent: () => import('./welcome/welcome').then((m) => m.Welcome),
+  },
   {
     path: 'unavailable',
     title: 'Unavailable · Oggio',

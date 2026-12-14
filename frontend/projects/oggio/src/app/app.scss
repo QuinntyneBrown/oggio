@@ -2,3 +2,16 @@
   display: block;
   min-height: 100dvh;
 }
+@media (width < 62rem) {
+  og-header.setup + og-app-shell {
+    --setup-height: calc(100dvh - 5.5rem);
+  }
+}
+@media (min-width: 62rem) {
+  og-header.setup {
+    position: absolute;
+    z-index: 1;
+    top: var(--space-10);
+    right: calc(100% - min(38%, var(--layout-onboard-aside-max)) + var(--space-4));
+  }
+}

@@ -1,8 +1,6 @@
 .wizard {
   display: grid;
   gap: var(--space-4);
-  margin: auto;
-  max-width: var(--column);
   grid-template-columns: minmax(0, 1fr);
   og-form-field,
   og-alert {

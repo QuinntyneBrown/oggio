@@ -3,15 +3,20 @@
     <div class="onboard__bar">
       <og-button
         [submit]="submit()"
+        [block]="true"
         [loading]="busy()"
         [disabled]="disabled()"
         (activated)="continued.emit()"
         >{{ primary() }}</og-button
       >
       @if (skip()) {
-        <og-button variant="ghost" [disabled]="busy() || disabled()" (activated)="skipped.emit()">{{
-          skip()
-        }}</og-button>
+        <og-button
+          variant="ghost"
+          [block]="true"
+          [disabled]="busy()"
+          (activated)="skipped.emit()"
+          >{{ skip() }}</og-button
+        >
       }
       <ng-content select="[hint]" />
     </div>

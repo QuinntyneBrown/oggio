@@ -1,18 +1,22 @@
 <div class="onboard">
   <aside class="onboard__aside">
     <og-brand-mark [wordmark]="true" size="lg" />
-    <h2 class="onboard__aside-title">{{ heading() }}</h2>
+    <p class="onboard__aside-title">{{ heading() }}</p>
     <og-stepper [steps]="steps()" [current]="current()" [vertical]="true" /><ng-content
       select="[aside]"
     />
+    <p class="onboard__note">
+      Your answers save as you go. Close the tab and you'll come back to this question.
+    </p>
   </aside>
   <div class="onboard__col">
-    <header class="onboard__top">
+    <nav class="onboard__top" aria-label="Setup">
       @if (back()) {
         <button
           type="button"
           class="onboard__back"
-          aria-label="Back to the previous question"
+          [attr.aria-label]="backLabel()"
+          [disabled]="backDisabled()"
           (click)="previous.emit()"
         >
           <og-icon name="arrow-left" /><span class="onboard__back-label" aria-hidden="true"
@@ -31,7 +35,7 @@
       </div>
       <span class="onboard__balance" aria-hidden="true"></span
       ><span class="onboard__count">{{ current() + 1 }} of {{ steps().length }}</span>
-    </header>
+    </nav>
     <main class="onboard__content">
       <h1 class="question" tabindex="-1" #title>{{ question() }}</h1>
       @if (lead()) {

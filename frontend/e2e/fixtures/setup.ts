@@ -1,9 +1,26 @@
 import type { Step } from '@oggio/api';
+export const interests = [
+  'Animals',
+  'Nature walks',
+  'Painting',
+  'Dancing',
+  'Live music',
+  'Swimming',
+  'Dinosaurs',
+  'Lego',
+  'Football',
+  'Cooking',
+  'Cycling',
+  'Theatre',
+  'Science',
+  'Books',
+  'Markets',
+];
 export const setup: Step[] = [
   {
     key: 'name',
     kind: 'name',
-    question: 'What’s your first name?',
+    question: "First, who's this for?",
     optional: false,
     options: null,
     values: null,
@@ -12,7 +29,7 @@ export const setup: Step[] = [
   {
     key: 'home',
     kind: 'choice',
-    question: 'Who’s at home?',
+    question: "Who's at home?",
     optional: false,
     options: ['Just me', 'Me and a partner', 'Me and my kids', 'Me, a partner and kids'],
     values: null,
@@ -41,7 +58,7 @@ export const setup: Step[] = [
     kind: 'interests',
     question: 'partner-interests',
     optional: false,
-    options: ['Music', 'Science', 'Live music', 'Cooking', 'Cycling'],
+    options: interests,
     values: null,
     percent: 30,
   },
@@ -68,7 +85,7 @@ export const setup: Step[] = [
     kind: 'interests',
     question: 'child1-interests',
     optional: false,
-    options: ['Science', 'Swimming'],
+    options: interests,
     values: null,
     percent: 54,
   },
@@ -129,7 +146,7 @@ export const setup: Step[] = [
   },
   {
     key: 'commitments',
-    question: 'Any regular commitments?',
+    question: 'Anything you do every week?',
     kind: 'plans',
     percent: 96,
     optional: true,

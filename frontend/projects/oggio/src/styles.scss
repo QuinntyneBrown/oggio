@@ -1,7 +1,11 @@
 @use '../../components/src/tokens';
 
+html:has(og-onboarding-shell) {
+  scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+}
+
 // Keep keyboard targets above the fixed tabs and any open Today notice.
-html:has(og-today, og-household) {
+html:has(og-today, og-household, og-plans) {
   --focus-clearance: 5rem;
   scroll-padding-bottom: calc(var(--focus-clearance) + env(safe-area-inset-bottom));
   @media (min-width: 48rem) {
