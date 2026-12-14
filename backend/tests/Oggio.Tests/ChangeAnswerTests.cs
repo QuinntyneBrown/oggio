@@ -59,6 +59,36 @@ public class ChangeAnswerTests
     }
 
     [Fact]
+    public async Task ReadsOldPartnerAndChildFlagsWithoutLosingDetailsOnTheFirstEdit()
+    {
+        await using var host = new FamilyHost();
+        using var browser = await Open(host);
+        var original = host.Store.Families.Values.Single().Answers;
+        original["partner"] = ["With a partner"];
+        original["partner-name"] = ["Luca"];
+        original["partner-age"] = ["38"];
+        original["partner-interests"] = ["Music"];
+        original["kids"] = ["Yes"];
+        original["child1-name"] = ["Leo"];
+        original["child1-age"] = ["8"];
+        original["child1-interests"] = ["Swimming"];
+        original["child1-more"] = ["No"];
+
+        var opened = (await browser.GetFromJsonAsync<Journey>("/api/household"))!;
+        Assert.Null(opened.Next);
+        Assert.Equal(["Me, a partner and kids"], opened.Steps.Single(s => s.Key == "home").Values!);
+        Assert.DoesNotContain("home", original.Keys);
+        Assert.Null((await Edit(browser, "child1-age", "9")).Next);
+        var saved = host.Store.Families.Values.Single();
+        Assert.Equal("Me, a partner and kids", saved.Answer("home"));
+        Assert.DoesNotContain("partner", saved.Answers.Keys);
+        Assert.DoesNotContain("kids", saved.Answers.Keys);
+        Assert.Equal("9", saved.Answer("child1-age"));
+        foreach (var key in original.Keys.Except(["partner", "kids", "child1-age"]))
+            Assert.Equal(original[key], saved.Answers[key]);
+    }
+
+    [Fact]
     public async Task AddingChildrenResumesOnlyMissingAnswersAndChangesEligibility()
     {
         var now = DateTimeOffset.Parse("2026-07-11T12:00:00Z");
@@ -257,6 +287,15 @@ public class ChangeAnswerTests
         Assert.Null((await Edit(browser, "travel", "25")).Next);
         var today = await browser.GetFromJsonAsync<OutingDay>("/api/today");
         Assert.Equal(25, Assert.Single(today!.Picks).Minutes);
+
+        Assert.Null((await Edit(browser, "cars", "None")).Next);
+        var walking = await browser.GetFromJsonAsync<OutingDay>("/api/today");
+        Assert.Equal("walk", walking!.TravelMode);
+        Assert.Equal(25, walking.TravelLimit);
+        Assert.Empty(walking.Picks);
+        Assert.Null((await Edit(browser, "cars", "Two or more")).Next);
+        Assert.Single((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks);
+
         Assert.Null((await Edit(browser, "travel", "20")).Next);
         Assert.Empty((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks);
         Assert.Empty((await browser.GetFromJsonAsync<OutingDay[]>("/api/forecast?days=7"))![0].Picks);
