@@ -15,7 +15,7 @@ async function render(compact: boolean) {
 
 beforeEach(() => {
   localStorage.clear();
-  delete document.documentElement.dataset['appearance'];
+  delete document.documentElement.dataset['theme'];
 });
 
 it('offers Light, Dark and Auto with words, and chooses on change', async () => {

@@ -14,14 +14,21 @@
           </li>
         }
       </ul>
-      <section class="data-section" aria-labelledby="data">
-        <h2 id="data">Your data</h2>
-        <p>
-          There's no account. Your answers are tied to this browser and used only to choose picks.
-          Anyone using this browser can see them.
-        </p>
-        <og-privacy [household]="true" />
-      </section>
+      <div class="answers-side">
+        <section class="appearance-section" aria-labelledby="appearance">
+          <h2 id="appearance">Appearance</h2>
+          <p>Auto follows this device’s setting.</p>
+          <og-appearance-switch />
+        </section>
+        <section class="data-section" aria-labelledby="data">
+          <h2 id="data">Your data</h2>
+          <p>
+            There's no account. Your answers are tied to this browser and used only to choose picks.
+            Anyone using this browser can see them.
+          </p>
+          <og-privacy [household]="true" />
+        </section>
+      </div>
     </div>
   </div>
 </main>

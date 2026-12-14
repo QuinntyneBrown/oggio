@@ -18,12 +18,12 @@ box "Frontend — Browser services" #E0F2FE
 end box
 n0 -> nsw : L2-109 Choose Dark
 nsw -> nap : set('dark')
-nap -> nroot : data-appearance = dark
+nap -> nroot : data-theme = dark
 nroot --> n0 : light-dark() tokens resolve dark
 nap -> nls : Store oggio.appearance
 == Next visit ==
 n0 -> npp : Open app
 npp -> nls : Read oggio.appearance
 nls --> npp : dark
-npp -> nroot : data-appearance = dark, before first paint
+npp -> nroot : data-theme = dark, before first paint
 @enduml

@@ -14,8 +14,8 @@ export class Appearance {
 
   set(choice: AppearanceChoice) {
     this.choice.set(choice);
-    if (choice === 'system') delete this.root.dataset['appearance'];
-    else this.root.dataset['appearance'] = choice;
+    if (choice === 'system') delete this.root.dataset['theme'];
+    else this.root.dataset['theme'] = choice;
     try {
       if (choice === 'system') localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, choice);
@@ -25,7 +25,7 @@ export class Appearance {
   }
 
   private applied(): AppearanceChoice {
-    const applied = this.root.dataset['appearance'];
+    const applied = this.root.dataset['theme'];
     return applied === 'light' || applied === 'dark' ? applied : 'system';
   }
 }

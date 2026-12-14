@@ -371,7 +371,8 @@ def onboard(key: str, back: str, title: str, lead: str, body: str, *, primary: s
     pct = percent(key)
     return f'''<div class="onboard">
   <aside class="onboard__aside" aria-label="Setup steps">
-    <div class="onboard__brand">{wordmark("xl")}{appearance(compact=True)}</div>
+    {wordmark("xl")}
+    <div class="onboard__appearance">{appearance(compact=True)}</div>
     <p class="onboard__aside-title">Setting up your household</p>
     <ol class="onboard__steps">{"".join(items)}</ol>
     <p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p>

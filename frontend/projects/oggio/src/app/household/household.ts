@@ -1,12 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
 import { FAMILY } from '@oggio/api';
-import { PageHeading, RowLink } from '@oggio/components';
+import { AppearanceSwitch, PageHeading, RowLink } from '@oggio/components';
 import { Privacy } from '../privacy/privacy';
 
 @Component({
   selector: 'og-household',
   host: { class: 'og-ui' },
-  imports: [PageHeading, RowLink, Privacy],
+  imports: [AppearanceSwitch, PageHeading, RowLink, Privacy],
   templateUrl: './household.html',
   styleUrl: './household.scss',
 })

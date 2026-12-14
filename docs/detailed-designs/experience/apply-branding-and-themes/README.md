@@ -8,7 +8,7 @@ Oggio’s theme assigns shared colours, type and motion to controls and surfaces
 
 The current shared stylesheet uses Fraunces and Nunito. The target follows the [mock tokens](../../../mocks/assets/tokens.css) with Fredoka for headings and DM Sans for body text. Semantic aliases keep darker text colours available on pale surfaces. The header exposes a single accessible name.
 
-The system colour preference selects a complete palette unless the visitor picks one with the Appearance switch (L2-109). Every token is declared with `light-dark()`, so a choice only sets `color-scheme`: `data-appearance="light"` or `"dark"` on the root overrides the preference, and no attribute means Auto. `Appearance` holds the choice, sets the attribute and keeps Light or Dark in `localStorage['oggio.appearance']`. Deleting the household clears it. A small `appearance.js` in the document head applies a stored choice before first paint; it is a separate file because the content security policy (`script-src 'self'`) blocks inline scripts. `AppearanceSwitch` uses native radios, compact in the sidebar and setup panel and worded on Household. The ring changes to cream in dark mode. The icon retains the sun tile. The [mock styles](../../../mocks/assets/ui.css) supply pill controls and panel movement. The mock toolbar and theme shortcut serve review only; the switch in the mocks drives the same theme.
+The system colour preference selects a complete palette unless the visitor picks one with the Appearance switch (L2-109). Every token is declared with `light-dark()`, so a choice only sets `color-scheme`: `data-theme="light"` or `"dark"` on the root overrides the preference, for both the design-system tokens and the app's own, and no attribute means Auto. `Appearance` holds the choice, sets the attribute and keeps Light or Dark in `localStorage['oggio.appearance']`. Deleting the household clears it. A small `appearance.js` in the document head applies a stored choice before first paint; it is a separate file because the content security policy (`script-src 'self'`) blocks inline scripts. `AppearanceSwitch` uses native radios, compact in the sidebar and setup panel and worded on Household. The ring changes to cream in dark mode. The icon retains the sun tile. The [mock styles](../../../mocks/assets/ui.css) supply pill controls and panel movement. The mock toolbar and theme shortcut serve review only; the switch in the mocks drives the same theme.
 
 **Proposed design elements** — `BrandTokens`, `DialogFrame`, `Appearance`, `AppearanceSwitch`.
 
@@ -69,9 +69,9 @@ The system colour preference selects a complete palette unless the visitor picks
 </details>
 
 <details>
-<summary>L2-109: Appearance switch · Gap in the spec baseline</summary>
+<summary>L2-109: Appearance switch · Implemented</summary>
 
-1. Given any app tab from MD, when rendered, then the sidebar holds an icon-only switch under the household line. Given a setup question from LG, then the side panel holds it beside the wordmark. Given Household at any width, then an "Appearance" section above "Your data" holds a switch with words, full width on XS, with the text "Auto follows this device’s setting."
+1. Given any app tab from MD, when rendered, then the sidebar holds an icon-only switch under the household line. Given a setup question from LG, then the side panel holds it under the wordmark. Given Household at any width, then an "Appearance" section above "Your data" holds a switch with words, full width on XS, with the text "Auto follows this device’s setting."
 2. Given Light or Dark is chosen, when any screen renders, then every brand token resolves to that theme and `color-scheme` matches it, whatever the device preference.
 3. Given Auto, which is the default, when the device preference changes, then the screen follows it without a reload.
 4. Given a choice of Light or Dark, when the page is reloaded, then the choice is read from `localStorage['oggio.appearance']` and applied before first paint. Auto stores nothing. Blocked storage leaves Auto in place without an error.

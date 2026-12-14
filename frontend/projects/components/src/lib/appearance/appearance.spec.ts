@@ -9,14 +9,14 @@ const stored = () => localStorage.getItem('oggio.appearance');
 
 beforeEach(() => {
   localStorage.clear();
-  delete root.dataset['appearance'];
+  delete root.dataset['theme'];
 });
 afterEach(() => vi.restoreAllMocks());
 
 it('starts on Auto, or on the choice applied before the app booted', () => {
   expect(TestBed.inject(Appearance).value()).toBe('system');
   TestBed.resetTestingModule();
-  root.dataset['appearance'] = 'dark';
+  root.dataset['theme'] = 'dark';
   expect(TestBed.inject(Appearance).value()).toBe('dark');
 });
 
@@ -24,10 +24,10 @@ it('applies and remembers Dark, and forgets it for Auto', () => {
   const appearance = TestBed.inject(Appearance);
   appearance.set('dark');
   expect(appearance.value()).toBe('dark');
-  expect(root.dataset['appearance']).toBe('dark');
+  expect(root.dataset['theme']).toBe('dark');
   expect(stored()).toBe('dark');
   appearance.set('system');
-  expect(root.hasAttribute('data-appearance')).toBe(false);
+  expect(root.hasAttribute('data-theme')).toBe(false);
   expect(stored()).toBeNull();
 });
 
@@ -36,5 +36,5 @@ it('still applies a choice when storage is blocked', () => {
     throw new DOMException('blocked', 'SecurityError');
   });
   TestBed.inject(Appearance).set('light');
-  expect(root.dataset['appearance']).toBe('light');
+  expect(root.dataset['theme']).toBe('light');
 });

@@ -8,6 +8,7 @@ import {
   afterRenderEffect,
 } from '@angular/core';
 import { BrandMark } from '../brand-mark/brand-mark';
+import { AppearanceSwitch } from '../appearance/appearance-switch';
 import { Stepper } from '../stepper/stepper';
 import { Icon } from '../icon/icon';
 
@@ -15,7 +16,7 @@ import { Icon } from '../icon/icon';
   styleUrls: ['./onboarding-shell.scss', './onboarding-shell-embedded.scss'],
   selector: 'og-onboarding-shell',
   host: { class: 'og-ui' },
-  imports: [BrandMark, Stepper, Icon],
+  imports: [AppearanceSwitch, BrandMark, Stepper, Icon],
   templateUrl: './onboarding-shell.html',
 })
 export class OnboardingShell {

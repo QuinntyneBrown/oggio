@@ -2,6 +2,7 @@
   @if (!embedded()) {
     <aside class="onboard__aside">
       <og-brand-mark [wordmark]="true" size="lg" />
+      <div class="onboard__appearance"><og-appearance-switch [compact]="true" /></div>
       <p class="onboard__aside-title">{{ heading() }}</p>
       <og-stepper [steps]="steps()" [current]="current()" [vertical]="true" /><ng-content
         select="[aside]"

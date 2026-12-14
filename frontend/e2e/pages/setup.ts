@@ -59,8 +59,9 @@ export class SetupPage extends Screen {
   get more() {
     return this.button('More…');
   }
+  /** The question's own radios, not the Appearance switch beside the steps. */
   get radios() {
-    return this.page.getByRole('radio');
+    return this.content.getByRole('radio');
   }
   slider(name?: string) {
     return this.page.getByRole('slider', name ? { name } : {});

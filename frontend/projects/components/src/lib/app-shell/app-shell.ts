@@ -5,12 +5,21 @@ import { SidebarNavigation } from '../sidebar-navigation/sidebar-navigation';
 import { BottomNavigation } from '../bottom-navigation/bottom-navigation';
 import { TopBar } from '../top-bar/top-bar';
 import { BrandMark } from '../brand-mark/brand-mark';
+import { AppearanceSwitch } from '../appearance/appearance-switch';
 import type { NavigationItem } from '../navigation';
 @Component({
   styleUrl: './app-shell.scss',
   selector: 'og-app-shell',
   host: { class: 'og-ui' },
-  imports: [Destination, SkipLink, SidebarNavigation, BottomNavigation, TopBar, BrandMark],
+  imports: [
+    AppearanceSwitch,
+    Destination,
+    SkipLink,
+    SidebarNavigation,
+    BottomNavigation,
+    TopBar,
+    BrandMark,
+  ],
   templateUrl: './app-shell.html',
 })
 export class AppShell {

@@ -4,7 +4,7 @@
   try {
     var choice = localStorage.getItem('oggio.appearance');
     if (choice === 'light' || choice === 'dark') {
-      document.documentElement.dataset.appearance = choice;
+      document.documentElement.dataset.theme = choice;
     }
   } catch {
     // Blocked storage leaves the device preference in charge.

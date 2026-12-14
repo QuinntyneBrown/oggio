@@ -58,7 +58,7 @@ it('restores and adjusts a walking limit in minutes', async () => {
     { ...next, key: 'travel', kind: 'travel', question: "Furthest you'll travel", values: ['20'] },
     { ...first, key: 'cars', kind: 'choice', values: ['None'] },
   );
-  const slider = host.querySelector('input')!;
+  const slider = host.querySelector<HTMLInputElement>('main input')!;
   expect(slider.value).toBe('20');
   slider.value = '15';
   slider.dispatchEvent(new Event('input'));
@@ -106,7 +106,7 @@ it('times out both a silent browser and a stalled preview without disrupting the
   first.abort();
   harness.detectChanges();
   expect(host.textContent).toContain('Type your city above');
-  expect(host.querySelector('input')!.disabled).toBe(false);
+  expect(host.querySelector<HTMLInputElement>('main input')!.disabled).toBe(false);
   device.click();
   await locate.mock.calls[0][0](position);
   expect(previewLocation).not.toHaveBeenCalled();
@@ -116,7 +116,7 @@ it('times out both a silent browser and a stalled preview without disrupting the
   second.abort();
   harness.detectChanges();
   expect(device.disabled).toBe(false);
-  const field = host.querySelector('input')!;
+  const field = host.querySelector<HTMLInputElement>('main input')!;
   field.value = 'Ottawa';
   field.dispatchEvent(new Event('input'));
   reply('Toronto');
@@ -142,7 +142,7 @@ it('offers manual entry without a device action when geolocation is unsupported'
   vi.stubGlobal('navigator', {});
   const { host } = await start(next);
   expect(host.textContent).not.toContain('Use my location');
-  expect(host.querySelector('input')?.autocomplete).toBe('postal-code');
+  expect(host.querySelector<HTMLInputElement>('main input')?.autocomplete).toBe('postal-code');
 });
 it('ignores a late city preview after leaving the question', async () => {
   const locate = vi.fn();
@@ -178,7 +178,7 @@ it('restores a chip draft and submits only selected interests', async () => {
 it('keeps an unsaved answer visible after a rejected save', async () => {
   const { save, harness, host } = await start(next);
   save.mockRejectedValue(new Error('offline'));
-  const input = host.querySelector('input')!;
+  const input = host.querySelector<HTMLInputElement>('main input')!;
   const submit = host.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   expect(submit.disabled).toBe(true);
   input.value = 'Toronto';
@@ -206,14 +206,14 @@ it('shows the pending device lookup and allows typing after permission is denied
   locate.mock.calls[0][1]();
   harness.detectChanges();
   expect(host.querySelector('[role="alert"]')?.textContent).toContain('Type your city');
-  expect(host.querySelector('input')!.disabled).toBe(false);
+  expect(host.querySelector<HTMLInputElement>('main input')!.disabled).toBe(false);
   expect(save).not.toHaveBeenCalled();
 });
 
 it('keeps a saved point on Continue and returns to Household', async () => {
   const values = ['45.42', '-75.7', 'America/Toronto'];
   const { save, host, harness } = await start({ ...next, values }, first, true);
-  expect(host.querySelector('input')!.placeholder).toBe('Saved location');
+  expect(host.querySelector<HTMLInputElement>('main input')!.placeholder).toBe('Saved location');
   host.querySelector('form')!.requestSubmit();
   await Promise.resolve();
   await harness.fixture.whenStable();
@@ -225,7 +225,7 @@ it('keeps a rejected edit and submits it only once while retrying', async () => 
   const { save, harness, host } = await start(next, first, true);
   const router = TestBed.inject(Router);
   const form = host.querySelector('form')!;
-  const field = host.querySelector('input')!;
+  const field = host.querySelector<HTMLInputElement>('main input')!;
   const type = (text: string) => {
     field.value = text;
     field.dispatchEvent(new Event('input'));
@@ -263,7 +263,7 @@ it('discards a typed edit and a late device reply after returning to Household',
   const locate = vi.fn();
   vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
   const { save, host, harness } = await start(next, first, true);
-  const input = host.querySelector('input')!;
+  const input = host.querySelector<HTMLInputElement>('main input')!;
   input.value = 'Toronto';
   input.dispatchEvent(new Event('input'));
   expect(sessionStorage.getItem('draft.edit.location')).toBe('["Toronto"]');

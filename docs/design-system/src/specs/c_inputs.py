@@ -493,7 +493,7 @@ COMPONENTS = [
         "states": {"note": "Selection is applied as soon as it changes; there is no save step.",
                    "columns": [("Default", ""), ("Hover", 'data-state="hover"'), ("Focus", 'data-state="focus"')],
                    "rows": [("Compact", appearance(compact=True, attrs="{s}"))]},
-        "responsive": ["The sidebar form appears from MD and the setup panel form from LG.", "The Household form stretches on XS."],
+        "responsive": ["The sidebar form appears from MD and the setup panel form from LG.", "The Household form fills its column, up to 22rem from SM."],
         "theming": "Track <code>--color-bg-subtle</code>, selected <code>--color-bg-surface</code>. The compact form inverts the two so it reads on the sidebar.",
         "a11y": {"role": "Three native radios sharing a <code>name</code>, in a <code>role=\"radiogroup\"</code> named “Appearance”.",
                  "keys": [("<kbd>Tab</kbd>", "Enters the group at the checked radio and leaves it."), ("Arrow keys", "Move and select.")],
