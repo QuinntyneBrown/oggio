@@ -395,6 +395,47 @@
       "Approved": true,
       "Terms": "https://togather.foundation/llms.txt",
       "Venues": {}
+    },
+    {
+      "Region": "Canada",
+      "Format": "artsdata",
+      "Url": "https://query.artsdata.ca/query",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://docs.artsdata.ca/architecture/overview.html",
+      "Venues": {
+        "K11-100": { "Name": "Chan Centre for the Performing Arts", "Latitude": 49.26974, "Longitude": -123.25503 },
+        "K11-101": { "Name": "Chan Centre - Chan Shun Concert Hall", "Latitude": 49.26973, "Longitude": -123.25508 },
+        "K11-11": { "Name": "Théâtre Maisonneuve", "Latitude": 45.50841, "Longitude": -73.56576 },
+        "K11-14": { "Name": "Canadian Stage - Berkeley Street Theatre", "Latitude": 43.65062, "Longitude": -79.36405 },
+        "K11-17": { "Name": "Fourth Stage", "Latitude": 45.42341, "Longitude": -75.69356 },
+        "K11-180": { "Name": "York Theatre", "Latitude": 49.27858, "Longitude": -123.0706 },
+        "K11-187": { "Name": "Meridian Theatres @ Centrepointe - Les Lye Studio Theatre", "Latitude": 45.34459, "Longitude": -75.76237 },
+        "K11-188": { "Name": "Meridian Theatres @ Centrepointe - MainStage Theatre", "Latitude": 45.34459, "Longitude": -75.76237 },
+        "K11-20": { "Name": "Southam Hall", "Latitude": 45.42316, "Longitude": -75.69383 },
+        "K11-200": { "Name": "Streetcar Crowsnest - Guloien Theatre", "Latitude": 43.66508, "Longitude": -79.34151 },
+        "K11-204": { "Name": "Crow's Studio Theatre", "Latitude": 43.66508, "Longitude": -79.34151 },
+        "K11-211": { "Name": "Salle André-Mathieu", "Latitude": 45.55711, "Longitude": -73.71787 },
+        "K11-213": { "Name": "Théâtre Marcellin-Champagnat", "Latitude": 45.61534, "Longitude": -73.64792 },
+        "K11-22": { "Name": "Cinquième salle de la Place des Arts", "Latitude": 45.50797, "Longitude": -73.56729 },
+        "K11-221": { "Name": "Espace muséal Alfred-Pellan", "Latitude": 45.55711, "Longitude": -73.71787 },
+        "K11-222": { "Name": "Théâtre Jean-Duceppe", "Latitude": 45.50843, "Longitude": -73.56582 },
+        "K11-226": { "Name": "Théâtre des Muses", "Latitude": 45.5578, "Longitude": -73.7165 },
+        "K11-23": { "Name": "Maison symphonique de Montréal", "Latitude": 45.50928, "Longitude": -73.56673 },
+        "K11-240": { "Name": "Place Bell", "Latitude": 45.5558, "Longitude": -73.7218 },
+        "K11-73": { "Name": "Burlington Performing Arts Centre - Main Theatre", "Latitude": 43.32426, "Longitude": -79.79863 },
+        "K11-75": { "Name": "Salle Wilfrid-Pelletier", "Latitude": 45.50848, "Longitude": -73.56677 },
+        "K2-197": { "Name": "Salle Odyssée", "Latitude": 45.48452, "Longitude": -75.68167 },
+        "K2-6318": { "Name": "Ludger-Duvernay Theatre", "Latitude": 45.50912, "Longitude": -73.56253 },
+        "K2-6645": { "Name": "P'tit Ours", "Latitude": 45.52264, "Longitude": -73.60269 },
+        "K2-6678": { "Name": "Espace Saint-Denis", "Latitude": 45.5146, "Longitude": -73.5628 },
+        "K2-6680": { "Name": "Espace St-Denis Studio-Cabaret", "Latitude": 45.5146, "Longitude": -73.5628 },
+        "K2-6725": { "Name": "La Chapelle Scènes Contemporaines", "Latitude": 45.51496, "Longitude": -73.57368 },
+        "K2-7507": { "Name": "Jazz Bistro", "Latitude": 43.65581, "Longitude": -79.37906 },
+        "K4-1374": { "Name": "Casa del Popolo", "Latitude": 45.5222, "Longitude": -73.5905 },
+        "K5-1024": { "Name": "La Sala Rossa", "Latitude": 45.52181, "Longitude": -73.59043 },
+        "K5-1252": { "Name": "Martha Cohen Theatre", "Latitude": 51.04496, "Longitude": -114.05946 }
+      }
     }
   ]
 }

@@ -4,7 +4,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 internal static partial class Attendance
 {
-    [GeneratedRegex(@"\b(cancelled|canceled|postponed|sold[ -]?out|private (rental|event|function)|members only|registration closed|waitlist only|online only|virtual only|test event)\b",
+    [GeneratedRegex(@"\b(cancelled|canceled|postponed|sold[ -]?out|private (rental|event|function)|members only|registration closed|waitlist only|online only|virtual only|test event|annulée?s?|reportée?s?|à guichets fermés|complet|complète)\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Status();
 
@@ -15,7 +15,7 @@ internal static partial class Attendance
     private static partial Regex AdultRestriction();
 
     public static bool AdultOnly(string name) => AdultRestriction().IsMatch(name);
-    [GeneratedRegex(@"\ball[ -]ages\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\b(all[ -]ages|tous les âges|tous âges)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AllAgesPattern();
 
     public static bool AllAges(string name) => AllAgesPattern().IsMatch(name);

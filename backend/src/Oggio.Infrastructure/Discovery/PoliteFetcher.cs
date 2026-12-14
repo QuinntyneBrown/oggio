@@ -55,6 +55,7 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
             }
             await pause(host.Delay, token);
             using var request = Request(uri);
+            if (source.Format == "artsdata") request.Headers.Accept.ParseAdd("application/sparql-results+json");
             if (previous?.Tag is { } tag) request.Headers.IfNoneMatch.ParseAdd(tag);
             request.Headers.IfModifiedSince = previous?.Modified;
             using var response = await client.SendAsync(request, token);
