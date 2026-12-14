@@ -24,6 +24,12 @@ def write(path, content):
     path.write_text(content.strip() + "\n", encoding="utf-8", newline="\n")
 
 
+def journey_fields(row):
+    title, goal, ids = (cell.strip() for cell in row.split("|")[1:4])
+    link = re.fullmatch(r"\[([^\]]+)\]\(.+\)", title)
+    return (link[1] if link else title), goal, ids
+
+
 screens = {s["id"]: s for s in json.loads(read(MOCKS / "manifest.json"))["screens"]}
 flows = {p.stem[9:]: p for p in DESIGNS.glob("*/*/diagrams/sequence-*.puml")}
 owners = dict(
@@ -32,9 +38,7 @@ owners = dict(
     )
 )
 spec = dict(re.findall(r"^## L2-(\d+): (.*?)(?=^## |\Z)", read(DOCS / "specs/L2.md"), re.M | re.S))
-journeys = [
-    [s.strip() for s in row.split("|")[1:4]] for row in read(DOCS / "jouneys.md").splitlines() if "| L2-" in row
-]
+journeys = [journey_fields(row) for row in read(DOCS / "journeys.md").splitlines() if "| L2-" in row]
 references = {
     (int(episode), key): [int(k) for k in numbers.split()]
     for path in Path(__file__).parent.glob("criteria-*.tsv")

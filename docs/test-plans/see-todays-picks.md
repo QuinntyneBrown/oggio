@@ -1,6 +1,6 @@
 # See today's picks
 
-Use this [journey](../jouneys.md) to check that a family can distinguish one verified outing from two, see why each fits and recover from a failed request. The [requirements](../specs/L2.md) cover both the screen and how listings qualify.
+Use this [journey](../journeys.md) to check that a family can distinguish one verified outing from two, see why each fits and recover from a failed request. The [requirements](../specs/L2.md) cover both the screen and how listings qualify.
 
 ## Set up
 
