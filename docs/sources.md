@@ -150,7 +150,7 @@ publisher terms before any other use.
 | [Second City Toronto](https://ca.tickets.secondcity.com/agb) | Public ticket calendar, single on-sale Kids performances at the Mainstage. Use the displayed minute and leave hidden end times and starting prices unknown. |
 | [Royal Botanical Gardens](https://www.rbg.ca/events-experiences/) · [terms](https://www.rbg.ca/website-terms-policies/) | Follow featured experiences and read structured events at Hendrie Park. For the winter operating calendar, account for the January rollover and closures. |
 | [Downey’s Farm](https://downeysfarm.com/) | Check linked festival and farm event pages for structured schedules. Use explicit Santa dates and farm hours where published. Individual activities can require separate reservations. |
-| [Mississauga neighbourhood schedules](https://onkids.ca/mississauga/) · [personal use terms](https://onkids.ca/terms/) | Use five small public boards for local, non-commercial planning only. Read the dated sessions for reviewed locations. The publication date must be fresh. Do not fetch the individual calendar downloads or crawl booking systems. Check the linked schedule and confirm exceptions with the operator. |
+| [Mississauga neighbourhood schedules](https://onkids.ca/mississauga/) · [personal use terms](https://onkids.ca/terms/) | Use small public boards for local, non-commercial planning only. Read the dated sessions for reviewed locations. The publication date must be fresh. Do not fetch the individual calendar downloads or crawl booking systems. Check the linked schedule and confirm exceptions with the operator. |
 | [City of Mississauga](https://www.mississauga.ca/arts-and-culture/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. Combine featured links with the current guide linked by [Visit Mississauga](https://www.visitmississauga.ca/). The city supplies the Family or All Ages designation, venue and either the session list or a matching structured performance. Check Adamson Estate, Benares Historic House, Bradley Museum, Meadowvale Theatre and Living Arts Centre. Local searches use recognised activity terms from the programme text. |
 
 The adapter reads public listing facts only. It never follows ticket links.
@@ -164,10 +164,12 @@ The index can follow new links automatically. Review empty or partial
 results when publishers change their markup or publish a new programme.
 
 The [citywide EarlyON board](https://onkids.ca/mississauga/earlyon/) can show just
-the next two days. It supplements the Valley and Dundas boards without repeating
-their venues. Read only displayed dates. Never project a class into following
-weeks. A configured `Street` requires the same name and street in the published
-venue directory, plus an agreeing local link on the session. The reader skips
+the next two days. It supplements the Valley, Dundas and
+[Elm Drive](https://onkids.ca/mississauga/earlyon-elm-drive-ps/) boards
+without repeating their venues. Read only displayed dates. Never project a
+class into following weeks. A configured street requires a matching name
+and address on the venue page. On a shared board, verify the same details
+in the venue directory and require the session link to agree. The reader skips
 ambiguous or moved locations. Check the provider for closures and exact entrances.
 
 For neighbourhood schedules, the booking path limits direct links to

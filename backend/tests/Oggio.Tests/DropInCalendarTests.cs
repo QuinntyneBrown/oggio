@@ -18,6 +18,25 @@ public class DropInCalendarTests
         """;
 
     [Fact]
+    public void ChecksOneVisibleAddressAndHeadingForAStandaloneVenue()
+    {
+        var source = Board with { Venues = new() { ["Town Hall"] = new(43.6, -79.5) { Street = "9 West Ave" } } };
+        const string address = "<p class=visit-a>9 West Ave, Door 4, City</p>";
+        var schedule = Page("Family", "36 months to 6 years · Free").Replace("</h1>", "</h1>" + address);
+        var reader = new DropInCalendar();
+        var preschool = Assert.Single(reader.Parse(source, schedule));
+        Assert.Equal((3, 6, "Town Hall"), (preschool.MinAge, preschool.MaxAge, preschool.Venue));
+        Assert.Empty(reader.Parse(source, schedule.Replace("9 West Ave", "19 West Ave")));
+        Assert.Empty(reader.Parse(source, schedule.Replace("9 West Ave", "9 West Avenue")));
+        Assert.Empty(reader.Parse(source, schedule.Replace("Town Hall", "Town Library")));
+        Assert.Empty(reader.Parse(source, schedule.Replace("class=visit-a", "hidden class=visit-a")));
+        Assert.Empty(reader.Parse(source, schedule.Replace(address, address + address)));
+        Assert.Empty(reader.Parse(source, schedule.Replace(address, address + "<h1>Annex</h1>")));
+        Assert.Empty(reader.Parse(source, schedule.Replace("36 months", "<a class=venue href='/else/'>Town Hall</a> · 36 months")));
+        Assert.Throws<InvalidDataException>(() => reader.Parse(source, schedule.Replace(address, "")));
+    }
+
+    [Fact]
     public void SharedCalendarConfirmsTheExactAddressAndLinkBeforeUsingTravelEstimates()
     {
         var board = Board with { Venues = new() { ["Town Hall"] = new(43.6, -79.5) { Street = "16 Civic Road" } } };

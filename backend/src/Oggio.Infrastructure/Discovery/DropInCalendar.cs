@@ -43,21 +43,37 @@ public sealed partial class DropInCalendar : IEventAdapter
         return (items, generated);
     }
 
-    // A programme can move without changing its name. Require a unique
-    // directory entry and the same local link in the session. Do not fetch it.
+    private static bool Visible(IElement element) =>
+        element.Closest("[hidden],[aria-hidden=true],template") == null &&
+        element.QuerySelector("[hidden],[aria-hidden=true],template") == null;
+
+    private static bool Matches(IElement address, string street) =>
+        Visible(address) && Text(address).Split(',')[0].Trim().Equals(street, StringComparison.OrdinalIgnoreCase);
+
+    // A programme can move without changing its name. Check either the
+    // venue page itself or a matching directory entry and local link.
     private static Dictionary<string, Uri> DirectoryLinks(Source source, IDocument page)
     {
         var verified = new Dictionary<string, Uri>(StringComparer.Ordinal);
         if (source.Venues.Values.All(v => v.Street == null)) return verified;
         var cards = page.QuerySelectorAll("a.place");
-        if (cards.Length == 0) throw new InvalidDataException("Missing venue directory.");
+        if (cards.Length == 0)
+        {
+            var addresses = page.QuerySelectorAll(".visit-a");
+            if (source.Venues.Count != 1 || addresses.Length == 0)
+                throw new InvalidDataException("Missing venue directory or address.");
+            if (page.QuerySelectorAll("h1") is [var heading] && Visible(heading) &&
+                source.Venues.TryGetValue(Text(heading), out var location) && location.Street != null &&
+                addresses is [var visit] && Matches(visit, location.Street))
+                verified.Add(Text(heading), source.Url);
+            return verified;
+        }
         foreach (var group in cards.GroupBy(a => Text(a.QuerySelector(".place-t"))))
         {
             if (!source.Venues.TryGetValue(group.Key, out var venue) || venue.Street == null ||
                 group.Take(2).ToArray() is not [var card] || card.QuerySelectorAll(".place-t").Length != 1 ||
                 card.QuerySelectorAll(".place-a") is not [var address] ||
-                Text(address).Split(',')[0].Trim() is not { Length: > 0 } street ||
-                !street.Equals(venue.Street, StringComparison.OrdinalIgnoreCase) ||
+                !Matches(address, venue.Street) ||
                 DirectoryUrl(source, card) is not { } url) continue;
             verified.Add(group.Key, url);
         }
@@ -85,8 +101,13 @@ public sealed partial class DropInCalendar : IEventAdapter
         var place = meta.QuerySelector(".venue");
         var venue = place == null ? heading : Text(place);
         if (!source.Venues.TryGetValue(venue, out var location) || Attendance.Unavailable(title) ||
-            Attendance.AdultOnly(title) || location.Street != null && (meta.QuerySelectorAll(".venue").Length != 1 ||
-                !directory.TryGetValue(venue, out var expected) || DirectoryUrl(source, place) != expected)) return null;
+            Attendance.AdultOnly(title)) return null;
+        if (location.Street != null)
+        {
+            if (!directory.TryGetValue(venue, out var expected)) return null;
+            if (place == null ? expected != source.Url :
+                meta.QuerySelectorAll(".venue").Length != 1 || DirectoryUrl(source, place) != expected) return null;
+        }
         var fields = Text(meta).Split('·', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Where(value => value != venue).ToArray();
         var booking = Booking(source, go.GetAttribute("href")!, title);
