@@ -101,6 +101,8 @@ it('feeds bounded tool responses back by call ID and promotes only actual matchi
   });
   expect(create.mock.calls[0][0].tools.map((t: { name: string }) => t.name)).toEqual([
     'list_topics',
+    'list_days',
+    'plan_days',
     'search_events',
     'compare_events',
     'prioritize_events',
@@ -197,4 +199,17 @@ it('destroys even a session returned after the deadline', async () => {
   await vi.advanceTimersByTimeAsync(3000);
   expect(destroy).toHaveBeenCalledOnce();
   expect(prompt).not.toHaveBeenCalled();
+});
+
+it('reports aggregate date counts and makes a daily plan from matched events only', async () => {
+  const tools = new CalendarToolbox(engine, request, 7, new AbortController().signal);
+  await expect(tools.run('plan_days', {})).rejects.toThrow();
+  await expect(tools.run('list_days', {})).rejects.toThrow();
+  await tools.run('search_events', plan);
+  await expect(tools.run('list_days', {})).resolves.toEqual([
+    { date: first, matches: 2, free: 2, morning: 2, afternoon: 0, evening: 0 },
+  ]);
+  await expect(tools.run('plan_days', {})).resolves.toEqual({ days: 1, ids: [0] });
+  expect(tools.suggestion?.refinement.onePerDay).toBe(true);
+  await expect(tools.run('compare_events', { ids: [1] })).rejects.toThrow();
 });

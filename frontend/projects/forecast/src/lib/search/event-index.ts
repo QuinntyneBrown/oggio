@@ -93,12 +93,54 @@ function matches(item: Indexed, term: string) {
   return contains(item.words, term) || item.location.includes(' ' + term + ' ');
 }
 
+function activity(item: Indexed) {
+  return item.title.replace(/^(leisure swim|leisure skate|open gym|shinny) .+$/, '$1');
+}
+
+// Bipartite matching of dates to distinct activities. If a later date has one
+// choice, an earlier flexible day can move to its next-best candidate. Prefer
+// the input's ranking when no swap is needed. Never add a nonmatching event.
+function daily(items: Indexed[]) {
+  const options = new Map<string, Map<string, number>>();
+  for (const item of items) {
+    const key = activity(item);
+    let day = options.get(item.date);
+    if (!day) options.set(item.date, (day = new Map()));
+    if (!day.has(key)) day.set(key, item.id);
+  }
+  const owner = new Map<string, string>();
+  const chosen = new Map<string, number>();
+  const dates = [...options.keys()].sort();
+  function assign(date: string, visited: Set<string>): boolean {
+    if (visited.has(date)) return false;
+    visited.add(date);
+    const activities = options.get(date)!;
+    for (const [key, id] of activities) {
+      if (owner.has(key)) continue;
+      owner.set(key, date);
+      chosen.set(date, id);
+      return true;
+    }
+    for (const [key, id] of activities) {
+      if (assign(owner.get(key)!, visited)) {
+        owner.set(key, date);
+        chosen.set(date, id);
+        return true;
+      }
+    }
+    return false;
+  }
+  for (const date of dates) assign(date, new Set());
+  // If every available title is taken, a real repeat beats an invented alternative.
+  return dates.map((date) => chosen.get(date) ?? options.get(date)!.values().next().value!);
+}
+
 function varied(items: Indexed[]) {
   // Every activity gets a turn before repeated swim sessions or duplicate performances.
   const rounds: number[][] = [];
   const seen = new Map<string, number>();
   for (const item of items) {
-    const key = item.title.replace(/^(leisure swim|leisure skate|open gym|shinny) .+$/, '$1');
+    const key = activity(item);
     const count = seen.get(key) ?? 0;
     (rounds[count] ??= []).push(item.id);
     seen.set(key, count + 1);
@@ -193,6 +235,20 @@ export class EventIndex {
           (a.event.minutes ?? Infinity) - (b.event.minutes ?? Infinity) || a.starts - b.starts,
       );
     const constraints: string[] = [];
+    const perDay =
+      filters.sort === 'daily' ||
+      (filters.sort === 'variety' && (intent.onePerDay || plan?.onePerDay));
+    if (perDay)
+      constraints.push(
+        'One per day from ' + hits.length + ' ' + (hits.length === 1 ? 'match' : 'matches'),
+      );
+    if (plan?.topics?.length || keywords.length)
+      constraints.push('Related to ' + [...(plan?.topics ?? []), ...keywords].join(' or '));
+    if (plan?.date && !intent.dates.has(plan.date)) constraints.push(plan.date);
+    if (plan?.period && !intent.times.has(plan.period)) constraints.push(plan.period);
+    if (plan?.free && !filters.free && intent.maxPrice !== 0) constraints.push('Free');
+    if (plan?.withinMinutes && distance === plan.withinMinutes && intent.maxMinutes !== distance)
+      constraints.push('Within ' + distance + ' min');
     if (intent.dates.size > 5) constraints.push(intent.dates.size + ' dates');
     else if (intent.dates.size) constraints.push(...intent.dates);
     if (intent.ages.length)
@@ -208,7 +264,11 @@ export class EventIndex {
     if (intent.maxMinutes !== undefined) constraints.push('Within ' + intent.maxMinutes + ' min');
     if (exclude.length) constraints.push('Excluding ' + exclude.join(', '));
     return {
-      ids: filters.sort === 'variety' ? varied(hits) : hits.map((hit) => hit.id),
+      ids: perDay
+        ? daily(hits)
+        : filters.sort === 'variety'
+          ? varied(hits)
+          : hits.map((hit) => hit.id),
       counts: topics
         .filter((name) => counts.has(name))
         .map((name) => ({ name, count: counts.get(name) ?? 0 }))

@@ -451,3 +451,40 @@ test('allows an early stop during an all-category search and keeps the partial l
   await ahead.button('My schedule').click();
   await expect(ahead.heading(session.title)).toBeVisible();
 });
+
+test('builds a different outing each day from local matches with no extra API requests', async ({
+  ahead,
+  page,
+}) => {
+  const calls = await setup(page);
+  await page.route(
+    '**/api/discovery?days=7',
+    (r) =>
+      r.fulfill({
+        json: {
+          ...listings,
+          events: [
+            session,
+            { ...evening, title: 'Afternoon concert', start: '2026-07-11T14:15:00-04:00' },
+            { ...session, start: '2026-07-12T16:00:00-04:00', end: '2026-07-12T17:00:00-04:00' },
+          ],
+        },
+      }),
+    { times: 1 },
+  );
+  await ahead.button('Browse 10 outings').click();
+  await ahead.button('Filters').click();
+  const sort = page.getByRole('combobox', { name: 'Sort by' });
+  await sort.selectOption('daily');
+  const articles = page.getByRole('article');
+  await expect(articles).toHaveCount(2);
+  await expect(articles.first()).toContainText('Afternoon concert');
+  await expect(articles.last()).toContainText('Garden workshop');
+  await expect(page.getByRole('status')).toContainText('One per day from 3 matches');
+  await ahead.button('Free only').click();
+  await expect(articles).toHaveCount(2);
+  await expect(articles.first()).toContainText('Garden workshop');
+  await expect(articles.last()).toContainText('Garden workshop');
+  expect(calls).toEqual([]);
+  expect(await ahead.accessibilityIssues()).toEqual([]);
+});

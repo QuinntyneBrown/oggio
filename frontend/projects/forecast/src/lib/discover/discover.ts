@@ -92,6 +92,7 @@ export class Discover {
       near && '15 min',
       sort === 'near' && 'Closest',
       sort === 'time' && 'Soonest',
+      sort === 'daily' && 'One per day',
     ]
       .filter(Boolean)
       .join(' · ');

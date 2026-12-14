@@ -1,5 +1,5 @@
 import type { SearchRequest, SearchResult } from './event-index';
-import { addDays, periods, type Refinement } from './intent';
+import { addDays, periods, timeOfDay, type Refinement } from './intent';
 import type { SearchEngine } from './search-engine';
 import { classify, fold, topics } from './topics';
 
@@ -40,6 +40,18 @@ export const calendarTools = [
   {
     name: 'list_topics',
     description: 'Count available local activities by topic in the selected date range.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
+  {
+    name: 'list_days',
+    description:
+      'Count matches, confirmed free options and start periods per date for the last search. No event titles or locations.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
+  {
+    name: 'plan_days',
+    description:
+      'After search_events, choose one match per day, maximizing different activities. Call only for a request for a daily plan.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -172,6 +184,50 @@ export class CalendarToolbox {
       case 'list_topics':
         if (Object.keys(args).length) return invalid();
         return this.counts();
+      case 'list_days': {
+        if (!this.latest || Object.keys(args).length) return invalid();
+        const counts = new Map<
+          string,
+          {
+            date: string;
+            matches: number;
+            free: number;
+            morning: number;
+            afternoon: number;
+            evening: number;
+          }
+        >();
+        for (const id of this.latest.ids) {
+          const item = this.engine.events[id];
+          const date = item.start.slice(0, 10);
+          const day = counts.get(date) ?? {
+            date,
+            matches: 0,
+            free: 0,
+            morning: 0,
+            afternoon: 0,
+            evening: 0,
+          };
+          day.matches++;
+          if (item.price === 0) day.free++;
+          if (item.start.length > 10) day[timeOfDay(Number(item.start.slice(11, 13)))]++;
+          counts.set(date, day);
+        }
+        return [...counts.values()]
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .slice(0, this.days);
+      }
+      case 'plan_days': {
+        if (!this.suggestion || Object.keys(args).length || this.request.filters.sort !== 'variety')
+          return invalid();
+        const refinement = { ...this.suggestion.refinement, onePerDay: true };
+        const result = await this.engine.search({ ...this.request, refinement }, this.signal);
+        this.latest = result;
+        this.suggestion = { refinement, priority: [] };
+        const first = result.ids.slice(0, 8);
+        this.allowed = new Set(first);
+        return { days: result.ids.length, ids: first };
+      }
       case 'search_events': {
         const refinement = validate(args, this.engine.first, this.days);
         const result = await this.engine.search({ ...this.request, refinement }, this.signal);
@@ -196,6 +252,7 @@ export class CalendarToolbox {
         )
           return invalid();
         if (name === 'prioritize_events') {
+          if (this.suggestion.refinement.onePerDay) return invalid();
           this.suggestion.priority = ids;
           return { selected: ids.length };
         }

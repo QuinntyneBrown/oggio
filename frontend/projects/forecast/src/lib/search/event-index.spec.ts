@@ -150,3 +150,48 @@ it('replays pending requests if workers are disabled or fail, then tears down', 
     vi.unstubAllGlobals();
   }
 });
+
+it('reserves the only option on a constrained day and maximizes distinct activities', () => {
+  const sample = new EventIndex(
+    [
+      outing('Leisure Swim: A', '2026-07-06T11:00', { price: 0 }),
+      outing('Jazz', '2026-07-06T14:00', { price: 0 }),
+      outing('Leisure Swim: B', '2026-07-07T15:00', { price: 0 }),
+      outing('Drama', '2026-07-08T17:00', { price: 5 }),
+      outing('Jazz', '2026-07-08T19:00', { price: 0 }),
+      outing('Expired', '2026-07-06T09:00', { price: 0 }),
+    ],
+    monday,
+  );
+  const find = (query: string, sort = 'variety') =>
+    sample.search({ filters: { ...emptyFilters(), query, sort }, now });
+  expect(find('', 'daily').ids).toEqual([1, 2, 3]);
+  expect(find('something different each day').ids).toEqual([1, 2, 3]);
+  expect(find('one per day free').ids).toEqual([1, 2, 4]);
+  expect(find('one outing a day except swimming').ids).toEqual([1, 3]);
+  expect(find('one activity per day').constraints).toContain('One per day from 5 matches');
+  expect(find('daily', 'time').ids).toEqual([0, 1, 2, 3, 4]);
+});
+
+it('can rearrange a chain of choices across days and preserves explicit filters', () => {
+  const schedule = new EventIndex(
+    [
+      outing('Jazz', '2026-07-06T12:00'),
+      outing('Art', '2026-07-06T17:00'),
+      outing('Swim', '2026-07-07T11:00'),
+      outing('Jazz', '2026-07-07T14:00'),
+      outing('Swim', '2026-07-08T15:00'),
+    ],
+    monday,
+  );
+  expect(
+    schedule.search({ filters: emptyFilters(), refinement: { onePerDay: true }, now }).ids,
+  ).toEqual([1, 3, 4]);
+  expect(
+    schedule.search({
+      filters: { ...emptyFilters(), period: 'afternoon' },
+      refinement: { onePerDay: true },
+      now,
+    }).ids,
+  ).toEqual([0, 3, 4]);
+});

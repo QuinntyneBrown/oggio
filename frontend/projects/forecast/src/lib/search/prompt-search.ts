@@ -90,7 +90,7 @@ async function invoke(
     const system =
       instructions +
       (useTools
-        ? 'Use search_events, optionally compare_events then prioritize_events. If empty try related search terms. Do not compose a reply.'
+        ? 'Use search_events first. You can inspect list_days or compare_events. For a daily plan, finish with plan_days. For other requests finish with prioritize_events. If empty try related search terms. Do not compose a reply.'
         : 'Provide JSON search filters. Topics and keywords are alternatives. Use empty arrays for unused fields. The app already handles dates, times, budget and distance.');
     let session: Session | undefined;
     const cleanup = () => {
@@ -128,7 +128,8 @@ async function invoke(
             });
             content.push({ type: 'tool-response', value });
           }
-          if (toolbox.suggestion?.priority.length) break;
+          if (toolbox.suggestion?.priority.length || toolbox.suggestion?.refinement.onePerDay)
+            break;
           input = [{ role: 'user', content }];
         }
         // Some browsers accept unknown creation options and return plain text.

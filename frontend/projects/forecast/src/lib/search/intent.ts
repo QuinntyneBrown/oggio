@@ -26,6 +26,7 @@ export interface Refinement {
   period?: Period;
   withinMinutes?: number;
   free?: boolean;
+  onePerDay?: boolean;
 }
 
 const stop = new Set(
@@ -62,6 +63,14 @@ export function parseIntent(text: string, first: string) {
   let maxMinutes: number | undefined;
   let paid = false;
   let raw = text.toLowerCase().slice(0, 240).replace(/[’']/g, '');
+  let onePerDay = false;
+  raw = raw.replace(
+    /\b(?:(?:one|different|a different)\s+(?:(?:activity|outing|event|thing)\s+)?(?:per|each|every|a)\s+day|(?:each|every)\s+day|daily)\b/g,
+    () => {
+      onePerDay = true;
+      return ' ';
+    },
+  );
   // Keep explicit age constraints outside the model. All stated ages must fit the same outing.
   const collect = (value: string) => {
     for (const age of value.match(/\d+/g) ?? []) ages.add(Number(age));
@@ -207,6 +216,7 @@ export function parseIntent(text: string, first: string) {
     else alternatives[alternatives.length - 1].push(word);
   }
   return {
+    onePerDay,
     alternatives: alternatives.filter((group) => group.length),
     excluded,
     dates,
