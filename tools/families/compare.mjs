@@ -31,6 +31,24 @@ function publicPage(value) {
     && (link.pathname !== '/' || link.search.length > 1);
 }
 
+// A second publisher may append a venue to the organizer's title. Keep this
+// evidence separate. The entire title must also identify the organizer's URL,
+// so a single admission page or a reused season pass cannot count.
+function organizerRank(options, expected, { title, venue, start, end }) {
+  if (end == null || !publicPage(expected.url)) return null;
+  const page = new URL(expected.url);
+  const path = page.pathname.split('/').filter(Boolean);
+  if (page.search || path.length < 2) return null;
+  const words = text => text.toUpperCase().match(/[\p{L}\p{N}]+/gu)?.join(' ') ?? '';
+  const label = words(title);
+  if (!label.includes(' ') || words(path.at(-1)) !== label) return null;
+  const at = options.filter(o => o.organizer === expected.url && o.venue === venue &&
+    o.start === start && o.end === end);
+  if (at.length !== 1) return null;
+  const name = words(at[0].title);
+  return name === label || name.startsWith(label + ' AT ') ? at[0].rank : null;
+}
+
 function byId(rows) {
   const map = new Map();
   for (const row of rows) {
@@ -59,7 +77,7 @@ export function compare(search, references) {
       const featured = !titles.has(facts.title) && titles.size < 3;
       titles.add(facts.title);
       const branch = candidate.publisherVenue == null ? null : normalized(candidate.publisherVenue);
-      return { ...facts, rank: index + 1, featured, branch, url: candidate.url };
+      return { ...facts, rank: index + 1, featured, branch, url: candidate.url, organizer: candidate.organizerUrl };
     });
     const seen = new Set();
     const checks = family.reference.map(expected => {
@@ -85,6 +103,7 @@ export function compare(search, references) {
         status: found ? 'exact' : at.length ? 'end' : same.length ? 'start' : 'absent',
         rank: found?.rank ?? null, featured: found?.featured ?? false,
         originalRank: original?.rank ?? null, originalFeatured: original?.featured ?? false,
+        organizerRank: found || original ? null : organizerRank(options, expected, { title, venue, start, end }),
       };
     });
     results.push({ id, checks });
@@ -111,6 +130,7 @@ export function compare(search, references) {
       confirmed: all.filter(confirmed).length, unique: unique.filter(s => s.confirmed > 0).length,
       uniqueForEveryFamily: unique.filter(s => s.confirmed === s.requested).length,
     },
+    organizerOnly: all.filter(c => c.organizerRank != null).length,
     results,
   };
 }

@@ -58,4 +58,8 @@ The comparison uses the entire eligible list for the same family. It requires a 
 
 The separate `publisher` counts include exact display matches and a second kind of evidence. A reviewed feed may give a short branch name that Oggio expands with the city. To count this case, the reference must carry the same HTTPS event `url`, the original `publisherVenue` must equal the reference venue and the title and all known times must match. `originalOnly` counts only these extra cases. No approximate names or address substitutions qualify.
 
+Some tourism calendars publish a separate booking page on a reviewed venue domain. The importer keeps an `organizerUrl` when the visible named link agrees with the structured offer. It removes tracking parameters only and makes no request to the linked site. The calendar remains the source for times.
+
+`organizerOnly` identifies additional evidence for manual review. It requires one candidate with the exact HTTPS organizer link, display venue, start and known end. All title words must match the event page slug and appear in the candidate title in order, allowing punctuation changes or an appended “at” location. Generic admission pages, ambiguous results and query strings are excluded. These cases remain outside both the strict and publisher counts.
+
 Never give the importer the reference file. Keep the input dates and source evidence for each comparison. Schedule changes and expiring listings can change results across runs.

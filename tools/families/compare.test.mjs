@@ -48,6 +48,29 @@ test('incomplete reports, duplicate cases and timestamps without offsets fail lo
   assert.throws(() => compare(search, [reference('x', { ...slot, start: '2031-11-02T01:30' })]));
 });
 
+test('reports organizer link evidence only for the same unambiguous named session, outside strict totals', () => {
+  const request = { ...slot, title: 'Starlight & Snow', url: 'https://museum.example/shows/starlight-snow' };
+  const result = { ...same, title: 'Starlight & Snow at Commons', organizerUrl: request.url };
+  const measure = (target, ...rows) => compare({ all: true, families: [observed('x', ...rows)] },
+    [reference('x', target)]);
+  const report = measure(request, result);
+  assert.equal(report.exact, 0);
+  assert.equal(report.publisher.confirmed, 0);
+  assert.equal(report.organizerOnly, 1);
+  assert.equal(report.results[0].checks[0].organizerRank, 1);
+  assert.equal(measure(request, { ...result, title: request.title }).organizerOnly, 0);
+  assert.equal(measure(request, result, result).organizerOnly, 0);
+  for (const change of [{ title: 'Starlight' }, { title: 'Starlight & Snow Preview' }, { venue: 'Other' },
+    { start: later.start }, { end: null }, { organizerUrl: request.url + '/other' }]) {
+    assert.equal(measure(request, { ...result, ...change }).organizerOnly, 0);
+  }
+  for (const url of ['https://museum.example/shows/admissions', 'https://museum.example/starlight-snow',
+    'https://museum.example/shows/starlight-snow?session=1']) {
+    assert.equal(measure({ ...request, url }, { ...result, organizerUrl: url }).organizerOnly, 0);
+  }
+  assert.equal(measure({ ...request, end: null }, result).organizerOnly, 0);
+});
+
 test('the separate publisher count requires original branch, link, title and all known times', () => {
   const request = { ...slot, url: 'https://example.org/programmes/456' };
   const candidate = { ...same, publisherVenue: slot.venue, venue: 'Commons Library, Town', url: request.url };
