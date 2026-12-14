@@ -1,11 +1,12 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed class TorontoAdapter : IEventAdapter
+public sealed partial class TorontoAdapter : IEventAdapter
 {
     public string Format => "toronto-drop-in";
 
@@ -34,9 +35,10 @@ public sealed class TorontoAdapter : IEventAdapter
             }
             var link = "https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-and-recreation-facilities/location/?id=" + id;
             // Admission only. The City publishes these fees separately from the CKAN schedule (see docs/sources.md).
-            var free = place.FreeDropIns || title is "Leisure Swim" or "Leisure Swim: Preschool" or "Figure Skating" or
-                "Ice Breakdancing" || title.StartsWith("Leisure Skate", StringComparison.Ordinal) ||
-                title.StartsWith("Shinny:", StringComparison.Ordinal);
+            var free = place.FreeDropIns || title is "Figure Skating" or "Ice Breakdancing" ||
+                title.StartsWith("Leisure Swim", StringComparison.OrdinalIgnoreCase) ||
+                title.StartsWith("Leisure Skate", StringComparison.OrdinalIgnoreCase) ||
+                title.StartsWith("Shinny", StringComparison.OrdinalIgnoreCase);
             if (Facts.Make(source, title, id, link, Time("Start Hour", "Start Minute"), Time("End Hour", "End Min"),
                 price: free ? 0 : null, min: audience.Min, max: audience.Max) is { } item)
                 yield return item with
@@ -49,12 +51,18 @@ public sealed class TorontoAdapter : IEventAdapter
         }
     }
 
+    // A family qualifier can follow the sport as a subtitle or phrase. Match
+    // the entire label, so an adapted, adult or restricted variant cannot slip in.
+    [GeneratedRegex(@"\A(?:Leisure Swim|Shinny|Basketball|Soccer|Badminton|Pickleball|Table Tennis|Volleyball)(?::\s*|\s+with\s+)Family\z",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex FamilySport();
+
     private static (int Min, int Max, bool ChildRequired, string Category, string Label)? Audience(CityData.Row row, string title)
     {
-        var category = title switch
+        var family = FamilySport().IsMatch(title);
+        var category = family ? "Sports & fitness" : title switch
         {
-            "Leisure Swim" or "Leisure Skate" or "Leisure Swim: Preschool" or "Badminton with Family" or
-            "Pickleball with Family" or "Badminton" or "Basketball" or "Table Tennis" or "Volleyball" or
+            "Leisure Swim" or "Leisure Skate" or "Leisure Swim: Preschool" or "Badminton" or "Basketball" or "Table Tennis" or "Volleyball" or
             "Soccer" or "Walking/Running Track" or "Yoga" or "Pickleball" or "Open Gym" or "Ball Hockey" or
             "Cricket" or "Multi-Sport" or "Shinny: Child" or "Shinny: Child with Caregiver" or
             "Shinny: Early Years with Caregiver" or "Shinny: Youth" or "Leisure Skate: Child with Caregiver" or
@@ -77,7 +85,8 @@ public sealed class TorontoAdapter : IEventAdapter
         if ((category == "Youth activities" || title.StartsWith("Shinny:", StringComparison.Ordinal) ||
             title.StartsWith("Leisure Skate:", StringComparison.Ordinal)) && max > 24) return null;
 
-        var child = title.Contains("with Family", StringComparison.OrdinalIgnoreCase) ||
+        if (family && min >= 18) return null;
+        var child = family || title.Contains("with Family", StringComparison.OrdinalIgnoreCase) ||
             title.Contains("with Caregiver", StringComparison.Ordinal) || title == "Leisure Swim: Preschool" || max < 18;
         // An adult's exact age isn't collected. Avoid age-capped youth or seniors sessions for adult groups.
         if (max is >= 18 and < 120) child = true;
