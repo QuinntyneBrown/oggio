@@ -107,6 +107,15 @@ request. After **Check calendars**, these additional rules apply.
 | Edmonton | [City of Edmonton](https://data.edmonton.ca/resource/64u3-c7bh.json) event openings. A multi-day span only supplies the first day. Contains information licensed under the [Open Government Licence – City of Edmonton](https://data.edmonton.ca/stories/s/Open-Government-Licence-Edmonton/msh8-if28/). |
 | Selected Québec regions | Confirmed opening dates and venues adapted from [SIT Québec · Ministère du Tourisme](https://www.donneesquebec.ca/recherche/dataset/sit-quebec-evenements), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filter the provincial download by municipality. |
 
+In Greater Toronto a single category starts with one Togather page.
+The broad search checks up to ten Togather pages within three minutes.
+Each **Check next Togather page** activation requests one additional page
+using the next token on the same publisher endpoint. A search is limited
+to 30 Togather pages, 20 minutes from the first check, 4 MiB per file and
+12 MiB of downloaded data overall. Requests to a given external publisher
+are spaced at least ten seconds apart. Repeated tokens cannot loop.
+Stopping early keeps the results marked as partial.
+
 [OttRec data attribution](https://data.ottrec.ca/) applies to Ottawa drop-ins.
 Compiled data © Patrick Gaskin. [github.com/ottrec/scraper](https://github.com/ottrec/scraper).
 Facility information and schedules © City of Ottawa. [City facility listings](https://ottawa.ca/en/recreation-and-parks/facilities/place-listing).

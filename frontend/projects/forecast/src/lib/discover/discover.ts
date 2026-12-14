@@ -55,6 +55,14 @@ export class Discover {
   private readonly injector = inject(Injector);
   protected readonly choosing = signal(false);
   protected readonly external = signal<PublicCollection | undefined>(undefined);
+  private readonly moreButton = viewChild<Button, ElementRef<HTMLElement>>('moreButton', {
+    read: ElementRef,
+  });
+  protected readonly checking = signal<AbortController | undefined>(undefined);
+  protected readonly pageNote = signal('');
+  protected readonly canContinue = computed(
+    () => !this.choosing() && (!!this.checking() || this.external()?.more?.available(this.tick())),
+  );
   protected readonly sources = computed(() =>
     new Intl.ListFormat('en-CA').format(this.external()?.sources ?? []),
   );
@@ -166,6 +174,7 @@ export class Discover {
     const timer = setInterval(refresh, 60_000);
     document.addEventListener('visibilitychange', refresh);
     inject(DestroyRef).onDestroy(() => {
+      this.checking()?.abort();
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     });
@@ -211,6 +220,8 @@ export class Discover {
   }
 
   protected switchCalendar(next?: PublicCollection) {
+    this.stopChecking();
+    this.pageNote.set('');
     this.choosing.set(!next && !this.listings());
     this.refresh.cancel();
     const previous = this.external();
@@ -224,6 +235,60 @@ export class Discover {
       sort: filters.sort === 'near' ? 'variety' : filters.sort,
     }));
     afterNextRender(() => this.heading().nativeElement.focus(), { injector: this.injector });
+  }
+
+  private stopChecking() {
+    this.checking()?.abort();
+    this.checking.set(undefined);
+  }
+
+  protected toggleCalendars() {
+    this.stopChecking();
+    this.pageNote.set('');
+    this.choosing.update((visible) => !visible);
+  }
+
+  protected async nextPage() {
+    if (this.checking()) {
+      this.stopChecking();
+      this.pageNote.set('Stopped checking. Your results are unchanged.');
+      return;
+    }
+    this.checkTime();
+    const current = this.external();
+    if (!current?.more || !this.canContinue()) return;
+    const controller = new AbortController();
+    this.checking.set(controller);
+    this.pageNote.set('Checking the next page on Togather…');
+    try {
+      const next = await current.more.load(controller.signal);
+      this.checkTime();
+      if (controller.signal.aborted || this.external() !== current) return;
+      const focused = this.moreButton()?.nativeElement.contains(document.activeElement);
+      this.external.set(next);
+      const count = next.events.length - current.events.length;
+      this.pageNote.set(
+        count
+          ? 'Added ' + count + (count === 1 ? ' listing.' : ' listings.')
+          : 'No new listings on that page.',
+      );
+      if (!next.more && focused)
+        afterNextRender(() => this.heading().nativeElement.focus(), { injector: this.injector });
+    } catch {
+      if (!controller.signal.aborted) {
+        this.tick.set(Date.now());
+        this.pageNote.set(
+          'Couldn’t load the next page. Your existing results are still available.',
+        );
+        if (
+          !current.more.available(this.tick()) &&
+          this.moreButton()?.nativeElement.contains(document.activeElement)
+        )
+          afterNextRender(() => this.heading().nativeElement.focus(), { injector: this.injector });
+      }
+    } finally {
+      if (this.checking() === controller) this.checking.set(undefined);
+    }
   }
 
   protected askOrCancel() {

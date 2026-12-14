@@ -488,6 +488,75 @@ test('allows an early stop during an all-category search and keeps the partial l
   await expect(ahead.heading(session.title)).toBeVisible();
 });
 
+test('loads one more public page on request, preserving the search and earlier listings', async ({
+  ahead,
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(listings.asOf));
+  const cursors: (string | null)[] = [];
+  let artsRequests = 0;
+  await page.route('https://query.artsdata.ca/**', (route) => {
+    artsRequests++;
+    return route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: { results: { bindings: [] } },
+    });
+  });
+  await page.route('https://staging.toronto.togather.foundation/**', (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    expect(url.pathname).toBe('/api/v1/events');
+    expect(url.search).not.toContain('garden');
+    expect(request.headers()['cookie']).toBeUndefined();
+    expect(request.headers()['referer']).toBeUndefined();
+    const cursor = url.searchParams.get('after');
+    cursors.push(cursor);
+    return route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        items: [
+          {
+            '@type': 'Event',
+            'sel:licenseStatus': 'cc0',
+            license: 'https://creativecommons.org/publicdomain/zero/1.0/',
+            url: 'https://venue.example/show',
+            startDate: '2026-07-11T15:00:00-04:00',
+            name: cursor ? 'Garden concert' : 'Garden party',
+            location: { name: 'The park', address: { addressLocality: 'Toronto' } },
+          },
+        ],
+        next_cursor: cursor ? null : 'more/2&x=y',
+      },
+    });
+  });
+  const calls = await setup(page);
+  await ahead.button('Browse 10 outings').click();
+  await ahead.button('More calendars').click();
+  const picker = page.getByRole('region', { name: 'Public calendars' });
+  await picker.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Greater Toronto' });
+  await picker.getByRole('combobox', { name: 'Calendar', exact: true }).selectOption('music');
+  await ahead.button('Check calendars').click();
+  await expect(ahead.heading('Garden party')).toBeVisible();
+  const search = page.getByRole('searchbox');
+  await search.fill('garden');
+  const more = ahead.button('Check next Togather page');
+  await more.click();
+  await ahead.button('Stop checking').click();
+  await expect(ahead.heading('Garden party')).toBeVisible();
+  expect(cursors).toEqual([null]);
+  await page.clock.setFixedTime(new Date(Date.parse(listings.asOf) + 11_000));
+  await more.press('Enter');
+  await expect(ahead.heading('Garden concert')).toBeVisible();
+  await expect(ahead.heading('Garden party')).toBeVisible();
+  await expect(ahead.heading('Find outings')).toBeFocused();
+  await expect(page.locator('og-discover header')).toContainText('Added 1 listing.');
+  await expect(more).toHaveCount(0);
+  await expect(search).toHaveValue('garden');
+  expect(cursors).toEqual([null, 'more/2&x=y']);
+  expect(artsRequests).toBe(1);
+  expect(calls).toEqual(['?days=7']);
+});
+
 test('builds a different outing each day from local matches with no extra API requests', async ({
   ahead,
   page,

@@ -364,8 +364,143 @@ it('checks every requested discipline before following cursors on the same host 
       expect(calls[i].date - calls[i - 1].date).toBeGreaterThanOrEqual(10_000);
     expect(calls.at(-1)?.after).toBe(cursor);
     expect(result.limited).toEqual(['Togather']);
+    expect(result.more).toBeUndefined();
     expect(result.events).toHaveLength(9);
     expect(progress.at(-1)).toBe(9);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('continues a broad scan one page at a time without refetching providers or duplicating listings', async () => {
+  vi.useFakeTimers();
+  try {
+    const calls: string[] = [];
+    const cursor = 'https://bad.example/foo?a=1&state=draft';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const { origin, searchParams } = new URL(url);
+        if (origin === 'https://query.artsdata.ca') {
+          calls.push('artsdata');
+          return Response.json({ results: { bindings: [arts] } });
+        }
+        expect(origin).toBe('https://staging.toronto.togather.foundation');
+        expect(searchParams.get('state')).toBe('published');
+        const topic = searchParams.get('domain')!;
+        const after = searchParams.get('after');
+        calls.push(topic + (after ? ' next' : ''));
+        if (after) expect(after).toBe(cursor);
+        return Response.json({
+          items: [
+            { ...item, name: topic },
+            ...(after ? [{ ...item, name: topic + ' encore' }] : []),
+          ],
+          next_cursor:
+            !after && ['music', 'arts', 'community', 'culture', 'education'].includes(topic)
+              ? cursor
+              : null,
+        });
+      }),
+    );
+    const client = new CalendarClient();
+    const start = Date.now();
+    const initial = new AbortController();
+    const pending = client.load(toronto.name, 'all', 7, now, initial.signal);
+    await vi.advanceTimersByTimeAsync(90_000);
+    const first = await pending;
+    initial.abort(); // The calendar picker closes once results appear.
+    expect(first.more?.available(start + 20 * 60_000 - 1)).toBe(true);
+    expect(first.more?.available(start + 20 * 60_000)).toBe(false);
+    expect(first.events).toHaveLength(11);
+    expect(first.limited).toEqual(['Togather']);
+    expect(calls).toHaveLength(11);
+    const parent = new AbortController();
+    const canceled = first.more!.load(parent.signal);
+    parent.abort();
+    await expect(canceled).rejects.toMatchObject({ name: 'AbortError' });
+    const signal = new AbortController().signal;
+    const next = first.more!.load(signal);
+    await expect(first.more!.load(signal)).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(calls).toHaveLength(11);
+    await vi.advanceTimersByTimeAsync(1);
+    const second = await next;
+    expect(second.events).toHaveLength(12);
+    expect(first.events).toHaveLength(11);
+    await expect(first.more!.load(signal)).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(calls).toHaveLength(12);
+    const last = await second.more!.load(signal);
+    expect(last.events).toHaveLength(13);
+    expect(last.limited).toEqual([]);
+    expect(last.more).toBeUndefined();
+    expect(calls.slice(-2)).toEqual(['culture next', 'education next']);
+    expect(calls.filter((c) => c === 'artsdata')).toHaveLength(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('respects publisher backoff on later pages and retries only the outstanding cursor', async () => {
+  vi.useFakeTimers();
+  try {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ results: { bindings: [] } }))
+      .mockResolvedValueOnce(Response.json({ items: [item], next_cursor: 'resume' }))
+      .mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'Retry-After': '420' } }))
+      .mockResolvedValueOnce(Response.json({ items: [{ ...item, name: 'Late show' }] }));
+    vi.stubGlobal('fetch', fetch);
+    const signal = new AbortController().signal;
+    const initial = await new CalendarClient().load(toronto.name, 'music', 7, now, signal);
+    const more = initial.more!;
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(more.load(signal)).rejects.toThrow();
+    expect(initial.events).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(419_999);
+    expect(more.available(Date.now())).toBe(false);
+    await expect(more.load(signal)).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(3);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(more.available(Date.now())).toBe(true);
+    const result = await more.load(signal);
+    expect(result.events).toHaveLength(2);
+    expect(result.more).toBeUndefined();
+    expect(fetch.mock.calls[2][0]).toBe(fetch.mock.calls[3][0]);
+    expect(new URL(fetch.mock.calls[3][0]).searchParams.get('after')).toBe('resume');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('stops at the shared page limit and refuses expired continuations without a request', async () => {
+  vi.useFakeTimers();
+  try {
+    let requests = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        Response.json(
+          url.includes('artsdata.ca')
+            ? { results: { bindings: [] } }
+            : { items: [item], next_cursor: String(++requests) },
+        ),
+      ),
+    );
+    const signal = new AbortController().signal;
+    let result = await new CalendarClient().load(toronto.name, 'music', 7, now, signal);
+    for (let i = 1; i < 30; i++) {
+      await vi.advanceTimersByTimeAsync(10_000);
+      result = await result.more!.load(signal);
+    }
+    expect(requests).toBe(30);
+    expect(result.more).toBeUndefined();
+    expect(result.limited).toEqual(['Togather']);
+    const first = await new CalendarClient().load(toronto.name, 'music', 7, now, signal);
+    await vi.advanceTimersByTimeAsync(20 * 60_000);
+    await expect(first.more!.load(signal)).rejects.toThrow();
+    expect(requests).toBe(31);
   } finally {
     vi.useRealTimers();
   }

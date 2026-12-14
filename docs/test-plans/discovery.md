@@ -59,6 +59,12 @@ publisher will be online.
   a second scan. Late results must never replace the current calendar.
   Simulate one offline site, a 429 and a partial page in tests. Expect a
   source warning, retained good results and bounded request counts.
+- On a completed check with a valid Togather continuation, type a search.
+  Activate **Check next Togather page**. Verify one request to that
+  endpoint with a page token and no search text. The other providers
+  should receive no new requests. Check that earlier results and filters
+  remain and new sessions are deduplicated. Repeat with **Stop checking**,
+  a repeated token and a failed response.
 - Import a saved Has Things JSON file in its city. Confirm the credit,
   licence link, local date, age limits, missing prices and truncation notice.
   No requests should run when reading it. Cancelled and sold-out sessions

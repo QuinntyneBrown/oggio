@@ -35,7 +35,8 @@ Waterloo libraries contain public facts.
 The browser can cache these files and requests them without cookies.
 
 **Check calendars** can connect your browser directly to the sites named
-beside the button. Those sites see your IP address, the site's origin and
+beside the button. **Check next Togather page** requests one more page from
+Togather using its page token. Those sites see your IP address, the site's origin and
 the requested calendar, which can identify the selected area, category
 or dates. The requests omit cookies and the referring page. Oggio sends
 no household answers, coordinates, search text or files to them. Opening

@@ -24,6 +24,9 @@
         {{ other.limited.join(' and ') }} returned a partial list. More events may be available.
       </p>
     }
+    @if (pageNote()) {
+      <p role="status">{{ pageNote() }}</p>
+    }
   } @else if (scheduled(); as data) {
     <p>
       @if (data.awaitingCalendars) {
@@ -37,6 +40,11 @@
     </p>
   }
   <div class="sources" [hidden]="!listings() && !external()">
+    @if (canContinue()) {
+      <og-button #moreButton size="sm" variant="secondary" (activated)="nextPage()">
+        {{ checking() ? 'Stop checking' : 'Check next Togather page' }}
+      </og-button>
+    }
     @if (listings() && external()) {
       <og-button size="sm" variant="secondary" (activated)="switchCalendar()"
         >My schedule</og-button
@@ -47,7 +55,7 @@
       size="sm"
       variant="link"
       [expanded]="choosing()"
-      (activated)="choosing.set(!choosing())"
+      (activated)="toggleCalendars()"
     >
       <og-icon name="calendar" />{{
         choosing() ? 'Close calendars' : external() ? 'Change calendar' : 'More calendars'

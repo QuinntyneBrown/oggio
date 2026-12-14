@@ -26,6 +26,13 @@ A full check can take a minute or two. **View results so far** stops the
 remaining requests and marks the list as partial. A single Togather category
 also checks Artsdata and skips the city file.
 
+When Togather supplies a next page, choose **Check next Togather page**
+to fetch it. Your filters and earlier listings stay in place. You can keep
+searching the existing results while the new page loads. **Stop checking**
+cancels that request. No model or background process can advance the search.
+If the button disappears while the partial notice remains, the site or
+the browser reached a limit. Check the publisher for further dates.
+
 In the full app or Ontario static build, choose a library for a single
 download with no outside connections. **All calendars** includes these
 libraries in the following areas.
@@ -41,7 +48,7 @@ Each subscription covers up to 500 sessions before age and venue checks.
 For later dates or registration, open **Local calendars to open directly**.
 
 For other areas, the picker lists the publishers it will contact. **Check
-calendars** makes the requests. The browser sends the selected public area
+calendars** starts the search. The browser sends the selected public area
 or calendar, never your search or household. Select **My schedule** to
 return to household results. An unreachable publisher leaves other sources
 usable. The [privacy notice](../PRIVACY.md) covers what sites can see.

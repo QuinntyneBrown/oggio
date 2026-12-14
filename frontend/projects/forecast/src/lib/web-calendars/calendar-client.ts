@@ -18,6 +18,11 @@ export interface PublicCollection {
   asOf: string;
   received: number;
   expiresAt?: number;
+  // A user action in this tab only. Never passed to the model or index worker.
+  more?: {
+    available(time: number): boolean;
+    load(signal: AbortSignal): Promise<PublicCollection>;
+  };
   skippedFiles?: number;
   travel: string;
   travelLimit: number;
@@ -143,6 +148,7 @@ export class CalendarClient {
     };
     const failed = new Set<string>();
     const limited = new Set<string>();
+    let more: PublicCollection['more'];
     const budget = { remaining: 12 * 1024 * 1024 };
     const timeout = AbortSignal.any([signal, AbortSignal.timeout(all ? 180_000 : 45_000)]);
     const collection = (inProgress = false): PublicCollection => {
@@ -150,6 +156,7 @@ export class CalendarClient {
         ...new Set([...municipal.flatMap((m) => m.sources), ...pages.map((p) => p.provider)]),
       ];
       const incomplete = new Set(limited);
+      if (more) incomplete.add('Togather');
       if (inProgress) incomplete.add('Calendar search');
       for (const provider of failed) if (sources.includes(provider)) incomplete.add(provider);
       return {
@@ -163,6 +170,7 @@ export class CalendarClient {
         timeZone: area.zone,
         asOf: new Date(now).toISOString(),
         received,
+        ...(!inProgress && more ? { more } : {}),
         expiresAt: Math.min(
           ...municipal.map((m) => m.expiresAt ?? Infinity),
           ...pages.map((p) => p.expiresAt ?? Infinity),
@@ -201,7 +209,7 @@ export class CalendarClient {
             ? page.events.filter((item) => item.city && area.cities.includes(item.city))
             : page.events,
         );
-        if (page.truncated && (!all || !page.next)) limited.add(page.provider);
+        if (page.truncated && !page.next) limited.add(page.provider);
         report();
         return page;
       } catch {
@@ -226,15 +234,64 @@ export class CalendarClient {
       // Try every category before spending any remaining requests on continuation pages.
       // Opaque cursors are encoded into the same approved path. Never follow a publisher URL.
       const visited = new Set<string>();
-      const scan = async () => {
-        while (queue.length && visited.size < 10 && !timeout.aborted && budget.remaining > 0) {
-          const { topic, cursor } = queue.shift()!;
-          const source = { kind: 'toronto', area, topic, cursor } as const;
+      const peek = () => {
+        while (queue.length) {
+          const source = { kind: 'toronto', area, ...queue[0] } as const;
           const provider = providerFor(source, range);
-          if (visited.has(provider.url)) {
-            limited.add(provider.name);
-            continue;
+          if (!visited.has(provider.url)) return { source, provider };
+          limited.add(provider.name);
+          queue.shift();
+        }
+        return undefined;
+      };
+      // Keep the same page queue, rate limiter and byte budget after the initial
+      // check. A click consumes one cursor and never restarts another provider.
+      const offerNext = () => {
+        const task = peek();
+        if (!task) return;
+        const { source, provider } = task;
+        const until = received + 20 * 60_000;
+        const host = new URL(provider.url).host;
+        const available = (time: number) =>
+          time < until && budget.remaining > 0 && (this.blocked.get(host) ?? 0) <= time;
+        if (!source.cursor || visited.size >= 30 || !available(Date.now())) {
+          limited.add(provider.name);
+          return;
+        }
+        let loading = false;
+        const load = async (parent: AbortSignal) => {
+          const time = Date.now();
+          if (loading || more?.load !== load || !available(time))
+            throw new Error('Page unavailable');
+          loading = true;
+          try {
+            const stop = AbortSignal.any([
+              parent,
+              AbortSignal.timeout(Math.min(45_000, until - time)),
+            ]);
+            const page = await this.read(source, provider, range, stop, budget);
+            stop.throwIfAborted();
+            visited.add(provider.url);
+            queue.shift();
+            pages.push(page);
+            include(page.events);
+            if (page.next) queue.push({ topic: source.topic, cursor: page.next });
+            else if (page.truncated) limited.add(provider.name);
+            more = undefined;
+            offerNext();
+            return collection();
+          } finally {
+            loading = false;
           }
+        };
+        more = { load, available };
+      };
+      const scan = async () => {
+        while (visited.size < (all ? 10 : 1) && !timeout.aborted && budget.remaining > 0) {
+          const task = peek();
+          if (!task) break;
+          const { source, provider } = task;
+          queue.shift();
           visited.add(provider.url);
           const page = await read(source);
           if (!page) {
@@ -245,9 +302,9 @@ export class CalendarClient {
               break;
             continue;
           }
-          if (all && page.next) queue.push({ topic, cursor: page.next });
+          if (page.next) queue.push({ topic: source.topic, cursor: page.next });
         }
-        if (queue.length && pages.some((p) => p.provider === 'Togather')) limited.add('Togather');
+        if (pages.some((p) => p.provider === 'Togather')) offerNext();
       };
       jobs.push(scan());
     }
@@ -275,7 +332,8 @@ export class CalendarClient {
       await waitFor(this.available.get(host)! - Date.now(), parent);
     }
     parent.throwIfAborted();
-    if ((this.blocked.get(host) ?? 0) > Date.now()) throw new Error('Publisher busy');
+    if ((this.blocked.get(host) ?? 0) > Date.now() || budget.remaining <= 0)
+      throw new Error('Calendar unavailable');
     this.available.set(host, Date.now() + 10_000);
     const signal = AbortSignal.any([parent, AbortSignal.timeout(25_000)]);
     const response = await fetch(provider.url, {
