@@ -29,6 +29,8 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
         if (source.DayCards != null) throw new InvalidDataException("This programme requires a dated calendar card.");
         if (source.DetailPath != null && page.QuerySelector("section.event-hero") != null)
             return ProgrammePage(source, page).ToArray();
+        if (source.DetailPath == null && page.QuerySelector(CalendarTemplate.Panel) != null)
+            return CalendarTemplate.Sessions(source, page);
 
         return source.Url.Host switch
         {

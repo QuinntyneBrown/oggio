@@ -202,6 +202,17 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-program",
+      "Url": "https://christmasfair.ca/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://christmasfair.ca/",
+      "Venues": {
+        "80 Birmingham Street, Etobicoke, ON M8V 3W6": { "Name": "Historic Bell Building Courtyard", "Latitude": 43.60366, "Longitude": -79.50513 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-program",
       "Url": "https://downsviewpark.ca/events",
       "DetailPath": "/events/",
       "DayCards": { "AdmissionPages": [ "https://downsviewpark.ca/nature-connection" ] },

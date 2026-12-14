@@ -18,6 +18,11 @@ public class LocalProgramTests(ITestOutputHelper output)
     // responses for this same week, one per publisher. Never commit publisher HTML.
     private static readonly Dictionary<string, string> Examples = new()
     {
+        ["christmasfair.ca"] = CalendarTemplateTests.Example
+            .Replace("calendar.example/whats-on/", "christmasfair.ca/")
+            .Replace("20 Square, Town", "80 Birmingham Street, Etobicoke, ON M8V 3W6")
+            .Replace("20+Square%2C+Town", "80+Birmingham+Street%2C+Etobicoke%2C+ON+M8V+3W6")
+            .Replace("Hall", "Historic Bell Building Courtyard"),
         ["calendar.trca.ca"] = """
             <link rel=canonical href="https://calendar.trca.ca/event/sessionfest/">
             <script type="application/ld+json">

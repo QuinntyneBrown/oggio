@@ -15,25 +15,30 @@ internal static partial class WorkshopHours
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Range();
 
-    public static bool Agrees(string text, string zone, (DateTimeOffset Start, DateTimeOffset End)[] dates)
+    internal static (TimeOnly Open, TimeOnly Close)? Hours(string text)
     {
-        if (dates.Length == 0 || Range().Matches(text) is not [var pair]) return false;
-        var days = Weekdays().Matches(text).Select(m => Enum.Parse<DayOfWeek>(m.Groups[1].Value, true)).ToHashSet();
+        if (Range().Matches(text) is not [var pair]) return null;
         bool At(int number, int meridiem, out TimeOnly result)
         {
             var suffix = pair.Groups[meridiem].Value.Replace(".", "");
             return TimeOnly.TryParseExact(pair.Groups[number].Value + suffix, ["htt", "h:mmtt"],
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out result);
         }
-        if (!At(1, pair.Groups[2].Success ? 2 : 4, out var open) || !At(3, 4, out var close) ||
-            close <= open) return false;
+        return At(1, pair.Groups[2].Success ? 2 : 4, out var open) && At(3, 4, out var close) &&
+            close > open ? (open, close) : null;
+    }
+
+    public static bool Agrees(string text, string zone, (DateTimeOffset Start, DateTimeOffset End)[] dates)
+    {
+        if (dates.Length == 0 || Hours(text) is not { } hours) return false;
+        var days = Weekdays().Matches(text).Select(m => Enum.Parse<DayOfWeek>(m.Groups[1].Value, true)).ToHashSet();
         var tz = TimeZoneInfo.FindSystemTimeZoneById(zone);
         return dates.All(d =>
         {
             var start = TimeZoneInfo.ConvertTime(d.Start, tz);
             var end = TimeZoneInfo.ConvertTime(d.End, tz);
             return days.Contains(start.DayOfWeek) && start.Date == end.Date &&
-                start.TimeOfDay == open.ToTimeSpan() && end.TimeOfDay == close.ToTimeSpan();
+                start.TimeOfDay == hours.Open.ToTimeSpan() && end.TimeOfDay == hours.Close.ToTimeSpan();
         });
     }
 }
