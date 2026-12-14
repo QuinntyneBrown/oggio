@@ -100,6 +100,10 @@ public sealed record Registry(Source[] Sources)
 
     private static bool ValidDetails(Source source)
     {
+        if (source.CategoryPath is { } category && (source.Format != "local-schema" || source.DetailPath == null ||
+            source.Guide != null || source.DetailSuffixes != null || category == source.DetailPath ||
+            category.Length is < 4 or > 64 || category[0] != '/' || category[^1] != '/' ||
+            !category[1..^1].All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))) return false;
         if (source.DayCards is { } cards && (source.Format != "local-program" || source.DetailPath == null ||
             source.Guide != null || source.ConfirmStarts || source.DetailSuffixes != null ||
             cards.AdmissionPages is not { Length: <= 2 } pages || pages.Distinct().Count() != pages.Length ||

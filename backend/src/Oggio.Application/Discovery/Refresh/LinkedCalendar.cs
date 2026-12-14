@@ -51,13 +51,35 @@ internal static class LinkedCalendar
                 missingGuide = true;
             }
         }
-        if (source.ConfirmStarts && calendar.Any(l => l.Slot == null))
+        if (source.CategoryPath != null && index.Category(source, html, first) is { } category)
+        {
+            if (!Approved(source, category, source.CategoryPath))
+                throw new InvalidDataException("Category outside the approved calendar.");
+            try
+            {
+                var supplement = await fetch.Read(source with { Url = category }, null, token);
+                if (supplement?.Body is not { } body ||
+                    (remaining -= Encoding.UTF8.GetByteCount(body)) < 6 * 1024 * 1024)
+                    throw new InvalidDataException("Missing or oversized calendar category.");
+                var extra = index.Details(source, body, category);
+                missingGuide = extra.Length == 0;
+                calendar = [.. calendar, .. extra];
+            }
+            catch (Exception error) when (!token.IsCancellationRequested &&
+                error is InvalidDataException or HttpRequestException or OperationCanceledException)
+            {
+                missingGuide = true;
+            }
+        }
+        if ((source.ConfirmStarts || source.CategoryPath != null) && calendar.Any(l => l.Slot == null))
             throw new InvalidDataException("Missing published event starts.");
         if (source.DayCards != null && calendar.Any(l => l.DateHint == null))
             throw new InvalidDataException("Missing event date on card.");
         var links = calendar.Select(l => l.DateHint == null ? l : l with { Day = l.DateHint.Upcoming(first) })
-            .Where(l => (l.Slot == null || l.Slot.Start >= local) && (l.DateHint == null || l.Day != null))
-            .OrderBy(link => link.Priority(first))
+            .Where(l => (l.Slot == null || l.Slot.Start >= local && l.Priority(first) == 0) &&
+                (l.DateHint == null || l.Day != null))
+            .OrderBy(l => l.Slot?.Free == true ? 0 : 1)
+            .ThenBy(link => link.Priority(first))
             .DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
         if (calendar.Length == 0 && overview?.Direct.Length is not > 0)
             throw new InvalidDataException("No approved event links found.");
@@ -147,13 +169,14 @@ internal static class LinkedCalendar
         };
     }
 
-    private static bool Approved(Source source, Uri url)
+    private static bool Approved(Source source, Uri url, string? categoryPath = null)
     {
-        if (source.DetailPath is not { } path || !url.IsAbsoluteUri || url.Scheme != "https" ||
+        if ((categoryPath ?? source.DetailPath) is not { } path || !url.IsAbsoluteUri || url.Scheme != "https" ||
             !url.IsDefaultPort || url.IdnHost != source.Url.IdnHost || url.UserInfo.Length > 0 ||
             url.Query.Length > 0 || url.Fragment.Length > 0 || url.AbsolutePath == source.Url.AbsolutePath ||
             !url.AbsolutePath.StartsWith(path, StringComparison.Ordinal)) return false;
         var slug = url.AbsolutePath[path.Length..];
+        if (slug.EndsWith('/') && categoryPath != null) slug = slug[..^1];
         return slug.Length is > 0 and <= 180 && slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }
 }

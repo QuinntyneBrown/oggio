@@ -10,6 +10,8 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public CardCalendar? DayCards { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? CategoryPath { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string[]? DetailSuffixes { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public CalendarGuide? Guide { get; init; }
@@ -62,8 +64,7 @@ public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
     public PublishedStart? Slot { get; init; }
     public DatedCard? DateHint { get; init; }
 
-    public bool Matches(Listing item) => (Slot == null ||
-        Slot.Start == item.Start && Slot.Title.Equals(item.Title, StringComparison.OrdinalIgnoreCase)) &&
+    public bool Matches(Listing item) => (Slot == null || Slot.Matches(item)) &&
         (DateHint == null || DateHint.Matches(item, Day));
 
     public int Priority(DateOnly first) => Day switch
@@ -76,10 +77,17 @@ public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
     };
 }
 
-public record PublishedStart(string Title, DateTimeOffset Start);
+public record PublishedStart(string Title, DateTimeOffset Start, DateTimeOffset? End = null,
+    string? Venue = null, bool? Free = null)
+{
+    public bool Matches(Listing item) => Start == item.Start && Title.Equals(item.Title, StringComparison.OrdinalIgnoreCase) &&
+        (End == null || !item.UnknownEnd && End == item.End) &&
+        (Venue == null || Venue == item.Venue) && (Free == null || Free == (item.Price == 0));
+}
 
 public interface ICalendarIndex
 {
     CalendarLink[] Details(Source source, string html, Uri? origin = null);
     Uri? Article(CalendarGuide guide, string html);
+    Uri? Category(Source source, string html, DateOnly first);
 }
