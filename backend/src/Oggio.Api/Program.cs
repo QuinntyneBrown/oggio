@@ -50,7 +50,7 @@ app.MapFallbackToFile("index.html");
 app.MapHealthChecks("/health");
 app.MapHouseholds();
 app.MapPlans();
-app.MapGet("/api/forecast", async (int days, HttpContext context, IMediator bus, CancellationToken token) => TypedResults.Ok(await bus.Send(new GetForecast(context.Require(), days), token)));
+app.MapGet("/api/forecast", async (string? days, HttpContext context, IMediator bus, CancellationToken token) => TypedResults.Ok(await bus.Send(new GetForecast(context.Require(), int.TryParse(days, out var count) ? count : 0), token)));
 app.MapGet("/api/today", async (HttpContext context, IMediator bus, CancellationToken token) => TypedResults.Ok(await bus.Send(new GetToday(context.Require()), token)));
 app.Run();
 

@@ -33,12 +33,15 @@ for (const width of [320, 1280]) {
     };
     const days = [today, { ...day, picks: [long] }, { ...day, picks: [second, first] }];
     await page.route('**/api/today', (route) => route.fulfill({ json: today }));
-    await page.route('**/api/forecast?days=7', (route) =>
+    await page.route('**/api/forecast?days={7,30}', (route) =>
       route.fulfill({
-        json: Array.from({ length: 7 }, (_, i) => ({
-          ...(days[i] ?? day),
-          date: `2026-07-${11 + i}`,
-        })),
+        json: Array.from(
+          { length: Number(new URL(route.request().url()).searchParams.get('days')) },
+          (_, i) => ({
+            ...(days[i] ?? day),
+            date: new Date(Date.UTC(2026, 6, 11 + i)).toISOString().slice(0, 10),
+          }),
+        ),
       }),
     );
 
@@ -54,6 +57,11 @@ for (const width of [320, 1280]) {
       await expect(card.getByRole('link', { name: /See the listing/ })).toBeVisible();
     }
     await home.link('Ahead').click();
+    await expect(home.days.first()).toContainText('After Ballet');
+    await expect(home.days.nth(1)).toContainText('After ' + long.afterPlan);
+    await expect(home.days.nth(2)).not.toContainText('After');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.getByRole('tab', { name: 'Next 30 days' }).click();
     const summaries = page.locator('main summary');
     await expect(summaries.first()).toContainText('After Ballet');
     await expect(summaries.nth(1)).toContainText('After ' + long.afterPlan);

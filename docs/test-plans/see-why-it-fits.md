@@ -30,6 +30,6 @@ npm run e2e -- reasons.spec
 
 1. At 320 and 1280 pixels, read the lead and second cards on Today. Each reason follows the outing details and comes before verification. Check the accessibility tree for “Why it fits” and confirm the decorative mark stays silent.
 2. Open Ahead. The first date shows “After Ballet”. The next date shows the complete rehearsal title even when the prose is shortened. A plan attached only to the second pick leaves the date without a tag.
-3. Use Enter to expand the rehearsal date. Check the explanation, the listing link and the absence of horizontal scrolling. On a quiet Today, tomorrow’s preview also identifies the explanation to screen readers.
+3. Select **Next 30 days** and use Enter to expand the rehearsal date. Check the explanation, the listing link and the absence of horizontal scrolling. On a quiet Today, tomorrow’s preview also identifies the explanation to screen readers.
 
 The browser fixtures control layout and wording. The API tests independently verify how plan edits change the result in Today and both forecast ranges.

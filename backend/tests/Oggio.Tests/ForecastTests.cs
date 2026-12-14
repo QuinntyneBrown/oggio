@@ -1,11 +1,39 @@
 // Acceptance Test
-// Traces to: L2-050, L2-053
+// Traces to: L2-040, L2-050, L2-053
+// Description: Verify local date ranges, validation details and confidence thresholds.
+using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Oggio.Application.Outings;
 using Oggio.Domain;
 namespace Oggio.Tests;
 
 public class ForecastTests
 {
+    [Fact]
+    public async Task ForecastStartsAtVancouverMidnightAndKeepsEveryDateAcrossTheClockChange()
+    {
+        await using var host = new FamilyHost();
+        using var browser = host.Browser();
+        (await browser.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
+        var id = Assert.Single(host.Store.Families.Keys);
+        host.Store.Families[id] = new(new(), new Place(49, -123, "America/Vancouver"));
+        var clock = Assert.IsType<Clock>(host.Services.GetRequiredService<TimeProvider>());
+        clock.Advance(DateTimeOffset.Parse("2027-03-13T23:30:00-08:00") - clock.GetUtcNow());
+        foreach (var count in new[] { 7, 30 })
+        {
+            var days = await browser.GetFromJsonAsync<OutingDay[]>($"/api/forecast?days={count}");
+            Assert.Equal(Enumerable.Range(0, count).Select(i => new DateOnly(2027, 3, 13).AddDays(i)),
+                days!.Select(day => day.Date));
+        }
+        foreach (var query in new[] { "?days=14", "?days=0", "", "?days=" })
+        {
+            var response = await browser.GetAsync("/api/forecast" + query);
+            Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+            var problem = await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Mvc.ProblemDetails>();
+            Assert.Equal("Choose 7 or 30 days.", problem!.Detail);
+        }
+    }
+
     [Theory]
     [InlineData(0, 25, 1, "Verified")]
     [InlineData(2, 30, 1, "Likely")]

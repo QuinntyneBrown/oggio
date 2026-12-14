@@ -9,6 +9,7 @@
       <span class="accordion__labels">
         <span class="accordion__heading">
           {{ heading() }}
+          <ng-content select="[summaryDetail]" />
           @if (detail()) {
             <span class="accordion__detail">{{ detail() }}</span>
           }

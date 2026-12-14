@@ -33,7 +33,7 @@ To explore **sample** picks, start the API with `Samples=true dotnet run --proje
 
 Follow the [See today's picks manual test plan](docs/test-plans/see-todays-picks.md) to check the cards, retry a failed request and verify which outings qualify.
 
-After setup, open **Today** to see up to two outings for the household’s local date. The [Picks adjust walkthrough](docs/test-plans/picks-adjust.md) shows how changing a weekly plan’s location affects Today and Ahead. From tablet widths, **Coming up** previews the next four dates.
+After setup, open **Today** to see up to two outings for the household’s local date. Open **Ahead** for the [weekly forecast](docs/test-plans/week-ahead.md) and use **How sure?** to interpret each confidence meter. The [Picks adjust walkthrough](docs/test-plans/picks-adjust.md) shows how changing a weekly plan’s location affects Today and Ahead. From tablet widths, **Coming up** previews the next four dates.
 
 On a quiet day, Today shows how many listings were within the household’s walking or driving limit. The [Nothing today walkthrough](docs/test-plans/nothing-today.md) covers the count, tomorrow’s optional link to Ahead and what happens if either request fails.
 

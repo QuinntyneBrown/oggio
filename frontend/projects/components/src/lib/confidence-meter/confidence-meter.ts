@@ -22,3 +22,16 @@ export class ConfidenceMeter {
   readonly level = input.required<ConfidenceLevel>();
   protected readonly labels = { verified: 'Verified', likely: 'Likely', early: 'Early look' };
 }
+
+export function confidenceLevel(label: string): ConfidenceLevel | undefined {
+  switch (label) {
+    case 'Verified':
+      return 'verified';
+    case 'Likely':
+      return 'likely';
+    case 'Early look':
+      return 'early';
+    default:
+      return undefined;
+  }
+}

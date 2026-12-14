@@ -14,6 +14,7 @@ import {
   EmptyState,
   NextCard,
   TopBar,
+  confidenceLevel,
   type DayPreview,
 } from '@oggio/components';
 import { TodayStatus } from '../today-status/today-status';
@@ -82,14 +83,7 @@ export class Today {
       isoDate: day.date,
       date: formatter.format(new Date(day.date)),
       pick: day.picks[0]?.title,
-      confidence:
-        day.confidence === 'Verified'
-          ? 'verified'
-          : day.confidence === 'Likely'
-            ? 'likely'
-            : day.confidence === 'Early look'
-              ? 'early'
-              : undefined,
+      confidence: confidenceLevel(day.confidence),
     }));
   });
   private readonly household = inject(FAMILY).state;
