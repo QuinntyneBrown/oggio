@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Oggio.Application;
 using Oggio.Application.Discovery;
@@ -8,13 +10,16 @@ namespace Oggio.Infrastructure.Discovery;
 public sealed class FeedStore(FamilyDb db, TimeProvider clock) : IFeedStore, IListings
 {
     private static FeedSnapshot Decode(FeedRow row) => JsonSerializer.Deserialize<FeedSnapshot>(row.Data)!;
+    // SQL Server's indexed key is limited to 450 characters. Retain the full approved URL in the snapshot.
+    private static string Id(string url) => url.Length <= 450 ? url : "sha256:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url)));
     public async Task<FeedSnapshot?> Find(string url, CancellationToken token) =>
-    await db.Feeds.FindAsync([url], token) is { } row ? Decode(row) : null;
+    await db.Feeds.FindAsync([Id(url)], token) is { } row ? Decode(row) : null;
     public async Task Put(FeedSnapshot snapshot, CancellationToken token)
     {
         var data = JsonSerializer.Serialize(snapshot);
-        if (await db.Feeds.FindAsync([snapshot.Source], token) is { } row) row.Data = data;
-        else db.Add(new FeedRow { Id = snapshot.Source, Data = data });
+        var id = Id(snapshot.Source);
+        if (await db.Feeds.FindAsync([id], token) is { } row) row.Data = data;
+        else db.Add(new FeedRow { Id = id, Data = data });
         await db.SaveChangesAsync(token);
     }
     public async Task<Listing[]> Read(CancellationToken token)

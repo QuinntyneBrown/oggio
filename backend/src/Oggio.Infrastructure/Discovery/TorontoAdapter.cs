@@ -12,35 +12,61 @@ public sealed class TorontoAdapter : IEventAdapter
     public IEnumerable<Listing> Parse(Source source, string content)
     {
         using var document = JsonDocument.Parse(content);
-        var root = document.RootElement;
-        var result = root.GetProperty("result");
-        var records = result.GetProperty("records");
-        if (!root.GetProperty("success").GetBoolean() || result.GetProperty("total").GetInt32() != records.GetArrayLength())
-            throw new InvalidDataException("The drop-in schedule is incomplete.");
-
-        foreach (var row in records.EnumerateArray())
+        foreach (var row in CityData.Records(document))
         {
-            string? Field(string key) => row.TryGetProperty(key, out var field) ? field.ToString() : null;
-            var title = Field("Course Title");
-            var id = Field("Location ID");
-            if (title is not ("Leisure Swim" or "Leisure Skate") || Field("Age Min") != "0" || Field("Age Max") != "None" ||
-                id == null || !int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out _) ||
-                !source.Venues.TryGetValue(id, out var place) || string.IsNullOrWhiteSpace(place.Name)) continue;
+            var title = row.Field("Course Title");
+            var id = row.Field("Location ID");
+            if (title is null || id is null || !int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out _) ||
+                !source.Venues.TryGetValue(id, out var place) || string.IsNullOrWhiteSpace(place.Name) ||
+                Audience(row, title) is not { } audience) continue;
 
-            var day = Field("First Date");
-            if (day != Field("Last Date") ||
+            var day = row.Field("First Date");
+            if (day != row.Field("Last Date") ||
                 !DateOnly.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ||
-                Field("DayOftheWeek") != date.DayOfWeek.ToString()) continue;
+                row.Field("DayOftheWeek") != date.DayOfWeek.ToString()) continue;
 
             DateTimeOffset? Time(string hours, string minutes)
             {
-                if (!int.TryParse(Field(hours), out var hour) || hour is < 0 or > 23 ||
-                    !int.TryParse(Field(minutes), out var minute) || minute is < 0 or > 59) return null;
+                if (!int.TryParse(row.Field(hours), out var hour) || hour is < 0 or > 23 ||
+                    !int.TryParse(row.Field(minutes), out var minute) || minute is < 0 or > 59) return null;
                 return Facts.ParseDate(FormattableString.Invariant($"{day}T{hour:00}:{minute:00}:00"), source.Zone);
             }
             var link = "https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-and-recreation-facilities/location/?id=" + id;
-            if (Facts.Make(source, title, id, link, Time("Start Hour", "Start Minute"), Time("End Hour", "End Min")) is { } item)
-                yield return item;
+            if (Facts.Make(source, title, id, link, Time("Start Hour", "Start Minute"), Time("End Hour", "End Min"),
+                min: audience.Min, max: audience.Max) is { } item)
+                yield return item with
+                {
+                    Provider = "Toronto recreation",
+                    Category = audience.Category,
+                    Audience = audience.Label,
+                    ChildRequired = audience.ChildRequired
+                };
         }
+    }
+
+    private static (int Min, int Max, bool ChildRequired, string Category, string Label)? Audience(JsonElement row, string title)
+    {
+        var category = title switch
+        {
+            "Leisure Swim" or "Leisure Skate" or "Leisure Swim: Preschool" or "Badminton with Family" or
+            "Pickleball with Family" or "Badminton" or "Basketball" or "Table Tennis" or "Volleyball" or
+            "Soccer" or "Walking/Running Track" or "Yoga" or "Pickleball" or "Open Gym" => "Sports & fitness",
+            "Art Club" or "Multi Arts with Family" => "Arts & crafts",
+            "Games: Board" or "Games: Chess" => "Games",
+            "Indoor Playground with Caregiver" or "Open Gym with Caregiver" or "Open Gym with Family" or
+            "Open Gym With Family" or "Recreation Fun and Play with Caregiver" => "Family play",
+            _ => null
+        };
+        var max = row.Field("Age Max") == "None" ? 120 : int.TryParse(row.Field("Age Max"), out var age) ? age : -1;
+        if (category == null || !int.TryParse(row.Field("Age Min"), out var min) || min is < 0 or > 18 ||
+            max < min || max > 120) return null;
+        if (title is "Leisure Skate" or "Leisure Swim" && (min != 0 || max != 120)) return null;
+
+        var child = title.Contains("with Family", StringComparison.OrdinalIgnoreCase) ||
+            title.Contains("with Caregiver", StringComparison.Ordinal) || title == "Leisure Swim: Preschool" || max < 18;
+        // An adult's exact age isn't collected. Avoid age-capped youth or seniors sessions for adult groups.
+        if (max is >= 18 and < 120) child = true;
+        var label = max < 120 ? $"Ages {min}–{max}" : min > 0 ? $"Ages {min}+" : "All ages";
+        return (min, max, child, category, label);
     }
 }

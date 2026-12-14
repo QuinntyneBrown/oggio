@@ -31,8 +31,7 @@ public class FeedAdapter : IEventAdapter
                 // With no published finish, reserve the rest of the local day.
                 if (start is { } at)
                 {
-                    var local = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(at, source.Zone);
-                    end = Facts.ParseDate(local.Date.AddDays(1).ToString("s"), source.Zone);
+                    end = Facts.NextMidnight(at, source.Zone);
                     unknown = true;
                 }
             }

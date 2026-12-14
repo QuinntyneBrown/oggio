@@ -1,0 +1,192 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Oggio.Application.Discovery;
+using Oggio.Domain;
+using Oggio.Infrastructure.Discovery;
+
+namespace Oggio.Tests;
+
+public class PublicCalendarTests
+{
+    private static readonly Source Library = new("Toronto", "toronto-library",
+        new Uri("https://calendar.example/data"), "America/Toronto", true, "https://calendar.example/licence",
+        new() { ["Centre"] = new(43.65, -79.38, "Centre Library") });
+
+    private const string Program = """
+        {"EventID":"66660fca51da852800c49e66","Title":"Build a kite","StartTime":"2026-07-11T14:00:00",
+         "EndTime":"2026-07-11T15:30:00","StartDateLocal":"2026-07-11","LocationName":"Centre",
+         "Audiences":"School Age Children (6-12)","EventTypes":"Crafts & Hobbies","IsFull":"False",
+         "RegistrationClosed":"false","Status":"ACTIVE","RegistrationIsFull":"None"}
+        """;
+    private const string Performance = """
+        {"@type":"Event","name":"Acoustic night","license":"https://creativecommons.org/publicdomain/zero/1.0/",
+         "sel:licenseStatus":"cc0","url":"https://club.example/shows/1","startDate":"2026-07-11T19:00:00-04:00",
+         "endDate":"2026-07-11T21:00:00-04:00","location":{"name":"Music &amp; Arts",
+         "geo":{"latitude":43.64,"longitude":-79.38}}}
+        """;
+    private const string Market = """
+        {"title":"Local makers","starts_at":"2026-07-11T18:00:00Z","all_day":false,"recurrence_kind":"single",
+         "venue_name":"Park","latitude":45.45,"longitude":-75.7,"genre":"market","genre_label":"Market",
+         "age_group":"all_ages","url":"https://market.example/listing","is_paid":false}
+        """;
+
+    private static string Replace(string data, string field, string? text)
+    {
+        var row = JsonNode.Parse(data)!.AsObject();
+        row[field] = text;
+        return row.ToJsonString();
+    }
+
+    private static Listing[] Programs(string row) => new LibraryAdapter().Parse(Library,
+        $$$"""{"success":true,"result":{"total":1,"records":[{{{row}}}]}}""").ToArray();
+
+    [Fact]
+    public void RegistryRetainsEmptyMapsAndRejectsDuplicateOrInvalidEntries()
+    {
+        static Registry Read(params Source[] sources)
+        {
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { Sources = sources })));
+            return Registry.Read(stream);
+        }
+        var publicFeed = Library with { Format = "613cal", Venues = [], Url = new("https://public.example") };
+        Assert.Equal(2, Read(Library, publicFeed).Sources.Length);
+        Assert.Throws<InvalidDataException>(() => Read(Library, Library));
+        Assert.Throws<InvalidDataException>(() => Read(Library, publicFeed with { Approved = true, Url = new("https://localhost") }));
+        Assert.Throws<InvalidDataException>(() => Read(publicFeed with { Format = "unknown" }));
+        Assert.Throws<InvalidDataException>(() => Read(publicFeed with { Terms = "" }));
+        Assert.Throws<InvalidDataException>(() => Read(Library with { Venues = new() { ["x"] = new(999, 2) } }));
+        using var missing = new MemoryStream("""{"Sources":[{"Region":"Toronto"}]}"""u8.ToArray());
+        Assert.Throws<JsonException>(() => Registry.Read(missing));
+    }
+
+    [Fact]
+    public void MatchesActualLibraryAudienceAndUsesTheBranchClock()
+    {
+        var item = Assert.Single(Programs(Program));
+        Assert.Equal(new DateTimeOffset(2026, 7, 11, 18, 0, 0, TimeSpan.Zero), item.Start);
+        Assert.Equal("Centre Library", item.Venue);
+        Assert.Equal("https://tpl.bibliocommons.com/events/66660fca51da852800c49e66", item.Url);
+        Assert.Equal("Crafts & Hobbies", item.Category);
+        Assert.Null(item.Price);
+        Assert.True(item.FitsAges([6, 12]));
+        Assert.False(item.FitsAges([4, 8]));
+        Assert.False(item.FitsAges([]));
+        var mixed = Assert.Single(Programs(Replace(Program, "Audiences", "Adults (18+), Preschool Children (0-5)")));
+        Assert.True(mixed.FitsAges([]));
+        Assert.True(mixed.FitsAges([3]));
+        Assert.False(mixed.FitsAges([10]));
+        var adults = Assert.Single(Programs(Replace(Program, "Audiences", "Adults (18+), Older Adults")));
+        Assert.True(adults.FitsAges([]));
+        Assert.False(adults.FitsAges([12]));
+    }
+
+    [Theory]
+    [InlineData("IsFull", "True")]
+    [InlineData("RegistrationClosed", "true")]
+    [InlineData("RegistrationIsFull", "True")]
+    [InlineData("Status", "CANCELLED")]
+    [InlineData("Status", "ENDED")]
+    [InlineData("LocationName", "Centre - Closed")]
+    [InlineData("Audiences", "Older Adults")]
+    [InlineData("Audiences", "Preschool Children (0-5), Teens (13-17)")]
+    [InlineData("Title", "Cancelled: art for kids")]
+    [InlineData("EventID", "bad/url")]
+    [InlineData("StartDateLocal", "2026-07-10")]
+    [InlineData("EndTime", null)]
+    [InlineData("StartTime", "14:00")]
+    public void IncompleteOrUnavailableProgramsAreExcluded(string field, string? value) =>
+        Assert.Empty(Programs(Replace(Program, field, value)));
+
+    [Fact]
+    public void RejectsAmbiguousOrNonexistentLocalTimes()
+    {
+        Assert.Null(Facts.ParseDate("2026-11-01T01:15:00", Library.Zone));
+        Assert.Null(Facts.ParseDate("2026-03-08T02:15:00", Library.Zone));
+        Assert.NotNull(Facts.ParseDate("2026-11-01T01:15:00-04:00", Library.Zone));
+    }
+
+    private static Listing[] Ottawa(string row) => new OttawaCalendarAdapter().Parse(Library,
+        $$"""{"schema_version":1,"count":1,"events":[{{row}}]}""").ToArray();
+
+    [Fact]
+    public void PreservesUnknownFinishesAndOnlyLabelsConfirmedFreeListings()
+    {
+        var item = Assert.Single(Ottawa(Market));
+        Assert.True(item.UnknownEnd);
+        Assert.Equal(new DateTimeOffset(2026, 7, 12, 4, 0, 0, TimeSpan.Zero), item.End);
+        Assert.Equal(0, item.Price);
+        Assert.Equal("613cal", item.Provider);
+        Assert.Null(Assert.Single(Ottawa(Replace(Market, "is_paid", null))).Price);
+        Assert.False(Assert.Single(Ottawa(Replace(Market, "title", "Concert 19+"))).FitsAges([16]));
+        Assert.Empty(Ottawa(Replace(Market, "genre", "nightlife")));
+        Assert.Empty(Ottawa(Replace(Market, "recurrence_kind", "series")));
+        Assert.Empty(Ottawa(Replace(Market, "ends_at", "bad-time")));
+        Assert.Empty(Ottawa(Replace(Market, "latitude", null)));
+        Assert.Empty(Ottawa(Replace(Market, "url", "https://user@market.example/")));
+        Assert.Empty(Ottawa(Replace(Market, "url", "javascript:alert(1)")));
+    }
+
+    [Fact]
+    public void SharedCalendarKeepsOnlyScheduledCc0PublicFacts()
+    {
+        static Listing[] Parse(string row) => new SharedEventsAdapter().Parse(Library,
+            $$"""{"items":[{{row}}],"next_cursor":""}""").ToArray();
+        var show = Assert.Single(Parse(Performance));
+        Assert.Equal("Music & Arts", show.Venue);
+        Assert.False(show.FitsAges([10]));
+        Assert.True(Assert.Single(Parse(Replace(Performance, "name", "All ages concert"))).FitsAges([5]));
+        Assert.Empty(Parse(Replace(Performance, "sel:licenseStatus", "unknown")));
+        Assert.Empty(Parse(Replace(Performance, "license", "")));
+        Assert.Empty(Parse(Replace(Performance, "url", "https://tpl.bibliocommons.com/events/a")));
+        Assert.Empty(Parse(Replace(Performance, "eventStatus", "EventPostponed")));
+        Assert.Empty(Parse(Replace(Performance, "name", "Sold Out: Show")));
+        Assert.Empty(Parse(Replace(Performance, "startDate", "2026-07-11")));
+    }
+
+    private sealed class Pages(params string?[] bodies) : IFetcher
+    {
+        public List<Uri> Calls { get; } = [];
+        public Task<Download?> Read(Source source, FeedSnapshot? previous, CancellationToken token)
+        {
+            Assert.Null(previous);
+            Calls.Add(source.Url);
+            return Task.FromResult(bodies[Calls.Count - 1] is { } body ? new Download(body) : null);
+        }
+    }
+
+    [Theory]
+    [InlineData("complete")]
+    [InlineData("loop")]
+    [InlineData("declined")]
+    public async Task AWholeWindowIsRequiredBeforeSaving(string outcome)
+    {
+        var source = Library with { Format = "shared-events", Url = new("https://shows.example/list?domain=music") };
+        var clock = new Clock(new DateTimeOffset(2026, 7, 11, 2, 0, 0, TimeSpan.Zero));
+        const string page = """{"items":[],"next_cursor":"x&redirect=https://bad.example"}""";
+        var fetch = new Pages(page, outcome switch
+        {
+            "loop" => page,
+            "declined" => null,
+            _ => $$"""{"items":[{{Performance}}],"next_cursor":""}"""
+        });
+        var store = new FakeFeed();
+        var original = new FeedSnapshot(source.Url.AbsoluteUri, clock.GetUtcNow().AddDays(-1), "tag", null, []);
+        store.Latest = original;
+        var handler = new RefreshHandler(store, fetch, [new SharedEventsAdapter()], new([], []), clock);
+        if (outcome == "complete")
+        {
+            await handler.Handle(new(source), default);
+            Assert.Equal("Live music", Assert.Single(store.Latest!.Listings).Category);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() => handler.Handle(new(source), default));
+            Assert.Same(original, store.Latest);
+        }
+        Assert.Equal(2, fetch.Calls.Count);
+        Assert.All(fetch.Calls, url => Assert.Equal("shows.example", url.Host));
+        Assert.Contains("&startDate=2026-07-10&endDate=2026-08-09", fetch.Calls[0].Query);
+        Assert.Contains("after=x%26redirect%3D", fetch.Calls[1].Query);
+    }
+}

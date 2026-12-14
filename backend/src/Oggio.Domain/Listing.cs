@@ -1,3 +1,11 @@
 namespace Oggio.Domain;
 
-public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, string Venue, double Latitude, double Longitude, string Url, decimal? Price, int MinAge, int MaxAge, string[] Interests, DateTimeOffset? VerifiedAt, int Sources = 1, bool UnknownEnd = false, string? ImagePath = null);
+public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, string Venue, double Latitude,
+    double Longitude, string Url, decimal? Price, int MinAge, int MaxAge, string[] Interests,
+    DateTimeOffset? VerifiedAt, int Sources = 1, bool UnknownEnd = false, string? ImagePath = null,
+    string? Category = null, string? Audience = null, bool ChildRequired = false, string? Provider = null)
+{
+    public bool FitsAges(int[] ages) => ages.Length == 0
+        ? !ChildRequired
+        : ages.All(age => age >= MinAge && age <= MaxAge);
+}

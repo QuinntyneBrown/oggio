@@ -27,7 +27,7 @@ public static class Ranking
             var verified = item.VerifiedAt is { } check && check <= now && DateOnly.FromDateTime(Local(check)) == today;
             var leave = item.Start.AddMinutes(-minutes);
             if (DateOnly.FromDateTime(start) != date || leave < now || item.End <= item.Start ||
-               date == today && !verified || minutes > limit || ages.Any(age => age < item.MinAge || age > item.MaxAge) ||
+               date == today && !verified || minutes > limit || !item.FitsAges(ages) ||
                Conflicts(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes))) continue;
             var matches = family.Answers.Where(a => a.Key.EndsWith("-interests", StringComparison.Ordinal))
                 .SelectMany(a => a.Value.Intersect(item.Interests).Select(interest => (Name: family.Answer(a.Key.Replace("-interests", "-name")), Interest: interest))).ToList();
@@ -43,7 +43,8 @@ public static class Ranking
             scored.Add((score, item.Start, new(item.Title, when, item.Venue, minutes, mode, price, item.Url, reason,
                 verified,
                 Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources),
-                item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true ? item.ImagePath : null, afterPlan)));
+                item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true ? item.ImagePath : null, afterPlan,
+                item.Audience, item.Provider)));
         }
         return scored.OrderByDescending(x => x.Score).ThenBy(x => x.Start).ThenBy(x => x.Pick.Title, StringComparer.Ordinal).Take(2).Select(x => x.Pick).ToArray();
     }
