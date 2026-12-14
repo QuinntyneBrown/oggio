@@ -204,6 +204,9 @@ legend { font: var(--text-label); padding: 0; margin-bottom: var(--space-2); }
 hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--color-border-default); margin: var(--space-6) 0; }
 .or { display: flex; align-items: center; gap: var(--space-3); margin-block: var(--space-6); font: var(--text-body-sm); color: var(--color-fg-subtle); }
 .or::before, .or::after { content: ""; flex: 1; height: var(--border-width-hairline); background: var(--color-border-default); }
+@media (min-width: 62rem) { .or--split { flex-direction: column; gap: var(--space-2); height: var(--control-height-xl); margin-block: 0; } .or--split::before, .or--split::after { width: var(--border-width-hairline); height: auto; } }
+.place-pick { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 62rem) { .place-pick { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-4); align-items: end; } }
 
 /* == component: card ======================================================= */
 .card { background: var(--color-bg-surface); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: var(--space-6); }

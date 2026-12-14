@@ -671,9 +671,15 @@ def loc_body(value="Ottawa", *, error="", geo="idle", disabled=False, placeholde
         g = f'<button class="btn btn--tile" type="button"{" disabled" if disabled else ""}{go}>{icon("locate")}Use my location</button>'
     denied = (f'<p class="hint" role="alert" style="margin-top: var(--space-3);">{icon("map-pin")}Your browser didn’t share a location. Type your city above instead — it works just as well.</p>'
               if geo == "denied" else "")
-    return f'''        {f}
+    if geo == "unsupported":
+        return f'''        {f}
         <div class="or">or</div>
-        {g}
+        {g}'''
+    return f'''        <div class="place-pick">
+          {f}
+          <div class="or or--split">or</div>
+          {g}
+        </div>
         {denied}'''
 
 

@@ -5,6 +5,9 @@ import { test } from '../fixtures/app';
 import type { Home } from '../pages/home';
 import { expectNoSidewaysScroll, expectSpaceRules, sizes } from '../fixtures/space';
 
+// Later questions answer up to a dozen earlier ones first.
+test.describe.configure({ timeout: 30_000 });
+
 /** The answers that walk a family to each question, in order. */
 const path: [string, (home: Home) => Promise<unknown>][] = [
   ['name', (home) => home.enter('Ada')],
@@ -23,7 +26,14 @@ const path: [string, (home: Home) => Promise<unknown>][] = [
 ];
 
 /** The questions checked against the space rules. */
-const checked = ['name', 'partner-name', 'partner-interests', 'child1-age', 'child1-more'];
+const checked = [
+  'name',
+  'partner-name',
+  'partner-interests',
+  'child1-age',
+  'child1-more',
+  'location',
+];
 
 async function reach(home: Home, key: string) {
   await home.open();

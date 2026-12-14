@@ -34,9 +34,11 @@
       <h1 class="question" tabindex="-1">Where do you live?</h1>
       <p class="lead question-lead">We only need a rough area to find what’s near. A city or the start of your postal code is plenty.</p>
       <form id="step" class="question-body" novalidate>
-        <div class="field"><label class="field__label" for="place">City or postal code</label><input class="input" id="place" name="place" type="text" placeholder="e.g. Ottawa or K1M" autocomplete="postal-code"></div>
-        <div class="or">or</div>
-        <button class="btn btn--tile" type="button" data-mock-href="../../pages/setup-location/locating.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h3M19 12h3M12 2v3M12 19v3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>Use my location</button>
+        <div class="place-pick">
+          <div class="field"><label class="field__label" for="place">City or postal code</label><input class="input" id="place" name="place" type="text" placeholder="e.g. Ottawa or K1M" autocomplete="postal-code"></div>
+          <div class="or or--split">or</div>
+          <button class="btn btn--tile" type="button" data-mock-href="../../pages/setup-location/locating.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h3M19 12h3M12 2v3M12 19v3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>Use my location</button>
+        </div>
         <p class="hint" role="alert" style="margin-top: var(--space-3);"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Your browser didn’t share a location. Type your city above instead — it works just as well.</p>
       </form>
     </main>
