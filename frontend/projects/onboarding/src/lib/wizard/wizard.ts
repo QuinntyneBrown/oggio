@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { form, FormField } from '@angular/forms/signals';
+import { disabled, form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FAMILY } from '@oggio/api';
 import {
@@ -97,7 +97,11 @@ export class Wizard {
     (this.step()?.options ?? []).map((value) => ({ label: value, value })),
   );
   protected readonly minutes = computed(() => Number(this.data().text));
-  protected readonly busy = linkedSignal({ source: this.route, computation: () => false });
+  protected readonly pending = linkedSignal({
+    source: this.route,
+    computation: (): 'location' | 'save' | undefined => undefined,
+  });
+  protected readonly busy = computed(() => !!this.pending());
   protected readonly error = linkedSignal({ source: this.route, computation: () => '' });
   private readonly draftKey = computed(
     () => (this.editing() ? 'draft.edit.' : 'draft.') + this.route().get('key'),
@@ -119,7 +123,7 @@ export class Wizard {
   protected readonly driveKm = computed(() =>
     Math.round(((Number(this.data().text) - 4) * 35) / (60 * 1.25)),
   );
-  protected readonly fields = form(this.data);
+  protected readonly fields = form(this.data, (path) => disabled(path.text, this.busy));
   constructor() {
     // Keep reloadable drafts separate from setup and discard them on leaving the question.
     effect((onCleanup) => {
@@ -157,11 +161,11 @@ export class Wizard {
       return;
     }
     const requestRoute = this.route();
-    this.busy.set(true);
+    this.pending.set('location');
     navigator.geolocation.getCurrentPosition(
       (position) => {
         if (this.lifetime.destroyed || requestRoute !== this.route()) return;
-        this.busy.set(false);
+        this.pending.set(undefined);
         void this.save([
           position.coords.latitude.toFixed(2),
           position.coords.longitude.toFixed(2),
@@ -170,7 +174,7 @@ export class Wizard {
       },
       () => {
         if (this.lifetime.destroyed || requestRoute !== this.route()) return;
-        this.busy.set(false);
+        this.pending.set(undefined);
         this.error.set('Location unavailable. Try your city or postal code.');
       },
       { timeout: 10000 },
@@ -178,7 +182,7 @@ export class Wizard {
   }
   protected async save(override?: string[]) {
     if (this.busy()) return;
-    this.busy.set(true);
+    this.pending.set('save');
     this.error.set('');
     const step = this.step();
     const editing = this.editing();
@@ -204,7 +208,7 @@ export class Wizard {
           : 'Couldn’t save. Please try again.',
       );
     } finally {
-      this.busy.set(false);
+      if (route === this.route()) this.pending.set(undefined);
     }
   }
 }

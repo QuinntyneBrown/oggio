@@ -3,6 +3,7 @@
     [question]="current.kind === 'travel' ? 'How far would you go?' : current.question"
     [percent]="current.percent"
     [back]="singleEdit() || index() > 0"
+    [backDisabled]="pending() === 'save'"
     (previous)="back()"
   >
     @if (!editing() && current.kind !== 'interests') {
@@ -47,6 +48,7 @@
         } @else if (current.key === 'home') {
           <og-radio-group
             [cards]="true"
+            [hideLabel]="true"
             [label]="current.question"
             [options]="options()"
             [value]="data().text"
@@ -102,7 +104,7 @@
         >
       }
       @if (related().length) {
-        <nav class="related" aria-labelledby="other-answers">
+        <nav class="related" aria-labelledby="other-answers" [inert]="busy()">
           <h2 id="other-answers">Other answers</h2>
           <ul>
             @for (row of related(); track row.key) {

@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-005, L2-065
+// Description: Publish confirmed household changes and distinguish edits from ordinary setup.
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';

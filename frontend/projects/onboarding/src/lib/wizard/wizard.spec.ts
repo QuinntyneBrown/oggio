@@ -1,3 +1,7 @@
+// Acceptance Test
+// Traces to: L2-005, L2-007, L2-065
+// Description: Keep answers local to each question until a successful save.
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -120,6 +124,44 @@ it('keeps a saved point on Continue and returns to Household', async () => {
   await harness.fixture.whenStable();
   expect(save).toHaveBeenCalledWith('location', values, true);
   expect(TestBed.inject(Router).url).toBe('/household');
+});
+
+it('keeps a rejected edit and submits it only once while retrying', async () => {
+  const { save, harness, host } = await start(next, first, true);
+  const router = TestBed.inject(Router);
+  const form = host.querySelector('form')!;
+  const field = host.querySelector('input')!;
+  const type = (text: string) => {
+    field.value = text;
+    field.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+  };
+  const detail = 'Enter a city or postal code.';
+  save.mockRejectedValueOnce(new HttpErrorResponse({ status: 400, error: { detail } }));
+  type('Unknown');
+  form.requestSubmit();
+  await harness.fixture.whenStable();
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain(detail);
+  expect(field.value).toBe('Unknown');
+  expect(field.disabled).toBe(false);
+  expect(router.url).toBe('/setup/location?from=household');
+
+  let finish!: () => void;
+  save.mockReturnValueOnce(new Promise((resolve) => (finish = () => resolve({ next: null }))));
+  type('Toronto');
+  form.requestSubmit();
+  form.requestSubmit();
+  harness.detectChanges();
+  expect(save).toHaveBeenCalledTimes(2);
+  expect(save).toHaveBeenLastCalledWith('location', ['Toronto'], true);
+  expect(field.disabled).toBe(true);
+  expect(host.querySelector<HTMLButtonElement>('button[aria-label="Back"]')?.disabled).toBe(true);
+  expect(host.querySelector('[role="alert"]')).toBeNull();
+  finish();
+  await Promise.resolve();
+  await harness.fixture.whenStable();
+  expect(router.url).toBe('/household');
+  expect(sessionStorage.getItem('draft.edit.location')).toBeNull();
 });
 
 it('discards a typed edit and a late device reply after returning to Household', async () => {

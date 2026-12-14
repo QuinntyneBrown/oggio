@@ -37,7 +37,7 @@ export function household(solo = false): Household {
   return { steps, next: null, placeName: solo ? 'Toronto' : 'Ottawa' };
 }
 
-export async function editHousehold(page: Page, state = household()) {
+export async function editHousehold(page: Page, state = household(), afterSave?: () => void) {
   const saved: [string, string[]][] = [];
   await page.route('**/api/household', (route) => route.fulfill({ json: state }));
   await page.route('**/api/steps/*', (route) => {
@@ -49,6 +49,7 @@ export async function editHousehold(page: Page, state = household()) {
     const values: string[] = request.postDataJSON();
     saved.push([key, values]);
     state.steps.find((s) => s.key === key)!.values = values;
+    afterSave?.();
     return route.fulfill({ json: state });
   });
   await page.goto('/household');

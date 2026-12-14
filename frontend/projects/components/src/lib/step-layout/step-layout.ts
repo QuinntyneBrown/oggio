@@ -12,5 +12,6 @@ export class StepLayout {
   readonly question = input.required<string>();
   readonly percent = input.required<number>();
   readonly back = input(false);
+  readonly backDisabled = input(false);
   readonly previous = output<void>();
 }

@@ -3,7 +3,7 @@
   [attr.aria-describedby]="description()"
   [attr.aria-invalid]="hasError() || null"
 >
-  <legend class="field__label">{{ label() }}</legend>
+  <legend class="field__label" [class.sr-only]="hideLabel()">{{ label() }}</legend>
   <div [class]="cards() ? 'option-grid' : 'stack stack--sm'">
     @for (o of options(); track o.value) {
       @if (cards()) {

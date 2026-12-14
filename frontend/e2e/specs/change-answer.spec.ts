@@ -177,3 +177,56 @@ test('abandons the edit with browser Back but restores it on a reload of the sam
   await expect(home.button('Catholic')).toHaveAttribute('aria-pressed', 'true');
   expect(saved).toEqual([]);
 });
+
+test('collects new child details in order, gates picks and resumes back to Household', async ({
+  home,
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  const state = household(true);
+  const child = household().steps.filter((step) => step.key.startsWith('child1-'));
+  const later = state.steps.slice(2);
+  const saved = await editHousehold(page, state, () => {
+    const next = child.shift();
+    state.next = next?.key ?? null;
+    state.returnToHousehold = !!next;
+    if (next?.kind === 'name') state.steps = state.steps.slice(0, 2);
+    if (next) state.steps.push({ ...next, values: null });
+    else state.steps.push(...later);
+  });
+  await home.link(toronto[0]).click();
+  await home.link('Who’s at home? Just me').click();
+  await expect(home.heading('Who’s at home?')).toBeFocused();
+  await expect(page.getByRole('radio')).toHaveCount(4);
+  const back = await home.button('Back').boundingBox();
+  const progress = await page.getByRole('progressbar').boundingBox();
+  expect(back!.x + back!.width).toBeLessThan(progress!.x);
+  expect(await home.accessibilityIssues()).toEqual([]);
+  const solo = page.getByRole('radio', { name: 'Just me' });
+  await expect(solo).toBeChecked();
+  await solo.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('radio', { name: 'Me and my kids' })).toBeChecked();
+  await home.go();
+  await expect(home.heading('What’s your child’s first name?')).toBeFocused();
+  await home.enter('Leo');
+  await expect(home.heading('How old is Leo?')).toBeFocused();
+  await page.goto('/today');
+  await expect(page).toHaveURL('/setup/child1-age');
+  await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(0);
+  await home.enter('8');
+  await expect(home.heading('What does Leo love?')).toBeFocused();
+  await home.choose('Swimming');
+  await expect(home.heading('Add another child?')).toBeFocused();
+  await home.choose('No');
+  await expect(home.heading('Your household')).toBeFocused();
+  await expect(home.link('Children Leo, 8')).toBeVisible();
+  await expect(home.link('Where you live Toronto')).toBeVisible();
+  expect(saved).toEqual([
+    ['home', ['Me and my kids']],
+    ['child1-name', ['Leo']],
+    ['child1-age', ['8']],
+    ['child1-interests', ['Swimming']],
+    ['child1-more', ['No']],
+  ]);
+});
