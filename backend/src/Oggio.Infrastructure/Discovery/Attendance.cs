@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AngleSharp.Dom;
 
 namespace Oggio.Infrastructure.Discovery;
 
@@ -9,6 +10,22 @@ internal static partial class Attendance
     private static partial Regex Status();
 
     public static bool Unavailable(string? name) => string.IsNullOrWhiteSpace(name) || Status().IsMatch(name);
+
+    // Adjacent elements may have no intervening whitespace. Preserve word
+    // boundaries around a status even when the preceding time ends in "pm".
+    public static bool UnavailableIn(IElement row)
+    {
+        var stack = new Stack<INode>();
+        stack.Push(row);
+        var words = new List<string>();
+        while (stack.TryPop(out var current))
+        {
+            if (current is IText text) words.Add(text.Data);
+            else for (var child = current.LastChild; child != null; child = child.PreviousSibling) stack.Push(child);
+        }
+        var content = string.Join(' ', words);
+        return Unavailable(string.Join(' ', content.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
+    }
 
     // Aggregators can attach a city's coordinates and an offline flag to a
     // webcast or a holiday closure. Keep topics such as online safety and VR.

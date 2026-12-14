@@ -67,6 +67,7 @@ public class DropInCalendarTests
         Assert.Empty(reader.Parse(Board, Page("Family", "15 to 24 months")));
         Assert.Empty(reader.Parse(Board, html.Replace("Town Hall", "Unknown")));
         Assert.Empty(reader.Parse(Board, html.Replace("Future Shapes", "Sold out")));
+        Assert.Empty(reader.Parse(Board, html.Replace("Visit", "<span>Sold</span><span>out</span>")));
         Assert.Throws<InvalidDataException>(() => reader.Read(Board, html.Replace("Last checked", "Unknown")));
         Assert.Throws<InvalidDataException>(() => reader.Read(Board, html.Replace("</html>", "")));
     }

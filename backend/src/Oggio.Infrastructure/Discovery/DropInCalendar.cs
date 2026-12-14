@@ -47,7 +47,7 @@ public sealed partial class DropInCalendar : IEventAdapter
         if (row.QuerySelector(".s-title") is not { } titleNode ||
             row.QuerySelector(".s-meta") is not { } meta ||
             row.QuerySelector("a.s-go[href]") is not { } go || !Facts.PublicLink(go.GetAttribute("href")) ||
-            Attendance.Unavailable(Text(row))) return null;
+            Attendance.UnavailableIn(row)) return null;
         var title = string.Concat(titleNode.ChildNodes.OfType<IText>().Select(n => n.Data)).Trim();
         var tag = Text(titleNode.QuerySelector(".tag"));
         var venue = meta.QuerySelector(".venue") is { } place ? Text(place) : heading;
