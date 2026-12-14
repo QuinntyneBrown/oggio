@@ -1,5 +1,6 @@
 import type { CalendarEvent } from '@oggio/api';
 import { parseIntent, type Refinement, type SearchFilters, timeOfDay } from './intent';
+import { occasionScore } from './occasion';
 import { classify, contains, fold, type Topic, topics } from './topics';
 
 export interface SearchEvent extends CalendarEvent {
@@ -58,6 +59,7 @@ function indexEvent(event: SearchEvent, id: number) {
     leaveBy,
     period: timeOfDay(hour),
     kinds,
+    occasion: 0,
   };
 }
 
@@ -156,6 +158,17 @@ export class EventIndex {
     private readonly days: 7 | 30 = 30,
   ) {
     this.records = events.map(indexEvent);
+    // Rarity counts every loaded session, so a filter never makes a daily swim look rare.
+    const sessions = new Map<string, number>();
+    for (const item of this.records)
+      sessions.set(activity(item), (sessions.get(activity(item)) ?? 0) + 1);
+    for (const item of this.records)
+      item.occasion = occasionScore(
+        fold(item.event.title + ' ' + (item.event.category ?? '')),
+        item.kinds,
+        item.event.price,
+        sessions.get(activity(item))!,
+      );
   }
 
   search({ filters, refinement: plan, now }: SearchRequest): SearchResult {
@@ -237,6 +250,10 @@ export class EventIndex {
         item.event.price === null ? Infinity : direction * item.event.price;
       hits.sort((a, b) => (cost(a) === cost(b) ? 0 : cost(a) - cost(b)) || a.starts - b.starts);
     }
+    if (filters.sort === 'memorable')
+      hits.sort((a, b) => b.occasion - a.occasion || a.starts - b.starts);
+    if (filters.sort === 'casual')
+      hits.sort((a, b) => a.occasion - b.occasion || a.starts - b.starts);
     if (filters.sort === 'near')
       hits.sort(
         (a, b) =>
