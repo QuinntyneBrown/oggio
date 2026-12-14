@@ -36,6 +36,90 @@
       }
     },
     {
+      "Region": "Brampton",
+      "Format": "library-ical",
+      "Url": "https://bramlib.libnet.info/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0=",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://bramlib.libnet.info/events",
+      "Venues": {
+        "Chinguacousy": { "Latitude": 43.72589, "Longitude": -79.7221, "Name": "Chinguacousy Library, Brampton" },
+        "Claireville": { "Latitude": 43.76641, "Longitude": -79.65674, "Name": "Claireville Library, Brampton" },
+        "Cyril Clark": { "Latitude": 43.72579, "Longitude": -79.80012, "Name": "Cyril Clark Library, Brampton" },
+        "Four Corners": { "Latitude": 43.68748, "Longitude": -79.75785, "Name": "Four Corners Library, Brampton" },
+        "Gore Meadows": { "Latitude": 43.79426, "Longitude": -79.69458, "Name": "Gore Meadows Library, Brampton" },
+        "Mount Pleasant Village": { "Latitude": 43.67667, "Longitude": -79.82398, "Name": "Mount Pleasant Village Library, Brampton" },
+        "South Fletcher's": { "Latitude": 43.65279, "Longitude": -79.73596, "Name": "South Fletcher's Library, Brampton" },
+        "South West": { "Latitude": 43.6351, "Longitude": -79.78714, "Name": "South West Library, Brampton" },
+        "Springdale": { "Latitude": 43.75897, "Longitude": -79.76329, "Name": "Springdale Library, Brampton" }
+      }
+    },
+    {
+      "Region": "Waterloo",
+      "Format": "library-ical",
+      "Url": "https://calendar.wpl.ca/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0=",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://calendar.wpl.ca/events",
+      "Venues": {
+        "Eastside Branch": { "Latitude": 43.51947, "Longitude": -80.50209, "Name": "Eastside Branch, Waterloo" },
+        "John M. Harper Branch": { "Latitude": 43.47433, "Longitude": -80.5711, "Name": "John M. Harper Branch, Waterloo" },
+        "Main Library": { "Latitude": 43.4661, "Longitude": -80.52436, "Name": "Main Library, Waterloo" },
+        "McCormick Branch": { "Latitude": 43.48885, "Longitude": -80.54471, "Name": "McCormick Branch, Waterloo" }
+      }
+    },
+    {
+      "Region": "Oakville",
+      "Format": "library-ical",
+      "Url": "https://attend.opl.on.ca/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0=",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://attend.opl.on.ca/events",
+      "Venues": {
+        "Central Branch": { "Latitude": 43.44437, "Longitude": -79.67166, "Name": "Central Branch, Oakville" },
+        "Clearview Branch": { "Latitude": 43.50131, "Longitude": -79.66082, "Name": "Clearview Branch, Oakville" },
+        "Glen Abbey Branch": { "Latitude": 43.43574, "Longitude": -79.73915, "Name": "Glen Abbey Branch, Oakville" },
+        "Iroquois Ridge Branch": { "Latitude": 43.4881, "Longitude": -79.70149, "Name": "Iroquois Ridge Branch, Oakville" },
+        "Sixteen Mile Branch": { "Latitude": 43.46591, "Longitude": -79.74933, "Name": "Sixteen Mile Branch, Oakville" },
+        "White Oaks Branch": { "Latitude": 43.4644, "Longitude": -79.70237, "Name": "White Oaks Branch, Oakville" },
+        "Woodside Branch": { "Latitude": 43.41727, "Longitude": -79.69835, "Name": "Woodside Branch, Oakville" }
+      }
+    },
+    {
+      "Region": "Hamilton",
+      "Format": "library-ical",
+      "Url": "https://events.hpl.ca/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0=",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://events.hpl.ca/events",
+      "Venues": {
+        "Ancaster Branch": { "Latitude": 43.22526, "Longitude": -79.97666, "Name": "Ancaster Branch, Hamilton" },
+        "Barton Branch": { "Latitude": 43.25799, "Longitude": -79.84135, "Name": "Barton Branch, Hamilton" },
+        "Binbrook Branch": { "Latitude": 43.17329, "Longitude": -79.77669, "Name": "Binbrook Branch, Hamilton" },
+        "Carlisle Branch": { "Latitude": 43.39673, "Longitude": -79.98119, "Name": "Carlisle Branch, Hamilton" },
+        "Central Library": { "Latitude": 43.25894, "Longitude": -79.87052, "Name": "Central Library, Hamilton" },
+        "Concession Branch": { "Latitude": 43.24105, "Longitude": -79.85135, "Name": "Concession Branch, Hamilton" },
+        "Dundas Branch": { "Latitude": 43.26548, "Longitude": -79.95495, "Name": "Dundas Branch, Hamilton" },
+        "Freelton Branch": { "Latitude": 43.3984, "Longitude": -80.03876, "Name": "Freelton Branch, Hamilton" },
+        "Greensville Branch": { "Latitude": 43.28144, "Longitude": -79.98517, "Name": "Greensville Branch, Hamilton" },
+        "Kenilworth Branch": { "Latitude": 43.2435, "Longitude": -79.80889, "Name": "Kenilworth Branch, Hamilton" },
+        "Locke Branch": { "Latitude": 43.25183, "Longitude": -79.88697, "Name": "Locke Branch, Hamilton" },
+        "Lynden Branch": { "Latitude": 43.23671, "Longitude": -80.14674, "Name": "Lynden Branch, Hamilton" },
+        "Mount Hope Branch": { "Latitude": 43.16065, "Longitude": -79.91198, "Name": "Mount Hope Branch, Hamilton" },
+        "Parkdale Branch": { "Latitude": 43.24387, "Longitude": -79.78852, "Name": "Parkdale Branch, Hamilton" },
+        "Red Hill Branch": { "Latitude": 43.23024, "Longitude": -79.772, "Name": "Red Hill Branch, Hamilton" },
+        "Saltfleet Branch": { "Latitude": 43.22231, "Longitude": -79.74504, "Name": "Saltfleet Branch, Hamilton" },
+        "Sherwood Branch": { "Latitude": 43.22655, "Longitude": -79.82867, "Name": "Sherwood Branch, Hamilton" },
+        "Stoney Creek Branch": { "Latitude": 43.21286, "Longitude": -79.69249, "Name": "Stoney Creek Branch, Hamilton" },
+        "Terryberry Branch": { "Latitude": 43.23043, "Longitude": -79.8869, "Name": "Terryberry Branch, Hamilton" },
+        "Turner Park Branch": { "Latitude": 43.19847, "Longitude": -79.87863, "Name": "Turner Park Branch, Hamilton" },
+        "Valley Park Branch": { "Latitude": 43.19879, "Longitude": -79.79648, "Name": "Valley Park Branch, Hamilton" },
+        "Waterdown Branch": { "Latitude": 43.32383, "Longitude": -79.90494, "Name": "Waterdown Branch, Hamilton" },
+        "West Harbour Branch": { "Latitude": 43.27763, "Longitude": -79.86094, "Name": "West Harbour Branch, Hamilton" },
+        "Westdale Branch": { "Latitude": 43.26256, "Longitude": -79.90348, "Name": "Westdale Branch, Hamilton" }
+      }
+    },
+    {
       "Region": "Toronto",
       "Format": "toronto-drop-in",
       "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c99ec04f-4540-482c-9ee4-efb38774eab4&limit=32000&fields=Location%20ID,Course%20Title,Age%20Min,Age%20Max,Start%20Hour,Start%20Minute,End%20Hour,End%20Min,First%20Date,Last%20Date,DayOftheWeek&filters=%7B%22Course%20Title%22%3A%5B%22Leisure%20Swim%22%2C%22Leisure%20Skate%22%2C%22Art%20Club%22%2C%22Badminton%20with%20Family%22%2C%22Games%3A%20Board%22%2C%22Games%3A%20Chess%22%2C%22Indoor%20Playground%20with%20Caregiver%22%2C%22Leisure%20Swim%3A%20Preschool%22%2C%22Multi%20Arts%20with%20Family%22%2C%22Open%20Gym%20with%20Caregiver%22%2C%22Open%20Gym%20with%20Family%22%2C%22Open%20Gym%20With%20Family%22%2C%22Pickleball%20with%20Family%22%2C%22Recreation%20Fun%20and%20Play%20with%20Caregiver%22%2C%22Badminton%22%2C%22Basketball%22%2C%22Table%20Tennis%22%2C%22Volleyball%22%2C%22Soccer%22%2C%22Walking/Running%20Track%22%2C%22Yoga%22%2C%22Pickleball%22%2C%22Open%20Gym%22%2C%22Ball%20Hockey%22%2C%22Cricket%22%2C%22Games%22%2C%22Multi-Sport%22%2C%22Shinny%3A%20Child%22%2C%22Shinny%3A%20Child%20with%20Caregiver%22%2C%22Shinny%3A%20Early%20Years%20with%20Caregiver%22%2C%22Shinny%3A%20Youth%22%2C%22Leisure%20Skate%3A%20Child%20with%20Caregiver%22%2C%22Leisure%20Skate%3A%20Early%20Years%20with%20Caregiver%22%2C%22Leisure%20Skate%3A%20Youth%22%2C%22Ice%20Breakdancing%22%2C%22Figure%20Skating%22%2C%22Youth%20Zone%22%2C%22Youth%20Council%22%2C%22Tween%20Zone%22%2C%22Qigong%22%2C%22Tai%20Chi%22%2C%22Meditation%22%2C%22Pilates%22%2C%22Fit%20Flow%22%2C%22Yoga/Pilates%20Fusion%22%2C%22Zumba%5Cu00ae%22%2C%22Cardio%20Dance%22%2C%22Walking%22%2C%22Walk%20Fit%22%5D%7D&records_format=lists",
