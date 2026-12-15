@@ -7,7 +7,7 @@
 <meta name="mock:kind" content="page">
 <meta name="mock:screen" content="welcome">
 <meta name="mock:state" content="deleted">
-<meta name="mock:requirements" content="L2-001 L2-002 L2-003 L2-004 L2-071 L2-078 L2-079 L2-083 L2-084">
+<meta name="mock:requirements" content="L2-001 L2-002 L2-003 L2-004 L2-159 L2-071 L2-078 L2-079 L2-083 L2-084">
 <meta name="description" content="Straight after Delete everything: confirmation toast over the first-visit landing screen; gone on reload.">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
@@ -18,7 +18,7 @@
 <main id="main" class="landing">
   <header class="landing__header">
     <span class="wordmark wordmark--lg" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span>
-    <div class="landing__head-actions"><button class="btn btn--accent btn--sm" type="button" data-mock-href="../../pages/setup-name/default.html">Find events</button></div>
+    <div class="landing__head-actions"><button class="btn btn--ghost btn--sm" type="button" data-mock-href="../../pages/sign-in/default.html">Sign in</button><button class="btn btn--accent btn--sm" type="button" data-mock-href="../../pages/setup-name/default.html">Find events</button></div>
   </header>
   <div class="landing__scroll">
     <div class="landing__inner">
@@ -48,14 +48,14 @@
     </article>
     </div>
   </div>
-  <div class="landing__foot"><button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="../../pages/setup-name/default.html">Find events</button></div>
+  <div class="landing__foot"><button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="../../pages/setup-name/default.html">Find events</button><button class="btn btn--ghost btn--block" type="button" data-mock-href="../../pages/sign-in/default.html">I have an account · Sign in</button></div>
 </main>
 <div class="toast-region" role="status" aria-live="polite"><div class="toast toast--info"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="toast__body"><p class="toast__text">Everything’s deleted. Your household is gone from Oggio.</p></div><button class="close" type="button" aria-label="Dismiss"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
 
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">Welcome</span>
-  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="resume.html">resume</a></li><li><a href="deleted.html" aria-current="page">deleted</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li></ul>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="resume.html">resume</a></li><li><a href="deleted.html" aria-current="page">deleted</a></li><li><a href="signed-out.html">signed-out</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li></ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
 </nav>
