@@ -23,7 +23,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026. Open [index
 
 | Component | Group | Variants | States | Source mocks |
 |---|---|---|---|---|
-| [Button](components/button.html) | Actions | Primary, Secondary, Ghost, Link, Danger, Quiet danger, Icon | Default, Hover, Focus, Active, Disabled, Loading | pages/welcome/default, pages/setup-name/submitting, pages/household/default |
+| [Button](components/button.html) | Actions | Primary, Accent, Secondary, Ghost, Link, Danger, Quiet danger, Icon | Default, Hover, Focus, Active, Disabled, Loading | pages/welcome/default, pages/setup-name/submitting, pages/household/default |
 | [Link](components/link.html) | Actions | Inline, With icon | Default, Hover, Focus, Active, Visited | pages/today/default |
 | [Menu](components/menu.html) | Actions | Item, Danger | Default, Hover, Focus, Active, Disabled | core set |
 | [Appearance switch](components/appearance-switch.html) | Inputs | Compact | Default, Hover, Focus | pages/household/default, pages/today/default, pages/setup-name/default |

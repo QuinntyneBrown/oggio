@@ -252,74 +252,109 @@ onboarding_shell = {
 
 
 # ---------------------------------------------------------- welcome screen ----
-def welcome(copy, actions, top=""):
-    return (f'<div class="welcome">{wordmark("xl")}<div class="welcome__art">{art("art--pick")}</div>'
-            f'<div class="welcome__copy">{top}{copy}</div><div class="welcome__actions">{actions}</div></div>')
+LANDING_IMG = "../../mocks/assets/charlie-brown-christmas.jpg"
+LANDING_ALT = "A jazz trio performing A Charlie Brown Christmas for a multicultural Toronto family audience at Hugh’s Room Live"
 
 
-FIRST = ('<p class="welcome__title">One good thing to do today, picked for your family.</p>'
-         '<p class="welcome__lead">Answer a few questions once. Each morning we check what’s on nearby and keep only what fits your people and your plans.</p>')
-START = btn("btn--primary btn--lg", "Get started") + '<p class="welcome__small">No sign-up. About three minutes.</p>'
-RESUME = ('<p class="welcome__title">Welcome back, Maya.</p><p class="welcome__lead">Your answers are saved. You stopped at</p>'
-          '<p class="welcome__quote">“Does your family follow a faith?”</p>')
-SAMPLE = (f'<div class="sample-card"><span class="verified">{icon("badge-check")}Verified today</span><span class="sample-card__title">Animal tales storytime</span>'
-          f'<span class="pick-mini__meta">11:00 AM · 6 min drive · Free</span><span class="why">{mark()}<span>Ada loves animals, a 6-minute drive away.</span></span></div>')
-W_FIRST = frame(welcome(FIRST, START), "54rem")
+def landing_demo(*, resuming=False, deleted=False):
+    head_actions = (
+        btn("btn--ghost btn--sm", "Start over") + btn("btn--accent btn--sm", "Carry on")
+        if resuming else btn("btn--accent btn--sm", "Find events")
+    )
+    copy = (
+        '<p class="landing__title">Welcome back, Maya.</p>'
+        '<p class="landing__lead">You stopped at “Does your family follow a faith?”</p>'
+        if resuming else ""
+    )
+    primary = btn("btn--primary btn--lg", "Carry on") if resuming else btn("btn--accent btn--lg", "Find events")
+    foot = primary + (btn("btn--ghost", "Start over") if resuming else "")
+    toast_html = (
+        '<div class="toast-region" role="status" aria-live="polite" style="position: absolute;">'
+        f'<div class="toast toast--info">{icon("info")}<div class="toast__body">'
+        '<p class="toast__text">Everything’s deleted. Your household is gone from Oggio.</p></div></div></div>'
+        if deleted else ""
+    )
+    ev_cls = "landing__event landing__event--after-copy" if resuming else "landing__event"
+    return (
+        f'<div class="landing"><header class="landing__header">{wordmark("lg")}'
+        f'<div class="landing__head-actions">{head_actions}</div></header>'
+        f'<div class="landing__scroll"><div class="landing__inner">{copy}'
+        f'<article class="{ev_cls}"><div class="landing__media">'
+        f'<img src="{LANDING_IMG}" alt="{LANDING_ALT}">'
+        '<span class="landing__badge">Today’s pick</span></div>'
+        '<div class="landing__details"><div class="landing__info">'
+        '<div class="landing__date" aria-hidden="true"><span class="landing__dow">SAT</span><span class="landing__day">19</span></div>'
+        '<div class="landing__meta-col"><p class="landing__event-title">Charlie Brown Christmas</p>'
+        f'<ul class="landing__meta"><li>{icon("clock")}2:00 PM – 3:30 PM</li>'
+        f'<li>{icon("map-pin")}Hugh’s Room Live, Toronto</li>'
+        f'<li>{icon("ticket")}From $16.37</li></ul></div></div>'
+        f'<div class="landing__action-md">{primary}</div></div></article></div></div>'
+        f'<div class="landing__foot">{foot}</div>{toast_html}</div>'
+    )
+
+
+W_FIRST = frame(landing_demo(), "38rem")
 
 welcome_screen = {
     "slug": "welcome-screen",
     "name": "Welcome screen",
     "group": "Oggio",
-    "lead": "The front door: what Oggio does and one button, or where you left off.",
+    "lead": "The front door: today’s featured local pick directly under the top bar, or where you left off.",
     "native": "<code>&lt;main&gt;</code>",
     "overview": "<p>Shown at <code>/</code> to a new visitor, to someone with setup unfinished, and after everything has been deleted. "
-                "A finished household goes straight to Today.</p>",
+                "A finished household goes straight to Today. On first visit, the featured pick photo sits directly under the top bar with a screen-reader-only <code>h1</code>.</p>",
     "anatomy": {
         "figure": W_FIRST,
-        "callouts": [(32, 9), (75, 24), (92, 56), (92, 86)],
-        "parts": [("Wordmark", "Extra large."), ("Illustration", "Decorative landscape."),
-                  ("Promise", "Title and lead, pushed towards the bottom."), ("Actions", "Full-width buttons and a small reassurance.")],
+        "callouts": [(12, 8), (88, 8), (15, 28), (14, 83), (88, 83)],
+        "parts": [("Wordmark", "Oggio wordmark in the top bar."),
+                  ("Header action", "Find events (or Start over + Carry on) from 576px."),
+                  ("Featured photo", "Rounded hero photo with a Today’s pick pill badge."),
+                  ("Event details", "Date tile, title, and time, venue and price metadata."),
+                  ("Primary action", "Inline beside the event from 768px; sticky bottom bar on phones.")],
     },
     "variants": [
-        {"title": "First visit", "html": W_FIRST, "caption": "One primary action.",
-         "code": '<main id="main" class="welcome">\n  <span class="wordmark wordmark--xl" …></span>\n  <div class="welcome__art">…</div>\n'
-                 '  <div class="welcome__copy"><h1 class="welcome__title">…</h1><p class="welcome__lead">…</p></div>\n  <div class="welcome__actions">…</div>\n</main>'},
-        {"title": "Resume", "html": frame(welcome(RESUME, btn("btn--primary btn--lg", "Carry on") + btn("btn--ghost btn--lg", "Start over")), "48rem"),
-         "caption": "Quotes the question they stopped at."},
-        {"title": "After deleting", "html": frame(welcome(FIRST, START, f'<p class="status-pill welcome-alert" role="status">{icon("check-circle")}'
-                                                                        'Everything’s deleted. Your household is gone from Oggio.</p>'), "58rem"),
-         "caption": "A confirmation above the first-visit content."},
-        {"title": "From MD: split layout", "html": frame(f'<div class="welcome-layout">{welcome(FIRST, START)}<div class="welcome-side" aria-hidden="true">'
-                                                        f'<div class="welcome-side__inner">{art("art--pick")}{SAMPLE}</div></div></div>', "54rem"),
-         "caption": "A sample pick sits beside the promise."},
+        {"title": "First visit", "html": W_FIRST, "caption": "Featured pick directly under the top bar with Find events.",
+         "code": '<main id="main" class="landing">\n  <header class="landing__header">…</header>\n'
+                 '  <div class="landing__scroll"><div class="landing__inner">\n    <h1 class="visually-hidden">Oggio — today’s pick</h1>\n'
+                 '    <article class="landing__event">…</article>\n  </div></div>\n  <div class="landing__foot">…</div>\n</main>'},
+        {"title": "Resume", "html": frame(landing_demo(resuming=True), "42rem"),
+         "caption": "Shows “Welcome back, Maya.” and the quoted question above the featured pick."},
+        {"title": "After deleting", "html": frame(landing_demo(deleted=True), "38rem"),
+         "caption": "Shows the deletion confirmation toast over the first-visit landing screen."},
     ],
-    "sizes": {"na": "One layout; type and columns follow the viewport."},
+    "sizes": {"na": "One layout; aspect ratios, type and button placement follow the viewport."},
     "states": {"na": "A screen without states of its own; loading, error, resume and deleted change the content inside it."},
-    "responsive": ["Phone: one column, actions at the bottom within thumb reach.",
-                   "From 768px <code>.welcome-layout</code> splits in two; the in-column art hides and the sample side appears.",
-                   "The title steps up at 992px and 1200px."],
-    "theming": "Canvas background; the side panel is a gradient of the illustration sky tokens.",
-    "themes": frame(welcome(FIRST, START), "54rem"),
-    "tokens": ["--color-fg-on-accent"],
-    "a11y": a11y("<code>main</code> with one <code>h1</code>. The side panel is <code>aria-hidden</code> and holds nothing interactive.",
-                 "Buttons name the action. The deleted confirmation is a <code>role=\"status\"</code>.",
-                 [TEXT, MUTED, ("Primary label", "--color-fg-on-accent", "--color-accent", 4.5)],
-                 keys=BUTTON_KEYS, focus="The actions are the only stops."),
-    "content": ["Say what it does in one sentence.", "Reassure under the button: \"No sign-up. About three minutes.\""],
+    "responsive": ["Below 576px: header hides its button, photo is 4:3, and a full-width action sits in a sticky footer.",
+                   "From 576px: top bar shows Find events (or Start over + Carry on) and the photo widens to 16:9.",
+                   "From 768px: sticky bottom bar hides; event details and the 200px primary action sit side by side.",
+                   "From 992px: hero photo widens to 21:9 inside a 1280px max-width container."],
+    "theming": "Canvas background, surface pill badge over the photo, accent-subtle date tile and brand-accent Find events pill in both themes.",
+    "themes": frame(landing_demo(), "38rem"),
+    "tokens": ["--color-brand-accent", "--color-fg-on-brand-accent", "--color-accent-subtle", "--color-fg-accent", "--radius-2xl"],
+    "a11y": a11y("<code>main</code> with one <code>h1</code> (visually hidden on first visit, visible on resume). The date tile is decorative or paired with clear metadata.",
+                 "Buttons name the action (“Find events”, “Carry on”, “Start over”). The hero photo carries descriptive <code>alt</code> text. The deleted toast uses <code>role=\"status\"</code>.",
+                 [TEXT, MUTED, ("Accent button label", "--color-fg-on-brand-accent", "--color-brand-accent", 4.5), ("Date tile text", "--color-fg-accent", "--color-accent-subtle", 4.5)],
+                 keys=BUTTON_KEYS, focus="The action buttons are the only stops."),
+    "content": ["Lead with one real local pick: photo, “Today’s pick”, date, title, time, venue and price.",
+                "Use “Find events” on first visit, and “Carry on” / “Start over” when resuming."],
     "dos": [
-        (block(f'<div class="welcome__actions">{START}</div>'), "One way forward, with what it costs.",
-         block('<div class="welcome__actions">' + btn("btn--primary", "Get started") + btn("btn--primary", "Sign in") + '</div>'),
-         "There are no accounts; do not offer sign-in."),
-        (block(RESUME), "Show exactly where setup stopped.",
-         block('<p class="welcome__title">Welcome back.</p><p class="welcome__lead">Setup is 42% complete.</p>'),
+        (block('<div class="cluster">' + btn("btn--ghost btn--sm", "Start over") + btn("btn--accent btn--sm", "Carry on") + '</div>'),
+         "Pair a quiet Start over with Carry on when resuming.",
+         block('<div class="cluster">' + btn("btn--accent btn--sm", "Sign in") + btn("btn--accent btn--sm", "Find events") + '</div>'),
+         "There are no accounts; do not offer sign-in or competing accents."),
+        (block('<p class="landing__title">Welcome back, Maya.</p><p class="landing__lead">You stopped at “Does your family follow a faith?”</p>'),
+         "Show the exact question where setup stopped.",
+         block('<p class="landing__title">Welcome back.</p><p class="landing__lead">Setup is 42% complete.</p>'),
          "A percentage does not remind anyone what was asked."),
     ],
-    "code": '<div class="welcome-layout">\n  <main id="main" class="welcome">…</main>\n  <div class="welcome-side" aria-hidden="true">…</div>\n</div>',
-    "classes": [(".welcome", "Full-height column."), (".welcome__art / __copy / __title / __lead / __quote", "Content."),
-                (".welcome__actions / __small", "Buttons and reassurance."), (".welcome-layout / .welcome-side", "Split layout from MD."),
-                (".welcome-alert", "Spacing above a confirmation or error.")],
+    "code": '<main id="main" class="landing">\n  <header class="landing__header">…</header>\n  <div class="landing__scroll">…</div>\n  <div class="landing__foot">…</div>\n</main>',
+    "classes": [(".landing", "Full-height flex column."), (".landing__header / __head-actions", "Top bar."),
+                (".landing__scroll / __inner", "Centred 1280px content area."), (".landing__title / __lead", "Resume heading and stopped-at line."),
+                (".landing__event / __media / __badge", "Featured pick photo and Today’s pick pill."),
+                (".landing__details / __info / __date / __meta / __action-md", "Event details row and desktop action."),
+                (".landing__foot", "Sticky mobile action bar."), (".welcome / .welcome-layout", "Centred layout retained for Unavailable.")],
     "sources": ["pages/welcome/default", "pages/welcome/resume", "pages/welcome/deleted"],
-    "drift": "The section also styles <code>.auth-layout</code> and <code>.auth-card</code>, which no mock uses (Oggio has no accounts).",
+    "drift": "The section also retains <code>.welcome</code> / <code>.welcome-layout</code> for Unavailable and <code>.auth-layout</code> / <code>.auth-card</code>.",
 }
 
 
@@ -664,6 +699,8 @@ def mini(title, when, where, why):
 DINO = ("Dinosaur dig and Lego build", "2:00 PM – 3:30 PM · 14 min drive · Free", "Main branch, Ottawa Public Library",
         "Leo loves dinosaurs, a 14-minute drive away.")
 MINI = block(mini(*DINO))
+SAMPLE = (f'<div class="sample-card"><span class="verified">{icon("badge-check")}Verified today</span><span class="sample-card__title">Animal tales storytime</span>'
+          f'<span class="pick-mini__meta">11:00 AM · 6 min drive · Free</span><span class="why">{mark()}<span>Ada loves animals, a 6-minute drive away.</span></span></div>')
 
 pick_summary = {
     "slug": "pick-summary",

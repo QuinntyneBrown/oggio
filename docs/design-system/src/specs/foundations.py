@@ -114,7 +114,7 @@ page("layout", "Layout", "One readable column, three shells and four breakpoints
      ("shells", "Shells", table(["Shell", "Phone", "Wider", "Page"], [
          ["App", "Top wordmark and date, bottom tabs", "Left rail from 768px (14rem; 16rem from 1200px)", '<a href="../components/app-shell.html">App shell</a>'],
          ["Onboarding", "Progress bar, question, sticky actions", "Step list beside the question from 992px", '<a href="../components/onboarding-shell.html">Onboarding shell</a>'],
-         ["Welcome", "One column", "Two columns from 768px", '<a href="../components/welcome-screen.html">Welcome screen</a>']])),
+         ["Welcome", "Top wordmark, 4:3 featured pick photo, sticky bottom action", "Top-bar action from 576px, 16:9 / 21:9 photo and inline details + action row from 768px", '<a href="../components/welcome-screen.html">Welcome screen</a>']])),
      ("usage", "Usage", ul("App pages use <code>.page</code> (44rem); Today and Ahead use <code>.page--wide</code> (72rem) with a side column from 992px.",
                            "Sheets and dialogs come from the bottom on phones and centre from 768px.", "Nothing scrolls sideways at 360px.")),
      ("system", "Responsive layout system",

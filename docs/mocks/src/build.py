@@ -499,8 +499,20 @@ screen("welcome", "page", "Welcome", ["default", "resume", "deleted", "loading",
        reqs="L2-001 L2-002 L2-003 L2-004 L2-071 L2-078 L2-079 L2-083 L2-084",
        na={"empty": "The welcome page has no collection."})
 
+FEATURED = {
+    "dow": "SAT",
+    "day": "19",
+    "title": "Charlie Brown Christmas",
+    "when": "2:00 PM – 3:30 PM",
+    "where": "Hugh’s Room Live, Toronto",
+    "price": "From $16.37",
+    "image": "../../assets/charlie-brown-christmas.jpg",
+    "alt": "A jazz trio performing A Charlie Brown Christmas for a multicultural Toronto family audience at Hugh’s Room Live",
+}
+
 
 def welcome(copy: str, actions: str, top: str = "", sample: bool = True) -> str:
+    """Centred shell retained for Unavailable (L2-077)."""
     card = f'''
     <div class="sample-card">
       <span class="verified">{icon("badge-check")}Verified today</span>
@@ -523,38 +535,95 @@ def welcome(copy: str, actions: str, top: str = "", sample: bool = True) -> str:
 </div>'''
 
 
-FIRST_COPY = ('<h1 class="welcome__title">One good thing to do today, picked for your family.</h1>'
-              '<p class="welcome__lead">Answer a few questions once. Each morning we check what’s on nearby and keep only what fits your people and your plans.</p>')
-FIRST_ACTIONS = (f'<button class="btn btn--primary btn--lg" type="button" data-mock-href="{P("setup-name")}">Get started</button>'
-                 '<p class="welcome__small">No sign-up. About three minutes.</p>')
-RESUME_COPY = (f'<h1 class="welcome__title">Welcome back, {YOU}.</h1>'
-               '<p class="welcome__lead">Your answers are saved. You stopped at</p>'
-               '<p class="welcome__quote">“Does your family follow a faith?”</p>')
+def landing(*, resuming: bool = False, deleted: bool = False, loading: bool = False, top: str = "") -> str:
+    """Landing / Welcome screen per Magic Patterns (Landing design, Welcome screen)."""
+    if loading:
+        head_actions = '<span class="skeleton" aria-hidden="true" style="width: 7.5rem; height: var(--control-height-md); border-radius: var(--radius-full);"></span>'
+        copy = '<h1 class="visually-hidden">Opening Oggio</h1>'
+        event_html = f'''    <article class="landing__event" aria-label="Loading today’s pick">
+      <div class="landing__media"><span class="skeleton" aria-hidden="true"></span></div>
+      <div class="landing__details">
+        <div class="landing__info">
+          <div class="landing__date" aria-hidden="true"><span class="skeleton" style="width: 2rem; height: 2.25rem;"></span></div>
+          <div class="landing__meta-col">
+            <span class="skeleton skeleton--title" aria-hidden="true"></span>
+            <span class="skeleton skeleton--text" aria-hidden="true" style="margin-top: var(--space-3);"></span>
+            {status("Opening your household…")}
+          </div>
+        </div>
+      </div>
+    </article>'''
+        foot = '<button class="btn btn--accent btn--lg btn--block" type="button" disabled>Find events</button>'
+        toast_html = ""
+    else:
+        if resuming:
+            head_actions = (f'<button class="btn btn--ghost btn--sm" type="button" data-mock-href="{P("setup-name", "empty")}">Start over</button>'
+                            f'<button class="btn btn--accent btn--sm" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>')
+            copy = (f'    <h1 class="landing__title">Welcome back, {YOU}.</h1>\n'
+                    '    <p class="landing__lead">You stopped at “Does your family follow a faith?”</p>')
+            primary_md = f'<button class="btn btn--primary btn--lg" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>'
+            foot = (f'<button class="btn btn--primary btn--lg btn--block" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>'
+                    f'<button class="btn btn--ghost btn--block" type="button" data-mock-href="{P("setup-name", "empty")}">Start over</button>')
+        else:
+            head_actions = f'<button class="btn btn--accent btn--sm" type="button" data-mock-href="{P("setup-name")}">Find events</button>'
+            copy = '    <h1 class="visually-hidden">Oggio — today’s pick</h1>'
+            primary_md = f'<button class="btn btn--accent btn--lg" type="button" data-mock-href="{P("setup-name")}">Find events</button>'
+            foot = f'<button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="{P("setup-name")}">Find events</button>'
+
+        ev_cls = "landing__event landing__event--after-copy" if (resuming or top) else "landing__event"
+        event_html = f'''    <article class="{ev_cls}">
+      <div class="landing__media">
+        <img src="{FEATURED["image"]}" alt="{esc(FEATURED["alt"])}">
+        <span class="landing__badge">Today’s pick</span>
+      </div>
+      <div class="landing__details">
+        <div class="landing__info">
+          <div class="landing__date" aria-hidden="true">
+            <span class="landing__dow">{FEATURED["dow"]}</span>
+            <span class="landing__day">{FEATURED["day"]}</span>
+          </div>
+          <div class="landing__meta-col">
+            <h2 class="landing__event-title">{esc(FEATURED["title"])}</h2>
+            <ul class="landing__meta">
+              <li>{icon("clock")}{esc(FEATURED["when"])}</li>
+              <li>{icon("map-pin")}{esc(FEATURED["where"])}</li>
+              <li>{icon("ticket")}{esc(FEATURED["price"])}</li>
+            </ul>
+          </div>
+        </div>
+        <div class="landing__action-md">{primary_md}</div>
+      </div>
+    </article>'''
+        toast_html = ("\n" + toast_region(toast("info", "Everything’s deleted. Your household is gone from Oggio."))) if deleted else ""
+
+    top_html = f"\n    {top}" if top else ""
+    return f'''<main id="main" class="landing">
+  <header class="landing__header">
+    {wordmark("lg")}
+    <div class="landing__head-actions">{head_actions}</div>
+  </header>
+  <div class="landing__scroll">
+    <div class="landing__inner">
+{copy}{top_html}
+{event_html}
+    </div>
+  </div>
+  <div class="landing__foot">{foot}</div>
+</main>{toast_html}'''
 
 
-def resume_actions(busy=False):
-    if busy:
-        return '<button class="btn btn--primary btn--lg" type="button" disabled>Carry on</button><button class="btn btn--ghost btn--lg" type="button" disabled>Start over</button>'
-    return (f'<button class="btn btn--primary btn--lg" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>'
-            f'<button class="btn btn--ghost btn--lg" type="button" data-mock-href="{P("setup-name", "empty")}">Start over</button>')
-
-
-WELCOME_FIRST = welcome(FIRST_COPY, FIRST_ACTIONS)
-add("welcome", "default", "First visit: what Oggio does, one button to start, and a sample pick from MD.", WELCOME_FIRST)
-add("welcome", "resume", "Setup unfinished: carry on at the saved question, or start over without a confirm.",
-    welcome(RESUME_COPY, resume_actions()),
+add("welcome", "default", "First visit: featured local pick directly under the top bar with a Find events button.", landing())
+add("welcome", "resume", "Setup unfinished: Welcome back heading and stopped-at question above the featured pick, with Carry on and Start over.",
+    landing(resuming=True),
     note("Start over deletes the unfinished household, clears drafts, creates a new one and opens an empty name question (L2-003).", "bottom: 6rem; right: 1rem;"))
-add("welcome", "deleted", "Straight after Delete everything: the confirmation above the first-visit content; gone on reload.",
-    welcome(FIRST_COPY, FIRST_ACTIONS, top=(f'<p class="status-pill welcome-alert" role="status">{icon("check-circle")}'
-                                           'Everything’s deleted. Your household is gone from Oggio.</p>')))
+add("welcome", "deleted", "Straight after Delete everything: confirmation toast over the first-visit landing screen; gone on reload.",
+    landing(deleted=True))
 add("welcome", "loading", "Opening the household from the cookie before deciding where to go.",
-    welcome('<h1 class="visually-hidden">Opening Oggio</h1><span class="skeleton skeleton--title" aria-hidden="true"></span>'
-            '<span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span>',
-            status("Opening your household…")),
+    landing(loading=True),
     note("Only after 300 ms. A finished household goes straight to Today (L2-002).", "bottom: 6rem; right: 1rem;"))
 add("welcome", "error", "Start over failed: the visitor stays on Welcome with the saved answers.",
-    welcome(RESUME_COPY, resume_actions(), top=(f'<div class="alert alert--danger welcome-alert" role="alert">{icon("alert-circle")}'
-                                               '<div class="alert__body"><p class="alert__title">Couldn’t delete. Please try again.</p></div></div>')))
+    landing(resuming=True, top=(f'<div class="alert alert--danger landing__alert" role="alert">{icon("alert-circle")}'
+                                '<div class="alert__body"><p class="alert__title">Couldn’t delete. Please try again.</p></div></div>')))
 
 # ---- name (L2-012) -----------------------------------------------------------
 screen("setup-name", "page", "Setup · First name", ["default", "empty", "loading", "error", "invalid", "submitting"],

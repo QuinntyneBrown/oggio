@@ -6,7 +6,7 @@ Open [`index.html`](index.html) from disk; nothing needs a server or network.
 The mocks follow three sources, in this order:
 
 - **Requirements:** [`docs/specs/L1.md`](../specs/L1.md) and [`L2.md`](../specs/L2.md). Copy shown in quotes in L2 is used verbatim. The *Decisions* table at the end of L2 settles conflicts between the design and the code. Every mock names the L2 requirements it serves (`<meta name="mock:requirements">` and `manifest.json`).
-- **Design:** the Magic Patterns project *Oggio*, design “Oggio App” (Welcome, About You, Partner, Children, Faith, Location, Driving, Regular Plans, Today, Ahead, Plans, Household) and its Logo Sheet. The layout, palette, type, “oggi◉” wordmark, four-tab shell, sheets and dialogs come from the design.
+- **Design:** the Magic Patterns project *Oggio*, design “Landing” (Welcome, About You, Partner, Children, Faith, Location, Driving, Regular Plans, Today, Ahead, Plans, Household) and its Logo Sheet. The layout, palette, type, “oggi◉” wordmark, four-tab shell, sheets and dialogs come from the design.
 - **Implementation:** the Angular app in `frontend/` and the API in `backend/`. These supply behaviour the specs leave open: the time and price formats, the travel model, Ottawa licence attribution, rephrasing on the device, `/unavailable`, and the error copy.
 
 ## Cast and catalog
@@ -26,6 +26,7 @@ Today: Saturday 13 June 2026, about 8:40 AM, Ottawa (America/Toronto).
 | **Where you live** | Ottawa. Stored as rounded coordinates; the typed text is discarded. |
 | **Getting about** | One car · up to 25 min (the slider’s default) |
 | **Weekly plans** | Swimming: Leo, Tue 16:00–17:00, Plant Recreation Centre. Ballet: Ada, Sat 09:00–10:00, Studio Mouvement. Mass: Everyone, Sun 10:00–11:15, St Brigid’s. |
+| **Landing featured pick** | [Charlie Brown Christmas](https://www.destinationtoronto.com/events/charlie-brown-christmas-2-00-p-m-6b00052313e5df14b4361977) (Sullivan-Parker-Kettlewell Trio), Hugh’s Room Live, Toronto, Sat 19 Dec 2026, 2:00 PM – 3:30 PM, From $16.37. Hero image at `assets/charlie-brown-christmas.jpg`. |
 | **Today’s picks** | Animal tales storytime, Rockcliffe Park branch, 11:00 AM – 11:45 AM, 6 min drive, Free. Reason: “Ada loves animals, a 6-minute drive away. It starts after Ada’s Ballet.” Dinosaur dig and Lego build, Main branch, 2:00 PM – 3:30 PM, 14 min drive, Free. |
 | **Coming up** | Sun: Sunday songs and stories (Likely, after Mass). Mon: a day at home. Tue: Lego builders (Likely, after Swimming). Wed: Pyjama storytime (Likely). Fri: Family movie night (Early look). |
 | **Edge household** | Anastasia-Marguerite, alone, Toronto, no car (20 min on foot), faith not shared |
@@ -42,7 +43,7 @@ Reasons follow L2-048. Pick times use `h:mm AM – h:mm PM` or “· end unliste
 - Buttons that open a dialog or the next question link to that mock (`data-mock-href`). Escape on a dialog returns to its page, except while it is busy.
 - Breakpoints are the L2 viewport classes: XS < 576, SM ≥ 576, MD ≥ 768, LG ≥ 992, XL ≥ 1200 px. Review at 390×844, 768×1024, 1024×768 and 1440×900:
   - Below MD, phones get bottom tabs and dialogs open as bottom sheets. One column with a 20 px gutter; the main button of a question is full width in a sticky footer and Back shows only the arrow.
-  - From MD there is a sidebar, Welcome splits into two columns, and Today shows *Coming up*. Questions sit in the middle of the space above the footer, and the footer buttons sit side by side, each at least 220 px wide.
+  - From MD there is a sidebar, Today shows *Coming up*, and Welcome places the featured event details and primary action side by side while hiding its sticky mobile footer. Questions sit in the middle of the space above the footer, and the footer buttons sit side by side, each at least 220 px wide.
   - From LG, questions use the split view with the step list and “{n} of 7”: a left panel (38%, at most 520 px) and a question pane whose content block grows to 768 px.
   - From XL, app pages that have something to put beside their main content use the 12-column grid: a main region of 8 columns and a side region of 4 (`.page-grid`, `--layout-region-main`, `--layout-region-side`).
 - Space rules, checked at the four sizes above: from LG no blank side gutter is wider than 20% of the viewport and the content (panel or sidebar plus pane) spans at least 60% of the width; at MD the content does not hug the top over an empty bottom half; at every size the main action and any skip link are visible without scrolling, and nothing scrolls sideways at 320 px.
@@ -85,7 +86,7 @@ Settled by the L2 *Decisions* table, and followed here:
 
 Still open:
 
-1. **Colour contrast against the spec palette.** L2-078 fixes `sun-deep` at #C9441F and `ink-faint` at #8A93A0. On cream, #C9441F is 4.4:1 and #8A93A0 is 2.8:1, both below the 4.5:1 that L2-089 requires for text. The tokens keep both values, but small text uses #B63C1A (5.3:1) and the token `ink-edge`, #7A8391 (3.5:1), is used only for non-text edges. Leaf text uses #26694A (6.0:1). `--color-focus-ring` uses #B63C1A. L2-078 should list these values, or allow them.
+1. **Colour contrast against the spec palette.** The tokens follow the navy-and-violet palette (`L2-078`). All foreground/background pairs, including the violet brand-accent button (`--color-brand-accent`) and date tile (`--color-fg-accent` on `--color-accent-subtle`), pass WCAG 2.2 AA (`check_contrast.py`) in both light and dark themes.
 2. **Lead copy the specs leave open.** L2 gives no lead line for `home`, `partner-*`, `child*-*` or `travel`, and no heading for `travel` (only its label). The mocks use:
    - `home`: “We’ll only ask about the people who live with you.”
    - `travel`: the heading “How far would you go?” and the lead “We’ll never pick anything further than this.”
@@ -94,7 +95,7 @@ Still open:
 4. **Section numbers.** The LG step list shows 7 sections (About you, Your partner, Children, Faith, Where you live, Getting about, Weekly plans). The header counts sections (“6 of 7”), not questions, because the question total changes with the household. Partner and Children drop out when the household has no partner or no kids.
 5. **Plans error copy.** L2 has no copy for a failed plan save, load or removal. The mocks use the app’s “Couldn’t update your plans. Please try again.”
 6. **Ahead with no picks at all.** L2-041 shows “A day at home” on each row. When all seven days are empty, the mocks show one explanation card instead of seven identical rows.
-7. **Photos.** L2-033 allows a listing image when the source has one. No current source does, so every mock uses the brand illustration with empty `alt`.
+7. **Photos.** L2-033 allows a listing image when the source has one. The Welcome landing page displays the featured event photograph (`assets/charlie-brown-christmas.jpg`) with descriptive `alt` text; Today’s Ottawa Public Library mocks keep the brand illustration with empty `alt`.
 8. **Household load failure.** L2 gives no error copy for Household. The mocks use “Couldn’t load your answers.” and keep *Delete everything* available.
 9. **No accounts.** There is no sign-in, password reset, notification centre or settings page beyond Household; households are cookie-only (L1-015). Unknown routes go to Today (L2-076), so there is no 404 page.
 10. **Fonts.** Fredoka and DM Sans are named in the tokens but not downloaded, so the mocks open offline. System rounded and sans fonts stand in.
