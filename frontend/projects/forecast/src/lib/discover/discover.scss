@@ -46,10 +46,11 @@ p {
   display: flex;
   transform: rotate(180deg);
 }
-[role='status'] {
+[role='status'],
+.outcome {
   overflow-wrap: anywhere;
 }
-[role='status'] strong {
+.outcome strong {
   font: var(--text-h4);
 }
 .ottawa-credit {

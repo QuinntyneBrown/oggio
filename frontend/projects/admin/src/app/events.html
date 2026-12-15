@@ -20,6 +20,7 @@
     [error]="list.source.error()"
     (retry)="list.source.reload()"
   >
+    <og-announcement [message]="found()" />
     @if (visible().length) {
       <div class="columns" aria-hidden="true">
         <span>Event</span><span>Images</span><span>Status</span>
@@ -88,7 +89,7 @@
         <og-button variant="secondary" (activated)="more()">Show more events</og-button>
       }
     } @else {
-      <div role="status" class="empty">
+      <div class="empty">
         <span class="symbol"><og-icon name="search" /></span>
         @if (list.query() || filter()) {
           <h2>

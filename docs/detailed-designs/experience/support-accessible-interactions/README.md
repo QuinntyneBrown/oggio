@@ -72,7 +72,17 @@ Each input has a label of its own. A placeholder is only an example. Errors foll
 
 Native radios cannot be cleared, and browsers differ on whether Space clicks a chosen one. `Chip` therefore handles Space itself when `clearable` is set.
 
-Persistent live regions announce busy, success and failure changes. Text accompanies every status colour.
+Text accompanies every status colour. Each change is announced once:
+
+| Change | Region |
+|---|---|
+| A page or list loads | A status message names what is loading. It sits outside the `aria-busy` placeholder, because a busy region holds its message back. |
+| A form, dialog or upload is busy | `Footer` and `Dialog` keep an empty status region and fill it with "Please wait…". The dialog keeps its own, because the page behind it cannot be heard. |
+| A request fails | One `role="alert"`. Retrying replaces it with the loading message and moves focus to the heading, so the same failure is announced again. |
+| A search or filter finishes | `Announcement` reads the outcome after 500 ms without a change, so half-typed results are skipped. |
+| A save, removal or Undo finishes | One toast. Each upload is added to a log once. |
+
+Messages and toasts appear together with their region. Screen readers differ on reading those, so the [walkthrough](../../../test-plans/announcements.md) checks them by ear.
 
 The current Playwright checks cover a subset of screens. The target suite exercises every required state in both themes with axe plus explicit focus, target-size and contrast checks.
 
@@ -87,7 +97,7 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 
 **Implementation references** — [form-field.ts](../../../../frontend/projects/components/src/lib/form-field/form-field.ts) · [plan-form.ts](../../../../frontend/projects/components/src/lib/plan-form/plan-form.ts) · [dialog.ts](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) · [dialog.html](../../../../frontend/projects/components/src/lib/dialog/dialog.html) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
 
-**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [focus-ring.spec.ts](../../../../frontend/e2e/specs/focus-ring.spec.ts) · [admin-focus-ring.spec.ts](../../../../frontend/e2e/specs/admin-focus-ring.spec.ts) · [choices.spec.ts](../../../../frontend/e2e/specs/choices.spec.ts) · [field-errors.spec.ts](../../../../frontend/e2e/specs/field-errors.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
+**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [focus-ring.spec.ts](../../../../frontend/e2e/specs/focus-ring.spec.ts) · [admin-focus-ring.spec.ts](../../../../frontend/e2e/specs/admin-focus-ring.spec.ts) · [announcements.spec.ts](../../../../frontend/e2e/specs/announcements.spec.ts) · [admin-announcements.spec.ts](../../../../frontend/e2e/specs/admin-announcements.spec.ts) · [choices.spec.ts](../../../../frontend/e2e/specs/choices.spec.ts) · [field-errors.spec.ts](../../../../frontend/e2e/specs/field-errors.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
 
 ## Requirements
 
@@ -115,11 +125,11 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 </details>
 
 <details>
-<summary>L2-088: Forms and announcements · Partial</summary>
+<summary>L2-088: Forms and announcements · Implemented</summary>
 
 1. Given any input, when rendered, then it has a programmatic label. Errors are linked by `aria-describedby` to the field they concern and announced. Help text stays linked beside them. Changing the answer clears the error and its link. A failure that no field can fix is announced without marking a field.
 2. Given single-choice options in a question or form, when rendered, then they are radios in a radio group named by the question, with the current choice checked. Multi-choice chips use independent `aria-pressed` states. Returning to a question restores the same states.
-3. Given messages and loading changes, when they occur, then they are announced through a live region.
+3. Given messages and loading changes, when they occur, then they are announced through a live region, once each. A repeated failure is announced again. A search is announced when typing pauses. A region never sits inside another region, a busy element or the page behind an open dialog.
 
 </details>
 

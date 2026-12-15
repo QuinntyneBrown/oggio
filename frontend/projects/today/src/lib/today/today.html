@@ -27,6 +27,7 @@
         <og-pick-card [pick]="item" [reworded]="reworded()">
           @if (canRephrase()) {
             <div>
+              <p class="sr-only" role="status">{{ busy() ? 'Rephrasing…' : '' }}</p>
               <og-button variant="ghost" size="sm" [loading]="busy()" (activated)="rephrase(item)"
                 ><og-icon name="sparkles" />Rephrase on this device</og-button
               >

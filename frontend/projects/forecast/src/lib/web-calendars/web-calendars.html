@@ -72,12 +72,14 @@
       </p>
     }
   }
-  @if (progress(); as scan) {
-    <p role="status">
+  <p role="status" [class.sr-only]="!progress()">
+    @if (progress(); as scan) {
       {{ scan.pages }} {{ scan.pages === 1 ? 'page' : 'pages' }} checked ·
       {{ scan.result.events.length }} listings found
-    </p>
-  }
+    } @else if (busy()) {
+      Checking calendars…
+    }
+  </p>
   @if (failed()) {
     <og-inline-message tone="danger">{{
       selectedFile()

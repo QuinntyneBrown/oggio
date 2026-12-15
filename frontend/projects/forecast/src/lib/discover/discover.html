@@ -81,9 +81,9 @@
     >We couldn’t open public calendars. Reload the page to try again.</og-inline-message
   >
 }
-@if (listings()?.error() && !external()) {
+@if (listings()?.error() && !listings()?.isLoading() && !external()) {
   <og-inline-message tone="danger">We couldn’t load nearby outings.</og-inline-message>
-  <og-button (activated)="listings()?.reload()">Try again</og-button>
+  <og-button (activated)="heading.focus(); listings()?.reload()">Try again</og-button>
 } @else if (refresh.pending() && !external()) {
   <p role="status">Your outings need a fresh check. We’ll keep your search.</p>
   <og-button (activated)="refresh.resume()">Refresh outings</og-button>
@@ -161,7 +161,8 @@
       </div>
     </div>
   </search>
-  <div role="status" aria-atomic="true">
+  <og-announcement [message]="spoken()" />
+  <div #outcome class="outcome">
     @if (assistant.isLoading()) {
       <p>Looking for related activities on this device…</p>
     } @else if (assistant.hasValue()) {
@@ -205,10 +206,11 @@
           }
         }
       }
-    } @else if (result.error()) {
-      <og-inline-message tone="danger">Search couldn’t finish. Try again.</og-inline-message>
     }
   </div>
+  @if (result.error()) {
+    <og-inline-message tone="danger">Search couldn’t finish. Try again.</og-inline-message>
+  }
   @if (result.hasValue() && result.value().ids.length) {
     <og-search-results
       [events]="data.events"

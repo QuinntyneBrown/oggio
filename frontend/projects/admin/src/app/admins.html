@@ -22,6 +22,7 @@
   @if (task.error() && !inviting() && !removing()) {
     <og-alert tone="danger">{{ task.error() }}</og-alert>
   }
+  <p class="sr-only" role="status">{{ task.busy() ? 'Please wait…' : '' }}</p>
   <div class="columns" aria-hidden="true">
     <span>Person</span><span>Role</span><span>Last signed in</span>
   </div>

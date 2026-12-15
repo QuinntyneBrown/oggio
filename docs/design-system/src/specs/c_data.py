@@ -709,7 +709,7 @@ def sk(cls, style=""):
 
 
 def busy(inner, label="Loading your plans"):
-    return ('<div class="ds-block" aria-busy="true"><div class="stack stack--sm" aria-hidden="true">' + inner
+    return ('<div class="ds-block"><div class="stack stack--sm" aria-hidden="true">' + inner
             + '</div><p class="visually-hidden" role="status">' + label + "</p></div>")
 
 
@@ -740,8 +740,8 @@ SKELETON = {
     "responsive": ["Blocks fill their column, so they follow the real layout.", "The Today mock shows its second column only from 768px, as the content does."],
     "theming": "A sweep between <code>--color-bg-subtle</code> and <code>--color-bg-subtle-hover</code>.",
     "a11y": {
-        "role": "Shapes are <code>aria-hidden</code>; the region sets <code>aria-busy</code> and has a status caption.", "keys": [], "focus": "Not focusable.",
-        "labelling": "The caption names the wait. Remove <code>aria-busy</code> when content arrives.",
+        "role": "Shapes are <code>aria-hidden</code> beside a status caption. Keep the caption out of any <code>aria-busy</code> element, which would hold it back.", "keys": [], "focus": "Not focusable.",
+        "labelling": "The caption names the wait. Remove it when content arrives.",
         "contrast": [("Caption", "--color-fg-muted", "--color-bg-canvas", 4.5)],
         "motion": "Shimmers every <code>--duration-shimmer</code>; reduced motion shows flat blocks.", "touch": "No target.",
     },
@@ -751,7 +751,7 @@ SKELETON = {
         ('<div class="ds-block"><p class="list__title">Every week</p>' + sk("skeleton--row") + "</div>", "Keeps what is already known.",
          busy(sk("skeleton--title") + sk("skeleton--row")), "Greying out a fixed heading hides where you are."),
     ],
-    "code": '<div aria-busy="true">\n  <div aria-hidden="true"><span class="skeleton skeleton--row"></span></div>\n  <p class="hint" role="status">Loading your plans…</p>\n</div>',
+    "code": '<div>\n  <div aria-hidden="true"><span class="skeleton skeleton--row"></span></div>\n  <p class="hint" role="status">Loading your plans…</p>\n</div>',
     "classes": [(".skeleton", "Shimmering block."), (".skeleton--text / --title / --circle / --rect / --row / --art", "Shape.")],
     "sources": ["pages/today/loading", "pages/plans/loading", "pages/household/loading", "pages/ahead/loading", "pages/setup-name/loading"],
 }

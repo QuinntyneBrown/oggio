@@ -13,6 +13,8 @@ export class AdminAccountsPage extends AdminPage {
   readonly closeDialog = this.button('Close');
   readonly cancelDialog = this.button('Cancel');
   readonly confirm = this.confirmation.getByRole('button', { name: 'Remove access' });
+  /** The result message. Progress is announced separately. */
+  readonly notice = this.status.filter({ has: this.button('Dismiss') });
   readonly members = this.main.getByRole('listitem');
   readonly management = this.main.getByRole('button', {
     name: /Invite admin|Remove |Resend|Cancel invite|Copy link/,

@@ -101,7 +101,6 @@ test('loads the image manager, retries a failed request and follows the events l
   try {
     await images.visit('seashore');
     await expect(images.status).toContainText('Loading events');
-    await expect(images.status).toHaveAttribute('aria-busy', 'true');
     await expect(images.photos).toHaveCount(0);
   } finally {
     release();

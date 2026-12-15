@@ -26,7 +26,7 @@
   <og-button actions variant="secondary" [disabled]="busy()" (activated)="open.set(false)"
     >Cancel</og-button
   >
-  <og-button actions variant="danger" [disabled]="busy()" aria-live="polite" (activated)="erase()">
+  <og-button actions variant="danger" [disabled]="busy()" (activated)="erase()">
     {{ busy() ? 'Deleting…' : 'Delete everything' }}
   </og-button>
 </og-dialog>

@@ -119,13 +119,13 @@ test('validates an invitation, saves the chosen role, resends and cancels it', a
   await expect(accounts.email).toHaveValue(newcomer);
   await expect(accounts.owner).toBeChecked();
   await accounts.sendInvitation();
-  await expect(accounts.status).toContainText('Invite sent');
+  await expect(accounts.notice).toContainText('Invite sent');
   await expect(accounts.member(newcomer)).toContainText('Invited');
   expect(api.members.at(-1)?.role).toBe('Owner');
   await accounts.resendInvitation(newcomer);
-  await expect(accounts.status).toContainText('Invite sent again');
+  await expect(accounts.notice).toContainText('Invite sent again');
   await accounts.cancelInvitation(newcomer);
-  await expect(accounts.status).toContainText('Invitation cancelled');
+  await expect(accounts.notice).toContainText('Invitation cancelled');
   await expect(accounts.member(newcomer)).toHaveCount(0);
   expect(api.requests).toContain('POST /api/admin/admins/new/resend');
   expect(api.requests).toContain('DELETE /api/admin/admins/new');
@@ -199,7 +199,7 @@ test('submits the default Editor once with Enter and guards dismissal while send
     release();
   }
   await expect(accounts.invitation).toBeHidden();
-  await expect(accounts.status).toContainText(
+  await expect(accounts.notice).toContainText(
     'Invite sent. They can sign in with Google once they accept.',
   );
   await expect(accounts.member(newcomer)).toContainText('Invited');
@@ -237,7 +237,7 @@ test('recovers failed resend and cancellation on the intended pending account', 
   } finally {
     release();
   }
-  await expect(accounts.status).toContainText('Invite sent again.');
+  await expect(accounts.notice).toContainText('Invite sent again.');
   await expect(accounts.alert).toHaveCount(0);
   await accounts.dismissNotice();
   await api.failNext('admins/pending', 403);
@@ -245,7 +245,7 @@ test('recovers failed resend and cancellation on the intended pending account', 
   await expect(accounts.alert).toContainText('You don’t have permission');
   await expect(accounts.member(pending.email)).toContainText('Invited');
   await accounts.cancelInvitation(pending.email);
-  await expect(accounts.status).toContainText('Invitation cancelled.');
+  await expect(accounts.notice).toContainText('Invitation cancelled.');
   await expect(accounts.alert).toHaveCount(0);
   await expect(accounts.member(pending.email)).toHaveCount(0);
   await expect(accounts.member(other.email)).toContainText('Invited');
@@ -288,7 +288,7 @@ test('requires confirmation to remove a member and keeps their account when the 
   } finally {
     release();
   }
-  await expect(accounts.status).toContainText('Tom Okafor can no longer sign in');
+  await expect(accounts.notice).toContainText('Tom Okafor can no longer sign in');
   await expect(accounts.member(tom)).toHaveCount(0);
   await expect(accounts.member(priya)).toBeVisible();
   await expect(accounts.remove(priya)).toHaveCount(0);
@@ -309,11 +309,11 @@ test('grants access and copies the sign-in link when email is off', async ({ acc
   await expect(accounts.grant).toBeDisabled();
   await accounts.enterEmail(newcomer);
   await accounts.grantAccess();
-  await expect(accounts.status).toHaveText('Access granted. Share the sign-in link with them.');
+  await expect(accounts.notice).toHaveText('Access granted. Share the sign-in link with them.');
   await expect(accounts.copyLink(newcomer)).toBeVisible();
   await expect(accounts.resend(newcomer)).toHaveCount(0);
   const copied = await accounts.copyInvitationLink(newcomer, 'granted');
-  await expect(accounts.status).toHaveText('Sign-in link copied.');
+  await expect(accounts.notice).toHaveText('Sign-in link copied.');
   expect(copied).toEqual([signIn]);
   expect(api.requests).toEqual([
     'GET /api/admin/session',

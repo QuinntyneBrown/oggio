@@ -1,5 +1,5 @@
 @if (step(); as current) {
-  <form [attr.aria-busy]="busy() || null" (submit)="$event.preventDefault(); save()">
+  <form (submit)="$event.preventDefault(); save()">
     <og-onboarding-shell
       [question]="current.kind === 'travel' ? 'How far would you go?' : current.question"
       [steps]="progress().sections"
@@ -102,12 +102,7 @@
             </og-form-field>
             @if (canLocate) {
               <og-divider label="or" [split]="!singleEdit()" />
-              <og-button
-                variant="tile"
-                (activated)="locate()"
-                [disabled]="busy()"
-                aria-live="polite"
-              >
+              <og-button variant="tile" (activated)="locate()" [disabled]="busy()">
                 @if (pending() === 'location') {
                   <og-icon name="loader" class="spin" />Finding you…
                 } @else {
@@ -186,6 +181,7 @@
         [onboarding]="true"
         [submit]="true"
         [busy]="busy()"
+        [busyMessage]="pending() === 'location' ? 'Finding you…' : 'Please wait…'"
         [disabled]="incomplete()"
         [skip]="current.optional ? 'Skip this question' : ''"
         (skipped)="save([])"

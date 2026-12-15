@@ -1,5 +1,5 @@
 <main class="forecast">
-  <h1 ogPageHeading>Coming up</h1>
+  <h1 #title ogPageHeading>Coming up</h1>
 
   <og-tabs [segmented]="true" label="Forecast period" [items]="ranges" [(selected)]="range">
     <og-button
@@ -15,11 +15,11 @@
       }
     </og-button>
     <div class="results">
-      @if (days.error()) {
+      @if (days.error() && !days.isLoading()) {
         <og-inline-message tone="danger">We couldn’t load the forecast.</og-inline-message>
         <p>Today’s picks still work. Try again in a moment.</p>
         <div class="actions">
-          <og-button (activated)="days.reload()">Try again</og-button>
+          <og-button (activated)="title.focus(); days.reload()">Try again</og-button>
           <og-link href="/today">Back to Today</og-link>
         </div>
       } @else if (schedule.refreshPending() && browsing() === null) {

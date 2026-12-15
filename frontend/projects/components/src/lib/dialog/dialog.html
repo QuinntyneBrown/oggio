@@ -24,6 +24,8 @@
       /></og-button>
     </header>
     <div class="dialog__body"><ng-content /></div>
+    <!-- Inside the dialog, because the page behind it cannot be heard while it is open. -->
+    <p class="sr-only" role="status">{{ busy() ? 'Please wait…' : '' }}</p>
     <footer class="dialog__footer" [class.dialog__footer--stack]="stacked()">
       <ng-content select="[actions]" />
     </footer>

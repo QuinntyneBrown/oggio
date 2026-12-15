@@ -67,11 +67,11 @@ test('persists and cancels a pending invitation without emailing anyone', async 
   await accounts.startInvitation();
   await accounts.enterEmail('editor@example.org');
   await accounts.grantAccess();
-  await expect(accounts.status).toContainText('Access granted');
+  await expect(accounts.notice).toContainText('Access granted');
   await accounts.reload();
   await expect(accounts.member('editor@example.org')).toContainText('Invited');
   await accounts.cancelInvitation('editor@example.org');
-  await expect(accounts.status).toContainText('Invitation cancelled');
+  await expect(accounts.notice).toContainText('Invitation cancelled');
   await accounts.reload();
   await expect(accounts.member('owner@example.org')).toBeVisible();
   await expect(accounts.member('editor@example.org')).toHaveCount(0);

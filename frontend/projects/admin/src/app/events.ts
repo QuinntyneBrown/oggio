@@ -1,7 +1,7 @@
 import { Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Button, Icon, Menu, PageHeading, Tabs, TextField } from '@oggio/components';
-import { EventList } from './catalogue';
+import { Announcement, Button, Icon, Menu, PageHeading, Tabs, TextField } from '@oggio/components';
+import { EventList, eventsFound } from './catalogue';
 import { LoadState } from './load-state';
 import { Feedback } from './feedback';
 import { Publish } from './publish';
@@ -10,6 +10,7 @@ import type { eventRow } from './models';
 @Component({
   selector: 'og-events',
   imports: [
+    Announcement,
     Button,
     Icon,
     LoadState,
@@ -49,6 +50,10 @@ export class Events {
         return rows;
     }
   });
+  /** What a search or filter found. The first list is not a result, so it says nothing. */
+  protected readonly found = computed(() =>
+    this.list.query() || this.filter() ? eventsFound(this.results().length) : '',
+  );
   protected readonly limit = linkedSignal({ source: this.results, computation: () => 30 });
   protected readonly visible = computed(() => this.results().slice(0, this.limit()));
   protected more() {
