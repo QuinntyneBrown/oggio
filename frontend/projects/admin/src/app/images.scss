@@ -62,6 +62,8 @@ aside {
   width: 100%;
   height: 100%;
   aspect-ratio: 4/3;
+  // The wide cover tile must fit a short screen, such as 200% zoom, so it can be seen and focused whole.
+  max-height: calc(100dvh - 10rem);
   overflow: hidden;
   align-items: start;
   padding: 0.65rem;

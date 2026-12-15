@@ -13,6 +13,7 @@ export class AdminImagesPage extends AdminPage {
   readonly draft = this.text('Draft');
   readonly empty = this.heading('No images yet');
   readonly emptyDropZone = this.main.locator('.empty');
+  readonly emptyUpload = this.emptyDropZone.getByRole('button', { name: 'Upload images' });
   readonly photos = this.main.locator('button[aria-pressed]');
   readonly addMore = this.button('Add more');
   readonly sheet = this.page.getByRole('dialog', { name: 'Image details' });
@@ -39,7 +40,7 @@ export class AdminImagesPage extends AdminPage {
     return this.uploadButton.click();
   }
   startEmptyUpload() {
-    return this.emptyDropZone.getByRole('button', { name: 'Upload images' }).click();
+    return this.emptyUpload.click();
   }
   addImages() {
     return this.addMore.click();
@@ -118,6 +119,10 @@ export class AdminImagesPage extends AdminPage {
   }
   closeDetails() {
     return this.closePanel.click();
+  }
+  /** Scroll the field to the middle of its dialog, as a person would on a short screen. */
+  showAlt() {
+    return this.alt.evaluate((field) => field.scrollIntoView({ block: 'center' }));
   }
   editAlt(alt: string) {
     return this.alt.fill(alt);

@@ -49,6 +49,8 @@ function clippedText(page: Page) {
       for (const line of range.getClientRects()) {
         let [left, right, top, bottom] = [0, innerWidth, -Infinity, Infinity];
         for (let box: Element | null = owner; box; box = box.parentElement) {
+          // An open dialog sits on top and scrolls itself, while the page behind it is locked.
+          if (box === document.documentElement && owner.closest('dialog[open]')) continue;
           const { overflowX, overflowY } = getComputedStyle(box);
           const edge = box.getBoundingClientRect();
           if (/hidden|clip/.test(overflowX)) {
