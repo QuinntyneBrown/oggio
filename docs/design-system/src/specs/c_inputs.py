@@ -179,7 +179,7 @@ COMPONENTS = [
                               ("Hovered link on page", "--color-fg-link-hover", "--color-bg-canvas", 4.5),
                               ("Link on card", "--color-fg-link", "--color-bg-surface", 4.5)],
                  "motion": "None.",
-                 "touch": "Inline links are exempt from the 24px target minimum; keep standalone links at least <code>--target-min</code> tall."},
+                 "touch": "A text link is at least <code>--target-comfortable</code> (44px) tall. Padding makes the target and an equal negative margin keeps the line height. Drop the margin where links sit on neighbouring lines."},
         "content": ["Name the destination: \"See the listing\", never \"click here\".",
                     "Add the event's name in hidden text when several links read the same."],
         "dos": [
@@ -422,7 +422,7 @@ COMPONENTS = [
                  "labelling": "The wrapping label is the name; errors join through <code>aria-describedby</code>.",
                  "contrast": CHOICE_CONTRAST,
                  "motion": "Fill and border transition over <code>--duration-fast</code>.",
-                 "touch": "The row is at least <code>--target-min</code> (24px) tall."},
+                 "touch": "The row is at least <code>--target-comfortable</code> (44px) tall."},
         "content": ["State the positive: \"Free things only\", not \"Don't show paid things\"."],
         "dos": [
             (group("What Ada enjoys", choice("checkbox", "Animals") + choice("checkbox", "Art")), "A legend asks the question once.",
@@ -540,7 +540,7 @@ COMPONENTS = [
                               ("Thumb on off track", "--color-bg-surface", "--color-border-strong", 3),
                               ("Thumb on on track", "--color-bg-surface", "--color-accent", 3)],
                  "motion": "Thumb slides over <code>--duration-base</code>; reduced motion removes it.",
-                 "touch": "The row is at least <code>--target-min</code> tall."},
+                 "touch": "The row is at least <code>--target-comfortable</code> tall."},
         "content": ["A noun phrase: \"Daily reminder\", not \"Turn on reminders\"."],
         "dos": [
             (switch("Daily reminder"), "Name the setting.", switch("Turn reminders off", "checked"), "On meaning off confuses."),

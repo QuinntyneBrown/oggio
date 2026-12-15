@@ -50,6 +50,20 @@ The browser tests press Tab through each screen and take two pictures at each st
 
 Both run in light and dark themes at 390 and 1280 px.
 
+### Target size
+
+Every control takes a press across at least 44 × 44 px (`--target-comfortable`). Where the drawing is smaller, the extra area is unseen:
+
+| Control | How it reaches 44 px |
+|---|---|
+| Buttons, tabs, chips, day cells, dismiss buttons | Drawn at that size |
+| Text links | Padding, with an equal negative margin so the line stays the same height |
+| Licence links under a pick | Padding without the negative margin, because two links can sit on neighbouring lines |
+| Logo | A transparent layer above and below |
+| Radios and checkboxes | The whole label, card or chip |
+
+The target tests ask the browser what is at each point out from the middle of a control. An area covered by a neighbour, a bar or the screen's edge therefore does not count.
+
 ### Forms, choices and announcements
 
 Each input has a label of its own. A placeholder is only an example. Errors follow one path:
@@ -97,7 +111,7 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 
 **Implementation references** — [form-field.ts](../../../../frontend/projects/components/src/lib/form-field/form-field.ts) · [plan-form.ts](../../../../frontend/projects/components/src/lib/plan-form/plan-form.ts) · [dialog.ts](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) · [dialog.html](../../../../frontend/projects/components/src/lib/dialog/dialog.html) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
 
-**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [focus-ring.spec.ts](../../../../frontend/e2e/specs/focus-ring.spec.ts) · [admin-focus-ring.spec.ts](../../../../frontend/e2e/specs/admin-focus-ring.spec.ts) · [announcements.spec.ts](../../../../frontend/e2e/specs/announcements.spec.ts) · [admin-announcements.spec.ts](../../../../frontend/e2e/specs/admin-announcements.spec.ts) · [choices.spec.ts](../../../../frontend/e2e/specs/choices.spec.ts) · [field-errors.spec.ts](../../../../frontend/e2e/specs/field-errors.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
+**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [focus-ring.spec.ts](../../../../frontend/e2e/specs/focus-ring.spec.ts) · [admin-focus-ring.spec.ts](../../../../frontend/e2e/specs/admin-focus-ring.spec.ts) · [target-size.spec.ts](../../../../frontend/e2e/specs/target-size.spec.ts) · [admin-target-size.spec.ts](../../../../frontend/e2e/specs/admin-target-size.spec.ts) · [announcements.spec.ts](../../../../frontend/e2e/specs/announcements.spec.ts) · [admin-announcements.spec.ts](../../../../frontend/e2e/specs/admin-announcements.spec.ts) · [choices.spec.ts](../../../../frontend/e2e/specs/choices.spec.ts) · [field-errors.spec.ts](../../../../frontend/e2e/specs/field-errors.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
 
 ## Requirements
 
@@ -136,7 +150,7 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 <details>
 <summary>L2-089: Targets, contrast and colour · Partial in the spec baseline</summary>
 
-1. Given any interactive target, when measured, then it is at least 44 × 44 CSS px.
+1. Given any interactive target, when measured, then the area that takes its press is at least 44 × 44 CSS px. This includes text links and may extend past what is drawn. No neighbour, fixed bar or edge covers that area from 320 px up.
 2. Given text in either theme, when measured, then it meets 4.5:1, or 3:1 for large text.
 3. Given confidence, verification or error states, when shown, then each is conveyed by text as well as colour.
 

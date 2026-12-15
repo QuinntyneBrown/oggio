@@ -57,7 +57,7 @@ input {
 }
 .appearance--compact .appearance__option {
   flex: none;
-  width: var(--space-10);
+  width: var(--target-comfortable);
   padding: 0;
 }
 .appearance--compact .appearance__option:has(input:checked) {

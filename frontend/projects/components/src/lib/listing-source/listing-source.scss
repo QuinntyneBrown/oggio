@@ -27,7 +27,11 @@ small {
   color: var(--muted);
 }
 small a {
-  display: inline;
+  // Two licence links can sit on neighbouring lines, so each line makes room for its target.
+  display: inline-block;
+  min-width: var(--target-comfortable);
+  min-height: 0;
+  padding-block: max(0px, (var(--target-comfortable) - 1lh) / 2);
   font: inherit;
   text-underline-offset: 0.15em;
   text-decoration-thickness: 1px;
