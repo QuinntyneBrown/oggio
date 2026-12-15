@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-118
+// Traces to: L2-085, L2-118
 // Description: Invite and remove admins while restricting changes to owners.
 import { expect, test } from '../fixtures/admin';
 
@@ -43,13 +43,30 @@ test('shows the roster with the current owner protected and pending actions by m
   await expect(accounts.memberDetail(pending.email, 'Invited')).toBeVisible();
   await expect(accounts.resend(pending.email)).toBeEnabled();
   await expect(accounts.remove(pending.email)).toHaveCount(0);
-  for (const width of [320, 390, 768, 1039, 1040, 1280]) {
+  for (const width of [320, 390, 768, 1024, 1039, 1040, 1280]) {
     await accounts.fit(width);
     await expect(accounts.memberDetail(priya, 'Owner')).toBeVisible();
     await expect(accounts.memberDetail(priya, 'Now')).toBeVisible();
     await expect(accounts.memberDetail(tom, 'Yesterday')).toBeVisible();
     await expect(accounts.memberDetail(pending.email, pending.lastSeen)).toBeVisible();
     await accounts.checkAccessibility();
+  }
+});
+
+test('keeps times and actions in view beside a long name and email', async ({ accounts, api }) => {
+  const long = {
+    ...pending,
+    id: 'long',
+    name: 'Bartholomew-Alexander Featherstonehaugh',
+    email: 'bartholomew.alexander.featherstonehaugh.events.team@example-community-centre.org',
+  };
+  api.members.push(long);
+  await accounts.open();
+  for (const width of [320, 390, 768, 1024, 1039, 1040, 1280]) {
+    await accounts.fit(width);
+    await expect(accounts.memberDetail(long.email, long.lastSeen)).toBeInViewport({ ratio: 1 });
+    await expect(accounts.resend(long.email)).toBeInViewport({ ratio: 1 });
+    await expect(accounts.cancelPending(long.email)).toBeInViewport({ ratio: 1 });
   }
 });
 
@@ -330,6 +347,11 @@ test('allows an editor to read the roster without granting membership controls',
   await expect(accounts.member(tom)).toContainText('(you)');
   await expect(accounts.member(priya)).not.toContainText('(you)');
   await expect(accounts.member(pending.email)).toContainText('Invited');
-  await expect(accounts.management).toHaveCount(0);
+  for (const width of [320, 1039, 1040]) {
+    await accounts.fit(width);
+    await expect(accounts.memberDetail(priya, 'Now')).toBeVisible();
+    await expect(accounts.memberDetail(pending.email, pending.lastSeen)).toBeVisible();
+    await expect(accounts.management).toHaveCount(0);
+  }
   await accounts.checkAccessibility();
 });

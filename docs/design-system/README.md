@@ -97,7 +97,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026. Open [index
 | [Empty and error states](patterns/empty-states.html) | Nothing to show is a normal day, not a failure. A failure says what is safe and how to try again. |
 | [Navigation and page structure](patterns/navigation.html) | Four destinations, a rail on wide screens and tabs on phones. Setup is a straight line with Back. |
 | [Dialogs and overlays](patterns/dialogs.html) | A dialog for a short task or a confirmation: a bottom sheet on phones, centred from tablet up. |
-| [Data tables and lists](patterns/tables.html) | Oggio shows its data as short lists: plan rows by week and a row per day ahead. |
+| [Data tables and lists](patterns/tables.html) | Oggio shows its data as lists: plan rows by week, a row per day ahead, and event and member rows in Admin. |
 | [Notifications](patterns/notifications.html) | Toasts confirm what just happened. A banner slot is reserved for lasting conditions; no mock uses it yet. |
 | [Content and tone](patterns/content.html) | Warm, plain and honest: short sentences, real reasons, no filler and no hype. |
 

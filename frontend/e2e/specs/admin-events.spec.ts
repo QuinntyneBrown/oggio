@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-115, L2-117
+// Traces to: L2-085, L2-115, L2-117
 // Description: Search, filter and select an eligible event for the home page.
 import { expect, test } from '../fixtures/admin';
 import { includeConcert, homeWrites } from '../fixtures/admin-events';
@@ -11,10 +11,18 @@ test('shows the original concert, upcoming listings, image health and publicatio
   includeConcert(api);
   await events.open();
   await expect(events.rows).toHaveCount(6);
-  for (const width of [320, 390, 768, 991, 992, 1024, 1440]) {
+  for (const width of [320, 390, 768, 991, 992, 1024, 1280, 1440]) {
     await events.fit(width);
     await expect(events.publication('Seashore safari', 'Published')).toHaveCount(1);
+    await expect(events.publication('Feeding time', 'Published')).toHaveCount(1);
     await expect(events.publication('Storytime', 'Draft')).toHaveCount(1);
+    await expect(events.publication('Storytime', 'Published')).toHaveCount(0);
+    await expect(events.homeMarker('Seashore safari')).toBeVisible();
+    await expect(events.homeMarker('Feeding time')).toHaveCount(0);
+    await expect(events.row('Feeding time')).toContainText('1 missing alt text', {
+      useInnerText: true,
+    });
+    await expect(events.actions('Seashore safari')).toBeInViewport({ ratio: 1 });
   }
   await events.checkAccessibility();
   await expect(events.text('6 events · 3 need image work')).toBeVisible();

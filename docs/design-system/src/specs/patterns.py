@@ -403,23 +403,48 @@ DIALOGS = {
 }
 
 # ------------------------------------------------------------------ tables ----
+def admin_event(title, venue, status):
+    live = " adm-published" if status == "Published" else ""
+    return (f'<li class="adm-row"><span class="adm-summary"><b>{title}</b><small>{venue}</small>'
+            f'<span class="adm-compact">1 image · {status}</span></span>'
+            f'<span class="adm-col"><b>1</b> image</span><span class="adm-col"><span class="adm-status{live}">{status}</span></span></li>')
+
+
+def admin_member(name, email, role, seen, label=""):
+    return (f'<li class="adm-member"><div class="adm-identity"><span class="adm-avatar" aria-hidden="true">{"".join(w[0] for w in name.split())}</span><div><b>{name}</b><small>{email}</small></div></div>'
+            f'<span>{role}</span><small>{label}{seen}</small></li>')
+
+
+# Admin rows live in admin.css, which the other examples do not need.
+ADMIN_ROWS = ('<link rel="stylesheet" href="../assets/admin.css"><div class="adm"><ul role="list">'
+              + admin_event("Seashore safari", "Sat 13 Jun · Hove Lagoon", "Published")
+              + admin_event("Storytime", "Sat 13 Jun · Jubilee Library", "Draft")
+              + '</ul><ul role="list">'
+              + admin_member("Tom Okafor", "tom@example.org", "Editor", "Yesterday", '<span class="adm-last">Last signed in: </span>')
+              + admin_member("Pat Taylor", "pat@example.org", "Invited", "Invited 1 Jun")
+              + "</ul></div>")
+
 TABLES = {
     "slug": "tables",
     "name": "Data tables and lists",
-    "lead": "Oggio shows its data as short lists: plan rows by week and a row per day ahead.",
-    "overview": "<p>No mock uses a data table. A family has a handful of plans and at most 30, so rows beat columns: no sorting, filtering, "
+    "lead": "Oggio shows its data as lists: plan rows by week, a row per day ahead, and event and member rows in Admin.",
+    "overview": "<p>The family app has no data table. A family has a handful of plans and at most 30, so rows beat columns: no sorting, filtering, "
                 "selection or pagination.</p>"
                 "<p>The one long list is Find outings, which can hold hundreds of matches. It is a "
-                f"{link('outing-list', 'virtually scrolled outing list')}: one list to the last match, never a Show more button or pages.</p>",
+                f"{link('outing-list', 'virtually scrolled outing list')}: one list to the last match, never a Show more button or pages.</p>"
+                "<p>Oggio Admin lists events and members as rows that gain columns on wide screens. Narrow rows keep every field.</p>",
     "when": table(["Data", "Use"], [
         ["Weekly plans", f"{link('plan-row', 'Plan rows')}, ordered by day then time"],
         ["The next 7 days", f"{link('day-list', 'Day list')}"],
         ["The next 30 days", f"{link('date-picker', 'Month grid')} with a {link('day-panel', 'day panel')}"],
         ["Household answers", f"{link('row-link', 'Row links')}"],
         ["Search results, possibly hundreds", f"{link('outing-list', 'Outing list')}, virtually scrolled"],
+        ["Events and members in Oggio Admin", "Admin rows, below"],
         ["A comparison across several columns", f"{link('table', 'Table')} (core set, unused)"],
     ]),
-    "structure": "<h3>Plan rows</h3>" + ex(ROWS) + "<h3>Day list</h3>" + ex(DAYS),
+    "structure": "<h3>Plan rows</h3>" + ex(ROWS) + "<h3>Day list</h3>" + ex(DAYS)
+                 + "<h3>Admin rows</h3><p>An event always says Published or Draft. A member always shows a last sign-in or invitation time. "
+                   "Resize the window to compare the stacked and column layouts.</p>" + ex(ADMIN_ROWS),
     "states": "<h3>Loading</h3>" + ex(f'<ul class="rows" aria-hidden="true">{SKELETON_ROW * 2}</ul><p class="hint">{SPIN}Loading your plans…</p>')
               + "<h3>Empty</h3>" + ex(empty_card("No regular plans", "Add lessons, clubs or services and we’ll pick around them.", "Add a plan"))
               + "<h3>At the limit</h3><p>Add is disabled and the reason is written beside it.</p>"
@@ -428,6 +453,8 @@ TABLES = {
     "responsive": [
         "Rows keep one layout at every width; long titles and places truncate.",
         "Day rows use a fixed day column and a fluid pick column; confidence and tags wrap.",
+        "Admin rows move status and time under the title on narrow screens. Never hide a field that the wide columns show.",
+        "A time without its column heading carries a label: “Last signed in: Yesterday”.",
         "The month view puts the day panel beside the grid from 62rem and below it otherwise.",
     ],
     "accessibility": "<ul><li>Use real lists: <code>ul</code> for plans, <code>ol</code> for days.</li>"
@@ -445,7 +472,7 @@ TABLES = {
                + day("Tuesday", "Tue 16", "Lego builders", "likely") + "</ol>"), "Skip days, which reads as missing data."),
     ],
     "sources": ["pages/plans/default", "pages/plans/loading", "pages/plans/limit", "pages/ahead/default", "pages/ahead/month",
-                "pages/household/default"],
+                "pages/household/default", "pages/admin-events/default", "pages/admin-admins/default"],
 }
 
 # ----------------------------------------------------------- notifications ----

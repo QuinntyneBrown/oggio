@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Manage admin access
+Person(owner, "Owner")
+Person(editor, "Editor")
+System(og, "Oggio Admin", "Lists members and controls\nwho can sign in.")
+System_Ext(mail, "SMTP relay", "Optional invitation email")
+System_Ext(google, "Google", "Verifies the invited account")
+Rel(owner, og, "Invite and remove members")
+Rel(editor, og, "Read the directory")
+Rel(og, mail, "Sends invitations through", "SMTP")
+Rel(og, google, "Signs members in with", "OAuth")
+@enduml

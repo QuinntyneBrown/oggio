@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Find an event
+class "Events" as ev {
+  #filter: Signal<number>
+  #filters: Signal<{label, count}[]>
+  #results: Signal<EventRow[]>
+  #limit: WritableSignal<number>
+  #visible: Signal<EventRow[]>
+  #more(): void
+  #clear(): void
+  #choose(row: EventRow, action: number): void
+}
+class "EventList (web)" as li {
+  +source: Resource<Catalogue>
+  +query: WritableSignal<string>
+  +rows: Signal<EventRow[]>
+  +matches: Signal<EventRow[]>
+}
+class "EventRow" as er <<return type of eventRow>> {
+  +event: AdminEvent
+  +cover?: EventImage
+  +live: boolean
+  +issue: string
+  +reason: string
+  +keywords: string
+}
+class "AdminEvent" as ae {
+  +id: string
+  +title: string
+  +venue: string
+  +organiser: string
+  +published: boolean
+  +coverId: string | null
+  +images: EventImage[]
+}
+class "AdminCatalogue (API)" as ac {
+  ~Load(token): Task
+  ~List(token): Task<EventList>
+}
+ev *-- li
+li --> "*" er : describes
+er --> ae
+li ..> ac : GET /api/admin/events
+ac ..> ae : returns
+@enduml

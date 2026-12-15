@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Find an event
+Container_Boundary(web, "Admin web app") {
+  Component(events, "Events", "Angular", "Rows, tabs, search and\n30-row batches")
+  Component(list, "EventList", "TypeScript", "Loads the catalogue and\nmatches the query")
+  Component(row, "eventRow", "TypeScript", "Cover, image issue and\navailable actions")
+  Component(client, "AdminApi", "Angular service", "HTTP client")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminEventsController", "ASP.NET Core", "GET /api/admin/events")
+  Component(cat, "AdminCatalogue", "C#", "Merges listings with saved edits")
+  Component(listings, "IListings", "C#", "Reads discovered listings")
+}
+Rel(events, list, "Reads matches")
+Rel(list, row, "Describes each event")
+Rel(list, client, "Loads events")
+Rel(client, ctrl, "GET /api/admin/events", "JSON/HTTPS")
+Rel(ctrl, cat, "Load and List")
+Rel(cat, listings, "Reads upcoming listings")
+@enduml

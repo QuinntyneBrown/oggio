@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Find an event
+Person(editor, "Editor or owner")
+System_Boundary(og, "Oggio") {
+  Container(web, "Admin web app", "Angular", "Events screen at admin.oggio.ca")
+  Container(api, "Oggio API", "ASP.NET Core", "Lists events for members")
+  ContainerDb(db, "Oggio database", "SQL", "Catalogue and directory documents,\ndiscovered listings")
+}
+Rel(editor, web, "Find an event", "HTTPS")
+Rel(web, api, "GET /api/admin/events", "JSON/HTTPS")
+Rel(api, db, "Reads", "EF Core")
+@enduml

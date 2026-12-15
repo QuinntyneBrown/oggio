@@ -1,0 +1,49 @@
+@startuml
+title UML sequence behaviour — Search and filter events
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Events" as e
+  participant "EventList" as l
+  participant "AdminApi" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminEventsController" as c
+  participant "AdminCatalogue" as k
+end box
+u -> e : Open /events
+e -> l : Create
+l -> a : events()
+a -> c : GET /api/admin/events
+c -> k : Load, then List
+k -> k : L2-115 Original, upcoming listings, saved edits and the selected pick
+k --> c : Events and DefaultId
+alt request fails
+c --> a : Error
+a --> l : Error
+e --> u : L2-115 Alert with Try again
+else loaded
+c --> a : 200 Catalogue
+a --> l : Catalogue
+l --> e : Rows from eventRow
+e --> u : L2-115 Rows with Published or Draft at every width
+end
+u -> e : Type a query or choose a tab
+e -> l : Set query
+l --> e : Title, venue or organiser matches
+e -> e : Apply the tab, reset the limit to 30
+alt no matches
+e --> u : Clear search and filters
+else matches
+e --> u : First 30 rows, then Show more events
+end
+@enduml

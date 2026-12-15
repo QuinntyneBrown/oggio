@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Manage admin access
+class "Admins" as ad {
+  #owner: Signal<boolean>
+  #roster: Resource<Admin[]>
+  #canInvite: Signal<boolean>
+  #emailError: Signal<string>
+  #invite(): Promise
+  #resend(member: Admin): Promise
+  #revoke(member: Admin): Promise
+  #copy(): Promise<void>
+}
+class "AdminMember" as am <<record>> {
+  +Id: string
+  +Name: string
+  +Email: string
+  +Initials: string
+  +Role: string
+  +LastSeen: string
+  +Pending: bool
+}
+class "DirectoryEntry" as de <<record>> {
+  +Id: string
+  +Name: string
+  +Email: string
+  +Role: string
+  +At: DateTimeOffset
+  +Subject: string?
+  +{static} ValidEmail(email): bool
+  +Describe(now): AdminMember
+}
+class "AdminDirectory" as di {
+  +Me: AdminMember
+  ~Admit(email, subject, name): Task<DirectoryEntry?>
+  ~Current(id): Task<AdminMember?>
+  ~List(): AdminMember[]
+  ~Invite(email, role, resend): Task
+  ~Remove(id): Task
+}
+class "AdminAccountsController" as co {
+  +List(): AdminMember[]
+  +Invite(invite, token): Task
+  +Resend(id, token): Task
+  +Remove(id): Task
+}
+class "Invitations" as iv {
+  +Enabled: bool
+  +Send(email, role, token): Task
+}
+ad ..> co : /api/admin/admins
+co --> di
+co --> iv
+di o-- "*" de
+de ..> am : describes
+@enduml

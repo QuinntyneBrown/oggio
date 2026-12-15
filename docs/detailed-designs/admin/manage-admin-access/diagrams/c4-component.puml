@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Manage admin access
+Container_Boundary(web, "Admin web app") {
+  Component(admins, "Admins", "Angular", "Roster, invitation form\nand removal confirmation")
+  Component(action, "Action", "TypeScript", "Busy and error state,\none submission at a time")
+  Component(client, "AdminApi", "Angular service", "HTTP client")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(writes, "AdminWritesAttribute", "Authorization filter", "Requires X-Oggio-Admin\non writes")
+  Component(ctrl, "AdminAccountsController", "ASP.NET Core", "/api/admin/admins")
+  Component(dir, "AdminDirectory", "C#", "Membership rules and storage")
+  Component(inv, "Invitations", "C#", "Optional email delivery")
+}
+Rel(admins, action, "Runs each change")
+Rel(admins, client, "Reads and changes members")
+Rel(client, ctrl, "JSON/HTTPS")
+Rel(writes, ctrl, "Guards")
+Rel(ctrl, dir, "Lists, invites and removes")
+Rel(ctrl, inv, "Sends")
+@enduml
