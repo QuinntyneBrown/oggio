@@ -12,7 +12,7 @@ public class StraightLine(Catalog catalog) : ITravel
             ? Minutes(origin.KilometresTo(place.Latitude, place.Longitude), walk)
             : 15;
 
-    private static int Minutes(double km, bool walk)
+    internal static int Minutes(double km, bool walk)
     {
         return (int)Math.Ceiling(km * 1.25 * 60 / (walk ? 4.5 : 35)) + (walk ? 1 : 4);
     }

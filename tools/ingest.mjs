@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 
 // Ingest public events into the local SQLite database with the built-in discovery job.
 // Works on macOS, Linux and Windows. Leaves running servers alone: the API reads new listings.
-const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>] | --watch] [--region <name>] [--source <id>] [--traffic]
+const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>] | --watch] [--region <name>] [--source <id>] [--for-families <file.tsv>] [--traffic]
        ./ingest --lineup <city-or-postal-area> [preferences]
        ./ingest --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>]
        ./ingest --school-release <region> HH:mm
@@ -17,6 +17,7 @@ const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>
   --traffic         Include per-host request counts, body bytes and requested delays on a refresh
   --region <name>   Only use sources in one region, for example Toronto
   --source <id>     Select a single approved calendar by ID from --health or --estimate
+  --for-families    Skip calendars whose mapped venues are beyond every family's travel limit
   --families <file> Search one local snapshot for every row and write JSON.
                     Defaults to three distinct activities per family over 14 days.
                     --all includes every eligible session. See tools/families/.
@@ -34,6 +35,12 @@ if (args.includes('--help') || args.includes('-h')) {
   process.exit(0);
 }
 const lineup = ['--lineup', '--families', '--school-release'].includes(args[0]);
+const reach = args.indexOf('--for-families');
+if (reach !== -1 && (lineup || args.lastIndexOf('--for-families') !== reach ||
+    !args[reach + 1]?.trim() || args[reach + 1].startsWith('--'))) {
+  console.error('Use --for-families once with the TSV path on a calendar command.');
+  process.exit(2);
+}
 const ahead = args.indexOf('--in-minutes');
 if (ahead !== -1 && (lineup || !args.includes('--estimate') || args.lastIndexOf('--in-minutes') !== ahead ||
     !/^[0-9]{1,6}$/.test(args[ahead + 1] ?? '') || Number(args[ahead + 1]) > 366 * 24 * 60)) {
@@ -47,6 +54,10 @@ if (args[0] === '--families') {
 }
 for (let i = 0; !lineup && i < args.length; i++) {
   if (args[i] === '--region' && args[i + 1] && !args[i + 1].startsWith('--')) i++;
+  else if (i === reach) {
+    i++;
+    args[i] = resolve(args[i]);
+  }
   else if (i === ahead) i++;
   else if (args[i] === '--source') {
     if (!/^[a-f0-9]{10}$/iu.test(args[i + 1] ?? '') || args.indexOf('--source') !== i) {
@@ -63,7 +74,7 @@ for (let i = 0; !lineup && i < args.length; i++) {
 
 const estimate = args.includes('--estimate');
 if (estimate && (lineup || args.some(arg => ['--list', '--health', '--watch', '--traffic'].includes(arg)))) {
-  console.error('Use --estimate with optional --region, --source and --in-minutes.');
+  console.error('Use --estimate with optional --region, --source, --for-families and --in-minutes.');
   process.exit(2);
 }
 if (!lineup && args.includes('--traffic') && (args.includes('--list') || args.includes('--health'))) {

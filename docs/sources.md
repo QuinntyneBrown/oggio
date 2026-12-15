@@ -426,6 +426,13 @@ development SQLite calendar without running migrations. A missing database
 gives a first-run estimate. The JSON identifies sources by the same short
 ID as `--health` and groups network limits by host.
 
+To select by travel time across region boundaries, use
+`./ingest --estimate --for-families tools/families/households.tsv`.
+The optional [family selector](../tools/families/README.md#refresh-fewer-calendars)
+also works for local refreshes, `--list` and `--health`. It keeps feeds that
+accept new locations. Drives and walks use the same approximate travel
+model as search. The selector leaves request URLs and cached data alone.
+
 To budget a later run, use `./ingest --estimate --in-minutes 120`. The
 JSON `asOf` is the projected time. The calculation checks the due dates,
 local day and month boundaries against the current snapshot. It assumes

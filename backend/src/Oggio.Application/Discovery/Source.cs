@@ -37,9 +37,11 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     public string? HolidayProvince { get; init; }
     public VenueBounds? NewVenues { get; init; }
 
+    public const double CoordinateTolerance = 0.002;
+
     public bool AcceptsLocation(string name, double latitude, double longitude) =>
         Venues.TryGetValue(name, out var known)
-            ? Math.Abs(known.Latitude - latitude) <= .002 && Math.Abs(known.Longitude - longitude) <= .002
+            ? Math.Abs(known.Latitude - latitude) <= CoordinateTolerance && Math.Abs(known.Longitude - longitude) <= CoordinateTolerance
             : NewVenues?.Contains(latitude, longitude) == true;
 }
 

@@ -1,6 +1,20 @@
 import { strict as assert } from 'node:assert';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+test('malformed travel filters never silently select every calendar', () => {
+  const launcher = fileURLToPath(new URL('../ingest.mjs', import.meta.url));
+  for (const args of [['--list', '--for-families'], ['--for-families', '--estimate'],
+    ['--list', '--for-families', 'one.tsv', '--for-families', 'two.tsv'],
+    ['--families', 'one.tsv', '--for-families', 'two.tsv']]) {
+    const result = spawnSync(process.execPath, [launcher, ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Use --for-families once/);
+    assert.equal(result.stdout, '');
+  }
+});
 
 test('one hundred distinct synthetic families share an origin and have actionable preferences', () => {
   const [headers, ...lines] = readFileSync(new URL('households.tsv', import.meta.url), 'utf8')

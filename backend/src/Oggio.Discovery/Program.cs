@@ -124,6 +124,21 @@ if (selector >= 0)
     args = [..args[..selector], ..args[(selector + 2)..]];
 }
 
+var reach = Array.FindIndex(args, a => a.StartsWith("--for-famil", StringComparison.OrdinalIgnoreCase));
+string? familyFile = null;
+if (reach >= 0)
+{
+    if (args[reach] != "--for-families" || reach + 1 >= args.Length || string.IsNullOrWhiteSpace(args[reach + 1]) ||
+        args[reach + 1].StartsWith("--") || args.Skip(reach + 2).Any(a => a.StartsWith("--for-famil", StringComparison.OrdinalIgnoreCase)))
+    {
+        Console.Error.WriteLine("Use --for-families once with the TSV path on a calendar command.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    familyFile = args[reach + 1];
+    args = [..args[..reach], ..args[(reach + 2)..]];
+}
+
 // A scheduled cloud execution always runs once. Local watch passes get fresh HTTP policy and DI scopes.
 var ahead = Array.FindIndex(args, a => a.StartsWith("--in-minutes", StringComparison.OrdinalIgnoreCase));
 var minutesAhead = 0;
@@ -143,7 +158,7 @@ var health = args.Contains("--health");
 var traffic = args.Contains("--traffic");
 var estimate = args.Contains("--estimate");
 if (estimate && args is not ["--estimate"])
-    throw new ArgumentException("Use --estimate with optional --region, --source and --in-minutes.");
+    throw new ArgumentException("Use --estimate with optional --region, --source, --for-families and --in-minutes.");
 if (health && args is not ["--health"])
     throw new ArgumentException("Use --health alone or with --region or --source.");
 do
@@ -169,6 +184,22 @@ do
             return;
         }
     }
+    if (familyFile != null)
+    {
+        if (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql))
+            throw new InvalidOperationException("Family calendar selection requires local development with SQLite.");
+        try
+        {
+            var queries = FamilyQuery.Read(File.ReadLines(familyFile), LocalData.Load());
+            sources = CalendarReach.Select(sources, queries);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Console.Error.WriteLine(error is ArgumentException ? error.Message : "Cannot read the family file.");
+            Environment.ExitCode = 2;
+            return;
+        }
+    }
     if (sourceId != null)
     {
         if (CalendarEstimate.ById(sources, sourceId) is not { } selected)
@@ -190,7 +221,8 @@ do
     {
         if (watch || !string.IsNullOrWhiteSpace(sql) || !Path.IsPathFullyQualified(output) || !Directory.Exists(output))
             throw new ArgumentException("Calendar exports require an existing absolute directory and local SQLite.");
-        if (region != null || sourceId != null) throw new ArgumentException("Calendar exports always include every region.");
+        if (region != null || sourceId != null || familyFile != null)
+            throw new ArgumentException("Calendar exports always include every region.");
         sources = CalendarExport.Sources(registry);
         if (includeLibraries)
             sources = [..sources, ..PublicLibrary.Approved.SelectMany(library => CalendarExport.Sources(registry, library))];

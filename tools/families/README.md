@@ -14,6 +14,20 @@ Run from the repository root with the same local SQLite database for each comman
 
 The [offline estimate](../../docs/sources.md#refresh-rules) lists due calendars and request limits. Only `./ingest --traffic` contacts calendar publishers in this example. It refreshes approved sources when due and reports actual requests and bytes. Searches read one merged calendar, use one clock for the entire batch and leave saved households alone. The command requires the local Development environment and SQLite. Keep downloaded reports private and follow the [calendar source terms](../../docs/sources.md).
 
+### Refresh fewer calendars
+
+Use the same local TSV for the estimate, refresh and search. Compare the first command with an unrestricted `./ingest --estimate` to see how many requests the travel limits could save.
+
+```sh
+./ingest --estimate --for-families tools/families/households.tsv
+./ingest --traffic --for-families tools/families/households.tsv
+./ingest --families tools/families/households.tsv --all > .oggio/eligible.json
+```
+
+`--for-families` skips a calendar only if the reader enforces a fixed venue map and every venue is too far for every household. It uses the search's walking and driving estimates with an allowance for coordinate differences. A single reachable venue keeps the entire feed. Readers that can discover new venues remain in scope. This selection works across registry regions and never adds household details to publisher requests.
+
+The selector limits the sources checked in this run. It leaves the shared cache intact. `--families` searches every fresh calendar there. If a different family will use that cache, include them in the TSV or run the full refresh. A location or travel limit change has no effect until the next command.
+
 ## Input
 
 Use one row per family, UTF-8 text, tabs between columns and no embedded tabs or newlines. Keep the header in the supplied order. A malformed row stops the batch with its line number.
