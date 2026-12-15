@@ -87,14 +87,21 @@ const isSmall = ({ width, height }: Target) => width < 43 || height < 43;
 
 /** Every control in view is at least 44 by 44 CSS px, and the named ones are among them. */
 export async function expectFullTargets(screen: Screen, place: string, named: string[]) {
-  let targets = await measureTargets(screen.page);
+  let targets: Target[] = [];
+  const names = () => targets.map((target) => target.name.replace(/ <\w+>$/, ''));
+  // The named controls say when the screen is ready, so a late one is waited for.
+  await expect
+    .poll(async () => {
+      targets = await measureTargets(screen.page);
+      return names();
+    }, place)
+    .toEqual(expect.arrayContaining(named));
   // A picture or message that arrives midway moves controls, so check a short one again at rest.
   if (targets.some(isSmall)) {
     await screen.page.waitForTimeout(500);
     targets = await measureTargets(screen.page);
   }
-  const names = targets.map((target) => target.name.replace(/ <\w+>$/, ''));
-  expect.soft(names, place).toEqual(expect.arrayContaining(named));
+  expect.soft(names(), place).toEqual(expect.arrayContaining(named));
   const small = targets
     .filter(isSmall)
     .map(({ name, width, height }) => `${name} ${width} x ${height}`);

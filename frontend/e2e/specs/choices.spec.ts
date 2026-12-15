@@ -98,7 +98,9 @@ test('interests toggle one by one, More… moves to what it adds, and answers re
   await expect(setup.option('Animals')).toHaveAttribute('aria-pressed', 'true');
   await setup.continue.press('Enter');
   await expect(screen.headline).toBeFocused();
-  await setup.edit('partner-interests');
+  // Reopen the answer as a person would, from its Household row.
+  await page.getByRole('link', { name: /^Partner Luca/ }).press('Enter');
+  await page.getByRole('link', { name: /^What does Luca love/ }).press('Enter');
   await expect(setup.pressed).toHaveText([chosen[0], chosen[2]]);
 });
 
