@@ -77,7 +77,7 @@ With `prefers-reduced-motion: reduce`, `_system.scss` turns off every animation 
 | Mock | States |
 |---|---|
 | Welcome | [default](../../../mocks/pages/welcome/default.html) |
-| Setup · First name | [default](../../../mocks/pages/setup-name/default.html) |
+| Setup · About you | [default](../../../mocks/pages/setup-about/default.html) |
 | Today | [default](../../../mocks/pages/today/default.html) |
 | Household | [default](../../../mocks/pages/household/default.html) |
 | Add or change a plan | [default](../../../mocks/dialogs/plan-editor/default.html) |

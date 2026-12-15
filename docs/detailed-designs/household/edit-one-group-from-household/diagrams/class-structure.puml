@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Edit one group from Household
+class "Household" as hp {
+  +groups: Signal<HouseholdGroup[]>
+  +toast: Signal<string?>
+}
+class "HouseholdEdit" as he {
+  +key: InputSignal<GroupKey>
+  +dirty: Signal<boolean>
+  +save(): Promise<void>
+  +cancel(): void
+}
+class "FamilyClient" as fc {
+  +save(key: string, answer: object, returnToHousehold: boolean): Promise<Household>
+}
+hp ..> he : Route
+he ..> fc : Save group
+@enduml

@@ -392,7 +392,7 @@ skip_link = {
     ],
     "code": '<a class="skip-link" href="#main">Skip to content</a>\n…\n<main id="main">…</main>',
     "classes": [(".skip-link", "Off screen until <code>:focus-visible</code>.")],
-    "sources": ["pages/today/default", "pages/setup-name/default"],
+    "sources": ["pages/today/default", "pages/setup-about/default"],
 }
 
 
@@ -410,7 +410,7 @@ stepper = {
     "lead": "Where you are in setting up the household.",
     "native": "Native <code>&lt;ol&gt;</code>",
     "overview": "<p>Shows progress through ordered steps; it is not clickable. Onboarding lists seven groups vertically in the side column from 992px, "
-                "and uses a progress bar with “1 of 7” below that.</p>",
+                "and uses a progress bar with “1/7” below that.</p>",
     "anatomy": {"figure": vsteps(), "callouts": [(8, 18), (8, 50), (60, 50)],
                 "parts": [("Done step", "Accent-filled marker with a check."), ("Current marker", "Tinted, ringed in <code>--color-brand-sun</code>."), ("Label", "Semibold on the current step.")]},
     "variants": [
@@ -442,11 +442,11 @@ stepper = {
     "code": '<ol class="onboard__steps">\n  <li data-done><span class="onboard__num">…check…</span>About you<span class="visually-hidden"> (done)</span></li>\n  <li aria-current="step"><span class="onboard__num">2</span>Your partner</li>\n  <li><span class="onboard__num">3</span>Children</li>\n</ol>',
     "classes": [(".onboard__steps / .onboard__num", "Vertical list."), ("data-done", "Complete (vertical)."), (".stepper", "Horizontal list; wrap each label in a span."),
                 ("data-complete", "Complete (horizontal)."), ('aria-current="step"', "Current."), (".onboard__progress / .onboard__count", "Compact phone progress.")],
-    "sources": ["pages/setup-name/default", "pages/setup-child-more/default"],
+    "sources": ["pages/setup-about/default", "pages/setup-children/default"],
 }
 
 # ------------------------------------------------------------------- footer ----
-HINT = '<p class="hint">' + LOCK + 'Private to your family. No sign-in.</p>'
+HINT = '<p class="onboard__live" role="status">3 interests picked for Luca</p>'
 
 
 def bar(buttons):
@@ -493,16 +493,16 @@ footer = {
              "labelling": "Button text is the name; the hint icon is hidden.",
              "contrast": [("Hint", "--color-fg-muted", "--color-bg-canvas", 4.5), ("Primary label", "--color-fg-on-accent", "--color-accent", 4.5)],
              "motion": "Buttons only.", "touch": "Buttons are 48px tall."},
-    "content": ["“Continue” advances; “Skip this question” only on optional questions.", "Keep the privacy line exactly: “Private to your family. No sign-in.”"],
+    "content": ["“Continue” advances; “Skip this question” only on optional groups.", "The live note shows only when it has something to say, as a short count: “3 interests picked for Luca”, “3 plans saved”. It never promises “No sign-in”: an account is optional."],
     "dos": [
-        (fit(bar(CONTINUE)), "One primary action per question.",
+        (fit(bar(CONTINUE)), "One primary action per group.",
          fit(bar(CONTINUE + '<button class="btn btn--primary btn--lg" type="button">Skip this question</button>')), "Two primaries compete."),
         (fit(bar(CONTINUE + SKIPQ)), "Offer Skip as a ghost button.",
-         fit('<footer class="onboard__footer"><div class="onboard__bar">' + CONTINUE + '</div></footer>'), "Do not drop the privacy promise."),
+         fit('<footer class="onboard__footer"><div class="onboard__bar">' + CONTINUE + '</div></footer>'), "Do not leave the count out when there is one."),
     ],
-    "code": '<footer class="onboard__footer">\n  <div class="onboard__bar">\n    <button class="btn btn--primary btn--lg" type="submit" form="step">Continue</button>\n    <p class="hint"><svg class="icon" aria-hidden="true">…</svg>Private to your family. No sign-in.</p>\n  </div>\n</footer>',
-    "classes": [(".onboard__footer / .onboard__bar", "Sticky action bar."), (".hint", "Icon and reassurance."), (".footer", "Page footer.")],
-    "sources": ["pages/setup-name/default", "pages/setup-faith/default", "pages/setup-location/submitting"],
+    "code": '<footer class="onboard__footer">\n  <div class="onboard__bar">\n    <button class="btn btn--primary btn--lg" type="submit" form="step">Continue</button>\n    <p class="onboard__live" role="status">3 interests picked for Luca</p>\n  </div>\n</footer>',
+    "classes": [(".onboard__footer / .onboard__bar", "Sticky action bar."), (".onboard__live", "Live count beside the actions."), (".footer", "Page footer.")],
+    "sources": ["pages/setup-about/default", "pages/setup-faith/default", "pages/setup-location/submitting"],
 }
 
 # -------------------------------------------------------- segmented control ----
@@ -651,7 +651,7 @@ subtle_panel = {
     "code": KEY_CODE,
     "classes": [("ogPanel / .panel", "Subtle fill on the host element."), ("padding=\"sm\" / .panel--sm", "<code>--space-4</code> padding."),
                 ("padding=\"lg\" / .panel--lg", "<code>--space-6</code> padding."), ("from=\"lg\" / .panel--from-lg", "A panel only from LG.")],
-    "sources": ["pages/ahead/default", "pages/household/default", "pages/setup-child-name/household"],
+    "sources": ["pages/ahead/default", "pages/household/default", "pages/household-edit/default"],
 }
 
 

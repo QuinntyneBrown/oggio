@@ -8,7 +8,7 @@ An approximate home is a rounded point and a time zone. Oggio uses this point fo
 
 `Place.Resolve` normalizes a typed Canadian city or chooses the longest supported postal prefix. The server saves the coordinate triple. A revisit shows a saved-location indicator. The proposed response derives the nearest catalog label for display without storing the original text.
 
-`Wizard.locate` requests a position only on activation. It suppresses concurrent input, rounds both coordinates before transmission and ignores obsolete callbacks. The target success box names the area. Unsupported devices, refusal and a 10 s timeout preserve manual entry.
+The `location` group is a town field with “Use my location” and keeps its own screen. `Wizard.locate` requests a position only on activation. It suppresses concurrent input, rounds both coordinates before transmission and ignores obsolete callbacks. The target success box names the area. Unsupported devices, refusal and a 10 s timeout preserve manual entry.
 
 | Mock | States |
 |---|---|

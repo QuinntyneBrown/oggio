@@ -6,14 +6,14 @@ An interest is a shared catalog label that links a person to activities. A house
 
 ## Description
 
-The proposed catalog replaces the existing 17 entries with the 15 specified labels in source order. `Wizard` shows nine `Chip` controls and expands the last six on demand or when a restored selection falls in that group.
+The proposed catalog replaces the existing 17 entries with the 15 specified labels in source order. `PersonFields` shows all 15 chips at once, with “n picked” or “Pick any” as a polite count, for the partner and for each child. Nothing is hidden behind “More…”.
 
-`Onboarding.Save` validates every entry against `Catalog.Interests`. A draft retains pressed states on failure. Retired labels require a new choice on edit. Discovery and setup use the same catalog version.
+`Onboarding.Save` validates every entry against `Catalog.Interests`. A draft retains pressed states on failure. Retired labels are dropped on edit. An empty choice is allowed: interests are optional, so Continue never waits on them. Discovery and setup use the same catalog version.
 
 | Mock | States |
 |---|---|
-| Setup · Partner’s interests | [default](../../../mocks/pages/setup-partner-interests/default.html) · [more](../../../mocks/pages/setup-partner-interests/more.html) · [loading](../../../mocks/pages/setup-partner-interests/loading.html) · [error](../../../mocks/pages/setup-partner-interests/error.html) · [invalid](../../../mocks/pages/setup-partner-interests/invalid.html) · [submitting](../../../mocks/pages/setup-partner-interests/submitting.html) |
-| Setup · Child’s interests | [default](../../../mocks/pages/setup-child-interests/default.html) · [loading](../../../mocks/pages/setup-child-interests/loading.html) · [error](../../../mocks/pages/setup-child-interests/error.html) · [invalid](../../../mocks/pages/setup-child-interests/invalid.html) · [submitting](../../../mocks/pages/setup-child-interests/submitting.html) |
+| Setup · Partner | [default](../../../mocks/pages/setup-partner/default.html) · [empty](../../../mocks/pages/setup-partner/empty.html) · [invalid](../../../mocks/pages/setup-partner/invalid.html) · [loading](../../../mocks/pages/setup-partner/loading.html) · [error](../../../mocks/pages/setup-partner/error.html) · [submitting](../../../mocks/pages/setup-partner/submitting.html) |
+| Setup · Children | [default](../../../mocks/pages/setup-children/default.html) · [empty](../../../mocks/pages/setup-children/empty.html) · [limit](../../../mocks/pages/setup-children/limit.html) · [invalid](../../../mocks/pages/setup-children/invalid.html) · [loading](../../../mocks/pages/setup-children/loading.html) · [error](../../../mocks/pages/setup-children/error.html) · [submitting](../../../mocks/pages/setup-children/submitting.html) |
 
 **Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [chip.ts](../../../../frontend/projects/components/src/lib/chip/chip.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Catalog.cs](../../../../backend/src/Oggio.Domain/Catalog.cs)
 
@@ -21,17 +21,18 @@ The proposed catalog replaces the existing 17 entries with the 15 specified labe
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-015`](../../../specs/L2.md#l2-015-interests) | `L1-003` | The interest catalog is exactly: Animals, Nature walks, Painting, Dancing, Live music, Swimming, Dinosaurs, Lego, Football, Cooking, Cycling, Theatre, Science, Books, Markets. |
+| [`L2-015`](../../../specs/L2.md#l2-015-interests) | `L1-003` | Given a person's fields, when they render, then all 15 interests show as toggle chips with `aria-pressed`, wrapping across the width of the block, under the label "What {name} enjoys" ("What they enjoy" until a name is typed). There is no "More…" control. |
 
 <details>
-<summary>L2-015: Interests · Gap in the spec baseline</summary>
+<summary>L2-015: Interests · Partial in the spec baseline</summary>
 
 The interest catalog is exactly: Animals, Nature walks, Painting, Dancing, Live music, Swimming, Dinosaurs, Lego, Football, Cooking, Cycling, Theatre, Science, Books, Markets.
 
-1. Given an interests question, when it renders, then the first 9 interests appear as toggle chips with `aria-pressed`, plus a "More…" control that reveals the other 6 and moves focus to the first of them.
-2. Given an interest beyond the first 9 was chosen earlier, when the question renders, then that chip is visible without activating "More…".
-3. Given no chip is pressed, when "Continue" is activated, then the API returns 400 "Choose an option."
+1. Given a person's fields, when they render, then all 15 interests show as toggle chips with `aria-pressed`, wrapping across the width of the block, under the label "What {name} enjoys" ("What they enjoy" until a name is typed). There is no "More…" control.
+2. Given interests are picked, when the chips change, then the text beside the label reads "{n} picked", and "Pick any" when none is picked. It is announced politely.
+3. Given no chip is pressed, when "Continue" is activated, then the group saves with an empty list. Interests are optional, which reverses the earlier rule that each person needs one (see the Decisions appendix).
 4. Given a value not in the catalog, when submitted, then the API returns 400 "Choose an option."
+5. Given a saved interest that is no longer in the catalog, when the fields render, then it shows as one more pressed chip so the family can remove it.
 
 </details>
 

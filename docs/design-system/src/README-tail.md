@@ -35,6 +35,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**15 December 2026: grouped onboarding components.** No token changed value. The one-question mocks were replaced by seven grouped screens, so every `sources` link to `setup-name`, `setup-home`, `setup-partner-*`, `setup-child-*`, `setup-cars` and `setup-travel` now points to `setup-about`, `setup-partner`, `setup-children`, `setup-driving` or `household-edit`.
+
+- Six components added: [Choice card](components/choice-card.html), [Age stepper](components/age-stepper.html), [Person fields](components/person-fields.html), [Child card](components/child-card.html), [Reach figure](components/reach-figure.html) and [Edit answer](components/edit-answer.html). Their CSS is new sections of `assets/components.css`, with `form-group`, `range-scale` and `answers-group` beside them.
+- [Onboarding shell](components/onboarding-shell.html): below LG the progress bar is followed by “n/m”; the rail’s foot shows “n of m”. The footer carries a live count (`.onboard__live`) instead of the line “Private to your family. No sign-in.”, which was untrue once accounts became optional.
+
 **15 December 2026: carousel components extracted.** No token changed value and no page moved.
 
 - Five components added from the carousel mocks: [Event card](components/event-card.html), and in a new group, Oggio Admin: [Carousel row](components/carousel-row.html), [Admin banner](components/admin-banner.html), [Suggestion card](components/suggestion-card.html), [Event pick list](components/event-pick-list.html) and [Carousel preview](components/carousel-preview.html).

@@ -20,13 +20,13 @@ class "Wizard" as nz {
 class "FamilyClient" as nf {
   +state: Signal<Household or undefined>
   +open(): Promise<Household>
-  +save(key: string, values: string[]): Promise<Household>
+  +save(key: string, answer: object): Promise<Household>
   +erase(): Promise<void>
 }
 class "HouseholdController" as nhe <<ApiController>> {
   +Open(token: CancellationToken): Task<ActionResult<Journey>>
   +Get(token: CancellationToken): Task<ActionResult<Journey>>
-  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +SaveStep(key: string, answer: object, token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
   +Delete(token: CancellationToken): Task<IActionResult>
 }
 class "SaveStepHandler" as nsh {
@@ -34,7 +34,7 @@ class "SaveStepHandler" as nsh {
 }
 class "Onboarding" as non {
   +View(family: Household, data: Catalog): Journey
-  +Save(family: Household, key: string, values: string[], data: Catalog): Household
+  +Save(family: Household, key: string, answer: object, data: Catalog): Household
 }
 class "Households" as ndb {
   +Find(id: string, token: CancellationToken): Task<Household?>
@@ -67,12 +67,12 @@ non ..> Journey : View
 Journey "1" *-- "1..*" Step
 interface IHouseholds
 ndb ..|> IHouseholds
-nz ..> nf : Save home
-nf ..> nhe : PUT /api/steps/home
+nz ..> nf : Save about
+nf ..> nhe : PUT /api/steps/about
 nhe ..> nsh : Dispatch SaveStep
-nsh ..> non : Expand applicable\nquestions
+nsh ..> non : Expand applicable\ngroups
 nsh ..> IHouseholds : Save revised row
 nsl ..> nz : Emit previous
-nz ..> nr : Navigate to prior key or\nroot
+nz ..> nr : Navigate to prior group or\nroot
 ndb --> nfam : Access household JSON
 @enduml

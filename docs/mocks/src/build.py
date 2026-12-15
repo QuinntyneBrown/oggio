@@ -100,6 +100,13 @@ ICONS = {
     "monitor": '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
     "bell": '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     "bell-off": '<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
+    "user": '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    "baby": '<path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>',
+    "bike": '<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
+    "car-front": '<path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/>',
+    "minus": '<path d="M5 12h14"/>',
+    "calendar-plus": '<path d="M8 2v4M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18M16 19h6M19 16v6"/>',
+    "calendar-clock": '<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4M8 2v4M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2l1 1"/>',
     "mail": '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
 }
 
@@ -277,7 +284,7 @@ def appearance(compact: bool = False) -> str:
 
 
 # Requirement IDs shared by every screen of a kind (docs/specs/L2.md).
-R_SETUP = "L2-006 L2-008 L2-009 L2-010 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109"
+R_SETUP = "L2-006 L2-008 L2-009 L2-010 L2-224 L2-225 L2-226 L2-231 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109"
 R_APP = "L2-075 L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109 L2-173 L2-174"
 R_DIALOG = "L2-081 L2-087 L2-088 L2-089"
 R_MSG = "L2-081 L2-088"
@@ -381,33 +388,25 @@ def status(text: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# Onboarding: one question per screen (L2-005), progress and Back (L2-009).
+# Onboarding: seven grouped screens (L2-005), progress and Back (L2-009), footer (L2-225).
 # --------------------------------------------------------------------------
-SECTIONS = ["About you", "Your partner", "Children", "Faith", "Where you live", "Getting about", "Weekly plans"]
-PATH = ["name", "home", "partner-name", "partner-age", "partner-interests", "child1-name", "child1-age", "child1-interests",
-        "child1-more", "child2-name", "child2-age", "child2-interests", "child2-more", "faith", "location", "cars", "travel", "commitments"]
-
-
-def percent(key: str) -> int:
-    i = PATH.index(key)
-    return max(6, round((i + 1) / (len(PATH) + 1) * 100))
-
-
-def section(key: str) -> int:
-    if key in ("name", "home"):
-        return 0
-    if key.startswith("partner"):
-        return 1
-    if key.startswith("child"):
-        return 2
-    return {"faith": 3, "location": 4, "cars": 5, "travel": 5, "commitments": 6}[key]
+GROUP_KEYS = ["about", "partner", "children", "faith", "location", "driving", "commitments"]
+SECTIONS = {"about": "About you", "partner": "Your partner", "children": "Children", "faith": "Faith",
+            "location": "Where you live", "driving": "Getting about", "commitments": "Weekly plans"}
+# The groups that apply when "Who's at home?" is answered otherwise (L2-005).
+ONLY_PARTNER = [k for k in GROUP_KEYS if k != "children"]
+ONLY_KIDS = [k for k in GROUP_KEYS if k != "partner"]
+SOLO = [k for k in GROUP_KEYS if k not in ("partner", "children")]
 
 
 def onboard(key: str, back: str, title: str, lead: str, body: str, *, primary: str = "Continue", disabled: bool = False,
-            next_href: str = "", secondary: str = "", top: str = "", busy: bool = False) -> str:
-    step = section(key)
+            next_href: str = "", secondary: str = "", top: str = "", busy: bool = False, groups: list[str] | None = None,
+            live: str = "") -> str:
+    keys = groups or GROUP_KEYS
+    step, total = keys.index(key), len(keys)
     items = []
-    for i, name in enumerate(SECTIONS):
+    for i, k in enumerate(keys):
+        name = SECTIONS[k]
         if i < step:
             items.append(f'<li data-done><span class="onboard__num">{icon("check")}</span>{name}<span class="visually-hidden"> (done)</span></li>')
         elif i == step:
@@ -416,22 +415,25 @@ def onboard(key: str, back: str, title: str, lead: str, body: str, *, primary: s
             items.append(f'<li><span class="onboard__num">{i + 1}</span>{name}</li>')
     go = f' data-mock-href="{next_href}"' if next_href and not busy and not disabled else ""
     state = ' aria-busy="true" disabled' if busy else (" disabled" if disabled else "")
-    pct = percent(key)
+    pct = max(6, round((step + 1) / (total + 1) * 100))
+    live_html = f'\n        <p class="onboard__live" role="status">{live}</p>' if live else ""
     return f'''<div class="onboard">
   <aside class="onboard__aside" aria-label="Setup steps">
     {wordmark("xl")}
     <div class="onboard__appearance">{appearance(compact=True)}</div>
     <p class="onboard__aside-title">Setting up your household</p>
     <ol class="onboard__steps">{"".join(items)}</ol>
-    <p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p>
+    <div class="onboard__foot">
+      <p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p>
+      <p class="onboard__of">{step + 1} <span>of {total}</span></p>
+    </div>
   </aside>
   <div class="onboard__col">
     <header class="onboard__top">
       <div class="onboard__brand">{wordmark()}</div>
       <a class="onboard__back" href="{back}" aria-label="Back to the previous question">{icon("arrow-left")}<span class="onboard__back-label" aria-hidden="true">Back</span></a>
-      <div class="onboard__progress" role="progressbar" aria-label="Setup progress" aria-valuenow="{pct}" aria-valuemin="0" aria-valuemax="100" style="--value: {pct}%"><span></span></div>
-      <span class="onboard__balance" aria-hidden="true"></span>
-      <span class="onboard__count">{step + 1} of {len(SECTIONS)}</span>
+      <div class="onboard__progress" role="progressbar" aria-label="Question {step + 1} of {total}" aria-valuenow="{pct}" aria-valuemin="0" aria-valuemax="100" style="--value: {pct}%"><span></span></div>
+      <span class="onboard__count" aria-hidden="true">{step + 1}/{total}</span>
     </header>
     <main id="main" class="onboard__content">
       {top}
@@ -444,8 +446,7 @@ def onboard(key: str, back: str, title: str, lead: str, body: str, *, primary: s
     <footer class="onboard__footer">
       <div class="onboard__bar">
         <button class="btn btn--primary btn--lg" type="submit" form="step"{go}{state}>{primary}</button>
-        {secondary}
-        <p class="hint">{icon("lock")}Private to your family. No sign-in.</p>
+        {secondary}{live_html}
       </div>
     </footer>
   </div>
@@ -463,20 +464,6 @@ def toggle_chip(label: str, pressed: bool, disabled: bool = False) -> str:
             f'{icon("check", "icon chip__check")}{label}</button>')
 
 
-def interests_body(person: str, picked: list[str], *, show_all=False, disabled=False, error="") -> str:
-    shown = INTERESTS if show_all else INTERESTS[:9]
-    shown = shown + [i for i in picked if i not in shown]
-    chips = "".join(toggle_chip(i, i in picked, disabled) for i in shown)
-    more = "" if show_all else '<button class="chip chip--more" type="button" aria-expanded="false">More…</button>'
-    err = f'<p class="field__error" id="interests-error" style="margin-top: var(--space-3);">{icon("alert-circle")}{error}</p>' if error else ""
-    desc = ' aria-describedby="interests-error"' if error else ""
-    return f'''        <div role="group" aria-labelledby="interests-label"{desc}>
-          <div class="label-row"><span class="field__label" id="interests-label">What {person} enjoys</span><span class="text-caption">Pick any</span></div>
-          <div class="chip-group" style="margin-top: var(--space-3);">{chips}{more}</div>
-        </div>
-        {err}'''
-
-
 def field(fid: str, label: str, value: str = "", *, typ: str = "text", help_text: str = "", error: str = "",
           placeholder: str = "", extra: str = "", attrs: str = "", readonly: bool = False) -> str:
     described = [x for x, on in ((f"{fid}-error", error), (f"{fid}-help", help_text)) if on]
@@ -488,13 +475,6 @@ def field(fid: str, label: str, value: str = "", *, typ: str = "text", help_text
     err_html = f'<span class="field__error" id="{fid}-error" role="alert">{icon("alert-circle")}{error}</span>' if error else ""
     return (f'<div class="field{extra}"><label class="field__label" for="{fid}">{label}</label>'
             f'<input class="input" id="{fid}" name="{fid}" type="{typ}"{val}{ph}{db}{inv}{" readonly" if readonly else ""}{attrs}>{err_html}{help_html}</div>')
-
-
-def options(name: str, labels: list[str], picked: str | None, *, disabled=False, cols2=False, cols3=False) -> str:
-    cards = "".join(
-        f'<label class="option-card"><input type="radio" name="{name}" value="{esc(l)}"{" checked" if l == picked else ""}{" disabled" if disabled else ""}>{l}'
-        f'<span class="option-card__tick">{icon("check")}</span></label>' for l in labels)
-    return f'<div class="option-grid{" option-grid--2" if cols2 else ""}{" option-grid--3" if cols3 else ""}" role="radiogroup" aria-labelledby="q">{cards}</div>'
 
 
 def save_failed(msg: str = "Couldn’t save. Please try again.") -> str:
@@ -513,18 +493,18 @@ def loading_body(rows=2):
 
 
 def setup_states(sid, key, back, title, lead, render, *, next_href, extra=None, invalid=None, primary="Continue",
-                 secondary=None, empty=None):
+                 secondary=None, empty=None, live=""):
     """The common states for one question. `render(disabled)` returns the form body."""
     sec = secondary or (lambda disabled=False: "")
     add(sid, "default", f"{title} — answered and ready to continue.",
-        onboard(key, back, title, lead, render(), next_href=next_href, primary=primary, secondary=sec()))
+        onboard(key, back, title, lead, render(), next_href=next_href, primary=primary, secondary=sec(), live=live))
     add(sid, "loading", "The question frame while the household loads.",
         onboard(key, back, f'<span class="skeleton skeleton--title" aria-hidden="true"></span><span class="visually-hidden">Loading the question</span>',
                 '<span class="skeleton skeleton--text" aria-hidden="true"></span>', loading_body(), disabled=True, primary=primary))
     add(sid, "error", "The network failed while saving: the message is announced and the answer is kept (L2-010).",
-        onboard(key, back, title, lead, render(), next_href=next_href, top=save_failed(), primary=primary, secondary=sec()))
+        onboard(key, back, title, lead, render(), next_href=next_href, top=save_failed(), primary=primary, secondary=sec(), live=live))
     add(sid, "submitting", "Saving: Continue is busy, the answer is read-only and a second press sends nothing (L2-010).",
-        onboard(key, back, title, lead, render(True), busy=True, primary="Saving…", secondary=sec(True)))
+        onboard(key, back, title, lead, render(True), busy=True, primary="Saving…", secondary=sec(True), live=live))
     if invalid:
         desc, body, top = invalid
         add(sid, "invalid", desc, onboard(key, back, title, lead, body, top=top, primary=primary, secondary=sec()),
@@ -605,19 +585,19 @@ def landing(*, resuming: bool = False, deleted: bool = False, loading: bool = Fa
         toast_html = ""
     else:
         if resuming:
-            head_actions = (f'<button class="btn btn--ghost btn--sm" type="button" data-mock-href="{P("setup-name", "empty")}">Start over</button>'
+            head_actions = (f'<button class="btn btn--ghost btn--sm" type="button" data-mock-href="{P("setup-about", "empty")}">Start over</button>'
                             f'<button class="btn btn--accent btn--sm" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>')
             copy = (f'    <h1 class="landing__title">Welcome back, {YOU}.</h1>\n'
                     '    <p class="landing__lead">You stopped at “Does your family follow a faith?”</p>')
             primary_md = f'<button class="btn btn--primary btn--lg" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>'
             foot = (f'<button class="btn btn--primary btn--lg btn--block" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>'
-                    f'<button class="btn btn--ghost btn--block" type="button" data-mock-href="{P("setup-name", "empty")}">Start over</button>')
+                    f'<button class="btn btn--ghost btn--block" type="button" data-mock-href="{P("setup-about", "empty")}">Start over</button>')
         else:
             head_actions = (f'<button class="btn btn--ghost btn--sm" type="button" data-mock-href="{P("sign-in")}">Sign in</button>'
-                            f'<button class="btn btn--accent btn--sm" type="button" data-mock-href="{P("setup-name")}">Find events</button>')
+                            f'<button class="btn btn--accent btn--sm" type="button" data-mock-href="{P("setup-about", "empty")}">Find events</button>')
             copy = '    <h1 class="visually-hidden">Oggio — today’s pick</h1>'
-            primary_md = f'<button class="btn btn--accent btn--lg" type="button" data-mock-href="{P("setup-name")}">Find events</button>'
-            foot = (f'<button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="{P("setup-name")}">Find events</button>'
+            primary_md = f'<button class="btn btn--accent btn--lg" type="button" data-mock-href="{P("setup-about", "empty")}">Find events</button>'
+            foot = (f'<button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="{P("setup-about", "empty")}">Find events</button>'
                     f'<button class="btn btn--ghost btn--block" type="button" data-mock-href="{P("sign-in")}">I have an account · Sign in</button>')
 
         ev_cls = "landing__event landing__event--after-copy" if (resuming or top) else "landing__event"
@@ -680,152 +660,11 @@ add("welcome", "error", "Start over failed: the visitor stays on Welcome with th
     landing(resuming=True, top=(f'<div class="alert alert--danger landing__alert" role="alert">{icon("alert-circle")}'
                                 '<div class="alert__body"><p class="alert__title">Couldn’t delete. Please try again.</p></div></div>')))
 
-# ---- name (L2-012) -----------------------------------------------------------
-screen("setup-name", "page", "Setup · First name", ["default", "empty", "loading", "error", "invalid", "submitting"],
-       route="/setup/name", reqs="L2-005 L2-012 " + R_SETUP)
-NAME_T, NAME_L = "First, who’s this for?", "We’ll use your name and who’s at home to shape every pick."
-
-
-def name_body(value=YOU, error="", disabled=False):
-    return "        " + field("first-name", "Your first name", value, placeholder="e.g. Maya", error=error, extra=" field--narrow",
-                                attrs=' autocomplete="given-name"', readonly=disabled)
-
-
-setup_states("setup-name", "name", P("welcome"), NAME_T, NAME_L, lambda d=False: name_body(disabled=d), next_href=P("setup-home"),
-             invalid=("Continue with a blank name: no request is sent and the message is announced.",
-                      name_body("", "Add your first name so we know what to call you."), ""))
-add("setup-name", "empty", "After Start over: the empty name question. Continue checks the field in the browser.",
-    onboard("name", P("welcome"), NAME_T, NAME_L, name_body(""), next_href=P("setup-name", "invalid")))
-
-# ---- home (L2-013) -----------------------------------------------------------
-screen("setup-home", "page", "Setup · Who’s at home", ["default", "loading", "error", "invalid", "submitting"],
-       route="/setup/home", reqs="L2-005 L2-007 L2-013 " + R_SETUP, na={"empty": NO_COLLECTION})
-HOME = ["Just me", "Me and a partner", "Me and my kids", "Me, a partner and kids"]
-HOME_T, HOME_L = "Who’s at home?", "We’ll only ask about the people who live with you."
-setup_states("setup-home", "home", P("setup-name"), f'<span id="q">{HOME_T}</span>', HOME_L,
-             lambda d=False: "        " + options("home", HOME, HOME[3], disabled=d), next_href=P("setup-partner-name"),
-             invalid=("Nothing chosen: the API answers “Choose an option.”", "        " + options("home", HOME, None), server_error("Choose an option.")))
-
-# ---- partner (L2-012, L2-014, L2-015) ------------------------------------------
-screen("setup-partner-name", "page", "Setup · Partner’s name", ["default", "empty", "loading", "error", "invalid", "submitting"],
-       route="/setup/partner-name", reqs="L2-005 L2-012 " + R_SETUP)
-PN_T, PN_L = "What’s your partner’s first name?", "Picks should be fun for both of you, not just the kids."
-
-
-def pname_body(value="Luca", error="", disabled=False, fid="partner-name", ph="e.g. Luca"):
-    return "        " + field(fid, "First name", value, placeholder=ph, error=error, extra=" field--narrow", attrs=' autocomplete="off"', readonly=disabled)
-
-
-setup_states("setup-partner-name", "partner-name", P("setup-home"), PN_T, PN_L, lambda d=False: pname_body(disabled=d),
-             next_href=P("setup-partner-age"),
-             invalid=("“Luca Bianchi” is refused: just a first name.", pname_body("Luca Bianchi", "Enter just a first name."), ""),
-             empty=("Blank: Continue is disabled until a name is typed.", pname_body("")))
-
-screen("setup-partner-age", "page", "Setup · Partner’s age", ["default", "loading", "error", "invalid", "submitting"],
-       route="/setup/partner-age", reqs="L2-005 L2-014 " + R_SETUP, na={"empty": NO_COLLECTION})
-
-
-def age_body(fid, value, help_text, error="", disabled=False):
-    return "        " + field(fid, "Age in years", value, typ="text", help_text="" if error else help_text, error=error, extra=" field--narrow field--age",
-                                attrs=' inputmode="numeric" autocomplete="off"', readonly=disabled)
-
-
-setup_states("setup-partner-age", "partner-age", P("setup-partner-name"), "How old is Luca?", "So picks suit the grown-ups too.",
-             lambda d=False: age_body("partner-age", "38", "18 to 120", disabled=d), next_href=P("setup-partner-interests"),
-             invalid=("17 is refused with the API’s message.", age_body("partner-age", "17", "18 to 120", "Enter an age from 18 to 120."), ""))
-
-screen("setup-partner-interests", "page", "Setup · Partner’s interests", ["default", "more", "loading", "error", "invalid", "submitting"],
-       route="/setup/partner-interests", reqs="L2-005 L2-015 " + R_SETUP, na={"empty": "The catalog always has 15 interests; “none chosen” is the invalid state."})
-setup_states("setup-partner-interests", "partner-interests", P("setup-partner-age"), "What does Luca love?", "Interests make picks good. Pick any that fit.",
-             lambda d=False: interests_body("Luca", LUCA, disabled=d), next_href=P("setup-child-name"),
-             invalid=("No chip pressed: the API answers “Choose an option.”", interests_body("Luca", [], error="Choose an option."), ""),
-             extra={"more": ("“More…” pressed: all 15 interests show.",
-                             onboard("partner-interests", P("setup-partner-age"), "What does Luca love?", "Interests make picks good. Pick any that fit.",
-                                     interests_body("Luca", LUCA, show_all=True), next_href=P("setup-child-name")),
-                             note("Cooking and Cycling were chosen earlier, so they show before “More…” too (L2-015.2).", "top: 7rem; right: 1rem;"))})
-
-# ---- children (L2-016) ----------------------------------------------------------
-screen("setup-child-name", "page", "Setup · Child’s name", ["default", "next", "household", "empty", "loading", "error", "invalid", "submitting"],
-       route="/setup/child1-name", reqs="L2-005 L2-012 L2-016 " + R_SETUP)
-CN_L = "We’ll use it in reasons, like “Leo loves dinosaurs”."
-setup_states("setup-child-name", "child1-name", P("setup-partner-interests"), "What’s your child’s first name?", CN_L,
-             lambda d=False: pname_body("Leo", disabled=d, fid="child1-name", ph="e.g. Leo"), next_href=P("setup-child-age"),
-             invalid=("“1234” is refused: just a first name.", pname_body("1234", "Enter just a first name.", fid="child1-name", ph="e.g. Leo"), ""),
-             empty=("Blank: Continue is disabled until a name is typed.", pname_body("", fid="child1-name", ph="e.g. Leo")),
-             extra={"next": ("The second child: the question says “your next child’s”.",
-                             onboard("child2-name", P("setup-child-more"), "What’s your next child’s first name?", CN_L,
-                                     pname_body("Ada", fid="child2-name", ph="e.g. Ada"), next_href=P("setup-child-age")), "")})
-
-
-def household_edit(title: str, body: str, rows: list[tuple[str, str, str]]) -> str:
-    """An answer opened from Household: the app shell stays, Household is selected, and
-    the related answers sit beside the question from LG and under it below (#22, L2-065)."""
-    items = "".join(
-        f'<li><a class="row-link" href="{P(target)}"><span class="row-link__text"><span class="row-link__label">{label}</span>'
-        f'<span class="row-link__value">{value}</span></span>{icon("chevron-right")}</a></li>'
-        for label, value, target in rows)
-    return app("household", f'''      <div class="onboard onboard--embedded">
-        <div class="onboard__col">
-          <nav class="onboard__top" aria-label="Edit">
-            <a class="onboard__back" href="{P("household")}" aria-label="Back">{icon("arrow-left")}<span class="onboard__back-label" aria-hidden="true">Back</span></a>
-            <span class="onboard__section" aria-current="page">Children</span>
-          </nav>
-          <div class="onboard__panes">
-            <div class="onboard__content">
-              <h1 class="question" tabindex="-1">{title}</h1>
-              <form id="step" class="question-body" novalidate>
-{body}
-              </form>
-            </div>
-            <nav class="related" aria-labelledby="other-answers">
-              <h2 id="other-answers">Other answers</h2>
-              <ul class="rows">{items}</ul>
-              <p class="hint">{icon("info")}Changes apply from tomorrow’s picks.</p>
-            </nav>
-          </div>
-          <footer class="onboard__footer">
-            <div class="onboard__bar">
-              <button class="btn btn--primary btn--lg" type="submit" form="step" data-mock-href="{P("household")}">Continue</button>
-            </div>
-          </footer>
-        </div>
-      </div>''')
-
-
-add("setup-child-name", "household", "Edit Leo’s name alongside the children’s other answers and shortcuts to the rest of the household.",
-    household_edit("What’s your child’s first name?", pname_body("Leo", fid="child1-name", ph="e.g. Leo"), [
-        ("How old is Leo?", "8", "setup-child-age"), ("What does Leo love?", ", ".join(LEO), "setup-child-interests"),
-        ("Add another child after Leo?", "Yes", "setup-child-more"), ("Child 2’s first name", "Ada", "setup-child-name"),
-        ("How old is Ada?", "5", "setup-child-age"), ("What does Ada love?", ", ".join(ADA), "setup-child-interests"),
-        ("Add another child after Ada?", "No", "setup-child-more"), ("Who’s at home?", "Me, a partner and kids", "setup-home"),
-        ("You", YOU, "setup-name"), ("Partner", "Luca", "setup-partner-name"), ("Faith", "Catholic", "setup-faith"),
-        ("Where you live", "Ottawa", "setup-location"), ("Cars", "One", "setup-cars"), ("Travel limit", "25 min", "setup-travel")]),
-    note("Continue saves and returns to Household (L2-065). On phones the footer sits above the bottom tabs.", "top: 5rem; right: 1rem;"))
-
-screen("setup-child-age", "page", "Setup · Child’s age", ["default", "loading", "error", "invalid", "submitting"],
-       route="/setup/child1-age", reqs="L2-005 L2-014 L2-016 " + R_SETUP, na={"empty": NO_COLLECTION})
-setup_states("setup-child-age", "child1-age", P("setup-child-name"), "How old is Leo?", "Ages keep picks safe and suitable.",
-             lambda d=False: age_body("child1-age", "8", "0 to 17", disabled=d), next_href=P("setup-child-interests"),
-             invalid=("18 is refused with the API’s message.", age_body("child1-age", "18", "0 to 17", "Enter an age from 0 to 17."), ""))
-
-screen("setup-child-interests", "page", "Setup · Child’s interests", ["default", "loading", "error", "invalid", "submitting"],
-       route="/setup/child1-interests", reqs="L2-005 L2-015 L2-016 " + R_SETUP, na={"empty": "The catalog always has 15 interests; “none chosen” is the invalid state."})
-setup_states("setup-child-interests", "child1-interests", P("setup-child-age"), "What does Leo love?", "Interests make picks good. Pick any that fit.",
-             lambda d=False: interests_body("Leo", LEO, disabled=d), next_href=P("setup-child-more"),
-             invalid=("No chip pressed: the API answers “Choose an option.”", interests_body("Leo", [], error="Choose an option."), ""))
-
-screen("setup-child-more", "page", "Setup · Another child", ["default", "limit", "loading", "error", "submitting"],
-       route="/setup/child1-more", reqs="L2-005 L2-007 L2-016 " + R_SETUP,
-       na={"empty": NO_COLLECTION, "invalid": "Yes or No is always selected; at the limit only No is offered."})
-setup_states("setup-child-more", "child1-more", P("setup-child-interests"), '<span id="q">Add another child?</span>', "You can add up to 10.",
-             lambda d=False: "        " + options("more", ["Yes", "No"], "Yes", disabled=d, cols2=True), next_href=P("setup-child-name", "next"),
-             extra={"limit": ("Ten children: only “No” is offered, and why.",
-                              onboard("child2-more", P("setup-child-interests"), '<span id="q">Add another child?</span>', "You’ve added 10 children, the most Oggio can plan for.",
-                                      "        " + options("more", ["No"], "No", cols2=True), next_href=P("setup-faith")), "")})
+# ---- about, partner, children and driving are in onboarding.py (L2-005, L2-012 to L2-016, L2-022, L2-023) -----
 
 # ---- faith (L2-017, L2-018) ---------------------------------------------------------
 screen("setup-faith", "page", "Setup · Faith", ["default", "empty", "loading", "error", "submitting"], route="/setup/faith",
-       reqs="L2-005 L2-017 L2-018 " + R_SETUP, na={"invalid": "Choices are fixed and the question is optional; Skip is always offered."})
+       reqs="L2-005 L2-017 L2-018 L2-225 " + R_SETUP, na={"invalid": "Choices are fixed and the question is optional; Skip is always offered."})
 FAITHS = ["Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh", "Buddhist", "Something else", "No faith"]
 FAITH_T = "Does your family follow a faith?"
 FAITH_L = "It helps us suggest festivals and community events, and steer clear of clashes with services. Entirely optional."
@@ -842,7 +681,7 @@ def skip(disabled=False):
             f'{"" if disabled else " data-mock-href=" + chr(34) + P("setup-location") + chr(34)}>Skip this question</button>')
 
 
-setup_states("setup-faith", "faith", P("setup-child-more"), FAITH_T, FAITH_L, lambda d=False: faith_body(disabled=d),
+setup_states("setup-faith", "faith", P("setup-children"), FAITH_T, FAITH_L, lambda d=False: faith_body(disabled=d),
              next_href=P("setup-location"), secondary=skip,
              empty=("Nothing chosen: Continue is disabled and Skip moves on. Pressing the chosen chip again clears it.", faith_body(None)))
 
@@ -879,7 +718,7 @@ def loc_body(value="Ottawa", *, error="", geo="idle", disabled=False, placeholde
         {denied}'''
 
 
-setup_states("setup-location", "location", P("setup-faith"), LOC_T, LOC_L, lambda d=False: loc_body(disabled=d), next_href=P("setup-cars"),
+setup_states("setup-location", "location", P("setup-faith"), LOC_T, LOC_L, lambda d=False: loc_body(disabled=d), next_href=P("setup-driving"),
              invalid=("“Springfield” isn’t a supported place: the API’s message under the field.",
                       loc_body("Springfield", error="Try a supported city, postal code or device location."), ""),
              empty=("Field empty: Continue is disabled.", loc_body("")),
@@ -888,7 +727,7 @@ setup_states("setup-location", "location", P("setup-faith"), LOC_T, LOC_L, lambd
                               onboard("location", P("setup-faith"), LOC_T, LOC_L, loc_body("", geo="locating"), disabled=True),
                               note("Gives up after 10 s. A reply that arrives after leaving the question is ignored (L2-007).", "bottom: 8rem; right: 1rem;")),
                  "located": ("Device location rounded to 2 decimals and matched to the nearest catalog place.",
-                             onboard("location", P("setup-faith"), LOC_T, LOC_L, loc_body("", geo="located"), next_href=P("setup-cars")), ""),
+                             onboard("location", P("setup-faith"), LOC_T, LOC_L, loc_body("", geo="located"), next_href=P("setup-driving")), ""),
                  "denied": ("Permission refused or no reply in 10 s: typing still works.",
                             onboard("location", P("setup-faith"), LOC_T, LOC_L, loc_body("", geo="denied"), disabled=True), ""),
                  "unsupported": ("No geolocation in this browser: the button gives way to a hint.",
@@ -898,52 +737,9 @@ setup_states("setup-location", "location", P("setup-faith"), LOC_T, LOC_L, lambd
                            note("Continue keeps the saved point and returns to Household (L2-065).", "bottom: 8rem; right: 1rem;")),
              })
 
-# ---- cars (L2-022) ---------------------------------------------------------------------------
-screen("setup-cars", "page", "Setup · Cars", ["default", "loading", "error", "submitting"], route="/setup/cars",
-       reqs="L2-005 L2-022 " + R_SETUP, na={"empty": NO_COLLECTION, "invalid": "One choice is always selected."})
-CARS = ["None", "One", "Two or more"]
-
-
-def cars_body(picked="One", disabled=False):
-    # Three cards across the pane from SM, full-width rows on phones (#37).
-    return "        " + options("cars", CARS, picked, disabled=disabled, cols3=True)
-
-
-setup_states("setup-cars", "cars", P("setup-location"), "How do you get about?",
-             "So we never pick something you can’t reach, or that has you driving all afternoon.",
-             lambda d=False: cars_body(disabled=d), next_href=P("setup-travel"))
-
-# ---- travel (L2-023, L2-024) -----------------------------------------------------------------
-screen("setup-travel", "page", "Setup · How far", ["default", "walk", "loading", "error", "submitting"], route="/setup/travel",
-       reqs="L2-005 L2-023 L2-024 " + R_SETUP,
-       na={"empty": NO_COLLECTION, "invalid": "The slider only offers 5–60 in steps of 5, so the browser cannot send an invalid value."})
-TRAVEL_L = "We’ll never pick anything further than this."
-# From LG the slider spans the pane, so 20, 30, 40 and 50 minutes are labelled between the ends.
-TICKS = "".join(f'<span class="range-field__tick" style="--at: {(t - 5) / 55:.4f}">{t} min</span>' for t in (20, 30, 40, 50))
-
-
-def travel_body(minutes=25, walk=False, disabled=False):
-    label = "Furthest you’ll travel" if walk else "Furthest you’ll drive"
-    km = round(((minutes - 4) / 60 * 35) / 1.25)
-    helper = (f"We’ll stick to places you can walk to within {minutes} minutes." if walk else
-              f"About {km} km each way. We also leave time to get back for your regular plans.")
-    return f'''        <div class="range-field">
-          <div class="range-field__head"><label class="field__label" for="travel">{label}</label><output class="range-field__value" for="travel" aria-hidden="true">{minutes} min</output></div>
-          <input class="range" id="travel" name="travel" type="range" min="5" max="60" step="5" value="{minutes}" aria-valuetext="{minutes} minutes" aria-describedby="travel-help"{" disabled" if disabled else ""}>
-          <div class="range-field__ends" aria-hidden="true"><span>Round the corner</span>{TICKS}<span>An hour</span></div>
-        </div>
-        <p class="well" id="travel-help" style="margin-top: var(--space-6);">{helper}</p>'''
-
-
-setup_states("setup-travel", "travel", P("setup-cars"), "How far would you go?", TRAVEL_L,
-             lambda d=False: travel_body(disabled=d), next_href=P("setup-plans"),
-             extra={"walk": ("No car: the label and helper talk about walking.",
-                             onboard("travel", P("setup-cars"), "How far would you go?", TRAVEL_L, travel_body(20, walk=True), next_href=P("setup-plans")),
-                             note("Arrow keys move 5 minutes and announce the new value (L2-023.5).", "bottom: 8rem; right: 1rem;"))})
-
 # ---- commitments during setup (L2-030) -------------------------------------------------------
 screen("setup-plans", "page", "Setup · Weekly plans", ["default", "empty", "loading", "error", "submitting"], route="/setup/commitments",
-       reqs="L2-005 L2-025 L2-028 L2-030 " + R_SETUP,
+       reqs="L2-005 L2-025 L2-028 L2-030 L2-225 " + R_SETUP,
        na={"invalid": "Each plan is checked in its own sheet (dialogs/plan-editor/invalid); Finish has nothing to check."})
 
 
@@ -972,17 +768,18 @@ SP_T, SP_L = "Anything you do every week?", "Lessons, clubs, church. We’ll pla
 
 
 def sp_body(plans, disabled=False):
-    lst = plans_list(plans, disabled, ' style="margin-top: 0;"') if plans else ""
+    lst = (plans_list(plans, disabled, ' style="margin-top: 0;"') if plans else
+           f'<div class="inline-empty">{icon("calendar-plus")}<p>Nothing yet. Add one, or finish if your weeks are free.</p></div>')
     go = "" if disabled else f' data-mock-href="{D("plan-editor")}"'
     return f'''        {lst}
         <button class="btn btn--tile" type="button" style="margin-top: var(--space-4);"{" disabled" if disabled else ""}{go}>{icon("plus")}Add a plan</button>'''
 
 
-setup_states("setup-plans", "commitments", P("setup-travel"), SP_T, SP_L, lambda d=False: sp_body(PLANS, d), primary="Finish",
-             next_href=N("today-toast", "success"),
+setup_states("setup-plans", "commitments", P("setup-driving"), SP_T, SP_L, lambda d=False: sp_body(PLANS, d), primary="Finish",
+             next_href=N("today-toast", "success"), live="3 plans saved",
              empty=None)
 add("setup-plans", "empty", "No plans: the main button says so and finishes setup.",
-    onboard("commitments", P("setup-travel"), SP_T, SP_L, sp_body([]), primary="No regular plans — finish", next_href=N("today-toast", "success")))
+    onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body([]), primary="No regular plans — finish", next_href=N("today-toast", "success")))
 # The common error copy for plans comes from the plans client.
 RENDER[("setup-plans", "error")] = (RENDER[("setup-plans", "error")][0], RENDER[("setup-plans", "error")][1].replace(
     "Couldn’t save. Please try again.", "Couldn’t update your plans. Please try again.").replace("Your answer is still here.", "Plans already added are saved."))
@@ -1550,21 +1347,30 @@ add("plans", "limit", "Thirty plans: Add is disabled and says why.", plans_page(
     sub_extra=f'<p class="hint" id="limit" style="margin-top: var(--space-4);">{icon("info")}You can keep up to 30 weekly plans.</p>'))
 
 # ---- Household (L2-064 – L2-066) ---------------------------------------------------------------
-screen("household", "page", "Household", ["default", "loading", "error", "edge"], route="/household",
-       reqs="L2-018 L2-064 L2-065 L2-066 L2-072 L2-219 " + R_APP,
+screen("household", "page", "Household", ["default", "saved", "loading", "error", "edge"], route="/household",
+       reqs="L2-018 L2-064 L2-065 L2-066 L2-072 L2-219 L2-229 " + R_APP,
        na={"empty": "A finished household always has at least you; before that the setup gate applies (L2-011)."})
 
+# Where each row of Household opens (L2-065): the group as an edit page.
+EDIT_STATE = {"You": "about", "Partner": "partner", "Children": "default", "Faith": "faith",
+              "Where you live": "location", "Getting about": "driving"}
 
-def household_page(rows, household=HOUSEHOLD_LINE):
-    items = "".join(
-        f'<li><a class="row-link" href="{P(target, "household" if target == "setup-child-name" else "default")}"><span class="row-link__text"><span class="row-link__label">{label}</span>'
-        f'<span class="row-link__value truncate">{value}</span></span>{icon("chevron-right")}</a></li>'
-        for label, value, target in rows)
+
+def household_page(groups, household=HOUSEHOLD_LINE, toast_html=""):
+    """`groups` is [(title, [(label, value)])]: People, Place & travel and Faith (L2-064)."""
+    lists = ""
+    for gi, (title, rows) in enumerate(groups):
+        items = "".join(
+            f'<li><a class="row-link" href="{P("household-edit", EDIT_STATE[label])}"><span class="row-link__text"><span class="row-link__label">{label}</span>'
+            f'<span class="row-link__value">{value}</span></span>{icon("chevron-right")}</a></li>'
+            for label, value in rows)
+        lists += (f'<section class="answers-group" aria-labelledby="group-{gi}"><h2 class="answers-group__title" id="group-{gi}">{title}</h2>'
+                  f'<ul class="rows">{items}</ul></section>')
     return app("household", f'''      <div class="page page--wide">
         <h1 class="page-title">Your household</h1>
         <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
         <div class="answers-layout">
-          <ul class="rows" aria-label="Your answers">{items}</ul>
+          <div class="answers-groups">{lists}</div>
           <div class="answers-side">
             <section class="appearance-section" aria-labelledby="appearance">
               <h2 id="appearance">Appearance</h2>
@@ -1578,14 +1384,14 @@ def household_page(rows, household=HOUSEHOLD_LINE):
             </section>
           </div>
         </div>
-      </div>''', household=household)
+      </div>''' + toast_html, household=household)
 
 
-HH_ROWS = [("You", YOU, "setup-name"), ("Partner", "Luca, 38 · Live music, Cooking, Cycling", "setup-partner-name"),
-           ("Children", "Leo, 8 · Ada, 5", "setup-child-name"), ("Faith", "Catholic", "setup-faith"),
-           ("Where you live", "Ottawa", "setup-location"), ("Getting about", "One car · up to 25 min", "setup-cars")]
-HH_DEFAULT = household_page(HH_ROWS)
-add("household", "default", "Each answer opens its question. From LG, Appearance and Your data sit beside the answers.", HH_DEFAULT,
+HH_GROUPS = [("People", [("You", YOU), ("Partner", "Luca, 38 · Live music, Cooking, Cycling"), ("Children", "Leo, 8 · Ada, 5")]),
+             ("Place &amp; travel", [("Where you live", "Ottawa"), ("Getting about", "One car · up to 25 min")]),
+             ("Faith", [("Faith", "Catholic")])]
+HH_DEFAULT = household_page(HH_GROUPS)
+add("household", "default", "Each answer opens its group as an edit page. From LG, Appearance and Your data sit beside the answers.", HH_DEFAULT,
     note("After an edit, Continue returns here with the new value (L2-065). Where you live opens the “Saved location” state.", "top: 5rem; right: 1rem;"))
 add("household", "loading", "Placeholder rows while answers load.", app("household", '''      <div class="page">
         <h1 class="page-title">Your household</h1>
@@ -1599,10 +1405,15 @@ add("household", "error", "Answers failed to load; deleting still works.", app("
                     f'<button class="btn btn--primary" type="button" data-mock-href="{P("household", "loading")}">{icon("refresh")}Try again</button>'
                     f'<button class="btn btn--danger-quiet" type="button" data-mock-href="{D("delete-household")}">{icon("trash")}Delete everything</button>')}
       </div>'''))
-add("household", "edge", "One person on foot, faith skipped, a very long name: optional rows disappear.", household_page(
-    [("You", "Anastasia-Marguerite", "setup-name"), ("Faith", "Not shared", "setup-faith"),
-     ("Where you live", "Toronto", "setup-location"), ("Getting about", "No car · up to 20 min", "setup-cars")],
+add("household", "edge", "One person on foot, faith skipped, a very long name: Partner and Children disappear.", household_page(
+    [("People", [("You", "Anastasia-Marguerite")]), ("Place &amp; travel", [("Where you live", "Toronto"), ("Getting about", "No car · up to 20 min")]),
+     ("Faith", [("Faith", "Not shared")])],
     household="Anastasia-Marguerite’s household&nbsp;· Toronto"))
+add("household", "saved", "Back from a saved edit: the new answer shows and a toast says tomorrow's picks will follow it (L2-064.4).",
+    household_page([("People", [("You", YOU), ("Partner", "Luca, 38 · Live music, Cooking, Cycling"), ("Children", "Leo, 8 · Ada, 5 · Max, 2")]),
+                    HH_GROUPS[1], HH_GROUPS[2]],
+                   toast_html=toast_region(toast("success", "Saved. Tomorrow’s picks will follow your new answer.", "OK"))),
+    note("The toast stays until dismissed; OK dismisses it. Today’s picks do not change until tomorrow (L2-065.5).", "top: 5rem; right: 1rem;"))
 
 # ---- Unavailable (L2-077) ----------------------------------------------------------------------
 screen("unavailable", "page", "Unavailable", ["default"], route="/unavailable", reqs="L2-076 L2-077 L2-078 L2-085",
@@ -1793,6 +1604,8 @@ def main() -> None:
     score.register(screen, add, icon, wordmark)
     import auth
     auth.register(screen, add, icon, wordmark, P, FEATURED, esc, note)
+    import onboarding
+    onboarding.register(globals())
     import account
     account.register(globals())
     for sub in FOLDER.values():

@@ -23,29 +23,30 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 
 | Component | Group | Variants | States | Source mocks |
 |---|---|---|---|---|
-| [Button](components/button.html) | Actions | Primary, Accent, Secondary, Ghost, Link, Danger, Quiet danger, Icon | Default, Hover, Focus, Active, Disabled, Loading | pages/welcome/default, pages/setup-name/submitting, pages/household/default |
+| [Button](components/button.html) | Actions | Primary, Accent, Secondary, Ghost, Link, Danger, Quiet danger, Icon | Default, Hover, Focus, Active, Disabled, Loading | pages/welcome/default, pages/setup-about/submitting, pages/household/default |
 | [Google button](components/google-button.html) | Actions | Google button | Default, Hover, Focus, Disabled | pages/sign-in/default, pages/sign-in/signing-in, pages/sign-up/default |
 | [Link](components/link.html) | Actions | Inline, With icon | Default, Hover, Focus, Active, Visited | pages/today/default |
 | [Menu](components/menu.html) | Actions | Item, Danger | Default, Hover, Focus, Active, Disabled | core set |
-| [Appearance switch](components/appearance-switch.html) | Inputs | Compact | Default, Hover, Focus | pages/household/default, pages/today/default, pages/setup-name/default |
+| [Age stepper](components/age-stepper.html) | Inputs | — | — | pages/setup-partner/default, pages/setup-partner/empty, pages/setup-partner/invalid |
+| [Appearance switch](components/appearance-switch.html) | Inputs | Compact | Default, Hover, Focus | pages/household/default, pages/today/default, pages/setup-about/default |
 | [Checkbox](components/checkbox.html) | Inputs | Single, Already checked, Invalid | Default, Hover, Focus, Active, Disabled, Checked, Indeterminate | core set |
 | [Date picker](components/date-picker.html) | Inputs | Day, Selected day, Date input, Invalid date | Default, Hover, Focus, Active, Disabled | pages/ahead/month, dialogs/plan-editor/default, dialogs/plan-editor/invalid |
-| [Form field](components/form-field.html) | Inputs | With help, With error | Default, Hover, Focus, Active, Disabled, Read-only, Invalid | pages/setup-child-age/default, pages/setup-location/invalid, pages/setup-child-interests/default |
-| [Form layout](components/form-layout.html) | Inputs | Submit | Default, Hover, Focus, Active, Disabled, Submitting | dialogs/plan-editor/default, dialogs/plan-editor/invalid, pages/setup-name/error |
-| [Radio group](components/radio-group.html) | Inputs | Radio, Already checked, Invalid | Default, Hover, Focus, Active, Disabled, Checked | pages/setup-home/default, pages/setup-child-more/default, pages/setup-cars/default |
+| [Form field](components/form-field.html) | Inputs | With help, With error | Default, Hover, Focus, Active, Disabled, Read-only, Invalid | pages/setup-children/default, pages/setup-location/invalid, pages/setup-children/default |
+| [Form layout](components/form-layout.html) | Inputs | Submit | Default, Hover, Focus, Active, Disabled, Submitting | dialogs/plan-editor/default, dialogs/plan-editor/invalid, pages/setup-about/error |
+| [Radio group](components/radio-group.html) | Inputs | Radio, Already checked, Invalid | Default, Hover, Focus, Active, Disabled, Checked | pages/setup-about/default, pages/setup-children/default, pages/setup-driving/default |
 | [Select](components/select.html) | Inputs | Select | Default, Hover, Focus, Active, Disabled, Invalid | core set |
-| [Slider](components/slider.html) | Inputs | Slider | Default, Hover, Focus, Active, Disabled | pages/setup-travel/default, pages/setup-travel/walk |
+| [Slider](components/slider.html) | Inputs | Slider | Default, Hover, Focus, Active, Disabled | pages/setup-driving/default, pages/setup-driving/walk |
 | [Switch](components/switch.html) | Inputs | Off, Already on | Default, Hover, Focus, Active, Disabled, On | core set |
-| [Text field](components/text-field.html) | Inputs | Empty, Filled, Required | Default, Hover, Focus, Active, Disabled, Read-only, Invalid | pages/setup-name/default, pages/setup-location/default, pages/setup-child-age/invalid |
+| [Text field](components/text-field.html) | Inputs | Empty, Filled, Required | Default, Hover, Focus, Active, Disabled, Read-only, Invalid | pages/setup-about/default, pages/setup-location/default, pages/setup-partner/invalid |
 | [Textarea](components/textarea.html) | Inputs | Empty, Filled | Default, Hover, Focus, Active, Disabled, Read-only, Invalid | core set |
 | [Bottom navigation](components/bottom-navigation.html) | Navigation | Item | Default, Hover, Focus, Active, Current | pages/today/default, pages/plans/default, pages/household/default |
 | [Breadcrumb](components/breadcrumb.html) | Navigation | Crumb | Default, Hover, Focus, Active, Current | core set |
-| [Footer](components/footer.html) | Navigation | Primary, Skip | Default, Hover, Focus, Active, Disabled, Busy | pages/setup-name/default, pages/setup-faith/default, pages/setup-location/submitting |
+| [Footer](components/footer.html) | Navigation | Primary, Skip | Default, Hover, Focus, Active, Disabled, Busy | pages/setup-about/default, pages/setup-faith/default, pages/setup-location/submitting |
 | [Pagination](components/pagination.html) | Navigation | Link, Button | Default, Hover, Focus, Active, Current, Disabled | core set |
 | [Segmented control](components/segmented-control.html) | Navigation | Segment | Default, Hover, Focus, Active, Current | pages/ahead/default, pages/ahead/month |
 | [Sidebar navigation](components/sidebar-navigation.html) | Navigation | Rail link, Nav link | Default, Hover, Focus, Active, Current | pages/today/default, pages/plans/default, pages/household/default |
-| [Skip link](components/skip-link.html) | Navigation | Skip link | Default, Hover, Focus, Active | pages/today/default, pages/setup-name/default |
-| [Stepper](components/stepper.html) | Navigation | Vertical, Horizontal | Upcoming, Current, Complete | pages/setup-name/default, pages/setup-child-more/default |
+| [Skip link](components/skip-link.html) | Navigation | Skip link | Default, Hover, Focus, Active | pages/today/default, pages/setup-about/default |
+| [Stepper](components/stepper.html) | Navigation | Vertical, Horizontal | Upcoming, Current, Complete | pages/setup-about/default, pages/setup-children/default |
 | [Tabs](components/tabs.html) | Navigation | Tab | Default, Hover, Focus, Active, Selected, Disabled | core set |
 | [Top bar](components/top-bar.html) | Navigation | Nav link, Menu button, Brand | Default, Hover, Focus, Active, Current / expanded | pages/today/default, pages/plans/default, pages/household/default |
 | [Accordion](components/accordion.html) | Containers | Closed, Expanded | Default, Hover, Focus, Active | core set |
@@ -53,14 +54,14 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Container, grid and stack](components/container-grid-stack.html) | Containers | — | — | dialogs/plan-editor/default |
 | [Dialog](components/dialog.html) | Containers | Confirm, Cancel, Close | Default, Hover, Focus, Active, Disabled, Busy | dialogs/plan-editor/default, dialogs/plan-editor/invalid, dialogs/remove-plan/default |
 | [Divider](components/divider.html) | Containers | — | — | pages/setup-location/default |
-| [Panel](components/panel.html) | Containers | — | — | pages/ahead/default, pages/household/default, pages/setup-child-name/household |
+| [Panel](components/panel.html) | Containers | — | — | pages/ahead/default, pages/household/default, pages/household-edit/default |
 | [Tooltip](components/tooltip.html) | Containers | Names an icon button, Describes a button | Hidden, Visible | core set |
 | [Alert](components/alert.html) | Data display | Dismiss, Action link | Default, Focus | dialogs/plan-editor/failed, dialogs/plan-editor/invalid, dialogs/delete-household/failed |
 | [Avatar](components/avatar.html) | Data display | — | — | core set |
 | [Badge](components/badge.html) | Data display | — | — | core set |
-| [Chip](components/chip.html) | Data display | Choice, Large | Default, Hover, Focus, Selected, Disabled | dialogs/plan-editor/default, pages/setup-cars/default, pages/setup-child-interests/default |
+| [Chip](components/chip.html) | Data display | Choice, Large | Default, Hover, Focus, Selected, Disabled | dialogs/plan-editor/default, pages/setup-driving/default, pages/setup-children/default |
 | [Description list](components/description-list.html) | Data display | — | — | core set |
-| [Inline message](components/inline-message.html) | Data display | — | — | pages/plans/limit, pages/plans/loading, pages/setup-home/default |
+| [Inline message](components/inline-message.html) | Data display | — | — | pages/plans/limit, pages/plans/loading, pages/setup-about/default |
 | [List](components/list.html) | Data display | Interactive row | Default, Hover, Focus | core set |
 | [Table](components/table.html) | Data display | Row, With actions | Default, Hover, Selected | core set |
 | [Empty state](components/empty-state.html) | Feedback | — | — | pages/plans/empty, pages/ahead/empty, pages/today/empty |
@@ -76,7 +77,9 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [App shell](components/app-shell.html) | Oggio | — | — | pages/today/default, pages/today/signed-in, pages/household/default |
 | [Auth page](components/auth-page.html) | Oggio | — | — | pages/sign-up/default, pages/sign-up/signing-in, pages/sign-in/cancelled |
 | [Brand mark](components/brand-mark.html) | Oggio | — | — | pages/welcome/default, pages/today/default, pages/today/empty |
-| [Chip group](components/chip-group.html) | Oggio | Toggle, Large radio | Default, Hover, Focus, Selected, Disabled | pages/setup-partner-interests/default, pages/setup-child-interests/default, pages/setup-cars/default |
+| [Child card](components/child-card.html) | Oggio | — | — | pages/setup-children/default, pages/setup-children/empty, pages/setup-children/limit |
+| [Chip group](components/chip-group.html) | Oggio | Toggle, Large radio | Default, Hover, Focus, Selected, Disabled | pages/setup-partner/default, pages/setup-children/default, pages/setup-driving/default |
+| [Choice card](components/choice-card.html) | Oggio | — | — | pages/setup-about/default, pages/setup-driving/default, pages/setup-driving/walk |
 | [Coming up](components/coming-up.html) | Oggio | Whole week | Default, Hover, Focus | pages/today/default, pages/today/edge |
 | [Confidence meter](components/confidence-meter.html) | Oggio | — | — | pages/ahead/default, pages/today/default, dialogs/how-sure/default |
 | [Danger link](components/danger-link.html) | Oggio | Remove | Default, Hover, Focus, Disabled | core set |
@@ -84,19 +87,22 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Day list](components/day-list.html) | Oggio | — | — | pages/ahead/default |
 | [Day panel](components/day-panel.html) | Oggio | — | — | pages/ahead/month |
 | [Device row](components/device-row.html) | Oggio | — | — | pages/account/default, pages/account/devices-many, pages/account/devices-loading |
+| [Edit answer](components/edit-answer.html) | Oggio | — | — | pages/household-edit/default, pages/household-edit/about, pages/household-edit/child-name |
 | [Email preview](components/email-preview.html) | Oggio | — | — | notifications/morning-email/default, notifications/sunday-email/default |
 | [Event card](components/event-card.html) | Oggio | Event card | Default, Hover, Focus | pages/today/default, pages/today/edge, pages/today-carousel/default |
 | [Event carousel](components/event-carousel.html) | Oggio | Scroll button, Event card | Default, Hover, Focus, Disabled | pages/today/default, pages/today/carousels-loading, pages/today-carousel/default |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
 | [Oggio score](components/oggio-score.html) | Oggio | — | — | pages/score-concept/default, pages/admin-events/default, pages/admin-events/review |
-| [Onboarding shell](components/onboarding-shell.html) | Oggio | Back | Default, Hover, Focus | pages/setup-name/default, pages/setup-partner-age/default, pages/setup-plans/default |
-| [Option card](components/option-card.html) | Oggio | Option | Default, Hover, Focus, Selected, Disabled | pages/setup-home/default, pages/setup-child-more/default, pages/setup-child-more/limit |
+| [Onboarding shell](components/onboarding-shell.html) | Oggio | Back | Default, Hover, Focus | pages/setup-about/default, pages/setup-partner/default, pages/setup-plans/default |
+| [Option card](components/option-card.html) | Oggio | Option | Default, Hover, Focus, Selected, Disabled | pages/setup-about/default, pages/setup-children/default, pages/setup-children/limit |
 | [Outing list](components/outing-list.html) | Oggio | Card | Default, Hover, Focus | pages/ahead/outings, pages/ahead/outings-scrolled |
+| [Person fields](components/person-fields.html) | Oggio | — | — | pages/setup-partner/default, pages/setup-children/default, pages/household-edit/partner |
 | [Pick card](components/pick-card.html) | Oggio | — | — | pages/today/default, pages/today/sample, pages/today/edge |
 | [Pick summary](components/pick-summary.html) | Oggio | — | — | pages/today/default, pages/welcome/default |
 | [Plan row](components/plan-row.html) | Oggio | Change | Default, Hover, Focus, Disabled | pages/plans/default, pages/plans/limit, pages/setup-plans/default |
 | [Preference row](components/pref-row.html) | Oggio | Preference row | Default | pages/account/default, pages/account/email-off, pages/account/push-asking |
 | [Push notification preview](components/push-notification.html) | Oggio | — | — | notifications/push-notification/default, notifications/push-notification/changed |
+| [Reach figure](components/reach-figure.html) | Oggio | — | — | pages/setup-driving/default, pages/setup-driving/walk |
 | [Row link](components/row-link.html) | Oggio | Row | Default, Hover, Focus | pages/household/default, pages/household/edge |
 | [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
 | [Settings section](components/settings-section.html) | Oggio | — | — | pages/account/default, pages/account/loading |
@@ -112,7 +118,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 
 | Pattern | Covers |
 |---|---|
-| [Forms](patterns/forms.html) | One question at a time in setup, one short sheet for a plan. Validation on submit, answers never lost. Changing an answer clears its error. |
+| [Forms](patterns/forms.html) | One group of related questions at a time in setup, one short sheet for a plan. Validation on submit, answers never lost. Changing an answer clears its error. |
 | [Feedback and loading](patterns/feedback.html) | Say what is happening next to where it happens: skeletons while reading, a busy button while writing, a toast once it is done. |
 | [Empty and error states](patterns/empty-states.html) | Nothing to show is a normal day, not a failure. A failure says what is safe and how to try again. |
 | [Navigation and page structure](patterns/navigation.html) | Four destinations, a rail on wide screens and tabs on phones. Setup is a straight line with Back. |
@@ -158,6 +164,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**15 December 2026: grouped onboarding components.** No token changed value. The one-question mocks were replaced by seven grouped screens, so every `sources` link to `setup-name`, `setup-home`, `setup-partner-*`, `setup-child-*`, `setup-cars` and `setup-travel` now points to `setup-about`, `setup-partner`, `setup-children`, `setup-driving` or `household-edit`.
+
+- Six components added: [Choice card](components/choice-card.html), [Age stepper](components/age-stepper.html), [Person fields](components/person-fields.html), [Child card](components/child-card.html), [Reach figure](components/reach-figure.html) and [Edit answer](components/edit-answer.html). Their CSS is new sections of `assets/components.css`, with `form-group`, `range-scale` and `answers-group` beside them.
+- [Onboarding shell](components/onboarding-shell.html): below LG the progress bar is followed by “n/m”; the rail’s foot shows “n of m”. The footer carries a live count (`.onboard__live`) instead of the line “Private to your family. No sign-in.”, which was untrue once accounts became optional.
 
 **15 December 2026: carousel components extracted.** No token changed value and no page moved.
 

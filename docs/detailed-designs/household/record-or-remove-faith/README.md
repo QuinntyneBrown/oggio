@@ -6,7 +6,7 @@ An optional faith answer informs community event ranking. Skipping records a com
 
 ## Description
 
-The proposed `Wizard` choice replaces free text with nine named chips. Activating the selected chip clears it. Continue requires a selection while Skip submits an empty array. The same operation removes a prior preference during Household editing.
+The `faith` group keeps its own screen. The proposed `Wizard` choice replaces free text with nine named chips. Activating the selected chip clears it. Continue requires a selection while Skip submits an empty array. The same operation removes a prior preference during Household editing.
 
 `Onboarding.Save` accepts zero or one catalog value. The household row holds the answer. Discovery, external requests, diagnostic attributes and event links omit it.
 

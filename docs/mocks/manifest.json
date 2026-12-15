@@ -51,309 +51,6 @@
       }
     },
     {
-      "id": "setup-name",
-      "kind": "page",
-      "title": "Setup · First name",
-      "states": [
-        "default",
-        "empty",
-        "loading",
-        "error",
-        "invalid",
-        "submitting"
-      ],
-      "route": "/setup/name",
-      "requirements": [
-        "L2-005",
-        "L2-012",
-        "L2-006",
-        "L2-008",
-        "L2-009",
-        "L2-010",
-        "L2-078",
-        "L2-082",
-        "L2-083",
-        "L2-084",
-        "L2-085",
-        "L2-087",
-        "L2-088",
-        "L2-089",
-        "L2-109"
-      ],
-      "not_applicable": {}
-    },
-    {
-      "id": "setup-home",
-      "kind": "page",
-      "title": "Setup · Who’s at home",
-      "states": [
-        "default",
-        "loading",
-        "error",
-        "invalid",
-        "submitting"
-      ],
-      "route": "/setup/home",
-      "requirements": [
-        "L2-005",
-        "L2-007",
-        "L2-013",
-        "L2-006",
-        "L2-008",
-        "L2-009",
-        "L2-010",
-        "L2-078",
-        "L2-082",
-        "L2-083",
-        "L2-084",
-        "L2-085",
-        "L2-087",
-        "L2-088",
-        "L2-089",
-        "L2-109"
-      ],
-      "not_applicable": {
-        "empty": "A single question; there is no collection to be empty."
-      }
-    },
-    {
-      "id": "setup-partner-name",
-      "kind": "page",
-      "title": "Setup · Partner’s name",
-      "states": [
-        "default",
-        "empty",
-        "loading",
-        "error",
-        "invalid",
-        "submitting"
-      ],
-      "route": "/setup/partner-name",
-      "requirements": [
-        "L2-005",
-        "L2-012",
-        "L2-006",
-        "L2-008",
-        "L2-009",
-        "L2-010",
-        "L2-078",
-        "L2-082",
-        "L2-083",
-        "L2-084",
-        "L2-085",
-        "L2-087",
-        "L2-088",
-        "L2-089",
-        "L2-109"
-      ],
-      "not_applicable": {}
-    },
-    {
-      "id": "setup-partner-age",
-      "kind": "page",
-      "title": "Setup · Partner’s age",
-      "states": [
-        "default",
-        "loading",
-        "error",
-        "invalid",
-        "submitting"
-      ],
-      "route": "/setup/partner-age",
-      "requirements": [
-        "L2-005",
-        "L2-014",
-        "L2-006",
-        "L2-008",
-        "L2-009",
-        "L2-010",
-        "L2-078",
-        "L2-082",
-        "L2-083",
-        "L2-084",
-        "L2-085",
-        "L2-087",
-        "L2-088",
-        "L2-089",
-        "L2-109"
-      ],
-      "not_applicable": {
-        "empty": "A single question; there is no collection to be empty."
-      }
-    },
-    {
-      "id": "setup-partner-interests",
-      "kind": "page",
-      "title": "Setup · Partner’s interests",
-      "states": [
-        "default",
-        "more",
-        "loading",
-        "error",
-        "invalid",
-        "submitting"
-      ],
-      "route": "/setup/partner-interests",
-      "requirements": [
-        "L2-005",
-        "L2-015",
-        "L2-006",
-        "L2-008",
-        "L2-009",
-        "L2-010",
-        "L2-078",
-        "L2-082",
-        "L2-083",
-        "L2-084",
-        "L2-085",
-        "L2-087",
-        "L2-088",
-        "L2-089",
-        "L2-109"
-      ],
-      "not_applicable": {
-        "empty": "The catalog always has 15 interests; “none chosen” is the invalid state."
-      }
-    },
-    {
-      "id": "setup-child-name",
-      "kind": "page",
-      "title": "Setup · Child’s name",
-      "states": [
-        "default",
-        "next",
-        "household",
-        "empty",
-        "loading",
-        "error",
-        "invalid",
-        "submitting"
-      ],
-      "route": "/setup/child1-name",
-      "requirements": [
-        "L2-005",
-        "L2-012",
-        "L2-016",
-        "L2-006",
-        "L2-008",
-        "L2-009",
-        "L2-010",
-        "L2-078",
-        "L2-082",
-        "L2-083",
-        "L2-084",
-        "L2-085",
-        "L2-087",
-        "L2-088",
-        "L2-089",
-        "L2-109"
-      ],
-      "not_applicable": {}
-    },
-    {
-      "id": "setup-child-age",
-      "kind": "page",
-      "title": "Setup · Child’s age",
-      "states": [
-        "default",
-        "loading",
-        "error",
-        "invalid",
-        "submitting"
-      ],
-      "route": "/setup/child1-age",
-      "requirements": [
-        "L2-005",
-        "L2-014",
-        "L2-016",
-        "L2-006",
-        "L2-008",
-        "L2-009",
-        "L2-010",
-        "L2-078",
-        "L2-082",
-        "L2-083",
-        "L2-084",
-        "L2-085",
-        "L2-087",
-        "L2-088",
-        "L2-089",
-        "L2-109"
-      ],
-      "not_applicable": {
-        "empty": "A single question; there is no collection to be empty."
-      }
-    },
-    {
-      "id": "setup-child-interests",
-      "kind": "page",
-      "title": "Setup · Child’s interests",
-      "states": [
-        "default",
-        "loading",
-        "error",
-        "invalid",
-        "submitting"
-      ],
-      "route": "/setup/child1-interests",
-      "requirements": [
-        "L2-005",
-        "L2-015",
-        "L2-016",
-        "L2-006",
-        "L2-008",
-        "L2-009",
-        "L2-010",
-        "L2-078",
-        "L2-082",
-        "L2-083",
-        "L2-084",
-        "L2-085",
-        "L2-087",
-        "L2-088",
-        "L2-089",
-        "L2-109"
-      ],
-      "not_applicable": {
-        "empty": "The catalog always has 15 interests; “none chosen” is the invalid state."
-      }
-    },
-    {
-      "id": "setup-child-more",
-      "kind": "page",
-      "title": "Setup · Another child",
-      "states": [
-        "default",
-        "limit",
-        "loading",
-        "error",
-        "submitting"
-      ],
-      "route": "/setup/child1-more",
-      "requirements": [
-        "L2-005",
-        "L2-007",
-        "L2-016",
-        "L2-006",
-        "L2-008",
-        "L2-009",
-        "L2-010",
-        "L2-078",
-        "L2-082",
-        "L2-083",
-        "L2-084",
-        "L2-085",
-        "L2-087",
-        "L2-088",
-        "L2-089",
-        "L2-109"
-      ],
-      "not_applicable": {
-        "empty": "A single question; there is no collection to be empty.",
-        "invalid": "Yes or No is always selected; at the limit only No is offered."
-      }
-    },
-    {
       "id": "setup-faith",
       "kind": "page",
       "title": "Setup · Faith",
@@ -369,10 +66,15 @@
         "L2-005",
         "L2-017",
         "L2-018",
+        "L2-225",
         "L2-006",
         "L2-008",
         "L2-009",
         "L2-010",
+        "L2-224",
+        "L2-225",
+        "L2-226",
+        "L2-231",
         "L2-078",
         "L2-082",
         "L2-083",
@@ -414,6 +116,10 @@
         "L2-008",
         "L2-009",
         "L2-010",
+        "L2-224",
+        "L2-225",
+        "L2-226",
+        "L2-231",
         "L2-078",
         "L2-082",
         "L2-083",
@@ -425,74 +131,6 @@
         "L2-109"
       ],
       "not_applicable": {}
-    },
-    {
-      "id": "setup-cars",
-      "kind": "page",
-      "title": "Setup · Cars",
-      "states": [
-        "default",
-        "loading",
-        "error",
-        "submitting"
-      ],
-      "route": "/setup/cars",
-      "requirements": [
-        "L2-005",
-        "L2-022",
-        "L2-006",
-        "L2-008",
-        "L2-009",
-        "L2-010",
-        "L2-078",
-        "L2-082",
-        "L2-083",
-        "L2-084",
-        "L2-085",
-        "L2-087",
-        "L2-088",
-        "L2-089",
-        "L2-109"
-      ],
-      "not_applicable": {
-        "empty": "A single question; there is no collection to be empty.",
-        "invalid": "One choice is always selected."
-      }
-    },
-    {
-      "id": "setup-travel",
-      "kind": "page",
-      "title": "Setup · How far",
-      "states": [
-        "default",
-        "walk",
-        "loading",
-        "error",
-        "submitting"
-      ],
-      "route": "/setup/travel",
-      "requirements": [
-        "L2-005",
-        "L2-023",
-        "L2-024",
-        "L2-006",
-        "L2-008",
-        "L2-009",
-        "L2-010",
-        "L2-078",
-        "L2-082",
-        "L2-083",
-        "L2-084",
-        "L2-085",
-        "L2-087",
-        "L2-088",
-        "L2-089",
-        "L2-109"
-      ],
-      "not_applicable": {
-        "empty": "A single question; there is no collection to be empty.",
-        "invalid": "The slider only offers 5–60 in steps of 5, so the browser cannot send an invalid value."
-      }
     },
     {
       "id": "setup-plans",
@@ -511,10 +149,15 @@
         "L2-025",
         "L2-028",
         "L2-030",
+        "L2-225",
         "L2-006",
         "L2-008",
         "L2-009",
         "L2-010",
+        "L2-224",
+        "L2-225",
+        "L2-226",
+        "L2-231",
         "L2-078",
         "L2-082",
         "L2-083",
@@ -710,6 +353,7 @@
       "states": [
         "default",
         "signed-in",
+        "saved",
         "loading",
         "error",
         "edge"
@@ -722,6 +366,7 @@
         "L2-066",
         "L2-072",
         "L2-219",
+        "L2-229",
         "L2-075",
         "L2-076",
         "L2-078",
@@ -1760,6 +1405,219 @@
       "not_applicable": {
         "empty": "Google is the only way in. There is no collection.",
         "no-account": "Signing up with an email that has no account just creates one (L2-153)."
+      }
+    },
+    {
+      "id": "setup-about",
+      "kind": "page",
+      "title": "Setup · About you",
+      "states": [
+        "default",
+        "empty",
+        "invalid",
+        "solo",
+        "with-partner",
+        "with-kids",
+        "loading",
+        "error",
+        "submitting"
+      ],
+      "route": "/setup/about",
+      "opens_from": "welcome",
+      "requirements": [
+        "L2-005",
+        "L2-012",
+        "L2-013",
+        "L2-224",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-224",
+        "L2-225",
+        "L2-226",
+        "L2-231",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "setup-partner",
+      "kind": "page",
+      "title": "Setup · Your partner",
+      "states": [
+        "default",
+        "empty",
+        "invalid",
+        "loading",
+        "error",
+        "submitting"
+      ],
+      "route": "/setup/partner",
+      "opens_from": "setup-about",
+      "requirements": [
+        "L2-005",
+        "L2-012",
+        "L2-014",
+        "L2-015",
+        "L2-224",
+        "L2-227",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-224",
+        "L2-225",
+        "L2-226",
+        "L2-231",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "setup-children",
+      "kind": "page",
+      "title": "Setup · Children",
+      "states": [
+        "default",
+        "empty",
+        "limit",
+        "invalid",
+        "loading",
+        "error",
+        "submitting"
+      ],
+      "route": "/setup/children",
+      "opens_from": "setup-partner",
+      "requirements": [
+        "L2-005",
+        "L2-014",
+        "L2-015",
+        "L2-016",
+        "L2-224",
+        "L2-227",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-224",
+        "L2-225",
+        "L2-226",
+        "L2-231",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "setup-driving",
+      "kind": "page",
+      "title": "Setup · Getting about",
+      "states": [
+        "default",
+        "walk",
+        "two",
+        "loading",
+        "error",
+        "submitting"
+      ],
+      "route": "/setup/driving",
+      "opens_from": "setup-location",
+      "requirements": [
+        "L2-005",
+        "L2-022",
+        "L2-023",
+        "L2-024",
+        "L2-228",
+        "L2-006",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-224",
+        "L2-225",
+        "L2-226",
+        "L2-231",
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109"
+      ],
+      "not_applicable": {
+        "empty": "A single question; there is no collection to be empty.",
+        "invalid": "The cards and the slider only offer valid values, so the browser cannot send an invalid one."
+      }
+    },
+    {
+      "id": "household-edit",
+      "kind": "page",
+      "title": "Household · Edit an answer",
+      "states": [
+        "default",
+        "about",
+        "partner",
+        "child-name",
+        "faith",
+        "location",
+        "driving",
+        "invalid",
+        "loading",
+        "error",
+        "saving"
+      ],
+      "route": "/household/edit/{section}",
+      "opens_from": "household",
+      "requirements": [
+        "L2-012",
+        "L2-013",
+        "L2-014",
+        "L2-015",
+        "L2-016",
+        "L2-022",
+        "L2-023",
+        "L2-064",
+        "L2-065",
+        "L2-224",
+        "L2-227",
+        "L2-229",
+        "L2-231",
+        "L2-082",
+        "L2-083",
+        "L2-084",
+        "L2-085",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "An edit always opens on saved answers, so there is nothing empty to show."
       }
     },
     {

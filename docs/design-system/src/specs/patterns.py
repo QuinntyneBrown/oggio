@@ -133,8 +133,8 @@ def page_error(title, text, actions):
 FORMS = {
     "slug": "forms",
     "name": "Forms",
-    "lead": "One question at a time in setup, one short sheet for a plan. Validation on submit, answers never lost. Changing an answer clears its error.",
-    "overview": "<p>Oggio has two kinds of form. <b>Setup</b> asks one question per screen inside the "
+    "lead": "One group of related questions at a time in setup, one short sheet for a plan. Validation on submit, answers never lost. Changing an answer clears its error.",
+    "overview": "<p>Oggio has two kinds of form. <b>Setup</b> asks the related questions together on one screen (seven at most) inside the "
                 f"{link('onboarding-shell', 'onboarding shell')}. The <b>plan editor</b> is a short form in a {link('dialog', 'dialog')}. "
                 "Both use the same fields, the same error messages and the same rule: whatever goes wrong, the answer stays as typed.</p>",
     "when": table(["Need", "Use"], [
@@ -150,7 +150,7 @@ FORMS = {
                       + "".join(f'<label class="chip"><input type="checkbox" name="who"{c}>{CHECK}{p}</label>'
                                 for p, c in (("Maya", " checked"), ("Luca", ""), ("Leo", ""), ("Ada", "")))
                       + '</div></fieldset><div class="onboard__bar">' + btn("Continue", "btn--primary btn--lg")
-                      + '<p class="hint">Private to your family. No sign-in.</p></div></form>'),
+                      + '<p class="onboard__live" role="status">3 interests picked for Luca</p></div></form>'),
     "states": "<h3>Invalid field</h3><p>Nothing is validated while typing. On Continue, a bad value gets <code>aria-invalid</code> and a message "
               "under the field, linked with <code>aria-describedby</code>.</p>"
               + ex(field("age", "Age in years", "18", "Enter an age from 0 to 17."))
@@ -183,8 +183,8 @@ FORMS = {
         (block(btn("Saving…", "btn--primary", 'aria-busy="true" disabled')), "Lock the button while saving.",
          block(btn("Continue", "btn--primary") + " " + btn("Continue", "btn--primary")), "Leave a second press able to send again."),
     ],
-    "sources": ["pages/setup-name/default", "pages/setup-name/invalid", "pages/setup-name/error", "pages/setup-name/submitting",
-                "pages/setup-home/invalid", "pages/setup-child-age/invalid", "dialogs/plan-editor/invalid"],
+    "sources": ["pages/setup-about/default", "pages/setup-about/invalid", "pages/setup-about/error", "pages/setup-about/submitting",
+                "pages/setup-about/invalid", "pages/setup-partner/invalid", "dialogs/plan-editor/invalid"],
 }
 
 # ---------------------------------------------------------------- feedback ----
@@ -318,7 +318,7 @@ NAVIGATION = {
     "name": "Navigation and page structure",
     "lead": "Four destinations, a rail on wide screens and tabs on phones. Setup is a straight line with Back.",
     "overview": "<p>The app has four places: <b>Today</b>, <b>Ahead</b>, <b>Plans</b> and <b>Household</b>. Setup sits outside that shell and "
-                "moves one question at a time. A family that has signed in also has an avatar entry to My Account, which is not a tab. There are no breadcrumbs, sub-tabs or pagination in the mocks.</p>",
+                "moves one group at a time. A family that has signed in also has an avatar entry to My Account, which is not a tab. There are no breadcrumbs, sub-tabs or pagination in the mocks.</p>",
     "when": table(["Need", "Use"], [
         ["Move between the four places", f"{link('sidebar-navigation', 'Side rail')} from 48rem, {link('bottom-navigation', 'bottom tabs')} below"],
         ["Reach My Account (signed in only)", f"{link('account-entry', 'Account entry')}: avatar in the top bar, or at the foot of the rail. It is not a tab."],
@@ -354,7 +354,7 @@ NAVIGATION = {
               + ex('<div class="onboard__top"><a class="onboard__back" href="#" aria-label="Back to the previous question">'
                    + icon("arrow-left") + '<span class="onboard__back-label" aria-hidden="true">Back</span></a>'
                    '<div class="onboard__progress" role="progressbar" aria-label="Setup progress" aria-valuenow="6" aria-valuemin="0" '
-                   'aria-valuemax="100" style="--value: 6%"><span></span></div><span class="onboard__count">1 of 7</span></div>'),
+                   'aria-valuemax="100" style="--value: 6%"><span></span></div><span class="onboard__count">1/7</span></div>'),
     "responsive": [
         "Below 48rem: top bar with the wordmark, content, fixed bottom tabs with room left under the content.",
         "From 48rem: the rail replaces both; it widens from 75rem.",
@@ -377,7 +377,7 @@ NAVIGATION = {
          "Leave the person to guess where they are."),
     ],
     "sources": ["pages/today/default", "pages/plans/default", "pages/ahead/default", "pages/ahead/month", "pages/household/default",
-                "pages/setup-name/default"],
+                "pages/setup-about/default"],
 }
 
 # ----------------------------------------------------------------- dialogs ----

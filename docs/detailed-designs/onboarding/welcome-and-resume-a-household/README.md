@@ -2,13 +2,13 @@
 
 ## Overview
 
-Oggio ties a household to one browser. Welcome lets a visitor choose when to begin and identifies the first unfinished question on a return visit.
+Oggio ties a household to one browser. Welcome lets a visitor choose when to begin and identifies the first unfinished group on a return visit.
 
 ## Description
 
 The proposed `Welcome` screen reads the existing journey through `GET /api/household`. The current `FamilyClient.open()` posts eagerly, so a separate read operation on `Family` distinguishes absence (401) from an outage. The browser keeps the cookie HttpOnly.
 
-A pending read reserves the layout. An incomplete journey supplies the saved name when present and the question matching `next`. A complete journey redirects to `/today`. The sample illustration joins the action column from 768 px.
+A pending read reserves the layout. An incomplete journey supplies the saved name when present and the group matching `next`, so “Carry on” opens that group with its saved answers filled in. “Find events” and “Start over” open `about`. A complete journey redirects to `/today`. The sample illustration joins the action column from 768 px.
 
 **Proposed design elements** — `Welcome`.
 
@@ -22,30 +22,34 @@ A pending read reserves the layout. An incomplete journey supplies the saved nam
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-001`](../../../specs/L2.md#l2-001-first-visit-welcome) | `L1-001` | A browser without a household cookie opens on the Welcome screen. |
-| [`L2-002`](../../../specs/L2.md#l2-002-resume-state) | `L1-001` | A visitor whose household exists but whose setup is unfinished sees where they stopped. |
+| [`L2-001`](../../../specs/L2.md#l2-001-first-visit-welcome) | `L1-001` | Given no `__Host-oggio` cookie, when the visitor opens `/`, then the page shows a top bar with the Oggio wordmark on the left, a visually hidden `h1` ("Oggio — today's pick"), and a featured event card directly beneath the top bar consisting of a rounded hero photo with a "Today's pick" pill badge in its top-left corner, a date tile (day-of-week abbreviation and day number), the event title, a details row with time, venue and price, and a "Find events" accent action button. |
+| [`L2-002`](../../../specs/L2.md#l2-002-resume-state) | `L1-001` | Given a household with a saved name "Maya" and `next = "faith"`, when the visitor opens `/`, then the page shows the heading "Welcome back, Maya." and the line `You stopped at "Does your family follow a faith?"` above the featured pick, with "Carry on" and "Start over" actions. |
 
 <details>
-<summary>L2-001: First-visit welcome · Gap in the spec baseline</summary>
+<summary>L2-001: First-visit welcome · Partial in the spec baseline</summary>
 
-A browser without a household cookie opens on the Welcome screen.
+A browser without a household cookie opens on the Welcome landing screen featuring one manually selected local event directly beneath the top bar.
 
-1. Given no `__Host-oggio` cookie, when the visitor opens `/`, then the page shows the heading "One good thing to do today, picked for your family.", the body "Answer a few questions once. Each morning we check what's on nearby and keep only what fits your people and your plans.", a "Get started" button and the note "No sign-up. About three minutes."
-2. Given the Welcome screen, when the visitor activates "Get started", then a household is created (`POST /api/household`) and the first question (`name`) is shown.
-3. Given the Welcome screen at XS, when it renders, then the wordmark is at the top and the buttons sit in the bottom third of the viewport.
-4. Given the Welcome screen at MD or wider, when it renders, then a second column shows a full-height illustration with a sample pick card.
+1. Given no `__Host-oggio` cookie, when the visitor opens `/`, then the page shows a top bar with the Oggio wordmark on the left, a visually hidden `h1` ("Oggio — today's pick"), and a featured event card directly beneath the top bar consisting of a rounded hero photo with a "Today's pick" pill badge in its top-left corner, a date tile (day-of-week abbreviation and day number), the event title, a details row with time, venue and price, and a "Find events" accent action button.
+2. Given the Welcome screen, when the visitor activates "Find events", then a household is created (`POST /api/household`) and the first group (`about`, "First, who's this for?") is shown at `/setup/about`.
+3. Given the Welcome screen below SM (< 576 px), when it renders, then the header omits the button, the hero photo uses a 4:3 aspect ratio, and a full-width "Find events" button sits in a sticky footer at the bottom of the viewport.
+4. Given the Welcome screen from SM (≥ 576 px), when it renders, then the top bar shows "Find events" on the right and the hero photo uses a 16:9 aspect ratio (21:9 from LG, ≥ 992 px).
+5. Given the Welcome screen from MD (≥ 768 px), when it renders, then the sticky bottom bar hides and the featured event details and "Find events" button (at least 200 px wide) sit side by side in one row below the photo.
+6. Welcome reads the editor’s [home pick](../../../../frontend/projects/api/src/lib/home-pick.ts) without household credentials. It stays selected across dates and household states until an explicit change (L2-117). A missing or unavailable pick falls back to Charlie Brown Christmas. Welcome makes no calendar request. The setup action and "Browse public events" remain available.
 
 </details>
 
 <details>
 <summary>L2-002: Resume state · Partial in the spec baseline</summary>
 
-A visitor whose household exists but whose setup is unfinished sees where they stopped.
+A visitor whose household exists but whose setup is unfinished sees where they stopped above the featured pick. The line names the heading of the next group.
 
-1. Given a household with a saved name "Maya" and `next = "faith"`, when the visitor opens `/`, then the page shows "Welcome back, Maya.", "Your answers are saved. You stopped at" and the quoted question for `faith`.
+1. Given a household with a saved name "Maya" and `next = "faith"`, when the visitor opens `/`, then the page shows the heading "Welcome back, Maya." and the line `You stopped at "Does your family follow a faith?"` above the featured pick, with "Carry on" and "Start over" actions.
 2. Given the resume state, when the visitor activates "Carry on", then the app navigates to `/setup/faith` with earlier answers intact.
 3. Given a household with no saved name, when the visitor opens `/`, then the resume state shows "Welcome back." without a name.
 4. Given a household whose setup is complete, when the visitor opens `/`, then the app navigates to `/today`.
+5. Given the resume state from SM (≥ 576 px), when it renders, then "Start over" (ghost) and "Carry on" (accent) appear in the top bar; from MD (≥ 768 px), "Carry on" (primary) also appears beside the featured event details and the sticky bottom bar hides; below MD, full-width "Carry on" and "Start over" buttons sit in the sticky bottom bar.
+6. Given the next group is `about`, `partner`, `children`, `faith`, `location`, `driving` or `commitments`, when the resume state renders, then the line reads `You stopped at "First, who’s this for?"`, `"Tell us about your partner"`, `"And the children?"`, `"Does your family follow a faith?"`, `"Where do you live?"`, `"How do you get about?"` or `"Anything you do every week?"`.
 
 </details>
 

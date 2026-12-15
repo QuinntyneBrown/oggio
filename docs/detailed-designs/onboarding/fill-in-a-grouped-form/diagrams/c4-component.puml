@@ -1,0 +1,24 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Fill in a grouped form
+Container_Boundary(cF, "Oggio web app") {
+  Component(wz, "Wizard", "Angular", "active group")
+  Component(gv, "GroupValidator", "Angular", "field rules")
+  Component(fc, "FamilyClient", "Angular", "saves one group")
+  Component(sl, "StepLayout", "Angular", "shell, progress, Back")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(hc, "HouseholdController", "ASP.NET Core MVC", "step actions")
+  Component(sh, "SaveStepHandler", ".NET", "group transaction")
+  Component(on, "Onboarding", ".NET", "group rules and order")
+}
+Person(person, "Visitor")
+Rel(person, wz, "Fill in fields")
+Rel(wz, gv, "Check on blur and Continue")
+Rel(wz, fc, "Save group")
+Rel(sl, wz, "Frame the group")
+Rel(fc, hc, "PUT /api/steps/key")
+Rel(hc, sh, "Dispatch SaveStep")
+Rel(sh, on, "Validate and save the group")
+@enduml

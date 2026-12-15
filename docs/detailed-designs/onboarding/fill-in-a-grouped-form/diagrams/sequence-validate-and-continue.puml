@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Validate and continue
+actor "Visitor" as v
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Wizard" as wz
+  participant "GroupValidator" as gv
+  participant "FamilyClient" as fc
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Onboarding" as on
+end box
+v -> wz : Continue
+wz -> gv : L2-224 Check every answer
+alt A field is invalid
+  gv --> wz : Messages by field
+  wz --> v : Show under fields, send nothing
+else All valid
+  wz -> fc : Save group
+  fc -> on : PUT /api/steps/key
+  alt 400 with errors map
+    on --> fc : Messages by field
+    fc --> wz : Reject
+    wz --> v : Show under fields, keep typing
+  else Saved
+    on --> fc : Journey
+    fc --> wz : next
+    wz --> v : L2-225 Next group
+  end
+end
+@enduml
