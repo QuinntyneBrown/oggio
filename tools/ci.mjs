@@ -69,12 +69,18 @@ const stages = {
   },
   async build() {
     await npm(['run', 'build']);
+    await npm(['run', 'build:admin']);
     await npm(['run', 'build:calendars']);
   },
-  check: () => all([npm(['run', 'lint']), npm(['test', '--', '--coverage'])]),
+  check: () => all([npm(['run', 'lint']), unitTests(undefined, ['--', '--coverage'])]),
   browsers: () => playwright(['install', 'chromium', '--only-shell']),
   e2e: (_, args = []) => playwright(['test', ...args]),
 };
+
+async function unitTests(log, args = []) {
+  await npm(['test', ...args], log);
+  await npm(['run', 'test:admin', ...args], log);
+}
 
 const fastChecks = {
   async backend(log) {
@@ -87,8 +93,11 @@ const fastChecks = {
       node(['node_modules/eslint/bin/eslint.js', '--cache', '--cache-location', join(cache, 'eslint'), 'projects', 'e2e'], web, log),
       node(['node_modules/typescript/bin/tsc', '-p', 'e2e'], web, log),
     ]),
-  unit: (log) => npm(['test'], log),
-  build: (log) => npm(['run', 'build'], log),
+  unit: unitTests,
+  async build(log) {
+    await npm(['run', 'build'], log);
+    await npm(['run', 'build:admin'], log);
+  },
   calendars: (log) => npm(['run', 'build:calendars'], log),
 };
 
@@ -154,10 +163,10 @@ async function fast(base) {
     const stamp = join(cache, name);
     const key = fingerprint(root, files, name, context);
     // The browser tests also need the matching build output.
-    const output = { build: 'oggio', calendars: 'calendars' }[name];
-    const marker = output && join(web, 'dist', output, '.ci-hash');
+    const outputs = { build: ['oggio', 'admin'], calendars: ['calendars'] }[name] ?? [];
+    const markers = outputs.map((output) => join(web, 'dist', output, '.ci-hash'));
     const saved = (file) => existsSync(file) && readFileSync(file, 'utf8') === key;
-    if (saved(stamp) && (!marker || saved(marker))) return console.log(`✓ ${name} unchanged`);
+    if (saved(stamp) && markers.every(saved)) return console.log(`✓ ${name} unchanged`);
     const log = [];
     try {
       await fastChecks[name](log);
@@ -168,7 +177,7 @@ async function fast(base) {
     // Do not save a result if an input changed during the check.
     const now = paths('ls-files', '--cached', '--others', '--exclude-standard');
     if (fingerprint(root, now, name, context) === key) {
-      if (marker) writeFileSync(marker, key);
+      for (const marker of markers) writeFileSync(marker, key);
       writeFileSync(stamp, key);
     }
     console.log(`✓ ${name} in ${seconds(at)}`);

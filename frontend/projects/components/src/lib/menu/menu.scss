@@ -37,8 +37,16 @@
   background: var(--color-bg-subtle);
 }
 .menu__item[aria-disabled='true'] {
-  color: var(--color-fg-disabled);
+  color: var(--color-fg-muted);
   cursor: not-allowed;
+}
+.menu--end {
+  inset-inline-end: 0;
+  width: min(16rem, 80vw);
+  transform-origin: top right;
+}
+.menu__item small {
+  display: block;
 }
 .menu__item--danger {
   color: var(--color-danger-fg);

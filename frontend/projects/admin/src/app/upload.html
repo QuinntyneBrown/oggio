@@ -1,0 +1,83 @@
+<og-dialog heading="Upload images" [open]="open()" (openChange)="close()" [busy]="busy()" size="lg">
+  <div class="stack">
+    <input
+      #picker
+      hidden
+      aria-label="Choose photos"
+      type="file"
+      multiple
+      accept="image/jpeg,image/png"
+      (change)="add(picker.files); picker.value = ''"
+    />
+    <button
+      class="drop"
+      [disabled]="busy()"
+      (click)="picker.click()"
+      (dragover)="$event.preventDefault()"
+      (drop)="drop($event)"
+    >
+      <span class="symbol"><og-icon name="upload" /></span>
+      <strong>Drop photos here, or choose files</strong>
+      <span class="small muted"
+        >JPG or PNG · landscape · at least 1600 px wide · up to 8 MB and 24 megapixels</span
+      >
+    </button>
+    <ul aria-live="polite">
+      @for (item of queue(); track item.file) {
+        <li>
+          <span class="thumbnail">
+            @if (item.preview) {
+              <img
+                #img
+                [src]="item.preview"
+                alt=""
+                (load)="check(item, img)"
+                (error)="update(item, { error: 'Couldn’t open this image.' })"
+              />
+            }
+          </span>
+          <div>
+            <div class="spread">
+              <strong class="trim">{{ item.file.name }}</strong
+              ><span class="small muted">{{ (item.file.size / 1048576).toFixed(1) }} MB</span>
+            </div>
+            @if (item.error) {
+              <p role="alert">{{ item.error }}</p>
+            } @else if (busy() || item.percent) {
+              <progress
+                max="100"
+                [value]="item.percent"
+                [attr.aria-label]="item.file.name"
+              ></progress>
+            }
+          </div>
+          @if (item.percent === 100) {
+            <og-icon name="check" />
+          } @else if (!busy()) {
+            <og-button
+              variant="ghost"
+              [iconOnly]="true"
+              [label]="'Remove ' + item.file.name"
+              (activated)="remove(item)"
+              ><og-icon name="x"
+            /></og-button>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+  <og-button actions variant="ghost" [disabled]="busy()" (activated)="close()">{{
+    complete() ? 'Done' : 'Cancel'
+  }}</og-button>
+  <og-button
+    actions
+    [loading]="busy()"
+    [disabled]="!ready().length || validating()"
+    (activated)="save()"
+    >{{
+      ready().length
+        ? 'Add ' + ready().length + (ready().length === 1 ? ' image' : ' images')
+        : 'Add images'
+    }}</og-button
+  >
+</og-dialog>

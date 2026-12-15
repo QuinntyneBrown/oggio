@@ -9,5 +9,5 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup><EmbeddedResource Include="Fixtures/*" /></ItemGroup>
-  <ItemGroup><None Update="public/*" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><None Update="public/*;admin/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" /></ItemGroup>
 </Project>

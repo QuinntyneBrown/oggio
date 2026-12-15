@@ -1,0 +1,134 @@
+<div class="page-heading">
+  <div>
+    <h1 ogPageHeading>Admins</h1>
+    <p>Who can sign in here with Google. Everyone else is turned away at the door.</p>
+  </div>
+  @if (owner()) {
+    <og-button
+      size="sm"
+      [block]="true"
+      [disabled]="!roster.hasValue() || task.busy()"
+      (activated)="start()"
+      ><og-icon name="user-plus" /> Invite admin</og-button
+    >
+  }
+</div>
+<og-load-state
+  label="admins"
+  [loading]="roster.isLoading()"
+  [error]="roster.error()"
+  (retry)="roster.reload()"
+>
+  @if (task.error() && !inviting() && !removing()) {
+    <og-alert tone="danger">{{ task.error() }}</og-alert>
+  }
+  <div class="columns" aria-hidden="true">
+    <span>Person</span><span>Role</span><span>Last signed in</span>
+  </div>
+  <ul>
+    @for (member of members(); track member.id) {
+      @let me = member.id === session()?.me?.id;
+      <li>
+        <div class="person">
+          <og-avatar [name]="member.name" />
+          <div>
+            <strong>{{ member.name }}</strong>
+            @if (me) {
+              <span class="small muted"> (you)</span>
+            }
+            <span class="email small muted">{{ member.email }}</span>
+          </div>
+        </div>
+        <div class="small">
+          @if (member.pending) {
+            <span class="chip neutral">Invited</span><span class="sr-only">{{ member.role }}</span>
+          } @else {
+            <span [class.owner]="member.role === 'Owner'">{{ member.role }}</span>
+          }
+        </div>
+        <span class="last small muted">{{ member.lastSeen }}</span>
+        @if (owner()) {
+          <div class="actions">
+            @if (member.pending) {
+              @if (session()?.emailInvites) {
+                <button class="text-action" [disabled]="task.busy()" (click)="resend(member)">
+                  Resend
+                </button>
+              } @else {
+                <button class="text-action" (click)="copy()">Copy link</button>
+              }
+              <button class="text-action cancel" [disabled]="task.busy()" (click)="revoke(member)">
+                Cancel invite
+              </button>
+            } @else if (me) {
+              <span class="muted small">Owner can’t be removed</span>
+            } @else {
+              <button
+                class="text-action danger"
+                [disabled]="task.busy()"
+                (click)="requestRemoval(member)"
+              >
+                Remove<span class="sr-only"> {{ member.name }}</span>
+              </button>
+            }
+          </div>
+        }
+      </li>
+    } @empty {
+      <li>No admins found.</li>
+    }
+  </ul>
+</og-load-state>
+<og-dialog heading="Invite an admin" [(open)]="inviting" [busy]="task.busy()">
+  @if (inviting()) {
+    <p class="muted">
+      {{
+        session()?.emailInvites
+          ? 'They’ll get an email and sign in with this Google account. No password to set.'
+          : 'Add their Google account, then share the sign-in link with them. Email delivery is off.'
+      }}
+    </p>
+    <og-form-field label="Google account email" [error]="emailError()">
+      <og-text-field
+        [formField]="fields.email"
+        type="email"
+        inputMode="email"
+        autocomplete="off"
+        placeholder="name@oggio.ca"
+        (keydown.enter)="invite()"
+      />
+    </og-form-field>
+    <og-radio-group label="Role" [options]="roles" [formField]="fields.role" />
+    @if (task.error()) {
+      <og-alert tone="danger">{{ task.error() }}</og-alert>
+    }
+  }
+  <og-button actions variant="ghost" [disabled]="task.busy()" (activated)="inviting.set(false)"
+    >Cancel</og-button
+  >
+  <og-button actions [loading]="task.busy()" [disabled]="!canInvite()" (activated)="invite()">{{
+    session()?.emailInvites ? 'Send invite' : 'Grant access'
+  }}</og-button>
+</og-dialog>
+<og-dialog
+  [heading]="'Remove ' + removing()?.name + '?'"
+  [open]="!!removing()"
+  (openChange)="removing.set(null)"
+  [confirmation]="true"
+  [busy]="task.busy()"
+>
+  <p>
+    They’re signed out straight away and can’t sign in with {{ removing()?.email }} again. The
+    images they uploaded stay.
+  </p>
+  @if (task.error()) {
+    <og-alert tone="danger">{{ task.error() }}</og-alert>
+  }
+  <og-button actions variant="ghost" [disabled]="task.busy()" (activated)="removing.set(null)"
+    >Cancel</og-button
+  >
+  <og-button actions variant="danger" [loading]="task.busy()" (activated)="revoke(removing()!)"
+    >Remove access</og-button
+  >
+</og-dialog>
+<og-feedback />

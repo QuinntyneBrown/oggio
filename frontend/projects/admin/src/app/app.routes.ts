@@ -1,0 +1,51 @@
+import { inject } from '@angular/core';
+import { Router, type CanActivateFn, type Routes } from '@angular/router';
+import { AdminApi } from './admin-api';
+
+const requireAdmin: CanActivateFn = async () => {
+  const api = inject(AdminApi),
+    router = inject(Router);
+  try {
+    return (await api.identify()).me ? true : router.parseUrl('/sign-in');
+  } catch {
+    api.session.set(null);
+    return router.parseUrl('/sign-in?state=unavailable');
+  }
+};
+
+export const routes: Routes = [
+  {
+    path: 'sign-in',
+    title: 'Sign in · Oggio Admin',
+    loadComponent: () => import('./sign-in').then((m) => m.SignIn),
+  },
+  {
+    path: '',
+    canActivate: [requireAdmin],
+    loadComponent: () => import('./shell').then((m) => m.Shell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'events' },
+      {
+        path: 'events',
+        title: 'Events · Oggio Admin',
+        loadComponent: () => import('./events').then((m) => m.Events),
+      },
+      {
+        path: 'events/:id/images',
+        title: 'Event images · Oggio Admin',
+        loadComponent: () => import('./images').then((m) => m.Images),
+      },
+      {
+        path: 'home-page',
+        title: 'Home page · Oggio Admin',
+        loadComponent: () => import('./home-page').then((m) => m.HomePage),
+      },
+      {
+        path: 'admins',
+        title: 'Admins · Oggio Admin',
+        loadComponent: () => import('./admins').then((m) => m.Admins),
+      },
+    ],
+  },
+  { path: '**', redirectTo: 'events' },
+];

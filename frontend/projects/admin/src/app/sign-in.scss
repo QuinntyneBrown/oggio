@@ -1,0 +1,78 @@
+main {
+  display: flex;
+  min-height: 100dvh;
+}
+section {
+  padding: 1.5rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.entry {
+  width: 100%;
+  max-width: 25rem;
+  margin: auto;
+  padding: 2.5rem 0;
+}
+h1 {
+  font-size: clamp(2.125rem, 4vw, 2.75rem);
+  line-height: 1.06;
+}
+p {
+  color: var(--muted);
+  margin-top: 0.85rem;
+  line-height: 1.65;
+}
+.symbol {
+  background: var(--danger-wash);
+  color: var(--error);
+  margin-bottom: 1.5rem;
+}
+og-button {
+  display: block;
+  margin: 2rem 0 1.5rem;
+}
+og-alert {
+  display: block;
+  margin-top: 1rem;
+}
+aside {
+  display: none;
+}
+@media (min-width: 62rem) {
+  section {
+    padding: 2.5rem 4rem;
+  }
+  .entry {
+    margin-inline: 0;
+  }
+  p:not(.small) {
+    font-size: 1rem;
+  }
+  aside {
+    display: flex;
+    width: 46%;
+    position: relative;
+    align-items: flex-end;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    margin: 1rem;
+    padding: 1.25rem;
+  }
+  aside div {
+    position: relative;
+    width: 100%;
+    background: color-mix(in srgb, var(--paper) 96%, transparent);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+  }
+  strong {
+    color: var(--admin-accent);
+    font-size: 0.8rem;
+  }
+  h2 {
+    font-size: 1.15rem;
+    margin-top: 0.25rem;
+  }
+}

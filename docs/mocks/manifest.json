@@ -828,6 +828,447 @@
         "warning": "No plan outcome is partial: a plan is saved or it isn’t.",
         "danger": "Plan failures stay inside the sheet or confirm so nothing typed is lost (dialogs/plan-editor/failed, dialogs/remove-plan/failed)."
       }
+    },
+    {
+      "id": "admin-sign-in",
+      "kind": "page",
+      "title": "Admin · Sign in",
+      "states": [
+        "default",
+        "signing-in",
+        "error",
+        "denied",
+        "signed-out",
+        "expired",
+        "unconfigured",
+        "unavailable",
+        "loading"
+      ],
+      "route": "/sign-in",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-113",
+        "L2-119"
+      ],
+      "not_applicable": {
+        "empty": "Google is the only sign-in method. There is no collection."
+      }
+    },
+    {
+      "id": "admin-events",
+      "kind": "page",
+      "title": "Admin · Events",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "results",
+        "no-results",
+        "needs",
+        "drafts",
+        "menu-dino",
+        "menu-lanterns",
+        "menu-lego",
+        "menu-seashore",
+        "account",
+        "original",
+        "paged"
+      ],
+      "route": "/events",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-113",
+        "L2-114",
+        "L2-115",
+        "L2-116",
+        "L2-117",
+        "L2-119"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-home-page",
+      "kind": "page",
+      "title": "Admin · Home page",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "results",
+        "no-results",
+        "paged",
+        "phone",
+        "original",
+        "original-phone",
+        "printmaking",
+        "printmaking-phone",
+        "dino",
+        "dino-phone",
+        "bats",
+        "bats-phone",
+        "cinema",
+        "cinema-phone",
+        "beach",
+        "beach-phone",
+        "farm",
+        "farm-phone"
+      ],
+      "route": "/home-page",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-115",
+        "L2-116",
+        "L2-117",
+        "L2-119"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-set-home",
+      "kind": "dialog",
+      "title": "Admin · Put an event live",
+      "states": [
+        "default",
+        "from-events",
+        "busy",
+        "failed",
+        "printmaking",
+        "bats",
+        "cinema",
+        "beach",
+        "farm",
+        "seashore"
+      ],
+      "opens_from": "admin-home-page",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-115",
+        "L2-117"
+      ],
+      "not_applicable": {
+        "invalid": "This confirmation has no editable fields."
+      }
+    },
+    {
+      "id": "admin-event-images",
+      "kind": "page",
+      "title": "Admin · Event images",
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "missing",
+        "cover",
+        "selected",
+        "invalid",
+        "editing",
+        "busy",
+        "failed",
+        "printmaking",
+        "dino",
+        "bats",
+        "lego",
+        "cinema",
+        "beach",
+        "farm",
+        "empty",
+        "original"
+      ],
+      "route": "/events/:id/images",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-115",
+        "L2-116",
+        "L2-117",
+        "L2-119"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-upload",
+      "kind": "dialog",
+      "title": "Admin · Upload images",
+      "states": [
+        "default",
+        "uploading",
+        "ready",
+        "invalid",
+        "busy",
+        "failed"
+      ],
+      "opens_from": "admin-event-images",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-116"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-delete-image",
+      "kind": "dialog",
+      "title": "Admin · Delete image",
+      "states": [
+        "default",
+        "cover",
+        "only-cover",
+        "busy",
+        "failed"
+      ],
+      "opens_from": "admin-event-images",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-116",
+        "L2-117"
+      ],
+      "not_applicable": {
+        "invalid": "This confirmation has no editable fields."
+      }
+    },
+    {
+      "id": "admin-admins",
+      "kind": "page",
+      "title": "Admin · Admins",
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "single",
+        "read-only",
+        "manual"
+      ],
+      "route": "/admins",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-113",
+        "L2-114",
+        "L2-118",
+        "L2-119"
+      ],
+      "not_applicable": {
+        "empty": "The signed-in owner cannot remove their own access."
+      }
+    },
+    {
+      "id": "admin-invite",
+      "kind": "dialog",
+      "title": "Admin · Invite an admin",
+      "states": [
+        "default",
+        "editor",
+        "owner",
+        "duplicate",
+        "invalid",
+        "busy",
+        "failed",
+        "manual"
+      ],
+      "opens_from": "admin-admins",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-118"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-remove",
+      "kind": "dialog",
+      "title": "Admin · Remove admin access",
+      "states": [
+        "default",
+        "busy",
+        "failed",
+        "tom"
+      ],
+      "opens_from": "admin-admins",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-118"
+      ],
+      "not_applicable": {
+        "invalid": "This confirmation has no editable fields."
+      }
+    },
+    {
+      "id": "admin-event-notice",
+      "kind": "notification",
+      "title": "Admin · Events feedback",
+      "states": [
+        "success",
+        "danger"
+      ],
+      "opens_from": "admin-events",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-115",
+        "L2-117"
+      ],
+      "not_applicable": {
+        "info": "This outcome appears inline or in the confirmation dialog.",
+        "warning": "This outcome appears inline or in the confirmation dialog."
+      }
+    },
+    {
+      "id": "admin-home-notice",
+      "kind": "notification",
+      "title": "Admin · Home page feedback",
+      "states": [
+        "printmaking",
+        "success",
+        "bats",
+        "cinema",
+        "beach",
+        "farm"
+      ],
+      "opens_from": "admin-home-page",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-117"
+      ],
+      "not_applicable": {
+        "info": "This outcome appears inline or in the confirmation dialog.",
+        "warning": "This outcome appears inline or in the confirmation dialog.",
+        "danger": "This outcome appears inline or in the confirmation dialog."
+      }
+    },
+    {
+      "id": "admin-image-notice",
+      "kind": "notification",
+      "title": "Admin · Image feedback",
+      "states": [
+        "success",
+        "cover",
+        "uploaded",
+        "deleted",
+        "deleted-cover",
+        "info",
+        "warning",
+        "danger"
+      ],
+      "opens_from": "admin-event-images",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-116"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-team-notice",
+      "kind": "notification",
+      "title": "Admin · Admin feedback",
+      "states": [
+        "success",
+        "resent",
+        "cancelled",
+        "removed",
+        "removed-tom",
+        "info",
+        "danger"
+      ],
+      "opens_from": "admin-admins",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-118"
+      ],
+      "not_applicable": {
+        "warning": "This outcome appears inline or in the confirmation dialog."
+      }
     }
   ]
 }

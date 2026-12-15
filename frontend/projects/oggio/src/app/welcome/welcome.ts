@@ -1,7 +1,7 @@
 import { DatePipe, NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { FAMILY } from '@oggio/api';
+import { FAMILY, homePick } from '@oggio/api';
 import {
   Alert,
   BrandMark,
@@ -12,7 +12,6 @@ import {
   SkipLink,
   Toast,
 } from '@oggio/components';
-import { featuredEvent } from './featured-event';
 
 @Component({
   imports: [
@@ -36,7 +35,7 @@ import { featuredEvent } from './featured-event';
 export class Welcome {
   private readonly api = inject(FAMILY);
   private readonly router = inject(Router);
-  protected readonly event = featuredEvent;
+  protected readonly pick = homePick();
   protected readonly deleted = this.router.currentNavigation()?.extras.info === 'deleted';
   protected readonly resume = computed(() => {
     const state = this.api.state();

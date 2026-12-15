@@ -73,9 +73,12 @@ To add or remove people, open **Household → You → Who's at home?**
 
 ### Find outings
 
-- **On Welcome**, everyone sees the same featured event until it is replaced.
-  To change it, edit [the featured event](frontend/projects/oggio/src/app/welcome/featured-event.ts)
-  and put its photo in [the public images folder](frontend/projects/oggio/public/images/).
+- **On Welcome**, everyone sees the same featured event until an editor changes it
+  in [Oggio Admin](docs/admin.md). The original pick is Charlie Brown Christmas.
+  The [admin mocks](docs/mocks/index.html) work offline. To run the separate Angular
+  app with the local API, use `npm run start:admin` in `frontend` and open
+  `http://localhost:4201`. See [production setup](docs/deployment.md#admin-site)
+  for Google sign-in and the `admin.oggio.ca` domain.
 - **Without setup**, choose **Browse public events** or visit `/explore`.
   Choose an area and **Check calendars**. For Greater Toronto, try the
   city’s recreation and library listings or select Ajax, Brampton or Oakville

@@ -76,6 +76,9 @@ details.
 - [Central package versions](backend/Directory.Packages.props) and the
   `packages.lock.json` files in each backend project identify the NuGet
   dependencies. Each package provides its own license information.
+- The API uses [SkiaSharp](https://github.com/mono/SkiaSharp) to decode and
+  re-encode event photos. The published server includes the MIT license and
+  native dependency notices from the Linux package in `licenses/SkiaSharp/`.
 - The [Angular development skills](skills-lock.json) from the Angular team
   are distributed under the MIT License, copyright 2026 Google LLC.
   The bundled copies of Implementing Incrementally include

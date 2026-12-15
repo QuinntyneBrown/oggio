@@ -1,0 +1,160 @@
+<div class="page-heading">
+  <div>
+    <h1 ogPageHeading>Home page</h1>
+    <p>The one event every visitor sees first, before they tell us about their family.</p>
+  </div>
+  <a href="https://oggio.ca/" class="text-action" target="_blank" rel="noopener noreferrer"
+    >Open oggio.ca <og-icon name="arrow-up-right"
+  /></a>
+</div>
+<og-load-state
+  [loading]="list.source.isLoading()"
+  [error]="list.source.error()"
+  (retry)="list.source.reload()"
+>
+  <div class="layout">
+    <section aria-label="Preview">
+      <div class="spread">
+        <h2 aria-live="polite">
+          @if (changed()) {
+            <span class="chip">Preview · not live yet</span>
+          } @else if (picked()) {
+            <span class="chip live"><span class="dot"></span> Live now</span>
+          }
+        </h2>
+        <div class="device" role="radiogroup" aria-label="Preview size">
+          <label
+            ><input
+              class="sr-only"
+              type="radio"
+              name="size"
+              aria-label="Desktop"
+              [checked]="!phone()"
+              (change)="phone.set(false)" /><og-icon name="monitor"
+          /></label>
+          <label
+            ><input
+              class="sr-only"
+              type="radio"
+              name="size"
+              aria-label="Phone"
+              [checked]="phone()"
+              (change)="phone.set(true)" /><og-icon name="phone"
+          /></label>
+        </div>
+      </div>
+      @if (picked(); as row) {
+        @let event = row.event;
+        <div class="preview" [class.phone]="phone()">
+          <header class="spread">
+            <og-brand-mark [wordmark]="true" />
+            @if (!phone()) {
+              <span class="cta">Find events</span>
+            }
+          </header>
+          <div class="hero">
+            @if (row.cover; as cover) {
+              <img [src]="cover.src" [alt]="cover.alt" />
+            }
+            <span>Today’s pick</span>
+          </div>
+          <div class="info">
+            <span class="date"
+              >{{ event.day }}<strong>{{ event.date.split(' ')[0] }}</strong></span
+            >
+            <div>
+              <h3>{{ event.title }}</h3>
+              <p class="fine-icon">
+                <span class="inline"><og-icon name="clock" />{{ event.time }}</span>
+                <span class="inline"><og-icon name="map-pin" />{{ event.venue }}</span>
+                <span class="inline"><og-icon name="ticket" />{{ event.cost }}</span>
+              </p>
+            </div>
+          </div>
+          @if (phone()) {
+            <span class="cta">Find events</span>
+          }
+        </div>
+      } @else {
+        <p class="empty">Choose an event to see its preview.</p>
+      }
+    </section>
+    <section>
+      <div class="spread">
+        <h2>Choose the event</h2>
+        <span class="small muted">{{ ready() }} ready</span>
+      </div>
+      <og-text-field
+        type="search"
+        icon="search"
+        label="Find an event"
+        placeholder="Find an event"
+        size="sm"
+        [(value)]="list.query"
+      />
+      <ul aria-label="Home page event">
+        @for (row of visible(); track row.event.id) {
+          @let event = row.event;
+          <li>
+            <label class="option">
+              <span class="thumbnail">
+                @if (row.cover; as cover) {
+                  <img [src]="cover.src" loading="lazy" alt="" />
+                } @else {
+                  <og-icon name="image-off" />
+                }
+              </span>
+              <span class="description"
+                ><strong class="trim">{{ event.title }}</strong>
+                <span class="trim muted small">{{
+                  row.reason || event.day + ' ' + event.date + ' · ' + event.venue
+                }}</span>
+              </span>
+              @if (row.live) {
+                <span class="chip live">Live</span>
+              }
+              <input
+                type="radio"
+                name="pick"
+                [value]="event.id"
+                [checked]="picked()?.event?.id === event.id"
+                [disabled]="!!row.reason"
+                (change)="picked.set(row)"
+              />
+            </label>
+            @if (row.reason) {
+              <a class="text-action" [routerLink]="['/events', event.id, 'images']"
+                >Fix in Events <span class="sr-only">for {{ event.title }}</span></a
+              >
+            }
+          </li>
+        } @empty {
+          <li class="empty" role="status">
+            <p>No events found.</p>
+            @if (list.query()) {
+              <og-button variant="link" (activated)="list.query.set('')">Clear search</og-button>
+            }
+          </li>
+        }
+      </ul>
+      @if (list.matches().length > visible().length) {
+        <og-button variant="secondary" (activated)="more()">Show more events</og-button>
+      }
+    </section>
+  </div>
+  @if (changed()) {
+    <div class="publish-bar">
+      <p>
+        <span class="muted">Replacing </span><strong>{{ list.home()?.event?.title }}</strong>
+      </p>
+      <div class="inline">
+        <og-button variant="ghost" size="sm" (activated)="picked.set(list.home())"
+          >Discard</og-button
+        >
+        <og-button size="sm" (activated)="pending.set(picked() ?? null)">Put it live</og-button>
+      </div>
+    </div>
+  }
+</og-load-state>
+<og-publish [list]="list" [(next)]="pending" (done)="updated($event)" />
+<og-feedback />

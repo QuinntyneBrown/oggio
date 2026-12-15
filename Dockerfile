@@ -9,7 +9,7 @@ COPY docs/licenses/lucide.txt /docs/licenses/lucide.txt
 COPY docs/videos/assets/dm-sans-LICENSE.txt docs/videos/assets/fredoka-LICENSE.txt /docs/videos/assets/
 COPY docs/design-system/tokens/tokens.css /docs/design-system/tokens/tokens.css
 ENV NG_CLI_ANALYTICS=false
-RUN npm run build
+RUN npm run build && npm run build:admin
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS server
 WORKDIR /src
@@ -26,6 +26,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 WORKDIR /app
 COPY --from=server /api/ ./
 COPY --from=server /job/ /job/
+# Keep admin files outside the family site's static assets and SPA fallback.
+COPY --from=client /client/dist/admin/browser/ ./admin/
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet"]

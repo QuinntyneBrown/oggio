@@ -10,12 +10,16 @@
     "postbuild:calendars": "node ../tools/browser-notices.mjs calendars",
     "build:calendars:toronto": "npm run build:calendars -- --define OGGIO_TORONTO=true && node ../tools/toronto-calendar.mjs",
     "build:calendars:ontario": "npm run build:calendars -- --define OGGIO_TORONTO=true --define OGGIO_LIBRARIES=true && node ../tools/toronto-calendar.mjs --libraries",
-    "watch": "ng build --watch --configuration development",
+    "watch": "ng build oggio --watch --configuration development",
     "test": "ng test oggio --watch=false",
     "lint": "eslint projects e2e && tsc -p e2e",
     "catalog": "ng serve oggio --build-target oggio:build:catalog",
     "test:catalog": "ng build oggio -c catalog && playwright test -c e2e/catalog.config.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "start:admin": "ng serve admin --port 4201 --proxy-config proxy.json",
+    "build:admin": "ng build admin",
+    "postbuild:admin": "node ../tools/browser-notices.mjs admin",
+    "test:admin": "ng test admin --watch=false"
   },
   "private": true,
   "packageManager": "npm@11.19.1",

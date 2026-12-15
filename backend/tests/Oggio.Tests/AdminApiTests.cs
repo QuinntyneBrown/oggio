@@ -1,0 +1,286 @@
+// Acceptance Test
+// Traces to: L2-104, L2-113, L2-115, L2-116, L2-117, L2-118, L2-119
+// Description: Verify Google sign-in, invitations, access revocation, event photos and the family landing page selection.
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Oggio.Api;
+using Oggio.Domain;
+using Oggio.Infrastructure;
+using SkiaSharp;
+
+namespace Oggio.Tests;
+
+public class AdminApiTests
+{
+    private const string Owner = "owner@example.org";
+    private const string Editor = "editor@example.org";
+    private const string Admin = "https://admin.oggio.ca";
+    private const string Public = "https://oggio.ca/api/home-pick";
+    private const string Accounts = "/api/admin/admins";
+    private const string Events = "/api/admin/events";
+    private const string Session = "/api/admin/session";
+    private const string Home = "/api/admin/home";
+
+    [Fact]
+    public async Task MissingCredentialsKeepTheConsoleLockedAndTheBundledListingAvailable()
+    {
+        await using var host = new Site(configured: false);
+        using var browser = host.CreateClient(new() { BaseAddress = new Uri(Admin), AllowAutoRedirect = false });
+        var session = await browser.GetFromJsonAsync<JsonElement>(Session);
+        Assert.False(session.GetProperty("configured").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, session.GetProperty("me").ValueKind);
+        Assert.Equal("/sign-in?state=error", (await browser.GetAsync("/api/admin/google")).Headers.Location?.OriginalString);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync(Events)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await browser.GetAsync(Public)).StatusCode);
+    }
+
+    [Fact]
+    public async Task GoogleRoundTripChecksTheConfiguredOwnerAndTheVerifiedAccount()
+    {
+        await using var site = new Site();
+        using var browser = site.Browser();
+        var response = await browser.GetAsync("http://ADMIN.oggio.ca:8080/api/admin/google");
+        var query = QueryHelpers.ParseQuery(response.Headers.Location!.Query);
+        Assert.Equal(Admin + "/api/admin/google/callback", query["redirect_uri"]);
+        Assert.Equal("select_account", query["prompt"]);
+        Assert.Equal("S256", query["code_challenge_method"]);
+        var forged = await browser.GetAsync("/api/admin/google/callback?state=invalid&code=sample");
+        Assert.Equal("/sign-in?state=error", forged.Headers.Location?.OriginalString);
+        await site.SignIn(browser, Owner, allow: false, verified: false);
+        await site.SignIn(browser, Editor, allow: false);
+        var session = await browser.GetFromJsonAsync<JsonElement>(Session);
+        Assert.Equal(Editor, session.GetProperty("deniedEmail").GetString());
+        Assert.Equal(JsonValueKind.Null, session.GetProperty("me").ValueKind);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync(Accounts)).StatusCode);
+        await site.SignIn(browser, Owner);
+        var admins = await browser.GetFromJsonAsync<AdminMember[]>(Accounts);
+        Assert.Equal("Owner", Assert.Single(admins!).Role);
+        Assert.Equal(HttpStatusCode.NoContent, (await browser.PostAsJsonAsync("/api/admin/sign-out", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync(Events)).StatusCode);
+        await site.SignIn(browser, Owner, allow: false, subject: "different-google-subject");
+        await site.SignIn(browser, Owner);
+        await site.SignIn(browser, Editor, allow: false);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync(Events)).StatusCode);
+    }
+
+    [Fact]
+    public async Task OnlyOwnersCanChangeAccessAndRemovalInvalidatesSessions()
+    {
+        await using var site = new Site();
+        using var owner = site.Browser();
+        await site.SignIn(owner, Owner);
+        var me = Assert.Single((await owner.GetFromJsonAsync<AdminMember[]>(Accounts))!);
+        var invite = new { email = Editor, role = "Editor" };
+        owner.DefaultRequestHeaders.Remove("X-Oggio-Admin");
+        Assert.Equal(HttpStatusCode.Forbidden, (await owner.PostAsJsonAsync(Accounts, invite)).StatusCode);
+        owner.DefaultRequestHeaders.Add("X-Oggio-Admin", "1");
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.DeleteAsync(Accounts + "/" + me.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PostAsJsonAsync(Accounts, new { email = Editor, role = "root" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PostAsJsonAsync(Accounts, new { email = "invalid", role = "Owner" })).StatusCode);
+        var accounts = await (await owner.PostAsJsonAsync(Accounts, invite)).Content.ReadFromJsonAsync<AdminMember[]>();
+        var pending = Assert.Single(accounts!, person => person.Pending);
+        Assert.Equal(HttpStatusCode.Conflict, (await owner.PostAsJsonAsync(Accounts, new { email = Editor.ToUpperInvariant(), role = "Owner" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await owner.PostAsJsonAsync(Accounts + "/" + pending.Id + "/resend", new { })).StatusCode);
+        using var editor = site.Browser();
+        await site.SignIn(editor, Editor);
+        Assert.DoesNotContain((await editor.GetFromJsonAsync<AdminMember[]>(Accounts))!, person => person.Pending);
+        Assert.Equal(HttpStatusCode.Forbidden, (await editor.PostAsJsonAsync(Accounts, invite)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await editor.DeleteAsync(Accounts + "/" + me.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.DeleteAsync(Accounts + "/" + pending.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await editor.GetAsync(Events)).StatusCode);
+        await site.SignIn(editor, Editor, allow: false);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PostAsJsonAsync(Accounts, invite)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await editor.GetAsync(Events)).StatusCode);
+        var again = Assert.Single((await owner.GetFromJsonAsync<AdminMember[]>(Accounts))!, person => person.Pending);
+        Assert.Equal(HttpStatusCode.OK, (await owner.DeleteAsync(Accounts + "/" + again.Id)).StatusCode);
+        await site.SignIn(editor, Editor, allow: false);
+    }
+
+    [Fact]
+    public async Task OnlyAnExplicitlyPublishedCoverAndListingReachVisitors()
+    {
+        await using var site = new Site();
+        using var owner = site.Browser();
+        await site.SignIn(owner, Owner);
+        var events = (await owner.GetFromJsonAsync<EventList>(Events))!;
+        var initial = Assert.Single(events.Events, item => item.Id == events.DefaultId);
+        Assert.Equal("Charlie Brown Christmas", initial.Title);
+        var gallery = Events + "/" + initial.Id + "/images/";
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.DeleteAsync(gallery + "original")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await owner.GetAsync(Public)).StatusCode);
+        var swimming = Assert.Single(events.Events, item => item.Title == "Swimming");
+        Assert.True(swimming.Published);
+        Assert.Equal("7:30 PM – 8:30 PM", swimming.Time);
+        Assert.Equal("2026-12-18", swimming.IsoDate);
+        var draft = Assert.Single(events.Events, item => !item.Published);
+        var id = swimming.Id;
+        gallery = Events + "/" + id + "/images";
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(Home, new { eventId = id })).StatusCode);
+        var photo = Assert.Single((await Upload(owner, gallery)).Images);
+        Assert.Equal("1600 × 900", photo.Dims);
+        Assert.Equal("", photo.Alt);
+        var path = gallery + "/" + photo.Id;
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(path + "/cover", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(path + "/alt", new { alt = new string('a', 141) })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync(path + "/alt", new { alt = "  Colourful pool  " })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync(Public + "/photo/" + photo.Id)).StatusCode);
+        var uploaded = await owner.GetByteArrayAsync(photo.Src);
+        Assert.False(uploaded.AsSpan().EndsWith("private metadata"u8));
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("https://oggio.ca" + photo.Src)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync(Home, new { eventId = id })).StatusCode);
+        using var visitor = site.Browser();
+        var pick = await visitor.GetFromJsonAsync<JsonElement>(Public);
+        Assert.Equal("Swimming", pick.GetProperty("title").GetString());
+        Assert.Equal("Colourful pool", pick.GetProperty("alt").GetString());
+        Assert.Equal("Free", pick.GetProperty("cost").GetString());
+        Assert.DoesNotContain("uploadedBy", pick.GetRawText());
+        var publicPhoto = "https://oggio.ca" + pick.GetProperty("image").GetString();
+        Assert.Equal(uploaded, await visitor.GetByteArrayAsync(publicPhoto));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.GetAsync(photo.Src)).StatusCode);
+        var other = (await Upload(owner, gallery, SKEncodedImageFormat.Jpeg)).Images.Last();
+        var second = gallery + "/" + other.Id;
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.DeleteAsync(path)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync(second + "/alt", new { alt = "Pool deck" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync(second + "/cover", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync(publicPhoto)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.DeleteAsync(second)).StatusCode);
+        Assert.Equal(uploaded, await visitor.GetByteArrayAsync(publicPhoto));
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync(other.Src)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PostAsJsonAsync(second + "/restore", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync(publicPhoto)).StatusCode);
+        var draftPath = Events + "/" + draft.Id + "/images";
+        var hidden = Assert.Single((await Upload(owner, draftPath)).Images);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync(draftPath + "/" + hidden.Id + "/alt", new { alt = "Pool" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(Home, new { eventId = draft.Id })).StatusCode);
+        site.Clock.Advance(TimeSpan.FromDays(20));
+        Assert.Equal("Pool deck", (await visitor.GetFromJsonAsync<JsonElement>(Public)).GetProperty("alt").GetString());
+    }
+
+    [Fact]
+    public async Task UploadValidatesContentsAndDimensionsBeforeKeepingAPhoto()
+    {
+        await using var site = new Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, Owner);
+        const string gallery = Events + "/charlie-brown-christmas/images";
+        foreach (var bytes in new byte[][] { "<svg>"u8.ToArray(), Picture(800, 400), Picture(1600, 1700), Picture(1600, 900)[..150] })
+        {
+            using var form = Form(bytes);
+            var response = await browser.PostAsync(gallery, form);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+        var all = (await browser.GetFromJsonAsync<EventList>(Events))!;
+        Assert.Single(all.Events.Single(item => item.Id == all.DefaultId).Images);
+    }
+
+    private static async Task<AdminEvent> Upload(HttpClient client, string gallery, SKEncodedImageFormat format = SKEncodedImageFormat.Png)
+    {
+        using var content = Form([.. Picture(1600, 900, format), .. "private metadata"u8]);
+        var response = await client.PostAsync(gallery, content);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<AdminEvent>())!;
+    }
+
+    private static byte[] Picture(int width, int height, SKEncodedImageFormat format = SKEncodedImageFormat.Png)
+    {
+        using var bitmap = new SKBitmap(width, height);
+        bitmap.Erase(SKColors.CornflowerBlue);
+        using var encoded = bitmap.Encode(format, 90);
+        return encoded.ToArray();
+    }
+
+    private static MultipartFormDataContent Form(byte[] contents) =>
+        new() { { new ByteArrayContent(contents), "file", "test.jpg" } };
+
+    private sealed class Site : WebApplicationFactory<Program>
+    {
+        private readonly string path = Path.Combine(Path.GetTempPath(), $"oggio-admin-{Guid.NewGuid():N}.db");
+        private readonly bool configured;
+        public Clock Clock { get; } = new(new DateTimeOffset(2026, 12, 18, 21, 30, 0, TimeSpan.Zero));
+        private readonly GoogleStub google = new();
+
+        public Site(bool configured = true)
+        {
+            this.configured = configured;
+            using var db = new FamilyDb(new DbContextOptionsBuilder<FamilyDb>()
+                .UseSqlite(new SqliteConnectionStringBuilder { DataSource = path }.ToString()).Options);
+            db.Database.Migrate();
+        }
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.UseEnvironment("Production").UseSetting("Admin:Owner", configured ? Owner : "")
+                .UseSetting("Admin:Google:ClientId", "client")
+                .UseSetting("Admin:Google:ClientSecret", "test")
+                .UseSetting("Admin:Smtp:Host", "")
+                .UseSetting("ConnectionStrings:Sql", "")
+                .UseSetting("LocalDatabase", path)
+                .ConfigureServices(services =>
+                {
+                    services.PostConfigure<GoogleOptions>(GoogleDefaults.AuthenticationScheme,
+                        options => options.Backchannel = new HttpClient(google));
+                    var now = Clock.GetUtcNow();
+                    var swim = new Listing("Swimming", now.AddHours(3), now.AddHours(4), "Pool", 43.65, -79.38,
+                        "https://example.org", 0, 0, 120, ["Swimming"], now);
+                    services.AddSingleton<TimeProvider>(Clock);
+                    services.AddSingleton<Application.IListings>(new FakeListings(swim,
+                        swim with { Title = "Music", VerifiedAt = null }));
+                });
+        }
+
+        public HttpClient Browser()
+        {
+            var client = CreateClient(new() { BaseAddress = new Uri(Admin), AllowAutoRedirect = false });
+            client.DefaultRequestHeaders.Add("X-Oggio-Admin", "1");
+            return client;
+        }
+
+        public async Task SignIn(HttpClient client, string email, bool allow = true, bool verified = true, string? subject = null)
+        {
+            google.User = new { email, email_verified = verified, sub = subject ?? email, name = "Test Editor" };
+            var start = await client.GetAsync("/api/admin/google");
+            var state = QueryHelpers.ParseQuery(start.Headers.Location!.Query)["state"];
+            var response = await client.GetAsync("/api/admin/google/callback?code=fake&state=" + state);
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            Assert.Equal(allow ? "/events" : "/sign-in?state=denied", response.Headers.Location?.OriginalString);
+            if (allow)
+            {
+                var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"),
+                    header => header.StartsWith("__Host-oggio-admin=", StringComparison.Ordinal));
+                Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
+                Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("Domain=", cookie, StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
+        public override async ValueTask DisposeAsync()
+        {
+            await base.DisposeAsync();
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path }.ToString());
+            SqliteConnection.ClearPool(connection);
+            File.Delete(path);
+        }
+    }
+
+    // Exercise the real challenge, state, correlation cookie, token exchange
+    // and membership checks. Only Google's external responses are fixtures.
+    private sealed class GoogleStub : HttpMessageHandler
+    {
+        public object User { get; set; } = new { };
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            object body = request.Method == HttpMethod.Post
+                ? new { access_token = "sample", token_type = "Bearer", expires_in = 3600 }
+                : User;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(body) });
+        }
+    }
+}

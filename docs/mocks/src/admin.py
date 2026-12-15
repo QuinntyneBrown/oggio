@@ -1,0 +1,709 @@
+"""Offline Oggio Admin scenarios from Magic Patterns. The public app uses a different catalog."""
+from dataclasses import dataclass
+from html import escape
+
+
+@dataclass(frozen=True)
+class Event:
+    key: str
+    title: str
+    day: str
+    time: str
+    venue: str
+    organiser: str
+    images: tuple[str, ...]
+    draft: bool = False
+    cost: str = "Check price"
+
+    @property
+    def issue(self):
+        if not self.images:
+            return "No images"
+        count = sum(not ALT[img] for img in self.images)
+        return f"{count} missing alt text" if count else ""
+
+    @property
+    def blocked(self):
+        if not self.images:
+            return "Needs a cover image"
+        if self.draft:
+            return "Draft — publish it first"
+        return "" if ALT[self.images[0]] else "Cover needs alt text"
+
+
+EVENTS = [
+    Event("seashore", "Seashore safari with the Sea Life Trust", "Sat 14 Jun", "11:00 – 12:30",
+          "Hove Lagoon", "Sussex Wildlife Trust", ("s1", "s2", "s3")),
+    Event("printmaking", "Family print workshop at Hove Museum", "Sat 14 Jun", "14:00 – 15:30",
+          "Hove Museum & Art Gallery", "Brighton & Hove Museums", ("p1", "p2")),
+    Event("dino", "Dinosaur trail at Stanmer Park", "Sun 15 Jun", "11:45 – 14:00",
+          "Stanmer Park", "Stanmer Trust", ("d1", "d2")),
+    Event("bats", "Twilight bat walk", "Tue 17 Jun", "20:30 – 21:45",
+          "Preston Park", "Brighton Bat Group", ("b1",)),
+    Event("lego", "Storytime & Lego club", "Wed 18 Jun", "16:00 – 17:00",
+          "Jubilee Library", "Brighton & Hove Libraries", ("l1",), True),
+    Event("cinema", "Outdoor cinema on the lawns", "Fri 20 Jun", "19:30 – 22:00",
+          "Hove Lawns", "Screen on the Green", ("c1",)),
+    Event("beach", "Family beach clean", "Sat 21 Jun", "10:00 – 11:30",
+          "West Pier, Brighton", "Surfers Against Sewage", ("bc1",)),
+    Event("farm", "Feeding time at the city farm", "Sun 22 Jun", "10:00 – 12:00",
+          "Stanmer City Farm", "Stanmer City Farm", ("f1",)),
+    Event("lanterns", "Midsummer lantern parade", "Sat 28 Jun", "19:00 – 20:30",
+          "Hove Park", "Same Sky", (), True),
+]
+CONCERT = Event("original", "Charlie Brown Christmas", "Sat 19 Dec", "2:00 PM – 3:30 PM",
+                "Hugh’s Room Live, Toronto", "Sullivan-Parker-Kettlewell Trio", ("concert",), cost="From $16.37")
+ALT = {
+    "concert": "A jazz trio performing A Charlie Brown Christmas for a multicultural Toronto family audience at Hugh’s Room Live",
+    "s1": "A family exploring rock pools with a guide",
+    "s2": "A child holding a shore crab over a rock pool",
+    "s3": "",
+    "p1": "Children printing with paint at a museum table",
+    "p2": "Dinosaur lino prints drying on a line above the table",
+    "d1": "Families walking the woodland dinosaur trail",
+    "d2": "A boy pointing at a triceratops sculpture",
+    "b1": "A family with a torch on a park path at dusk",
+    "l1": "",
+    "c1": "Families on blankets watching a big screen by the sea",
+    "bc1": "Parents and children picking litter on the pebble beach",
+    "f1": "A little girl feeding a goat through a fence",
+}
+LIVE, DINO = EVENTS[0], EVENTS[2]
+READY = [event for event in EVENTS if not event.blocked]
+ALTERNATIVES = [event for event in READY if event != LIVE]
+TEAM = [
+    ("Priya Shah", "priya@oggio.ca", "Owner", "Now"),
+    ("Tom Okafor", "tom@oggio.ca", "Editor", "2 hours ago"),
+    ("Ellie Marsh", "ellie@oggio.ca", "Editor", "3 days ago"),
+    ("Josh Bennett", "josh@oggio.ca", "Invited", "Invited 1 Jun"),
+]
+NAV = [("events", "Events", "images"), ("home-page", "Home page", "home"), ("admins", "Admins", "users")]
+
+
+def image(key, alt=""):
+    asset = "charlie-brown-christmas" if key == "concert" else "admin/" + key
+    return f'<img src="../../assets/{asset}.jpg" alt="{escape(alt)}">'
+
+
+def path(sid, state="default", folder="pages"):
+    return f"../../{folder}/admin-{sid}/{state}.html"
+
+
+def modal(sid, state="default"):
+    return path(sid, state, "dialogs")
+
+
+def notice(sid, state):
+    return path(sid, state, "notifications")
+
+
+def button(text, target="", cls="btn btn--primary", attrs=""):
+    go = f' data-mock-href="{target}"' if target else ' disabled'
+    return f'<button type="button" class="{cls}"{go}{attrs}>{text}</button>'
+
+
+def avatar(initials="PS", muted=False):
+    return f'<span aria-hidden="true" class="adm-avatar{" adm-avatar--muted" if muted else ""}">{initials}</span>'
+
+
+def flag(text, tone=""):
+    return f'<span class="adm-flag {tone}">{text}</span>'
+
+
+def summary(title, desc, action="", badges=""):
+    return (f'<div class="page-head adm-heading"><div>{badges}<h1>{title}</h1>'
+            f'<p class="text-muted">{desc}</p></div>{action}</div>')
+
+
+def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_region, toast):
+    icons.update({
+        "images": '<rect x="6" y="2" width="16" height="16" rx="3"/><path d="M2 7v13a2 2 0 0 0 2 2h13M6 16l4-4 2 2 6-6 4 4"/><circle cx="11" cy="7" r="1"/>',
+        "image-off": '<path d="m2 2 20 20M8 3h10a3 3 0 0 1 3 3v10M3 6v12a3 3 0 0 0 3 3h12M3 17l5-5 4 4 2-2M17 11l4 4"/>',
+        "search": '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
+        "more": '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+        "phone": '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+        "sign-out": '<path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/>',
+        "user-plus": '<circle cx="8" cy="7" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 9h7M19.5 5.5v7"/>',
+        "star": '<path d="m12 2 3.2 6.4 6.8 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 6.8-1z"/>',
+        "upload": '<path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/>',
+    })
+
+    def group(sid, title, code, variants, *, route="", origin="", kind="page", na=None):
+        reqs = "L2-078 L2-082 L2-083 L2-087 L2-088 L2-089 L2-109 " + code
+        if route:
+            reqs += " L2-119"
+        screen("admin-" + sid, kind, "Admin · " + title, list(variants),
+               route=route, opens_from="admin-" + origin if origin else None, reqs=reqs, na=na)
+        for name, content in variants.items():
+            content = "\n".join(line for line in content.splitlines() if line.strip())
+            add("admin-" + sid, name, f"Oggio Admin · {title} · {name.replace('-', ' ')}", content)
+
+    def i(name):
+        return icon(name, "icon icon--sm")
+
+    def brand(size=""):
+        return f'<span class="adm-logo">{wordmark(size)}{flag("Admin", "adm-ink")}</span>'
+
+    def account(phone, opened, editor):
+        name, email, _, _ = TEAM[1 if editor else 0]
+        initials = "TO" if editor else "PS"
+        who = "" if phone else f'<span><b>{name}</b> <small>{email}</small></span>'
+        theme = appearance(True).replace('name="appearance-rail"', 'name="appearance-phone"') if phone else ""
+        return f'''<details class="adm-account"{" open" if opened else ""}>
+  <summary aria-label="{initials} {name} {email}, Account">{avatar(initials)} {who}</summary>
+  <div class="adm-menu"><p>Signed in with Google<br><b>{email}</b></p>{theme}
+    {button(i("sign-out") + "Sign out", path("sign-in", "signed-out"), "adm-option")}
+  </div>
+</details>'''
+
+    def shell(active, body, *, opened=False, footer="", editor=False):
+        links = []
+        for sid, title, symbol in NAV:
+            current = ' aria-current="page"' if sid == active else ""
+            links.append(f'<a href="{path(sid)}"{current}>{icon(symbol)}{title}</a>')
+        bottom = "".join(f"<li>{link}</li>" for link in links)
+        return f'''<div class="app adm">
+  <aside class="app__side">
+    <div class="app__brand">{brand("lg")}</div>
+    <nav class="side-nav" aria-label="Admin">{"".join(links)}</nav>
+    <div class="app__household">{appearance(True)}{account(False, opened, editor)}</div>
+  </aside>
+  <div class="app__body">
+    <header class="app__top">{brand()}{account(True, opened, editor)}</header>
+    <main id="main" class="app__main">{body}</main>{footer}
+  </div>
+  <nav class="bottom-nav" aria-label="Admin"><ul>{bottom}</ul></nav>
+</div>'''
+
+    def alert(text):
+        return f'<p class="adm-alert" role="alert">{i("alert-triangle")}<span>{text}</span></p>'
+
+    def empty(title, explanation, action, symbol="image-off"):
+        return (f'<div class="empty"><span class="empty__icon">{icon(symbol)}</span>'
+                f'<h2 class="empty__title">{title}</h2><p class="text-muted">{explanation}</p>{action}</div>')
+
+    def retry(what, sid):
+        return empty(f"Couldn’t load {what}", "Check your connection and try again.",
+                     button("Try again", path(sid)), "wifi-off")
+
+    def skeleton(n=6):
+        row = ('<div class="adm-placeholder"><span class="skeleton skeleton--row"></span>'
+               '<div><div class="skeleton skeleton--text"></div><div class="skeleton skeleton--text"></div></div></div>')
+        return f'<div role="status" aria-busy="true"><span class="sr-only">Loading…</span>{row*n}</div>'
+
+    def sign_in(state):
+        denied, busy = state == "denied", state == "signing-in"
+        google = '<img width="20" height="20" alt="" src="../../assets/admin/google.svg">'
+        title = "This account isn’t an admin" if denied else "Sign in to manage Oggio"
+        text = ("<b>sam.porter@example.com</b> signed in with Google, but it isn’t on the Oggio admin list. "
+                "Ask an owner to add you, or use your work account." if denied else
+                "Event images and the home page pick, for the Oggio team. Use the Google account on your invitation.")
+        label = "Use another Google account" if denied else "Continue with Google"
+        control = button(google + label, path("sign-in") if denied else path("events"), "btn btn--block")
+        if busy:
+            control = '<span role="status" aria-busy="true">' + button(i("loader") + "Waiting for Google…", cls="btn btn--block") + '</span>'
+        elif state == "error":
+            control += alert("Google sign-in didn’t finish. Please try again.")
+        elif state == "expired":
+            control += alert("Your session ended. Sign in again to continue.")
+        elif state == "unconfigured":
+            control = button(google + label, cls="btn btn--block") + alert("Google sign-in hasn’t been set up yet. Contact the Oggio team.")
+        elif state == "unavailable":
+            control = alert("Couldn’t check your account.") + button("Try again", path("sign-in"), "btn btn--block")
+        elif state == "loading":
+            control = '<div role="status" aria-label="Checking session" class="skeleton skeleton--row"></div>'
+        return f'''<main id="main" class="adm-entry">
+  <section><header>{brand("lg")}</header>
+    <div class="adm-entry__form">
+      {flag(icon("shield"), "adm-warning") if denied else ""}
+      <h1>{title}</h1><p>{text}</p>
+      {control}
+      {"" if denied else '<small>Only accounts on the admin list can get in.</small>'}
+    </div>
+    <footer>admin.oggio.ca</footer>
+  </section>
+  <aside>{image("s1", ALT["s1"])}<div><small>On the home page now</small><p>{LIVE.title}</p></div></aside>
+</main>''' + (toast_region(toast("info", "You’re signed out. See you next time.")) if state == "signed-out" else "")
+
+    group("sign-in", "Sign in", "L2-113",
+          {st: sign_in(st) for st in ("default", "signing-in", "error", "denied", "signed-out", "expired", "unconfigured", "unavailable", "loading")},
+          route="/sign-in", na={"empty": "Google is the only sign-in method. There is no collection."})
+
+    def search(label, target, term=""):
+        return (f'<form class="search" role="search" action="{target}">{i("search")}'
+                f'<input class="input" type="search" aria-label="{label}" placeholder="{label}" value="{term}"></form>')
+
+    def thumb(event):
+        return image(event.images[0]) if event.images and ALT[event.images[0]] else icon("image-off")
+
+    def images_link(event):
+        return path("event-images", "default" if event == LIVE else "empty" if not event.images else event.key)
+
+    def event_row(event, state, live):
+        is_live = event == live
+        status = "Draft" if event.draft else "Published"
+        issue = f'<span class="adm-issue">{i("alert-triangle")}{event.issue}</span>' if event.issue else ""
+        name = escape(event.title)
+        count = len(event.images)
+        opened = state == "menu-" + event.key
+        put = modal("set-home", "from-events" if event == DINO else event.key) if not event.blocked and not is_live else ""
+        actions = button(i("images") + "Manage images", images_link(event), "adm-option")
+        actions += button(i("home") + ("Already on the home page" if is_live else "Put on the home page"), put, "adm-option")
+        if event.blocked:
+            actions += f'<p>{event.blocked}.</p>'
+        return f'''<li class="adm-row">
+  <a href="{images_link(event)}" class="adm-open">
+    <span class="adm-thumb">{thumb(event)}</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="{name}">{name}</b>{flag(i("home")+"Home") if is_live else ""}</span>
+      <small class="adm-crop" title="{escape(event.venue)}">{event.day} · {escape(event.venue)}</small>
+      <span class="adm-compact">{i("images")}{count}{issue}{"Draft" if event.draft else ""}</span>
+    </span>
+  </a>
+  <span class="adm-col"><b>{count}</b> {"image" if count == 1 else "images"}{issue}</span>
+  <span class="adm-col"><span class="adm-status {"adm-published" if not event.draft else ""}">{status}</span></span>
+  <details class="adm-actions"{" open" if opened else ""}>
+    <summary aria-label="Actions for {name}" title="Actions for {name}">{icon("more")}</summary>
+    <div class="adm-menu">{actions}</div>
+  </details>
+</li>'''
+
+    def events(state, live=LIVE):
+        base = [] if state == "empty" else [CONCERT, *EVENTS] if state == "original" else EVENTS
+        if state == "original":
+            live = CONCERT
+        needs = [e for e in base if e.issue]
+        drafts = [e for e in base if e.draft]
+        shown = needs if state == "needs" else drafts if state in ("drafts", "menu-lanterns", "menu-lego") else base
+        query = "skating" if state == "no-results" else "Stanmer" if state == "results" else ""
+        if state == "results":
+            shown = [e for e in shown if query in " ".join((e.title, e.venue, e.organiser))]
+        head = summary("Events", f"{len(base)} upcoming · {len(needs)} need image work",
+                       search("Search events, venues, organisers", path("events", "results"), query))
+        filters = []
+        for key, label, n in [("default", "All", len(base)), ("needs", "Needs images", len(needs)), ("drafts", "Drafts", len(drafts))]:
+            current = "drafts" if shown is drafts else "needs" if shown is needs else "default"
+            selected = ' aria-current="page"' if key == current else ""
+            filters.append(f'<a href="{path("events", key)}"{selected}>{label}<span>{n}</span></a>')
+        head += f'<nav class="adm-filters" aria-label="Filter">{"".join(filters)}</nav>'
+        if state == "loading":
+            body = skeleton()
+        elif state == "error":
+            body = retry("events", "events")
+        elif state == "empty":
+            body = empty("No upcoming events", "Check back after the next calendar update.", button("Refresh", path("events")))
+        elif state == "no-results":
+            body = empty("No events match “skating”", "Try a venue or organiser name instead.",
+                         button("Clear search and filters", path("events"), "btn btn--ghost"), "search")
+        else:
+            if state == "paged":
+                shown = shown[:5]
+            body = ('<div class="adm-row adm-labels" aria-hidden="true"><span>Event</span><span>Images</span><span>Status</span></div>'
+                    '<ul class="adm-list">' + "".join(event_row(e, state, live) for e in shown) + "</ul>")
+            if state == "paged":
+                body += button("Show more events", path("events"), "btn btn--block")
+        return shell("events", head + body, opened=state == "account")
+
+    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117",
+          {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "drafts",
+                                     "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "paged")}, route="/events")
+
+    def preview(event, phone):
+        cover = event.images[0]
+        day, number, _ = event.day.split()
+        cta = '<span class="adm-find">Find events</span>'
+        return f'''<div class="adm-preview {"adm-preview--phone" if phone else ""}">
+    <div class="adm-preview__card">
+      <div class="adm-pair">{wordmark()}{"" if phone else cta}</div>
+      <div class="adm-hero">{image(cover, ALT[cover])}{flag("Today’s pick", "adm-white")}</div>
+      <div class="adm-meta">
+        <span class="adm-date">{day}<b>{number}</b></span>
+        <div><p>{escape(event.title)}</p><div>
+          <span>{i("clock")}{event.time}</span><span>{i("map-pin")}{escape(event.venue)}</span>
+          <span>{i("ticket")}{event.cost}</span>
+        </div></div>
+      </div>
+      {cta if phone else ""}
+    </div>
+  </div>'''
+
+    def home_view(event, live, phone):
+        def target(phone):
+            if event == CONCERT:
+                return "original-phone" if phone else "original"
+            if event == live:
+                return "phone" if phone else "default"
+            return event.key + ("-phone" if phone else "")
+        mark = flag("Preview · not live yet") if event != live else flag("Live now", "adm-success")
+        modes = ""
+        for name, symbol, small in [("Desktop", "monitor", False), ("Phone", "phone", True)]:
+            attrs = f' aria-pressed="{str(small == phone).lower()}" aria-label="{name}" title="{name}"'
+            modes += button(i(symbol), path("home-page", target(small)), "adm-mode", attrs)
+        return (f'<section><div class="adm-pair"><h2>{mark}</h2>'
+                f'<div class="adm-toggle" role="group" aria-label="Preview size">{modes}</div></div>'
+                f'{preview(event, phone)}</section>')
+
+    def home_row(e, pick, live, phone):
+        state = ("phone" if phone else "default") if e == LIVE else e.key + ("-phone" if phone else "")
+        route = "" if e.blocked else path("home-page", state)
+        status = flag("Live", "adm-success") if e == live else ""
+        title = escape(e.title)
+        desc = e.blocked or f"{e.day} · {escape(e.venue)}"
+        contents = (f'<span class="adm-thumb">{thumb(e)}</span><span class="adm-summary">'
+                    f'<b class="adm-crop" title="{title}">{title}</b><small class="adm-crop" title="{desc}">{desc}</small></span>'
+                    f'{status}<span class="adm-radio">{i("check") if pick == e else ""}</span>')
+        fix = f'<a href="{images_link(e)}">Fix in Events</a>' if e.blocked else ""
+        return "<li>" + button(contents, route, "adm-choice", f' aria-pressed="{str(e == pick).lower()}"') + fix + "</li>"
+
+    def home(state="default", pick=LIVE, live=LIVE, phone=False):
+        head = summary("Home page", "The one event every visitor sees first, before they tell us about their family.",
+                       f'<a class="adm-public" href="https://oggio.ca/" target="_blank" rel="noopener">Open oggio.ca {i("arrow-up-right")}</a>')
+        foot = ""
+        if state == "loading":
+            body = f'<div class="adm-home"><div class="skeleton skeleton--art"></div>{skeleton()}</div>'
+        elif state == "error":
+            body = retry("the home page", "home-page")
+        elif state == "empty":
+            body = empty("No events are ready", "Choose a published event with a cover and alt text.",
+                         button("Review events", path("events")))
+        else:
+            query = "skating" if state == "no-results" else "bat" if state == "results" else ""
+            catalog = [CONCERT, *EVENTS] if live == CONCERT else EVENTS
+            shown = catalog[:5] if state == "paged" else catalog
+            rows = "".join(home_row(e, pick, live, phone) for e in shown if query in e.title.lower())
+            choices = (f'<ul class="adm-choices">{rows}</ul>' if rows else
+                       empty("No events match “skating”", "Try a different event title.",
+                             button("Clear search", path("home-page")), "search"))
+            if state == "paged":
+                choices += button("Show more events", path("home-page"), "btn btn--block")
+            body = (f'<div class="adm-home">{home_view(pick, live, phone)}'
+                    f'<section><div class="adm-pair"><h2>Choose the event</h2><small>{sum(not e.blocked for e in catalog)} ready</small></div>'
+                    f'{search("Find an event", path("home-page", "results"), query)}{choices}</section></div>')
+            if live != pick:
+                target = modal("set-home", "default" if pick == DINO else pick.key)
+                foot = (f'<footer class="adm-pending"><p>Replacing <b>{live.title}</b></p><div>'
+                        f'{button("Discard", path("home-page"), "btn btn--ghost")}{button("Put it live", target)}</div></footer>')
+        return shell("home-page", head + body, footer=foot)
+
+    home_states = {st: home(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "paged")}
+    home_states["phone"] = home(phone=True)
+    home_states["original"] = home(pick=CONCERT, live=CONCERT)
+    home_states["original-phone"] = home(pick=CONCERT, live=CONCERT, phone=True)
+    for event in ALTERNATIVES:
+        home_states[event.key] = home(pick=event)
+        home_states[event.key + "-phone"] = home(pick=event, phone=True)
+    group("home-page", "Home page", "L2-114 L2-115 L2-116 L2-117", home_states, route="/home-page")
+
+    def confirm(title, body, under, back, action, target, state, *, destructive=False, cancel="Cancel"):
+        busy = state == "busy"
+        controls = button(cancel, "" if busy else back, "btn btn--ghost", "" if busy else " autofocus")
+        controls += button(action, "" if busy else target, "btn btn--danger" if destructive else "btn btn--primary",
+                           ' aria-busy="true"' if busy else "")
+        error = alert("Couldn’t save the change. Please try again.") if state == "failed" else ""
+        return dialog(title, error + body, controls, under=under, close_href=back, sm=True, alert=True, busy=busy)
+
+    def publish(event, state):
+        row = state == "from-events"
+        under = events("default") if row else home(pick=event)
+        back = path("events") if row else path("home-page", event.key)
+        if event == LIVE:
+            under, back = events("default", DINO), notice("event-notice", "success")
+            target = path("events")
+        else:
+            target = notice("event-notice", "success") if row else notice("home-notice", "success" if event == DINO else event.key)
+        photo = event.images[0]
+        return confirm("Put this event on the home page?",
+                       f'<div class="adm-confirm">{image(photo, ALT[photo])}<p><b>{escape(event.title)}</b> becomes the first '
+                       f'thing every visitor sees, replacing <b>{DINO.title if event == LIVE else LIVE.title}</b>.</p></div>',
+                       under, back, "Put it live", target, state)
+
+    no_input = {"invalid": "This confirmation has no editable fields."}
+    swaps = {st: publish(DINO, st) for st in ("default", "from-events", "busy", "failed")}
+    swaps.update({e.key: publish(e, e.key) for e in ALTERNATIVES if e != DINO})
+    swaps[LIVE.key] = publish(LIVE, LIVE.key)
+    group("set-home", "Put an event live", "L2-114 L2-115 L2-117", swaps, origin="home-page", kind="dialog", na=no_input)
+
+    # One details form is a side panel on wide screens and a modal sheet below LG.
+    def details(state, selected):
+        first = selected == "s1"
+        edited = state in ("editing", "busy", "failed", "saved")
+        text = "A guide showing the rock pools to families at Hove Lagoon" if edited else ALT[selected]
+        invalid, busy = not text, state == "busy"
+        feedback = (f"{len(text)} / 140 · read aloud by screen readers" if text else
+                    "Needed before this image can be the cover.")
+        intro = (alert('<a href="#alt">Describe the photo</a> before making it the cover.') if invalid else
+                 alert("Couldn’t save the alt text. Please try again.") if state == "failed" else "")
+        save = notice("image-notice", "success") if edited and state != "saved" and not busy else ""
+        make = (f'<p class="adm-cover">{i("star")} This is the cover</p>' if first else
+                button(i("star") + "Make cover", "" if invalid or busy else notice("image-notice", "cover"), "btn btn--block"))
+        delete = button(i("trash") + "Delete image", "" if busy else modal("delete-image", "cover" if first else "default"),
+                        "btn btn--ghost btn--block adm-remove")
+        size = {"s1": "2400 × 1350 · 1.8 MB", "s2": "2000 × 1500 · 1.2 MB", "s3": "2000 × 1500 · 1.4 MB"}[selected]
+        close = button(i("x"), "" if busy else path("event-images"), "btn btn--ghost btn--icon", ' aria-label="Close details"')
+        back = '' if busy else f' data-dismiss-on-escape data-dismiss-href="{path("event-images")}"'
+        progress = ' aria-busy="true"' if busy else ""
+        return f'''<aside class="adm-details" aria-labelledby="details-title"{back}>
+  <div class="adm-pair"><h2 id="details-title">Image details</h2>{close}</div>
+  <div class="stack">
+    <div><p class="section-label">How it crops</p><div class="adm-crops">
+      <figure>{image(selected)}<figcaption>{"Home page, desktop" if first else "Wide screens"}</figcaption></figure>
+      <figure>{image(selected)}<figcaption>Phone</figcaption></figure>
+    </div></div>
+    {intro}
+    <div class="field"><label class="section-label" for="alt">Alt text</label>
+      <textarea id="alt" class="textarea" rows="3" maxlength="140" aria-describedby="alt-info"
+        aria-invalid="{str(invalid).lower()}" placeholder="Describe the picture in a sentence"{" readonly" if busy else ""}>{text}</textarea>
+      <small id="alt-info" class="{"adm-issue" if invalid else "text-caption"}">{feedback}</small>
+    </div>
+    {button("Save alt text", save, "btn btn--primary btn--block", progress)}
+    <dl><dt>Size</dt><dd>{size}</dd><dt>Uploaded</dt><dd>{"Tom Okafor, 9 Jun" if selected == "s3" else "Priya Shah, 2 Jun"}</dd></dl>
+    <div class="stack stack--sm">{make}{delete}</div>
+  </div>
+</aside>'''
+
+    def images(state="default", ev=LIVE):
+        home_event = ev in (LIVE, CONCERT) or state == "only-cover"
+        items = list(ev.images)
+        if state == "deleted":
+            items.remove("s2")
+        elif state == "deleted-cover":
+            items.pop(0)
+        elif state == "cover-set":
+            items[0], items[1] = items[1], items[0]
+        elif state == "uploaded":
+            items += ["s3", "s2"]
+        selected = {"cover": "s1", "selected": "s2", "invalid": "s3", "editing": "s3",
+                    "busy": "s3", "failed": "s3", "saved": "s3"}.get(state)
+        badges = flag(i("home") + "On the home page") if home_event else flag("Draft", "adm-muted") if ev.draft else ""
+        upload = button(i("upload") + "Upload images", modal("upload"), "btn btn--accent")
+        head = (f'<a class="adm-back" href="{path("events")}">{i("arrow-left")}Events</a>'
+                + summary(escape(ev.title), f'{ev.day} · {ev.time} · {escape(ev.venue)}', upload, badges))
+        if state == "loading":
+            return shell("events", head + '<div class="adm-gallery" aria-busy="true"><div class="skeleton skeleton--art"></div>'
+                         '<div class="skeleton skeleton--art"></div></div>')
+        if state == "error":
+            return shell("events", head + retry("event images", "event-images"))
+        if state == "missing":
+            return shell("events", '<h1>Event unavailable</h1>' +
+                         empty("This event is no longer available", "Choose another event to manage its images.",
+                               button("Return to Events", path("events"))))
+        if not items:
+            return shell("events", head + '<div class="adm-drop">' +
+                         empty("No images yet", "Events without a picture can’t be shown on the home page. "
+                               "Drop photos here, or upload them.", upload.replace("btn--accent", "btn--primary")) + '</div>')
+        missing = sum(not ALT[k] for k in items) if state != "saved" else 0
+        if state == "uploaded":
+            missing = 3
+        if missing:
+            text = "1 image needs" if missing == 1 else f"{missing} images need"
+            head += alert(f"<b>{text} alt text.</b> Screen readers read it out on Today and the home page.")
+        tiles = ""
+        for n, key in enumerate(items):
+            current = n == 0 and bool(ALT[key])
+            invalid = (not ALT[key] and state != "saved") or state == "uploaded" and n >= 3
+            emblem = flag(i("star") + "Cover", "adm-white") if current else ""
+            emblem += flag(i("alert-triangle") + "No alt", "adm-danger") if invalid else ""
+            match = key == selected
+            emblem += flag(i("check"), "adm-tick") if match else ""
+            next_state = "default" if match else "cover" if current else "invalid" if invalid else "selected"
+            alt = "Photo without alt text" if invalid else ALT[key] or "A guide showing the rock pools to families at Hove Lagoon"
+            tags = ("Cover " if current else "") + ("No alt " if invalid else "")
+            attrs = f' aria-pressed="{str(match).lower()}" aria-label="{tags}Image {n + 1}, {alt}"'
+            tile = button(image(key, "" if invalid else alt) + f'<span>{emblem}</span>',
+                          path("event-images", next_state), "adm-photo", attrs)
+            tiles += f'<li class="{"adm-wide" if current else ""}">{tile}</li>'
+        more = button(icon("upload") + "Add more", modal("upload"), "adm-more")
+        count = str(len(items)) + (" image" if len(items) == 1 else " images")
+        hint = "The cover shows on the home page" if home_event else "Choose a cover for this event"
+        right = (details(state, selected) if selected else '<aside class="adm-note"><b>Pick an image</b>'
+                 '<p>Edit its alt text, see how it crops, or make it the cover.</p></aside>')
+        return shell("events", head + f'''<div class="adm-gallery">
+  <section><div class="adm-pair"><h2>{count}</h2><small>{hint}</small></div>
+    <ul>{tiles}<li>{more}</li></ul>
+  </section>{right}
+</div>''')
+
+    image_states = {st: images(st) for st in ("default", "loading", "error", "missing", "cover", "selected",
+                                               "invalid", "editing", "busy", "failed")}
+    image_states.update({e.key if e.images else "empty": images(ev=e) for e in EVENTS[1:]})
+    image_states["original"] = images(ev=CONCERT)
+    group("event-images", "Event images", "L2-114 L2-115 L2-116 L2-117", image_states, route="/events/:id/images")
+
+    def sheet(name, title, content, action, state, target, extra=""):
+        busy = state == "busy"
+        back = path("event-images" if name == "upload" else "admins")
+        under = images() if name == "upload" else admins()
+        controls = button("Cancel", "" if busy else back, "btn btn--ghost")
+        controls += button(action, "" if busy else target, "btn btn--primary", ' aria-busy="true"' if busy else "")
+        return dialog(title, extra + content, controls, under=under, close_href=back, busy=busy)
+
+    def upload_sheet(state):
+        chosen = state != "default"
+        error = state in ("invalid", "uploading")
+        busy = state == "busy"
+        intro = (alert("Upload didn’t finish. Your selection is still here. Please try again.") if state == "failed" else
+                 alert('<a href="#file-error">Check one file</a>. The other two are ready to add.') if state == "invalid" else "")
+        zone = (f'<span class="empty__icon">{icon("upload")}</span><b>Drop photos here, or choose files</b>'
+                '<small>JPG or PNG · landscape · at least 1600 px wide · up to 8 MB and 24 megapixels</small>')
+        body = button(zone, "" if busy else modal("upload", "uploading"), "adm-drop adm-picker",
+                      "" if busy else ' autofocus aria-describedby="file-error" aria-invalid="true"' if error else ' autofocus')
+        if chosen:
+            second = 64 if state in ("uploading", "busy") else 100
+            body += '<ul class="adm-queue">'
+            for label, size, thumb, progress in [("lagoon-group.jpg", "1.4 MB", "s3", 100), ("crab-closeup.jpg", "1.2 MB", "s2", second)]:
+                body += (f'<li>{image(thumb)}<div><div class="adm-pair"><b>{label}</b><small>{size}</small></div>'
+                         f'<progress aria-label="{label}" value="{progress}" max="100">{progress}%</progress></div>'
+                         f'{i("check" if progress == 100 else "loader")}</li>')
+            if error:
+                body += ('<li><span></span><div><div class="adm-pair"><b>IMG_4410.HEIC</b><small>11.4 MB</small></div>'
+                         '<p id="file-error" class="adm-issue">Too large. Choose a JPG or PNG under 8 MB.</p></div>' + i("alert-circle") + '</li>')
+            body += "</ul>"
+        target = notice("image-notice", "uploaded") if chosen else ""
+        return sheet("upload", "Upload images", body, "Add 2 images", state, target, intro)
+
+    group("upload", "Upload images", "L2-114 L2-116",
+          {st: upload_sheet(st) for st in ("default", "uploading", "ready", "invalid", "busy", "failed")},
+          origin="event-images", kind="dialog")
+
+    def delete_image(state):
+        cover = state in ("cover", "only-cover")
+        body = ("This is the only image. Put another event on the home page before removing it." if state == "only-cover" else
+                "The next image becomes the cover, and the home page changes with it." if cover else
+                "It comes off the event straight away. Families who saved the event keep their copy.")
+        source = "cover" if cover else "selected"
+        return confirm("Delete the cover image?" if cover else "Delete this image?", f"<p>{body}</p>",
+                       images("only-cover", CONCERT) if state == "only-cover" else images(source), path("event-images", source),
+                       "Delete image", "" if state == "only-cover" else notice("image-notice", "deleted-cover" if cover else "deleted"),
+                       state, destructive=True, cancel="Keep it")
+
+    group("delete-image", "Delete image", "L2-114 L2-116 L2-117",
+          {st: delete_image(st) for st in ("default", "cover", "only-cover", "busy", "failed")},
+          origin="event-images", kind="dialog", na=no_input)
+
+    def admins(state="default"):
+        editor = state == "read-only"
+        invite = button(i("user-plus") + "Invite admin", modal("invite"), "btn btn--primary")
+        head = summary("Admins", "Who can sign in here with Google. Everyone else is turned away at the door.",
+                       "" if editor else invite)
+        if state == "loading":
+            return shell("admins", head + skeleton(4))
+        if state == "error":
+            return shell("admins", head + retry("admins", "admins"))
+        if editor:
+            head += '<p class="adm-readonly">Only owners can invite or remove admins.</p>'
+        if state == "manual":
+            head += ('<div class="adm-share"><b>Access granted to alex@example.com.</b>'
+                     '<p>Invite email is unavailable. Share the sign-in link with Alex.</p>'
+                     '<input class="input" aria-label="Sign-in link" readonly value="https://admin.oggio.ca/sign-in"></div>')
+        members = [] if state == "single" else TEAM[1:]
+        members = TEAM[:1] + members
+        if state in ("invited", "manual"):
+            members.append(("Alex", "alex@example.com", "Invited", "Invited just now"))
+        if state in ("removed", "removed-tom"):
+            members.pop(1 if state == "removed-tom" else 2)
+        if state == "cancelled":
+            members.pop(3)
+        rows = ""
+        for n, (name, email, role, last) in enumerate(members):
+            me = n == (1 if editor else 0)
+            pending = role == "Invited"
+            initials = "".join(part[0] for part in name.split())
+            if editor:
+                actions = ""
+            elif me:
+                actions = '<small>Owner can’t be removed</small>'
+            elif pending:
+                actions = (button("Resend", notice("team-notice", "resent"), "adm-text") +
+                           button("Cancel invite", notice("team-notice", "cancelled"), "adm-text text-muted"))
+            else:
+                actions = button("Remove", modal("remove", "tom" if n == 1 else "default"), "adm-text adm-remove")
+            rows += f'''<li class="adm-member">
+  <div class="adm-identity">{avatar(initials, pending)}
+    <div><b>{name}</b>{" (you)" if me else ""}<small>{email}</small></div>
+  </div>
+  <span>{flag("Invited", "adm-muted") if pending else role}</span><small>{last}</small>
+  <div class="adm-tools">{actions}</div>
+</li>'''
+        content = (head + '<div class="adm-member adm-labels" aria-hidden="true"><span>Person</span><span>Role</span>'
+                   '<span>Last signed in</span></div><ul class="adm-list">' + rows + "</ul>")
+        return shell("admins", content, editor=editor)
+
+    group("admins", "Admins", "L2-113 L2-114 L2-118",
+          {st: admins(st) for st in ("default", "loading", "error", "single", "read-only", "manual")},
+          route="/admins", na={"empty": "The signed-in owner cannot remove their own access."})
+
+    def invite_sheet(state):
+        owner, busy = state == "owner", state == "busy"
+        email = {"default": "", "invalid": "alex@", "duplicate": "priya@oggio.ca"}.get(state, "alex@example.com")
+        error = {"invalid": "Enter a complete Google account email address.",
+                 "duplicate": "priya@oggio.ca is already an admin."}.get(state, "")
+        intro = (alert(f'<a href="#email">{error}</a>') if error else
+                 alert("Couldn’t invite this admin. Check the address and try again.") if state == "failed" else "")
+        status = ' aria-invalid="true" aria-describedby="email-error"' if error else ""
+        message = f'<small id="email-error" class="adm-issue">{error}</small>' if error else ""
+        roles = ""
+        for role, description in (("Editor", "Manages event images and picks the home page event."),
+                                  ("Owner", "Everything an editor can do, plus inviting and removing admins.")):
+            checked = " checked" if owner == (role == "Owner") else ""
+            roles += (f'<label><input type="radio" name="role" value="{role}"{checked}>'
+                      f'<span><b>{role}</b><small>{description}</small></span></label>')
+        lead = ("Email delivery is unavailable. Share the sign-in link after granting access." if state == "manual" else
+                "They’ll get an email and sign in with this Google account. No password to set.")
+        body = f'''<p class="text-muted">{lead}</p>
+<div class="field"><label for="email" class="section-label">Google account email</label>
+  <input type="email" class="input" id="email" value="{email}" placeholder="name@oggio.ca" required{status}{" readonly" if busy else " autofocus"}>
+  {message}
+</div>
+<fieldset class="adm-roles"{" disabled" if busy else ""}><legend>Role</legend>{roles}</fieldset>'''
+        target = path("admins", "manual") if state == "manual" else notice("team-notice", "success") if email and not error else ""
+        return sheet("invite", "Invite an admin", body, "Grant access" if state == "manual" else "Send invite", state, target, intro)
+
+    group("invite", "Invite an admin", "L2-114 L2-118",
+          {st: invite_sheet(st) for st in ("default", "editor", "owner", "duplicate", "invalid", "busy", "failed", "manual")},
+          origin="admins", kind="dialog")
+
+    def remove_member(state):
+        name, email, _, _ = TEAM[1 if state == "tom" else 2]
+        return confirm(f"Remove {name}?", f"<p>They’re signed out straight away and can’t sign in with {email} again. "
+                       "The images they uploaded stay.</p>", admins(), path("admins"), "Remove access",
+                       notice("team-notice", "removed-tom" if state == "tom" else "removed"), state, destructive=True)
+
+    group("remove", "Remove admin access", "L2-114 L2-118",
+          {st: remove_member(st) for st in ("default", "busy", "failed", "tom")}, origin="admins", kind="dialog", na=no_input)
+
+    def message(base, copy, tone="success", action="", url=""):
+        return base + toast_region(toast(tone, copy, action, url), alert=tone == "danger")
+
+    def messages(sid, title, code, origin, states):
+        missing = {tone: "This outcome appears inline or in the confirmation dialog."
+                   for tone in ("info", "warning", "danger") if tone not in states}
+        group(sid, title, "L2-114 " + code, states, origin=origin, kind="notification", na=missing)
+
+    messages("event-notice", "Events feedback", "L2-115 L2-117", "events", {
+        "success": message(events("default", DINO), "Home page updated. Visitors see the new event now.", "success",
+                           "View", notice("home-notice", "success")),
+        "danger": message(events("default"), "Couldn’t change the home page.", "danger", "Retry", modal("set-home", "from-events")),
+    })
+    messages("home-notice", "Home page feedback", "L2-117", "home-page", {
+        ("success" if e == DINO else e.key): message(home(pick=e, live=e), f"Home page updated. Visitors see {e.title} now.")
+        for e in ALTERNATIVES
+    })
+    messages("image-notice", "Image feedback", "L2-116", "event-images", {
+        "success": message(images("saved"), "Alt text saved."),
+        "cover": message(images("cover-set"), "New cover set. Today shows it from now."),
+        "uploaded": message(images("uploaded"), "2 images added."),
+        "deleted": message(images("deleted"), "Image deleted.", "info", "Undo", path("event-images")),
+        "deleted-cover": message(images("deleted-cover"), "Image deleted.", "info", "Undo", path("event-images")),
+        "info": message(images(), "Image restored.", "info"),
+        "warning": message(images(), "One image needs alt text.", "warning", "Review", path("event-images", "invalid")),
+        "danger": message(images("deleted"), "Couldn’t restore this image.", "danger", "Retry", path("event-images")),
+    })
+    messages("team-notice", "Admin feedback", "L2-118", "admins", {
+        "success": message(admins("invited"), "Invite sent. They can sign in with Google once they accept."),
+        "resent": message(admins(), "Invite sent to Josh Bennett."),
+        "cancelled": message(admins("cancelled"), "Invite cancelled.", "info"),
+        "removed": message(admins("removed"), "Ellie Marsh can no longer sign in.", "info"),
+        "removed-tom": message(admins("removed-tom"), "Tom Okafor can no longer sign in.", "info"),
+        "info": message(admins("manual"), "Access granted. Share the sign-in link.", "info"),
+        "danger": message(admins(), "Couldn’t resend the invite.", "danger", "Retry", notice("team-notice", "resent")),
+    })

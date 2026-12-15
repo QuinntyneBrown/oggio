@@ -1,0 +1,76 @@
+# Managing Oggio
+
+[Oggio Admin](https://admin.oggio.ca) uses the same design system as the family site.
+An owner invites each person by their Google account email. The
+[deployment guide](deployment.md#admin-site) covers DNS, HTTPS, database grants,
+the first owner, Google OAuth and the optional email relay.
+
+## Access
+
+Sign in with the Google account on your invitation. The first sign-in associates
+the verified email with a Google account identifier. A different identifier at
+that address cannot reuse the invitation. If access is denied, choose another
+account or ask an owner to check the address.
+
+Editors and owners can manage photos, choose the event on the family landing
+page and see who has access. Only owners can invite another person, resend or
+cancel an invitation, or remove someone. Owners must leave at least one active
+owner and cannot remove themselves. An invitation stays pending until the
+person signs in. Without an email relay, share the sign-in link directly.
+
+The admin session lasts up to eight hours. Sign out on shared devices. Removing
+access invalidates the old membership on the next authenticated request,
+including when the same email receives a new invitation.
+
+## Updating the family landing page
+
+1. Open **Events**. Search titles, venues or organisers. The list includes the
+   bundled concert and upcoming events from Oggio’s approved server calendars.
+   A listing awaiting calendar verification appears as a draft. Times use
+   Toronto local time.
+2. Open **Manage images**. Choose a landscape JPG or PNG at least 1600 pixels
+   wide, up to 8 MiB and 24 megapixels. Upload only photos you have permission
+   to publish. The server decodes and re-encodes each photo, dropping the
+   original filename and embedded metadata.
+3. Describe each photo in up to 140 characters. Saving the first description
+   gives an event its first cover. Choose **Make cover** to switch it. Check
+   the wide and phone crops.
+4. Open **Home page**, choose a published event with a described cover,
+   preview it on both devices, then confirm **Put it live**. Discard leaves
+   the current selection in place. The action is also available from the
+   event’s menu.
+5. Check [oggio.ca](https://oggio.ca) in a fresh browser session. The selected
+   event stays in place after the date or calendar entry changes. Replacing its
+   cover or editing the cover description updates the public pick immediately.
+   Choose another event before removing its last eligible cover.
+
+## Storage and boundaries
+
+- The API stores membership, Google identifiers, invitation and last sign-in
+  times, editorial choices and photo metadata in versioned admin documents.
+  Concurrent edits return a conflict. Refresh before retrying.
+- The browser receives a host-only, secure, HTTP-only admin cookie. Google
+  tokens stay out of the stored ticket. A denied email is available to the
+  sign-in screen through a protected cookie for up to two minutes. Keep the
+  shared data protection key table and its backups private.
+- The database stores uploaded bytes separately. Deletion immediately removes
+  access through the image endpoints. The person who deleted a photo can undo
+  it for one minute. The next editorial write after that window purges the
+  deleted bytes. The original bundled concert photo remains a static asset.
+- Both sites can read `GET /api/home-pick`. A 204 response uses the bundled
+  Charlie Brown Christmas listing. A replacement exposes only the title,
+  date, time, venue, cost, image URL and alt text. The public photo endpoint
+  serves just the current cover. The admin inventory has no household data.
+- The admin API is restricted to the admin host in production. Its writes
+  require a signed-in account and the `X-Oggio-Admin` header set to `1`.
+  See the [integration tests](../backend/tests/Oggio.Tests/AdminApiTests.cs)
+  for the sign-in round trip and access rules.
+
+Run the focused checks from the repository root with
+
+```powershell
+dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~Admin|FullyQualifiedName~MigrationTests"
+```
+
+The tests use temporary SQLite databases and simulate Google's external HTTP
+responses. They do not contact Google, send email or change the live site.

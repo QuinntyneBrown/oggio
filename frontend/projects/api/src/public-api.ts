@@ -12,3 +12,4 @@ export * from './lib/pick';
 export * from './lib/outings-client';
 export * from './lib/outing-refresh';
 export * from './lib/notices';
+export * from './lib/home-pick';

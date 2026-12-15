@@ -1,0 +1,254 @@
+<a class="text-action" routerLink="/events"><og-icon name="arrow-left" /> Events</a>
+<og-load-state
+  [loading]="list.source.isLoading()"
+  [error]="list.source.error()"
+  (retry)="list.source.reload()"
+>
+  @if (row(); as info) {
+    @let event = info.event;
+    <div class="page-heading">
+      <div>
+        @if (info.live) {
+          <span class="chip"><og-icon name="home" /> On the home page</span>
+        }
+        @if (!event.published) {
+          <span class="chip neutral">Draft</span>
+        }
+        <h1 ogPageHeading>{{ event.title }}</h1>
+        <p>{{ event.day }} {{ event.date }} · {{ event.time }} · {{ event.venue }}</p>
+      </div>
+      <og-button
+        size="sm"
+        variant="accent"
+        [block]="true"
+        (activated)="upload.set(true)"
+        [disabled]="task.busy()"
+        ><og-icon name="upload" /> Upload images</og-button
+      >
+    </div>
+    @if (info.missing) {
+      <og-alert tone="warning"
+        ><strong
+          >{{ info.missing }} {{ info.missing === 1 ? 'image needs' : 'images need' }} alt
+          text.</strong
+        >
+        Screen readers read it aloud to families.</og-alert
+      >
+    }
+    @if (!event.images.length) {
+      <div class="empty" (dragover)="$event.preventDefault()" (drop)="uploader.drop($event)">
+        <span class="symbol"><og-icon name="image-off" /></span>
+        <h2>No images yet</h2>
+        <p>
+          Events without a picture can’t be shown on the home page. Drop photos here, or upload
+          them.
+        </p>
+        <og-button size="sm" (activated)="upload.set(true)"
+          ><og-icon name="upload" /> Upload images</og-button
+        >
+      </div>
+    } @else {
+      <div class="layout">
+        <section>
+          <div class="spread">
+            <h2>{{ event.images.length }} {{ event.images.length === 1 ? 'image' : 'images' }}</h2>
+            <p class="muted small">
+              {{ info.live ? 'The cover shows on the home page' : 'Choose a cover for this event' }}
+            </p>
+          </div>
+          <ul class="gallery">
+            @for (photo of event.images; track photo.id) {
+              @let isCover = photo.id === event.coverId;
+              <li [class.cover]="isCover">
+                <button
+                  class="photo"
+                  [attr.aria-label]="
+                    (photo.alt || 'Image ' + ($index + 1) + ' without alt text') +
+                    (isCover ? ' — Cover' : '') +
+                    (!photo.alt ? ' — No alt' : '')
+                  "
+                  [attr.aria-pressed]="photo.id === selected()"
+                  (click)="select(photo.id)"
+                >
+                  <img [src]="photo.src" [alt]="photo.alt" />
+                  @if (isCover) {
+                    <span class="chip"><og-icon name="star" /> Cover</span>
+                  }
+                  @if (!photo.alt) {
+                    <span class="chip warning"><og-icon name="alert-triangle" /> No alt</span>
+                  }
+                  @if (photo.id === selected()) {
+                    <span class="selected"><og-icon name="check" /></span>
+                  }
+                </button>
+              </li>
+            }
+            <li>
+              <button class="add" (click)="upload.set(true)" [disabled]="task.busy()">
+                <og-icon name="upload" /> Add more
+              </button>
+            </li>
+          </ul>
+        </section>
+        @if (wide()) {
+          <aside aria-label="Image details">
+            @if (image()) {
+              <div class="panel">
+                <div class="spread">
+                  <h2>Image details</h2>
+                  <og-button
+                    variant="ghost"
+                    [iconOnly]="true"
+                    label="Close details"
+                    [disabled]="task.busy()"
+                    (activated)="select(null)"
+                    ><og-icon name="x"
+                  /></og-button>
+                </div>
+                <ng-container [ngTemplateOutlet]="details" />
+              </div>
+            } @else {
+              <div class="placeholder">
+                <strong>Pick an image</strong>
+                <p class="muted small">
+                  Edit its alt text, see how it crops, or make it the cover.
+                </p>
+              </div>
+            }
+          </aside>
+        } @else {
+          <og-dialog
+            heading="Image details"
+            [open]="!!image()"
+            [busy]="task.busy()"
+            (openChange)="select(null)"
+          >
+            <ng-container [ngTemplateOutlet]="details" />
+          </og-dialog>
+        }
+      </div>
+    }
+    <og-upload
+      #uploader
+      [eventId]="event.id"
+      [(open)]="upload"
+      (updated)="list.update($event)"
+      (added)="added($event)"
+    />
+  } @else {
+    <div class="empty">
+      <h1 ogPageHeading>Event unavailable</h1>
+      <a routerLink="/events">Back to events</a>
+    </div>
+  }
+</og-load-state>
+<ng-template #details>
+  @if (image(); as photo) {
+    <div class="stack">
+      <div>
+        <strong>How it crops</strong>
+        <div class="crops">
+          <figure>
+            <img [src]="photo.src" alt="" />
+            <figcaption>
+              {{ row()?.live && cover() ? 'Home page, desktop' : 'Wide screens' }}
+            </figcaption>
+          </figure>
+          <figure>
+            <img [src]="photo.src" alt="" />
+            <figcaption>Phone</figcaption>
+          </figure>
+        </div>
+      </div>
+      <og-form-field
+        label="Alt text"
+        [error]="!alt().trim() ? 'Needed before this image can be the cover.' : ''"
+        [help]="alt().trim() ? alt().length + ' / 140 · read aloud by screen readers' : ''"
+      >
+        <og-textarea
+          [(value)]="alt"
+          [maxLength]="140"
+          [rows]="3"
+          placeholder="What’s in the picture, in a sentence"
+          [disabled]="task.busy()"
+        />
+      </og-form-field>
+      @if (task.error() && !deleting()) {
+        <og-alert tone="danger">{{ task.error() }}</og-alert>
+      }
+      <og-button
+        size="sm"
+        [block]="true"
+        [disabled]="!dirty() || !alt().trim() || task.busy()"
+        (activated)="change('alt')"
+        >Save alt text</og-button
+      >
+      <dl class="small">
+        <dt>Size</dt>
+        <dd>{{ photo.dims }} · {{ photo.size }}</dd>
+        <dt>Uploaded</dt>
+        <dd>{{ photo.uploadedBy }}, {{ photo.uploadedAt }}</dd>
+      </dl>
+      @if (cover()) {
+        <p class="cover-label inline"><og-icon name="star" /> This is the cover</p>
+      } @else {
+        <og-button
+          size="sm"
+          variant="secondary"
+          [block]="true"
+          [disabled]="!photo.alt || dirty() || task.busy()"
+          (activated)="change('cover')"
+          ><og-icon name="star" /> Make cover</og-button
+        >
+      }
+      <og-button
+        size="sm"
+        variant="danger-quiet"
+        [block]="true"
+        [disabled]="task.busy()"
+        (activated)="task.error.set(''); deleting.set(true)"
+        ><og-icon name="trash" /> Delete image</og-button
+      >
+    </div>
+  }
+</ng-template>
+<og-dialog
+  [heading]="cover() ? 'Delete the cover image?' : 'Delete this image?'"
+  [(open)]="deleting"
+  [confirmation]="true"
+  [busy]="task.busy()"
+>
+  @if (protectedCover()) {
+    <p>
+      Choose another home page event or add another photo with alt text before deleting this cover.
+    </p>
+  } @else if (cover()) {
+    <p>
+      {{
+        (row()?.event?.images?.length ?? 0) > 1
+          ? 'The next available image with alt text becomes the cover.'
+          : 'This is the only image. The event will have no picture.'
+      }}
+      @if (row()?.live) {
+        The home page changes with it.
+      }
+    </p>
+  } @else {
+    <p>It comes off the event straight away.</p>
+  }
+  @if (task.error()) {
+    <og-alert tone="danger">{{ task.error() }}</og-alert>
+  }
+  <og-button actions variant="ghost" [disabled]="task.busy()" (activated)="deleting.set(false)"
+    >Keep it</og-button
+  >
+  <og-button
+    actions
+    variant="danger"
+    [disabled]="!!protectedCover()"
+    [loading]="task.busy()"
+    (activated)="change('delete')"
+    >Delete image</og-button
+  >
+</og-dialog>
+<og-feedback />

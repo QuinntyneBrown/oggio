@@ -130,6 +130,8 @@ def art(cls: str = "art--pick", tone: str = "") -> str:
 def document(sid: str, state: str, desc: str, body: str, notes: str = "") -> str:
     s = SCREENS[sid]
     kind = s["kind"]
+    admin_css = ('<link rel="stylesheet" href="../../../design-system/assets/admin.css">\n'
+                 if sid.startswith("admin-") else "")
     cur = ' aria-current="page"'
     states = "".join(
         f'<li><a href="{st}.html"{cur if st == state else ""}>{st}</a></li>'
@@ -147,7 +149,7 @@ def document(sid: str, state: str, desc: str, body: str, notes: str = "") -> str
 <meta name="description" content="{esc(desc)}">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
-<link rel="stylesheet" href="../../assets/mock.css">
+{admin_css}<link rel="stylesheet" href="../../assets/mock.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -1527,6 +1529,8 @@ add("plan-toast", "stacked", "Two quick changes: newest at the bottom; each clos
 # ==========================================================================
 def main() -> None:
     import re
+    import admin
+    admin.register(screen, add, ICONS, icon, wordmark, appearance, dialog, toast_region, toast)
     for sub in FOLDER.values():
         folder = ROOT / sub
         if folder.exists():

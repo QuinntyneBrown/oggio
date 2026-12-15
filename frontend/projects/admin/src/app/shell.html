@@ -1,0 +1,39 @@
+<og-skip-link />
+@if (session()?.me; as me) {
+  <aside>
+    <header class="brand"><og-brand-mark [wordmark]="true" size="lg" /><span>Admin</span></header>
+    <nav aria-label="Admin">
+      @for (item of links; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <og-icon [name]="item.icon" />{{ item.label }}
+        </a>
+      }
+    </nav>
+    <og-appearance-switch [compact]="true" class="wide" />
+    <button
+      class="account"
+      [attr.aria-label]="'Account ' + me.initials + ' ' + me.name + ' ' + me.email"
+      popovertarget="account-panel"
+    >
+      <og-avatar [name]="me.name" />
+      <span class="wide"
+        ><strong class="trim">{{ me.name + ' ' }}</strong
+        ><span class="trim muted">{{ me.email }}</span></span
+      >
+    </button>
+    <div popover="auto" id="account-panel">
+      <p>Signed in with Google</p>
+      <strong>{{ me.email }}</strong>
+      <og-appearance-switch [compact]="true" class="phone" />
+      <button class="inline" (click)="signOut()" [disabled]="task.busy()">
+        <og-icon name="sign-out" /> Sign out
+      </button>
+      @if (task.error()) {
+        <og-alert tone="danger">Couldn’t sign out. Please try again.</og-alert>
+      }
+    </div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <div class="page"><router-outlet /></div>
+  </main>
+}
