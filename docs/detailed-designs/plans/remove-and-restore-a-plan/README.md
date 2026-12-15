@@ -6,7 +6,7 @@ Removing a plan frees its weekly time slot. Undo recreates the plan while the re
 
 ## Description
 
-The current `Plans.remove` deletes immediately. The design adds confirmation on the Plans tab and keeps immediate removal during setup. The dialog names the plan and the slot. Keep it exits before any request.
+The current `Plans.remove` deletes immediately. The design adds confirmation on the Plans tab and keeps immediate removal during setup, including the Remove button of the pane beside the list from XL (L2-233). The dialog names the plan and the slot. Keep it exits before any request.
 
 A successful DELETE removes the row and retains its fields in a transient notice for 4.5 s. Undo consumes the notice once and submits a new POST without the old ID. Failure refreshes the list before offering a retry.
 
@@ -25,14 +25,28 @@ A successful DELETE removes the row and retains its fields in a transient notice
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-028`](../../../specs/L2.md#l2-028-remove-a-plan-with-confirm-and-undo) | `L1-007` | Given the editor for "Swimming" (Leo, Tuesday 16:00), when "Remove this plan" is activated, then a dialog shows "Remove Swimming?", "Leo's Tue 16:00 slot will be free for picks again." and the buttons "Keep it" and "Remove plan". |
+| [`L2-234`](../../../specs/L2.md#l2-234-plan-sheet-and-removal-confirm) | `L1-007` | Given XS or SM, when the sheet opens, then it is a bottom sheet over a scrim; given MD or wider, it is a centred panel. It is a `dialog` with `aria-modal`, named by its title, and Escape or the scrim closes it without saving. |
 
 <details>
-<summary>L2-028: Remove a plan with confirm and Undo · Gap in the spec baseline</summary>
+<summary>L2-028: Remove a plan with confirm and Undo · Implemented in the spec baseline</summary>
 
 1. Given the editor for "Swimming" (Leo, Tuesday 16:00), when "Remove this plan" is activated, then a dialog shows "Remove Swimming?", "Leo's Tue 16:00 slot will be free for picks again." and the buttons "Keep it" and "Remove plan".
 2. Given the dialog, when "Remove plan" is activated, then `DELETE` is sent and the message "Swimming removed. Picks can use that time again." appears with "Undo".
 3. Given the message, when "Undo" is activated within 4.5 s, then the plan is recreated with the same fields and reappears in the list.
-4. Given the onboarding plans step, when a plan is removed from the editor, then it is removed without a confirm dialog.
+4. Given the onboarding plans step, when a plan is removed from the sheet or from the pane beside the list (L2-233), then it is removed at once, without a confirm dialog and without Undo.
+
+</details>
+
+<details>
+<summary>L2-234: Plan sheet and removal confirm · Partial in the spec baseline</summary>
+
+1. Given XS or SM, when the sheet opens, then it is a bottom sheet over a scrim; given MD or wider, it is a centred panel. It is a `dialog` with `aria-modal`, named by its title, and Escape or the scrim closes it without saving.
+2. Given the sheet for a new plan, when it renders, then its title is "Add a regular plan", Activity has focus and the footer holds the primary "Add plan" (disabled while Activity is blank). Given an existing plan, its title is "Change plan" and the footer holds "Save changes" and a ghost danger "Remove this plan" with a trash icon, at the start from SM.
+3. Given the footer, when it renders on XS, then the buttons stack with the primary on top at full width; from SM they share one row with the primary at the end and at least 200 px wide.
+4. Given "Remove this plan" on the Plans tab, when activated, then the sheet closes and the dialog of L2-028 opens. During setup it removes at once (L2-028 criterion 4).
+5. Given a save, when it is pending, then the fields are read-only, the button reads "Adding plan…" or "Saving…" with `aria-busy`, and Escape and the scrim wait; given it fails, then the message of L2-025 or "Couldn't update your plans. Please try again." shows at the top of the sheet and nothing typed is lost.
+6. Given the sheet closes, when focus returns, then it goes to the control that opened it.
+7. Given reduced motion, when the sheet opens, then it does not slide.
 
 </details>
 

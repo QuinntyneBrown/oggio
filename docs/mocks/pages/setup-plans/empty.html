@@ -7,7 +7,7 @@
 <meta name="mock:kind" content="page">
 <meta name="mock:screen" content="setup-plans">
 <meta name="mock:state" content="empty">
-<meta name="mock:requirements" content="L2-005 L2-025 L2-028 L2-030 L2-225 L2-006 L2-008 L2-009 L2-010 L2-224 L2-225 L2-226 L2-231 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109">
+<meta name="mock:requirements" content="L2-005 L2-025 L2-028 L2-030 L2-225 L2-233 L2-235 L2-006 L2-008 L2-009 L2-010 L2-224 L2-225 L2-226 L2-231 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109">
 <meta name="description" content="No plans: the main button says so and finishes setup.">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
@@ -38,8 +38,27 @@
       <h1 class="question" tabindex="-1">Anything you do every week?</h1>
       <p class="lead question-lead">Lessons, clubs, church. We’ll plan around them, with time to get there and back.</p>
       <form id="step" class="question-body" novalidate>
-        <div class="inline-empty"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18M16 19h6M19 16v6"/></svg><p>Nothing yet. Add one, or finish if your weeks are free.</p></div>
-        <button class="btn btn--tile" type="button" style="margin-top: var(--space-4);" data-mock-href="../../dialogs/plan-editor/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a plan</button>
+        <div class="plan-panes">
+          <section aria-labelledby="saved-title" class="plan-panes__saved">
+            <h2 class="plan-panes__saved-title" id="saved-title">Saved so far</h2>
+            <div class="inline-empty"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18M16 19h6M19 16v6"/></svg><p>Nothing yet. Add one, or finish if your weeks are free.</p></div>
+            <button class="btn btn--tile plan-add-tile" type="button" style="margin-top: var(--space-4);" data-mock-href="../../dialogs/plan-editor/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a plan</button>
+          </section>
+          <section class="plan-pane" aria-labelledby="plan-pane-title">
+          <h2 class="plan-pane__title" id="plan-pane-title">Add a plan</h2>
+          
+          <div class="plan-pane__fields" role="group" aria-labelledby="plan-pane-title"><div class="plan-fields">
+      <div class="field"><label class="field__label" for="pane-title">Activity</label><input class="input" id="pane-title" name="pane-title" type="text" placeholder="Swimming lesson, church, soccer…" autocomplete="off" maxlength="60"></div>
+      <fieldset role="radiogroup"><legend>Who goes</legend><div class="chip-group"><label class="chip"><input type="radio" name="pane-who" value="Maya" checked><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Maya</label><label class="chip"><input type="radio" name="pane-who" value="Luca"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Luca</label><label class="chip"><input type="radio" name="pane-who" value="Leo"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Leo</label><label class="chip"><input type="radio" name="pane-who" value="Ada"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Ada</label><label class="chip"><input type="radio" name="pane-who" value="Everyone"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Everyone</label></div></fieldset>
+      <div class="field"><label class="field__label" for="pane-place">Where</label><input class="input" id="pane-place" name="pane-place" type="text" placeholder="So we can allow for travel" maxlength="80"></div>
+      <div class="plan-fields__when">
+        <div class="field"><label class="field__label" for="pane-day">Every</label><select class="select" id="pane-day" name="day"><option value="Monday">Monday</option><option value="Tuesday">Tuesday</option><option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option><option value="Friday">Friday</option><option value="Saturday" selected>Saturday</option><option value="Sunday">Sunday</option></select></div>
+        <div class="field"><label class="field__label" for="pane-start">From</label><input class="input" id="pane-start" name="pane-start" type="time" value="10:00"></div><div class="field"><label class="field__label" for="pane-end">Until</label><input class="input" id="pane-end" name="pane-end" type="time" value="11:00"></div>
+      </div>
+    </div></div>
+          <div class="plan-pane__actions"><button class="btn" type="button" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add plan</button></div>
+        </section>
+        </div>
       </form>
     </main>
     <footer class="onboard__footer">
@@ -54,7 +73,7 @@
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">Setup · Weekly plans</span>
-  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="empty.html" aria-current="page">empty</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li><li><a href="submitting.html">submitting</a></li></ul>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="empty.html" aria-current="page">empty</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li><li><a href="submitting.html">submitting</a></li><li><a href="adding.html">adding</a></li><li><a href="editing.html">editing</a></li><li><a href="invalid.html">invalid</a></li><li><a href="saving.html">saving</a></li></ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
 </nav>

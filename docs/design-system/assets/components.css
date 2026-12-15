@@ -952,6 +952,8 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .plan-row__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-3); margin-top: var(--space-0-5); font: var(--text-body-sm); color: var(--color-fg-muted); }
 .plan-row__meta > span { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .plan-row__meta .icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }
+.plan-row[aria-current="true"] { margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3); border-radius: var(--radius-xl); background: var(--color-bg-surface); box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border-default); border-top-color: transparent; }
+.rows > li:has(+ .plan-row[aria-current="true"]) { border-bottom-color: transparent; }
 
 /* == component: row-link =================================================== */
 .row-link { display: flex; align-items: center; gap: var(--space-4); width: 100%; padding: var(--space-4) var(--space-2); color: var(--color-fg-default); text-decoration: none; border-radius: var(--radius-md); transition: background-color var(--duration-fast) var(--ease-standard); }
@@ -966,7 +968,61 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .data-section h2, .appearance-section h2 { font: var(--text-h3); }
 .data-section p, .appearance-section p { margin-top: var(--space-2); font: var(--text-body-compact); color: var(--color-fg-muted); }
 .data-section .btn { margin-top: var(--space-5); }
-@media (min-width: 75rem) { .page--plans { max-width: var(--layout-content-wide); } .page--plans .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--layout-gutter); } .page--plans .rows > li:nth-child(2) { border-top: 0; } }
+
+/* == component: plans layout ===================================================
+   The Plans page (L2-232): the list, then "Your week at a glance" from MD; from LG the glance sits beside the list, 8 columns and 4. */
+@media (min-width: 62rem) {
+  .page--plans { max-width: var(--layout-content-wide); }
+  .plans-layout { display: grid; grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); column-gap: var(--layout-gutter); align-items: start; }
+  .plans-layout > .plans-main { grid-column: span 8; }
+  .plans-layout > .week-glance { grid-column: span 4; position: sticky; top: var(--space-8); margin-top: var(--space-6); }
+}
+.plans-main > .rows:first-child { margin-top: var(--space-6); }
+.from-sm { display: none; }
+@media (min-width: 40rem) { .from-sm { display: inline; } }
+
+/* == component: week-glance ================================================== */
+/* The week as seven strips from 08:00 to 20:00. A block is a plan; the paler shading either side is the time kept clear for travel. Drawn from MD. */
+.week-glance { display: none; margin-top: var(--space-8); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
+@media (min-width: 48rem) { .week-glance { display: block; } }
+@media (min-width: 75rem) { .week-glance { padding: var(--space-6); } }
+.week-glance__title { font: var(--text-h3); }
+.week-glance__lead { margin-top: var(--space-1); font: var(--text-body-sm); color: var(--color-fg-muted); }
+.week-glance__chart { display: grid; grid-template-columns: var(--space-10) minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-5); }
+.week-glance__axis { display: flex; justify-content: space-between; font: var(--text-caption); color: var(--color-fg-subtle); }
+.week-glance__day { font: var(--text-label); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
+.week-glance__track { position: relative; height: var(--space-8); border-radius: var(--radius-md); background: var(--color-bg-surface); box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border-default); overflow: hidden; }
+.week-glance__buffer, .week-glance__block { position: absolute; top: var(--space-1); bottom: var(--space-1); border-radius: var(--radius-sm); }
+.week-glance__buffer { left: calc(var(--from) * 1% - var(--pad) * 1%); width: calc(var(--span) * 1% + var(--pad) * 2%); background: var(--color-accent-subtle); }
+.week-glance__block { left: calc(var(--from) * 1%); width: calc(var(--span) * 1%); display: flex; align-items: center; padding-inline: var(--space-1-5); overflow: hidden; background: var(--color-brand-accent); color: var(--color-fg-on-brand-accent); font: var(--text-overline); text-transform: none; }
+.week-glance__block span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* == component: plan-fields ================================================== */
+/* The six answers of one plan, in one order in the sheet and in the pane (L2-235). */
+.plan-fields { display: flex; flex-direction: column; gap: var(--space-5); }
+.plan-fields__when { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
+@media (min-width: 40rem) { .plan-fields__when { gap: var(--space-3); } }
+.plan-fields__when .input, .plan-fields__when .select { padding-inline: var(--space-2); font-size: var(--font-size-sm); }
+.plan-fields__when .select { padding-right: var(--space-8); }
+.plan-pane .plan-fields__when .input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+
+/* == component: plan-pane ==================================================== */
+/* The add or change form beside the saved plans in setup, from XL (L2-233). Below XL it is hidden and the same fields open as a sheet. */
+.plan-panes { display: block; }
+.plan-panes__saved-title { display: none; font: var(--text-label); }
+.plan-pane { display: none; }
+.plan-pane__title { font: var(--text-h3); }
+.plan-pane__fields { margin-top: var(--space-4); }
+.plan-pane__actions { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-5); }
+.plan-pane__remove { margin-left: auto; color: var(--color-danger-fg); }
+@media (min-width: 75rem) {
+  .onboard:has(.plan-panes) .onboard__top, .onboard:has(.plan-panes) .onboard__content, .onboard:has(.plan-panes) .onboard__bar { max-width: var(--layout-content-wide); }
+  .plan-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: var(--space-8); align-items: start; }
+  .plan-panes__saved-title { display: block; }
+  .plan-panes .rows { margin-top: var(--space-3); }
+  .plan-pane { display: block; padding: var(--space-6); border-radius: var(--radius-xl); background: var(--color-bg-surface); box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border-default); }
+  .plan-add-tile { display: none; }
+}
 @media (min-width: 62rem) { .answers-layout { display: grid; grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); gap: 0 var(--layout-gutter); align-items: start; } .answers-layout > .rows, .answers-layout > .answers-groups { grid-column: span var(--layout-region-main); } .answers-layout > .answers-side { grid-column: span var(--layout-region-side); position: sticky; top: var(--space-8); } .answers-side > .appearance-section { margin-top: var(--space-6); } .answers-side > .appearance-section > h2, .answers-side > .appearance-section > p { padding-inline: var(--space-5); } .answers-side > .data-section { margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); } }
 @media (62rem <= width < 75rem) { .answers-layout { --layout-region-main: 7; --layout-region-side: 5; } }
 

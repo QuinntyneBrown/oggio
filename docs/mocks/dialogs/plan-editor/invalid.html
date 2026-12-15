@@ -7,7 +7,7 @@
 <meta name="mock:kind" content="dialog">
 <meta name="mock:screen" content="plan-editor">
 <meta name="mock:state" content="invalid">
-<meta name="mock:requirements" content="L2-025 L2-026 L2-028 L2-029 L2-049 L2-081 L2-087 L2-088 L2-089">
+<meta name="mock:requirements" content="L2-025 L2-026 L2-028 L2-029 L2-049 L2-234 L2-235 L2-081 L2-087 L2-088 L2-089">
 <meta name="description" content="Until is before From: the API’s message at the top, the times marked, nothing lost.">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
@@ -37,12 +37,14 @@
       <div class="page page--plans">
         <div class="page-head">
           <div>
-            <h1 class="page-title">Every week</h1>
-            <p class="page-sub">Picks always leave room for these.</p>
+            <h1 class="page-title">Plans</h1>
+            <p class="page-sub">What you do every week. Picks always leave room for these, travel included.</p>
           </div>
-          <button class="btn btn--primary" type="button" data-mock-href="../../dialogs/plan-editor/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add<span class="visually-hidden"> a weekly plan</span></button>
+          <button class="btn btn--primary" type="button" data-mock-href="../../dialogs/plan-editor/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add<span class="from-sm"> a plan</span></span></button>
         </div>
         
+        <div class="plans-layout">
+          <div class="plans-main">
         <ul class="rows"><li class="plan-row">
           <span class="plan-row__when" aria-hidden="true"><span class="plan-row__day">Tue</span><span class="plan-row__time">16:00</span></span>
           <div class="plan-row__body">
@@ -65,6 +67,16 @@
           </div>
           <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Mass" data-mock-href="../../dialogs/plan-editor/edit.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
         </li></ul>
+          </div>
+          <section class="week-glance" aria-labelledby="wg-title">
+          <h2 class="week-glance__title" id="wg-title">Your week at a glance</h2>
+          <p class="week-glance__lead">Shaded time is kept clear, with time either side for travel. Each plan is listed on the left.</p>
+          <div class="week-glance__chart" aria-hidden="true">
+            <span></span><div class="week-glance__axis"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span></div>
+            <span class="week-glance__day">Mon</span><div class="week-glance__track"></div><span class="week-glance__day">Tue</span><div class="week-glance__track"><span class="week-glance__buffer" style="--from: 66.67; --span: 8.33; --pad: 4.17;"></span><span class="week-glance__block" style="--from: 66.67; --span: 8.33;" title="Swimming · 16:00–17:00"><span>Leo</span></span></div><span class="week-glance__day">Wed</span><div class="week-glance__track"></div><span class="week-glance__day">Thu</span><div class="week-glance__track"></div><span class="week-glance__day">Fri</span><div class="week-glance__track"></div><span class="week-glance__day">Sat</span><div class="week-glance__track"><span class="week-glance__buffer" style="--from: 8.33; --span: 8.34; --pad: 4.17;"></span><span class="week-glance__block" style="--from: 8.33; --span: 8.34;" title="Ballet · 09:00–10:00"><span>Ada</span></span></div><span class="week-glance__day">Sun</span><div class="week-glance__track"><span class="week-glance__buffer" style="--from: 16.67; --span: 10.41; --pad: 4.17;"></span><span class="week-glance__block" style="--from: 16.67; --span: 10.41;" title="Mass · 10:00–11:15"><span>Everyone</span></span></div>
+          </div>
+        </section>
+        </div>
       </div>
     </main>
   </div>
@@ -78,13 +90,15 @@
       <h2 class="dialog__title" id="dlg-title">Add a regular plan</h2>
       <button class="btn btn--ghost btn--icon" type="button" aria-label="Close" data-mock-href="../../pages/plans/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
-    <div class="dialog__body"><div class="alert alert--danger" role="alert" id="plan-error" tabindex="-1" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><div class="alert__body"><p class="alert__title">Enter an activity, weekday and an end time after the start.</p></div></div><form id="plan" class="stack stack--lg" novalidate>
-      <div class="field"><label class="field__label" for="plan-title">What is it?</label><input class="input" id="plan-title" name="plan-title" type="text" value="Ballet" placeholder="Swimming lesson, church, soccer…" autocomplete="off" maxlength="60"></div>
-      <fieldset role="radiogroup"><legend>Who goes</legend><div class="chip-group"><label class="chip"><input type="radio" name="who" value="Maya"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Maya</label><label class="chip"><input type="radio" name="who" value="Luca"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Luca</label><label class="chip"><input type="radio" name="who" value="Leo"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Leo</label><label class="chip"><input type="radio" name="who" value="Ada" checked><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Ada</label><label class="chip"><input type="radio" name="who" value="Everyone"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Everyone</label></div></fieldset>
-      <fieldset role="radiogroup"><legend>Every</legend><div class="weekday-grid"><label class="chip"><input type="radio" name="day" value="Monday" aria-label="Monday">Mo</label><label class="chip"><input type="radio" name="day" value="Tuesday" aria-label="Tuesday">Tu</label><label class="chip"><input type="radio" name="day" value="Wednesday" aria-label="Wednesday">We</label><label class="chip"><input type="radio" name="day" value="Thursday" aria-label="Thursday">Th</label><label class="chip"><input type="radio" name="day" value="Friday" aria-label="Friday">Fr</label><label class="chip"><input type="radio" name="day" value="Saturday" aria-label="Saturday" checked>Sa</label><label class="chip"><input type="radio" name="day" value="Sunday" aria-label="Sunday">Su</label></div></fieldset>
-      <div class="time-grid"><div class="field"><label class="field__label" for="plan-start">From</label><input class="input" id="plan-start" name="plan-start" type="time" value="10:00" aria-invalid="true" aria-describedby="plan-error"></div><div class="field"><label class="field__label" for="plan-end">Until</label><input class="input" id="plan-end" name="plan-end" type="time" value="09:00" aria-invalid="true" aria-describedby="plan-error"></div></div>
-      <div class="field"><label class="field__label" for="plan-place">Where <span class="optional">(optional)</span></label><input class="input" id="plan-place" name="plan-place" type="text" placeholder="So we can allow for travel" maxlength="80"></div>
-    </form></div>
+    <div class="dialog__body"><div class="alert alert--danger" role="alert" id="plan-error" tabindex="-1" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><div class="alert__body"><p class="alert__title">Enter an activity, weekday and an end time after the start.</p></div></div><form id="plan" novalidate><div class="plan-fields">
+      <div class="field"><label class="field__label" for="plan-title">Activity</label><input class="input" id="plan-title" name="plan-title" type="text" value="Ballet" placeholder="Swimming lesson, church, soccer…" autocomplete="off" maxlength="60"></div>
+      <fieldset role="radiogroup"><legend>Who goes</legend><div class="chip-group"><label class="chip"><input type="radio" name="plan-who" value="Maya"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Maya</label><label class="chip"><input type="radio" name="plan-who" value="Luca"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Luca</label><label class="chip"><input type="radio" name="plan-who" value="Leo"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Leo</label><label class="chip"><input type="radio" name="plan-who" value="Ada" checked><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Ada</label><label class="chip"><input type="radio" name="plan-who" value="Everyone"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Everyone</label></div></fieldset>
+      <div class="field"><label class="field__label" for="plan-place">Where</label><input class="input" id="plan-place" name="plan-place" type="text" placeholder="So we can allow for travel" maxlength="80"></div>
+      <div class="plan-fields__when">
+        <div class="field"><label class="field__label" for="plan-day">Every</label><select class="select" id="plan-day" name="day" aria-invalid="true" aria-describedby="plan-error"><option value="Monday">Monday</option><option value="Tuesday">Tuesday</option><option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option><option value="Friday">Friday</option><option value="Saturday" selected>Saturday</option><option value="Sunday">Sunday</option></select></div>
+        <div class="field"><label class="field__label" for="plan-start">From</label><input class="input" id="plan-start" name="plan-start" type="time" value="10:00" aria-invalid="true" aria-describedby="plan-error"></div><div class="field"><label class="field__label" for="plan-end">Until</label><input class="input" id="plan-end" name="plan-end" type="time" value="09:00" aria-invalid="true" aria-describedby="plan-error"></div>
+      </div>
+    </div></form></div>
     <div class="dialog__footer dialog__footer--stack"><button class="btn btn--primary btn--lg" type="submit" form="plan" data-mock-href="../../notifications/plan-toast/success.html">Add plan</button></div>
   </div>
 </div>

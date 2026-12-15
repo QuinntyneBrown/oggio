@@ -1,10 +1,10 @@
 # Oggio User Journeys
 
-**15 December 2026 · 39% of requirements implemented.** The [L2 register](specs/L2.md) marks 90 of 231 requirements implemented, 25 partial and 116 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned by 17 when the [family accounts](#family-accounts-with-google) were planned, by 13 when [My Account](#my-account-and-the-avatar) was planned by 15 when the [morning pick](#email-and-notifications) was planned by 13 when [devices](#devices-and-remote-sign-out) were planned by 14 when [data export and account deletion](#data-export-and-account-deletion) were planned and by 8 when [grouped onboarding](#grouped-onboarding) was planned. Without those eight, 90 of 119 are implemented (76%). Grouped onboarding also reopened 19 requirements that were complete under the one-question-per-screen design: 18 are now partial and the question path (`L2-005`) is a gap, because the Angular wizard still asks one question per screen. Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+**15 December 2026 · 37% of requirements implemented.** The [L2 register](specs/L2.md) marks 88 of 235 requirements implemented, 28 partial and 119 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned by 17 when the [family accounts](#family-accounts-with-google) were planned, by 13 when [My Account](#my-account-and-the-avatar) was planned by 15 when the [morning pick](#email-and-notifications) was planned by 13 when [devices](#devices-and-remote-sign-out) were planned by 14 when [data export and account deletion](#data-export-and-account-deletion) were planned by 8 when [grouped onboarding](#grouped-onboarding) was planned and by 4 when the [inline plan editor](#inline-plan-editor) was planned. Without those nine, 88 of 119 are implemented (74%). The inline plan editor also reopened two requirements that were complete: the [plan fields](specs/L2.md#l2-025-plan-fields-and-validation) (`L2-025`) and the [Plans tab list](specs/L2.md#l2-027-plans-tab-list) (`L2-027`) are now partial, because the design renames Activity, replaces the seven-button day picker with a select, and gives the tab a new heading, subline, Add button and week at a glance that the Angular code does not have. Grouped onboarding also reopened 19 requirements that were complete under the one-question-per-screen design: 18 are now partial and the question path (`L2-005`) is a gap, because the Angular wizard still asks one question per screen. Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
 
 | Area | Requirements | Implemented | Partial | Gaps |
 |---|---|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 62/81 | 18 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 60/81 | 20 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 6/7 | 1 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 22/31 | 6 | 3 |
 | [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark), planned | `L2-120–L2-134` | 0/15 | 0 | 15 |
@@ -15,8 +15,9 @@
 | [Devices and remote sign-out](#devices-and-remote-sign-out), planned | `L2-197–L2-209` | 0/13 | 0 | 13 |
 | [Data export and account deletion](#data-export-and-account-deletion), planned | `L2-210–L2-223` | 0/14 | 0 | 14 |
 | [Grouped onboarding](#grouped-onboarding), planned | `L2-224–L2-231` | 0/8 | 0 | 8 |
+| [Inline plan editor](#inline-plan-editor), planned | `L2-232–L2-235` | 0/4 | 1 | 3 |
 
-Apart from the score, the carousels, the accounts, My Account, the morning pick, devices, data export and deletion and grouped onboarding, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
+Apart from the score, the carousels, the accounts, My Account, the morning pick, devices, data export and deletion, grouped onboarding and the inline plan editor, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
 
 ## Welcome and event discovery
 
@@ -82,9 +83,9 @@ The following 29 journeys follow the [video series](videos/README.md) in order. 
 | [Leave and resume](test-plans/household-setup.md#start-leave-and-resume) | Return to a welcome-back screen and carry on from the saved question today, or the saved group once onboarding is grouped. | L2-002, L2-006, L2-008 | 0% | 2.5 |
 | [Regular plans](test-plans/weekly-plans.md) | Add weekly plans during setup or finish without any. | L2-030 | 0% | 1 |
 | [Travel limit](test-plans/household-setup.md#faith-location-and-travel) | Set car availability and the furthest you’ll travel, from 5 to 60 minutes. | L2-022–L2-024 | 33% | 2 |
-| [Add a plan](test-plans/weekly-plans.md) | Add a weekly plan after setup, including who goes and where. | L2-025–L2-027, L2-029, L2-031 | 100% | 2.5 |
+| [Add a plan](test-plans/weekly-plans.md) | Add a weekly plan after setup, including who goes and where. | L2-025–L2-027, L2-029, L2-031 | 60% | 2.5 |
 | [Check confidence](test-plans/check-confidence.md) | See which days are verified, likely or an early look, and why. | L2-043, L2-050, L2-053 | 100% | 1.5 |
-| [Change a plan](test-plans/weekly-plans.md) | Update a weekly plan’s details and see picks follow. | L2-025, L2-026, L2-029 | 100% | 1 |
+| [Change a plan](test-plans/weekly-plans.md) | Update a weekly plan’s details and see picks follow. | L2-025, L2-026, L2-029 | 67% | 1 |
 | [Delete everything](test-plans/household-setup.md#review-privacy-and-delete-everything) | Confirm, then erase your household’s answers, location, plans and drafts. | L2-004, L2-070, L2-071 | 100% | 2 |
 | [Add a partner](test-plans/household-setup.md#about-you-partner-and-children) | Enter your partner’s first name, age and interests, one question at a time today. Grouped onboarding puts them on one screen. | L2-005, L2-012, L2-014, L2-015 | 0% | 1 |
 | [Remove a plan](test-plans/weekly-plans.md) | Confirm removing a weekly plan, with Undo. | L2-028 | 100% | 1.5 |
@@ -261,6 +262,17 @@ Setup asks the questions that belong together on one screen, at most seven scree
 | [See your reach](detailed-designs/household/configure-travel-limits/README.md) | Watch a drawing and a distance in kilometres follow the travel slider. | `L2-228` | 0% |
 | [Edit one group](detailed-designs/household/edit-one-group-from-household/README.md) | Change People, Place and travel or Faith from Household, with the other answers beside it. | `L2-229` | 0% |
 | [Use setup with a keyboard or screen reader](detailed-designs/onboarding/fill-in-a-grouped-form/README.md#requirements) | Hear each group announced, tab through its fields and hear counts as they change. | `L2-231` | 0% |
+
+## Inline plan editor
+
+The Plans tab and the plans step of setup follow the design. On the tab a plan is added and changed in a sheet and removed after a confirm, and a week-at-a-glance strip shows the plans from tablet size. In setup, from extra-large screens, the form sits beside the saved plans and removes at once; below that it is the same sheet. The [mocks](mocks/README.md) and [design system](design-system/components/plan-pane.html) show the target. **None of the new behaviour is built:** the Angular editor still shows "What is it?" and a seven-button day picker, and the Plans tab has no week at a glance.
+
+| Journey | What you can do | Requirements | Completion |
+|---|---|---|---:|
+| [Glance at the week](detailed-designs/plans/list-weekly-plans/README.md) | See each plan and its travel time as strips under or beside the list. | `L2-232` | 0% |
+| [Change a plan beside the list](detailed-designs/plans/finish-setup-with-plans/README.md) | In setup from XL, pick a saved plan and change or remove it without leaving the page; below XL, use the sheet. | `L2-233` | 0% |
+| [Use the plan sheet](detailed-designs/plans/create-and-edit-weekly-plans/README.md) | Add or change a plan in a bottom sheet or a centred panel, and confirm before removing it on the Plans tab. | `L2-234` | 0% |
+| [Fill in a plan](detailed-designs/plans/create-and-edit-weekly-plans/README.md) | Enter Activity, who goes, where, the weekday and the times in one order, in the sheet or the pane. | `L2-235` | 0% |
 
 ## Shared requirements
 

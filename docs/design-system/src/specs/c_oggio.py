@@ -1,5 +1,6 @@
 """Oggio product components: brand, shells, onboarding choices, picks, calendar and household rows."""
 import sys
+from mockparts import part
 from pathlib import Path
 
 from kit import ICONS, art, confidence, icon, mark, wordmark
@@ -1018,7 +1019,7 @@ plan_row = {
     "group": "Oggio",
     "lead": "One weekly commitment: when, what, who, where and a way to change it.",
     "native": "List item with a <code>&lt;button&gt;</code>",
-    "overview": "<p>Use in the weekly plans list on Plans and in setup, ordered Monday to Sunday then by start time. Only the button is interactive.</p>",
+    "overview": "<p>Use in the weekly plans list on Plans and in setup, ordered Monday to Sunday then by start time. Only the button is interactive. On Plans the button opens the <a href=\"dialog.html\">sheet</a>; in setup from XL it fills the <a href=\"plan-pane.html\">plan pane</a> and the row is outlined.</p>",
     "anatomy": {
         "figure": ROWS,
         "callouts": [(5, 25), (32, 24), (72, 43), (95, 25)],
@@ -1028,6 +1029,7 @@ plan_row = {
     "variants": [{"html": ROWS, "caption": "With places.",
                   "code": '<ul class="rows"><li class="plan-row">\n  <span class="plan-row__when" aria-hidden="true">…</span>\n  <div class="plan-row__body">…</div>\n'
                           '  <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Swimming">…</button>\n</li></ul>'},
+                 {"title": "Selected", "html": block(part("pages/setup-plans/editing", "plan-row", 0)), "caption": "While the <a href=\"plan-pane.html\">plan pane</a> shows this plan (<code>aria-current=\"true\"</code>): outlined on a surface, from XL in setup."},
                  {"title": "Without a place", "html": block(f'<ul class="rows">{row("Fri", "17:30", "20:00", "Friday", "Dinner at Nonna’s", "Everyone")}</ul>'),
                   "caption": "<i>Where</i> is optional."}],
     "sizes": {"na": "One density."},
