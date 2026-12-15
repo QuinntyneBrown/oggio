@@ -165,6 +165,10 @@ public sealed partial class DropInCalendar : IEventAdapter
         return listing == null ? null : listing with
         {
             Provider = source.Url.Host, Audience = audience.Label, ChildRequired = tag != "All ages",
+            Tags = policy?.DropInTopic is { } topic && Category(row) == "cat-" + policy.Category &&
+                titleNode.Children is [var onlyTag] && onlyTag.Children.Length == 0 &&
+                string.Join(' ', Words(title)).Equals(tag + " Drop In", StringComparison.OrdinalIgnoreCase)
+                ? [topic] : [],
             BirthToMonths = audience.BirthToMonths,
             Supervision = row.ClassList.Contains("cat-swim") ? source.PoolSupervision : null,
             Category = row.ClassList.Contains("cat-library") ? "Library"

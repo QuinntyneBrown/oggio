@@ -332,6 +332,19 @@ must agree with the title, including the language. Apply the audience
 rule to the underlying activity only when the suffix names a recognised
 language. Keep that language visible to families.
 
+An unnamed drop-in can have the same subject across a provider's branches.
+For example, the [Mississauga library programme](https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=family%20drop&activity_select_param=2&locale=en-US&viewMode=list)
+describes family drop-ins as literacy activities. Where the operator confirms
+a shared subject, set `DropInTopic` on the reviewed audience policy. Check it
+again when descriptions change. Omit it for mixed programmes.
+
+The category, audience, qualifier and booking link must agree. Only a title
+composed of that audience and the drop-in format can use this topic.
+Named sessions such as a chess club or a building workshop keep their own
+subjects. The topic passes through the usual interest vocabulary. It never
+changes the title, ages, fee or verification status. No registration page
+is fetched.
+
 Check the municipal policies for [pool sessions](https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf)
 and [free youth recreation](https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/),
 the [library programme directory](https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=storytime&activity_select_param=2&locale=en-US&viewMode=list)

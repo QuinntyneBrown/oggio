@@ -224,7 +224,7 @@ public sealed record Registry(Source[] Sources)
             return Public(source.Url) && source.Url.Query.Length == 0 && source.Url.AbsolutePath.Length > 1 &&
                 source.Venues.Count == 1 && source.Venues.Single() is { Key.Length: > 0, Value.Street: not null } &&
                 source.Programmes is [{ MinAge: 0, MaxAge: >= 1 and <= 17, Free: true, Activity: null,
-                    RequireSessionAges: false, Venue: null } visitor] &&
+                    RequireSessionAges: false, Venue: null, DropInTopic: null } visitor] &&
                 (visitor.Qualifier == null || Words(visitor.Qualifier)) &&
                 Words(visitor.Category) && Words(visitor.Audience) && Public(visitor.Evidence) &&
                 visitor.Evidence.IdnHost == source.Url.IdnHost && visitor.Evidence.Query.Length == 0 &&
@@ -234,6 +234,8 @@ public sealed record Registry(Source[] Sources)
         if (!city && source.BookingPath == null) return false;
         return policies.Length is > 0 and <= 24 && policies.All(p => p != null &&
             Words(p.Category) && Words(p.Audience) && Public(p.Evidence) &&
+            (p.DropInTopic == null || source.Format == "local-drop-in" && p.Activity == null &&
+                p.Qualifier == p.Audience && Words(p.DropInTopic)) &&
             (p.Venue == null || source.Format == "local-drop-in" && p.Audience == "All ages" &&
                 p.MinAge > 0 && !p.Free && p.Venue.Length is > 0 and <= 150 && source.Venues.ContainsKey(p.Venue)) &&
             (city ? CityProgramme(p) : Words(p.Qualifier)) &&

@@ -403,6 +403,38 @@ public class DropInCalendarTests
         }) Assert.Empty(reader.Parse(Recreation, page));
     }
 
+    [Theory]
+    [InlineData("Kids Drop-In", true)]
+    [InlineData("Kids drop in", true)]
+    [InlineData("Kids Drop In Pottery", false)]
+    [InlineData("Kids LEGO", false)]
+    [InlineData("Kids Chess Club", false)]
+    [InlineData("Kids After School", false)]
+    public void OnlyAnUnnamedVisitMayUseTheReviewedSubject(string caption, bool applies)
+    {
+        var policy = new ProgrammePolicy("studio", "Kids", 6, 12, Policy, "Kids") { DropInTopic = "Dance" };
+        var board = Reviewed with { Programmes = [policy] };
+        var page = Page("Kids", "Ages 8 to 10")
+            .Replace("Future Shapes", caption)
+            .Replace("class=\"session\"", "class=\"session cat-studio\"")
+            .Replace("https://provider.example.org/",
+                board.BookingPath + caption.ToLowerInvariant().Replace(' ', '-') + "/30042");
+        var reader = new DropInCalendar();
+        var item = Assert.Single(reader.Parse(board, page));
+        Assert.Equal(caption, item.Title);
+        Assert.Null(item.Price);
+        Assert.False(item.FitsAges([7]));
+        var verified = Assert.Single(Domain.Verification.Check(null, [item], DateTimeOffset.UnixEpoch,
+            new(["Dancing"], new(), new() { ["Dancing"] = ["Dance"] })));
+        Assert.Equal(applies, verified.Interests.Contains("Dancing"));
+        Assert.Empty(verified.Tags);
+        Assert.Empty(Assert.Single(reader.Parse(board, page.Replace("/30042", "/wrong"))).Tags);
+        Assert.Empty(Assert.Single(reader.Parse(board, page.Replace("cat-studio", "cat-studio cat-music"))).Tags);
+        Assert.Empty(Assert.Single(reader.Parse(board, page.Replace("cat-studio", "cat-other"))).Tags);
+        Assert.Empty(Assert.Single(reader.Parse(board, page.Replace("<span class=\"tag\"", "<em>Other</em><span class=\"tag\""))).Tags);
+        Assert.Empty(Assert.Single(reader.Parse(board with { Programmes = [policy with { DropInTopic = null }] }, page)).Tags);
+    }
+
     [Fact]
     public void ProgrammePoliciesNeedEvidenceAndAnApprovedPath()
     {
@@ -416,6 +448,11 @@ public class DropInCalendarTests
         Assert.Throws<InvalidDataException>(() => Read(Recreation with { Programmes = [open with { RequireSessionAges = true }] }));
         Assert.Throws<InvalidDataException>(() => Read(Recreation with { Programmes = [open, open with { Qualifier = "open studio" }] }));
         var rule = Reviewed.Programmes![0];
+        var walkIn = rule with { Qualifier = rule.Audience, DropInTopic = "Dance" };
+        Assert.Single(Read(Reviewed with { Programmes = [walkIn] }).Sources);
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [rule with { DropInTopic = "Dance" }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [walkIn with { DropInTopic = "Session 8" }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [walkIn with { Activity = "Cooking" }] }));
         Assert.True(Assert.Single(Read(Reviewed with { Programmes = [rule with { RequireSessionAges = true }] })
             .Sources).Programmes![0].RequireSessionAges);
         Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [rule, rule] }));

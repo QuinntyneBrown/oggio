@@ -181,7 +181,7 @@
       "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
       "Programmes": [
         { "Category": "library", "Audience": "All ages", "Qualifier": "Chess", "Activity": "Club", "Venue": "Mississauga Valley Community Centre", "MinAge": 6, "MaxAge": 120, "Evidence": "https://scoutmyspot.com/mississauga/stem-classes/chess-club" },
-        { "Category": "library", "Audience": "Family", "Qualifier": "Family", "MinAge": 0, "MaxAge": 120, "Evidence": "https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=family&activity_select_param=2&locale=en-US&viewMode=list" },
+        { "Category": "library", "Audience": "Family", "Qualifier": "Family", "DropInTopic": "Reading", "MinAge": 0, "MaxAge": 120, "Evidence": "https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=family&activity_select_param=2&locale=en-US&viewMode=list" },
         { "Category": "library", "Audience": "Family", "Qualifier": "Baby", "MinAge": 0, "MaxAge": 0, "Evidence": "https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=storytime&activity_select_param=2&locale=en-US&viewMode=list" }
       ],
       "Zone": "America/Toronto",

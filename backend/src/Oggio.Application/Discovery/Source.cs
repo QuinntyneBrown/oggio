@@ -73,6 +73,11 @@ public interface IClosureReader
 public record ProgrammePolicy(string Category, string Audience, int MinAge, int MaxAge,
     Uri Evidence, string? Qualifier = null, string? Activity = null, bool Free = false)
 {
+    // Only for a provider's otherwise unnamed drop-ins. A session that
+    // names an activity must supply its own evidence for that subject.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? DropInTopic { get; init; }
+
     // A programme can promise free admission while dividing participants
     // into different age groups by time slot or venue.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
