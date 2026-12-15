@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**15 December 2026 · 56% of requirements implemented.** The [L2 register](specs/L2.md) marks 109 of 196 requirements implemented, 7 partial and 80 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned by 17 when the [family accounts](#family-accounts-with-google) were planned, by 13 when [My Account](#my-account-and-the-avatar) was planned and by 15 when the [morning pick](#email-and-notifications) was planned. Without those five, 109 of 119 are implemented (92%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+**15 December 2026 · 52% of requirements implemented.** The [L2 register](specs/L2.md) marks 109 of 209 requirements implemented, 7 partial and 93 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned by 17 when the [family accounts](#family-accounts-with-google) were planned, by 13 when [My Account](#my-account-and-the-avatar) was planned by 15 when the [morning pick](#email-and-notifications) was planned and by 13 when [devices](#devices-and-remote-sign-out) were planned. Without those six, 109 of 119 are implemented (92%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
 
 | Area | Requirements | Implemented | Partial | Gaps |
 |---|---|---:|---:|---:|
@@ -12,8 +12,9 @@
 | [Family accounts with Google](#family-accounts-with-google), planned | `L2-152–L2-168` | 0/17 | 0 | 17 |
 | [My Account and the avatar](#my-account-and-the-avatar), planned | `L2-169–L2-181` | 0/13 | 0 | 13 |
 | [Email and notifications](#email-and-notifications), planned | `L2-182–L2-196` | 0/15 | 0 | 15 |
+| [Devices and remote sign-out](#devices-and-remote-sign-out), planned | `L2-197–L2-209` | 0/13 | 0 | 13 |
 
-Apart from the score, the carousels, the accounts, My Account and the morning pick, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
+Apart from the score, the carousels, the accounts, My Account, the morning pick and devices, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
 
 ## Welcome and event discovery
 
@@ -200,6 +201,27 @@ Each journey links its detailed design. Effort is an estimate in days from the d
 - A send log keyed by account, kind and local date or week keeps every email to one (`L2-194`).
 - The design system documents the [preference row](design-system/components/pref-row.html), [email preview](design-system/components/email-preview.html) and [push notification preview](design-system/components/push-notification.html).
 - The mail and push providers are not chosen; the specs fix the contract (headers, VAPID, DKIM, no tracking).
+
+## Devices and remote sign-out
+
+**Planned · 0 of 13 requirements implemented.** A signed-in family can see, in **Signed in on** on My Account, every browser where the account is signed in, and sign all the others out at once. A lost phone or a computer left signed in stops having access, and this browser stays signed in. A household with no account has no list.
+
+Each journey links its detailed design. Effort is an estimate in days from the designs, for design-complete work: code, tests and browser checks. The six journeys total 14.5 days.
+
+| Journey | What you will be able to do | Requirements | Completion | Effort (days) |
+|---|---|---|---:|---:|
+| [See where you’re signed in](detailed-designs/account/list-signed-in-devices/README.md) | Open **Signed in on** and see this device first, marked **This device**, then your other devices, most recently used first. Each session lapses after 30 idle days and an account keeps ten devices. | `L2-197`, `L2-200`, `L2-201` | 0% | 3 |
+| [Recognise a device](detailed-designs/account/list-signed-in-devices/README.md#description) | Read each device as a browser and system, such as “Safari on iPhone”, with a city and when it was last used: “Active now”, “25 minutes ago”, “3 days ago”. | `L2-198`, `L2-199` | 0% | 2.5 |
+| [Sign out your other devices](detailed-designs/account/sign-out-other-devices/README.md) | Choose **Sign out of other devices**, read which devices will need to sign in again, and choose **Sign them out**. See **Signing out…**, then only this device and “Signed out of your other devices.” If it fails, read why and try again. | `L2-202`, `L2-203`, `L2-204` | 0% | 4 |
+| [Stop a lost device](detailed-designs/account/sign-out-other-devices/README.md#description) | After you sign a device out, its next request is refused. It goes to sign-in or loses its account entry, receives no push, and keeps its household. | `L2-205` | 0% | 1.5 |
+| [See the list while it loads or fails](detailed-designs/account/list-signed-in-devices/README.md#requirements) | See a skeleton row while the devices load, or “Couldn’t load your devices.” with **Try again** while the rest of My Account works. | `L2-206` | 0% | 1 |
+| [Trust the devices list](detailed-designs/account/sign-out-other-devices/README.md#requirements) | Know that only your own sessions are shown or ended, that no address is kept, that the action is limited and logged without personal data, and that the section works from a phone to a desktop by keyboard and screen reader. | `L2-207`, `L2-208`, `L2-209` | 0% | 2.5 |
+
+### What supports devices
+
+- A session now records a device name, a kind and a city at sign-in, a last-active time written every five minutes, and an end reason (`L2-198`, `L2-200`).
+- Two endpoints: `GET /api/account/sessions` and `POST /api/account/sessions/revoke-others`; the second ends sessions and deletes their push subscriptions in one transaction (`L2-201`, `L2-204`). A push subscription is stored with its session (`L2-188`).
+- The design system documents the [device row](design-system/components/device-row.html) and reuses the [dialog](design-system/components/dialog.html) and [settings section](design-system/components/settings-section.html).
 
 ## Shared requirements
 
