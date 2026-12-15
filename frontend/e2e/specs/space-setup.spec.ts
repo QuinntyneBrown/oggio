@@ -107,3 +107,24 @@ for (const count of [0, 3]) {
     });
   }
 }
+
+// The on-screen keyboard leaves a third of a phone: the action bar lets go of the
+// bottom edge there, so it never covers the answer being typed.
+test('the action bar stays clear of the answer while the keyboard is open', async ({
+  welcome,
+  setup,
+  page,
+}) => {
+  await reach(welcome, setup, 'child1-name');
+  await setup.waitFor('child1-name');
+  await setup.answer.focus();
+  await page.setViewportSize({ width: 390, height: 330 });
+  await page.evaluate(() => scrollTo(0, 0));
+  const field = (await setup.answer.boundingBox())!;
+  await expect
+    .poll(async () => (await setup.footer.boundingBox())!.y)
+    .toBeGreaterThanOrEqual(field.y + field.height);
+  // With the keyboard closed the bar is pinned to the bottom edge again.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(setup.footer).toBeInViewport({ ratio: 1 });
+});
