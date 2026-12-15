@@ -267,6 +267,24 @@ public class DiscoverySearchTests
         Assert.Null(await store.Find(invalid, default));
         await store.Put(legacy with { Source = invalid, Listings = [Event with { Url = "https://localhost/app" }] }, default);
         Assert.Null(await store.Find(invalid, default));
+        foreach (var broken in new[]
+        {
+            Event with { Corroboration = new("file:///calendar", "A listing") },
+            Event with { Corroboration = new("https://calendar.example/event", "") },
+            Event with { TicketQuote = new(10, 1, null) }
+        })
+        {
+            await store.Put(legacy with { Source = invalid, Listings = [broken] }, default);
+            Assert.Null(await store.Find(invalid, default));
+        }
+        foreach (var closures in new VenueClosure[][] { [null!], [new("Venue", Now, Now.AddMinutes(-15))] })
+        {
+            await store.Put(legacy with
+            {
+                Source = invalid, Details = new([], 0, 0) { Hours = new(Now, closures) }
+            }, default);
+            Assert.Null(await store.Find(invalid, default));
+        }
         Assert.Equal(longUrl, (await store.Find(longUrl, default))!.Source);
         Assert.Equal(["Garden club", "Long"], (await store.Read(default)).Select(x => x.Title).Order().ToArray());
         clock.Advance(TimeSpan.FromHours(2));

@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Suggest carousels with AI
+Person(editor, "Editor or owner")
+Person(family, "Household member")
+System(og, "Oggio", "Stores suggestions as drafts\nand validates every reply.")
+System_Ext(llm, "Language model", "Provider <TO SUPPLY>")
+Rel(editor, og, "Reviews, publishes, dismisses", "Oggio Admin")
+Rel(og, llm, "Public event facts, titles and notes", "HTTPS")
+Rel(family, og, "Sees only published carousels", "Today")
+@enduml

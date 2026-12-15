@@ -1,0 +1,52 @@
+@startuml
+title UML sequence behaviour — Build the carousels of a household
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+participant "Oggio web app" as web
+box "Backend — Oggio.Api" #D1FADF
+  participant "OutingsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "GetTodayCarouselsHandler" as h
+  participant "Schedule" as s
+  participant "Ranking" as r
+  participant "CarouselLineup" as l
+  participant "CarouselRules" as cr
+end box
+box "Backend — Oggio.Infrastructure" #D1FADF
+  participant "StoredCarousels" as st
+end box
+web -> api : GET /api/today/carousels, cookie
+api -> api : L2-068 Require household
+api -> h : GetTodayCarousels(id)
+h -> s : Options(family, events, travel, now, 1)
+s --> h : L2-044 Eligible outings
+h -> r : Recommend(family, eligible)
+r --> h : L2-047 Picks
+h -> st : Live()
+st --> h : Definitions in the team's order
+h -> l : Build(family, eligible, picks, definitions, scores, now)
+l -> l : L2-140 Remove picks
+loop each definition
+  l -> cr : L2-141 Apply rule, or take chosen IDs
+  cr --> l : Ordered events
+  l -> l : L2-140 Drop under 3, cut to 10, keep Count
+end
+l -> l : L2-140 First 12, Total of distinct IDs
+l --> h : CarouselDayDto
+h --> api : Day
+api --> web : 200, Cache-Control: private, no-store
+@enduml

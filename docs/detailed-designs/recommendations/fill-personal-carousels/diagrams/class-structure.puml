@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Fill personal carousels
+enum CarouselSignal {
+  PersonInterest
+  ChildrenTogether
+  Faith
+  GoodFits
+}
+class "PersonalCarousels" as p <<static>> {
+  +Expand(definition, family, eligible): FilledCarousel[]
+  +Required(signal): string[]
+  +Allowed(signal): string[]
+  -Pairs(family, eligible): (Person, string, RankedOuting[])[]
+  -MaxPerHousehold = 3
+}
+class "CarouselTemplate" as t <<static>> {
+  +Placeholders: string[]
+  +Fill(template, values): string
+  +Unknown(template): string[]
+}
+class "FilledCarousel" as fc <<record>> {
+  +Slug: string
+  +Title: string
+  +Note: string?
+  +Size: CarouselSize
+  +Events: RankedOuting[]
+}
+class "CarouselPreviewFamily" as s <<static>> {
+  +Sample: Household
+}
+class "Household" as h
+p --> CarouselSignal
+p ..> t
+p ..> fc : returns
+p ..> h : reads answers
+s ..> h
+@enduml

@@ -66,6 +66,9 @@ public class LocalProgramTests(ITestOutputHelper output)
               <p>For the whole family</p>
             </section>
             """,
+        ["burlingtoniq.ca"] = DailyAnswerTests.Guide.Replace("</html>", "")
+            .Replace("https://town.example/guide/", "https://burlingtoniq.ca/holiday-events/")
+            .Replace("Winter Garden", "Spencer Smith Park").Replace("91 Elm St.", "1400 Lakeshore Rd."),
         ["oakvilledigest.ca"] = """
             <script type="application/ld+json">
             {"@type":"MusicEvent","name":"Oakville Christmas Market & Music Performance",
@@ -126,6 +129,56 @@ public class LocalProgramTests(ITestOutputHelper output)
     [InlineData("downeysfarm.com", "Dec 19 &amp; 20", "Dec 19 &amp; 20 cancelled")]
     public void RejectsContradictions(string host, string from, string to) => Assert.Empty(Parse(host, from, to));
 
+    [Theory]
+    [InlineData("CAD", "15.50", true)]
+    [InlineData("USD", "22", false)]
+    [InlineData("CAD", "0", false)]
+    [InlineData("CAD", "-1", false)]
+    [InlineData("CAD", "1.555", false)]
+    [InlineData("CAD", "\"15.50\"", false)]
+    public void PublicSellerMinimumIsNeitherAFlatPriceNorAFreeTicket(string currency, string price, bool valid)
+    {
+        var results = Parse("ca.tickets.secondcity.com", "\"url\":\"noon\"",
+            "\"url\":\"noon\",\"currency\":\"" + currency + "\",\"startingPrice\":" + price);
+        var early = results.Single(x => x.Url.EndsWith("/noon", StringComparison.Ordinal));
+        Assert.Equal(valid ? new TicketQuote(15.50m, null, null) : null, early.TicketQuote);
+        Assert.Null(results.Single(x => x.Url.EndsWith("/three", StringComparison.Ordinal)).TicketQuote);
+        Assert.All(results, x => Assert.Null(x.Price));
+    }
+
+    [Fact]
+    public void KeepsBaseTicketPricesAndDonationsSeparateFromFreeAdmission()
+    {
+        const string venue = "www.mississauga.ca";
+        const string free = """<span class="price-free">Free</span>""";
+        const string tickets = """
+            <div class=price><span class=label>Tickets start at</span>: <span class=value>$17.25</span>
+            <span class=price-comment>+ fees</span></div>
+            """;
+        var show = Assert.Single(Parse(venue, free, tickets));
+        Assert.Null(show.Price);
+        Assert.Equal(new TicketQuote(17.25m, null, "fees"), show.TicketQuote);
+        Assert.False(show.DonationRequested);
+        var byDonation = """<div class=price><span class=label>Admission by donation</span>: <span class=value>$0</span></div>""";
+        var entry = Assert.Single(Parse(venue, free, byDonation));
+        Assert.Null(entry.Price);
+        Assert.True(entry.DonationRequested);
+        Assert.Null(entry.TicketQuote);
+        foreach (var ambiguous in new[]
+        {
+            free + tickets, tickets + tickets, tickets.Replace("Tickets start at", "Member prices"),
+            tickets.Replace("+ fees", "+ other costs"), tickets.Replace("$17.25", "$0"),
+            tickets.Replace("$17.25", "$37.340"), tickets.Replace("$17.25", "$7 - $20"),
+            tickets.Replace("$17.25", "US $14.00"), tickets.Replace("+ fees", "+ fees on weekdays")
+        })
+        {
+            var item = Assert.Single(Parse(venue, free, ambiguous));
+            Assert.Null(item.Price);
+            Assert.Null(item.TicketQuote);
+            Assert.False(item.DonationRequested);
+        }
+    }
+
     [Fact]
     public void FamilySearchKeepsRecognisedActivitiesAndDiscardsOriginalDescription()
     {
@@ -149,6 +202,47 @@ public class LocalProgramTests(ITestOutputHelper output)
         var item = Assert.Single(SearchTopics.Include(stored, catalog));
         Assert.Equal(["Board games", "Crafts", "Museums", "Play"], item.Interests.Order(StringComparer.Ordinal));
         Assert.DoesNotContain("Choose a", System.Text.Json.JsonSerializer.Serialize(stored));
+    }
+
+    [Theory]
+    [InlineData("<h3>Special evening</h3><p>Wednesday, August 17, 2039 at 7 p.m.</p>")]
+    [InlineData("<h3>Special evening on Aug 17</h3>")]
+    [InlineData("<h3>Special evening</h3><p><time datetime='2039-08-17'>One evening only</time></p>")]
+    [InlineData("<h3>Special evening</h3><p>2039-08-17</p>")]
+    public void DatedGuestProgrammesDoNotSupplyTopicsForEverySession(string special)
+    {
+        var source = Programs.Single(s => s.Url.Host == "www.mississauga.ca");
+        var catalog = Infrastructure.LocalData.Load();
+        var extra = $"""
+            <div aria-label="Event categories"><span class="small">Music, Exhibitions</span></div>
+            <div class="event-content">
+            <p>View an exhibition of vintage instruments from the year 2000.</p>
+            <h3>Daily activities</h3><ul><li>Make a craft project.</li></ul>
+            {special}
+            <p>Live music and a dance workshop.</p><h4>About the artist</h4><p>Known for singing and baking workshops.</p>
+            <h3>For visitors</h3><p>Try table games.</p></div>
+            """;
+        var html = Examples[source.Url.Host] + extra + "</html>";
+        var adapter = new LocalProgramAdapter(catalog);
+        var raw = adapter.Parse(source, html);
+        var stored = Verification.Check(null, raw, DateTimeOffset.UnixEpoch, catalog);
+        var item = Assert.Single(SearchTopics.Include(stored, catalog));
+        Assert.Equal(["Board games", "Crafts", "Museums"], item.Interests.Order(StringComparer.Ordinal));
+        Assert.Equal(0, item.Price);
+        Assert.DoesNotContain("Special evening", System.Text.Json.JsonSerializer.Serialize(stored));
+    }
+
+    [Fact]
+    public void RecurringPerformancesKeepSharedActivityTopics()
+    {
+        var source = Programs.Single(s => s.Url.Host == "www.mississauga.ca");
+        var html = Examples[source.Url.Host] + """
+            <div class="event-content"><h2>What to expect</h2>
+            <p>Enjoy live music every Saturday.</p><ul><li>Try a dance workshop.</li></ul></div></html>
+            """;
+        var item = Assert.Single(new LocalProgramAdapter(Infrastructure.LocalData.Load()).Parse(source, html));
+        Assert.Contains("Live music", item.Category);
+        Assert.Contains("Dancing", item.Category);
     }
 
     [Fact]

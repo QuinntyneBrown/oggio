@@ -1,0 +1,28 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — List and order carousels
+Container_Boundary(admin, "Admin web app") {
+  Component(page, "Carousels", "Angular", "Rows, filters, menu")
+  Component(book, "CarouselBook", "TypeScript", "Resource, filter, rows")
+  Component(pub, "PublishCarousel", "Angular", "Confirmation")
+  Component(del, "DeleteCarousel", "Angular", "Confirmation")
+  Component(fb, "Feedback", "Angular", "Messages and Undo")
+  Component(client, "AdminApi", "Angular service", "Carousel calls")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminCarouselsController", "ASP.NET Core", "Authorize, AdminWrites")
+  Component(svc, "AdminCarousels", "C#", "Load, change, save")
+  Component(hist, "CarouselChange", "EF Core entity", "Append-only history")
+}
+Rel(page, book, "Reads rows")
+Rel(page, pub, "Opens")
+Rel(page, del, "Opens")
+Rel(page, fb, "Shows results")
+Rel(book, client, "carousels()")
+Rel(pub, client, "publish(id, version)")
+Rel(del, client, "remove(id, version)")
+Rel(client, ctrl, "JSON/HTTPS")
+Rel(ctrl, svc, "Calls")
+Rel(svc, hist, "Appends")
+@enduml

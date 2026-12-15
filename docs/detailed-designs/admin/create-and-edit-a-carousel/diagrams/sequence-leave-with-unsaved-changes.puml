@@ -1,0 +1,39 @@
+@startuml
+title UML sequence behaviour — Leave with unsaved changes
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Editor or owner" as a
+box "Frontend — Oggio Admin Angular" #E0F2FE
+  participant "Router" as r
+  participant "keepChanges" as g
+  participant "CarouselEditor" as e
+  participant "Dialog" as d
+end box
+a -> r : Activate the Carousels back link
+r -> g : canDeactivate
+g -> e : dirty()
+e --> g : true
+g -> d : L2-144 "Discard your changes?"
+alt Keep editing
+  d --> g : false
+  g --> r : Stay
+  r --> a : Editor, values kept
+else Discard
+  d --> g : true
+  g --> r : Leave
+  r --> a : Carousels
+end
+@enduml

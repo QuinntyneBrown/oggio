@@ -31,6 +31,13 @@ their respective sources.
   (Landmarks, © City of Mississauga), rounded public facility locations and the
   [Churchill Meadows Community Centre](https://en.wikipedia.org/wiki/Churchill_Meadows_Community_Centre)
   location. Local schedule links credit [OnKids](https://onkids.ca/terms/), by Horizonstone Technology.
+- Additional approximate EarlyON points © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+  via [Elm Drive](https://mapcarta.com/W47161301), [Friendship Community Park](https://mapcarta.com/W1083668395),
+  [John Fraser](https://mapcarta.com/W33075535), [Tomken Road](https://mapcarta.com/W274896057),
+  [Turtle Creek](https://mapcarta.com/N1881849604) and [Westwood Square](https://mapcarta.com/W442592212).
+  [Streetsville](https://opendatamississauga.ca/address/128-queen-street-south)
+  and [Brittany Glen](https://cabizdb.com/company/ontario-s-professional-school-of-music-and-arts-63129h61)
+  use the street address of the building. Confirm entrances with the organiser.
 - Local arts programme links © City of Mississauga, [www.mississauga.ca](https://www.mississauga.ca/arts-and-culture/)
   and [Visit Mississauga](https://www.visitmississauga.ca/). Personal use only under the
   [city's terms](https://www.mississauga.ca/home/privacy-and-terms/).
@@ -76,6 +83,10 @@ details.
 - [Central package versions](backend/Directory.Packages.props) and the
   `packages.lock.json` files in each backend project identify the NuGet
   dependencies. Each package provides its own license information.
+  [PublicHoliday](https://www.nuget.org/packages/PublicHoliday/4.1.0)
+  provides offline holiday calculations under the MIT License.
+  Local weekly centre locations are rounded from the public
+  [YMCA of Greater Toronto](https://www.ymcagta.org/find-a-y) centre pages.
 - The API uses [SkiaSharp](https://github.com/mono/SkiaSharp) to decode and
   re-encode event photos. The published server includes the MIT license and
   native dependency notices from the Linux package in `licenses/SkiaSharp/`.

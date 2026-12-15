@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Scroll an event carousel
+Person(member, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Oggio web app", "Angular", "Today, See all")
+  Container(lib, "@oggio/components", "Angular library", "EventCarousel and\nCarouselCard")
+  Container(api, "Oggio API", "ASP.NET Core", "Cards and image paths")
+}
+Rel(member, web, "Scrolls a carousel", "Touch, pointer, keyboard")
+Rel(web, lib, "Imports")
+Rel(web, api, "GET image path", "HTTPS, lazy")
+@enduml

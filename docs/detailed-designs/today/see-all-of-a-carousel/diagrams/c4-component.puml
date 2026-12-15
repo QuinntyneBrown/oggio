@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — See all of a carousel
+Container_Boundary(web, "Oggio web app") {
+  Component(guard, "resume", "CanActivateFn", "Completed household only")
+  Component(page, "CarouselPage", "Angular", "Heading, grid and\nfour states")
+  Component(card, "CarouselCard", "Angular", "One link per event")
+  Component(client, "OutingsClient", "Angular service", "carousel(slug)")
+  Component(memory, "TodayReturn", "Angular service", "Scroll offset and slug")
+  Component(section, "TodayCarousels", "Angular", "All link with id all-{slug}")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "OutingsController", "ASP.NET Core", "GET today/carousels/{slug}")
+}
+Rel(section, memory, "leave(slug)")
+Rel(guard, page, "Allows")
+Rel(page, client, "carousel(slug)")
+Rel(page, card, "One per event")
+Rel(client, ctrl, "JSON/HTTPS")
+Rel(section, memory, "restore()")
+@enduml

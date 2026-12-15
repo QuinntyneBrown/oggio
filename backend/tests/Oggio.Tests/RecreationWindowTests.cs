@@ -8,6 +8,39 @@ public class RecreationWindowTests
 {
     private static readonly Source City = Registry.Load().Sources.Single(s => s.Format == "toronto-drop-in");
 
+    [Theory]
+    [InlineData("Shinny: Child with Caregiver", 0, 12, 6, 12)]
+    [InlineData("Shinny: Child with Caregiver", 1, 8, 6, 8)]
+    [InlineData("Shinny: Child", 9, 13, 9, 12)]
+    [InlineData("Shinny: Child with Caregiver", 1, 5, null, null)]
+    [InlineData("Leisure Skate: Child with Caregiver", 0, 12, 6, 12)]
+    [InlineData("Leisure Skate: Early Years with Caregiver", 1, 6, 1, 5)]
+    [InlineData("Shinny: Youth", 12, 17, 13, 17)]
+    [InlineData("Leisure Skate: Youth", 14, 24, 14, 24)]
+    [InlineData("Shinny with Family", 5, 11, 5, 11)]
+    [InlineData("Leisure Skate", 0, 120, 0, 120)]
+    public void SkatingRequiresBothThePublishedBandAndTheLocalAges(
+        string title, int min, int max, int? expectedMin, int? expectedMax)
+    {
+        var provider = City with { Venues = new() { ["1"] = new(43.7, -79.35, "Neighbourhood rink") } };
+        var payload = $$$"""
+            {"success":true,"result":{"total":1,"records":[
+              {"Location ID":1,"Course Title":"{{{title}}}","Age Min":"{{{min}}}","Age Max":"{{{max}}}",
+               "First Date":"2030-01-01","Last Date":"2030-01-01","DayOftheWeek":"Tuesday",
+               "Start Hour":11,"Start Minute":0,"End Hour":12,"End Min":0}
+            ]}}
+            """;
+        var sessions = new TorontoAdapter().Parse(provider, payload);
+        if (expectedMin == null)
+        {
+            Assert.Empty(sessions);
+            return;
+        }
+        var item = Assert.Single(sessions);
+        Assert.Equal(expectedMin, item.MinAge);
+        Assert.Equal(expectedMax, item.MaxAge);
+    }
+
     [Fact]
     public void OnlyAnApprovedPolicyCanSupplyAnOmittedLimit()
     {
@@ -45,6 +78,9 @@ public class RecreationWindowTests
             {
                 var endpoint = reader.Page(City, start, cursor);
                 Assert.Equal(City.Url.GetLeftPart(UriPartial.Path), endpoint.GetLeftPart(UriPartial.Path));
+                var fields = Assert.Single(endpoint.Query.TrimStart('?').Split('&'),
+                    value => value.StartsWith("fields=", StringComparison.Ordinal));
+                Assert.Contains("Section", Uri.UnescapeDataString(fields["fields=".Length..]).Split(','));
                 var filters = Assert.Single(endpoint.Query.TrimStart('?').Split('&'),
                     field => field.StartsWith("filters=", StringComparison.Ordinal));
                 var criteria = JsonSerializer.Deserialize<Dictionary<string, DateOnly[]>>(

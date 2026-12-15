@@ -1,0 +1,49 @@
+@startuml
+title UML sequence behaviour — Publish a draft
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Editor or owner" as a
+box "Frontend — Oggio Admin Angular" #E0F2FE
+  participant "Carousels" as p
+  participant "PublishCarousel" as d
+  participant "AdminApi" as c
+  participant "Feedback" as f
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "AdminCarouselsController" as api
+  participant "AdminCarousels" as svc
+end box
+database "Oggio database" as db
+a -> p : Publish on "Make something"
+p -> d : Open
+d --> a : L2-146 Name, position, how it is filled, "Put it live"
+a -> d : Put it live
+d -> c : publish(id, version)
+c -> api : POST /api/admin/carousels/{id}/publish
+api -> api : L2-150 Admin session and origin
+api -> svc : Publish(id, version, actor)
+svc -> db : Load document 'carousels'
+alt 20 already live
+  svc --> api : 409 "20 carousels are live. Pause one first."
+  api --> d : L2-146 Refusal shown in the dialog
+else under the limit
+  svc -> db : Save with new Version, append CarouselChange
+  svc --> api : CarouselList
+  api --> c : 200
+  d --> p : Close, focus the row
+  p -> f : L2-146 "Make something is live. Families see it on their next visit."
+end
+@enduml

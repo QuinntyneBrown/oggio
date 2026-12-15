@@ -12,6 +12,8 @@ public sealed partial class LocalVenueAdapter
         DateTimeOffset Start, DateTimeOffset? End, string Description, string[] Tags)
     {
         public bool Has(string tag) => Tags.Contains(tag);
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        public bool Free { get; init; }
     }
 
     private sealed record Run(Entry Card, DateOnly First, DateOnly Last, int PriorityGroup)
@@ -19,6 +21,7 @@ public sealed partial class LocalVenueAdapter
     {
         public DateTimeOffset[] Times { get; init; } = [];
         public override object Evidence() => Times.Length > 0 ? new { Card, Times } : Card;
+        public override bool PublishesSchedule() => Card.End != null;
     }
 
     public CalendarOverview Index(Source source, string content, DateOnly first)
@@ -124,20 +127,31 @@ public sealed partial class LocalVenueAdapter
                 var url = new Uri(source.Url, (source.DetailPath ?? "/events/") + slug);
                 yield return new(url, title, venue, lat, lon, start,
                     row.Instant("endDate", out var finish) && finish > start ? finish : null,
-                    details, tags.EnumerateArray().Select(t => t.GetString()!).ToArray());
+                    details, tags.EnumerateArray().Select(t => t.GetString()!).ToArray())
+                {
+                    Free = row.TryGetProperty("otherFeatures", out var features) &&
+                        features.ValueKind == JsonValueKind.Array && features.GetArrayLength() == 1 &&
+                        features[0].ValueKind == JsonValueKind.String && features[0].GetString() == "free"
+                };
             }
         }
         if (!found) throw new InvalidDataException("Missing tourism calendar data.");
     }
 
-    private static IEnumerable<Listing> Direct(Source source, IEnumerable<Entry> entries)
+    private IEnumerable<Listing> Direct(Source source, IEnumerable<Entry> entries)
     {
         foreach (var e in entries)
         {
             var familyFilm = e.Has("film-media") && e.Has("event-kids-family") && !e.Has("event-nightlife");
+            if (!familyFilm && e.Has("event-kids-family") && !e.Has("event-nightlife") &&
+                FamilyInvitation().IsMatch(e.Description))
+            {
+                foreach (var session in FamilySessions(source, e)) yield return session;
+                continue;
+            }
             // Prefer the arena's own schedule for games. Syndicated copies can disagree on start times.
-            var tour = e.Venue == "Scotiabank Arena" && e.Has("tours") &&
-                e.Title.Contains("VIP Guided Tour", StringComparison.OrdinalIgnoreCase);
+            var tour = e.Has("tours") && source.Venues.ContainsKey(e.Venue) && SportsVenue().IsMatch(e.Venue) &&
+                e.Title.Contains(e.Venue, StringComparison.OrdinalIgnoreCase) && GuidedTour().IsMatch(e.Title);
             var category = tour ? "Sports tour" : familyFilm ? "Movies" : e.Has("live-music") ? "Live music" :
                 e.Has("event-nightlife") ? "Nightlife" : e.Has("festivals") ? "Festival" :
                 e.Has("arts-culture") ? "Arts and culture" : e.Has("family") ? "Family" : null;

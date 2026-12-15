@@ -996,6 +996,16 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .carousel--wide .carousel__track > li { width: var(--carousel-card-wide); }
 .carousel__track > .carousel__more { width: var(--carousel-card-end); }
 @media (min-width: 36rem) { .carousel__track > li { width: var(--carousel-card-sm); } .carousel--wide .carousel__track > li { width: var(--carousel-card-wide-sm); } .carousel--wide .carousel__track > .carousel__more { width: calc(var(--carousel-card-end) + var(--space-5)); } }
+.carousel__more a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); aspect-ratio: var(--carousel-ratio); padding: var(--space-2); border: var(--border-width-hairline) dashed var(--color-border-strong); border-radius: var(--radius-lg); color: var(--color-fg-default); font: var(--text-label); font-weight: var(--font-weight-semibold); text-align: center; text-decoration: none; transition: background-color var(--duration-fast) var(--ease-standard); }
+.carousel--wide .carousel__more a { aspect-ratio: auto; height: calc(var(--carousel-card-wide) * 10 / 16); }
+@media (min-width: 36rem) { .carousel--wide .carousel__more a { height: calc(var(--carousel-card-wide-sm) * 10 / 16); } }
+.carousel__more a:hover { background: var(--color-bg-row-hover); }
+.carousel__more-icon { display: grid; place-items: center; width: var(--space-10); height: var(--space-10); border-radius: var(--radius-full); background: var(--color-bg-inverse); color: var(--color-fg-inverse); }
+.carousel .skeleton--card { aspect-ratio: var(--carousel-ratio); border-radius: var(--radius-lg); }
+.carousel--wide .skeleton--card { aspect-ratio: var(--art-ratio); }
+
+/* == component: event-card ================================================== */
+/* One event in a carousel, the See all grid and the admin preview (L2-137). The whole card is one link. */
 .event-card { display: flex; flex-direction: column; min-width: 0; color: var(--color-fg-default); text-decoration: none; border-radius: var(--radius-lg); }
 .event-card:hover { color: var(--color-fg-default); }
 .event-card__art { position: relative; display: block; overflow: hidden; aspect-ratio: var(--carousel-ratio); border-radius: var(--radius-lg); background: var(--color-bg-subtle); }
@@ -1011,13 +1021,6 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .carousel:not(.carousel--wide) .event-card__title { min-height: calc(2em * var(--line-height-snug)); }
 .carousel--wide .event-card__title { font-size: var(--font-size-md); }
 .event-card__where { margin-top: var(--space-0-5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--text-caption); color: var(--color-fg-muted); }
-.carousel__more a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); aspect-ratio: var(--carousel-ratio); padding: var(--space-2); border: var(--border-width-hairline) dashed var(--color-border-strong); border-radius: var(--radius-lg); color: var(--color-fg-default); font: var(--text-label); font-weight: var(--font-weight-semibold); text-align: center; text-decoration: none; transition: background-color var(--duration-fast) var(--ease-standard); }
-.carousel--wide .carousel__more a { aspect-ratio: auto; height: calc(var(--carousel-card-wide) * 10 / 16); }
-@media (min-width: 36rem) { .carousel--wide .carousel__more a { height: calc(var(--carousel-card-wide-sm) * 10 / 16); } }
-.carousel__more a:hover { background: var(--color-bg-row-hover); }
-.carousel__more-icon { display: grid; place-items: center; width: var(--space-10); height: var(--space-10); border-radius: var(--radius-full); background: var(--color-bg-inverse); color: var(--color-fg-inverse); }
-.carousel .skeleton--card { aspect-ratio: var(--carousel-ratio); border-radius: var(--radius-lg); }
-.carousel--wide .skeleton--card { aspect-ratio: var(--art-ratio); }
 /* See all (L2-138): the same cards in a grid. */
 .event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-3); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
 @media (min-width: 36rem) { .event-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8) var(--space-4); } }

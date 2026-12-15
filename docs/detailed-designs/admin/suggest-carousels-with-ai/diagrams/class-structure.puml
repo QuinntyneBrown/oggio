@@ -1,0 +1,81 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Suggest carousels with AI
+interface ICarouselModel {
+  +Propose(facts, existingTitles, token): Task<string>
+  +Match(title, note, facts, token): Task<string>
+}
+class "CarouselFacts" as f <<record>> {
+  +Id: string
+  +Title: string
+  +Description: string
+  +Venue: string
+  +Area: string
+  +Dates: string
+  +MinAge: int
+  +MaxAge: int
+  +Price: string
+  +Interests: string[]
+  +Score: int?
+  +{static} From(listing, score): CarouselFacts
+}
+class "CarouselAdvisor" as a {
+  +Propose(catalogue, book, token): Task<AdvisorResult<Suggestion[]>>
+  +Match(carousel, catalogue, token): Task<AdvisorResult<TopUpCandidate[]>>
+  -Validate(reply, catalogue): Suggestion[]
+  -Timeout = 30 s
+  -MaxSuggestions = 5
+  -MaxMatches = 8
+}
+class "SuggestionReply" as r <<record>> {
+  +Suggestions: ProposedCarousel[]
+}
+class "ProposedCarousel" as pc <<record>> {
+  +Title: string
+  +Note: string?
+  +Size: string
+  +Reason: string
+  +Events: ProposedEvent[]
+}
+class "ProposedEvent" as pe <<record>> {
+  +Id: string
+  +Reason: string
+}
+class "Suggestion" as s <<record>> {
+  +Id: Guid
+  +Carousel: CarouselDefinition
+  +Reason: string
+  +EventReasons: Dictionary<string, string>
+  +CreatedAt: DateTimeOffset
+}
+class "TopUpCandidate" as t <<record>> {
+  +EventId: string
+  +Reason: string
+  +FoundAt: DateTimeOffset
+}
+enum TopUpMode {
+  Off
+  Approve
+  Automatic
+}
+class "ModelBudget" as b {
+  +TrySpend(purpose): bool
+}
+a --> ICarouselModel
+a ..> f : sends
+a ..> r : parses
+r *-- pc
+pc *-- pe
+a ..> s : returns
+a ..> t : returns
+a --> b
+@enduml

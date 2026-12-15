@@ -1,0 +1,41 @@
+@startuml
+title UML sequence behaviour — Preview a template in Oggio Admin
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Editor or owner" as a
+box "Frontend — Oggio Admin Angular" #E0F2FE
+  participant "CarouselEditor" as e
+  participant "CarouselPreview" as pv
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "AdminCarouselsController" as api
+  participant "AdminCarousels" as svc
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "PersonalCarousels" as p
+  participant "CarouselPreviewFamily" as s
+end box
+a -> e : Edit the title template
+e -> api : POST /api/admin/carousels/preview
+api -> svc : Preview(draft)
+svc -> s : Sample
+s --> svc : Maya, Leo 6, Ava 9
+svc -> p : Expand(draft, sample, upcoming events)
+p --> svc : "Because Leo loves swimming", 4 events
+svc --> api : Preview
+api --> pv : 200
+pv --> a : L2-142 "Sample family" label, no household data
+@enduml

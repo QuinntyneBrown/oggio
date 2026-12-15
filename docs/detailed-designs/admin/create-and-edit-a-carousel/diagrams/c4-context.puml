@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Create and edit a carousel
+Person(editor, "Editor or owner")
+Person(family, "Household member")
+System(og, "Oggio", "Stores carousel definitions\nand their history.")
+Rel(editor, og, "Creates and edits a carousel", "Oggio Admin")
+Rel(family, og, "Sees a live carousel", "Today")
+@enduml

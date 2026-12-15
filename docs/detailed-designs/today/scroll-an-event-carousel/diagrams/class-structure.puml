@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Scroll an event carousel
+class "EventCarousel" as ec {
+  +carousel: InputSignal<TodayCarousel>
+  +static: InputSignal<boolean>
+  #more: Signal<boolean>
+  #atStart: WritableSignal<boolean>
+  #atEnd: WritableSignal<boolean>
+  #scrollBy(direction: -1 | 1): void
+  #measure(): void
+}
+class "CarouselCard" as cc {
+  +event: InputSignal<CarouselEvent>
+  +wide: InputSignal<boolean>
+  +static: InputSignal<boolean>
+  #line: Signal<string>
+  #name: Signal<string>
+  #failed: WritableSignal<boolean>
+}
+class "CarouselEvent" as ce <<interface>> {
+  +id: string
+  +title: string
+  +venue: string
+  +start: string
+  +minutes: number
+  +mode: 'drive' | 'walk'
+  +price: string
+  +free: boolean
+  +imagePath: string | null
+  +url: string
+  +score: number | null
+  +scoreNew: boolean
+  +provider: string | null
+}
+class "TodayCarousel" as tc <<interface>> {
+  +slug: string
+  +title: string
+  +note: string | null
+  +size: 'standard' | 'wide'
+  +count: number
+  +cards: CarouselEvent[]
+}
+ec ..> tc : renders
+ec *-- cc
+cc ..> ce : renders
+tc *-- ce
+@enduml

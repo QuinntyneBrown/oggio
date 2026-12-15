@@ -9,7 +9,7 @@ using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
 // Reviewed programmes for personal local use. Never infer daily openings from a season.
-public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICardCalendar
+public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICardCalendar, IClosureReader
 {
     private readonly InterestMatcher? activities = catalog == null ? null :
         new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);
@@ -21,34 +21,38 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
     private static string Text(IElement? element) =>
         string.Join(' ', (element?.TextContent ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
-    public IEnumerable<Listing> Parse(Source source, string content)
+    public IEnumerable<Listing> Parse(Source source, string content) => Detail(source, content).Listings;
+
+    public CalendarDetail Detail(Source source, string content)
     {
         if (!content.Contains("</html>", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Incomplete programme page.");
         using var page = new HtmlParser().ParseDocument(content);
-        if (SchemaAdapter.NoIndex(page)) return [];
+        if (SchemaAdapter.NoIndex(page)) return new([]);
 
         if (source.DayCards != null) throw new InvalidDataException("This programme requires a dated calendar card.");
-        if (source.EventMenu != null) return Announcement(source, page).ToArray();
+        if (source.EventMenu != null) return new(Announcement(source, page).ToArray());
         if (source.DetailPath != null && page.QuerySelector("section.event-hero") != null)
-            return ProgrammePage(source, page).ToArray();
+            return new(ProgrammePage(source, page).ToArray());
         if (source.DetailPath == null && page.QuerySelector(CalendarTemplate.Panel) != null)
-            return CalendarTemplate.Sessions(source, page);
+            return new(CalendarTemplate.Sessions(source, page).ToArray());
         if (source.DetailPath == null && page.QuerySelectorAll("main section h2")
-            .Any(h => SeasonYear().IsMatch(Attendance.WordsIn(h)))) return Performances(source, page);
+            .Any(h => SeasonYear().IsMatch(Attendance.WordsIn(h)))) return new(Performances(source, page).ToArray());
 
-        return source.Url.Host switch
+        if (source.Url.Host == "www.mississauga.ca")
+            return WithAudienceCheck(source, page, City(source, page).ToArray());
+
+        return new(source.Url.Host switch
         {
             "ca.tickets.secondcity.com" => Shows(source, page).ToArray(),
             "www.thechristmasstory.ca" => Pageant(source, page).ToArray(),
-            "www.mississauga.ca" => City(source, page).ToArray(),
             "www.rbg.ca" when page.QuerySelectorAll("h2").Any(h =>
                 Text(h).EndsWith(" Operational Dates", StringComparison.Ordinal)) => Gardens(source, page).ToArray(),
             "downeysfarm.com" when page.Body!.TextContent.Contains("Santa Dates", StringComparison.Ordinal) =>
                 Farm(source, page).ToArray(),
             "www.rbg.ca" or "downeysfarm.com" => LocalSchemaAdapter.Events(source, page).ToArray(),
             _ => throw new InvalidDataException("Unknown programme publisher.")
-        };
+        });
     }
 
     private static IEnumerable<Listing> Shows(Source source, IDocument page)
@@ -71,7 +75,14 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             var start = at.AddTicks(-(at.Ticks % TimeSpan.TicksPerMinute));
             if (Facts.Make(source, name, row.Field("locationName"), "/event/" + slug, start,
                 Facts.NextMidnight(start, source.Zone), unknownEnd: true) is { } item)
-                yield return item with { Provider = "The Second City", Category = "Theatre", Audience = "Family" };
+                yield return item with
+                {
+                    Provider = "The Second City", Category = "Theatre", Audience = "Family",
+                    TicketQuote = row.Field("currency") == "CAD" &&
+                        row.TryGetProperty("startingPrice", out var amount) && amount.ValueKind == JsonValueKind.Number &&
+                        amount.TryGetDecimal(out var low) && low is > 0 and < 100000 && low == decimal.Round(low, 2)
+                        ? new(low, null, null) : null
+                };
         }
     }
 
@@ -101,27 +112,79 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
         }
     }
 
+    // The main description applies to the whole run. An independently
+    // dated section (including its nested biographies) does not.
+    [GeneratedRegex(@"\b(?:\d{4}-\d{2}-\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|" +
+        @"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.? +(?:0?[1-9]|[12][0-9]|3[01])(?:st|nd|rd|th)?)\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex CalendarDate();
+
+    private static IEnumerable<string> SharedActivities(IDocument page)
+    {
+        static bool Dated(IElement section) =>
+            section.LocalName == "time" || section.QuerySelector("time[datetime]") != null ||
+            CalendarDate().IsMatch(Text(section));
+
+        foreach (var body in page.QuerySelectorAll(".event-content"))
+        {
+            var excluded = 7;
+            foreach (var node in body.Children)
+            {
+                if (node.LocalName is "h1" or "h2" or "h3" or "h4" or "h5" or "h6")
+                {
+                    var depth = node.LocalName[1] - '0';
+                    if (depth > excluded) continue;
+                    excluded = Dated(node) || node.NextElementSibling is { LocalName: "p" or "time" } first &&
+                        Dated(first) ? depth : 7;
+                    continue;
+                }
+                if (excluded < 7) continue;
+                if (node.LocalName == "p" && !Dated(node)) yield return Text(node);
+                if (node.LocalName == "ul")
+                    foreach (var point in node.Children.Where(e => e.LocalName == "li" && !Dated(e)))
+                        yield return Text(point);
+            }
+        }
+    }
+
     private IEnumerable<Listing> City(Source source, IDocument page)
     {
+        if (source.Guide is { Approved: true, VenueCalendar: { } policy } &&
+            source.Url.AbsolutePath.StartsWith(policy.DetailPath, StringComparison.Ordinal))
+        {
+            if (VenueProgramme(source, policy, page) is { } result) yield return result;
+            yield break;
+        }
         var title = Text(page.QuerySelector("h1.event-title"));
         var venue = Text(page.QuerySelector("[aria-label='Event location'] a"));
         if (title.Length == 0) throw new InvalidDataException("Missing event title.");
-        var audience = Text(page.QuerySelector("[aria-label='Event age groups'] .small"));
-        if (!source.Venues.ContainsKey(venue) || Attendance.Unavailable(title) || Attendance.AdultOnly(title) ||
-            audience is not ("Family" or "All Ages" or "All ages")) yield break;
+        if (!source.Venues.ContainsKey(venue) || Attendance.Unavailable(title) || Attendance.AdultOnly(title)) yield break;
+        var agePanels = page.QuerySelectorAll("[aria-label='Event age groups']");
+        var audience = agePanels is [var panel] && panel.QuerySelectorAll(".small") is [var group]
+            ? Text(group) : "";
+        var recurring = page.QuerySelector(".recurring-events-schedule") != null;
+        if (agePanels.Length > 0 && audience is not ("Family" or "All Ages" or "All ages")) yield break;
+        var family = recurring ? SupervisedDropIn(page, title, venue) : null;
+        if (family != null)
+            audience = family.NoAdvanceRegistration
+                ? "Family · adult supervision required · no advance registration"
+                : "Family · adult supervision required";
+        else if (agePanels.Length == 0) yield break;
         var tags = Text(page.QuerySelector("[aria-label='Event categories'] .small")).Split(',', StringSplitOptions.TrimEntries);
-        var free = Text(page.QuerySelector(".price-free")) == "Free";
-        var descriptions = page.QuerySelectorAll(".event-content > p, .event-content > ul > li").Select(Text);
+        var (free, donation, quote) = TicketPrices.Visible(page);
+        if (agePanels.Length == 0 && family != null && page.QuerySelector(".price,.price-free") == null) free = family.Free;
+        var descriptions = recurring ? SharedActivities(page) :
+            page.QuerySelectorAll(".event-content > p, .event-content > ul > li").Select(Text);
         var topics = activities?.InFields(tags.Concat(descriptions)) ?? [];
-        var performance = tags.Contains("Music") && !tags.Contains("Exhibitions") &&
-            page.QuerySelector(".recurring-events-schedule") == null;
+        var performance = tags.Contains("Music") && !tags.Contains("Exhibitions") && !recurring;
         Listing Label(Listing item) => item with
         {
             Provider = "City of Mississauga",
             Category = string.Join(", ", topics.Prepend(item.Category ?? (performance ? "Live music" : "Arts and culture")).Distinct()),
-            Audience = audience, Tags = [.. item.Tags, .. tags]
+            Audience = audience, Tags = [.. item.Tags, .. tags],
+            DonationRequested = donation, TicketQuote = item.Price == null ? quote : null
         };
-        if (page.QuerySelector(".recurring-events-schedule") == null)
+        if (!recurring)
         {
             // A one-off performance has a single published time pair in JSON-LD.
             foreach (var item in SchemaAdapter.Events(source, page))
@@ -129,21 +192,34 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
                 if (item.Title != title || item.Venue != venue || item.MinAge != 0 || item.MaxAge != 120 ||
                     !source.AcceptsLocation(venue, item.Latitude, item.Longitude) ||
                     new Uri(item.Url).GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path)) continue;
-                yield return Label(item with { Price = free ? 0 : item.Price, Url = source.Url.AbsoluteUri });
+                var price = free && item.Price > 0 || !free && item.Price == 0 && page.QuerySelector(".price,.price-free") != null
+                    ? null : free ? 0 : item.Price;
+                yield return Label(item with { Price = price, Url = source.Url.AbsoluteUri });
             }
             yield break;
         }
+        foreach (var item in RecurringSessions(source, page, title, venue, free, family != null))
+            yield return Label(item);
+    }
+
+    private static IEnumerable<Listing> RecurringSessions(Source source, IDocument page,
+        string title, string venue, bool free, bool confirmStart)
+    {
         foreach (var row in page.QuerySelectorAll(".recurring-events-schedule > li"))
         {
-            var date = row.QuerySelector("a, .font-weight-bold");
-            var time = Text(row.QuerySelector(".event-time")).Replace(".", "").Split(" to ");
-            if (Attendance.Unavailable(Text(row)) || time.Length != 2 ||
+            const string hidden = "[hidden],[aria-hidden=true],template,del,s,strike";
+            if (row.Closest(hidden) != null || row.QuerySelector(hidden) != null ||
+                row.QuerySelectorAll("a, .font-weight-bold") is not [var date] ||
+                row.QuerySelectorAll(".event-time") is not [var interval]) continue;
+            var time = Text(interval).Replace(".", "").Split(" to ");
+            if (Attendance.UnavailableIn(row) || time.Length != 2 ||
                 !DateOnly.TryParseExact(Text(date), "dddd MMMM d, yyyy", Culture, DateTimeStyles.None, out var day)) continue;
-            var url = date?.GetAttribute("href") ?? source.Url.AbsoluteUri;
+            var url = date.GetAttribute("href") ?? source.Url.AbsoluteUri;
             if (!Uri.TryCreate(source.Url, url, out var link) || link.GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path))
                 continue;
-            if (Session(source, title, venue, day, time[0], time[1], link.AbsoluteUri, free ? 0 : null) is { } item)
-                yield return Label(item);
+            if (Session(source, title, venue, day, time[0], time[1], link.AbsoluteUri, free ? 0 : null) is { } item &&
+                (!confirmStart || CalendarIndex.SessionStart(link, source.Zone) == item.Start))
+                yield return item;
         }
     }
 
@@ -154,8 +230,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             TimeOnly.TryParseExact(time.Replace(" ", ""), ["htt", "h:mmtt"], Culture, DateTimeStyles.None, out var clock)
                 ? Facts.ParseDate(day.ToDateTime(clock).ToString("s", Culture), source.Zone) : null;
         if (Attendance.Unavailable(title) || Attendance.AdultOnly(title)) return null;
-        return Facts.Make(source, title, venue, url, At(from), At(until), price: price) is { } item
-            ? item with { Audience = "Family" } : null;
+        return Facts.Make(source, title, venue, url, At(from), At(until), price: price);
     }
 
     private static IEnumerable<Listing> Farm(Source source, IDocument page)
@@ -179,7 +254,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             {
                 if (DateOnly.TryParseExact($"{pair.Groups[1]} {number} {year}", "MMM d yyyy", Culture, DateTimeStyles.None, out var day)
                     && Session(source, title, venue, day, banner.Groups[2].Value, banner.Groups[3].Value) is { } item)
-                    yield return item with { Provider = venue, Category = "Farm animals" };
+                    yield return item with { Audience = "Family", Provider = venue, Category = "Farm animals" };
             }
         }
     }
@@ -224,7 +299,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             {
                 if (!excluded.Contains(day) &&
                     Session(source, title, venue, day, hours.Groups[1].Value + "pm", hours.Groups[2].Value + "pm") is { } item)
-                    yield return item with { Provider = "Royal Botanical Gardens", Category = "Nature walk" };
+                    yield return item with { Audience = "Family", Provider = "Royal Botanical Gardens", Category = "Nature walk" };
             }
         }
     }

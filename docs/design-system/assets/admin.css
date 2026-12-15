@@ -156,7 +156,7 @@
   gap: var(--space-3); padding: var(--space-3) var(--space-1); }
 .adm-placeholder { grid-template-columns: var(--space-20) minmax(0, 1fr); }
 .adm-labels { display: none; font: var(--text-overline); color: var(--color-fg-subtle); border-bottom: var(--admin-line); }
-.adm-row:has(.adm-open):hover { background: var(--color-bg-row-hover); }
+.adm-row:has(.adm-open):hover, .adm-row:has(.adm-open[data-state="hover"]) { background: var(--color-bg-row-hover); }
 .adm-open { display: flex; gap: var(--space-3); align-items: center; color: var(--color-fg-default); text-decoration: none; }
 .adm-open:hover { color: var(--color-fg-default); }
 .adm-thumb { display: grid; flex: none; place-items: center; overflow: hidden; border-radius: var(--radius-md);
@@ -410,12 +410,14 @@
 /* Carousels: the ordered list, AI suggestions, the editor with its preview, and the Add events sheet */
 .adm-headtools { display: flex; flex-wrap: wrap; gap: var(--space-2); width: 100%; }
 .adm-headtools .btn { flex: 1 1 auto; }
+/* == component: carousel-row == the ordered list of carousels on the Carousels page (L2-143) */
 .adm ol.adm-ordered { list-style: none; padding: 0; margin: 0; }
 .adm-order { flex: none; display: grid; place-items: center; width: var(--space-10); height: var(--space-10); border-radius: var(--radius-full);
   background: var(--color-bg-subtle); font: var(--font-weight-semibold) var(--font-size-compact) / 1 var(--font-family-brand); }
 .adm-crow .adm-col { display: none; }
 .adm-crow .adm-col .adm-issue, .adm-crow .adm-col .adm-set { margin-top: var(--space-0-5); }
 .adm-compact b { font-weight: inherit; }
+/* == component: admin-banner == a lasting notice above a list or form: AI suggestions waiting, AI unavailable, too few events */
 .adm-banner { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin-top: var(--space-6); padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg); background: var(--color-accent-subtle); color: var(--color-fg-default); font: var(--text-body-sm); max-width: none; }
 .adm-banner > .icon { flex: none; color: var(--color-fg-accent); }
@@ -423,6 +425,7 @@
 .adm-banner a, .adm-banner .adm-text { font-weight: var(--font-weight-semibold); min-height: var(--target-min); display: inline-flex; align-items: center; }
 .adm-banner--warn { background: var(--color-warning-bg); color: var(--color-warning-fg); }
 .adm-banner--warn > .icon { color: inherit; }
+/* == component: suggestion-card == a carousel the AI proposed, with its reason, Review and Dismiss (L2-147) */
 .adm-suggestions { display: grid; gap: var(--space-4); margin-top: var(--space-6); }
 .adm-suggest { display: grid; gap: var(--space-4); padding: var(--space-5); border: var(--admin-line); border-radius: var(--radius-xl); background: var(--color-bg-surface); }
 .adm-suggest h2 { margin-top: var(--space-2); }
@@ -431,6 +434,7 @@
 .adm-suggest__thumbs { display: flex; gap: var(--space-2); }
 .adm-suggest .adm-tools { grid-column: auto; padding: 0; gap: var(--space-2); }
 .adm-footnote { margin-top: var(--space-4); max-width: var(--layout-measure); }
+/* == editor: the carousel form and its two-column layout (L2-144) */
 .adm-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); margin-top: var(--space-6); align-items: start; }
 .adm-form { display: grid; gap: var(--space-6); min-width: 0; }
 .adm-form > .adm-alert, .adm-form > .adm-banner { margin-top: 0; }
@@ -449,6 +453,7 @@
 .adm-formactions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-top: var(--space-5); border-top: var(--admin-line); }
 .adm-formactions > span { flex: 1 1 100%; }
 .adm-formactions .btn { flex: 1 1 auto; }
+/* == component: event-pick-list == the ordered events of a hand-picked carousel and the AI top-up that waits above them (L2-144, L2-148) */
 .adm ol.adm-picks, .adm-picks { list-style: none; margin: 0; padding: 0; border-top: var(--admin-line); }
 .adm-picks > li { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-bottom: var(--admin-line); }
 .adm-picks .adm-thumb, .adm-checklist .adm-thumb, .adm-suggest .adm-thumb { width: var(--space-16); height: var(--space-12); }
@@ -463,6 +468,7 @@
 .adm small.adm-ai, .dialog small.adm-ai { display: flex; margin-top: var(--space-1); align-items: start; font: var(--text-caption); }
 .adm-ai .icon { flex: none; }
 .adm-topup .skeleton { margin-top: var(--space-3); }
+/* == component: carousel-preview == "As families see it" beside the form (L2-144) */
 .adm-side { display: grid; gap: var(--space-8); min-width: 0; }
 .adm-previewbox { padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); min-width: 0; }
 .adm .adm-previewbox h2 { font: var(--text-label); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
@@ -470,6 +476,7 @@
 .adm-previewbox > .carousel__title { margin-top: var(--space-4); }
 .adm-previewbox .text-caption { margin-top: var(--space-3); color: var(--color-fg-muted); }
 .adm-nomatch { margin-top: var(--space-2); font: var(--text-body-sm); }
+/* == sheet: Add events (L2-145) */
 .adm-listlabel { margin-top: var(--space-5); }
 .dialog .search { display: block; }
 .dialog .adm-topup { margin-top: var(--space-4); }

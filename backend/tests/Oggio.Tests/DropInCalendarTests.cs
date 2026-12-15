@@ -18,6 +18,106 @@ public class DropInCalendarTests
         """;
 
     [Fact]
+    public void ReadsNewDatesAcrossYearBoundariesAndUsesLocalTimeAfterTheClockChanges()
+    {
+        var reader = new DropInCalendar();
+        var first = new DateOnly(2027, 12, 27);
+        foreach (var week in new[] { first, first.AddYears(1), new(2028, 2, 24), new(2029, 3, 7), new(2030, 11, 1) })
+        {
+            var day = week.AddDays(5);
+            var label = day.ToString("dddd, MMMM d", System.Globalization.CultureInfo.InvariantCulture);
+            var html = Page("Family", "Ages 3 to 6")
+                .Replace("2029-01-18", week.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))
+                .Replace("2029-01-23", day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))
+                .Replace("<ul>", $"<h3>{label}</h3><ul>");
+            var session = Assert.Single(reader.Parse(Board, html));
+            var start = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(session.Start, Board.Zone);
+            Assert.Equal(day.ToDateTime(new(11, 40)), start.DateTime);
+            Assert.Equal(TimeSpan.FromMinutes(35), session.End - session.Start);
+            Assert.Empty(reader.Parse(Board, html.Replace(label, "Friday, January 1")));
+        }
+    }
+
+    [Fact]
+    public void ChecksVisibleDayAndTimesAndRejectsAmbiguousOrWithdrawnDates()
+    {
+        var reader = new DropInCalendar();
+        var html = Page("Kids", "Ages 8 to 12").Replace("2029-01-23", "2029-01-20")
+            .Replace("<ul>", "<h3>Saturday, January 20 <span class=badge>Weekend</span></h3><ul>");
+        Assert.Single(reader.Parse(Board, html));
+        Assert.Empty(reader.Parse(Board, html.Replace("Saturday", "Sunday")));
+        Assert.Empty(reader.Parse(Board, html.Replace("January 20", "January 21")));
+        Assert.Empty(reader.Parse(Board, html.Replace("Weekend", "Cancelled")));
+        Assert.Empty(reader.Parse(Board, html.Replace("<h3>", "<h3 hidden>")));
+        Assert.Empty(reader.Parse(Board, html.Replace("<ul>", "<h3>Monday, January 22</h3><ul>")));
+        Assert.Empty(reader.Parse(Board, html.Replace("</html>", "<section class=day id=d-2029-01-20></section></html>")));
+        Assert.Empty(reader.Parse(Board, html.Replace("<bdi>", "<bdi hidden>")));
+        Assert.Empty(reader.Parse(Board, html.Replace("<li ", "<li aria-hidden=true ")));
+        Assert.Empty(reader.Parse(Board, html.Replace("<ul>", "<ul hidden>")));
+        Assert.Throws<InvalidDataException>(() => reader.Read(Board, html.Replace("<b>Last", "<b hidden>Last")));
+        Assert.Throws<InvalidDataException>(() => reader.Read(Board, html.Replace("<b>Last", "<b>Earlier</b><b>Last")));
+    }
+
+    [Fact]
+    public void ChecksOneVisibleAddressAndHeadingForAStandaloneVenue()
+    {
+        var source = Board with { Venues = new() { ["Town Hall"] = new(43.6, -79.5) { Street = "9 West Ave" } } };
+        const string address = "<p class=visit-a>9 West Ave, Door 4, City</p>";
+        var schedule = Page("Family", "36 months to 6 years · Free").Replace("</h1>", "</h1>" + address);
+        var reader = new DropInCalendar();
+        var preschool = Assert.Single(reader.Parse(source, schedule));
+        Assert.Equal((3, 6, "Town Hall"), (preschool.MinAge, preschool.MaxAge, preschool.Venue));
+        Assert.Empty(reader.Parse(source, schedule.Replace("9 West Ave", "19 West Ave")));
+        Assert.Empty(reader.Parse(source, schedule.Replace("9 West Ave", "9 West Avenue")));
+        Assert.Empty(reader.Parse(source, schedule.Replace("Town Hall", "Town Library")));
+        Assert.Empty(reader.Parse(source, schedule.Replace("class=visit-a", "hidden class=visit-a")));
+        Assert.Empty(reader.Parse(source, schedule.Replace(address, address + address)));
+        Assert.Empty(reader.Parse(source, schedule.Replace(address, address + "<h1>Annex</h1>")));
+        Assert.Empty(reader.Parse(source, schedule.Replace("36 months", "<a class=venue href='/else/'>Town Hall</a> · 36 months")));
+        Assert.Throws<InvalidDataException>(() => reader.Parse(source, schedule.Replace(address, "")));
+    }
+
+    [Fact]
+    public void SharedCalendarConfirmsTheExactAddressAndLinkBeforeUsingTravelEstimates()
+    {
+        var board = Board with { Venues = new() { ["Town Hall"] = new(43.6, -79.5) { Street = "16 Civic Road" } } };
+        var rows = Page("Family", "<a class='venue' href='/places/hall/'>Town Hall</a> · Ages 0 to 6 · Free")
+            .Replace("<h1>Town Hall", "<h1>Town Directory");
+        const string card = """
+            <a class="place" href="https://calendar.example.org/places/hall/">
+                <span class="place-t">Town Hall</span>
+                <span class="place-a">16 Civic Road, Unit 4, Town</span>
+            </a>
+            """;
+        var reader = new DropInCalendar();
+        string With(string location) => rows.Replace("</html>", location + "</html>");
+        var entry = Assert.Single(reader.Parse(board, With(card)));
+        Assert.Equal("Town Hall", entry.Venue);
+        Assert.Equal(43.6, entry.Latitude);
+        Assert.EndsWith("#d-2029-01-23", entry.Url);
+        Assert.Empty(reader.Parse(board, With(card.Replace("16 Civic Road", "160 Civic Road"))));
+        Assert.Empty(reader.Parse(board, With(card.Replace("16 Civic Road", "16 Civic Road West"))));
+        Assert.Empty(reader.Parse(board, With(card.Replace("Town Hall", "City Hall"))));
+        Assert.Empty(reader.Parse(board, With(card.Replace("places/hall", "places/office"))));
+        Assert.Empty(reader.Parse(board, With(card.Replace("calendar.example", "another.example"))));
+        Assert.Empty(reader.Parse(board, With(card + card)));
+        Assert.Empty(reader.Parse(board, With(card).Replace("href='/places/hall/'", "")));
+        Assert.Throws<InvalidDataException>(() => reader.Parse(board, rows));
+    }
+
+    [Theory]
+    [InlineData("Unnumbered road")]
+    [InlineData("160")]
+    [InlineData("22 Maple\nDrive")]
+    [InlineData(" 22 Maple Drive")]
+    public void RequiresATestableStreet(string street)
+    {
+        var board = Board with { Venues = new() { ["Town Hall"] = new(43.6, -79.5) { Street = street } } };
+        using var data = new MemoryStream(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new Registry([board])));
+        Assert.Throws<InvalidDataException>(() => Registry.Read(data));
+    }
+
+    [Fact]
     public void OnlyActualSwimmingActivitiesUseReviewedPoolLimits()
     {
         var board = Board with { PoolSupervision = new(new("https://pool.example/entry"), [new(5, 2)]) };
@@ -47,12 +147,13 @@ public class DropInCalendarTests
 
     [Theory]
     [InlineData("Ages 0 to 6", 0, 6)]
-    [InlineData("Birth to 12 months", 0, 0)]
-    [InlineData("Birth to 18 months", 0, 0)]
+    [InlineData("Birth to 12 months", 0, 0, 12)]
+    [InlineData("Birth to 18 months", 0, 0, 18)]
+    [InlineData("Birth to 36 months", 0, 2, 36)]
     [InlineData("36 to 48 months", 3, 3)]
     [InlineData("12 months to 6 years", 1, 6)]
     [InlineData("Ages 10 to 17", 10, 17)]
-    public void UsesThePublisherDayVisibleTimesAndExplicitAgeRange(string ages, int low, int high)
+    public void UsesThePublisherDayVisibleTimesAndExplicitAgeRange(string ages, int low, int high, int? limit = null)
     {
         var (items, stamp) = new DropInCalendar().Read(Board, Page("Family", ages + " <i>·</i> Free"));
         var one = Assert.Single(items);
@@ -62,6 +163,7 @@ public class DropInCalendarTests
         Assert.Equal("Future Shapes", one.Title);
         Assert.Equal(low, one.MinAge);
         Assert.Equal(high, one.MaxAge);
+        Assert.Equal(limit, one.BirthToMonths);
         Assert.Equal(0, one.Price);
         Assert.True(one.ChildRequired);
     }
@@ -138,6 +240,28 @@ public class DropInCalendarTests
     }
 
     [Fact]
+    public void ASharedPriceDoesNotMeanEverySessionIsOpenToTheWholeProgramme()
+    {
+        var split = Reviewed with { Programmes = [Reviewed.Programmes![0] with { RequireSessionAges = true }] };
+        var reader = new DropInCalendar();
+        Assert.Empty(reader.Parse(split, Enrol()));
+        Assert.Empty(reader.Parse(split, Enrol("Free")));
+        Assert.Empty(reader.Parse(split, Enrol("Ages 7 to 9")));
+        Assert.Empty(reader.Parse(split, Enrol("Ages 14 to 16")));
+
+        var younger = Assert.Single(reader.Parse(split, Enrol("Ages 8 to 11")));
+        var older = Assert.Single(reader.Parse(split, Enrol("Ages 12 to 14 · Free")));
+        Assert.Equal(0, younger.Price);
+        Assert.Equal(0, older.Price);
+        Assert.True(younger.FitsAges([8, 11]));
+        Assert.True(older.FitsAges([12, 14]));
+        Assert.False(younger.FitsAges([11, 12]));
+        Assert.False(older.FitsAges([11, 12]));
+        Assert.Null(Assert.Single(reader.Parse(split, Enrol("Ages 12 to 14")
+            .Replace("78652", "bad"))).Price);
+    }
+
+    [Fact]
     public void DoesNotReplaceContradictoryValuesOrBroadenNarrowerSessions()
     {
         var reader = new DropInCalendar();
@@ -156,13 +280,181 @@ public class DropInCalendarTests
         Assert.Null(fallback.Price);
     }
 
+    [Theory]
+    [InlineData("Spanish", "Sing Along")]
+    [InlineData("Arabic", "Book Club")]
+    [InlineData("French", "Craft Circle")]
+    public void PreservesPublishedLanguagesAndChecksTheEntireLinkBeforeUsingFamilyGuidance(string language, string topic)
+    {
+        var source = Reviewed with { Programmes = [new("library", "Family", 0, 120, Policy, "Family")] };
+        var reader = new DropInCalendar();
+        string Library(string subject, string suffix, string details = "")
+        {
+            var caption = $"Multilingual {subject}: {suffix}";
+            var key = caption.Replace(":", "").Replace(' ', '-').ToLowerInvariant();
+            return Page("Family", details).Replace("Future Shapes", caption)
+                .Replace("class=\"session\"", "class=\"session cat-library\"")
+                .Replace("https://provider.example.org/", source.BookingPath + key + "/39287");
+        }
+        var html = Library($"Family {topic}", language);
+        var result = Assert.Single(reader.Parse(source, html));
+        Assert.Equal($"Multilingual Family {topic}: {language}", result.Title);
+        Assert.True(result.ChildRequired);
+        Assert.Null(result.Price);
+        Assert.True(result.FitsAges([2, 12]));
+        Assert.EndsWith("/39287", result.Url);
+        Assert.Equal(9, Assert.Single(reader.Parse(source, Library($"Family {topic}", language, "Ages 5 to 9"))).MaxAge);
+        Assert.Empty(reader.Parse(source, html.Replace(language.ToLowerInvariant() + "/39287", "english/39287")));
+        Assert.Empty(reader.Parse(source, html.Replace("cat-library", "cat-sports")));
+        Assert.Empty(reader.Parse(source, Library($"Family {topic}", "Members")));
+        Assert.Empty(reader.Parse(source, Library($"Family {topic}", "Age 12")));
+        Assert.Empty(reader.Parse(source, Library($"Family {topic}", language + ": Morning")));
+        Assert.Empty(reader.Parse(source, Library("Adult Family Club", language)));
+        Assert.Empty(reader.Parse(source, Library("Youth Book Club", language)));
+    }
+
+    private static readonly Source Recreation = Reviewed with
+    {
+        Programmes =
+        [
+            new("classes", "All ages", 8, 120, Policy, "Open Studio", "Painting"),
+            new("classes", "All ages", 3, 120, Policy, "Free Family", "Printmaking", true),
+            new("classes", "Kids", 9, 13, Policy, "Youth", "Printmaking", true)
+        ]
+    };
+
+    private static string OpenClass(string name, string slug, string fields = "") =>
+        Page("All ages", fields).Replace("Future Shapes", name)
+            .Replace("class=\"session\"", "class=\"session cat-classes\"")
+            .Replace("https://provider.example.org/", Reviewed.BookingPath + slug + "/57871");
+
+    [Fact]
+    public void PublisherGuidanceNarrowsOpenAttendanceOnlyInTheReviewedCategory()
+    {
+        var reader = new DropInCalendar();
+        var open = OpenClass("Open & Studio Painting", "open-studio-painting");
+        var paint = Assert.Single(reader.Parse(Recreation, open));
+        Assert.Equal((8, 120, "Ages 8 and up"), (paint.MinAge, paint.MaxAge, paint.Audience));
+        Assert.False(paint.FitsAges([7, 8]));
+        Assert.True(paint.FitsAges([8, 12]));
+        Assert.False(paint.ChildRequired);
+        Assert.Null(paint.Price);
+        var prints = Assert.Single(reader.Parse(Recreation, OpenClass("Free Family Printmaking", "free-family-printmaking")));
+        Assert.Equal(0, prints.Price);
+        Assert.False(prints.FitsAges([2]));
+        Assert.True(prints.FitsAges([3]));
+        var mixed = OpenClass("Family Reading", "family-reading").Replace("cat-classes", "cat-library");
+        Assert.Equal(0, Assert.Single(reader.Parse(Recreation, mixed)).MinAge);
+        var kids = OpenClass("Youth Printmaking", "youth-printmaking").Replace("All ages", "Kids");
+        Assert.Equal(13, Assert.Single(reader.Parse(Recreation, kids)).MaxAge);
+    }
+
+    [Fact]
+    public void ABranchMinimumOnlyNarrowsTheMatchingProgrammeAtThatLocation()
+    {
+        static Registry Load(Source source) => Registry.Read(new MemoryStream(
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new Registry([source]))));
+        var minimum = Recreation.Programmes![0] with { Venue = "Town Hall" };
+        var board = Recreation with
+        {
+            Venues = new() { ["Town Hall"] = new(43, -79), ["East Hall"] = new(44, -79) },
+            Programmes = [minimum]
+        };
+        var reader = new DropInCalendar();
+        var first = OpenClass("Open Studio Painting", "open-studio-painting");
+        var second = first.Replace("Town Hall", "East Hall");
+        Assert.Single(Load(board).Sources);
+        var visit = Assert.Single(reader.Parse(board, first));
+        Assert.False(visit.FitsAges([7, 10]));
+        Assert.True(visit.FitsAges([8, 10]));
+        Assert.Null(visit.Price);
+        Assert.Equal(0, Assert.Single(reader.Parse(board, second)).MinAge);
+        Assert.Equal(0, Assert.Single(reader.Parse(board, OpenClass("Family Tales", "family-tales"))).MinAge);
+        Assert.Empty(reader.Parse(board, first.Replace("57871", "broken")));
+        Assert.Empty(reader.Parse(board, first.Replace("cat-classes", "cat-other")));
+        Assert.Empty(reader.Parse(board, first.Replace("Painting", "Painting Advanced")));
+        var both = board with { Programmes = [minimum, minimum with { Venue = "East Hall", MinAge = 11 }] };
+        Assert.Single(Load(both).Sources);
+        Assert.Equal(11, Assert.Single(reader.Parse(both, second)).MinAge);
+        Assert.Throws<InvalidDataException>(() => Load(board with { Programmes = [minimum with { Free = true }] }));
+        Assert.Throws<InvalidDataException>(() => Load(board with { Programmes = [minimum with { Venue = "Unknown" }] }));
+        Assert.Throws<InvalidDataException>(() => Load(board with { Programmes = [minimum, minimum with { Venue = null }] }));
+    }
+
+    [Fact]
+    public void MissingBookingOrConflictingLimitsDoNotFallBackToAllAges()
+    {
+        var reader = new DropInCalendar();
+        var html = OpenClass("Open Studio Painting", "open-studio-painting");
+        foreach (var page in new[]
+        {
+            html.Replace("57871", "oops"), html.Replace("open-studio-painting", "studio-painting"),
+            html.Replace("cat-classes", "cat-classes cat-pool"), html.Replace("cat-classes", ""),
+            html.Replace("cat-classes", "cat-library"), html.Replace("cat-classes", "cat-CLASSES"),
+            html.Replace("class=\"s-go\"", "class=\"s-go\" hidden"),
+            html.Replace("Painting", "Painting <span>members</span>"),
+            html.Replace("Painting", "Painting <span class=tag>Kids</span>"),
+            html.Replace("class=\"tag\"", "hidden class=\"tag\""),
+            html.Replace("class=\"session", "hidden class=\"session"),
+            OpenClass("Open Studio Drawing", "open-studio-drawing"),
+            OpenClass("Open Studio Painting", "open-studio-painting", "Ages 5 to 10"),
+            OpenClass("Open Studio Painting", "open-studio-painting", "Ages 5 to 10").Replace("All ages", "Family"),
+            OpenClass("Free Family Printmaking", "free-family-printmaking", "$12")
+        }) Assert.Empty(reader.Parse(Recreation, page));
+    }
+
+    [Theory]
+    [InlineData("Kids Drop-In", true)]
+    [InlineData("Kids drop in", true)]
+    [InlineData("Kids Drop In Pottery", false)]
+    [InlineData("Kids LEGO", false)]
+    [InlineData("Kids Chess Club", false)]
+    [InlineData("Kids After School", false)]
+    public void OnlyAnUnnamedVisitMayUseTheReviewedSubject(string caption, bool applies)
+    {
+        var policy = new ProgrammePolicy("studio", "Kids", 6, 12, Policy, "Kids") { DropInTopic = "Dance" };
+        var board = Reviewed with { Programmes = [policy] };
+        var page = Page("Kids", "Ages 8 to 10")
+            .Replace("Future Shapes", caption)
+            .Replace("class=\"session\"", "class=\"session cat-studio\"")
+            .Replace("https://provider.example.org/",
+                board.BookingPath + caption.ToLowerInvariant().Replace(' ', '-') + "/30042");
+        var reader = new DropInCalendar();
+        var item = Assert.Single(reader.Parse(board, page));
+        Assert.Equal(caption, item.Title);
+        Assert.Null(item.Price);
+        Assert.False(item.FitsAges([7]));
+        var verified = Assert.Single(Domain.Verification.Check(null, [item], DateTimeOffset.UnixEpoch,
+            new(["Dancing"], new(), new() { ["Dancing"] = ["Dance"] })));
+        Assert.Equal(applies, verified.Interests.Contains("Dancing"));
+        Assert.Empty(verified.Tags);
+        Assert.Empty(Assert.Single(reader.Parse(board, page.Replace("/30042", "/wrong"))).Tags);
+        Assert.Empty(Assert.Single(reader.Parse(board, page.Replace("cat-studio", "cat-studio cat-music"))).Tags);
+        Assert.Empty(Assert.Single(reader.Parse(board, page.Replace("cat-studio", "cat-other"))).Tags);
+        Assert.Empty(Assert.Single(reader.Parse(board, page.Replace("<span class=\"tag\"", "<em>Other</em><span class=\"tag\""))).Tags);
+        Assert.Empty(Assert.Single(reader.Parse(board with { Programmes = [policy with { DropInTopic = null }] }, page)).Tags);
+    }
+
     [Fact]
     public void ProgrammePoliciesNeedEvidenceAndAnApprovedPath()
     {
         static Registry Read(Source board) => Registry.Read(new MemoryStream(
             System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new Registry([board]))));
         Assert.Single(Read(Reviewed).Sources);
+        Assert.Single(Read(Recreation).Sources);
+        var open = Recreation.Programmes![0];
+        Assert.Throws<InvalidDataException>(() => Read(Recreation with { Programmes = [open with { Activity = null }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Recreation with { Programmes = [open with { Audience = "All Ages" }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Recreation with { Programmes = [open with { RequireSessionAges = true }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Recreation with { Programmes = [open, open with { Qualifier = "open studio" }] }));
         var rule = Reviewed.Programmes![0];
+        var walkIn = rule with { Qualifier = rule.Audience, DropInTopic = "Dance" };
+        Assert.Single(Read(Reviewed with { Programmes = [walkIn] }).Sources);
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [rule with { DropInTopic = "Dance" }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [walkIn with { DropInTopic = "Session 8" }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [walkIn with { Activity = "Cooking" }] }));
+        Assert.True(Assert.Single(Read(Reviewed with { Programmes = [rule with { RequireSessionAges = true }] })
+            .Sources).Programmes![0].RequireSessionAges);
         Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [rule, rule] }));
         Assert.Throws<InvalidDataException>(() => Read(Reviewed with { BookingPath = null }));
         Assert.Throws<InvalidDataException>(() => Read(Reviewed with { BookingPath = new("https://example.org/") }));

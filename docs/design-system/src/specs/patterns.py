@@ -620,4 +620,77 @@ CONTENT = {
     "sources": ["pages/today/default", "pages/today/sample", "pages/today/empty", "pages/welcome/default", "dialogs/how-sure/default"],
 }
 
-PATTERNS = [FORMS, FEEDBACK, EMPTY, NAVIGATION, DIALOGS, TABLES, NOTIFICATIONS, CONTENT]
+# ---------------------------------------------------------------- browsing ----
+from mockparts import part  # noqa: E402  specimens lifted from the built mocks
+
+_T = "pages/today/default"
+_BROWSE_HEAD = ('<section class="browse" aria-labelledby="browse-title-{n}" style="margin-top: 0; padding-top: 0; border-top: 0">'
+                '<h2 class="browse__title" id="browse-title-{n}">Everything else on today</h2>')
+_BROWSE = (_BROWSE_HEAD + '<p class="browse__sub">38 more events within a 25-minute drive</p><div class="browse__rows">'
+           + part(_T, "carousel", 0) + part(_T, "carousel", 1) + "</div>" + part(_T, "browse__end") + "</section>")
+_GRID = '<ul class="event-grid">' + "".join(f"<li>{part('pages/today-carousel/default', 'event-card', i)}</li>" for i in range(5)) + "</ul>"
+_SEE_ALL = (part("pages/today-carousel/default", "back-link") + '<p class="page-title">This afternoon</p>'
+            '<p class="page-sub">Starts between noon and 5 · 34 events today</p>' + _GRID)
+
+BROWSING = {
+    "slug": "browsing",
+    "name": "Browsing more events",
+    "lead": "Under today's picks, everything else that is on: carousels to scan sideways, and a page for all of one.",
+    "overview": "<p>The picks answer “what should we do today?”. The browse section answers “what else is on?”. It is second on the page and "
+                "second to load, and it never competes with the picks: no reasons, no confidence, no primary button. The Oggio team decides the "
+                "carousels and their order in Admin; nothing on Today says how a carousel was made.</p>",
+    "when": table(["Need", "Use"], [
+        ["One or two considered choices", f"{link('pick-card', 'Pick card')}"],
+        ["A themed handful to scan", f"{link('event-carousel', 'Event carousel')} of {link('event-card', 'event cards')}"],
+        ["Every event of one theme", "See all: the same cards in a grid"],
+        ["A week or a month to plan", f"{link('outing-list', 'Outing list')} on Ahead"],
+    ]),
+    "structure": "<p>A heading, one line with the real number of events and the household's travel limit, the carousels in the team's order, "
+                 "then a closing line that leads to Ahead. Source credit shows once, under the section.</p>"
+                 + ex(_BROWSE, "The section on Today. One or two wide carousels lead; the rest are standard.")
+                 + "<h3>See all</h3><p>“All 34” and the last card open the carousel's page. Today stays the current tab. The back link "
+                   "returns to the same place on Today, with focus on the link that was used.</p>"
+                 + ex(_SEE_ALL, "Every event of one carousel, in its order."),
+    "states": "<h3>Loading</h3><p>The picks are already on screen and usable. Placeholders hold the height of three carousels.</p>"
+              + ex(part("pages/today/carousels-loading", "browse").replace('class="browse"', 'class="browse" style="margin-top: 0; padding-top: 0; border-top: 0"'))
+              + "<h3>Failed</h3><p>Only the section fails. Try again repeats only its request.</p>"
+              + ex(part("pages/today/carousels-error", "browse").replace('class="browse"', 'class="browse" style="margin-top: 0; padding-top: 0; border-top: 0"'))
+              + "<h3>Nothing qualifies</h3><p>No heading and no empty state: Today shows the picks alone. The same holds on a quiet day and "
+                "beside a sample pick.</p>"
+              + "<h3>See all: loading, failed, nothing left</h3>"
+              + ex(part("pages/today-carousel/loading", "event-grid"), "Placeholders in the same grid, in a region labelled “Finding events”.")
+              + ex(part("pages/today-carousel/error", "page-error"), "The title stays; the retry does not reload the page.")
+              + ex(part("pages/today-carousel/empty", "empty"), "A carousel that was paused, or has fewer than three events left."),
+    "responsive": [
+        "The section spans the full page width at every breakpoint, below the picks and Coming up.",
+        "Below 768px each track runs to both screen edges and the next card peeks in; there are no scroll buttons.",
+        "From 768px tracks stay inside the page and each carousel gets back and forward buttons.",
+        "See all: 2 columns, 3 from 576px, 4 from 992px, 5 from 1200px.",
+        "With twelve carousels at 320px and at 200% zoom nothing overlaps and only tracks scroll sideways.",
+    ],
+    "accessibility": "<ul><li>The section is a region named by its heading; each carousel is a region named by its own <code>h3</code>.</li>"
+                     "<li>While loading, the placeholders are hidden and the group is labelled “Finding more for today” with <code>aria-busy</code>.</li>"
+                     "<li>When the carousels arrive the count line is announced once, politely. The picks above do not move.</li>"
+                     "<li>The failure is <code>role=\"alert\"</code> and its button is the next stop after the picks.</li>"
+                     "<li>No carousel moves by itself. Scroll buttons jump without animation when reduced motion is asked for.</li>"
+                     "<li>Returning from See all restores the scroll position and puts focus on the “All {n}” link.</li></ul>",
+    "content": [
+        "Heading: “Everything else on today”.",
+        "Count: “38 more events within a 25-minute drive”, “1 more event within a 20-minute walk”. An event in two carousels counts once.",
+        "End: “That’s today.” with “See the week ahead”.",
+        "Loading label: “Finding more for today”. Failure: “We couldn’t load the rest of today.”",
+        "See all: “34 events today”; when it is gone, “Nothing left here today.”",
+    ],
+    "dos": [
+        (block(part("pages/today/carousels-error", "empty")), "Fail the section and keep the picks.",
+         block('<div class="page-error" role="alert"><p class="page-error__title">Something went wrong.</p>'
+               '<p>We couldn’t load Today.</p>' + btn("Try again", "btn--primary") + "</div>"),
+         "A full-page error for a secondary request hides picks that loaded fine."),
+        (block(part(_T, "browse__end")), "End the section and point to Ahead.",
+         block('<p class="browse__end"><span>Loading more…</span></p>'), "The section has an end. It does not scroll forever."),
+    ],
+    "sources": ["pages/today/default", "pages/today/one", "pages/today/picks-only", "pages/today/carousels-loading", "pages/today/carousels-error",
+                "pages/today-carousel/default", "pages/today-carousel/loading", "pages/today-carousel/error", "pages/today-carousel/empty"],
+}
+
+PATTERNS = [FORMS, FEEDBACK, EMPTY, NAVIGATION, DIALOGS, TABLES, NOTIFICATIONS, BROWSING, CONTENT]

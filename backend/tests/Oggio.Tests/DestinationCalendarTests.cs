@@ -4,7 +4,7 @@ using Oggio.Infrastructure.Discovery;
 
 namespace Oggio.Tests;
 
-public class DestinationCalendarTests
+public partial class DestinationCalendarTests
 {
     private static readonly Source Source = new("Local", "local-venue", new("https://travel.example/calendar"),
         "America/Toronto", true, "https://travel.example/terms", new() { ["Gallery"] = new(43.62, -79.55) })

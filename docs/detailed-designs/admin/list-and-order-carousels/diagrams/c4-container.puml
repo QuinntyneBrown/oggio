@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — List and order carousels
+Person(editor, "Editor or owner")
+System_Boundary(og, "Oggio") {
+  Container(admin, "Admin web app", "Angular", "Carousels at\nadmin.oggio.ca")
+  Container(api, "Oggio API", "ASP.NET Core", "Admin carousel endpoints")
+  ContainerDb(db, "Oggio database", "SQL", "AdminDocument 'carousels'\nand CarouselChanges")
+  Container(web, "Oggio web app", "Angular", "Today at oggio.ca")
+}
+Rel(editor, admin, "Uses", "HTTPS, admin session")
+Rel(admin, api, "/api/admin/carousels", "JSON/HTTPS, origin checked")
+Rel(api, db, "Reads and saves one document", "EF Core, version token")
+Rel(web, api, "GET /api/today/carousels", "JSON/HTTPS, cookie")
+@enduml

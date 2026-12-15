@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text.Json.Serialization;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 using TurnerSoftware.RobotsExclusionTools;
@@ -15,7 +16,11 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
         int Responses, long BodyBytes, int UnknownSize);
 
     public record Publisher(string Host, int Requests, int Policies, int Conditional, int NotModified,
-        int Responses, long BodyBytes, int UnknownSize, double RequestedDelaySeconds);
+        int Responses, long BodyBytes, int UnknownSize, double RequestedDelaySeconds)
+    {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, int>? Problems { get; init; }
+    }
 
     // The host gate serialises writes. Only publish summaries after all
     // host queues have finished. No URL paths, query strings or content.
@@ -39,7 +44,22 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
         if (policy) host.Policies++;
         if (request.Headers.IfNoneMatch.Count > 0 || request.Headers.IfModifiedSince != null)
             host.Conditional++;
-        var response = await client.SendAsync(request, token);
+        HttpResponseMessage response;
+        try { response = await client.SendAsync(request, token); }
+        catch (HttpRequestException error)
+        {
+            // Exception messages may contain paths or query data. Only
+            // report framework error categories, never exception text.
+            var kind = error.InnerException is HttpIOException io && error.HttpRequestError == HttpRequestError.Unknown
+                ? io.HttpRequestError : error.HttpRequestError;
+            host.Problem((policy ? "policy-" : "request-") + kind);
+            throw;
+        }
+        catch (OperationCanceledException)
+        {
+            host.Problem(token.IsCancellationRequested ? "cancelled" : "timeout");
+            throw;
+        }
         host.Responses++;
         if (response.StatusCode == HttpStatusCode.NotModified) host.NotModified++;
         else if (response.Content.Headers.ContentLength is { } length) host.Bytes += length;
@@ -59,12 +79,16 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
         public int Requests, Policies, Conditional, NotModified, Responses, UnknownSize;
         public long Bytes;
         public double DelaySeconds;
+        private readonly Dictionary<string, int> problems = [];
+        public void Problem(string category) => problems[category] = problems.GetValueOrDefault(category) + 1;
         public Publisher Report(string name) => new(name, Requests, Policies, Conditional, NotModified,
-            Responses, Bytes, UnknownSize, DelaySeconds);
+            Responses, Bytes, UnknownSize, DelaySeconds)
+        {
+            Problems = problems.Count > 0 ? new(problems) : null
+        };
 
         public SemaphoreSlim Gate { get; } = new(1);
-        public TimeSpan Delay { get; set; } = TimeSpan.FromSeconds(10);
-        public string? Policy { get; set; }
+        public PublisherPolicy? Policy { get; set; }
         public bool Unavailable { get; set; }
     }
 
@@ -84,7 +108,7 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
             uri.UserInfo.Length != 0 || uri.IsLoopback) return null;
 
         // The fetcher lives for one run. Reuse robots.txt, checking every individual URL against it.
-        var host = hosts.GetOrAdd(uri.Host, _ => new());
+        var host = hosts.GetOrAdd(uri.IdnHost, _ => new());
         await host.Gate.WaitAsync(token);
         try
         {
@@ -94,19 +118,22 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
                 host.Unavailable = true;
                 using var robots = Request(new Uri(uri, "/robots.txt"));
                 using var policy = await Send(host, robots, true, token);
-                if (!policy.IsSuccessStatusCode && policy.StatusCode != HttpStatusCode.NotFound) return null;
-                host.Policy = policy.IsSuccessStatusCode ? await policy.Content.ReadAsStringAsync(token) : "";
+                if (!policy.IsSuccessStatusCode && policy.StatusCode != HttpStatusCode.NotFound)
+                {
+                    host.Problem($"policy-http-{(int)policy.StatusCode}");
+                    return null;
+                }
+                host.Policy = PublisherPolicy.Read(policy.IsSuccessStatusCode ?
+                    await policy.Content.ReadAsStringAsync(token) : "", uri);
                 host.Unavailable = false;
             }
-            if (host.Policy.Length > 0)
+            if (!host.Policy.Paths.IsAllowedAccess(uri, Product.Name))
             {
-                var rules = new RobotsFileParser().FromString(host.Policy, uri);
-                if (!rules.IsAllowedAccess(uri, Product.Name)) return null;
-                if (rules.TryGetEntryForUserAgent(Product.Name, out var entry) && entry.CrawlDelay is { } seconds)
-                    host.Delay = TimeSpan.FromSeconds(Math.Max(10, (double)seconds));
+                host.Problem("robots-disallow");
+                return null;
             }
-            host.DelaySeconds += host.Delay.TotalSeconds;
-            await pause(host.Delay, token);
+            host.DelaySeconds += host.Policy.Delay.TotalSeconds;
+            await pause(host.Policy.Delay, token);
             using var request = Request(uri);
             if (source.Format == "artsdata") request.Headers.Accept.ParseAdd("application/sparql-results+json");
             if (previous?.Source == uri.AbsoluteUri)
@@ -122,10 +149,18 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
                 directives.Any(x => x.Contains("noindex", StringComparison.OrdinalIgnoreCase) ||
                     x.Trim().Equals("none", StringComparison.OrdinalIgnoreCase) ||
                     (source.DetailPath != null || source.Format == "local-schema") &&
-                    x.Contains("nofollow", StringComparison.OrdinalIgnoreCase))) return null;
+                    x.Contains("nofollow", StringComparison.OrdinalIgnoreCase)))
+            {
+                host.Problem("robots-header");
+                return null;
+            }
             if (response.StatusCode == HttpStatusCode.NotModified &&
                 (request.Headers.IfNoneMatch.Count > 0 || request.Headers.IfModifiedSince != null)) return new(null);
-            if (response.StatusCode != HttpStatusCode.OK) return null;
+            if (response.StatusCode != HttpStatusCode.OK)
+            {
+                host.Problem($"http-{(int)response.StatusCode}");
+                return null;
+            }
             return new(await response.Content.ReadAsStringAsync(token), response.Headers.ETag?.ToString(), response.Content.Headers.LastModified);
         }
         finally

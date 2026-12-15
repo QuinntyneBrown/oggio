@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Browse today's carousels
+class "TodayCarousels" as tc {
+  +ready: InputSignal<boolean>
+  #day: HttpResourceRef<CarouselDay>
+  #state: Signal<'pending' | 'failed' | 'empty' | 'ready'>
+  #summary: Signal<string>
+  #credits: Signal<string[]>
+  #retry(): void
+}
+class "OutingsClient" as oc {
+  +today(): TodayResource
+  +carousels(ready: () => boolean): HttpResourceRef<CarouselDay>
+  +carousel(slug: () => string): HttpResourceRef<CarouselPage>
+}
+class "CarouselDay" as cd <<interface>> {
+  +total: number
+  +travelLimit: number
+  +travelMode: 'drive' | 'walk'
+  +carousels: TodayCarousel[]
+}
+class "TodayCarousel" as c <<interface>> {
+  +slug: string
+  +title: string
+  +note: string | null
+  +size: 'standard' | 'wide'
+  +count: number
+  +cards: CarouselEvent[]
+}
+class "TodayReturn" as tr {
+  +day: WritableSignal<CarouselDay | undefined>
+  +scrollY: number
+  +slug: string | undefined
+  +leave(slug: string): void
+  +restore(): void
+}
+class "browseSummary" as bs <<function>> {
+  +(total, limit, mode): string
+}
+tc --> oc
+tc ..> cd : reads
+cd *-- c
+tc --> tr
+tc ..> bs
+@enduml

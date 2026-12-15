@@ -87,6 +87,18 @@ public class TimetableCalendarTests
     }
 
     [Fact]
+    public void ASharedTimetableProtectsItsEarliestPublishedDay()
+    {
+        var later = Index(Day.AddDays(3));
+        var html = Index(Day).Replace("</html>", later[later.IndexOf("<div class=wo-event>", StringComparison.Ordinal)..]);
+        var run = Assert.Single(reader.Index(Board, html, Day).Series);
+        var local = new DateTimeOffset(Day.ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(-5));
+        Assert.True(run.CanPauseEmpty(local.AddMinutes(-1)));
+        Assert.False(run.CanPauseEmpty(local));
+        Assert.False(run.CanPauseEmpty(local.AddDays(1)));
+    }
+
+    [Fact]
     public void RejectsUnknownScopesAndUntrustedLinks()
     {
         static Registry Load(Source source)

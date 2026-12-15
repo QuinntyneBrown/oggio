@@ -9,35 +9,65 @@ namespace Oggio.Application.Discovery;
 public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable<IEventAdapter> parsers, Catalog catalog,
     TimeProvider clock, ICalendarIndex? index = null) : IRequestHandler<Refresh, string>
 {
+    // Both the offline estimate and refresh use the same clock and cache
+    // identity rules. An early mapping change never verifies a new row.
+    internal static (bool Due, string Mapping, string Reason) Check(Source source, FeedSnapshot? previous,
+        Catalog catalog, DateTimeOffset now)
+    {
+        var due = Verification.Due(previous, now);
+        // The validators belong to the source bytes, not to the derived calendar.
+        // Reparse after changing a venue, policy, or adapter contract.
+        var version = source.Format switch
+        {
+            "local-program" when source.Guide != null => 9,
+            "local-program" when source.ConfirmStarts => 7,
+            "local-accordion" when source.DetailPath != null => 2,
+            "local-program" when source.DetailPath != null => 5,
+            "local-schema" when source.CategoryPath != null => 4,
+            "local-schema" when source.DetailPath == null && source.Venues.Values.Any(v => v.Street != null) => 7,
+            "local-venue" when source.Series?.Schedule != null => 11,
+            "local-venue" when source.Series != null => 10,
+            "local-month" => 5,
+            "local-roundup" => 2,
+            "local-classes" when source.Series?.FeaturedClasses != true => 2,
+            "local-venue" when source.AccompaniedTeamGames != null => 7,
+            "local-venue" when source.DetailPath != null => 9,
+            "local-venue" => 6,
+            "local-drop-in" or "local-centre" => 4,
+            "toronto-library" => 3,
+            "toronto-drop-in" => 2,
+            "local-imis" => 4,
+            "shared-events" or "library-ical" or "local-program" => 3,
+            "613cal" or "artsdata" or "local-schema" or "jsonld" => 2,
+            _ => 1
+        };
+        var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            // A validator on an evergreen timetable only covers the window
+            // generated on that local date. Re-anchor it after midnight.
+            Version = source.Format == "local-daily"
+                ? (object)new { version, First = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
+                    now, source.Zone).Date) }
+                : source.Series?.FeaturedClasses == true ? new { version, catalog.ActivityKeywords, catalog.SearchKeywords }
+                : source.Format is "library-ical" or "local-roundup" or "local-news" or "local-centre" or "local-accordion" ||
+                source.Series != null || source.CategoryPath != null ||
+                source.Format == "local-program" && source.DetailPath != null
+                ? (object)new { version, catalog.ActivityKeywords }
+                : source.AccompaniedTeamGames != null ? new { version, Topics = catalog.SearchKeywords.Keys } : version,
+            source, catalog.Interests, catalog.Keywords
+        })));
+        return (due, mapping, previous == null ? "new" : due ? "due" :
+            previous.Mapping != mapping ? "changed" : "cached");
+    }
+
     public async Task<string> Handle(Refresh request, CancellationToken token)
     {
         var source = request.Source;
         if (!source.Approved) return "Terms not approved";
         var key = source.Url.AbsoluteUri;
         var previous = await store.Find(key, token);
-        var due = Verification.Due(previous, clock.GetUtcNow());
-        // The validators belong to the source bytes, not to the derived calendar.
-        // Reparse after changing a venue, policy, or adapter contract.
-        var version = source.Format switch
-        {
-            "local-program" when source.DetailPath != null => 4,
-            "local-venue" when source.Series != null => 8,
-            "local-venue" when source.AccompaniedTeamGames != null => 7,
-            "local-venue" => 6,
-            "toronto-drop-in" or "local-drop-in" => 2,
-            "shared-events" or "library-ical" => 3,
-            "613cal" or "artsdata" or "local-program" or "local-schema" or "jsonld" => 2,
-            _ => 1
-        };
-        var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            Version = source.Format == "library-ical" || source.Series != null || source.CategoryPath != null ||
-                source.Format == "local-program" && source.DetailPath != null
-                ? (object)new { version, catalog.ActivityKeywords }
-                : source.AccompaniedTeamGames != null ? new { version, Topics = catalog.SearchKeywords.Keys } : version,
-            source, catalog.Interests, catalog.Keywords
-        })));
-        if (!due && previous?.Mapping == mapping) return "Not due";
+        var (due, mapping, reason) = Check(source, previous, catalog, clock.GetUtcNow());
+        if (reason == "cached") return "Not due";
         var parser = parsers.Single(p => p.Format == source.Format);
         DateTimeOffset? generatedAt = null;
         IEnumerable<Listing> items;
@@ -53,16 +83,33 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
                 index ?? throw new InvalidOperationException("Missing calendar index reader."), root.Body,
                 previous, catalog, clock, due, mapping, token);
             await store.Put(linked, token);
-            return $"Checked {linked.Listings.Length} listings, {linked.Details!.Failed} failed details, {linked.Details.Deferred} deferred";
+            return $"Checked {linked.Listings.Length} listings, {linked.Details!.Failed} failed details, " +
+                $"{linked.Details.Deferred} deferred, {linked.Details.Reused} reused, " +
+                $"{linked.Details.SkippedEmpty} empty pages skipped";
         }
-        else if (source.AccompaniedTeamGames != null && parser is ITeamSchedule board)
+        else if (source.AccompaniedTeamGames != null && !source.SinglePage && parser is ITeamSchedule board)
         {
             // A validator on the index cannot refresh the supplementary schedule.
             var root = await fetch.Read(source, null, token);
             if (root?.Body == null) return Refresh.Unavailable;
             items = await TeamSchedule.Read(source, board, root.Body, catalog, fetch, token);
         }
-        else if (parser is IPagedCalendar pages)
+        else if (source.Weekly != null && parser is IWeeklyCalendar weeks)
+        {
+            items = await WeeklyWindow.Read(source, weeks, fetch, clock.GetUtcNow(), token);
+        }
+        else if (source.IndoorLocations is { Approved: true } && parser is ILocationCalendar boardWithLocations)
+        {
+            // The schedule's validators cannot cover a second publisher's
+            // directory or confirm that yesterday's notices are still current.
+            var root = await fetch.Read(source, null, token);
+            if (root?.Body == null) return Refresh.Unavailable;
+            var locations = await (request.Directories ?? new LocationDirectories())
+                .Read(source, fetch, boardWithLocations, clock, token);
+            token.ThrowIfCancellationRequested();
+            (items, generatedAt) = boardWithLocations.Read(source, root.Body, locations);
+        }
+        else if (parser is IPagedCalendar pages && !source.SinglePage)
         {
             // One page's validator cannot revalidate an entire rolling window.
             items = await ReadWindow(pages, source, token);
@@ -97,7 +144,8 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         var listings = Verification.Check(previous, items, now, catalog, scheduledRecheck: due,
             revalidated: revalidated);
         await store.Put(new(key, now, tag, modified, listings) { GeneratedAt = generatedAt, Mapping = mapping }, token);
-        return $"Checked {listings.Length} listings";
+        var held = listings.Count(x => x.HoursUncertain);
+        return $"Checked {listings.Length} listings" + (held == 0 ? "" : $", {held} with uncertain hours");
     }
 
     private async Task<List<Listing>> ReadWindow(IPagedCalendar adapter, Source source, CancellationToken token)
@@ -111,12 +159,12 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         {
             var url = adapter.Page(source, first, cursor);
             if (!url.IsAbsoluteUri || url.GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path) ||
-                !visited.Add(url.AbsoluteUri) || visited.Count > 12)
+                !visited.Add(url.AbsoluteUri) || visited.Count > CalendarPass.WindowLimit)
                 throw new InvalidDataException("Unexpected calendar page.");
             var download = await fetch.Read(source with { Url = url }, null, token);
             if (download?.Body is not { } body || (remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                 throw new InvalidDataException("Incomplete calendar window.");
-            items.AddRange(adapter.Parse(source, body));
+            items.AddRange(adapter.ParsePage(source, first, body));
             cursor = adapter.NextCursor(body, visited.Count);
         } while (cursor != null);
         if (adapter is IFacilityCalendar facilities && source.Facilities is { Approved: true } guide &&

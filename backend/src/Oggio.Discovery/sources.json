@@ -1,9 +1,51 @@
 {
+  "SchoolCalendars": [
+    {
+      "Region": "Ontario",
+      "Url": "https://www.ontario.ca/page/school-year-calendars",
+      "Approved": true,
+      "Terms": "https://www.ontario.ca/page/copyright-information",
+      "Credit": "Ontario Ministry of Education, School year calendars. © King's Printer for Ontario.",
+      "Heading": "School holidays",
+      "FirstMonth": 9,
+      "LastMonth": 6,
+      "MinAge": 6
+    }
+  ],
   "Sources": [
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-season",
+      "Url": "https://www.botg.ca/holidaypantomime",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.botg.ca/robots.txt",
+      "DetailPath": "/",
+      "BookingPath": "https://www.oakvillecentre.ca/whats-on/upcoming-events/",
+      "Series": {
+        "Priority": ["current-show"],
+        "FamilyAdmission": {},
+        "Companion": {
+          "Url": "https://visitoakville.com/events/",
+          "Terms": "https://visitoakville.com/robots.txt",
+          "DetailPath": "/events/",
+          "Approved": true
+        }
+      },
+      "Venues": {
+        "Oakville Centre for the Performing Arts": { "Latitude": 43.4444, "Longitude": -79.6711, "Street": "130 Navy Street" }
+      }
+    },
     {
       "Region": "Greater Toronto",
       "Format": "local-drop-in",
       "Url": "https://onkids.ca/mississauga/mississauga-valley-community-centre/",
+      "IndoorLocations": {
+        "Url": "https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/locations/",
+        "DetailPath": "/recreation-and-sports/locations/",
+        "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
+        "Approved": true
+      },
       "PoolSupervision": {
         "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/swimming-wristbands/",
         "Bands": [
@@ -13,6 +55,12 @@
       },
       "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
       "Programmes": [
+        { "Category": "library", "Audience": "All ages", "Qualifier": "Chess", "Activity": "Club", "Venue": "Mississauga Valley Community Centre", "MinAge": 6, "MaxAge": 120, "Evidence": "https://scoutmyspot.com/mississauga/stem-classes/chess-club" },
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Fun", "Activity": "Swim", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Sensory Friendly", "Activity": "Swim", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Lane Leisure", "Activity": "Swim", "MinAge": 8, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "skate", "Audience": "All ages", "Qualifier": "Fun", "Activity": "Skate", "MinAge": 3, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/skating-and-hockey/" },
+        { "Category": "skate", "Audience": "All ages", "Qualifier": "Free Fun", "Activity": "Skate", "MinAge": 3, "MaxAge": 120, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/skating-and-hockey/" },
         { "Category": "swim", "Audience": "Family", "Qualifier": "Parent Tot", "Activity": "Swim", "MinAge": 0, "MaxAge": 6, "Evidence": "https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf" },
         { "Category": "swim", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" }
       ],
@@ -20,7 +68,129 @@
       "Approved": true,
       "Terms": "https://onkids.ca/terms/",
       "Venues": {
-        "Mississauga Valley Community Centre": { "Latitude": 43.597, "Longitude": -79.6237 }
+        "Mississauga Valley Community Centre": { "Latitude": 43.597, "Longitude": -79.6237, "Street": "1275 Mississauga Valley Blvd" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/drop-in-swim/",
+      "IndoorLocations": {
+        "Url": "https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/locations/",
+        "DetailPath": "/recreation-and-sports/locations/",
+        "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
+        "Approved": true
+      },
+      "PoolSupervision": {
+        "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/swimming-wristbands/",
+        "Bands": [
+          { "ThroughAge": 5, "ChildrenPerCaregiver": 2 },
+          { "ThroughAge": 9, "ChildrenPerCaregiver": 4 }
+        ]
+      },
+      "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
+      "Programmes": [
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Fun", "Activity": "Swim", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Sensory Friendly", "Activity": "Swim", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Lane Leisure", "Activity": "Swim", "MinAge": 8, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "swim", "Audience": "Family", "Qualifier": "Parent Tot", "Activity": "Swim", "MinAge": 0, "MaxAge": 6, "Evidence": "https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf" },
+        { "Category": "swim", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" }
+      ],
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Burnhamthorpe Community Centre": { "Latitude": 43.6226, "Longitude": -79.5989, "Street": "1500 Gulleden Drive" },
+        "Carmen Corbasson Community Centre": { "Latitude": 43.5782, "Longitude": -79.5767, "Street": "1399 Cawthra Road" },
+        "Churchill Meadows Community Centre": { "Latitude": 43.540674, "Longitude": -79.743812, "Street": "5320 Ninth Line" },
+        "Clarkson Community Centre": { "Latitude": 43.5116, "Longitude": -79.6503, "Street": "2475 Truscott Drive" },
+        "Erin Meadows Community Centre": { "Latitude": 43.5566, "Longitude": -79.7171, "Street": "2800 Erin Centre Blvd" },
+        "Frank McKechnie Community Centre": { "Latitude": 43.6164, "Longitude": -79.653, "Street": "310 Bristol Road E" },
+        "Huron Park Recreation Centre": { "Latitude": 43.5591, "Longitude": -79.6331, "Street": "830 Paisley Blvd W" },
+        "Malton Community Centre": { "Latitude": 43.7235, "Longitude": -79.6385, "Street": "3540 Morning Star Drive" },
+        "Meadowvale Community Centre": { "Latitude": 43.5856, "Longitude": -79.7557, "Street": "6655 Glen Erin Drive" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/public-skating/",
+      "IndoorLocations": {
+        "Url": "https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/locations/",
+        "DetailPath": "/recreation-and-sports/locations/",
+        "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
+        "Approved": true
+      },
+      "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
+      "Programmes": [
+        { "Category": "skate", "Audience": "All ages", "Qualifier": "Fun", "Activity": "Skate", "MinAge": 3, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/skating-and-hockey/" },
+        { "Category": "skate", "Audience": "All ages", "Qualifier": "Free Fun", "Activity": "Skate", "MinAge": 3, "MaxAge": 120, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/skating-and-hockey/" }
+      ],
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Burnhamthorpe Community Centre": { "Latitude": 43.6226, "Longitude": -79.5989, "Street": "1500 Gulleden Drive" },
+        "Carmen Corbasson Community Centre": { "Latitude": 43.5782, "Longitude": -79.5767, "Street": "1399 Cawthra Road" },
+        "Clarkson Community Centre": { "Latitude": 43.5116, "Longitude": -79.6503, "Street": "2475 Truscott Drive" },
+        "Erin Mills Twin Arena": { "Latitude": 43.537, "Longitude": -79.7116, "Street": "3205 Unity Drive" },
+        "Huron Park Recreation Centre": { "Latitude": 43.5591, "Longitude": -79.6331, "Street": "830 Paisley Blvd W" },
+        "Iceland Arena": { "Latitude": 43.6282, "Longitude": -79.649, "Street": "705 Matheson Blvd E" },
+        "Meadowvale 4 Rinks": { "Latitude": 43.5951, "Longitude": -79.7409, "Street": "2160 Torquay MEWS" },
+        "Paul Coffey Arena": { "Latitude": 43.7127, "Longitude": -79.6314, "Street": "6990 Goreway Drive" },
+        "Port Credit Memorial Arena": { "Latitude": 43.553, "Longitude": -79.589, "Street": "40 Stavebank Road" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/earlyon/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Brandon Gate Public School EarlyON": { "Latitude": 43.7324, "Longitude": -79.6411, "Street": "3800 Brandon Gate Drive" },
+        "Brian W. Fleming Public School EarlyON": { "Latitude": 43.6182, "Longitude": -79.5872, "Street": "3255 Havenwood Drive" },
+        "Brittany Glen EarlyON": { "Latitude": 43.5596, "Longitude": -79.7441, "Street": "5632 Tenth Line West" },
+        "Christ the King Catholic School EarlyON": { "Latitude": 43.5241, "Longitude": -79.6952, "Street": "3240 Garthwood Rd" },
+        "Cooksville Creek Public School EarlyON": { "Latitude": 43.6069, "Longitude": -79.6591, "Street": "5100 Salishan Circle" },
+        "Friendship Community Park EarlyON Outdoor": { "Latitude": 43.557, "Longitude": -79.747, "Street": "3370 McDowell Drive" },
+        "Horizon Jeunesse ON y va": { "Latitude": 43.5166, "Longitude": -79.6445, "Street": "1445 Lewisham Drive" },
+        "John Fraser Secondary School EarlyON": { "Latitude": 43.56, "Longitude": -79.7166, "Street": "2665 Erin Centre Boulevard" },
+        "Lancaster Public School EarlyON": { "Latitude": 43.7179, "Longitude": -79.6475, "Street": "7425 Netherwood Road" },
+        "McBride Public School EarlyON": { "Latitude": 43.5637, "Longitude": -79.6465, "Street": "974 McBride Avenue" },
+        "Munden Park Public School EarlyON": { "Latitude": 43.5831, "Longitude": -79.5927, "Street": "515 Tedwyn Drive" },
+        "Queen of Heaven Elementary School EarlyON": { "Latitude": 43.5781, "Longitude": -79.567, "Street": "1198 Alexandra Avenue" },
+        "Riverside Public School EarlyON": { "Latitude": 43.5503, "Longitude": -79.5902, "Street": "30 John Street North" },
+        "San Lorenzo Ruiz Elementary School EarlyON": { "Latitude": 43.6181, "Longitude": -79.6636, "Street": "100 Barondale Drive" },
+        "St. Bernadette Elementary School EarlyON": { "Latitude": 43.5819, "Longitude": -79.6734, "Street": "1060 White Clover Way" },
+        "St. Therese of the Child Jesus EarlyON": { "Latitude": 43.5796, "Longitude": -79.7775, "Street": "6930 Forest Park Drive" },
+        "Streetsville EarlyON": { "Latitude": 43.5825, "Longitude": -79.7176, "Street": "128 Queen Street South" },
+        "Tomken Road Middle School EarlyON": { "Latitude": 43.6032, "Longitude": -79.6001, "Street": "3160 Tomken Road" },
+        "Turtle Creek EarlyON": { "Latitude": 43.5163, "Longitude": -79.6247, "Street": "1801 Lakeshore Road West" },
+        "Westwood Square EarlyON": { "Latitude": 43.7195, "Longitude": -79.637, "Street": "7205 Goreway Drive" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/earlyon-floradale-ps/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Floradale Public School EarlyON": { "Latitude": 43.5717, "Longitude": -79.6157, "Street": "210 Paisley Boulevard West" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/earlyon-mineola-ps/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Mineola Public School EarlyON": { "Latitude": 43.5634, "Longitude": -79.5848, "Street": "145 Windy Oaks Drive" }
       }
     },
     {
@@ -31,7 +201,18 @@
       "Approved": true,
       "Terms": "https://onkids.ca/terms/",
       "Venues": {
-        "Dundas EarlyON": { "Latitude": 43.5829, "Longitude": -79.6123 }
+        "Dundas EarlyON": { "Latitude": 43.5829, "Longitude": -79.6123, "Street": "130 Dundas Street East" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/earlyon-elm-drive-ps/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Elm Drive Public School EarlyON": { "Latitude": 43.5876, "Longitude": -79.6326, "Street": "3492 Kariya Drive" }
       }
     },
     {
@@ -40,7 +221,8 @@
       "Url": "https://onkids.ca/mississauga/library-programs/",
       "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
       "Programmes": [
-        { "Category": "library", "Audience": "Family", "Qualifier": "Family", "MinAge": 0, "MaxAge": 120, "Evidence": "https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=family&activity_select_param=2&locale=en-US&viewMode=list" },
+        { "Category": "library", "Audience": "All ages", "Qualifier": "Chess", "Activity": "Club", "Venue": "Mississauga Valley Community Centre", "MinAge": 6, "MaxAge": 120, "Evidence": "https://scoutmyspot.com/mississauga/stem-classes/chess-club" },
+        { "Category": "library", "Audience": "Family", "Qualifier": "Family", "DropInTopic": "Reading", "MinAge": 0, "MaxAge": 120, "Evidence": "https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=family&activity_select_param=2&locale=en-US&viewMode=list" },
         { "Category": "library", "Audience": "Family", "Qualifier": "Baby", "MinAge": 0, "MaxAge": 0, "Evidence": "https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=storytime&activity_select_param=2&locale=en-US&viewMode=list" }
       ],
       "Zone": "America/Toronto",
@@ -70,7 +252,7 @@
       "Url": "https://onkids.ca/mississauga/drop-in-sports/",
       "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
       "Programmes": [
-        { "Category": "sports", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" },
+        { "Category": "sports", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "RequireSessionAges": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" },
         { "Category": "sports", "Audience": "Family", "Qualifier": "Family", "Activity": "Basketball", "MinAge": 0, "MaxAge": 12, "Evidence": "https://scoutmyspot.com/mississauga/drop-in/drop-in-basketball" }
       ],
       "Zone": "America/Toronto",
@@ -105,6 +287,181 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-centre",
+      "Url": "https://cdrcp.com/dundas-earlyon/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://cdrcp.com/privacy-policy/",
+      "Venues": {
+        "Dundas EarlyON": {
+          "Latitude": 43.5829, "Longitude": -79.6123,
+          "Street": "130 Dundas St East, Mississauga L5A 1W7, Unit 103"
+        }
+      },
+      "Programmes": [{
+        "Category": "Play", "Audience": "Children with a caregiver", "Qualifier": "CDRCP",
+        "MinAge": 0, "MaxAge": 6, "Free": true,
+        "Evidence": "https://cdrcp.com/earlyon/"
+      }]
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-month",
+      "Url": "https://www.saugaartshub.com/events/month/",
+      "DetailPath": "/events/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.saugaartshub.com/content-policy/",
+      "Series": {
+        "Priority": ["kids", "family"],
+        "FamilyAdmission": {},
+        "Appointments": {
+          "Url": "https://pama.imiscloud.com/PAMA/PAMA/Events/Events_Calendar.aspx",
+          "Terms": "https://www.pama.peelregion.ca/about/privacy",
+          "Approved": true,
+          "Venue": "Peel Art Gallery, Museum and Archives",
+          "Street": "9 Wellington St. East",
+          "City": "Brampton",
+          "PublishedAddress": "9 Wellington St. E., Brampton ON, L6W 1Y1"
+        },
+        "Companion": {
+          "Url": "https://stayhappening.com/mississauga--kids",
+          "DetailPath": "/e/",
+          "Terms": "https://stayhappening.com/privacy.php",
+          "Approved": true
+        }
+      },
+      "NewVenues": { "South": 43.4, "North": 43.9, "West": -80.0, "East": -79.3 },
+      "Venues": {}
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-accordion",
+      "Url": "https://www.evergreen.ca/evergreen-brick-works/explore/",
+      "DetailPath": "/evergreen-brick-work/events/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.evergreen.ca/privacy-accessibility-policies/",
+      "Credit": "Evergreen · Personal or community use · No resale · evergreen.ca/privacy-accessibility-policies/",
+      "Venues": {
+        "Evergreen Brick Works": { "Latitude": 43.684667, "Longitude": -79.36528, "Street": "550 Bayview Ave" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-accordion",
+      "Url": "https://www.ontarioparks.ca/events",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.ontario.ca/page/copyright-information",
+      "Credit": "Ontario Parks · © King's Printer for Ontario",
+      "Venues": {
+        "Bronte Creek": { "Latitude": 43.40748, "Longitude": -79.74931, "Name": "Bronte Creek Provincial Park" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-daily",
+      "Url": "https://riverdalefarmtoronto.ca/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://riverdalefarmtoronto.ca/",
+      "Venues": {
+        "Riverdale Farm": { "Latitude": 43.6671213, "Longitude": -79.3611251, "Street": "201 Winchester Street, Toronto, ON M4X 1B8" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-classes",
+      "Url": "https://tinkertrail.ca/",
+      "DetailPath": "/event/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://tinkertrail.ca/privacy-policy/",
+      "Series": {
+        "FeaturedClasses": true,
+        "Priority": ["kids", "children", "family", "youth"],
+        "FamilyAdmission": {}
+      },
+      "Venues": {
+        "MindShare Workspace, Erin Mills Town Centre, Mississauga": {
+          "Name": "MindShare Workspace", "Latitude": 43.55865, "Longitude": -79.71092,
+          "Street": "5100 Erin Mills Pkwy, Mississauga, ON L5M 4Z5"
+        }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-classes",
+      "Url": "https://www.tadatreats.ca/workshops",
+      "DetailPath": "/workshops/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.tadatreats.ca/",
+      "Series": {
+        "Priority": ["kids", "children", "family", "youth"],
+        "FamilyAdmission": {}
+      },
+      "Venues": {
+        "Touchdown Coworking Space": { "Latitude": 43.5096, "Longitude": -79.6707, "Street": "2030 Bristol Circle, Suite 210, Oakville, Ontario, L6H 6P5, Canada" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-news",
+      "Url": "https://www.voicelinking.org/newslist?format=rss",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.voicelinking.org/",
+      "Venues": {
+        "Queen Elizabeth Park Community Centre": { "Name": "Queen Elizabeth Park Community and Cultural Centre", "Latitude": 43.40537, "Longitude": -79.718716 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-roundup",
+      "Url": "https://liveportcredit.com/feed/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://liveportcredit.com/",
+      "Venues": {
+        "Small Arms Inspection Building, 1352 Lakeshore Rd. E.": { "Latitude": 43.5835, "Longitude": -79.5502, "Name": "Small Arms Inspection Building" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-weekly",
+      "Url": "https://ymcanorthyork.virtuagym.com/classes/week/?event_type=14&embedded=1&pref_club=15851",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.ymcagta.org/terms-of-use",
+      "Weekly": {
+        "Heading": "Child, Youth, and Family Programs",
+        "Province": "ON",
+        "Centre": "https://www.ymcagta.org/find-a-y/west-end-ymca"
+      },
+      "Venues": {
+        "Toronto West End College St YMCA": { "Name": "West End YMCA", "Latitude": 43.6535, "Longitude": -79.4261, "Street": "931 College Street, Toronto, ON M6H 1A1" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-weekly",
+      "Url": "https://ymcanorthyork.virtuagym.com/classes/week/?event_type=18&embedded=1&pref_club=18980",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.ymcagta.org/terms-of-use",
+      "Weekly": {
+        "Heading": "Child, Youth and Family Programs",
+        "Province": "ON",
+        "Centre": "https://www.ymcagta.org/find-a-y/mississauga-ymca"
+      },
+      "Venues": {
+        "Mississauga YMCA": { "Latitude": 43.5867, "Longitude": -79.6435, "Street": "325 Burnhamthorpe Road West, Mississauga, ON L5B 3R2" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-venue",
       "Url": "https://www.scotiabankarena.com/events",
       "AccompaniedTeamGames": "https://www.scotiabankarena.com/plan-your-visit/plan-your-visit-faq",
@@ -130,10 +487,29 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-venue",
+      "Url": "https://caacentre.com/event-type/hockey/",
+      "AccompaniedTeamGames": "https://caacentre.com/guest-information/",
+      "SinglePage": true,
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://caacentre.com/robots.txt",
+      "Venues": {
+        "CAA Centre": { "Latitude": 43.66737, "Longitude": -79.7084 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-venue",
       "Url": "https://www.destinationtoronto.com/events",
       "DetailPath": "/events/",
       "Series": {
         "Priority": ["classes-and-workshops", "theatre-opera", "markets", "performing-arts"],
+        "Companion": {
+          "Url": "https://torontodo.com/venues/royal-ontario-museum-toronto",
+          "DetailPath": "/events/",
+          "Terms": "https://torontodo.com/privacy",
+          "Approved": true
+        },
         "Schedule": {
           "Url": "https://www.ttc.ca/riding-the-ttc/Updates",
           "Topic": "events",
@@ -195,6 +571,18 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-schema",
+      "Url": "https://burlingtoniq.ca/holiday-events/",
+      "SinglePage": true,
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://burlingtoniq.ca/privacy/",
+      "Venues": {
+        "Spencer Smith Park": { "Latitude": 43.32057, "Longitude": -79.79735, "Street": "1400 Lakeshore Rd." }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-schema",
       "Url": "https://oakvilledigest.ca/events/",
       "NewVenues": { "South": 43.37, "North": 43.55, "West": -79.83, "East": -79.6 },
       "Zone": "America/Toronto",
@@ -202,7 +590,8 @@
       "Terms": "https://oakvilledigest.ca/terms/",
       "Venues": {
         "Queen Elizabeth Park Community and Cultural Centre": { "Latitude": 43.406, "Longitude": -79.72 },
-        "Sixteen Mile Sports Complex": { "Latitude": 43.4659, "Longitude": -79.7493 },
+        "Sixteen Mile Sports Complex": { "Latitude": 43.4659, "Longitude": -79.7493, "Street": "3070 Neyagawa Blvd" },
+        "STEAMULATION Lab": { "Latitude": 43.505, "Longitude": -79.667, "Street": "2861 Sherwood Heights Dr #26" },
         "Oakville Centre for the Performing Arts": { "Latitude": 43.4444, "Longitude": -79.6711 }
       }
     },
@@ -370,17 +759,32 @@
       "Format": "local-program",
       "Url": "https://www.mississauga.ca/arts-and-culture/",
       "DetailPath": "/arts-and-culture/events/",
+      "Notices": {
+        "Url": "https://mississaugaiq.ca/feeds/town-hall.xml",
+        "ArticlePath": "/news/",
+        "Topic": "holiday hours",
+        "Terms": "https://mississaugaiq.ca/privacy/",
+        "Approved": true,
+        "VenueAliases": { "Benares": "Benares Historic House" }
+      },
       "Guide": {
         "Url": "https://www.visitmississauga.ca/",
         "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
         "Approved": true,
-        "ArticlePrefix": "/whats-happening-in-mississauga-"
+        "ArticlePrefix": "/whats-happening-in-mississauga-",
+        "VenueCalendar": {
+          "Venue": "Celebration Square",
+          "Street": "300 City Centre Dr",
+          "Url": "https://www.mississauga.ca/arts-and-culture/locations/celebration-square/",
+          "DetailPath": "/events-and-attractions/events-calendar/"
+        }
       },
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
       "Venues": {
         "Adamson Estate": { "Latitude": 43.5625, "Longitude": -79.5677 },
+        "Celebration Square": { "Latitude": 43.5889, "Longitude": -79.6447 },
         "Benares Historic House": { "Latitude": 43.5276, "Longitude": -79.6372 },
         "Bradley Museum": { "Latitude": 43.5117, "Longitude": -79.6115 },
         "Meadowvale Theatre": { "Latitude": 43.5854, "Longitude": -79.7470 },
@@ -562,7 +966,7 @@
     {
       "Region": "Toronto",
       "Format": "toronto-drop-in",
-      "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c99ec04f-4540-482c-9ee4-efb38774eab4&limit=32000&fields=Location%20ID,Course%20Title,Age%20Min,Age%20Max,Start%20Hour,Start%20Minute,End%20Hour,End%20Min,First%20Date,Last%20Date,DayOftheWeek&records_format=lists",
+      "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c99ec04f-4540-482c-9ee4-efb38774eab4&limit=32000&fields=Location%20ID,Course%20Title,Section,Age%20Min,Age%20Max,Start%20Hour,Start%20Minute,End%20Hour,End%20Min,First%20Date,Last%20Date,DayOftheWeek&records_format=lists",
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://open.toronto.ca/open-data-licence/",
@@ -581,7 +985,18 @@
         ]
       },
       "Programmes": [
-        { "Category": "swim", "Audience": "Preschool", "MinAge": 0, "MaxAge": 5, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/" }
+        { "Category": "swim", "Activity": "Leisure Swim", "Qualifier": "Open and Inclusive", "Audience": "All ages", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/" },
+        { "Category": "skate", "Activity": "Leisure Skate", "Qualifier": "Pride Skate", "Audience": "All ages", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" },
+        { "Category": "dance", "Activity": "Dance", "Qualifier": "Basics", "Audience": "Youth", "MinAge": 13, "MaxAge": 24, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/arts-hobbies-interests/dance-programs/" },
+        { "Category": "dance", "Activity": "Dance", "Qualifier": "Breakdance", "Audience": "Youth", "MinAge": 13, "MaxAge": 24, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/arts-hobbies-interests/dance-programs/" },
+        { "Category": "dance", "Activity": "Dance", "Qualifier": "Urban", "Audience": "Youth", "MinAge": 13, "MaxAge": 24, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/arts-hobbies-interests/dance-programs/" },
+        { "Category": "dance", "Activity": "Cardio", "Qualifier": "Dance", "Audience": "Fitness", "MinAge": 13, "MaxAge": 120, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/fitness/" },
+        { "Category": "movies", "Activity": "Movie Time", "Audience": "Youth", "MinAge": 13, "MaxAge": 24, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/youth-recreation/" },
+        { "Category": "swim", "Audience": "Preschool", "MinAge": 0, "MaxAge": 5, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/" },
+        { "Category": "skate", "Audience": "Child", "MinAge": 6, "MaxAge": 12, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" },
+        { "Category": "skate", "Audience": "Child with Caregiver", "MinAge": 6, "MaxAge": 12, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" },
+        { "Category": "skate", "Audience": "Early Years with Caregiver", "MinAge": 0, "MaxAge": 5, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" },
+        { "Category": "skate", "Audience": "Youth", "MinAge": 13, "MaxAge": 24, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" }
       ],
       "Venues": {
         "7": { "Name": "Broadlands Community Recreation Centre", "Latitude": 43.7459, "Longitude": -79.3228 },
@@ -792,111 +1207,112 @@
     {
       "Region": "Toronto",
       "Format": "toronto-library",
-      "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c73bbe54-3a48-4ada-8eef-a1a2864021e4&fields=EventID,Title,StartTime,EndTime,StartDateLocal,LocationName,Audiences,EventTypes,IsFull,RegistrationClosed,Status,RegistrationIsFull&limit=16000&records_format=lists",
+      "HolidayProvince": "ON",
+      "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c73bbe54-3a48-4ada-8eef-a1a2864021e4&fields=EventID,Title,StartTime,EndTime,StartDateLocal,LocationName,Audiences,EventTypes,IsFull,RegistrationClosed,Status,RegistrationIsFull,IsRecurring,LastUpdatedOn&limit=16000&records_format=lists",
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://open.toronto.ca/open-data-licence/",
       "Venues": {
-        "Albion": { "Name": "Albion Library", "Latitude": 43.73999, "Longitude": -79.5845 },
-        "Albert Campbell": { "Name": "Albert Campbell Library", "Latitude": 43.70814, "Longitude": -79.26911 },
-        "Alderwood": { "Name": "Alderwood Library", "Latitude": 43.60168, "Longitude": -79.54714 },
-        "Agincourt": { "Name": "Agincourt Library", "Latitude": 43.78522, "Longitude": -79.29349 },
-        "Armour Heights": { "Name": "Armour Heights Library", "Latitude": 43.73922, "Longitude": -79.42178 },
-        "Annette Street": { "Name": "Annette Street Library", "Latitude": 43.6634, "Longitude": -79.46637 },
-        "Amesbury Park": { "Name": "Amesbury Park Library", "Latitude": 43.70646, "Longitude": -79.48582 },
-        "Brookbanks": { "Name": "Brookbanks Library", "Latitude": 43.75952, "Longitude": -79.3258 },
-        "Black Creek": { "Name": "Black Creek Library", "Latitude": 43.72156, "Longitude": -79.5113 },
-        "Bendale": { "Name": "Bendale Library", "Latitude": 43.75109, "Longitude": -79.24403 },
-        "Beaches": { "Name": "Beaches Library", "Latitude": 43.67011, "Longitude": -79.29848 },
-        "Barbara Frum": { "Name": "Barbara Frum Library", "Latitude": 43.72071, "Longitude": -79.43215 },
-        "Bloor/Gladstone": { "Name": "Bloor/Gladstone Library", "Latitude": 43.65992, "Longitude": -79.43399 },
-        "Brentwood": { "Name": "Brentwood Library", "Latitude": 43.64747, "Longitude": -79.51417 },
-        "Bridlewood": { "Name": "Bridlewood Library", "Latitude": 43.79976, "Longitude": -79.31878 },
-        "Burrows Hall": { "Name": "Burrows Hall Library", "Latitude": 43.79395, "Longitude": -79.2341 },
-        "Cliffcrest": { "Name": "Cliffcrest Library", "Latitude": 43.72566, "Longitude": -79.23049 },
-        "Centennial": { "Name": "Centennial Library", "Latitude": 43.77301, "Longitude": -79.44963 },
-        "Cedarbrae": { "Name": "Cedarbrae Library", "Latitude": 43.75754, "Longitude": -79.22409 },
-        "City Hall": { "Name": "City Hall Library", "Latitude": 43.65337, "Longitude": -79.38383 },
-        "North York Central Library": { "Name": "North York Central Library", "Latitude": 43.76817, "Longitude": -79.41451 },
-        "College/Shaw": { "Name": "College/Shaw Library", "Latitude": 43.65513, "Longitude": -79.42019 },
-        "Danforth/Coxwell": { "Name": "Danforth/Coxwell Library", "Latitude": 43.68368, "Longitude": -79.32143 },
-        "Daniel G. Hill": { "Name": "Daniel G. Hill Library", "Latitude": 43.66548, "Longitude": -79.49145 },
-        "Don Mills": { "Name": "Don Mills Library", "Latitude": 43.73671, "Longitude": -79.34729 },
-        "Downsview": { "Name": "Downsview Library", "Latitude": 43.72885, "Longitude": -79.48202 },
-        "Deer Park": { "Name": "Deer Park Library", "Latitude": 43.68863, "Longitude": -79.39242 },
-        "Dawes Road": { "Name": "Dawes Road Library", "Latitude": 43.70169, "Longitude": -79.29696 },
-        "Davenport": { "Name": "Davenport Library", "Latitude": 43.67458, "Longitude": -79.42839 },
-        "Dufferin/St.Clair": { "Name": "Dufferin/St.Clair Library", "Latitude": 43.67701, "Longitude": -79.44241 },
-        "Eatonville": { "Name": "Eatonville Library", "Latitude": 43.64616, "Longitude": -79.5591 },
-        "Elmbrook Park": { "Name": "Elmbrook Park Library", "Latitude": 43.66014, "Longitude": -79.58391 },
-        "Evelyn Gregory": { "Name": "Evelyn Gregory Library", "Latitude": 43.68631, "Longitude": -79.47233 },
-        "Ethennonnhawahstihnen'": { "Name": "Ethennonnhawahstihnen' Library", "Latitude": 43.76874, "Longitude": -79.37572 },
-        "Eglinton Square": { "Name": "Eglinton Square Library", "Latitude": 43.72358, "Longitude": -79.30166 },
-        "Forest Hill": { "Name": "Forest Hill Library", "Latitude": 43.70233, "Longitude": -79.42073 },
-        "Fort York": { "Name": "Fort York Library", "Latitude": 43.63923, "Longitude": -79.40039 },
-        "Flemingdon Park": { "Name": "Flemingdon Park Library", "Latitude": 43.718, "Longitude": -79.33169 },
-        "Fairview": { "Name": "Fairview Library", "Latitude": 43.77909, "Longitude": -79.34674 },
-        "Gerrard/Ashdale": { "Name": "Gerrard/Ashdale Library", "Latitude": 43.67245, "Longitude": -79.32204 },
-        "Goldhawk Park": { "Name": "Goldhawk Park Library", "Latitude": 43.82404, "Longitude": -79.27799 },
-        "Guildwood": { "Name": "Guildwood Library", "Latitude": 43.74704, "Longitude": -79.19954 },
-        "Humber Bay": { "Name": "Humber Bay Library", "Latitude": 43.63032, "Longitude": -79.49124 },
-        "Highland Creek": { "Name": "Highland Creek Library", "Latitude": 43.79003, "Longitude": -79.17516 },
-        "Hillcrest": { "Name": "Hillcrest Library", "Latitude": 43.79707, "Longitude": -79.36904 },
-        "High Park": { "Name": "High Park Library", "Latitude": 43.64513, "Longitude": -79.44887 },
-        "Humber Summit": { "Name": "Humber Summit Library", "Latitude": 43.75906, "Longitude": -79.57161 },
-        "Humberwood": { "Name": "Humberwood Library", "Latitude": 43.72873, "Longitude": -79.61946 },
-        "Jones": { "Name": "Jones Library", "Latitude": 43.66598, "Longitude": -79.33451 },
-        "Jane/Sheppard": { "Name": "Jane/Sheppard Library", "Latitude": 43.73996, "Longitude": -79.5101 },
-        "Junction Triangle": { "Name": "Junction Triangle Library", "Latitude": 43.66566, "Longitude": -79.44964 },
-        "Kennedy/Eglinton": { "Name": "Kennedy/Eglinton Library", "Latitude": 43.73221, "Longitude": -79.27044 },
-        "Long Branch": { "Name": "Long Branch Library", "Latitude": 43.59529, "Longitude": -79.53142 },
-        "Leaside": { "Name": "Leaside Library", "Latitude": 43.70641, "Longitude": -79.36761 },
-        "Locke": { "Name": "Locke Library", "Latitude": 43.72488, "Longitude": -79.40176 },
-        "Lillian H. Smith": { "Name": "Lillian H. Smith Library", "Latitude": 43.65798, "Longitude": -79.39839 },
-        "Main Street": { "Name": "Main Street Library", "Latitude": 43.68341, "Longitude": -79.29946 },
-        "Malvern": { "Name": "Malvern Library", "Latitude": 43.80824, "Longitude": -79.21624 },
-        "Maria A. Shchuka": { "Name": "Maria A. Shchuka Library", "Latitude": 43.69614, "Longitude": -79.44727 },
-        "McGregor Park": { "Name": "McGregor Park Library", "Latitude": 43.74794, "Longitude": -79.28086 },
-        "Mount Dennis": { "Name": "Mount Dennis Library", "Latitude": 43.68659, "Longitude": -79.48828 },
-        "Mimico Centennial": { "Name": "Mimico Centennial Library", "Latitude": 43.61486, "Longitude": -79.49369 },
-        "Mount Pleasant": { "Name": "Mount Pleasant Library", "Latitude": 43.70396, "Longitude": -79.38819 },
-        "Maryvale": { "Name": "Maryvale Library", "Latitude": 43.75719, "Longitude": -79.31158 },
-        "Morningside": { "Name": "Morningside Library", "Latitude": 43.76988, "Longitude": -79.1784 },
-        "Northern District": { "Name": "Northern District Library", "Latitude": 43.70824, "Longitude": -79.39979 },
-        "Northern Elms": { "Name": "Northern Elms Library", "Latitude": 43.71089, "Longitude": -79.56541 },
-        "New Toronto": { "Name": "New Toronto Library", "Latitude": 43.59905, "Longitude": -79.50986 },
-        "Oakwood Village Library and Arts Centre": { "Name": "Oakwood Village Library and Arts Centre", "Latitude": 43.68656, "Longitude": -79.43826 },
-        "Pape/Danforth": { "Name": "Pape/Danforth Library", "Latitude": 43.67862, "Longitude": -79.34459 },
-        "Parkdale": { "Name": "Parkdale Library", "Latitude": 43.64127, "Longitude": -79.43265 },
-        "Parliament Street": { "Name": "Parliament Street Library", "Latitude": 43.66183, "Longitude": -79.36803 },
-        "Palmerston": { "Name": "Palmerston Library", "Latitude": 43.66511, "Longitude": -79.41414 },
-        "Port Union": { "Name": "Port Union Library", "Latitude": 43.7795, "Longitude": -79.14024 },
-        "Pleasant View": { "Name": "Pleasant View Library", "Latitude": 43.78761, "Longitude": -79.33545 },
-        "Queen/Saulter": { "Name": "Queen/Saulter Library", "Latitude": 43.65928, "Longitude": -79.3476 },
-        "Riverdale": { "Name": "Riverdale Library", "Latitude": 43.66571, "Longitude": -79.35309 },
-        "Richview": { "Name": "Richview Library", "Latitude": 43.68344, "Longitude": -79.54113 },
-        "Runnymede": { "Name": "Runnymede Library", "Latitude": 43.65188, "Longitude": -79.47388 },
-        "Rexdale": { "Name": "Rexdale Library", "Latitude": 43.72614, "Longitude": -79.57323 },
-        "Sanderson": { "Name": "Sanderson Library", "Latitude": 43.65214, "Longitude": -79.40551 },
-        "Scarborough Civic Centre": { "Name": "Scarborough Civic Centre Library", "Latitude": 43.77237, "Longitude": -79.25704 },
-        "St. Clair/Silverthorn": { "Name": "St. Clair/Silverthorn Library", "Latitude": 43.67429, "Longitude": -79.46061 },
-        "St. James Town": { "Name": "St. James Town Library", "Latitude": 43.66749, "Longitude": -79.3744 },
-        "St. Lawrence": { "Name": "St. Lawrence Library", "Latitude": 43.65012, "Longitude": -79.36832 },
-        "Spadina Road": { "Name": "Spadina Road Library", "Latitude": 43.66767, "Longitude": -79.40462 },
-        "Steeles": { "Name": "Steeles Library", "Latitude": 43.81555, "Longitude": -79.32243 },
-        "Swansea Memorial": { "Name": "Swansea Memorial Library", "Latitude": 43.64758, "Longitude": -79.47785 },
-        "S. Walter Stewart": { "Name": "S. Walter Stewart Library", "Latitude": 43.69217, "Longitude": -79.32972 },
-        "Taylor Memorial": { "Name": "Taylor Memorial Library", "Latitude": 43.68789, "Longitude": -79.2713 },
-        "Thorncliffe": { "Name": "Thorncliffe Library", "Latitude": 43.70297, "Longitude": -79.34252 },
-        "Todmorden Room": { "Name": "Todmorden Room Library", "Latitude": 43.69163, "Longitude": -79.34943 },
-        "Toronto Reference Library": { "Name": "Toronto Reference Library", "Latitude": 43.67195, "Longitude": -79.38674 },
-        "Victoria Village": { "Name": "Victoria Village Library", "Latitude": 43.73605, "Longitude": -79.31292 },
-        "Weston": { "Name": "Weston Library", "Latitude": 43.70171, "Longitude": -79.52071 },
-        "Woodview Park": { "Name": "Woodview Park Library", "Latitude": 43.73977, "Longitude": -79.53836 },
-        "Woodside Square": { "Name": "Woodside Square Library", "Latitude": 43.8088, "Longitude": -79.27031 },
-        "Wychwood": { "Name": "Wychwood Library", "Latitude": 43.68222, "Longitude": -79.41755 },
-        "Yorkville": { "Name": "Yorkville Library", "Latitude": 43.67192, "Longitude": -79.38864 },
-        "York Woods": { "Name": "York Woods Library", "Latitude": 43.75892, "Longitude": -79.50731 }
+        "Albion": { "Name": "Albion Library", "Latitude": 43.73999, "Longitude": -79.5845, "BranchCode": "AB" },
+        "Albert Campbell": { "Name": "Albert Campbell Library", "Latitude": 43.70814, "Longitude": -79.26911, "BranchCode": "ACD" },
+        "Alderwood": { "Name": "Alderwood Library", "Latitude": 43.60168, "Longitude": -79.54714, "BranchCode": "AD" },
+        "Agincourt": { "Name": "Agincourt Library", "Latitude": 43.78522, "Longitude": -79.29349, "BranchCode": "AG" },
+        "Armour Heights": { "Name": "Armour Heights Library", "Latitude": 43.73922, "Longitude": -79.42178, "BranchCode": "AH" },
+        "Annette Street": { "Name": "Annette Street Library", "Latitude": 43.6634, "Longitude": -79.46637, "BranchCode": "AN" },
+        "Amesbury Park": { "Name": "Amesbury Park Library", "Latitude": 43.70646, "Longitude": -79.48582, "BranchCode": "AP" },
+        "Brookbanks": { "Name": "Brookbanks Library", "Latitude": 43.75952, "Longitude": -79.3258, "BranchCode": "BB" },
+        "Black Creek": { "Name": "Black Creek Library", "Latitude": 43.72156, "Longitude": -79.5113, "BranchCode": "BC" },
+        "Bendale": { "Name": "Bendale Library", "Latitude": 43.75109, "Longitude": -79.24403, "BranchCode": "BD" },
+        "Beaches": { "Name": "Beaches Library", "Latitude": 43.67011, "Longitude": -79.29848, "BranchCode": "BE" },
+        "Barbara Frum": { "Name": "Barbara Frum Library", "Latitude": 43.72071, "Longitude": -79.43215, "BranchCode": "BF" },
+        "Bloor/Gladstone": { "Name": "Bloor/Gladstone Library", "Latitude": 43.65992, "Longitude": -79.43399, "BranchCode": "BL" },
+        "Brentwood": { "Name": "Brentwood Library", "Latitude": 43.64747, "Longitude": -79.51417, "BranchCode": "BR" },
+        "Bridlewood": { "Name": "Bridlewood Library", "Latitude": 43.79976, "Longitude": -79.31878, "BranchCode": "BRW" },
+        "Burrows Hall": { "Name": "Burrows Hall Library", "Latitude": 43.79395, "Longitude": -79.2341, "BranchCode": "BUR" },
+        "Cliffcrest": { "Name": "Cliffcrest Library", "Latitude": 43.72566, "Longitude": -79.23049, "BranchCode": "CC" },
+        "Centennial": { "Name": "Centennial Library", "Latitude": 43.77301, "Longitude": -79.44963, "BranchCode": "CE" },
+        "Cedarbrae": { "Name": "Cedarbrae Library", "Latitude": 43.75754, "Longitude": -79.22409, "BranchCode": "CED" },
+        "City Hall": { "Name": "City Hall Library", "Latitude": 43.65337, "Longitude": -79.38383, "BranchCode": "CH" },
+        "North York Central Library": { "Name": "North York Central Library", "Latitude": 43.76817, "Longitude": -79.41451, "BranchCode": "CL" },
+        "College/Shaw": { "Name": "College/Shaw Library", "Latitude": 43.65513, "Longitude": -79.42019, "BranchCode": "CS" },
+        "Danforth/Coxwell": { "Name": "Danforth/Coxwell Library", "Latitude": 43.68368, "Longitude": -79.32143, "BranchCode": "DA" },
+        "Daniel G. Hill": { "Name": "Daniel G. Hill Library", "Latitude": 43.66548, "Longitude": -79.49145, "BranchCode": "DGH" },
+        "Don Mills": { "Name": "Don Mills Library", "Latitude": 43.73671, "Longitude": -79.34729, "BranchCode": "DM" },
+        "Downsview": { "Name": "Downsview Library", "Latitude": 43.72885, "Longitude": -79.48202, "BranchCode": "DO" },
+        "Deer Park": { "Name": "Deer Park Library", "Latitude": 43.68863, "Longitude": -79.39242, "BranchCode": "DP" },
+        "Dawes Road": { "Name": "Dawes Road Library", "Latitude": 43.70169, "Longitude": -79.29696, "BranchCode": "DR" },
+        "Davenport": { "Name": "Davenport Library", "Latitude": 43.67458, "Longitude": -79.42839, "BranchCode": "DT" },
+        "Dufferin/St.Clair": { "Name": "Dufferin/St.Clair Library", "Latitude": 43.67701, "Longitude": -79.44241, "BranchCode": "DU" },
+        "Eatonville": { "Name": "Eatonville Library", "Latitude": 43.64616, "Longitude": -79.5591, "BranchCode": "EA" },
+        "Elmbrook Park": { "Name": "Elmbrook Park Library", "Latitude": 43.66014, "Longitude": -79.58391, "BranchCode": "EB" },
+        "Evelyn Gregory": { "Name": "Evelyn Gregory Library", "Latitude": 43.68631, "Longitude": -79.47233, "BranchCode": "EG" },
+        "Ethennonnhawahstihnen'": { "Name": "Ethennonnhawahstihnen' Library", "Latitude": 43.76874, "Longitude": -79.37572, "BranchCode": "EN" },
+        "Eglinton Square": { "Name": "Eglinton Square Library", "Latitude": 43.72358, "Longitude": -79.30166, "BranchCode": "ES" },
+        "Forest Hill": { "Name": "Forest Hill Library", "Latitude": 43.70233, "Longitude": -79.42073, "BranchCode": "FH" },
+        "Fort York": { "Name": "Fort York Library", "Latitude": 43.63923, "Longitude": -79.40039, "BranchCode": "FO" },
+        "Flemingdon Park": { "Name": "Flemingdon Park Library", "Latitude": 43.718, "Longitude": -79.33169, "BranchCode": "FP" },
+        "Fairview": { "Name": "Fairview Library", "Latitude": 43.77909, "Longitude": -79.34674, "BranchCode": "FV" },
+        "Gerrard/Ashdale": { "Name": "Gerrard/Ashdale Library", "Latitude": 43.67245, "Longitude": -79.32204, "BranchCode": "GE" },
+        "Goldhawk Park": { "Name": "Goldhawk Park Library", "Latitude": 43.82404, "Longitude": -79.27799, "BranchCode": "GHP" },
+        "Guildwood": { "Name": "Guildwood Library", "Latitude": 43.74704, "Longitude": -79.19954, "BranchCode": "GW" },
+        "Humber Bay": { "Name": "Humber Bay Library", "Latitude": 43.63032, "Longitude": -79.49124, "BranchCode": "HB" },
+        "Highland Creek": { "Name": "Highland Creek Library", "Latitude": 43.79003, "Longitude": -79.17516, "BranchCode": "HC" },
+        "Hillcrest": { "Name": "Hillcrest Library", "Latitude": 43.79707, "Longitude": -79.36904, "BranchCode": "HIL" },
+        "High Park": { "Name": "High Park Library", "Latitude": 43.64513, "Longitude": -79.44887, "BranchCode": "HP" },
+        "Humber Summit": { "Name": "Humber Summit Library", "Latitude": 43.75906, "Longitude": -79.57161, "BranchCode": "HS" },
+        "Humberwood": { "Name": "Humberwood Library", "Latitude": 43.72873, "Longitude": -79.61946, "BranchCode": "HW" },
+        "Jones": { "Name": "Jones Library", "Latitude": 43.66598, "Longitude": -79.33451, "BranchCode": "JO" },
+        "Jane/Sheppard": { "Name": "Jane/Sheppard Library", "Latitude": 43.73996, "Longitude": -79.5101, "BranchCode": "JS" },
+        "Junction Triangle": { "Name": "Junction Triangle Library", "Latitude": 43.66566, "Longitude": -79.44964, "BranchCode": "JT" },
+        "Kennedy/Eglinton": { "Name": "Kennedy/Eglinton Library", "Latitude": 43.73221, "Longitude": -79.27044, "BranchCode": "KE" },
+        "Long Branch": { "Name": "Long Branch Library", "Latitude": 43.59529, "Longitude": -79.53142, "BranchCode": "LB" },
+        "Leaside": { "Name": "Leaside Library", "Latitude": 43.70641, "Longitude": -79.36761, "BranchCode": "LE" },
+        "Locke": { "Name": "Locke Library", "Latitude": 43.72488, "Longitude": -79.40176, "BranchCode": "LO" },
+        "Lillian H. Smith": { "Name": "Lillian H. Smith Library", "Latitude": 43.65798, "Longitude": -79.39839, "BranchCode": "LS" },
+        "Main Street": { "Name": "Main Street Library", "Latitude": 43.68341, "Longitude": -79.29946, "BranchCode": "MA" },
+        "Malvern": { "Name": "Malvern Library", "Latitude": 43.80824, "Longitude": -79.21624, "BranchCode": "MAL" },
+        "Maria A. Shchuka": { "Name": "Maria A. Shchuka Library", "Latitude": 43.69614, "Longitude": -79.44727, "BranchCode": "MAS" },
+        "McGregor Park": { "Name": "McGregor Park Library", "Latitude": 43.74794, "Longitude": -79.28086, "BranchCode": "MCG" },
+        "Mount Dennis": { "Name": "Mount Dennis Library", "Latitude": 43.68659, "Longitude": -79.48828, "BranchCode": "MD" },
+        "Mimico Centennial": { "Name": "Mimico Centennial Library", "Latitude": 43.61486, "Longitude": -79.49369, "BranchCode": "MI" },
+        "Mount Pleasant": { "Name": "Mount Pleasant Library", "Latitude": 43.70396, "Longitude": -79.38819, "BranchCode": "MP" },
+        "Maryvale": { "Name": "Maryvale Library", "Latitude": 43.75719, "Longitude": -79.31158, "BranchCode": "MRV" },
+        "Morningside": { "Name": "Morningside Library", "Latitude": 43.76988, "Longitude": -79.1784, "BranchCode": "MS" },
+        "Northern District": { "Name": "Northern District Library", "Latitude": 43.70824, "Longitude": -79.39979, "BranchCode": "ND" },
+        "Northern Elms": { "Name": "Northern Elms Library", "Latitude": 43.71089, "Longitude": -79.56541, "BranchCode": "NE" },
+        "New Toronto": { "Name": "New Toronto Library", "Latitude": 43.59905, "Longitude": -79.50986, "BranchCode": "NT" },
+        "Oakwood Village Library and Arts Centre": { "Name": "Oakwood Village Library and Arts Centre", "Latitude": 43.68656, "Longitude": -79.43826, "BranchCode": "OV" },
+        "Pape/Danforth": { "Name": "Pape/Danforth Library", "Latitude": 43.67862, "Longitude": -79.34459, "BranchCode": "PA" },
+        "Parkdale": { "Name": "Parkdale Library", "Latitude": 43.64127, "Longitude": -79.43265, "BranchCode": "PK" },
+        "Parliament Street": { "Name": "Parliament Street Library", "Latitude": 43.66183, "Longitude": -79.36803, "BranchCode": "PL" },
+        "Palmerston": { "Name": "Palmerston Library", "Latitude": 43.66511, "Longitude": -79.41414, "BranchCode": "PM" },
+        "Port Union": { "Name": "Port Union Library", "Latitude": 43.7795, "Longitude": -79.14024, "BranchCode": "PU" },
+        "Pleasant View": { "Name": "Pleasant View Library", "Latitude": 43.78761, "Longitude": -79.33545, "BranchCode": "PV" },
+        "Queen/Saulter": { "Name": "Queen/Saulter Library", "Latitude": 43.65928, "Longitude": -79.3476, "BranchCode": "QS" },
+        "Riverdale": { "Name": "Riverdale Library", "Latitude": 43.66571, "Longitude": -79.35309, "BranchCode": "RD" },
+        "Richview": { "Name": "Richview Library", "Latitude": 43.68344, "Longitude": -79.54113, "BranchCode": "RI" },
+        "Runnymede": { "Name": "Runnymede Library", "Latitude": 43.65188, "Longitude": -79.47388, "BranchCode": "RN" },
+        "Rexdale": { "Name": "Rexdale Library", "Latitude": 43.72614, "Longitude": -79.57323, "BranchCode": "RX" },
+        "Sanderson": { "Name": "Sanderson Library", "Latitude": 43.65214, "Longitude": -79.40551, "BranchCode": "SA" },
+        "Scarborough Civic Centre": { "Name": "Scarborough Civic Centre Library", "Latitude": 43.77237, "Longitude": -79.25704, "BranchCode": "SC" },
+        "St. Clair/Silverthorn": { "Name": "St. Clair/Silverthorn Library", "Latitude": 43.67429, "Longitude": -79.46061, "BranchCode": "SI" },
+        "St. James Town": { "Name": "St. James Town Library", "Latitude": 43.66749, "Longitude": -79.3744, "BranchCode": "SJ" },
+        "St. Lawrence": { "Name": "St. Lawrence Library", "Latitude": 43.65012, "Longitude": -79.36832, "BranchCode": "SL" },
+        "Spadina Road": { "Name": "Spadina Road Library", "Latitude": 43.66767, "Longitude": -79.40462, "BranchCode": "SP" },
+        "Steeles": { "Name": "Steeles Library", "Latitude": 43.81555, "Longitude": -79.32243, "BranchCode": "ST" },
+        "Swansea Memorial": { "Name": "Swansea Memorial Library", "Latitude": 43.64758, "Longitude": -79.47785, "BranchCode": "SW" },
+        "S. Walter Stewart": { "Name": "S. Walter Stewart Library", "Latitude": 43.69217, "Longitude": -79.32972, "BranchCode": "SWS" },
+        "Taylor Memorial": { "Name": "Taylor Memorial Library", "Latitude": 43.68789, "Longitude": -79.2713, "BranchCode": "TA" },
+        "Thorncliffe": { "Name": "Thorncliffe Library", "Latitude": 43.70297, "Longitude": -79.34252, "BranchCode": "TH" },
+        "Todmorden Room": { "Name": "Todmorden Room Library", "Latitude": 43.69163, "Longitude": -79.34943, "BranchCode": "TOD" },
+        "Toronto Reference Library": { "Name": "Toronto Reference Library", "Latitude": 43.67195, "Longitude": -79.38674, "BranchCode": "TRL" },
+        "Victoria Village": { "Name": "Victoria Village Library", "Latitude": 43.73605, "Longitude": -79.31292, "BranchCode": "VV" },
+        "Weston": { "Name": "Weston Library", "Latitude": 43.70171, "Longitude": -79.52071, "BranchCode": "WE" },
+        "Woodview Park": { "Name": "Woodview Park Library", "Latitude": 43.73977, "Longitude": -79.53836, "BranchCode": "WP" },
+        "Woodside Square": { "Name": "Woodside Square Library", "Latitude": 43.8088, "Longitude": -79.27031, "BranchCode": "WS" },
+        "Wychwood": { "Name": "Wychwood Library", "Latitude": 43.68222, "Longitude": -79.41755, "BranchCode": "WY" },
+        "Yorkville": { "Name": "Yorkville Library", "Latitude": 43.67192, "Longitude": -79.38864, "BranchCode": "YO" },
+        "York Woods": { "Name": "York Woods Library", "Latitude": 43.75892, "Longitude": -79.50731, "BranchCode": "YW" }
       }
     },
     {

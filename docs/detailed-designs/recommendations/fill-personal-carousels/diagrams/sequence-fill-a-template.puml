@@ -1,0 +1,41 @@
+@startuml
+title UML sequence behaviour — Fill a template for a household
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+participant "Oggio web app" as web
+box "Backend — Oggio.Api" #D1FADF
+  participant "OutingsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "CarouselLineup" as l
+  participant "PersonalCarousels" as p
+  participant "CarouselTemplate" as t
+end box
+participant "Logs and traces" as log
+web -> api : GET /api/today/carousels, Maya's cookie
+api -> l : Build(...)
+l -> p : Expand("Because {name} loves {interest}", family, eligible)
+p -> p : L2-142 Pairs with 3 or more events
+p -> p : L2-142 One per person first, at most 3
+p -> t : Fill(template, name = Leo, interest = swimming)
+t --> p : "Because Leo loves swimming"
+p -> t : Fill(template, visitor, interest = live music)
+t --> p : L2-142 "Because you love live music"
+p --> l : Two filled carousels, slugs because-loves-1 and -2
+l --> api : CarouselDayDto
+api -> log : L2-094 Operation and carousel count only
+api --> web : 200, Cache-Control: private, no-store
+@enduml

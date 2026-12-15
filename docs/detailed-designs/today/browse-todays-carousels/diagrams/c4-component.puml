@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Browse today's carousels
+Container_Boundary(web, "Oggio web app") {
+  Component(today, "Today", "Angular", "Picks, Coming up and\nthe section slot")
+  Component(section, "TodayCarousels", "Angular", "Pending, failed, empty\nand ready states")
+  Component(carousel, "EventCarousel", "Angular", "One titled row of cards")
+  Component(client, "OutingsClient", "Angular service", "today() and carousels()")
+  Component(memory, "TodayReturn", "Angular service", "Last response, scroll\noffset and slug")
+  Component(live, "Announcement", "Angular", "Polite live region")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "OutingsController", "ASP.NET Core", "GET today/carousels")
+}
+Rel(today, section, "Renders when picks exist")
+Rel(section, client, "carousels(ready)")
+Rel(section, carousel, "One per carousel")
+Rel(section, memory, "Seeds and stores")
+Rel(section, live, "Count, once per load")
+Rel(client, ctrl, "JSON/HTTPS")
+@enduml

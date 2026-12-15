@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — Move a carousel
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Editor or owner" as a
+box "Frontend — Oggio Admin Angular" #E0F2FE
+  participant "Carousels" as p
+  participant "AdminApi" as c
+  participant "Feedback" as f
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "AdminCarouselsController" as api
+  participant "AdminCarousels" as svc
+end box
+a -> p : Move up on row 5
+p -> c : reorder(ids, version)
+c -> api : PUT /api/admin/carousels/order
+api -> svc : Reorder(ids, version, actor)
+alt version matches
+  svc --> api : CarouselList
+  api --> c : 200
+  p --> a : Row at position 4, focus kept
+  p -> f : L2-146 Announce "Out in the sunshine, now 4 of 9"
+else another admin changed the list
+  svc --> api : L2-150 409 with the current list
+  api --> c : 409
+  p --> a : L2-146 Server state and a message with Retry
+end
+@enduml

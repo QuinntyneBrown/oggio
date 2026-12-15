@@ -7,6 +7,7 @@ namespace Oggio.Infrastructure.Discovery;
 public sealed class OttawaCalendarAdapter : IEventAdapter
 {
     public string Format => "613cal";
+    internal static readonly CalendarArea Area = new(44, 47, -78, -74);
 
     public IEnumerable<Listing> Parse(Source source, string content) => Read(source, content).Listings;
 
@@ -34,7 +35,7 @@ public sealed class OttawaCalendarAdapter : IEventAdapter
                 row.Field("status") is not (null or "scheduled") || Attendance.Unavailable(name) ||
                 category is "conference" or "nightlife" || age is not ("family_friendly" or "all_ages" or "adults") ||
                 !Facts.PublicLink(url) || !row.Coordinate("latitude", out var lat) || !row.Coordinate("longitude", out var lon) ||
-                lat is < 44 or > 47 || lon is < -78 or > -74 || !row.Instant("starts_at", out var start)) continue;
+                !Area.Contains(lat, lon) || !row.Instant("starts_at", out var start)) continue;
 
             var unknown = !row.TryGetProperty("ends_at", out var finish) || finish.ValueKind == JsonValueKind.Null;
             DateTimeOffset? end = unknown ? Facts.NextMidnight(start, source.Zone) :

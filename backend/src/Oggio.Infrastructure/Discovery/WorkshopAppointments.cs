@@ -34,7 +34,9 @@ public sealed partial class LocalVenueAdapter
             yield return session with
             {
                 Provider = "Destination Toronto", Category = string.Join(", ", tags.Prepend("Workshop")),
-                Audience = $"Ages {min}–{max} · check registration and finish time", ChildRequired = true, Tags = tags
+                ProgrammeWindow = new(window.Start, window.End),
+                Audience = $"Ages {min}–{max} · confirm age cutoff, registration and finish time",
+                ChildRequired = true, Tags = tags
             };
         }
     }

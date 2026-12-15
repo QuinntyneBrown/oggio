@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { command } from './command.mjs';
 
 function normalized(value) {
   if (typeof value !== 'string' || !value.trim()) throw Error('Missing title or venue');
   return value.normalize('NFC').trim().replace(/\s+/gu, ' ').toUpperCase();
 }
 
-function instant(value) {
+export function instant(value) {
   const iso = /^(\d{4}-\d\d-\d\d)T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.(\d{1,7}))?)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/u;
   const match = typeof value === 'string' && iso.exec(value);
   if (!match || !Number.isFinite(Date.parse(value)) || new Date(match[1]).toISOString().slice(0, 10) !== match[1])
@@ -15,13 +15,35 @@ function instant(value) {
   return new Date(value).toISOString().slice(0, 19) + '.' + (match[2] ?? '').padEnd(7, '0') + 'Z';
 }
 
-function session(event) {
+export function session(event) {
   const start = instant(event.start);
   const end = event.end == null ? null : instant(event.end);
   if (end != null && end <= start) throw Error('Non-positive duration');
   const title = normalized(event.title);
   const venue = normalized(event.venue);
   return { title, venue, start, end };
+}
+
+// Mirror FamilyResult.Shortlist for display only. The comparison below
+// still requires the credited publisher's full title, including accents.
+export function shortlistIndices(options) {
+  const titles = new Set();
+  const slots = new Set();
+  const indices = [];
+  for (const [index, option] of options.entries()) {
+    const { title, venue, start, end } = session(option);
+    if (titles.has(title)) continue;
+    titles.add(title);
+    if (end != null) {
+      const plain = title.normalize('NFD').replace(/[\u0300-\u036f]/gu, '');
+      const key = JSON.stringify([plain, venue, start, end, option.price, option.minAge, option.maxAge]);
+      if (slots.has(key)) continue;
+      slots.add(key);
+    }
+    indices.push(index);
+    if (indices.length === 3) break;
+  }
+  return indices;
 }
 
 function publicPage(value) {
@@ -49,7 +71,7 @@ function organizerRank(options, expected, { title, venue, start, end }) {
   return name === label || name.startsWith(label + ' AT ') ? at[0].rank : null;
 }
 
-function byId(rows) {
+export function byId(rows) {
   const map = new Map();
   for (const row of rows) {
     if (!row?.id || typeof row.id !== 'string' || map.has(row.id)) throw Error('Missing or duplicate family ID');
@@ -58,9 +80,59 @@ function byId(rows) {
   return map;
 }
 
+function occurrence(item) {
+  const branch = item.publisherVenue == null ? null : normalized(item.publisherVenue);
+  return { ...session(item), branch, url: item.url };
+}
+
+// An optional inventory comes from the same merged calendar, before the
+// household filters. It never gives a family credit for an ineligible option.
+function calendarIndex(search) {
+  if (search.inventory == null) return null;
+  if (!Array.isArray(search.inventory) || search.inventory.length !== search.listings)
+    throw Error('Incomplete calendar inventory');
+  const titles = new Map();
+  for (const item of search.inventory) {
+    const data = occurrence(item);
+    if (!titles.has(data.title)) titles.set(data.title, []);
+    titles.get(data.title).push(data);
+  }
+  return titles;
+}
+
+// These are not calendar entries. Count a held schedule only when all
+// four facts agree, including the published finish, with no venue aliases.
+function pendingIndex(search) {
+  if (search.pendingAudience == null) return null;
+  if (search.inventory == null || !Array.isArray(search.pendingAudience))
+    throw Error('Missing inventory or invalid audience review');
+  const held = new Set();
+  for (const item of search.pendingAudience) {
+    const facts = session(item);
+    if (facts.end == null || !publicPage(item.url)) throw Error('Incomplete schedule for audience review');
+    held.add(JSON.stringify(facts));
+  }
+  return held;
+}
+
+function coverage(titles, { title, venue, start, end }, url) {
+  const sameTitle = titles.get(title);
+  if (!sameTitle) return 'absent';
+  const allowBranch = publicPage(url);
+  const place = sameTitle.filter(o => o.venue === venue || (allowBranch && o.branch === venue && o.url === url));
+  if (!place.length) return 'venue';
+  const at = place.filter(o => o.start === start);
+  if (!at.length) return 'start';
+  const matches = at.filter(o => end == null || o.end === end);
+  if (!matches.length) return 'end';
+  return matches.some(o => o.venue === venue) ? 'exact' : 'publisher';
+}
+
 // Evaluate only after discovery. No reference, URL or event name is passed to an importer.
 export function compare(search, references) {
   if (search.all !== true) throw Error('Use the full --families --all output');
+  const inventory = calendarIndex(search);
+  const pending = pendingIndex(search);
   const families = byId(search.families);
   const truth = byId(references.flatMap(file => file.families));
   if (!truth.size) throw Error('No reference families');
@@ -71,17 +143,19 @@ export function compare(search, references) {
     if (!Array.isArray(actual?.options) || actual.options.length !== actual.eligible)
       throw Error('Missing or incomplete family result for ' + id);
     if (!Array.isArray(family.reference) || !family.reference.length) throw Error('Missing reference for ' + id);
-    const titles = new Set();
+    const selected = new Set(shortlistIndices(actual.options));
     const options = actual.options.map((candidate, index) => {
-      const facts = session(candidate);
-      const featured = !titles.has(facts.title) && titles.size < 3;
-      titles.add(facts.title);
-      const branch = candidate.publisherVenue == null ? null : normalized(candidate.publisherVenue);
-      return { ...facts, rank: index + 1, featured, branch, url: candidate.url, organizer: candidate.organizerUrl };
+      const facts = occurrence(candidate);
+      if (inventory && !inventory.get(facts.title)?.some(o => o.venue === facts.venue &&
+          o.start === facts.start && o.end === facts.end && o.branch === facts.branch &&
+          (o.branch == null || o.url === facts.url)))
+        throw Error('Calendar inventory differs from family result for ' + id);
+      return { ...facts, rank: index + 1, featured: selected.has(index), organizer: candidate.organizerUrl };
     });
     const seen = new Set();
     const checks = family.reference.map(expected => {
-      const { title, venue, start, end } = session(expected);
+      const requested = session(expected);
+      const { title, venue, start, end } = requested;
       const key = JSON.stringify([title, venue, start]);
       if (seen.has(key)) throw Error('Duplicate reference for ' + id);
       seen.add(key);
@@ -99,8 +173,13 @@ export function compare(search, references) {
       if (found) shared.matched++;
       if (found || original) shared.confirmed++;
       sessions.set(key, shared);
+      const calendar = inventory && coverage(inventory, requested, expected.url);
       return {
+        ...(inventory && { calendar }),
+        ...(calendar !== 'exact' && calendar !== 'publisher' &&
+          pending?.has(JSON.stringify(requested)) && { pendingAudience: true }),
         status: found ? 'exact' : at.length ? 'end' : same.length ? 'start' : 'absent',
+        ...(!found && !original && at.length === 1 && at[0].end == null ? { unconfirmedEndRank: at[0].rank } : {}),
         rank: found?.rank ?? null, featured: found?.featured ?? false,
         originalRank: original?.rank ?? null, originalFeatured: original?.featured ?? false,
         organizerRank: found || original ? null : organizerRank(options, expected, { title, venue, start, end }),
@@ -113,6 +192,7 @@ export function compare(search, references) {
   const confirmed = check => exact(check) || check.originalRank != null;
   const all = results.flatMap(row => row.checks);
   const unique = [...sessions.values()];
+  const inCalendar = check => check.calendar === 'exact' || check.calendar === 'publisher';
   return {
     asOf: search.asOf, candidates: families.size, assessed: truth.size,
     primary: count(checks => exact(checks[0])), primaryFirst: count(checks => checks[0].rank === 1),
@@ -131,18 +211,19 @@ export function compare(search, references) {
       uniqueForEveryFamily: unique.filter(s => s.confirmed === s.requested).length,
     },
     organizerOnly: all.filter(c => c.organizerRank != null).length,
+    ...(inventory && { calendar: {
+      exact: all.filter(c => c.calendar === 'exact').length,
+      originalOnly: all.filter(c => c.calendar === 'publisher').length,
+      confirmed: all.filter(inCalendar).length,
+      filtered: all.filter(c => inCalendar(c) && !confirmed(c)).length,
+      ...(pending && { pendingAudience: all.filter(c => c.pendingAudience).length }),
+    } }),
     results,
   };
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  try {
-    const [file, ...references] = process.argv.slice(2);
-    if (!file || !references.length) throw Error('Usage: node tools/families/compare.mjs search.json reference.json [...]');
-    const read = path => JSON.parse(readFileSync(path, 'utf8'));
-    console.log(JSON.stringify(compare(read(file), references.map(read)), null, 2));
-  } catch (error) {
-    console.error(error.message);
-    process.exitCode = 2;
-  }
-}
+command(import.meta, ([file, ...references]) => {
+  if (!file || !references.length) throw Error('Usage: node tools/families/compare.mjs search.json reference.json [...]');
+  const read = path => JSON.parse(readFileSync(path, 'utf8'));
+  console.log(JSON.stringify(compare(read(file), references.map(read)), null, 2));
+});

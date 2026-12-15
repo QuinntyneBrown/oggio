@@ -8,7 +8,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 // Every link is evaluated against its document's origin and its approved
 // destination. An external guide cannot supply relative organiser links.
-public sealed partial class CalendarIndex : ICalendarIndex
+public sealed partial class CalendarIndex : ICalendarIndex, IVenueCalendarReader
 {
     [GeneratedRegex(@"\A\?eventdate=\d{4}-\d\d-\d\dT\d\d(?::|%253A|%3A)\d\d(?::|%253A|%3A)\d\d&schedule=\d{1,10}\z")]
     private static partial Regex CitySession();
@@ -32,8 +32,21 @@ public sealed partial class CalendarIndex : ICalendarIndex
         throw new InvalidDataException("Restricted event index.");
     }
 
+    internal static IDocument Canonical(string content, Uri expected, bool allowEmptyBase = false,
+        bool allowRepeatedCanonical = false)
+    {
+        var page = Parse(content);
+        var bases = page.QuerySelectorAll("base[href]");
+        var links = page.QuerySelectorAll("link[rel=canonical]");
+        if ((bases.Length == 0 || allowEmptyBase && bases is [var root] && root.GetAttribute("href") == "") &&
+            (links.Length == 1 || allowRepeatedCanonical && links.Length == 2) &&
+            links.All(link => link.GetAttribute("href") == expected.AbsoluteUri)) return page;
+        page.Dispose();
+        throw new InvalidDataException("Unexpected calendar page identity.");
+    }
+
     internal static IEnumerable<(Uri Url, string Slug, IElement Anchor)> Links(
-        IDocument page, Uri origin, Uri destination, string prefix)
+        IDocument page, Uri origin, Uri destination, string prefix, bool occurrences = false)
     {
         foreach (var anchor in page.QuerySelectorAll("a[href]"))
         {
@@ -46,7 +59,8 @@ public sealed partial class CalendarIndex : ICalendarIndex
                 uri.AbsolutePath == destination.AbsolutePath) continue;
             var slug = uri.AbsolutePath[prefix.Length..];
             if (slug.EndsWith('/')) slug = slug[..^1];
-            if (slug.Length is 0 or > 180 || !slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')) continue;
+            if (!(slug.Length is > 0 and <= 180 && slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')) &&
+                !(occurrences && AppointmentBoard.Occurrence(slug, out _))) continue;
             yield return (uri, slug, anchor);
         }
     }
@@ -61,8 +75,25 @@ public sealed partial class CalendarIndex : ICalendarIndex
     public CalendarLink[] Details(Source source, string html, Uri? origin = null)
     {
         if (source.DetailPath is not { } prefix) throw new InvalidDataException("Missing event scope.");
+        if (source.Format == "local-accordion")
+        {
+            // Only visible featured cards. A menu or footer can keep links
+            // to a previous season long after it leaves the programme.
+            using var directory = Canonical(html, source.Url);
+            const string excluded = "nav,header,footer,[hidden],[aria-hidden=true],template,del,s,strike";
+            return Links(directory, source.Url, source.Url, prefix).Where(x =>
+                x.Url.Query.Length == 0 && x.Anchor.Matches(".page-container section a.card-link") &&
+                x.Anchor.Closest(excluded) == null && x.Anchor.QuerySelector(excluded) == null &&
+                x.Anchor.QuerySelectorAll(".card-link_title") is [var label] &&
+                Attendance.WordsIn(label).Length is > 0 and <= 240 && !Attendance.UnavailableIn(x.Anchor))
+                .Select(x => new CalendarLink(x.Url, null, true))
+                .DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
+        }
         using var page = Parse(html);
         if (source.CategoryPath != null) return ProgrammeLinks(source, page, origin ?? source.Url);
+        if (origin == null && source.Format == "local-venue" &&
+            page.QuerySelector("main .grid__blocks ul.list__blocks > li.block--event") != null)
+            return VenueGrid(source, page, prefix);
         var links = new List<CalendarLink>();
         var grid = origin == null && source.Format == "local-program" &&
             page.QuerySelector("section.post-listing__month") != null;
@@ -102,7 +133,12 @@ public sealed partial class CalendarIndex : ICalendarIndex
                 day = date;
             }
             var text = (anchor.Closest("p,li") ?? anchor).TextContent;
-            links.Add(new(uri, day, day != null && text.Length <= 2048 && Recurring().IsMatch(text)));
+            var series = day != null && text.Length <= 2048 && Recurring().IsMatch(text);
+            if (origin != null && source.Guide is { Approved: true, VenueCalendar: { } venue } &&
+                day is { } dateHint && text.Length <= 2048 && NamesVenue(text, venue.Venue) &&
+                Attendance.WordsIn(anchor) is { Length: > 0 and <= 240 } name && !Attendance.Unavailable(name))
+                links.Add(new Referral(uri, dateHint, series, name));
+            else links.Add(new(uri, day, series));
         }
         return links.DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
     }

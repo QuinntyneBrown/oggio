@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — Add events to a hand-picked carousel
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Editor or owner" as a
+box "Frontend — Oggio Admin Angular" #E0F2FE
+  participant "EventPicks" as p
+  participant "AddEvents" as s
+  participant "AdminApi" as c
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "AdminCarouselsController" as api
+end box
+a -> p : Add events
+p -> s : Open with taken IDs
+s -> c : events("")
+c -> api : GET /api/admin/carousels/events
+api --> s : L2-145 Upcoming published events, soonest first
+s --> a : List, chosen ones marked "Added"
+a -> s : Search "beach", tick 2 events
+s --> a : L2-145 Action reads "Add 2 events"
+alt total would pass 30
+  s --> a : L2-145 "A carousel holds up to 30 events."
+else within the limit
+  a -> s : Add 2 events
+  s --> p : added, in the order ticked
+  p --> a : L2-145 Sheet closed, focus on the first added event, form unsaved
+end
+@enduml

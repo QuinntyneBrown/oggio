@@ -1,0 +1,51 @@
+@startuml
+title UML sequence behaviour — Save a carousel
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Editor or owner" as a
+box "Frontend — Oggio Admin Angular" #E0F2FE
+  participant "CarouselEditor" as e
+  participant "validateCarousel" as v
+  participant "AdminApi" as c
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "AdminCarouselsController" as api
+  participant "AdminCarousels" as svc
+  participant "CarouselValidator" as sv
+end box
+database "Oggio database" as db
+a -> e : Save changes
+e -> v : validateCarousel(draft)
+alt a field fails
+  v --> e : Messages
+  e --> a : L2-144 Field errors, summary focused, nothing sent
+else valid
+  e -> c : save(id, draft, version)
+  c -> api : PUT /api/admin/carousels/{id}
+  api -> api : L2-150 Admin session, origin, strict binding
+  api -> svc : Update(id, draft, actor)
+  svc -> sv : L2-150 Fixed lists, lengths, dates, event IDs
+  alt stored version is newer
+    svc --> api : 409 with actor and time
+    api --> e : L2-144 "Tom Okafor changed this carousel 2 minutes ago." and Reload
+  else version matches
+    svc -> db : Save Version + 1, append CarouselChange
+    svc --> api : CarouselDetail
+    api --> e : 200
+    e --> a : "All changes saved"
+  end
+end
+@enduml

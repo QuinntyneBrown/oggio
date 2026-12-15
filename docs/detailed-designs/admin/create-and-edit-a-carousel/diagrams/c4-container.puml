@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Create and edit a carousel
+Person(editor, "Editor or owner")
+System_Boundary(og, "Oggio") {
+  Container(admin, "Admin web app", "Angular", "/carousels/new and\n/carousels/{id}")
+  Container(api, "Oggio API", "ASP.NET Core", "Validation, versions,\npreview")
+  ContainerDb(db, "Oggio database", "SQL", "AdminDocument 'carousels',\nCarouselChanges, listings")
+}
+Rel(editor, admin, "Fills the form", "HTTPS, admin session")
+Rel(admin, api, "POST, PUT /api/admin/carousels", "JSON/HTTPS, origin checked")
+Rel(admin, api, "POST preview, GET events", "JSON/HTTPS")
+Rel(api, db, "Reads and saves", "EF Core")
+@enduml

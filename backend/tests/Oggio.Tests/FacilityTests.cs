@@ -100,6 +100,22 @@ public class FacilityTests
     }
 
     [Fact]
+    public void IndoorConfirmationCanBreakATieButDoesNotOverrideAShorterTripOrChildAudience()
+    {
+        var query = new FamilyQuery("home", new(43, -79, "America/Toronto"), 2, [7], false, 45,
+            Enum.GetValues<DayOfWeek>(), new(8, 0), new(20, 0), AdmissionPreference.Any, ["Skating"]);
+        var catalog = LocalData.Load();
+        var today = Session with { Interests = ["Skating"] };
+        var indoor = today with { Facility = new("https://city.example.org/hours", true, Notice.NoneListed, Now) };
+        var nearby = today with { Venue = "A rink" };
+        var further = indoor with { Venue = "South", Latitude = 42.90 };
+        var ageGroup = today with { Venue = "Youth", MinAge = 6, MaxAge = 9, ChildRequired = true };
+        var options = Assert.Single(FamilySearch.Find([query], [nearby, indoor, further, ageGroup],
+            new StraightLine(catalog), Now, catalog)).Options;
+        Assert.Equal(["Youth", "Practice Rink", "A rink", "South"], options.Select(o => o.Event.Venue));
+    }
+
+    [Fact]
     public void HideSameDayServiceIssuesAndKeepFutureSessionsWithWarnings()
     {
         var query = new FamilyQuery("house", new(43, -79, "America/Toronto"), 2, [4, 6], false, 35,

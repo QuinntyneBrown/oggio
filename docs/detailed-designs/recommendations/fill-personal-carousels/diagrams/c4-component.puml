@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Fill personal carousels
+Container_Boundary(api, "Oggio API") {
+  Component(line, "CarouselLineup", "C#, static", "Calls Expand per\npersonal definition")
+  Component(p, "PersonalCarousels", "C#, static", "Four signals")
+  Component(t, "CarouselTemplate", "C#, static", "Five placeholders")
+  Component(im, "InterestMatcher", "C#", "Interest tags")
+  Component(f, "FaithPreference", "C#", "Faith tags")
+  Component(sample, "CarouselPreviewFamily", "C#, static", "Made-up household")
+  Component(adm, "AdminCarousels", "C#", "Preview endpoint")
+}
+Rel(line, p, "Expand(definition, family, eligible)")
+Rel(p, im, "Person and interest pairs")
+Rel(p, f, "Shared faith")
+Rel(p, t, "Fill title and note")
+Rel(adm, sample, "Reads")
+Rel(adm, p, "Expand with the sample")
+@enduml

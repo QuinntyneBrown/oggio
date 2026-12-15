@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carousel row — Oggio design system</title>
+<meta name="description" content="One carousel in the ordered list on the Carousels page: its place, title, kind, how it is filled and its status.">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/admin.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+<div class="ds-nav__brand"><a href="../index.html">Oggio DS</a><button class="ds-theme-toggle" type="button" aria-pressed="false">☾ Dark</button></div>
+<details open><summary>Foundations</summary><ul><li><a href="../foundations/color.html">Color</a></li><li><a href="../foundations/typography.html">Typography</a></li><li><a href="../foundations/spacing.html">Spacing</a></li><li><a href="../foundations/layout.html">Layout</a></li><li><a href="../foundations/elevation.html">Elevation</a></li><li><a href="../foundations/shape.html">Shape</a></li><li><a href="../foundations/motion.html">Motion</a></li><li><a href="../foundations/iconography.html">Iconography</a></li><li><a href="../foundations/theming.html">Theming</a></li><li><a href="../foundations/responsive.html">Responsive</a></li><li><a href="../foundations/accessibility.html">Accessibility</a></li><li><a href="../foundations/content.html">Content</a></li></ul></details><details open><summary>Actions</summary><ul><li><a href="../components/button.html">Button</a></li><li><a href="../components/link.html">Link</a></li><li><a href="../components/menu.html">Menu</a></li></ul></details><details open><summary>Inputs</summary><ul><li><a href="../components/appearance-switch.html">Appearance switch</a></li><li><a href="../components/checkbox.html">Checkbox</a></li><li><a href="../components/date-picker.html">Date picker</a></li><li><a href="../components/form-field.html">Form field</a></li><li><a href="../components/form-layout.html">Form layout</a></li><li><a href="../components/radio-group.html">Radio group</a></li><li><a href="../components/select.html">Select</a></li><li><a href="../components/slider.html">Slider</a></li><li><a href="../components/switch.html">Switch</a></li><li><a href="../components/text-field.html">Text field</a></li><li><a href="../components/textarea.html">Textarea</a></li></ul></details><details open><summary>Navigation</summary><ul><li><a href="../components/bottom-navigation.html">Bottom navigation</a></li><li><a href="../components/breadcrumb.html">Breadcrumb</a></li><li><a href="../components/footer.html">Footer</a></li><li><a href="../components/pagination.html">Pagination</a></li><li><a href="../components/segmented-control.html">Segmented control</a></li><li><a href="../components/sidebar-navigation.html">Sidebar navigation</a></li><li><a href="../components/skip-link.html">Skip link</a></li><li><a href="../components/stepper.html">Stepper</a></li><li><a href="../components/tabs.html">Tabs</a></li><li><a href="../components/top-bar.html">Top bar</a></li></ul></details><details open><summary>Containers</summary><ul><li><a href="../components/accordion.html">Accordion</a></li><li><a href="../components/card.html">Card</a></li><li><a href="../components/container-grid-stack.html">Container, grid and stack</a></li><li><a href="../components/dialog.html">Dialog</a></li><li><a href="../components/divider.html">Divider</a></li><li><a href="../components/panel.html">Panel</a></li><li><a href="../components/tooltip.html">Tooltip</a></li></ul></details><details open><summary>Data display</summary><ul><li><a href="../components/alert.html">Alert</a></li><li><a href="../components/avatar.html">Avatar</a></li><li><a href="../components/badge.html">Badge</a></li><li><a href="../components/chip.html">Chip</a></li><li><a href="../components/description-list.html">Description list</a></li><li><a href="../components/inline-message.html">Inline message</a></li><li><a href="../components/list.html">List</a></li><li><a href="../components/table.html">Table</a></li></ul></details><details open><summary>Feedback</summary><ul><li><a href="../components/empty-state.html">Empty state</a></li><li><a href="../components/error-page.html">Error page</a></li><li><a href="../components/progress-bar.html">Progress bar</a></li><li><a href="../components/skeleton.html">Skeleton</a></li><li><a href="../components/spinner.html">Spinner</a></li><li><a href="../components/toast.html">Toast</a></li></ul></details><details open><summary>Oggio</summary><ul><li><a href="../components/add-button.html">Add button</a></li><li><a href="../components/app-shell.html">App shell</a></li><li><a href="../components/brand-mark.html">Brand mark</a></li><li><a href="../components/chip-group.html">Chip group</a></li><li><a href="../components/coming-up.html">Coming up</a></li><li><a href="../components/confidence-meter.html">Confidence meter</a></li><li><a href="../components/danger-link.html">Danger link</a></li><li><a href="../components/day-list.html">Day list</a></li><li><a href="../components/day-panel.html">Day panel</a></li><li><a href="../components/event-card.html">Event card</a></li><li><a href="../components/event-carousel.html">Event carousel</a></li><li><a href="../components/next-card.html">Next card</a></li><li><a href="../components/oggio-score.html">Oggio score</a></li><li><a href="../components/onboarding-shell.html">Onboarding shell</a></li><li><a href="../components/option-card.html">Option card</a></li><li><a href="../components/outing-list.html">Outing list</a></li><li><a href="../components/pick-card.html">Pick card</a></li><li><a href="../components/pick-summary.html">Pick summary</a></li><li><a href="../components/plan-row.html">Plan row</a></li><li><a href="../components/row-link.html">Row link</a></li><li><a href="../components/score-breakdown.html">Score breakdown</a></li><li><a href="../components/status-pill.html">Status pill</a></li><li><a href="../components/welcome-screen.html">Welcome screen</a></li></ul></details><details open><summary>Oggio Admin</summary><ul><li><a href="../components/admin-banner.html">Admin banner</a></li><li><a href="../components/carousel-preview.html">Carousel preview</a></li><li><a href="../components/carousel-row.html">Carousel row</a></li><li><a href="../components/event-pick-list.html">Event pick list</a></li><li><a href="../components/suggestion-card.html">Suggestion card</a></li></ul></details><details open><summary>Patterns</summary><ul><li><a href="../patterns/forms.html">Forms</a></li><li><a href="../patterns/feedback.html">Feedback and loading</a></li><li><a href="../patterns/empty-states.html">Empty and error states</a></li><li><a href="../patterns/navigation.html">Navigation and page structure</a></li><li><a href="../patterns/dialogs.html">Dialogs and overlays</a></li><li><a href="../patterns/tables.html">Data tables and lists</a></li><li><a href="../patterns/notifications.html">Notifications</a></li><li><a href="../patterns/browsing.html">Browsing more events</a></li><li><a href="../patterns/content.html">Content and tone</a></li></ul></details>
+</nav>
+<main id="main" class="ds-main">
+<header class="ds-header">
+<p class="ds-kicker">Component · Oggio Admin</p>
+<h1>Carousel row</h1>
+<p class="ds-lead">One carousel in the ordered list on the Carousels page: its place, title, kind, how it is filled and its status.</p>
+<div class="ds-meta"><span class="ds-pill ds-pill--ok">WCAG 2.2 AA</span><span class="ds-pill">Status: stable</span><span class="ds-pill"><code>&lt;li&gt;</code> in an <code>&lt;ol&gt;</code>, holding a link and a <code>&lt;details&gt;</code> menu</span></div>
+<ul class="ds-toc"><li><a href="#overview">Overview</a></li><li><a href="#anatomy">Anatomy</a></li><li><a href="#variants">Variants</a></li><li><a href="#sizes">Sizes</a></li><li><a href="#states">States</a></li><li><a href="#responsive">Responsive behaviour</a></li><li><a href="#theming">Theming</a></li><li><a href="#accessibility">Accessibility</a></li><li><a href="#content">Content</a></li><li><a href="#do-dont">Do and don't</a></li><li><a href="#tokens">Tokens</a></li><li><a href="#code">Code</a></li><li><a href="#sources">Sources</a></li></ul>
+</header>
+<section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<p>Use on the Carousels page of Oggio Admin, one row per carousel, in the order families see them. The row opens the carousel; its menu holds Edit, Move up, Move down, Publish or Pause, and Delete. It follows the event row of the Events page so the two lists read alike. Composition is in <a href="../patterns/tables.html">Data tables and lists</a>.</p>
+</section>
+<section class="ds-section" id="anatomy"><h2><a href="#anatomy">Anatomy</a></h2>
+<div class="ds-anatomy"><figure class="ds-anatomy__figure"><div style="width: 100%; overflow-x: auto"><div style="min-width: 52rem"><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>5</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Out in the sunshine">Out in the sunshine</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Hand-picked</span><span><b>5</b> events</span><span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Hand-picked</span>
+  <span class="adm-col"><b>5</b> events<span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span></span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Out in the sunshine" title="Actions for Out in the sunshine"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></div></div></figure><ol class="ds-anatomy__list"><li><div><b>Position</b><small>Left to right. The place on Today, read as “Position 5”.</small></div></li><li><div><b>Title</b><small>As families see it. A personal carousel shows its template.</small></div></li><li><div><b>Note and size</b><small>“No note” when there is none.</small></div></li><li><div><b>Kind</b><small>Hand-picked, Automatic or Personal.</small></div></li><li><div><b>Filled by</b><small>A number of events, a rule or a signal. A flag sits under it when something needs attention.</small></div></li><li><div><b>Status</b><small>Live, Draft or Paused.</small></div></li><li><div><b>Actions</b><small>A menu named for the carousel.</small></div></li></ol></div>
+</section>
+<section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
+<div class="ds-example"><div class="ds-example__canvas ds-example__canvas--canvas"><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>1</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="This afternoon">This afternoon</b></span>
+      <small class="adm-crop">Starts between noon and 5 · Wide</small>
+      <span class="adm-compact"><span>Automatic</span><span><b>Rule:</b> This afternoon</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Automatic</span>
+  <span class="adm-col"><b>Rule:</b> This afternoon</span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for This afternoon" title="Actions for This afternoon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>2</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Because {name} loves {interest}">Because {name} loves {interest}</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Personal</span><span><b>Signal:</b> A person’s interest</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Personal</span>
+  <span class="adm-col"><b>Signal:</b> A person’s interest</span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Because {name} loves {interest}" title="Actions for Because {name} loves {interest}"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>5</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Out in the sunshine">Out in the sunshine</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Hand-picked</span><span><b>5</b> events</span><span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Hand-picked</span>
+  <span class="adm-col"><b>5</b> events<span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span></span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Out in the sunshine" title="Actions for Out in the sunshine"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></div><div class="ds-example__caption"><span>Automatic, personal and hand-picked. “1 to review” marks AI top-ups that wait.</span></div><details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;ol class=&quot;adm-list adm-ordered&quot;&gt;
+  &lt;li class=&quot;adm-row adm-crow&quot;&gt;
+    &lt;a class=&quot;adm-open&quot; href=&quot;/carousels/…&quot;&gt;
+      &lt;span class=&quot;adm-order&quot;&gt;&lt;span class=&quot;sr-only&quot;&gt;Position &lt;/span&gt;5&lt;/span&gt;
+      &lt;span class=&quot;adm-summary&quot;&gt;
+        &lt;span&gt;&lt;b class=&quot;adm-crop&quot;&gt;Out in the sunshine&lt;/b&gt;&lt;/span&gt;
+        &lt;small class=&quot;adm-crop&quot;&gt;No note · Standard&lt;/small&gt;
+        &lt;span class=&quot;adm-compact&quot;&gt;&lt;span&gt;Hand-picked&lt;/span&gt;&lt;span&gt;&lt;b&gt;5&lt;/b&gt; events&lt;/span&gt;&lt;span&gt;Live&lt;/span&gt;&lt;/span&gt;
+      &lt;/span&gt;
+    &lt;/a&gt;
+    &lt;span class=&quot;adm-col&quot;&gt;Hand-picked&lt;/span&gt;
+    &lt;span class=&quot;adm-col&quot;&gt;&lt;b&gt;5&lt;/b&gt; events&lt;/span&gt;
+    &lt;span class=&quot;adm-col&quot;&gt;&lt;span class=&quot;adm-status adm-published&quot;&gt;Live&lt;/span&gt;&lt;/span&gt;
+    &lt;details class=&quot;adm-actions&quot;&gt;&lt;summary aria-label=&quot;Actions for Out in the sunshine&quot;&gt;…&lt;/summary&gt;
+      &lt;div class=&quot;adm-menu&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;adm-option&quot;&gt;Edit&lt;/button&gt;…&lt;/div&gt;
+    &lt;/details&gt;
+  &lt;/li&gt;
+&lt;/ol&gt;</code></pre></details></div><h3>Paused and draft</h3><div class="ds-example"><div class="ds-example__canvas ds-example__canvas--canvas"><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>8</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="New on Oggio">New on Oggio</b></span>
+      <small class="adm-crop">Added in the last 24 hours · Standard</small>
+      <span class="adm-compact"><span>Automatic</span><span><b>Rule:</b> New on Oggio</span><span>Paused</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Automatic</span>
+  <span class="adm-col"><b>Rule:</b> New on Oggio</span>
+  <span class="adm-col"><span class="adm-status ">Paused</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for New on Oggio" title="Actions for New on Oggio"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Publish</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>9</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Make something">Make something</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Hand-picked</span><span><b>1</b> event</span><span class="adm-issue"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></svg>Needs 3 events</span><span>Draft</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Hand-picked</span>
+  <span class="adm-col"><b>1</b> event<span class="adm-issue"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></svg>Needs 3 events</span></span>
+  <span class="adm-col"><span class="adm-status ">Draft</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Make something" title="Actions for Make something"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Publish</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></div><div class="ds-example__caption"><span>A draft with fewer than three events says so: families would not see it yet.</span></div></div><h3>Actions open</h3><div class="ds-example"><div class="ds-example__canvas ds-example__canvas--canvas"><div style="width: 100%; min-height: 20rem"><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>5</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Out in the sunshine">Out in the sunshine</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Hand-picked</span><span><b>5</b> events</span><span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Hand-picked</span>
+  <span class="adm-col"><b>5</b> events<span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span></span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions" open>
+    <summary aria-label="Actions for Out in the sunshine" title="Actions for Out in the sunshine"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></div></div><div class="ds-example__caption"><span>The first row has no Move up and the last has no Move down. A live carousel offers Pause; a draft offers Publish.</span></div></div>
+</section>
+<section class="ds-section" id="sizes" data-na="One size. The row grows with its text."><h2><a href="#sizes">Sizes</a></h2><p class="ds-na">One size. The row grows with its text.</p></section>
+<section class="ds-section" id="states"><h2><a href="#states">States</a></h2>
+<p>Forced with <code>data-state</code> on the link. The whole row tints on hover.</p><div class="ds-matrix"><table><thead><tr><th scope="col">Variant</th><th scope="col">Default</th><th scope="col">Hover</th><th scope="col">Focus</th></tr></thead><tbody><tr><th scope="row">Row</th><td><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open" >
+    <span class="adm-order"><span class="sr-only">Position </span>5</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Out in the sunshine">Out in the sunshine</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Hand-picked</span><span><b>5</b> events</span><span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Hand-picked</span>
+  <span class="adm-col"><b>5</b> events<span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span></span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Out in the sunshine" title="Actions for Out in the sunshine"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></td><td><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open" data-state="hover">
+    <span class="adm-order"><span class="sr-only">Position </span>5</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Out in the sunshine">Out in the sunshine</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Hand-picked</span><span><b>5</b> events</span><span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Hand-picked</span>
+  <span class="adm-col"><b>5</b> events<span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span></span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Out in the sunshine" title="Actions for Out in the sunshine"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></td><td><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open" data-state="focus">
+    <span class="adm-order"><span class="sr-only">Position </span>5</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Out in the sunshine">Out in the sunshine</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Hand-picked</span><span><b>5</b> events</span><span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Hand-picked</span>
+  <span class="adm-col"><b>5</b> events<span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span></span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Out in the sunshine" title="Actions for Out in the sunshine"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behaviour</a></h2>
+<ul><li>Below 992px kind, fill and status sit in one line under the title, so nothing is hidden at 320px.</li><li>From 992px they move into columns under the labels Carousel, Kind, Filled by and Status.</li><li>The actions button keeps a 48px column at every width.</li><li>Long titles are cut with an ellipsis; the full title is in <code>title</code> and in the menu's name.</li></ul>
+</section>
+<section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
+<p>Rows sit on the page between hairlines. The position disc uses <code>--color-bg-subtle</code>; Live takes the success colour in both themes.</p><div class="ds-themes"><div data-theme="light"><div class="ds-example__canvas"><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>1</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="This afternoon">This afternoon</b></span>
+      <small class="adm-crop">Starts between noon and 5 · Wide</small>
+      <span class="adm-compact"><span>Automatic</span><span><b>Rule:</b> This afternoon</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Automatic</span>
+  <span class="adm-col"><b>Rule:</b> This afternoon</span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for This afternoon" title="Actions for This afternoon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>5</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Out in the sunshine">Out in the sunshine</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Hand-picked</span><span><b>5</b> events</span><span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Hand-picked</span>
+  <span class="adm-col"><b>5</b> events<span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span></span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Out in the sunshine" title="Actions for Out in the sunshine"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></div></div><div data-theme="dark"><div class="ds-example__canvas"><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>1</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="This afternoon">This afternoon</b></span>
+      <small class="adm-crop">Starts between noon and 5 · Wide</small>
+      <span class="adm-compact"><span>Automatic</span><span><b>Rule:</b> This afternoon</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Automatic</span>
+  <span class="adm-col"><b>Rule:</b> This afternoon</span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for This afternoon" title="Actions for This afternoon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>5</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Out in the sunshine">Out in the sunshine</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Hand-picked</span><span><b>5</b> events</span><span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Hand-picked</span>
+  <span class="adm-col"><b>5</b> events<span class="adm-set"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>1 to review</span></span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Out in the sunshine" title="Actions for Out in the sunshine"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></div></div></div>
+</section>
+<section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+<h3>Role and pattern</h3><p>An ordered list: the order is the content. Each item holds one link and one disclosure menu.</p><h3>Keyboard</h3><div class="ds-table-wrap"><table class="ds-table ds-keys"><thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody><tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Moves focus in DOM order.</td></tr><tr><td><kbd>Enter</kbd></td><td>Follows the link.</td></tr><tr><td><kbd>Enter</kbd>, <kbd>Space</kbd> on Actions</td><td>Opens the menu.</td></tr><tr><td><kbd>Esc</kbd></td><td>Closes the menu and returns focus to Actions.</td></tr></tbody></table></div><h3>Focus</h3><p>A 2px <code>--color-focus-ring</code> outline with a 2px offset. After Move up or Move down, focus stays on the moved row.</p><h3>Labelling</h3><p>The link reads position, title, note, size, kind, fill and status. The menu button is named “Actions for {title}”. After a move the new place is announced: “Out in the sunshine, now 4 of 9”.</p><h3>Contrast</h3><div class="ds-example__canvas ds-example__canvas--stack"><div class="ds-pair"><span>Text on page</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-canvas" data-min="4.5"></span></div><div class="ds-pair"><span>Muted text on page</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-canvas" data-min="4.5"></span></div><div class="ds-pair"><span>Live status on page</span><span class="ds-pair__ratio" data-contrast="--color-success-fg|--color-bg-canvas" data-min="4.5"></span></div><div class="ds-pair"><span>Needs 3 events on page</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-canvas" data-min="4.5"></span></div><div class="ds-pair"><span>To review on page</span><span class="ds-pair__ratio" data-contrast="--color-fg-accent|--color-bg-canvas" data-min="4.5"></span></div><div class="ds-pair"><span>Focus ring on page</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-canvas" data-min="3"></span></div></div><h3>Motion</h3><p>None. A moved row changes place without animation.</p><h3>Touch</h3><p>The link fills the row and the actions button is 48 by 48px.</p>
+</section>
+<section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
+<ul><li>Kind labels: Hand-picked, Automatic, Personal. Never “Editorial” on screen.</li><li>Filled by: “5 events”, “Rule: Free”, “Signal: A person’s interest”.</li><li>Flags are short and say what to do or what waits: “Needs 3 events”, “1 to review”, “Starts 21 Jun”.</li><li>Never show how many families see a carousel, or who.</li></ul>
+</section>
+<section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don't</a></h2>
+<div class="ds-dodont"><figure class="ds-do"><div class="ds-example__canvas"><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>9</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Make something">Make something</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Hand-picked</span><span><b>1</b> event</span><span class="adm-issue"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></svg>Needs 3 events</span><span>Draft</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Hand-picked</span>
+  <span class="adm-col"><b>1</b> event<span class="adm-issue"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></svg>Needs 3 events</span></span>
+  <span class="adm-col"><span class="adm-status ">Draft</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Make something" title="Actions for Make something"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Publish</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></div><figcaption>Say why a carousel is not showing.</figcaption></figure><figure class="ds-dont"><div class="ds-example__canvas"><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>9</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Make something">Make something</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Hand-picked</span><span><b>1</b> event</span><span class="adm-issue"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></svg>Invalid</span><span>Draft</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Hand-picked</span>
+  <span class="adm-col"><b>1</b> event<span class="adm-issue"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></svg>Invalid</span></span>
+  <span class="adm-col"><span class="adm-status ">Draft</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Make something" title="Actions for Make something"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Publish</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></div><figcaption>“Invalid” gives the admin nothing to act on.</figcaption></figure><figure class="ds-do"><div class="ds-example__canvas"><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>2</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Because {name} loves {interest}">Because {name} loves {interest}</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Personal</span><span><b>Signal:</b> A person’s interest</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Personal</span>
+  <span class="adm-col"><b>Signal:</b> A person’s interest</span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Because {name} loves {interest}" title="Actions for Because {name} loves {interest}"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></div><figcaption>Show a personal carousel as its template.</figcaption></figure><figure class="ds-dont"><div class="ds-example__canvas"><div class="adm ds-block ds-force" style="display: block; width: 100%"><div class="adm-row adm-labels" aria-hidden="true"><span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span></div><ol class="adm-list adm-ordered"><li class="adm-row adm-crow">
+  <a href="#" class="adm-open">
+    <span class="adm-order"><span class="sr-only">Position </span>2</span>
+    <span class="adm-summary">
+      <span><b class="adm-crop" title="Because Leo loves swimming">Because Leo loves swimming</b></span>
+      <small class="adm-crop">No note · Standard</small>
+      <span class="adm-compact"><span>Personal</span><span><b>Signal:</b> A person’s interest</span><span>Live</span></span>
+    </span>
+  </a>
+  <span class="adm-col">Personal</span>
+  <span class="adm-col"><b>Signal:</b> A person’s interest</span>
+  <span class="adm-col"><span class="adm-status adm-published">Live</span></span>
+  <details class="adm-actions">
+    <summary aria-label="Actions for Because Leo loves swimming" title="Actions for Because Leo loves swimming"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></summary>
+    <div class="adm-menu"><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Edit</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>Move up</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m19 12-7 7-7-7M12 5v14"/></svg>Move down</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button><button type="button" class="adm-option"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button></div>
+  </details>
+</li></ol></div></div><figcaption>A filled title is one family's data. Admin never shows it.</figcaption></figure></div>
+</section>
+<section class="ds-section" id="tokens"><h2><a href="#tokens">Tokens</a></h2>
+<div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody><tr><td><code>--font-family-brand</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--font-family-brand"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--font-family-brand"></span></span></td></tr><tr><td><code>--font-size-compact</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--font-size-compact"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--font-size-compact"></span></span></td></tr><tr><td><code>--font-weight-semibold</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--font-weight-semibold"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--font-weight-semibold"></span></span></td></tr><tr><td><code>--color-bg-subtle</code></td><td><span class="ds-swatch-cell" data-theme="light"><i data-token="--color-bg-subtle" data-swatch></i><span data-token="--color-bg-subtle"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><i data-token="--color-bg-subtle" data-swatch></i><span data-token="--color-bg-subtle"></span></span></td></tr><tr><td><code>--space-0-5</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-0-5"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-0-5"></span></span></td></tr><tr><td><code>--space-10</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-10"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-10"></span></span></td></tr><tr><td><code>--radius-full</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--radius-full"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--radius-full"></span></span></td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
+<pre><code>&lt;ol class=&quot;adm-list adm-ordered&quot;&gt;
+  &lt;li class=&quot;adm-row adm-crow&quot;&gt;
+    &lt;a class=&quot;adm-open&quot; href=&quot;/carousels/…&quot;&gt;
+      &lt;span class=&quot;adm-order&quot;&gt;&lt;span class=&quot;sr-only&quot;&gt;Position &lt;/span&gt;5&lt;/span&gt;
+      &lt;span class=&quot;adm-summary&quot;&gt;
+        &lt;span&gt;&lt;b class=&quot;adm-crop&quot;&gt;Out in the sunshine&lt;/b&gt;&lt;/span&gt;
+        &lt;small class=&quot;adm-crop&quot;&gt;No note · Standard&lt;/small&gt;
+        &lt;span class=&quot;adm-compact&quot;&gt;&lt;span&gt;Hand-picked&lt;/span&gt;&lt;span&gt;&lt;b&gt;5&lt;/b&gt; events&lt;/span&gt;&lt;span&gt;Live&lt;/span&gt;&lt;/span&gt;
+      &lt;/span&gt;
+    &lt;/a&gt;
+    &lt;span class=&quot;adm-col&quot;&gt;Hand-picked&lt;/span&gt;
+    &lt;span class=&quot;adm-col&quot;&gt;&lt;b&gt;5&lt;/b&gt; events&lt;/span&gt;
+    &lt;span class=&quot;adm-col&quot;&gt;&lt;span class=&quot;adm-status adm-published&quot;&gt;Live&lt;/span&gt;&lt;/span&gt;
+    &lt;details class=&quot;adm-actions&quot;&gt;&lt;summary aria-label=&quot;Actions for Out in the sunshine&quot;&gt;…&lt;/summary&gt;
+      &lt;div class=&quot;adm-menu&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;adm-option&quot;&gt;Edit&lt;/button&gt;…&lt;/div&gt;
+    &lt;/details&gt;
+  &lt;/li&gt;
+&lt;/ol&gt;</code></pre><div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Class / attribute</th><th scope="col">Effect</th></tr></thead><tbody><tr><td><code>.adm-list.adm-ordered</code></td><td>The ordered list.</td></tr><tr><td><code>.adm-row.adm-crow</code></td><td>One carousel row.</td></tr><tr><td><code>.adm-labels</code></td><td>Column labels, from 992px.</td></tr><tr><td><code>.adm-open</code></td><td>The link that fills the row.</td></tr><tr><td><code>.adm-order</code></td><td>Position disc.</td></tr><tr><td><code>.adm-summary</code></td><td>Title, note and the compact line.</td></tr><tr><td><code>.adm-compact</code></td><td>Kind, fill and status below 992px.</td></tr><tr><td><code>.adm-col</code></td><td>A column from 992px.</td></tr><tr><td><code>.adm-status / .adm-published</code></td><td>Status with its dot; Live is green.</td></tr><tr><td><code>.adm-issue</code></td><td>A flag that blocks: Needs 3 events.</td></tr><tr><td><code>.adm-set</code></td><td>A flag that waits: 1 to review.</td></tr><tr><td><code>.adm-actions / .adm-menu / .adm-option</code></td><td>The row menu.</td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
+<p>Mocks it was extracted from:</p><ul><li><a href="../../mocks/pages/admin-carousels/default.html">pages/admin-carousels/default</a></li><li><a href="../../mocks/pages/admin-carousels/live.html">pages/admin-carousels/live</a></li><li><a href="../../mocks/pages/admin-carousels/drafts.html">pages/admin-carousels/drafts</a></li><li><a href="../../mocks/pages/admin-carousels/menu-sunshine.html">pages/admin-carousels/menu-sunshine</a></li><li><a href="../../mocks/pages/admin-carousels/loading.html">pages/admin-carousels/loading</a></li></ul><p>Drift fixed during extraction: the row had no hook for a forced hover state; <code>.adm-row:has(.adm-open[data-state="hover"])</code> was added for this page.</p>
+</section>
+<footer class="ds-footer"><span>Oggio design system · extracted from <a href="../../mocks/index.html">docs/mocks</a></span><a href="#top">Back to top</a></footer>
+</main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

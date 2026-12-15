@@ -72,6 +72,13 @@ public class TorontoTests
         Assert.Throws<InvalidDataException>(() => Parse(columns[..^1], record[..^1]));
         Assert.Throws<InvalidDataException>(() => Parse([.. columns[..^1], "Start Minute"], record));
         Assert.Throws<InvalidDataException>(() => Parse(columns, record, true));
+
+        // The same sport can appear in free drop-ins and reserved sessions.
+        // Older responses have no section and must keep their unknown price.
+        object[] sport = [record[0], "Soccer", .. record[2..]];
+        Assert.Null(Assert.Single(Parse(columns, sport)).Price);
+        Assert.Equal(0, Assert.Single(Parse(["Section", .. columns], ["Sports - Drop-In", .. sport])).Price);
+        Assert.Null(Assert.Single(Parse([.. columns, "Section"], [.. sport, "Reserve a Spot - Sports"])).Price);
     }
 
     [Fact]

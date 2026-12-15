@@ -1,0 +1,89 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Fill today's carousels
+class "CarouselDefinition" as def <<record>> {
+  +Id: Guid
+  +Slug: string
+  +Title: string
+  +Note: string?
+  +Kind: CarouselKind
+  +Size: CarouselSize
+  +Rule: CarouselRule?
+  +Signal: CarouselSignal?
+  +EventIds: string[]
+  +ShowFrom: DateOnly?
+  +ShowUntil: DateOnly?
+}
+enum CarouselKind {
+  Editorial
+  Automatic
+  Personal
+}
+enum CarouselRule {
+  ThisMorning
+  ThisAfternoon
+  ThisEvening
+  Free
+  CloseToHome
+  NewOnOggio
+  FamilyFavourites
+}
+class "CarouselLineup" as line <<static>> {
+  +Build(family, eligible, picks, definitions, scores, now): CarouselDayDto
+  +One(slug, family, eligible, picks, definitions, scores, now): CarouselPageDto?
+  -MinEvents = 3
+  -MaxCards = 10
+  -MaxCarousels = 12
+  -MaxPage = 200
+}
+class "CarouselRules" as rules <<static>> {
+  +Apply(rule, outings, scores, localNow): RankedOuting[]
+}
+class "CarouselDayDto" as day <<record>> {
+  +Total: int
+  +TravelLimit: int
+  +TravelMode: string
+  +Carousels: CarouselDto[]
+}
+class "CarouselDto" as c <<record>> {
+  +Slug: string
+  +Title: string
+  +Note: string?
+  +Size: string
+  +Count: int
+  +Cards: EventCardDto[]
+}
+class "EventCardDto" as e <<record>> {
+  +Id: string
+  +Title: string
+  +Venue: string
+  +Start: DateTimeOffset
+  +Minutes: int
+  +Mode: string
+  +Price: string
+  +ImagePath: string?
+  +Url: string
+  +Score: int?
+  +ScoreNew: bool
+}
+interface ICarousels {
+  +Live(token): Task<CarouselDefinition[]>
+}
+def --> CarouselKind
+def --> CarouselRule
+line ..> def : reads
+line ..> rules
+line ..> day : returns
+day *-- c
+c *-- e
+ICarousels ..> def
+@enduml

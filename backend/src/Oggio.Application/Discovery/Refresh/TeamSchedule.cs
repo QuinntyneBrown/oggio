@@ -10,6 +10,7 @@ public interface ITeamSchedule : IEventAdapter
 
 internal static class TeamSchedule
 {
+    public const int SupplementLimit = 2;
     // The index supplies every game. Supplementary pages can identify
     // its sport, never expand the schedule or change admission rules.
     public static async Task<Listing[]> Read(Source source, ITeamSchedule board, string html, Catalog catalog,
@@ -19,7 +20,7 @@ internal static class TeamSchedule
         async Task<string?> Supplement(Uri page)
         {
             token.ThrowIfCancellationRequested();
-            if (pages.Count >= 2 || page is not { IsAbsoluteUri: true, IsDefaultPort: true, Scheme: "https",
+            if (pages.Count >= SupplementLimit || page is not { IsAbsoluteUri: true, IsDefaultPort: true, Scheme: "https",
                     UserInfo.Length: 0, Fragment.Length: 0, Query.Length: 0 } ||
                 page.IdnHost != source.Url.IdnHost || page.Segments is not
                     ["/", "events/", "category/", _] and not ["/", "teams/", "detail/", _]) return null;

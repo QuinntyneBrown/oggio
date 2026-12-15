@@ -49,6 +49,7 @@ public sealed partial class LocalVenueAdapter : ITeamSchedule
         var parser = new HtmlParser();
         using var page = parser.ParseDocument(html);
         if (SchemaAdapter.NoIndex(page)) return [];
+        if (source.SinglePage) return EventTypeGames(source, page, topics);
         var games = Arena(source, page).ToArray();
         var labels = new Dictionary<(string Url, string Title, DateTimeOffset Start), HashSet<string>>();
         var starts = games.ToLookup(game => (game.Url, game.Title), game => game.Start);
