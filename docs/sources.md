@@ -291,8 +291,8 @@ several facilities in one request. The Valley centre already has a separate
 feed, so each shared map omits that venue. The local reader requires the
 directory address and session link to agree at every mapped facility.
 
-An open drop-in may still have a minimum age. For any category with an
-\`All ages\` programme policy, require an exact qualifier, activity, audience
+An open drop-in may still have a minimum age. For any category with a
+general `All ages` programme policy, require an exact qualifier, activity, audience
 and approved booking link for open sessions. Skip unfamiliar variants until
 reviewed. [Mississauga's swimming guidance](https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/)
 opens lane and leisure sessions to ages eight and up. Its recreational and
@@ -300,6 +300,13 @@ sensory-friendly swims welcome all ages under the pool admission standards.
 [Fun Skate](https://www.mississauga.ca/recreation-and-sports/sports-and-activities/skating-and-hockey/)
 starts at age three. The free variant needs its own matching booking link.
 Check these rules against the operator when the programme changes.
+
+Use `Venue` on a programme policy when the same activity has a higher
+minimum at one branch. The venue must be mapped on the board. For example,
+the [branch listings for chess](https://scoutmyspot.com/mississauga/stem-classes/chess-club)
+specify six and up at Mississauga Valley despite the general all-ages
+description. Check the session with the branch before travelling. The rule
+only narrows eligibility. It cannot supply a price or create a session.
 
 For neighbourhood schedules, the booking path limits direct links to
 the approved provider and municipality. The link must identify the same

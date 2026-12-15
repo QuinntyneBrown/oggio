@@ -73,6 +73,10 @@ public record ProgrammePolicy(string Category, string Audience, int MinAge, int 
     // into different age groups by time slot or venue.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool RequireSessionAges { get; init; }
+
+    // A branch can set a narrower minimum than the shared directory.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Venue { get; init; }
 }
 
 // An optional inventory and service notices covering many locations at once.

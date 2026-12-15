@@ -131,7 +131,7 @@ public sealed partial class DropInCalendar : IEventAdapter
         var fields = Text(meta).Split('·', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Where(value => value != venue).ToArray();
         var booking = Booking(source, go.GetAttribute("href")!, title);
-        var policy = booking == null ? null : Policy(source, row, title, tag);
+        var policy = booking == null ? null : Policy(source, row, title, tag, venue);
         var band = Band(tag, fields);
         if (source.Programmes?.Any(p => p.Audience == "All ages") == true)
         {
@@ -143,7 +143,7 @@ public sealed partial class DropInCalendar : IEventAdapter
                     policy.MinAge == 0 ? tag : $"Ages {policy.MinAge} and up";
                 band = (policy.MinAge, policy.MaxAge, label);
             }
-            else if (RequiresGuidance(source.Programmes, row, tag, title)) return null;
+            else if (RequiresGuidance(source.Programmes, row, tag, title, venue)) return null;
         }
         if (band == null && policy is { RequireSessionAges: false } && fields.All(f => f == "Free"))
             band = (policy.MinAge, policy.MaxAge, tag);
@@ -212,13 +212,19 @@ public sealed partial class DropInCalendar : IEventAdapter
     // Open attendance on a directory can still have an operator's minimum
     // age. A broken booking link, another audience label or a new category
     // must not widen a reviewed class to every child.
-    private static bool RequiresGuidance(ProgrammePolicy[] rules, IElement row, string tag, string title)
+    private static bool RequiresGuidance(ProgrammePolicy[] rules, IElement row, string tag, string title, string venue)
     {
         var name = ProgrammeName(title);
-        if (rules.Any(p => p.Audience == "All ages" &&
-            name.Equals($"{p.Qualifier} {p.Activity}", StringComparison.OrdinalIgnoreCase))) return true;
-        return tag == "All ages" && (Category(row) is not { } category || rules.Any(p =>
-            p.Audience == tag && category.Equals("cat-" + p.Category, StringComparison.OrdinalIgnoreCase)));
+        foreach (var p in rules)
+        {
+            if (p.Audience != "All ages" || p.Venue != null && p.Venue != venue) continue;
+            var activity = $"{p.Qualifier} {p.Activity}";
+            if (name.Equals(activity, StringComparison.OrdinalIgnoreCase) ||
+                name.StartsWith(activity + " ", StringComparison.OrdinalIgnoreCase)) return true;
+            if (p.Venue == null && tag == "All ages" && (Category(row) is not { } category ||
+                category.Equals("cat-" + p.Category, StringComparison.OrdinalIgnoreCase))) return true;
+        }
+        return false;
     }
 
     private static string? Category(IElement row) =>
@@ -230,7 +236,7 @@ public sealed partial class DropInCalendar : IEventAdapter
         return name.StartsWith("Drop In ", StringComparison.OrdinalIgnoreCase) ? name[8..] : name;
     }
 
-    private static ProgrammePolicy? Policy(Source source, IElement row, string title, string tag)
+    private static ProgrammePolicy? Policy(Source source, IElement row, string title, string tag, string venue)
     {
         if (source.Programmes == null || tag is not ("Family" or "Kids" or "All ages") || Restricted().IsMatch(title)) return null;
         const string prefix = "Multilingual ";
@@ -246,7 +252,8 @@ public sealed partial class DropInCalendar : IEventAdapter
         ProgrammePolicy? match = null;
         foreach (var rule in source.Programmes)
         {
-            if (rule.Audience != tag || rule.Qualifier == null || !row.ClassList.Contains("cat-" + rule.Category) ||
+            if (rule.Audience != tag || rule.Venue != null && rule.Venue != venue ||
+                rule.Qualifier == null || !row.ClassList.Contains("cat-" + rule.Category) ||
                 !name.StartsWith(rule.Qualifier + " ", StringComparison.OrdinalIgnoreCase)) continue;
             var activity = name[(rule.Qualifier.Length + 1)..];
             if (rule.Activity != null && !activity.Equals(rule.Activity, StringComparison.OrdinalIgnoreCase)) continue;

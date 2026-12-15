@@ -219,7 +219,8 @@ public sealed record Registry(Source[] Sources)
         if (source.Format == "local-centre")
             return Public(source.Url) && source.Url.Query.Length == 0 && source.Url.AbsolutePath.Length > 1 &&
                 source.Venues.Count == 1 && source.Venues.Single() is { Key.Length: > 0, Value.Street: not null } &&
-                source.Programmes is [{ MinAge: 0, MaxAge: >= 1 and <= 17, Free: true, Activity: null, RequireSessionAges: false } visitor] &&
+                source.Programmes is [{ MinAge: 0, MaxAge: >= 1 and <= 17, Free: true, Activity: null,
+                    RequireSessionAges: false, Venue: null } visitor] &&
                 (visitor.Qualifier == null || Words(visitor.Qualifier)) &&
                 Words(visitor.Category) && Words(visitor.Audience) && Public(visitor.Evidence) &&
                 visitor.Evidence.IdnHost == source.Url.IdnHost && visitor.Evidence.Query.Length == 0 &&
@@ -229,15 +230,18 @@ public sealed record Registry(Source[] Sources)
         if (!city && source.BookingPath == null) return false;
         return policies.Length is > 0 and <= 24 && policies.All(p => p != null &&
             Words(p.Category) && Words(p.Audience) && Public(p.Evidence) &&
+            (p.Venue == null || source.Format == "local-drop-in" && p.Audience == "All ages" &&
+                p.MinAge > 0 && !p.Free && p.Venue.Length is > 0 and <= 150 && source.Venues.ContainsKey(p.Venue)) &&
             (city ? CityProgramme(p) : Words(p.Qualifier)) &&
             (source.Format != "local-drop-in" || p.Audience is "Family" or "Kids" ||
                 p.Audience == "All ages" && p.Activity != null && !p.RequireSessionAges) &&
             (p.Activity == null || Words(p.Activity)) && p.MinAge is >= 0 and < 18 &&
             p.MaxAge >= p.MinAge && (city || p.MaxAge <= 17 || p.MaxAge == 120)) &&
-            policies.DistinctBy(p => (p.Category, p.Audience, p.Qualifier, p.Activity)).Count() == policies.Length &&
+            policies.DistinctBy(p => (p.Category, p.Audience, p.Qualifier, p.Activity, p.Venue)).Count() == policies.Length &&
             (city || policies.Where(p => p.Audience == "All ages")
                 .GroupBy(p => $"{p.Category}/{p.Qualifier} {p.Activity}", StringComparer.OrdinalIgnoreCase)
-                .All(g => g.Count() == 1)) &&
+                .All(g => g.Count() == 1 || g.All(p => p.Venue != null) &&
+                    g.DistinctBy(p => p.Venue, StringComparer.OrdinalIgnoreCase).Count() == g.Count())) &&
             (!city || policies.Where(p => p.Activity != null).GroupBy(p => (p.Activity, p.Qualifier)).All(g => g.Count() == 1));
     }
 

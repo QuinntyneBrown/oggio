@@ -348,6 +348,38 @@ public class DropInCalendarTests
     }
 
     [Fact]
+    public void ABranchMinimumOnlyNarrowsTheMatchingProgrammeAtThatLocation()
+    {
+        static Registry Load(Source source) => Registry.Read(new MemoryStream(
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new Registry([source]))));
+        var minimum = Recreation.Programmes![0] with { Venue = "Town Hall" };
+        var board = Recreation with
+        {
+            Venues = new() { ["Town Hall"] = new(43, -79), ["East Hall"] = new(44, -79) },
+            Programmes = [minimum]
+        };
+        var reader = new DropInCalendar();
+        var first = OpenClass("Open Studio Painting", "open-studio-painting");
+        var second = first.Replace("Town Hall", "East Hall");
+        Assert.Single(Load(board).Sources);
+        var visit = Assert.Single(reader.Parse(board, first));
+        Assert.False(visit.FitsAges([7, 10]));
+        Assert.True(visit.FitsAges([8, 10]));
+        Assert.Null(visit.Price);
+        Assert.Equal(0, Assert.Single(reader.Parse(board, second)).MinAge);
+        Assert.Equal(0, Assert.Single(reader.Parse(board, OpenClass("Family Tales", "family-tales"))).MinAge);
+        Assert.Empty(reader.Parse(board, first.Replace("57871", "broken")));
+        Assert.Empty(reader.Parse(board, first.Replace("cat-classes", "cat-other")));
+        Assert.Empty(reader.Parse(board, first.Replace("Painting", "Painting Advanced")));
+        var both = board with { Programmes = [minimum, minimum with { Venue = "East Hall", MinAge = 11 }] };
+        Assert.Single(Load(both).Sources);
+        Assert.Equal(11, Assert.Single(reader.Parse(both, second)).MinAge);
+        Assert.Throws<InvalidDataException>(() => Load(board with { Programmes = [minimum with { Free = true }] }));
+        Assert.Throws<InvalidDataException>(() => Load(board with { Programmes = [minimum with { Venue = "Unknown" }] }));
+        Assert.Throws<InvalidDataException>(() => Load(board with { Programmes = [minimum, minimum with { Venue = null }] }));
+    }
+
+    [Fact]
     public void MissingBookingOrConflictingLimitsDoNotFallBackToAllAges()
     {
         var reader = new DropInCalendar();
