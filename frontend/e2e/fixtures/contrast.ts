@@ -130,7 +130,14 @@ export function measureContrast(page: Page) {
 
 /** Text passes in both themes, and the named text or controls were among what was measured. */
 export async function expectContrast(screen: Screen, place: string, named: string[]) {
-  const { faint, checked } = await measureContrast(screen.page);
-  expect.soft(checked, place).toEqual(expect.arrayContaining(named));
+  let faint: string[] = [];
+  // The named words say when the screen is ready, so late ones are waited for.
+  await expect
+    .poll(async () => {
+      const measured = await measureContrast(screen.page);
+      faint = measured.faint;
+      return measured.checked;
+    }, place)
+    .toEqual(expect.arrayContaining(named));
   expect.soft(faint, place).toEqual([]);
 }
