@@ -21,6 +21,14 @@ const bundle = [
 ];
 export const inputs = {
   backend: ['backend/', 'global.json', '.editorconfig'],
+  audit: [
+    'tools/audit.mjs',
+    'global.json',
+    'backend/Directory.Packages.props',
+    'backend/**/packages.lock.json',
+    'frontend/package.json',
+    'frontend/package-lock.json',
+  ],
   families: [
     'tools/families/',
     'tools/ingest.mjs',
@@ -91,8 +99,16 @@ const unchecked = [
 ];
 
 export function matches(file, patterns) {
-  const hit = (pattern) =>
-    pattern.endsWith('/') ? file.startsWith(pattern) && !file.endsWith('.md') : file === pattern;
+  // A trailing slash matches a directory, "**/" matches any directories between
+  // a fixed prefix and suffix, and other entries match one exact file.
+  const hit = (pattern) => {
+    if (pattern.endsWith('/')) return file.startsWith(pattern) && !file.endsWith('.md');
+    if (pattern.includes('**/')) {
+      const [prefix, suffix] = pattern.split('**/');
+      return file.startsWith(prefix) && file.endsWith(suffix) && file.length > prefix.length + suffix.length;
+    }
+    return file === pattern;
+  };
   // A later, more specific entry can add back part of an excluded directory.
   return patterns.reduce(
     (found, pattern) =>

@@ -17,8 +17,8 @@ skinparam package {
 }
 actor "Build maintainer" as n0
 box "Backend — Oggio build and verification" #ECFDF3
-  participant "ci.yml" as nci
-  participant "ci" as nrun
+  participant "verify.yml" as nci
+  participant "ci audit" as nrun
   participant "NuGet" as nnu
   participant "npm" as nnpm
 end box
@@ -26,10 +26,10 @@ n0 -> nci : Submit revision
 nci -> nrun : L2-095 Start dependency checks
 nrun -> nnu : Locked restore and vulnerability report
 nnu --> nrun : Severity results
-nrun -> nnpm : Clean install and audit
+nrun -> nnpm : Audit report at high level
 nnpm --> nrun : Audit status
-alt high or critical finding
-nrun --> nci : Fail affected job
+alt high or critical finding, or unusable report
+nrun --> nci : Fail audit job
 else acceptable
 nrun --> nci : Continue build
 end

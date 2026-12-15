@@ -2,6 +2,7 @@ name: Affected checks
 description: Find which checks a pull request can affect. Other events run everything.
 outputs:
   backend: { value: '${{ steps.plan.outputs.backend }}', description: Backend build and tests }
+  audit: { value: '${{ steps.plan.outputs.audit }}', description: Locked dependency audit }
   families: { value: '${{ steps.plan.outputs.families }}', description: Tool tests }
   unit: { value: '${{ steps.plan.outputs.unit }}', description: Frontend unit tests }
   lint: { value: '${{ steps.plan.outputs.lint }}', description: Lint and type checks }
