@@ -6,11 +6,25 @@ The same tasks remain reachable on a narrow phone, a tablet and a wide desktop. 
 
 ## Description
 
-The proposed breakpoint rules follow the [shared mock layout](../../../mocks/assets/ui.css). Below 576 px setup stacks its controls. At 576 px home choices split. At 768 px the sidebar replaces tabs, the welcome illustration appears and question actions align horizontally.
+CSS media queries choose the layout. `ViewportRules` in the diagrams stands for those queries. They live beside each component and share five widths:
 
-At 992 px setup gains a 38% section panel capped at 520 px. Today uses eight and four columns. At 1200 px the rail reaches 256 px. Flexible tracks, wrapping labels and safe-area offsets keep controls available at 320 px and 200% zoom.
+| Class | From | What changes |
+|---|---|---|
+| XS | 0 | One column, bottom tabs, pinned full-width question action |
+| SM | 576 px | Home choices pair up |
+| MD | 768 px | Sidebar replaces the tabs. Question buttons sit side by side and Back shows its word. |
+| LG | 992 px | Setup gains a section panel. Today splits into eight and four columns. |
+| XL | 1200 px | The sidebar widens to 256 px |
 
-**Proposed design elements** — `ViewportRules`.
+Flexible tracks, wrapping labels and safe-area offsets keep controls available at 320 px and 200% zoom.
+
+### Setup on a phone
+
+`OnboardingShell` draws the question in one column with 20 px margins. The section panel is hidden and a progress bar takes its place. Back is an arrow with the accessible name "Back to the previous question". On the first question it returns to Welcome.
+
+`Footer` holds the main action at the full width of the column. It is `position: sticky` on the bottom edge, above the safe area, so the action stays in view while a long question scrolls. When the visible height is under 480 px, as with the on-screen keyboard, the footer returns to the page flow. `keepTypingInView` then scrolls the active field into the space that remains.
+
+`RadioGroup` draws the household choices as cards in `.option-grid`. The grid has one column below 576 px and two from there. The choices are native radios, so Tab enters the group once and the arrow keys move the selection in reading order in both layouts.
 
 | Mock | States |
 |---|---|
@@ -20,47 +34,49 @@ At 992 px setup gains a 38% section panel capped at 520 px. Today uses eight and
 | Household | [edge](../../../mocks/pages/household/edge.html) |
 | Plan message | [stacked](../../../mocks/notifications/plan-toast/stacked.html) |
 
-**Implementation references** — [step-layout.ts](../../../../frontend/projects/components/src/lib/step-layout/step-layout.ts) · [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts)
+**Implementation references** — [onboarding-shell.scss](../../../../frontend/projects/components/src/lib/onboarding-shell/onboarding-shell.scss) · [footer.ts](../../../../frontend/projects/components/src/lib/footer/footer.ts) · [radio-group.scss](../../../../frontend/projects/components/src/lib/radio-group/radio-group.scss) · [keep-typing-in-view.ts](../../../../frontend/projects/oggio/src/app/keep-typing-in-view.ts) · [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts)
+
+**Acceptance tests** — [space-setup.spec.ts](../../../../frontend/e2e/specs/space-setup.spec.ts) · [space-tabs.spec.ts](../../../../frontend/e2e/specs/space-tabs.spec.ts) · [space-welcome.spec.ts](../../../../frontend/e2e/specs/space-welcome.spec.ts)
 
 ## Requirements
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-082`](../../../specs/L2.md#l2-082-xs-and-sm-layout) | `L1-019` | Given XS (360 × 780), when a question renders, then it is a single column with a sticky footer holding a full-width main button, and the Back control shows only an arrow. |
-| [`L2-083`](../../../specs/L2.md#l2-083-md-layout) | `L1-019` | Given MD (800 px), when Welcome renders, then it uses two columns. |
+| [`L2-083`](../../../specs/L2.md#l2-083-md-layout) | `L1-019` | Given MD (800 px), when Welcome renders, then the featured event details and primary action sit side by side below the photo. |
 | [`L2-084`](../../../specs/L2.md#l2-084-lg-and-xl-layout) | `L1-019` | Given LG (1024 px), when a question renders, then the split view of L2-009 criterion 2 applies. |
 | [`L2-085`](../../../specs/L2.md#l2-085-reflow) | `L1-019` | Given a 320 px wide viewport, when any screen and state renders, then there is no horizontal scrolling and no clipped content. |
 
 <details>
-<summary>L2-082: XS and SM layout · Partial in the spec baseline</summary>
+<summary>L2-082: XS and SM layout · Partial</summary>
 
-1. Given XS (360 × 780), when a question renders, then it is a single column with a sticky footer holding a full-width main button, and the Back control shows only an arrow.
+1. Given XS (360 × 780), when a question renders, then it is a single column with a sticky footer holding a full-width main button, and the Back control shows only an arrow named "Back to the previous question". While the on-screen keyboard is open, the footer scrolls with the page so that it does not cover the answer.
 2. Given XS on an app tab, when it renders, then a bottom tab bar (11 px labels) respects `env(safe-area-inset-bottom)`, and messages sit 96 px above the bottom.
-3. Given SM (600 px), when `home` renders, then its options use two columns.
+3. Given SM (600 px), when `home` renders, then its options use two columns. They start at 576 px.
 
 </details>
 
 <details>
-<summary>L2-083: MD layout · Gap in the spec baseline</summary>
+<summary>L2-083: MD layout · Implemented</summary>
 
-1. Given MD (800 px), when Welcome renders, then it uses two columns.
+1. Given MD (800 px), when Welcome renders, then the featured event details and primary action ("Find events" or "Carry on") sit side by side below the photo and the sticky mobile footer is hidden.
 2. Given MD, when a question footer renders, then the buttons sit side by side, each at least 220 px wide, and Back shows the word "Back".
 3. Given MD, when any app tab renders, then a left sidebar (224 px, 256 px from XL) replaces the bottom bar. It shows the wordmark, the tabs and "{name}'s household · {place}".
-4. Given MD, when a message appears, then it sits 32 px from the bottom and is at most 448 px wide.
+4. Given MD, when a message appears, then it sits 32 px from the bottom (40 px on Welcome) and is at most 448 px wide.
 
 </details>
 
 <details>
-<summary>L2-084: LG and XL layout · Gap in the spec baseline</summary>
+<summary>L2-084: LG and XL layout · Partial</summary>
 
 1. Given LG (1024 px), when a question renders, then the split view of L2-009 criterion 2 applies.
 2. Given LG, when Today renders, then a 12-column grid gives the lead pick 8 columns and the side column 4.
-3. Given XL (1280 px), when Welcome renders, then the heading is 64 px. It is 52 px at LG and 40 px below LG.
+3. Given LG (1024 px) and XL (1280 px), when Welcome renders, then the featured event photo uses a 21:9 aspect ratio inside a 1280 px max-width container; in the resume state, the "Welcome back" heading is 30 px below MD, 44 px from MD, and 52 px from XL.
 
 </details>
 
 <details>
-<summary>L2-085: Reflow · Partial in the spec baseline</summary>
+<summary>L2-085: Reflow · Partial</summary>
 
 1. Given a 320 px wide viewport, when any screen and state renders, then there is no horizontal scrolling and no clipped content.
 2. Given 200% browser zoom at 1280 px, when any screen renders, then all content and functions remain available.
@@ -77,13 +93,13 @@ Oggio adapts the navigation and question layout to available space.
 
 ### Containers
 
-The Oggio web app boundary contains `StepLayout`, `ViewportRules`, `App` and `Today`.
+The layout runs entirely in the browser.
 
 ![Containers — Adapt layouts across viewports](diagrams/c4-container.png)
 
 ### Components
 
-`StepLayout` and `App` apply the same viewport thresholds to different navigation patterns.
+`OnboardingShell` and `App` apply the same widths to different navigation patterns.
 
 ![Components — Adapt layouts across viewports](diagrams/c4-component.png)
 

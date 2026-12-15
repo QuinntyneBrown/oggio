@@ -3,8 +3,10 @@
 LAYOUT_WITH_LEGEND()
 title Component — Adapt layouts across viewports
 Container_Boundary(cF, "Oggio web app") {
-  Component(nsl, "StepLayout", "Angular", "question frame")
-  Component(nly, "ViewportRules", "Angular", "responsive CSS constraints")
+  Component(nsl, "OnboardingShell", "Angular", "question frame, Back\nand section panel")
+  Component(nft, "Footer", "Angular", "pinned question actions")
+  Component(nrg, "RadioGroup", "Angular", "household choices")
+  Component(nly, "ViewportRules", "CSS", "media queries at five widths")
   Component(na, "App", "Angular", "shared shell")
   Component(ntd, "Today", "Angular", "daily selection")
 }
@@ -12,6 +14,9 @@ Person(person, "Visitor")
 Rel(person, nsl, "Resize setup")
 Rel(person, na, "Resize or zoom")
 Rel(nsl, nly, "Evaluate available width")
+Rel(nsl, nft, "Shows actions in")
+Rel(nsl, nrg, "Shows choices in")
+Rel(nrg, nly, "Choose one or two columns")
 Rel(na, nly, "Resolve shell tracks")
 Rel(na, ntd, "Wrap long titles and\npreserve actions")
 @enduml

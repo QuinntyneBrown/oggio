@@ -4,7 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Container — Adapt layouts across viewports
 Person(person, "Visitor")
 System_Boundary(og, "Oggio") {
-  Container(cF, "Oggio web app", "Angular", "StepLayout, ViewportRules, App,\nToday")
+  Container(cF, "Oggio web app", "Angular", "OnboardingShell, Footer, RadioGroup,\nApp, Today")
 }
 Rel(person, cF, "Resize setup")
 @enduml

@@ -10,11 +10,22 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Adapt layouts across viewports
-class "StepLayout" as nsl {
-  +percent: InputSignal<number>
+class "OnboardingShell" as nsl {
+  +question: InputSignal<string>
+  +current: InputSignal<number>
+  +backLabel: InputSignal<string>
   +previous: OutputEmitterRef<void>
 }
-class "ViewportRules" as nly <<proposed>> {
+class "Footer" as nft {
+  +primary: InputSignal<string>
+  +skip: InputSignal<string>
+  #cramped: WritableSignal<boolean>
+}
+class "RadioGroup" as nrg {
+  +options: InputSignal<Option[]>
+  +cards: InputSignal<boolean>
+}
+class "ViewportRules" as nly <<media queries>> {
   +width: CSSLength
   +columns: GridTemplate
   +inset: CSSLength
@@ -28,6 +39,9 @@ class "Today" as ntd {
   +rephrase(item: Pick): Promise<void>
 }
 nsl ..> nly : Evaluate available width
+nsl ..> nft : Actions
+nsl ..> nrg : Choices
+nrg ..> nly : One or two columns
 na ..> nly : Resolve shell tracks
 na ..> ntd : Wrap long titles and\npreserve actions
 @enduml
