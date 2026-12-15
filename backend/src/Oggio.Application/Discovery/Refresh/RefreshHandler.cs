@@ -33,7 +33,12 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         };
         var mapping = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
-            Version = source.Format is "library-ical" or "local-roundup" || source.Series != null || source.CategoryPath != null ||
+            // A validator on an evergreen timetable only covers the window
+            // generated on that local date. Re-anchor it after midnight.
+            Version = source.Format == "local-daily"
+                ? (object)new { version, First = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
+                    clock.GetUtcNow(), source.Zone).Date) }
+                : source.Format is "library-ical" or "local-roundup" || source.Series != null || source.CategoryPath != null ||
                 source.Format == "local-program" && source.DetailPath != null
                 ? (object)new { version, catalog.ActivityKeywords }
                 : source.AccompaniedTeamGames != null ? new { version, Topics = catalog.SearchKeywords.Keys } : version,

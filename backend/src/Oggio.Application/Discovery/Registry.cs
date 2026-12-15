@@ -48,7 +48,9 @@ public sealed record Registry(Source[] Sources)
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
             "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" or
-            "local-classes" &&
+            "local-classes" or "local-daily" &&
+        (source.Format != "local-daily" || Public(source.Url) && source.Url.Query.Length == 0 &&
+            source.Venues.Count == 1 && source.Venues.Single() is { Key.Length: > 0 and <= 120, Value.Street: not null }) &&
         (source.Format != "local-roundup" || Public(source.Url) && source.Url.Query.Length == 0 &&
             source.Url.AbsolutePath.Length > 1 && source.Venues.Count > 0 &&
             source.Venues.All(v => v.Key is { Length: > 0 and <= 240 } && v.Key.Any(char.IsAsciiDigit) &&
@@ -68,7 +70,7 @@ public sealed record Registry(Source[] Sources)
         TimeZoneInfo.TryFindSystemTimeZoneById(source.Zone, out _) && !string.IsNullOrWhiteSpace(source.Region) &&
         Uri.TryCreate(source.Terms, UriKind.Absolute, out var terms) && terms.Scheme == "https" &&
         source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 } &&
-            (point.Street == null || source.Format is ("local-drop-in" or "local-weekly" or "local-classes") && point.Street.Length is >= 3 and <= 120 &&
+            (point.Street == null || source.Format is ("local-drop-in" or "local-weekly" or "local-classes" or "local-daily") && point.Street.Length is >= 3 and <= 120 &&
                 point.Street.Trim() == point.Street && point.Street.Any(char.IsLetter) &&
                 point.Street.Any(char.IsAsciiDigit) && !point.Street.Any(char.IsControl)));
 

@@ -161,6 +161,17 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-daily",
+      "Url": "https://riverdalefarmtoronto.ca/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://riverdalefarmtoronto.ca/",
+      "Venues": {
+        "Riverdale Farm": { "Latitude": 43.6671213, "Longitude": -79.3611251, "Street": "201 Winchester Street, Toronto, ON M4X 1B8" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-classes",
       "Url": "https://www.tadatreats.ca/workshops",
       "DetailPath": "/workshops/",
