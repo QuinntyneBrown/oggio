@@ -20,6 +20,10 @@
   padding-bottom: var(--onboard-footer-offset, env(safe-area-inset-bottom));
   background: var(--color-bg-canvas);
 }
+// With the keyboard open the bar would cover the answer, so it scrolls with the page.
+:host(.og-footer--cramped):has(.onboard__footer) {
+  position: static;
+}
 .onboard__footer {
   border-top: var(--border-width-hairline) solid var(--color-border-default);
 }
