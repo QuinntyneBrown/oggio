@@ -1,9 +1,10 @@
 :host {
   display: block;
   container-type: inline-size;
-  max-width: calc(var(--layout-content-wide) + 2 * var(--margin));
+  max-width: calc(var(--layout-content-wide) + 2 * var(--layout-margin));
   margin-inline: auto;
-  padding: var(--space-5) var(--margin) calc(7.25rem + env(safe-area-inset-bottom));
+  padding: var(--space-5) var(--layout-margin)
+    calc(var(--layout-bottom-nav-height) + var(--space-12) + env(safe-area-inset-bottom));
 }
 .today-date {
   color: var(--color-fg-muted);
