@@ -50,6 +50,10 @@ The browser tests press Tab through each screen and take two pictures at each st
 
 Both run in light and dark themes at 390 and 1280 px.
 
+### Dialogs taller than the screen
+
+Under zoom, a dialog's text can be taller than its body. A form scrolls as its fields take focus. Text alone has nothing to focus, so `Dialog` makes the body itself a Tab stop, named by the dialog's heading, and the arrow, Page and End keys scroll it. A `ResizeObserver` adds the stop only while the text does not fit.
+
 ### Target size
 
 Every control takes a press across at least 44 × 44 px (`--target-comfortable`). Where the drawing is smaller, the extra area is unseen:
