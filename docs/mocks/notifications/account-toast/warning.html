@@ -7,7 +7,7 @@
 <meta name="mock:kind" content="notification">
 <meta name="mock:screen" content="account-toast">
 <meta name="mock:state" content="warning">
-<meta name="mock:requirements" content="L2-185 L2-187 L2-195 L2-203 L2-088 L2-029">
+<meta name="mock:requirements" content="L2-185 L2-187 L2-195 L2-203 L2-211 L2-088 L2-029">
 <meta name="description" content="The visitor tried to turn on notifications and the browser blocks them.">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
@@ -69,10 +69,10 @@
           <section class="account__panel" aria-labelledby="acc-data">
             <h2 class="settings__title" id="acc-data">Your data</h2>
             <p class="settings__text">Everything you’ve told us, the plans you’ve added and the picks we’ve made, in one file.</p>
-            <button class="btn btn--ghost" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download my data</button>
+            <button class="btn btn--ghost" type="button" data-mock-href="../../notifications/account-toast/download.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download my data</button>
             <hr>
             <p>Closing your account deletes it all. Only want to start your household again? Do that from Household.</p>
-            <button class="btn btn--danger-quiet" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete account</button>
+            <button class="btn btn--danger-quiet" type="button" data-mock-href="../../dialogs/account-delete/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete account</button>
           </section>
           </div>
         </div>
@@ -86,7 +86,7 @@
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">My Account message</span>
-  <ul class="mock-bar__states"><li><a href="info.html">info</a></li><li><a href="success.html">success</a></li><li><a href="warning.html" aria-current="page">warning</a></li><li><a href="danger.html">danger</a></li></ul>
+  <ul class="mock-bar__states"><li><a href="info.html">info</a></li><li><a href="success.html">success</a></li><li><a href="warning.html" aria-current="page">warning</a></li><li><a href="danger.html">danger</a></li><li><a href="download.html">download</a></li><li><a href="download-pending.html">download-pending</a></li><li><a href="download-failed.html">download-failed</a></li></ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
 </nav>

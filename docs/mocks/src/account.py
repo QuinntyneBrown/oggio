@@ -1,4 +1,4 @@
-"""My Account, the avatar entry in the app shell and "Your morning pick" (L2-169 to L2-209).
+"""My Account, the avatar entry in the app shell, "Your morning pick", "Signed in on" and "Your data" (L2-169 to L2-223).
 
 Source: Magic Patterns project Oggio, design "Landing", screen "My Account" (frame mH3X7iKHJqG7ghJ57hrXb1) and the shared
 AppShell (AccountAvatar, the account entry in the sidebar, the avatar in the phone header). The design's states
@@ -10,7 +10,9 @@ account-toast message, and four artefacts the design does not draw: the morning 
 notification and the unsubscribe page. Those four are derived from Today and Ahead copy, marked as such in the README.
 "Signed in on" (L2-197 to L2-209) adds devices-only-this, devices-loading, devices-error and devices-many, the dialog account-sign-out-others
 (default, one, many, busy, failed) and the message "Signed out of your other devices." (account-toast, info). "Your data" is drawn as designed so the page
-is whole; it is specified later and links nowhere yet.
+is whole and, with the delete dialog, is specified by L2-210 to L2-223.
+"Your data" (L2-210 to L2-223) adds export-requesting, export-pending and export-failed, the account-toast messages download, download-pending and
+download-failed, the dialog account-delete (default, busy, failed), and two derived artefacts the design does not draw: the export email and the page it opens (export-download).
 """
 import re
 
@@ -32,10 +34,11 @@ def register(g):
     REQS = ("L2-169 L2-170 L2-171 L2-172 L2-173 L2-174 L2-175 L2-176 L2-177 L2-178 L2-179 L2-180 L2-181 "
             "L2-182 L2-183 L2-184 L2-185 L2-186 L2-187 L2-188 L2-193 L2-194 L2-195 L2-196 "
             "L2-197 L2-198 L2-199 L2-200 L2-201 L2-206 L2-208 L2-209 "
+            "L2-210 L2-211 L2-213 L2-215 L2-219 L2-221 L2-222 "
             "L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109")
     DEVICE_STATES = ["devices-only-this", "devices-loading", "devices-error", "devices-many"]
     PUSH_STATES = ["email-off", "push-asking", "push-on", "push-blocked", "push-unsupported", "saving"]
-    screen("account", "page", "My Account", ["default", "with-photo", "loading", "error", "signing-out", "sign-out-failed"] + PUSH_STATES + DEVICE_STATES, route="/account",
+    screen("account", "page", "My Account", ["default", "with-photo", "loading", "error", "signing-out", "sign-out-failed"] + PUSH_STATES + DEVICE_STATES + ["export-requesting", "export-pending", "export-failed"], route="/account",
            reqs=REQS, opens_from="today",
            na={"empty": "A signed-in account always has a name and an email, so there is nothing to be empty."})
 
@@ -157,17 +160,33 @@ def register(g):
             {btn}
           </section>'''
 
-    def data():
+    ASK = "Everything you’ve told us, the plans you’ve added and the picks we’ve made, in one file."
+    PENDING = f"On its way to {EMAIL}. Requested at 9:42 AM; it can take up to an hour."
+
+    def data(variant="default"):
+        """Your data (L2-210). variant: default | requesting | pending | failed (L2-211, L2-215)."""
+        if variant == "requesting":
+            act = f'<button class="btn btn--ghost" type="button" aria-busy="true" aria-disabled="true">{icon("loader", "icon spin")}Requesting…</button><p class="visually-hidden" role="status">Requesting your file</p>'
+        elif variant == "pending":
+            act = (f'<button class="btn btn--ghost" type="button" aria-disabled="true" aria-describedby="acc-data-status">{icon("download")}Download my data</button>'
+                   f'<p class="settings__note" id="acc-data-status" role="status">{icon("clock")}{PENDING}</p>')
+        elif variant == "failed":
+            act = ('<div class="alert alert--danger" role="alert" style="margin-top: var(--space-4);">' + icon("alert-circle") +
+                   '<div class="alert__body"><p class="alert__title">We couldn’t send your file.</p>'
+                   f'<p>Nothing is lost. Try again, and we’ll send it to {EMAIL}.</p>'
+                   f'<div class="cluster" style="margin-top: var(--space-2);"><button class="btn btn--secondary" type="button" data-mock-href="{N("account-toast", "download")}">{icon("refresh")}Try again</button></div></div></div>')
+        else:
+            act = f'<button class="btn btn--ghost" type="button" data-mock-href="{N("account-toast", "download")}">{icon("download")}Download my data</button>'
         return f'''<section class="account__panel" aria-labelledby="acc-data">
             <h2 class="settings__title" id="acc-data">Your data</h2>
-            <p class="settings__text">Everything you’ve told us, the plans you’ve added and the picks we’ve made, in one file.</p>
-            <button class="btn btn--ghost" type="button">{icon("download")}Download my data</button>
+            <p class="settings__text">{ASK}</p>
+            {act}
             <hr>
             <p>Closing your account deletes it all. Only want to start your household again? Do that from Household.</p>
-            <button class="btn btn--danger-quiet" type="button">{icon("trash")}Delete account</button>
+            <button class="btn btn--danger-quiet" type="button" data-mock-href="{D("account-delete")}">{icon("trash")}Delete account</button>
           </section>'''
 
-    def body(*, photo=False, loading=False, so="ready", extra="", variant="default", dev_variant="default", others=None):
+    def body(*, photo=False, loading=False, so="ready", extra="", variant="default", dev_variant="default", others=None, data_variant="default"):
         return f'''      <div class="page page--wide account">
         {header(photo, loading)}
         <div class="account__grid">
@@ -178,13 +197,13 @@ def register(g):
           </div>
           <div class="account__side">
           {signout(so)}
-          {data()}
+          {data(data_variant)}
           </div>
         </div>
         {extra}
       </div>'''
 
-    NOTE = note("“Your morning pick” is specified (L2-182 to L2-196). “Signed in on” is specified (L2-197 to L2-209). “Your data” is drawn as designed and specified by a later requirement (L2-169).", "top: 5rem; right: 1rem;")
+    NOTE = note("“Your morning pick” (L2-182 to L2-196), “Signed in on” (L2-197 to L2-209) and “Your data” (L2-210 to L2-223) are specified.", "top: 5rem; right: 1rem;")
     add("account", "default", "My Account for a signed-in family: avatar, name and email from Google, then Sign-in, the sections later areas own, Sign out and Your data. The account entry is current in the shell.",
         app("account", body()), NOTE)
     add("account", "with-photo", "The same page when Google gave a photo: the photo replaces the initial in the header and in the shell's avatar.",
@@ -218,8 +237,8 @@ def register(g):
     add("account", "saving", "A change is being saved: the row keeps its new value, its switch is busy and disabled, the other rows stay usable.",
         app("account", body(variant="saving")))
 
-    screen("account-toast", "notification", "My Account message", ["info", "success", "warning", "danger"], opens_from="account",
-           reqs="L2-185 L2-187 L2-195 L2-203 L2-088 L2-029")
+    screen("account-toast", "notification", "My Account message", ["info", "success", "warning", "danger", "download", "download-pending", "download-failed"], opens_from="account",
+           reqs="L2-185 L2-187 L2-195 L2-203 L2-211 L2-088 L2-029")
     add("account-toast", "success", "After any change that saved: “Saved.” with OK, closing by itself after 4.5 s. The design draws this message.",
         app("account", body()) + toast_region(toast("success", "Saved.", "OK", P("account"))),
         note("Shown only once the server has answered. Announced politely; sits 96 px above the bottom on phones (L2-187).", "bottom: 10rem; right: 1rem;"))
@@ -273,6 +292,48 @@ def register(g):
     add("account-toast", "info", "The other devices were signed out: “Signed out of your other devices.” with OK, closing by itself after 4.5 s. The design draws this message in the neutral ink tone.",
         app("account", body(dev_variant="only")) + toast_region(toast("info", "Signed out of your other devices.", "OK", P("account", "devices-only-this"))),
         note("Shown after the server answered. Announced politely; sits 96 px above the bottom on phones (L2-203).", "bottom: 10rem; right: 1rem;"))
+
+    # ---- Your data: the download request and the export states (L2-210 to L2-215) ---------------------------------
+    add("account", "export-requesting", "Download my data was activated: the button is busy and keeps focus (aria-disabled) while the request is sent.",
+        app("account", body(data_variant="requesting")))
+    add("account", "export-pending", "Derived: a file was asked for within the last hour. The button stays but does nothing, and a status line says where the file is going. The design does not draw this.",
+        app("account", body(data_variant="pending")),
+        note("Derived: the design draws only the button and the message. The line is read as the button’s description (L2-215).", "top: 5rem; right: 1rem;"))
+    add("account", "export-failed", "Derived: the job could not send the file after three tries. An alert in the section replaces the button and offers Try again.",
+        app("account", body(data_variant="failed")))
+
+    add("account-toast", "download", "Download my data was accepted: “Getting your file ready. We’ll email it to you within an hour.” with OK, closing by itself after 4.5 s. The design draws this message in the neutral ink tone.",
+        app("account", body(data_variant="pending")) + toast_region(toast("info", "Getting your file ready. We’ll email it to you within an hour.", "OK", P("account", "export-pending"))),
+        note("Shown after the server answered 202. Announced politely; sits 96 px above the bottom on phones (L2-211).", "bottom: 10rem; right: 1rem;"))
+    add("account-toast", "download-pending", "Derived: a file is already being made, so nothing new is queued. Same tone and timing as the first message.",
+        app("account", body(data_variant="pending")) + toast_region(toast("info", "We’re already getting your file ready. Check your email within the hour.", "OK", P("account", "export-pending"))),
+        note("Derived: the design draws one message. Shown when the server answers alreadyPending (L2-211 criterion 3).", "bottom: 10rem; right: 1rem;"))
+    add("account-toast", "download-failed", "Derived: the request did not reach the server or failed. The button is ready again; the message stays until dismissed.",
+        app("account", body()) + toast_region(toast("danger", "Couldn’t start your download. Please try again."), alert=True),
+        note("Announced once through role=alert (L2-211 criterion 4).", "bottom: 10rem; right: 1rem;"))
+
+    # ---- Delete your Oggio account (L2-216, L2-217) ------------------------------------------------------------------
+    screen("account-delete", "dialog", "Delete your Oggio account", ["default", "busy", "failed"], opens_from="account",
+           reqs="L2-216 L2-217 L2-218 L2-219 L2-221 " + g["R_DIALOG"], na={"invalid": "A confirmation with no inputs; the red, named button is the friction."})
+    DEL = ("Your household, weekly plans and every pick go with it, and you’re signed out everywhere. Your Google account isn’t touched. You can’t undo this.")
+    DCLOSE = P("account")
+
+    def dfoot(busy=False, retry=False):
+        if busy:
+            return (f'<button class="btn" type="button" disabled>Keep my account</button>'
+                    f'<button class="btn btn--danger" type="button" aria-busy="true" disabled>{icon("loader", "icon spin")}Deleting…</button>'
+                    '<p class="visually-hidden" role="status">Deleting your account</p>')
+        return (f'<button class="btn" type="button"{"" if retry else " autofocus"} data-mock-href="{DCLOSE}">Keep my account</button>'
+                f'<button class="btn btn--danger" type="button"{" autofocus" if retry else ""} data-mock-href="{D("account-delete", "busy")}">Delete account</button>')
+
+    add("account-delete", "default", "Confirm closing the account; Keep my account is focused, the red button names the action.",
+        dialog("Delete your Oggio account?", "", dfoot(), under=app("account", body()), close_href=DCLOSE, desc=DEL, sm=True, alert=True))
+    add("account-delete", "busy", "Deleting…: both buttons and the close button are disabled; Escape and outside clicks do nothing.",
+        dialog("Delete your Oggio account?", "", dfoot(True), under=app("account", body()), close_href=DCLOSE, desc=DEL, sm=True, alert=True, busy=True),
+        note("On success the browser clears the account and drafts and Welcome shows the deleted state (pages/welcome/deleted). The design waits about 800 ms (L2-217).", "top: 4.5rem; right: 1rem;"))
+    add("account-delete", "failed", "Derived: deleting failed, so nothing was deleted; the dialog stays and Delete account is ready to try again. The design does not draw this.",
+        dialog("Delete your Oggio account?", "", dfoot(retry=True), under=app("account", body()), close_href=DCLOSE, desc=DEL, sm=True, alert=True,
+               top=failed("Couldn’t delete your account. Please try again.", "Nothing was deleted.")))
 
     # ---- Derived previews: not drawn in Magic Patterns (L2-189 to L2-192) ---------------------------------------
     NA_PREVIEW = {k: "A message the family receives; it has no outcome of its own." for k in ("info", "success", "warning", "danger")}
@@ -363,6 +424,46 @@ def register(g):
     add("unsubscribe", "error", "Derived: the link is invalid or expired; it says nothing about whether an account exists.",
         welcome('<h1 class="welcome__title">This link has expired</h1><p class="welcome__lead">Sign in to change your emails in My Account.</p>',
                 f'<a class="btn btn--primary btn--lg btn--block" href="{P("sign-in")}">Sign in</a>', sample=False))
+
+    # ---- The export email and its download page: derived (L2-214) ----------------------------------------------------
+    screen("export-email", "notification", "Export email", ["default"], opens_from="account", reqs="L2-213 L2-214 L2-193", na=NA_PREVIEW)
+    add("export-email", "default", "Derived: the email that carries the link to the file, sent to the Google email within the hour. It holds no data, no unsubscribe link and no tracking.",
+        stage(f'''<article class="email" aria-label="Export email">
+    {meta("Your Oggio data is ready", "Saturday 13 June, 9:51 AM").replace("picks@oggio.ca", "account@oggio.ca")}
+    <div class="email__body">
+      {wordmark()}
+      <div><h2 class="email__title">Your file is ready, Maya.</h2><p class="email__lead">It has everything you’ve told us, the plans you’ve added and the picks we’ve made, in one file.</p></div>
+      <div class="email__actions"><a class="btn btn--primary btn--lg" href="{P("export-download")}">Get my file</a></div>
+      <p class="email__lead">The link works once, for 7 days, and only when you’re signed in to Oggio as {EMAIL}. Didn’t ask for this? Ignore this email. Nothing was shared.</p>
+    </div>
+    <p class="email__foot">You get this because you asked for your data in My Account. <a href="{P("account")}">Open My Account</a></p>
+  </article>''', "Export email"))
+
+    screen("export-download", "page", "Download your data", ["default", "signed-out", "downloading", "done", "error"], route="/account/export", opens_from="export-email",
+           reqs="L2-214 L2-221 L2-078 L2-085", na={"loading": "The page has nothing to load: the link is checked when the button is activated.", "empty": "No collection."})
+    FILE = "One file, 14 KB. The link works once."
+    add("export-download", "default", "Derived: the page the email’s button opens, for a visitor signed in as the account. Opening it uses nothing up; the button does.",
+        welcome('<h1 class="welcome__title">Your data is ready</h1>'
+                f'<p class="welcome__lead">{FILE} You’re signed in as <strong>{EMAIL}</strong>.</p>',
+                f'<a class="btn btn--primary btn--lg btn--block" href="{P("export-download", "downloading")}">{icon("download")}Download my data</a>'
+                f'<a class="btn btn--ghost btn--block" href="{P("account")}">Open My Account</a>', sample=False))
+    add("export-download", "signed-out", "Derived: the link was opened while signed out. The page says nothing about whether the link is valid; it asks for Google first.",
+        welcome('<h1 class="welcome__title">Sign in to download</h1>'
+                '<p class="welcome__lead">For your safety, your file only downloads when you’re signed in to Oggio as the account it belongs to.</p>',
+                f'<a class="btn btn--google btn--lg btn--block" href="{P("export-download")}">{G}Continue with Google</a>', sample=False))
+    add("export-download", "downloading", "Derived: the button was pressed and the server is checking the link and sending the file.",
+        welcome('<h1 class="welcome__title">Your data is ready</h1>'
+                f'<p class="welcome__lead">{FILE} You’re signed in as <strong>{EMAIL}</strong>.</p>',
+                f'<button class="btn btn--primary btn--lg btn--block" type="button" aria-busy="true" disabled>{icon("loader", "icon spin")}Preparing your file…</button>'
+                '<p class="visually-hidden" role="status">Preparing your file</p>', sample=False))
+    add("export-download", "done", "Derived: the file is downloading and the link is now used.",
+        welcome('<h1 class="welcome__title">Your file is downloading</h1>'
+                '<p class="welcome__lead">The link has now been used. To get another file, ask again in My Account.</p>',
+                f'<a class="btn btn--primary btn--lg btn--block" href="{P("account")}">Open My Account</a>', sample=False))
+    add("export-download", "error", "Derived: the link is expired, used, unknown or belongs to another account. One message for all four, so it cannot be used to probe links.",
+        welcome('<h1 class="welcome__title">This link has expired</h1>'
+                '<p class="welcome__lead">Links to your data work once, for 7 days. Open My Account to ask for a new file.</p>',
+                f'<a class="btn btn--primary btn--lg btn--block" href="{P("account")}">Open My Account</a>', sample=False))
 
     # The signed-in shell on the four tabs (L2-173, L2-174). Built from each page's default so the two never drift.
     HOUSE = re.compile(r'<div class="app__household">\s*<p>(.*?)</p>\s*(<div class="appearance appearance--compact".*?</div>)\s*</div>', re.S)

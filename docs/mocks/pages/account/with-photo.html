@@ -7,7 +7,7 @@
 <meta name="mock:kind" content="page">
 <meta name="mock:screen" content="account">
 <meta name="mock:state" content="with-photo">
-<meta name="mock:requirements" content="L2-169 L2-170 L2-171 L2-172 L2-173 L2-174 L2-175 L2-176 L2-177 L2-178 L2-179 L2-180 L2-181 L2-182 L2-183 L2-184 L2-185 L2-186 L2-187 L2-188 L2-193 L2-194 L2-195 L2-196 L2-197 L2-198 L2-199 L2-200 L2-201 L2-206 L2-208 L2-209 L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109">
+<meta name="mock:requirements" content="L2-169 L2-170 L2-171 L2-172 L2-173 L2-174 L2-175 L2-176 L2-177 L2-178 L2-179 L2-180 L2-181 L2-182 L2-183 L2-184 L2-185 L2-186 L2-187 L2-188 L2-193 L2-194 L2-195 L2-196 L2-197 L2-198 L2-199 L2-200 L2-201 L2-206 L2-208 L2-209 L2-210 L2-211 L2-213 L2-215 L2-219 L2-221 L2-222 L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109">
 <meta name="description" content="The same page when Google gave a photo: the photo replaces the initial in the header and in the shell&#x27;s avatar.">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
@@ -69,10 +69,10 @@
           <section class="account__panel" aria-labelledby="acc-data">
             <h2 class="settings__title" id="acc-data">Your data</h2>
             <p class="settings__text">Everything you’ve told us, the plans you’ve added and the picks we’ve made, in one file.</p>
-            <button class="btn btn--ghost" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download my data</button>
+            <button class="btn btn--ghost" type="button" data-mock-href="../../notifications/account-toast/download.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download my data</button>
             <hr>
             <p>Closing your account deletes it all. Only want to start your household again? Do that from Household.</p>
-            <button class="btn btn--danger-quiet" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete account</button>
+            <button class="btn btn--danger-quiet" type="button" data-mock-href="../../dialogs/account-delete/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete account</button>
           </section>
           </div>
         </div>
@@ -86,7 +86,7 @@
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">My Account</span>
-  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="with-photo.html" aria-current="page">with-photo</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li><li><a href="signing-out.html">signing-out</a></li><li><a href="sign-out-failed.html">sign-out-failed</a></li><li><a href="email-off.html">email-off</a></li><li><a href="push-asking.html">push-asking</a></li><li><a href="push-on.html">push-on</a></li><li><a href="push-blocked.html">push-blocked</a></li><li><a href="push-unsupported.html">push-unsupported</a></li><li><a href="saving.html">saving</a></li><li><a href="devices-only-this.html">devices-only-this</a></li><li><a href="devices-loading.html">devices-loading</a></li><li><a href="devices-error.html">devices-error</a></li><li><a href="devices-many.html">devices-many</a></li></ul>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="with-photo.html" aria-current="page">with-photo</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li><li><a href="signing-out.html">signing-out</a></li><li><a href="sign-out-failed.html">sign-out-failed</a></li><li><a href="email-off.html">email-off</a></li><li><a href="push-asking.html">push-asking</a></li><li><a href="push-on.html">push-on</a></li><li><a href="push-blocked.html">push-blocked</a></li><li><a href="push-unsupported.html">push-unsupported</a></li><li><a href="saving.html">saving</a></li><li><a href="devices-only-this.html">devices-only-this</a></li><li><a href="devices-loading.html">devices-loading</a></li><li><a href="devices-error.html">devices-error</a></li><li><a href="devices-many.html">devices-many</a></li><li><a href="export-requesting.html">export-requesting</a></li><li><a href="export-pending.html">export-pending</a></li><li><a href="export-failed.html">export-failed</a></li></ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
 </nav>

@@ -40,6 +40,7 @@
         "L2-004",
         "L2-159",
         "L2-071",
+        "L2-217",
         "L2-078",
         "L2-079",
         "L2-083",
@@ -720,6 +721,7 @@
         "L2-065",
         "L2-066",
         "L2-072",
+        "L2-219",
         "L2-075",
         "L2-076",
         "L2-078",
@@ -817,6 +819,7 @@
       "requirements": [
         "L2-070",
         "L2-071",
+        "L2-219",
         "L2-081",
         "L2-087",
         "L2-088",
@@ -1779,7 +1782,10 @@
         "devices-only-this",
         "devices-loading",
         "devices-error",
-        "devices-many"
+        "devices-many",
+        "export-requesting",
+        "export-pending",
+        "export-failed"
       ],
       "route": "/account",
       "opens_from": "today",
@@ -1816,6 +1822,13 @@
         "L2-206",
         "L2-208",
         "L2-209",
+        "L2-210",
+        "L2-211",
+        "L2-213",
+        "L2-215",
+        "L2-219",
+        "L2-221",
+        "L2-222",
         "L2-076",
         "L2-078",
         "L2-079",
@@ -1839,7 +1852,10 @@
         "info",
         "success",
         "warning",
-        "danger"
+        "danger",
+        "download",
+        "download-pending",
+        "download-failed"
       ],
       "opens_from": "account",
       "requirements": [
@@ -1847,6 +1863,7 @@
         "L2-187",
         "L2-195",
         "L2-203",
+        "L2-211",
         "L2-088",
         "L2-029"
       ],
@@ -1875,6 +1892,31 @@
       ],
       "not_applicable": {
         "invalid": "A confirmation with no inputs."
+      }
+    },
+    {
+      "id": "account-delete",
+      "kind": "dialog",
+      "title": "Delete your Oggio account",
+      "states": [
+        "default",
+        "busy",
+        "failed"
+      ],
+      "opens_from": "account",
+      "requirements": [
+        "L2-216",
+        "L2-217",
+        "L2-218",
+        "L2-219",
+        "L2-221",
+        "L2-081",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "invalid": "A confirmation with no inputs; the red, named button is the friction."
       }
     },
     {
@@ -1964,6 +2006,50 @@
       ],
       "not_applicable": {
         "loading": "The page has nothing to load: the token is checked when the button is activated.",
+        "empty": "No collection."
+      }
+    },
+    {
+      "id": "export-email",
+      "kind": "notification",
+      "title": "Export email",
+      "states": [
+        "default"
+      ],
+      "opens_from": "account",
+      "requirements": [
+        "L2-213",
+        "L2-214",
+        "L2-193"
+      ],
+      "not_applicable": {
+        "info": "A message the family receives; it has no outcome of its own.",
+        "success": "A message the family receives; it has no outcome of its own.",
+        "warning": "A message the family receives; it has no outcome of its own.",
+        "danger": "A message the family receives; it has no outcome of its own."
+      }
+    },
+    {
+      "id": "export-download",
+      "kind": "page",
+      "title": "Download your data",
+      "states": [
+        "default",
+        "signed-out",
+        "downloading",
+        "done",
+        "error"
+      ],
+      "route": "/account/export",
+      "opens_from": "export-email",
+      "requirements": [
+        "L2-214",
+        "L2-221",
+        "L2-078",
+        "L2-085"
+      ],
+      "not_applicable": {
+        "loading": "The page has nothing to load: the link is checked when the button is activated.",
         "empty": "No collection."
       }
     }
