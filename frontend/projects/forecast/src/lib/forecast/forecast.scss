@@ -1,7 +1,7 @@
 .forecast {
   max-width: var(--layout-content-wide);
   padding: var(--space-8) var(--layout-margin)
-    calc(var(--layout-bottom-nav-height) + var(--space-12));
+    calc(var(--layout-bottom-nav-height) + var(--space-12) + env(safe-area-inset-bottom));
 }
 h1 {
   font: var(--text-h1);

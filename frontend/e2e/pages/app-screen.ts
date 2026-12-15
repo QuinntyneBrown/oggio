@@ -42,4 +42,45 @@ export abstract class AppScreen extends Screen {
   open() {
     return this.page.goto(this.path);
   }
+
+  /** Reserve room at the bottom edge, as an iPhone does for its home bar. */
+  async setSafeArea(bottom: number) {
+    const session = await this.page.context().newCDPSession(this.page);
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom } });
+  }
+  /** The open message, such as "Plan added". */
+  get message() {
+    return this.page.locator('.toast');
+  }
+  /** Links, buttons and fields in the page, without the tabs or the message. */
+  get actions() {
+    return this.nav.content
+      .locator('a[href], button:enabled, input:enabled, select, summary')
+      .filter({ visible: true });
+  }
+  /** The bottom edge of the last thing drawn in the page, in view coordinates. */
+  contentEnd() {
+    return this.nav.content.evaluate((content) =>
+      Math.max(
+        ...Array.from(content.querySelectorAll<HTMLElement>('*'))
+          .filter((el) => !el.childElementCount && !el.closest('og-toast') && el.checkVisibility())
+          .map((el) => el.getBoundingClientRect().bottom),
+      ),
+    );
+  }
+  scrollToEnd() {
+    return this.page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  }
+  /** Where the phone tab bar, its links and their labels are drawn. */
+  tabBar() {
+    return this.page.locator('.bottom-nav').evaluate((bar) => {
+      const links = Array.from(bar.querySelectorAll('a'));
+      return {
+        top: bar.getBoundingClientRect().top,
+        bottom: bar.getBoundingClientRect().bottom,
+        linksEnd: Math.max(...links.map((link) => link.getBoundingClientRect().bottom)),
+        labels: links.map((link) => getComputedStyle(link).fontSize),
+      };
+    });
+  }
 }

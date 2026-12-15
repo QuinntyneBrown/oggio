@@ -35,6 +35,8 @@ html:has(og-toast) {
     --focus-clearance: 9rem;
   }
 }
-og-today:has(og-toast):has(:focus-visible) {
+// Room to scroll the last action clear of the notice.
+body:has(.bottom-nav) :is(og-today, og-plans):has(og-toast):has(:focus-visible) {
+  display: block;
   padding-bottom: calc(var(--focus-clearance) + env(safe-area-inset-bottom));
 }

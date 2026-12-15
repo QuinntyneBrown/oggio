@@ -463,7 +463,7 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .app__brand { padding: 0 var(--space-3); }
 .app__household { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); margin-top: auto; padding: 0 var(--space-3); font: var(--text-body-sm); color: var(--color-fg-muted); }
 .app__body { min-width: 0; display: flex; flex-direction: column; }
-.app__main { flex: 1; padding: var(--space-8) var(--layout-margin) calc(var(--layout-bottom-nav-height) + var(--space-12)); }
+.app__main { flex: 1; padding: var(--space-8) var(--layout-margin) calc(var(--layout-bottom-nav-height) + var(--space-12) + env(safe-area-inset-bottom)); }
 @media (min-width: 48rem) { .app__main { padding: var(--space-10) var(--layout-margin) var(--space-12); } }
 @media (min-width: 75rem) { .app__main { padding-top: var(--space-12); } }
 .page { width: 100%; max-width: var(--layout-content-max); margin-inline: auto; }
@@ -737,7 +737,7 @@ body:has(.landing__foot) .toast-region { bottom: calc(var(--layout-toast-offset-
 .toast-region { position: fixed; z-index: var(--z-toast); bottom: var(--space-4); left: var(--space-4); right: var(--space-4); display: flex; flex-direction: column; align-items: center; gap: var(--space-3); pointer-events: none; }
 @media (min-width: 48rem) { .toast-region { left: 50%; right: auto; width: min(var(--layout-toast-max), calc(100vw - var(--space-8))); translate: -50% 0; bottom: var(--layout-toast-offset-md); } }
 .toast-region--top { bottom: auto; top: var(--space-4); }
-body:has(.bottom-nav) .toast-region { bottom: var(--layout-toast-offset-xs); }
+body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs) + env(safe-area-inset-bottom)); }
 @media (min-width: 48rem) { body:has(.bottom-nav) .toast-region { bottom: var(--layout-toast-offset-md); left: calc(50% + var(--layout-sidebar-width) / 2); } }
 .toast { --toast-bg: var(--color-bg-inverse); --toast-fg: var(--color-fg-inverse); --toast-action: var(--color-toast-action); position: relative; overflow: hidden; pointer-events: auto; width: 100%; display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); background: var(--toast-bg); color: var(--toast-fg); border-radius: var(--radius-lg); box-shadow: var(--shadow-3); animation: slide-up var(--duration-base) var(--ease-enter); }
 .toast[data-state="leaving"] { animation: fade-out var(--duration-base) var(--ease-exit) forwards; }

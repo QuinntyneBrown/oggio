@@ -48,7 +48,7 @@
 .app__main {
   flex: 1;
   padding: var(--space-8) var(--layout-margin)
-    calc(var(--layout-bottom-nav-height) + var(--space-12));
+    calc(var(--layout-bottom-nav-height) + var(--space-12) + env(safe-area-inset-bottom));
 }
 @media (min-width: 48rem) {
   .app__main {
