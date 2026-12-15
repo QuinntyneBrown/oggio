@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { npmAuditPassed, nugetFindings } from './audit.mjs';
-import { affected, fingerprint, inputs } from './checks.mjs';
+import { affected, alwaysRun, fingerprint, inputs } from './checks.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const web = join(root, 'frontend');
@@ -209,7 +209,7 @@ async function fast(base) {
     const outputs = { build: ['oggio', 'admin'], calendars: ['calendars'] }[name] ?? [];
     const markers = outputs.map((output) => join(web, 'dist', output, '.ci-hash'));
     const saved = (file) => existsSync(file) && readFileSync(file, 'utf8') === key;
-    if (saved(stamp) && markers.every(saved)) return console.log(`✓ ${name} unchanged`);
+    if (!alwaysRun.includes(name) && saved(stamp) && markers.every(saved)) return console.log(`✓ ${name} unchanged`);
     const log = [];
     try {
       await fastChecks[name](log);

@@ -4,9 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { npmAuditPassed, nugetFindings } from './audit.mjs';
-import { affected, fingerprint, inputs } from './checks.mjs';
+import { affected, alwaysRun, fingerprint, inputs } from './checks.mjs';
 
-const names = (...files) => affected(files).names;
+// The audit runs on every revision, so most cases leave it out of the comparison.
+const names = (...files) => affected(files).names.filter((name) => name !== 'audit');
 const browser = ['build', 'calendars', 'e2e'];
 
 test('selects only the checks that read a changed file', () => {
@@ -36,11 +37,20 @@ test('runs everything for build scripts and unknown files', () => {
   }
 });
 
-test('selects the audit for either package lockfile', () => {
-  assert.deepEqual(names('backend/Directory.Packages.props'), ['backend', 'audit', 'e2e']);
-  assert.deepEqual(names('backend/src/Oggio.Api/packages.lock.json'), ['backend', 'audit']);
-  assert.deepEqual(names('frontend/package.json'), ['audit', 'lint', 'unit', ...browser]);
-  assert.deepEqual(names('frontend/package-lock.json'), ['audit', 'lint', 'unit', ...browser]);
+test('runs the audit on every revision, even when no lockfile changed', () => {
+  assert.deepEqual(alwaysRun, ['audit']);
+  for (const files of [['docs/sources.md'], ['backend/src/Oggio.Domain/Ranking.cs'], ['frontend/projects/today/src/lib/reasons.ts'], []])
+    assert.ok(affected(files).names.includes('audit'), files.join() || 'no files');
+  // A new advisory can be published for a lockfile that has not changed.
+  assert.deepEqual(affected(['docs/sources.md']).names, ['audit']);
+});
+
+test('still selects the audit with the build checks for either package lockfile', () => {
+  const plan = (file) => affected([file]).names;
+  assert.deepEqual(plan('backend/Directory.Packages.props'), ['backend', 'audit', 'e2e']);
+  assert.deepEqual(plan('backend/src/Oggio.Api/packages.lock.json'), ['backend', 'audit']);
+  assert.deepEqual(plan('frontend/package.json'), ['audit', 'lint', 'unit', ...browser]);
+  assert.deepEqual(plan('frontend/package-lock.json'), ['audit', 'lint', 'unit', ...browser]);
 });
 
 // L2-095: only high and critical NuGet advisories fail verification.
