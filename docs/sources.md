@@ -344,6 +344,12 @@ match between the first range and the dated entry. A price of zero requires
 an explicit free flag without conflicting payment language. These checks
 use the same calendar response and retain no description.
 
+Keep library announcements from that calendar out of the search results
+unless the library independently lists the session. For a unique match
+on branch, coordinates, heading and both times, show the announcement
+as a second link. The library supplies ages, cost, registration status
+and the date of the last update. A second link cannot verify availability.
+
 For a multi-day exhibition at a reviewed venue, the tourism calendar
 can include the venue name or its initials in the title. Check the
 [TorontoDo venue calendar](https://torontodo.com/venues/royal-ontario-museum-toronto)

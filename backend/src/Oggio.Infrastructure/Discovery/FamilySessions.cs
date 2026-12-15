@@ -35,8 +35,7 @@ public sealed partial class LocalVenueAdapter
 
     private IEnumerable<Listing> FamilySessions(Source source, Entry entry)
     {
-        if (entry.Venue.Contains("Library", StringComparison.OrdinalIgnoreCase) ||
-            entry.End is not { } end || end - entry.Start > TimeSpan.FromHours(8) ||
+        if (entry.End is not { } end || end - entry.Start > TimeSpan.FromHours(8) ||
             end - entry.Start < TimeSpan.FromMinutes(15) || entry.Description.Length > 4096) yield break;
         var zone = TimeZoneInfo.FindSystemTimeZoneById(source.Zone);
         var local = TimeZoneInfo.ConvertTime(entry.Start, zone);
@@ -63,7 +62,12 @@ public sealed partial class LocalVenueAdapter
         }
         else if (end - entry.Start == TimeSpan.FromHours(1)) yield break;
 
-        var category = entry.Has("live-music") ? "Live music" : entry.Has("theatre-opera") ? "Theatre" : "Family";
+        // An unmapped library card could otherwise displace the authoritative
+        // record under the same (name, time, venue) key before reconciliation.
+        var library = entry.Venue.Contains("Library", StringComparison.OrdinalIgnoreCase);
+        if (library && !LibraryAdapter.IsBranch(entry.Venue)) yield break;
+        var category = library ? LibraryAdapter.Notice :
+            entry.Has("live-music") ? "Live music" : entry.Has("theatre-opera") ? "Theatre" : "Family";
         var tags = activities?.InFields(entry.Description.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)) ?? [];
         foreach (var date in dates)
             if (Session(source, entry.Title, entry.Venue, entry.Url.AbsoluteUri, date.Start, "Destination Toronto",

@@ -62,7 +62,7 @@ public sealed partial class LibraryAdapter : IPagedCalendar
                     Category = row.Field("EventTypes") is { Length: <= 180 } category ? category : null,
                     Audience = audience.Label,
                     ChildRequired = !audience.Adults,
-                    Provider = "Toronto Public Library"
+                    Provider = Publisher
                 };
         }
     }
