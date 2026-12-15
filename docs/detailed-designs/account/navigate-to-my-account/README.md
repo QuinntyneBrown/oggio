@@ -2,9 +2,9 @@
 
 ## Overview
 
-The four tabs of the app are Today, Ahead, Plans and Household. A family that has signed in also needs a way to its account that does not become a fifth tab. The shell therefore shows an avatar: alone in the phone top bar, and with the name and household line at the foot of the sidebar from MD. A household with no account sees no avatar and no prompt. Visiting `/account` without a session goes to sign-in and comes back.
+The four tabs of the app are Today, Ahead, Plans and Household. A family that has signed in also needs a way to its account that does not become a fifth tab. The shell therefore shows an avatar at the end of the top navigation at every width (the Today design replaced the sidebar entry with the name and household line; see [Navigate with the top bar](../../experience/navigate-with-the-top-bar/README.md)). A household with no account sees no avatar and no prompt. Visiting `/account` without a session goes to sign-in and comes back.
 
-**account entry** — the avatar link in the phone top bar, or the avatar, name and household line at the foot of the sidebar
+**account entry** — the avatar link at the end of the top navigation (formerly also the avatar, name and household line at the foot of the sidebar, retired with it)
 **signed-in shell** — the app shell for a browser with a valid session: four tabs and the account entry
 **anonymous shell** — the same shell for a household with no account: four tabs, no entry
 **return address** — the `?return=` path that sign-in uses to send the visitor back (L2-163)
@@ -16,6 +16,8 @@ The page behind the entry is in [View My Account](../view-my-account/README.md).
 No account entry exists yet. This section describes the components that the design introduces. Names are proposals.
 
 `AppShell` keeps its four tabs unchanged (L2-075 criterion 4). When `AccountStore.status` is `ready`, it renders `AccountEntry` in two places that are never visible together: below MD an avatar of 34 px inside a 44 px link named "My account", after the date in the top bar; from MD the 36 px avatar with the name and "{name}'s household · {place}" as one link at the foot of the sidebar, below the appearance switch and outside the "Primary" `nav` (L2-173). Its accessible name starts "My account:" so the visible text is part of it.
+
+**Amended by the Today design:** the entry is now one place, the avatar link at the end of the right slot of `TopNavigation` at every width (L2-239). The sidebar entry with the name and household line, and its raised pill, are retired; the household line moved to the page footer. The paragraph above describes the earlier two-place design.
 
 On `/account` the entry carries `aria-current="page"`: a 2 px ring on the avatar below MD, a raised outlined pill from MD, like the current tab. No tab is current. The avatar shows the Google photo when there is one and the first letter of the name otherwise, with a skeleton circle while the account loads so nothing shifts (L2-173 criterion 9, L2-174 criterion 7).
 
@@ -40,7 +42,7 @@ On `/account` the entry carries `aria-current="page"`: a 2 px ring on the avatar
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-173`](../../../specs/L2.md#l2-173-account-entry-in-the-app-shell) | `L1-017` | A signed-in family shall reach My Account from an avatar entry in the phone top bar and the sidebar foot, with a current state, 44 px targets and a name that contains its visible text. It is not a tab. |
+| [`L2-173`](../../../specs/L2.md#l2-173-account-entry-in-the-app-shell) | `L1-017` | A signed-in family shall reach My Account from an avatar entry at the end of the top navigation, with a current state, 44 px targets and a name that contains its visible text. It is not a tab. |
 | [`L2-174`](../../../specs/L2.md#l2-174-signed-in-and-anonymous-shell) | `L1-017` | A household with no account shall see four tabs and no avatar. A signed-in browser shall see the entry, which shall appear and disappear without moving anything else. |
 | [`L2-175`](../../../specs/L2.md#l2-175-route-guard-for-my-account) | `L1-017` | A visitor with no session who opens `/account` shall go to sign-in with the return address `/account`, and a session that ends on the page shall do the same once. |
 | [`L2-075`](../../../specs/L2.md#l2-075-tabs) | `L1-017` | The four tabs shall stay Today, Ahead, Plans and Household; the account is a fifth, avatar-only destination. |

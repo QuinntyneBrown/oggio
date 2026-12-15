@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Swipe through today's picks
+Person(person, "Household member")
+System(og, "Oggio", "Shows at most two picks as a row\nof cards that snaps as it scrolls.")
+Rel(person, og, "Swipe or Tab through picks")
+@enduml

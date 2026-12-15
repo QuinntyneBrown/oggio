@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Show the header for the viewport
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as u
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "AppShell" as sh
+  participant "TopNavigation" as tn
+  participant "BottomNavigation" as bn
+  participant "AccountEntry" as ae
+end box
+u -> sh : Open an app page
+sh -> sh : L2-075 Check that setup is complete
+alt MD or wider
+sh -> tn : L2-238 Render wordmark, pills, right slot
+opt signed in
+tn -> ae : L2-239 Render the avatar
+end
+sh --> u : Header and footer, no bottom bar
+else below MD
+sh -> tn : Render wordmark and right slot
+sh -> bn : L2-082 Render four tabs
+sh --> u : Bottom bar
+end
+@enduml

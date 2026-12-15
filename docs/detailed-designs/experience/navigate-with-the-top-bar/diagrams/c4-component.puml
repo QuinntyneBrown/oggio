@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Navigate with the top bar
+Container_Boundary(cF, "Oggio web app") {
+  Component(sh, "AppShell", "Angular", "layout and landmarks")
+  Component(tn, "TopNavigation", "Angular", "header, pills, right slot")
+  Component(bn, "BottomNavigation", "Angular", "four tabs below MD")
+  Component(ae, "AccountEntry", "Angular", "avatar link")
+  Component(ft, "ShellFooter", "Angular", "household line, appearance switch")
+  Component(rt, "Router", "Angular", "route transitions")
+}
+Rel(sh, tn, "From MD")
+Rel(sh, bn, "Below MD")
+Rel(sh, ft, "From MD")
+Rel(tn, ae, "Signed in only")
+Rel(tn, rt, "Open a tab")
+Rel(bn, rt, "Open a tab")
+@enduml

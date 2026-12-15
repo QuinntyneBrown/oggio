@@ -28,8 +28,8 @@ class "GetTodayHandler" as ntoday {
 class "Schedule" as nsc {
   +Build(family: Household, events: Listing[], travel: ITravel, now: DateTimeOffset, days: int): OutingDay[]
 }
-class "EventCard" as nec {
-  +pick: InputSignal<Pick>
+class "PickSwiper" as nps <<proposed>> {
+  +picks: InputSignal<Pick[]>
 }
 class "Notices" as nnt <<proposed>> {
   +pending: Notice[]
@@ -44,7 +44,7 @@ ntd ..> noc : Request day
 noc ..> napi : GET /api/today
 napi ..> ntoday : Dispatch query
 ntoday ..> nsc : Build one day
-ntd --> nec : Render lead details
+ntd --> nps : Render up to two pick cards
 ntd ..> nnt : Consume pending welcome\nor update
 ntd ..> nr : Open /ahead
 @enduml
