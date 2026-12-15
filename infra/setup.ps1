@@ -76,6 +76,7 @@ gh variable set AZURE_TENANT_ID --body (az account show --query tenantId -o tsv)
 gh variable set AZURE_SUBSCRIPTION_ID --body (az account show --query id -o tsv)
 gh variable set AZURE_RESOURCE_GROUP --body $group
 gh variable set OGGIO_SUFFIX --body $suffix
+gh variable set OGGIO_ORIGIN --body $result.OGGIO_ORIGIN.value
 # This turns on automatic releases.
 gh variable set AZURE_CLIENT_ID --body $result.GITHUB_CLIENT_ID.value
 

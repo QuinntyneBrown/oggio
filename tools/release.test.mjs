@@ -17,7 +17,7 @@ test('ships commits in order, skips failures and never passes an unfinished comm
 });
 
 // Records every change, with responses chosen by each test.
-function cloud({ health = () => 'Healthy', calendar = () => 200, fail } = {}) {
+function cloud({ schema = true, health = () => 'Healthy', calendar = () => 200, fail } = {}) {
   const state = { traffic: 'old', discovery: 'image-old', actions: [] };
   const act = (name) => {
     state.actions.push(name);
@@ -27,6 +27,7 @@ function cloud({ health = () => 'Healthy', calendar = () => 200, fail } = {}) {
     state,
     wait: async () => {},
     live: async () => ({ revision: 'old', origin: 'https://site', commit: 'a', discoveryImage: 'image-old' }),
+    schemaChanged: async () => schema,
     migrate: async () => act('migrate'),
     create: async () => (act('create'), { name: 'new', origin: 'https://new' }),
     route: async (name) => ((state.traffic = name), act('route ' + name)),
@@ -62,6 +63,12 @@ test('an unhealthy revision leaves or returns both workloads to the previous ima
     assert.equal(azure.state.discovery, 'image-old');
     assert.equal(azure.state.actions.at(-1), 'retire new');
   }
+});
+
+test('skips the migration job when the schema is unchanged', async () => {
+  const azure = cloud({ schema: false });
+  await release(next, azure, quiet);
+  assert.deepEqual(azure.state.actions, ['create', 'route new', 'discovery image-new', 'tidy']);
 });
 
 test('a failed migration changes neither workload', async () => {

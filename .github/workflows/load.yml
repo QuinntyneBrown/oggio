@@ -1,0 +1,23 @@
+name: Load test
+# Runs against production, so start it by hand at a quiet time.
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: How long to send 50 requests a second
+        default: '300'
+permissions:
+  contents: read
+concurrency: load
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          ORIGIN: ${{ vars.OGGIO_ORIGIN }}
+          SECONDS_TO_RUN: ${{ inputs.seconds }}
+        run: |
+          set -o pipefail
+          node tools/load.mjs "$ORIGIN/toronto-v1.json" 50 "$SECONDS_TO_RUN" | tee -a "$GITHUB_STEP_SUMMARY"

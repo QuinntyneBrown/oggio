@@ -14,17 +14,28 @@ export async function queue(commits, status) {
 
 // Put one image live. On failure, restore both workloads and throw.
 export async function release({ commit, image }, azure, log = console.log) {
+  const started = Date.now();
+  const step = (name) => log(`${((Date.now() - started) / 1000).toFixed(0)} s: ${name}`);
   const before = await azure.live();
   log(`Releasing ${commit} over ${before.commit || 'the first image'}`);
   // Schema changes must also work with the previous image, so a failure here needs no undo.
-  await azure.migrate(image);
+  if (await azure.schemaChanged(before.commit, commit)) {
+    await azure.migrate(image);
+    step('migrated');
+  } else step('no new migrations');
   const required = await calendar(before.origin, azure);
   const revision = await azure.create(commit, image);
+  step('created ' + revision.name);
   try {
     await check(revision.origin, required, azure);
-    await azure.route(revision.name);
-    await azure.discovery(image);
+    step('new revision is healthy');
+    // Wait for both updates, so that a failure never races with the restore below.
+    const moved = await Promise.allSettled([azure.route(revision.name), azure.discovery(image)]);
+    const stuck = moved.find((result) => result.status === 'rejected');
+    if (stuck) throw stuck.reason;
+    step('moved traffic and the calendar job');
     await check(before.origin, required, azure);
+    step('site is healthy');
   } catch (error) {
     log(`Restoring ${before.revision}: ${error.message}`);
     const undo = await Promise.allSettled([azure.route(before.revision), azure.discovery(before.discoveryImage)]);

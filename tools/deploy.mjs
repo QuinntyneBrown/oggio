@@ -47,6 +47,14 @@ async function setImage(path, next) {
 
 const azure = {
   wait,
+  // The live commit's migrations already ran. An unknown commit or a Git error must run them again.
+  async schemaChanged(from, to) {
+    try {
+      return git('diff', '--name-only', from, to, '--', 'backend/src/Oggio.Infrastructure/Migrations') !== '';
+    } catch {
+      return true;
+    }
+  },
   async get(url) {
     // A new revision starts cold and loads its calendars on the first request. Giving up early would restart that work.
     const response = await fetch(url, { signal: AbortSignal.timeout(120000) });
