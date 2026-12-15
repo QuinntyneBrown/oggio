@@ -13,7 +13,8 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
-import { createServer } from 'node:net';
+import { createConnection, createServer } from 'node:net';
+import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
@@ -33,6 +34,11 @@ const chrome = chromePath();
 const requireWeb = createRequire(join(web, 'package.json'));
 const action = process.argv[2];
 const shutdown = new AbortController();
+const pipe = windows
+  ? '\\\\.\\pipe\\oggio-' + createHash('sha256')
+      .update(root.toLowerCase() + '\0' + homedir().toLowerCase()).digest('hex')
+  : undefined;
+const children = new Set();
 process.chdir(root);
 process.env.NG_CLI_ANALYTICS = 'false';
 if (process.env.LocalDatabase) process.env.LocalDatabase = resolve(process.env.LocalDatabase);
@@ -102,6 +108,9 @@ function signal(pid, name) {
 
 async function stop() {
   if (windows) {
+    // The running browser host owns the service handles. Only scan for
+    // orphaned processes if the host is no longer available.
+    if (await stopWindowsSession()) return;
     const script = readFileSync(join(root, 'tools/stop-windows.ps1'), 'utf8');
     execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
       cwd: root,
@@ -169,12 +178,16 @@ function launch(name, bin, args, cwd, ipc = false) {
   child.on('error', (error) => {
     child.failure = error;
   });
+  if (windows && action === 'browser') {
+    children.add(child);
+    child.once('exit', () => children.delete(child));
+  }
   child.unref();
   return child;
 }
 
-async function ready(child, name, check) {
-  for (let i = 0; i < 240; i++) {
+async function ready(child, name, check, seconds = 60) {
+  for (let i = 0; i < seconds * 4; i++) {
     shutdown.signal.throwIfAborted();
     if (child.failure) throw child.failure;
     if (child.exitCode !== null || child.signalCode) break;
@@ -213,6 +226,27 @@ async function start() {
   console.log('Building Oggio and starting local services…');
   execFileSync(dotnet, ['build', api, '--nologo', '-v:q'], { stdio: 'inherit' });
   execFileSync(dotnet, ['build', discovery, '--nologo', '-v:q'], { stdio: 'inherit' });
+  // On Windows, start the services inside the persistent browser host.
+  // That keeps their handles valid after this command returns.
+  const session = windows ? null : await startServices();
+  const host = launch(
+    'browser', process.execPath,
+    [import.meta.filename, 'browser', ...(session ? [session.url] : [])], root, true,
+  );
+  let loaded;
+  host.once('message', (message) => { loaded = message; });
+  await ready(host, 'browser', () => loaded, windows ? 180 : 60);
+  host.disconnect();
+  const { url, target, refreshing } = session ?? loaded;
+  if (refreshing) {
+    console.log('Refreshing due public calendars in the background. See .oggio/calendars.log.');
+  } else {
+    console.warn('Calendar refresh stopped. See .oggio/calendars.log for details.');
+  }
+  console.log('Oggio is running at ' + url + ' (API ' + target + '). Run ' + stopCommand + ' to close it.');
+}
+
+async function startServices() {
   const target = 'http://127.0.0.1:' + (await freePort(5080));
   const backend = launch(
     'api',
@@ -244,25 +278,8 @@ async function start() {
     web,
   );
   await ready(frontend, 'frontend', () => responds(url, '<og-root'));
-  if (calendars.failure || calendars.exitCode !== null || calendars.signalCode) {
-    console.warn('Calendar refresh stopped. See .oggio/calendars.log for details.');
-  } else {
-    console.log('Refreshing due public calendars in the background. See .oggio/calendars.log.');
-  }
-  const browser = launch(
-    'browser',
-    process.execPath,
-    [import.meta.filename, 'browser', url],
-    root,
-    true,
-  );
-  let loaded = false;
-  browser.once('message', () => {
-    loaded = true;
-  });
-  await ready(browser, 'browser', () => loaded);
-  browser.disconnect();
-  console.log('Oggio is running at ' + url + ' (API ' + target + '). Run ' + stopCommand + ' to close it.');
+  const refreshing = !calendars.failure && calendars.exitCode === null && !calendars.signalCode;
+  return { url, target, refreshing };
 }
 
 function chromePath() {
@@ -278,7 +295,7 @@ function chromePath() {
   return existsSync(path) ? path : undefined;
 }
 
-async function browser() {
+async function browser(url) {
   const { chromium } = requireWeb('@playwright/test');
   const context = await chromium.launchPersistentContext(profile, {
     executablePath: chrome,
@@ -294,19 +311,73 @@ async function browser() {
     page.waitForResponse(
       (r) => r.url().endsWith('/api/household') && (r.ok() || r.status() === 401),
     ),
-    page.goto(process.argv[3]),
+    page.goto(url),
   ]);
   await page.locator('og-root h1').first().waitFor();
   await page.bringToFront();
-  process.send('ready');
+  return context;
+}
+
+async function stopWindowsSession() {
+  const socket = createConnection(pipe + '-session');
+  try {
+    await once(socket, 'connect');
+  } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+  socket.setTimeout(15000, () => socket.destroy(Error('Oggio did not acknowledge shutdown.')));
+  socket.write('stop');
+  let reply = '';
+  for await (const chunk of socket) reply += chunk;
+  if (reply !== 'stopped') throw Error('Oggio shutdown failed. See .oggio/browser.log');
+  return true;
+}
+
+async function windowsSession() {
+  let context, client;
+  const server = createServer((socket) => {
+    socket.setTimeout(5000, () => socket.destroy());
+    socket.on('error', () => socket.destroy());
+    socket.once('data', (data) => {
+      if (data.toString() !== 'stop' || client) return socket.destroy();
+      socket.setTimeout(0);
+      client = socket;
+      server.close();
+      shutdown.abort(Error('Local startup cancelled.'));
+    });
+  });
+  try {
+    server.listen(pipe + '-session');
+    await once(server, 'listening');
+    const session = await startServices();
+    context = await browser(session.url);
+    process.send(session);
+    if (!shutdown.signal.aborted) await once(shutdown.signal, 'abort');
+  } finally {
+    if (server.listening) server.close();
+    try {
+      await context?.close();
+    } finally {
+      await stopChildren();
+    }
+    client?.end('stopped');
+  }
+}
+
+async function stopChildren() {
+  await Promise.all([...children].map(async (child) => {
+    if (child.exitCode !== null || child.signalCode) return;
+    const exited = once(child, 'exit');
+    child.kill();
+    await exited;
+  }));
 }
 
 // Only one start or stop at a time per checkout. Windows releases a named
 // pipe on exit, even after a crash, without requiring symlink privileges.
 async function acquireLock() {
   if (windows) {
-    const key = createHash('sha256').update(root.toLowerCase()).digest('hex');
-    const pipe = '\\\\.\\pipe\\oggio-' + key;
     for (;;) {
       const server = createServer((socket) => socket.destroy());
       try {
@@ -351,7 +422,11 @@ async function acquireLock() {
 }
 
 if (action === 'browser') {
-  await browser();
+  if (windows) await windowsSession();
+  else {
+    await browser(process.argv[3]);
+    process.send('ready');
+  }
 } else {
   if (!['start', 'stop'].includes(action)) throw Error('Use start or stop');
   const release = await acquireLock();
