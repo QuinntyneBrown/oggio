@@ -125,12 +125,25 @@ if (selector >= 0)
 }
 
 // A scheduled cloud execution always runs once. Local watch passes get fresh HTTP policy and DI scopes.
+var ahead = Array.FindIndex(args, a => a.StartsWith("--in-minutes", StringComparison.OrdinalIgnoreCase));
+var minutesAhead = 0;
+if (ahead >= 0)
+{
+    if (args[ahead] != "--in-minutes" || ahead + 1 >= args.Length || !args.Contains("--estimate") ||
+        !CalendarEstimate.TryMinutes(args[ahead + 1], out minutesAhead) || args.Length != 3)
+    {
+        Console.Error.WriteLine("Use --in-minutes once with --estimate and 0–527040 whole minutes.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    args = [..args[..ahead], ..args[(ahead + 2)..]];
+}
 var watch = args.Contains("--watch");
 var health = args.Contains("--health");
 var traffic = args.Contains("--traffic");
 var estimate = args.Contains("--estimate");
 if (estimate && args is not ["--estimate"])
-    throw new ArgumentException("Use --estimate alone or with --region or --source.");
+    throw new ArgumentException("Use --estimate with optional --region, --source and --in-minutes.");
 if (health && args is not ["--health"])
     throw new ArgumentException("Use --health alone or with --region or --source.");
 do
@@ -200,7 +213,7 @@ do
         var file = db.Database.GetDbConnection().DataSource;
         IFeedStore? store = File.Exists(file) ? services.GetRequiredService<IFeedStore>() : null;
         var plan = await CalendarEstimate.Read(sources, store, services.GetRequiredService<Catalog>(),
-            services.GetRequiredService<TimeProvider>().GetUtcNow(), default);
+            services.GetRequiredService<TimeProvider>().GetUtcNow().AddMinutes(minutesAhead), default);
         Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(plan, System.Text.Json.JsonSerializerOptions.Web));
         return;
     }

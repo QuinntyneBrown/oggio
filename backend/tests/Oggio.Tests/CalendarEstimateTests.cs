@@ -12,6 +12,37 @@ public class CalendarEstimateTests
     private static readonly DateTimeOffset Monday = new(2034, 12, 18, 12, 0, 0, TimeSpan.Zero);
     private readonly Catalog catalog = LocalData.Load();
 
+    [Theory]
+    [InlineData("0", true)]
+    [InlineData("527040", true)]
+    [InlineData("527041", false)]
+    [InlineData(" 120", false)]
+    [InlineData("-30", false)]
+    [InlineData("+30", false)]
+    [InlineData("2.5", false)]
+    [InlineData("1e3", false)]
+    public void RequiresBoundedWholeMinutes(string text, bool valid) =>
+        Assert.Equal(valid, CalendarEstimate.TryMinutes(text, out _));
+
+    [Fact]
+    public async Task ProjectsTheDueBoundaryWithoutAdvancingTheClockOrRefreshingTheCache()
+    {
+        var clock = new Clock(Monday);
+        var store = new FakeFeed();
+        await new RefreshHandler(store, store, [store], catalog, clock).Handle(new(Feed), default);
+        var snapshot = store.Latest;
+        foreach (var (minutes, requests) in new[] { (119, 0), (120, 2), (525600, 2) })
+        {
+            var when = clock.GetUtcNow().AddMinutes(minutes);
+            var result = await CalendarEstimate.Read([Feed], store, catalog, when, default);
+            Assert.Equal(when, result.AsOf);
+            Assert.Equal(requests, result.RequestLimit);
+            Assert.Equal(Monday, clock.GetUtcNow());
+            Assert.Same(snapshot, store.Latest);
+            Assert.Equal(1, store.Reads);
+        }
+    }
+
     [Fact]
     public async Task DiagnosticIdCanNarrowToOneApprovedCalendarButNeverForceADownload()
     {

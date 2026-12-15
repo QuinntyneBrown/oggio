@@ -6,6 +6,7 @@ Run from the repository root with the same local SQLite database for each comman
 
 ```sh
 ./ingest --estimate
+./ingest --estimate --in-minutes 120
 ./ingest --traffic
 ./ingest --families tools/families/households.tsv > .oggio/shortlist.json
 ./ingest --families tools/families/households.tsv --days 14 --all > .oggio/eligible.json

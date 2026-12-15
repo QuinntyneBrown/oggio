@@ -16,6 +16,14 @@ public sealed record CalendarEstimate(DateTimeOffset AsOf, SourceEstimate[] Sour
     public int PolicyLimit => Publishers.Length;
     public int RequestLimit => PageLimit + PolicyLimit;
 
+    public static bool TryMinutes(string text, out int minutes)
+    {
+        minutes = 0;
+        return text.Length is >= 1 and <= 6 &&
+            int.TryParse(text, System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out minutes) && minutes <= 366 * 24 * 60;
+    }
+
     public static string Id(Source source) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.Url.AbsoluteUri)))[..10];
 

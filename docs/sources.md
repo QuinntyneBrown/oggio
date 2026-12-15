@@ -412,6 +412,13 @@ development SQLite calendar without running migrations. A missing database
 gives a first-run estimate. The JSON identifies sources by the same short
 ID as `--health` and groups network limits by host.
 
+To budget a later run, use `./ingest --estimate --in-minutes 120`. The
+JSON `asOf` is the projected time. The calculation checks the due dates,
+local day and month boundaries against the current snapshot. It assumes
+no intervening refresh, configuration change or publisher update. Use
+0–527040 whole minutes. This option never schedules a job, changes a
+stored timestamp or advances the clock for an actual refresh.
+
 Use `./ingest --estimate --source <id>` with one of those ten-character
 IDs to inspect an individual calendar. Run `./ingest --source <id> --traffic`
 to refresh just that calendar if due or if its mapping has changed. This

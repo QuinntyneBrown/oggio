@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 
 // Ingest public events into the local SQLite database with the built-in discovery job.
 // Works on macOS, Linux and Windows. Leaves running servers alone: the API reads new listings.
-const usage = `Usage: ./ingest [--list | --health | --estimate | --watch] [--region <name>] [--source <id>] [--traffic]
+const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>] | --watch] [--region <name>] [--source <id>] [--traffic]
        ./ingest --lineup <city-or-postal-area> [preferences]
        ./ingest --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>]
        ./ingest --school-release <region> HH:mm
@@ -13,6 +13,7 @@ const usage = `Usage: ./ingest [--list | --health | --estimate | --watch] [--reg
   --list            Show the configured sources instead of fetching
   --health          Report stored source health and coverage without fetching
   --estimate        Print due sources and request limits as JSON without contacting publishers
+  --in-minutes <n>  Project --estimate up to 366 days ahead assuming no intervening refresh
   --traffic         Include per-host request counts, body bytes and requested delays on a refresh
   --region <name>   Only use sources in one region, for example Toronto
   --source <id>     Select a single approved calendar by ID from --health or --estimate
@@ -33,6 +34,12 @@ if (args.includes('--help') || args.includes('-h')) {
   process.exit(0);
 }
 const lineup = ['--lineup', '--families', '--school-release'].includes(args[0]);
+const ahead = args.indexOf('--in-minutes');
+if (ahead !== -1 && (lineup || !args.includes('--estimate') || args.lastIndexOf('--in-minutes') !== ahead ||
+    !/^[0-9]{1,6}$/.test(args[ahead + 1] ?? '') || Number(args[ahead + 1]) > 366 * 24 * 60)) {
+  console.error('Use --in-minutes once with --estimate and 0–527040 whole minutes.');
+  process.exit(2);
+}
 if (args[0] === '--families') {
   for (let i = 1; i < args.length; i++) {
     if ((i === 1 || args[i - 1] === '--availability') && args[i] && !args[i].startsWith('--')) args[i] = resolve(args[i]);
@@ -40,6 +47,7 @@ if (args[0] === '--families') {
 }
 for (let i = 0; !lineup && i < args.length; i++) {
   if (args[i] === '--region' && args[i + 1] && !args[i + 1].startsWith('--')) i++;
+  else if (i === ahead) i++;
   else if (args[i] === '--source') {
     if (!/^[a-f0-9]{10}$/iu.test(args[i + 1] ?? '') || args.indexOf('--source') !== i) {
       console.error('Use --source once with a calendar ID from --health or --estimate.');
@@ -55,7 +63,7 @@ for (let i = 0; !lineup && i < args.length; i++) {
 
 const estimate = args.includes('--estimate');
 if (estimate && (lineup || args.some(arg => ['--list', '--health', '--watch', '--traffic'].includes(arg)))) {
-  console.error('Use --estimate alone or with --region or --source.');
+  console.error('Use --estimate with optional --region, --source and --in-minutes.');
   process.exit(2);
 }
 if (!lineup && args.includes('--traffic') && (args.includes('--list') || args.includes('--health'))) {
