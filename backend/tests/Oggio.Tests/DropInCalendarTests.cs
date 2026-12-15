@@ -270,12 +270,76 @@ public class DropInCalendarTests
         Assert.Empty(reader.Parse(source, Library("Youth Book Club", language)));
     }
 
+    private static readonly Source Recreation = Reviewed with
+    {
+        Programmes =
+        [
+            new("classes", "All ages", 8, 120, Policy, "Open Studio", "Painting"),
+            new("classes", "All ages", 3, 120, Policy, "Free Family", "Printmaking", true),
+            new("classes", "Kids", 9, 13, Policy, "Youth", "Printmaking", true)
+        ]
+    };
+
+    private static string OpenClass(string name, string slug, string fields = "") =>
+        Page("All ages", fields).Replace("Future Shapes", name)
+            .Replace("class=\"session\"", "class=\"session cat-classes\"")
+            .Replace("https://provider.example.org/", Reviewed.BookingPath + slug + "/57871");
+
+    [Fact]
+    public void PublisherGuidanceNarrowsOpenAttendanceOnlyInTheReviewedCategory()
+    {
+        var reader = new DropInCalendar();
+        var open = OpenClass("Open & Studio Painting", "open-studio-painting");
+        var paint = Assert.Single(reader.Parse(Recreation, open));
+        Assert.Equal((8, 120, "Ages 8 and up"), (paint.MinAge, paint.MaxAge, paint.Audience));
+        Assert.False(paint.FitsAges([7, 8]));
+        Assert.True(paint.FitsAges([8, 12]));
+        Assert.False(paint.ChildRequired);
+        Assert.Null(paint.Price);
+        var prints = Assert.Single(reader.Parse(Recreation, OpenClass("Free Family Printmaking", "free-family-printmaking")));
+        Assert.Equal(0, prints.Price);
+        Assert.False(prints.FitsAges([2]));
+        Assert.True(prints.FitsAges([3]));
+        var mixed = OpenClass("Family Reading", "family-reading").Replace("cat-classes", "cat-library");
+        Assert.Equal(0, Assert.Single(reader.Parse(Recreation, mixed)).MinAge);
+        var kids = OpenClass("Youth Printmaking", "youth-printmaking").Replace("All ages", "Kids");
+        Assert.Equal(13, Assert.Single(reader.Parse(Recreation, kids)).MaxAge);
+    }
+
+    [Fact]
+    public void MissingBookingOrConflictingLimitsDoNotFallBackToAllAges()
+    {
+        var reader = new DropInCalendar();
+        var html = OpenClass("Open Studio Painting", "open-studio-painting");
+        foreach (var page in new[]
+        {
+            html.Replace("57871", "oops"), html.Replace("open-studio-painting", "studio-painting"),
+            html.Replace("cat-classes", "cat-classes cat-pool"), html.Replace("cat-classes", ""),
+            html.Replace("cat-classes", "cat-library"), html.Replace("cat-classes", "cat-CLASSES"),
+            html.Replace("class=\"s-go\"", "class=\"s-go\" hidden"),
+            html.Replace("Painting", "Painting <span>members</span>"),
+            html.Replace("Painting", "Painting <span class=tag>Kids</span>"),
+            html.Replace("class=\"tag\"", "hidden class=\"tag\""),
+            html.Replace("class=\"session", "hidden class=\"session"),
+            OpenClass("Open Studio Drawing", "open-studio-drawing"),
+            OpenClass("Open Studio Painting", "open-studio-painting", "Ages 5 to 10"),
+            OpenClass("Open Studio Painting", "open-studio-painting", "Ages 5 to 10").Replace("All ages", "Family"),
+            OpenClass("Free Family Printmaking", "free-family-printmaking", "$12")
+        }) Assert.Empty(reader.Parse(Recreation, page));
+    }
+
     [Fact]
     public void ProgrammePoliciesNeedEvidenceAndAnApprovedPath()
     {
         static Registry Read(Source board) => Registry.Read(new MemoryStream(
             System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new Registry([board]))));
         Assert.Single(Read(Reviewed).Sources);
+        Assert.Single(Read(Recreation).Sources);
+        var open = Recreation.Programmes![0];
+        Assert.Throws<InvalidDataException>(() => Read(Recreation with { Programmes = [open with { Activity = null }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Recreation with { Programmes = [open with { Audience = "All Ages" }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Recreation with { Programmes = [open with { RequireSessionAges = true }] }));
+        Assert.Throws<InvalidDataException>(() => Read(Recreation with { Programmes = [open, open with { Qualifier = "open studio" }] }));
         var rule = Reviewed.Programmes![0];
         Assert.True(Assert.Single(Read(Reviewed with { Programmes = [rule with { RequireSessionAges = true }] })
             .Sources).Programmes![0].RequireSessionAges);

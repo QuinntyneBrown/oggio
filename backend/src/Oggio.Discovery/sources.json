@@ -26,6 +26,11 @@
       },
       "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
       "Programmes": [
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Fun", "Activity": "Swim", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Sensory Friendly", "Activity": "Swim", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Lane Leisure", "Activity": "Swim", "MinAge": 8, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "skate", "Audience": "All ages", "Qualifier": "Fun", "Activity": "Skate", "MinAge": 3, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/skating-and-hockey/" },
+        { "Category": "skate", "Audience": "All ages", "Qualifier": "Free Fun", "Activity": "Skate", "MinAge": 3, "MaxAge": 120, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/skating-and-hockey/" },
         { "Category": "swim", "Audience": "Family", "Qualifier": "Parent Tot", "Activity": "Swim", "MinAge": 0, "MaxAge": 6, "Evidence": "https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf" },
         { "Category": "swim", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" }
       ],
@@ -34,6 +39,64 @@
       "Terms": "https://onkids.ca/terms/",
       "Venues": {
         "Mississauga Valley Community Centre": { "Latitude": 43.597, "Longitude": -79.6237, "Street": "1275 Mississauga Valley Blvd" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/drop-in-swim/",
+      "PoolSupervision": {
+        "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/swimming-wristbands/",
+        "Bands": [
+          { "ThroughAge": 5, "ChildrenPerCaregiver": 2 },
+          { "ThroughAge": 9, "ChildrenPerCaregiver": 4 }
+        ]
+      },
+      "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
+      "Programmes": [
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Fun", "Activity": "Swim", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Sensory Friendly", "Activity": "Swim", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "swim", "Audience": "All ages", "Qualifier": "Lane Leisure", "Activity": "Swim", "MinAge": 8, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/" },
+        { "Category": "swim", "Audience": "Family", "Qualifier": "Parent Tot", "Activity": "Swim", "MinAge": 0, "MaxAge": 6, "Evidence": "https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf" },
+        { "Category": "swim", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" }
+      ],
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Burnhamthorpe Community Centre": { "Latitude": 43.6226, "Longitude": -79.5989, "Street": "1500 Gulleden Drive" },
+        "Carmen Corbasson Community Centre": { "Latitude": 43.5782, "Longitude": -79.5767, "Street": "1399 Cawthra Road" },
+        "Churchill Meadows Community Centre": { "Latitude": 43.540674, "Longitude": -79.743812, "Street": "5320 Ninth Line" },
+        "Clarkson Community Centre": { "Latitude": 43.5116, "Longitude": -79.6503, "Street": "2475 Truscott Drive" },
+        "Erin Meadows Community Centre": { "Latitude": 43.5566, "Longitude": -79.7171, "Street": "2800 Erin Centre Blvd" },
+        "Frank McKechnie Community Centre": { "Latitude": 43.6164, "Longitude": -79.653, "Street": "310 Bristol Road E" },
+        "Huron Park Recreation Centre": { "Latitude": 43.5591, "Longitude": -79.6331, "Street": "830 Paisley Blvd W" },
+        "Malton Community Centre": { "Latitude": 43.7235, "Longitude": -79.6385, "Street": "3540 Morning Star Drive" },
+        "Meadowvale Community Centre": { "Latitude": 43.5856, "Longitude": -79.7557, "Street": "6655 Glen Erin Drive" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-drop-in",
+      "Url": "https://onkids.ca/mississauga/public-skating/",
+      "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
+      "Programmes": [
+        { "Category": "skate", "Audience": "All ages", "Qualifier": "Fun", "Activity": "Skate", "MinAge": 3, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/skating-and-hockey/" },
+        { "Category": "skate", "Audience": "All ages", "Qualifier": "Free Fun", "Activity": "Skate", "MinAge": 3, "MaxAge": 120, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/skating-and-hockey/" }
+      ],
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://onkids.ca/terms/",
+      "Venues": {
+        "Burnhamthorpe Community Centre": { "Latitude": 43.6226, "Longitude": -79.5989, "Street": "1500 Gulleden Drive" },
+        "Carmen Corbasson Community Centre": { "Latitude": 43.5782, "Longitude": -79.5767, "Street": "1399 Cawthra Road" },
+        "Clarkson Community Centre": { "Latitude": 43.5116, "Longitude": -79.6503, "Street": "2475 Truscott Drive" },
+        "Erin Mills Twin Arena": { "Latitude": 43.537, "Longitude": -79.7116, "Street": "3205 Unity Drive" },
+        "Huron Park Recreation Centre": { "Latitude": 43.5591, "Longitude": -79.6331, "Street": "830 Paisley Blvd W" },
+        "Iceland Arena": { "Latitude": 43.6282, "Longitude": -79.649, "Street": "705 Matheson Blvd E" },
+        "Meadowvale 4 Rinks": { "Latitude": 43.5951, "Longitude": -79.7409, "Street": "2160 Torquay MEWS" },
+        "Paul Coffey Arena": { "Latitude": 43.7127, "Longitude": -79.6314, "Street": "6990 Goreway Drive" },
+        "Port Credit Memorial Arena": { "Latitude": 43.553, "Longitude": -79.589, "Street": "40 Stavebank Road" }
       }
     },
     {

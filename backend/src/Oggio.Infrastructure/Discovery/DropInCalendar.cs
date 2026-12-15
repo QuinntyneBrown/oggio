@@ -113,6 +113,17 @@ public sealed partial class DropInCalendar : IEventAdapter
         var booking = Booking(source, go.GetAttribute("href")!, title);
         var policy = booking == null ? null : Policy(source, row, title, tag);
         var band = Band(tag, fields);
+        if (source.Programmes?.Any(p => p.Audience == "All ages") == true)
+        {
+            if (policy?.Audience == "All ages")
+            {
+                if (band == null || policy.Activity == null || !ClearActivity(row, titleNode, meta, go)) return null;
+                var label = policy.MaxAge < 120 ? $"Ages {policy.MinAge} to {policy.MaxAge}" :
+                    policy.MinAge == 0 ? tag : $"Ages {policy.MinAge} and up";
+                band = (policy.MinAge, policy.MaxAge, label);
+            }
+            else if (RequiresGuidance(source.Programmes, row, tag, title)) return null;
+        }
         if (band == null && policy is { RequireSessionAges: false } && fields.All(f => f == "Free"))
             band = (policy.MinAge, policy.MaxAge, tag);
         if (band is not { } audience || policy != null &&
@@ -176,9 +187,36 @@ public sealed partial class DropInCalendar : IEventAdapter
         CultureInfo.GetCultures(CultureTypes.NeutralCultures).Where(c => c.Name.Length != 0)
             .Select(c => c.EnglishName).ToHashSet(StringComparer.OrdinalIgnoreCase));
 
+    // Open attendance on a directory can still have an operator's minimum
+    // age. A broken booking link, another audience label or a new category
+    // must not widen a reviewed class to every child.
+    private static bool RequiresGuidance(ProgrammePolicy[] rules, IElement row, string tag, string title)
+    {
+        var name = ProgrammeName(title);
+        if (rules.Any(p => p.Audience == "All ages" &&
+            name.Equals($"{p.Qualifier} {p.Activity}", StringComparison.OrdinalIgnoreCase))) return true;
+        return tag == "All ages" && (Category(row) is not { } category || rules.Any(p =>
+            p.Audience == tag && category.Equals("cat-" + p.Category, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    private static string? Category(IElement row) =>
+        row.ClassList.Where(c => c.StartsWith("cat-", StringComparison.Ordinal)).ToArray() is [var one] ? one : null;
+
+    private static bool ClearActivity(IElement row, IElement title, IElement meta, IElement go) =>
+        Category(row) != null && Visible(title) && title.Children is [var badge] && badge.Children.Length == 0 &&
+        Visible(meta) && go.Closest("[hidden],[aria-hidden=true],template") == null &&
+        row.QuerySelectorAll(".s-title").Length == 1 && row.QuerySelectorAll(".s-meta").Length == 1 &&
+        row.QuerySelectorAll("a.s-go").Length == 1;
+
+    private static string ProgrammeName(string title)
+    {
+        var name = string.Join(' ', Words(title));
+        return name.StartsWith("Drop In ", StringComparison.OrdinalIgnoreCase) ? name[8..] : name;
+    }
+
     private static ProgrammePolicy? Policy(Source source, IElement row, string title, string tag)
     {
-        if (source.Programmes == null || tag is not ("Family" or "Kids") || Restricted().IsMatch(title)) return null;
+        if (source.Programmes == null || tag is not ("Family" or "Kids" or "All ages") || Restricted().IsMatch(title)) return null;
         const string prefix = "Multilingual ";
         if (title.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
         {
@@ -188,8 +226,7 @@ public sealed partial class DropInCalendar : IEventAdapter
             title = subject;
         }
         if (!title.All(c => char.IsLetter(c) || c is ' ' or '-' or '&')) return null;
-        var name = string.Join(' ', Words(title));
-        if (name.StartsWith("Drop In ", StringComparison.OrdinalIgnoreCase)) name = name[8..];
+        var name = ProgrammeName(title);
         ProgrammePolicy? match = null;
         foreach (var rule in source.Programmes)
         {

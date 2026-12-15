@@ -222,9 +222,14 @@ public sealed record Registry(Source[] Sources)
         return policies.Length is > 0 and <= 24 && policies.All(p => p != null &&
             Words(p.Category) && Words(p.Audience) && Public(p.Evidence) &&
             (city ? CityProgramme(p) : Words(p.Qualifier)) &&
+            (source.Format != "local-drop-in" || p.Audience is "Family" or "Kids" ||
+                p.Audience == "All ages" && p.Activity != null && !p.RequireSessionAges) &&
             (p.Activity == null || Words(p.Activity)) && p.MinAge is >= 0 and < 18 &&
             p.MaxAge >= p.MinAge && (city || p.MaxAge <= 17 || p.MaxAge == 120)) &&
             policies.DistinctBy(p => (p.Category, p.Audience, p.Qualifier, p.Activity)).Count() == policies.Length &&
+            (city || policies.Where(p => p.Audience == "All ages")
+                .GroupBy(p => $"{p.Category}/{p.Qualifier} {p.Activity}", StringComparer.OrdinalIgnoreCase)
+                .All(g => g.Count() == 1)) &&
             (!city || policies.Where(p => p.Activity != null).GroupBy(p => (p.Activity, p.Qualifier)).All(g => g.Count() == 1));
     }
 
