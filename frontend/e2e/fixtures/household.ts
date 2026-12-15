@@ -56,9 +56,9 @@ export async function editHousehold(page: Page, state = household(), afterSave?:
   return saved;
 }
 
-/** A household partway through first-time setup, at `key`, whose partner has this name. */
-export async function resumeSetup(page: Page, key: string, partner: string) {
-  const state = namePartner(household(), partner);
+/** A household partway through first-time setup, at `key`. Solo means one person at home. */
+export async function resumeSetup(page: Page, key: string, partner = 'Luca', solo = false) {
+  const state = namePartner(household(solo), partner);
   const at = state.steps.findIndex((step) => step.key === key);
   state.steps.slice(at).forEach((step) => (step.values = null));
   state.next = key;

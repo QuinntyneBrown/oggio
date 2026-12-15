@@ -5,6 +5,7 @@ import { expect } from '@playwright/test';
 import { test } from '../fixtures/app';
 import type { SetupPage } from '../pages/setup';
 import type { WelcomePage } from '../pages/welcome';
+import { resumeSetup } from '../fixtures/household';
 import { expectNoSidewaysScroll, expectSpaceRules, sizes } from '../fixtures/space';
 
 // Later questions answer up to a dozen earlier ones first.
@@ -209,3 +210,53 @@ test('shows the home choices in two columns from 576px and answers by keyboard',
   await setup.waitFor('home');
   await expect(setup.radio(partner)).toBeChecked();
 });
+
+// LG (L2-084.1, L2-009.2): a 38% panel up to 520px lists the sections that apply.
+for (const solo of [false, true]) {
+  const sections = solo
+    ? ['About you', 'Faith', 'Where you live', 'Getting about', 'Weekly plans']
+    : [
+        'About you',
+        'Your partner',
+        'Children',
+        'Faith',
+        'Where you live',
+        'Getting about',
+        'Weekly plans',
+      ];
+  test(`shows the desktop section panel for ${solo ? 'one person' : 'a family'}`, async ({
+    setup,
+    page,
+  }) => {
+    const at = sections.indexOf('Where you live');
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await resumeSetup(page, 'location', 'Luca', solo);
+    await expect(setup.question('Where do you live?')).toBeVisible();
+    await expect(setup.sectionList).toHaveText(
+      sections.map((name, i) => {
+        const mark = i < at ? 'Completed' : String(i + 1);
+        return new RegExp('^\\s*' + mark + '\\s+' + name + '\\s*$');
+      }),
+    );
+    await expect(setup.currentSection).toHaveText(/Where you live/);
+    await expect(setup.count).toHaveText(`${at + 1} of ${sections.length}`);
+    await expect(setup.aside).toContainText('Setting up your household');
+    await expect(setup.aside).toContainText(
+      "Your answers save as you go. Close the tab and you'll come back to this question.",
+    );
+    await expect(setup.aside.getByRole('img', { name: 'Oggio' })).toBeVisible();
+    for (const width of [992, 1024, 1200, 1368, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const panel = (await setup.aside.boundingBox())!;
+      const content = (await setup.content.boundingBox())!;
+      expect([width, panel.x]).toEqual([width, 0]);
+      expect(panel.width, `panel at ${width}px`).toBeCloseTo(Math.min(0.38 * width, 520), 0);
+      expect(content.x).toBeGreaterThanOrEqual(panel.width - 0.5);
+      expect(content.x + content.width).toBeLessThanOrEqual(width);
+    }
+    await page.setViewportSize({ width: 991, height: 900 });
+    await expect(setup.aside).toBeHidden();
+    await expect(setup.count).toBeHidden();
+    await expect(setup.progress).toBeVisible();
+  });
+}

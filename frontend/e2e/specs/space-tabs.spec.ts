@@ -3,7 +3,9 @@
 // Description: App tabs use the width of phone, tablet and desktop screens.
 import { expect, test } from '../fixtures/app';
 import { editHousehold } from '../fixtures/household';
+import { test as pages } from '../fixtures/pages';
 import { expectNoSidewaysScroll, expectSpaceRules, sizes } from '../fixtures/space';
+import { openToday } from '../fixtures/today';
 
 test.use({ complete: true });
 
@@ -188,5 +190,26 @@ for (const empty of [false, true]) {
         if (width === 390) await expectNoSidewaysScroll(page);
       });
     }
+  });
+}
+
+// LG (L2-084.2): the lead takes eight of twelve columns and the side column four.
+for (const state of ['default', 'one', 'empty'] as const) {
+  pages(`Today splits eight and four columns with the ${state} day`, async ({ today, page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await openToday(page, state);
+    await expect(today.preview).toBeVisible();
+    for (const width of [992, 1024, 1199, 1200, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const grid = await today.columns();
+      const gutter = 32;
+      const column = (grid.width - 11 * gutter) / 12;
+      expect(grid.sideBySide, `beside each other at ${width}px`).toBe(true);
+      expect(grid.gap, `gutter at ${width}px`).toBeCloseTo(gutter, 0);
+      expect(grid.lead, `lead at ${width}px`).toBeCloseTo(8 * column + 7 * gutter, 0);
+      expect(grid.side, `side at ${width}px`).toBeCloseTo(4 * column + 3 * gutter, 0);
+    }
+    await page.setViewportSize({ width: 991, height: 900 });
+    expect((await today.columns()).sideBySide).toBe(false);
   });
 }
