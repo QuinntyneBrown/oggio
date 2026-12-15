@@ -102,8 +102,8 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 
 | Mock | States |
 |---|---|
-| Setup · Who’s at home | [invalid](../../../mocks/pages/setup-home/invalid.html) |
-| Setup · Partner’s interests | [more](../../../mocks/pages/setup-partner-interests/more.html) |
+| Setup · About you | [invalid](../../../mocks/pages/setup-about/invalid.html) |
+| Setup · Partner | [default](../../../mocks/pages/setup-partner/default.html) |
 | Add or change a plan | [invalid](../../../mocks/dialogs/plan-editor/invalid.html) |
 | Delete household | [busy](../../../mocks/dialogs/delete-household/busy.html) |
 | Confidence explainer | [default](../../../mocks/dialogs/how-sure/default.html) |

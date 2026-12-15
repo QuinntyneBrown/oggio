@@ -6,7 +6,7 @@ An unfinished household can start again. A separate, one-time acknowledgement te
 
 ## Description
 
-`FamilyClient.erase()` deletes the household before clearing its signal and every tab-local `draft.*` key. The proposed Welcome action chains `open()` only after success. A failed delete keeps the old journey available for retry.
+`FamilyClient.erase()` deletes the household before clearing its signal and every tab-local `draft.*` key. The proposed Welcome action chains `open()` only after success and then opens the `about` group. A failed delete keeps the old journey available for retry.
 
 Deletion from Household sets a transient flag in memory before routing to Welcome. A reload clears the flag. If creating a replacement fails after deletion, the retry starts at creation.
 
@@ -22,15 +22,15 @@ Deletion from Household sets a transient flag in memory before routing to Welcom
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-003`](../../../specs/L2.md#l2-003-start-over) | `L1-001` | "Start over" discards the unfinished household and begins again. |
+| [`L2-003`](../../../specs/L2.md#l2-003-start-over) | `L1-001` | Given the resume state, when the visitor activates "Start over", then `DELETE /api/household` is sent, every `draft.*` key is removed from sessionStorage, a new household is created and the `about` group is shown empty. |
 | [`L2-004`](../../../specs/L2.md#l2-004-deleted-confirmation) | `L1-001` | Given a household was just deleted from Household, when Welcome renders, then it shows "Everything's deleted. Your household is gone from Oggio." above the first-visit content. |
 
 <details>
-<summary>L2-003: Start over · Gap in the spec baseline</summary>
+<summary>L2-003: Start over · Partial in the spec baseline</summary>
 
 "Start over" discards the unfinished household and begins again.
 
-1. Given the resume state, when the visitor activates "Start over", then `DELETE /api/household` is sent, every `draft.*` key is removed from sessionStorage, a new household is created and the `name` question is shown empty.
+1. Given the resume state, when the visitor activates "Start over", then `DELETE /api/household` is sent, every `draft.*` key is removed from sessionStorage, a new household is created and the `about` group is shown empty.
 2. Given the delete request fails, when "Start over" is activated, then the visitor stays on Welcome and sees "Couldn’t delete. Please try again."
 
 </details>

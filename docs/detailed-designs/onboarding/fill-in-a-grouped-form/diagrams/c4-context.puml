@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Fill in a grouped form
+Person(person, "Visitor")
+System(og, "Oggio", "A group is a set of related questions\nsaved as one answer.")
+Rel(person, og, "Answer a group")
+@enduml

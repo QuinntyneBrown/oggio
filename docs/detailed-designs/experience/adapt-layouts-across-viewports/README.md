@@ -70,7 +70,7 @@ At 200% zoom a 1280 px window lays out as 640 px, so the phone layout with the t
 | Mock | States |
 |---|---|
 | Welcome | [default](../../../mocks/pages/welcome/default.html) |
-| Setup · Who’s at home | [default](../../../mocks/pages/setup-home/default.html) |
+| Setup · About you | [default](../../../mocks/pages/setup-about/default.html) |
 | Today | [edge](../../../mocks/pages/today/edge.html) |
 | Household | [edge](../../../mocks/pages/household/edge.html) |
 | Plan message | [stacked](../../../mocks/notifications/plan-toast/stacked.html) |

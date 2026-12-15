@@ -14,7 +14,7 @@ The `resume` guard reads the journey, permits reachable keys and routes other re
 
 | Mock | States |
 |---|---|
-| Setup · First name | [default](../../../mocks/pages/setup-name/default.html) |
+| Setup · About you | [default](../../../mocks/pages/setup-about/default.html) |
 | Today | [default](../../../mocks/pages/today/default.html) |
 
 **Implementation references** — [app.routes.ts](../../../../frontend/projects/oggio/src/app/app.routes.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [app.ts](../../../../frontend/projects/oggio/src/app/app.ts)

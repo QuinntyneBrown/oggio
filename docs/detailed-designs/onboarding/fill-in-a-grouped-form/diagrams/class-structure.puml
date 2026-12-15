@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Fill in a grouped form
+class "Wizard" as wz {
+  +group: Signal<GroupKey>
+  +errors: Signal<Map<string,string>>
+  +busy: Signal<boolean>
+  +next(): Promise<void>
+  +back(): void
+}
+class "GroupValidator" as gv {
+  +check(group: GroupKey, answer: object): Map<string,string>
+}
+class "FamilyClient" as fc {
+  +save(key: string, answer: object): Promise<Household>
+}
+class "Onboarding" as on {
+  +Save(family: Household, key: string, answer: object, data: Catalog): Household
+}
+class "StepLayout" as sl {
+  +index: InputSignal<number>
+  +count: InputSignal<number>
+}
+wz ..> gv : Check
+wz ..> fc : Save group
+fc ..> on : PUT /api/steps/key
+sl ..> wz : Frame
+@enduml

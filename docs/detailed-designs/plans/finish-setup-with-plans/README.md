@@ -24,14 +24,15 @@ Weekly plans form the final setup question. A household with no recurring commit
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-030`](../../../specs/L2.md#l2-030-plans-during-setup) | `L1-007` | Given the `commitments` question, when it renders, then it shows "Anything you do every week?", the lead "Lessons, clubs, church. We'll plan around them, with time to get there and back.", the list and "+ Add a plan". |
+| [`L2-030`](../../../specs/L2.md#l2-030-plans-during-setup) | `L1-007` | Given the `commitments` group, when it renders, then it shows "Anything you do every week?", the lead "Lessons, clubs, church. We'll plan around them, with time to get there and back.", the list and "+ Add a plan". |
 
 <details>
 <summary>L2-030: Plans during setup · Partial in the spec baseline</summary>
 
-1. Given the `commitments` question, when it renders, then it shows "Anything you do every week?", the lead "Lessons, clubs, church. We'll plan around them, with time to get there and back.", the list and "+ Add a plan".
-2. Given no plans, when it renders, then the main button reads "No regular plans — finish". With plans, it reads "Finish".
-3. Given either button is activated, when the step saves `[]`, then setup completes and Today shows with the welcome message (L2-038).
+1. Given the `commitments` group, when it renders, then it shows "Anything you do every week?", the lead "Lessons, clubs, church. We'll plan around them, with time to get there and back.", the list and "+ Add a plan".
+2. Given no plans, when it renders, then the list is replaced by a quiet panel with a calendar icon and "Nothing yet. Add one, or finish if your weeks are free.", and the main button reads "No regular plans — finish". With plans, it reads "Finish" and the footer note reads "{n} plan saved" or "{n} plans saved" (L2-225).
+3. Given either button is activated, when the step saves `{}` (the plans are already saved one by one), then setup completes and Today shows with the welcome message (L2-038).
+4. Given XL, when the group renders, then the saved plans and the add or change form sit side by side and "Finish" is the only primary button; below XL the form opens as a sheet (L2-025).
 
 </details>
 

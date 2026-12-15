@@ -12,7 +12,7 @@ The API maps the exception to 409. The target recovery keeps the local draft, re
 
 | Mock | States |
 |---|---|
-| Setup · First name | [error](../../../mocks/pages/setup-name/error.html) |
+| Setup · About you | [error](../../../mocks/pages/setup-about/error.html) |
 | Add or change a plan | [failed](../../../mocks/dialogs/plan-editor/failed.html) |
 
 **Implementation references** — [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs) · [FamilyDb.cs](../../../../backend/src/Oggio.Infrastructure/FamilyDb.cs)

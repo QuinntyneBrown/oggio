@@ -31,16 +31,16 @@ box "Backend — Oggio Infrastructure" #FFF4E5
   participant "Households" as ndb
 end box
 n0 -> nz : Change household composition
-nz -> nf : Save home
-nf -> nhe : PUT /api/steps/home
+nz -> nf : Save about
+nf -> nhe : PUT /api/steps/about
 nhe -> nsh : Dispatch SaveStep
-nsh -> non : L2-005 Expand applicable questions
+nsh -> non : L2-005 Expand applicable groups
 non -> non : L2-007 Prune obsolete answers
 non --> nsh : Revised household
 nsh -> ndb : Save revised row
 ndb --> nsh : Committed
 nsh --> nhe : Journey
 nhe --> nf : 200
-nf --> nz : Next reachable question
+nf --> nz : Next reachable group
 nz --> n0 : Updated path
 @enduml
