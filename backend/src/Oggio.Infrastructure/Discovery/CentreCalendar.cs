@@ -9,7 +9,7 @@ using static Oggio.Infrastructure.Discovery.Attendance;
 namespace Oggio.Infrastructure.Discovery;
 
 // Modern Events Calendar embeds a whole timetable and Event records in
-// one page. Supplement the weekly drop-in feeds with single visits only.
+// one page. Supplement drop-in feeds with visits and month-limited groups.
 // Never load the scripts, individual event pages or booking services.
 public sealed partial class CentreCalendar(Catalog catalog) : IEventAdapter
 {
@@ -30,57 +30,98 @@ public sealed partial class CentreCalendar(Catalog catalog) : IEventAdapter
             page.QuerySelectorAll(".mec-month-container") is not [var month] ||
             Month().Match(month.Id ?? "") is not { Success: true } date)
             throw new InvalidDataException("Unexpected centre timetable.");
-        var structured = new Dictionary<string, JsonElement?>(StringComparer.Ordinal);
+        var structured = new List<(string Link, JsonElement Item)>();
         foreach (var script in page.QuerySelectorAll("script[type='application/ld+json']"))
         {
             using var data = JsonDocument.Parse(script.TextContent);
             var item = data.RootElement;
             if (item.Field("@type") != "Event" || item.Field("url") is not { } link) continue;
-            // Multiple dates or contradictory records under the same URL
-            // are not independent confirmation of a single visit.
-            if (!structured.TryAdd(link, item.Clone())) structured[link] = null;
+            structured.Add((link, item.Clone()));
         }
         var rows = month.QuerySelectorAll("article.mec-timetable-event");
         if (structured.Count == 0 || rows.Length == 0)
             throw new InvalidDataException("Missing centre calendar evidence.");
 
         var zone = TimeZoneInfo.FindSystemTimeZoneById(source.Zone);
-        var cards = rows.Select(row => (Row: row, Links: row.QuerySelectorAll(".mec-timetable-event-title a[href]")))
-            .Where(card => card.Links.Length == 1)
-            .GroupBy(card => card.Links[0].GetAttribute("href")!);
-        foreach (var group in cards)
+        var events = structured.ToLookup(e => e.Link, e => e.Item, StringComparer.Ordinal);
+        foreach (var (row, anchor, link, item, repeats) in Sessions(rows, events, date.Groups[1].Value))
         {
-            if (group.Count() != 1 || structured.GetValueOrDefault(group.Key) is not { } item ||
-                !Uri.TryCreate(group.Key, UriKind.Absolute, out var url) || url.AbsoluteUri != group.Key ||
-                !Facts.PublicLink(group.Key) || url.IdnHost != source.Url.IdnHost ||
+            if (!Uri.TryCreate(link, UriKind.Absolute, out var url) || url.AbsoluteUri != link ||
+                !Facts.PublicLink(link) || url.IdnHost != source.Url.IdnHost ||
                 !ActivityPath().IsMatch(url.PathAndQuery) || url.Fragment.Length != 0) continue;
-            var (row, anchors) = group.Single();
-            var anchor = anchors[0];
             var name = WordsIn(anchor);
             if (name.Length is < 1 or > 240 || name != Clean(item.Field("name")) ||
                 row.Closest("[hidden],[aria-hidden=true],template") != null ||
                 row.QuerySelector("[hidden],[aria-hidden=true],del,s,strike") != null ||
                 (anchor.GetAttribute("rel") ?? "").Contains("nofollow", StringComparison.OrdinalIgnoreCase) ||
                 UnavailableIn(row) || row.QuerySelectorAll(".mec-timetable-event-location") is not [var location] ||
-                WordsIn(location) != venue || !Confirmed(item, venue, place.Street!, group.Key) ||
+                WordsIn(location) != venue || !Confirmed(item, venue, place.Street!, link) ||
                 !Schedule(row, date, item, zone, out var from, out var to)) continue;
 
             var description = Clean(item.Field("description"));
             var evidence = name + " " + description;
             if (description.Length is < 1 or > 2048 || Unavailable(evidence) || AgeLimited(evidence) ||
                 !InPerson(name, venue) || !InPerson(description, venue) ||
-                !Family().IsMatch(description) || Limited().IsMatch(evidence)) continue;
+                !Family().IsMatch(description)) continue;
+            var infant = InfantGroup(name, venue, description);
+            if (!infant && (repeats || Limited().IsMatch(evidence))) continue;
 
-            if (Facts.Make(source, name, venue, group.Key, from, to, price: 0,
-                min: policy.MinAge, max: policy.MaxAge) is not { } listing) continue;
+            if (Facts.Make(source, name, venue, link, from, to, price: 0,
+                min: policy.MinAge, max: infant ? 0 : policy.MaxAge) is not { } listing) continue;
             string[] fields = [name, description];
             var tags = topics.InFields(fields).Concat(activities.InFields(fields)).Prepend(policy.Category).Distinct().ToArray();
             yield return listing with
             {
                 Provider = venue, Category = string.Join(", ", tags), Tags = tags,
-                ChildRequired = true, Audience = $"{policy.Audience} · check space and registration"
+                ChildRequired = true, Audience = infant
+                    ? $"{policy.Audience} · check age in months, space and registration"
+                    : $"{policy.Audience} · check space and registration"
             };
         }
+    }
+
+    // A repeating event uses one URL for the whole series. Join by its
+    // published local day first. Never expand a recurrence or infer a
+    // missing time, and reject ambiguous days even if one clock matches.
+    private static IEnumerable<(IElement Row, IElement Anchor, string Link, JsonElement Item, bool Repeats)> Sessions(
+        IEnumerable<IElement> rows, ILookup<string, JsonElement> events, string calendar)
+    {
+        var cards = rows.Select(row => (Row: row, Links: row.QuerySelectorAll(".mec-timetable-event-title a[href]")))
+            .Where(card => card.Links.Length == 1)
+            .GroupBy(card => card.Links[0].GetAttribute("href")!);
+        var prefix = $"mec_weekly_view_date_events{calendar}_";
+        foreach (var group in cards)
+        {
+            var records = events[group.Key];
+            if (records.Count() != group.Count()) continue;
+            var byDay = records.ToLookup(item => item.Field("startDate") is { Length: >= 10 } start
+                ? prefix + start[..10].Replace("-", "") : null);
+            foreach (var day in group.GroupBy(c => c.Row.Closest(".mec-timetable-events-list")?.Id))
+            {
+                if (day.Key == null || day.Count() != 1 || byDay[day.Key].Count() != 1) continue;
+                var (row, anchors) = day.Single();
+                yield return (row, anchors[0], group.Key, byDay[day.Key].Single(), group.Count() > 1);
+            }
+        }
+    }
+
+    // Only a complete first year fits a whole-year profile. The age band
+    // must immediately follow this activity's name, not a sibling activity.
+    private static bool InfantGroup(string name, string venue, string description)
+    {
+        var match = Birth().Match(description);
+        if (!match.Success || !int.TryParse(match.Groups[1].Value, CultureInfo.InvariantCulture, out var months) ||
+            months is < 12 or >= 24 || description[..match.Index] != Subject(name, venue)) return false;
+        var other = name + " " + description[(match.Index + match.Length)..];
+        return !Limited().IsMatch(InfantTerms().Replace(other, " ")) && !OtherLimit().IsMatch(other);
+    }
+
+    private static string Subject(string name, string venue)
+    {
+        var at = name.LastIndexOf(" (", StringComparison.Ordinal);
+        if (at < 1 || !name.EndsWith(')') || at + 3 >= name.Length) return name;
+        var place = name[(at + 2)..^1];
+        return venue == place || venue.StartsWith(place + " ", StringComparison.Ordinal) ? name[..at] : name;
     }
 
     private static string Clean(string? text) =>
@@ -127,6 +168,16 @@ public sealed partial class CentreCalendar(Catalog catalog) : IEventAdapter
     [GeneratedRegex(@"\b(?:children|families|caregivers?|little ones?)\b", IgnoreCase)]
     private static partial Regex Family();
 
-    [GeneratedRegex(@"\$|[<>]|\b(?:ages?|months?|years?|babies|infants?|toddlers?|preschool(?:ers?)?|only|exclusive|restricted|fees?|payment|registration (?:is )?required|wait ?list|without children)\b", IgnoreCase)]
+    [GeneratedRegex(@" \(Birth to ([1-9][0-9]?) months\) ", IgnoreCase)]
+    private static partial Regex Birth();
+
+    [GeneratedRegex(@"\b(?:babies|baby|infants?|similar ages|age-appropriate)\b", IgnoreCase)]
+    private static partial Regex InfantTerms();
+
+    [GeneratedRegex(@"\d|\b(?:birth|weeks?|minimum|maximum|younger|older|starting at|up to|under|over|" +
+        @"siblings?|crawlers?|walkers?|crawling|walking|must|prerequisites?|pre-?register(?:ed|ing)?|enroll?ment)\b", IgnoreCase)]
+    private static partial Regex OtherLimit();
+
+    [GeneratedRegex(@"\$|[<>]|\b(?:ages?|months?|years?|babies|baby|infants?|toddlers?|preschool(?:ers?)?|only|exclusive|restricted|fees?|payment|registration (?:is )?required|wait ?list|without children)\b", IgnoreCase)]
     private static partial Regex Limited();
 }

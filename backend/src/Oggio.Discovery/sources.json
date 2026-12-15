@@ -173,7 +173,7 @@
         }
       },
       "Programmes": [{
-        "Category": "Play", "Audience": "Children with a caregiver",
+        "Category": "Play", "Audience": "Children with a caregiver", "Qualifier": "CDRCP",
         "MinAge": 0, "MaxAge": 6, "Free": true,
         "Evidence": "https://cdrcp.com/earlyon/"
       }]

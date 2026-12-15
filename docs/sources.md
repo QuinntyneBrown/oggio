@@ -224,16 +224,26 @@ does not supply events or establish that a venue is open. On a failed
 check, the importer flags partial coverage and can retain the previous
 closure information for up to 48 hours from its original check.
 
-For single visits at [Dundas EarlyON](https://cdrcp.com/dundas-earlyon/)
+For visits at [Dundas EarlyON](https://cdrcp.com/dundas-earlyon/)
 the local reader uses one published month from Modern Events Calendar.
 It matches the timetable to the embedded event, including the centre,
 address, two local times, date, title and public link. It skips all-day
-entries, repeat URLs, restricted audiences and ambiguous bookings. The
+entries, restricted audiences and ambiguous bookings. The
 [centre's EarlyON policy](https://cdrcp.com/earlyon/) covers children
 from birth to six with a caregiver. Admission must also be zero on the
 calendar. Check space before leaving. No account access, registration
 links or event detail requests are needed. See the
 [publisher's privacy policy](https://cdrcp.com/privacy-policy/).
+
+The centre reader also accepts groups whose description pairs their name
+with a range from birth to at least 12 and less than 24 months. Only the
+first full year is eligible. Check the precise cut-off with the centre.
+For recurring groups, each local day needs one timetable entry and one
+matching event record. Other recurring programmes stay on the directory
+feed. The optional centre qualifier identifies the operator as written
+in the directory. If both calendars agree on the programme, location,
+times, admission and eligible ages, the directory entry gains a direct
+centre link. Each source retains its own verification history.
 
 The [citywide EarlyON board](https://onkids.ca/mississauga/earlyon/) can show just
 the next two days. It supplements the Valley, Dundas and

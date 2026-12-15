@@ -49,7 +49,7 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
                     }
                 }
                 now = clock.GetUtcNow();
-                listings = Verification.Merge(current.Values, now);
+                listings = CentreCalendar.JoinDirectory(registry, Verification.Merge(current.Values, now));
                 nextExpiry = current.Values.Select(s => s.AsOf())
                     .Concat(current.Values.Where(s => s.Details != null).SelectMany(s => s.Details!.Attempts.Values))
                     .Select(at => at.Add(Verification.MaxAge))

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Oggio.Application.Discovery;
+using Oggio.Domain;
 using Oggio.Infrastructure;
 using Oggio.Infrastructure.Discovery;
 
@@ -93,6 +94,94 @@ public class CentreCalendarTests
         Assert.Throws<InvalidDataException>(() => reader.Parse(Centre, Page.Replace("River Centre</h1>", "West</h1>")).ToArray());
     }
 
+    private static string Babies => Page.Replace("River&nbsp;makers", "Baby makers (River)")
+        .Replace("River makers", "Baby makers (River)")
+        .Replace("Children and families play together", "Baby makers (Birth to 18 months) Caregivers and babies of similar ages play");
+
+    private static string NextWeek(string html, string next)
+    {
+        var first = next.IndexOf("<div class=\"mec-timetable", StringComparison.Ordinal);
+        var day = next[first..next.IndexOf("</div></div>", StringComparison.Ordinal)] + "</div>";
+        var script = next[next.IndexOf("<script", StringComparison.Ordinal)..next.IndexOf("</body>", StringComparison.Ordinal)];
+        return html.Replace("</div></div>", "</div>" + day.Replace("20320407", "20320414") + "</div>")
+            .Replace("</body>", script.Replace("04-07T", "04-14T") + "</body>");
+    }
+
+    [Fact]
+    public void EachMonthLimitedAppointmentNeedsItsOwnVisibleAndStructuredDate()
+    {
+        var results = reader.Parse(Centre, NextWeek(Babies, Babies)).OrderBy(e => e.Start).ToArray();
+        Assert.Equal([7, 14], results.Select(e => e.Start.Day));
+        Assert.All(results, e =>
+        {
+            Assert.True(e.FitsAges([0]));
+            Assert.False(e.FitsAges([1]));
+            Assert.False(e.FitsAges([0, 1]));
+            Assert.Contains("check age in months", e.Audience);
+        });
+        Assert.Single(reader.Parse(Centre, Babies.Replace("18 months", "12 months")));
+        Assert.Single(reader.Parse(Centre, Babies.Replace("18 months", "23 months")));
+        Assert.Empty(reader.Parse(Centre, NextWeek(Page, Page)));
+        Assert.Empty(reader.Parse(Centre, NextWeek(Babies, Babies).Replace("20320414", "20320407")));
+        Assert.Empty(reader.Parse(Centre, NextWeek(Babies, Babies).Replace("04-14T", "04-07T")));
+    }
+
+    [Theory]
+    [InlineData("18 months", "9 months")]
+    [InlineData("18 months", "24 months")]
+    [InlineData("18 months", "18 years")]
+    [InlineData("Birth to", "6 to")]
+    [InlineData("Baby makers (Birth", "Older group (Birth")]
+    [InlineData("similar ages", "ages 1-2")]
+    [InlineData("similar ages", "at least six months")]
+    [InlineData("puppets", "members only")]
+    [InlineData("puppets", "registration required")]
+    [InlineData("puppets", "pre-register before attending")]
+    [InlineData("puppets", "for non-walking babies")]
+    [InlineData("puppets", "no siblings")]
+    [InlineData("9:15 am", "9:30 am")]
+    [InlineData("InStock", "SoldOut")]
+    public void NeverBorrowsAnAgeBandOrAnotherDatesAdmission(string before, string after)
+    {
+        var next = Babies.Replace(before, after);
+        Assert.NotEqual(Babies, next);
+        Assert.Empty(reader.Parse(Centre, next));
+        Assert.Equal(7, Assert.Single(reader.Parse(Centre, NextWeek(Babies, next))).Start.Day);
+    }
+
+    [Fact]
+    public async Task AReviewedOperatorAndBranchCanCorroborateOneDirectoryEntryWithoutTransferringVerification()
+    {
+        var centre = Centre with { Programmes = [Policy with { Qualifier = "Local Club" }] };
+        var board = Centre with { Format = "local-drop-in", Url = new("https://directory.example/river/"), Programmes = null };
+        var primary = Assert.Single(reader.Parse(centre, Babies));
+        var reported = primary with { Title = "Baby makers (Local Club)", Category = "Early years play",
+            Provider = board.Url.Host, Audience = "Birth to 18 months", Url = board.Url.AbsoluteUri + "#d-2032-04-07" };
+        var now = primary.Start.AddHours(-6);
+        async Task<Listing[]> Merge(Listing item, params Listing[] main)
+        {
+            using var index = new PublicCalendarIndex(new Clock(now), new([centre, board]));
+            FeedSnapshot[] feeds = [new(centre.Url.AbsoluteUri, now, null, null, main),
+                new(board.Url.AbsoluteUri, now, null, null, [item])];
+            return await index.Read(_ => Task.FromResult(feeds.ToDictionary(f => f.Source, f => (DateTimeOffset?)f.CheckedAt)),
+                (_, _) => Task.FromResult(feeds), default);
+        }
+        var joined = Assert.Single(await Merge(reported, primary with { VerifiedAt = now }));
+        Assert.Equal(reported.Title, joined.Title);
+        Assert.Equal(reported.Url, joined.Url);
+        Assert.Null(joined.VerifiedAt);
+        Assert.Equal(2, joined.Sources);
+        Assert.Equal(primary.Url, joined.OrganizerUrl);
+        Assert.Equal(primary.Title, joined.Corroboration?.PublisherTitle);
+        Assert.Equal(2, (await Merge(reported with { Title = "Baby makers (Other Club)" }, primary)).Length);
+        Assert.Equal(2, (await Merge(reported with { End = reported.End.AddMinutes(15) }, primary)).Length);
+        Assert.Equal(2, (await Merge(reported with { MaxAge = 2 }, primary)).Length);
+        Assert.Equal(2, (await Merge(reported with { Price = null }, primary)).Length);
+        Assert.Equal(2, (await Merge(reported with { Latitude = 43.1 }, primary)).Length);
+        Assert.Equal(3, (await Merge(reported, primary, primary with { Title = "Baby makers" })).Length);
+        Assert.Null(Assert.Single(await Merge(reported)).OrganizerUrl);
+    }
+
     [Fact]
     public void BothPublishedIdentitiesMustAgree()
     {
@@ -113,5 +202,6 @@ public class CentreCalendarTests
         Assert.Throws<InvalidDataException>(() => Load(Centre with { Programmes = [Policy with { MaxAge = 120 }] }));
         Assert.Throws<InvalidDataException>(() => Load(Centre with { Programmes = [Policy with { Evidence = Centre.Url }] }));
         Assert.Throws<InvalidDataException>(() => Load(Centre with { Programmes = [Policy with { Activity = "One class" }] }));
+        Assert.Throws<InvalidDataException>(() => Load(Centre with { Programmes = [Policy with { Qualifier = "20/20" }] }));
     }
 }
