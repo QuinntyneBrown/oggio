@@ -1,3 +1,4 @@
+// Unit Test: design-system component catalog accessibility check. It renders the catalog pages, not an Oggio screen, so it claims no L2 coverage.
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 async function openCatalog(page: Page, screen = '') {

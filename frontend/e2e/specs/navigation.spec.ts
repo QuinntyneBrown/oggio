@@ -1,5 +1,6 @@
 // Acceptance Test
 // Traces to: L2-075, L2-076, L2-021
+// Description: Tabs are named, move focus to the new heading, guard routes and keep legacy privacy links working.
 import { expect, test } from '../fixtures/app';
 
 test.use({ complete: true });
