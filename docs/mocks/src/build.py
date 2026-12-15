@@ -737,16 +737,61 @@ setup_states("setup-location", "location", P("setup-faith"), LOC_T, LOC_L, lambd
                            note("Continue keeps the saved point and returns to Household (L2-065).", "bottom: 8rem; right: 1rem;")),
              })
 
-# ---- commitments during setup (L2-030) -------------------------------------------------------
-screen("setup-plans", "page", "Setup · Weekly plans", ["default", "empty", "loading", "error", "submitting"], route="/setup/commitments",
-       reqs="L2-005 L2-025 L2-028 L2-030 L2-225 " + R_SETUP,
-       na={"invalid": "Each plan is checked in its own sheet (dialogs/plan-editor/invalid); Finish has nothing to check."})
+# ---- commitments during setup (L2-030, L2-233) ------------------------------------------------
+screen("setup-plans", "page", "Setup · Weekly plans", ["default", "empty", "loading", "error", "submitting", "adding", "editing", "invalid", "saving"],
+       route="/setup/commitments", reqs="L2-005 L2-025 L2-028 L2-030 L2-225 L2-233 L2-235 " + R_SETUP)
+
+PEOPLE = ["Maya", "Luca", "Leo", "Ada", "Everyone"]
 
 
-def plan_row(p: dict, edit_href: str = "", disabled=False) -> str:
+def plan_fields(pre, title="", who="Maya", day="Saturday", start="10:00", end="11:00", place="", *, disabled=False, autofocus=False, invalid=False):
+    """The fields of one plan, in the design's order: Activity, Who goes, Where, then Every, From and Until on one row (L2-025)."""
+    who_chips = "".join(chip_input(f"{pre}-who", p, p == who, disabled=disabled) for p in PEOPLE)
+    day_opts = "".join(f'<option value="{full}"{" selected" if full == day else ""}>{full}</option>' for full in DAY_NAME.values())
+    af = " autofocus" if autofocus else ""
+    inv = ' aria-invalid="true" aria-describedby="plan-error"' if invalid else ""
+    return f'''<div class="plan-fields">
+      {field(f"{pre}-title", "Activity", title, placeholder="Swimming lesson, church, soccer…", attrs=' autocomplete="off" maxlength="60"' + af, readonly=disabled)}
+      <fieldset role="radiogroup"><legend>Who goes</legend><div class="chip-group">{who_chips}</div></fieldset>
+      {field(f"{pre}-place", "Where", place, placeholder="So we can allow for travel", attrs=' maxlength="80"', readonly=disabled)}
+      <div class="plan-fields__when">
+        <div class="field"><label class="field__label" for="{pre}-day">Every</label><select class="select" id="{pre}-day" name="day"{" disabled" if disabled else ""}{inv}>{day_opts}</select></div>
+        {field(f"{pre}-start", "From", start, typ="time", readonly=disabled, attrs=inv)}{field(f"{pre}-end", "Until", end, typ="time", readonly=disabled, attrs=inv)}
+      </div>
+    </div>'''
+
+
+def plan_pane(mode="add", draft=None, *, disabled=False, top=""):
+    """The inline add or change form beside the saved plans, from XL. Not a <form>: it sits inside the step's form."""
+    editing = mode == "edit"
+    d = draft or {}
+    title = f'Change {d["title"]}' if editing else "Add a plan"
+    fields = plan_fields("pane", d.get("title", ""), d.get("who", "Maya"), d.get("dayname", "Saturday"), d.get("from", "10:00"), d.get("until", "11:00"),
+                         d.get("place", ""), disabled=disabled, invalid=bool(top and "Enter an activity" in top))
+    ready = bool(d.get("title", "").strip())
+    if disabled:
+        main = '<button class="btn" type="button" aria-busy="true" disabled>Adding plan…</button>'
+    elif editing:
+        main = '<button class="btn" type="button">Save changes</button>'
+    else:
+        main = f'<button class="btn" type="button"{"" if ready else " disabled"}>{icon("plus")}Add plan</button>'
+    extra = ""
+    if editing:
+        extra = (f'<button class="btn btn--ghost" type="button" data-mock-href="{P("setup-plans")}">Cancel</button>'
+                 f'<button class="btn btn--ghost btn--icon plan-pane__remove" type="button" aria-label="Remove {esc(d["title"])}" data-mock-href="{P("setup-plans", "empty")}">{icon("trash")}</button>')
+    return f'''<section class="plan-pane" aria-labelledby="plan-pane-title">
+          <h2 class="plan-pane__title" id="plan-pane-title">{title}</h2>
+          {top}
+          <div class="plan-pane__fields" role="group" aria-labelledby="plan-pane-title">{fields}</div>
+          <div class="plan-pane__actions">{main}{extra}</div>
+        </section>'''
+
+
+def plan_row(p: dict, edit_href: str = "", disabled=False, selected=False) -> str:
     go = f' data-mock-href="{edit_href}"' if edit_href and not disabled else ""
     place = f'<span>{icon("map-pin")}{p["place"]}</span>' if p["place"] else ""
-    return f'''<li class="plan-row">
+    cur = ' aria-current="true"' if selected else ""
+    return f'''<li class="plan-row"{cur}>
           <span class="plan-row__when" aria-hidden="true"><span class="plan-row__day">{p["day"]}</span><span class="plan-row__time">{p["from"]}</span></span>
           <div class="plan-row__body">
             <p class="plan-row__title truncate">{p["title"]}</p>
@@ -760,19 +805,28 @@ def sorted_plans(plans):
     return sorted(plans, key=lambda p: (DAY_ORDER.index(p["day"]), p["from"]))
 
 
-def plans_list(plans, disabled=False, style=""):
-    return f'<ul class="rows"{style}>{"".join(plan_row(p, D("plan-editor", "edit"), disabled) for p in sorted_plans(plans))}</ul>'
+def plans_list(plans, disabled=False, style="", edit_href=None, selected=""):
+    eh = edit_href or D("plan-editor", "edit")
+    return f'<ul class="rows"{style}>{"".join(plan_row(p, eh, disabled, p["title"] == selected) for p in sorted_plans(plans))}</ul>'
 
 
 SP_T, SP_L = "Anything you do every week?", "Lessons, clubs, church. We’ll plan around them, with time to get there and back."
+SP_EDIT = P("setup-plans", "editing")
 
 
-def sp_body(plans, disabled=False):
-    lst = (plans_list(plans, disabled, ' style="margin-top: 0;"') if plans else
+def sp_body(plans, disabled=False, pane=None, selected=""):
+    lst = (plans_list(plans, disabled, ' style="margin-top: 0;"', SP_EDIT, selected) if plans else
            f'<div class="inline-empty">{icon("calendar-plus")}<p>Nothing yet. Add one, or finish if your weeks are free.</p></div>')
     go = "" if disabled else f' data-mock-href="{D("plan-editor")}"'
-    return f'''        {lst}
-        <button class="btn btn--tile" type="button" style="margin-top: var(--space-4);"{" disabled" if disabled else ""}{go}>{icon("plus")}Add a plan</button>'''
+    pane = pane if pane is not None else plan_pane("add", disabled=disabled)
+    return f'''        <div class="plan-panes">
+          <section aria-labelledby="saved-title" class="plan-panes__saved">
+            <h2 class="plan-panes__saved-title" id="saved-title">Saved so far</h2>
+            {lst}
+            <button class="btn btn--tile plan-add-tile" type="button" style="margin-top: var(--space-4);"{" disabled" if disabled else ""}{go}>{icon("plus")}Add a plan</button>
+          </section>
+          {pane}
+        </div>'''
 
 
 setup_states("setup-plans", "commitments", P("setup-driving"), SP_T, SP_L, lambda d=False: sp_body(PLANS, d), primary="Finish",
@@ -780,6 +834,22 @@ setup_states("setup-plans", "commitments", P("setup-driving"), SP_T, SP_L, lambd
              empty=None)
 add("setup-plans", "empty", "No plans: the main button says so and finishes setup.",
     onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body([]), primary="No regular plans — finish", next_href=N("today-toast", "success")))
+_BALLET = dict(PLANS[1], title="Ballet")
+_BALLET_BAD = dict(_BALLET, **{"from": "10:00", "until": "09:00"})
+_COMMON = dict(primary="Finish", next_href=N("today-toast", "success"), live="3 plans saved")
+_PANE_NOTE = note("From XL the form sits beside the list; below XL this page shows only the list and Add a plan opens dialogs/plan-editor (L2-233).", "top: 5rem; right: 1rem;")
+add("setup-plans", "adding", "XL: a new plan typed into the form beside the list; Add plan is enabled and Finish stays the only primary button.",
+    onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body(PLANS, pane=plan_pane("add", _BALLET)), **_COMMON), _PANE_NOTE)
+add("setup-plans", "editing", "XL: Swimming is chosen, so its row is outlined and the form reads “Change Swimming” with Save changes, Cancel and Remove.",
+    onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body(PLANS, pane=plan_pane("edit", PLANS[0]), selected="Swimming"), **_COMMON),
+    note("Remove in the form removes the plan at once, with no confirm and no Undo (L2-028.4). Cancel puts the form back to a blank Add a plan.", "top: 5rem; right: 1rem;"))
+add("setup-plans", "invalid", "XL: Until is before From; the message sits above the fields, the times are marked and nothing typed is lost.",
+    onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body(PLANS, pane=plan_pane("add", _BALLET_BAD, top=(
+        f'<div class="alert alert--danger" role="alert" id="plan-error" tabindex="-1">{icon("alert-circle")}<div class="alert__body">'
+        '<p class="alert__title">Enter an activity, weekday and an end time after the start.</p></div></div>'))), **_COMMON),
+    note("Focus moves to the message (L2-025.3). Below XL the same message shows in dialogs/plan-editor/invalid.", "top: 5rem; right: 1rem;"))
+add("setup-plans", "saving", "XL: the plan is being added; the form is read-only and the button is busy. Finish waits.",
+    onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body(PLANS, pane=plan_pane("add", _BALLET, disabled=True)), primary="Finish", disabled=True, live="3 plans saved"))
 # The common error copy for plans comes from the plans client.
 RENDER[("setup-plans", "error")] = (RENDER[("setup-plans", "error")][0], RENDER[("setup-plans", "error")][1].replace(
     "Couldn’t save. Please try again.", "Couldn’t update your plans. Please try again.").replace("Your answer is still here.", "Plans already added are saved."))
@@ -1308,31 +1378,69 @@ add("ahead", "empty", "No day has a pick yet: seven “A day at home” rows wou
 
 # ---- Plans (L2-027 – L2-031) -------------------------------------------------------------------
 screen("plans", "page", "Plans", ["default", "loading", "empty", "error", "limit"], route="/plans",
-       reqs="L2-025 L2-026 L2-027 L2-028 L2-029 L2-031 " + R_APP)
+       reqs="L2-025 L2-026 L2-027 L2-028 L2-029 L2-031 L2-232 L2-235 " + R_APP)
 
 
-def plans_page(inner, *, add_disabled=False, sub_extra=""):
-    btn = (f'<button class="btn btn--primary" type="button" disabled aria-describedby="limit">{icon("plus")}Add</button>' if add_disabled else
-           f'<button class="btn btn--primary" type="button" data-mock-href="{D("plan-editor")}">{icon("plus")}Add<span class="visually-hidden"> a weekly plan</span></button>')
+GLANCE_FROM, GLANCE_TO = 8, 20
+
+
+def _pct(t: str) -> float:
+    h, m = (int(x) for x in t.split(":"))
+    return min(100.0, max(0.0, (h + m / 60 - GLANCE_FROM) / (GLANCE_TO - GLANCE_FROM) * 100))
+
+
+def week_glance(plans) -> str:
+    """The week as seven strips, 08:00 to 20:00 (L2-232). Decorative: the list is the accessible source."""
+    rows = []
+    pad = round(0.5 / (GLANCE_TO - GLANCE_FROM) * 100, 2)
+    for d in DAY_ORDER:
+        blocks = ""
+        for pl in plans:
+            if pl["day"] != d:
+                continue
+            frm = round(_pct(pl["from"]), 2)
+            span = round(max(4.0, _pct(pl["until"]) - frm), 2)
+            blocks += (f'<span class="week-glance__buffer" style="--from: {frm}; --span: {span}; --pad: {pad};"></span>'
+                       f'<span class="week-glance__block" style="--from: {frm}; --span: {span};" title="{esc(pl["title"])} · {pl["from"]}–{pl["until"]}"><span>{pl["who"]}</span></span>')
+        rows.append(f'<span class="week-glance__day">{d}</span><div class="week-glance__track">{blocks}</div>')
+    return f'''<section class="week-glance" aria-labelledby="wg-title">
+          <h2 class="week-glance__title" id="wg-title">Your week at a glance</h2>
+          <p class="week-glance__lead">Shaded time is kept clear, with time either side for travel. Each plan is listed on the left.</p>
+          <div class="week-glance__chart" aria-hidden="true">
+            <span></span><div class="week-glance__axis"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span></div>
+            {"".join(rows)}
+          </div>
+        </section>'''
+
+
+def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=True):
+    btn = (f'<button class="btn btn--primary" type="button" disabled aria-describedby="limit">{icon("plus")}<span>Add<span class="from-sm"> a plan</span></span></button>' if add_disabled else
+           f'<button class="btn btn--primary" type="button" data-mock-href="{D("plan-editor")}">{icon("plus")}<span>Add<span class="from-sm"> a plan</span></span></button>')
+    side = week_glance(sorted_plans(plans or [])) if glance else ""
     return app("plans", f'''      <div class="page page--plans">
         <div class="page-head">
           <div>
-            <h1 class="page-title">Every week</h1>
-            <p class="page-sub">Picks always leave room for these.</p>
+            <h1 class="page-title">Plans</h1>
+            <p class="page-sub">What you do every week. Picks always leave room for these, travel included.</p>
           </div>
           {btn}
         </div>
         {sub_extra}
+        <div class="plans-layout">
+          <div class="plans-main">
         {inner}
+          </div>
+          {side}
+        </div>
       </div>''')
 
 
-PLANS_DEFAULT = plans_page(plans_list(PLANS))
-add("plans", "default", "Three weekly plans, Monday to Sunday, each with a Change button.", PLANS_DEFAULT)
+PLANS_DEFAULT = plans_page(plans_list(PLANS), plans=PLANS)
+add("plans", "default", "Three weekly plans, Monday to Sunday, each with a Change button, and from MD “Your week at a glance”.", PLANS_DEFAULT)
 add("plans", "loading", "Placeholder rows while plans load.", plans_page(
     '<ul class="rows" aria-hidden="true">' + "".join(
         '<li class="plan-row"><span class="skeleton skeleton--row" style="width: 3.5rem;"></span><span style="flex: 1;"><span class="skeleton skeleton--text" style="width: 40%;"></span><span class="skeleton skeleton--text" style="width: 70%;"></span></span></li>' for _ in range(3))
-    + "</ul>" + status("Loading your plans…")))
+    + "</ul>" + status("Loading your plans…"), glance=False))
 add("plans", "empty", "No plans yet: what they’re for and one way to add the first.", plans_page(
     f'''<div class="empty-card" style="margin-top: var(--space-10);">
         <h2 class="empty-card__title">No regular plans</h2>
@@ -1341,9 +1449,9 @@ add("plans", "empty", "No plans yet: what they’re for and one way to add the f
       </div>'''))
 add("plans", "error", "Loading failed: saved plans still shape picks; retry.", plans_page(
     page_error("Couldn’t update your plans. Please try again.", "Your saved plans are safe and picks still work around them.",
-               f'<button class="btn btn--primary" type="button" data-mock-href="{P("plans", "loading")}">{icon("refresh")}Try again</button>')))
+               f'<button class="btn btn--primary" type="button" data-mock-href="{P("plans", "loading")}">{icon("refresh")}Try again</button>'), glance=False))
 add("plans", "limit", "Thirty plans: Add is disabled and says why.", plans_page(
-    plans_list(PLANS + more_plans(27)), add_disabled=True,
+    plans_list(PLANS + more_plans(27)), add_disabled=True, plans=PLANS + more_plans(27),
     sub_extra=f'<p class="hint" id="limit" style="margin-top: var(--space-4);">{icon("info")}You can keep up to 30 weekly plans.</p>'))
 
 # ---- Household (L2-064 – L2-066) ---------------------------------------------------------------
@@ -1458,39 +1566,23 @@ def failed(msg: str, extra: str) -> str:
 
 # ---- Plan editor (L2-025, L2-028, L2-029) ----------------------------------------------------
 screen("plan-editor", "dialog", "Add or change a plan", ["default", "edit", "busy", "invalid", "failed"], opens_from="plans",
-       reqs="L2-025 L2-026 L2-028 L2-029 L2-049 " + R_DIALOG)
-PEOPLE = ["Maya", "Luca", "Leo", "Ada", "Everyone"]
-DAYS_SHORT = [("Mo", "Monday"), ("Tu", "Tuesday"), ("We", "Wednesday"), ("Th", "Thursday"), ("Fr", "Friday"), ("Sa", "Saturday"), ("Su", "Sunday")]
-
-
+       reqs="L2-025 L2-026 L2-028 L2-029 L2-049 L2-234 L2-235 " + R_DIALOG)
 def plan_form(title="", who="Maya", day="Saturday", start="10:00", end="11:00", place="", *, disabled=False, autofocus=False, invalid=False):
-    who_chips = "".join(chip_input("who", p, p == who, disabled=disabled) for p in PEOPLE)
-    day_chips = "".join(
-        f'<label class="chip"><input type="radio" name="day" value="{full}" aria-label="{full}"{" checked" if full == day else ""}{" disabled" if disabled else ""}>{short}</label>'
-        for short, full in DAYS_SHORT)
-    af = " autofocus" if autofocus else ""
-    inv = ' aria-invalid="true" aria-describedby="plan-error"' if invalid else ""
-    return f'''<form id="plan" class="stack stack--lg" novalidate>
-      {field("plan-title", "What is it?", title, placeholder="Swimming lesson, church, soccer…", attrs=' autocomplete="off" maxlength="60"' + af, readonly=disabled)}
-      <fieldset role="radiogroup"><legend>Who goes</legend><div class="chip-group">{who_chips}</div></fieldset>
-      <fieldset role="radiogroup"><legend>Every</legend><div class="weekday-grid">{day_chips}</div></fieldset>
-      <div class="time-grid">{field("plan-start", "From", start, typ="time", readonly=disabled, attrs=inv)}{field("plan-end", "Until", end, typ="time", readonly=disabled, attrs=inv)}</div>
-      {field("plan-place", 'Where <span class="optional">(optional)</span>', place, placeholder="So we can allow for travel", attrs=' maxlength="80"', readonly=disabled)}
-    </form>'''
+    return f'<form id="plan" novalidate>{plan_fields("plan", title, who, day, start, end, place, disabled=disabled, autofocus=autofocus, invalid=invalid)}</form>'
 
 
 CLOSE_PLANS = P("plans")
-add("plan-editor", "default", "Add a weekly plan: a bottom sheet on phones; What is focused; Add plan waits for it.", dialog(
+add("plan-editor", "default", "Add a weekly plan: a bottom sheet on phones, a centred panel from MD; Activity is focused; Add plan waits for it. Below XL this is also how setup adds a plan.", dialog(
     "Add a regular plan", plan_form(autofocus=True),
     '<button class="btn btn--primary btn--lg" type="submit" form="plan" disabled>Add plan</button>',
     under=PLANS_DEFAULT, close_href=CLOSE_PLANS, stack=True),
-    note("Defaults: Who goes = Maya (the first name), Every = Sa, 10:00–11:00 (L2-025.1). Add plan enables once What has text.", "top: 4.5rem; right: 1rem;"))
+    note("Defaults: Who goes = Maya (the first name), Every = Saturday, 10:00–11:00 (L2-025.1). Add plan enables once Activity has text.", "top: 4.5rem; right: 1rem;"))
 add("plan-editor", "edit", "Change Swimming: filled in, Save changes, and Remove this plan.", dialog(
     "Change plan", plan_form("Swimming", "Leo", "Tuesday", "16:00", "17:00", "Plant Recreation Centre"),
     f'<button class="btn btn--primary btn--lg" type="submit" form="plan" data-mock-href="{N("plan-toast", "info")}">Save changes</button>'
     f'<button class="btn btn--ghost btn--lg" type="button" style="color: var(--color-danger-fg);" data-mock-href="{D("remove-plan")}">{icon("trash")}Remove this plan</button>',
     under=PLANS_DEFAULT, close_href=CLOSE_PLANS, stack=True),
-    note("During setup, Remove this plan removes it straight away, without the confirm (L2-028.4).", "top: 4.5rem; right: 1rem;"))
+    note("During setup, Remove this plan removes it straight away, without the confirm (L2-028.4). From XL setup edits in the form beside the list instead (setup-plans/editing).", "top: 4.5rem; right: 1rem;"))
 add("plan-editor", "busy", "Adding: one request only; the form is read-only.", dialog(
     "Add a regular plan", plan_form("Ballet", "Ada", "Saturday", "09:00", "10:00", "Studio Mouvement, New Edinburgh", disabled=True),
     '<button class="btn btn--primary btn--lg" type="submit" form="plan" aria-busy="true" disabled>Adding plan…</button>',
@@ -1509,7 +1601,7 @@ add("plan-editor", "failed", "The save didn’t reach the server: the message at
 
 # ---- Remove plan (L2-028) ------------------------------------------------------------------------
 screen("remove-plan", "dialog", "Remove plan", ["default", "busy", "failed"], opens_from="plans",
-       reqs="L2-028 " + R_DIALOG, na={"invalid": "A confirmation with no inputs."})
+       reqs="L2-028 L2-234 " + R_DIALOG, na={"invalid": "A confirmation with no inputs."})
 RM_DESC = "Leo’s Tue 16:00 slot will be free for picks again."
 add("remove-plan", "default", "Confirm removing Swimming; Keep it is focused.", dialog(
     "Remove Swimming?", "",
@@ -1574,21 +1666,21 @@ add("today-toast", "warning", "On-device rephrasing gave up: the standard wordin
     note("Shown when the device model is missing, slow (6 s) or its reply fails the checks (L2-074).", "bottom: 10rem; right: 1rem;"))
 
 screen("plan-toast", "notification", "Plan message", ["success", "info", "with-action", "stacked"], opens_from="plans",
-       reqs="L2-028 L2-029 " + R_MSG,
+       reqs="L2-028 L2-029 L2-235 " + R_MSG,
        na={"warning": "No plan outcome is partial: a plan is saved or it isn’t.",
            "danger": "Plan failures stay inside the sheet or confirm so nothing typed is lost (dialogs/plan-editor/failed, dialogs/remove-plan/failed)."})
-WITH_BALLET = plans_page(plans_list(PLANS))
+WITH_BALLET = plans_page(plans_list(PLANS), plans=PLANS)
 add("plan-toast", "success", "Plan added, with See week.",
     WITH_BALLET + toast_region(toast("success", "Plan added. Picks now work around Ballet.", "See week", P("ahead"))),
     note("Closes after 4.5 s without interaction; announced politely (L2-029.3).", "bottom: 10rem; right: 1rem;"))
 add("plan-toast", "info", "Plan changed, with See week.",
     PLANS_DEFAULT + toast_region(toast("info", "Plan changed. Picks now work around Swimming.", "See week", P("ahead"), "repeat")))
-WITHOUT_SWIM = plans_page(plans_list([PLANS[1], PLANS[2]]))
+WITHOUT_SWIM = plans_page(plans_list([PLANS[1], PLANS[2]]), plans=[PLANS[1], PLANS[2]])
 add("plan-toast", "with-action", "Swimming removed, with Undo for 4.5 s.",
     WITHOUT_SWIM + toast_region(toast("success", "Swimming removed. Picks can use that time again.", "Undo", P("plans"), "trash")),
     note("Undo recreates the plan with the same fields (L2-028.3).", "bottom: 10rem; right: 1rem;"))
 add("plan-toast", "stacked", "Two quick changes: newest at the bottom; each closes on its own.",
-    plans_page(plans_list([PLANS[1], PLANS[2], dict(PLANS[0], title="Swim team", day="Sat", dayname="Saturday", **{"from": "07:00", "until": "08:30"})])) + toast_region(
+    plans_page(plans_list(SWIM_TEAM := [PLANS[1], PLANS[2], dict(PLANS[0], title="Swim team", day="Sat", dayname="Saturday", **{"from": "07:00", "until": "08:30"})]), plans=SWIM_TEAM) + toast_region(
         toast("success", "Swimming removed. Picks can use that time again.", "Undo", P("plans"), "trash"),
         toast("success", "Plan added. Picks now work around Swim team.", "See week", P("ahead"))))
 

@@ -7,7 +7,7 @@
 <meta name="mock:kind" content="page">
 <meta name="mock:screen" content="setup-plans">
 <meta name="mock:state" content="error">
-<meta name="mock:requirements" content="L2-005 L2-025 L2-028 L2-030 L2-225 L2-006 L2-008 L2-009 L2-010 L2-224 L2-225 L2-226 L2-231 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109">
+<meta name="mock:requirements" content="L2-005 L2-025 L2-028 L2-030 L2-225 L2-233 L2-235 L2-006 L2-008 L2-009 L2-010 L2-224 L2-225 L2-226 L2-231 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109">
 <meta name="description" content="The network failed while saving: the message is announced and the answer is kept (L2-010).">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
@@ -38,29 +38,48 @@
       <h1 class="question" tabindex="-1">Anything you do every week?</h1>
       <p class="lead question-lead">Lessons, clubs, church. We’ll plan around them, with time to get there and back.</p>
       <form id="step" class="question-body" novalidate>
-        <ul class="rows" style="margin-top: 0;"><li class="plan-row">
+        <div class="plan-panes">
+          <section aria-labelledby="saved-title" class="plan-panes__saved">
+            <h2 class="plan-panes__saved-title" id="saved-title">Saved so far</h2>
+            <ul class="rows" style="margin-top: 0;"><li class="plan-row">
           <span class="plan-row__when" aria-hidden="true"><span class="plan-row__day">Tue</span><span class="plan-row__time">16:00</span></span>
           <div class="plan-row__body">
             <p class="plan-row__title truncate">Swimming</p>
             <p class="plan-row__meta"><span>Leo</span><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="visually-hidden">Tuesday, </span>16:00 – 17:00</span><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Plant Recreation Centre</span></p>
           </div>
-          <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Swimming" data-mock-href="../../dialogs/plan-editor/edit.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+          <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Swimming" data-mock-href="../../pages/setup-plans/editing.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
         </li><li class="plan-row">
           <span class="plan-row__when" aria-hidden="true"><span class="plan-row__day">Sat</span><span class="plan-row__time">09:00</span></span>
           <div class="plan-row__body">
             <p class="plan-row__title truncate">Ballet</p>
             <p class="plan-row__meta"><span>Ada</span><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="visually-hidden">Saturday, </span>09:00 – 10:00</span><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Studio Mouvement, New Edinburgh</span></p>
           </div>
-          <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Ballet" data-mock-href="../../dialogs/plan-editor/edit.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+          <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Ballet" data-mock-href="../../pages/setup-plans/editing.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
         </li><li class="plan-row">
           <span class="plan-row__when" aria-hidden="true"><span class="plan-row__day">Sun</span><span class="plan-row__time">10:00</span></span>
           <div class="plan-row__body">
             <p class="plan-row__title truncate">Mass</p>
             <p class="plan-row__meta"><span>Everyone</span><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="visually-hidden">Sunday, </span>10:00 – 11:15</span><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>St Brigid’s, Lowertown</span></p>
           </div>
-          <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Mass" data-mock-href="../../dialogs/plan-editor/edit.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+          <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Mass" data-mock-href="../../pages/setup-plans/editing.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
         </li></ul>
-        <button class="btn btn--tile" type="button" style="margin-top: var(--space-4);" data-mock-href="../../dialogs/plan-editor/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a plan</button>
+            <button class="btn btn--tile plan-add-tile" type="button" style="margin-top: var(--space-4);" data-mock-href="../../dialogs/plan-editor/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a plan</button>
+          </section>
+          <section class="plan-pane" aria-labelledby="plan-pane-title">
+          <h2 class="plan-pane__title" id="plan-pane-title">Add a plan</h2>
+          
+          <div class="plan-pane__fields" role="group" aria-labelledby="plan-pane-title"><div class="plan-fields">
+      <div class="field"><label class="field__label" for="pane-title">Activity</label><input class="input" id="pane-title" name="pane-title" type="text" placeholder="Swimming lesson, church, soccer…" autocomplete="off" maxlength="60"></div>
+      <fieldset role="radiogroup"><legend>Who goes</legend><div class="chip-group"><label class="chip"><input type="radio" name="pane-who" value="Maya" checked><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Maya</label><label class="chip"><input type="radio" name="pane-who" value="Luca"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Luca</label><label class="chip"><input type="radio" name="pane-who" value="Leo"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Leo</label><label class="chip"><input type="radio" name="pane-who" value="Ada"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Ada</label><label class="chip"><input type="radio" name="pane-who" value="Everyone"><svg class="icon chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Everyone</label></div></fieldset>
+      <div class="field"><label class="field__label" for="pane-place">Where</label><input class="input" id="pane-place" name="pane-place" type="text" placeholder="So we can allow for travel" maxlength="80"></div>
+      <div class="plan-fields__when">
+        <div class="field"><label class="field__label" for="pane-day">Every</label><select class="select" id="pane-day" name="day"><option value="Monday">Monday</option><option value="Tuesday">Tuesday</option><option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option><option value="Friday">Friday</option><option value="Saturday" selected>Saturday</option><option value="Sunday">Sunday</option></select></div>
+        <div class="field"><label class="field__label" for="pane-start">From</label><input class="input" id="pane-start" name="pane-start" type="time" value="10:00"></div><div class="field"><label class="field__label" for="pane-end">Until</label><input class="input" id="pane-end" name="pane-end" type="time" value="11:00"></div>
+      </div>
+    </div></div>
+          <div class="plan-pane__actions"><button class="btn" type="button" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add plan</button></div>
+        </section>
+        </div>
       </form>
     </main>
     <footer class="onboard__footer">
@@ -76,7 +95,7 @@
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">Setup · Weekly plans</span>
-  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="empty.html">empty</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html" aria-current="page">error</a></li><li><a href="submitting.html">submitting</a></li></ul>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="empty.html">empty</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html" aria-current="page">error</a></li><li><a href="submitting.html">submitting</a></li><li><a href="adding.html">adding</a></li><li><a href="editing.html">editing</a></li><li><a href="invalid.html">invalid</a></li><li><a href="saving.html">saving</a></li></ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
 </nav>
