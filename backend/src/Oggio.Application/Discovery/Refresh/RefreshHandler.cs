@@ -25,6 +25,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             "local-schema" when source.DetailPath == null && source.Venues.Values.Any(v => v.Street != null) => 5,
             "local-venue" when source.Series != null => 8,
             "local-venue" when source.AccompaniedTeamGames != null => 7,
+            "local-venue" when source.DetailPath != null => 9,
             "local-venue" => 6,
             "toronto-drop-in" or "local-drop-in" => 2,
             "shared-events" or "library-ical" or "local-imis" or "local-program" => 3,

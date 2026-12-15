@@ -123,6 +123,10 @@ public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
     // A bare link, menu title or date hint cannot corroborate a schedule.
     public virtual bool PublishesSchedule() => Slot != null && DateHint == null;
 
+    // Detail pages that name a single date can be selected within a rolling
+    // horizon, even when only the detail itself supplies the performance time.
+    public virtual bool InWindow(DateOnly first) => true;
+
     public virtual bool Matches(Listing item) => (Slot == null || Slot.Matches(item)) &&
         (DateHint == null || DateHint.Matches(item, Day)) &&
         (MenuTitle == null || MenuTitle.Equals(item.Title, StringComparison.OrdinalIgnoreCase) ||

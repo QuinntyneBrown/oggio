@@ -76,6 +76,9 @@ public sealed partial class CalendarIndex : ICalendarIndex, IVenueCalendarReader
         if (source.DetailPath is not { } prefix) throw new InvalidDataException("Missing event scope.");
         using var page = Parse(html);
         if (source.CategoryPath != null) return ProgrammeLinks(source, page, origin ?? source.Url);
+        if (origin == null && source.Format == "local-venue" &&
+            page.QuerySelector("main .grid__blocks ul.list__blocks > li.block--event") != null)
+            return VenueGrid(source, page, prefix);
         var links = new List<CalendarLink>();
         var grid = origin == null && source.Format == "local-program" &&
             page.QuerySelector("section.post-listing__month") != null;

@@ -139,7 +139,7 @@ internal static class LinkedCalendar
             throw new InvalidDataException("Missing event date on card.");
         var checks = new DetailChecks([], 0, 0) { IncludeQuery = source.Format == "local-imis" };
         var links = calendar.Select(l => l.DateHint == null ? l : l with { Day = l.DateHint.Upcoming(first) })
-            .Where(l => (l.Slot == null || l.Slot.Start >= local && l.Priority(first) == 0) &&
+            .Where(l => l.InWindow(first) && (l.Slot == null || l.Slot.Start >= local && l.Priority(first) == 0) &&
                 (l.DateHint == null || l.Day != null))
             .OrderBy(l => l.Slot?.Free == true ? 0 : 1)
             .ThenBy(link => link.Priority(first))
