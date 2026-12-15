@@ -1,4 +1,4 @@
-"""My Account, the avatar entry in the app shell and "Your morning pick" (L2-169 to L2-196).
+"""My Account, the avatar entry in the app shell and "Your morning pick" (L2-169 to L2-209).
 
 Source: Magic Patterns project Oggio, design "Landing", screen "My Account" (frame mH3X7iKHJqG7ghJ57hrXb1) and the shared
 AppShell (AccountAvatar, the account entry in the sidebar, the avatar in the phone header). The design's states
@@ -8,7 +8,9 @@ sign-out-failed, and a signed-in variant of Today, Ahead, Plans and Household.
 "Your morning pick" (L2-182 to L2-196) adds email-off, push-asking, push-on, push-blocked, push-unsupported and saving, the
 account-toast message, and four artefacts the design does not draw: the morning email, the Sunday look-ahead email, the push
 notification and the unsubscribe page. Those four are derived from Today and Ahead copy, marked as such in the README.
-"Signed in on" and "Your data" are drawn as designed so the page is whole; they are specified later and link nowhere yet.
+"Signed in on" (L2-197 to L2-209) adds devices-only-this, devices-loading, devices-error and devices-many, the dialog account-sign-out-others
+(default, one, many, busy, failed) and the message "Signed out of your other devices." (account-toast, info). "Your data" is drawn as designed so the page
+is whole; it is specified later and links nowhere yet.
 """
 import re
 
@@ -22,15 +24,18 @@ def register(g):
     mark, wordmark, welcome, N = g["mark"], g["wordmark"], g["welcome"], g["N"]
     PICK, DINO, WEEK, CONF, confidence = g["PICK_STORY"], g["PICK_DINO"], g["WEEK"], g["CONF_LABEL"], g["confidence"]
     toast, toast_region, RENDER, SCREENS = g["toast"], g["toast_region"], g["RENDER"], g["SCREENS"]
+    D, dialog, failed = g["D"], g["dialog"], g["failed"]
     import auth
     G = auth.GOOGLE.replace('class="google-g"', 'class="google-g"')
     EMAIL, NAME = ACCOUNT["email"], ACCOUNT["name"]
 
     REQS = ("L2-169 L2-170 L2-171 L2-172 L2-173 L2-174 L2-175 L2-176 L2-177 L2-178 L2-179 L2-180 L2-181 "
             "L2-182 L2-183 L2-184 L2-185 L2-186 L2-187 L2-188 L2-193 L2-194 L2-195 L2-196 "
+            "L2-197 L2-198 L2-199 L2-200 L2-201 L2-206 L2-208 L2-209 "
             "L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109")
+    DEVICE_STATES = ["devices-only-this", "devices-loading", "devices-error", "devices-many"]
     PUSH_STATES = ["email-off", "push-asking", "push-on", "push-blocked", "push-unsupported", "saving"]
-    screen("account", "page", "My Account", ["default", "with-photo", "loading", "error", "signing-out", "sign-out-failed"] + PUSH_STATES, route="/account",
+    screen("account", "page", "My Account", ["default", "with-photo", "loading", "error", "signing-out", "sign-out-failed"] + PUSH_STATES + DEVICE_STATES, route="/account",
            reqs=REQS, opens_from="today",
            na={"empty": "A signed-in account always has a name and an email, so there is nothing to be empty."})
 
@@ -82,6 +87,8 @@ def register(g):
     P_BLOCKED = "Blocked in this browser. Allow notifications for Oggio in your browser’s site settings."
     P_NONE = "This browser can’t show notifications."
 
+    DIALOG_FOR = {1: "one", 2: "default", 5: "many"}
+
     def morning(loading=False, variant="default"):
         if loading:
             rows = "".join('<li class="setting-row" aria-hidden="true"><span class="setting-row__text"><span class="skeleton skeleton--text" style="width: 40%;"></span><span class="skeleton skeleton--text" style="width: 65%;"></span></span></li>' for _ in range(2))
@@ -106,20 +113,36 @@ def register(g):
             <ul class="settings__list">{rows}</ul>
           </section>'''
 
-    def devices(loading=False):
-        if loading:
-            rows = '<li class="setting-row" aria-hidden="true"><span class="setting-row__icon skeleton skeleton--circle"></span><span class="setting-row__text"><span class="skeleton skeleton--text" style="width: 45%;"></span><span class="skeleton skeleton--text" style="width: 35%;"></span></span></li>'
-            act = ""
+    # (name, city, when, phone) of the other devices; this one is Chrome on Mac, Ottawa, Active now.
+    TWO = [("Safari on iPhone", "Ottawa", "2 hours ago", True), ("Chrome on Android", "Gatineau", "3 days ago", True)]
+    ONE = TWO[:1]
+    MANY = [("Safari on iPad", "Ottawa", "25 minutes ago", True), TWO[0], TWO[1],
+            ("Edge on Windows", "Montréal", "12 days ago", False), ("Chrome on Android", "Gatineau", "29 days ago", True)]
+
+    def dev(name, where, when, phone, current=False):
+        tag = f'<span class="setting-row__tag">{icon("check")}This device</span>' if current else ""
+        return (f'<li class="setting-row device-row"><span class="setting-row__icon">{icon("smartphone" if phone else "laptop")}</span>'
+                f'<span class="setting-row__text"><span class="setting-row__label">{name}</span><span class="setting-row__hint">{where} · <time>{when}</time></span></span>{tag}</li>')
+
+    def devices(variant="default", others=None):
+        """variant: default | loading | error | only. others: the other devices listed (default is the design's two)."""
+        others = TWO if others is None else others
+        act = ""
+        if variant == "loading":
+            rows = ('<li class="setting-row" aria-hidden="true"><span class="setting-row__icon skeleton skeleton--circle"></span><span class="setting-row__text">'
+                    '<span class="skeleton skeleton--text" style="width: 45%;"></span><span class="skeleton skeleton--text" style="width: 35%;"></span></span></li>'
+                    '<li class="visually-hidden" role="status">Loading your devices…</li>')
+        elif variant == "error":
+            rows = ('<li class="setting-row"><div class="alert alert--danger" role="alert" style="flex: 1;">' + icon("alert-circle") +
+                    '<div class="alert__body"><p class="alert__title">Couldn’t load your devices.</p><p>The rest of your account is fine.</p>'
+                    f'<div class="cluster" style="margin-top: var(--space-2);"><button class="btn btn--secondary" type="button" data-mock-href="{P("account", "devices-loading")}">{icon("refresh")}Try again</button></div></div></div></li>')
         else:
-            def dev(name, where, when, phone, current=False):
-                tag = f'<span class="setting-row__tag">{icon("check")}This device</span>' if current else ""
-                return (f'<li class="setting-row"><span class="setting-row__icon">{icon("smartphone" if phone else "laptop")}</span>'
-                        f'<span class="setting-row__text"><span class="setting-row__label">{name}</span><span class="setting-row__hint">{where} · {when}</span></span>{tag}</li>')
-            rows = (dev("Chrome on Mac", "Ottawa", "Active now", False, True) + dev("Safari on iPhone", "Ottawa", "2 hours ago", True)
-                    + dev("Chrome on Android", "Gatineau", "3 days ago", True))
-            act = '<button class="settings__action" type="button">Sign out of other devices</button>'
+            others = [] if variant == "only" else others
+            rows = dev("Chrome on Mac", "Ottawa", "Active now", False, True) + "".join(dev(*o) for o in others)
+            if others:
+                act = f'<button class="settings__action" type="button" data-mock-href="{D("account-sign-out-others", DIALOG_FOR[len(others)])}">Sign out of other devices</button>'
         return f'''<section class="settings" aria-labelledby="acc-devices">
-            <div class="settings__head"><h2 class="settings__title" id="acc-devices">Signed in on</h2>{act}</div>
+            <div class="settings__head"><h2 class="settings__title" id="acc-devices" tabindex="-1">Signed in on</h2>{act}</div>
             <ul class="settings__list">{rows}</ul>
           </section>'''
 
@@ -144,14 +167,14 @@ def register(g):
             <button class="btn btn--danger-quiet" type="button">{icon("trash")}Delete account</button>
           </section>'''
 
-    def body(*, photo=False, loading=False, so="ready", extra="", variant="default"):
+    def body(*, photo=False, loading=False, so="ready", extra="", variant="default", dev_variant="default", others=None):
         return f'''      <div class="page page--wide account">
         {header(photo, loading)}
         <div class="account__grid">
           <div class="account__sections">
           {signin(loading)}
           {morning(loading, variant)}
-          {devices(loading)}
+          {devices("loading" if loading else dev_variant, others)}
           </div>
           <div class="account__side">
           {signout(so)}
@@ -161,7 +184,7 @@ def register(g):
         {extra}
       </div>'''
 
-    NOTE = note("“Your morning pick” is specified (L2-182 to L2-196). “Signed in on” and “Your data” are drawn as designed and specified by later requirements (L2-169).", "top: 5rem; right: 1rem;")
+    NOTE = note("“Your morning pick” is specified (L2-182 to L2-196). “Signed in on” is specified (L2-197 to L2-209). “Your data” is drawn as designed and specified by a later requirement (L2-169).", "top: 5rem; right: 1rem;")
     add("account", "default", "My Account for a signed-in family: avatar, name and email from Google, then Sign-in, the sections later areas own, Sign out and Your data. The account entry is current in the shell.",
         app("account", body()), NOTE)
     add("account", "with-photo", "The same page when Google gave a photo: the photo replaces the initial in the header and in the shell's avatar.",
@@ -195,9 +218,8 @@ def register(g):
     add("account", "saving", "A change is being saved: the row keeps its new value, its switch is busy and disabled, the other rows stay usable.",
         app("account", body(variant="saving")))
 
-    screen("account-toast", "notification", "My Account message", ["success", "warning", "danger"], opens_from="account",
-           reqs="L2-185 L2-187 L2-195 L2-088 L2-029",
-           na={"info": "A preference change either saves, is blocked by the browser or fails; nothing is only informational."})
+    screen("account-toast", "notification", "My Account message", ["info", "success", "warning", "danger"], opens_from="account",
+           reqs="L2-185 L2-187 L2-195 L2-203 L2-088 L2-029")
     add("account-toast", "success", "After any change that saved: “Saved.” with OK, closing by itself after 4.5 s. The design draws this message.",
         app("account", body()) + toast_region(toast("success", "Saved.", "OK", P("account"))),
         note("Shown only once the server has answered. Announced politely; sits 96 px above the bottom on phones (L2-187).", "bottom: 10rem; right: 1rem;"))
@@ -207,6 +229,50 @@ def register(g):
     add("account-toast", "danger", "A change could not be saved: the row is back the way it was.",
         app("account", body()) + toast_region(toast("danger", "Couldn’t save that. It’s back the way it was."), alert=True),
         note("Announced once through role=alert; it stays until dismissed (L2-187).", "bottom: 10rem; right: 1rem;"))
+
+    # ---- Signed in on (L2-197 to L2-209) -------------------------------------------------------------------------
+    add("account", "devices-only-this", "After the other devices were signed out, or for a family that only signs in on one: one row, “This device”, and no “Sign out of other devices”.",
+        app("account", body(dev_variant="only")))
+    add("account", "devices-loading", "The list of devices is loading: the heading, one skeleton row and a hidden status line; the action is not drawn.",
+        app("account", body(dev_variant="loading")))
+    add("account", "devices-error", "The list of devices could not be loaded: an alert in the section with Try again; the rest of the page stays usable.",
+        app("account", body(dev_variant="error")))
+    add("account", "devices-many", "Six devices (the most recent first, this one on top): a laptop or a phone icon, a city and how long ago. The design draws three.",
+        app("account", body(dev_variant="default", others=MANY)),
+        note("Derived: the design draws three devices. Ten is the most an account keeps (L2-200).", "top: 5rem; right: 1rem;"))
+
+    # ---- The confirmation dialog (L2-202, L2-203) ------------------------------------------------------------------
+    screen("account-sign-out-others", "dialog", "Sign out of your other devices", ["default", "one", "many", "busy", "failed"], opens_from="account",
+           reqs="L2-202 L2-203 L2-208 " + g["R_DIALOG"], na={"invalid": "A confirmation with no inputs."})
+    CLOSE = P("account")
+    TAIL = "will need to sign in with Google again. You stay signed in here."
+    CASES = {"default": ("Safari on iPhone and Chrome on Android", body(), "Two other devices: the names are joined with “and”. Cancel is focused."),
+             "one": ("Safari on iPhone", body(others=ONE), "One other device: its name alone."),
+             "many": ("Safari on iPad, Safari on iPhone and 3 more", body(others=MANY), "From four names on, the first two are named and the rest counted.")}
+
+    def foot(busy=False):
+        if busy:
+            return ('<button class="btn" type="button" disabled>Cancel</button>'
+                    f'<button class="btn btn--primary" type="button" aria-busy="true" disabled>{icon("loader", "icon spin")}Signing out…</button>'
+                    '<p class="visually-hidden" role="status">Signing out</p>')
+        return (f'<button class="btn" type="button" autofocus data-mock-href="{CLOSE}">Cancel</button>'
+                f'<button class="btn btn--primary" type="button" data-mock-href="{P("account", "devices-only-this")}">Sign them out</button>')
+
+    for state, (names, under_body, desc) in CASES.items():
+        add("account-sign-out-others", state, desc, dialog("Sign out of your other devices?", "", foot(), under=app("account", under_body),
+            close_href=CLOSE, desc=f"{names} {TAIL}", sm=True, alert=True))
+    add("account-sign-out-others", "busy", "Signing out…: Cancel and the close button are disabled, Escape and outside clicks do nothing.",
+        dialog("Sign out of your other devices?", "", foot(True), under=app("account", body()), close_href=CLOSE,
+               desc=f"Safari on iPhone and Chrome on Android {TAIL}", sm=True, alert=True, busy=True),
+        note("On success the dialog closes, the list shows only this device and the message “Signed out of your other devices.” appears (notifications/account-toast/info).", "top: 4.5rem; right: 1rem;"))
+    add("account-sign-out-others", "failed", "Signing out failed: the dialog stays, says so, and “Sign them out” is ready to try again.",
+        dialog("Sign out of your other devices?", "", foot().replace("autofocus ", "").replace('type="button" data-mock-href="' + P("account", "devices-only-this") + '"', 'type="button" autofocus'),
+               under=app("account", body()), close_href=CLOSE, desc=f"Safari on iPhone and Chrome on Android {TAIL}", sm=True, alert=True,
+               top=failed("Couldn’t sign them out. Please try again.", "They may still be signed in.")))
+
+    add("account-toast", "info", "The other devices were signed out: “Signed out of your other devices.” with OK, closing by itself after 4.5 s. The design draws this message in the neutral ink tone.",
+        app("account", body(dev_variant="only")) + toast_region(toast("info", "Signed out of your other devices.", "OK", P("account", "devices-only-this"))),
+        note("Shown after the server answered. Announced politely; sits 96 px above the bottom on phones (L2-203).", "bottom: 10rem; right: 1rem;"))
 
     # ---- Derived previews: not drawn in Magic Patterns (L2-189 to L2-192) ---------------------------------------
     NA_PREVIEW = {k: "A message the family receives; it has no outcome of its own." for k in ("info", "success", "warning", "danger")}

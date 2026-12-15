@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Sign out other devices
+Container_Boundary(web, "Family web app") {
+  Component(sec, "DevicesSection", "Angular component", "Action shown only when others exist; focus after")
+  Component(dlg, "SignOutOthersDialog", "Angular component", "Names, busy, failed, focus trap")
+  Component(names, "DeviceNames", "TypeScript", "A, A and B, A, B and C, A, B and 2 more")
+  Component(sapi, "SessionsApi", "Angular service", "revokeOthers()")
+  Component(toast, "AccountToast", "Angular service", "Signed out of your other devices.")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(guard, "SessionAuthentication", "ASP.NET Core middleware", "401 and cookie clear for an ended session; CSRF check")
+  Component(ctrl, "SessionsController", "ASP.NET Core controller", "revoke-others")
+  Component(rev, "SessionRevoker", "C#", "End others, delete their push subscriptions, audit, one transaction")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(sec, dlg, "Opens")
+Rel(dlg, names, "Joins")
+Rel(dlg, sapi, "revokeOthers()")
+Rel(dlg, toast, "On success")
+Rel(sapi, guard, "POST", "HTTPS")
+Rel(guard, ctrl, "Account and current session")
+Rel(ctrl, rev, "Revoke")
+Rel(rev, db, "Transaction")
+@enduml

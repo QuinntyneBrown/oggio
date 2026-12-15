@@ -1,0 +1,36 @@
+@startuml
+title UML sequence behaviour — Show Signed in on
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "DevicesSection" as s
+  participant "SessionsApi" as a
+  participant "RelativeTime" as t
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "SessionsController" as c
+  participant "SessionStore" as st
+end box
+database "Oggio database" as db
+u -> s : Opens My Account
+s --> u : Heading and one skeleton row (after 200 ms, L2-206)
+s -> a : list() in parallel with the account and preferences reads
+a -> c : GET /api/account/sessions (L2-201)
+c -> st : Live sessions of the cookie's account
+st -> db : Not ended, not expired, at most 10 (L2-200)
+db --> st : Rows
+st --> c : This browser first, then last active descending
+c --> a : 200 name, kind, place, lastActiveAt, current
+a --> s : Devices
+s -> t : phrase(lastActiveAt, now, current) per row (L2-199)
+s --> u : Rows with This device tag; the action only when others exist (L2-197)
+@enduml
