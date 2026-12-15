@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-{{jsHash}}'; style-src 'sha256-{{cssHash}}'; font-src data:">
+<title>Find a family outing · Oggio</title>
+<style>{{styles}}</style>
+</head>
+<body>
+<a class="skip" href="#results">Skip to outings</a>
+<header class="mast">
+  <div class="wrap">
+    <div class="logo" aria-label="Oggio">oggio<span></span></div>
+    <p id="stamp"></p>
+    <button id="print">Print this page</button>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <div class="heading">
+    <div>
+      <h1>Find a family outing</h1>
+      <p id="scope"></p>
+    </div>
+    <div class="stepper">
+      <button id="earlier" aria-label="Previous family">‹</button>
+      <select id="family" aria-label="Family"></select>
+      <button id="later" aria-label="Next family">›</button>
+    </div>
+  </div>
+  <section id="families" aria-label="Family outings">
+    <aside class="tools" aria-label="Refine your search">
+      <div class="between">
+        <h2>Filters</h2>
+        <button id="clear">Clear filters</button>
+      </div>
+      <label>Title or venue<input type="search" id="query" autocomplete="off" placeholder="Search outings"></label>
+      <label>Start date<select id="date"></select></label>
+      <label>One-way travel<select id="travel"></select></label>
+      <fieldset id="topics"><legend>Match all selected interests</legend></fieldset>
+      <div id="switches">
+        <label><input type="checkbox" id="free">Free admission</label>
+        <label><input type="checkbox" id="known">Listed finish time</label>
+        <label><input type="checkbox" id="upcoming">Still time to leave</label>
+        <label><input type="checkbox" id="distinct">One per title</label>
+      </div>
+      <a href="#results" class="jump">Show outings ↓</a>
+    </aside>
+    <section id="results" tabindex="-1" aria-labelledby="count">
+      <div class="between">
+        <h2 id="count" aria-live="polite"></h2>
+        <select id="order" aria-label="Sort outings">
+          <option value="rank">Recommended</option>
+          <option value="soon">Soonest first</option>
+          <option value="short">Shortest trip</option>
+        </select>
+      </div>
+      <p id="note" class="muted"></p>
+      <div id="outings"></div>
+      <div id="empty" class="blank" hidden>
+        <p id="message"></p>
+        <button id="reset">Show all outings</button>
+      </div>
+      <nav id="pages" aria-label="Outing pages">
+        <button id="back">‹ Previous</button>
+        <p id="position"></p>
+        <button id="forward">Next ›</button>
+      </nav>
+    </section>
+  </section>
+  <noscript>Enable JavaScript to browse these saved outings.</noscript>
+  <footer>
+    <p>Personal planning only. This file works offline and does not refresh bookings or calendars. Check times, admission, ages, registration, weather and cancellations with the organizer before leaving.</p>
+    <p id="timing"></p>
+    <p id="map-credit"></p>
+    {{licenses}}
+  </footer>
+</main>
+<script id="study" type="application/json">{{embedded}}</script>
+<script>{{client}}</script>
+</body>
+</html>

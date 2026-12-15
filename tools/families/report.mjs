@@ -5,11 +5,11 @@ import { pathToFileURL } from 'node:url';
 import { compare, instant, shortlistIndices } from './compare.mjs';
 
 const profileKeys = 'id family home adults ages mode minutes days earliest latest admission interests goal';
-const eventKeys = 'title venue start end registerBy source provider minutes price low high minAge maxAge audience note confidence verifiedAt publisherUpdatedAt donationRequested';
+const eventKeys = 'title venue publisherVenue start end registerBy source provider minutes price low high minAge maxAge audience note confidence verifiedAt publisherUpdatedAt donationRequested';
 const fields = (row, keys) => Object.fromEntries(keys.split(' ').filter(key => row?.[key] != null &&
   ['string', 'number', 'boolean'].includes(typeof row[key])).map(key => [key, row[key]]));
 
-function page(value) {
+export function page(value) {
   if (typeof value !== 'string' || !URL.canParse(value)) return;
   const u = new URL(value);
   if (u.protocol === 'https:' && !u.username && !u.password && !u.port) return u.href;
@@ -17,7 +17,7 @@ function page(value) {
 
 // This small projection is the only part of a downloaded result that travels
 // with a report. Keep private paths, raw listings and request logs out.
-function event(x) {
+export function event(x) {
   if (!x) return;
   const e = { ...fields(x, eventKeys), url: page(x.url), organizer: page(x.organizerUrl) };
   if (x.venueCalendarUrl) e.venueCalendar = page(x.venueCalendarUrl);
@@ -145,7 +145,7 @@ function recheck(retry, read, refs, search, rows) {
   return { ...fields(retry, 'change'), gained, lost, score: summarized(result, refs), measurement: measured };
 }
 
-function citations(values) {
+export function citations(values) {
   const seen = new Set();
   return values.map(row => {
     const address = page(row?.address);
@@ -299,15 +299,18 @@ function fonts(base) {
   return { css, licenses };
 }
 
-export function report(data, fontBase = new URL('../../frontend/node_modules/@fontsource-variable/', import.meta.url)) {
+function documentFor(data, browse, fontBase = new URL('../../frontend/node_modules/@fontsource-variable/', import.meta.url)) {
   const { css, licenses } = fonts(fontBase);
-  const styles = css + asset('styles.css');
-  const client = asset('client.js');
+  const styles = css + asset('styles.css') + (browse ? asset('browse.css') : '');
+  const client = asset('shared.js') + (browse ? asset('filter.cjs') + asset('browse.js') : asset('client.js'));
   const embedded = JSON.stringify(data).replace(/[<>&\u2028\u2029]/gu,
     char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
   const substitutions = { styles, client, embedded, licenses, cssHash: hash(styles), jsHash: hash(client) };
-  return asset('index.html').replace(/\{\{(\w+)\}\}/g, (_, key) => substitutions[key]);
+  return asset(browse ? 'browse.html' : 'index.html').replace(/\{\{(\w+)\}\}/g, (_, key) => substitutions[key]);
 }
+
+export const report = (data, fontBase) => documentFor(data, false, fontBase);
+export const browsePage = (data, fontBase) => documentFor(data, true, fontBase);
 
 export function loadStudy(file) {
   const read = name => JSON.parse(readFileSync(name, 'utf8'));

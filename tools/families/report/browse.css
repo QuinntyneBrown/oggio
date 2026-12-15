@@ -1,0 +1,50 @@
+#stamp { font-weight: 500; color: var(--muted); font-size: .9rem; }
+.stepper { min-width: min(100%, 260px); max-width: 100%; }
+.stepper button { flex-shrink: 0; }
+.stepper select { flex: 1; }
+.tools { padding: 18px; gap: 14px; }
+.tools h2 { font-size: 1.25rem; }
+.tools label, legend { font-size: .9rem; font-weight: 650; }
+.tools label > :is(select, input[type=search]) { display: block; margin-top: 4px; font-weight: 450; }
+fieldset, #switches { margin: 0; border: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 3px; }
+fieldset label, #switches label { display: flex; align-items: center; gap: 9px; min-height: 32px; cursor: pointer; }
+.tools input[type=checkbox] { flex: none; margin: 0; width: 18px; height: 18px; accent-color: var(--accent); }
+.tools :is(fieldset, #switches) label { font-weight: 500; }
+#switches { border-top: 1px solid var(--line); padding-top: 10px; }
+#results { min-width: 0; scroll-margin-block-start: 18px; }
+#results:focus { outline: none; }
+#results:focus-visible { outline: 3px solid var(--sun); outline-offset: 4px; }
+#order { font-size: .9rem; }
+#outings { display: grid; gap: 15px; margin-top: 17px; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); }
+.outing { background: white; box-shadow: 0 3px 7px #002b8004; }
+.outing .between { justify-content: start; }
+.outing .eyebrow { margin-right: auto; }
+.outing .tag { max-width: 100%; }
+#pages { margin: 25px auto; justify-content: center; gap: 18px; }
+#pages button { border-radius: 20px; background: white; border: 1px solid var(--line); }
+.jump { display: none; }
+@media (max-height: 730px) { aside { position: static; } }
+@media (max-width: 760px) {
+  .tools { grid-template-columns: 1fr 1fr; padding: 15px; gap: 11px; }
+  .tools > * { min-width: 0; }
+  .tools > :is(.between, label:first-of-type, .jump) { grid-column: 1 / -1; }
+  .tools input[type=checkbox] { width: 17px; height: 17px; }
+  #switches { border: none; padding: 0; }
+  #results { padding: 10px 0; }
+  .jump { display: block; text-align: center; padding: 6px; }
+  #outings { margin-top: 12px; }
+  #order { font-size: 1rem; }
+  #stamp { font-size: .77rem; text-align: right; }
+}
+@media (max-width: 430px) {
+  .tools :is(fieldset, #switches) label { font-size: .82rem; gap: 6px; }
+  .tools select { padding-inline: 5px; }
+  #pages { gap: 7px; font-size: .82rem; }
+  #count { font-size: 1.35rem; }
+}
+@media print {
+  .tools, #pages button, #order, #clear, .jump, .skip { display: none; }
+  #outings { display: block; }
+  .outing { margin-bottom: 10px; }
+}

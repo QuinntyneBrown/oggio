@@ -173,6 +173,21 @@ The `confirmedIndoor` field describes a facility listed by the operator. A false
 
 For swims with reviewed age limits, `supervision` links to the city's policy and gives a caregiver estimate. The search counts only accompanying adults, assumes no swim tests or extra equipment and applies the strictest relevant ratio to the children who need supervision. It leaves out sessions if the estimated number of caregivers exceeds the adult count. This conservative estimate can exclude a group the pool would admit. A missing estimate provides no assurance of entry.
 
+## Browse a saved search offline
+
+Run a single search for all households and save the eligible options. To explore them in a browser, use Node with the saved JSON file.
+
+```sh
+./ingest --families tools/families/households.tsv --days 14 --all > .oggio/eligible.json
+node tools/families/browse.mjs .oggio/eligible.json --profiles tools/families/households.tsv > .oggio/outings.html
+```
+
+Open `.oggio/outings.html` locally. The file contains each family ID, eligible options and trip details. The optional `--profiles` flag adds the family name and travel mode from a TSV with the same IDs. You can include publisher credits with `--credits credits.json`, using the array of links described below. Keep the HTML private. It excludes raw inventory, household coordinates and review files. Only following a source link opens a website.
+
+Choose a family, then select all the interests an outing should match. The list keeps the original rank on each card even when sorted by trip length or start. Use **One per title** to see the first remaining occurrence of each title in the selected order. The date filter uses the family's local start date. **Listed finish time** requires an end for the specific event. **Free admission** excludes unknown fees and donation requests.
+
+The travel filter uses the padded trip duration when supplied. **Still time to leave** checks departure and any published registration deadline against the device clock when the view updates. Without a trip plan it subtracts the one-way estimate from the start. Confirm availability with the organizer. Rebuild the page from a new search to change the date window or use a refreshed calendar. Browsing the file never changes the original search, comparisons or future ranking.
+
 ## Find an alternative before leaving home
 
 ```sh

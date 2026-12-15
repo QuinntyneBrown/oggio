@@ -15,7 +15,7 @@ export function instant(value) {
   return new Date(value).toISOString().slice(0, 19) + '.' + (match[2] ?? '').padEnd(7, '0') + 'Z';
 }
 
-function session(event) {
+export function session(event) {
   const start = instant(event.start);
   const end = event.end == null ? null : instant(event.end);
   if (end != null && end <= start) throw Error('Non-positive duration');
@@ -71,7 +71,7 @@ function organizerRank(options, expected, { title, venue, start, end }) {
   return name === label || name.startsWith(label + ' AT ') ? at[0].rank : null;
 }
 
-function byId(rows) {
+export function byId(rows) {
   const map = new Map();
   for (const row of rows) {
     if (!row?.id || typeof row.id !== 'string' || map.has(row.id)) throw Error('Missing or duplicate family ID');
