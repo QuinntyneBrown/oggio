@@ -88,6 +88,7 @@ app.Use(async (context, next) =>
     catch (DbUpdateConcurrencyException) { await Results.Problem(statusCode: 409).ExecuteAsync(context); }
 });
 app.UseCrossSiteGuard();
+app.UseBodyLimit();
 app.UseAdminHost();
 app.UseRouting();
 app.UseAuthentication();
