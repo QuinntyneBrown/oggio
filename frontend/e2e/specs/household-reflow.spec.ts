@@ -1,0 +1,76 @@
+// Acceptance Test
+// Traces to: L2-064, L2-065, L2-066, L2-080, L2-085, L2-086
+// Description: Household answers, editing, privacy and deletion stay usable and accessible at 320 px and 200% zoom in each theme.
+import { editHousehold, household as saved } from '../fixtures/household';
+import { expect, test } from '../fixtures/pages';
+import { appearances, expectReflow, reflowSizes, setView } from '../fixtures/reflow';
+
+for (const size of reflowSizes) {
+  for (const appearance of appearances) {
+    test.describe(`${size.name} in ${appearance.name}`, () => {
+      test.beforeEach(({ page }) => setView(page, size, appearance));
+      const theme = appearance.name === 'Light' ? 'light' : 'dark';
+
+      for (const solo of [false, true]) {
+        test(`saved answers and an edit for ${solo ? 'one person' : 'a family'}`, async ({
+          household,
+          setup,
+          page,
+        }) => {
+          await editHousehold(page, saved(solo));
+          await expect(household.headline).toBeVisible();
+          expect(await household.colourScheme()).toBe(theme);
+          await expectReflow(household, 'Household', {
+            'each saved answer': household.rows,
+            'Delete everything': household.privacy.deleteEverything,
+          });
+          expect(await household.accessibilityIssues()).toEqual([]);
+
+          await household.rows.first().click();
+          await expect(setup.answer).toBeVisible();
+          await setup.answer.fill('  ');
+          await setup.answer.press('Enter');
+          await expect(setup.alert).toBeVisible();
+          await expectReflow(setup, 'Edit with an error', {
+            Back: setup.back,
+            'Answer field': setup.answer,
+          });
+          expect(await setup.accessibilityIssues()).toEqual([]);
+        });
+      }
+
+      test('delete confirmation, a failed deletion and a pending deletion', async ({
+        household,
+        page,
+      }) => {
+        const privacy = household.privacy;
+        let release = () => {};
+        const gate = new Promise<void>((resolve) => (release = resolve));
+        let attempt = 0;
+        await page.route('**/api/household', async (route) => {
+          if (route.request().method() === 'GET') return route.fulfill({ json: saved() });
+          if (attempt++ === 0) return route.fulfill({ status: 503 });
+          await gate;
+          return route.fulfill({ status: 204 });
+        });
+        await household.open();
+        await privacy.deleteEverything.click();
+        await expect(privacy.confirmDialog).toBeVisible();
+        const actions = { 'Delete everything': privacy.confirm, Cancel: privacy.cancel };
+        await expectReflow(household, 'Delete confirmation', actions);
+        expect(await household.accessibilityIssues()).toEqual([]);
+
+        await privacy.confirm.click();
+        await expect(privacy.error).toContainText('Couldn’t delete');
+        await expectReflow(household, 'Failed deletion', actions);
+        expect(await household.accessibilityIssues()).toEqual([]);
+
+        await privacy.confirm.click();
+        await expect(privacy.deleting).toBeVisible();
+        await expectReflow(household, 'Pending deletion', {});
+        expect(await household.accessibilityIssues()).toEqual([]);
+        release();
+      });
+    });
+  }
+}

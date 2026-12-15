@@ -32,3 +32,19 @@ npm run e2e -- change-answer.spec.ts
 ~~~
 
 The [HTTP tests](../../backend/tests/Oggio.Tests/ChangeAnswerTests.cs) use a fixed clock and controlled listings to verify storage, setup restrictions and the next Today and Ahead responses. The [Angular tests](../../frontend/projects/onboarding/src/lib/wizard/wizard.spec.ts) exercise delayed location replies, failed saves and retries. The [browser tests](../../frontend/e2e/specs/change-answer.spec.ts) use [saved household fixtures](../../frontend/e2e/fixtures/household.ts), compare the two example screens with their HTML mocks and check keyboard navigation, focus and accessibility.
+
+## Small screens and zoom
+
+[household-reflow.spec.ts](../../frontend/e2e/specs/household-reflow.spec.ts) opens each state at 320 px wide (640 px tall) and at 640 × 400, which stands in for 200% zoom of a 1280 px window, in Light, Auto-dark and explicit Dark. That is 18 cells (2 sizes × 3 appearances × 3 tests), and all pass.
+
+| State | Must show in full |
+|---|---|
+| Household with saved answers, for a family and for one person with a long name | Every answer row, Delete everything |
+| An edit with its error | Back, the answer field, the error |
+| Delete confirmation | Delete everything, Cancel |
+| Failed deletion | The error, Delete everything, Cancel |
+| Pending deletion | The Deleting… button, with no sideways scroll |
+
+The page does not scroll sideways, no text is cut off, actions take focus and show in full, and axe finds no violations. No layout change was needed.
+
+**Not done:** real browser zoom has not been checked by hand for these states. Open each in a 1280 px window at 200% zoom and press Tab through it before treating this as confirmed.
