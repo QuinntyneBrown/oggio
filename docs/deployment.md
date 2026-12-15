@@ -77,9 +77,9 @@ In a local five-minute check with 30,000 sessions, 15,000 requests had a p95 of 
 | GitHub runner | 0 of 15,000 | 33 ms | 102 ms | 6.4 s |
 | Home connection | 0 of 15,000 | 49 ms | 387 ms | 1.7 s |
 
-The target is a p95 under 200 ms. The server answered in under 3 ms at p95 during the home run, which points to the network. Each run is one sample. The app added a second replica under load.
+The target is a p95 under 200 ms. The server answered in under 3 ms at p95 during the home run, which points to the network. Two more GitHub runs had a p95 of 117 and 90 ms with no failures. Sampled telemetry suggests about 99.9% fewer SQL reads than without the cache. The app added a second replica under load.
 
-A release with no migration and no queue took 241 s from commit to live. About a minute of that was the new revision starting and passing its checks.
+A release with no migration and no queue took 223 to 253 s from commit to live in three samples. The app listens about one second after its container starts.
 
 To repeat the local check:
 

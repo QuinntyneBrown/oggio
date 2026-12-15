@@ -55,9 +55,9 @@ const azure = {
       return true;
     }
   },
-  async get(url) {
+  async get(url, limit = 120000) {
     // A new revision starts cold and loads its calendars on the first request. Giving up early would restart that work.
-    const response = await fetch(url, { signal: AbortSignal.timeout(120000) });
+    const response = await fetch(url, { signal: AbortSignal.timeout(limit) });
     return { status: response.status, body: await response.text() };
   },
   async live() {

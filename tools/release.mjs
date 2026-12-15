@@ -55,9 +55,10 @@ const calendar = (origin, azure) => azure.get(origin + path).then(({ status }) =
 // A publisher outage must not block a fix, so require calendars only when the live app has them.
 async function check(origin, required, azure) {
   let problem;
-  for (let attempt = 0; attempt < 30; attempt++) {
+  for (let attempt = 0; attempt < 45; attempt++) {
     try {
-      const health = await azure.get(origin + '/health');
+      // A request sent before Azure routes to a new revision can hang, so give up quickly and try again.
+      const health = await azure.get(origin + '/health', 4000);
       if (health.status === 200 && health.body === 'Healthy') {
         const { status } = await azure.get(origin + path);
         if (status === 200 || (status === 503 && !required)) return;
@@ -66,7 +67,7 @@ async function check(origin, required, azure) {
     } catch (error) {
       problem = error.message;
     }
-    await azure.wait(3000);
+    await azure.wait(1000);
   }
   throw Error(`${origin} is not ready: ${problem}`);
 }
