@@ -35,6 +35,7 @@ export const inputs = {
   calendars: bundle,
   e2e: [
     ...bundle, 'frontend/e2e/',
+    'docs/design-system/tokens/contrast-pairs.json',
     'global.json',
     'backend/Directory.Build.props',
     'backend/Directory.Packages.props',
