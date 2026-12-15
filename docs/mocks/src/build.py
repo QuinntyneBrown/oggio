@@ -544,7 +544,7 @@ NO_COLLECTION = "A single question; there is no collection to be empty."
 
 # ---- Welcome (L2-001 – L2-004) -------------------------------------------
 screen("welcome", "page", "Welcome", ["default", "resume", "deleted", "signed-out", "loading", "error"], route="/",
-       reqs="L2-001 L2-002 L2-003 L2-004 L2-159 L2-071 L2-078 L2-079 L2-083 L2-084",
+       reqs="L2-001 L2-002 L2-003 L2-004 L2-159 L2-071 L2-217 L2-078 L2-079 L2-083 L2-084",
        na={"empty": "The welcome page has no collection."})
 
 FEATURED = {
@@ -668,7 +668,7 @@ add("welcome", "default", "First visit: featured local pick directly under the t
 add("welcome", "resume", "Setup unfinished: Welcome back heading and stopped-at question above the featured pick, with Carry on and Start over.",
     landing(resuming=True),
     note("Start over deletes the unfinished household, clears drafts, creates a new one and opens an empty name question (L2-003).", "bottom: 6rem; right: 1rem;"))
-add("welcome", "deleted", "Straight after Delete everything: confirmation toast over the first-visit landing screen; gone on reload.",
+add("welcome", "deleted", "Straight after Delete everything or Delete account: confirmation toast over the first-visit landing screen; gone on reload. The design uses this one state for both.",
     landing(deleted=True))
 add("welcome", "signed-out", "Straight after signing out: the first-visit landing screen with a confirmation toast; gone on reload.",
     landing(signed_out=True),
@@ -1551,7 +1551,7 @@ add("plans", "limit", "Thirty plans: Add is disabled and says why.", plans_page(
 
 # ---- Household (L2-064 – L2-066) ---------------------------------------------------------------
 screen("household", "page", "Household", ["default", "loading", "error", "edge"], route="/household",
-       reqs="L2-018 L2-064 L2-065 L2-066 L2-072 " + R_APP,
+       reqs="L2-018 L2-064 L2-065 L2-066 L2-072 L2-219 " + R_APP,
        na={"empty": "A finished household always has at least you; before that the setup gate applies (L2-011)."})
 
 
@@ -1717,7 +1717,7 @@ add("remove-plan", "failed", "Removing failed: Swimming is still saved.", dialog
 
 # ---- Delete household (L2-070, L2-071) -------------------------------------------------------------
 screen("delete-household", "dialog", "Delete household", ["default", "busy", "failed"], opens_from="household",
-       reqs="L2-070 L2-071 " + R_DIALOG, na={"invalid": "A confirmation with no inputs; the red, named button is the friction."})
+       reqs="L2-070 L2-071 L2-219 " + R_DIALOG, na={"invalid": "A confirmation with no inputs; the red, named button is the friction."})
 DEL_DESC = ("This erases Maya, Luca, Leo and Ada, your weekly plans, your location and every pick we’ve made. "
             "You can’t undo it — you’d start again from the first question.")
 CLOSE_HH = P("household")
