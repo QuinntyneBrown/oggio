@@ -24,6 +24,7 @@
     "Markets": ["market", "marketplace", "bazaar", "craft fair"]
   },
   "ActivityKeywords": {
+    "Books": ["story time", "storytime", "author reading", "book reading"],
     "Markets": ["local vendors", "craft market", "artisan market", "market stalls"],
     "Cooking": ["cooking workshop", "baking workshop", "cooking class", "baking class", "culinary workshop", "cupcake decorating", "cookie decorating", "cake decorating"],
     "Crafts": ["arts and crafts", "crafts", "a craft", "craft project", "craft table", "craft workshop"],
