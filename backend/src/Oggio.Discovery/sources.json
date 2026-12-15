@@ -517,6 +517,14 @@
       "Format": "local-program",
       "Url": "https://www.mississauga.ca/arts-and-culture/",
       "DetailPath": "/arts-and-culture/events/",
+      "Notices": {
+        "Url": "https://mississaugaiq.ca/feeds/town-hall.xml",
+        "ArticlePath": "/news/",
+        "Topic": "holiday hours",
+        "Terms": "https://mississaugaiq.ca/privacy/",
+        "Approved": true,
+        "VenueAliases": { "Benares": "Benares Historic House" }
+      },
       "Guide": {
         "Url": "https://www.visitmississauga.ca/",
         "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",

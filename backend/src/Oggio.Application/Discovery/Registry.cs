@@ -49,6 +49,12 @@ public sealed record Registry(Source[] Sources)
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
             "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" or
             "local-classes" or "local-daily" or "local-month" &&
+        (source.Notices == null || source.Format == "local-program" && source.DetailPath != null &&
+            source.Venues.Count > 0 && source.Notices is { Topic.Length: > 2 and <= 64 } notice &&
+            notice.Topic.All(c => char.IsAsciiLetter(c) || c == ' ') && notice.Topic == notice.Topic.Trim() &&
+            ValidSupplement(notice.Url, notice.ArticlePath, notice.Terms) &&
+            notice.VenueAliases is { Count: <= 64 } && notice.VenueAliases.All(a => a.Key.Length is > 1 and <= 120 &&
+                !source.Venues.ContainsKey(a.Key) && a.Value != null && source.Venues.ContainsKey(a.Value))) &&
         (source.Format != "local-daily" || Public(source.Url) && source.Url.Query.Length == 0 &&
             source.Venues.Count == 1 && source.Venues.Single() is { Key.Length: > 0 and <= 120, Value.Street: not null }) &&
         (source.Format != "local-roundup" || Public(source.Url) && source.Url.Query.Length == 0 &&
@@ -106,13 +112,12 @@ public sealed record Registry(Source[] Sources)
         return true;
     }
 
-    private static bool ValidCompanion(CompanionCalendar other) =>
-        Public(other.Url) && other.Url.Query.Length == 0 && other.Url.AbsolutePath.Trim('/').Length > 1 &&
-        other.DetailPath is { Length: >= 3 and <= 96 } path && path.StartsWith('/') && path.EndsWith('/') &&
+    private static bool ValidSupplement(Uri url, string path, string policy) =>
+        Public(url) && url.Query.Length == 0 && url.AbsolutePath.Trim('/').Length > 1 &&
+        path is { Length: >= 3 and <= 96 } && path.StartsWith('/') && path.EndsWith('/') &&
         path[1..^1].Split('/').All(part => part.Length > 0 && part.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')) &&
-        !other.Url.AbsolutePath.StartsWith(path, StringComparison.Ordinal) &&
-        Uri.TryCreate(other.Terms, UriKind.Absolute, out var terms) && Public(terms) &&
-        terms.IdnHost == other.Url.IdnHost;
+        !url.AbsolutePath.StartsWith(path, StringComparison.Ordinal) &&
+        Uri.TryCreate(policy, UriKind.Absolute, out var terms) && Public(terms) && terms.IdnHost == url.IdnHost;
 
     private static bool ValidSeries(Source source)
     {
@@ -121,7 +126,8 @@ public sealed record Registry(Source[] Sources)
         if (source.Format == "local-month" && (source.Url.Query.Length != 0 ||
             source.Url.AbsolutePath != source.DetailPath + "month/" || source.NewVenues == null)) return false;
         if (rules.Companion is { } companion && (source.Format != "local-month" ||
-            !ValidCompanion(companion) || companion.Url.IdnHost == source.Url.IdnHost)) return false;
+            !ValidSupplement(companion.Url, companion.DetailPath, companion.Terms) ||
+            companion.Url.IdnHost == source.Url.IdnHost)) return false;
         if (source.Format == "local-classes" && (source.Url.Query.Length != 0 ||
             source.DetailPath != source.Url.AbsolutePath.TrimEnd('/') + "/" ||
             source.Venues.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value?.Street == null))) return false;

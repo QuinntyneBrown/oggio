@@ -9,7 +9,7 @@ using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
 // Reviewed programmes for personal local use. Never infer daily openings from a season.
-public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICardCalendar
+public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICardCalendar, IClosureReader
 {
     private readonly InterestMatcher? activities = catalog == null ? null :
         new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);

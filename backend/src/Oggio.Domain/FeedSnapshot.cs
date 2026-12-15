@@ -11,6 +11,9 @@ public record FeedSnapshot(string Source, DateTimeOffset CheckedAt, string? Tag,
 
 public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Failed, int Deferred)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ServiceHours? Hours { get; init; }
+
     // Details deliberately retained at their original check time.
     public int Reused { get; init; }
     public Dictionary<string, PageValidator>? Validators { get; init; }
@@ -31,3 +34,11 @@ public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Fail
 }
 
 public record PageValidator(string Identity, string? Tag, DateTimeOffset? Modified);
+
+public record ServiceHours(DateTimeOffset CheckedAt, VenueClosure[] Closures);
+
+public record VenueClosure(string Venue, DateTimeOffset From, DateTimeOffset? Until)
+{
+    public bool Overlaps(Listing item) => Venue == item.Venue &&
+        (Until == null || item.Start < Until) && (item.UnknownEnd ? item.Start >= From : item.End > From);
+}

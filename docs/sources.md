@@ -182,6 +182,15 @@ independent age and duration evidence. Skip conflicting sessions. No
 registration portal is contacted. Keep the original calendar link and
 confirm the total charge with the organiser.
 
+For City of Mississauga programmes the importer also checks the
+[MississaugaIQ City Hall feed](https://mississaugaiq.ca/feeds/town-hall.xml)
+([privacy](https://mississaugaiq.ca/privacy/)). At most one recent notice
+with a matching publication date and a City citation can exclude sessions
+that overlap a reported closure. Times are local to the venue. A notice
+does not supply events or establish that a venue is open. On a failed
+check, the importer flags partial coverage and can retain the previous
+closure information for up to 48 hours from its original check.
+
 The [citywide EarlyON board](https://onkids.ca/mississauga/earlyon/) can show just
 the next two days. It supplements the Valley, Dundas and
 [Elm Drive](https://onkids.ca/mississauga/earlyon-elm-drive-ps/) boards

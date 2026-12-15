@@ -212,6 +212,29 @@ internal static class LinkedCalendar
         if (failed > 0 && failed == attempts.Count && overview?.Direct.Length is not > 0)
             throw new InvalidDataException("All event details unavailable.");
 
+        ServiceHours? hours = null;
+        if (source.Notices is { Approved: true } policy)
+        {
+            if (parser is not IClosureReader notices) throw new InvalidDataException("Unsupported service notice.");
+            try
+            {
+                var feed = await ReadGuide(policy.Url, policy.Terms);
+                if (notices.Bulletin(policy, feed, clock.GetUtcNow()) is { } bulletin)
+                {
+                    if (!Approved(source with { Url = policy.Url }, bulletin.Url, policy.ArticlePath))
+                        throw new InvalidDataException("Service bulletin outside the reviewed path.");
+                    var htmlNotice = await ReadGuide(bulletin.Url, policy.Terms);
+                    hours = new(clock.GetUtcNow(), notices.Closures(source, bulletin, htmlNotice));
+                }
+            }
+            catch (Exception error) when (!token.IsCancellationRequested &&
+                error is InvalidDataException or HttpRequestException or OperationCanceledException)
+            {
+                failed++;
+                if (previous?.Mapping == mapping && previous.Details?.Hours is { } priorHours &&
+                    Verification.Fresh(priorHours.CheckedAt, clock.GetUtcNow())) hours = priorHours;
+            }
+        }
         var now = clock.GetUtcNow();
         var byPath = links.ToDictionary(l => checks.Key(l.Url));
         var deferred = byPath.Keys.Where(p => !attempts.ContainsKey(p)).ToHashSet();
@@ -245,13 +268,21 @@ internal static class LinkedCalendar
                     byPath[path].Matches(item)) retained.Add(item);
             }
         }
+        bool Available(Listing item)
+        {
+            if (hours?.Closures.Any(c => c.Overlaps(item)) != true) return true;
+            // A 304 for the underlying timetable cannot restore an omitted
+            // date if the closure changes. Read its full schedule next time.
+            cache.Next.Remove(checks.Key(new Uri(item.Url)));
+            return false;
+        }
         return new FeedSnapshot(source.Url.AbsoluteUri, now, null, null,
-            fresh.Concat(confirmed).Concat(retained).DistinctBy(Verification.Key).ToArray())
+            fresh.Concat(confirmed).Concat(retained).Where(Available).DistinctBy(Verification.Key).ToArray())
         {
             Mapping = mapping, Details = checks with
             {
                 Failed = failed + (missingGuide ? 1 : 0), Deferred = deferred.Count - cache.Reused,
-                Reused = cache.Reused,
+                Reused = cache.Reused, Hours = hours,
                 Validators = cache.Next.Count == 0 ? null : cache.Next
             }
         };

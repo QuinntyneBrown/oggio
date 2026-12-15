@@ -31,6 +31,8 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     public SupervisionPolicy? PoolSupervision { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public WeeklyGuide? Weekly { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ServiceNotice? Notices { get; init; }
     public VenueBounds? NewVenues { get; init; }
 
     public bool AcceptsLocation(string name, double latitude, double longitude) =>
@@ -42,6 +44,18 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
 // A weekly programme needs its own label and a reviewed centre page.
 // Omit holiday dates when the regular timetable may not apply.
 public record WeeklyGuide(string Heading, string Province, Uri Centre);
+
+// A public bulletin can report service changes for multiple venues.
+// It can only remove overlapping sessions from the primary calendar.
+public record ServiceNotice(Uri Url, string ArticlePath, string Topic, string Terms, bool Approved,
+    Dictionary<string, string> VenueAliases);
+public record ServiceBulletin(Uri Url, DateTimeOffset Published);
+
+public interface IClosureReader
+{
+    ServiceBulletin? Bulletin(ServiceNotice policy, string feed, DateTimeOffset now);
+    VenueClosure[] Closures(Source source, ServiceBulletin bulletin, string html);
+}
 
 // A provider-wide rule for a particular audience and programme category.
 // No event IDs, dates or individual session overrides.
