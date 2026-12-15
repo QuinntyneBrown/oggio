@@ -4,6 +4,8 @@
 
 Route activation checks whether the requested screen is reachable. A heading and document title orient visitors after a route change.
 
+`/account` has its own guard: a visitor with no session goes to sign-in with the return address `/account`. See [Navigate to My Account](../../account/navigate-to-my-account/README.md) (`L2-175`).
+
 ## Description
 
 The `resume` guard reads the journey, permits reachable keys and routes other requests to the saved step or Today. The target introduces an explicit root Welcome route ahead of the wildcard. Unknown paths redirect to guarded Today.

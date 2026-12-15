@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Sign out
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AccountPage" as p
+  participant "ClientAccountCleaner" as k
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AuthController" as c
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "SessionService" as s
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+u -> p : Sign out (L2-171)
+p --> u : Signing out… (busy, disabled)
+p -> c : POST /api/auth/sign-out, no body (L2-172)
+c -> c : Origin and Sec-Fetch-Site check
+c -> s : Revoke(session)
+s -> db : EndedAt = now
+c --> p : 204, Set-Cookie Max-Age=0, no-store
+p -> k : clear()
+k --> p : memory, Cache Storage and sessionStorage emptied
+p --> u : Go to / and show "You’re signed out. Your household is saved for next time." (L2-159)
+@enduml

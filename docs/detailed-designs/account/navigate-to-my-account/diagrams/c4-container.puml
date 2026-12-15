@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Navigate to My Account
+Person(family, "Family member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "App shell, account entry and route guard")
+  Container(api, "Oggio API", "ASP.NET Core", "GET /api/account")
+}
+Rel(family, web, "Opens an app page", "HTTPS")
+Rel(web, api, "GET /api/account once per page load", "JSON/HTTPS")
+@enduml

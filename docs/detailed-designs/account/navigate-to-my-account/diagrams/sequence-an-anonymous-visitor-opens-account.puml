@@ -1,0 +1,28 @@
+@startuml
+title UML sequence behaviour — An anonymous visitor opens /account
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AccountGuard" as g
+  participant "AccountStore" as s
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AccountController" as c
+end box
+u -> g : Open /account with no session
+g -> s : Session present?
+s -> c : GET /api/account
+c --> s : 401, no cookie set
+s --> g : anonymous
+g --> u : Go to /sign-in?return=%2Faccount (L2-175, L2-163)
+note right of g : No account data is requested or shown; the four tabs and no avatar remain for an anonymous household (L2-174)
+@enduml

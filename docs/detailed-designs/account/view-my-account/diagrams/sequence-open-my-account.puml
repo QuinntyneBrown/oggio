@@ -1,0 +1,33 @@
+@startuml
+title UML sequence behaviour — Open My Account
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AccountPage" as p
+  participant "AccountStore" as s
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AccountController" as c
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+u -> p : Open /account (L2-175)
+p --> u : Skeleton header and rows after 200 ms (L2-177)
+p -> s : load()
+s -> c : GET /api/account
+c -> db : Resolve the session, load the account
+db --> c : Account
+c --> s : 200 name, email, pictureUrl, createdAt, no-store (L2-176)
+s --> p : account
+p --> u : Header, Sign-in, Sign out; focus on the h1 (L2-169, L2-170)
+@enduml

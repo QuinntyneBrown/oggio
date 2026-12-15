@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**15 December 2026 · 65% of requirements implemented.** The [L2 register](specs/L2.md) marks 109 of 168 requirements implemented, 7 partial and 52 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned and by 17 when the [family accounts](#family-accounts-with-google) were planned. Without those three, 109 of 119 are implemented (92%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+**15 December 2026 · 60% of requirements implemented.** The [L2 register](specs/L2.md) marks 109 of 181 requirements implemented, 7 partial and 65 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned by 17 when the [family accounts](#family-accounts-with-google) were planned and by 13 when [My Account](#my-account-and-the-avatar) was planned. Without those four, 109 of 119 are implemented (92%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
 
 | Area | Requirements | Implemented | Partial | Gaps |
 |---|---|---:|---:|---:|
@@ -10,8 +10,9 @@
 | [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark), planned | `L2-120–L2-134` | 0/15 | 0 | 15 |
 | [Today carousels](#today-carousels), planned | `L2-135–L2-151` | 0/17 | 0 | 17 |
 | [Family accounts with Google](#family-accounts-with-google), planned | `L2-152–L2-168` | 0/17 | 0 | 17 |
+| [My Account and the avatar](#my-account-and-the-avatar), planned | `L2-169–L2-181` | 0/13 | 0 | 13 |
 
-Apart from the score, the carousels and the accounts, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
+Apart from the score, the carousels, the accounts and My Account, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
 
 ## Welcome and event discovery
 
@@ -155,6 +156,27 @@ Each journey links its detailed design. Effort is an estimate in days from the d
 - The sign-in is an OpenID Connect authorization code flow with PKCE, `state` and `nonce`. It asks for no scope beyond `openid email profile`, stores no Google token, and sets a `__Host-oggio-session` cookie (`L2-161`, `L2-162`).
 - The design system documents the [Google button](design-system/components/google-button.html) and the [auth page](design-system/components/auth-page.html).
 - Accounts change the [Storage decision](specs/L2.md#decisions) and amend [L1-015](specs/L1.md#l1-015-browser-household-optional-account-and-deletion) without ending anonymous households.
+
+## My Account and the avatar
+
+**Planned · 0 of 13 requirements implemented.** A family that has signed in can see who is signed in, reach its account from an avatar on every screen size, and sign out. A household with no account sees no avatar and loses nothing. The sections for the morning pick, devices and data are drawn in the mocks and belong to later journeys.
+
+Each journey links its detailed design. Effort is an estimate in days from the designs, for design-complete work: code, tests and browser checks. The six journeys total 12.5 days.
+
+| Journey | What you will be able to do | Requirements | Completion | Effort (days) |
+|---|---|---|---:|---:|
+| [See your account](detailed-designs/account/view-my-account/README.md) | Open **My Account** and read your name and email from Google, that you signed in with Google since a date, and that Oggio has no password of its own. **Manage on Google** opens in a new tab. If the page can’t load, try again or sign out. | `L2-169`, `L2-170`, `L2-176`, `L2-177` | 0% | 3 |
+| [See your Google photo](detailed-designs/account/view-my-account/README.md#description) | Find your Google photo on the avatar. If there is none, or it doesn’t load, see the first letter of your name. | `L2-181` | 0% | 1.5 |
+| [Reach My Account from any screen](detailed-designs/account/navigate-to-my-account/README.md) | Use the avatar beside the date on a phone, or the entry at the foot of the sidebar on a tablet or desktop. The four tabs stay the same. A household with no account sees no avatar. | `L2-173`, `L2-174` | 0% | 2.5 |
+| [Open My Account from a link](detailed-designs/account/navigate-to-my-account/README.md#description) | Open `/account` while signed out, sign in, and land back on My Account. | `L2-175` | 0% | 1 |
+| [Sign out](detailed-designs/account/sign-out/README.md) | Choose **Sign out**, see **Signing out…**, and land on Welcome with “You’re signed out. Your household is saved for next time.” If it fails, read “Couldn’t sign you out. Please try again.” The old session stops working at once. | `L2-171`, `L2-172` | 0% | 2 |
+| [Use My Account on any device](detailed-designs/account/view-my-account/README.md#requirements) | Read the page from a 320 px phone to a wide desktop, by keyboard and screen reader, and meet the speed budgets on a phone. | `L2-178`, `L2-179`, `L2-180` | 0% | 2.5 |
+
+### What supports My Account
+
+- One endpoint, `GET /api/account`, returns the name, email, picture address and creation time of the session’s own account, uncached (`L2-176`).
+- The design system documents the [account avatar](design-system/components/account-avatar.html), [account entry](design-system/components/account-entry.html), [account header](design-system/components/account-header.html) and [settings section](design-system/components/settings-section.html), and updates the [app shell](design-system/components/app-shell.html).
+- Signing out keeps the browser’s household cookie, so the household opens again on this browser (`L2-171`).
 
 ## Shared requirements
 

@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Navigate to My Account
+Person(family, "Signed-in family member")
+Person(anon, "Family with no account")
+System(og, "Oggio", "Picks outings for a household")
+Rel(family, og, "Reaches My Account from the avatar")
+Rel(anon, og, "Uses the four tabs and sees no avatar")
+@enduml

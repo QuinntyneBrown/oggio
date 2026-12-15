@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — View My Account
+class AccountPage {
+  #state: "default" | "loading" | "error"
+  +retry(): void
+}
+class AccountStore {
+  +account: Signal<AccountView | null>
+  +status: Signal<"idle" | "loading" | "ready" | "error" | "anonymous">
+  +load(): Promise<void>
+  +clear(): void
+}
+class AccountView <<record>> {
+  +name: string
+  +email: string
+  +pictureUrl: string | null
+  +createdAt: string
+}
+class AccountAvatar {
+  +size: "top" | "rail" | "profile"
+  +photoFailed: boolean
+}
+class AccountController {
+  +Get(): ActionResult<AccountDto>
+}
+class Account {
+  +Id: Guid
+  +GoogleSubject: string
+  +Email: string
+  +Name: string
+  +PictureUrl: string?
+  +CreatedAt: DateTimeOffset
+}
+AccountPage --> AccountStore
+AccountPage --> AccountAvatar
+AccountStore --> AccountView
+AccountStore ..> AccountController : GET /api/account
+AccountController ..> Account : maps to AccountDto
+@enduml

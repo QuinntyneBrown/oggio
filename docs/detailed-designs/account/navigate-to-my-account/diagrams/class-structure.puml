@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Navigate to My Account
+class AppShell {
+  +tabs: Tab[4]
+  +showEntry: boolean
+}
+class AccountEntry {
+  +form: "avatar" | "sidebar"
+  +current: boolean
+}
+class AccountGuard {
+  +canActivate(url): boolean | UrlTree
+}
+class AccountStore {
+  +status: "idle" | "loading" | "ready" | "error" | "anonymous"
+  +account: AccountView | null
+}
+class ReturnAddress {
+  +parse(raw): string | null
+}
+AppShell --> AccountEntry : only when status is ready
+AppShell --> AccountStore
+AccountEntry --> AccountStore
+AccountGuard --> AccountStore
+AccountGuard --> ReturnAddress : /sign-in?return=%2Faccount
+@enduml

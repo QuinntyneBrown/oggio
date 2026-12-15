@@ -1,0 +1,34 @@
+@startuml
+title UML sequence behaviour — Reach My Account from the shell
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AppShell" as sh
+  participant "AccountEntry" as e
+  participant "AccountStore" as s
+  participant "AccountGuard" as g
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AccountController" as c
+end box
+u -> sh : Open Today
+sh -> s : load() once for this page load (L2-180)
+s -> c : GET /api/account
+c --> s : 200
+s --> sh : ready
+sh --> u : Four tabs and the account entry (L2-173, L2-174)
+u -> e : Activate the avatar or the sidebar entry
+e -> g : Navigate to /account
+g -> s : Session present?
+s --> g : yes
+g --> u : /account with aria-current on the entry; focus on the h1
+@enduml

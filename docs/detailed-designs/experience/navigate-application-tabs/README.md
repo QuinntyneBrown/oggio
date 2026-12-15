@@ -4,6 +4,8 @@
 
 The application shell keeps the four main destinations available after setup. The active link identifies the current screen.
 
+A family that has signed in also has an avatar entry to My Account. It is not a tab: the four tabs and their order are unchanged. See [Navigate to My Account](../../account/navigate-to-my-account/README.md) (`L2-173`, `L2-174`).
+
 ## Description
 
 `App` checks for a journey with `next === null`. The proposed navigation uses Today, Ahead, Plans and Household in that order. The route table maps the old forecast and commitments paths to canonical tab URLs while retaining the setup commitments route.
