@@ -1,0 +1,36 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Schedule the morning email
+Container_Boundary(web, "Family web app") {
+  Component(sec, "MorningPickSection", "Angular component", "Three rows, busy and failed states")
+  Component(papi, "PreferencesApi", "Angular service", "get(), patch()")
+  Component(toast, "MessageService", "Angular service", "Saved. and the failure message")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(origin, "OriginCheck", "Middleware", "Refuses cross-site writes")
+  Component(pctrl, "PreferencesController", "ASP.NET Core controller", "GET, PATCH")
+  Component(unsub, "UnsubscribeController", "ASP.NET Core controller", "GET page, POST one-click")
+  Component(tok, "UnsubscribeToken", "C#", "Signs and checks 90-day tokens")
+}
+Container_Boundary(job, "Morning mail job") {
+  Component(due, "DueEmailFinder", "C#", "Households whose local time has reached emailTime")
+  Component(pick, "PickService", "C#", "Today's picks, as Today shows them")
+  Component(build, "MorningEmailBuilder", "C#", "HTML and text parts, headers")
+  Component(send, "MailSender", "C#", "Send keyed by account and local date")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(sec, papi, "Change")
+Rel(papi, origin, "PATCH", "HTTPS")
+Rel(origin, pctrl, "Same-origin only")
+Rel(pctrl, db, "Preferences")
+Rel(sec, toast, "On answer")
+Rel(unsub, tok, "Verify")
+Rel(unsub, db, "Switch kind off")
+Rel(due, db, "Query")
+Rel(due, pick, "Per household")
+Rel(pick, build, "Picks")
+Rel(build, tok, "Link and header")
+Rel(build, send, "Message")
+Rel(send, db, "Send log")
+@enduml

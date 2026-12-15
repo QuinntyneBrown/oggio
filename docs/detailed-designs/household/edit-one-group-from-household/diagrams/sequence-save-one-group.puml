@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Save one group
+actor "Visitor" as v
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Household" as hp
+  participant "HouseholdEdit" as he
+  participant "FamilyClient" as fc
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Onboarding" as on
+end box
+v -> hp : Open the Children row
+hp -> he : L2-065 Show the group, filled in
+v -> he : Save changes
+he -> fc : Save group
+fc -> on : PUT /api/steps/children?returnToHousehold=true
+on --> fc : Journey
+fc --> he : Saved
+he --> hp : Return
+hp --> v : Saved. Tomorrow’s picks will follow your new answer.
+@enduml

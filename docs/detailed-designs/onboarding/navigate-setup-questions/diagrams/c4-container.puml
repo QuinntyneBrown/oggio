@@ -9,6 +9,6 @@ System_Boundary(og, "Oggio") {
   ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
 }
 Rel(person, cF, "Change household composition")
-Rel(cF, cA, "PUT /api/steps/home")
+Rel(cF, cA, "PUT /api/steps/about")
 Rel(cA, cS, "Access household JSON")
 @enduml

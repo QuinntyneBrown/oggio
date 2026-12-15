@@ -53,10 +53,10 @@ The `@oggio/components` library carries no unit tests. The catalog (`npm run tes
 <details>
 <summary>L2-135: Carousels on Today · Gap in the spec baseline</summary>
 
-1. Given at least one carousel qualifies for the household (L2-140), when Today renders with picks, then a section headed "Everything else on today" follows the picks and "Coming up", across the full width of the page.
-2. Given the section, when it renders, then the line under its heading states the real number of distinct events in it and the household's limit: "64 more events within a 25-minute drive", "1 more event within a 20-minute walk". An event in several carousels counts once.
+1. Given at least one carousel qualifies for the household (L2-140), when Today renders with picks, then a section headed "Everything else on today" follows the picks strip (L2-236), across the full width of the page. The saved-event, sitter and weekend carousels (L2-244 to L2-246) sit among the others in the order the team set.
+2. Given the section, when it renders, then the line under its heading states the real number of distinct events in it and the household's limit: "64 more events within a 25-minute drive", "1 more event within a 20-minute walk". An event in several carousels counts once. The weekend carousel (L2-246) holds events of other days, so its events are not counted in this line.
 3. Given the carousels, when they render, then they appear in the order the Oggio team set (L2-146), each under its own heading, and the section ends with "That’s today." and a "See the week ahead" link to Ahead.
-4. Given no carousel qualifies, when Today renders, then the section and its heading are absent and the picks look as they do in L2-032 to L2-036.
+4. Given no carousel qualifies, when Today renders, then the section and its heading are absent and the picks look as they do in L2-236 and L2-237.
 5. Given the nothing state (L2-035), when Today renders, then no carousel shows: every event that could fill one failed the same checks as the picks.
 6. Given a Development sample pick (L2-052), when Today renders, then no carousel shows.
 

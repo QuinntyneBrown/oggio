@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Add an outing to today's plans
+class "AddToPlansButton" as ab <<proposed>> {
+  +pick: InputSignal<Pick>
+  +state: Signal<"idle"|"adding"|"added"|"clash"|"failed">
+  +toggle(): Promise<void>
+}
+class "TodayPlansClient" as tc <<proposed>> {
+  +add(eventId: string): Promise<TodayPlan>
+  +remove(id: string): Promise<void>
+}
+class "TodayPlan" as tp <<proposed>> {
+  +id: string
+  +eventId: string
+  +title: string
+  +date: string
+  +start: string
+  +end: string
+}
+class "AddTodayPlanHandler" as h <<proposed>> {
+  +Handle(eventId: string, token: CancellationToken): Task<AddResult>
+}
+class "TodayPlanStore" as st <<proposed>> {
+  +ForDate(date: DateOnly): TodayPlan[]
+  +Add(plan: TodayPlan): void
+  +Remove(id: string): void
+}
+ab ..> tc
+tc ..> h : HTTP
+h ..> st
+st o-- tp
+@enduml

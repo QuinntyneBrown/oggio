@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Navigate with the top bar
+Person(person, "Household member")
+System(og, "Oggio", "Four tabs in a header from MD and a bottom\nbar below.")
+Rel(person, og, "Move between Today, Ahead, Plans and Household")
+@enduml

@@ -6,7 +6,7 @@ A weekly plan reserves the same local weekday and time each week. A household me
 
 ## Description
 
-`Plans` opens `PlanForm` with a draft. The design adds `who` and nullable `where` to the Angular commitment, `PlanInput` and stored `Commitment`. Older rows display Everyone and an empty place. The new editor defaults to the first household name and Saturday 10:00–11:00.
+`Plans` opens `PlanForm` with a draft, in a sheet: a bottom sheet on phones and a centred panel from MD (L2-234). The design edits a plan in this sheet on the Plans tab at every width. Its fields run Activity, Who goes, Where, then Every (a select of full day names), From and Until (L2-235); the code still shows What is it? and a seven-button day picker until it changes. The design adds `who` and nullable `where` to the Angular commitment, `PlanInput` and stored `Commitment`. Older rows display Everyone and an empty place. The new editor defaults to the first household name and Saturday 10:00–11:00.
 
 `PlansClient.save` selects POST for creation and PUT for an existing ID. `SavePlanHandler` checks membership, trimmed title, place length, weekday and increasing clock times before saving the entire household. At 30 plans, both the UI and API block additions. Edits remain available.
 
@@ -17,6 +17,7 @@ The planned `Notices` queue announces confirmed changes politely. Each message o
 | Mock | States |
 |---|---|
 | Add or change a plan | [default](../../../mocks/dialogs/plan-editor/default.html) · [edit](../../../mocks/dialogs/plan-editor/edit.html) · [busy](../../../mocks/dialogs/plan-editor/busy.html) · [invalid](../../../mocks/dialogs/plan-editor/invalid.html) · [failed](../../../mocks/dialogs/plan-editor/failed.html) |
+| Setup · Weekly plans (form beside the list from XL) | [adding](../../../mocks/pages/setup-plans/adding.html) · [editing](../../../mocks/pages/setup-plans/editing.html) · [invalid](../../../mocks/pages/setup-plans/invalid.html) · [saving](../../../mocks/pages/setup-plans/saving.html) |
 | Plan message | [success](../../../mocks/notifications/plan-toast/success.html) · [info](../../../mocks/notifications/plan-toast/info.html) · [stacked](../../../mocks/notifications/plan-toast/stacked.html) |
 | Plans | [limit](../../../mocks/pages/plans/limit.html) |
 | Today message | [info](../../../mocks/notifications/today-toast/info.html) |
@@ -27,19 +28,21 @@ The planned `Notices` queue announces confirmed changes politely. Each message o
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-025`](../../../specs/L2.md#l2-025-plan-fields-and-validation) | `L1-007` | A plan has: What (required), Who goes (one household first name or "Everyone"), Every (one weekday), From and Until (24-hour `HH:mm`), and Where (optional). |
+| [`L2-025`](../../../specs/L2.md#l2-025-plan-fields-and-validation) | `L1-007` | Given the plan form, when it renders, then it shows the fields of L2-235 with the defaults Who goes = the first household name, Every = Saturday, From 10:00 and Until 11:00. The form is the same in the sheet (L2-234) and in the pane beside the list (L2-233). |
 | [`L2-026`](../../../specs/L2.md#l2-026-plans-api) | `L1-007` | Given a valid plan, when `POST /api/commitments` is called, then it returns 201 with `Location: /api/commitments/{id}`. |
 | [`L2-029`](../../../specs/L2.md#l2-029-plan-change-messages) | `L1-007` | Given a plan is added from the Plans tab, when the save succeeds, then "Plan added. Picks now work around {title}." appears with "See week", which opens Ahead. |
 | [`L2-031`](../../../specs/L2.md#l2-031-plan-limit) | `L1-007` | Given 30 plans, when `POST /api/commitments` is called, then it returns 400 "You can keep up to 30 weekly plans.", and the "+ Add" button is disabled with that explanation. |
+| [`L2-234`](../../../specs/L2.md#l2-234-plan-sheet-and-removal-confirm) | `L1-007` | Given XS or SM, when the sheet opens, then it is a bottom sheet over a scrim; given MD or wider, it is a centred panel. It is a `dialog` with `aria-modal`, named by its title, and Escape or the scrim closes it without saving. |
+| [`L2-235`](../../../specs/L2.md#l2-235-plan-fields) | `L1-007` | Given the plan form, when it renders, then the fields run in this order: "Activity" (placeholder "Swimming lesson, church, soccer…"), "Who goes" (chips), "Where" (placeholder "So we can allow for travel"), then "Every", "From" and "Until" on one row. |
 
 <details>
 <summary>L2-025: Plan fields and validation · Partial in the spec baseline</summary>
 
-A plan has: What (required), Who goes (one household first name or "Everyone"), Every (one weekday), From and Until (24-hour `HH:mm`), and Where (optional).
+A plan has: Activity (required), Who goes (one household first name or "Everyone"), Every (one weekday), From and Until (24-hour `HH:mm`), and Where (optional).
 
-1. Given the plan editor, when it renders, then it shows "What is it?" (placeholder "Swimming lesson, church, soccer…"), "Who goes" chips for each household first name plus "Everyone" (default the first name), a 7-button "Every" day picker (Mo Tu We Th Fr Sa Su, default Sa), "From" and "Until" time inputs (default 10:00–11:00), and "Where" (placeholder "So we can allow for travel").
-2. Given What is blank, when it renders, then the save button is disabled.
-3. Given What longer than 60 characters after trimming, a weekday not in Monday–Sunday, a malformed time, or Until ≤ From, when submitted, then the API returns 400 "Enter an activity, weekday and an end time after the start."
+1. Given the plan form, when it renders, then it shows the fields of L2-235 with the defaults Who goes = the first household name, Every = Saturday, From 10:00 and Until 11:00. The form is the same in the sheet (L2-234) and in the pane beside the list (L2-233).
+2. Given Activity is blank, when it renders, then the save button is disabled.
+3. Given Activity longer than 60 characters after trimming, a weekday not in Monday–Sunday, a malformed time, or Until ≤ From, when submitted, then the API returns 400 "Enter an activity, weekday and an end time after the start."
 4. Given Who goes is not a current household first name or "Everyone", when submitted, then the API returns 400.
 5. Given Where is longer than 80 characters, when submitted, then the API returns 400.
 
@@ -69,6 +72,31 @@ A plan has: What (required), Who goes (one household first name or "Everyone"), 
 <summary>L2-031: Plan limit · Gap in the spec baseline</summary>
 
 1. Given 30 plans, when `POST /api/commitments` is called, then it returns 400 "You can keep up to 30 weekly plans.", and the "+ Add" button is disabled with that explanation.
+
+</details>
+
+<details>
+<summary>L2-234: Plan sheet and removal confirm · Partial in the spec baseline</summary>
+
+1. Given XS or SM, when the sheet opens, then it is a bottom sheet over a scrim; given MD or wider, it is a centred panel. It is a `dialog` with `aria-modal`, named by its title, and Escape or the scrim closes it without saving.
+2. Given the sheet for a new plan, when it renders, then its title is "Add a regular plan", Activity has focus and the footer holds the primary "Add plan" (disabled while Activity is blank). Given an existing plan, its title is "Change plan" and the footer holds "Save changes" and a ghost danger "Remove this plan" with a trash icon, at the start from SM.
+3. Given the footer, when it renders on XS, then the buttons stack with the primary on top at full width; from SM they share one row with the primary at the end and at least 200 px wide.
+4. Given "Remove this plan" on the Plans tab, when activated, then the sheet closes and the dialog of L2-028 opens. During setup it removes at once (L2-028 criterion 4).
+5. Given a save, when it is pending, then the fields are read-only, the button reads "Adding plan…" or "Saving…" with `aria-busy`, and Escape and the scrim wait; given it fails, then the message of L2-025 or "Couldn't update your plans. Please try again." shows at the top of the sheet and nothing typed is lost.
+6. Given the sheet closes, when focus returns, then it goes to the control that opened it.
+7. Given reduced motion, when the sheet opens, then it does not slide.
+
+</details>
+
+<details>
+<summary>L2-235: Plan fields · Gap in the spec baseline</summary>
+
+1. Given the plan form, when it renders, then the fields run in this order: "Activity" (placeholder "Swimming lesson, church, soccer…"), "Who goes" (chips), "Where" (placeholder "So we can allow for travel"), then "Every", "From" and "Until" on one row.
+2. Given "Who goes", when it renders, then it is a radio group of chips, one for each household first name in household order, then "Everyone"; exactly one is selected.
+3. Given "Every", when it renders, then it is a native select with the days Monday to Sunday spelled in full, with a chevron. "From" and "Until" are native time inputs.
+4. Given the row of "Every", "From" and "Until", when it renders, then it is a three-column grid (1.2fr, 1fr, 1fr) at every width and each control is at least 48 px high.
+5. Given the sheet or the pane opens for another plan or for a new one, when it renders, then the draft is reset to that plan or to the defaults of L2-025, and a draft survives a width change (L2-233 criterion 9).
+6. Given any field, when it is read by a screen reader, then it has a visible label; the Where label has no "optional" tag, since the placeholder says what it is for.
 
 </details>
 

@@ -23,7 +23,7 @@ box "Frontend — Oggio Angular" #E0F2FE
 end box
 n0 -> na : Resize or zoom
 na -> nly : L2-083 Resolve shell tracks
-nly --> na : Bottom tabs or sidebar
+nly --> na : Bottom tabs or top navigation
 na -> ntd : L2-085 Wrap long titles and preserve actions
 ntd --> n0 : Reachable content
 @enduml

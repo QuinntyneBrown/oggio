@@ -6,7 +6,7 @@ The setup gate keeps outing calculations tied to a complete household. A locatio
 
 ## Description
 
-The Angular `resume` guard uses the journey returned by `FamilyClient`. A non-null `next` sends tab requests back to setup. Reachable question links still allow corrections.
+The Angular `resume` guard uses the journey returned by `FamilyClient`. A non-null `next` sends tab requests back to setup. Groups that are already reachable still allow corrections. A group that is half-filled is not saved, so a household is gated on the last group saved whole, never on a partly answered one.
 
 Both outing handlers call `Schedule.Build`. `Household.ReadyHome()` requires a home and a cleared resume key before time-zone conversion. The API maps failure to 400 with the setup detail.
 

@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Add an outing to today's plans
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "PickCard, AddToPlansButton,\nTodayPlansClient, Notices")
+  Container(cA, "Oggio API", "ASP.NET Core", "TodayPlansController,\nAddTodayPlanHandler, Ranking")
+  ContainerDb(db, "Household store", "<TO SUPPLY>", "Weekly plans and today plans")
+}
+Rel(person, cF, "Press Add to today's plans")
+Rel(cF, cA, "POST and DELETE /api/today/plans")
+Rel(cA, db, "Read plans, write today plans")
+@enduml

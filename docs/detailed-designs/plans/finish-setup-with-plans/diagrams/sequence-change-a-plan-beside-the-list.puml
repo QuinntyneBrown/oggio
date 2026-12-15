@@ -1,0 +1,44 @@
+@startuml
+title UML sequence behaviour — Change a plan beside the list
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Plans (setup)" as npl
+  participant "PlanPane" as npp
+  participant "PlanSheet" as nps
+  participant "PlansClient" as npc
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "PlansController" as npe
+end box
+n0 -> npl : L2-233 Choose Change Swimming
+alt XL or wider
+npl -> npp : Outline the row and fill the pane
+else below XL
+npl -> nps : Open the sheet with the plan
+end
+n0 -> npp : Edit Activity, Who goes, Every, From, Until
+n0 -> npp : Save changes
+npp -> npc : L2-025 Save with ID
+npc -> npe : L2-026 PUT /api/commitments/{id}
+alt refused
+npe --> npc : 400 message
+npc --> npp : L2-233 Show the alert and keep the draft
+else saved
+npe --> npc : 200
+npc --> npl : Replace the row
+npl -> npp : Blank Add a plan
+else Remove chosen
+n0 -> npp : Remove Swimming
+npp -> npc : DELETE /api/commitments/{id}
+npc -> npe : L2-028 Remove at once, no confirm, no Undo
+npe --> npc : 204
+npc --> npl : Drop the row
+end
+npl --> n0 : Footer note updates
+@enduml

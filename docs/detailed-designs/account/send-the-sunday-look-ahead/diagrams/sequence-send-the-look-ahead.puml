@@ -1,0 +1,35 @@
+@startuml
+title UML sequence behaviour — Send the look-ahead
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+box "Backend — Weekly mail job" #D1FADF
+  participant "WeeklyMailJob" as j
+  participant "AheadService" as a
+  participant "LookAheadEmailBuilder" as b
+  participant "MailSender" as m
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+participant "Mail provider" as mp
+j -> db : Accounts with the switch on, local time Sunday 18:00, none sent this week (L2-186, L2-194)
+j -> a : NextSevenDays(household) (L2-190)
+alt no day has a pick
+  a --> j : all "A day at home", nothing is sent
+else at least one pick
+  a --> j : seven DayPick values
+  j -> b : Build(account, days)
+  b --> j : "Your week ahead: n good days", HTML, text, List-Unsubscribe (L2-192)
+  j -> m : Send keyed by account, sunday, week
+  m -> db : Insert send log (unique)
+  m -> mp : Message
+end
+@enduml

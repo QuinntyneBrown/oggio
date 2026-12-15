@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Fill the saved-event and sitter carousels
+Container_Boundary(api, "Oggio API") {
+  Component(line, "CarouselLineup", "C#, static", "Calls Expand per\npersonal definition")
+  Component(p, "PersonalCarousels", "C#, static", "SomethingYouSaved,\nANightOut")
+  Component(sv, "SavedEvents", "C#, static", "Most recent usable save,\nshared-tag similarity")
+  Component(sb, "SitterDates", "C#, static", "Last 14 days, {when} wording")
+  Component(t, "CarouselTemplate", "C#, static", "Seven placeholders")
+  Component(rec, "HouseholdRecords", "C#", "Saved events and sitter dates\nof one household")
+  Component(sample, "CarouselPreviewFamily", "C#, static", "Made-up saved event\nand sitter date")
+}
+Rel(line, p, "Expand(definition, family, eligible)")
+Rel(p, sv, "Pick the saved event")
+Rel(p, sb, "Read the latest booking")
+Rel(sv, rec, "Reads saved events")
+Rel(sb, rec, "Reads sitter dates")
+Rel(p, t, "Fill title and note")
+Rel(p, sample, "Preview")
+@enduml

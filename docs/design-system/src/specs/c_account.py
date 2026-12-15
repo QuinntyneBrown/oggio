@@ -24,11 +24,11 @@ def wide(markup, height="30rem"):
 
 
 # ---------------------------------------------------------------- avatar ----
-AV_TOP = part("pages/account/default", "account-avatar", 1)
-AV_RAIL = part("pages/account/default", "account-avatar", 0)
-AV_PROFILE = part("pages/account/default", "account-avatar", 2)
-AV_PHOTO = part("pages/account/with-photo", "account-avatar", 2)
-AV_SKEL = part("pages/account/loading", "account-avatar", 2)
+AV_TOP = part("pages/account/default", "account-avatar", 0)
+AV_RAIL = '<span class="account-avatar account-avatar--rail" aria-hidden="true">M</span>'  # retired with the sidebar entry
+AV_PROFILE = part("pages/account/default", "account-avatar", 1)
+AV_PHOTO = part("pages/account/with-photo", "account-avatar", 1)
+AV_SKEL = part("pages/account/loading", "account-avatar", 1)
 AVATAR_CODE = """<span class="account-avatar account-avatar--profile" aria-hidden="true">M</span>
 
 <!-- with Google's photo: the letter stays underneath until the image loads -->
@@ -86,8 +86,11 @@ account_avatar = {
 }
 
 # ----------------------------------------------------------------- entry ----
-RAIL = part("pages/account/default", "app__household")
-RAIL_OFF = part("pages/today/default", "app__household")
+# Retired with the family sidebar (L2-239): hand-written, because no mock builds the sidebar entry any more.
+RAIL = ('<div class="app__household"><a class="account-entry" href="#" aria-current="page"><span class="visually-hidden">My account: </span>'
+        '<span class="account-avatar account-avatar--rail" aria-hidden="true">M</span><span class="account-entry__text">'
+        '<span class="account-entry__name">Maya Rossi</span><span class="account-entry__line">Maya’s household · Ottawa</span></span></a></div>')
+RAIL_OFF = '<div class="app__household"><p>Maya’s household · Ottawa</p></div>'
 LINK = part("pages/today/signed-in", "account-link")
 LINK_CUR = part("pages/account/default", "account-link")
 ENTRY_CODE = """<!-- phone top bar, below MD -->
@@ -111,18 +114,18 @@ RAIL_WRAP = '<div class="app__side" style="display: flex; position: static; heig
 
 
 def rail(markup):
-    return f'<div class="ds-contain ds-force" style="height: 12rem"><aside class="app__side" style="display: flex; width: 14rem; height: 100%; position: static">{markup}</aside></div>'
+    return f'<div class="ds-contain ds-force" style="height: 12rem"><div class="adm" style="height: 100%"><aside class="app__side" style="display: flex; width: 14rem; height: 100%; position: static">{markup}</aside></div></div>'
 
 
 account_entry = {
     "slug": "account-entry",
     "name": "Account entry",
     "group": "Oggio",
-    "lead": "How a signed-in family reaches My Account: an avatar in the phone top bar, an avatar with a name at the foot of the sidebar.",
+    "lead": "How a signed-in family reaches My Account: an avatar at the end of the top navigation. The sidebar entry with a name is retired with the sidebar.",
     "native": "Native <code>&lt;a&gt;</code>",
     "overview": "<p>It is a fifth destination of the <a href=\"app-shell.html\">app shell</a>, but not a tab: the four tabs stay Today, Ahead, Plans and Household. "
-                "A household with no account sees no entry at all. Below MD it is the <a href=\"account-avatar.html\">avatar</a> alone as a link; from MD it is the avatar, the name and the "
-                "household line, below the appearance switch.</p>",
+                "A household with no account sees no entry at all. At every width it is the <a href=\"account-avatar.html\">avatar</a> alone as a link, at the end of the <a href=\"top-navigation.html\">top navigation</a>. "
+                "<b>Retired:</b> the sidebar entry with the avatar, name and household line (shown below for reference) went with the family sidebar; the household line is in the page footer.</p>",
     "anatomy": {
         "figure": rail(RAIL),
         "callouts": [(18, 70), (40, 80), (46, 92)],

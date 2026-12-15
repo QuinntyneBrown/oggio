@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Sign out other devices
+Person(family, "Signed-in family member", "Signs every other device out from one browser")
+Person(other, "Person at another device", "Finds that browser signed out on its next request")
+System(og, "Oggio", "Ends the other sessions and their push subscriptions together")
+Rel(family, og, "Confirms Sign them out")
+Rel(other, og, "Next request is refused with 401")
+@enduml

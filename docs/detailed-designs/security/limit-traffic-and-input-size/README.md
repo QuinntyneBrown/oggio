@@ -14,7 +14,7 @@ The API caps bodies at 16 KiB before binding, including streamed bodies. `SaveSt
 
 | Mock | States |
 |---|---|
-| Setup · First name | [invalid](../../../mocks/pages/setup-name/invalid.html) |
+| Setup · About you | [invalid](../../../mocks/pages/setup-about/invalid.html) |
 
 **Implementation references** — [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [RequestPipeline.cs](../../../../backend/src/Oggio.Application/RequestPipeline.cs) · [RequestServices.cs](../../../../backend/src/Oggio.Application/RequestServices.cs) · [SaveStep.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStep.cs)
 

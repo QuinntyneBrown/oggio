@@ -133,9 +133,9 @@ def page_error(title, text, actions):
 FORMS = {
     "slug": "forms",
     "name": "Forms",
-    "lead": "One question at a time in setup, one short sheet for a plan. Validation on submit, answers never lost. Changing an answer clears its error.",
-    "overview": "<p>Oggio has two kinds of form. <b>Setup</b> asks one question per screen inside the "
-                f"{link('onboarding-shell', 'onboarding shell')}. The <b>plan editor</b> is a short form in a {link('dialog', 'dialog')}. "
+    "lead": "One group of related questions at a time in setup, one short sheet for a plan. Validation on submit, answers never lost. Changing an answer clears its error.",
+    "overview": "<p>Oggio has two kinds of form. <b>Setup</b> asks the related questions together on one screen (seven at most) inside the "
+                f"{link('onboarding-shell', 'onboarding shell')}. The <b>plan form</b> is a short form in a {link('dialog', 'sheet')}, or, in setup from XL, a {link('plan-pane', 'pane')} beside the saved plans. "
                 "Both use the same fields, the same error messages and the same rule: whatever goes wrong, the answer stays as typed.</p>",
     "when": table(["Need", "Use"], [
         ["One decision, a few fixed answers", f"{link('option-card', 'Option cards')} (radio)"],
@@ -150,7 +150,7 @@ FORMS = {
                       + "".join(f'<label class="chip"><input type="checkbox" name="who"{c}>{CHECK}{p}</label>'
                                 for p, c in (("Maya", " checked"), ("Luca", ""), ("Leo", ""), ("Ada", "")))
                       + '</div></fieldset><div class="onboard__bar">' + btn("Continue", "btn--primary btn--lg")
-                      + '<p class="hint">Private to your family. No sign-in.</p></div></form>'),
+                      + '<p class="onboard__live" role="status">3 interests picked for Luca</p></div></form>'),
     "states": "<h3>Invalid field</h3><p>Nothing is validated while typing. On Continue, a bad value gets <code>aria-invalid</code> and a message "
               "under the field, linked with <code>aria-describedby</code>.</p>"
               + ex(field("age", "Age in years", "18", "Enter an age from 0 to 17."))
@@ -183,8 +183,8 @@ FORMS = {
         (block(btn("Saving…", "btn--primary", 'aria-busy="true" disabled')), "Lock the button while saving.",
          block(btn("Continue", "btn--primary") + " " + btn("Continue", "btn--primary")), "Leave a second press able to send again."),
     ],
-    "sources": ["pages/setup-name/default", "pages/setup-name/invalid", "pages/setup-name/error", "pages/setup-name/submitting",
-                "pages/setup-home/invalid", "pages/setup-child-age/invalid", "dialogs/plan-editor/invalid"],
+    "sources": ["pages/setup-about/default", "pages/setup-about/invalid", "pages/setup-about/error", "pages/setup-about/submitting",
+                "pages/setup-about/invalid", "pages/setup-partner/invalid", "dialogs/plan-editor/invalid"],
 }
 
 # ---------------------------------------------------------------- feedback ----
@@ -318,28 +318,28 @@ NAVIGATION = {
     "name": "Navigation and page structure",
     "lead": "Four destinations, a rail on wide screens and tabs on phones. Setup is a straight line with Back.",
     "overview": "<p>The app has four places: <b>Today</b>, <b>Ahead</b>, <b>Plans</b> and <b>Household</b>. Setup sits outside that shell and "
-                "moves one question at a time. A family that has signed in also has an avatar entry to My Account, which is not a tab. There are no breadcrumbs, sub-tabs or pagination in the mocks.</p>",
+                "moves one group at a time. A family that has signed in also has an avatar entry to My Account, which is not a tab. There are no breadcrumbs, sub-tabs or pagination in the mocks.</p>",
     "when": table(["Need", "Use"], [
-        ["Move between the four places", f"{link('sidebar-navigation', 'Side rail')} from 48rem, {link('bottom-navigation', 'bottom tabs')} below"],
-        ["Reach My Account (signed in only)", f"{link('account-entry', 'Account entry')}: avatar in the top bar, or at the foot of the rail. It is not a tab."],
+        ["Move between the four places", f"{link('top-navigation', 'Top navigation')} from 48rem, {link('bottom-navigation', 'bottom tabs')} below"],
+        ["Reach My Account (signed in only)", f"{link('account-entry', 'Account entry')}: avatar at the end of the top navigation. It is not a tab."],
         ["Switch the range of one view", f"{link('segmented-control', 'Segmented control')} of links"],
         ["Edit one household answer", f"A {link('row-link', 'row link')} to that setup question"],
         ["Step through setup", f"{link('onboarding-shell', 'Onboarding shell')}: Back, progress, {link('stepper', 'step list')}"],
         ["A short task over a page", f"{link('dialog', 'Dialog')}, not a new page"],
     ]),
     "structure": "<p>Skip link, navigation, then one main region: page title, optional subtitle and page action, content.</p>"
-                 + contain('<div class="app"><div class="app__side"><div class="app__brand">' + wordmark("lg") + "</div>"
+                 + contain('<div class="app adm"><div class="app__side"><div class="app__brand">' + wordmark("lg") + "</div>"
                            f'<nav class="side-nav" aria-label="Example rail">{SIDE_NAV}</nav>'
                            '<p class="app__household">Maya’s household · Ottawa</p></div>'
                            '<div class="app__body"><div class="app__main"><div class="page"><div class="page-head"><div>'
                            '<p class="page-title">Every week</p><p class="page-sub">Picks always leave room for these.</p></div>'
                            + btn('Add<span class="visually-hidden"> a weekly plan</span>', "btn--primary")
-                           + f"</div>{ROWS}</div></div></div></div>", "28rem", "The shell from 48rem")
+                           + f"</div>{ROWS}</div></div></div></div>", "28rem", "The Oggio Admin shell from 48rem; the family app uses the top navigation instead")
                  + "<h3>Oggio Admin</h3><p>Admin uses the same shell with three destinations: <b>Events</b>, <b>Home page</b> and <b>Admins</b>. "
                    "Image details keep Events current. An account button replaces the household line.</p>"
                  + table(["Part", "Below 48rem", "From 48rem"], [
-                     ["Destinations", "Bottom tabs", "Side rail"],
-                     ["Account button", "Avatar in the top bar", "Avatar, name and email at the foot of the rail"],
+                     ["Destinations", "Bottom tabs", "Top navigation (family app), side rail (Admin)"],
+                     ["Account button", "Avatar in the header", "Avatar at the end of the top navigation (family app); avatar, name and email at the foot of the rail (Admin)"],
                      ["Account panel", "Email, appearance and Sign out", "Email and Sign out"],
                      [f"{link('appearance-switch', 'Appearance')}", "In the account panel", "In the rail, above the account button"],
                  ]),
@@ -354,7 +354,7 @@ NAVIGATION = {
               + ex('<div class="onboard__top"><a class="onboard__back" href="#" aria-label="Back to the previous question">'
                    + icon("arrow-left") + '<span class="onboard__back-label" aria-hidden="true">Back</span></a>'
                    '<div class="onboard__progress" role="progressbar" aria-label="Setup progress" aria-valuenow="6" aria-valuemin="0" '
-                   'aria-valuemax="100" style="--value: 6%"><span></span></div><span class="onboard__count">1 of 7</span></div>'),
+                   'aria-valuemax="100" style="--value: 6%"><span></span></div><span class="onboard__count">1/7</span></div>'),
     "responsive": [
         "Below 48rem: top bar with the wordmark, content, fixed bottom tabs with room left under the content.",
         "From 48rem: the rail replaces both; it widens from 75rem.",
@@ -377,7 +377,7 @@ NAVIGATION = {
          "Leave the person to guess where they are."),
     ],
     "sources": ["pages/today/default", "pages/plans/default", "pages/ahead/default", "pages/ahead/month", "pages/household/default",
-                "pages/setup-name/default"],
+                "pages/setup-about/default"],
 }
 
 # ----------------------------------------------------------------- dialogs ----
@@ -663,11 +663,11 @@ BROWSING = {
               + ex(part("pages/today-carousel/error", "page-error"), "The title stays; the retry does not reload the page.")
               + ex(part("pages/today-carousel/empty", "empty"), "A carousel that was paused, or has fewer than three events left."),
     "responsive": [
-        "The section spans the full page width at every breakpoint, below the picks and Coming up.",
+        "The section spans the full page width at every breakpoint, below the picks.",
         "Below 768px each track runs to both screen edges and the next card peeks in; there are no scroll buttons.",
         "From 768px tracks stay inside the page and each carousel gets back and forward buttons.",
         "See all: 2 columns, 3 from 576px, 4 from 992px, 5 from 1200px.",
-        "With twelve carousels at 320px and at 200% zoom nothing overlaps and only tracks scroll sideways.",
+        "With fifteen carousels at 320px and at 200% zoom nothing overlaps and only tracks scroll sideways.",
     ],
     "accessibility": "<ul><li>The section is a region named by its heading; each carousel is a region named by its own <code>h3</code>.</li>"
                      "<li>While loading, the placeholders are hidden and the group is labelled “Finding more for today” with <code>aria-busy</code>.</li>"
@@ -680,7 +680,9 @@ BROWSING = {
         "Count: “38 more events within a 25-minute drive”, “1 more event within a 20-minute walk”. An event in two carousels counts once.",
         "End: “That’s today.” with “See the week ahead”.",
         "Loading label: “Finding more for today”. Failure: “We couldn’t load the rest of today.”",
-        "See all: “34 events today”; when it is gone, “Nothing left here today.”",
+        "See all: “34 events today”, “11 events this weekend” on the weekend row; when it is gone, “Nothing left here today.”",
+        "Rows from the household’s own records: “Because you saved {event}”, “Just the two of you” with “Because you booked a sitter last Friday”. No control that saves an event or books a sitter is drawn, so none is documented.",
+        "“Coming up this weekend” is the one row about other days: Saturday and Sunday, never today, left out on Sundays. Ahead keeps the forecast of one outing a day with its confidence.",
     ],
     "dos": [
         (block(part("pages/today/carousels-error", "empty")), "Fail the section and keep the picks.",

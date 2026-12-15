@@ -1,0 +1,40 @@
+@startuml
+title UML sequence behaviour — Send the morning email and unsubscribe
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+box "Backend — Morning mail job" #D1FADF
+  participant "MorningEmailJob" as j
+  participant "PickService" as p
+  participant "MorningEmailBuilder" as b
+  participant "MailSender" as m
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+participant "Mail provider" as mp
+actor "Family member" as u
+participant "UnsubscribeController" as uc
+j -> db : Accounts with emailPick whose local time reached emailTime, not yet sent for this date (L2-184, L2-194)
+j -> p : Picks for the household
+alt no pick today
+  p --> j : none, nothing is sent (L2-189)
+else picks
+  p --> j : 1 or 2 picks with reasons and confidence
+  j -> b : Build(account, picks)
+  b --> j : subject, HTML, text, List-Unsubscribe (L2-189, L2-192)
+  j -> m : Send keyed by account, kind, local date
+  m -> db : Insert send log (unique)
+  m -> mp : Message to the Google email
+end
+u -> uc : Mail app POST /unsubscribe?t=token (one-click)
+uc -> db : emailPick = false for that kind (L2-192)
+uc --> u : 200
+@enduml

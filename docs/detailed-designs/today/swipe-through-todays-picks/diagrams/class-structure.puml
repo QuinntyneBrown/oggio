@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Swipe through today's picks
+class "Today" as td {
+  +day: HttpResourceRef<Day>
+}
+class "PickSwiper" as ps <<proposed>> {
+  +picks: InputSignal<Pick[]>
+  +single: Signal<boolean>
+}
+class "PickCard" as pc <<proposed>> {
+  +pick: InputSignal<Pick>
+  +showListing: boolean
+}
+class "AddToPlansButton" as ab <<proposed>> {
+  +pick: InputSignal<Pick>
+  +state: Signal<"idle"|"adding"|"added"|"clash"|"failed">
+}
+td --> ps : Pass picks in order
+ps *-- pc : One per pick
+pc --> ab : Add control
+@enduml

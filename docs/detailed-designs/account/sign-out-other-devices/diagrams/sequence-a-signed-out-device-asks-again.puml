@@ -1,0 +1,33 @@
+@startuml
+title UML sequence behaviour — A signed-out device asks again
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Person at the other device" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AccountShell" as sh
+  participant "MyAccountPage" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "SessionAuthentication" as g
+end box
+database "Oggio database" as db
+alt on My Account
+  p -> g : Any account call with the old cookie
+  g -> db : Session ended?
+  db --> g : Ended, signed out by another device
+  g --> p : 401 and Set-Cookie Max-Age=0 (L2-205)
+  p --> u : Goes to /sign-in?return=%2Faccount once; nothing says why
+else on Today, Ahead, Plans or Household
+  sh -> g : GET /api/account
+  g --> sh : 401 and cookie cleared
+  sh --> u : Account entry gone; the household keeps working
+end
+@enduml

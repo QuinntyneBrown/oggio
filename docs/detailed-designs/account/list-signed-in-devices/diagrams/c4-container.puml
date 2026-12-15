@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — List signed-in devices
+Person(family, "Family member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Signed in on section, relative times")
+  Container(api, "Oggio API", "ASP.NET Core", "Sign-in creates a session; GET /api/account/sessions lists them")
+  ContainerDb(db, "Oggio database", "SQL", "Sessions: hash, account, name, kind, city, times")
+}
+Rel(family, web, "Opens My Account")
+Rel(web, api, "GET /api/account/sessions", "HTTPS")
+Rel(api, db, "Reads sessions, writes last-active", "EF Core")
+@enduml

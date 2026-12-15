@@ -2,11 +2,11 @@
 
 ## Overview
 
-The Coming up panel gives a household a four-day preview while it considers today’s outing.
+The Coming up panel gave a household a four-day preview beside today’s picks. The Today design has no such panel, so it is removed from Today (L2-036). This design now covers only tomorrow’s pick on an empty day; the week is on Ahead.
 
 ## Description
 
-The proposed panel activates from 768 px. It uses `OutingsClient.forecast` with seven days and takes positions one through four after today. The same resource supplies tomorrow on an empty day.
+The panel is not part of Today any more. It formerly activated from 768 px. It uses `OutingsClient.forecast` with seven days and takes positions one through four after today. The same resource supplies tomorrow on an empty day.
 
 Each row pairs its date with the first title or the home-day fallback and a labelled meter. The Whole week link opens `/ahead`. A preview failure leaves the daily result visible.
 

@@ -19,7 +19,7 @@ actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
   participant "Today" as ntd
   participant "OutingsClient" as noc
-  participant "EventCard" as nec
+  participant "PickSwiper" as nec
 end box
 box "Backend — Oggio.Api" #D1FADF
   participant "OutingsController" as napi
@@ -37,9 +37,6 @@ nsc --> ntoday : Up to two picks
 ntoday --> napi : OutingDay
 napi --> noc : 200
 noc --> ntd : Day
-ntd -> nec : L2-033 Render lead details
-opt second pick
-ntd -> nec : L2-034 Render compact alternative
-end
-nec --> n0 : Cards
+ntd -> nec : L2-236 Render up to two pick cards
+nec --> n0 : First card, second peeking on a phone
 @enduml

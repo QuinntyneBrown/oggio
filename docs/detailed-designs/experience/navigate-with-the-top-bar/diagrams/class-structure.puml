@@ -1,0 +1,34 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Navigate with the top bar
+class "AppShell" as sh {
+  +tabs: Tab[]
+  +setupComplete: Signal<boolean>
+}
+class "TopNavigation" as tn <<proposed>> {
+  +tabs: InputSignal<Tab[]>
+  +rightSlot: TemplateRef
+}
+class "BottomNavigation" as bn {
+  +tabs: InputSignal<Tab[]>
+}
+class "AccountEntry" as ae {
+  +signedIn: Signal<boolean>
+}
+class "ShellFooter" as ft <<proposed>> {
+  +household: Signal<string>
+}
+sh --> tn
+sh --> bn
+sh --> ft
+tn --> ae : signed in only
+@enduml

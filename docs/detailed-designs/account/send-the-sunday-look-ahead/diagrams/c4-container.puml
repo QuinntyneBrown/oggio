@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Send the Sunday look-ahead
+Person(family, "Family member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Sunday look-ahead row; See the week opens Ahead")
+  Container(api, "Oggio API", "ASP.NET Core", "PATCH preferences, /unsubscribe")
+  Container(job, "Weekly mail job", "Hosted service", "Sunday 18:00 local: builds Ahead's seven days, sends")
+  ContainerDb(db, "Oggio database", "SQL", "Preferences, send log")
+}
+System_Ext(mail, "Mail provider")
+Rel(family, web, "Switches on")
+Rel(web, api, "PATCH weeklyLookAhead", "HTTPS")
+Rel(api, db, "Stores", "EF Core")
+Rel(job, db, "Finds due accounts", "EF Core")
+Rel(job, mail, "Sends", "HTTPS API")
+@enduml

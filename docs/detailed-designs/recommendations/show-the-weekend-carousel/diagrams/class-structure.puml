@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Show the weekend carousel
+enum CarouselRule {
+  ThisMorning
+  ThisAfternoon
+  ThisEvening
+  Free
+  CloseToHome
+  NewOnOggio
+  FamilyFavourites
+  ThisWeekend
+}
+class "WeekendWindow" as w <<static>> {
+  +Dates(localToday): DateOnly[]
+  -Monday to Friday: next Saturday, Sunday
+  -Saturday: Sunday
+  -Sunday: none
+}
+class "CarouselRules" as r <<static>> {
+  +Apply(rule, outings, localNow): RankedOuting[]
+}
+class "EventCardDto" as c <<record>> {
+  +Start: DateTimeOffset
+  +Day: string?
+}
+r --> CarouselRule
+r ..> w
+r ..> c : returns
+@enduml

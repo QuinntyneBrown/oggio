@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Sign out other devices
+class SignOutOthersDialog {
+  #state: "ready"|"busy"|"failed"
+  +open(devices): void
+  +confirm(): Promise<void>
+  +cancel(): void
+}
+class DeviceNames {
+  +join(names): string
+}
+class SessionsApi {
+  +revokeOthers(): Promise<RevokeResult>
+}
+class RevokeResult {
+  +signedOut: number
+  +sessions: DeviceDto[]
+}
+class SessionsController {
+  +RevokeOthers(): IActionResult
+}
+class SessionRevoker {
+  +RevokeOthers(accountId, currentSessionHash): int
+}
+class SessionRecord {
+  +EndedAt: DateTimeOffset?
+  +EndedReason: string?
+}
+class PushSubscriptionRecord {
+  +SessionHash: byte[32]
+}
+class AuditEntry {
+  +At: DateTimeOffset
+  +ActorHash: string
+  +Count: int
+  +Result: string
+}
+SignOutOthersDialog --> DeviceNames
+SignOutOthersDialog --> SessionsApi
+SessionsApi ..> SessionsController : POST
+SessionsApi --> RevokeResult
+SessionsController --> SessionRevoker
+SessionRevoker --> SessionRecord
+SessionRevoker --> PushSubscriptionRecord
+SessionRevoker --> AuditEntry
+@enduml

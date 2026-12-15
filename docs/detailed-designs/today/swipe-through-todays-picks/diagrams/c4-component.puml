@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Swipe through today's picks
+Container_Boundary(cF, "Oggio web app") {
+  Component(td, "Today", "Angular", "heading and picks")
+  Component(ps, "PickSwiper", "Angular", "snapping row")
+  Component(pc, "PickCard", "Angular", "one pick")
+  Component(ab, "AddToPlansButton", "Angular", "add control")
+  Component(oc, "OutingsClient", "Angular", "reactive outing queries")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(ctl, "OutingsController", "ASP.NET Core MVC", "today action")
+}
+Rel(td, oc, "Request day")
+Rel(oc, ctl, "GET /api/today")
+Rel(td, ps, "Pass picks in order")
+Rel(ps, pc, "One card per pick")
+Rel(pc, ab, "Add control")
+@enduml

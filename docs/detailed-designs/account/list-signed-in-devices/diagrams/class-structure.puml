@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — List signed-in devices
+class DevicesSection {
+  #state: "loading"|"ready"|"error"
+  +load(): Promise<void>
+  +retry(): Promise<void>
+}
+class DeviceRow {
+  +name: string
+  +kind: "computer"|"phone"
+  +place: string?
+  +lastActiveAt: Date
+  +current: boolean
+}
+class RelativeTime {
+  +phrase(lastActiveAt, now, current): string
+}
+class SessionsApi {
+  +list(): Promise<DeviceDto[]>
+}
+class SessionsController {
+  +List(): IActionResult
+}
+class SessionRecord {
+  +TokenHash: byte[32]
+  +AccountId: Guid
+  +Name: string
+  +Kind: string
+  +City: string?
+  +SignedInAt: DateTimeOffset
+  +LastActiveAt: DateTimeOffset
+  +ExpiresAt: DateTimeOffset
+  +EndedAt: DateTimeOffset?
+  +EndedReason: string?
+}
+class DeviceLabeler {
+  +Label(userAgent): (name, kind)
+  +City(address): string?
+}
+DevicesSection --> SessionsApi
+DevicesSection --> DeviceRow
+DeviceRow --> RelativeTime
+SessionsApi ..> SessionsController : GET
+SessionsController --> SessionRecord
+SessionRecord ..> DeviceLabeler : set at sign-in
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Show the weekend carousel
+Container_Boundary(api, "Oggio API") {
+  Component(h, "GetTodayCarouselsHandler", "C#", "Reads household, listings, definitions")
+  Component(line, "CarouselLineup", "C#, static", "Fills each definition")
+  Component(rules, "CarouselRules", "C#, static", "ThisWeekend predicate")
+  Component(wk, "WeekendWindow", "C#, static", "Coming Saturday and Sunday")
+  Component(sch, "Schedule", "C#, static", "Eligible outings of one date")
+  Component(conf, "Confidence", "C#, static", "Verified, Likely, Early look")
+}
+Rel(h, line, "Build")
+Rel(line, rules, "Apply(ThisWeekend)")
+Rel(rules, wk, "Dates of the window")
+Rel(h, sch, "Options for each window date")
+Rel(sch, conf, "Drop Early look")
+@enduml

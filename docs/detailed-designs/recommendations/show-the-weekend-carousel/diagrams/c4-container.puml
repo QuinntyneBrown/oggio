@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Show the weekend carousel
+Person(member, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Oggio web app", "Angular", "Today, See all")
+  Container(api, "Oggio API", "ASP.NET Core", "Fills the weekend row")
+  ContainerDb(db, "Oggio database", "SQL", "Listings, household and plans")
+}
+Rel(member, web, "Opens Today", "HTTPS")
+Rel(web, api, "GET /api/today/carousels\nGET /api/today/carousels/this-weekend", "JSON/HTTPS")
+Rel(api, db, "Reads listings and the household's plans", "EF Core")
+@enduml

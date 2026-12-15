@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Schedule the morning email
+Person(family, "Family member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Your morning pick section, saving, Saved message")
+  Container(api, "Oggio API", "ASP.NET Core", "GET and PATCH /api/account/preferences, /unsubscribe")
+  Container(job, "Morning mail job", "Hosted service", "Finds due households, works out picks, sends one email each")
+  ContainerDb(db, "Oggio database", "SQL", "Preferences, consent time, send log")
+}
+System_Ext(mail, "Mail provider")
+Rel(family, web, "Switches and selects", "HTTPS")
+Rel(web, api, "GET, PATCH preferences", "HTTPS")
+Rel(api, db, "Reads and writes", "EF Core")
+Rel(job, db, "Finds due accounts, records each send", "EF Core")
+Rel(job, mail, "Sends the email", "HTTPS API")
+@enduml

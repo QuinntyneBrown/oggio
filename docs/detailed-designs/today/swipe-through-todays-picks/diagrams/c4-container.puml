@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Swipe through today's picks
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(cF, "Oggio web app", "Angular", "Today, PickSwiper, PickCard")
+  Container(cA, "Oggio API", "ASP.NET Core", "GET /api/today")
+}
+Rel(person, cF, "Swipe, scroll or Tab")
+Rel(cF, cA, "GET /api/today")
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Delete an account
+Container_Boundary(web, "Family web app") {
+  Component(panel, "DataPanel", "Angular component", "Delete account button, focus return")
+  Component(dlg, "DeleteAccountDialog", "Angular component", "Alert dialog, busy, failed, idempotency key")
+  Component(aapi, "AccountApi", "Angular service", "deleteAccount(key)")
+  Component(clean, "BrowserCleaner", "TypeScript", "Drafts, theme, caches, memory")
+  Component(router, "Router", "Angular", "Welcome, deleted state")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(guard, "SessionAuthentication", "ASP.NET Core middleware", "Session, origin and rate limit checks")
+  Component(ctrl, "AccountController", "ASP.NET Core controller", "DELETE /api/account")
+  Component(eraser, "AccountEraser", "C#", "One transaction, cookies, audit, ledger")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(panel, dlg, "Opens")
+Rel(dlg, aapi, "deleteAccount(key)")
+Rel(dlg, clean, "On success")
+Rel(dlg, router, "Go to Welcome")
+Rel(aapi, guard, "DELETE", "HTTPS")
+Rel(guard, ctrl, "Account and session")
+Rel(ctrl, eraser, "Erase")
+Rel(eraser, db, "Transaction")
+@enduml

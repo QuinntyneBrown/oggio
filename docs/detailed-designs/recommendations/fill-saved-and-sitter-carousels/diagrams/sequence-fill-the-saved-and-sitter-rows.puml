@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Fill the saved-event and sitter rows
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {{
+  BorderColor #344054
+  FontColor #101828
+}}
+skinparam package {{
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}}
+participant "Oggio web app" as web
+box "Backend — Oggio.Api" #D1FADF
+  participant "OutingsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "CarouselLineup" as l
+  participant "PersonalCarousels" as p
+  participant "SavedEvents" as s
+  participant "SitterDates" as d
+end box
+participant "Logs and traces" as log
+web -> api : GET /api/today/carousels, Maya's cookie
+api -> l : Build(...)
+l -> p : Expand("Because you saved {saved}", family, eligible)
+p -> s : Pick(saved events, catalogue, eligible)
+s -> s : L2-244 Try the 5 most recent saves; keep the first with 3 or more events sharing an interest tag
+s --> p : Meet the lambs and 7 similar events, ranked
+p --> l : "Because you saved Meet the lambs"
+l -> p : Expand("Just the two of you", family, eligible)
+p -> d : Latest(sitter dates, today)
+d -> d : L2-245 A booking in the last 14 days; partner and a child at home
+d --> p : Friday 5 June, "last Friday"
+p -> d : Evening(eligible, children's age rules off)
+d --> p : 11 evening events for adults, ranked
+p --> l : "Just the two of you", note "Because you booked a sitter last Friday"
+l --> api : CarouselDayDto, no saved event and no date
+api -> log : L2-247 Operation and carousel count only
+api --> web : 200, Cache-Control: private, no-store
+@enduml

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Deletion removes the browser household, including answers and weekly plans. Outing results derive from those inputs and have no independent household history.
+Deletion removes the browser household, including answers, weekly plans, saved events and sitter dates (L2-247). Outing results derive from those inputs and have no independent household history. For a family with an account, this removes only the household; the account stays signed in. Closing the account is a separate action, [Delete an account](../delete-an-account/README.md) (L2-219).
 
 ## Description
 
@@ -25,7 +25,7 @@ The proposed `DeleteDialog` replaces the header action. It names the affected pe
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-070`](../../../specs/L2.md#l2-070-delete-confirmation) | `L1-015` | Given "Delete everything" is activated, when the dialog opens, then it shows "Delete your household?" and "This erases {names}, your weekly plans, your location and every pick we've made. You can't undo it — you'd start again from the first question.", with "Cancel" and "Delete everything". |
-| [`L2-071`](../../../specs/L2.md#l2-071-delete-everything) | `L1-015` | Given a valid cookie, when `DELETE /api/household` is called, then the row, its answers and its plans are removed, the cookie is expired, and 204 is returned. |
+| [`L2-071`](../../../specs/L2.md#l2-071-delete-everything) | `L1-015` | Given a valid cookie, when `DELETE /api/household` is called, then the row, its answers, its plans, its saved events and its sitter dates (L2-247) are removed, the cookie is expired, and 204 is returned. |
 
 <details>
 <summary>L2-070: Delete confirmation · Partial in the spec baseline</summary>
@@ -33,13 +33,14 @@ The proposed `DeleteDialog` replaces the header action. It names the affected pe
 1. Given "Delete everything" is activated, when the dialog opens, then it shows "Delete your household?" and "This erases {names}, your weekly plans, your location and every pick we've made. You can't undo it — you'd start again from the first question.", with "Cancel" and "Delete everything".
 2. Given deletion is in progress, when the dialog renders, then the confirm button reads "Deleting…", both buttons are disabled, and Escape or an outside click does not close it.
 3. Given deletion fails, when the response arrives, then "Couldn’t delete. Please try again." is shown and the household remains.
+4. Given a household holds saved events or sitter dates (L2-247), when the dialog opens, then its sentence is the same: no screen lists them yet, so none is named. Both are erased with the household (L2-071). When a screen that shows them is specified, the sentence should name them. (Assumption.)
 
 </details>
 
 <details>
 <summary>L2-071: Delete everything · Implemented in the spec baseline</summary>
 
-1. Given a valid cookie, when `DELETE /api/household` is called, then the row, its answers and its plans are removed, the cookie is expired, and 204 is returned.
+1. Given a valid cookie, when `DELETE /api/household` is called, then the row, its answers, its plans, its saved events and its sitter dates (L2-247) are removed, the cookie is expired, and 204 is returned.
 2. Given deletion succeeded, when the client continues, then every `draft.*` sessionStorage key is removed and Welcome shows the deleted state (L2-004).
 3. Given the old cookie value is replayed, when any household endpoint is called, then the response is 401.
 

@@ -23,7 +23,7 @@ box "Frontend — Oggio Angular" #E0F2FE
 end box
 n0 -> nsl : Back
 nsl -> nz : L2-009 Emit previous
-nz -> nr : Navigate to prior key or root
+nz -> nr : Navigate to prior group or root
 nr --> nz : Route activated
-nz --> n0 : Saved answer or Welcome
+nz --> n0 : Saved group or Welcome
 @enduml

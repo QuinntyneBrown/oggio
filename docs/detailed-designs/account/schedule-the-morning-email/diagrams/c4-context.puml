@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Schedule the morning email
+Person(family, "Signed-in family member", "Turns the morning email on and picks a time")
+System(og, "Oggio", "Picks outings for a household and emails today's pick")
+System_Ext(mail, "Mail provider", "Delivers the email; open and click tracking off")
+System_Ext(inbox, "Family's mail app", "Shows the email")
+Rel(family, og, "Chooses email and time in My Account")
+Rel(og, mail, "Hands over one email a day", "HTTPS API")
+Rel(mail, inbox, "Delivers to the Google email", "SMTP")
+Rel(inbox, og, "Unsubscribe, one-click or link", "HTTPS")
+@enduml

@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Fill in a grouped form
+Person(person, "Visitor")
+Container(web, "Oggio web app", "Angular", "group forms")
+Container(api, "Oggio API", "ASP.NET Core", "validates and saves one group")
+ContainerDb(db, "Oggio database", "SQL Server or SQLite", "private household rows")
+Rel(person, web, "Fill in a group")
+Rel(web, api, "PUT /api/steps/key")
+Rel(api, db, "Save the group whole")
+@enduml

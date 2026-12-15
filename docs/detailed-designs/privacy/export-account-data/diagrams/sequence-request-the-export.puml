@@ -1,0 +1,51 @@
+@startuml
+title UML sequence behaviour — Request the export
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "DataPanel" as p
+  participant "ExportApi" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "ExportController" as c
+  participant "ExportService" as s
+end box
+box "Backend — Export job" #FEF0C7
+  participant "ExportBuilder" as b
+  participant "ExportMailer" as m
+end box
+database "Oggio database" as db
+u -> p : Download my data (L2-211)
+p --> u : Busy "Requesting…", keeps focus
+p -> a : request()
+a -> c : POST /api/account/export, no body (L2-213)
+c -> s : Request(accountId)
+alt an export is pending or ready
+  s --> c : alreadyPending
+  c --> a : 200
+  p --> u : "We're already getting your file ready…"
+else three in 24 hours
+  c --> a : 429 Retry-After
+  p --> u : "You've asked for your data a few times today…"
+else queued
+  s -> db : Insert export, status pending
+  c --> a : 202
+  p --> u : "Getting your file ready. We'll email it to you within an hour." Status line (L2-215)
+  s -> b : Job starts
+  b -> db : Read the account's own data only (L2-212)
+  b -> db : Store the file encrypted; token hash
+  b -> m : Send(email, token) (L2-214)
+  m --> u : Email to the Google address
+else 5xx, offline or timeout after 10 s
+  p --> u : "Couldn't start your download. Please try again."
+end
+@enduml

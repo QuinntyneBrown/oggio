@@ -20,12 +20,12 @@ The result is deterministic. The same household, catalogue, definitions and cloc
 
 1. Remove today's picks from the eligible outings, by `Verification.Key`.
 2. Keep the definitions that are live and inside `ShowFrom` and `ShowUntil` for the household's local date, in the team's order.
-3. Expand each personal definition into zero to three carousels through `PersonalCarousels.Expand` (L2-142).
+3. Expand each personal definition into zero to three carousels through `PersonalCarousels.Expand` (L2-142). The saved-event and sitter signals are designed in [Fill the saved-event and sitter carousels](../fill-saved-and-sitter-carousels/README.md); the sitter carousel switches the children's age rules off (L2-044 criterion 7).
 4. Fill each carousel: `EventIds` for an editorial carousel, `CarouselRules.Apply` for an automatic one.
 5. Order ties by earlier start, then by lower listing ID.
-6. Drop a carousel with fewer than 3 events. Keep the first 12 carousels.
+6. Drop a carousel with fewer than 3 events. Keep the first 15 carousels.
 7. Cut each carousel to 10 cards and keep the real number in `Count`.
-8. Set `Total` to the number of distinct listing IDs across the kept carousels.
+8. Set `Total` to the number of distinct listing IDs of today across the kept carousels; the weekend carousel's events are not counted (L2-246 criterion 8).
 
 `CarouselRules` holds the fixed list of L2-141. Each `CarouselRule` value maps to one predicate and one order.
 
@@ -38,6 +38,9 @@ The result is deterministic. The same household, catalogue, definitions and cloc
 | `CloseToHome` | `Minutes` of 15 or less | Minutes, nearest first |
 | `NewOnOggio` | First seen in the last 24 hours | First seen, newest first |
 | `FamilyFavourites` | Oggio score of 85 or more | Score, highest first |
+| `ThisWeekend` | Local start on the coming Saturday or Sunday, judged for that day (L2-246) | Ranking score, then start |
+
+`ThisWeekend` is the one rule over other days; [Show the weekend carousel](../show-the-weekend-carousel/README.md) designs it.
 
 A time-of-day rule returns nothing once the household's local time passes the end of its window. `Listing` carries no first-seen instant today; the discovery store shall add `FirstSeenAt` when a listing key first appears. The Oggio score reader comes from the score design (L2-124) and is `<TO SUPPLY>`; `CarouselLineup` receives scores as a dictionary keyed by listing ID and treats a missing score as no score.
 
@@ -66,10 +69,10 @@ The rate limiter partitions both endpoints by household at 120 requests a minute
 <details>
 <summary>L2-140: Carousel eligibility and the carousels API · Gap in the spec baseline</summary>
 
-1. Given `GET /api/today/carousels` with a completed household's cookie, when it returns, then every event in it passes every exclusion rule of L2-044 for that household and today, and neither of today's picks (L2-047) is in it.
+1. Given `GET /api/today/carousels` with a completed household's cookie, when it returns, then every event in it passes every exclusion rule of L2-044 for that household and today, and neither of today's picks (L2-047) is in it. The weekend carousel is the one exception: its events are judged for their own day (L2-246 criterion 3). The sitter carousel is the other: the children are not going, so the rules about a child's age do not apply to it (L2-245 criterion 4).
 2. Given a live carousel with fewer than 3 qualifying events for the household, when the response is built, then the carousel is left out.
 3. Given a carousel with more than 10 qualifying events, when returned, then it holds the first 10 in its order (L2-141) and `count` gives the real total.
-4. Given more than 12 carousels qualify, when returned, then the first 12 in the team's order are returned.
+4. Given more than 15 carousels qualify, when returned, then the first 15 in the team's order are returned.
 5. Given the same household, catalogue, carousel definitions and clock, when the endpoint is called twice, then both responses are identical. No random or model-made choice takes part.
 6. Given an event that fits several carousels, when returned, then it may appear in each of them, and `total` counts it once.
 7. Given `GET /api/today/carousels/{slug}`, when it returns, then it holds every qualifying event of that carousel in order, at most 200, under the same rules.
@@ -82,8 +85,8 @@ The rate limiter partitions both endpoints by household at 120 requests a minute
 <details>
 <summary>L2-141: How each kind of carousel is filled · Gap in the spec baseline</summary>
 
-1. Given an automatic carousel, when it is filled, then its rule is one of: "This morning" (starts before 12:00), "This afternoon" (12:00 to 16:59), "This evening" (17:00 or later), "Free" (price is free, nearest first), "Close to home" (travel of 15 minutes or less, nearest first), "New on Oggio" (first seen in the last 24 hours, newest first) and "Family favourites" (Oggio score of 85 or more, highest first). Time rules order by start time.
-2. Given a time-of-day rule, when the household's local time is past the end of its window, then the carousel is left out.
+1. Given an automatic carousel, when it is filled, then its rule is one of: "This morning" (starts before 12:00), "This afternoon" (12:00 to 16:59), "This evening" (17:00 or later), "Free" (price is free, nearest first), "Close to home" (travel of 15 minutes or less, nearest first), "New on Oggio" (first seen in the last 24 hours, newest first) and "Family favourites" (Oggio score of 85 or more, highest first) and "This weekend" (starts on the coming Saturday or Sunday, L2-246, highest ranking score first). Time rules order by start time.
+2. Given a time-of-day rule, when the household's local time is past the end of its window, then the carousel is left out. The same holds for "This weekend" on a Sunday (L2-246 criterion 2).
 3. Given an editorial carousel, when it is filled, then only the chosen events that are on today and qualify for the household appear, in the admin's order. Events for other days stay in the carousel and appear on their day.
 4. Given two events tie in an order, when returned, then the earlier start comes first, then the lower listing ID.
 5. Given a personal carousel, when it is filled, then every event in it matches the signal (L2-142) and the order is the household's ranking score.
@@ -95,7 +98,7 @@ The rate limiter partitions both endpoints by household at 120 requests a minute
 <summary>L2-151: Carousel performance · Gap in the spec baseline</summary>
 
 1. Given 50 feeds with 500 listings each, 20 live carousels and a warm database, when `GET /api/today/carousels` is called 200 times, then the server-side p95 is at most 400 ms, and `GET /api/today` keeps its budget (L2-097).
-2. Given Today, when it loads, then the picks are requested and painted first and the carousels are requested without blocking them. The Largest Contentful Paint budget of L2-099 holds with 12 carousels.
+2. Given Today, when it loads, then the picks are requested and painted first and the carousels are requested without blocking them. The Largest Contentful Paint budget of L2-099 holds with 15 carousels.
 3. Given carousel images, when Today renders, then only the images of carousels in or near the viewport are requested, each has a fixed aspect ratio so nothing shifts, and the layout-shift budget of L2-099 holds.
 4. Given the family bundle, when carousels are added, then the budgets of L2-098 still hold.
 5. Given `/carousels` with 30 carousels, when it is requested, then the server-side p95 is at most 300 ms.

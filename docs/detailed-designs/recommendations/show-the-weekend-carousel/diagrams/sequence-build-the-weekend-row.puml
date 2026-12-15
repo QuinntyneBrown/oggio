@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Build the weekend row
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {{
+  BorderColor #344054
+  FontColor #101828
+}}
+skinparam package {{
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}}
+participant "Oggio web app" as web
+box "Backend — Oggio.Api" #D1FADF
+  participant "GetTodayCarouselsHandler" as h
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "WeekendWindow" as w
+  participant "Schedule" as s
+  participant "CarouselRules" as r
+end box
+web -> h : GET /api/today/carousels, Saturday 13 June
+h -> w : Dates(Saturday 13 June)
+w --> h : L2-246 Sunday 14 June only
+h -> s : Options(household, listings, Sunday 14 June)
+s -> s : L2-246 Weekly plans of Sunday, travel, ages; Early look dropped
+s --> h : Eligible outings of Sunday
+h -> r : Apply(ThisWeekend, outings)
+r -> r : Order by ranking score, then start, then listing ID
+r --> h : 11 events
+h -> h : L2-140 First 10 cards, count 11
+h --> web : "Coming up this weekend", wide, "Sun 12:30 PM · 15 min · $13"
+@enduml

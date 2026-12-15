@@ -96,6 +96,6 @@ COMPONENTS = [{
     "classes": [(".btn", "Base: outlined pill."), (".btn--primary / --accent / --ghost / --link / --danger / --danger-quiet", "Variant."),
                 (".btn--sm / --lg", "Size."), (".btn--icon", "Square icon-only; needs <code>aria-label</code>."),
                 (".btn--tile / --block", "Full-width block action."), ('aria-busy="true"', "Loading."), ("data-state", "Documentation only.")],
-    "sources": ["pages/welcome/default", "pages/setup-name/submitting", "pages/household/default", "dialogs/plan-editor/default", "dialogs/delete-household/default"],
+    "sources": ["pages/welcome/default", "pages/setup-about/submitting", "pages/household/default", "dialogs/plan-editor/default", "dialogs/delete-household/default"],
     "drift": "<code>.btn:disabled</code> was 50% in the starter layer and 45% in the product layer (now 45% everywhere); ghost hover now applies to the forced hover state too.",
 }]

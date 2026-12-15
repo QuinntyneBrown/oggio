@@ -54,7 +54,7 @@ The API sends the Oggio score as `score: number | null` and `scoreNew: boolean`;
 6. Given MD or wider, when a carousel renders, then "Scroll {title} back" and "Scroll {title} forward" buttons sit beside "All {n}". Each moves the list by 80% of its visible width. The back button is disabled at the start and the forward button at the end. Below MD the buttons are absent.
 7. Given a keyboard, when Tab moves through a carousel, then focus visits "All {n}", the scroll buttons, each card in order and "See all {n}", and a card that receives focus scrolls fully into view.
 8. Given the device asks for reduced motion, when a scroll button is used, then the list moves without animation (L2-081). No carousel ever moves by itself.
-9. Given viewports from 320 px to XL and 200% zoom, when Today renders with 12 carousels, then nothing overlaps and the page does not scroll sideways (L2-085).
+9. Given viewports from 320 px to XL and 200% zoom, when Today renders with 15 carousels, then nothing overlaps and the page does not scroll sideways (L2-085).
 10. Given a screen reader, when it reaches a carousel, then the region is named by its title, the list announces its number of items, and the scroll buttons are named as in criterion 6.
 
 </details>
@@ -70,6 +70,7 @@ The API sends the Oggio score as `score: number | null` and `scoreNew: boolean`;
 6. Given any card, when it renders, then the whole card is one `<a>` to the listing's http(s) URL with `target="_blank"` and `rel="noopener noreferrer"` (L2-039). Its accessible name is "{title}, {start}, {n}-minute drive, {price}, {venue}", then the score as L2-125 words it, then "(opens in a new tab)". Its target is at least 44 × 44 px.
 7. Given a title or venue too long for its space, when the card renders, then the text is cut with an ellipsis and the full text is in the accessible name.
 8. Given a source that needs credit (L2-061), when its events appear in carousels, then the licence line shows once under the section rather than on every card.
+9. Given an event that does not start today, as in the weekend carousel (L2-246), when its card renders, then the start in criterion 1 leads with the short weekday: "Sat 9:00 AM · 17 min · $35", "Sun 4:00 PM · 16 min". Its accessible name says the full weekday ("Saturday 9:00 AM"). An event that starts today shows no day, as before.
 
 </details>
 

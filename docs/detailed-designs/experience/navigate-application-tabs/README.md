@@ -10,7 +10,7 @@ A family that has signed in also has an avatar entry to My Account. It is not a 
 
 `App` checks for a journey with `next === null`. The proposed navigation uses Today, Ahead, Plans and Household in that order. The route table maps the old forecast and commitments paths to canonical tab URLs while retaining the setup commitments route.
 
-Angular router links use `aria-current="page"` on the active destination. One shared set of entries feeds bottom navigation and the sidebar.
+Angular router links use `aria-current="page"` on the active destination. One shared set of entries feeds the bottom navigation below MD and the top navigation from MD. The Today design replaces the sidebar with the top navigation; see [Navigate with the top bar](../navigate-with-the-top-bar/README.md) (`L2-238`, `L2-239`).
 
 | Mock | States |
 |---|---|

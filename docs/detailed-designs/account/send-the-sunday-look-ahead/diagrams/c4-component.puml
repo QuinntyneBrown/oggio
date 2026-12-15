@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Send the Sunday look-ahead
+Container_Boundary(job, "Weekly mail job") {
+  Component(due, "DueLookAheadFinder", "C#", "Accounts with the switch on whose local time is Sunday 18:00 and no send this week")
+  Component(week, "AheadService", "C#", "Ahead's next seven days for the household, as the page shows them")
+  Component(build, "LookAheadEmailBuilder", "C#", "Subject, seven rows, headers, no reasons")
+  Component(send, "MailSender", "C#", "Keyed by account, kind and week")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(pctrl, "PreferencesController", "ASP.NET Core controller", "PATCH weeklyLookAhead")
+  Component(unsub, "UnsubscribeController", "ASP.NET Core controller", "kind sunday")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(pctrl, db, "weeklyLookAhead, consentAt")
+Rel(unsub, db, "Switch off")
+Rel(due, db, "Query")
+Rel(due, week, "Per household")
+Rel(week, build, "Seven days")
+Rel(build, send, "Message")
+Rel(send, db, "Send log")
+@enduml

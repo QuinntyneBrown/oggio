@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Fill the saved-event and sitter carousels
+Person(member, "Household member")
+Person(team, "Oggio team")
+System(og, "Oggio", "Reads the household's saved events\nand sitter dates to fill two rows.")
+Rel(member, og, "Sees 'Because you saved Meet the lambs'\nand 'Just the two of you'", "Today")
+Rel(team, og, "Writes the two templates", "Oggio Admin")
+@enduml

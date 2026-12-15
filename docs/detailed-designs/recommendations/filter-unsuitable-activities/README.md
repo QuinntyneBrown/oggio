@@ -40,6 +40,8 @@ An event is excluded when any of these is true:
 3. Given a plan on Saturday 13:00–14:00 and an event 14:00–15:00 that is 10 minutes away, when ranked for Saturday, then it is excluded.
 4. Given a today event verified yesterday only, when ranked for today, then it is excluded. The same event ranked for tomorrow is eligible.
 5. Given now is 10:50 and an event starting at 11:00 is 15 minutes away, when ranked, then it is excluded.
+6. Given a today plan 11:00 – 12:00 and an event 11:30 – 12:30 that is 10 minutes away, when ranked for today, then it is excluded. The planned event itself is not excluded by its own plan.
+7. Given the weekend carousel (L2-246) and the sitter carousel (L2-245), when they are filled, then the first rule is judged against the event's own date, and the rules about a child's age and about a required child are not applied to the sitter carousel. Every other rule applies to both.
 
 </details>
 

@@ -6,18 +6,19 @@ A journey is an ordered set of questions that apply to one household. The visito
 
 ## Description
 
-`Onboarding.Path` builds the order on the server. The design replaces separate partner and kids flags with `home`. The selected branch expands partner questions and indexed child groups before faith, location, cars, travel and commitments.
+Setup is at most seven groups, one screen each: `about`, `partner`, `children`, `faith`, `location`, `driving` and `commitments`. A group is a set of related questions saved as one answer ([fill in a grouped form](../fill-in-a-grouped-form/README.md)). This replaces the earlier one-question-per-screen path of 16 or more keys, a decision reversed in the specification (L1-002).
 
-`Onboarding.Save` prunes obsolete keys and sets `ResumeKey` to the immediate successor. The client discards drafts for removed people. A planned section summary supplies upcoming labels and total count because `View` currently returns only reachable steps.
+`Onboarding.Path` builds the order on the server from the `home` answer inside `about`. "Just me" leaves five groups, a partner adds `partner`, and kids add `children`. `Onboarding.Save` prunes the groups that no longer apply and sets `ResumeKey` to the next group. The client discards drafts for removed groups. Old keys such as `name` and `child1-age` redirect to the group that now holds them (L2-230).
 
-`StepLayout` uses the visible index and total for progress. Below 992 px it shows at least 6% and stays below completion. Wider screens show the numbered panel. Back moves within the saved path or returns from name to Welcome.
+`StepLayout` uses the visible group index and count. Below 992 px a progress bar and "n/m" show; from 992 px the aside lists the groups with "n of m" at its foot. Back moves to the previous visible group or, from `about`, to Welcome.
+
+**Shipped today:** the Angular wizard still asks the one-question path; the table in L2-005 is the target.
 
 | Mock | States |
 |---|---|
-| Setup · Who’s at home | [default](../../../mocks/pages/setup-home/default.html) · [loading](../../../mocks/pages/setup-home/loading.html) · [error](../../../mocks/pages/setup-home/error.html) · [invalid](../../../mocks/pages/setup-home/invalid.html) · [submitting](../../../mocks/pages/setup-home/submitting.html) |
-| Setup · Another child | [default](../../../mocks/pages/setup-child-more/default.html) · [limit](../../../mocks/pages/setup-child-more/limit.html) · [loading](../../../mocks/pages/setup-child-more/loading.html) · [error](../../../mocks/pages/setup-child-more/error.html) · [submitting](../../../mocks/pages/setup-child-more/submitting.html) |
-| Setup · First name | [default](../../../mocks/pages/setup-name/default.html) |
-| Setup · Partner’s name | [default](../../../mocks/pages/setup-partner-name/default.html) |
+| Setup · About you | [default](../../../mocks/pages/setup-about/default.html) · [empty](../../../mocks/pages/setup-about/empty.html) · [invalid](../../../mocks/pages/setup-about/invalid.html) · [solo](../../../mocks/pages/setup-about/solo.html) · [with-partner](../../../mocks/pages/setup-about/with-partner.html) · [with-kids](../../../mocks/pages/setup-about/with-kids.html) · [loading](../../../mocks/pages/setup-about/loading.html) · [error](../../../mocks/pages/setup-about/error.html) · [submitting](../../../mocks/pages/setup-about/submitting.html) |
+| Setup · Children | [default](../../../mocks/pages/setup-children/default.html) · [empty](../../../mocks/pages/setup-children/empty.html) · [limit](../../../mocks/pages/setup-children/limit.html) · [invalid](../../../mocks/pages/setup-children/invalid.html) · [loading](../../../mocks/pages/setup-children/loading.html) · [error](../../../mocks/pages/setup-children/error.html) · [submitting](../../../mocks/pages/setup-children/submitting.html) |
+| Setup · Partner | [default](../../../mocks/pages/setup-partner/default.html) |
 
 **Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs) · [step-layout.ts](../../../../frontend/projects/components/src/lib/step-layout/step-layout.ts)
 
@@ -25,52 +26,55 @@ A journey is an ordered set of questions that apply to one household. The visito
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-005`](../../../specs/L2.md#l2-005-question-path) | `L1-002` | Question path |
-| [`L2-007`](../../../specs/L2.md#l2-007-revisiting-answers) | `L1-002` | Given a completed setup, when the visitor changes `name`, then the next question shown is `home`, pre-filled with the earlier answer. |
-| [`L2-009`](../../../specs/L2.md#l2-009-progress-and-back) | `L1-002` | Given any question below LG, when it renders, then a progress bar shows (index + 1) ÷ (visible questions + 1), at least 6%, never 100%, and exposes its value to assistive technology. |
+| [`L2-005`](../../../specs/L2.md#l2-005-question-path) | `L1-002` | Given `home = "Just me"`, when the visitor finishes `about`, then the next group is `faith`, the aside lists five groups and the count reads "2/5" on `faith`. |
+| [`L2-007`](../../../specs/L2.md#l2-007-revisiting-answers) | `L1-002` | Given a completed setup, when the visitor opens `/setup/about`, changes the name and activates "Continue", then the next group on the path is shown pre-filled with its earlier answers. |
+| [`L2-009`](../../../specs/L2.md#l2-009-progress-and-back) | `L1-002` | Given any group below LG, when it renders, then a progress bar shows (index + 1) ÷ (visible groups + 1), at least 6%, never 100%, with the accessible name "Question {n} of {m}" and its value exposed to assistive technology, and the text "{n}/{m}" follows it. |
 
 <details>
-<summary>L2-005: Question path · Partial in the spec baseline</summary>
+<summary>L2-005: Question path · Gap in the spec baseline</summary>
 
-Questions appear one per screen in this order, showing only those that apply:
+Setup is at most seven groups, one screen each. A group asks the questions that belong together and saves them as one answer (L2-230). Partner and Children show only when "Who's at home?" includes them. The design is the Magic Patterns design "Landing" (see the Decisions appendix).
 
-| Order | Key | Question | Shown when |
-|---|---|---|---|
-| 1 | `name` | "First, who's this for?" (first name) | always |
-| 2 | `home` | "Who's at home?" | always |
-| 3–5 | `partner-name`, `partner-age`, `partner-interests` | "What’s your partner’s first name?", "How old is {name}?", "What does {name} love?" | home includes a partner |
-| 6–9 (repeats) | `child{i}-name`, `child{i}-age`, `child{i}-interests`, `child{i}-more` | "What’s your child’s first name?" ("your next child’s" for i > 1), "How old is {name}?", "What does {name} love?", "Add another child?" | home includes kids |
-| next | `faith` | "Does your family follow a faith?" | always |
-| next | `location` | "Where do you live?" | always |
-| next | `cars` | "How do you get about?" | always |
-| next | `travel` | "Furthest you'll drive" / "Furthest you'll travel" | always |
-| last | `commitments` | "Anything you do every week?" | always |
+| Order | Key | Screen heading | Asks together | Shown when |
+|---|---|---|---|---|
+| 1 | `about` | "First, who's this for?" | first name; who's at home | always |
+| 2 | `partner` | "Tell us about your partner" | first name, age, interests | home includes a partner |
+| 3 | `children` | "And the children?" | one card per child: first name, age, interests; "Add another child" | home includes kids |
+| 4 | `faith` | "Does your family follow a faith?" | one faith, or none | always |
+| 5 | `location` | "Where do you live?" | city or postal code, or device location | always |
+| 6 | `driving` | "How do you get about?" | cars in the household; furthest travel in minutes | always |
+| 7 | `commitments` | "Anything you do every week?" | the weekly plans | always |
 
-1. Given `home = "Just me"`, when the visitor finishes `home`, then the next question is `faith` and no partner or child questions appear.
-2. Given `home = "Me and a partner"`, when the visitor finishes `home`, then the next three questions are `partner-name`, `partner-age` and `partner-interests`, followed by `faith`.
-3. Given `home = "Me, a partner and kids"`, when the visitor finishes the partner questions, then `child1-name` follows.
-4. Given `child1-more = "No"`, when it is saved, then `faith` follows.
-5. Given the final question `commitments` is saved, when the response arrives, then `next` is `null` and the app shows Today.
+The aside and the count name the groups as "About you", "Your partner", "Children", "Faith", "Where you live", "Getting about" and "Weekly plans".
+
+1. Given `home = "Just me"`, when the visitor finishes `about`, then the next group is `faith`, the aside lists five groups and the count reads "2/5" on `faith`.
+2. Given `home = "Me and a partner"`, when the visitor finishes `about`, then `partner` follows, then `faith`; no children group appears.
+3. Given `home = "Me and my kids"`, when the visitor finishes `about`, then `children` follows, then `faith`; no partner group appears.
+4. Given `home = "Me, a partner and kids"`, when the visitor finishes `about`, then `partner`, `children` and `faith` follow in that order.
+5. Given the last group `commitments` is saved, when the response arrives, then `next` is `null` and the app shows Today.
+6. Given a visitor opens `/setup/name`, `/setup/home`, `/setup/partner-name`, `/setup/child1-name`, `/setup/cars` or `/setup/travel` (the keys of the earlier one-question flow), when the page opens, then the app redirects to `/setup/{next}` (L2-006 criterion 3).
 
 </details>
 
 <details>
-<summary>L2-007: Revisiting answers · Implemented in the spec baseline</summary>
+<summary>L2-007: Revisiting answers · Partial in the spec baseline</summary>
 
-1. Given a completed setup, when the visitor changes `name`, then the next question shown is `home`, pre-filled with the earlier answer.
-2. Given saved partner answers, when `home` changes to "Me and my kids", then every `partner-*` answer is deleted on the server.
-3. Given two children, when `child1-more` changes to "No", then every `child2-*` answer is deleted.
-4. Given a location request is pending, when the visitor leaves the `location` step, then a late reply is ignored and not saved.
+1. Given a completed setup, when the visitor opens `/setup/about`, changes the name and activates "Continue", then the next group on the path is shown pre-filled with its earlier answers.
+2. Given saved partner answers, when `home` changes to "Me and my kids", then the `partner` answer is deleted on the server.
+3. Given two saved children, when the visitor removes one card in `children` and activates "Continue", then only that child is deleted and the other keeps its answers and its place in the order.
+4. Given saved children, when `home` changes to "Just me" or "Me and a partner", then every child answer is deleted on the server.
+5. Given a location request is pending, when the visitor leaves the `location` group, then a late reply is ignored and not saved.
 
 </details>
 
 <details>
 <summary>L2-009: Progress and Back · Partial in the spec baseline</summary>
 
-1. Given any question below LG, when it renders, then a progress bar shows (index + 1) ÷ (visible questions + 1), at least 6%, never 100%, and exposes its value to assistive technology.
-2. Given LG or wider, when a question renders, then a left panel (38% width, max 520 px) shows the wordmark, "Setting up your household", a numbered list of the visible sections with done, current and upcoming states, and the note "Your answers save as you go. Close the tab and you'll come back to this question.". The header shows "{n} of {total}".
-3. Given any question except `name`, when the visitor activates Back (accessible name "Back to the previous question"), then the previous visible question shows with its saved answer.
-4. Given the `name` question, when Back is activated, then Welcome shows.
+1. Given any group below LG, when it renders, then a progress bar shows (index + 1) ÷ (visible groups + 1), at least 6%, never 100%, with the accessible name "Question {n} of {m}" and its value exposed to assistive technology, and the text "{n}/{m}" follows it.
+2. Given LG or wider, when a group renders, then a left panel (38% width, max 520 px) shows the wordmark and the appearance switch, "Setting up your household", a numbered list of the visible groups with done, current and upcoming states, and the note "Your answers save as you go. Close the tab and you'll come back to this question.". "{n} of {m}" shows at the foot of the panel, where n is the number of the current group in that list and m the number of visible groups.
+3. Given any group except `about`, when the visitor activates Back (accessible name "Back to the previous question"), then the previous visible group shows with its saved answers. Back saves nothing.
+4. Given the `about` group, when Back is activated, then Welcome shows.
+5. Given the visitor changes `home` so that a group appears or disappears, when the next group renders, then the list and the counts include only the groups that now apply.
 
 </details>
 

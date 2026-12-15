@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Edit one group from Household
+Container_Boundary(cF, "Oggio web app") {
+  Component(hp, "Household", "Angular", "group rows and toast")
+  Component(he, "HouseholdEdit", "Angular", "one group in the app shell")
+  Component(fc, "FamilyClient", "Angular", "saves one group")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(hc, "HouseholdController", "ASP.NET Core MVC", "step actions")
+  Component(sh, "SaveStepHandler", ".NET", "group transaction")
+  Component(on, "Onboarding", ".NET", "group rules and order")
+}
+Person(person, "Visitor")
+Rel(person, hp, "Open a row")
+Rel(hp, he, "Route to edit")
+Rel(person, he, "Save changes or Cancel")
+Rel(he, fc, "Save group")
+Rel(fc, hc, "PUT /api/steps/key")
+Rel(hc, sh, "Dispatch SaveStep")
+Rel(sh, on, "Validate and save the group")
+@enduml

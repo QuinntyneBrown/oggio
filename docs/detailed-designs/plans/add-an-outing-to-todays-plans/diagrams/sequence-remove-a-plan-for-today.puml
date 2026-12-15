@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Remove a plan for today
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as u
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "AddToPlansButton" as ab
+  participant "TodayPlansClient" as tc
+  participant "Notices" as nt
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "TodayPlansController" as ctl
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "TodayPlanStore" as st
+end box
+u -> ab : Press In today's plans, or Remove on Plans, or Undo
+tc -> ctl : DELETE /api/today/plans/{id}
+ctl -> st : L2-241 Remove, idempotent
+st --> ctl : Removed
+ctl --> tc : 204
+tc --> ab : Idle
+ab -> nt : L2-242 Removed from today's plans, with Undo on Plans
+nt --> u : Toast
+@enduml

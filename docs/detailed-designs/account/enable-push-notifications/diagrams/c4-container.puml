@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Enable push notifications
+Person(family, "Family member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Notifications row, permission request, subscription")
+  Container(sw, "Service worker", "TypeScript", "push and notificationclick only")
+  Container(api, "Oggio API", "ASP.NET Core", "PUT and DELETE /api/account/push-subscription")
+  Container(job, "Push job", "Hosted service", "Detects ready and changed picks, sends Web Push")
+  ContainerDb(db, "Oggio database", "SQL", "Subscriptions, push log")
+}
+System_Ext(push, "Push service")
+Rel(family, web, "Switches on")
+Rel(web, api, "Saves the subscription", "HTTPS")
+Rel(api, db, "Stores it", "EF Core")
+Rel(job, db, "Reads subscriptions, writes the log", "EF Core")
+Rel(job, push, "Encrypted payload, VAPID", "HTTPS")
+Rel(push, sw, "push event")
+@enduml

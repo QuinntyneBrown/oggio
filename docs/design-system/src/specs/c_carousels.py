@@ -48,6 +48,8 @@ ALL = "pages/today-carousel/default"
 FREE = part(ALL, "event-card", 0)                       # free, with a score
 PAID = next(c for c in (part(ALL, "event-card", i) for i in range(34)) if "event-card__free" not in c)
 WIDE = part("pages/today/default", "event-card", 0)     # first card of the wide carousel that leads Today
+WEEKEND_ROW = part("pages/today/default", "carousel", 13)  # "Coming up this weekend": the wide row that closes Today
+WEEKEND_CARD = re.search(r"<li>(<a class=\"event-card\".*?</a>)</li>", WEEKEND_ROW, re.S).group(1)
 STATIC_CARD = part("pages/admin-carousel/default", "event-card", 0)  # the admin preview: not a link
 GRID = '<ul class="event-grid">' + "".join(f"<li>{part(ALL, 'event-card', i)}</li>" for i in range(5)) + "</ul>"
 GRID_LOADING = part("pages/today-carousel/loading", "event-grid")
@@ -86,6 +88,8 @@ event_card = {
         {"html": one(FREE), "caption": "Free: the label replaces the price.", "code": CARD_CODE},
         {"title": "With a price", "html": one(PAID), "caption": "The price ends the line. An unknown price reads “Check price”."},
         {"title": "Wide", "html": one(WIDE, wide=True), "caption": "In a wide carousel: a 16:10 photo and a larger title."},
+        {"title": "Another day", "html": one(WEEKEND_CARD, wide=True),
+         "caption": "An event that does not start today leads with its weekday: “Sun 12:30 PM · 15 min · $13”. Only “Coming up this weekend” holds such events."},
         {"title": "Preview", "html": one(STATIC_CARD),
          "caption": "In the Oggio Admin preview the card is a <code>&lt;span&gt;</code>: it shows the day as well as the time and opens nothing."},
         {"title": "In a grid", "html": GRID, "caption": "See all: the same card in 2, 3, 4 or 5 columns."},
@@ -112,6 +116,8 @@ event_card = {
                  motion="The photo scales by 3% on hover over <code>--duration-base</code>. Reduced motion removes the transition.",
                  touch="The card is far larger than 44 by 44px. Cards in a carousel are 12px apart."),
     "content": ["Line: <code>1:30 PM · 12 min</code>, <code>4:00 PM · 9 min · $6</code>, <code>10:30 AM · 18 min · Check price</code>.",
+                "An event on another day leads with the short weekday: <code>Sat 9:00 AM · 17 min · $35</code>. The accessible name says “Saturday”.",
+                "There is no save or heart control on the card: the design draws none (L2-247). It is added here when one is specified.",
                 "Travel is the household's own: driving minutes, or walking minutes for a household on foot.",
                 "Use the listing's title as it is. Do not shorten it by hand; the card cuts it at two lines.",
                 "Nothing on the card says whether the event was hand-picked, automatic or suggested by AI."],
@@ -130,7 +136,7 @@ event_card = {
                 (".event-grid", "The See all grid of cards."), (".back-link", "The way back above a See all page."),
                 (".skeleton--card", "Placeholder for the photo.")],
     "sources": ["pages/today/default", "pages/today/edge", "pages/today-carousel/default", "pages/today-carousel/loading",
-                "pages/admin-carousel/default"],
+                "pages/today-carousel/weekend", "pages/admin-carousel/default"],
     "drift": "the preview card in Admin showed a 24-hour time while Today shows 12-hour; the component keeps each mock's own format, and the "
              "preview's day prefix is documented as the preview variant.",
 }

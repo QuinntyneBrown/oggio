@@ -1,5 +1,6 @@
 """Oggio product components: brand, shells, onboarding choices, picks, calendar and household rows."""
 import sys
+from mockparts import part
 from pathlib import Path
 
 from kit import ICONS, art, confidence, icon, mark, wordmark
@@ -103,7 +104,7 @@ brand_mark = {
     "code": '<a class="wordmark wordmark--lg" href="/today" aria-label="Oggio, Today">\n  <span aria-hidden="true">oggi</span><svg aria-hidden="true">…</svg>\n</a>',
     "classes": [(".mark", "Ring and dot; size from <code>--mark-size</code>."), (".mark--muted", "Greyed, for quiet days."),
                 (".wordmark", "Letters plus inline mark."), (".wordmark--lg / --xl", "Larger sizes.")],
-    "sources": ["pages/welcome/default", "pages/today/default", "pages/today/empty", "pages/setup-name/default"],
+    "sources": ["pages/welcome/default", "pages/today/default", "pages/today/empty", "pages/setup-about/default"],
 }
 
 
@@ -122,42 +123,42 @@ SIDE = (f'<aside class="app__side"><div class="app__brand">{BRAND_LINK.format(si
 MAIN = ('<div class="app__main"><div class="page"><p class="page-title">Two good things today, Maya.</p>'
         '<p class="page-sub">Saturday 13 June</p></div></div>')
 BOTTOM = f'<nav class="bottom-nav" aria-label="Primary"><ul>{"".join(f"<li>{a}</li>" for a in nav_links())}</ul></nav>'
-TOP = f'<header class="app__top">{BRAND_LINK.format(size="")}<span class="app__date">Saturday 13 June</span></header>'
-APP_WIDE = frame(f'<div class="app">{SIDE}<div class="app__body">{MAIN}</div></div>')
-APP_PHONE = frame(f'<div class="app" style="display: flex; flex-direction: column"><div class="app__body">{TOP}{MAIN}</div>{BOTTOM}</div>')
+TOP = part("pages/today/default", "app__top", 0)
+APP_WIDE = frame(f'<div class="app">{TOP}{MAIN}</div>')
+APP_PHONE = frame(f'<div class="app" style="display: flex; flex-direction: column">{TOP}{MAIN}{BOTTOM}</div>')
 
 app_shell = {
     "slug": "app-shell",
     "name": "App shell",
     "group": "Oggio",
-    "lead": "The frame around Today, Ahead, Plans and Household: bottom tabs on phones, a side rail from MD.",
+    "lead": "The frame around Today, Ahead, Plans and Household: a top navigation from MD, bottom tabs on phones.",
     "native": "<code>&lt;aside&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>",
-    "overview": "<p>Every app page sits in this shell. It holds four destinations and one content column. Onboarding and welcome do not use it. A family that has signed in also gets an <a href=\"account-entry.html\">account entry</a>: an avatar link in the phone top bar and, from MD, the avatar, name and household line at the foot of the rail. It is a fifth destination but not a tab. A household with no account sees no avatar.</p>",
+    "overview": "<p>Every app page sits in this shell. It holds four destinations and one content column. Onboarding and welcome do not use it. A family that has signed in also gets an <a href=\"account-entry.html\">account entry</a>: an avatar link at the end of the <a href=\"top-navigation.html\">top navigation</a>. It is a fifth destination but not a tab. A household with no account sees no avatar.</p>",
     "anatomy": {
         "figure": APP_WIDE,
         "callouts": [(28, 16), (34, 39), (42, 86), (72, 62)],
-        "parts": [("Brand", "Linked wordmark."), ("Primary navigation", "The four destinations; the current one has <code>aria-current</code>."),
-                  ("Household line", "Pinned to the bottom of the rail."), ("Main", "<code>.page</code> limits the width; <code>.page--wide</code> for Today.")],
+        "parts": [("Brand", "Linked wordmark."), ("Primary navigation", "The four destinations as pills; the current one has <code>aria-current</code>."),
+                  ("Right slot", "The date on Today; the avatar when signed in."), ("Main", "<code>.page</code> limits the width; <code>.page--wide</code> for Today.")],
     },
     "variants": [
-        {"title": "From MD: side rail", "html": APP_WIDE, "caption": "Sticky full-height rail beside the content.",
-         "code": '<div class="app">\n  <aside class="app__side">…</aside>\n  <div class="app__body">\n    <header class="app__top">…</header>\n'
-                 '    <main id="main" class="app__main"><div class="page">…</div></main>\n  </div>\n  <nav class="bottom-nav" aria-label="Primary">…</nav>\n</div>'},
-        {"title": "Phone: top bar and bottom tabs", "html": APP_PHONE, "caption": "Wordmark and date on top, tabs fixed at the bottom."},
+        {"title": "From MD: top navigation", "html": APP_WIDE, "caption": "One header over the content, with the household line and appearance switch in a footer.",
+         "code": '<div class="app">\n  <header class="app__top">…</header>\n'
+                 '  <main id="main" class="app__main"><div class="page">…</div></main>\n  <footer class="app__foot">…</footer>\n  <nav class="bottom-nav" aria-label="Primary">…</nav>\n</div>'},
+        {"title": "Phone: header and bottom tabs", "html": APP_PHONE, "caption": "Wordmark and date on top (the tabs show only from MD), tabs fixed at the bottom."},
     ],
     "sizes": {"na": "One layout; widths come from the viewport."},
     "states": {"na": "The shell has no states. Link states belong to the side and bottom navigation."},
-    "responsive": ["Below <code>--layout-breakpoint-md</code> the rail is hidden; the top bar and fixed bottom tabs show.",
-                   "From 768px the grid is rail plus content, and the top bar and tabs are hidden.",
-                   "From 1200px the rail widens to <code>--layout-sidebar-width-xl</code>.",
+    "responsive": ["Below <code>--layout-breakpoint-md</code> the header shows the wordmark and right slot, and the fixed bottom tabs show.",
+                   "From 768px the header also shows the four tabs, the footer shows, and the bottom tabs are hidden.",
+                   "The header, content and footer share one maximum width and are centred.",
                    "The main area pads its bottom by the tab bar height on phones so nothing hides behind it."],
-    "theming": "The rail uses <code>--color-bg-rail</code> with a hairline border; the content sits on the canvas.",
+    "theming": "The header sits on the canvas with a hairline under it from MD.",
     "a11y": a11y("Landmarks: <code>aside</code>, <code>nav aria-label=\"Primary\"</code>, one <code>main</code>. A skip link precedes the shell.",
                  "Both navigations are named Primary; only one is displayed at a time, so only one is exposed. The wordmark link is <code>Oggio, Today</code>.",
-                 [TEXT, MUTED, ("Muted text on rail", "--color-fg-muted", "--color-bg-subtle", 4.5), RING_PAGE],
-                 keys=LINK_KEYS, focus="DOM order: rail, top bar, main, bottom tabs.",
+                 [TEXT, MUTED, ("Muted text on canvas", "--color-fg-muted", "--color-bg-canvas", 4.5), RING_PAGE],
+                 keys=LINK_KEYS, focus="DOM order: header, main, footer, bottom tabs.",
                  touch="Rail links and tabs are at least <code>--target-comfortable</code> tall."),
-    "content": ["Destinations are one word: Today, Ahead, Plans, Household.", "The household line reads \"Maya’s household · Ottawa\"; for a signed-in family it is the second line of the account entry, under the name."],
+    "content": ["Destinations are one word: Today, Ahead, Plans, Household.", "The footer reads \"Maya’s household · Ottawa\" beside the appearance switch, from MD."],
     "dos": [
         (frame(f'<div class="app" style="display: block">{BOTTOM}</div>', "8rem"), "Keep the same four destinations in the same order everywhere.",
          frame('<div class="app" style="display: block"><nav class="bottom-nav" aria-label="Primary"><ul>'
@@ -168,8 +169,8 @@ app_shell = {
          block('<div class="page"><p class="page-title">Every week</p><p class="page-title">Your household</p></div>'),
          "Two page titles mean two pages."),
     ],
-    "code": '<div class="app">\n  <aside class="app__side">…</aside>\n  <div class="app__body">…</div>\n  <nav class="bottom-nav" aria-label="Primary">…</nav>\n</div>',
-    "classes": [(".app", "Grid from MD."), (".app__side / __brand / __household", "Side rail."), (".app__body / __main", "Content column."),
+    "code": '<div class="app">\n  <header class="app__top">…</header>\n  <main class="app__main">…</main>\n  <footer class="app__foot">…</footer>\n  <nav class="bottom-nav" aria-label="Primary">…</nav>\n</div>',
+    "classes": [(".app", "Column."), (".app__top / __top-inner / __top-end", "Header."), (".app__foot", "Footer, from MD."), (".app__main", "Content column."),
                 (".page / .page--wide", "Content width."), (".page-head / .page-title / .page-sub", "Page heading block."),
                 (".banner-slot", "Sticky slot above the content for banners.")],
     "sources": ["pages/today/default", "pages/today/signed-in", "pages/household/default", "pages/plans/default"],
@@ -185,39 +186,38 @@ def back(attrs=""):
 ONBOARD_COL = (
     f'<div class="onboard__col"><header class="onboard__top">{back()}'
     '<div class="onboard__progress" role="progressbar" aria-label="Setup progress" aria-valuenow="21" aria-valuemin="0" aria-valuemax="100" style="--value: 21%"><span></span></div>'
-    '<span class="onboard__balance" aria-hidden="true"></span><span class="onboard__count">2 of 7</span></header>'
-    '<div class="onboard__content"><p class="question">How old is Luca?</p><p class="lead question-lead">So picks suit the grown-ups too.</p>'
-    '<div class="question-body"><div class="field field--narrow"><label class="field__label" for="age-{n}">Age in years</label>'
-    '<input class="input" id="age-{n}" type="text" value="38" inputmode="numeric" aria-describedby="age-help-{n}">'
-    '<span class="field__help" id="age-help-{n}">18 to 120</span></div></div></div>'
+    '<span class="onboard__balance" aria-hidden="true"></span><span class="onboard__count">2/7</span></header>'
+    '<div class="onboard__content"><p class="question">Tell us about your partner</p><p class="lead question-lead">Picks should be fun for both of you, not just the kids.</p>'
+    '<div class="question-body"><div class="field field--narrow"><label class="field__label" for="pn-{n}">First name</label>'
+    '<input class="input" id="pn-{n}" type="text" value="Luca"></div></div></div>'
     '<footer class="onboard__footer"><div class="onboard__bar">' + btn("btn--primary btn--lg", "Continue") +
-    f'<p class="hint">{icon("lock")}Private to your family. No sign-in.</p></div></footer></div>')
+    '<p class="onboard__live" role="status">3 interests picked for Luca</p></div></footer></div>')
 ASIDE = (f'<aside class="onboard__aside" aria-label="Setup steps">{wordmark("xl")}<p class="onboard__aside-title">Setting up your household</p>'
          f'<ol class="onboard__steps"><li data-done><span class="onboard__num">{icon("check")}</span>About you<span class="visually-hidden"> (done)</span></li>'
          '<li aria-current="step"><span class="onboard__num">2</span>Your partner</li><li><span class="onboard__num">3</span>Children</li></ol>'
-         '<p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p></aside>')
+         '<div class="onboard__foot"><p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p><p class="onboard__of">2 <span>of 7</span></p></div></aside>')
 ONBOARD_PHONE = f'<div class="ds-contain" style="height: 32rem"><div class="onboard">{ONBOARD_COL}</div></div>'
 
 onboarding_shell = {
     "slug": "onboarding-shell",
     "name": "Onboarding shell",
     "group": "Oggio",
-    "lead": "One question at a time, with Back, progress and a sticky Continue bar.",
+    "lead": "One group of related questions at a time, with Back, progress and a sticky Continue bar.",
     "native": "<code>&lt;main&gt;</code> with a <code>&lt;form&gt;</code>",
-    "overview": "<p>Use for the household setup questions only. Each screen asks one thing, says why, and keeps the answer if the tab closes.</p>",
+    "overview": "<p>Use for the household setup groups only. Each screen asks the questions that belong together (a person’s name, age and interests; the cars and the travel limit), says why, and keeps the answers if the tab closes.</p>",
     "anatomy": {
         "figure": ONBOARD_PHONE,
         "callouts": [(21, 19), (90, 19), (80, 37), (82, 63), (89, 85)],
         "parts": [("Back", "Link to the previous question; icon only below MD."),
-                  ("Progress", "Bar below 992px, <code>2 of 7</code> from 992px."),
-                  ("Question and reason", "<code>.question</code> is the page heading and receives focus on arrival."),
-                  ("Answer", "The form in <code>.question-body</code>."),
-                  ("Action bar", "Sticky; Continue and a privacy hint.")],
+                  ("Progress", "Bar and <code>2/7</code> below 992px; <code>2 of 7</code> at the foot of the rail from 992px."),
+                  ("Group heading and reason", "<code>.question</code> is the page heading and receives focus on arrival."),
+                  ("Answers", "The form in <code>.question-body</code>, with one or more form groups."),
+                  ("Action bar", "Sticky; Continue, an optional skip and a live count.")],
     },
     "variants": [
         {"title": "Single column", "html": ONBOARD_PHONE, "caption": "The column used below 992px.",
          "code": '<div class="onboard">\n  <aside class="onboard__aside" aria-label="Setup steps">…</aside>\n  <div class="onboard__col">\n'
-                 '    <header class="onboard__top">…</header>\n    <main id="main" class="onboard__content">\n      <h1 class="question" tabindex="-1">How old is Luca?</h1>\n'
+                 '    <header class="onboard__top">…</header>\n    <main id="main" class="onboard__content">\n      <h1 class="question" tabindex="-1">Tell us about your partner</h1>\n'
                  '      <form id="step" class="question-body" novalidate>…</form>\n    </main>\n    <footer class="onboard__footer"><div class="onboard__bar">…</div></footer>\n  </div>\n</div>'},
         {"title": "With the step rail", "html": frame(f'<div class="onboard">{ASIDE}{ONBOARD_COL}</div>', "34rem"),
          "caption": "From 992px the seven sections are listed beside the question."},
@@ -226,8 +226,8 @@ onboarding_shell = {
     "states": {"note": "Only the shell's own control, Back, has states here. The fields and Continue have their own pages.",
                "columns": [DEF, HOVER, FOCUS], "rows": [("Back", back("{s}"))]},
     "responsive": ["Below 768px: icon-only Back, stacked bar with a full-width primary.",
-                   "From 768px: Back shows its label; the primary sits on the right, the hint on the left.",
-                   "From 992px: the step rail appears, the progress bar gives way to the step count and the column widens."],
+                   "From 768px: Back shows its label; the primary sits on the right, the live count on the left.",
+                   "From 992px: the step rail appears, the progress bar and its count give way to the rail and the column widens."],
     "theming": "Rail on <code>--color-bg-subtle</code>, bar on the canvas, progress and current step in <code>--color-brand-sun</code>.",
     "themes": ONBOARD_PHONE,
     "tokens": ["--color-brand-sun", "--size-progress"],
@@ -238,22 +238,22 @@ onboarding_shell = {
                  focus="The heading takes focus on arrival (<code>tabindex=\"-1\"</code>) and shows no outline.",
                  motion="The progress fill animates over <code>--duration-deliberate</code>; reduced motion removes it.",
                  touch="Back is <code>--control-height-md</code> tall."),
-    "content": ["Ask in plain words, one question: \"How old is Luca?\".", "Follow with the reason: \"So picks suit the grown-ups too.\"",
+    "content": ["Head the group with a plain question: \"Tell us about your partner\".", "Follow with the reason: \"Picks should be fun for both of you, not just the kids.\"",
                 "Use the names already given."],
     "dos": [
-        (block('<p class="question">How far would you go?</p><p class="lead question-lead">We’ll never pick anything further than this.</p>'),
+        (block('<p class="question">How do you get about?</p><p class="lead question-lead">So we never pick something you can’t reach.</p>'),
          "A question, then why it is asked.",
          block('<p class="question">Travel settings</p>'), "A form title gives no reason to answer."),
         (block('<div class="cluster">' + btn("btn--ghost", "Skip this question") + btn("btn--primary", "Continue") + '</div>'),
-         "Optional questions offer a quiet skip.",
+         "Optional groups offer a quiet skip.",
          block('<div class="cluster">' + btn("btn--primary", "Finish later") + btn("btn--primary", "Continue") + '</div>'),
          "Two primaries blur the next step."),
     ],
-    "code": '<main id="main" class="onboard__content">\n  <h1 class="question" tabindex="-1">How old is Luca?</h1>\n  <p class="lead question-lead">So picks suit the grown-ups too.</p>\n</main>',
+    "code": '<main id="main" class="onboard__content">\n  <h1 class="question" tabindex="-1">Tell us about your partner</h1>\n  <p class="lead question-lead">Picks should be fun for both of you, not just the kids.</p>\n</main>',
     "classes": [(".onboard", "Full-height flex row."), (".onboard__aside", "Step rail from 992px."), (".onboard__col", "Question column."),
-                (".onboard__top / __back / __count / __progress", "Header."), (".question / .question-lead / .question-body", "Content."),
+                (".onboard__top / __back / __count / __progress", "Header."), (".onboard__foot / __of", "Rail foot: the save note and “n of m”."), (".onboard__live", "Live count beside the actions."), (".question / .question-lead / .question-body", "Content."),
                 (".onboard__footer / __bar", "Sticky actions.")],
-    "sources": ["pages/setup-name/default", "pages/setup-partner-age/default", "pages/setup-plans/default"],
+    "sources": ["pages/setup-about/default", "pages/setup-partner/default", "pages/setup-plans/default"],
 }
 
 
@@ -421,7 +421,7 @@ option_card = {
     ],
     "code": '<div class="option-grid option-grid--2" role="radiogroup" aria-labelledby="q">\n  <label class="option-card"><input type="radio" name="more" value="Yes" checked>Yes<span class="option-card__tick">…</span></label>\n</div>',
     "classes": [(".option-grid / --2", "Layout."), (".option-card", "Label and card."), (".option-card__tick", "Selection indicator.")],
-    "sources": ["pages/setup-home/default", "pages/setup-child-more/default", "pages/setup-child-more/limit"],
+    "sources": ["pages/setup-about/default", "pages/setup-children/default", "pages/setup-children/limit"],
 }
 
 
@@ -492,7 +492,7 @@ chip_group = {
     ],
     "code": '<fieldset role="radiogroup"><legend>Cars in the household</legend>\n  <div class="chip-grid">\n    <label class="chip chip--lg"><input type="radio" name="cars" value="One" checked>…One</label>\n  </div>\n</fieldset>',
     "classes": [(".chip-group", "Wrapping row."), (".chip-grid / --4", "Equal columns."), (".chip--lg", "Large option."), (".chip--more", "Reveal control.")],
-    "sources": ["pages/setup-partner-interests/default", "pages/setup-child-interests/default", "pages/setup-cars/default", "pages/setup-faith/default"],
+    "sources": ["pages/setup-partner/default", "pages/setup-children/default", "pages/setup-driving/default", "pages/setup-faith/default"],
 }
 
 
@@ -643,10 +643,10 @@ pick_card = {
     "slug": "pick-card",
     "name": "Pick card",
     "group": "Oggio",
-    "lead": "Today's one good thing: picture, facts, why it fits and the listing.",
+    "lead": "One of today's picks: picture, facts, why it fits, an add button and the listing.",
     "native": "<code>&lt;article&gt;</code>",
-    "overview": "<p>Use once per day view, for the main pick. It answers what, where, what it costs, why this family, and how sure. "
-                "Further picks use the pick summary.</p>",
+    "overview": "<p>Use it for each of today\'s picks, inside the <a href=\"pick-swiper.html\">pick swiper</a>. It answers what, where, what it costs, why this family and how sure, and ends with the <a href=\"add-to-plans-button.html\">add button</a> and a quiet listing link. "
+                "<b>Today design adopted:</b> the 4:3 rounded picture, the ages line and the add button are new; the card is the same for both picks, and the compact <a href=\"pick-summary.html\">pick summary</a> is no longer used on Today. The markup below is the earlier lead pick; the strip above is current (<code>.pick-card</code>).</p>",
     "anatomy": {
         "figure": PICK,
         "callouts": [(50, 18), (20, 54), (58, 60), (93, 70), (26, 74), (76, 82), (50, 97)],
@@ -692,6 +692,7 @@ pick_card = {
                 (".today-grid / .side-col", "Today layout.")],
     "sources": ["pages/today/default", "pages/today/sample", "pages/today/edge"],
 }
+pick_card["variants"].insert(0, {"title": "In the strip (current)", "html": f'<div class="ds-block ds-force" style="max-width: 26rem">{part("pages/today/default", "pick-card", 0)}</div>', "caption": "The 4:3 picture, details, reason, ages, add button and listing link."})
 
 
 # ------------------------------------------------------------ pick summary ----
@@ -714,7 +715,7 @@ pick_summary = {
     "group": "Oggio",
     "lead": "A compact second pick, and the sample card on welcome.",
     "native": "<code>&lt;article&gt;</code>",
-    "overview": "<p>Use <code>.pick-mini</code> under \"Also good today\" so the second choice stays smaller than the first. "
+    "overview": "<p><b>No longer used on Today</b> (the second pick is now a full <a href=\"pick-card.html\">pick card</a> in the swiper). Kept for reference. <code>.pick-mini</code> sat under \"Also good today\". "
                 "<code>.sample-card</code> previews a pick on the welcome side panel.</p>",
     "anatomy": {
         "figure": MINI,
@@ -964,7 +965,7 @@ coming_up = {
     "group": "Oggio",
     "lead": "A short preview of the next days beside today's pick.",
     "native": "<code>&lt;section&gt;</code> with a list",
-    "overview": "<p>Use on Today from MD to glance ahead. Phones use the Ahead tab instead, so this is hidden there.</p>",
+    "overview": "<p><b>Removed from Today</b> by the Today design, which has no side column; Ahead shows the week. The component is kept for reference.</p>",
     "anatomy": {
         "figure": UP,
         "callouts": [(22, 15), (3, 28), (50, 28), (27, 34), (26, 82)],
@@ -1019,7 +1020,7 @@ plan_row = {
     "group": "Oggio",
     "lead": "One weekly commitment: when, what, who, where and a way to change it.",
     "native": "List item with a <code>&lt;button&gt;</code>",
-    "overview": "<p>Use in the weekly plans list on Plans and in setup, ordered Monday to Sunday then by start time. Only the button is interactive.</p>",
+    "overview": "<p>Use in the weekly plans list on Plans and in setup, ordered Monday to Sunday then by start time. Only the button is interactive. On Plans the button opens the <a href=\"dialog.html\">sheet</a>; in setup from XL it fills the <a href=\"plan-pane.html\">plan pane</a> and the row is outlined.</p>",
     "anatomy": {
         "figure": ROWS,
         "callouts": [(5, 25), (32, 24), (72, 43), (95, 25)],
@@ -1029,6 +1030,7 @@ plan_row = {
     "variants": [{"html": ROWS, "caption": "With places.",
                   "code": '<ul class="rows"><li class="plan-row">\n  <span class="plan-row__when" aria-hidden="true">…</span>\n  <div class="plan-row__body">…</div>\n'
                           '  <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Swimming">…</button>\n</li></ul>'},
+                 {"title": "Selected", "html": block(part("pages/setup-plans/editing", "plan-row", 0)), "caption": "While the <a href=\"plan-pane.html\">plan pane</a> shows this plan (<code>aria-current=\"true\"</code>): outlined on a surface, from XL in setup."},
                  {"title": "Without a place", "html": block(f'<ul class="rows">{row("Fri", "17:30", "20:00", "Friday", "Dinner at Nonna’s", "Everyone")}</ul>'),
                   "caption": "<i>Where</i> is optional."}],
     "sizes": {"na": "One density."},
@@ -1401,6 +1403,9 @@ def ecarousel(title, sub="", wide=False, count=0, cards=ECARDS, n="{n}"):
 CAROUSEL = ecarousel("This afternoon", "Starts between noon and 5", count=23)
 CAROUSEL_WIDE = ecarousel("This afternoon", "Starts between noon and 5", wide=True, count=23, cards=ECARDS[:3])
 CAROUSEL_SHORT = ecarousel("Because Leo loves swimming", cards=[ECARDS[1], ECARDS[0], ECARDS[4]])
+ROW_SAVED = block(part("pages/today/default", "carousel", 9), " ds-force")
+ROW_SITTER = block(part("pages/today/default", "carousel", 10), " ds-force")
+ROW_WEEKEND = block(part("pages/today/default", "carousel", 13), " ds-force")
 CAROUSEL_CODE = ('<section class="carousel" aria-labelledby="c-free">\n  <div class="carousel__head">\n'
                  '    <div><h3 class="carousel__title" id="c-free">Free today</h3><p class="carousel__note">…</p></div>\n'
                  '    <div class="carousel__tools">\n      <a class="carousel__all" href="/today/carousels/free">All 19</a>\n'
@@ -1431,6 +1436,12 @@ event_carousel = {
     "variants": [
         {"html": CAROUSEL, "caption": "Standard: 4:3 images. The last card leads to every event.", "code": CAROUSEL_CODE},
         {"title": "Wide", "html": CAROUSEL_WIDE, "caption": "Larger 16:10 cards for one or two carousels that lead the section."},
+        {"title": "Because you saved…", "html": ROW_SAVED,
+         "caption": "A personal row named after the event the household saved most recently. No note. Left out for a household that saved nothing."},
+        {"title": "With a note from a sitter booking", "html": ROW_SITTER,
+         "caption": "“Just the two of you”, with a note that says why it is here. Left out for a household that booked no sitter."},
+        {"title": "Coming up this weekend", "html": ROW_WEEKEND,
+         "caption": "A wide automatic row of events on Saturday and Sunday; each card leads with its weekday. Left out on Sundays and when fewer than three qualify."},
         {"title": "Everything fits", "html": CAROUSEL_SHORT, "caption": "With no more events than cards there is no All link and no last card."},
     ],
     "sizes": {"note": "Standard cards are 148px, 172px from 576px. Wide cards are 248px, 280px from 576px. The gap is 12px.",
@@ -1459,6 +1470,7 @@ event_carousel = {
     "content": ["Titles are short and say why the events belong together: “Free today”, “Because Leo loves swimming”.",
                 "One line for when, travel and price: <code>1:00 PM · 9 min · $6</code>. Free events drop the price and get the label.",
                 "Say “All 23” and “See all 23” with the real number.",
+                "Rows that read the household’s own records say so in the title or note: “Because you saved Meet the lambs”, “Because you booked a sitter last Friday”. They never name a sitter, a price or a date.",
                 "Nothing tells families whether a carousel was hand-picked, automatic or personal."],
     "dos": [
         (CAROUSEL_SHORT, "Show a carousel from three events.",
@@ -1476,7 +1488,8 @@ event_carousel = {
                 (".carousel__more / __more-icon", "The See all card."),
                 (".event-card", 'The <a href="event-card.html">event card</a>, documented on its own page.'),
                 (".event-grid", "The See all grid."), (".back-link", "The way back above a See all page.")],
-    "sources": ["pages/today/default", "pages/today/carousels-loading", "pages/today-carousel/default", "pages/admin-carousel/default"],
+    "sources": ["pages/today/default", "pages/today/no-saved", "pages/today/no-weekend", "pages/today/carousels-loading", "pages/today-carousel/default",
+                "pages/today-carousel/saved", "pages/today-carousel/two-of-you", "pages/today-carousel/weekend", "pages/admin-carousel/default"],
     "drift": "the design hides the scroll buttons below 768px and so do we; its hover zoom is kept, and its Tailwind sizes became the carousel tokens.",
 }
 

@@ -1,0 +1,39 @@
+@startuml
+title UML sequence behaviour — Another device and a retry
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Person at another device" as o
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "DeleteAccountDialog" as d
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "SessionAuthentication" as g
+  participant "AccountEraser" as e
+end box
+database "Oggio database" as db
+u -> d : Retries after a timeout
+d -> g : DELETE /api/account, same Idempotency-Key
+g -> e : Session may be gone
+e -> db : Key hash seen in the last 24 hours?
+alt seen
+  e --> d : 204, clears cookies, does nothing else (L2-218)
+  d --> u : Welcome, deleted state
+else not seen and no valid session
+  g --> d : 401
+  d --> u : Sent to sign-in; nothing is claimed deleted
+end
+o -> g : Any request with the old session cookie
+g -> db : Session not found
+g --> o : 401 within 5 seconds, cookie cleared (L2-218, L2-205)
+o -> g : Household call with the stale household cookie
+g --> o : 401, household cookie cleared; Welcome as a first visit
+@enduml
