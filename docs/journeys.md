@@ -1,12 +1,12 @@
 # Oggio User Journeys
 
-**15 December 2026 · 85% of requirements implemented.** The [L2 register](specs/L2.md) marks 101 of 119 requirements implemented, 15 partial and 3 gaps. Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+**15 December 2026 · 86% of requirements implemented.** The [L2 register](specs/L2.md) marks 102 of 119 requirements implemented, 14 partial and 3 gaps. Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
 
 | Area | Requirements | Implemented | Partial | Gaps |
 |---|---|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 81/81 | 0 | 0 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 |
-| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 13/31 | 15 | 3 |
+| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 14/31 | 14 | 3 |
 
 The three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability).
 
@@ -100,11 +100,11 @@ The following 29 journeys follow the [video series](videos/README.md) in order. 
 
 ## Shared requirements
 
-**13 of 31 implemented (42%).** A family can complete a journey while checks across screens, devices and environments remain open.
+**14 of 31 implemented (45%).** A family can complete a journey while checks across screens, devices and environments remain open.
 
 | Area | Requirements | Implemented | Partial | Gaps | Completion |
 |---|---|---:|---:|---:|---:|
-| Brand, themes and motion | `L2-078–L2-081` | 2/4 | 2 | 0 | 50% |
+| Brand, themes and motion | `L2-078–L2-081` | 3/4 | 1 | 0 | 75% |
 | Layout and reflow | `L2-082–L2-085` | 1/4 | 3 | 0 | 25% |
 | [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 0/4 | 4 | 0 | 0% |
 | [Security](../SECURITY.md) | `L2-090–L2-096` | 1/7 | 5 | 1 | 14% |

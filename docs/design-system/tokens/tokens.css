@@ -320,7 +320,7 @@
   /* ---------- Semantic: motion ----------------------------------------- */
   --duration-instant: 0ms;
   --duration-fast: 150ms;      /* hover, colour, press */
-  --duration-base: 220ms;      /* toasts, reveals */
+  --duration-base: 220ms;      /* toasts, menus, panels */
   --duration-slow: 260ms;      /* sheets and dialogs */
   --duration-deliberate: 300ms;/* progress bar width */
   --duration-spin: 800ms;      /* one spinner turn */

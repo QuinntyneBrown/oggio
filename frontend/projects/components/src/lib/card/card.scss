@@ -19,7 +19,9 @@
 .card--interactive:hover {
   box-shadow: var(--shadow-2);
   border-color: var(--color-border-strong);
-  transform: translateY(-1px);
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-1px);
+  }
 }
 .card--selected,
 .card[aria-selected='true'] {

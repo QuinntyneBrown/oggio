@@ -178,7 +178,7 @@ page("motion", "Motion", "Short, soft ease-out; nothing moves that does not expl
          f'<div class="ds-motion-demo" style="--demo-duration: var({d});"><button class="btn btn--sm" type="button" data-motion-run>Replay {d}</button><span class="dot" aria-hidden="true"></span></div>'
          for d in ("--duration-fast", "--duration-base", "--duration-slow", "--duration-deliberate"))),
      ("usage", "Usage", table(["Motion", "Token"], [["Hover, colour, press", "fast"], ["Toast in and out, chevrons", "base"], ["Sheets and dialogs", "slow"], ["Onboarding progress", "deliberate"], ["Spinner, skeleton, live dot", "spin, shimmer, pulse (loops)"]])),
-     ("accessibility", "Accessibility: reduced motion", "<p>With <code>prefers-reduced-motion: reduce</code> the duration tokens drop to near zero, the press scale becomes 1 and the skeleton stops shimmering. Spinners still turn: they report status.</p>"))
+     ("accessibility", "Accessibility: reduced motion", "<p>With <code>prefers-reduced-motion: reduce</code> nothing slides, grows or turns. Dialogs, panels, menus and toasts appear at once in their final place, hover no longer lifts a card, and spinners and skeletons hold still. The words beside them report progress.</p>"))
 
 _sheet = '<div class="ds-swatches">' + "".join(
     f'<div class="ds-swatch"><div class="ds-example__canvas">{icon(n)}</div><div class="ds-swatch__body"><span class="ds-swatch__name">{n}</span></div></div>' for n in ICONS) + "</div>"

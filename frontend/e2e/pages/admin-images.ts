@@ -107,6 +107,12 @@ export class AdminImagesPage extends AdminPage {
   escape() {
     return this.page.keyboard.press('Escape');
   }
+  picture(name: string) {
+    return this.photo(name).locator('img');
+  }
+  hover(name: string) {
+    return this.photo(name).hover();
+  }
   closeDetails() {
     return this.closePanel.click();
   }

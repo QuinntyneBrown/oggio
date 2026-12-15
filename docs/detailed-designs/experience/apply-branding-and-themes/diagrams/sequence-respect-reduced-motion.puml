@@ -27,6 +27,6 @@ n0 -> ndlg : Open panel
 ndlg -> ntk : Request motion values
 ntk -> nmd : L2-081 Read reduced motion
 nmd --> ntk : Preference
-ntk --> ndlg : Opacity or eased movement
-ndlg --> n0 : Presented panel
+ntk --> ndlg : L2-081 Eased movement, or none when reduced
+ndlg --> n0 : Dialog in its final place, with focus inside
 @enduml

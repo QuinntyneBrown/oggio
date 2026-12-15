@@ -75,7 +75,9 @@ aside {
   transition: transform var(--speed);
 }
 .photo:hover img {
-  transform: scale(1.04);
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1.04);
+  }
 }
 .photo[aria-pressed='true'] {
   box-shadow: 0 0 0 3px var(--focus);
