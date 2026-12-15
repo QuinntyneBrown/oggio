@@ -410,6 +410,24 @@
       "note": "toast danger icon"
     },
     {
+      "fg": "--color-fg-on-brand-accent",
+      "bg": "--color-brand-accent",
+      "min": 4.5,
+      "note": "brand accent button label (Find events)"
+    },
+    {
+      "fg": "--color-fg-on-brand-accent",
+      "bg": "--color-brand-accent-hover",
+      "min": 4.5,
+      "note": "brand accent button label (hover)"
+    },
+    {
+      "fg": "--color-brand-accent",
+      "bg": "--color-bg-canvas",
+      "min": 3,
+      "note": "brand accent button edge vs page"
+    },
+    {
       "fg": "--color-danger-fg",
       "bg": "--color-bg-surface-raised",
       "min": 4.5,

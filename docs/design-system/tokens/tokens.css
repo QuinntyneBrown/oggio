@@ -62,6 +62,8 @@
   --palette-night-muted: #c4c9e6;
   --palette-night-subtle: #a0a8d2;
   --palette-sun-light: #dcb7ff;
+  --palette-sun-light-hover: #e8cfff;
+  --palette-sun-night: #2a1d5e;
   --palette-leaf-light: #54fa77;
   --palette-leaf-night: #06301a;
   --palette-amber-light: #f2c46b;
@@ -98,6 +100,9 @@
   --font-size-5xl: 2.875rem;  /* 46px  questions on desktop */
   --font-size-6xl: 3.25rem;   /* 52px  welcome title, LG */
   --font-size-7xl: 4rem;      /* 64px  welcome title, XL */
+  --font-size-landing-event: 1.375rem;   /* 22px featured event title on phones */
+  --font-size-landing-event-md: 1.75rem; /* 28px featured event title from MD */
+  --font-size-landing-title-md: 2.75rem; /* 44px resume welcome title from MD */
   --font-size-question-sm: 1.875rem; /* 30px questions on phones */
   --font-size-wordmark: 1.625rem;
   --font-size-wordmark-lg: 1.875rem;
@@ -156,6 +161,9 @@
   --color-brand-sun: var(--palette-sun);             /* decorative: the dot, progress, current step */
   --color-brand-ring: var(--palette-ink);            /* the ring of the mark */
   --color-fg-on-brand: var(--palette-white);         /* text on violet (6.1:1) */
+  --color-brand-accent: var(--palette-sun);          /* violet accent CTA button (Find events) */
+  --color-brand-accent-hover: var(--palette-sun-deep);
+  --color-fg-on-brand-accent: var(--palette-white);
 
   --color-focus-ring: var(--palette-sun-text);
   --color-focus-ring-offset: var(--palette-cream);
@@ -271,6 +279,8 @@
   --layout-nav-item: 5rem;
   --layout-welcome-max: 32rem;
   --layout-welcome-wide: 36rem;
+  --layout-landing-max: 80rem;      /* 1280px landing content container */
+  --layout-landing-action: 12.5rem; /* 200px landing primary button from MD */
   --layout-card-max: 26rem;
   --layout-popover-max: 20rem;
   --layout-action-min: 13.75rem;    /* onboarding primary button */
@@ -291,6 +301,7 @@
   --radius-md: 0.75rem;   /* inputs, day buttons (rounded-xl) */
   --radius-lg: 1rem;      /* option cards, wells (rounded-2xl) */
   --radius-xl: 1.5rem;    /* cards, art, sheets (rounded-3xl) */
+  --radius-2xl: 1.75rem;  /* 28px landing featured photo */
   --radius-full: 9999px;  /* buttons, chips */
 
   --border-width-hairline: 1px;
@@ -418,6 +429,9 @@
   --color-brand-sun: var(--palette-sun);
   --color-brand-ring: var(--palette-cream);
   --color-fg-on-brand: var(--palette-white);
+  --color-brand-accent: var(--palette-sun-light);
+  --color-brand-accent-hover: var(--palette-sun-light-hover);
+  --color-fg-on-brand-accent: var(--palette-night-900);
 
   --color-focus-ring: var(--palette-sun-light);
   --color-focus-ring-offset: var(--palette-night-900);
@@ -507,6 +521,9 @@
     --color-brand-sun: var(--palette-sun);
     --color-brand-ring: var(--palette-cream);
     --color-fg-on-brand: var(--palette-white);
+    --color-brand-accent: var(--palette-sun-light);
+    --color-brand-accent-hover: var(--palette-sun-light-hover);
+    --color-fg-on-brand-accent: var(--palette-night-900);
 
     --color-focus-ring: var(--palette-sun-light);
     --color-focus-ring-offset: var(--palette-night-900);
