@@ -1,94 +1,143 @@
 // Acceptance Test
 // Traces to: L2-115, L2-117
 // Description: Search, filter and select an eligible event for the home page.
-import { expect, test } from '../fixtures/admin';
+import { expect, test, includeConcert } from '../fixtures/admin-events';
 
-test('searches by title, venue or organiser and combines filters from the keyboard', async ({
-  admin,
-  page,
+test('shows the original concert, upcoming listings, image health and publication state', async ({
+  events,
+  api,
 }) => {
-  await admin.open('/events');
-  const rows = page.getByRole('tabpanel').getByRole('listitem');
-  await expect(rows).toHaveCount(5);
-  for (const width of [320, 390, 768, 1024, 1440]) await admin.fit(width);
-  await admin.checkAccessibility();
-  const search = page.getByRole('searchbox', { name: 'Search events' });
-  for (const query of ['Print Workshop', ' HOVE museum ', 'Brighton museums']) {
-    await search.fill(query);
-    await expect(rows).toHaveCount(1);
-    await expect(rows).toContainText('Family print workshop');
-  }
-  await page.getByRole('tab', { name: /^All/ }).press('ArrowRight');
-  await expect(page.getByRole('tab', { name: /Needs images/ })).toHaveAttribute(
-    'aria-selected',
-    'true',
+  includeConcert(api);
+  await events.open();
+  await expect(events.rows).toHaveCount(6);
+  for (const width of [320, 390, 768, 1024, 1440]) await events.fit(width);
+  await events.checkAccessibility();
+  await expect(events.text('6 events · 3 need image work')).toBeVisible();
+  const concert = 'Charlie Brown Christmas';
+  await expect(events.row(concert)).toContainText('Sat 19 Dec · Hugh’s Room Live, Toronto');
+  await expect(events.cover(concert)).toHaveAttribute('src', '/images/charlie-brown-christmas.jpg');
+  await expect(events.row(concert)).toContainText('1 image', { useInnerText: true });
+  await expect(events.homeMarker(concert)).toHaveCount(0);
+  await expect(events.homeMarker('Seashore safari')).toBeVisible();
+  await expect(events.row('Seashore safari')).toContainText(
+    /3\s+images.*1 missing alt text.*Published/s,
+    { useInnerText: true },
   );
-  await expect(page.getByRole('heading', { name: /No events match/ })).toBeVisible();
-  await admin.button('Clear search and filters').click();
-  await expect(search).toHaveValue('');
-  await page.getByRole('tab', { name: /Needs images/ }).click();
-  await expect(rows).toHaveCount(3);
-  await expect(rows).toContainText(['Seashore safari', 'Lantern parade', 'Feeding time']);
-  await page.getByRole('tab', { name: /Drafts/ }).click();
-  await expect(rows).toHaveCount(1);
-  await expect(rows).toContainText('Storytime');
+  await expect(events.row('Lantern parade')).toContainText('No images');
+  await expect(events.cover('Lantern parade')).toHaveCount(0);
+  await expect(events.row('Storytime')).toContainText('Draft');
+  await events.openGallery(concert);
+  await events.expectPath('/events/original/images');
+  await expect(events.title).toHaveText(concert);
 });
 
-test('loads, retries and refreshes an empty catalogue, then pages through results', async ({
+test('counts and combines filters with case-insensitive title, venue and organiser searches', async ({
+  events,
+}) => {
+  await events.open();
+  await expect(events.tab('All')).toHaveAccessibleName('All 5');
+  await expect(events.tab('Needs images')).toHaveAccessibleName('Needs images 3');
+  await expect(events.tab('Drafts')).toHaveAccessibleName('Drafts 1');
+  for (const query of ['Print Workshop', ' HOVE museum ', 'Brighton museums']) {
+    await events.search(query);
+    await expect(events.rows).toHaveCount(1);
+    await expect(events.rows).toContainText('Family print workshop');
+  }
+  await events.moveFrom('All', 'ArrowRight');
+  await expect(events.tab('Needs images')).toBeFocused();
+  await expect(events.tab('Needs images')).toHaveAttribute('aria-selected', 'true');
+  await expect(events.status).toContainText('No events match “Brighton museums”');
+  await events.clear();
+  await expect(events.searchBox).toHaveValue('');
+  await expect(events.tab('All')).toHaveAttribute('aria-selected', 'true');
+  await events.select('Needs images');
+  await expect(events.rows).toHaveCount(3);
+  await expect(events.rows).toContainText(['Seashore safari', 'Lantern parade', 'Feeding time']);
+  await events.moveFrom('Needs images', 'End');
+  await expect(events.rows).toHaveCount(1);
+  await expect(events.rows).toContainText('Storytime');
+  await events.moveFrom('Drafts', 'ArrowRight');
+  await expect(events.rows).toHaveCount(5);
+});
+
+test('distinguishes loading, retry, empty catalogue and a filter with no matches', async ({
+  events,
   api,
-  admin,
-  page,
 }) => {
   const [first] = api.data.events.splice(0);
   await api.failNext('events');
   const release = await api.hold('events');
   try {
-    await admin.open('/events');
-    await expect(admin.status).toContainText('Loading events');
+    await events.open();
+    await expect(events.status).toContainText('Loading events');
+    await expect(events.empty).toBeHidden();
   } finally {
     release();
   }
-  await expect(admin.alert).toContainText('Couldn’t load events');
-  await admin.button('Try again').click();
-  await expect(admin.heading('No events yet')).toBeVisible();
+  await expect(events.alert).toContainText('Couldn’t load events');
+  await events.retry();
+  await expect(events.empty).toBeVisible();
+  api.data.events = [first];
+  await events.refresh();
+  await expect(events.rows).toHaveCount(1);
+  await events.select('Drafts');
+  await expect(events.status).toContainText('No events match this filter');
+  await events.clear();
+  await expect(events.homeMarker(first.title)).toBeVisible();
+});
+
+test('loads a second batch of results and resets the limit when the query changes', async ({
+  events,
+  api,
+}) => {
   api.data.events = Array.from({ length: 31 }, (_, i) => ({
-    ...first,
+    ...api.data.events[0],
     id: String(i),
     title: 'Event ' + (i + 1),
   }));
-  await admin.button('Check again').click();
-  const rows = page.getByRole('tabpanel').getByRole('listitem');
-  await expect(rows).toHaveCount(30);
-  await admin.button('Show more events').click();
-  await expect(rows).toHaveCount(31);
-  await expect(admin.text('Event 31')).toBeVisible();
+  await events.open();
+  await expect(events.rows).toHaveCount(30);
+  await events.loadMore();
+  await expect(events.rows).toHaveCount(31);
+  await expect(events.more).toBeHidden();
+  await events.search('Event 31');
+  await expect(events.rows).toHaveCount(1);
+  await expect(events.row('Event 31')).toBeVisible();
+  await events.search('');
+  await expect(events.rows).toHaveCount(30);
+  await expect(events.more).toBeVisible();
 });
 
-test('explains ineligible and already-live picks, then opens the image manager from the keyboard', async ({
+test('guards ineligible picks and opens the gallery with the keyboard menu', async ({
+  events,
   api,
-  admin,
-  page,
 }) => {
-  await admin.open('/events');
+  await events.open();
   for (const [title, reason] of [
     ['Seashore safari', 'Already on the home page'],
     ['Lantern parade', 'Needs a cover image'],
-    ['Storytime', 'Draft'],
+    ['Storytime', 'Draft — publish it first'],
     ['Feeding time', 'Cover needs alt text'],
   ]) {
-    const actions = admin.button('Actions for ' + title);
-    await actions.press('ArrowUp');
-    const unavailable = page.getByRole('menuitem').filter({ hasText: reason });
-    await expect(unavailable).toBeDisabled();
-    await unavailable.press('Escape');
-    await expect(actions).toBeFocused();
+    await events.keyboardMenu(title, 'last');
+    await expect(events.feature).toBeFocused();
+    await expect(events.feature).toBeDisabled();
+    await expect(events.feature).toContainText(reason);
+    await events.menuKey('Enter');
+    await expect(events.confirmation).toBeHidden();
+    await events.menuKey('Escape');
+    await expect(events.actions(title)).toBeFocused();
   }
-  await admin.button('Actions for Lantern parade').press('ArrowDown');
-  const manage = page.getByRole('menuitem', { name: 'Manage images' });
-  await expect(manage).toBeFocused();
-  await manage.press('Enter');
-  await expect(page).toHaveURL(/\/events\/lanterns\/images$/);
-  await expect(admin.title).toHaveText('Lantern parade');
+  await expect(events.menu).toBeHidden();
+  await events.keyboardMenu('Lantern parade');
+  await expect(events.manage).toBeFocused();
+  await events.menuKey('End');
+  await expect(events.feature).toBeFocused();
+  await events.menuKey('ArrowDown');
+  await expect(events.manage).toBeFocused();
+  await events.menuKey('Enter');
+  await events.expectPath('/events/lanterns/images');
+  await expect(events.title).toHaveText('Lantern parade');
   expect(api.requests).not.toContain('PUT /api/admin/home');
 });
 

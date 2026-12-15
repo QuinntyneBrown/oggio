@@ -1,0 +1,63 @@
+import { AdminPage } from './admin';
+
+type Filter = 'All' | 'Needs images' | 'Drafts';
+
+export class AdminEventsPage extends AdminPage {
+  readonly rows = this.main.getByRole('tabpanel').getByRole('listitem');
+  readonly searchBox = this.main.getByRole('searchbox', { name: 'Search events' });
+  readonly more = this.button('Show more events');
+  readonly empty = this.heading('No events yet');
+  readonly manage = this.page.getByRole('menuitem', { name: 'Manage images' });
+  readonly feature = this.page.getByRole('menuitem', { name: /home page/ });
+  readonly menu = this.page.getByRole('menu');
+
+  override open() {
+    return super.open('/events');
+  }
+  row(title: string) {
+    return this.rows.filter({ has: this.text(title) });
+  }
+  cover(title: string) {
+    return this.row(title).locator('img');
+  }
+  homeMarker(title: string) {
+    return this.row(title).getByText('Home', { exact: true });
+  }
+  actions(title: string) {
+    return this.button('Actions for ' + title);
+  }
+  tab(name: Filter) {
+    return this.main.getByRole('tab', { name: new RegExp('^' + name + '\\b') });
+  }
+
+  search(query: string) {
+    return this.searchBox.fill(query);
+  }
+  clear() {
+    return this.button('Clear search and filters').click();
+  }
+  select(name: Filter) {
+    return this.tab(name).click();
+  }
+  moveFrom(name: Filter, key: 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End') {
+    return this.tab(name).press(key);
+  }
+  retry() {
+    return this.button('Try again').click();
+  }
+  refresh() {
+    return this.button('Check again').click();
+  }
+  loadMore() {
+    return this.more.click();
+  }
+  openGallery(title: string) {
+    return this.row(title).getByRole('link').click();
+  }
+  keyboardMenu(title: string, position: 'first' | 'last' = 'first') {
+    return this.actions(title).press(position === 'first' ? 'ArrowDown' : 'ArrowUp');
+  }
+  menuKey(key: 'ArrowUp' | 'ArrowDown' | 'Enter' | 'Home' | 'End' | 'Escape') {
+    return this.page.keyboard.press(key);
+  }
+}
