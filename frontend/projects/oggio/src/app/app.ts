@@ -4,6 +4,7 @@ import { Component, computed, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterOutlet } from '@angular/router';
 import { product, FAMILY } from '@oggio/api';
+import { keepTypingInView } from './keep-typing-in-view';
 
 @Component({
   imports: [RouterOutlet, AppShell, Header, Privacy],
@@ -48,5 +49,6 @@ export class App {
   });
   constructor() {
     inject(Title).setTitle(product);
+    keepTypingInView();
   }
 }
