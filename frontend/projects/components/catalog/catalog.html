@@ -64,6 +64,9 @@
               ><og-text-field [formField]="details.name"
             /></og-form-field>
             <og-form-field label="Notes" error="Please enter a note"><og-textarea /></og-form-field>
+            <og-form-field label="Calendar files" help="iCalendar or JSON-LD"
+              ><og-file-field [multiple]="true" accept=".ics,.json,.jsonld"
+            /></og-form-field>
             <og-select label="Activity" [options]="interests" placeholder="Choose" />
             <og-checkbox label="Subscribe" [formField]="details.subscription" /><og-checkbox
               label="All"

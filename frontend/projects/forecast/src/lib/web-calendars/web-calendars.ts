@@ -11,6 +11,7 @@ import {
 import { form, FormField } from '@angular/forms/signals';
 import {
   Button,
+  FileField,
   FormField as Field,
   InlineMessage,
   Link,
@@ -29,7 +30,7 @@ declare const OGGIO_TORONTO: boolean;
 declare const OGGIO_LIBRARIES: boolean;
 
 @Component({
-  imports: [Button, Field, FormField, InlineMessage, Link, Select],
+  imports: [Button, Field, FileField, FormField, InlineMessage, Link, Select],
   selector: 'og-web-calendars',
   styleUrl: './web-calendars.scss',
   templateUrl: './web-calendars.html',
@@ -152,10 +153,8 @@ export class WebCalendars {
     this.opened.emit(progress.result);
   }
 
-  protected async import(input: HTMLInputElement) {
-    const files = Array.from(input.files ?? []);
-    input.value = '';
-    if (!files.length || this.busy()) return;
+  protected async import(files: File[]) {
+    if (this.busy()) return;
     this.busy.set(true);
     this.failed.set(false);
     this.invalidFile.set(false);

@@ -1,0 +1,37 @@
+.file {
+  width: 100%;
+  min-width: 0;
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+// The picker follows the small secondary button.
+.file::file-selector-button {
+  min-height: var(--control-height-md);
+  margin-inline-end: var(--space-3);
+  padding: 0 var(--space-4);
+  font: var(--text-button);
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-default);
+  background: var(--color-bg-surface);
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.file:hover::file-selector-button {
+  background: var(--color-bg-subtle);
+}
+.file:active::file-selector-button {
+  background: var(--color-bg-subtle-hover);
+}
+.file[aria-invalid='true']::file-selector-button {
+  border-color: var(--color-danger-solid);
+}
+.file:disabled {
+  cursor: not-allowed;
+}
+.file:disabled::file-selector-button {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: var(--color-bg-surface);
+}

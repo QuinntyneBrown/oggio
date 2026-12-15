@@ -1,0 +1,16 @@
+<input
+  #el
+  class="file"
+  type="file"
+  [id]="id"
+  [name]="name()"
+  [multiple]="multiple()"
+  [attr.accept]="accept() || null"
+  [attr.aria-label]="label() || null"
+  [attr.aria-describedby]="describedByIds()"
+  [attr.aria-invalid]="hasError() || null"
+  [required]="required()"
+  [disabled]="disabled()"
+  (blur)="touch.emit()"
+  (change)="choose(el)"
+/>
