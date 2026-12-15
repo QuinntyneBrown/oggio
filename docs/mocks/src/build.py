@@ -14,6 +14,8 @@ import html
 import json
 from pathlib import Path
 
+import score as S
+
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = {"page": "pages", "dialog": "dialogs", "notification": "notifications"}
 
@@ -70,6 +72,7 @@ ICONS = {
     "ticket": '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
     "badge-check": '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>',
     "chevron-right": '<path d="m9 18 6-6-6-6"/>',
+    "chevron-left": '<path d="m15 18-6-6 6-6"/>',
     "chevron-down": '<path d="m6 9 6 6 6-6"/>',
     "plus": '<path d="M12 5v14M5 12h14"/>',
     "pencil": '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
@@ -936,8 +939,10 @@ RENDER[("setup-plans", "error")] = (RENDER[("setup-plans", "error")][0], RENDER[
 RENDER[("setup-plans", "submitting")] = (RENDER[("setup-plans", "submitting")][0], RENDER[("setup-plans", "submitting")][1].replace(">Saving…<", ">Finishing…<"))
 
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
-screen("today", "page", "Today", ["default", "one", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge"],
-       route="/today", reqs="L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 " + R_APP)
+screen("today", "page", "Today", ["default", "one", "picks-only", "carousels-loading", "carousels-error", "empty", "loading", "error",
+                                  "sample", "rephrasing", "rephrased", "edge"],
+       route="/today", reqs="L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
+                            "L2-125 L2-135 L2-136 L2-137 L2-139 " + R_APP)
 
 
 def meta(p):
@@ -1014,11 +1019,167 @@ def coming_up():
       </section>'''
 
 
-def today_page(title, inner):
+# ---- Carousels: "Everything else on today" (L2-135 – L2-139) ---------------------------------
+# One pool of events that pass today's checks for Maya's household, so every count on the page is real.
+# id: (title, venue, start, minutes by car, price, photo, Oggio score or None for "New")
+POOL = {
+    "picnic": ("Storytelling picnic", "Rideau Hall grounds", "12:00 PM", 4, "Free", "outdoors", 92),
+    "icecream": ("Ice cream social", "Beechwood Village", "3:00 PM", 5, "Free", "food", 75),
+    "bake": ("Cookie decorating", "Beechwood Village", "12:30 PM", 5, "$6", "food", 74),
+    "drum": ("Drum circle in the park", "Strathcona Park", "5:00 PM", 6, "Free", "music", 72),
+    "movie": ("Family matinee", "ByTowne Cinema", "2:15 PM", 6, "$9", "music", 78),
+    "kite": ("Kite making and flying", "Major’s Hill Park", "1:00 PM", 7, "Free", "outdoors", 87),
+    "swim3": ("Learn-to-swim taster", "Champagne Bath", "12:15 PM", 7, "$8", "swim", 81),
+    "hockey": ("Ball hockey drop-in", "Sandy Hill Arena", "4:00 PM", 7, "Free", "hockey", 73),
+    "birdhouse": ("Paint a birdhouse", "Ottawa School of Art", "2:30 PM", 8, "$12", "crafts", None),
+    "concert": ("Family jazz hour", "National Arts Centre", "4:00 PM", 8, "$15", "music", 89),
+    "puppet": ("Puppet show: The Three Bears", "Ottawa Little Theatre", "3:00 PM", 8, "$12", "music", 83),
+    "faith3": ("Children’s liturgy workshop", "St Joseph’s Parish", "3:00 PM", 8, "Free", "faith", None),
+    "swim1": ("Family swim", "Plant Recreation Centre", "1:00 PM", 9, "$6", "swim", 88),
+    "choir": ("Children’s choir open rehearsal", "Dominion-Chalmers", "1:00 PM", 9, "Free", "music", 80),
+    "faith1": ("Family rosary and picnic", "Notre-Dame Cathedral Basilica", "12:15 PM", 9, "Free", "faith", 78),
+    "cook": ("Kids in the kitchen: pizza", "C’est Bon Cooking", "4:30 PM", 9, "$20", "food", 86),
+    "chalk": ("Sidewalk chalk festival", "ByWard Market", "12:00 PM", 9, "Free", "crafts", 79),
+    "gym": ("Open gym for kids", "Jack Purcell Community Centre", "3:00 PM", 10, "Free", "basketball", 74),
+    "busk": ("Buskers on Sparks Street", "Sparks Street", "12:00 PM", 10, "Free", "music", 76),
+    "dance": ("Dance party for under-10s", "Ottawa Dance Directive", "11:30 AM", 10, "$8", "toddler", 80),
+    "market": ("Farmers’ market kids’ table", "Lansdowne Park", "12:30 PM", 11, "Free", "food", 86),
+    "faith2": ("Parish summer fair", "St Patrick’s Basilica", "1:00 PM", 11, "Free", "faith", 85),
+    "skate": ("Roller skate afternoon", "Lansdowne skating court", "2:00 PM", 11, "$5", "hockey", 70),
+    "dinos": ("Dinosaur gallery tour", "Canadian Museum of Nature", "1:30 PM", 12, "$17", "museum", 93),
+    "lego": ("Lego free build", "Sunnyside branch, Ottawa Public Library", "3:30 PM", 12, "Free", "crafts", 82),
+    "aviation": ("Paper plane challenge", "Canada Aviation and Space Museum", "1:00 PM", 12, "$10", "museum", 88),
+    "swim2": ("Splash pad opening day", "Brewer Park", "11:30 AM", 13, "Free", "swim", 84),
+    "clay": ("Clay animals workshop", "Gladstone Clayworks", "2:00 PM", 13, "$14", "crafts", 84),
+    "bike": ("Canal-side family bike ride", "Dow’s Lake Pavilion", "2:00 PM", 14, "Free", "outdoors", 79),
+    "boat": ("Pedal boats on the canal", "Dow’s Lake Pavilion", "3:00 PM", 14, "$18", "outdoors", 81),
+    "farm": ("Meet the lambs", "Canada Agriculture and Food Museum", "12:00 PM", 15, "$13", "outdoors", 91),
+    "garden": ("Seed planting for kids", "Central Experimental Farm", "1:30 PM", 15, "Free", "outdoors", 85),
+    "hoops": ("Junior hoops clinic", "Carleton University Ravens’ Nest", "12:30 PM", 15, "Check price", "basketball", None),
+    "swim5": ("Junior lifeguard try-it", "Dovercourt Recreation Centre", "4:00 PM", 16, "$10", "swim", None),
+    "turtle": ("Turtle talk at the pond", "Fletcher Wildlife Garden", "3:00 PM", 16, "Free", "outdoors", None),
+    "science": ("Planetarium pop-up", "Canada Science and Technology Museum", "2:00 PM", 17, "$12", "museum", 90),
+    "swim4": ("Wave pool family hour", "Splash Wave Pool", "3:30 PM", 19, "$7", "swim", 77),
+    "birds": ("Bird walk for beginners", "Mud Lake", "10:45 AM", 21, "Free", "outdoors", 83),
+}
+CAROUSEL_SHOWN, CAROUSEL_MIN = 10, 3
+
+
+def _clock(key):
+    hour, rest = POOL[key][2].split(":")
+    return (int(hour) % 12 + (12 if rest.endswith("PM") else 0)) * 60 + int(rest[:2])
+
+
+def _by(order, keys):
+    return sorted(keys, key=order)
+
+
+AFTERNOON = _by(_clock, [k for k in POOL if 12 * 60 <= _clock(k) < 17 * 60])
+# slug: (title, note, wide, events in the carousel's order). The kind never reaches the family site (L2-140).
+CAROUSELS = {
+    "this-afternoon": ("This afternoon", "Starts between noon and 5", True, AFTERNOON),
+    "leo-swimming": ("Because Leo loves swimming", "", False, ["swim2", "swim3", "swim1", "swim4", "swim5"]),
+    "together": ("For Leo and Ada together", "Things Leo (8) and Ada (5) can both do", False,
+                 ["picnic", "farm", "kite", "dance", "lego", "aviation", "clay", "chalk", "movie", "icecream", "market", "garden",
+                  "puppet", "bake", "science", "swim1", "swim2", "boat", "cook", "skate", "dinos", "bike"]),
+    "ada-animals": ("Because Ada loves animals", "", False, ["farm", "birds", "turtle", "clay"]),
+    "free": ("Free today", "", False, _by(lambda k: POOL[k][3], [k for k in POOL if POOL[k][4] == "Free"])),
+    "sunshine": ("Out in the sunshine", "", False, ["bike", "boat", "garden", "kite", "birds", "picnic"]),
+    "faith": ("Because you’re Catholic", "", False, ["faith2", "faith1", "faith3"]),
+    "new": ("New on Oggio", "Added in the last 24 hours", False, ["birdhouse", "turtle", "swim5", "hoops", "faith3", "bake", "skate"]),
+    "luca-music": ("Because Luca loves live music", "", False, ["concert", "busk", "choir", "drum"]),
+    "close": ("Close to home", "15 minutes or less", False, _by(lambda k: POOL[k][3], [k for k in POOL if POOL[k][3] <= 15])),
+    "favourites": ("Family favourites", "Oggio score of 85 or more", False,
+                   _by(lambda k: -POOL[k][6], [k for k in POOL if (POOL[k][6] or 0) >= 85])),
+}
+SEE_ALL = {slug: "default" if slug == "this-afternoon" else slug for slug, c in CAROUSELS.items() if len(c[3]) > CAROUSEL_SHOWN}
+
+
+def event_card(key):
+    title, venue, start, minutes, price, photo, value = POOL[key]
+    free = price == "Free"
+    tier = S.tier_of(value or 0, S.MIN_SOURCES if value else 0)
+    line = f"{start} · {minutes} min" + ("" if free else f" · {price}")
+    heard = "Oggio score: New" if value is None else f"Oggio score {value}, {S.TIERS[tier][0]}"
+    name = esc(f"{title}, {start}, {minutes}-minute drive, {price}, {venue}, {heard} (opens in a new tab)")
+    return (f'<a class="event-card" href="{OPL}" target="_blank" rel="noopener noreferrer" aria-label="{name}">'
+            f'<span class="event-card__art"><img src="../../assets/carousels/{photo}.jpg" alt="" loading="lazy">'
+            + ('<span class="event-card__free">Free</span>' if free else "")
+            + f'<span class="event-card__score">{S.badge(value, tier, small=True)}</span></span>'
+            f'<span class="event-card__meta">{line}</span>'
+            f'<span class="event-card__title">{title}</span><span class="event-card__where">{venue}</span></a>')
+
+
+def carousel(slug, *, preview=False):
+    title, sub, wide, keys = CAROUSELS[slug]
+    count = len(keys)
+    more = count > CAROUSEL_SHOWN
+    link = "#" if preview else P("today-carousel", SEE_ALL.get(slug, "default"))
+    every = (f'<a class="carousel__all" href="{link}">All {count}<span class="visually-hidden"> in {title}</span>{icon("chevron-right")}</a>'
+             if more else "")
+    cards = "".join(f"<li>{event_card(k)}</li>" for k in keys[:CAROUSEL_SHOWN])
+    if more:
+        cards += (f'<li class="carousel__more"><a href="{link}"><span class="carousel__more-icon">{icon("chevron-right")}</span>'
+                  f'<span>See all {count}<span class="visually-hidden"> in {title}</span></span></a></li>')
+    return f'''<section class="carousel{" carousel--wide" if wide else ""}" aria-labelledby="c-{slug}">
+          <div class="carousel__head">
+            <div><h3 class="carousel__title" id="c-{slug}">{title}</h3>{f'<p class="carousel__note">{sub}</p>' if sub else ""}</div>
+            <div class="carousel__tools">{every}<span class="carousel__nav">
+              <button class="carousel__btn" type="button" data-carousel-scroll="back" aria-label="Scroll {title} back" disabled>{icon("chevron-left")}</button>
+              <button class="carousel__btn" type="button" data-carousel-scroll="forward" aria-label="Scroll {title} forward">{icon("chevron-right")}</button>
+            </span></div>
+          </div>
+          <ul class="carousel__track">{cards}</ul>
+        </section>'''
+
+
+def carousel_skeleton(wide=False, n=6):
+    cards = ('<li><span class="skeleton skeleton--card"></span><span class="skeleton skeleton--text" style="width: 60%;"></span>'
+             '<span class="skeleton skeleton--text"></span></li>') * n
+    return (f'<div class="carousel{" carousel--wide" if wide else ""}"><span class="skeleton skeleton--title"></span>'
+            f'<ul class="carousel__track">{cards}</ul></div>')
+
+
+BROWSE_T = '<h2 class="browse__title" id="browse-title">Everything else on today</h2>'
+
+
+def browse(state="default"):
+    if state == "loading":
+        return f'''<section class="browse" aria-labelledby="browse-title">
+        {BROWSE_T}
+        <div aria-label="Finding more for today" aria-busy="true" role="group">
+          <div class="browse__rows" aria-hidden="true">{carousel_skeleton(True, 4)}{carousel_skeleton()}{carousel_skeleton()}</div>
+          {status("Finding more for today…")}
+        </div>
+      </section>'''
+    if state == "error":
+        return f'''<section class="browse" aria-labelledby="browse-title">
+        {BROWSE_T}
+        <div class="empty empty--compact" role="alert">
+          <span class="empty__icon">{icon("wifi-off")}</span>
+          <p class="empty__title">We couldn’t load the rest of today.</p>
+          <p class="text-muted">Your picks above are fine.</p>
+          <button class="btn" type="button" data-mock-href="{P("today", "carousels-loading")}">{icon("refresh")}Try again</button>
+        </div>
+      </section>'''
+    rows = "\n        ".join(carousel(slug) for slug in CAROUSELS)
+    return f'''<section class="browse" aria-labelledby="browse-title">
+        {BROWSE_T}
+        <p class="browse__sub">{len(POOL)} more events within a 25-minute drive</p>
+        <div class="browse__rows">
+        {rows}
+        </div>
+        <p class="browse__end"><span>That’s today.</span><a href="{P("ahead")}">See the week ahead</a></p>
+        {LICENCE}
+      </section>'''
+
+
+def today_page(title, inner, more=""):
     return app("today", f'''      <div class="page page--wide">
         <p class="kicker only-md">{DATE_XS}</p>
         {title}
         {inner}
+        {more}
       </div>''', top_right=f'<span class="app__date">{DATE_XS}</span>')
 
 
@@ -1026,20 +1187,28 @@ TWO_T = f'<h1 class="page-title">Two good things today, {YOU}.</h1>'
 ONE_T = f'<h1 class="page-title">One good thing today, {YOU}.</h1>'
 
 
-def today_two(**kw):
+def today_two(carousels="default", **kw):
     return today_page(TWO_T, f'''<div class="today-grid">
       {lead_pick(PICK_STORY, **kw)}
       <div class="side-col">{second_pick(PICK_DINO)}{coming_up()}</div>
-      </div>''')
+      </div>''', browse(carousels) if carousels else "")
 
 
-def today_one(p, **kw):
-    return today_page(ONE_T, f'<div class="today-grid">{lead_pick(p, **kw)}<div class="side-col">{coming_up()}</div></div>')
+def today_one(p, carousels="", **kw):
+    return today_page(ONE_T, f'<div class="today-grid">{lead_pick(p, **kw)}<div class="side-col">{coming_up()}</div></div>',
+                      browse(carousels) if carousels else "")
 
 
 TODAY_DEFAULT = today_two()
-add("today", "default", "Two verified picks: a storytime after Ada’s ballet and a dinosaur session; Coming up beside them from MD.", TODAY_DEFAULT)
-add("today", "one", "One pick passed today’s checks.", today_one(PICK_STORY))
+add("today", "default", "Two verified picks, Coming up beside them from MD, then “Everything else on today”: eleven carousels of events that passed the same checks.",
+    TODAY_DEFAULT,
+    note("Carousels come in the order the Oggio team set in Admin. Hand-picked, automatic and personal ones look the same here (L2-140). "
+         "Cards open the original listing. From MD the round buttons scroll a carousel.", "top: 5rem; right: 1rem;"))
+add("today", "one", "One pick passed today’s checks; the carousels follow it.", today_one(PICK_STORY, "default"))
+add("today", "picks-only", "No carousel has three events that qualify: the picks stand alone and the section is absent.", today_two(""))
+add("today", "carousels-loading", "The picks are in and usable while the carousels are still on their way.", today_two("loading"),
+    note("The carousels are requested after the picks and never hold them up (L2-139, L2-151).", "top: 5rem; right: 1rem;"))
+add("today", "carousels-error", "The carousels failed to load: the picks stay, and Try again retries only the carousels.", today_two("error"))
 add("today", "empty", "Nothing qualifies: the real number checked, an honest quiet day and tomorrow’s pick.", today_page(
     "", f'''<div class="today-grid">
       <section class="quiet-day" style="margin-top: var(--space-10);">
@@ -1084,6 +1253,45 @@ EDGE = {"title": "Saturday drop-in: build, paint and tell stories with the Ottaw
         "travel": "24 min drive", "price": "Check price", "why": "A 24-minute drive that fits your schedule.", "check": "Verified today"}
 add("today", "edge", "A long title and venue, an unlisted end time, an unknown price and a reason with no interest match.",
     today_one(EDGE), note("An unlisted end blocks the rest of the day for planning (L2-062).", "top: 5rem; right: 1rem;"))
+
+# ---- See all of a carousel (L2-138) -------------------------------------------------------------
+screen("today-carousel", "page", "Today · See all", [*SEE_ALL.values(), "loading", "empty", "error"],
+       route="/today/carousels/:slug", opens_from="today", reqs="L2-011 L2-061 L2-125 L2-137 L2-138 L2-140 " + R_APP)
+BACK_TODAY = f'<a class="back-link" href="{P("today")}">{icon("arrow-left")}Today</a>'
+
+
+def see_all(slug, inner=None, count=True):
+    title, sub, _, keys = CAROUSELS[slug]
+    grid = inner or f'<ul class="event-grid">{"".join(f"<li>{event_card(k)}</li>" for k in keys)}</ul>\n        {LICENCE}'
+    return app("today", f'''      <div class="page page--wide">
+        {BACK_TODAY}
+        <h1 class="page-title">{title}</h1>
+        <p class="page-sub">{sub + " · " if sub and count else ""}{f"{len(keys)} events today" if count else sub}</p>
+        {grid}
+      </div>''', top_right=f'<span class="app__date">{DATE_XS}</span>')
+
+
+for _slug, _state in SEE_ALL.items():
+    add("today-carousel", _state, f"Every event in “{CAROUSELS[_slug][0]}” that passes today’s checks, in the carousel’s order.", see_all(_slug))
+add("today-carousel", "loading", "Placeholder cards in the same grid while the events load.", see_all(
+    "this-afternoon", f'''<section aria-label="Finding events" aria-busy="true">
+          <ul class="event-grid" aria-hidden="true">{('<li><span class="skeleton skeleton--card"></span><span class="skeleton skeleton--text" style="width: 60%;"></span><span class="skeleton skeleton--text"></span></li>') * 10}</ul>
+          {status("Finding events…")}
+        </section>''', count=False))
+add("today-carousel", "empty", "The carousel was paused or ran out of events since Today was opened: an honest dead end with a way back.", app(
+    "today", f'''      <div class="page page--wide">
+        {BACK_TODAY}
+        <div class="empty">
+          {mark("mark--muted")}
+          <h1 class="empty__title">Nothing left here today.</h1>
+          <p class="text-muted">These events have finished or are no longer on. Today has the rest.</p>
+          <a class="btn btn--primary" href="{P("today")}">Back to Today</a>
+        </div>
+      </div>''', top_right=f'<span class="app__date">{DATE_XS}</span>'))
+add("today-carousel", "error", "The request failed: the message and Try again, which retries without a reload.", see_all(
+    "this-afternoon", page_error("We couldn’t load these events.", "Usually this is a connection blip.",
+                                 f'<button class="btn btn--primary" type="button" data-mock-href="{P("today-carousel", "loading")}">{icon("refresh")}Try again</button>'
+                                 f'<a class="btn" href="{P("today")}">Back to Today</a>'), count=False))
 
 # ---- Ahead (L2-041 – L2-043, L2-050, L2-053) -------------------------------------------------
 screen("ahead", "page", "Ahead", ["default", "month", "outings", "outings-scrolled", "loading", "error", "empty"], route="/ahead",

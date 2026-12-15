@@ -1360,9 +1360,131 @@ score_breakdown = {
 }
 
 
+# ---------------------------------------------------------- event carousel ----
+def ecard(title, venue, line, photo, score, free=False, attrs=""):
+    tier = S.tier_of(score or 0, S.MIN_SOURCES if score else 0)
+    heard = "Oggio score: New" if score is None else f"Oggio score {score}"
+    return (f'<a class="event-card" href="#" aria-label="{title}, {line}, {venue}, {heard}" {attrs}>'
+            f'<span class="event-card__art"><img src="../../mocks/assets/carousels/{photo}.jpg" alt="" loading="lazy">'
+            + ('<span class="event-card__free">Free</span>' if free else "")
+            + f'<span class="event-card__score">{S.badge(score, tier, small=True)}</span></span>'
+            f'<span class="event-card__meta">{line}</span><span class="event-card__title">{title}</span>'
+            f'<span class="event-card__where">{venue}</span></a>')
+
+
+ECARDS = [("Storytelling picnic", "Rideau Hall grounds", "12:00 PM · 4 min", "outdoors", 92, True),
+          ("Family swim", "Plant Recreation Centre", "1:00 PM · 9 min · $6", "swim", 88, False),
+          ("Dinosaur gallery tour", "Canadian Museum of Nature", "1:30 PM · 12 min · $17", "museum", 93, False),
+          ("Paint a birdhouse", "Ottawa School of Art", "2:30 PM · 8 min · $12", "crafts", None, False),
+          ("Family jazz hour", "National Arts Centre", "4:00 PM · 8 min · $15", "music", 89, False)]
+
+
+def scroll_btn(way, title, attrs=""):
+    return (f'<button class="carousel__btn" type="button" aria-label="Scroll {title} {way}" {attrs}>'
+            f'{icon("chevron-left" if way == "back" else "chevron-right")}</button>')
+
+
+def ecarousel(title, sub="", wide=False, count=0, cards=ECARDS, n="{n}"):
+    every = (f'<a class="carousel__all" href="#">All {count}<span class="visually-hidden"> in {title}</span>{icon("chevron-right")}</a>'
+             if count else "")
+    items = "".join(f"<li>{ecard(*c)}</li>" for c in cards)
+    if count:
+        items += (f'<li class="carousel__more"><a href="#"><span class="carousel__more-icon">{icon("chevron-right")}</span>'
+                  f'<span>See all {count}</span></a></li>')
+    return block(f'<section class="carousel{" carousel--wide" if wide else ""}" aria-labelledby="car-{n}">'
+                 f'<div class="carousel__head"><div><p class="carousel__title" id="car-{n}">{title}</p>'
+                 + (f'<p class="carousel__note">{sub}</p>' if sub else "")
+                 + f'</div><div class="carousel__tools">{every}<span class="carousel__nav">{scroll_btn("back", title, "disabled")}'
+                 f'{scroll_btn("forward", title)}</span></div></div><ul class="carousel__track">{items}</ul></section>', " ds-force")
+
+
+CAROUSEL = ecarousel("This afternoon", "Starts between noon and 5", count=23)
+CAROUSEL_WIDE = ecarousel("This afternoon", "Starts between noon and 5", wide=True, count=23, cards=ECARDS[:3])
+CAROUSEL_SHORT = ecarousel("Because Leo loves swimming", cards=[ECARDS[1], ECARDS[0], ECARDS[4]])
+CAROUSEL_CODE = ('<section class="carousel" aria-labelledby="c-free">\n  <div class="carousel__head">\n'
+                 '    <div><h3 class="carousel__title" id="c-free">Free today</h3><p class="carousel__note">…</p></div>\n'
+                 '    <div class="carousel__tools">\n      <a class="carousel__all" href="/today/carousels/free">All 19</a>\n'
+                 '      <span class="carousel__nav">\n        <button class="carousel__btn" type="button" aria-label="Scroll Free today back" disabled>…</button>\n'
+                 '        <button class="carousel__btn" type="button" aria-label="Scroll Free today forward">…</button>\n      </span>\n    </div>\n  </div>\n'
+                 '  <ul class="carousel__track">\n    <li><a class="event-card" href="…" target="_blank" rel="noopener noreferrer">…</a></li>\n'
+                 '    <li class="carousel__more"><a href="/today/carousels/free">See all 19</a></li>\n  </ul>\n</section>')
+ONE_CARD = '<div style="width: var(--carousel-card-sm)">{}</div>'
+
+event_carousel = {
+    "slug": "event-carousel",
+    "name": "Event carousel",
+    "group": "Oggio",
+    "lead": "A titled row of event cards that scrolls sideways, for browsing everything else on today.",
+    "native": "<code>&lt;section&gt;</code> with a heading and a <code>&lt;ul&gt;</code> that scrolls",
+    "overview": "<p>Use under today's picks, one carousel per theme, in the order the Oggio team set in Admin. A carousel is for browsing: "
+                'the considered choice stays in the <a href="pick-card.html">pick card</a> above it. The same card fills the See all grid. '
+                "Never start one with fewer than three events.</p>",
+    "anatomy": {
+        "figure": CAROUSEL,
+        "callouts": [(2, 13), (2, 20), (66, 16), (94, 9), (2, 31), (22, 31), (2, 66), (2, 72), (2, 83)],
+        "parts": [("Title", "A heading. Names the region."), ("Note", "Optional. One short line."),
+                  ("All link", "Only when there are more events than cards."), ("Scroll buttons", "From 768px. Off at either end."),
+                  ("Free label", "On the image, when the event is free."), ("Score", "Small Oggio score on the image."),
+                  ("When, travel, price", "One line. Price is left out when free."), ("Event title", "Two lines at most."),
+                  ("Venue", "One line.")],
+    },
+    "variants": [
+        {"html": CAROUSEL, "caption": "Standard: 4:3 images. The last card leads to every event.", "code": CAROUSEL_CODE},
+        {"title": "Wide", "html": CAROUSEL_WIDE, "caption": "Larger 16:10 cards for one or two carousels that lead the section."},
+        {"title": "Everything fits", "html": CAROUSEL_SHORT, "caption": "With no more events than cards there is no All link and no last card."},
+    ],
+    "sizes": {"note": "Standard cards are 148px, 172px from 576px. Wide cards are 248px, 280px from 576px. The gap is 12px.",
+              "html": f'<div class="stack">{CAROUSEL_SHORT}{CAROUSEL_WIDE}</div>'},
+    "states": {"note": "Forced with <code>data-state</code>. Cards and the All link take the global focus ring.",
+               "columns": [DEF, HOVER, FOCUS, DISABLED],
+               "rows": [("Scroll button", scroll_btn("forward", "Free today", "{s}")),
+                        ("Event card", ONE_CARD.format(ecard(*ECARDS[1], attrs="{s}")))]},
+    "responsive": ["Below 768px the track runs to both screen edges, the first card lines up with the page margin, and the next card peeks in.",
+                   "From 768px the track stays inside the page and the scroll buttons appear.",
+                   "Only the track scrolls sideways; the page never does.",
+                   "See all lays the same cards in a grid of 2, 3, 4 and 5 columns."],
+    "theming": "Cards sit straight on the canvas with no surface of their own. The Free label and the score use the surface colour over the photo in both themes.",
+    "themes": CAROUSEL_SHORT,
+    "tokens": ["--carousel-card", "--carousel-card-sm", "--carousel-card-wide", "--carousel-card-wide-sm", "--carousel-card-end",
+               "--carousel-ratio", "--art-ratio"],
+    "a11y": a11y("A <code>section</code> labelled by its title, holding a list. Each card is one link.",
+                 "The card's accessible name gives title, time, travel, price, venue and score, and says it opens in a new tab. "
+                 "Scroll buttons are named “Scroll {title} back” and “Scroll {title} forward”. The photo is decorative.",
+                 [TEXT, MUTED, ("Free label and score on their pill", "--color-fg-default", "--color-bg-surface", 4.5),
+                  ("All link on page", "--color-fg-link", "--color-bg-canvas", 4.5), RING_PAGE],
+                 keys=LINK_KEYS + [("<kbd>Enter</kbd>, <kbd>Space</kbd> on a scroll button", "Moves the track by 80% of its width.")],
+                 focus=RING + " A card that takes focus scrolls fully into view.",
+                 motion="Scroll buttons scroll smoothly, or jump when reduced motion is asked for. A carousel never moves by itself.",
+                 touch="Scroll buttons are 44 by 44px. Every card is far larger than 44px."),
+    "content": ["Titles are short and say why the events belong together: “Free today”, “Because Leo loves swimming”.",
+                "One line for when, travel and price: <code>1:00 PM · 9 min · $6</code>. Free events drop the price and get the label.",
+                "Say “All 23” and “See all 23” with the real number.",
+                "Nothing tells families whether a carousel was hand-picked, automatic or personal."],
+    "dos": [
+        (CAROUSEL_SHORT, "Show a carousel from three events.",
+         ecarousel("Because Leo loves swimming", cards=[ECARDS[1]]), "One card is not a carousel; leave it out."),
+        (ONE_CARD.format(ecard(*ECARDS[0])), "Keep the card to the facts that help a family choose.",
+         ONE_CARD.format(ecard("Storytelling picnic with songs, crafts and a walk for all ages", "Rideau Hall grounds, Sussex Drive entrance, Ottawa",
+                               "12:00 PM – 1:30 PM · 4 min drive · Free", "outdoors", 92, True)),
+         "Long text is cut off. Details belong on the listing."),
+    ],
+    "code": CAROUSEL_CODE,
+    "classes": [(".browse / __title / __sub / __rows / __end", "The section on Today that holds the carousels."),
+                (".carousel", "One carousel."), (".carousel--wide", "Large cards."),
+                (".carousel__head / __title / __note / __tools", "Heading row."), (".carousel__all", "All link."),
+                (".carousel__nav / __btn", "Scroll buttons."), (".carousel__track", "The scrolling list."),
+                (".carousel__more / __more-icon", "The See all card."),
+                (".event-card / __art / __free / __score / __meta / __title / __where", "The event card."),
+                (".event-grid", "The See all grid."), (".back-link", "The way back above a See all page.")],
+    "sources": ["pages/today/default", "pages/today/carousels-loading", "pages/today-carousel/default", "pages/admin-carousel/default"],
+    "drift": "the design hides the scroll buttons below 768px and so do we; its hover zoom is kept, and its Tailwind sizes became the carousel tokens.",
+}
+
+
 COMPONENTS = [brand_mark, app_shell, onboarding_shell, welcome_screen, option_card, chip_group, add_button, danger_link,
               status_pill, pick_card, pick_summary, next_card_spec, confidence_meter, day_list, day_panel, coming_up,
-              outing_list, plan_row, row_link, oggio_score, score_breakdown]
+              outing_list, plan_row, row_link, oggio_score, score_breakdown,
+              event_carousel]
 
 # The anatomy frame centres its content; give block-level figures the full width so callouts line up.
 for _c in COMPONENTS:

@@ -364,6 +364,12 @@
   --art-ratio: 16 / 10;
   --thumb-size: 5rem;
   --thumb-size-sm: 4rem;
+  --carousel-card: 9.25rem;          /* 148px  standard event card */
+  --carousel-card-sm: 10.75rem;      /* 172px  standard card from SM */
+  --carousel-card-wide: 15.5rem;     /* 248px  wide event card */
+  --carousel-card-wide-sm: 17.5rem;  /* 280px  wide card from SM */
+  --carousel-card-end: 7.5rem;       /* 120px  the "See all" card */
+  --carousel-ratio: 4 / 3;           /* standard card image; wide cards use --art-ratio */
 
   color-scheme: light;
 }

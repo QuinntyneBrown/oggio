@@ -1,6 +1,6 @@
 # Oggio design system
 
-Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated on 15 December 2026 for the Oggio score. Open [index.html](index.html) locally.
+Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated on 15 December 2026 for the Oggio score and the Today carousels. Open [index.html](index.html) locally.
 
 ## Foundations
 
@@ -77,6 +77,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Danger link](components/danger-link.html) | Oggio | Remove | Default, Hover, Focus, Disabled | core set |
 | [Day list](components/day-list.html) | Oggio | — | — | pages/ahead/default |
 | [Day panel](components/day-panel.html) | Oggio | — | — | pages/ahead/month |
+| [Event carousel](components/event-carousel.html) | Oggio | Scroll button, Event card | Default, Hover, Focus, Disabled | pages/today/default, pages/today/carousels-loading, pages/today-carousel/default |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
 | [Oggio score](components/oggio-score.html) | Oggio | — | — | pages/score-concept/default, pages/admin-events/default, pages/admin-events/review |
 | [Onboarding shell](components/onboarding-shell.html) | Oggio | Back | Default, Hover, Focus | pages/setup-name/default, pages/setup-partner-age/default, pages/setup-plans/default |
@@ -139,6 +140,19 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**15 December 2026: Today carousels.** No existing token changed value and no page moved.
+
+- One component added: [Event carousel](components/event-carousel.html) (the carousel, its wide size, the event card and the See all grid).
+- `tokens/tokens.css` gained six tokens for the card widths and image ratio: `--carousel-card`, `-sm`, `-wide`, `-wide-sm`, `-end` and `--carousel-ratio`.
+- `assets/components.css` gained the `event-carousel` section, which also holds the “Everything else on today” section and the back link.
+- `assets/admin.css` gained the Carousels list, the AI suggestion cards, the carousel editor with its preview, and the Add events sheet. The admin bottom navigation has four tabs.
+
+| Mock | Issue | Resolution |
+|---|---|---|
+| today/default | The design sets card widths, gaps and image ratios as Tailwind literals. | Carousel tokens and the spacing scale. |
+| today/default | The design puts the price in the card's text line and nothing for the score. | The Oggio score sits on the photo's top-right corner, opposite the Free label. |
+| today/default | Hidden text inside the scrolling track widened the page. | The track is the containing block for its content. |
 
 **15 December 2026: Oggio score.** No token changed value and no page moved.
 

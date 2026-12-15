@@ -35,6 +35,19 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**15 December 2026: Today carousels.** No existing token changed value and no page moved.
+
+- One component added: [Event carousel](components/event-carousel.html) (the carousel, its wide size, the event card and the See all grid).
+- `tokens/tokens.css` gained six tokens for the card widths and image ratio: `--carousel-card`, `-sm`, `-wide`, `-wide-sm`, `-end` and `--carousel-ratio`.
+- `assets/components.css` gained the `event-carousel` section, which also holds the “Everything else on today” section and the back link.
+- `assets/admin.css` gained the Carousels list, the AI suggestion cards, the carousel editor with its preview, and the Add events sheet. The admin bottom navigation has four tabs.
+
+| Mock | Issue | Resolution |
+|---|---|---|
+| today/default | The design sets card widths, gaps and image ratios as Tailwind literals. | Carousel tokens and the spacing scale. |
+| today/default | The design puts the price in the card's text line and nothing for the score. | The Oggio score sits on the photo's top-right corner, opposite the Free label. |
+| today/default | Hidden text inside the scrolling track widened the page. | The track is the containing block for its content. |
+
 **15 December 2026: Oggio score.** No token changed value and no page moved.
 
 - Two components added: [Oggio score](components/oggio-score.html) (mark, badge and the Reviewed by Oggio pill) and [Score breakdown](components/score-breakdown.html) (score card and factor list).
