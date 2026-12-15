@@ -1,9 +1,10 @@
 # Household data in Oggio
 
 Oggio uses a browser cookie to resume a household. **Anyone using the same
-browser profile can read, change or delete that household.** There is no
-password, sign-in or account recovery. Use fictional details when trying
-the app or reporting a bug.
+browser profile can read, change or delete that household.** Oggio has no
+password and no account recovery. An account is optional and is
+[planned](#optional-family-accounts-planned); until it ships there is no
+sign-in. Use fictional details when trying the app or reporting a bug.
 
 ## What Oggio stores
 
@@ -77,3 +78,47 @@ the operator of a hosted instance about access to logs, backups and retention.
 Deleting the cookie alone leaves the household on the server and loses your
 access to it. If you suspect an unintended disclosure, follow the
 [private reporting instructions](SECURITY.md).
+
+## Optional family accounts (planned)
+
+Nothing in this section is built yet. It says what accounts will do so the
+promises are settled before the code. When accounts ship, this section is
+rewritten as fact and the opening paragraph and the table above change with it.
+
+A family may add a Google account to its household. Oggio keeps only the
+name, email, photo address and Google's identifier for you, to open the same
+household on any browser where you sign in. It keeps no password and none of
+Google's tokens, and never posts to Google or reads contacts.
+
+| Where | Data and purpose |
+| --- | --- |
+| Server database, account | Name, email, photo address and Google identifier, to sign you in and to send the emails you ask for. |
+| Server database, sessions | One row per signed-in browser: a hash of its cookie, a device name such as "Safari on iPhone", a city, and sign-in and last-used times. No address and no user-agent string are kept. Sessions end after 30 idle days or 90 days in all. |
+| Server database, notifications | Your switches, the email time, and the push address of each device that allowed notifications. Email and push are off until you turn them on. |
+| Server database, export | While you wait for a file you asked for: the request, an encrypted copy of the file and a hash of its link. Deleted when the link is used, after 7 days, or with the account. |
+
+The mail provider receives your Google email and the text of the morning
+email, the Sunday email and the export email. Your browser's push service
+receives each notification. Neither receives your household answers beyond
+the words of the message. Emails carry no tracking.
+
+### Download your data
+
+In **My Account → Your data**, choose **Download my data**. Oggio emails a link
+to your Google address within an hour. The link opens a page that downloads
+one JSON file only when you are signed in to Oggio as that account, works once
+and expires after 7 days. The file holds your name and email, your household's
+answers, your plans, the picks Oggio stored, your email and notification
+settings and your signed-in devices. It holds no cookie, token, hash, push
+address or address of any device, and nothing about another family.
+
+### Delete your account
+
+In **My Account → Your data**, choose **Delete account** and confirm. This
+erases the account, its sessions and devices, notification settings, any
+pending export, and the household with its answers and plans, at once and
+permanently. There is no undo and no grace period. You are signed out
+everywhere. Your Google account is not touched. Encrypted backups keep a copy
+for up to 35 days and are never used except to restore the service, which
+deletes the account again before it opens. **Household → Delete everything**
+is different: it erases only the household and keeps the account.
