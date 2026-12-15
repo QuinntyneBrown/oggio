@@ -21,7 +21,7 @@
   width: 100%;
   max-width: var(--layout-landing-max);
   margin-inline: auto;
-  padding: 0 var(--layout-margin) var(--space-6);
+  padding: 0 var(--layout-margin) var(--message-room, var(--space-6));
 }
 .landing__title {
   font: var(--font-weight-semibold) var(--font-size-question-sm) / 1.05 var(--font-family-brand);

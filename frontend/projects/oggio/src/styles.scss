@@ -42,6 +42,19 @@ html:has(og-toast) {
     --focus-clearance: 9rem;
   }
 }
+// Welcome has a pinned bar in place of tabs, with the message above it. The page grows by
+// --message-room so its last link can scroll clear. On a phone or under zoom a finger needs that
+// too. A wide page grows for the keyboard only, so its scrollbar does not come and go.
+html:has(og-welcome og-toast) {
+  --clear: calc(var(--focus-clearance) + env(safe-area-inset-bottom));
+  scroll-padding-bottom: var(--clear);
+  @media (width < 48rem) {
+    --message-room: var(--clear);
+  }
+  &:has(:focus-visible) {
+    --message-room: var(--clear);
+  }
+}
 // Room to scroll the last action clear of the notice.
 body:has(.bottom-nav) :is(og-today, og-plans):has(og-toast):has(:focus-visible) {
   display: block;

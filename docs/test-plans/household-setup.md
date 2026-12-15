@@ -17,6 +17,24 @@ Compare the [first visit on a phone](welcome-phone.jpg) and [Maya's return in da
 | L2-010, L2-077 | Break the connection during a save and retry. Repeat when starting a household. | A failed save keeps the answer in place. A failed start opens the recovery screen. **Try again** returns to Welcome. |
 | L2-037 | After setup, [retry a failed Today request](see-todays-picks.md). | **Try again** reloads the picks in place and preserves the saved household. |
 
+### Small screens and zoom
+
+Covers L2-080, L2-085 and L2-086. Each cell passed on 15 December 2026.
+
+| State | 320 × 640 px | 640 × 400 px, the size of a 1280 × 800 window at 200% |
+|---|---|---|
+| First visit | Light, Auto-dark, Dark | Light, Auto-dark, Dark |
+| Return of Maya, and of a 39-character name | Light, Auto-dark, Dark | Light, Auto-dark, Dark |
+| Return after **Start over** failed | Light, Auto-dark, Dark | Light, Auto-dark, Dark |
+| Household deleted, message open | Light, Auto-dark | Light, Auto-dark |
+| Unavailable | Light, Auto-dark, Dark | Light, Auto-dark, Dark |
+
+Auto-dark follows a dark device. Dark is chosen on a light device. Deleting a household also removes the chosen theme, so the device decides after that.
+
+[welcome-reflow.spec.ts](../../frontend/e2e/specs/welcome-reflow.spec.ts) checks each cell. The page does not scroll sideways and no text is cut off. Each action takes focus and then shows in full with nothing over it. Axe finds no violations.
+
+**Real zoom:** on 15 December 2026, all four states were opened in a visible Chromium 160 window 1280 px wide with the browser's zoom set to 200%. The page measured 633 px wide. **Find events**, **Carry on**, **Start over**, **Try again** and **Browse public events** were each fully in view when focused, in light and dark. A script set the zoom and moved the focus. The light screens were then checked by eye from pictures of the window. To repeat it, open each state in a 1280 px window, press Ctrl and + until the browser shows 200%, then press Tab through the page.
+
 ## About you, partner and children
 
 The [desktop example in dark mode](../assets/household-interests-dark.png) shows Leo's interests before choosing **More…**.
