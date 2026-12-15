@@ -55,6 +55,60 @@ test('explains denied and failed sign-in, disabled Google access and retry on se
   await expect(signIn.google).toBeEnabled();
 });
 
+test('keeps Google disabled while checking the account and shows the original pick without a selection', async ({
+  api,
+  signIn,
+}) => {
+  api.session.me = null;
+  api.data.events = [];
+  await signIn.fit(1280);
+  const release = await api.hold('session');
+  try {
+    await signIn.visit();
+    await expect(signIn.google).toBeDisabled();
+    await expect(signIn.event).toHaveText('Charlie Brown Christmas');
+    await expect(signIn.cover).toHaveAttribute('src', '/images/charlie-brown-christmas.jpg');
+    expect(api.requests).not.toContain('GET /api/admin/google');
+  } finally {
+    release();
+  }
+  await expect(signIn.google).toBeEnabled();
+});
+
+test('lets a denied visitor switch to an invited editor and skips sign-in on return', async ({
+  api,
+  signIn,
+  admin,
+}) => {
+  api.session.me = null;
+  api.googleAccount = api.members[1];
+  await signIn.visit('denied');
+  await expect(signIn.text('This account')).toBeVisible();
+  await signIn.useAnotherAccount();
+  await admin.expectPath('/events');
+  await expect(admin.title).toHaveText('Events');
+  await signIn.visit();
+  await admin.expectPath('/events');
+  await expect(admin.title).toHaveText('Events');
+  expect(api.requests.filter((request) => request === 'GET /api/admin/google')).toHaveLength(1);
+});
+
+test('fails closed when a protected route cannot load a session and recovers on retry', async ({
+  api,
+  signIn,
+  admin,
+}) => {
+  await api.failNext('session');
+  await api.failNext('session');
+  await admin.open('/admins');
+  await signIn.expectPath('/sign-in?state=unavailable');
+  await expect(signIn.alert).toContainText('Couldn’t check your account');
+  expect(api.requests).not.toContain('GET /api/admin/admins');
+  await signIn.retry();
+  await admin.expectPath('/events');
+  await expect(admin.title).toHaveText('Events');
+});
+
 test('expires a session during an authenticated request and removes the private view', async ({
   api,
   admin,

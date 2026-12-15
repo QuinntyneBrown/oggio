@@ -107,6 +107,7 @@ export class AdminServer {
     },
   ];
   readonly session: Session = { me: this.members[0], configured: true, emailInvites: true };
+  googleAccount = this.members[0];
   readonly data = catalogue();
   readonly requests: string[] = [];
   readonly errors: string[] = [];
@@ -173,7 +174,7 @@ export class AdminServer {
     const [, , , resource, id, action, imageId, change] = path.split('/');
     if (method === 'GET' && resource === 'session') return json(this.session);
     if (method === 'GET' && resource === 'google') {
-      this.session.me = this.members[0];
+      this.session.me = this.googleAccount;
       return route.fulfill({ status: 302, headers: { Location: '/events' } });
     }
     if (!this.session.me) return route.fulfill({ status: 401 });
