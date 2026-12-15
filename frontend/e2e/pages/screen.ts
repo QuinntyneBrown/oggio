@@ -105,6 +105,18 @@ export abstract class Screen {
       return (window as unknown as { motionLog: Motion[] }).motionLog.splice(0);
     });
   }
+  /** The animation and transition styles of an open element, found by id or class. */
+  motionStyle(element: string) {
+    return this.page.evaluate((name) => {
+      const shown = Array.from(document.querySelectorAll<HTMLElement>(`#${name}, .${name}`)).find(
+        (el) => el.checkVisibility(),
+      );
+      if (!shown) return null;
+      const { animationName, transitionProperty, transitionDuration } = getComputedStyle(shown);
+      const moves = transitionDuration.split(', ').some((time) => parseFloat(time) > 0);
+      return { animation: animationName, transition: moves ? transitionProperty : 'none' };
+    }, element);
+  }
   /** How the browser paints each CSS colour value, such as `var(--sun)`, in the current theme. */
   paint(values: string[]) {
     return this.page.evaluate((list) => {

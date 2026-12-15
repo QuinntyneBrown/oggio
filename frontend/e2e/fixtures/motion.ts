@@ -10,6 +10,10 @@ type Choice = (typeof motionChoices)[number];
  */
 export async function expectEntrance(screen: Screen, element: string, choice: Choice) {
   if (choice === 'reduce') {
+    expect(await screen.motionStyle(element), element + ' stays still').toEqual({
+      animation: 'none',
+      transition: 'none',
+    });
     const moved = await screen.motion();
     expect(moved.filter(({ changes }) => changes.some((change) => change !== 'opacity'))).toEqual(
       [],
