@@ -103,7 +103,7 @@ brand_mark = {
     "code": '<a class="wordmark wordmark--lg" href="/today" aria-label="Oggio, Today">\n  <span aria-hidden="true">oggi</span><svg aria-hidden="true">…</svg>\n</a>',
     "classes": [(".mark", "Ring and dot; size from <code>--mark-size</code>."), (".mark--muted", "Greyed, for quiet days."),
                 (".wordmark", "Letters plus inline mark."), (".wordmark--lg / --xl", "Larger sizes.")],
-    "sources": ["pages/welcome/default", "pages/today/default", "pages/today/empty", "pages/setup-name/default"],
+    "sources": ["pages/welcome/default", "pages/today/default", "pages/today/empty", "pages/setup-about/default"],
 }
 
 
@@ -185,39 +185,38 @@ def back(attrs=""):
 ONBOARD_COL = (
     f'<div class="onboard__col"><header class="onboard__top">{back()}'
     '<div class="onboard__progress" role="progressbar" aria-label="Setup progress" aria-valuenow="21" aria-valuemin="0" aria-valuemax="100" style="--value: 21%"><span></span></div>'
-    '<span class="onboard__balance" aria-hidden="true"></span><span class="onboard__count">2 of 7</span></header>'
-    '<div class="onboard__content"><p class="question">How old is Luca?</p><p class="lead question-lead">So picks suit the grown-ups too.</p>'
-    '<div class="question-body"><div class="field field--narrow"><label class="field__label" for="age-{n}">Age in years</label>'
-    '<input class="input" id="age-{n}" type="text" value="38" inputmode="numeric" aria-describedby="age-help-{n}">'
-    '<span class="field__help" id="age-help-{n}">18 to 120</span></div></div></div>'
+    '<span class="onboard__balance" aria-hidden="true"></span><span class="onboard__count">2/7</span></header>'
+    '<div class="onboard__content"><p class="question">Tell us about your partner</p><p class="lead question-lead">Picks should be fun for both of you, not just the kids.</p>'
+    '<div class="question-body"><div class="field field--narrow"><label class="field__label" for="pn-{n}">First name</label>'
+    '<input class="input" id="pn-{n}" type="text" value="Luca"></div></div></div>'
     '<footer class="onboard__footer"><div class="onboard__bar">' + btn("btn--primary btn--lg", "Continue") +
-    f'<p class="hint">{icon("lock")}Private to your family. No sign-in.</p></div></footer></div>')
+    '<p class="onboard__live" role="status">3 interests picked for Luca</p></div></footer></div>')
 ASIDE = (f'<aside class="onboard__aside" aria-label="Setup steps">{wordmark("xl")}<p class="onboard__aside-title">Setting up your household</p>'
          f'<ol class="onboard__steps"><li data-done><span class="onboard__num">{icon("check")}</span>About you<span class="visually-hidden"> (done)</span></li>'
          '<li aria-current="step"><span class="onboard__num">2</span>Your partner</li><li><span class="onboard__num">3</span>Children</li></ol>'
-         '<p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p></aside>')
+         '<div class="onboard__foot"><p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p><p class="onboard__of">2 <span>of 7</span></p></div></aside>')
 ONBOARD_PHONE = f'<div class="ds-contain" style="height: 32rem"><div class="onboard">{ONBOARD_COL}</div></div>'
 
 onboarding_shell = {
     "slug": "onboarding-shell",
     "name": "Onboarding shell",
     "group": "Oggio",
-    "lead": "One question at a time, with Back, progress and a sticky Continue bar.",
+    "lead": "One group of related questions at a time, with Back, progress and a sticky Continue bar.",
     "native": "<code>&lt;main&gt;</code> with a <code>&lt;form&gt;</code>",
-    "overview": "<p>Use for the household setup questions only. Each screen asks one thing, says why, and keeps the answer if the tab closes.</p>",
+    "overview": "<p>Use for the household setup groups only. Each screen asks the questions that belong together (a person’s name, age and interests; the cars and the travel limit), says why, and keeps the answers if the tab closes.</p>",
     "anatomy": {
         "figure": ONBOARD_PHONE,
         "callouts": [(21, 19), (90, 19), (80, 37), (82, 63), (89, 85)],
         "parts": [("Back", "Link to the previous question; icon only below MD."),
-                  ("Progress", "Bar below 992px, <code>2 of 7</code> from 992px."),
-                  ("Question and reason", "<code>.question</code> is the page heading and receives focus on arrival."),
-                  ("Answer", "The form in <code>.question-body</code>."),
-                  ("Action bar", "Sticky; Continue and a privacy hint.")],
+                  ("Progress", "Bar and <code>2/7</code> below 992px; <code>2 of 7</code> at the foot of the rail from 992px."),
+                  ("Group heading and reason", "<code>.question</code> is the page heading and receives focus on arrival."),
+                  ("Answers", "The form in <code>.question-body</code>, with one or more form groups."),
+                  ("Action bar", "Sticky; Continue, an optional skip and a live count.")],
     },
     "variants": [
         {"title": "Single column", "html": ONBOARD_PHONE, "caption": "The column used below 992px.",
          "code": '<div class="onboard">\n  <aside class="onboard__aside" aria-label="Setup steps">…</aside>\n  <div class="onboard__col">\n'
-                 '    <header class="onboard__top">…</header>\n    <main id="main" class="onboard__content">\n      <h1 class="question" tabindex="-1">How old is Luca?</h1>\n'
+                 '    <header class="onboard__top">…</header>\n    <main id="main" class="onboard__content">\n      <h1 class="question" tabindex="-1">Tell us about your partner</h1>\n'
                  '      <form id="step" class="question-body" novalidate>…</form>\n    </main>\n    <footer class="onboard__footer"><div class="onboard__bar">…</div></footer>\n  </div>\n</div>'},
         {"title": "With the step rail", "html": frame(f'<div class="onboard">{ASIDE}{ONBOARD_COL}</div>', "34rem"),
          "caption": "From 992px the seven sections are listed beside the question."},
@@ -226,8 +225,8 @@ onboarding_shell = {
     "states": {"note": "Only the shell's own control, Back, has states here. The fields and Continue have their own pages.",
                "columns": [DEF, HOVER, FOCUS], "rows": [("Back", back("{s}"))]},
     "responsive": ["Below 768px: icon-only Back, stacked bar with a full-width primary.",
-                   "From 768px: Back shows its label; the primary sits on the right, the hint on the left.",
-                   "From 992px: the step rail appears, the progress bar gives way to the step count and the column widens."],
+                   "From 768px: Back shows its label; the primary sits on the right, the live count on the left.",
+                   "From 992px: the step rail appears, the progress bar and its count give way to the rail and the column widens."],
     "theming": "Rail on <code>--color-bg-subtle</code>, bar on the canvas, progress and current step in <code>--color-brand-sun</code>.",
     "themes": ONBOARD_PHONE,
     "tokens": ["--color-brand-sun", "--size-progress"],
@@ -238,22 +237,22 @@ onboarding_shell = {
                  focus="The heading takes focus on arrival (<code>tabindex=\"-1\"</code>) and shows no outline.",
                  motion="The progress fill animates over <code>--duration-deliberate</code>; reduced motion removes it.",
                  touch="Back is <code>--control-height-md</code> tall."),
-    "content": ["Ask in plain words, one question: \"How old is Luca?\".", "Follow with the reason: \"So picks suit the grown-ups too.\"",
+    "content": ["Head the group with a plain question: \"Tell us about your partner\".", "Follow with the reason: \"Picks should be fun for both of you, not just the kids.\"",
                 "Use the names already given."],
     "dos": [
-        (block('<p class="question">How far would you go?</p><p class="lead question-lead">We’ll never pick anything further than this.</p>'),
+        (block('<p class="question">How do you get about?</p><p class="lead question-lead">So we never pick something you can’t reach.</p>'),
          "A question, then why it is asked.",
          block('<p class="question">Travel settings</p>'), "A form title gives no reason to answer."),
         (block('<div class="cluster">' + btn("btn--ghost", "Skip this question") + btn("btn--primary", "Continue") + '</div>'),
-         "Optional questions offer a quiet skip.",
+         "Optional groups offer a quiet skip.",
          block('<div class="cluster">' + btn("btn--primary", "Finish later") + btn("btn--primary", "Continue") + '</div>'),
          "Two primaries blur the next step."),
     ],
-    "code": '<main id="main" class="onboard__content">\n  <h1 class="question" tabindex="-1">How old is Luca?</h1>\n  <p class="lead question-lead">So picks suit the grown-ups too.</p>\n</main>',
+    "code": '<main id="main" class="onboard__content">\n  <h1 class="question" tabindex="-1">Tell us about your partner</h1>\n  <p class="lead question-lead">Picks should be fun for both of you, not just the kids.</p>\n</main>',
     "classes": [(".onboard", "Full-height flex row."), (".onboard__aside", "Step rail from 992px."), (".onboard__col", "Question column."),
-                (".onboard__top / __back / __count / __progress", "Header."), (".question / .question-lead / .question-body", "Content."),
+                (".onboard__top / __back / __count / __progress", "Header."), (".onboard__foot / __of", "Rail foot: the save note and “n of m”."), (".onboard__live", "Live count beside the actions."), (".question / .question-lead / .question-body", "Content."),
                 (".onboard__footer / __bar", "Sticky actions.")],
-    "sources": ["pages/setup-name/default", "pages/setup-partner-age/default", "pages/setup-plans/default"],
+    "sources": ["pages/setup-about/default", "pages/setup-partner/default", "pages/setup-plans/default"],
 }
 
 
@@ -421,7 +420,7 @@ option_card = {
     ],
     "code": '<div class="option-grid option-grid--2" role="radiogroup" aria-labelledby="q">\n  <label class="option-card"><input type="radio" name="more" value="Yes" checked>Yes<span class="option-card__tick">…</span></label>\n</div>',
     "classes": [(".option-grid / --2", "Layout."), (".option-card", "Label and card."), (".option-card__tick", "Selection indicator.")],
-    "sources": ["pages/setup-home/default", "pages/setup-child-more/default", "pages/setup-child-more/limit"],
+    "sources": ["pages/setup-about/default", "pages/setup-children/default", "pages/setup-children/limit"],
 }
 
 
@@ -492,7 +491,7 @@ chip_group = {
     ],
     "code": '<fieldset role="radiogroup"><legend>Cars in the household</legend>\n  <div class="chip-grid">\n    <label class="chip chip--lg"><input type="radio" name="cars" value="One" checked>…One</label>\n  </div>\n</fieldset>',
     "classes": [(".chip-group", "Wrapping row."), (".chip-grid / --4", "Equal columns."), (".chip--lg", "Large option."), (".chip--more", "Reveal control.")],
-    "sources": ["pages/setup-partner-interests/default", "pages/setup-child-interests/default", "pages/setup-cars/default", "pages/setup-faith/default"],
+    "sources": ["pages/setup-partner/default", "pages/setup-children/default", "pages/setup-driving/default", "pages/setup-faith/default"],
 }
 
 

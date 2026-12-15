@@ -309,7 +309,7 @@ COMPONENTS = [
                 '<input class="input" id="first-name" name="first-name" type="text" autocomplete="given-name">',
         "classes": [(".input", "Base field."), (".input--sm / --lg", "Size."), (".input-group / .addon", "Prefix or suffix."),
                     (".search", "Leading icon."), ('aria-invalid="true"', "Invalid."), ("readonly / disabled", "Native states.")],
-        "sources": ["pages/setup-name/default", "pages/setup-location/default", "pages/setup-child-age/invalid", "dialogs/plan-editor/default"],
+        "sources": ["pages/setup-about/default", "pages/setup-location/default", "pages/setup-partner/invalid", "dialogs/plan-editor/default"],
     },
     {
         "slug": "textarea", "name": "Textarea", "group": "Inputs",
@@ -475,7 +475,7 @@ COMPONENTS = [
         ],
         "code": '<fieldset role="radiogroup">\n  <legend>Cars in the household</legend>\n  <label class="choice"><input type="radio" name="cars" value="one"><span>One</span></label>\n</fieldset>',
         "classes": [(".choice", "Plain radio row."), (".option-grid / .option-card", "Card style."), (".chip-grid / .chip", "Chip style.")],
-        "sources": ["pages/setup-home/default", "pages/setup-child-more/default", "pages/setup-cars/default", "pages/setup-faith/default", "dialogs/plan-editor/default"],
+        "sources": ["pages/setup-about/default", "pages/setup-children/default", "pages/setup-driving/default", "pages/setup-faith/default", "dialogs/plan-editor/default"],
     },
     {
         "slug": "appearance-switch", "name": "Appearance switch", "group": "Inputs",
@@ -509,7 +509,7 @@ COMPONENTS = [
         ],
         "code": appearance(),
         "classes": [(".appearance", "The track."), (".appearance--compact", "Icon-only form."), (".appearance__option", "A label wrapping one radio.")],
-        "sources": ["pages/household/default", "pages/today/default", "pages/setup-name/default"],
+        "sources": ["pages/household/default", "pages/today/default", "pages/setup-about/default"],
     },
     {
         "slug": "switch", "name": "Switch", "group": "Inputs",
@@ -610,13 +610,13 @@ COMPONENTS = [
                 '  <span class="field__error" id="place-error" role="alert">Try a supported city, postal code or device location.</span>\n</div>',
         "classes": [(".field", "Column wrapper."), (".field--narrow", "Short answers."), (".field__label / .optional", "Label."),
                     (".field__help / __error / __counter", "Messages."), (".label-row", "Heading with a side note."), (".person-grid", "Name and age.")],
-        "sources": ["pages/setup-child-age/default", "pages/setup-location/invalid", "pages/setup-child-interests/default", "dialogs/plan-editor/default"],
+        "sources": ["pages/setup-children/default", "pages/setup-location/invalid", "pages/setup-children/default", "dialogs/plan-editor/default"],
     },
     {
         "slug": "form-layout", "name": "Form layout", "group": "Inputs",
         "lead": "How fields, groups, errors and actions stack into a form.",
         "native": "Native <code>&lt;form&gt;</code>",
-        "overview": "<p>One column by default. Onboarding asks one question per screen with actions in its own bar; dialogs put actions in the footer. "
+        "overview": "<p>One column by default. Onboarding asks one group of related questions per screen with actions in its own bar; dialogs put actions in the footer. "
                     "<code>.form-actions</code> serves a form that stands on a page. Related short fields may share a row.</p>",
         "anatomy": {"figure": block('<form class="stack" novalidate>' + SUMMARY + field("Your first name", inp('type="text"')) + ACTIONS + "</form>"),
                     "callouts": [(4, 8), (4, 58), (96, 88)],
@@ -662,7 +662,7 @@ COMPONENTS = [
                 '    <button class="btn btn--primary" type="submit">Add plan</button>\n  </div>\n</form>',
         "classes": [(".stack / .stack--lg", "Vertical rhythm."), (".form-actions", "Actions bar."), (".form-summary", "Error summary edge and spacing."),
                     (".time-grid", "Two columns."), (".cluster", "Inline form.")],
-        "sources": ["dialogs/plan-editor/default", "dialogs/plan-editor/invalid", "pages/setup-name/error"],
+        "sources": ["dialogs/plan-editor/default", "dialogs/plan-editor/invalid", "pages/setup-about/error"],
     },
     {
         "slug": "slider", "name": "Slider", "group": "Inputs",
@@ -704,7 +704,7 @@ COMPONENTS = [
                 '  <input class="range" id="travel" type="range" min="5" max="60" step="5" value="25" aria-valuetext="25 minutes">\n</div>',
         "classes": [(".range-field", "Wrapper."), (".range-field__head / __value", "Label and value."), (".range", "The control."),
                     (".range-field__ends", "End labels.")],
-        "sources": ["pages/setup-travel/default", "pages/setup-travel/walk"],
+        "sources": ["pages/setup-driving/default", "pages/setup-driving/walk"],
     },
     {
         "slug": "date-picker", "name": "Date picker", "group": "Inputs",

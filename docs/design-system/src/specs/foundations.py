@@ -105,7 +105,7 @@ page("spacing", "Spacing", "A 4px scale with half steps for tight pairs.",
                                                ["Between fields", "<code>--space-6</code>"], ["Between page sections", "<code>--space-10</code> to <code>--space-14</code>"]])))
 
 page("layout", "Layout", "One readable column, three shells and four breakpoints.",
-     "<p>Phones come first. The design has three shells: the app (four destinations), onboarding (one question per screen) and welcome.</p>",
+     "<p>Phones come first. The design has three shells: the app (four destinations), onboarding (seven grouped screens) and welcome.</p>",
      ("breakpoints", "Breakpoints", table(["Class", "From", "Columns", "Gutter", "Margin"], [
          ["XS", "0", "4", "16px", "20px"], ["SM", "576px (36rem)", "4", "16px", "20px"], ["MD", "768px (48rem)", "8", "24px", "40px"],
          ["LG", "992px (62rem)", "12", "32px", "56px"], ["XL", "1200px (75rem)", "12", "32px", "56px"]])

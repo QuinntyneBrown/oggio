@@ -403,7 +403,7 @@ CHIP = {
     "code": '<fieldset><legend>Who goes</legend>\n  <label class="chip"><input type="radio" name="who" value="Ada">…Ada</label>\n</fieldset>',
     "classes": [(".chip", "Base pill."), (".chip__check", "Check shown when selected."), (".chip--lg", "Large."),
                 (".remove", "Remove button inside a chip."), ('aria-pressed="true"', "Selected button."), ("data-state", "Documentation only.")],
-    "sources": ["dialogs/plan-editor/default", "pages/setup-cars/default", "pages/setup-child-interests/default"],
+    "sources": ["dialogs/plan-editor/default", "pages/setup-driving/default", "pages/setup-children/default"],
 }
 
 # ------------------------------------------------------------------ alert ----
@@ -472,11 +472,11 @@ ALERT = {
     "code": FAIL.replace(BAD, '<svg class="icon" aria-hidden="true">…</svg>').replace('<div class="alert alert--danger" >', '<div class="alert alert--danger" role="alert">'),
     "classes": [(".alert", "Info box."), (".alert--success / --warning / --danger", "Tone."), (".alert__body / __title / __actions", "Parts."),
                 (".close", "Dismiss button."), (".banner", "Edge-to-edge centred variant."), (".banner-slot", "Sticky banner holder.")],
-    "sources": ["dialogs/plan-editor/failed", "dialogs/plan-editor/invalid", "dialogs/delete-household/failed", "pages/setup-name/error"],
+    "sources": ["dialogs/plan-editor/failed", "dialogs/plan-editor/invalid", "dialogs/delete-household/failed", "pages/setup-about/error"],
 }
 
 # --------------------------------------------------------- inline-message ----
-LOCK_HINT = '<p class="hint">' + icon("lock") + "Private to your family. No sign-in.</p>"
+LOCK_HINT = '<p class="hint">' + icon("lock") + "Private to your family.</p>"
 LOADING_HINT = '<p class="hint" role="status">' + SPIN + "Loading your plans…</p>"
 
 INLINE = {
@@ -492,7 +492,7 @@ INLINE = {
     "variants": [
         {"title": "Hint", "html": block('<div class="stack">' + LOCK_HINT + LOADING_HINT + "</div>"),
          "caption": "Reassurance, limits and loading captions.",
-         "code": '<p class="hint"><svg class="icon" aria-hidden="true">…</svg>Private to your family. No sign-in.</p>'},
+         "code": '<p class="hint"><svg class="icon" aria-hidden="true">…</svg>Private to your family.</p>'},
         {"title": "Inline status",
          "html": '<span class="inline-status">' + icon("clock") + "Not checked yet</span>"
                  '<span class="inline-status inline-status--success">' + OK + "Location saved</span>"
@@ -522,7 +522,7 @@ INLINE = {
     "code": '<button class="btn" type="button" disabled aria-describedby="limit">Add</button>\n<p class="hint" id="limit">You can keep up to 30 weekly plans.</p>',
     "classes": [(".hint", "Muted help line."), (".inline-status", "Status beside content."), (".inline-status--success / --danger", "Tone."),
                 (".dot / .dot--pulse", "Status dot.")],
-    "sources": ["pages/plans/limit", "pages/plans/loading", "pages/setup-home/default", "pages/today/loading"],
+    "sources": ["pages/plans/limit", "pages/plans/loading", "pages/setup-about/default", "pages/today/loading"],
 }
 
 # ------------------------------------------------------------------ toast ----
@@ -753,7 +753,7 @@ SKELETON = {
     ],
     "code": '<div>\n  <div aria-hidden="true"><span class="skeleton skeleton--row"></span></div>\n  <p class="hint" role="status">Loading your plans…</p>\n</div>',
     "classes": [(".skeleton", "Shimmering block."), (".skeleton--text / --title / --circle / --rect / --row / --art", "Shape.")],
-    "sources": ["pages/today/loading", "pages/plans/loading", "pages/household/loading", "pages/ahead/loading", "pages/setup-name/loading"],
+    "sources": ["pages/today/loading", "pages/plans/loading", "pages/household/loading", "pages/ahead/loading", "pages/setup-about/loading"],
 }
 
 # ------------------------------------------------------------ empty-state ----
