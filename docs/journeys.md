@@ -1,12 +1,12 @@
 # Oggio User Journeys
 
-**15 December 2026 · 77% of requirements implemented.** The [L2 register](specs/L2.md) marks 103 of 134 requirements implemented, 13 partial and 18 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned. Without the score, 103 of 119 are implemented (87%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+**15 December 2026 · 78% of requirements implemented.** The [L2 register](specs/L2.md) marks 104 of 134 requirements implemented, 12 partial and 18 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned. Without the score, 104 of 119 are implemented (87%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
 
 | Area | Requirements | Implemented | Partial | Gaps |
 |---|---|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 81/81 | 0 | 0 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 |
-| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 15/31 | 13 | 3 |
+| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 16/31 | 12 | 3 |
 | [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark), planned | `L2-120–L2-134` | 0/15 | 0 | 15 |
 
 Apart from the score, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability).
@@ -101,12 +101,12 @@ The following 29 journeys follow the [video series](videos/README.md) in order. 
 
 ## Shared requirements
 
-**15 of 31 implemented (48%).** A family can complete a journey while checks across screens, devices and environments remain open.
+**16 of 31 implemented (52%).** A family can complete a journey while checks across screens, devices and environments remain open.
 
 | Area | Requirements | Implemented | Partial | Gaps | Completion |
 |---|---|---:|---:|---:|---:|
 | Brand, themes and motion | `L2-078–L2-081` | 3/4 | 1 | 0 | 75% |
-| Layout and reflow | `L2-082–L2-085` | 2/4 | 2 | 0 | 50% |
+| Layout and reflow | `L2-082–L2-085` | 3/4 | 1 | 0 | 75% |
 | [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 0/4 | 4 | 0 | 0% |
 | [Security](../SECURITY.md) | `L2-090–L2-096` | 1/7 | 5 | 1 | 14% |
 | [Performance](test-plans/discovery.md#static-build-and-workload-checks) | `L2-097–L2-100` | 2/4 | 1 | 1 | 50% |

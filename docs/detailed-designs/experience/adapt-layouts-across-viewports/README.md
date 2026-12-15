@@ -49,6 +49,20 @@ The page must also scroll far enough to show the last action above an open messa
 
 `.today-grid` has two tracks in place of twelve. The first is exactly as wide as eight columns and the seven gutters between them, and the second takes the rest. A quiet day uses the same tracks. With enlarged text the grid stays in one column until it is at least 41rem wide.
 
+### Welcome
+
+| Width | Photo frame | Returning visitor heading |
+|---|---|---|
+| Below 576 px | 4:3 | 30 px |
+| From 576 px | 16:9 | 30 px |
+| From 768 px | 16:9 | 44 px |
+| From 992 px | 21:9 | 44 px |
+| From 1200 px | 21:9 | 52 px |
+
+The photo fills its frame with `object-fit: cover`, so the crop changes and the picture keeps its proportions. `.landing__inner` is centred and stops growing at 1280 px, including its side padding.
+
+A returning visitor sees the heading and the saved question above the photo. "Carry on" and "Start over" sit in the pinned bar below 768 px and in the top bar from 576 px. "Carry on" also appears beside the event details from 768 px. The heading wraps a long name, which moves the photo down and leaves the actions in place.
+
 | Mock | States |
 |---|---|
 | Welcome | [default](../../../mocks/pages/welcome/default.html) |
@@ -57,7 +71,7 @@ The page must also scroll far enough to show the last action above an open messa
 | Household | [edge](../../../mocks/pages/household/edge.html) |
 | Plan message | [stacked](../../../mocks/notifications/plan-toast/stacked.html) |
 
-**Implementation references** — [container-grid-stack.scss](../../../../frontend/projects/components/src/lib/container-grid-stack/container-grid-stack.scss) · [household.ts](../../../../frontend/projects/api/src/lib/household.ts) · [bottom-navigation.scss](../../../../frontend/projects/components/src/lib/bottom-navigation/bottom-navigation.scss) · [styles.scss](../../../../frontend/projects/oggio/src/styles.scss) · [onboarding-shell.scss](../../../../frontend/projects/components/src/lib/onboarding-shell/onboarding-shell.scss) · [footer.ts](../../../../frontend/projects/components/src/lib/footer/footer.ts) · [radio-group.scss](../../../../frontend/projects/components/src/lib/radio-group/radio-group.scss) · [keep-typing-in-view.ts](../../../../frontend/projects/oggio/src/app/keep-typing-in-view.ts) · [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts)
+**Implementation references** — [welcome.scss](../../../../frontend/projects/oggio/src/app/welcome/welcome.scss) · [container-grid-stack.scss](../../../../frontend/projects/components/src/lib/container-grid-stack/container-grid-stack.scss) · [household.ts](../../../../frontend/projects/api/src/lib/household.ts) · [bottom-navigation.scss](../../../../frontend/projects/components/src/lib/bottom-navigation/bottom-navigation.scss) · [styles.scss](../../../../frontend/projects/oggio/src/styles.scss) · [onboarding-shell.scss](../../../../frontend/projects/components/src/lib/onboarding-shell/onboarding-shell.scss) · [footer.ts](../../../../frontend/projects/components/src/lib/footer/footer.ts) · [radio-group.scss](../../../../frontend/projects/components/src/lib/radio-group/radio-group.scss) · [keep-typing-in-view.ts](../../../../frontend/projects/oggio/src/app/keep-typing-in-view.ts) · [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts)
 
 **Acceptance tests** — [space-setup.spec.ts](../../../../frontend/e2e/specs/space-setup.spec.ts) · [safe-area.spec.ts](../../../../frontend/e2e/specs/safe-area.spec.ts) · [space-tabs.spec.ts](../../../../frontend/e2e/specs/space-tabs.spec.ts) · [space-welcome.spec.ts](../../../../frontend/e2e/specs/space-welcome.spec.ts)
 
@@ -90,11 +104,11 @@ The page must also scroll far enough to show the last action above an open messa
 </details>
 
 <details>
-<summary>L2-084: LG and XL layout · Partial</summary>
+<summary>L2-084: LG and XL layout · Implemented</summary>
 
 1. Given LG (1024 px), when a question renders, then the split view of L2-009 criterion 2 applies.
 2. Given LG, when Today renders, then a 12-column grid with 32 px gutters gives the lead pick 8 columns and the side column 4.
-3. Given LG (1024 px) and XL (1280 px), when Welcome renders, then the featured event photo uses a 21:9 aspect ratio inside a 1280 px max-width container; in the resume state, the "Welcome back" heading is 30 px below MD, 44 px from MD, and 52 px from XL.
+3. Given LG (1024 px) and XL (1280 px), when Welcome renders, then the featured event photo uses a 21:9 aspect ratio inside a 1280 px max-width container; in the resume state, the "Welcome back" heading is 30 px below MD, 44 px from MD, and 52 px from XL. A long name wraps, and both resume actions stay in view.
 
 </details>
 
