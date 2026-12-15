@@ -24,8 +24,8 @@ Narration-based scene times include three seconds of music at the end. Select a 
 | 02:59.294–03:26.827 | [08](slides.html#8) · [One tap opens setup](script.md#implementation) | Create once and follow the first step in the response | [Start a new household](../../detailed-designs/onboarding/welcome-and-resume-a-household/diagrams/sequence-start-a-new-household.png) · [UML](../../detailed-designs/onboarding/welcome-and-resume-a-household/diagrams/sequence-start-a-new-household.puml) |
 | 03:26.827–03:54.594 | [09](slides.html#9) · [Time to check progress](script.md#exceptions) | Reserve the layout while the saved journey loads | [Welcome](../../mocks/pages/welcome/loading.html) · Phone, loading |
 | 03:54.594–04:20.028 | [10](slides.html#10) · [When startup fails](script.md#exceptions) | Retry the check before choosing a destination | [Unavailable](../../mocks/pages/unavailable/default.html) · Phone, default |
-| 04:20.028–04:47.346 | [11](slides.html#11) · [One new household](script.md#acceptance) | Two quick taps still lead to a single first question | [Setup · First name](../../mocks/pages/setup-name/empty.html) · Tablet, empty |
-| 04:47.346–05:15.426 | [12](slides.html#12) · [Ready to begin](script.md#acceptance) | The first question receives focus after Get started | [Setup · First name](../../mocks/pages/setup-name/empty.html) · Dark phone, empty |
+| 04:20.028–04:47.346 | [11](slides.html#11) · [One new household](script.md#acceptance) | Two quick taps still lead to a single first question | [Setup · First name](../../mocks/pages/setup-about/empty.html) · Tablet, empty |
+| 04:47.346–05:15.426 | [12](slides.html#12) · [Ready to begin](script.md#acceptance) | The first question receives focus after Get started | [Setup · First name](../../mocks/pages/setup-about/empty.html) · Dark phone, empty |
 
 ## Requirements and detailed designs
 

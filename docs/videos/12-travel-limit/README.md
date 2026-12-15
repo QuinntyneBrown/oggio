@@ -14,18 +14,18 @@ Narration-based scene times include three seconds of music at the end. Select a 
 
 | Time | Scene | What to look for | Visual source |
 |---|---|---|---|
-| 00:00.000–00:20.957 | [01](slides.html#1) · [Travel limit](script.md#the-journey) | Set a one-way limit for a walk or a drive | [Setup · How far](../../mocks/pages/setup-travel/default.html) · Phone, default |
-| 00:20.957–00:43.915 | [02](slides.html#2) · [Maya’s 25-minute drive](script.md#the-journey) | About ten kilometres each way in the Ottawa example | [Setup · How far](../../mocks/pages/setup-travel/default.html) · Desktop, default |
-| 00:43.915–01:10.447 | [03](slides.html#3) · [How does the family travel?](script.md#the-experience) | None uses walking · Either car choice uses driving | [Setup · Cars](../../mocks/pages/setup-cars/default.html) · Tablet, default |
-| 01:10.447–01:37.381 | [04](slides.html#4) · [Twenty minutes on foot](script.md#the-experience) | The sentence below the slider follows the chosen time | [Setup · How far](../../mocks/pages/setup-travel/walk.html) · Phone, walk |
+| 00:00.000–00:20.957 | [01](slides.html#1) · [Travel limit](script.md#the-journey) | Set a one-way limit for a walk or a drive | [Setup · How far](../../mocks/pages/setup-driving/default.html) · Phone, default |
+| 00:20.957–00:43.915 | [02](slides.html#2) · [Maya’s 25-minute drive](script.md#the-journey) | About ten kilometres each way in the Ottawa example | [Setup · How far](../../mocks/pages/setup-driving/default.html) · Desktop, default |
+| 00:43.915–01:10.447 | [03](slides.html#3) · [How does the family travel?](script.md#the-experience) | None uses walking · Either car choice uses driving | [Setup · Cars](../../mocks/pages/setup-driving/default.html) · Tablet, default |
+| 01:10.447–01:37.381 | [04](slides.html#4) · [Twenty minutes on foot](script.md#the-experience) | The sentence below the slider follows the chosen time | [Setup · How far](../../mocks/pages/setup-driving/walk.html) · Phone, walk |
 | 01:37.381–02:02.101 | [05](slides.html#5) · [One answer for cars](script.md#design-system) | Make the label and the control easy to tap | [Radio group](../../design-system/components/radio-group.html) · Component |
 | 02:02.101–02:27.939 | [06](slides.html#6) · [Five minutes per step](script.md#design-system) | From 5 to 60 minutes with the current value spoken aloud | [Slider](../../design-system/components/slider.html) · Component |
 | 02:27.939–02:57.123 | [07](slides.html#7) · [From thumb to household](script.md#implementation) | Restore the draft or saved value before using the 25-minute default | [Save a limit](../../detailed-designs/household/configure-travel-limits/diagrams/sequence-save-a-limit.png) · [UML](../../detailed-designs/household/configure-travel-limits/diagrams/sequence-save-a-limit.puml) |
 | 02:57.123–03:24.329 | [08](slides.html#8) · [How long is the trip?](script.md#implementation) | Estimate from distance, mode and fixed time, then round up | [Apply the saved limit](../../detailed-designs/household/configure-travel-limits/diagrams/sequence-apply-the-saved-limit.png) · [UML](../../detailed-designs/household/configure-travel-limits/diagrams/sequence-apply-the-saved-limit.puml) |
 | 03:24.329–03:52.664 | [09](slides.html#9) · [The hint is approximate](script.md#exceptions) | A rounded 10 km hint can include a trip that takes 26 minutes | [Adjust the range](../../detailed-designs/household/configure-travel-limits/diagrams/sequence-adjust-the-range.png) · [UML](../../detailed-designs/household/configure-travel-limits/diagrams/sequence-adjust-the-range.puml) |
-| 03:52.664–04:18.749 | [10](slides.html#10) · [Returning to a saved limit](script.md#exceptions) | Opening the slider leaves the existing allowance intact | [Setup · How far](../../mocks/pages/setup-travel/walk.html) · Dark phone, walk |
+| 03:52.664–04:18.749 | [10](slides.html#10) · [Returning to a saved limit](script.md#exceptions) | Opening the slider leaves the existing allowance intact | [Setup · How far](../../mocks/pages/setup-driving/walk.html) · Dark phone, walk |
 | 04:18.749–04:44.226 | [11](slides.html#11) · [Check the exact cutoff](script.md#acceptance) | At a 30-minute limit, a 31-minute trip drops out | [Today](../../mocks/pages/today/default.html) · Tablet, default |
-| 04:44.226–05:15.411 | [12](slides.html#12) · [A limit the family can trust](script.md#acceptance) | The saved minutes govern which destinations qualify | [Setup · How far](../../mocks/pages/setup-travel/default.html) · Dark phone, default |
+| 04:44.226–05:15.411 | [12](slides.html#12) · [A limit the family can trust](script.md#acceptance) | The saved minutes govern which destinations qualify | [Setup · How far](../../mocks/pages/setup-driving/default.html) · Dark phone, default |
 
 ## Requirements and detailed designs
 
