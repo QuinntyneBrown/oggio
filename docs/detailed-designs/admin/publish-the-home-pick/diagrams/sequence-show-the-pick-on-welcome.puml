@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Show the pick on Welcome
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family visitor" as v
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Welcome" as w
+  participant "homePick" as h
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "HomePickController" as c
+  participant "AdminCatalogue" as k
+end box
+v -> w : Open oggio.ca
+w -> h : Read the pick
+h --> w : L2-001 Bundled concert while loading
+h -> c : GET /api/home-pick, without cookies
+c -> k : Home
+alt another selection
+c --> h : 200 Title, date, time, venue, price, image and alt text
+h --> w : Selected event
+w -> c : GET /api/home-pick/photo/{id}
+c -> k : Photo, for the live cover only
+c --> w : Cover
+else no selection, Admin not configured, or a failure
+c --> h : 204 or an error
+h --> w : L2-001 Bundled concert
+end
+w --> v : Featured event
+@enduml

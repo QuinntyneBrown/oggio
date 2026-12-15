@@ -1,0 +1,48 @@
+@startuml
+title UML sequence behaviour — Preview and publish
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "HomePage or Events" as h
+  participant "Publish" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminEventsController" as c
+  participant "AdminCatalogue" as k
+end box
+opt from Home page
+u -> h : Choose an event
+h --> u : L2-117 Preview · not live yet, desktop and phone crops
+opt Discard
+u -> h : Discard
+h --> u : L2-117 Live event again, with no request
+end
+end
+u -> h : Put it live, or Put on the home page
+h -> p : Selected event
+p --> u : L2-117 New photo and title, and the event it replaces
+alt Cancel, Close or Escape
+p --> u : No change
+else Put it live
+p -> c : PUT /api/admin/home
+c -> k : Publish
+alt draft, or no described cover
+k --> c : Rejected
+c --> p : 400
+p --> u : L2-117 Reason, the previous pick stays live
+else eligible
+k -> k : Save the selection
+c --> p : 200 Updated catalogue
+p --> u : L2-117 Home page updated
+end
+end
+@enduml

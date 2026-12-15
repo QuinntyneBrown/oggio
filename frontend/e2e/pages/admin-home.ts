@@ -18,6 +18,17 @@ export class AdminHomePage extends AdminPage {
   readonly replacing = this.main.locator('.publish-bar');
   readonly publishButton = this.replacing.getByRole('button', { name: 'Put it live' });
 
+  /** The same facts, in the same order, as `WelcomePage.details`. */
+  async details() {
+    const facts = await this.preview.locator('.info .inline').allInnerTexts();
+    return {
+      title: await this.previewTitle.innerText(),
+      date: (await this.date.innerText()).replace(/\s+/g, ' '),
+      facts: facts.map((fact) => fact.trim()),
+      alt: await this.photo.getAttribute('alt'),
+    };
+  }
+
   override open() {
     return super.open('/home-page');
   }

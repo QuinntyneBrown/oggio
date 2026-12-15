@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Publish the home pick
+class "HomePage" as hp {
+  #picked: WritableSignal<EventRow>
+  #changed: Signal<boolean>
+  #phone: WritableSignal<boolean>
+  #ready: Signal<number>
+  #pending: WritableSignal<EventRow | null>
+}
+class "Publish" as pu {
+  +list: InputSignal<EventList>
+  +next: ModelSignal<EventRow | null>
+  +done: Output<string>
+  #confirm(): Promise<void>
+  #close(): void
+}
+class "AdminCatalogue" as ca {
+  ~Home: AdminEvent
+  ~Publish(id, token): Task<EventList>
+  ~Photo(id, homeOnly, token): Task<AdminPhoto?>
+}
+class "HomePickController" as hc {
+  +Pick(token): Task<IActionResult>
+  +Photo(id, token): Task<IActionResult>
+}
+class "HomePick" as pick {
+  +title: string
+  +date: string
+  +when: string
+  +location: string
+  +cost: string
+  +image: string
+  +alt: string
+}
+hp --> pu
+pu ..> ca : PUT /api/admin/home
+hc --> ca
+hc ..> pick : returns
+@enduml

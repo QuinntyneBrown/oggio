@@ -23,6 +23,15 @@ export class WelcomePage extends Screen {
   photoWidth() {
     return this.photo.evaluate((image: HTMLImageElement) => image.naturalWidth);
   }
+  async details() {
+    const facts = await this.featured.getByRole('listitem').allInnerTexts();
+    return {
+      title: await this.featured.getByRole('heading').innerText(),
+      date: (await this.featured.getByRole('time').innerText()).replace(/\s+/g, ' '),
+      facts: facts.map((fact) => fact.trim()),
+      alt: await this.photo.getAttribute('alt'),
+    };
+  }
   get header() {
     return this.main.locator('header');
   }

@@ -393,6 +393,9 @@ DIALOGS = {
         ["Report success", f"{link('toast', 'Toast')}, not a dialog"],
         ["A multi-step task", "Pages, as setup does"],
     ]) + "<p>One dialog at a time: Remove this plan leads from the editor to the confirmation, which replaces it.</p>"
+       + "<h3>Confirm a public change</h3><p>Before Oggio Admin changes Welcome, the dialog shows the new photo and names both events: "
+         "“Family print workshop becomes the first thing every visitor sees. It replaces Seashore safari.” Cancel comes first. "
+         "The main button says Put it live.</p>"
        + "<h3>After the action</h3><p>Closing a dialog returns focus to the button that opened it. If the action removed that button, "
          "move focus to the result.</p>"
        + table(["In the Admin image gallery", "Focus goes to"], [
@@ -439,7 +442,8 @@ DIALOGS = {
     ],
     "sources": ["dialogs/plan-editor/default", "dialogs/plan-editor/busy", "dialogs/remove-plan/default", "dialogs/remove-plan/failed",
                 "dialogs/delete-household/default", "dialogs/how-sure/default",
-                "pages/admin-event-images/selected", "dialogs/admin-delete-image/cover", "notifications/admin-image-notice/deleted"],
+                "pages/admin-event-images/selected", "dialogs/admin-delete-image/cover", "notifications/admin-image-notice/deleted",
+                "dialogs/admin-set-home/default", "dialogs/admin-set-home/failed"],
 }
 
 # ------------------------------------------------------------------ tables ----

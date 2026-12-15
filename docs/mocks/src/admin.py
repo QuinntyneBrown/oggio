@@ -414,7 +414,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         photo = event.images[0]
         return confirm("Put this event on the home page?",
                        f'<div class="adm-confirm">{image(photo, ALT[photo])}<p><b>{escape(event.title)}</b> becomes the first '
-                       f'thing every visitor sees, replacing <b>{DINO.title if event == LIVE else LIVE.title}</b>.</p></div>',
+                       f'thing every visitor sees. It replaces <b>{DINO.title if event == LIVE else LIVE.title}</b>.</p></div>',
                        under, back, "Put it live", target, state)
 
     no_input = {"invalid": "This confirmation has no editable fields."}
