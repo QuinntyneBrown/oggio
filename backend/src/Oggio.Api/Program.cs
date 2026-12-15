@@ -18,6 +18,8 @@ if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_
         options.EnableLiveMetrics = false;
     });
 }
+// The framework writes about ten lines for each request. Keep its warnings and our own messages.
+if (!builder.Environment.IsDevelopment()) builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 builder.Services.AddHealthChecks();
 builder.Services.AddResponseCompression(options =>
 {
