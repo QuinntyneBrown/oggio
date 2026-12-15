@@ -94,6 +94,13 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
 
     private readonly ConcurrentDictionary<string, HostAccess> hosts = new(StringComparer.OrdinalIgnoreCase);
 
+    // These hosts answer /robots.txt with a redirect to the vendor's marketing
+    // site, so there is no policy for the host itself. Never follow the redirect.
+    private static readonly HashSet<string> RedirectedPolicy = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "anc.ca.apm.activecommunities.com"
+    };
+
     private static HttpRequestMessage Request(Uri uri)
     {
         var message = new HttpRequestMessage(HttpMethod.Get, uri);
@@ -118,7 +125,9 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
                 host.Unavailable = true;
                 using var robots = Request(new Uri(uri, "/robots.txt"));
                 using var policy = await Send(host, robots, true, token);
-                if (!policy.IsSuccessStatusCode && policy.StatusCode != HttpStatusCode.NotFound)
+                var absent = policy.StatusCode == HttpStatusCode.NotFound ||
+                    (int)policy.StatusCode is 301 or 302 or 303 or 307 or 308 && RedirectedPolicy.Contains(uri.Host);
+                if (!policy.IsSuccessStatusCode && !absent)
                 {
                     host.Problem($"policy-http-{(int)policy.StatusCode}");
                     return null;
@@ -136,6 +145,16 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
             await pause(host.Policy.Delay, token);
             using var request = Request(uri);
             if (source.Format == "artsdata") request.Headers.Accept.ParseAdd("application/sparql-results+json");
+            if (source.Format == "local-activenet") request.Headers.Accept.ParseAdd("application/json");
+            if (source.Post is { } form)
+            {
+                // Only the reviewed catalogue search is posted. No cookies, tokens or accounts.
+                if (source.Format != "local-activenet" ||
+                    !uri.AbsolutePath.EndsWith("/rest/activities/list", StringComparison.Ordinal)) return null;
+                request.Method = HttpMethod.Post;
+                request.Content = new StringContent(form.Body, System.Text.Encoding.UTF8, "application/json");
+                request.Headers.TryAddWithoutValidation("page_info", form.PageInfo);
+            }
             if (previous?.Source == uri.AbsoluteUri)
             {
                 if (EntityTagHeaderValue.TryParse(previous.Tag, out var tag) && tag.Tag != "*")

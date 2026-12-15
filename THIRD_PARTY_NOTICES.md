@@ -47,6 +47,10 @@ their respective sources.
   [Streetsville](https://opendatamississauga.ca/address/128-queen-street-south)
   and [Brittany Glen](https://cabizdb.com/company/ontario-s-professional-school-of-music-and-arts-63129h61)
   use the street address of the building. Confirm entrances with the organiser.
+- Mississauga library programme facts and branch locations come from the public
+  [Active Mississauga](https://anc.ca.apm.activecommunities.com/activemississauga/activity/search) catalogue,
+  © City of Mississauga, under the [city's terms](https://anc.ca.apm.activecommunities.com/activemississauga/publiccontents/termsofuse).
+  Personal, non-commercial planning only.
 - Local arts programme links © City of Mississauga, [www.mississauga.ca](https://www.mississauga.ca/arts-and-culture/)
   and [Visit Mississauga](https://www.visitmississauga.ca/). Personal use only under the
   [city's terms](https://www.mississauga.ca/home/privacy-and-terms/).
