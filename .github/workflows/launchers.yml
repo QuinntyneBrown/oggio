@@ -1,0 +1,53 @@
+name: Local launchers
+on:
+  push:
+    paths:
+      - start
+      - stop
+      - start.cmd
+      - stop.cmd
+      - tools/local*.mjs
+      - tools/stop-windows.ps1
+      - .github/workflows/launchers.yml
+  pull_request:
+    paths:
+      - start
+      - stop
+      - start.cmd
+      - stop.cmd
+      - tools/local*.mjs
+      - tools/stop-windows.ps1
+      - .github/workflows/launchers.yml
+permissions:
+  contents: read
+jobs:
+  launch:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Start, restart and stop Oggio
+        shell: bash
+        env:
+          # Keep calendar requests local while allowing package downloads.
+          HTTPS_PROXY: http://127.0.0.1:1
+          NO_PROXY: localhost,127.0.0.1,::1,registry.npmjs.org,nuget.org,.nuget.org,.playwright.dev,.microsoft.com
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            xvfb-run -a node --test tools/local.test.mjs
+          else
+            node --test tools/local.test.mjs
+          fi
