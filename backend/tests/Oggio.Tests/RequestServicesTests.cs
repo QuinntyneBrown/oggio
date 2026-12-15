@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-102
+// Description: Verify an invalid request stops in the pipeline before its handler.
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Application;

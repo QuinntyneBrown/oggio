@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-055, L2-056
+// Description: Verify the Toronto reader reuses validators only for single-response feeds and reads the supported formats.
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;

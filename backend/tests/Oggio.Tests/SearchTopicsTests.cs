@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-060
+// Description: Verify search topics map to catalogue interests.
 using Oggio.Application.Outings;
 using Oggio.Domain;
 using Oggio.Infrastructure;

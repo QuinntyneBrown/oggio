@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-056, L2-057
+// Description: Verify the listed starts reader keeps only explicit, corroborated facts and rejects ambiguous, conflicting or restricted evidence.
 using Oggio.Infrastructure.Discovery;
 
 namespace Oggio.Tests;

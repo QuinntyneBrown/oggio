@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-051, L2-058
+// Description: Verify detail expiry, empty-read pauses and the 48-hour recheck rule.
 using System.Text.Json;
 using Oggio.Application.Discovery;
 using Oggio.Domain;

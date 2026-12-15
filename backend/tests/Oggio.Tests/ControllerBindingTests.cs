@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-093, L2-102
+// Description: Verify malformed bodies return safe problem responses and missing plan fields reach validation.
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;

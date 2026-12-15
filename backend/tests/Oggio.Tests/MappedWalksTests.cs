@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-024
+// Description: Verify mapped walking routes feed the travel-time model.
 using System.Text.Json;
 using Oggio.Application.Outings;
 using Oggio.Domain;

@@ -1,4 +1,6 @@
+// Acceptance Test
 // Traces to: L2-102
+// Description: Verify a release with a new calendar address serves the saved calendar until the next refresh and that former addresses expire.
 // Run with OGGIO_PERF=1 for the sustained load check. OGGIO_LOAD_SECONDS changes its length.
 using System.Collections.Concurrent;
 using System.Data.Common;

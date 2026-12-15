@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-104
+// Description: Verify every model change has a migration and SQL Server accepts the migrations twice.
 // Traces to: L2-104
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;

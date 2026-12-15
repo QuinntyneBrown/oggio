@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-051, L2-057
+// Description: Verify an audience claim is only bridged by corroborated evidence and is never extended, retained past its deadline or guessed on a cold start.
 using System.Text.Json;
 using Oggio.Application.Discovery;
 using Oggio.Domain;

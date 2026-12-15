@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-044, L2-056
+// Description: Verify family sports variants keep age limits and the city admission policy and never guess at restricted activities.
 using System.Text.Json;
 using Oggio.Application.Discovery;
 using Oggio.Infrastructure.Discovery;

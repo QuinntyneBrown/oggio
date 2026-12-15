@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-060
+// Description: Verify interest keywords match whole words, field boundaries and Unicode within work limits.
 using Oggio.Domain;
 
 namespace Oggio.Tests;

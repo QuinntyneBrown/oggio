@@ -55,6 +55,8 @@ export function analyse(files, spec) {
   const covered = new Set();
   const perSuite = {};
   for (const { suite, path, source } of files) {
+    // An xUnit file with no [Fact] or [Theory] is a fixture or helper. It claims nothing and is not reported.
+    if (suite === 'xUnit' && !/\[(Fact|Theory)\b/.test(source)) { (perSuite[suite] ??= { files: 0, units: 0, ids: new Set() }).helpers = (perSuite[suite].helpers ?? 0) + 1; continue; }
     const { ids, problems, unit } = parseHeader(source, spec.all);
     const s = (perSuite[suite] ??= { files: 0, units: 0, ids: new Set() });
     if (unit) { s.units++; continue; }
@@ -83,7 +85,7 @@ export function collect() {
 
 export function report(result) {
   const out = [];
-  for (const [name, s] of Object.entries(result.perSuite)) out.push(`${name}: ${s.files} acceptance files, ${s.units} unit-only files, ${s.ids.size} distinct requirements`);
+  for (const [name, s] of Object.entries(result.perSuite)) out.push(`${name}: ${s.files} acceptance files, ${s.units} unit-only files${s.helpers ? `, ${s.helpers} helper files` : ''}, ${s.ids.size} distinct requirements`);
   out.push(`All suites: ${result.distinct} distinct requirements traced; ${result.implemented} implemented`);
   out.push('', `Files with a missing or invalid header (${result.offenders.length}):`);
   for (const o of result.offenders) out.push(`  ${o.path}: ${o.problems.join('; ')}`);
@@ -96,6 +98,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const spec = parseSpec(readFileSync(join(root, 'docs/specs/L2.md'), 'utf8'));
   const result = analyse(collect(), spec);
   console.log(process.argv.includes('--json')
-    ? JSON.stringify({ ...result, perSuite: Object.fromEntries(Object.entries(result.perSuite).map(([k, v]) => [k, { files: v.files, units: v.units, ids: [...v.ids] }])) }, null, 2)
+    ? JSON.stringify({ ...result, perSuite: Object.fromEntries(Object.entries(result.perSuite).map(([k, v]) => [k, { files: v.files, units: v.units, helpers: v.helpers ?? 0, ids: [...v.ids] }])) }, null, 2)
     : report(result));
 }

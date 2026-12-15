@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-044, L2-051
+// Description: Verify a reachable backup keeps every rank intact and that rechecks must be current.
 using Oggio.Application.Outings;
 using Oggio.Domain;
 
