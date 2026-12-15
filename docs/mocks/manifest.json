@@ -1775,7 +1775,11 @@
         "push-on",
         "push-blocked",
         "push-unsupported",
-        "saving"
+        "saving",
+        "devices-only-this",
+        "devices-loading",
+        "devices-error",
+        "devices-many"
       ],
       "route": "/account",
       "opens_from": "today",
@@ -1804,6 +1808,14 @@
         "L2-194",
         "L2-195",
         "L2-196",
+        "L2-197",
+        "L2-198",
+        "L2-199",
+        "L2-200",
+        "L2-201",
+        "L2-206",
+        "L2-208",
+        "L2-209",
         "L2-076",
         "L2-078",
         "L2-079",
@@ -1824,6 +1836,7 @@
       "kind": "notification",
       "title": "My Account message",
       "states": [
+        "info",
         "success",
         "warning",
         "danger"
@@ -1833,11 +1846,35 @@
         "L2-185",
         "L2-187",
         "L2-195",
+        "L2-203",
         "L2-088",
         "L2-029"
       ],
+      "not_applicable": {}
+    },
+    {
+      "id": "account-sign-out-others",
+      "kind": "dialog",
+      "title": "Sign out of your other devices",
+      "states": [
+        "default",
+        "one",
+        "many",
+        "busy",
+        "failed"
+      ],
+      "opens_from": "account",
+      "requirements": [
+        "L2-202",
+        "L2-203",
+        "L2-208",
+        "L2-081",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
       "not_applicable": {
-        "info": "A preference change either saves, is blocked by the browser or fails; nothing is only informational."
+        "invalid": "A confirmation with no inputs."
       }
     },
     {
