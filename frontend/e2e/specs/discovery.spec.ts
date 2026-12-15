@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-040, L2-041, L2-042, L2-073, L2-074, L2-086
+// Traces to: L2-040, L2-041, L2-042, L2-073, L2-074, L2-086, L2-112
 // Description: Search only calendar facts on this device, with optional local model assistance.
 import { expect, type Page } from '@playwright/test';
 import type { DiscoveryEvent, DiscoveryWindow } from '@oggio/api';
@@ -49,6 +49,12 @@ const listings: DiscoveryWindow = {
   ],
 };
 
+/** The Find outings list: virtually scrolled, so only cards near the screen are in the page. */
+const results = (page: Page) => page.getByRole('list', { name: 'Outing results' });
+async function toBottom(page: Page) {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+}
+
 async function setup(page: Page) {
   const requested: string[] = [];
   await page.route('**/api/forecast?days=7', (r) =>
@@ -89,11 +95,18 @@ for (const width of [320, 390, 768, 1280]) {
       await ahead.button('Free only').click();
       await expect(page.getByRole('status')).toContainText('Nothing matches');
       await ahead.button('Clear filters').click();
-      await expect(page.getByRole('article')).toHaveCount(8);
+      await expect(results(page).getByRole('listitem').first()).toHaveAttribute(
+        'aria-setsize',
+        '10',
+      );
       await expect(page.getByRole('article').first()).toContainText('2:00 pm – 3:15 pm');
-      await ahead.button('Show more (2 left)').click();
-      await expect(page.getByRole('article')).toHaveCount(10);
-      await expect(ahead.heading('Craft club 6')).toBeFocused();
+      await expect(page.getByRole('button', { name: /Show more/ })).toHaveCount(0);
+      await toBottom(page);
+      await expect(ahead.heading('Craft club 7')).toBeVisible();
+      await expect(results(page).getByRole('listitem').last()).toHaveAttribute(
+        'aria-posinset',
+        '10',
+      );
       const search = page.getByRole('searchbox');
       await search.fill('concert');
       await expect(page.getByRole('article')).toHaveCount(1);
@@ -109,7 +122,10 @@ for (const width of [320, 390, 768, 1280]) {
       await expect(ahead.button('Browse 10 outings')).toBeFocused();
       await ahead.month.click();
       await ahead.button('Find outings').click();
-      await expect(page.getByRole('article')).toHaveCount(8);
+      await expect(results(page).getByRole('listitem').first()).toHaveAttribute(
+        'aria-setsize',
+        '10',
+      );
       expect(calls).toEqual(['?days=7', '?days=30']);
     },
   );
@@ -189,13 +205,15 @@ test('removes an expired departure without collapsing the results or moving keyb
     }),
   );
   await ahead.button('Browse 10 outings').click();
-  await ahead.button('Show more (2 left)').click();
-  await expect(ahead.heading('Craft club 6')).toBeFocused();
+  await expect(ahead.heading(first.title)).toBeVisible();
+  await toBottom(page);
+  const link = page.getByRole('article', { name: 'Craft club 6' }).getByRole('link').first();
+  await link.focus();
   await page.clock.setFixedTime(new Date('2026-07-11T12:02:00Z'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(ahead.heading(first.title)).toHaveCount(0);
-  await expect(page.getByRole('article')).toHaveCount(9);
-  await expect(ahead.heading('Craft club 6')).toBeFocused();
+  await expect(results(page).getByRole('listitem').first()).toHaveAttribute('aria-setsize', '9');
+  await expect(link).toBeFocused();
   expect(calls).toEqual([]);
 });
 
@@ -637,5 +655,44 @@ test('orders outings by price or occasion on this device', async ({ ahead, page 
   await sort.selectOption({ label: 'Casual' });
   await expect(titles).toHaveText(['Leisure swim', 'Garden workshop', 'Afternoon concert']);
   expect(calls).toEqual([]);
+  expect(await ahead.accessibilityIssues()).toEqual([]);
+});
+
+test('scrolls a long period as one virtual list and keeps a focused card while scrolling', async ({
+  ahead,
+  page,
+}) => {
+  await setup(page);
+  await page.route('**/api/discovery?days=7', (r) =>
+    r.fulfill({
+      json: {
+        ...listings,
+        checkedCount: 400,
+        events: Array.from({ length: 400 }, (_, index) => ({
+          ...session,
+          title: 'Swim ' + String(index).padStart(3, '0'),
+        })),
+      },
+    }),
+  );
+  await ahead.button('Browse 10 outings').click();
+  const items = results(page).getByRole('listitem');
+  await expect(items.first()).toHaveAttribute('aria-setsize', '400');
+  expect(await items.count()).toBeLessThanOrEqual(60);
+  await expect(page.getByRole('button', { name: /Show more/ })).toHaveCount(0);
+  const link = items.first().getByRole('link').first();
+  await link.focus();
+  await toBottom(page);
+  await expect(ahead.heading('Swim 399')).toBeVisible();
+  await expect(items.last()).toHaveAttribute('aria-posinset', '400');
+  await expect(link).toBeFocused();
+  expect(await items.count()).toBeLessThanOrEqual(60);
+  // Tab moves to the next card in order, not to the cards near the bottom.
+  const second = page.getByRole('article', { name: 'Swim 001' });
+  for (let i = 0; i < 6 && !(await second.evaluate((a) => a.contains(document.activeElement))); i++)
+    await page.keyboard.press('Tab');
+  await expect(second.getByRole('link').first()).toBeFocused();
+  await expect(second).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   expect(await ahead.accessibilityIssues()).toEqual([]);
 });

@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Scroll through outing results
+Person(person, "Household member")
+System(og, "Oggio", "Find outings lists every match in one\nvirtually scrolled list on the device.")
+Rel(person, og, "Scroll and tab through outings")
+@enduml

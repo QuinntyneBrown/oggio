@@ -32,10 +32,13 @@ publisher will be online.
    Verify their links and times against the source.
 6. Record requests while typing `free this weekend except swimming`,
    selecting **One per day**, each price and occasion order under **Sort by**,
-   changing filters and pressing **Show more**. Listings marked “Check price”
+   changing filters and scrolling to the last result. Listings marked “Check price”
    must follow every priced one in both price orders.
-   Search terms and filter changes must stay local. Test keyboard focus after
-   showing more, closing search, an expired departure and a midnight change.
+   Search terms, filter changes and scrolling must stay local. There is no
+   **Show more** button: the list is virtually scrolled (L2-112), so count the
+   rendered cards in DevTools and expect only the rows near the screen.
+   Test keyboard focus while tabbing past the rendered rows, after scrolling a
+   focused card off screen, closing search, an expired departure and a midnight change.
    Leave an idle tab open beyond its deadline. Expect a prompt for a fresh
    check and a single refresh on return, preserving the search text.
 7. Test an area with no qualifying events. There must be no fallback listings.

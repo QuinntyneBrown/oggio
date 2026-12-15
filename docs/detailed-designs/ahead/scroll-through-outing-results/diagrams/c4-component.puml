@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Scroll through outing results
+Container_Boundary(web, "Oggio web app") {
+  Component(disc, "Discover", "Angular", "Filters, count,\nsearch resource")
+  Component(results, "SearchResults", "Angular", "Rows near the screen,\nspacers for the rest")
+  Component(source, "ListingSource", "Angular", "Verified badge, listing\nlink, licence")
+  Component(browser, "Browser layout", "DOM", "Scroll, resize,\nResizeObserver, focus")
+}
+Container_Boundary(worker, "Search worker") {
+  Component(index, "EventIndex", "TypeScript", "Filters and orders hits")
+}
+Rel(disc, index, "Search through SearchEngine")
+Rel(disc, results, "Ordered ids, events, search")
+Rel(results, source, "Renders per card")
+Rel(browser, results, "Scroll, resize and focus events")
+Rel(results, browser, "Reads list top, width, row heights")
+@enduml

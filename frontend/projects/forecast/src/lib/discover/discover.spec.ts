@@ -1,4 +1,4 @@
-// Traces to L2-040, L2-041 and L2-042.
+// Traces to L2-040, L2-041, L2-042 and L2-112.
 import type { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -59,17 +59,16 @@ function start() {
   return { view, host, http, button, request };
 }
 
-it('renders a batch of publisher facts in local time, expands it, and reuses it for private searches', async () => {
+it('renders publisher facts in local time as one scrolled list and reuses them for private searches', async () => {
   const { view, host, http, button, request } = start();
   request().flush(calendar);
   await view.whenStable();
-  expect(host.querySelectorAll('article')).toHaveLength(8);
+  // One virtually scrolled list (L2-112): no Show more, and every card knows the total.
+  expect(button('Show more')).toBeUndefined();
+  expect(host.querySelector('li[aria-posinset="1"]')?.getAttribute('aria-setsize')).toBe('10');
   expect(host.querySelector('article')?.textContent).toContain('6:30 pm – 7:30 pm');
   expect(host.querySelector('article')?.textContent).toContain('Free');
-  button('Show more').click();
-  await view.whenStable();
-  expect(host.querySelectorAll('article')).toHaveLength(10);
-  expect(host.querySelectorAll('article')[9].textContent).toContain('Check price');
+  expect(host.querySelectorAll('article')[1].textContent).toContain('Check price');
   const input = host.querySelector<HTMLInputElement>('input[type=search]')!;
   input.value = 'tomorrow music for ages 6 and 8';
   input.dispatchEvent(new Event('input'));
@@ -78,7 +77,7 @@ it('renders a batch of publisher facts in local time, expands it, and reuses it 
   expect(host.textContent).toContain('Nothing matches');
   button('Clear filters').click();
   await view.whenStable();
-  expect(host.querySelectorAll('article')).toHaveLength(8);
+  expect(host.querySelector('li')?.getAttribute('aria-setsize')).toBe('10');
   button('Free only').click();
   await view.whenStable();
   expect(host.querySelectorAll('article')).toHaveLength(1);

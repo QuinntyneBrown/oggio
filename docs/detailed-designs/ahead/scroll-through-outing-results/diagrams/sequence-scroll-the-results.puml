@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — Scroll the results
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Discover" as d
+  participant "SearchResults" as sr
+  participant "Browser layout" as b
+end box
+== New results ==
+d -> sr : ids, events, search
+sr -> sr : heights reset (linkedSignal)
+sr -> sr : L2-112 2 range from viewport, estimate 330 px a row
+sr -> b : Render cards for range, spacers for other rows
+b --> sr : afterRenderEffect (read)
+sr -> b : Read list width, row gap, rem
+sr -> sr : L2-112 3 columns = floor((width + gap) / (21 rem + gap))
+sr -> b : Read first card height of each rendered row
+sr -> sr : Store heights, recompute offsets and spacers
+== Scroll ==
+n0 -> b : Scrolls the page
+b -> sr : document scroll or window resize
+sr -> sr : schedule(): one requestAnimationFrame
+sr -> b : Read list top and innerHeight
+sr -> sr : viewport.set, new range
+sr -> b : Swap rows in and out; spacer heights follow
+note over sr, b : No network request (L2-112 6)
+== Keyboard ==
+n0 -> b : Tab into a card
+b -> sr : focusin on li[data-id]
+sr -> sr : L2-112 5 pin focused row and neighbours
+n0 -> b : Scrolls far away
+sr -> b : Window rows plus pinned rows, spacers between
+n0 -> b : Tab
+b --> n0 : Next card in order, scrolled into view
+b -> sr : scroll, range follows
+@enduml
