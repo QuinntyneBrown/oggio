@@ -807,7 +807,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 
 /* == component: pick-card ================================================== */
 .today-grid { display: grid; gap: var(--space-10); margin-top: var(--space-6); }
-@media (min-width: 62rem) { .today-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: var(--space-12); } }
+@media (min-width: 62rem) { .today-grid { grid-template-columns: calc((100% + var(--layout-gutter)) * var(--layout-region-main) / var(--layout-columns) - var(--layout-gutter)) minmax(0, 1fr); align-items: start; gap: var(--space-12) var(--layout-gutter); } }
 .art { display: grid; place-items: end center; overflow: hidden; border-radius: var(--radius-xl); background: linear-gradient(180deg, var(--color-illo-sky-1), var(--color-illo-sky-3)); }
 .art--leaf { background: linear-gradient(180deg, var(--color-illo-sky-2), var(--color-illo-sky-3)); }
 .art svg { width: 100%; max-width: none; }

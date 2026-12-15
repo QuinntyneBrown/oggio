@@ -56,6 +56,17 @@ export class SetupPage extends Screen {
       };
     });
   }
+  /** The numbered sections in the side panel, as assistive technology reads them. */
+  get sectionList() {
+    return this.aside.getByRole('listitem');
+  }
+  get currentSection() {
+    return this.aside.locator('[aria-current="step"]');
+  }
+  /** "5 of 7" beside the question from LG. */
+  get count() {
+    return this.page.locator('.onboard__count');
+  }
   /** The choices of a one-answer question, grouped into the rows they are drawn in. */
   choiceRows() {
     return this.content.locator('og-option-card').evaluateAll((cards) => {

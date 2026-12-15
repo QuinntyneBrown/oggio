@@ -201,7 +201,7 @@ page("responsive", "Responsive", "Mobile first: each breakpoint only adds.",
      ("behaviour", "Component behaviour", table(["Component", "Phone", "Wider"], [
          ["Navigation", "Bottom tabs", "Left rail from 768px"], ["Onboarding", "Full-width stacked actions", "Inline actions from 768px; step list from 992px"],
          ["Dialog", "Bottom sheet, stacked full-width buttons", "Centred, buttons right from 768px"], ["Option cards", "One column", "Two from 576px"],
-         ["Chip grid (four)", "Two columns", "Four from 576px"], ["Today", "One column", "Side column from 992px; Coming up from 768px"],
+         ["Chip grid (four)", "Two columns", "Four from 576px"], ["Today", "One column", "Eight and four of twelve columns from 992px; Coming up from 768px"],
          ["Toast", "Above the tabs, full width", "Centred, 28rem, from 768px"], ["Month view", "Calendar, then day panel", "Side by side from 992px"]])),
      ("touch", "Touch", ul("Controls are at least 44px tall; the floor is 24px.", "Hover only decorates: nothing is reachable by hover alone.", "Bottom bars respect <code>env(safe-area-inset-bottom)</code>.")),
      ("testing", "Testing matrix", table(["Width", "Themes", "Check"], [["360px", "light, dark", "no sideways scroll, sheets, tabs"], ["768px", "light, dark", "rail, centred dialogs"], ["1280px", "light, dark", "side columns, measure"], ["320px at 400% zoom", "light", "reflow"]])))

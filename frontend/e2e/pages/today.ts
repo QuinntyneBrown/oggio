@@ -17,6 +17,23 @@ export class TodayPage extends AppScreen {
   get alternative() {
     return this.page.getByRole('region', { name: 'Also good today' });
   }
+  /** The tracks for the lead pick and the side column, as the browser sizes them. */
+  columns() {
+    return this.page.locator('.today-grid').evaluate((grid) => {
+      const { gridTemplateColumns, columnGap } = getComputedStyle(grid);
+      const [lead, side = 0] = gridTemplateColumns.split(' ').map(parseFloat);
+      const aside = grid.querySelector('.side-col')!.getBoundingClientRect();
+      const whole = grid.getBoundingClientRect();
+      return {
+        width: whole.width,
+        lead,
+        gap: parseFloat(columnGap),
+        side,
+        /** The side column fills its track beside the lead. */
+        sideBySide: side > 0 && Math.abs(aside.width - side) < 1 && aside.right <= whole.right + 1,
+      };
+    });
+  }
   get preview() {
     return this.page.getByRole('region', { name: 'Coming up' });
   }
