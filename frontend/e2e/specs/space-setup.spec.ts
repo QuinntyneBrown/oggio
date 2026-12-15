@@ -126,3 +126,86 @@ test('the answer stays in view, clear of the action bar, while the keyboard is o
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(setup.footer).toBeInViewport({ ratio: 1 });
 });
+
+// XS (L2-082.1): one column, a pinned full-width action and an arrow for Back.
+for (const key of [...checked, 'commitments']) {
+  test(`${key} uses the phone layout at 360×780`, async ({ welcome, setup, page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await reach(welcome, setup, key);
+    await setup.waitFor(key);
+    await setup.current.waitFor();
+    await expect(setup.aside).toBeHidden();
+    const content = (await setup.content.boundingBox())!;
+    expect([content.x, content.width]).toEqual([0, 360]);
+    expect(await setup.questionLayout()).toMatchObject({ problems: [] });
+    for (const row of await setup.choiceRows()) expect(row).toHaveLength(1);
+
+    const main = key === 'commitments' ? setup.noPlans : setup.submit;
+    for (const edge of ['top', 'bottom'] as const) {
+      await setup.scrollTo(edge);
+      const action = (await main.boundingBox())!;
+      expect([action.x, action.width], 'full-width action').toEqual([20, 320]);
+      await expect(main, `action with the page at the ${edge}`).toBeInViewport({ ratio: 1 });
+      const bar = (await setup.footer.boundingBox())!;
+      expect(bar.y + bar.height, 'bar on the bottom edge').toBeCloseTo(780, 0);
+    }
+    await expect(setup.previous).toBeVisible();
+    await expect(setup.previous).toHaveText('', { useInnerText: true });
+    const back = (await setup.previous.boundingBox())!;
+    expect(Math.min(back.width, back.height), 'Back target').toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  });
+}
+
+// SM (L2-082.3, L2-013.1): the household choices pair up.
+test('shows the home choices in two columns from 576px and answers by keyboard', async ({
+  welcome,
+  setup,
+  page,
+}) => {
+  const [alone, partner, kids, everyone] = [
+    'Just me',
+    'Me and a partner',
+    'Me and my kids',
+    'Me, a partner and kids',
+  ];
+  await page.setViewportSize({ width: 600, height: 900 });
+  await reach(welcome, setup, 'home');
+  await setup.waitFor('home');
+  await expect(setup.radio(alone)).toBeVisible();
+  for (const [width, rows] of [
+    [575, [[alone], [partner], [kids], [everyone]]],
+    [
+      576,
+      [
+        [alone, partner],
+        [kids, everyone],
+      ],
+    ],
+    [
+      600,
+      [
+        [alone, partner],
+        [kids, everyone],
+      ],
+    ],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    expect({ width, rows: await setup.choiceRows() }).toEqual({ width, rows });
+  }
+  expect(await setup.accessibilityIssues()).toEqual([]);
+  await setup.previous.focus();
+  await setup.tab();
+  await expect(setup.radio(alone)).toBeFocused();
+  await setup.key('Space');
+  await expect(setup.radio(alone)).toBeChecked();
+  await setup.key('ArrowRight');
+  await expect(setup.radio(partner)).toBeChecked();
+  await setup.tab();
+  await expect(setup.submit).toBeFocused();
+  await setup.key('Enter');
+  await setup.waitFor('partner-name');
+  await setup.previous.press('Enter');
+  await setup.waitFor('home');
+  await expect(setup.radio(partner)).toBeChecked();
+});

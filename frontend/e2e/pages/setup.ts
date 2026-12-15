@@ -56,6 +56,30 @@ export class SetupPage extends Screen {
       };
     });
   }
+  /** The choices of a one-answer question, grouped into the rows they are drawn in. */
+  choiceRows() {
+    return this.content.locator('og-option-card').evaluateAll((cards) => {
+      const rows = new Map<number, string[]>();
+      for (const card of cards) {
+        const box = card.firstElementChild!.getBoundingClientRect();
+        const row = Math.round(box.top);
+        rows.set(row, [...(rows.get(row) ?? []), card.textContent!.trim()]);
+      }
+      return [...rows.values()];
+    });
+  }
+  scrollTo(edge: 'top' | 'bottom') {
+    return this.page.evaluate(
+      (end) => scrollTo(0, end ? document.documentElement.scrollHeight : 0),
+      edge === 'bottom',
+    );
+  }
+  tab() {
+    return this.page.keyboard.press('Tab');
+  }
+  key(name: 'ArrowRight' | 'ArrowDown' | 'Space' | 'Enter') {
+    return this.page.keyboard.press(name);
+  }
   get answer() {
     return this.page.getByRole('textbox');
   }

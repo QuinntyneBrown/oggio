@@ -17,7 +17,7 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "StepLayout" as nsl
+  participant "OnboardingShell" as nsl
   participant "ViewportRules" as nly
 end box
 n0 -> nsl : Resize setup
@@ -25,7 +25,10 @@ nsl -> nly : L2-082 Evaluate available width
 alt wide
 nly --> nsl : L2-084 Section panel and controls
 else compact
-nly --> nsl : Sticky actions
+nly --> nsl : L2-082 One column, arrow Back and pinned action
+opt visible height under 480 px
+nsl -> nsl : L2-082 Release the action bar so the answer stays visible
+end
 end
 nsl --> n0 : Reflowed question
 @enduml
