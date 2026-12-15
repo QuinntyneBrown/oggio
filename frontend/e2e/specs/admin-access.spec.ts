@@ -164,3 +164,73 @@ for (const width of [390, 1280]) {
     },
   );
 }
+
+test('keeps Events active on image deep links, restores focus through history and handles unknown routes', async ({
+  shell,
+}) => {
+  await shell.open('/events/seashore/images');
+  await expect(shell.title).toHaveText('Seashore safari');
+  await expect(shell.destination('Events')).toHaveAttribute('aria-current', 'page');
+  await shell.navigate('Home page');
+  await expect(shell.title).toHaveText('Home page');
+  await expect(shell.title).toBeFocused();
+  await shell.goBack();
+  await expect(shell.title).toHaveText('Seashore safari');
+  await expect(shell.title).toBeFocused();
+  await shell.goForward();
+  await expect(shell.destination('Home page')).toHaveAttribute('aria-current', 'page');
+  await shell.open('/no-such-screen');
+  await shell.expectPath('/events');
+  await expect(shell.title).toHaveText('Events');
+});
+
+test('offers skip navigation, keyboard access to the account and light, dark and automatic appearance', async ({
+  shell,
+}) => {
+  await shell.fit(768);
+  await shell.open('/events');
+  await expect(shell.account).toHaveAccessibleName('Account PS Priya Shah priya@example.org');
+  await shell.tab();
+  await expect(shell.skip).toBeFocused();
+  await shell.skipToContent();
+  await expect(shell.main).toBeFocused();
+  await shell.openAccountByKeyboard();
+  await expect(shell.email).toHaveText('priya@example.org');
+  await expect(shell.accountPanel).toContainText('Signed in with Google');
+  await shell.dismissAccount();
+  await expect(shell.accountPanel).toBeHidden();
+  await expect(shell.account).toBeFocused();
+  await expect(shell.radio('Auto')).toBeChecked();
+  await shell.setTheme('Light');
+  await expect(shell.document).toHaveAttribute('data-theme', 'light');
+  await shell.reload();
+  await expect(shell.radio('Light')).toBeChecked();
+  await shell.nextTheme('Light');
+  await expect(shell.radio('Dark')).toBeChecked();
+  await shell.nextTheme('Dark');
+  await expect(shell.radio('Auto')).toBeChecked();
+  await expect(shell.document).not.toHaveAttribute('data-theme');
+  await shell.reload();
+  await expect(shell.radio('Auto')).toBeChecked();
+  await expect(shell.document).not.toHaveAttribute('data-theme');
+});
+
+test('moves appearance into the account panel below 768px and closes it when clicking away', async ({
+  shell,
+}) => {
+  await shell.open('/admins');
+  await expect(shell.brand).toBeVisible();
+  await expect(shell.badge).toBeVisible();
+  for (const width of [320, 390, 768, 1024, 1280]) {
+    await shell.fit(width);
+    await expect(shell.navigation).toBeInViewport();
+    await expect(shell.account).toBeInViewport();
+    await expect(shell.appearance).toHaveCount(width < 768 ? 0 : 1);
+    await shell.openAccount();
+    await expect(shell.accountPanel).toBeInViewport();
+    await expect(shell.appearance).toHaveCount(1);
+    await expect(shell.accountAppearance).toHaveCount(width < 768 ? 1 : 0);
+    await shell.clickOutsideAccount();
+    await expect(shell.accountPanel).toBeHidden();
+  }
+});
