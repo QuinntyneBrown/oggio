@@ -101,8 +101,9 @@ async function full() {
   const browsers = stages.browsers();
   browsers.catch(() => {});
   await stages.build();
+  // Browsers time out when they compete with the unit tests for memory, so run them last.
   const check = timed('Frontend', stages.check());
-  check.catch(() => {});
+  await Promise.allSettled([check, browsers, backend]);
   await browsers;
   await all([timed('Chromium', stages.e2e()), check, backend]);
   console.log('Total finished in ' + seconds(started));
