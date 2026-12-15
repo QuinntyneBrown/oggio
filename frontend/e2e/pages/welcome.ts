@@ -5,8 +5,8 @@ import { PrivacyDialog } from './privacy';
 export class WelcomePage extends Screen {
   readonly privacy = new PrivacyDialog(this.page);
 
-  open() {
-    return this.page.goto('/');
+  open(path = '/') {
+    return this.page.goto(path);
   }
   get brand() {
     return this.page.getByRole('img', { name: 'Oggio', exact: true });

@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Isolate the admin host
+Person(family, "Family visitor")
+Person(editor, "Editor or owner")
+System(og, "Oggio", "Serves oggio.ca and admin.oggio.ca\nfrom one deployment.")
+System_Ext(google, "Google", "Verifies admin accounts")
+Rel(family, og, "Uses oggio.ca", "HTTPS")
+Rel(editor, og, "Uses admin.oggio.ca", "HTTPS")
+Rel(og, google, "Signs admins in with", "OAuth 2.0")
+@enduml

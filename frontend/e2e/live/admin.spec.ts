@@ -22,6 +22,40 @@ test('uses the admin session on reload and loses access after signing out', asyn
   await signIn.expectPath('/sign-in');
 });
 
+test('keeps direct links, private data and sessions on their own site', async ({
+  signIn,
+  shell,
+  events,
+  welcome,
+  setup,
+}) => {
+  // A family session gives no access to Admin, and a direct link asks for sign-in.
+  await welcome.open();
+  await welcome.start();
+  await expect.poll(() => setup.apiStatus('/api/household')).toBe(200);
+  for (const path of ['/events', '/events/unknown/images', '/home-page', '/admins']) {
+    await shell.open(path);
+    await signIn.expectPath('/sign-in');
+    await expect(signIn.google).toBeEnabled();
+    await expect(shell.navigation).toHaveCount(0);
+  }
+  expect(await signIn.apiStatus('/api/admin/events')).toBe(401);
+
+  // An admin session gives no access from the family site.
+  await signIn.continueWithGoogle();
+  await expect(events.rows).not.toHaveCount(0);
+  expect(await shell.apiStatus('/api/admin/events')).toBe(200);
+  expect(await shell.apiStatus('/api/household')).toBe(404);
+  expect(await shell.apiStatus('/api/home-pick')).toBeLessThan(300);
+  await welcome.open('/admins');
+  await expect(setup.title).toBeVisible();
+  await expect(shell.navigation).toHaveCount(0);
+  await expect(shell.badge).toHaveCount(0);
+  for (const path of ['session', 'events', 'admins']) {
+    expect(await welcome.apiStatus('/api/admin/' + path)).toBe(404);
+  }
+});
+
 test('persists and cancels a pending invitation without emailing anyone', async ({
   signIn,
   accounts,

@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Isolate the admin host
+Person(family, "Family visitor")
+Person(editor, "Editor or owner")
+System_Boundary(og, "Oggio") {
+  Container(ingress, "Container App ingress", "Azure", "Ends TLS for both hosts")
+  Container(web, "Oggio web app", "Angular", "Files in wwwroot")
+  Container(admin, "Admin web app", "Angular", "Files in admin,\noutside wwwroot")
+  Container(api, "Oggio API", "ASP.NET Core", "Chooses the app and allowed\nAPI routes by host")
+  ContainerDb(db, "Oggio database", "SQL", "Households and\nadmin documents")
+}
+Rel(family, ingress, "oggio.ca", "HTTPS")
+Rel(editor, ingress, "admin.oggio.ca", "HTTPS")
+Rel(ingress, api, "Forwards with the host name", "HTTP")
+Rel(api, web, "Serves on oggio.ca")
+Rel(api, admin, "Serves on admin.oggio.ca")
+Rel(api, db, "Reads and writes", "EF Core")
+@enduml

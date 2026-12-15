@@ -7,6 +7,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -237,6 +238,49 @@ public class AdminApiTests
         site.Clock.Advance(TimeSpan.FromSeconds(60));
         Assert.Equal(HttpStatusCode.NotFound, (await editor.PostAsJsonAsync(path + "/restore", new { })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await editor.GetAsync(first.Src)).StatusCode);
+    }
+
+    [Fact]
+    public async Task PrivateResponsesStayUncachedAndCookiesWorkOnlyOnTheirOwnHost()
+    {
+        await using var site = new Site();
+        var jar = new CookieContainerHandler();
+        using var owner = site.CreateDefaultClient(new Uri(Admin), jar);
+        owner.DefaultRequestHeaders.Add("X-Oggio-Admin", "1");
+        await site.SignIn(owner, Owner);
+        var events = (await owner.GetFromJsonAsync<EventList>(Events))!;
+        var swimming = events.Events.Single(item => item.Title == "Swimming");
+        var photo = Assert.Single((await Upload(owner, Events + "/" + swimming.Id + "/images")).Images);
+        var session = jar.Container.GetCookieHeader(new Uri(Admin));
+
+        // Replay cookies by hand, as a client that ignores their host-only scope could.
+        using var raw = site.CreateDefaultClient();
+        async Task Check(string url, string cookie, HttpStatusCode expected, HttpMethod? method = null)
+        {
+            using var request = new HttpRequestMessage(method ?? HttpMethod.Get, url);
+            request.Headers.Add("Cookie", cookie);
+            request.Headers.Add("X-Oggio-Admin", "1");
+            using var response = await raw.SendAsync(request);
+            Assert.Equal((url, expected), (url, response.StatusCode));
+            Assert.True(response.Headers.CacheControl?.NoStore, url);
+        }
+        foreach (var path in new[] { Session, Events, Accounts, photo.Src })
+        {
+            await Check(Admin + path, session, HttpStatusCode.OK);
+            await Check("https://oggio.ca" + path, session, HttpStatusCode.NotFound);
+            await Check("https://www.oggio.ca" + path, session, HttpStatusCode.NotFound);
+        }
+        await Check("https://oggio.ca" + Home, session, HttpStatusCode.NotFound, HttpMethod.Put);
+        foreach (var method in new[] { HttpMethod.Get, HttpMethod.Post, HttpMethod.Delete })
+            await Check(Admin + "/api/household", session, HttpStatusCode.NotFound, method);
+        await Check(Admin + "/api/home-pick", session, HttpStatusCode.NotFound, HttpMethod.Post);
+
+        using var created = await raw.PostAsync("https://oggio.ca/api/household", null);
+        var family = Assert.Single(created.Headers.GetValues("Set-Cookie")).Split(';')[0];
+        Assert.StartsWith("__Host-oggio=", family);
+        foreach (var path in new[] { Events, Accounts, photo.Src })
+            await Check(Admin + path, family, HttpStatusCode.Unauthorized);
+        await Check(Admin + Home, family, HttpStatusCode.Unauthorized, HttpMethod.Put);
     }
 
     private static async Task<AdminEvent> Upload(HttpClient client, string gallery, SKEncodedImageFormat format = SKEncodedImageFormat.Png)

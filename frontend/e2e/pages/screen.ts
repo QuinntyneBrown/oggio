@@ -55,6 +55,10 @@ export abstract class Screen {
   get title() {
     return this.page.getByRole('heading', { level: 1 });
   }
+  /** The status the current site gives its own page for an API path, with its cookies. */
+  apiStatus(path: string) {
+    return this.page.evaluate(async (url) => (await fetch(url)).status, path);
+  }
   accessibilityIssues() {
     return accessibilityIssues(this.page);
   }
