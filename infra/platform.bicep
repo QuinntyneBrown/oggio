@@ -50,7 +50,7 @@ resource database 'Microsoft.Sql/servers/databases@2023-08-01' = {
   }
   properties: {
     createMode: 'Default'
-    maxSizeBytes: 34359738368
+    maxSizeBytes: 268435456000
     requestedBackupStorageRedundancy: 'Local'
   }
 }
@@ -293,15 +293,11 @@ resource releaser 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
           'Microsoft.App/containerApps/write'
           'Microsoft.App/containerApps/revisions/read'
           'Microsoft.App/containerApps/revisions/deactivate/action'
-          'Microsoft.App/containerApps/operationResults/read'
-          'Microsoft.App/containerApps/operationStatuses/read'
           'Microsoft.App/jobs/read'
           'Microsoft.App/jobs/write'
           'Microsoft.App/jobs/start/action'
           'Microsoft.App/jobs/execution/read'
           'Microsoft.App/jobs/executions/read'
-          'Microsoft.App/jobs/operationResults/read'
-          'Microsoft.App/jobs/operationStatuses/read'
           'Microsoft.App/managedEnvironments/read'
           'Microsoft.App/managedEnvironments/join/action'
           'Microsoft.ManagedIdentity/userAssignedIdentities/read'
