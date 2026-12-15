@@ -461,7 +461,7 @@ ALERT = {
                      ("Warning", "--color-warning-fg", "--color-warning-bg", 4.5), ("Danger", "--color-danger-fg", "--color-danger-bg", 4.5),
                      ("Danger icon", "--color-danger-icon", "--color-danger-bg", 3)],
         "motion": "None; it appears in place.",
-        "touch": "The dismiss button is <code>--target-min</code> (24px) square.",
+        "touch": "The dismiss button is <code>--target-comfortable</code> (44px) square.",
     },
     "content": ["Say what happened, then what is safe: \"Couldn’t delete. Please try again.\" \"Nothing was erased.\"", "No codes, no blame."],
     "dos": [

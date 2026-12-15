@@ -100,6 +100,12 @@
 
 .app__brand {
   text-decoration: none;
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - var(--target-comfortable) / 2) 0;
+  }
 }
 .og-outlet {
   min-width: 0;

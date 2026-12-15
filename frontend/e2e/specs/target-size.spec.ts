@@ -1,0 +1,126 @@
+// Acceptance Test
+// Traces to: L2-085, L2-089
+// Description: Every family control has a 44 by 44 px area of its own, clear of its neighbours.
+import { expect, test } from '../fixtures/app';
+import { editHousehold, resumeSetup } from '../fixtures/household';
+import { test as pages } from '../fixtures/pages';
+import { expectFullTargets } from '../fixtures/targets';
+import { openToday } from '../fixtures/today';
+
+for (const width of [320, 390, 768, 1280]) {
+  test.describe(`at ${width}px`, () => {
+    test.use({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+
+    test('Welcome, privacy and public events', async ({ welcome, setup, page }) => {
+      await welcome.open();
+      await expect(welcome.findEvents).toBeVisible();
+      await expectFullTargets(welcome, 'Welcome', ['Find events', 'Browse public events']);
+      await welcome.start();
+      await expect(setup.answer).toBeVisible();
+      await setup.privacy.privacy.filter({ visible: true }).click();
+      await expect(setup.privacy.dialog).toBeVisible();
+      await expectFullTargets(welcome, 'Privacy', ['Close', 'Cancel']);
+      await page.goto('/explore');
+      await expect(welcome.button('Check calendars')).toBeVisible();
+      await page.getByText('Open a calendar file').click();
+      await expectFullTargets(welcome, 'Explore', ['Area', 'Open a calendar file']);
+    });
+
+    test('setup answers', async ({ setup, page }) => {
+      for (const [key, named] of [
+        ['name', ['Your first name', 'Continue']],
+        ['home', ['Just me']],
+        ['partner-interests', ['Painting', 'More…']],
+        ['faith', ['Catholic', 'Skip this question']],
+        ['location', ['City or postal code', 'Use my location']],
+        ['travel', ["Furthest you'll drive"]],
+      ] as const) {
+        await page.unroute('**/api/household');
+        await resumeSetup(page, key);
+        await expect(setup.current).toBeVisible();
+        await expectFullTargets(setup, key, [...named]);
+      }
+    });
+
+    pages('Today and its message', async ({ today, page }) => {
+      await openToday(page, 'default');
+      await expect(today.heading('Also good today')).toBeVisible();
+      await expectFullTargets(today, 'Today', ['Rephrase on this device']);
+      await openToday(page, 'success');
+      await expect(today.status.first()).toBeVisible();
+      // Keyboard use adds room to scroll the last links clear of the message.
+      await today.page.keyboard.press('Tab');
+      await expectFullTargets(today, 'Today message', ['OK', 'Dismiss']);
+    });
+
+    test.describe('completed household', () => {
+      test.use({ complete: true });
+
+      test('week, month and search', async ({ ahead, page }) => {
+        await page.route('**/api/discovery**', (route) =>
+          route.fulfill({
+            json: {
+              asOf: '2026-07-11T08:00:00-04:00',
+              days: Number(new URL(route.request().url()).searchParams.get('days')),
+              travel: 'walk',
+              travelLimit: 25,
+              timeZone: 'America/Toronto',
+              checkedCount: 2,
+              events: ['Garden workshop', 'Piano concert'].map((title) => ({
+                title,
+                venue: 'Community centre',
+                url: 'https://example.org/garden',
+                start: '2026-07-11T14:00:00-04:00',
+                end: '2026-07-11T15:15:00-04:00',
+                minutes: 10,
+                price: 0,
+                category: 'Crafts',
+                interests: [],
+                provider: 'Toronto recreation',
+                audience: 'All ages',
+                minAge: 0,
+                maxAge: 120,
+                verifiedToday: true,
+                confidence: 'Verified',
+              })),
+            },
+          }),
+        );
+        await ahead.open();
+        await expect(ahead.days).toHaveCount(7);
+        await expectFullTargets(ahead, 'Next 7 days', ['How sure?', 'Find outings']);
+        await ahead.month.click();
+        await expect(ahead.picker.getByRole('button').first()).toBeVisible();
+        const sunday = (await ahead.picker
+          .getByRole('button', { name: /Sunday 12 July/ })
+          .getAttribute('aria-label'))!;
+        await expectFullTargets(ahead, 'Next 30 days', [
+          'Find outings',
+          sunday.slice(0, 50).trim(),
+        ]);
+        await ahead.button('Find outings').click();
+        await expect(ahead.heading('Garden workshop')).toBeVisible();
+        if (width < 768) await ahead.button('Filters').click();
+        await page.getByRole('searchbox').fill('workshop');
+        await expectFullTargets(ahead, 'Search', ['Free only', 'Filters', 'Clear filters']);
+      });
+
+      test('Household and the plan editor', async ({ household, plans, page }) => {
+        await editHousehold(page);
+        await expect(household.headline).toBeVisible();
+        await expectFullTargets(household, 'Household', ['Delete everything', 'Auto']);
+        await page.unroute('**/api/household');
+        await plans.open();
+        await expect(plans.empty).toBeVisible();
+        await plans.add.click();
+        await expect(plans.editor.activity).toBeVisible();
+        await plans.editor.activity.fill('Swim team');
+        await expectFullTargets(plans, 'Plan editor', ['Saturday', 'Everyone', 'Add plan']);
+        await plans.editor.addPlan({ name: 'Swim team' });
+        await expect(plans.message).toBeVisible();
+        await plans.message.hover();
+        await expectFullTargets(plans, 'Plans', ['Change Swim team', 'See week', 'Dismiss']);
+      });
+    });
+  });
+}

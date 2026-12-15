@@ -83,9 +83,16 @@
   background: var(--color-accent-subtle);
   color: var(--color-fg-accent);
 }
+// The logo is shorter than a finger, so an unseen margin above and below takes the press too.
 .topbar__brand {
+  position: relative;
   display: flex;
   text-decoration: none;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - var(--target-comfortable) / 2) 0;
+  }
 }
 
 header.app__top.flush {

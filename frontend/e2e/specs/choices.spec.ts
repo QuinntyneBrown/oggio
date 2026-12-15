@@ -106,6 +106,7 @@ test('plans ask who goes and which day as named radio groups', async ({ plans, p
   await editHousehold(page);
   await page.route('**/api/commitments', (route) => route.fulfill({ json: [] }));
   await plans.open();
+  await expect(plans.add).toBeEnabled();
   await plans.add.press('Enter');
   for (const name of ['Who goes', 'Every'])
     await expect(page.getByRole('radiogroup', { name, exact: true })).toBeVisible();

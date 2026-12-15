@@ -564,7 +564,7 @@ danger_link = {
     "theming": "Only the text colour, <code>--color-danger-fg</code>, which lightens in dark theme.",
     "a11y": a11y("Native <code>button type=\"button\"</code>.", "The label names what is removed; the icon is <code>aria-hidden</code>.",
                  [("Label on page", "--color-danger-fg", "--color-bg-canvas", 4.5), ("Label on surface", "--color-danger-fg", "--color-bg-surface", 4.5), RING_PAGE],
-                 keys=BUTTON_KEYS, focus=RING, touch="At least <code>--target-min</code> (24px) tall."),
+                 keys=BUTTON_KEYS, focus=RING, touch="At least <code>--target-comfortable</code> (44px) tall."),
     "content": ["\"Remove plan\": verb and object.", "Keep \"Delete everything\" for the household, on a quiet danger button."],
     "dos": [
         (danger("Remove plan"), "Name what goes.", danger("Remove"), "Remove what?"),
