@@ -499,6 +499,23 @@ It keeps the parsed sessions and their topics after a valid 304. Pages
 that need a separate admission check still require a full read. An
 unrequested 304 cannot confirm any session.
 
+For city programmes, a recurring drop-in may describe the invitation to
+children and adults and the requirement for supervision in the programme
+itself. That can establish a family audience if the age panel is absent.
+The calendar also checks the date and time in each session link. A free
+activity needs an explicit offer with no conflicting fee or condition.
+
+When the age, category and accessibility labels all disappear, an unchanged
+detail can keep its earlier audience for one observation. This requires the
+same index evidence, reader settings, canonical URL and a matching digest
+of the complete main section and structured data outside those labels.
+The previous session must already have been verified. Starts and booking
+deadlines must be beyond the six-hour reuse window. The entry says to
+confirm the earlier age label and loses its verification, excluding it
+from same-day plans. It expires at most six hours after that earlier
+check. A second omission, a change in the page or an explicit replacement
+age group prevents reuse. A first visit cannot use this path.
+
 When the same index card publishes a matching schedule and every remaining
 session on the page is more than 48 hours away, a refresh can keep the
 detail result for six hours from its original check. This frees requests
@@ -582,8 +599,12 @@ without these signals restores the sessions. No branch pages are fetched.
   download. A migration alone cannot reconstruct historical counts.
 - `failed` and `stale` flag a failed attempt and expired data respectively.
   Check the last error type, attempt time, data timestamp and failure count.
-- `partial` indicates inaccessible or malformed details. Good pages remain
+- `partial` indicates inaccessible or incomplete details. Good pages remain
   usable. A fully failed index preserves the previous snapshot until expiry.
+  For city programmes, `missingAudiences` counts pages missing the whole
+  group of labels. `earlierAudiences` counts pages using the limited
+  fallback at the last check. A volume drop or empty feed can also show
+  these counts.
 - `empty` and `no-near-dates` may be normal between seasons. Check the
   publisher before changing matching rules. A `drop` means 30-day volume
   fell to a quarter or less of a baseline of at least ten. The baseline is

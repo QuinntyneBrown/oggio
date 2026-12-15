@@ -170,6 +170,8 @@ internal static class LinkedCalendar
         var attempts = checks.Attempts;
         var results = new List<Listing>();
         var unchanged = new List<Listing>();
+        var earlier = new List<Listing>();
+        var missingAudiences = 0;
         var cache = new DetailCache(seen == null ? null : previous, checks, source);
         var failed = 0;
         var policies = new Dictionary<Uri, string?>();
@@ -216,13 +218,14 @@ internal static class LinkedCalendar
                 if (download is { Body: null } && prior != null)
                 {
                     unchanged.AddRange(prior.Listings);
-                    cache.Record(link, prior.Tag, prior.Modified);
+                    cache.NotModified(link);
                     continue;
                 }
                 if (download?.Body is not { } body) { failed++; continue; }
                 if ((remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                     throw new InvalidDataException("Event detail budget exceeded.");
                 Listing[] page;
+                string? audienceDigest = null;
                 if (corroborate)
                 {
                     try { page = await combined!.Sessions(detail, link, body, companion.Read); }
@@ -235,13 +238,25 @@ internal static class LinkedCalendar
                         failed++;
                     }
                 }
-                else page = cards != null ? await cards.ReadCard(detail, link.DateHint!, body, Admission) :
-                    (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
+                else if (cards != null) page = await cards.ReadCard(detail, link.DateHint!, body, Admission);
+                else if (reader != null) page = reader.Sessions(detail, link, body).ToArray();
+                else
+                {
+                    var parsed = parser.Detail(detail, body);
+                    if (parsed.MissingAudience && parsed.Listings.Length == 0)
+                    {
+                        missingAudiences++;
+                        if (!missingGuide) earlier.AddRange(cache.EarlierAudience(link, parsed.AudienceDigest));
+                        continue;
+                    }
+                    page = parsed.Listings;
+                    audienceDigest = parsed.AudienceDigest;
+                }
                 if (!corroborate && !missingGuide && cache.RecordEmpty(link, page)) continue;
                 var before = results.Count;
                 results.AddRange(page.Where(item => link.Matches(item) && checks.SamePage(url, item.Url)));
                 if (results.Count == before) continue;
-                cache.Record(link, download.Tag, download.Modified);
+                cache.Record(link, download.Tag, download.Modified, audienceDigest);
                 if (continuation == null && link is LastSession { Slot: { } slot } &&
                     navigation?.NextSession(detail, body, slot.Title) is { } next && Approved(source, next) &&
                     !calendar.Any(p => p.Url.AbsolutePath.TrimEnd('/') == next.AbsolutePath.TrimEnd('/')))
@@ -311,7 +326,8 @@ internal static class LinkedCalendar
         if (seen != null)
         {
             foreach (var path in deferred)
-                if (seen.TryGetValue(path, out var at) && Verification.Fresh(at, now) && cache.Retain(byPath[path]))
+                if (seen.TryGetValue(path, out var at) && previous!.Details!.Fresh(byPath[path].Url, now) &&
+                    cache.Retain(byPath[path]))
                     attempts[path] = at;
             foreach (var item in previous!.Listings)
             {
@@ -325,16 +341,17 @@ internal static class LinkedCalendar
             if (hours?.Closures.Any(c => c.Overlaps(item)) != true) return true;
             // A 304 for the underlying timetable cannot restore an omitted
             // date if the closure changes. Read its full schedule next time.
-            cache.Next.Remove(checks.Key(new Uri(item.Url)));
+            var key = checks.Key(new Uri(item.Url));
+            if (cache.Next.GetValueOrDefault(key)?.AudienceUntil == null) cache.Next.Remove(key);
             return false;
         }
         return new FeedSnapshot(source.Url.AbsoluteUri, now, null, null,
-            fresh.Concat(confirmed).Concat(retained).Where(Available).DistinctBy(Verification.Key).ToArray())
+            fresh.Concat(confirmed).Concat(earlier).Concat(retained).Where(Available).DistinctBy(Verification.Key).ToArray())
         {
             Mapping = mapping, Details = checks with
             {
                 Failed = failed + (missingGuide ? 1 : 0), Deferred = deferred.Count - cache.Reused - cache.SkippedEmpty,
-                SkippedEmpty = cache.SkippedEmpty,
+                SkippedEmpty = cache.SkippedEmpty, MissingAudiences = missingAudiences,
                 Reused = cache.Reused, Hours = hours,
                 Validators = cache.Next.Count == 0 ? null : cache.Next
             }

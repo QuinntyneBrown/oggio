@@ -53,6 +53,8 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
                 nextExpiry = current.Values.Select(s => s.AsOf())
                     .Concat(current.Values.Where(s => s.Details != null).SelectMany(s => s.Details!.Attempts.Values))
                     .Select(at => at.Add(Verification.MaxAge))
+                    .Concat(current.Values.SelectMany(s => s.Details?.Validators?.Values
+                        .Select(v => v?.AudienceUntil).OfType<DateTimeOffset>() ?? []))
                     .Concat(listings.Select(item => item.RegisterBy).OfType<DateTimeOffset>())
                     .Where(expiry => expiry > now).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
                 snapshots = current;

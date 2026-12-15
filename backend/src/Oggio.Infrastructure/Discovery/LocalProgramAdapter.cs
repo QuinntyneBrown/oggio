@@ -21,34 +21,38 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
     private static string Text(IElement? element) =>
         string.Join(' ', (element?.TextContent ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
-    public IEnumerable<Listing> Parse(Source source, string content)
+    public IEnumerable<Listing> Parse(Source source, string content) => Detail(source, content).Listings;
+
+    public CalendarDetail Detail(Source source, string content)
     {
         if (!content.Contains("</html>", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Incomplete programme page.");
         using var page = new HtmlParser().ParseDocument(content);
-        if (SchemaAdapter.NoIndex(page)) return [];
+        if (SchemaAdapter.NoIndex(page)) return new([]);
 
         if (source.DayCards != null) throw new InvalidDataException("This programme requires a dated calendar card.");
-        if (source.EventMenu != null) return Announcement(source, page).ToArray();
+        if (source.EventMenu != null) return new(Announcement(source, page).ToArray());
         if (source.DetailPath != null && page.QuerySelector("section.event-hero") != null)
-            return ProgrammePage(source, page).ToArray();
+            return new(ProgrammePage(source, page).ToArray());
         if (source.DetailPath == null && page.QuerySelector(CalendarTemplate.Panel) != null)
-            return CalendarTemplate.Sessions(source, page);
+            return new(CalendarTemplate.Sessions(source, page).ToArray());
         if (source.DetailPath == null && page.QuerySelectorAll("main section h2")
-            .Any(h => SeasonYear().IsMatch(Attendance.WordsIn(h)))) return Performances(source, page);
+            .Any(h => SeasonYear().IsMatch(Attendance.WordsIn(h)))) return new(Performances(source, page).ToArray());
 
-        return source.Url.Host switch
+        if (source.Url.Host == "www.mississauga.ca")
+            return WithAudienceCheck(source, page, City(source, page).ToArray());
+
+        return new(source.Url.Host switch
         {
             "ca.tickets.secondcity.com" => Shows(source, page).ToArray(),
             "www.thechristmasstory.ca" => Pageant(source, page).ToArray(),
-            "www.mississauga.ca" => City(source, page).ToArray(),
             "www.rbg.ca" when page.QuerySelectorAll("h2").Any(h =>
                 Text(h).EndsWith(" Operational Dates", StringComparison.Ordinal)) => Gardens(source, page).ToArray(),
             "downeysfarm.com" when page.Body!.TextContent.Contains("Santa Dates", StringComparison.Ordinal) =>
                 Farm(source, page).ToArray(),
             "www.rbg.ca" or "downeysfarm.com" => LocalSchemaAdapter.Events(source, page).ToArray(),
             _ => throw new InvalidDataException("Unknown programme publisher.")
-        };
+        });
     }
 
     private static IEnumerable<Listing> Shows(Source source, IDocument page)

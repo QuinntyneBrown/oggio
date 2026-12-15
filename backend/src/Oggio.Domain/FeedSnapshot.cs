@@ -18,6 +18,8 @@ public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Fail
     public int Reused { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int SkippedEmpty { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int MissingAudiences { get; init; }
     public Dictionary<string, PageValidator>? Validators { get; init; }
 
     // A schedule may link several performances on one page. Other publishers
@@ -26,6 +28,13 @@ public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Fail
     public bool IncludeQuery { get; init; }
 
     public string Key(Uri page) => IncludeQuery ? page.PathAndQuery : page.AbsolutePath;
+
+    public bool Fresh(Uri page, DateTimeOffset now)
+    {
+        var key = Key(page);
+        return Attempts.TryGetValue(key, out var at) && Verification.Fresh(at, now) &&
+            !(Validators?.GetValueOrDefault(key)?.AudienceUntil <= now);
+    }
 
     public bool SamePage(Uri expected, string address)
     {
@@ -39,6 +48,10 @@ public record PageValidator(string Identity, string? Tag, DateTimeOffset? Modifi
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int EmptyReads { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? AudienceDigest { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? AudienceUntil { get; init; }
 }
 
 public record ServiceHours(DateTimeOffset CheckedAt, VenueClosure[] Closures);

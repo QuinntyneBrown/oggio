@@ -63,7 +63,7 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, Sour
         {
             var key = Key(link);
             if (!details.Attempts.TryGetValue(key, out var at) || at > now || now - at >= ReuseWindow ||
-                details.Validators?.GetValueOrDefault(key) is not { } previous || previous.Identity != Identity(link))
+                details.Validators?.GetValueOrDefault(key) is not { AudienceUntil: null } previous || previous.Identity != Identity(link))
                 return true;
             if (!current.Contains(key))
             {
@@ -91,9 +91,40 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, Sour
         return [.. priority, .. rotate.Take(limit - priority.Length)];
     }
 
-    public void Record(CalendarLink link, string? tag, DateTimeOffset? modified)
+    public void Record(CalendarLink link, string? tag, DateTimeOffset? modified, string? audienceDigest = null)
     {
-        Next[checks.Key(link.Url)] = new(Identity(link), tag, modified);
+        Next[checks.Key(link.Url)] = new(Identity(link), tag, modified) { AudienceDigest = audienceDigest };
+    }
+
+    public void NotModified(CalendarLink link)
+    {
+        var key = checks.Key(link.Url);
+        Next[key] = prior!.Details!.Validators![key];
+    }
+
+    // One missing sidebar can borrow a recent, previously verified audience
+    // for planning. This is never an HTTP revalidation or a fresh age check.
+    // Drop the digest and validators, so another omission cannot extend it.
+    public Listing[] EarlierAudience(CalendarLink link, string? digest)
+    {
+        var key = checks.Key(link.Url);
+        var now = checks.Attempts[key];
+        if (digest is not { Length: 64 } || prior?.Details is not { } details || prior.CheckedAt > now ||
+            !details.Attempts.TryGetValue(key, out var at) || at > now || now - at >= ReuseWindow ||
+            details.Validators?.GetValueOrDefault(key) is not { AudienceUntil: null } previous ||
+            previous.AudienceDigest != digest || previous.Identity != Next[key].Identity) return [];
+        var until = at + ReuseWindow;
+        var old = prior.Listings.Where(x => x.Start > until && !(x.RegisterBy <= until) &&
+            x.VerifiedAt is { } verified && verified <= now && now - verified < ReuseWindow &&
+            x.Audience is { Length: > 0 } && !x.HoursUncertain && x.StartConflict == null &&
+            checks.SamePage(link.Url, x.Url) && link.Matches(x)).ToArray();
+        if (old.Length == 0) return [];
+        var expiry = old.Min(x => x.VerifiedAt!.Value) + ReuseWindow;
+        Next[key] = Next[key] with { AudienceUntil = expiry < until ? expiry : until };
+        return old.Select(item => item with
+        {
+            VerifiedAt = null, Audience = item.Audience + " · earlier age label, confirm before booking"
+        }).ToArray();
     }
 
     // A deferred page may be carried forward at its original timestamp.
@@ -113,7 +144,7 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, Sour
         var url = link.Url;
         if (prior?.Details is not { } details || prior.CheckedAt > now ||
             !details.Attempts.TryGetValue(checks.Key(url), out var at) || !Verification.Fresh(at, now) ||
-            details.Validators?.GetValueOrDefault(checks.Key(url)) is not { } page ||
+            details.Validators?.GetValueOrDefault(checks.Key(url)) is not { AudienceUntil: null } page ||
             page.Identity != Identity(link)) return null;
         var tag = EntityTagHeaderValue.TryParse(page.Tag, out var valid) && valid.Tag != "*" ? valid.ToString() : null;
         var modified = page.Modified <= now ? page.Modified : null;
