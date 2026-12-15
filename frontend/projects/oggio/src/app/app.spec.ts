@@ -1,5 +1,6 @@
 // Acceptance Test
 // Traces to: L2-075, L2-076, L2-079
+// Description: The app identifies itself and waits for the initial route before offering household navigation.
 import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';

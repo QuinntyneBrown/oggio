@@ -1,3 +1,4 @@
+// Unit Test: Ottawa recreation schedule reader. A parser check with no implemented L2 behaviour of its own, so it carries no trace.
 import { ottawaRecreation } from './ottawa-recreation';
 import { calendarWindow } from './calendar-facts';
 import { openPage } from './import-client';

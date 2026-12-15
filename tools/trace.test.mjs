@@ -40,3 +40,11 @@ test('offenders and uncovered implemented IDs are reported separately', () => {
   assert.equal(r.distinct, 2);
   assert.equal(r.perSuite.xUnit.files, 1);
 });
+
+test('a unit-only file is counted apart and claims no coverage', () => {
+  const r = analyse([file('Vitest', 'c.spec.ts', '// Unit Test: parser helper.\nbody'), file('xUnit', 'a.cs', good)], spec);
+  assert.deepEqual(r.offenders, []);
+  assert.equal(r.perSuite.Vitest.units, 1);
+  assert.equal(r.perSuite.Vitest.files, 0);
+  assert.deepEqual([...r.perSuite.xUnit.ids], ['L2-001', 'L2-002']);
+});

@@ -1,3 +1,4 @@
+// Unit Test: public feed readers and shared calendar facts. A parser check with no implemented L2 behaviour of its own, so it carries no trace.
 import { areas } from './areas';
 import { calendarWindow, listing, localInstant, publicLink } from './calendar-facts';
 import { artsCalendar, ottawaCalendar, torontoCalendar } from './public-feeds';
