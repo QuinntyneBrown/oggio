@@ -35,6 +35,12 @@ public sealed class CalendarCacheTests(ITestOutputHelper output) : IAsyncLifetim
     {
         public int Count;
         public bool Fail { get; set; }
+        public override InterceptionResult<DbDataReader> ReaderExecuting(DbCommand command,
+            CommandEventData data, InterceptionResult<DbDataReader> result)
+        {
+            Interlocked.Increment(ref Count);
+            return Fail ? throw new TimeoutException("The test database is offline.") : result;
+        }
         public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
             CommandEventData data, InterceptionResult<DbDataReader> result, CancellationToken token = default)
         {

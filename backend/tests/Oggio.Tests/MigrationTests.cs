@@ -43,6 +43,20 @@ public class MigrationTests
             await db.SaveChangesAsync();
             Assert.Equal(run + 1, await db.Feeds.CountAsync());
         }
+        // A large calendar must not take seconds to read, even on a fast machine.
+        await using (var scope = services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+            db.Add(new FeedRow { Id = "large", Data = "null" + new string(' ', 12_000_000) });
+            await db.SaveChangesAsync();
+        }
+        await using (var scope = services.CreateAsyncScope())
+        {
+            var started = System.Diagnostics.Stopwatch.GetTimestamp();
+            var store = scope.ServiceProvider.GetRequiredService<Application.Discovery.IFeedStore>();
+            Assert.Null(await store.Find("large", default));
+            Assert.InRange(System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds, 0, 2);
+        }
         await using var last = services.CreateAsyncScope();
         await last.ServiceProvider.GetRequiredService<FamilyDb>().Database.EnsureDeletedAsync();
     }
