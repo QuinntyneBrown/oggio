@@ -9,6 +9,8 @@ export class AdminAccountsPage extends AdminPage {
   readonly owner = this.invitation.getByRole('radio', { name: /^Owner/ });
   readonly send = this.invitation.getByRole('button', { name: 'Send invite' });
   readonly grant = this.invitation.getByRole('button', { name: 'Grant access' });
+  readonly closeDialog = this.button('Close');
+  readonly cancelDialog = this.button('Cancel');
   readonly confirm = this.confirmation.getByRole('button', { name: 'Remove access' });
   readonly members = this.main.getByRole('listitem');
   readonly management = this.main.getByRole('button', {
@@ -28,6 +30,30 @@ export class AdminAccountsPage extends AdminPage {
   }
   retryRoster() {
     return this.alert.getByRole('button', { name: 'Try again' }).click();
+  }
+  openInvitationByKeyboard() {
+    return this.invite.press('Enter');
+  }
+  chooseOwnerByKeyboard() {
+    return this.editor.press('ArrowDown');
+  }
+  submitEmail() {
+    return this.email.press('Enter');
+  }
+  escapeDialog() {
+    return this.page.keyboard.press('Escape');
+  }
+  clickOutsideDialog() {
+    return this.page.mouse.click(2, 2);
+  }
+  close() {
+    return this.closeDialog.click();
+  }
+  cancel() {
+    return this.cancelDialog.click();
+  }
+  dismissNotice() {
+    return this.button('Dismiss').click();
   }
   startInvitation() {
     return this.invite.click();
@@ -65,9 +91,6 @@ export class AdminAccountsPage extends AdminPage {
   }
   requestRemoval(email: string) {
     return this.remove(email).click();
-  }
-  keepMember() {
-    return this.confirmation.getByRole('button', { name: 'Cancel' }).click();
   }
   removeMember() {
     return this.confirm.click();

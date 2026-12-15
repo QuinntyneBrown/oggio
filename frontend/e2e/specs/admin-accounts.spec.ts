@@ -78,12 +78,18 @@ test('validates an invitation, saves the chosen role, resends and cancels it', a
   await accounts.startInvitation();
   await expect(accounts.editor).toBeChecked();
   await expect(accounts.send).toBeDisabled();
+  await accounts.submitEmail();
+  await expect(accounts.invitation).toBeVisible();
   await accounts.enterEmail('bad-address');
   await accounts.leaveEmail();
   await expect(accounts.alert).toContainText('Enter a valid email address');
+  await expect(accounts.email).toHaveAttribute('aria-invalid', 'true');
+  await accounts.submitEmail();
   await accounts.enterEmail('TOM@example.org');
   await expect(accounts.alert).toContainText('already an admin');
   await expect(accounts.send).toBeDisabled();
+  await accounts.submitEmail();
+  expect(api.requests).not.toContain('POST /api/admin/admins');
   await accounts.enterEmail(newcomer);
   await accounts.chooseOwner();
   await accounts.checkAccessibility();
@@ -91,6 +97,7 @@ test('validates an invitation, saves the chosen role, resends and cancels it', a
   await accounts.sendInvitation();
   await expect(accounts.alert).toContainText('Check the member list again');
   await expect(accounts.email).toHaveValue(newcomer);
+  await expect(accounts.owner).toBeChecked();
   await accounts.sendInvitation();
   await expect(accounts.status).toContainText('Invite sent');
   await expect(accounts.member(newcomer)).toContainText('Invited');
@@ -104,6 +111,87 @@ test('validates an invitation, saves the chosen role, resends and cancels it', a
   expect(api.requests).toContain('DELETE /api/admin/admins/new');
 });
 
+test('explains both roles and resets cancelled or dismissed invitation drafts', async ({
+  accounts,
+  api,
+}) => {
+  api.members.push(pending);
+  await accounts.open();
+  await accounts.fit(1280);
+  await accounts.openInvitationByKeyboard();
+  await expect(accounts.invitation).toContainText(
+    'They’ll get an email and sign in with this Google account.',
+  );
+  await expect(accounts.editor).toHaveAccessibleName(
+    /Editor Manages event images and picks the home page event/,
+  );
+  await expect(accounts.owner).toHaveAccessibleName(
+    /Owner Everything an editor can do, plus inviting and removing admins/,
+  );
+  await accounts.enterEmail(pending.email.toUpperCase());
+  await expect(accounts.alert).toContainText(pending.email + ' is already an admin.');
+  await accounts.submitEmail();
+  await expect(accounts.send).toBeDisabled();
+  await accounts.enterEmail(newcomer);
+  await accounts.leaveEmail();
+  await expect(accounts.editor).toBeFocused();
+  await accounts.chooseOwnerByKeyboard();
+  await expect(accounts.owner).toBeChecked();
+  await accounts.escapeDialog();
+  await expect(accounts.invitation).toBeHidden();
+  await expect(accounts.invite).toBeFocused();
+  await accounts.startInvitation();
+  await expect(accounts.editor).toBeChecked();
+  await expect(accounts.email).toHaveValue('');
+  await expect(accounts.alert).toHaveCount(0);
+  await accounts.cancel();
+  await expect(accounts.invitation).toBeHidden();
+  await accounts.startInvitation();
+  await accounts.close();
+  await expect(accounts.invitation).toBeHidden();
+  await accounts.startInvitation();
+  await accounts.clickOutsideDialog();
+  await expect(accounts.invitation).toBeHidden();
+  expect(api.requests).not.toContain('POST /api/admin/admins');
+});
+
+test('submits the default Editor once with Enter and guards dismissal while sending', async ({
+  accounts,
+  api,
+}) => {
+  await accounts.open();
+  await accounts.startInvitation();
+  await accounts.enterEmail(newcomer);
+  const release = await api.hold('admins');
+  try {
+    await accounts.submitEmail();
+    await expect(accounts.send).toHaveAttribute('aria-busy', 'true');
+    await expect(accounts.send).toBeDisabled();
+    await expect(accounts.cancelDialog).toBeDisabled();
+    await expect(accounts.closeDialog).toBeDisabled();
+    await accounts.submitEmail();
+    await accounts.escapeDialog();
+    await expect(accounts.invitation).toBeVisible();
+  } finally {
+    release();
+  }
+  await expect(accounts.invitation).toBeHidden();
+  await expect(accounts.status).toContainText(
+    'Invite sent. They can sign in with Google once they accept.',
+  );
+  await expect(accounts.member(newcomer)).toContainText('Invited');
+  expect(api.members.at(-1)).toMatchObject({ email: newcomer, role: 'Editor', pending: true });
+  expect(api.requests).toEqual([
+    'GET /api/admin/session',
+    'GET /api/admin/admins',
+    'POST /api/admin/admins',
+  ]);
+  await accounts.dismissNotice();
+  await expect(accounts.status).toBeHidden();
+  await accounts.reload();
+  await expect(accounts.member(newcomer)).toContainText('Invited');
+});
+
 test('requires confirmation to remove a member and keeps their account when the request fails', async ({
   accounts,
   api,
@@ -111,7 +199,7 @@ test('requires confirmation to remove a member and keeps their account when the 
   await accounts.open();
   await accounts.requestRemoval(tom);
   await expect(accounts.confirmation).toContainText(tom);
-  await accounts.keepMember();
+  await accounts.cancel();
   await expect(accounts.confirmation).toBeHidden();
   expect(api.requests).not.toContain('DELETE /api/admin/admins/a2');
   await accounts.requestRemoval(tom);
