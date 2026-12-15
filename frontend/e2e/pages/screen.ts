@@ -66,6 +66,28 @@ export abstract class Screen {
   get title() {
     return this.page.getByRole('heading', { level: 1 });
   }
+  /** The name of what has keyboard focus, or where focus went if nothing in a dialog has it. */
+  focusName() {
+    return this.page.evaluate(() => {
+      const active = document.activeElement as HTMLElement | null;
+      const top = [...document.querySelectorAll('dialog[open]')].at(-1);
+      if (!active || !top?.contains(active)) return 'outside the dialog';
+      const field = active as HTMLInputElement;
+      const label = field.labels?.[0]?.textContent ?? active.closest('label')?.textContent;
+      return (active.ariaLabel ?? label ?? active.textContent ?? active.tagName)
+        .replace(/\s+/g, ' ')
+        .trim();
+    });
+  }
+  /** Press Tab, or Shift+Tab, and report each stop. */
+  async tabStops(count: number, key: 'Tab' | 'Shift+Tab' = 'Tab') {
+    const stops: string[] = [];
+    for (let i = 0; i < count; i++) {
+      await this.page.keyboard.press(key);
+      stops.push(await this.focusName());
+    }
+    return stops;
+  }
   useDeviceTheme(colorScheme: 'light' | 'dark') {
     return this.page.emulateMedia({ colorScheme });
   }

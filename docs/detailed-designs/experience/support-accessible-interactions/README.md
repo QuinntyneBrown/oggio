@@ -6,13 +6,29 @@ Keyboard and screen-reader users need the same controls, errors and feedback acr
 
 ## Description
 
-The proposed `DialogFrame` remembers the opener, enters the dialog, contains Tab movement and restores focus. It ignores Escape during a locked deletion. Visible focus and control edges meet 3:1. Interactive targets measure at least 44 CSS pixels in both dimensions.
+Visible focus and control edges meet 3:1. Interactive targets measure at least 44 CSS pixels in both dimensions.
+
+### Dialogs
+
+`Dialog` (`dialog.ts`) wraps the native `<dialog>` element and serves both apps. The browser makes the page behind it inert, moves focus inside when it opens and returns focus to the opener when it closes. The component adds what the browser leaves out:
+
+| Situation | Behaviour |
+|---|---|
+| Tab on the last control, Shift+Tab on the first | Focus continues from the other end. The browser alone would move to its own toolbar. |
+| Escape on an idle dialog | The dialog stays up until the app records the change, then closes. The opener is out of reach in between. |
+| Escape on a busy dialog | Nothing. `closedby="none"` turns it off. Browsers without `closedby` close on a second Escape, so the component shows the dialog again. |
+| Work fails | The button was disabled while busy and lost focus. It gets focus back, ready for another try. |
+| Opened again at once | A late `close` event from the earlier dialog is ignored. |
+
+Two empty spans with `tabindex="0"` mark the ends of the panel. The browser moves focus between controls, including the parts of a time field, and the spans act only when focus reaches an end.
+
+A confirmation opened from a dialog is a second native dialog on top of the first. Escape closes the top one and focus returns to the control that opened it.
+
+### Forms, choices and announcements
 
 Inputs reference labels and linked errors. Radio groups represent one choice. Toggle chips expose pressed state. Persistent live regions announce busy, success and failure changes. Text accompanies every status colour.
 
 The current Playwright checks cover a subset of screens. The target suite exercises every required state in both themes with axe plus explicit focus, target-size and contrast checks.
-
-**Proposed design elements** — `DialogFrame`.
 
 | Mock | States |
 |---|---|
@@ -23,7 +39,9 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 | Confidence explainer | [default](../../../mocks/dialogs/how-sure/default.html) |
 | Today message | [success](../../../mocks/notifications/today-toast/success.html) |
 
-**Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
+**Implementation references** — [dialog.ts](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) · [dialog.html](../../../../frontend/projects/components/src/lib/dialog/dialog.html) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
+
+**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
 
 ## Requirements
 
@@ -42,10 +60,13 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 </details>
 
 <details>
-<summary>L2-087: Focus and dialogs · Partial in the spec baseline</summary>
+<summary>L2-087: Focus and dialogs · Partial</summary>
 
-1. Given any dialog opens, when it renders, then focus moves into it, Tab cycles within it, and closing returns focus to the opener.
-2. Given a dialog that is not busy, when Escape is pressed, then it closes.
+1. Criteria 1 and 2 are checked in the [family dialogs](../../frontend/e2e/specs/dialog-focus.spec.ts). Admin dialogs and focus indicators still need coverage.
+
+**Acceptance Criteria:**
+1. Given any dialog opens, when it renders, then focus moves into it, Tab cycles within it, and closing returns focus to the opener. The opener works again as soon as it can be reached.
+2. Given a dialog that is not busy, when Escape is pressed, then only the top dialog closes. A busy dialog stays open however often Escape is pressed. If its work fails, the control that started it has focus again.
 3. Given any interactive element, when focused by keyboard, then a visible focus indicator with at least 3:1 contrast is shown.
 
 </details>
@@ -84,7 +105,7 @@ The feature spans the Angular application, browser services and the build and te
 
 ### Components
 
-`DialogFrame` manages focus while `Wizard` associates field errors with their inputs. `Playwright` checks both.
+`Dialog` manages focus while `Wizard` associates field errors with their inputs. `Playwright` checks both.
 
 ![Components — Support accessible interactions](diagrams/c4-component.png)
 
@@ -96,7 +117,7 @@ Modal focus ownership and live announcements serve separate accessibility needs.
 
 ### Behaviour — Manage modal focus
 
-Escape closes an idle dialog and returns focus to its opener.
+Tab stays inside, Escape closes an idle dialog, and focus returns to the opener.
 
 ![Behaviour — Manage modal focus — Support accessible interactions](diagrams/sequence-manage-modal-focus.png)
 

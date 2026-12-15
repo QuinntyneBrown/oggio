@@ -3,7 +3,7 @@
 LAYOUT_WITH_LEGEND()
 title Component — Support accessible interactions
 Container_Boundary(cF, "Oggio web app") {
-  Component(ndlg, "DialogFrame", "Angular", "modal focus management")
+  Component(ndlg, "Dialog", "Angular", "modal focus and dismissal")
   Component(nz, "Wizard", "Angular", "active setup question")
 }
 Container_Boundary(cB, "Browser runtime") {

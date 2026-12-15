@@ -23,6 +23,8 @@ export class Dialog {
    * task, so a report about an earlier close must not cancel a new request to open.
    */
   private shown = false;
+  /** What had focus most recently inside the dialog. */
+  private last?: HTMLElement;
   constructor() {
     afterRenderEffect(() => {
       const d = this.dialog().nativeElement;
@@ -30,6 +32,13 @@ export class Dialog {
       if (this.shown) {
         if (!d.open) d.showModal();
       } else if (d.open) d.close();
+    });
+    // A busy dialog disables the button that was used. Give it focus again if the work fails.
+    afterRenderEffect(() => {
+      const d = this.dialog().nativeElement;
+      if (this.busy() || !this.open()) return;
+      const active = document.activeElement;
+      if (!d.contains(active) || active!.matches('.dialog__edge')) this.last?.focus();
     });
   }
   /**
@@ -42,9 +51,33 @@ export class Dialog {
     if (!this.busy()) this.open.set(false);
   }
   protected sync() {
-    if (!this.shown || this.dialog().nativeElement.open) return;
+    const d = this.dialog().nativeElement;
+    if (!this.shown || d.open) return;
+    // A second Escape closes a dialog whatever the page says, in browsers without `closedby`.
+    if (this.busy()) return d.showModal();
     this.shown = false;
     this.open.set(false);
+  }
+  protected remember(e: FocusEvent) {
+    const target = e.target as HTMLElement;
+    if (!target.classList.contains('dialog__edge')) this.last = target;
+  }
+  /**
+   * The browser keeps focus off the page behind, but lets Tab leave a dialog for its own
+   * controls. Continue from the other end instead. Opening also lands on the first edge.
+   */
+  protected wrap(e: FocusEvent, edge: 'start' | 'end') {
+    const dialog = this.dialog().nativeElement;
+    const back = edge === 'start' && dialog.contains(e.relatedTarget as Node | null);
+    const stops = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea, [tabindex="0"]:not(.dialog__edge)',
+      ),
+    ).filter((stop) => stop.checkVisibility() && !stop.matches(':disabled'));
+    for (const stop of back ? stops.reverse() : stops) {
+      stop.focus();
+      if (document.activeElement === stop) return;
+    }
   }
   protected backdrop(e: MouseEvent) {
     if (e.target === e.currentTarget && !this.confirmation() && !this.busy()) this.open.set(false);

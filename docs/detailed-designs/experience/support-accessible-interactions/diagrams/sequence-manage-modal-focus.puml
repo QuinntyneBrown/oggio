@@ -17,18 +17,28 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "DialogFrame" as ndlg
+  participant "Dialog" as ndlg
 end box
 box "Frontend — Browser services" #E0F2FE
-  participant "Document" as nbr
+  participant "Native dialog" as nbr
 end box
 n0 -> ndlg : Open dialog
-ndlg -> nbr : L2-087 Capture opener and enter modal
-nbr --> ndlg : Active control
-alt busy
-ndlg -> ndlg : Block dismissal
-else idle Escape
-ndlg -> nbr : Restore opener
+ndlg -> nbr : showModal()
+nbr --> n0 : L2-087 Focus on the first control, page behind inert
+n0 -> nbr : Tab past the last control
+nbr -> ndlg : Focus reaches the end marker
+ndlg --> n0 : L2-087 Focus on the first control
+alt idle
+n0 -> nbr : Escape
+nbr -> ndlg : cancel
+ndlg -> ndlg : Record the change, then render
+ndlg -> nbr : close()
+nbr --> n0 : L2-087 Focus on the opener
+else busy
+n0 -> nbr : Escape, any number of times
+nbr --> n0 : L2-087 Dialog stays open
+opt work fails
+ndlg --> n0 : L2-087 Focus on the button that started it
 end
-ndlg --> n0 : Visible focus
+end
 @enduml
