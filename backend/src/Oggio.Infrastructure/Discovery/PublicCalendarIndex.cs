@@ -20,6 +20,9 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
 
     public bool AwaitingCalendars => refreshingLocally && missing && clock.GetUtcNow() < startupEnds;
 
+    internal static Listing[] Merge(Registry registry, IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>
+        LibraryAdapter.AttachNotices(CentreCalendar.JoinDirectory(registry, Verification.Merge(feeds, now)));
+
     public async Task<Listing[]> Read(
         Func<CancellationToken, Task<Dictionary<string, DateTimeOffset?>>> revisions,
         Func<string[], CancellationToken, Task<FeedSnapshot[]>> load, CancellationToken token) =>
@@ -55,8 +58,7 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
                     }
                 }
                 now = clock.GetUtcNow();
-                var listings = CentreCalendar.JoinDirectory(registry, Verification.Merge(current.Values, now));
-                listings = LibraryAdapter.AttachNotices(listings);
+                var listings = Merge(registry, current.Values, now);
                 var pending = current.Values.Where(s => Verification.Fresh(s.CheckedAt, now) &&
                         Verification.Fresh(s.AsOf(), now) && s.Details?.PendingAudience != null)
                     .SelectMany(s => s.Details!.PendingAudience!.Where(p => s.Details.Fresh(new Uri(p.Url), now)))

@@ -4,6 +4,19 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+test('a recheck plan stays local and malformed calendar groups never trigger a refresh', () => {
+  const launcher = fileURLToPath(new URL('../ingest.mjs', import.meta.url));
+  for (const args of [['--recheck-plan'], ['--traffic', '--recheck-plan'],
+    ['--families', 'test.tsv', '--recheck-plan', '--recheck-plan'],
+    ['--source', 'ABCDEF1234,abcdef1234'], ['--source', 'ABCDEF1234,'],
+    ['--source', 'abcdef1234,unknown'], ['--source', 'abcdef1234', '--source', 'fedcba1234']]) {
+    const result = spawnSync(process.execPath, [launcher, ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Use --(recheck-plan|source) once/);
+    assert.equal(result.stdout, '');
+  }
+});
+
 test('inventory needs a full family result and never starts a calendar refresh', () => {
   const launcher = fileURLToPath(new URL('../ingest.mjs', import.meta.url));
   for (const args of [['--inventory'], ['--estimate', '--inventory'],

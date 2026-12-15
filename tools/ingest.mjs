@@ -4,9 +4,9 @@ import { join, resolve } from 'node:path';
 
 // Ingest public events into the local SQLite database with the built-in discovery job.
 // Works on macOS, Linux and Windows. Leaves running servers alone: the API reads new listings.
-const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>] | --watch] [--region <name>] [--source <id>] [--for-families <file.tsv> [--origins <file.json>]] [--traffic]
+const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>] | --watch] [--region <name>] [--source <id[,id...]>] [--for-families <file.tsv> [--origins <file.json>]] [--traffic]
        ./ingest --lineup <city-or-postal-area> [preferences]
-       ./ingest --families <file.tsv> [--days 1-30] [--all [--inventory]] [--backup 0-240] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]]
+       ./ingest --families <file.tsv> [--days 1-30] [--all [--inventory]] [--recheck-plan] [--backup 0-240] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]]
        ./ingest --school-release <region> HH:mm
 
   (no options)      Fetch every approved source that is due and store its events
@@ -16,7 +16,7 @@ const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>
   --in-minutes <n>  Project --estimate up to 366 days ahead assuming no intervening refresh
   --traffic         Include per-host request counts, body bytes and requested delays on a refresh
   --region <name>   Only use sources in one region, for example Toronto
-  --source <id>     Select a single approved calendar by ID from --health or --estimate
+  --source <ids>    Select approved calendars by ID, separated by commas
   --for-families    Skip calendars whose mapped venues are beyond every family's travel limit
   --origins         Use local meeting points for matching home areas in either family command
   --walkways        Check walking detours against local Overture transportation segments
@@ -24,6 +24,7 @@ const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>
                     Defaults to three distinct activities per family over 14 days.
                     --all includes every eligible session. See tools/families/.
   --inventory       With --families and --all, compare coverage before household filtering
+  --recheck-plan    Replay the saved calendars locally to identify sources for a targeted recheck
   --availability    Check local departure and return times with the family search
   --backup <n>      Find another reachable venue with n minutes to change plans at home
   --school-release  Get school holidays once and write optional availability JSON
@@ -39,6 +40,11 @@ if (args.includes('--help') || args.includes('-h')) {
   process.exit(0);
 }
 const lineup = ['--lineup', '--families', '--school-release'].includes(args[0]);
+const recheck = args.indexOf('--recheck-plan');
+if (recheck !== -1 && (args[0] !== '--families' || args.lastIndexOf('--recheck-plan') !== recheck)) {
+  console.error('Use --recheck-plan once with --families.');
+  process.exit(2);
+}
 const inventory = args.indexOf('--inventory');
 if (inventory !== -1 && (args[0] !== '--families' || !args.includes('--all') ||
     args.lastIndexOf('--inventory') !== inventory)) {
@@ -84,8 +90,9 @@ for (let i = 0; !lineup && i < args.length; i++) {
   }
   else if (i === ahead) i++;
   else if (args[i] === '--source') {
-    if (!/^[a-f0-9]{10}$/iu.test(args[i + 1] ?? '') || args.indexOf('--source') !== i) {
-      console.error('Use --source once with a calendar ID from --health or --estimate.');
+    const ids = (args[i + 1] ?? '').toLowerCase().split(',');
+    if (ids.some(id => !/^[a-f0-9]{10}$/u.test(id)) || new Set(ids).size !== ids.length || args.indexOf('--source') !== i) {
+      console.error('Use --source once with distinct comma-separated calendar IDs.');
       process.exit(2);
     }
     i++;

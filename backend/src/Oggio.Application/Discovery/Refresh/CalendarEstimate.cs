@@ -30,9 +30,20 @@ public sealed record CalendarEstimate(DateTimeOffset AsOf, SourceEstimate[] Sour
     // The short diagnostic ID is a selector, never authorization. Resolve
     // inside the active registry and reject a collision or a disabled entry.
     public static Source? ById(IEnumerable<Source> sources, string id) =>
-        id.Length == 10 && id.All(char.IsAsciiHexDigit) &&
-        sources.Where(s => Id(s).Equals(id, StringComparison.OrdinalIgnoreCase)).Take(2).ToArray()
-            is [{ Approved: true } match] ? match : null;
+        id.Length == 10 && Select(sources.ToArray(), id) is [var match] ? match : null;
+
+    // Resolve the entire set in the current region and reach selection.
+    // A bad ID must never broaden a refresh or silently trim a requested set.
+    public static Source[]? Select(Source[] sources, string selector)
+    {
+        if (selector.Length > sources.Length * 11L) return null;
+        var ids = selector.Split(',');
+        var wanted = ids.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (wanted.Count != ids.Length || ids.Any(id => id.Length != 10 || !id.All(char.IsAsciiHexDigit))) return null;
+        var selected = sources.Where(s => wanted.Contains(Id(s))).ToArray();
+        return selected.Length == ids.Length && selected.All(s => s.Approved) &&
+            selected.Select(Id).Distinct().Count() == ids.Length ? selected : null;
+    }
 
     public static async Task<CalendarEstimate> Read(IEnumerable<Source> sources, IFeedStore? store,
         Catalog catalog, DateTimeOffset now, CancellationToken token)

@@ -40,6 +40,7 @@ internal static class FamilyReport
     {
         var all = false;
         var inventory = false;
+        var plan = false;
         string? availabilityPath = null;
         string? originsPath = null;
         string? walkwaysPath = null;
@@ -54,6 +55,7 @@ internal static class FamilyReport
             if (!seen.Add(key)) return Usage();
             if (key == "--all") all = true;
             else if (key == "--inventory") inventory = true;
+            else if (key == "--recheck-plan") plan = true;
             else if (key == "--backup" && ++i < args.Length && int.TryParse(args[i], NumberStyles.None,
                 CultureInfo.InvariantCulture, out var minutes) && minutes is >= 0 and <= 240) backupMinutes = minutes;
             else if (key == "--days" && ++i < args.Length && int.TryParse(args[i], NumberStyles.None,
@@ -67,7 +69,7 @@ internal static class FamilyReport
 
         static int Usage()
         {
-            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all [--inventory]] [--backup 0-240] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]].");
+            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all [--inventory]] [--recheck-plan] [--backup 0-240] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]].");
             return 2;
         }
 
@@ -103,8 +105,9 @@ internal static class FamilyReport
         var calendar = inventory ? await store.ReadInventory(default) : new(await store.Read(default), []);
         var listings = calendar.Listings;
         var now = DateTimeOffset.UtcNow;
+        FamilyResult[] Search(Listing[] items) => FamilySearch.Find(queries, items, walks ?? travel, now, catalog, days, availability);
         FamilyResult[] results;
-        try { results = FamilySearch.Find(queries, listings, walks ?? travel, now, catalog, days, availability); }
+        try { results = Search(listings); }
         catch (ArgumentException error)
         {
             Console.Error.WriteLine(error.Message);
@@ -113,6 +116,9 @@ internal static class FamilyReport
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             asOf = now, days, all, backupMinutes, listings = listings.Length,
+            recheckPlans = plan ? await FamilyRechecks.Read(
+                CalendarReach.Select(services.GetRequiredService<Registry>().Sources, queries),
+                services.GetRequiredService<IFeedStore>(), catalog, now, results, Search, default) : null,
             // Keep the pre-filter evidence on the same read and clock as the
             // family results. A publisher venue needs its exact event URL.
             inventory = inventory ? listings.Select(e => new

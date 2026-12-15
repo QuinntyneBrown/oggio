@@ -28,6 +28,30 @@ Use the same local TSV for the estimate, refresh and search. Compare the first c
 
 The selector limits the sources checked in this run. It leaves the shared cache intact. `--families` searches every fresh calendar there. If a different family will use that cache, include them in the TSV or run the full refresh. A location or travel limit change has no effect until the next command.
 
+### Recheck the calendars behind current results
+
+Use the regular family refresh to discover new events. Between discovery runs you can limit a scheduling check to the calendars that support a set of current results. Start from a populated cache and include the same origins, walking map, day count and availability settings as your family search.
+
+```sh
+./ingest --families tools/families/households.tsv --all --recheck-plan > .oggio/search.json
+ids=$(node -p "require('./.oggio/search.json').recheckPlans.shortlist.selector")
+./ingest --estimate --source "$ids"
+```
+
+The search and estimate work offline. Each plan uses the same local clock as the search. Choose the group that fits the decision.
+
+| Field under `recheckPlans` | Results reproduced for each household |
+| --- | --- |
+| `first` | Highest-ranked eligible outing, if any |
+| `shortlist` | Up to three different activities, in order |
+| `all` | Every eligible option, including those used for departure backups |
+
+The reported `calendars` and `requestLimit` at the top level cover reachable approved calendars. The three plans use the same assumption that all calendars are due on the search date. The `options` count sums the displayed options across households. For the current cost, use the estimate command above. To refresh those calendars when due, run `./ingest --traffic --source "$ids"`. Search again to see the resulting choices. Normal cadence, access checks and publisher rate limits still apply.
+
+The planner keeps secondary evidence, earlier sessions and calendars that overlap on the same occurrence. Even a feed without a visible pick can carry a conflicting age limit or an earlier registration deadline. The planner repeats the search from the proposed group and checks every household’s results, including fees, warnings, travel and order. A scope returns `null` if it cannot reproduce the selection or the entire search is empty. The selector consists solely of local calendar IDs. It contains no family or event details.
+
+This replay measures the existing snapshot. A later calendar can change or add events. Rebuild a plan after a broad refresh or a change to the inputs. Continue full discovery for new opportunities, households with no options, catalogue changes and new dates. A targeted check leaves other calendars in the local cache until they expire.
+
 ### Use a public meeting point
 
 The built-in postal lookup uses at most the first three characters of a Canadian code. Especially for walkers, the centre of that area can be several kilometres away. To use a closer public landmark, keep a JSON array of meeting points in an ignored local file such as `.oggio/origins.json`. This example applies to rows with Ottawa in the home column.

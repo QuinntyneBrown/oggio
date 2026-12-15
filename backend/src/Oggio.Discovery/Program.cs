@@ -11,6 +11,12 @@ using Oggio.Application.Outings;
 using Oggio.Domain;
 using MediatR;
 
+if (args.Contains("--recheck-plan") && args[0] != "--families")
+{
+    Console.Error.WriteLine("Use --recheck-plan with --families.");
+    Environment.ExitCode = 2;
+    return;
+}
 if (args.Contains("--inventory") && (args[0] != "--families" || !args.Contains("--all")))
 {
     Console.Error.WriteLine("Use --inventory with --families and --all.");
@@ -122,7 +128,7 @@ if (selector >= 0)
     if (args[selector] != "--source" || selector + 1 >= args.Length || args[selector + 1].StartsWith("--") ||
         args.Skip(selector + 2).Any(a => a.StartsWith("--source", StringComparison.OrdinalIgnoreCase)))
     {
-        Console.Error.WriteLine("Use --source once with a calendar ID from --health or --estimate.");
+        Console.Error.WriteLine("Use --source once with one or more comma-separated calendar IDs.");
         Environment.ExitCode = 2;
         return;
     }
@@ -225,13 +231,13 @@ do
     }
     if (sourceId != null)
     {
-        if (CalendarEstimate.ById(sources, sourceId) is not { } selected)
+        if (CalendarEstimate.Select(sources, sourceId) is not { } selected)
         {
-            Console.Error.WriteLine("The ID must match one approved calendar in this selection. See --estimate.");
+            Console.Error.WriteLine("Each ID must match a different approved calendar in this selection. See --estimate.");
             Environment.ExitCode = 2;
             return;
         }
-        sources = [selected];
+        sources = selected;
     }
     if (args.Contains("--list"))
     {

@@ -539,8 +539,13 @@ IDs to inspect an individual calendar. Run `./ingest --source <id> --traffic`
 to refresh just that calendar if due or if its mapping has changed. This
 keeps the normal publication, caching, request and delay rules, including
 any approved companion pages. You can also combine the selector with
-`--region` or `--health`. An unknown, ambiguous or disabled ID stops the
-command before it reads a publisher.
+`--region` or `--health`. To select several calendars for one pass,
+give `--source` a comma-separated list of IDs without spaces. A repeated,
+unknown, ambiguous or disabled ID stops the entire command before it
+reads a publisher. Selections respect the current region and household
+reach filters. The [local recheck planner](../tools/families/README.md#recheck-the-calendars-behind-current-results)
+can produce a verified group for a saved set of family choices.
+Use the normal broad refresh to find newly published activities.
 
 - `new` means there is no usable saved revision, `due` means the regular
   refresh interval has elapsed, and `changed` means the current reader
