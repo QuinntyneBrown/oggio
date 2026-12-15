@@ -1,5 +1,6 @@
 // Acceptance Test
 // Traces to: L2-036, L2-073, L2-074
+// Description: Reasons keep the template until rephrasing is requested and fall back if local wording fails.
 import { provideRouter } from '@angular/router';
 import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';

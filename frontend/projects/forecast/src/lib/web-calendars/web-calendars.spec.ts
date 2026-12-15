@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-072
+// Description: Public calendar access is optional and never sends typed input.
 import { TestBed } from '@angular/core/testing';
 import { WebCalendars } from './web-calendars';
 

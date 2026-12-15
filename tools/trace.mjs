@@ -27,11 +27,16 @@ export function parseSpec(markdown) {
   return { all, implemented };
 }
 
-/** Parses the three opening comment lines. Body-only references do not count. */
+/**
+ * Parses the three opening comment lines. Body-only references do not count.
+ * A file that opens with `// Unit Test: <reason>` is a helper check with no L2 behaviour of its own.
+ * It is counted apart and never claims coverage.
+ */
 export function parseHeader(source, known) {
   const lines = source.replace(/^﻿/, '').split(/\r?\n/);
   const comment = (line) => line?.match(/^\/\/\s?(.*)$/)?.[1];
   const problems = [];
+  if (/^Unit Test:\s*\S/.test(comment(lines[0]) ?? '')) return { ids: [], problems: [], unit: true };
   if (comment(lines[0])?.trim() !== 'Acceptance Test') return { ids: [], problems: ['missing "// Acceptance Test" on the first line'] };
   const traces = comment(lines[1])?.match(/^Traces to:\s*(.*)$/);
   if (!traces) problems.push('missing "// Traces to:" on the second line');
@@ -50,8 +55,9 @@ export function analyse(files, spec) {
   const covered = new Set();
   const perSuite = {};
   for (const { suite, path, source } of files) {
-    const { ids, problems } = parseHeader(source, spec.all);
-    const s = (perSuite[suite] ??= { files: 0, ids: new Set() });
+    const { ids, problems, unit } = parseHeader(source, spec.all);
+    const s = (perSuite[suite] ??= { files: 0, units: 0, ids: new Set() });
+    if (unit) { s.units++; continue; }
     s.files++;
     for (const id of ids) { covered.add(id); s.ids.add(id); }
     if (problems.length) offenders.push({ suite, path, problems });
@@ -77,7 +83,7 @@ export function collect() {
 
 export function report(result) {
   const out = [];
-  for (const [name, s] of Object.entries(result.perSuite)) out.push(`${name}: ${s.files} files, ${s.ids.size} distinct requirements`);
+  for (const [name, s] of Object.entries(result.perSuite)) out.push(`${name}: ${s.files} acceptance files, ${s.units} unit-only files, ${s.ids.size} distinct requirements`);
   out.push(`All suites: ${result.distinct} distinct requirements traced; ${result.implemented} implemented`);
   out.push('', `Files with a missing or invalid header (${result.offenders.length}):`);
   for (const o of result.offenders) out.push(`  ${o.path}: ${o.problems.join('; ')}`);
@@ -90,6 +96,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const spec = parseSpec(readFileSync(join(root, 'docs/specs/L2.md'), 'utf8'));
   const result = analyse(collect(), spec);
   console.log(process.argv.includes('--json')
-    ? JSON.stringify({ ...result, perSuite: Object.fromEntries(Object.entries(result.perSuite).map(([k, v]) => [k, { files: v.files, ids: [...v.ids] }])) }, null, 2)
+    ? JSON.stringify({ ...result, perSuite: Object.fromEntries(Object.entries(result.perSuite).map(([k, v]) => [k, { files: v.files, units: v.units, ids: [...v.ids] }])) }, null, 2)
     : report(result));
 }
