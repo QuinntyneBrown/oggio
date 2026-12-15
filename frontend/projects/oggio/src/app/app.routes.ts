@@ -23,7 +23,7 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'Welcome · Oggio',
+    title: 'Events in GTA | Oggio',
     canActivate: [resume],
     loadComponent: () => import('./welcome/welcome').then((m) => m.Welcome),
   },

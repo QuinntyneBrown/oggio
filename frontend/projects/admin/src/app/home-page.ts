@@ -1,4 +1,15 @@
-import { Component, computed, linkedSignal, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  linkedSignal,
+  signal,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrandMark, Button, Icon, PageHeading, TextField } from '@oggio/components';
 import { EventList } from './catalogue';
@@ -24,6 +35,9 @@ import type { eventRow } from './models';
   styleUrl: './home-page.scss',
 })
 export class HomePage {
+  private readonly injector = inject(Injector);
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+  private readonly choices = viewChildren<ElementRef<HTMLInputElement>>('choice');
   private readonly feedback = viewChild.required(Feedback);
   protected readonly list = new EventList();
   protected readonly picked = linkedSignal(() => this.list.home());
@@ -38,7 +52,24 @@ export class HomePage {
   protected more() {
     this.limit.update((n) => n + 20);
   }
+  protected discard() {
+    this.picked.set(this.list.home());
+    this.focusPick();
+  }
+  /** The bar with the button that was used is gone, so continue from the live choice. */
+  private focusPick() {
+    afterNextRender(
+      () => {
+        const id = this.picked()?.event.id;
+        const at = this.visible().findIndex((row) => row.event.id === id);
+        const choice = this.choices()[at] ?? this.title();
+        choice.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
+  }
   protected updated(title: string) {
+    this.focusPick();
     this.feedback().show('Home page updated. Visitors see ' + title + ' now.');
   }
 }

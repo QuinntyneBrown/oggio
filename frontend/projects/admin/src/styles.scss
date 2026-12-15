@@ -21,6 +21,10 @@
 html {
   scroll-padding-block: 1rem calc(var(--tabs-height) + 1rem);
 }
+// The bar with Discard and Put it live wraps onto two lines on a phone.
+html:has(.publish-bar) {
+  scroll-padding-bottom: calc(var(--tabs-height) + 10rem);
+}
 html:has(dialog[open]) {
   overflow: hidden;
 }

@@ -13,4 +13,6 @@
 }
 .skip-link:focus-visible {
   top: var(--space-4);
+  // It opens over the page, where nothing is known about the colours around it.
+  outline-offset: calc(-2 * var(--focus-ring-width));
 }

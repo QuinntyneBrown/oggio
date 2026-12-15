@@ -94,7 +94,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 
 | Pattern | Covers |
 |---|---|
-| [Forms](patterns/forms.html) | One question at a time in setup, one short sheet for a plan. Validation on submit, answers never lost. |
+| [Forms](patterns/forms.html) | One question at a time in setup, one short sheet for a plan. Validation on submit, answers never lost. Changing an answer clears its error. |
 | [Feedback and loading](patterns/feedback.html) | Say what is happening next to where it happens: skeletons while reading, a busy button while writing, a toast once it is done. |
 | [Empty and error states](patterns/empty-states.html) | Nothing to show is a normal day, not a failure. A failure says what is safe and how to try again. |
 | [Navigation and page structure](patterns/navigation.html) | Four destinations, a rail on wide screens and tabs on phones. Setup is a straight line with Back. |

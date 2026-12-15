@@ -35,7 +35,7 @@ The invitation form accepts a valid email of up to 254 characters that the roste
 
 `AdminAccountsController` applies the rules again on the server. Each change requires an owner and the `X-Oggio-Admin` header. `Invitations.Send` runs before `AdminDirectory.Invite`, so a relay failure leaves no pending entry. Without a relay, the screen says "Access granted" and offers "Copy link" in place of "Resend".
 
-`AdminDirectory` stores all entries in one `AdminDocument`. It rejects removal of the current account and removal of the last active owner. Cookie validation calls `AdminDirectory.Current` on each authenticated request, so removal takes effect on the next one. Photos keep the uploader name recorded with each image.
+`AdminDirectory` stores all entries in one `AdminDocument`. It rejects removal of the current account and removal of the last active owner. Cookie validation calls `AdminDirectory.Current` on each authenticated request, so removal takes effect on the next one. The row and its button disappear, and keyboard focus moves to the page title. Photos keep the uploader name recorded with each image.
 
 **Implementation references** — [admins.ts](../../../../frontend/projects/admin/src/app/admins.ts) · [admins.html](../../../../frontend/projects/admin/src/app/admins.html) · [admins.scss](../../../../frontend/projects/admin/src/app/admins.scss) · [admin-api.ts](../../../../frontend/projects/admin/src/app/admin-api.ts) · [AdminAccountsController.cs](../../../../backend/src/Oggio.Api/Controllers/AdminAccountsController.cs) · [AdminDirectory.cs](../../../../backend/src/Oggio.Api/Admin/AdminDirectory.cs) · [Invitations.cs](../../../../backend/src/Oggio.Api/Admin/Invitations.cs)
 

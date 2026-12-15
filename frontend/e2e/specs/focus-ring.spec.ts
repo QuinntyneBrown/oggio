@@ -1,0 +1,88 @@
+// Acceptance Test
+// Traces to: L2-087, L2-089
+// Description: Every family control shows its whole focus ring at 3:1 or more in both themes.
+import { expect, test } from '../fixtures/app';
+import { expectClearFocus } from '../fixtures/focus-ring';
+import { resumeSetup } from '../fixtures/household';
+import { test as pages } from '../fixtures/pages';
+import { openToday } from '../fixtures/today';
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const width of [390, 1280]) {
+    const look = {
+      colorScheme,
+      reducedMotion: 'reduce' as const,
+      deviceScaleFactor: 2,
+      viewport: { width, height: 844 },
+    };
+    test.describe(`${colorScheme} at ${width}px`, () => {
+      // Each stop takes two screenshots.
+      test.use(look);
+      test.slow();
+
+      test('Welcome and public events', async ({ welcome, page }) => {
+        await welcome.open();
+        await expect(welcome.findEvents).toBeVisible();
+        await expectClearFocus(page, 'Welcome', ['Find events', 'Browse public events']);
+        await page.goto('/explore');
+        await expect(welcome.button('Check calendars')).toBeVisible();
+        await expectClearFocus(page, 'Explore', ['Area', 'Open a calendar file']);
+      });
+
+      test('setup fields, errors and chosen answers', async ({ setup, page }) => {
+        await resumeSetup(page, 'name');
+        await setup.enter('  ');
+        await expect(setup.alert).toBeVisible();
+        await expectClearFocus(page, 'Name with an error', ['Continue']);
+        await page.unroute('**/api/household');
+        await resumeSetup(page, 'home');
+        await setup.radios.first().check();
+        await expectClearFocus(page, 'Chosen card', ['Just me', 'Continue']);
+        await page.unroute('**/api/household');
+        await resumeSetup(page, 'partner-interests');
+        await setup.toggle('Painting');
+        await expectClearFocus(page, 'Chosen chip', ['Painting', 'Animals']);
+        await page.unroute('**/api/household');
+        await resumeSetup(page, 'travel');
+        await expect(setup.slider()).toBeVisible();
+        await expectClearFocus(page, 'Slider', ['Continue']);
+      });
+
+      pages('Today with two picks', async ({ today, page }) => {
+        await openToday(page, 'default');
+        await expect(today.heading('Also good today')).toBeVisible();
+        await expectClearFocus(page, 'Today', ['Rephrase on this device']);
+      });
+
+      test.describe('completed household', () => {
+        test.use({ complete: true });
+
+        test('week, month and Household', async ({ ahead, household, page }) => {
+          await ahead.open();
+          await expect(ahead.days).toHaveCount(7);
+          await expectClearFocus(page, 'Next 7 days', ['How sure?']);
+          await ahead.month.click();
+          await expect(page.locator('.cal__day, .calendar button').first()).toBeVisible();
+          await expectClearFocus(page, 'Next 30 days', ['Find outings', 'Sunday 12 July']);
+          await household.open();
+          await expect(household.headline).toBeVisible();
+          await expectClearFocus(page, 'Household', ['Delete everything']);
+        });
+
+        test('plan editor and its message', async ({ plans, page }) => {
+          await plans.open();
+          await expect(plans.empty).toBeVisible();
+          await plans.add.press('Enter');
+          await expect(plans.editor.activity).toBeVisible();
+          await plans.editor.activity.fill('Swim team');
+          await plans.editor.day('Wednesday').check();
+          await expectClearFocus(page, 'Plan editor', ['Wednesday', 'From', 'Until', 'Add plan']);
+          await plans.editor.addPlan({ name: 'Swim team' });
+          await expect(plans.message).toBeVisible();
+          await plans.message.hover();
+          await expectClearFocus(page, 'Plans message', ['See week', 'Dismiss']);
+        });
+      });
+    });
+  }
+}

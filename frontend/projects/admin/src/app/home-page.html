@@ -1,6 +1,6 @@
 <div class="page-heading">
   <div>
-    <h1 ogPageHeading>Home page</h1>
+    <h1 #title ogPageHeading>Home page</h1>
     <p>The one event every visitor sees first, before they tell us about their family.</p>
   </div>
   <a href="https://oggio.ca/" class="text-action" target="_blank" rel="noopener noreferrer"
@@ -114,6 +114,7 @@
                 <span class="chip live">Live</span>
               }
               <input
+                #choice
                 type="radio"
                 name="pick"
                 [value]="event.id"
@@ -148,9 +149,7 @@
         <span class="muted">Replacing </span><strong>{{ list.home()?.event?.title }}</strong>
       </p>
       <div class="inline">
-        <og-button variant="ghost" size="sm" (activated)="picked.set(list.home())"
-          >Discard</og-button
-        >
+        <og-button variant="ghost" size="sm" (activated)="discard()">Discard</og-button>
         <og-button size="sm" (activated)="pending.set(picked() ?? null)">Put it live</og-button>
       </div>
     </div>

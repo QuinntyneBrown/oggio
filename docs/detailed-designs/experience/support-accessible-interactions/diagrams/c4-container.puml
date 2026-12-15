@@ -4,7 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Container — Support accessible interactions
 Person(person, "Visitor")
 System_Boundary(og, "Oggio") {
-  Container(cF, "Oggio web app", "Angular", "DialogFrame, Wizard")
+  Container(cF, "Oggio web app", "Angular", "Dialog, Wizard")
   Container(cB, "Browser runtime", "Web APIs", "Document")
   Container(cC, "CI runner", "GitHub Actions", "Playwright, AxeBuilder")
 }

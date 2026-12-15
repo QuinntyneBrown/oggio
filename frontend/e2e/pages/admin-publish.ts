@@ -21,6 +21,9 @@ export class PublishDialog {
   get closeButton() {
     return this.root.getByRole('button', { name: 'Close' });
   }
+  acceptByKeyboard() {
+    return this.submitButton.press('Enter');
+  }
   accept() {
     return this.submitButton.click();
   }

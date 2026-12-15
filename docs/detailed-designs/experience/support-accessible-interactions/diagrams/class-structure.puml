@@ -10,10 +10,15 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Support accessible interactions
-class "DialogFrame" as ndlg <<proposed>> {
-  +opener: HTMLElement
-  +open(): void
-  +close(): void
+class "Dialog" as ndlg {
+  +open: ModelSignal<boolean>
+  +busy: InputSignal<boolean>
+  +confirmation: InputSignal<boolean>
+  -shown: boolean
+  -last: HTMLElement
+  #cancel(e: Event): void
+  #sync(): void
+  #wrap(e: FocusEvent, edge): void
 }
 class "Document" as nbr {
   +title: string

@@ -133,7 +133,7 @@ def page_error(title, text, actions):
 FORMS = {
     "slug": "forms",
     "name": "Forms",
-    "lead": "One question at a time in setup, one short sheet for a plan. Validation on submit, answers never lost.",
+    "lead": "One question at a time in setup, one short sheet for a plan. Validation on submit, answers never lost. Changing an answer clears its error.",
     "overview": "<p>Oggio has two kinds of form. <b>Setup</b> asks one question per screen inside the "
                 f"{link('onboarding-shell', 'onboarding shell')}. The <b>plan editor</b> is a short form in a {link('dialog', 'dialog')}. "
                 "Both use the same fields, the same error messages and the same rule: whatever goes wrong, the answer stays as typed.</p>",
@@ -399,11 +399,15 @@ DIALOGS = {
          "The main button says Put it live.</p>"
        + "<h3>After the action</h3><p>Closing a dialog returns focus to the button that opened it. If the action removed that button, "
          "move focus to the result.</p>"
-       + table(["In the Admin image gallery", "Focus goes to"], [
+       + table(["In Oggio Admin", "Focus goes to"], [
            ["Alt text saved or cover changed", "That photo"],
            ["Photo deleted", "The next photo, or the event title if none remains"],
            ["Deletion undone", "The restored photo"],
            ["Undo refused, expired or dismissed", "The event title"],
+           ["Member removed or invitation cancelled", "The Admins title"],
+           ["Home page pick discarded or published", "The live choice in the list"],
+           ["Dialog opened from a menu", "The button that opens the menu"],
+           ["Work failed", "The button that started it"],
        ]),
     "structure": "<p>Header with title and Close, scrolling body, footer with actions. The safe action is focused first.</p>"
                  + contain(dialog("base", "Remove Swimming?", "Leo’s Tue 16:00 slot will be free for picks again.", KEEP), "20rem"),

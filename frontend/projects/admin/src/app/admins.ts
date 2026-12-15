@@ -1,4 +1,14 @@
-import { Component, computed, inject, resource, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormField as BindField, email, form, maxLength } from '@angular/forms/signals';
 import {
   Alert,
@@ -37,6 +47,8 @@ import type { Admin } from './models';
 })
 export class Admins {
   private readonly api = inject(AdminApi);
+  private readonly injector = inject(Injector);
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
   private readonly feedback = viewChild.required(Feedback);
   protected readonly session = this.api.session;
   protected readonly owner = computed(() => this.session()?.me?.role === 'Owner');
@@ -105,6 +117,10 @@ export class Admins {
     return this.task.run(async () => {
       this.roster.set(await this.api.revoke(member.id));
       this.removing.set(null);
+      // The button that was used went with the row.
+      afterNextRender(() => this.title().nativeElement.focus({ preventScroll: true }), {
+        injector: this.injector,
+      });
       this.feedback().show(
         member.pending ? 'Invitation cancelled.' : member.name + ' can no longer sign in.',
       );
