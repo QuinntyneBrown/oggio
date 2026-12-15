@@ -188,6 +188,16 @@ publisher terms before any other use.
 | [Mississauga recreation locations](https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/locations/) · [indoor facility types](https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. For private study, share one directory read across approved pool and skating boards. Match a reviewed programme, venue name, street and facility type. The directory can flag a general site notice. Check the linked location for affected dates and activities. |
 | [City of Mississauga](https://www.mississauga.ca/arts-and-culture/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. Combine featured links with the current guide linked by [Visit Mississauga](https://www.visitmississauga.ca/). The city supplies the Family or All Ages designation, venue and either the session list or a matching structured performance. Check Adamson Estate, Benares Historic House, Bradley Museum, Meadowvale Theatre and Living Arts Centre. Local searches use recognised activity terms from the programme text. |
 
+For compact sports cards, compare the visible title, month and day, weekday,
+local start and venue with the structured event and its mapped street address.
+The scheduled, in-person event must give both times on the same local day.
+The description must name a single sport and explicitly welcome families.
+Require separate adult and youth admission on every copy of the sports card.
+Leave the price unknown. Skip truncated descriptions, conflicting copies and
+age restrictions. A shortened card without the workshop description cannot
+confirm a child's minimum age or a per-person price. This uses the existing
+calendar pages without opening event details.
+
 The adapter reads public listing facts only. It never follows ticket links.
 The calendar template reader does not contact the calendar provider.
 For an event details panel, it accepts one UTC interval or an explicit

@@ -38,8 +38,10 @@ internal sealed partial class InlineProgramme
         if (metadata[item.Url].ToArray() is not [var record] ||
             record.Location["name"]?.ToString() != item.Venue || record.Location["address"] is not JsonObject address ||
             address["streetAddress"]?.ToString() != venue.Street) return null;
+        var links = articles[item.Url];
+        if (links.Any(IsCard)) return CompactGame(item, record.Data, links);
         var evidence = new HashSet<(string Text, string Price)>();
-        foreach (var article in articles[item.Url])
+        foreach (var article in links)
         {
             if (article.QuerySelectorAll("h3") is not [var header] || WordsIn(header) != item.Title ||
                 header.PreviousElementSibling is not { } times || !Agrees(item, WordsIn(times)) ||
@@ -55,11 +57,7 @@ internal sealed partial class InlineProgramme
         if (evidence.ToArray() is not [var ad] || ad.Text.Length is 0 or > 2048 ||
             !InPerson(ad.Text, item.Venue) || AdultOnly(ad.Text) && item.MinAge < AdultMinimum(ad.Text) ||
             item.MinAge < 18 && AgeLimited(ad.Text) && Minimum(ad.Text) != item.MinAge) return null;
-        if (record.Data["typicalAgeRange"] != null || record.Data["eventStatus"] == null ||
-            record.Data["eventAttendanceMode"] == null || item.MaxAge != 120 ||
-            record.Data["description"]?.ToString() is not { Length: > 0 and <= 2048 } summary ||
-            Unavailable(summary) || !InPerson(summary, item.Venue) || AgeLimited(item.Title) ||
-            AdultOnly(ad.Text) || AdultOnly(summary)) return item;
+        if (AdultOnly(ad.Text) || Summary(item, record.Data) is not { } summary) return item;
         // A family spectator game needs both an explicit invitation and
         // separate adult and child/youth admission. Never apply a discounted
         // youth fare to all teenagers or treat a range as a flat fee.
@@ -80,6 +78,47 @@ internal sealed partial class InlineProgramme
             MinAge = minimum, Audience = $"Ages {minimum}+", Price = priceAgrees ? cost!.Minimum : null,
             Category = categories.Length > 0 ? string.Join(" · ", categories) : item.Category
         };
+    }
+
+    private static string? Summary(Listing item, JsonObject data) =>
+        data["typicalAgeRange"] == null && data["eventStatus"] != null &&
+        data["eventAttendanceMode"] != null && item.MaxAge == 120 &&
+        data["description"]?.ToString() is { Length: > 0 and <= 2048 } summary &&
+        !Unavailable(summary) && InPerson(summary, item.Venue) && !AgeLimited(item.Title) && !AdultOnly(summary)
+            ? summary : null;
+
+    private static bool IsCard(IElement link) => link.ParentElement?.ClassList.Contains("ev-card") == true;
+
+    // Compact cards show a local start and ticket tiers, but no end or age paragraph.
+    // Use a complete scheduled game from the same page. Every copy of the card
+    // must agree, including the separate mobile layout.
+    private Listing? CompactGame(Listing item, JsonObject data, IEnumerable<IElement> cards)
+    {
+        if (Summary(item, data) is not { } summary || summary.TrimEnd().EndsWith('…') ||
+            summary.TrimEnd().EndsWith("...", StringComparison.Ordinal) || !Opponents().IsMatch(item.Title) ||
+            !FamilyGame().IsMatch(summary) || AgeLimited(summary) || Sports.InFields([summary]) is not [var sport] ||
+            item.Price != null || item.UnknownEnd) return null;
+        var start = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(item.Start, source.Zone);
+        var end = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(item.End, source.Zone);
+        if (start.Date != end.Date || start.Second != 0 || end.Second != 0) return null;
+        var date = start.ToString("MMM d", CultureInfo.InvariantCulture);
+        var clock = start.ToString("ddd, MMM d · h:mm tt", CultureInfo.InvariantCulture);
+        string? tier = null;
+        foreach (var link in cards)
+        {
+            if (!IsCard(link) || link.QuerySelectorAll("h3") is not [var header] || WordsIn(header) != item.Title ||
+                link.QuerySelectorAll(".event-badge") is not [var badge] || WordsIn(badge) != date ||
+                link.QuerySelectorAll(".event-tag") is not [var tag] || WordsIn(tag) != "Sports & fitness" ||
+                link.QuerySelectorAll("p.event-meta") is not [var time, var place] ||
+                WordsIn(time) != clock || WordsIn(place) != item.Venue ||
+                link.QuerySelectorAll(".ev-foot-price") is not [var price]) return null;
+            var text = WordsIn(link.ParentElement!);
+            var fare = WordsIn(price);
+            if (!SeparateFares().IsMatch(fare) || tier != null && tier != fare ||
+                Unavailable(text) || !InPerson(text, item.Venue) || AgeLimited(text)) return null;
+            tier = fare;
+        }
+        return item with { MinAge = 0, Audience = "Family", Price = null, Category = $"Live sports · {sport}" };
     }
 
     private static bool FlatPrice(string text, string price) =>
