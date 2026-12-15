@@ -38,8 +38,15 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
     }
     // SQL Server's indexed key is limited to 450 characters. Retain the full approved URL in the snapshot.
     internal static string Id(string url) => url.Length <= 450 ? url : "sha256:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url)));
-    public async Task<FeedSnapshot?> Find(string url, CancellationToken token) =>
-        await db.Feeds.FindAsync([Id(url)], token) is { } row ? Decode(row) : null;
+    // Snapshots can be many megabytes. SqlClient's asynchronous reader repeats work for every packet of
+    // a large text value, which took 41 seconds on a quarter CPU in Azure. Read these rows synchronously.
+    private FeedRow? Row(string id, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        return db.Feeds.Find(id);
+    }
+    public Task<FeedSnapshot?> Find(string url, CancellationToken token) =>
+        Task.FromResult(Row(Id(url), token) is { } row ? Decode(row) : null);
     public async Task<DateTimeOffset?[]> Revisions(string[] urls, CancellationToken token)
     {
         var keys = urls.Select(Id).ToArray();
@@ -51,7 +58,7 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
     {
         var data = JsonSerializer.Serialize(snapshot);
         var id = Id(snapshot.Source);
-        var row = await db.Feeds.FindAsync([id], token);
+        var row = Row(id, token);
         if (row == null)
         {
             row = new FeedRow { Id = id, Data = data };
@@ -67,9 +74,11 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
     public Task<Listing[]> Read(CancellationToken token) => index.Read(
         cancellation => db.Feeds.AsNoTracking().Select(row => new { row.Id, row.CheckedAt })
             .ToDictionaryAsync(row => row.Id, row => row.CheckedAt, cancellation),
-        async (keys, cancellation) =>
+        (keys, cancellation) =>
         {
-            var rows = await db.Feeds.AsNoTracking().Where(row => keys.Contains(row.Id)).ToListAsync(cancellation);
-            return rows.Select(Decode).OfType<FeedSnapshot>().ToArray();
+            cancellation.ThrowIfCancellationRequested();
+            // Decode each row as it arrives instead of holding all the JSON at once.
+            return Task.FromResult(db.Feeds.AsNoTracking().Where(row => keys.Contains(row.Id)).AsEnumerable()
+                .Select(Decode).OfType<FeedSnapshot>().ToArray());
         }, token);
 }

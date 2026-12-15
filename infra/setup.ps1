@@ -4,6 +4,7 @@ param([string]$Name = 'prod', [string]$Location = 'canadacentral', [string]$Imag
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $repo = gh repo view --json nameWithOwner --jq .nameWithOwner
+$trusted = gh api "repos/$repo" --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'
 $group = "rg-oggio-$Name"
 $login = az ad signed-in-user show --query userPrincipalName -o tsv
 $principal = az ad signed-in-user show --query id -o tsv
@@ -27,7 +28,7 @@ if (-not $Image -or -not $Commit) { throw 'Give -Image and -Commit for the first
 Write-Host 'Creating Azure resources…'
 $result = az deployment sub create -n "oggio-$Name" -l $Location -f "$PSScriptRoot/main.bicep" -o json --query properties.outputs `
   -p environmentName=$Name location=$Location administrator=$login administratorId=$principal image=$Image commit=$Commit `
-  liveRevision=$revision repository=$repo budgetStart=$start | ConvertFrom-Json
+  liveRevision=$revision repository=$trusted budgetStart=$start | ConvertFrom-Json
 $server = $result.AZURE_SQL_SERVER.value
 $serverName = $server.Split('.')[0]
 $suffix = $serverName.Substring('oggio-'.Length)

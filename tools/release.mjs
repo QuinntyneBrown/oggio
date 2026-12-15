@@ -18,9 +18,9 @@ export async function release({ commit, image }, azure, log = console.log) {
   log(`Releasing ${commit} over ${before.commit || 'the first image'}`);
   // Schema changes must also work with the previous image, so a failure here needs no undo.
   await azure.migrate(image);
+  const required = await calendar(before.origin, azure);
   const revision = await azure.create(commit, image);
   try {
-    const required = await calendar(before.origin, azure);
     await check(revision.origin, required, azure);
     await azure.route(revision.name);
     await azure.discovery(image);
@@ -38,7 +38,8 @@ export async function release({ commit, image }, azure, log = console.log) {
 }
 
 const path = '/toronto-v1.json';
-const calendar = async (origin, azure) => (await azure.get(origin + path)).status === 200;
+// An unreachable live app has no calendar to protect, and must not block its own fix.
+const calendar = (origin, azure) => azure.get(origin + path).then(({ status }) => status === 200, () => false);
 
 // A publisher outage must not block a fix, so require calendars only when the live app has them.
 async function check(origin, required, azure) {

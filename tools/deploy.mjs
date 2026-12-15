@@ -48,7 +48,8 @@ async function setImage(path, next) {
 const azure = {
   wait,
   async get(url) {
-    const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+    // A new revision starts cold and loads its calendars on the first request. Giving up early would restart that work.
+    const response = await fetch(url, { signal: AbortSignal.timeout(120000) });
     return { status: response.status, body: await response.text() };
   },
   async live() {
