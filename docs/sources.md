@@ -277,7 +277,9 @@ but give different starts, the centre time is shown with a warning and both
 links. The visit stays unconfirmed. Multiple possible matches remain separate.
 
 The [citywide EarlyON board](https://onkids.ca/mississauga/earlyon/) can show just
-the next two days. It supplements the Valley, Dundas and
+the next two days. It supplements the Valley, Dundas,
+[Floradale](https://onkids.ca/mississauga/earlyon-floradale-ps/),
+[Mineola](https://onkids.ca/mississauga/earlyon-mineola-ps/) and
 [Elm Drive](https://onkids.ca/mississauga/earlyon-elm-drive-ps/) boards
 without repeating their venues. Read only displayed dates. Never project a
 class into following weeks. A configured street requires a matching name
