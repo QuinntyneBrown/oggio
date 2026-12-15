@@ -247,6 +247,11 @@ node tools/families/report.mjs .oggio/study.json > .oggio/plans.html
 
 Open the HTML file locally. Search by household, interest, event or venue. Each plan shows the reviewer’s choices and the first three distinct titles from that search. Each exact rank refers to the full eligible list. When the search includes `--backup`, the report shows the departure check separately below the shortlist and counts families with an alternative in the results view.
 
+To keep attribution with the offline report, set the manifest’s optional
+`credits` field to a JSON file path. Supply an array of objects with a
+short `label`, a distinct HTTPS `address` and an optional `summary` such
+as a copyright notice. The footer lists those links under Sources and credits.
+
 Set `reviewArrivalMinutes` to the number of minutes the reviewer allowed
 for early arrival that round (0–240). Give each reviewed or optional
 event its one-way `minutes` estimate. The report shows a departure and,

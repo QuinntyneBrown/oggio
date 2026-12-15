@@ -1,7 +1,7 @@
 'use strict';
 
 const byId = id => document.getElementById(id);
-const { rounds, profiles } = JSON.parse(byId('study').textContent);
+const { rounds, profiles, credits: sources } = JSON.parse(byId('study').textContent);
 const nf = new Intl.NumberFormat('en-CA');
 const plural = (n, word, many = word + 's') => nf.format(n) + ' ' + (n === 1 ? word : many);
 const fold = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -426,6 +426,10 @@ function clear() {
   query.focus();
 }
 
+if (sources?.length) {
+  const entries = sources.map(c => element('li', '', link(c.address, c.label), c.summary && ' ' + c.summary));
+  byId('map-credit').after(disclosure('Sources and credits', element('ul', '', ...entries)));
+}
 byId('print').onclick = () => window.print();
 byId('clear').onclick = clear;
 byId('earlier').onclick = () => setRound(current - 1);

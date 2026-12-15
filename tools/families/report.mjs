@@ -134,6 +134,20 @@ function recheck(retry, read, refs, search, rows) {
   return { ...fields(retry, 'change'), gained, lost, score: summarized(result, refs), measurement: measured };
 }
 
+function citations(values) {
+  const seen = new Set();
+  return values.map(row => {
+    const address = page(row?.address);
+    const label = typeof row?.label === 'string' && row.label.trim();
+    const summary = row?.summary;
+    if (!address || address.length > 2048 || seen.has(address) || !label || label.length > 72 ||
+        (summary != null && (typeof summary !== 'string' || summary.length > 300)))
+      throw Error('Invalid or duplicate evidence link');
+    seen.add(address);
+    return summary?.trim() ? { address, label, summary: summary.trim() } : { address, label };
+  });
+}
+
 // Review notes may cite admissions, access or age rules. Keep them on the
 // reviewed occurrence, out of the importer, comparison and suggestions.
 function evidenceIndex(source) {
@@ -141,17 +155,7 @@ function evidenceIndex(source) {
   return new Map(Object.entries(source).map(([key, values]) => {
     if (!key.trim() || key.length > 128 || !Array.isArray(values) || !values.length || values.length > 4)
       throw Error('Supply one to four links per evidence key');
-    const seen = new Set();
-    return [key, values.map(row => {
-      const address = page(row?.address);
-      const label = typeof row?.label === 'string' && row.label.trim();
-      const summary = row?.summary;
-      if (!address || address.length > 2048 || seen.has(address) || !label || label.length > 72 ||
-          (summary != null && (typeof summary !== 'string' || summary.length > 300)))
-        throw Error('Invalid or duplicate evidence link');
-      seen.add(address);
-      return summary?.trim() ? { address, label, summary: summary.trim() } : { address, label };
-    })];
+    return [key, citations(values)];
   }));
 }
 
@@ -256,7 +260,13 @@ export function study(manifest, read = value => value) {
     });
     previous = search;
   }
-  return { profiles: Array.from(profiles.values()), rounds };
+  const result = { profiles: Array.from(profiles.values()), rounds };
+  if (manifest.credits != null) {
+    const rows = read(manifest.credits);
+    if (!Array.isArray(rows)) throw Error('Supply credits as an array of source links');
+    result.credits = citations(rows);
+  }
+  return result;
 }
 
 const asset = path => readFileSync(new URL('./report/' + path, import.meta.url), 'utf8').replace(/\r\n?/g, '\n');

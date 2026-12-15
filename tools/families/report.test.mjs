@@ -51,6 +51,18 @@ test('trip estimates cross offset changes using elapsed time and reject invalid 
   }
 });
 
+test('shows source credits only as validated, distinct public links and text', () => {
+  const source = { label: 'Municipal calendar', address: 'https://calendar.example/terms', summary: '© Publisher' };
+  const run = credits => study({ credits, rounds: [{ search: search(first), references: [panel(first)] }] });
+  const data = run([{ ...source, localFile: 'hidden' }]);
+  assert.deepEqual(data.credits, [source]);
+  assert.deepEqual(data.rounds, run().rounds);
+  for (const value of [source, [source, source], [{ ...source, address: 'file:///temp' }],
+    [{ ...source, address: 'https://secret@example.org' }], [{ ...source, summary: {} }]]) {
+    assert.throws(() => run(value), /credits|evidence/);
+  }
+});
+
 test('shows filtered occurrences without embedding the calendar or giving match credit', () => {
   const inventory = [first, { ...second, title: 'unreviewed calendar item' }];
   const raw = { ...search(), inventory, listings: 2 };
