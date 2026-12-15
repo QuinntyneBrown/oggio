@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — Describe and choose a cover
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Images" as i
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminEventsController" as c
+  participant "AdminCatalogue" as k
+end box
+u -> i : Choose a photo
+i --> u : L2-116 Wide and phone crops, details and alt text
+u -> i : Save alt text
+i -> c : PUT .../images/{imageId}/alt
+alt rejected or failed
+c --> i : Error
+i --> u : L2-116 Reason, with the edit kept
+else saved
+c -> k : Save, as cover if none exists
+c --> i : 200 Updated event
+i --> u : L2-116 Focus the photo
+end
+u -> i : Make cover
+i -> c : PUT .../images/{imageId}/cover
+alt no saved description
+c --> i : 400
+else described
+c -> k : Save
+c --> i : 200 Updated event
+i --> u : L2-116 Cover marker, focus the photo
+end
+@enduml

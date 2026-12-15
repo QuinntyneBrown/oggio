@@ -53,6 +53,25 @@ export class AdminImagesPage extends AdminPage {
   requestDeletion() {
     return this.button('Delete image').click();
   }
+  async deleteByKeyboard() {
+    await this.button('Delete image').press('Enter');
+    await this.confirmDelete.press('Enter');
+  }
+  undoByKeyboard() {
+    return this.undo.press('Enter');
+  }
+  focusUndo() {
+    return this.undo.focus();
+  }
+  saveAltByKeyboard() {
+    return this.save.press('Enter');
+  }
+  makeCoverByKeyboard() {
+    return this.setCover.press('Enter');
+  }
+  dismissByKeyboard() {
+    return this.button('Dismiss').press('Enter');
+  }
   keepImage() {
     return this.keep.click();
   }

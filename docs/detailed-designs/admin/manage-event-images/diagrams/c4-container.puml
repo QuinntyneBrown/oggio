@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Manage event images
+Person(editor, "Editor or owner")
+Person(family, "Family visitor")
+System_Boundary(og, "Oggio") {
+  Container(web, "Admin web app", "Angular", "Image gallery and details")
+  Container(home, "Oggio web app", "Angular", "Welcome")
+  Container(api, "Oggio API", "ASP.NET Core", "Image rules and Undo window")
+  ContainerDb(db, "Oggio database", "SQL", "Catalogue document\nand photos")
+}
+Rel(editor, web, "Manage images", "HTTPS")
+Rel(web, api, "alt, cover, delete, restore", "JSON/HTTPS")
+Rel(api, db, "Reads and writes", "EF Core")
+Rel(family, home, "Opens", "HTTPS")
+Rel(home, api, "Live cover", "JSON/HTTPS")
+@enduml

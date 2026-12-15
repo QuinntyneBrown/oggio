@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-116
+// Traces to: L2-087, L2-116
 // Description: Describe, change, delete and restore event photos.
 import { expect, test } from '../fixtures/admin';
 
@@ -303,4 +303,86 @@ test('does not replace a live cover with an undescribed alternative', async ({ i
   await images.keepImage();
   await images.escape();
   await expect(images.photo('Family at the rock pools')).toContainText('Cover');
+});
+
+for (const width of [390, 1280]) {
+  test(`keeps the keyboard in the gallery after Delete and Undo at ${width}px`, async ({
+    images,
+  }) => {
+    await images.fit(width);
+    await images.visit('seashore');
+    const crab = 'Child holding a crab';
+    await images.chooseWithKeyboard(crab);
+    await expect(images.wideCrop).toBeVisible();
+    await expect(images.phoneCrop).toBeVisible();
+    await images.deleteByKeyboard();
+    await expect(images.photo(crab)).toHaveCount(0);
+    await expect(images.photo('Image 2 without alt text')).toBeFocused();
+    await images.undoByKeyboard();
+    await expect(images.notice).toContainText('Image restored.');
+    await expect(images.photo(crab)).toBeFocused();
+    await expect(images.photo(crab)).toBeInViewport();
+    await expect(images.photos).toHaveCount(3);
+    await images.dismissByKeyboard();
+    await expect(images.notice).toBeHidden();
+    await expect(images.title).toBeFocused();
+  });
+
+  test(`returns the keyboard to the photo after a save or cover change at ${width}px`, async ({
+    images,
+  }) => {
+    await images.fit(width);
+    await images.visit('seashore');
+    await images.chooseWithKeyboard('Image 3 without alt text');
+    await images.editAlt('Tide pools');
+    await images.saveAltByKeyboard();
+    const saved = images.photo('Tide pools');
+    await expect(saved).toBeFocused();
+    if (width < 992) await images.chooseWithKeyboard('Tide pools');
+    await images.makeCoverByKeyboard();
+    await expect(saved).toContainText('Cover');
+    await expect(saved).toBeFocused();
+  });
+}
+
+test('moves to the event title when the last photo goes and to the photo when it returns', async ({
+  images,
+}) => {
+  await images.visit('print');
+  await images.chooseWithKeyboard('Children printing with paint');
+  await images.deleteByKeyboard();
+  await expect(images.empty).toBeVisible();
+  await expect(images.title).toBeFocused();
+  await images.undoByKeyboard();
+  await expect(images.photo('Children printing with paint')).toBeFocused();
+});
+
+test('explains that a late Undo cannot work instead of suggesting another try', async ({
+  api,
+  images,
+}) => {
+  await images.visit('seashore');
+  await images.choose('Child holding a crab');
+  await images.requestDeletion();
+  await images.deleteImage();
+  await api.failNext('events/seashore/images/s2/restore', 404);
+  await images.undoByKeyboard();
+  await expect(images.alert).toContainText('This image can no longer be restored.');
+  await expect(images.alert).not.toContainText('try again');
+  await expect(images.undo).toHaveCount(0);
+  await expect(images.title).toBeFocused();
+});
+
+test('moves focus to the event title if Undo expires while it has focus', async ({ images }) => {
+  await images.trackUndoWindow();
+  await images.visit('seashore');
+  await images.choose('Child holding a crab');
+  await images.requestDeletion();
+  await images.deleteImage();
+  await images.focusUndo();
+  await images.advanceSeconds(55);
+  await expect(images.undo).toBeFocused();
+  await images.advanceSeconds(6);
+  await expect(images.undo).toHaveCount(0);
+  await expect(images.title).toBeFocused();
 });

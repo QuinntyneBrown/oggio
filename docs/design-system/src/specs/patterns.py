@@ -392,7 +392,15 @@ DIALOGS = {
         ["Explain terms", "Dialog with one Got it button"],
         ["Report success", f"{link('toast', 'Toast')}, not a dialog"],
         ["A multi-step task", "Pages, as setup does"],
-    ]) + "<p>One dialog at a time: Remove this plan leads from the editor to the confirmation, which replaces it.</p>",
+    ]) + "<p>One dialog at a time: Remove this plan leads from the editor to the confirmation, which replaces it.</p>"
+       + "<h3>After the action</h3><p>Closing a dialog returns focus to the button that opened it. If the action removed that button, "
+         "move focus to the result.</p>"
+       + table(["In the Admin image gallery", "Focus goes to"], [
+           ["Alt text saved or cover changed", "That photo"],
+           ["Photo deleted", "The next photo, or the event title if none remains"],
+           ["Deletion undone", "The restored photo"],
+           ["Undo refused, expired or dismissed", "The event title"],
+       ]),
     "structure": "<p>Header with title and Close, scrolling body, footer with actions. The safe action is focused first.</p>"
                  + contain(dialog("base", "Remove Swimming?", "Leo’s Tue 16:00 slot will be free for picks again.", KEEP), "20rem"),
     "states": "<h3>Busy</h3><p>Every button, including Close, is disabled and Escape waits.</p>"
@@ -430,7 +438,8 @@ DIALOGS = {
          block(btn(f"{TRASH}Delete everything", "btn--danger btn--lg btn--block")), "Make deletion the loudest thing on a page."),
     ],
     "sources": ["dialogs/plan-editor/default", "dialogs/plan-editor/busy", "dialogs/remove-plan/default", "dialogs/remove-plan/failed",
-                "dialogs/delete-household/default", "dialogs/how-sure/default"],
+                "dialogs/delete-household/default", "dialogs/how-sure/default",
+                "pages/admin-event-images/selected", "dialogs/admin-delete-image/cover", "notifications/admin-image-notice/deleted"],
 }
 
 # ------------------------------------------------------------------ tables ----

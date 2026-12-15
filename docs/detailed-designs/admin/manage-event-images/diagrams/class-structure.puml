@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Manage event images
+class "Images" as im {
+  +id: InputSignal<string>
+  #selected: WritableSignal<string | null>
+  #alt: WritableSignal<string>
+  #dirty: Signal<boolean>
+  #protectedCover: Signal<boolean>
+  #change(operation): Promise<void>
+  -restore(event, image): Promise<void>
+  #focusPhoto(id?): void
+}
+class "Feedback" as fe {
+  +focusLost: Output<void>
+  +show(message, label, action, expiresIn): void
+  +error(message): void
+}
+class "AdminCatalogue" as ca {
+  ~Save(item, token): Task<AdminEvent>
+  ~Delete(item, image, actor, token): Task<AdminEvent>
+  ~Restore(item, imageId, actor, token): Task<AdminEvent>
+}
+class "AdminEvent" as ev <<record>> {
+  +Id: string
+  +CoverId: string?
+  +Images: EventImage[]
+  ~Cover: EventImage?
+}
+class "DeletedImage" as de <<record>> {
+  +EventId: string
+  +Image: EventImage
+  +Index: int
+  +Cover: bool
+  +Actor: string
+  +Until: DateTimeOffset
+}
+im --> fe
+im ..> ca : image endpoints
+ca --> "*" ev : edits
+ca --> "*" de : keeps for one minute
+@enduml

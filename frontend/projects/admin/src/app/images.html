@@ -14,7 +14,7 @@
         @if (!event.published) {
           <span class="chip neutral">Draft</span>
         }
-        <h1 ogPageHeading>{{ event.title }}</h1>
+        <h1 #title ogPageHeading>{{ event.title }}</h1>
         <p>{{ event.day }} {{ event.date }} · {{ event.time }} · {{ event.venue }}</p>
       </div>
       <og-button
@@ -61,6 +61,7 @@
               @let isCover = photo.id === event.coverId;
               <li [class.cover]="isCover">
                 <button
+                  #tile
                   class="photo"
                   [attr.aria-label]="
                     (photo.alt || 'Image ' + ($index + 1) + ' without alt text') +
@@ -251,4 +252,4 @@
     >Delete image</og-button
   >
 </og-dialog>
-<og-feedback />
+<og-feedback (focusLost)="focusPhoto()" />

@@ -1,4 +1,4 @@
-import { Component, effect, signal } from '@angular/core';
+import { Component, effect, ElementRef, inject, output, signal } from '@angular/core';
 import { Toast } from '@oggio/components';
 
 interface Notice {
@@ -18,7 +18,7 @@ interface Notice {
         [tone]="item.danger ? 'danger' : item.action ? 'info' : 'success'"
         [action]="item.label ?? ''"
         [duration]="item.expiresIn ? 0 : item.action ? 10000 : 5000"
-        (openChange)="notices.set([])"
+        (openChange)="close()"
         (activated)="activate(item)"
         >{{ item.message }}</og-toast
       >
@@ -26,13 +26,16 @@ interface Notice {
   `,
 })
 export class Feedback {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly notices = signal<Notice[]>([]);
+  /** The message closed while it held focus. The view chooses where focus goes next. */
+  readonly focusLost = output<void>();
   constructor() {
     // A server deadline continues even when hovering or focusing the toast.
     effect((cleanup) => {
       const deadline = this.notices()[0]?.expiresIn;
       if (!deadline) return;
-      const timer = setTimeout(() => this.notices.set([]), deadline);
+      const timer = setTimeout(() => this.close(), deadline);
       cleanup(() => clearTimeout(timer));
     });
   }
@@ -41,6 +44,11 @@ export class Feedback {
   }
   error(message: string) {
     this.notices.set([{ message, danger: true }]);
+  }
+  protected close() {
+    const focused = this.host.contains(document.activeElement);
+    this.notices.set([]);
+    if (focused) this.focusLost.emit();
   }
   protected activate(item: Notice) {
     this.notices.set([]);
