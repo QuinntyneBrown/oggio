@@ -48,7 +48,12 @@ public sealed record Registry(Source[] Sources)
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
             "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" or
-            "local-classes" or "local-daily" or "local-month" or "local-centre" &&
+            "local-classes" or "local-daily" or "local-month" or "local-centre" or "local-accordion" &&
+        (source.Format == "local-accordion"
+            ? Public(source.Url) && source.Url.Query.Length == 0 && source.Venues.Count > 0 &&
+                source.Credit is { Length: > 0 and <= 100 } credit && credit == credit.Trim() &&
+                !credit.Any(char.IsControl) && source.Venues.Keys.All(k => k.Length is > 0 and <= 120)
+            : source.Credit == null) &&
         (source.HolidayProvince == null || source.Format == "toronto-library" && source.HolidayProvince == "ON") &&
         (source.Notices == null || source.Format == "local-program" && source.DetailPath != null &&
             source.Venues.Count > 0 && source.Notices is { Topic.Length: > 2 and <= 64 } notice &&

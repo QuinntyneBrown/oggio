@@ -273,6 +273,18 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-accordion",
+      "Url": "https://www.ontarioparks.ca/events",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.ontario.ca/page/copyright-information",
+      "Credit": "Ontario Parks · © King's Printer for Ontario",
+      "Venues": {
+        "Bronte Creek": { "Latitude": 43.40748, "Longitude": -79.74931, "Name": "Bronte Creek Provincial Park" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-daily",
       "Url": "https://riverdalefarmtoronto.ca/",
       "Zone": "America/Toronto",

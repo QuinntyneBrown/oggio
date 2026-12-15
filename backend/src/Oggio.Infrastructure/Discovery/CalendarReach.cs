@@ -24,7 +24,8 @@ public static class CalendarReach
             if (source.Venues.Count == 0 || source.NewVenues != null || source.Format is not
                 ("rss" or "library-ical" or "toronto-library" or "toronto-drop-in" or "artsdata" or
                 "local-program" or "local-venue" or "local-centre" or "local-drop-in" or "local-schema" or
-                "local-classes" or "local-weekly" or "local-roundup" or "local-imis" or "local-timetable" or "local-daily"))
+                "local-classes" or "local-weekly" or "local-roundup" or "local-imis" or "local-timetable" or "local-daily" or
+                "local-accordion"))
                 return true;
             foreach (var venue in source.Venues.Values)
                 foreach (var (origin, walk, minutes) in limits)
