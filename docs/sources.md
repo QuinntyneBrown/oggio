@@ -501,9 +501,11 @@ Individual location links do not add requests.
 To select by travel time across region boundaries, use
 `./ingest --estimate --for-families tools/families/households.tsv`.
 The optional [family selector](../tools/families/README.md#refresh-fewer-calendars)
-also works for local refreshes, `--list` and `--health`. It keeps feeds that
-accept new locations. Drives and walks use the same approximate travel
-model as search. The selector leaves request URLs and cached data alone.
+also works for local refreshes, `--list` and `--health`. It keeps feeds with
+unrestricted new locations. A reader with a geographic limit can skip
+a feed only when its whole accepted area and any mapped exceptions are
+out of reach. Drives and walks use the same approximate travel model
+as search. The selector leaves request URLs and cached data alone.
 
 To budget a later run, use `./ingest --estimate --in-minutes 120`. The
 JSON `asOf` is the projected time. The calculation checks the due dates,

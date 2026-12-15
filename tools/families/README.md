@@ -24,7 +24,7 @@ Use the same local TSV for the estimate, refresh and search. Compare the first c
 ./ingest --families tools/families/households.tsv --all > .oggio/eligible.json
 ```
 
-`--for-families` skips a calendar only if the reader enforces a fixed venue map and every venue is too far for every household. It uses the search's walking and driving estimates with an allowance for coordinate differences. A single reachable venue keeps the entire feed. Readers that can discover new venues remain in scope. This selection works across registry regions and never adds household details to publisher requests.
+`--for-families` uses the search's walking and driving estimates with an allowance for coordinate differences. A single reachable venue keeps the entire feed. The selector can also skip a calendar that accepts new venues inside a bounded area. To skip it, the reader must enforce that boundary and the entire area and any separately mapped venues must be too far for every household. Calendars with unrestricted coverage stay in scope. This selection works across registry regions and never adds household details to publisher requests.
 
 The selector limits the sources checked in this run. It leaves the shared cache intact. `--families` searches every fresh calendar there. If a different family will use that cache, include them in the TSV or run the full refresh. A location or travel limit change has no effect until the next command.
 
