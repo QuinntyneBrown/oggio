@@ -18,6 +18,54 @@ public class FetchingTests
         Assert.Single(stub.Calls);
         Assert.Equal(1, fetch.Totals.Policies);
         Assert.Equal(1, fetch.Totals.Requests);
+        Assert.Equal(1, Assert.Single(fetch.ByHost).Problems!["robots-disallow"]);
+    }
+
+    [Fact]
+    public async Task CountsFailuresWithoutReportingExceptionContentOrRetryingARestrictedHost()
+    {
+        using var stub = new Interrupted();
+        using var client = new HttpClient(stub);
+        var fetch = new PoliteFetcher(client, (_, _) => Task.CompletedTask);
+        Source Page(string path) => source with { Url = new Uri(source.Url, path) };
+        await Assert.ThrowsAsync<HttpRequestException>(() => fetch.Read(Page("/sensitive?query=secret"), null, default));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fetch.Read(Page("/timeout"), null, default));
+        Assert.Null(await fetch.Read(Page("/denied"), null, default));
+        Assert.Null(await fetch.Read(Page("/missing"), null, default));
+        var first = Assert.Single(fetch.ByHost);
+        Assert.Null(await fetch.Read(Page("/limit"), null, default));
+        Assert.Null(await fetch.Read(Page("/later"), null, default));
+        var publisher = Assert.Single(fetch.ByHost);
+        Assert.Equal(6, publisher.Requests);
+        Assert.Equal(4, publisher.Responses);
+        Assert.Equal(1, publisher.Problems!["request-ResponseEnded"]);
+        Assert.Equal(1, publisher.Problems["timeout"]);
+        Assert.Equal(1, publisher.Problems["robots-header"]);
+        Assert.Equal(1, publisher.Problems["http-404"]);
+        Assert.Equal(1, publisher.Problems["http-429"]);
+        Assert.Equal(4, first.Problems!.Count);
+        var json = System.Text.Json.JsonSerializer.Serialize(fetch.ByHost);
+        Assert.DoesNotContain("secret", json);
+        Assert.DoesNotContain("/sensitive", json);
+        Assert.DoesNotContain("private", json);
+    }
+
+    private sealed class Interrupted : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            var result = request.RequestUri!.AbsolutePath switch
+            {
+                "/robots.txt" => new HttpResponseMessage { Content = new StringContent("User-agent: *\nAllow: /") },
+                "/sensitive" => throw new HttpRequestException(HttpRequestError.ResponseEnded, "private " + request.RequestUri),
+                "/timeout" => throw new TaskCanceledException("private message"),
+                "/denied" => new HttpResponseMessage { Headers = { { "X-Robots-Tag", "noindex" } } },
+                "/missing" => new HttpResponseMessage(System.Net.HttpStatusCode.NotFound),
+                "/limit" => new HttpResponseMessage(System.Net.HttpStatusCode.TooManyRequests),
+                _ => throw new InvalidOperationException("Unexpected request.")
+            };
+            return Task.FromResult(result);
+        }
     }
     [Fact]
     public async Task KeepsUnrelatedNumberedCrawlersInTheirOwnGroups()

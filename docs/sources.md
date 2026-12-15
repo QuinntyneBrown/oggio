@@ -332,8 +332,11 @@ and cannot measure compressed network traffic or a bill.
 Run `./ingest --traffic` for a second JSON line, `Calendar publishers`,
 with those counts per host. `RequestedDelaySeconds` is the sum of
 rate-limit pauses requested on that host. Multiple hosts can be
-waiting at once, so the sum can exceed elapsed time. No event URLs or
-family information are included in either counter report.
+waiting at once, so the sum can exceed elapsed time. When present,
+the publisher's `Problems` field counts transport failures by category,
+timeouts, cancellations, HTTP errors and publisher restrictions. A
+robots exclusion can count as a problem without making a page request.
+These totals omit exception messages, event URLs and family information.
 
 The reader checks each requested URL against the publisher's robots policy.
 It combines groups naming Oggio, or all wildcard groups when there is no
