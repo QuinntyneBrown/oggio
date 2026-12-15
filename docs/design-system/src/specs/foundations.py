@@ -92,7 +92,7 @@ page("typography", "Typography", "Fredoka for the brand and headings, DM Sans fo
                                  ("--text-body-compact", "So we can allow for travel."), ("--text-body-sm", "Rockcliffe Park branch, Ottawa Public Library"),
                                  ("--text-label", "Who goes"), ("--text-button", "Add plan"), ("--text-caption", "Contains information licensed under the Open Government Licence."),
                                  ("--text-overline", "SAT"), ("--text-code", "--color-accent")])),
-     ("usage", "Usage", ul("Headings use the brand family and <code>--letter-spacing-tight</code>; text uses the sans family.",
+     ("usage", "Usage", ul("Every heading uses the brand family, including small section labels such as “Coming up”. Page headings add <code>--letter-spacing-tight</code>. Other text uses the sans family.",
                            "Keep paragraphs within <code>--layout-measure</code>.", "Questions grow from 30px to 40px at 768px and 46px at 1200px.",
                            "The wordmark has its own sizes and <code>--letter-spacing-brand</code>.")),
      ("accessibility", "Accessibility", ul("Sizes are in rem, so browser text settings apply.", "Text reflows at 320px and survives WCAG 1.4.12 text spacing; truncation is used only on one-line row metadata.")))

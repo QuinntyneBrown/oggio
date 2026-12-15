@@ -2,7 +2,7 @@
 
 Oggio recommends up to two local outings for a household. The browser collects answers and weekly plans. A separate job checks public calendars. The API combines the two inputs at request time.
 
-The 78 feature designs cover 25 high-level requirements, 118 detailed requirements and 258 mock states across 40 screens. Each design links its implementation references, acceptance criteria and diagrams.
+The 78 feature designs cover 25 high-level requirements, 119 detailed requirements and 258 mock states across 40 screens. Each design links its implementation references, acceptance criteria and diagrams.
 
 [High-level requirements](../specs/L1.md) · [Detailed requirements](../specs/L2.md) · [Mock gallery](../mocks/index.html) · [Requirements matrix](#requirements-matrix) · [Mock coverage](#mock-coverage)
 
@@ -130,6 +130,7 @@ The C4 views move from actors and external services to runtime containers and co
 | [L1-018](../specs/L1.md#l1-018-visual-identity-and-theming) | [`L2-079`](../specs/L2.md#l2-079-logo-and-icon) Logo and icon | Gap | [Apply branding and themes](experience/apply-branding-and-themes/README.md#requirements) |
 | [L1-018](../specs/L1.md#l1-018-visual-identity-and-theming) | [`L2-080`](../specs/L2.md#l2-080-dark-theme) Dark theme | Partial | [Apply branding and themes](experience/apply-branding-and-themes/README.md#requirements) |
 | [L1-018](../specs/L1.md#l1-018-visual-identity-and-theming) | [`L2-081`](../specs/L2.md#l2-081-motion) Motion | Partial | [Apply branding and themes](experience/apply-branding-and-themes/README.md#requirements) |
+| [L1-018](../specs/L1.md#l1-018-visual-identity-and-theming) | [`L2-109`](../specs/L2.md#l2-109-appearance-switch) Appearance switch | Implemented | [Apply branding and themes](experience/apply-branding-and-themes/README.md#requirements) |
 | [L1-019](../specs/L1.md#l1-019-responsive-layout) | [`L2-082`](../specs/L2.md#l2-082-xs-and-sm-layout) XS and SM layout | Partial | [Adapt layouts across viewports](experience/adapt-layouts-across-viewports/README.md#requirements) |
 | [L1-019](../specs/L1.md#l1-019-responsive-layout) | [`L2-083`](../specs/L2.md#l2-083-md-layout) MD layout | Gap | [Adapt layouts across viewports](experience/adapt-layouts-across-viewports/README.md#requirements) |
 | [L1-019](../specs/L1.md#l1-019-responsive-layout) | [`L2-084`](../specs/L2.md#l2-084-lg-and-xl-layout) LG and XL layout | Gap | [Adapt layouts across viewports](experience/adapt-layouts-across-viewports/README.md#requirements) |
