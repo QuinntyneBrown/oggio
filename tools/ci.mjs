@@ -115,6 +115,7 @@ async function full() {
   await Promise.allSettled([check, browsers, backend]);
   await browsers;
   await all([timed('Chromium', stages.e2e()), check, backend]);
+  await timed('Admin journeys', stages.e2e(null, ['-c', 'e2e/admin-local.config.ts']));
   console.log('Total finished in ' + seconds(started));
 }
 
