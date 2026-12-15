@@ -39,6 +39,7 @@ public sealed record CalendarEstimate(DateTimeOffset AsOf, SourceEstimate[] Sour
     {
         var plans = new List<SourceEstimate>();
         var hosts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var directories = new HashSet<IndoorDirectory>();
         foreach (var source in sources)
         {
             token.ThrowIfCancellationRequested();
@@ -53,6 +54,9 @@ public sealed record CalendarEstimate(DateTimeOffset AsOf, SourceEstimate[] Sour
                     var first = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(now, source.Zone).Date);
                     foreach (var (url, size) in Pages(source, first))
                     {
+                        // Charge the shared page to the first due source only.
+                        if (source.IndoorLocations is { Approved: true } guide && url == guide.Url &&
+                            !directories.Add(guide)) continue;
                         count += size;
                         hosts[url.IdnHost] = hosts.GetValueOrDefault(url.IdnHost) + size;
                     }
@@ -103,6 +107,7 @@ public sealed record CalendarEstimate(DateTimeOffset AsOf, SourceEstimate[] Sour
                 yield return (facilities.Indoor, 1);
                 yield return (facilities.Notices, 1);
             }
+            if (s.IndoorLocations is { Approved: true } guide) yield return (guide.Url, 1);
         }
     }
 }

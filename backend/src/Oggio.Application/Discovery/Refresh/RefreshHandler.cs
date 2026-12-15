@@ -97,6 +97,17 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         {
             items = await WeeklyWindow.Read(source, weeks, fetch, clock.GetUtcNow(), token);
         }
+        else if (source.IndoorLocations is { Approved: true } && parser is ILocationCalendar boardWithLocations)
+        {
+            // The schedule's validators cannot cover a second publisher's
+            // directory or confirm that yesterday's notices are still current.
+            var root = await fetch.Read(source, null, token);
+            if (root?.Body == null) return Refresh.Unavailable;
+            var locations = await (request.Directories ?? new LocationDirectories())
+                .Read(source, fetch, boardWithLocations, clock, token);
+            token.ThrowIfCancellationRequested();
+            (items, generatedAt) = boardWithLocations.Read(source, root.Body, locations);
+        }
         else if (parser is IPagedCalendar pages && !source.SinglePage)
         {
             // One page's validator cannot revalidate an entire rolling window.

@@ -40,6 +40,12 @@
       "Region": "Greater Toronto",
       "Format": "local-drop-in",
       "Url": "https://onkids.ca/mississauga/mississauga-valley-community-centre/",
+      "IndoorLocations": {
+        "Url": "https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/locations/",
+        "DetailPath": "/recreation-and-sports/locations/",
+        "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
+        "Approved": true
+      },
       "PoolSupervision": {
         "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/swimming-wristbands/",
         "Bands": [
@@ -69,6 +75,12 @@
       "Region": "Greater Toronto",
       "Format": "local-drop-in",
       "Url": "https://onkids.ca/mississauga/drop-in-swim/",
+      "IndoorLocations": {
+        "Url": "https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/locations/",
+        "DetailPath": "/recreation-and-sports/locations/",
+        "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
+        "Approved": true
+      },
       "PoolSupervision": {
         "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/swimming-wristbands/",
         "Bands": [
@@ -103,6 +115,12 @@
       "Region": "Greater Toronto",
       "Format": "local-drop-in",
       "Url": "https://onkids.ca/mississauga/public-skating/",
+      "IndoorLocations": {
+        "Url": "https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/locations/",
+        "DetailPath": "/recreation-and-sports/locations/",
+        "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
+        "Approved": true
+      },
       "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
       "Programmes": [
         { "Category": "skate", "Audience": "All ages", "Qualifier": "Fun", "Activity": "Skate", "MinAge": 3, "MaxAge": 120, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/skating-and-hockey/" },

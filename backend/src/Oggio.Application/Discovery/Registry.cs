@@ -201,6 +201,12 @@ public sealed record Registry(Source[] Sources)
 
     private static bool ValidFacilities(Source source)
     {
+        if (source.IndoorLocations is { } directory)
+            return source.Format == "local-drop-in" && source.Facilities == null &&
+                ValidSupplement(directory.Url, directory.DetailPath, directory.Terms) && directory.Url != source.Url &&
+                source.Venues.Count > 0 && source.Venues.Values.All(v => v?.Street != null) &&
+                source.Programmes?.Any(p => p.Evidence.IdnHost == directory.Url.IdnHost &&
+                    p is { Category: "swim", Activity: "Swim" } or { Category: "skate", Activity: "Skate" }) == true;
         if (source.Facilities is not { } guide) return true;
         return source.Format == "toronto-drop-in" && Public(guide.Indoor) && Public(guide.Notices) &&
             Public(guide.Page) && guide.Page.IdnHost == guide.Notices.IdnHost &&

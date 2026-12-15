@@ -337,13 +337,15 @@ do
 
 static async Task RefreshCalendars(IServiceProvider services, Source[] sources, bool exporting, bool watch, bool traffic, CancellationToken token)
 {
+    var directories = new LocationDirectories();
     var completed = await CalendarPass.Run(sources, services.GetRequiredService<TimeProvider>(), async (source, cancellation) =>
     {
         await using var scope = services.CreateAsyncScope();
         string? failure = null;
         try
         {
-            var outcome = await scope.ServiceProvider.GetRequiredService<IMediator>().Send(new Refresh(source), cancellation);
+            var outcome = await scope.ServiceProvider.GetRequiredService<IMediator>()
+                .Send(new Refresh(source) { Directories = directories }, cancellation);
             Console.WriteLine("{0} {1} {2} {3}", source.Region, source.Format, source.Url.Host, outcome);
             if (exporting && outcome == Refresh.Unavailable) Environment.ExitCode = 1;
             if (outcome == Refresh.Unavailable) failure = "unavailable";

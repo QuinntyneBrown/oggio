@@ -89,4 +89,4 @@ public record CalendarEvidence(string Page, string PublisherTitle);
 public record TicketQuote(decimal Minimum, decimal? Maximum, string? Extras);
 
 [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Notice>))]
-public enum Notice { Unknown, NoneListed, Alert, ClosureReported }
+public enum Notice { Unknown, NoneListed, Alert, ClosureReported, SiteNotice }

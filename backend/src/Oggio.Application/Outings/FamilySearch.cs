@@ -97,9 +97,12 @@ public static class FamilySearch
                 var combined = extra > 0 && item.Category?.Split([',', '·', ';'], StringSplitOptions.TrimEntries)
                     .Intersect(query.Interests, StringComparer.OrdinalIgnoreCase).Take(2).Count() == 2;
                 var audience = Math.Max(ageFit, item.ChildRequired ? 8 : 0);
+                // An indoor site is worth up to one recent schedule check.
+                // A much shorter trip can still take priority.
+                var indoor = item.Facility?.ConfirmedIndoor == true ? 4 : 0;
                 return Ranking.Score(1, match.Minutes, query.Minutes, item.Price, hours,
                     priceWeight: query.Admission == AdmissionPreference.Any ? 1d / 3 : 1,
-                    freshnessWeight: 1d / 3) + 6 * extra + (combined ? 6 : 0) + audience;
+                    freshnessWeight: 1d / 3) + 6 * extra + (combined ? 6 : 0) + audience + indoor;
             }
 
             var candidates = events.Where(Fits).ToArray();
@@ -108,8 +111,7 @@ public static class FamilySearch
                 .OrderBy(match => Array.IndexOf(query.Interests, match.MatchInterest))
                 .ThenBy(match => match.Event.StartConflict != null)
                 .ThenByDescending(match => query.Admission == AdmissionPreference.PreferFree && match.Event.Price == 0)
-                .ThenBy(match => match.Event.Facility?.Status is Notice.Alert or Notice.ClosureReported)
-                .ThenByDescending(match => match.Event.Facility?.ConfirmedIndoor == true)
+                .ThenBy(match => match.Event.Facility?.Status is Notice.Alert or Notice.ClosureReported or Notice.SiteNotice)
                 .ThenBy(match => earlier.ContainsKey(match.Event))
                 .ThenByDescending(Fit)
                 .ThenBy(match => match.Event.Start)

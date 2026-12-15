@@ -175,6 +175,7 @@ publisher terms before any other use.
 | [Royal Botanical Gardens](https://www.rbg.ca/events-experiences/) · [terms](https://www.rbg.ca/website-terms-policies/) | Follow featured experiences and read structured events at Hendrie Park. For the winter operating calendar, account for the January rollover and closures. |
 | [Downey’s Farm](https://downeysfarm.com/) | Check linked festival and farm event pages for structured schedules. Use explicit Santa dates and farm hours where published. Individual activities can require separate reservations. |
 | [Mississauga neighbourhood schedules](https://onkids.ca/mississauga/) · [personal use terms](https://onkids.ca/terms/) | Use small public boards for local, non-commercial planning only. Read the dated sessions for reviewed locations. The publication date must be fresh. Do not fetch the individual calendar downloads or crawl booking systems. Check the linked schedule and confirm exceptions with the operator. |
+| [Mississauga recreation locations](https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/locations/) · [indoor facility types](https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. For private study, share one directory read across approved pool and skating boards. Match a reviewed programme, venue name, street and facility type. The directory can flag a general site notice. Check the linked location for affected dates and activities. |
 | [City of Mississauga](https://www.mississauga.ca/arts-and-culture/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. Combine featured links with the current guide linked by [Visit Mississauga](https://www.visitmississauga.ca/). The city supplies the Family or All Ages designation, venue and either the session list or a matching structured performance. Check Adamson Estate, Benares Historic House, Bradley Museum, Meadowvale Theatre and Living Arts Centre. Local searches use recognised activity terms from the programme text. |
 
 The adapter reads public listing facts only. It never follows ticket links.
@@ -490,6 +491,12 @@ Run `./ingest --estimate` to inspect the next local refresh offline. Add
 development SQLite calendar without running migrations. A missing database
 gives a first-run estimate. The JSON identifies sources by the same short
 ID as `--health` and groups network limits by host.
+
+For activity boards sharing the same approved indoor directory, the estimate
+assigns its one request to the first board due. The refresh reads the schedule
+and directory together on each pass that needs them. A failed directory read
+leaves the current schedule available without any old indoor or notice claims.
+Individual location links do not add requests.
 
 To select by travel time across region boundaries, use
 `./ingest --estimate --for-families tools/families/households.tsv`.

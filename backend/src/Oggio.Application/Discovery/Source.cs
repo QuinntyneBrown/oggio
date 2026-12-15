@@ -33,6 +33,8 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public FacilityGuide? Facilities { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IndoorDirectory? IndoorLocations { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SeriesPolicy? Series { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SupervisionPolicy? PoolSupervision { get; init; }
@@ -90,6 +92,9 @@ public record ProgrammePolicy(string Category, string Audience, int MinAge, int 
 
 // An optional inventory and service notices covering many locations at once.
 public record FacilityGuide(Uri Indoor, Uri Notices, Uri Page, bool Approved, string Terms);
+
+// One operator directory can cover several public activity boards.
+public record IndoorDirectory(Uri Url, string DetailPath, string Terms, bool Approved);
 
 // Category priority only controls which detail pages get checked first.
 // General visitor admission applies only at the explicitly reviewed venues.

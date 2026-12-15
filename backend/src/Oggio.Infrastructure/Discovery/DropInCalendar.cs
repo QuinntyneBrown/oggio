@@ -9,12 +9,16 @@ namespace Oggio.Infrastructure.Discovery;
 
 // Read visible, dated session groups. No scripts, calendar downloads or
 // requests to booking systems. Venue consent and coordinates come from Source.
-public sealed partial class DropInCalendar : IEventAdapter
+public sealed partial class DropInCalendar : ILocationCalendar
 {
     public string Format => "local-drop-in";
     public IEnumerable<Listing> Parse(Source source, string content) => Read(source, content).Listings;
 
-    public (IEnumerable<Listing> Listings, DateTimeOffset? GeneratedAt) Read(Source source, string content)
+    public (IEnumerable<Listing> Listings, DateTimeOffset? GeneratedAt) Read(Source source, string content) =>
+        Read(source, content, null);
+
+    public (IEnumerable<Listing> Listings, DateTimeOffset? GeneratedAt) Read(Source source, string content,
+        LocationDirectory? locations)
     {
         if (!content.Contains("</html>", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Incomplete drop-in schedule.");
@@ -42,7 +46,7 @@ public sealed partial class DropInCalendar : IEventAdapter
                 day.DayNumber - checkedDay.DayNumber is < 0 or > 30 || !Agrees(section, day)) continue;
             foreach (var row in section.QuerySelectorAll("li.session"))
                 if (row.Closest("section.day") == section &&
-                    Session(source, row, heading, date, directory) is { } session) items.Add(session);
+                    Session(source, row, heading, date, directory, locations) is { } session) items.Add(session);
         }
         return (items, generated);
     }
@@ -109,7 +113,7 @@ public sealed partial class DropInCalendar : IEventAdapter
     }
 
     private static Listing? Session(Source source, IElement row, string heading, string date,
-        Dictionary<string, Uri> directory)
+        Dictionary<string, Uri> directory, LocationDirectory? locations)
     {
         if (row.QuerySelectorAll(".s-title") is not [var titleNode] || !Visible(titleNode) ||
             row.QuerySelectorAll(".s-meta") is not [var meta] || !Visible(meta) ||
@@ -170,6 +174,7 @@ public sealed partial class DropInCalendar : IEventAdapter
                 string.Join(' ', Words(title)).Equals(tag + " Drop In", StringComparison.OrdinalIgnoreCase)
                 ? [topic] : [],
             BirthToMonths = audience.BirthToMonths,
+            Facility = Facility(source, locations, policy, row, venue),
             Supervision = row.ClassList.Contains("cat-swim") ? source.PoolSupervision : null,
             Category = row.ClassList.Contains("cat-library") ? "Library"
                 : tag == "Family" && audience.High <= 6 && row.ClassList.Contains("cat-early_years") &&

@@ -194,7 +194,7 @@ function outing(label, event, profile, row, check, actual = event) {
     actual.secondSource !== event.url && actual.secondSource !== actual.organizer && link(actual.secondSource, 'Second source'),
     actual.earlier && link(actual.earlier.url, 'Earlier session'),
     actual.conflict && link(actual.conflict.page, 'Check start time'),
-    care && link(care.page, 'Pool rules'), evidence && link(evidence.page, 'Rink notices'));
+    care && link(care.page, 'Pool rules'), evidence && link(evidence.page, 'Facility notices'));
   const warnings = [];
   if (actual.programmeWindow) {
     const { start, end } = actual.programmeWindow;
@@ -219,7 +219,8 @@ function outing(label, event, profile, row, check, actual = event) {
   if (actual.earlier) warnings.push('Check whether you need to attend “' + actual.earlier.title + '” on ' +
     day(actual.earlier.start, tz) + ' at ' + time(actual.earlier.start, tz) + ' first.');
   if (evidence && (evidence.status !== 'NoneListed' && evidence.status !== 'Unknown'))
-    warnings.push('Rink status at last check · ' + evidence.status);
+    warnings.push(evidence.status === 'ClosureReported' ? 'The facility reported a closure. Check with the operator before leaving.' :
+      'Check the facility notice for affected dates and activities.');
   if (check?.originalRank) warnings.push('The calendar displays the venue as ' + actual.venue + '.');
   if (check?.organizerRank) warnings.push('The organizer link agrees. The returned title is “' + actual.title + '”.');
   const footnotes = [event.note, actual.audience, actual.confidence,

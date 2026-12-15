@@ -109,7 +109,7 @@ public record FamilyAvailability(TravelRule[] Rules, int ArriveEarlyMinutes = 0,
             // A current download alone also cannot clear a publisher warning.
             if (RequireScheduleCheck && (item.VerifiedAt is not { } at || !Verification.Fresh(at, now) ||
                 item.NeedsAvailabilityCheck(now) || item.StartConflict != null ||
-                item.Facility?.Status is Notice.Alert or Notice.ClosureReported)) return null;
+                item.Facility?.Status is Notice.Alert or Notice.ClosureReported or Notice.SiteNotice)) return null;
             var leave = item.Start.AddMinutes(-minutes - ArriveEarlyMinutes);
             if (minutes > query.Minutes || leave < now) return null;
             var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(item.Start, zone).Date);

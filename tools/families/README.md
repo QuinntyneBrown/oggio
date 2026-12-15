@@ -136,6 +136,7 @@ For a programme published in numbered parts, `earlierPart` links to the precedin
 
 For otherwise similar choices, shorter travel, lower cost, freshness, the audience and additional interests guide the order.
 
+- An operator-confirmed indoor facility adds four points. A closer venue or better age match can outweigh that advantage.
 - Extra topics contribute six points each, up to two. An explicit pair of matching programme categories adds another six.
 - A child-specific age range adds 18 points divided by one plus the age span in years divided by six. A session for ages 4–10 gets nine points. If the youngest and oldest children are four and ten, the exact fit adds another six. A group for babies up to 15 months has three months more range than a group up to 12 months. An explicit child attendance requirement gives a minimum audience bonus of eight, even with no upper age limit.
 - A recent confirmation adds up to four points. When admission is `any`, cost carries a third of its usual weight. Free admission adds four points in that case.
@@ -160,7 +161,9 @@ A ticketed event may have a `ticketQuote` with the advertised base amounts in do
 
 For required registration, `registerBy` gives the published cutoff with the local UTC offset when the calendar supplies a precise deadline. The event drops out of recommendations at that moment. A missing value leaves the cutoff unknown. Check available places with the organizer before travelling.
 
-Toronto ice sessions can include a `facility` record. A service alert or reported closure rules out a same-day choice. For future dates, the warning stays attached and unflagged sessions take priority within the same interest and free preference. Confirmed indoor rinks receive priority next. A false `confirmedIndoor` value means the facility did not match the indoor inventory. The notice time is the last calendar check. Neither `NoneListed` nor `Unknown` guarantees access. Follow the supplied link for current conditions.
+Toronto ice sessions and some local pool and rink sessions can include a `facility` record. A service alert or reported closure rules out a same-day choice. A `SiteNotice` can concern another room or a future maintenance period. These sessions remain visible with a warning, behind unflagged choices within the same interest and fee preference. Backups and searches that require a checked schedule exclude them.
+
+The `confirmedIndoor` field describes a facility listed by the operator. A false value means the indoor inventory did not match. The notice time is the last calendar check. Neither `NoneListed` nor `Unknown` guarantees access. Follow the supplied link for current conditions.
 
 For swims with reviewed age limits, `supervision` links to the city's policy and gives a caregiver estimate. The search counts only accompanying adults, assumes no swim tests or extra equipment and applies the strictest relevant ratio to the children who need supervision. It leaves out sessions if the estimated number of caregivers exceeds the adult count. This conservative estimate can exclude a group the pool would admit. A missing estimate provides no assurance of entry.
 
