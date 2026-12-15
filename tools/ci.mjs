@@ -9,7 +9,13 @@ const web = join(root, 'frontend');
 const api = join(root, 'backend');
 const cache = join(root, '.cache/ci');
 const started = Date.now();
-const env = { ...process.env, NG_CLI_ANALYTICS: 'false', DOTNET_CLI_TELEMETRY_OPTOUT: '1' };
+const env = {
+  ...process.env,
+  NG_CLI_ANALYTICS: 'false',
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1',
+  // Each worker starts its own jsdom. More workers cost more than they save.
+  VITEST_MAX_WORKERS: process.env.VITEST_MAX_WORKERS ?? '4',
+};
 const seconds = (from) => ((Date.now() - from) / 1000).toFixed(1) + ' s';
 
 // With a log, hold the output so that parallel checks stay readable.
