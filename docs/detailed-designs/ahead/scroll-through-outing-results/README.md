@@ -37,7 +37,7 @@ The list scrolls with the page, as before. There is no inner scroll box, so the 
 
 **Implementation references** — [search-results.ts](../../../../frontend/projects/forecast/src/lib/search-results/search-results.ts) · [search-results.html](../../../../frontend/projects/forecast/src/lib/search-results/search-results.html) · [search-results.scss](../../../../frontend/projects/forecast/src/lib/search-results/search-results.scss) · [search-results.spec.ts](../../../../frontend/projects/forecast/src/lib/search-results/search-results.spec.ts) · [discovery.spec.ts](../../../../frontend/e2e/specs/discovery.spec.ts)
 
-**Mocks** — [Find outings](../../../mocks/pages/ahead/outings.html) · [Find outings, scrolled](../../../mocks/pages/ahead/outings-scrolled.html)
+**Mocks** — [Find outings](../../../mocks/pages/ahead/outings.html) · [Find outings, scrolled](../../../mocks/pages/ahead/outings-scrolled.html) · **Design system** — [Outing list](../../../design-system/components/outing-list.html)
 
 ### Alternatives considered
 

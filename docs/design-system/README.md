@@ -80,6 +80,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026. Open [index
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
 | [Onboarding shell](components/onboarding-shell.html) | Oggio | Back | Default, Hover, Focus | pages/setup-name/default, pages/setup-partner-age/default, pages/setup-plans/default |
 | [Option card](components/option-card.html) | Oggio | Option | Default, Hover, Focus, Selected, Disabled | pages/setup-home/default, pages/setup-child-more/default, pages/setup-child-more/limit |
+| [Outing list](components/outing-list.html) | Oggio | Card | Default, Hover, Focus | pages/ahead/outings, pages/ahead/outings-scrolled |
 | [Pick card](components/pick-card.html) | Oggio | — | — | pages/today/default, pages/today/sample, pages/today/edge |
 | [Pick summary](components/pick-summary.html) | Oggio | — | — | pages/today/default, pages/welcome/default |
 | [Plan row](components/plan-row.html) | Oggio | Change | Default, Hover, Focus, Disabled | pages/plans/default, pages/plans/limit, pages/setup-plans/default |

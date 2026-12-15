@@ -327,7 +327,8 @@ pagination = {
     "slug": "pagination", "name": "Pagination", "group": "Navigation",
     "lead": "Moves between pages of a long list.",
     "native": "Native <code>&lt;nav&gt;</code> with links or buttons",
-    "overview": "<p>Core set. Today shows one or two picks and Ahead is bounded to 30 days, so no mock paginates.</p>",
+    "overview": "<p>Core set. Today shows one or two picks and Ahead is bounded to 30 days, so no mock paginates. "
+                "Long search results use the virtually scrolled <a href=\"outing-list.html\">outing list</a> instead of pages or a Show more button.</p>",
     "anatomy": {"figure": PAGES, "callouts": [(10, 50), (38, 50), (90, 50)],
                 "parts": [("Previous", "Disabled on the first page."), ("Page number", "At least 44px square; current is tinted and outlined."), ("Next", "Disabled on the last page.")]},
     "variants": [
