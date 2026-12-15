@@ -27,6 +27,8 @@ GitHub signs in with OIDC from the `production` environment, which accepts only 
 3. It applies any new migrations, creates a revision without traffic, and checks `/health` and a public calendar. It then moves the traffic, updates the discovery job and checks again.
 4. If a check fails, it restores both workloads to the previous image. The commit's `release` status shows the reason. The schema is not rolled back.
 
+To rehearse a rollback, run the Deploy workflow with **Rehearse a rollback with the live image**. It releases the live image again, moves traffic, reports the final check as failed and confirms that both workloads return to the previous release. Visitors get the same version throughout.
+
 To retry a failed release, run the Deploy workflow with **Try failed releases again**. To undo a release, revert its commit. For an immediate rollback, choose the previous revision, which stays active:
 
 ```sh
@@ -79,7 +81,11 @@ In a local five-minute check with 30,000 sessions, 15,000 requests had a p95 of 
 
 The target is a p95 under 200 ms. The server answered in under 3 ms at p95 during the home run, which points to the network. Two more GitHub runs had a p95 of 117 and 90 ms with no failures. Sampled telemetry suggests about 99.9% fewer SQL reads than without the cache. The app added a second replica under load.
 
-A release with no migration and no queue took 223 to 253 s from commit to live in three samples. The app listens about one second after its container starts.
+A release with no migration and no queue took 223 to 253 s from commit to live in five samples. That is too few for a true p95. Adding the p95 of 10 `main` check runs (155 s), the slowest handover between workflows (24 s) and the slowest of those five deployments (94 s) gives 273 s, inside the five-minute target. Commits pushed close together wait for each other and can take longer.
+
+On 15 December 2026 a rollback rehearsal in production restored the app and the calendar job about 15 s after the check gave up, which takes 45 s of retries. All 80 health requests during the rehearsal succeeded. On a test branch, a commit with one failing test was marked `verified=failure` and published no image, so there was nothing to release.
+
+The app listens about one second after its container starts.
 
 To repeat the local check:
 

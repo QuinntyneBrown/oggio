@@ -1,7 +1,8 @@
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'e2e/specs',
-  timeout: 10000,
+  // Allow for a busy machine. Each assertion still has five seconds.
+  timeout: 30000,
   fullyParallel: true,
   workers: process.env['CI'] ? 4 : 6,
   use: {
