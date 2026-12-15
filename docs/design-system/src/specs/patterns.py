@@ -133,7 +133,7 @@ def page_error(title, text, actions):
 FORMS = {
     "slug": "forms",
     "name": "Forms",
-    "lead": "One question at a time in setup, one short sheet for a plan. Validation on submit, answers never lost.",
+    "lead": "One question at a time in setup, one short sheet for a plan. Validation on submit, answers never lost. Changing an answer clears its error.",
     "overview": "<p>Oggio has two kinds of form. <b>Setup</b> asks one question per screen inside the "
                 f"{link('onboarding-shell', 'onboarding shell')}. The <b>plan editor</b> is a short form in a {link('dialog', 'dialog')}. "
                 "Both use the same fields, the same error messages and the same rule: whatever goes wrong, the answer stays as typed.</p>",

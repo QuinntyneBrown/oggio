@@ -66,6 +66,31 @@ export abstract class Screen {
   get title() {
     return this.page.getByRole('heading', { level: 1 });
   }
+  /** Visible fields with no label of their own. A placeholder goes away, so it does not count. */
+  unlabelledFields() {
+    return this.page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLInputElement>('input, select, textarea'))
+        .filter((field) => field.type !== 'hidden' && field.checkVisibility())
+        .filter((field) => {
+          const ids = field.getAttribute('aria-labelledby')?.split(' ') ?? [];
+          const named = ids.map((id) => document.getElementById(id)?.textContent).join('');
+          const labels = Array.from(field.labels ?? [], (label) => label.textContent).join('');
+          return !(field.ariaLabel || named || labels).trim();
+        })
+        .map((field) => field.outerHTML.slice(0, 120)),
+    );
+  }
+  /** Ids in `aria-describedby` that point at nothing, left behind by a message that has gone. */
+  brokenDescriptions() {
+    return this.page.evaluate(() =>
+      Array.from(document.querySelectorAll('[aria-describedby]')).flatMap((element) =>
+        element
+          .getAttribute('aria-describedby')!
+          .split(' ')
+          .filter((id) => !document.getElementById(id)?.textContent?.trim()),
+      ),
+    );
+  }
   /** The name of what has keyboard focus, or where focus went if nothing in a dialog has it. */
   focusName() {
     return this.page.evaluate(() => {
