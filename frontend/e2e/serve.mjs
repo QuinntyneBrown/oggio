@@ -1,9 +1,46 @@
-import { createServer } from 'node:http';
+import { createServer, request } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, basename } from 'node:path';
+
+// Only the local integration suite routes browser calls through Kestrel.
+// Preserve the challenge and cookies. Replace Google's consent screen with
+// a redirect back to the real callback, using the test provider's code.
+function serveApi(req, res, app, url) {
+  const host = app === 'admin' ? 'admin.oggio.ca' : 'oggio.ca';
+  const upstream = request(
+    {
+      hostname: '127.0.0.1',
+      port: 4785,
+      path: url.pathname + url.search,
+      method: req.method,
+      headers: { ...req.headers, host },
+    },
+    (reply) => {
+      const headers = reply.headers;
+      if (url.pathname === '/api/admin/google' && headers.location) {
+        const challenge = new URL(headers.location, 'http://localhost');
+        const state = challenge.searchParams.get('state');
+        if (challenge.origin !== 'https://accounts.google.com' || !state) {
+          reply.resume();
+          return res.writeHead(502).end();
+        }
+        headers.location =
+          '/api/admin/google/callback?code=fake&state=' + encodeURIComponent(state);
+      }
+      res.writeHead(reply.statusCode, headers);
+      reply.pipe(res);
+    },
+  );
+  upstream.on('error', () => res.writeHead(502).end());
+  req.pipe(upstream);
+}
+
 function serve(port, app) {
   createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
+    if (process.argv.includes('--admin-local') && url.pathname.startsWith('/api/')) {
+      return serveApi(req, res, app, url);
+    }
     const standalone = url.pathname.startsWith('/static-calendars/');
     const root = 'dist/' + (standalone ? 'calendars' : app) + '/browser/';
     const path = standalone ? url.pathname.slice('/static-calendars'.length) : url.pathname;

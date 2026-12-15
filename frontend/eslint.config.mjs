@@ -39,4 +39,22 @@ export default [
     };
   }),
   { files: ['projects/{oggio,admin}/**/*.ts'], rules: { 'no-restricted-syntax': 'off' } },
+  {
+    files: ['e2e/{specs,live}/admin*.spec.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'ObjectPattern > Property[key.name=/^(page|context|browser)$/], MemberExpression[property.name="page"]',
+          message: 'Use an admin page object. Keep browser setup in the Playwright fixture.',
+        },
+        {
+          selector:
+            'CallExpression[callee.property.name=/^(getBy.+|locator|click|press|fill|check|setInputFiles|dispatchEvent|evaluate|goto|route)$/]',
+          message: 'Move browser locators and interactions into the page object or fixture.',
+        },
+      ],
+    },
+  },
 ];

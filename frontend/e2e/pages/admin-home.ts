@@ -1,0 +1,63 @@
+import { AdminPage } from './admin';
+import { PublishDialog } from './admin-publish';
+
+export class AdminHomePage extends AdminPage {
+  readonly publish = new PublishDialog(this.confirmation);
+  readonly familyLink = this.link('Open oggio.ca');
+  readonly preview = this.main.getByRole('region', { name: 'Preview' });
+  readonly previewTitle = this.preview.getByRole('heading', { level: 3 });
+  readonly crop = this.preview.locator('.hero');
+  readonly photo = this.crop.getByRole('img');
+  readonly date = this.preview.locator('.date');
+  readonly live = this.heading('Live now');
+  readonly staged = this.heading('Preview · not live yet');
+  readonly choices = this.main.getByRole('list', { name: 'Home page event' }).getByRole('listitem');
+  readonly liveChoice = this.choices.filter({ has: this.text('Live') });
+  readonly clearSearch = this.button('Clear search');
+  readonly more = this.button('Show more events');
+  readonly replacing = this.main.locator('.publish-bar');
+  readonly publishButton = this.replacing.getByRole('button', { name: 'Put it live' });
+
+  override open() {
+    return super.open('/home-page');
+  }
+  choice(title: string) {
+    return this.choices.filter({ has: this.text(title) }).getByRole('radio');
+  }
+  fixLink(title: string) {
+    return this.link('Fix in Events for ' + title);
+  }
+  fix(title: string) {
+    return this.fixLink(title).click();
+  }
+  select(title: string) {
+    return this.choice(title).check();
+  }
+  switchPreview(size: 'Desktop' | 'Phone') {
+    return size === 'Phone'
+      ? this.radio('Desktop').press('ArrowRight')
+      : this.radio('Phone').press('ArrowLeft');
+  }
+  search(query: string) {
+    return this.main.getByRole('searchbox', { name: 'Find an event' }).fill(query);
+  }
+  clear() {
+    return this.clearSearch.click();
+  }
+  loadMore() {
+    return this.more.click();
+  }
+  discard() {
+    return this.button('Discard').click();
+  }
+  retry() {
+    return this.button('Try again').click();
+  }
+  async review(title: string) {
+    await this.select(title);
+    await this.publishButton.click();
+  }
+  dismissNotice() {
+    return this.button('Dismiss').click();
+  }
+}

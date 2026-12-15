@@ -1,0 +1,25 @@
+import { test as base, expect } from './pages';
+import { AdminSignInPage } from '../pages/admin-sign-in';
+import { AdminShell } from '../pages/admin-shell';
+import { AdminEventsPage } from '../pages/admin-events';
+import { AdminHomePage } from '../pages/admin-home';
+import { AdminImagesPage } from '../pages/admin-images';
+import { AdminAccountsPage } from '../pages/admin-accounts';
+
+export const test = base.extend<{
+  signIn: AdminSignInPage;
+  shell: AdminShell;
+  events: AdminEventsPage;
+  home: AdminHomePage;
+  images: AdminImagesPage;
+  accounts: AdminAccountsPage;
+}>({
+  signIn: async ({ page }, use) => use(new AdminSignInPage(page)),
+  shell: async ({ page }, use) => use(new AdminShell(page)),
+  events: async ({ page }, use) => use(new AdminEventsPage(page)),
+  home: async ({ page }, use) => use(new AdminHomePage(page)),
+  images: async ({ page }, use) => use(new AdminImagesPage(page)),
+  accounts: async ({ page }, use) => use(new AdminAccountsPage(page)),
+});
+
+export { expect };

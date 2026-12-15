@@ -1,0 +1,60 @@
+import { AdminPage } from './admin';
+
+type Destination = 'Events' | 'Home page' | 'Admins';
+type Theme = 'Auto' | 'Light' | 'Dark';
+
+export class AdminShell extends AdminPage {
+  readonly navigation = this.page.getByRole('navigation', { name: 'Admin' });
+  readonly account = this.page.getByRole('button', { name: /^Account / });
+  readonly accountPanel = this.page.locator('#account-panel');
+  readonly email = this.accountPanel.locator('strong');
+  readonly signOutButton = this.button('Sign out');
+  readonly document = this.page.locator('html');
+  readonly skip = this.link('Skip to content');
+
+  readonly brand = this.page.getByRole('img', { name: 'Oggio', exact: true });
+  readonly badge = this.text('Admin');
+  readonly appearance = this.page.getByRole('radiogroup', { name: 'Appearance' });
+  readonly accountAppearance = this.accountPanel.getByRole('radiogroup', { name: 'Appearance' });
+
+  goBack() {
+    return this.page.goBack();
+  }
+  goForward() {
+    return this.page.goForward();
+  }
+  tab() {
+    return this.page.keyboard.press('Tab');
+  }
+  skipToContent() {
+    return this.skip.press('Enter');
+  }
+  openAccountByKeyboard() {
+    return this.account.press('Enter');
+  }
+  dismissAccount() {
+    return this.page.keyboard.press('Escape');
+  }
+  clickOutsideAccount() {
+    return this.brand.click();
+  }
+  nextTheme(theme: Theme) {
+    return this.radio(theme).press('ArrowRight');
+  }
+
+  destination(label: Destination) {
+    return this.navigation.getByRole('link', { name: label, exact: true });
+  }
+  navigate(label: Destination) {
+    return this.destination(label).click();
+  }
+  openAccount() {
+    return this.account.click();
+  }
+  signOut() {
+    return this.signOutButton.click();
+  }
+  setTheme(theme: Theme) {
+    return this.radio(theme).check();
+  }
+}

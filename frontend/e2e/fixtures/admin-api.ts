@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import type { Route } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import type {
   Admin,
   AdminEvent,
@@ -107,10 +107,49 @@ export class AdminServer {
     },
   ];
   readonly session: Session = { me: this.members[0], configured: true, emailInvites: true };
+  googleAccount = this.members[0];
   readonly data = catalogue();
   readonly requests: string[] = [];
   readonly errors: string[] = [];
+  private readonly uploads = new Map<string, File>();
   private previous?: AdminEvent;
+
+  constructor(private readonly page: Page) {}
+
+  // A navigation ending in HTTP 204 leaves the sign-in page waiting for a provider.
+  async deferGoogle() {
+    await this.page.route('**/api/admin/google', (route) => route.fulfill({ status: 204 }), {
+      times: 1,
+    });
+  }
+
+  get uploadedFileNames() {
+    return Array.from(this.uploads.values(), (file) => file.name);
+  }
+
+  async failNext(endpoint: string, status = 503, detail = '') {
+    await this.page.route(
+      '**/api/admin/' + endpoint,
+      (route) => route.fulfill({ status, json: { detail } }),
+      { times: 1 },
+    );
+  }
+
+  async hold(endpoint: string) {
+    let release!: () => void;
+    const wait = new Promise<void>((done) => {
+      release = done;
+    });
+    await this.page.route(
+      '**/api/admin/' + endpoint,
+      async (route) => {
+        await wait;
+        await route.fallback();
+      },
+      { times: 1 },
+    );
+    return release;
+  }
 
   async route(route: Route) {
     const request = route.request();
@@ -133,14 +172,22 @@ export class AdminServer {
           })
         : route.fulfill({ status: 204 });
     }
-    const asset = /^\/api\/(?:admin\/photos|home-pick\/photo)\/([a-z]\d)$/.exec(path);
-    if (method === 'GET' && asset)
+    const asset = /^\/api\/(?:admin\/photos|home-pick\/photo)\/([a-z]\d|upload\d+)$/.exec(path);
+    if (method === 'GET' && asset) {
+      const file = this.uploads.get(asset[1]);
+      if (file)
+        return route.fulfill({
+          body: Buffer.from(await file.arrayBuffer()),
+          contentType: file.type,
+        });
+      if (asset[1].startsWith('upload')) return this.unexpected(route);
       return route.fulfill({ path: resolve(photos, asset[1] + '.jpg') });
+    }
     if (!path.startsWith('/api/admin/')) return this.unexpected(route);
     const [, , , resource, id, action, imageId, change] = path.split('/');
     if (method === 'GET' && resource === 'session') return json(this.session);
     if (method === 'GET' && resource === 'google') {
-      this.session.me = this.members[0];
+      this.session.me = this.googleAccount;
       return route.fulfill({ status: 302, headers: { Location: '/events' } });
     }
     if (!this.session.me) return route.fulfill({ status: 401 });
@@ -184,9 +231,19 @@ export class AdminServer {
       !imageId &&
       request.headers()['content-type']?.startsWith('multipart/form-data')
     ) {
-      event.images = [...event.images, photo('d1')];
+      const data = request.postDataBuffer();
+      if (!data) return this.unexpected(route);
+      const body = new Response(new Uint8Array(data), {
+        headers: { 'content-type': request.headers()['content-type'] },
+      });
+      const file = (await body.formData()).get('file');
+      if (!file || typeof file === 'string' || !file.size) return this.unexpected(route);
+      const key = 'upload' + this.uploads.size;
+      this.uploads.set(key, file);
+      event.images = [...event.images, photo(key)];
     } else if (method === 'PUT' && change === 'alt' && image) {
       image.alt = request.postDataJSON().alt;
+      event.coverId ??= imageId;
     } else if (method === 'PUT' && change === 'cover' && image?.alt) {
       event.coverId = imageId;
     } else if (method === 'DELETE' && image) {

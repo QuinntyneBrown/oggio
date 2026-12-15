@@ -1,0 +1,118 @@
+import type { Locator } from '@playwright/test';
+import { AdminPage } from './admin';
+import { AdminUpload } from './admin-upload';
+
+/** Event image manager, including deep links from the catalogue and Home page. */
+export class AdminImagesPage extends AdminPage {
+  readonly eventsTab = this.page
+    .getByRole('navigation', { name: 'Admin' })
+    .getByRole('link', { name: 'Events' });
+  readonly back = this.main.getByRole('link', { name: 'Events', exact: true });
+  readonly retry = this.button('Try again');
+  readonly banner = this.text('On the home page');
+  readonly draft = this.text('Draft');
+  readonly empty = this.heading('No images yet');
+  readonly emptyDropZone = this.main.locator('.empty');
+  readonly photos = this.main.locator('button[aria-pressed]');
+  readonly addMore = this.button('Add more');
+  readonly sheet = this.page.getByRole('dialog', { name: 'Image details' });
+  readonly panel = this.page.getByRole('complementary', { name: 'Image details' });
+  readonly detailsHeading = this.heading('Image details');
+  readonly wideCrop = this.page
+    .getByRole('figure')
+    .filter({ hasText: /Home page, desktop|Wide screens/ })
+    .locator('img');
+  readonly phoneCrop = this.page.getByRole('figure').filter({ hasText: 'Phone' }).locator('img');
+  readonly alt = this.page.getByRole('textbox', { name: 'Alt text' });
+  readonly save = this.button('Save alt text');
+  readonly setCover = this.button('Make cover');
+  readonly closePanel = this.button('Close details');
+  readonly uploadButton = this.button('Upload images').first();
+  readonly upload = new AdminUpload(this.page);
+  readonly notice = this.status.filter({ has: this.button('Dismiss') });
+  readonly warning = this.text('1 image needs alt text.');
+  readonly confirmDelete = this.confirmation.getByRole('button', { name: 'Delete image' });
+  readonly keep = this.confirmation.getByRole('button', { name: 'Keep it' });
+  readonly undo = this.button('Undo');
+
+  startUpload() {
+    return this.uploadButton.click();
+  }
+  startEmptyUpload() {
+    return this.emptyDropZone.getByRole('button', { name: 'Upload images' }).click();
+  }
+  addImages() {
+    return this.addMore.click();
+  }
+  dropText() {
+    return this.emptyDropZone.drop({ data: { 'text/plain': 'lanterns' } });
+  }
+  dropIntoEmptyGallery(files: NonNullable<Parameters<Locator['drop']>[0]['files']>) {
+    return this.emptyDropZone.drop({ files });
+  }
+  requestDeletion() {
+    return this.button('Delete image').click();
+  }
+  keepImage() {
+    return this.keep.click();
+  }
+  deleteImage() {
+    return this.confirmDelete.click();
+  }
+  undoDeletion() {
+    return this.undo.click();
+  }
+  trackUndoWindow() {
+    return this.page.clock.install();
+  }
+  async advanceSeconds(seconds: number) {
+    // The shared toast pauses its timer while the pointer is over it.
+    await this.title.hover();
+    return this.page.clock.fastForward(seconds * 1000);
+  }
+
+  visit(eventId: string) {
+    return this.open('/events/' + encodeURIComponent(eventId) + '/images');
+  }
+
+  photo(name: string) {
+    return this.main.getByRole('button', { name });
+  }
+
+  choose(name: string) {
+    return this.photo(name).click();
+  }
+  chooseWithKeyboard(name: string) {
+    return this.photo(name).press('Enter');
+  }
+  escape() {
+    return this.page.keyboard.press('Escape');
+  }
+  closeDetails() {
+    return this.closePanel.click();
+  }
+  editAlt(alt: string) {
+    return this.alt.fill(alt);
+  }
+  saveAlt() {
+    return this.save.click();
+  }
+  makeCover() {
+    return this.setCover.click();
+  }
+  dismissNotice() {
+    return this.button('Dismiss').click();
+  }
+
+  goBack() {
+    return this.back.click();
+  }
+
+  returnFromMissingEvent() {
+    return this.link('Back to events').click();
+  }
+
+  retryLoading() {
+    return this.retry.click();
+  }
+}

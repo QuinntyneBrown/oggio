@@ -1,0 +1,88 @@
+// Acceptance Test
+// Traces to: L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119
+// Description: Sign in, grant access, publish a photo and verify the public listing against SQLite.
+import { resolve } from 'node:path';
+import { expect, test } from '../fixtures/admin-pages';
+
+test('uses the admin session on reload and loses access after signing out', async ({
+  signIn,
+  shell,
+}) => {
+  await shell.open('/admins');
+  await signIn.expectPath('/sign-in');
+  await signIn.continueWithGoogle();
+  await shell.expectPath('/events');
+  await expect(shell.account).toHaveAccessibleName(/owner@example.org/);
+  await shell.reload();
+  await expect(shell.title).toHaveText('Events');
+  await shell.openAccount();
+  await shell.signOut();
+  await signIn.expectPath('/sign-in?state=signed-out');
+  await shell.open('/admins');
+  await signIn.expectPath('/sign-in');
+});
+
+test('persists and cancels a pending invitation without emailing anyone', async ({
+  signIn,
+  accounts,
+}) => {
+  await signIn.visit();
+  await signIn.continueWithGoogle();
+  await signIn.expectPath('/events');
+  await accounts.open();
+  await accounts.startInvitation();
+  await accounts.enterEmail('editor@example.org');
+  await accounts.grantAccess();
+  await expect(accounts.status).toContainText('Access granted');
+  await accounts.reload();
+  await expect(accounts.member('editor@example.org')).toContainText('Invited');
+  await accounts.cancelInvitation('editor@example.org');
+  await expect(accounts.status).toContainText('Invitation cancelled');
+  await accounts.reload();
+  await expect(accounts.member('owner@example.org')).toBeVisible();
+  await expect(accounts.member('editor@example.org')).toHaveCount(0);
+});
+
+test('publishes an uploaded cover to Welcome and updates its description across origins', async ({
+  signIn,
+  events,
+  images,
+  home,
+  welcome,
+  shell,
+}) => {
+  const title = 'Swimming';
+  const alt = 'A family arrives for a swim';
+  await signIn.visit();
+  await signIn.continueWithGoogle();
+  await events.openGallery(title);
+  await expect(images.empty).toBeVisible();
+  await images.startUpload();
+  await images.upload.choose(resolve('../docs/videos/assets/wide-ahead-default.png'));
+  await images.upload.submit();
+  await images.choose('Image 1 without alt text');
+  await images.editAlt(alt);
+  await images.saveAlt();
+  await expect(images.photo(alt)).toContainText('Cover');
+  await shell.navigate('Home page');
+  await home.review(title);
+  await expect(home.confirmation).toContainText('Charlie Brown Christmas');
+  await home.publish.accept();
+  await expect(home.status).toContainText('Visitors see Swimming now');
+  await welcome.open();
+  await expect(welcome.heading(title)).toBeVisible();
+  await expect(welcome.photo).toHaveAttribute('src', /^\/api\/home-pick\/photo\//);
+  await expect(welcome.photo).toHaveAttribute('alt', alt);
+  await events.open();
+  await events.openGallery(title);
+  await images.choose(alt);
+  await images.editAlt('Children at the pool');
+  await images.saveAlt();
+  await expect(images.photo('Children at the pool')).toContainText('Cover');
+  await shell.openAccount();
+  await shell.signOut();
+  await signIn.expectPath('/sign-in?state=signed-out');
+  await welcome.open();
+  await expect(welcome.heading(title)).toBeVisible();
+  await expect(welcome.photo).toHaveAttribute('alt', 'Children at the pool');
+});
