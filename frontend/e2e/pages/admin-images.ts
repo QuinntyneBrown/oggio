@@ -38,6 +38,15 @@ export class AdminImagesPage extends AdminPage {
   startUpload() {
     return this.uploadButton.click();
   }
+  startEmptyUpload() {
+    return this.emptyDropZone.getByRole('button', { name: 'Upload images' }).click();
+  }
+  addImages() {
+    return this.addMore.click();
+  }
+  dropText() {
+    return this.emptyDropZone.drop({ data: { 'text/plain': 'lanterns' } });
+  }
   dropIntoEmptyGallery(files: NonNullable<Parameters<Locator['drop']>[0]['files']>) {
     return this.emptyDropZone.drop({ files });
   }

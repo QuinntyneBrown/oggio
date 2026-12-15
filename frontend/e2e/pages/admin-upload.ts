@@ -35,4 +35,10 @@ export class AdminUpload extends Screen {
   submit() {
     return this.add.click();
   }
+  close() {
+    return this.closeButton.click();
+  }
+  cancel() {
+    return this.cancelButton.click();
+  }
 }

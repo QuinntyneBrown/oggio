@@ -78,3 +78,72 @@ test('drops photos into an empty gallery and the dialog, then makes the first de
   await images.reload();
   await expect(images.photo('A red lantern over the path')).toContainText('Cover');
 });
+
+test('checks bytes, image decoding, orientation and pixel count before submission', async ({
+  images,
+  api,
+  picture,
+}) => {
+  await images.visit('seashore');
+  await images.addImages();
+  const { upload } = images;
+  await upload.choose([
+    { name: 'empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0) },
+    { name: 'damaged.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('invalid photo') },
+    { name: 'oversize.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(8 * 1024 * 1024 + 1) },
+    await picture('portrait.png', 1600, 1700),
+    await picture('square.jpg', 1600, 1600),
+    await picture('poster.jpg', 6001, 4000),
+  ]);
+  await expect(upload.error('empty.png')).toHaveText('Choose a JPG or PNG.');
+  await expect(upload.error('damaged.jpg')).toHaveText('Couldn’t open this image.');
+  await expect(upload.error('oversize.jpg')).toHaveText('Too large. Keep it under 8 MB.');
+  await expect(upload.error('portrait.png')).toHaveText(
+    'Use a landscape image at least 1600 px wide.',
+  );
+  await expect(upload.error('square.jpg')).toHaveText(
+    'Use a landscape image at least 1600 px wide.',
+  );
+  await expect(upload.error('poster.jpg')).toHaveText('Choose a photo up to 24 megapixels.');
+  await expect(upload.add).toBeDisabled();
+  await upload.cancel();
+  await expect(upload.dialog).toBeHidden();
+  await expect(images.addMore).toBeFocused();
+  await expect(images.heading('3 images')).toBeVisible();
+  expect(api.requests).not.toContain('POST /api/admin/events/seashore/images');
+});
+
+test('ignores non-file drops and clears the queue on Escape, Close and Cancel', async ({
+  images,
+  api,
+  picture,
+}) => {
+  await images.visit('lanterns');
+  await expect(images.empty).toBeVisible();
+  const { upload } = images;
+  await images.dropText();
+  await expect(upload.dialog).toBeHidden();
+  const file = await picture('lantern.png');
+  await images.startEmptyUpload();
+  await upload.choose(file);
+  await expect(upload.add).toBeEnabled();
+  await images.escape();
+  await expect(upload.dialog).toBeHidden();
+  await images.startUpload();
+  await expect(upload.entries).toHaveCount(0);
+  await upload.drop(file);
+  await expect(upload.add).toBeEnabled();
+  await upload.close();
+  await expect(upload.dialog).toBeHidden();
+  await expect(images.uploadButton).toBeFocused();
+  await images.startUpload();
+  await expect(upload.entries).toHaveCount(0);
+  await upload.choose(file);
+  await expect(upload.add).toBeEnabled();
+  await upload.cancel();
+  await expect(upload.dialog).toBeHidden();
+  await images.startEmptyUpload();
+  await expect(upload.entries).toHaveCount(0);
+  await expect(upload.add).toBeDisabled();
+  expect(api.requests).not.toContain('POST /api/admin/events/lanterns/images');
+});
