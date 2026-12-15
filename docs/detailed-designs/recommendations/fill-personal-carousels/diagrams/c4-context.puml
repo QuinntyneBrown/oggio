@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Fill personal carousels
+Person(member, "Household member")
+Person(team, "Oggio team")
+System(og, "Oggio", "Fills a template from\none household's answers.")
+Rel(member, og, "Sees 'Because Leo loves swimming'", "Today")
+Rel(team, og, "Writes 'Because {name} loves {interest}'", "Oggio Admin")
+@enduml

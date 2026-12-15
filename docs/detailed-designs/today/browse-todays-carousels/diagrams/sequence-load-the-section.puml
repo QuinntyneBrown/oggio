@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Load the section
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as m
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Today" as t
+  participant "TodayCarousels" as s
+  participant "OutingsClient" as c
+  participant "Announcement" as a
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "OutingsController" as api
+end box
+m -> t : Open Today
+t -> c : today()
+c -> api : GET /api/today
+api --> c : 200 picks
+c --> t : Day
+t --> m : Picks, usable
+t -> s : ready = true
+s --> m : L2-139 Heading and three placeholders
+s -> c : carousels(ready)
+c -> api : GET /api/today/carousels
+api --> c : 200 CarouselDay
+c --> s : total and carousels
+alt carousels is empty
+  s --> m : L2-135 No section
+else one or more carousels
+  s --> m : L2-135 Count line, carousels in the team's order, end line
+  s -> a : L2-139 "64 more events within a 25-minute drive"
+end
+@enduml

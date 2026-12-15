@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Scroll an event carousel
+Person(member, "Household member")
+System(og, "Oggio", "Renders carousels of\nevent cards.")
+System_Ext(site, "Organiser websites", "Original listings")
+Rel(member, og, "Scrolls, tabs and reads", "Today")
+Rel(member, site, "Opens a card", "New tab, no referrer")
+@enduml

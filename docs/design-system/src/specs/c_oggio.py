@@ -1474,7 +1474,7 @@ event_carousel = {
                 (".carousel__head / __title / __note / __tools", "Heading row."), (".carousel__all", "All link."),
                 (".carousel__nav / __btn", "Scroll buttons."), (".carousel__track", "The scrolling list."),
                 (".carousel__more / __more-icon", "The See all card."),
-                (".event-card / __art / __free / __score / __meta / __title / __where", "The event card."),
+                (".event-card", 'The <a href="event-card.html">event card</a>, documented on its own page.'),
                 (".event-grid", "The See all grid."), (".back-link", "The way back above a See all page.")],
     "sources": ["pages/today/default", "pages/today/carousels-loading", "pages/today-carousel/default", "pages/admin-carousel/default"],
     "drift": "the design hides the scroll buttons below 768px and so do we; its hover zoom is kept, and its Tailwind sizes became the carousel tokens.",

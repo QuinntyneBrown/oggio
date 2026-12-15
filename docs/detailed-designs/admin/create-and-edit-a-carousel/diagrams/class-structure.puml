@@ -1,0 +1,75 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Create and edit a carousel
+class "CarouselEditor" as ed {
+  #draft: WritableSignal<CarouselDraft>
+  #loaded: Signal<CarouselDetail | undefined>
+  #dirty: Signal<boolean>
+  #errors: WritableSignal<FieldErrors>
+  #stale: WritableSignal<StaleNotice | undefined>
+  #save(publish: boolean): Promise<void>
+  #move(index: number, by: -1 | 1): void
+  #remove(index: number): void
+}
+class "CarouselDraft" as d <<interface>> {
+  +kind: 'editorial' | 'automatic' | 'personal'
+  +title: string
+  +note: string
+  +size: 'standard' | 'wide'
+  +rule: string | null
+  +signal: string | null
+  +eventIds: string[]
+  +topUp: 'off' | 'approve' | 'automatic'
+  +showFrom: string | null
+  +showUntil: string | null
+  +version: number
+}
+class "CarouselDetail" as det <<record>> {
+  +Id: Guid
+  +Slug: string
+  +Status: string
+  +Position: int
+  +Draft: CarouselDraft
+  +Events: PickedEvent[]
+  +Waiting: TopUpCandidate[]
+  +History: CarouselChange[]
+}
+class "PickedEvent" as pe <<record>> {
+  +Id: string
+  +Title: string
+  +Day: string
+  +Venue: string
+  +Photo: string?
+  +Score: int?
+  +Mark: string?
+}
+class "CarouselValidator" as v <<static>> {
+  +Check(draft, catalogue): ValidationProblem?
+  -TitleMax = 40
+  -NoteMax = 80
+  -EventsMax = 30
+}
+class "Slugs" as s <<static>> {
+  +Make(title, taken): string
+}
+class "AddEvents" as add {
+  +taken: InputSignal<string[]>
+  +added: Output<PickedEvent[]>
+  #query: WritableSignal<string>
+  #ticked: WritableSignal<PickedEvent[]>
+}
+ed --> d
+ed ..> det : loads
+det *-- pe
+ed --> add
+v ..> d : checks
+@enduml

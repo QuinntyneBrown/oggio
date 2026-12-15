@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Browse today's carousels
+Person(member, "Household member")
+Person(team, "Oggio team")
+System(og, "Oggio", "Shows today's picks and the\ncarousels under them.")
+System_Ext(site, "Organiser websites", "Original listings")
+Rel(member, og, "Browses everything else on today", "Today")
+Rel(team, og, "Defines and orders carousels", "Oggio Admin")
+Rel(member, site, "Opens a listing", "New tab")
+@enduml

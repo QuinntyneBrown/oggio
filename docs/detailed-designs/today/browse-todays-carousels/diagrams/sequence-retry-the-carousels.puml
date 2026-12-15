@@ -1,0 +1,40 @@
+@startuml
+title UML sequence behaviour — Retry the carousels
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as m
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Today" as t
+  participant "TodayCarousels" as s
+  participant "OutingsClient" as c
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "OutingsController" as api
+end box
+t --> m : Picks
+s -> c : carousels(ready)
+c -> api : GET /api/today/carousels
+api --> c : 503
+c --> s : error
+s --> m : L2-139 "We couldn’t load the rest of today." and Try again
+m -> s : Try again
+s -> c : resource.reload()
+c -> api : GET /api/today/carousels
+note right of t : No request for /api/today
+api --> c : 200 CarouselDay
+c --> s : carousels
+s --> m : Section
+@enduml

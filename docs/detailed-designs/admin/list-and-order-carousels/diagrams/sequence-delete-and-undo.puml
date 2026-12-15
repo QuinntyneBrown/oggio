@@ -1,0 +1,47 @@
+@startuml
+title UML sequence behaviour — Delete and undo
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Editor or owner" as a
+box "Frontend — Oggio Admin Angular" #E0F2FE
+  participant "DeleteCarousel" as d
+  participant "AdminApi" as c
+  participant "Feedback" as f
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "AdminCarouselsController" as api
+  participant "AdminCarousels" as svc
+end box
+d --> a : L2-146 "Out in the sunshine and its 5 chosen events come off Today."
+a -> d : Delete carousel
+d -> c : remove(id, version)
+c -> api : DELETE /api/admin/carousels/{id}
+api -> svc : Delete(id, version, actor)
+svc -> svc : Move to Deleted, Until = now + 1 minute
+svc --> api : CarouselList
+api --> c : 200
+f --> a : "Carousel deleted." with Undo
+a -> f : Undo
+f -> c : restore(id)
+c -> api : POST /api/admin/carousels/{id}/restore
+alt inside one minute, same admin
+  svc --> api : CarouselList, same position
+  api --> c : 200
+else later
+  api --> c : 410
+  f --> a : L2-146 "It can no longer be restored."
+end
+@enduml

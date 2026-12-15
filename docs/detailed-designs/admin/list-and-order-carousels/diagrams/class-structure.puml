@@ -1,0 +1,74 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — List and order carousels
+class "CarouselBook (server)" as book {
+  +Carousels: List<StoredCarousel>
+  +Suggestions: List<Suggestion>
+  +Deleted: List<DeletedCarousel>
+  +Dismissed: List<DismissedTheme>
+}
+class "StoredCarousel" as sc {
+  +Definition: CarouselDefinition
+  +Status: CarouselStatus
+  +Version: int
+  +TopUp: TopUpMode
+  +Waiting: TopUpCandidate[]
+  +Origin: string?
+}
+enum CarouselStatus {
+  Draft
+  Live
+  Paused
+}
+class "AdminCarousels" as svc {
+  ~Load(token): Task
+  ~List(): CarouselList
+  ~Publish(id, version, actor): CarouselList
+  ~Pause(id, version, actor): CarouselList
+  ~Reorder(ids, version, actor): CarouselList
+  ~Delete(id, version, actor): CarouselList
+  ~Restore(id, actor): CarouselList
+  -Save(change): Task
+  -MaxLive = 20
+}
+class "CarouselRow" as row <<record>> {
+  +Id: Guid
+  +Position: int
+  +Title: string
+  +Kind: string
+  +FilledBy: string
+  +Size: string
+  +Status: string
+  +Issue: string?
+  +Version: int
+}
+class "CarouselList" as list <<record>> {
+  +Rows: CarouselRow[]
+  +Live: int
+  +Drafts: int
+  +Suggested: int
+  +Version: Guid
+}
+class "CarouselChange" as ch {
+  +Id: long
+  +CarouselId: Guid
+  +Summary: string
+  +Actor: string
+  +At: DateTimeOffset
+}
+book *-- sc
+sc --> CarouselStatus
+svc --> book
+svc ..> list : returns
+list *-- row
+svc ..> ch : appends
+@enduml

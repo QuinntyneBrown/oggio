@@ -1,6 +1,6 @@
 # Oggio design system
 
-Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated on 15 December 2026 for the Oggio score and the Today carousels. Open [index.html](index.html) locally.
+Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated on 15 December 2026 for the Oggio score, the Today carousels and the Oggio Admin carousel components. Open [index.html](index.html) locally.
 
 ## Foundations
 
@@ -77,6 +77,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Danger link](components/danger-link.html) | Oggio | Remove | Default, Hover, Focus, Disabled | core set |
 | [Day list](components/day-list.html) | Oggio | — | — | pages/ahead/default |
 | [Day panel](components/day-panel.html) | Oggio | — | — | pages/ahead/month |
+| [Event card](components/event-card.html) | Oggio | Event card | Default, Hover, Focus | pages/today/default, pages/today/edge, pages/today-carousel/default |
 | [Event carousel](components/event-carousel.html) | Oggio | Scroll button, Event card | Default, Hover, Focus, Disabled | pages/today/default, pages/today/carousels-loading, pages/today-carousel/default |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
 | [Oggio score](components/oggio-score.html) | Oggio | — | — | pages/score-concept/default, pages/admin-events/default, pages/admin-events/review |
@@ -90,6 +91,11 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
 | [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located, pages/welcome/deleted |
 | [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/resume, pages/welcome/deleted |
+| [Admin banner](components/admin-banner.html) | Oggio Admin | — | — | pages/admin-carousels/default, pages/admin-carousels/ai-unavailable, pages/admin-carousel/thin |
+| [Carousel preview](components/carousel-preview.html) | Oggio Admin | — | — | pages/admin-carousel/default, pages/admin-carousel/personal, pages/admin-carousel/automatic |
+| [Carousel row](components/carousel-row.html) | Oggio Admin | Row | Default, Hover, Focus | pages/admin-carousels/default, pages/admin-carousels/live, pages/admin-carousels/drafts |
+| [Event pick list](components/event-pick-list.html) | Oggio Admin | Move down | Default, Hover, Focus, Disabled | pages/admin-carousel/default, pages/admin-carousel/thin, pages/admin-carousel/suggested |
+| [Suggestion card](components/suggestion-card.html) | Oggio Admin | — | — | pages/admin-carousels/suggested, pages/admin-carousels/suggesting, pages/admin-carousel/suggested |
 
 ## Patterns
 
@@ -102,6 +108,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Dialogs and overlays](patterns/dialogs.html) | A dialog for a short task or a confirmation: a bottom sheet on phones, centred from tablet up. |
 | [Data tables and lists](patterns/tables.html) | Oggio shows its data as lists: plan rows by week, a row per day ahead, and event and member rows in Admin. |
 | [Notifications](patterns/notifications.html) | Toasts confirm what just happened. A banner slot is reserved for lasting conditions; no mock uses it yet. |
+| [Browsing more events](patterns/browsing.html) | Under today's picks, everything else that is on: carousels to scan sideways, and a page for all of one. |
 | [Content and tone](patterns/content.html) | Warm, plain and honest: short sentences, real reasons, no filler and no hype. |
 
 ## Tokens
@@ -140,6 +147,15 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**15 December 2026: carousel components extracted.** No token changed value and no page moved.
+
+- Five components added from the carousel mocks: [Event card](components/event-card.html), and in a new group, Oggio Admin: [Carousel row](components/carousel-row.html), [Admin banner](components/admin-banner.html), [Suggestion card](components/suggestion-card.html), [Event pick list](components/event-pick-list.html) and [Carousel preview](components/carousel-preview.html).
+- One pattern added: [Browsing more events](patterns/browsing.html), the section under today's picks and its See all page in every state.
+- The event card's styles moved out of the Event carousel section of `assets/components.css` into their own `component: event-card` section. No rule changed.
+- `assets/admin.css` now names its carousel sections (`component: carousel-row`, `admin-banner`, `suggestion-card`, `event-pick-list`, `carousel-preview`), so admin components get the same token table as the rest. One rule was added: `.adm-row:has(.adm-open[data-state="hover"])`, to show the hover state on a documentation page.
+- `src/mockparts.py` lifts each specimen on these pages out of the built mock, so a specimen cannot drift from its mock. Rebuild the mocks before the design system when a carousel mock changes.
+- Admin component pages load `assets/admin.css` after `components.css`. Their specimens sit in `.adm` with the app grid switched off.
 
 **15 December 2026: Today carousels.** No existing token changed value and no page moved.
 
@@ -203,3 +219,4 @@ Run on 15 December 2026, after the Oggio score update:
 - `select`, `switch`, `table`, `menu`, `tabs`, `breadcrumb`, `pagination`, `tooltip` and `drawer` are core-set components no mock uses yet.
 - The Angular app in `frontend/` has not adopted these styles.
 - The admin score layouts in `assets/admin.css` have no component pages of their own; the patterns cite their mocks.
+- The carousel form layout (`.adm-editor`, `.adm-form`, kind and size choices) and the Add events sheet have no component pages; they compose [Form field](components/form-field.html), [Radio group](components/radio-group.html), [Dialog](components/dialog.html) and the pages above.

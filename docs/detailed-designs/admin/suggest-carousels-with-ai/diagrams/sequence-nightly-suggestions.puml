@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Suggest and top up overnight
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+box "Scheduled — Oggio.Discovery" #FEF0C7
+  participant "Program" as p
+  participant "SuggestCarousels" as s
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "CarouselAdvisor" as a
+  participant "ModelBudget" as b
+end box
+participant "Language model" as m
+database "Oggio database" as db
+p -> p : Discovery and scoring finish (L2-124)
+p -> s : Run inside its own try block
+s -> db : Catalogue for 14 days, carousel book
+s -> a : Propose(catalogue, book)
+a -> b : TrySpend(carousels)
+alt budget reached
+  b --> a : false
+  a --> s : L2-149 Skipped, logged
+else budget available
+  a -> m : L2-149 CarouselFacts, existing titles
+  m --> a : Reply text
+  a -> a : L2-149 Schema, IDs, lengths, no contact details
+  a -> a : L2-147 Drop covered and dismissed themes
+  a --> s : At most 5 suggestions
+end
+loop each hand-picked carousel with top-up on
+  s -> a : Match(carousel, catalogue)
+  a --> s : Candidates, removed and skipped events dropped
+  alt mode is Approve
+    s -> s : L2-148 File under Waiting
+  else mode is Automatic
+    s -> s : L2-148 Append at most 5, actor "AI top-up"
+  end
+end
+s -> db : Save book, append CarouselChange rows
+s -> p : L2-149 Counts to telemetry, no event text
+@enduml

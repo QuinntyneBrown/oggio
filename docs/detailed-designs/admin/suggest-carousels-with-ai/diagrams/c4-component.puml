@@ -1,0 +1,27 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Suggest carousels with AI
+Container_Boundary(job, "Discovery job") {
+  Component(step, "SuggestCarousels", "C#", "Nightly step after scoring")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminCarouselsController", "ASP.NET Core", "suggestions and\nevent-suggestions")
+  Component(svc, "AdminCarousels", "C#", "Stores suggestions\nand top-ups")
+}
+Container_Boundary(app, "Oggio.Application") {
+  Component(adv, "CarouselAdvisor", "C#", "Budget, timeout,\nreply validation")
+  Component(facts, "CarouselFacts", "C#, record", "Public event facts only")
+  Component(port, "ICarouselModel", "Port", "Propose and Match")
+  Component(budget, "ModelBudget", "C#", "Monthly cap, scoring first")
+}
+System_Ext(llm, "Language model", "Provider <TO SUPPLY>")
+Rel(step, adv, "Propose, Match")
+Rel(ctrl, adv, "Propose, Match")
+Rel(adv, facts, "Builds requests from")
+Rel(adv, budget, "Asks before each call")
+Rel(adv, port, "Calls")
+Rel(port, llm, "HTTPS")
+Rel(step, svc, "Saves results")
+Rel(ctrl, svc, "Saves results")
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Scroll an event carousel
+Container_Boundary(lib, "@oggio/components") {
+  Component(carousel, "EventCarousel", "Angular", "Region, heading, track\nand scroll buttons")
+  Component(card, "CarouselCard", "Angular", "One link per event")
+  Component(art, "Illustration", "Angular", "Fallback image")
+  Component(icon, "Icon", "Angular", "Chevrons")
+  Component(name, "cardName, cardLine", "TypeScript", "Visible line and\naccessible name")
+}
+Container_Boundary(web, "Oggio web app") {
+  Component(section, "TodayCarousels", "Angular", "Section on Today")
+  Component(page, "CarouselPage", "Angular", "See all grid")
+  Component(preview, "CarouselPreview", "Angular, admin", "As families see it")
+}
+Rel(section, carousel, "One per carousel")
+Rel(page, card, "Grid of cards")
+Rel(preview, carousel, "static = true")
+Rel(carousel, card, "One per event")
+Rel(carousel, icon, "Uses")
+Rel(card, art, "On missing or failed image")
+Rel(card, name, "Calls")
+@enduml

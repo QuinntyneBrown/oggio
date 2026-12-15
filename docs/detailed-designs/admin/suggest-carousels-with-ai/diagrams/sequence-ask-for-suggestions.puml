@@ -1,0 +1,52 @@
+@startuml
+title UML sequence behaviour — Ask for suggestions in Oggio Admin
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Editor or owner" as u
+box "Frontend — Oggio Admin Angular" #E0F2FE
+  participant "Carousels" as p
+  participant "AdminApi" as c
+  participant "Feedback" as f
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "AdminCarouselsController" as api
+  participant "AdminCarousels" as svc
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "CarouselAdvisor" as a
+end box
+participant "Language model" as m
+u -> p : Suggest carousels
+p --> u : L2-147 "Reading 9 upcoming events…", page usable
+p -> c : suggest()
+c -> api : POST /api/admin/carousels/suggestions
+api -> api : L2-150 5 a minute per admin
+api -> a : Propose(catalogue, book)
+a -> m : Public event facts
+alt reply inside 30 s and valid
+  m --> a : Reply text
+  a --> api : 2 suggestions
+  api -> svc : Store as drafts marked "Suggested by AI"
+  api --> c : 200, 2 new
+  p -> f : L2-147 Announce "2 new suggestions."
+else timeout, unreachable or budget reached
+  a --> api : Failure
+  api --> c : 503 ProblemDetails
+  p --> u : L2-147 "Suggestions aren’t available right now. Everything else works."
+end
+u -> p : Review "By the sea"
+p --> u : L2-147 Editor, every field filled, reasons shown
+@enduml

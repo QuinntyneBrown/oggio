@@ -1,0 +1,27 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Fill today's carousels
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "OutingsController", "ASP.NET Core", "today/carousels and\ntoday/carousels/{slug}")
+  Component(h, "GetTodayCarouselsHandler", "MediatR", "Gathers inputs")
+  Component(one, "GetCarouselHandler", "MediatR", "One slug, up to 200")
+  Component(sched, "Schedule.Options", "C#", "Eligible outings\nof the day")
+  Component(rank, "Ranking.Recommend", "C#", "Today's picks")
+  Component(line, "CarouselLineup", "C#, static", "Fill, order, cap, count")
+  Component(rules, "CarouselRules", "C#, static", "Seven fixed rules")
+  Component(personal, "PersonalCarousels", "C#, static", "Four fixed signals")
+  Component(port, "ICarousels", "Port", "Live definitions")
+  Component(store, "StoredCarousels", "EF Core", "AdminDocument 'carousels'")
+}
+Rel(ctrl, h, "IMediator")
+Rel(ctrl, one, "IMediator")
+Rel(h, sched, "Calls")
+Rel(h, rank, "Calls")
+Rel(h, port, "Live()")
+Rel(port, store, "Implemented by")
+Rel(h, line, "Build")
+Rel(one, line, "Build, one slug")
+Rel(line, rules, "Automatic")
+Rel(line, personal, "Personal")
+@enduml
