@@ -227,7 +227,9 @@ Keep one full search and its independent reference files per round. Save a manif
 node tools/families/report.mjs .oggio/study.json > .oggio/plans.html
 ```
 
-Open the HTML file locally. Search by household, interest, event or venue. Each plan shows the reviewer’s choices and the first three distinct titles from that search. Each exact rank refers to the full eligible list. The results view compares the first round’s fixed choices with every new search, including the number of choices that had already started. It also scores each new set of choices against the previous search. The optional `baseline` is another `--all` snapshot taken before the study.
+Open the HTML file locally. Search by household, interest, event or venue. Each plan shows the reviewer’s choices and the first three distinct titles from that search. Each exact rank refers to the full eligible list. When the search includes `--backup`, the report shows the departure check separately below the shortlist and counts families with an alternative in the results view.
+
+The results view compares the first round’s fixed choices with every new search, including the number of choices that had already started. It also scores each new set of choices against the previous search. The optional `baseline` is another `--all` snapshot taken before the study.
 
 Supply every family exactly once in each round. The report reads the optional profile columns from the reference rows alongside `id` and `reference`. Keep these profiles consistent. An optional `judgement` explains the selection. An event may include `url`, `source`, `minutes`, `price`, `matched` interests and a `note`. To show an unscored backup, supply `extras` as an array of JSON paths on the round. Each file maps family IDs to objects containing an `optional` event or a venue `url`, with `kind` and `when` for the explanation.
 

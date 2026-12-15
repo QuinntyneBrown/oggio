@@ -20,6 +20,31 @@ function panel(...reference) {
     seconds: 923, reference, judgement: 'The trail is short.' }] };
 }
 
+test('shows a change of plan from its actual rank without changing the score or copying arbitrary fields', () => {
+  const alternative = { ...second, venue: 'Farm', end: '2038-05-12T19:00:00-04:00' };
+  const result = search(first, alternative);
+  const run = () => study({ rounds: [{ search: result, references: [panel(first)] }] }).rounds[0];
+  const before = run();
+  assert.equal(before.rows[0].backup, undefined);
+  result.backupMinutes = 15;
+  const [row] = result.families;
+  assert.deepEqual(run().rows[0].backup, { delay: 15 });
+  row.backup = { rank: 2, decisionAt: '2038-05-11T17:48:00-04:00', leaveBy: '2038-05-12T17:48:00-04:00',
+    option: { ...alternative, note: 'hidden' }, private: 'hidden' };
+  const after = run();
+  assert.deepEqual(after.score, before.score);
+  assert.deepEqual(after.rows[0].backup.event, after.rows[0].suggestions[1]);
+  assert.doesNotMatch(JSON.stringify(after), /hidden/);
+  row.backup.rank = 1;
+  assert.throws(run, /Invalid backup/);
+  row.backup.rank = 2;
+  row.backup.option.url = 'https://another.example/';
+  assert.throws(run, /Invalid backup/);
+  row.backup.option = alternative;
+  row.backup.leaveBy = row.backup.decisionAt;
+  assert.throws(run, /Invalid backup/);
+});
+
 test('keeps conflicting times and the alternative link separate from confirmation', () => {
   const startConflict = { otherStart: '2038-05-11T15:00:00-04:00', page: 'https://guide.example/activities/' };
   const disputed = { ...first, startConflict };

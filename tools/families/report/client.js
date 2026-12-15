@@ -106,6 +106,8 @@ function include(i) {
       name === 'free' && p.admission !== 'free' || name === 'walk' && p.mode !== 'walk') return false;
   if (!query.value.trim()) return true;
   const events = row.picks.map(x => x.event).concat(row.suggestions);
+  if (row.extra?.event) events.push(row.extra.event);
+  if (row.backup?.event) events.push(row.backup.event);
   const terms = fold([p.id, p.family, p.goal, p.home, p.interests,
     ...events.flatMap(e => [e.title, e.venue, e.source, e.provider])].join(' '));
   return fold(query.value.trim()).split(/\s+/).every(term => terms.includes(term));
@@ -253,11 +255,12 @@ function detail() {
     p.mode === 'walk' && line(r.walkingMap?.notice ||
       'These walking times use approximate distances. Check for detours before relying on them.'));
   const picks = row.picks.map(({ event, check, actual, retry }, index) => {
-    const card = outing(index === 0 ? 'First choice' : index === 1 ? 'Backup' : 'Option ' + (index + 1), event, p, row, check, actual);
+    const card = outing(index === 0 ? 'First choice' : index === 1 ? 'Alternative' : 'Option ' + (index + 1), event, p, row, check, actual);
     if (retry) card.append(element('div', 'between', line('Separate retry'), match(retry)));
     return card;
   });
   const journeys = row.suggestions.map((e, i) => outing('Suggestion ' + (i + 1), e, p, row));
+  const backup = row.backup;
   const extra = row.extra;
   const recommendation = row.picks[0].check;
   const summary = recommendation.rank === 1 ? 'The automatic first suggestion matches the first choice.' :
@@ -274,6 +277,14 @@ function detail() {
     element('div', 'shortlist',
       element('div', 'between', element('h3', '', 'Automatic shortlist'), tag(plural(row.eligible, 'eligible session'), 'subtle')),
       line(summary), journeys.length > 0 && element('div', 'cards', ...journeys)),
+    backup && (backup.event ? disclosure('If the first automatic suggestion falls through',
+      line('If you’re still at home on ' + day(backup.decisionAt, tz) + ' at ' + time(backup.decisionAt, tz) +
+        ', this other venue allows at least ' + plural(backup.delay, 'minute') + ' to change plans.'),
+      line('Leave by ' + time(backup.leaveBy, tz) + ' on ' + day(backup.leaveBy, tz) +
+        '. Check school commitments, registration and space first.'),
+      outing('Alternative at rank ' + backup.rank, backup.event, p, row)) :
+      line(row.suggestions.length ? 'No other venue passed the departure checks. Plan ahead.' :
+        'No departure to check in this search.')),
     disclosure('Research record', line(row.seconds != null && deadline(Math.floor(row.seconds)) + ' observed',
       row.checked != null && plural(row.checked, 'candidate') + ' checked', panel.size && plural(panel.size, 'family', 'families') + ' in parallel'),
       panel.first && panel.through && line(day(panel.first, tz) + ' ' + time(panel.first, tz),
@@ -371,6 +382,14 @@ function results() {
         s.publisher.originalOnly + ' additional choices met this rule, giving ' + s.publisher.confirmed + ' of ' + s.expected +
         ' including exact matches. ' + plural(s.organizerOnly, 'additional organizer link') + ' agreed on time and venue. Both categories stay outside the exact score.'),
       element('p', '', 'Ranking compares the first reference to the leading automatic suggestion and to the first three distinct titles. Coverage counts any eligible rank.')));
+  if (r.rows[0]?.backup) {
+    const alternatives = r.rows.filter(row => row.backup?.event);
+    evidence.append(element('h3', '', 'Changes at departure'),
+      line(alternatives.length + ' of ' + plural(r.rows.length, 'family', 'families') + ' had a different venue with at least ' +
+        plural(r.rows[0].backup.delay, 'minute') + ' to change plans from home.'),
+      line('This check uses the first automatic suggestion and a recently rechecked schedule. ' +
+        'It does not confirm space or change the ranking or exact score.'));
+  }
   byId('analysis').replaceChildren(...[evidence, fees, retries, research].filter(Boolean));
 }
 
