@@ -210,7 +210,7 @@ page("accessibility", "Accessibility", "WCAG 2.2 AA is the floor, not a feature.
      "<p>These are commitments every component keeps; each component page says how.</p>",
      ("commitments", "Commitments", '<ul class="ds-checklist">' + "".join(f"<li>{i}</li>" for i in (
          "Text 4.5:1; large text, edges and focus indicators 3:1, in both themes.", "Everything works with a keyboard, in a logical order, with no traps.",
-         "Focus is visible: a 2px ring, 2px offset, never hidden under sticky bars.", "Targets at least 24px, 44px for anything primary.",
+         "Focus is visible: a 2px ring, 2px offset, never hidden under sticky bars. Draw it inside where a scrolling strip, the screen edge or a close neighbour would hide it.", "Targets at least 24px, 44px for anything primary.",
          "Every control has a programmatic name; errors are text, linked with aria-describedby.", "Status messages are announced (role=status or alert) without moving focus.",
          "Meaning is never colour alone: confidence has bars and a word; selection has a tick or a fill.", "Reflow at 320px, text spacing and 200% zoom hold.",
          "Reduced motion, more contrast and forced colours are honoured.", "No time limits on reading; answers are not asked for twice.")) + "</ul>"),

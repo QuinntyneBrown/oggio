@@ -34,6 +34,10 @@ nav a {
   font-weight: 600;
   border-radius: 0.75rem;
 }
+// The tabs fill the bar to the edge of the screen, so the ring goes inside.
+nav a:focus-visible {
+  outline-offset: calc(-1 * var(--ring));
+}
 nav a.active,
 nav a:hover {
   color: var(--ink);

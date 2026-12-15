@@ -33,6 +33,10 @@
   border-radius: var(--radius-xs) var(--radius-xs) 0 0;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
+// The strip scrolls sideways and clips anything outside it, so the ring goes inside.
+.tab:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
 .tab:hover {
   color: var(--color-fg-default);
 }

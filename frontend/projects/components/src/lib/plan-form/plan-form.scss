@@ -20,6 +20,11 @@ legend {
   background-color: var(--color-bg-surface);
   border: var(--border-width-hairline) solid var(--color-border-strong);
 }
+// Also while the clock button inside the field has focus.
+.input[type='time']:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
 .input::placeholder {
   color: var(--color-fg-muted);
 }
@@ -68,6 +73,8 @@ legend {
   color: var(--color-fg-on-accent);
 }
 .chip:has(input:focus-visible) {
+  // Days sit closer together than the ring is wide.
+  z-index: 1;
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
 }

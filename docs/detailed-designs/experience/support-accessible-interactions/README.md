@@ -26,6 +26,30 @@ A confirmation opened from a dialog is a second native dialog on top of the firs
 
 Some actions remove the control that opened the dialog. The view then chooses the next position. In Admin, removing a member moves focus to the page title, and publishing a pick moves it to that choice in the list. `Menu` closes and focuses its own button before it reports a choice, so a dialog opened from a menu returns to that button.
 
+### Focus rings
+
+Every control shares one ring: 2 px of `--color-focus-ring`, 2 px outside the control. A hidden radio draws it on its card or chip. The ring moves where that position does not work:
+
+| Control | Ring |
+|---|---|
+| Scrolling tabs, Admin phone tabs | Inside, because the strip or screen edge clips it |
+| Skip link | Inside, because it opens over unknown colours |
+| Calendar days | Inside. A chosen day uses its text colour, because violet is faint on ink. |
+| Weekday chips | Outside and above the neighbouring chips |
+| Time fields | Around the whole field, also while the clock button inside it has focus |
+| Messages | The message's text colour |
+
+`scroll-padding` keeps a focused control clear of the bars at the top and bottom of the screen. The Admin account panel closes when focus goes elsewhere.
+
+The browser tests press Tab through each screen and take two pictures at each stop, with and without the ring. Each side of the ring has to change the picture by at least 3:1 along 90% of its length. This also catches a ring that is clipped or covered.
+
+| Tested | Controls |
+|---|---|
+| Family app | Links, buttons, text and time fields, errors, cards, chips, slider, tabs, calendar days, switches of appearance, messages and dialogs |
+| Admin | Skip link, navigation, filter tabs, rows and menus, photos, upload, staged pick, account panel, invitation and sign-in |
+
+Both run in light and dark themes at 390 and 1280 px.
+
 ### Forms, choices and announcements
 
 Inputs reference labels and linked errors. Radio groups represent one choice. Toggle chips expose pressed state. Persistent live regions announce busy, success and failure changes. Text accompanies every status colour.
@@ -43,7 +67,7 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 
 **Implementation references** — [dialog.ts](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) · [dialog.html](../../../../frontend/projects/components/src/lib/dialog/dialog.html) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
 
-**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
+**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [focus-ring.spec.ts](../../../../frontend/e2e/specs/focus-ring.spec.ts) · [admin-focus-ring.spec.ts](../../../../frontend/e2e/specs/admin-focus-ring.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
 
 ## Requirements
 
@@ -62,14 +86,11 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 </details>
 
 <details>
-<summary>L2-087: Focus and dialogs · Partial</summary>
+<summary>L2-087: Focus and dialogs · Implemented</summary>
 
-1. Criteria 1 and 2 are checked in the [family](../../frontend/e2e/specs/dialog-focus.spec.ts) and [Admin](../../frontend/e2e/specs/admin-dialog-focus.spec.ts) dialogs. Focus indicators still need coverage.
-
-**Acceptance Criteria:**
 1. Given any dialog opens, when it renders, then focus moves into it, Tab cycles within it, and closing returns focus to the opener, or to the result or the page title if the opener is gone. The opener works again as soon as it can be reached.
 2. Given a dialog that is not busy, when Escape is pressed, then only the top dialog closes. A busy dialog stays open however often Escape is pressed. If its work fails, the control that started it has focus again.
-3. Given any interactive element, when focused by keyboard, then a visible focus indicator with at least 3:1 contrast is shown.
+3. Given any interactive element, when focused by keyboard, then a visible focus indicator with at least 3:1 contrast is shown on every side. Bars, messages, open panels and neighbouring controls do not cover it.
 
 </details>
 
