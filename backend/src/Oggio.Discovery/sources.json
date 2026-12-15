@@ -966,7 +966,7 @@
     {
       "Region": "Toronto",
       "Format": "toronto-drop-in",
-      "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c99ec04f-4540-482c-9ee4-efb38774eab4&limit=32000&fields=Location%20ID,Course%20Title,Age%20Min,Age%20Max,Start%20Hour,Start%20Minute,End%20Hour,End%20Min,First%20Date,Last%20Date,DayOftheWeek&records_format=lists",
+      "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c99ec04f-4540-482c-9ee4-efb38774eab4&limit=32000&fields=Location%20ID,Course%20Title,Section,Age%20Min,Age%20Max,Start%20Hour,Start%20Minute,End%20Hour,End%20Min,First%20Date,Last%20Date,DayOftheWeek&records_format=lists",
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://open.toronto.ca/open-data-licence/",

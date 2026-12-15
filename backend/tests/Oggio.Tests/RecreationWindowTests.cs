@@ -78,6 +78,9 @@ public class RecreationWindowTests
             {
                 var endpoint = reader.Page(City, start, cursor);
                 Assert.Equal(City.Url.GetLeftPart(UriPartial.Path), endpoint.GetLeftPart(UriPartial.Path));
+                var fields = Assert.Single(endpoint.Query.TrimStart('?').Split('&'),
+                    value => value.StartsWith("fields=", StringComparison.Ordinal));
+                Assert.Contains("Section", Uri.UnescapeDataString(fields["fields=".Length..]).Split(','));
                 var filters = Assert.Single(endpoint.Query.TrimStart('?').Split('&'),
                     field => field.StartsWith("filters=", StringComparison.Ordinal));
                 var criteria = JsonSerializer.Deserialize<Dictionary<string, DateOnly[]>>(

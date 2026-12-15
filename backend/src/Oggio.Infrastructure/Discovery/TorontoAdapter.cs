@@ -53,6 +53,7 @@ public sealed partial class TorontoAdapter : IPagedCalendar
             var link = "https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-and-recreation-facilities/location/?id=" + id;
             // Admission only. The City publishes these fees separately from the CKAN schedule (see docs/sources.md).
             var free = place.FreeDropIns || title is "Figure Skating" or "Ice Breakdancing" ||
+                FreeYouthSport(row, title, audience.Min, audience.Max) ||
                 title.StartsWith("Leisure Swim", StringComparison.OrdinalIgnoreCase) ||
                 title.StartsWith("Leisure Skate", StringComparison.OrdinalIgnoreCase) ||
                 title.StartsWith("Shinny", StringComparison.OrdinalIgnoreCase);
@@ -76,6 +77,20 @@ public sealed partial class TorontoAdapter : IPagedCalendar
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex FamilySport();
 
+    // Keep open sport titles separate from family and fitness sessions. Only
+    // a recognised drop-in section with a bounded age range can waive a fee.
+    private static bool Sport(string title) => title is
+        "Badminton" or "Basketball" or "Table Tennis" or "Volleyball" or "Soccer" or
+        "Pickleball" or "Open Gym" or "Ball Hockey" or "Cricket" or "Multi-Sport";
+
+    private static bool FreeYouthSport(CityData.Row row, string title, int min, int max) =>
+        Sport(title) && min < 18 && row.Field("Section") switch
+        {
+            "Sports - Drop-In" => max <= 18,
+            "EYS - Sports Drop-In" => min >= 13 && max <= 24,
+            _ => false
+        };
+
     // City drop-in categories can carry a subtitle in either notation.
     // Require a whole label. Never strip additional restrictions from the row.
     private static Dictionary<string, ProgrammePolicy> ReviewedActivities(Source source)
@@ -98,11 +113,10 @@ public sealed partial class TorontoAdapter : IPagedCalendar
         Source source, CityData.Row row, string title, ProgrammePolicy? activity)
     {
         var family = FamilySport().IsMatch(title);
-        var category = family ? "Sports & fitness" : title switch
+        var category = family || Sport(title) ? "Sports & fitness" : title switch
         {
-            "Leisure Swim" or "Leisure Skate" or "Leisure Swim: Preschool" or "Badminton" or "Basketball" or "Table Tennis" or "Volleyball" or
-            "Soccer" or "Walking/Running Track" or "Yoga" or "Pickleball" or "Open Gym" or "Ball Hockey" or
-            "Cricket" or "Multi-Sport" or "Shinny: Child" or "Shinny: Child with Caregiver" or
+            "Leisure Swim" or "Leisure Skate" or "Leisure Swim: Preschool" or
+            "Walking/Running Track" or "Yoga" or "Shinny: Child" or "Shinny: Child with Caregiver" or
             "Shinny: Early Years with Caregiver" or "Shinny: Youth" or "Leisure Skate: Child with Caregiver" or
             "Leisure Skate: Early Years with Caregiver" or "Leisure Skate: Youth" or "Figure Skating" or
             "Qigong" or "Tai Chi" or "Meditation" or "Pilates" or "Fit Flow" or "Yoga/Pilates Fusion" or

@@ -87,6 +87,15 @@ Most of its branch entries lacked coordinates when checked.
   [skating and ice programs](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/)
   and [free recreation centres](https://www.toronto.ca/explore-enjoy/parks-recreation/how-to-use-our-services/how-to-register-for-recreation-programs/free-lower-cost-recreation-options/)
   when changing [the city's free admission rules](../backend/src/Oggio.Infrastructure/Discovery/TorontoAdapter.cs).
+  Toronto lists [no admission fee for child or youth drop-in sports](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/sports/sports-activities/).
+  For those sports, request the CKAN `Section` column alongside both age limits.
+  The regular sports section must end before the adult day rate begins at 19.
+  In the [Enhanced Youth Spaces](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/youth-recreation/)
+  sports section, require a range inside the [13 to 24 youth band](https://www.toronto.ca/explore-enjoy/parks-recreation/how-to-use-our-services/recreation-program-policies-procedures/).
+  Both rules require a minimum age below 18. A family or caregiver session,
+  a reservation, a missing section or an open age range needs independent
+  price evidence. A free child place cannot establish the cost for an adult.
+  The new column changes the source URL. Refresh the calendar after updating.
   Toronto's swimming policy also specifies ages zero through five with
   caregivers for preschool swim. An explicit younger maximum still applies.
   Only the reviewed source can replace a missing upper bound. Conflicting

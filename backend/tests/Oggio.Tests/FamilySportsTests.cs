@@ -117,6 +117,31 @@ public class FamilySportsTests
 
     private static readonly Source City = Registry.Load().Sources.Single(s => s.Format == "toronto-drop-in");
 
+    [Theory]
+    [InlineData("Basketball", "Sports - Drop-In", "13", "18", true)]
+    [InlineData("Badminton", "Sports - Drop-In", "6", "12", true)]
+    [InlineData("Multi-Sport", "EYS - Sports Drop-In", "13", "24", true)]
+    [InlineData("Table Tennis", "EYS - Sports Drop-In", "15", "17", true)]
+    [InlineData("Soccer", "Reserve a Spot - Sports", "13", "17", false)]
+    [InlineData("Basketball", "Sports - Drop-In", "13", "19", false)]
+    [InlineData("Volleyball", "Sports - Drop-In", "13", "None", false)]
+    [InlineData("Open Gym", "EYS - Sports Drop-In", "18", "24", false)]
+    [InlineData("Pickleball", "EYS - Sports Drop-In", "12", "24", false)]
+    [InlineData("Cricket", "EYS - Sports Drop-In", "13", "25", false)]
+    [InlineData("Basketball with Family", "Sports - Drop-In", "6", "12", false)]
+    [InlineData("Open Gym with Caregiver", "Sports - Drop-In", "3", "5", false)]
+    [InlineData("Pilates", "Sports - Drop-In", "13", "17", false)]
+    [InlineData("Soccer", null, "13", "17", false)]
+    [InlineData("Volleyball", "Sports - Drop-In Advanced", "13", "17", false)]
+    public void OnlyMatchingDropInSportsAndAgeBandsHaveKnownAdmission(
+        string title, string? section, string min, string max, bool free)
+    {
+        var item = Assert.Single(Read(title, min, max, section: section));
+        Assert.Equal(free ? 0m : (decimal?)null, item.Price);
+        Assert.Equal(int.Parse(min), item.MinAge);
+        Assert.Equal(max == "None" ? 120 : int.Parse(max), item.MaxAge);
+    }
+
     private static ProgrammePolicy[] Load(params ProgrammePolicy[] programmes)
     {
         var registry = new Registry([City with { Programmes = programmes }]);
@@ -125,7 +150,7 @@ public class FamilySportsTests
     }
 
     private static Oggio.Domain.Listing[] Read(string title, string min = "6", string max = "12",
-        ProgrammePolicy[]? programmes = null)
+        ProgrammePolicy[]? programmes = null, string? section = null)
     {
         var city = new Source("Example", "toronto-drop-in", new Uri("https://example.org/"),
             "America/Toronto", true, "https://example.org/terms", new() { ["32"] = new(43.66, -79.44, "Centre") })
@@ -140,6 +165,7 @@ public class FamilySportsTests
             ["First Date"] = date, ["Last Date"] = date, ["DayOftheWeek"] = date.DayOfWeek.ToString(),
             ["Start Hour"] = 11, ["Start Minute"] = 15, ["End Hour"] = 13, ["End Min"] = 0
         };
+        if (section != null) row["Section"] = section;
         var data = JsonSerializer.Serialize(new { success = true, result = new { total = 1, records = new[] { row } } });
         return new TorontoAdapter().Parse(city, data).ToArray();
     }
