@@ -1,4 +1,5 @@
 import { AdminPage } from './admin';
+import { AdminUpload } from './admin-upload';
 
 /** Event image manager, including deep links from the catalogue and Home page. */
 export class AdminImagesPage extends AdminPage {
@@ -25,12 +26,16 @@ export class AdminImagesPage extends AdminPage {
   readonly setCover = this.button('Make cover');
   readonly closePanel = this.button('Close details');
   readonly uploadButton = this.button('Upload images').first();
+  readonly upload = new AdminUpload(this.page);
   readonly notice = this.status.filter({ has: this.button('Dismiss') });
   readonly warning = this.text('1 image needs alt text.');
   readonly confirmDelete = this.confirmation.getByRole('button', { name: 'Delete image' });
   readonly keep = this.confirmation.getByRole('button', { name: 'Keep it' });
   readonly undo = this.button('Undo');
 
+  startUpload() {
+    return this.uploadButton.click();
+  }
   requestDeletion() {
     return this.button('Delete image').click();
   }

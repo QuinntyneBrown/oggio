@@ -1,9 +1,7 @@
 // Acceptance Test
 // Traces to: L2-116
-// Description: Upload, describe, change, delete and restore event photos.
-import { resolve } from 'node:path';
+// Description: Describe, change, delete and restore event photos.
 import { expect, test } from '../fixtures/admin-images';
-import { photos } from '../fixtures/admin-api';
 
 test('fixes missing alt text and retries a failed live cover change without losing the previous cover', async ({
   api,
@@ -86,45 +84,6 @@ test('edits in a phone dialog and keeps the last usable cover on the live event'
   await expect(images.sheet).toBeHidden();
   await expect(images.photo('A child paints a print')).toContainText('Cover');
   expect(api.requests).not.toContain('DELETE /api/admin/events/print/images/p1');
-});
-
-test('rejects unsuitable files, submits a valid image and waits for the server to finish', async ({
-  api,
-  admin,
-  page,
-}) => {
-  await admin.open('/events/lanterns/images');
-  await expect(admin.heading('No images yet')).toBeVisible();
-  await admin.button('Upload images').first().click();
-  const upload = page.getByRole('dialog', { name: 'Upload images' });
-  const file = upload.getByLabel('Choose photos');
-  await file.setInputFiles({
-    name: 'notes.txt',
-    mimeType: 'text/plain',
-    buffer: Buffer.from('notes'),
-  });
-  await expect(admin.alert).toContainText('Choose a JPG or PNG');
-  await admin.button('Remove notes.txt').click();
-  await file.setInputFiles(resolve(photos, 's1.jpg'));
-  await expect(admin.alert).toContainText('at least 1600 px wide');
-  await admin.button('Remove s1.jpg').click();
-  await file.setInputFiles(resolve('../docs/videos/assets/wide-ahead-default.png'));
-  await expect(admin.button('Add 1 image')).toBeEnabled();
-  await admin.checkAccessibility();
-  const release = await api.hold('events/lanterns/images');
-  try {
-    await admin.button('Add 1 image').click();
-    await expect(upload.getByRole('progressbar')).toBeVisible();
-    await expect(admin.button('Cancel')).toBeDisabled();
-  } finally {
-    release();
-  }
-  await expect(upload).toBeHidden();
-  await expect(admin.heading('1 image')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Image 1 without alt text/ })).toBeVisible();
-  expect(
-    api.requests.filter((item) => item === 'POST /api/admin/events/lanterns/images'),
-  ).toHaveLength(1);
 });
 
 test('loads the image manager, retries a failed request and follows the events link', async ({
