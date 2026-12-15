@@ -12,7 +12,7 @@ for (const reducedMotion of motionChoices) {
       test('opens the plan editor, saves and shows a message', async ({ plans }) => {
         await plans.recordMotion();
         await plans.open();
-        await expect(plans.title).toBeVisible();
+        await expect(plans.empty).toBeVisible();
         await plans.motion();
         await plans.add.press('Enter');
         await expect(plans.editor.activity).toBeVisible();
