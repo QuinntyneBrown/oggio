@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Export account data
+Person(family, "Family member")
+System_Ext(mail, "Mail provider")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Your data section, message, download page")
+  Container(api, "Oggio API", "ASP.NET Core", "POST /api/account/export, POST /api/account/export/download")
+  Container(job, "Export job", "Hosted service", "Builds the file, sends the email, retries")
+  ContainerDb(db, "Oggio database", "SQL", "Exports (status, token hash, encrypted file), account data")
+}
+Rel(family, web, "Requests; downloads")
+Rel(web, api, "HTTPS")
+Rel(api, db, "Queue; check and stream", "EF Core")
+Rel(job, db, "Read data; store file", "EF Core")
+Rel(job, mail, "Export email", "SMTP or API")
+@enduml

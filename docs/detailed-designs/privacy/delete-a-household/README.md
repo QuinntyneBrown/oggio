@@ -2,7 +2,7 @@
 
 ## Overview
 
-Deletion removes the browser household, including answers and weekly plans. Outing results derive from those inputs and have no independent household history.
+Deletion removes the browser household, including answers and weekly plans. Outing results derive from those inputs and have no independent household history. For a family with an account, this removes only the household; the account stays signed in. Closing the account is a separate action, [Delete an account](../delete-an-account/README.md) (L2-219).
 
 ## Description
 

@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Delete an account
+Person(family, "Signed-in family member", "Closes the account from My Account")
+Person(other, "Person at another device", "Finds the account gone on its next request")
+System(og, "Oggio", "Erases the account, its household and everything attached, then signs out")
+System_Ext(google, "Google account", "Not touched")
+Rel(family, og, "Confirms Delete account")
+Rel(other, og, "Next request is refused with 401")
+Rel(og, google, "Nothing is sent or revoked")
+@enduml

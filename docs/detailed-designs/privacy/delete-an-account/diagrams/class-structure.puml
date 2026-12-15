@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Delete an account
+class DeleteAccountDialog {
+  #state: "ready"|"busy"|"failed"
+  -key: string
+  +open(): void
+  +confirm(): Promise<void>
+  +keep(): void
+}
+class AccountApi {
+  +deleteAccount(key): Promise<void>
+}
+class BrowserCleaner {
+  +clear(): void
+}
+class AccountController {
+  +Delete(key): IActionResult
+}
+class AccountEraser {
+  +Erase(accountId, key): EraseResult
+}
+class EraseResult {
+  +Sessions: int
+  +PushSubscriptions: int
+  +Plans: int
+  +HouseholdRemoved: bool
+}
+class DeletionLedger {
+  +AccountId: Guid
+  +DeletedAt: DateTimeOffset
+}
+class IdempotencyRecord {
+  +KeyHash: byte[32]
+  +At: DateTimeOffset
+}
+class AuditEntry {
+  +At: DateTimeOffset
+  +ActorHash: string
+  +Counts: object
+  +Result: string
+}
+DeleteAccountDialog --> AccountApi
+DeleteAccountDialog --> BrowserCleaner
+AccountApi ..> AccountController : DELETE
+AccountController --> AccountEraser
+AccountEraser --> EraseResult
+AccountEraser --> DeletionLedger
+AccountEraser --> IdempotencyRecord
+AccountEraser --> AuditEntry
+@enduml

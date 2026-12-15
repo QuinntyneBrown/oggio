@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Export account data
+Person(family, "Signed-in family member", "Asks for one file of the account's data and downloads it from the link")
+System(og, "Oggio", "Builds the file, emails the link, serves the file once")
+System_Ext(mail, "Mail provider", "Delivers the link to the Google email")
+Rel(family, og, "Download my data; opens the link, signed in")
+Rel(og, mail, "Sends the export email")
+Rel(mail, family, "Delivers the link")
+@enduml

@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Delete an account
+Person(family, "Family member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Dialog, busy, failed; clears the browser; Welcome")
+  Container(api, "Oggio API", "ASP.NET Core", "DELETE /api/account with an Idempotency-Key")
+  ContainerDb(db, "Oggio database", "SQL", "Account, sessions, push, preferences, exports, household, plans, picks, ledger")
+}
+Rel(family, web, "Confirms")
+Rel(web, api, "DELETE", "HTTPS")
+Rel(api, db, "One transaction", "EF Core")
+@enduml
