@@ -136,6 +136,13 @@ export class AdminServer {
     );
   }
 
+  /** Keep the family app's own requests away from this admin server. */
+  async stubFamilySite() {
+    await this.page.route('http://127.0.0.1:4782/api/**', (route) =>
+      route.fulfill({ status: 503 }),
+    );
+  }
+
   get uploadedFileNames() {
     return Array.from(this.uploads.values(), (file) => file.name);
   }

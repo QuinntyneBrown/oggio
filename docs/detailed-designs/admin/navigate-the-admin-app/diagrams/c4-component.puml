@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Navigate the admin app
+Container_Boundary(web, "Admin web app") {
+  Component(routes, "routes", "Angular Router", "Guarded screens and\nthe Events fallback")
+  Component(shell, "Shell", "Angular", "Navigation, account button\nand account panel")
+  Component(client, "AdminApi", "Angular service", "Session signal and sign-out")
+}
+Container_Boundary(lib, "Presentation library") {
+  Component(switch, "AppearanceSwitch", "Angular", "Light, Dark and Auto radios")
+  Component(look, "Appearance", "Angular service", "Sets data-theme and storage")
+  Component(head, "PageHeading", "Angular directive", "Focuses the title\nafter navigation")
+}
+Rel(routes, shell, "Renders screens in")
+Rel(shell, client, "Reads the member, signs out")
+Rel(shell, switch, "Shows one at each width")
+Rel(switch, look, "Sets the choice")
+Rel(routes, head, "Each screen title uses")
+@enduml

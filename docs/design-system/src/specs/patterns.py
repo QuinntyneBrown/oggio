@@ -322,7 +322,15 @@ NAVIGATION = {
                            '<div class="app__body"><div class="app__main"><div class="page"><div class="page-head"><div>'
                            '<p class="page-title">Every week</p><p class="page-sub">Picks always leave room for these.</p></div>'
                            + btn('Add<span class="visually-hidden"> a weekly plan</span>', "btn--primary")
-                           + f"</div>{ROWS}</div></div></div></div>", "28rem", "The shell from 48rem"),
+                           + f"</div>{ROWS}</div></div></div></div>", "28rem", "The shell from 48rem")
+                 + "<h3>Oggio Admin</h3><p>Admin uses the same shell with three destinations: <b>Events</b>, <b>Home page</b> and <b>Admins</b>. "
+                   "Image details keep Events current. An account button replaces the household line.</p>"
+                 + table(["Part", "Below 48rem", "From 48rem"], [
+                     ["Destinations", "Bottom tabs", "Side rail"],
+                     ["Account button", "Avatar in the top bar", "Avatar, name and email at the foot of the rail"],
+                     ["Account panel", "Email, appearance and Sign out", "Email and Sign out"],
+                     [f"{link('appearance-switch', 'Appearance')}", "In the account panel", "In the rail, above the account button"],
+                 ]),
     "states": "<h3>Phone tabs</h3>"
               + contain(f'<div class="app__top">{wordmark()}<span class="app__date">Saturday 13 June</span></div>'
                         f'<nav class="bottom-nav" aria-label="Example tabs"><ul>{BOTTOM_NAV}</ul></nav>', "12rem",
@@ -339,11 +347,13 @@ NAVIGATION = {
         "Below 48rem: top bar with the wordmark, content, fixed bottom tabs with room left under the content.",
         "From 48rem: the rail replaces both; it widens from 75rem.",
         "Setup shows a progress bar below 62rem, and the step list with a count from 62rem.",
+        "Admin shows one appearance switch at every width.",
     ],
     "accessibility": "<ul><li>Each page starts with a skip link to <code>#main</code> and has one <code>h1</code> (hidden on the Today loading view).</li>"
                      "<li>Both navigations are labelled “Primary”; only the visible one is in the accessibility tree.</li>"
                      "<li>Current place is shown by shape, fill or stroke weight as well as colour, and by <code>aria-current</code>.</li>"
-                     "<li>Setup questions take focus (<code>tabindex=\"-1\"</code>) when the step changes.</li></ul>",
+                     "<li>Setup questions take focus (<code>tabindex=\"-1\"</code>) when the step changes.</li>"
+                     "<li>Escape closes the Admin account panel and returns focus to the account button.</li></ul>",
     "content": [
         "Destination names are one word and the same in rail and tabs.",
         "Page titles say what the view holds: “Coming up”, “Every week”, “Your household”.",

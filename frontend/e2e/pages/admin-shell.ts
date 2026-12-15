@@ -17,6 +17,24 @@ export class AdminShell extends AdminPage {
   readonly appearance = this.page.getByRole('radiogroup', { name: 'Appearance' });
   readonly accountAppearance = this.accountPanel.getByRole('radiogroup', { name: 'Appearance' });
 
+  /** The family app runs on its own origin, as it does in production. */
+  openFamilySite() {
+    return this.page.goto('http://127.0.0.1:4782/');
+  }
+  useDeviceTheme(colorScheme: 'light' | 'dark') {
+    return this.page.emulateMedia({ colorScheme });
+  }
+  /** The rendered heading colour shows which palette is in use. */
+  headingColour() {
+    return this.title.evaluate((heading) => getComputedStyle(heading).color);
+  }
+  signOutByKeyboard() {
+    return this.signOutButton.press('Enter');
+  }
+  navigateByKeyboard(label: Destination) {
+    return this.destination(label).press('Enter');
+  }
+
   goBack() {
     return this.page.goBack();
   }

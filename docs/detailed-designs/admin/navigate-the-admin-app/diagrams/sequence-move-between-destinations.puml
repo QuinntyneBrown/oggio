@@ -1,0 +1,32 @@
+@startuml
+title UML sequence behaviour — Move between destinations
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Shell" as s
+  participant "Router" as r
+  participant "requireAdmin" as g
+  participant "Screen" as v
+end box
+u -> r : Open /events/:id/images
+r -> g : Check the session
+g --> r : Member
+r -> v : Image details
+r --> s : L2-114 Events has aria-current
+u -> s : Admins
+s -> r : /admins
+r -> v : Admins, focus on the title
+r --> s : L2-114 Admins has aria-current
+u -> r : Browser Back
+r -> v : Image details, focus on the title
+r --> s : L2-114 Events has aria-current
+@enduml

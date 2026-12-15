@@ -1,0 +1,43 @@
+@startuml
+title UML sequence behaviour — Choose an appearance
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Shell" as s
+  participant "Account panel" as p
+  participant "AppearanceSwitch" as w
+  participant "Appearance" as a
+end box
+participant "localStorage" as l
+alt below 768 px
+u -> s : Account button
+s -> p : Open
+p --> u : L2-114 Email, appearance and Sign out
+u -> w : Dark
+else 768 px and wider
+u -> w : Dark, in the sidebar
+end
+w -> a : set(dark)
+a -> a : L2-080 Set data-theme on the document
+a -> l : Store oggio.appearance for this origin
+opt panel open
+u -> p : Escape
+p --> u : L2-087 Focus returns to the account button
+end
+== Reload ==
+l --> a : Dark applies before the first paint
+== Auto ==
+u -> w : Auto
+w -> a : set(system)
+a -> a : Remove data-theme, CSS follows the device
+a -> l : Remove oggio.appearance
+@enduml
