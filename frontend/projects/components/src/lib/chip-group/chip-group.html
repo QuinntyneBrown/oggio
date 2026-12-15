@@ -1,12 +1,16 @@
-<fieldset [disabled]="disabled()" [attr.aria-describedby]="describedBy() ?? description()">
+<fieldset
+  [disabled]="disabled()"
+  [attr.role]="single() ? 'radiogroup' : null"
+  [attr.aria-describedby]="describedBy() ?? description()"
+>
   <legend class="field__label" [class.sr-only]="buttons() || hideLabel()">{{ label() }}</legend>
   <div [class]="layout()">
     @for (o of options(); track o.value) {
       <og-chip
-        [mode]="buttons() ? 'toggle' : single() ? 'radio' : 'checkbox'"
+        [mode]="single() ? 'radio' : buttons() ? 'toggle' : 'checkbox'"
         [name]="name() || id"
         [large]="large()"
-        [exclusive]="single()"
+        [clearable]="allowClear()"
         [value]="o.value"
         [disabled]="!!o.disabled"
         [selected]="value().includes(o.value)"

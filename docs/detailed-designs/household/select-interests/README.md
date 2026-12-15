@@ -28,7 +28,7 @@ The proposed catalog replaces the existing 17 entries with the 15 specified labe
 
 The interest catalog is exactly: Animals, Nature walks, Painting, Dancing, Live music, Swimming, Dinosaurs, Lego, Football, Cooking, Cycling, Theatre, Science, Books, Markets.
 
-1. Given an interests question, when it renders, then the first 9 interests appear as toggle chips with `aria-pressed`, plus a "More…" control that reveals the other 6.
+1. Given an interests question, when it renders, then the first 9 interests appear as toggle chips with `aria-pressed`, plus a "More…" control that reveals the other 6 and moves focus to the first of them.
 2. Given an interest beyond the first 9 was chosen earlier, when the question renders, then that chip is visible without activating "More…".
 3. Given no chip is pressed, when "Continue" is activated, then the API returns 400 "Choose an option."
 4. Given a value not in the catalog, when submitted, then the API returns 400 "Choose an option."

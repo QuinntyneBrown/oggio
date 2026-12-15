@@ -52,7 +52,7 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   await welcome.open();
   await expect(welcome.welcomeBack('Maya')).toBeVisible();
   await welcome.resume();
-  await setup.choose('Catholic');
+  await setup.chooseRadio('Catholic');
   await setup.enter('Springfield');
   await expect(setup.alert).toContainText('Try a supported city');
   await context.grantPermissions(['geolocation']);

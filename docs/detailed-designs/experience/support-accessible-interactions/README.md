@@ -64,7 +64,15 @@ Each input has a label of its own. A placeholder is only an example. Errors foll
 
 `FormField` supplies the link for the control inside it. `PlanForm` marks the activity when it is blank and both times when the end is not after the start.
 
-Radio groups represent one choice. Toggle chips expose pressed state. Persistent live regions announce busy, success and failure changes. Text accompanies every status colour.
+| Choice | Semantics | Keyboard |
+|---|---|---|
+| One required answer: home, another child, cars, who goes, weekday, Admin role, home page event | Native radios in a named `radiogroup` | One Tab stop. Arrow keys move and choose. |
+| One optional answer: faith | The same, and choosing the chosen radio again clears it | Space clears or chooses. Skip is always offered. |
+| Any number: interests | A named group of buttons with `aria-pressed` | Each chip is a Tab stop. Space or Enter toggles it. More… moves focus to the first interest it adds. |
+
+Native radios cannot be cleared, and browsers differ on whether Space clicks a chosen one. `Chip` therefore handles Space itself when `clearable` is set.
+
+Persistent live regions announce busy, success and failure changes. Text accompanies every status colour.
 
 The current Playwright checks cover a subset of screens. The target suite exercises every required state in both themes with axe plus explicit focus, target-size and contrast checks.
 
@@ -79,7 +87,7 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 
 **Implementation references** — [form-field.ts](../../../../frontend/projects/components/src/lib/form-field/form-field.ts) · [plan-form.ts](../../../../frontend/projects/components/src/lib/plan-form/plan-form.ts) · [dialog.ts](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) · [dialog.html](../../../../frontend/projects/components/src/lib/dialog/dialog.html) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
 
-**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [focus-ring.spec.ts](../../../../frontend/e2e/specs/focus-ring.spec.ts) · [admin-focus-ring.spec.ts](../../../../frontend/e2e/specs/admin-focus-ring.spec.ts) · [field-errors.spec.ts](../../../../frontend/e2e/specs/field-errors.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
+**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [focus-ring.spec.ts](../../../../frontend/e2e/specs/focus-ring.spec.ts) · [admin-focus-ring.spec.ts](../../../../frontend/e2e/specs/admin-focus-ring.spec.ts) · [choices.spec.ts](../../../../frontend/e2e/specs/choices.spec.ts) · [field-errors.spec.ts](../../../../frontend/e2e/specs/field-errors.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
 
 ## Requirements
 
@@ -110,7 +118,7 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 <summary>L2-088: Forms and announcements · Partial</summary>
 
 1. Given any input, when rendered, then it has a programmatic label. Errors are linked by `aria-describedby` to the field they concern and announced. Help text stays linked beside them. Changing the answer clears the error and its link. A failure that no field can fix is announced without marking a field.
-2. Given single-choice options, when rendered, then they use radio semantics. Multi-choice chips use `aria-pressed`.
+2. Given single-choice options in a question or form, when rendered, then they are radios in a radio group named by the question, with the current choice checked. Multi-choice chips use independent `aria-pressed` states. Returning to a question restores the same states.
 3. Given messages and loading changes, when they occur, then they are announced through a live region.
 
 </details>

@@ -23,15 +23,12 @@ box "Backend — Oggio Application and Domain" #ECFDF3
   participant "RequestPipeline" as npipe
 end box
 box "Backend — Oggio diagnostics" #FFF4E5
-  participant "SafeDiagnostics" as nred
   participant "OpenTelemetry" as notel
 end box
 n0 -> napi : Exercise request
 napi -> npipe : Handle message
-npipe -> nred : L2-094 Select safe operation fields
-nred -> notel : Emit approved attributes
-notel --> nred : Accepted
-nred --> npipe : Filtered event
+npipe -> notel : L2-094 Log the operation name only
+notel --> npipe : Recorded
 npipe --> napi : Handler result
 napi --> n0 : Outcome
 @enduml

@@ -5,6 +5,7 @@ export class AdminAccountsPage extends AdminPage {
   readonly invite = this.button('Invite admin');
   readonly invitation = this.page.getByRole('dialog', { name: 'Invite an admin' });
   readonly email = this.invitation.getByRole('textbox', { name: 'Google account email' });
+  readonly role = this.invitation.getByRole('radiogroup', { name: 'Role' });
   readonly editor = this.invitation.getByRole('radio', { name: /^Editor/ });
   readonly owner = this.invitation.getByRole('radio', { name: /^Owner/ });
   readonly send = this.invitation.getByRole('button', { name: 'Send invite' });
