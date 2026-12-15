@@ -432,6 +432,36 @@
       "bg": "--color-bg-surface-raised",
       "min": 4.5,
       "note": "error text in a sheet"
+    },
+    {
+      "fg": "--color-brand-accent",
+      "bg": "--color-bg-subtle",
+      "min": 3,
+      "note": "Family favourite score mark on the score card"
+    },
+    {
+      "fg": "--color-brand-ring",
+      "bg": "--color-bg-canvas",
+      "min": 3,
+      "note": "Worth the trip score ring on page"
+    },
+    {
+      "fg": "--color-brand-ring",
+      "bg": "--color-bg-subtle",
+      "min": 3,
+      "note": "Worth the trip score ring on the score card"
+    },
+    {
+      "fg": "--color-brand-sun",
+      "bg": "--color-bg-canvas",
+      "min": 3,
+      "note": "dot inside the Worth the trip score mark"
+    },
+    {
+      "fg": "--color-fg-subtle",
+      "bg": "--color-bg-subtle",
+      "min": 3,
+      "note": "Not for most and New score marks on the score card"
     }
   ]
 }

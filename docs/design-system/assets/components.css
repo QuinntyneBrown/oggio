@@ -1005,6 +1005,9 @@ body:has(.bottom-nav) .toast-region { bottom: var(--layout-toast-offset-xs); }
 .score-badge--sm b { font-size: var(--font-size-sm); }
 .score-badge__word { font: var(--text-body-sm); color: var(--color-fg-muted); }
 .score-reviewed { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); background: var(--color-accent-subtle); color: var(--color-fg-accent); font: var(--text-overline); }
+
+/* == component: score-breakdown ============================================ */
+/* The live score in large, and the five factor ratings behind it. */
 .score-card { background: var(--color-bg-subtle); border-radius: var(--radius-2xl); padding: var(--space-8) var(--space-6); }
 .score-card__value { display: flex; align-items: center; gap: var(--space-5); font: var(--font-weight-semibold) var(--font-size-7xl) / 1 var(--font-family-brand); letter-spacing: var(--letter-spacing-display); }
 .score-card__verdict { margin-top: var(--space-5); font: var(--text-h2); }
@@ -1025,7 +1028,7 @@ body:has(.bottom-nav) .toast-region { bottom: var(--layout-toast-offset-xs); }
 .score-factor__why { margin-top: var(--space-2); font: var(--text-body-compact); color: var(--color-fg-muted); }
 @media (min-width: 48rem) { .score-card { padding: var(--space-12) var(--space-10); } }
 
-/* == component: score-concept ============================================== */
+/* == concept ================================================================ */
 /* The explainer for the Oggio score: one long page of plain sections, alternating with full-width bands. */
 .concept { overflow-wrap: anywhere; }
 .concept__top, .concept__hero, .concept__split, .concept__block { width: 100%; max-width: var(--layout-landing-max); margin-inline: auto; padding-inline: var(--space-5); }

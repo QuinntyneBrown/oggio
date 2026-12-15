@@ -339,7 +339,7 @@ def readme() -> str:
         return re.sub(r"<[^>]+>", "", text).replace("|", "\\|")
 
     lines = ["# Oggio design system", "",
-             "Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026. Open [index.html](index.html) locally.", "",
+             "Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated on 15 December 2026 for the Oggio score. Open [index.html](index.html) locally.", "",
              "## Foundations", "", "| Page | Covers |", "|---|---|"]
     lines += [f'| [{f["name"]}](foundations/{f["slug"]}.html) | {plain(f["lead"])} |' for f in FOUNDATIONS]
     lines += ["", "## Components", "", "| Component | Group | Variants | States | Source mocks |", "|---|---|---|---|---|"]

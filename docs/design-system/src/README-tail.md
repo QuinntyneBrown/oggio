@@ -33,6 +33,22 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | several | Literal sizes (15px copy, wordmark and welcome title sizes, column widths). | Type, size and layout tokens. |
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
+## Changelog
+
+**15 December 2026: Oggio score.** No token changed value and no page moved.
+
+- Two components added: [Oggio score](components/oggio-score.html) (mark, badge and the Reviewed by Oggio pill) and [Score breakdown](components/score-breakdown.html) (score card and factor list).
+- `assets/components.css` gained the `oggio-score` and `score-breakdown` sections, plus a `concept` section that lays out the score explainer page.
+- `assets/admin.css` gained the score column, the event's Images and Score tabs, the score page, the held-change notice and the override sheet. The event list has one more column from LG.
+- `tokens/contrast-pairs.json` gained 10 pairs for the marks, the score card, and the code panel.
+- Dialogs, tables and lists, and notifications now cite the score mocks as sources.
+
+| Mock | Issue | Resolution |
+|---|---|---|
+| score-concept, admin-event-score | The design's favourite mark has a pink dot; the tokens have no pink. | The disc uses `--color-brand-accent` with a `--color-fg-on-brand-accent` dot. |
+| score-concept | The design's code panel used fixed hex colours for the surface and syntax. | `--color-bg-inverse` and `--color-fg-inverse`; keywords are bold, comments dimmed. |
+| admin-events (phone) | Image count and status ran together as “1Published”. | Each is its own item in the summary line. |
+
 ## Open issues in the mocks
 
 Not changed; they are behaviour or content decisions.
@@ -55,8 +71,16 @@ Run on 13 December 2026:
 - `check_design_system.py`: 0 errors, 0 warnings.
 - Every documentation page opened at 360 and 1280 px in both themes: no sideways scroll, no failing live contrast ratio, no script errors.
 
+Run on 15 December 2026, after the Oggio score update:
+
+- `check_mocks.py docs/mocks`: 45 screens, 299 mocks, 0 errors, 0 warnings.
+- `check_contrast.py`: 142 pairs pass in both themes.
+- `check_design_system.py`: 0 errors, 0 warnings.
+- The two new component pages and the index opened at 360 and 1280 px in both themes.
+
 ## Known limits
 
 - Fonts are named, not shipped; system stacks stand in.
 - `select`, `switch`, `table`, `menu`, `tabs`, `breadcrumb`, `pagination`, `tooltip` and `drawer` are core-set components no mock uses yet.
 - The Angular app in `frontend/` has not adopted these styles.
+- The admin score layouts in `assets/admin.css` have no component pages of their own; the patterns cite their mocks.

@@ -1,6 +1,6 @@
 # Oggio design system
 
-Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026. Open [index.html](index.html) locally.
+Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated on 15 December 2026 for the Oggio score. Open [index.html](index.html) locally.
 
 ## Foundations
 
@@ -78,6 +78,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026. Open [index
 | [Day list](components/day-list.html) | Oggio | — | — | pages/ahead/default |
 | [Day panel](components/day-panel.html) | Oggio | — | — | pages/ahead/month |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
+| [Oggio score](components/oggio-score.html) | Oggio | — | — | pages/score-concept/default, pages/admin-events/default, pages/admin-events/review |
 | [Onboarding shell](components/onboarding-shell.html) | Oggio | Back | Default, Hover, Focus | pages/setup-name/default, pages/setup-partner-age/default, pages/setup-plans/default |
 | [Option card](components/option-card.html) | Oggio | Option | Default, Hover, Focus, Selected, Disabled | pages/setup-home/default, pages/setup-child-more/default, pages/setup-child-more/limit |
 | [Outing list](components/outing-list.html) | Oggio | Card | Default, Hover, Focus | pages/ahead/outings, pages/ahead/outings-scrolled |
@@ -85,6 +86,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026. Open [index
 | [Pick summary](components/pick-summary.html) | Oggio | — | — | pages/today/default, pages/welcome/default |
 | [Plan row](components/plan-row.html) | Oggio | Change | Default, Hover, Focus, Disabled | pages/plans/default, pages/plans/limit, pages/setup-plans/default |
 | [Row link](components/row-link.html) | Oggio | Row | Default, Hover, Focus | pages/household/default, pages/household/edge |
+| [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
 | [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located, pages/welcome/deleted |
 | [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/resume, pages/welcome/deleted |
 
@@ -136,6 +138,22 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | several | Literal sizes (15px copy, wordmark and welcome title sizes, column widths). | Type, size and layout tokens. |
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
+## Changelog
+
+**15 December 2026: Oggio score.** No token changed value and no page moved.
+
+- Two components added: [Oggio score](components/oggio-score.html) (mark, badge and the Reviewed by Oggio pill) and [Score breakdown](components/score-breakdown.html) (score card and factor list).
+- `assets/components.css` gained the `oggio-score` and `score-breakdown` sections, plus a `concept` section that lays out the score explainer page.
+- `assets/admin.css` gained the score column, the event's Images and Score tabs, the score page, the held-change notice and the override sheet. The event list has one more column from LG.
+- `tokens/contrast-pairs.json` gained 10 pairs for the marks, the score card, and the code panel.
+- Dialogs, tables and lists, and notifications now cite the score mocks as sources.
+
+| Mock | Issue | Resolution |
+|---|---|---|
+| score-concept, admin-event-score | The design's favourite mark has a pink dot; the tokens have no pink. | The disc uses `--color-brand-accent` with a `--color-fg-on-brand-accent` dot. |
+| score-concept | The design's code panel used fixed hex colours for the surface and syntax. | `--color-bg-inverse` and `--color-fg-inverse`; keywords are bold, comments dimmed. |
+| admin-events (phone) | Image count and status ran together as “1Published”. | Each is its own item in the summary line. |
+
 ## Open issues in the mocks
 
 Not changed; they are behaviour or content decisions.
@@ -158,8 +176,16 @@ Run on 13 December 2026:
 - `check_design_system.py`: 0 errors, 0 warnings.
 - Every documentation page opened at 360 and 1280 px in both themes: no sideways scroll, no failing live contrast ratio, no script errors.
 
+Run on 15 December 2026, after the Oggio score update:
+
+- `check_mocks.py docs/mocks`: 45 screens, 299 mocks, 0 errors, 0 warnings.
+- `check_contrast.py`: 142 pairs pass in both themes.
+- `check_design_system.py`: 0 errors, 0 warnings.
+- The two new component pages and the index opened at 360 and 1280 px in both themes.
+
 ## Known limits
 
 - Fonts are named, not shipped; system stacks stand in.
 - `select`, `switch`, `table`, `menu`, `tabs`, `breadcrumb`, `pagination`, `tooltip` and `drawer` are core-set components no mock uses yet.
 - The Angular app in `frontend/` has not adopted these styles.
+- The admin score layouts in `assets/admin.css` have no component pages of their own; the patterns cite their mocks.

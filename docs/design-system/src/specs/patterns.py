@@ -443,7 +443,8 @@ DIALOGS = {
     "sources": ["dialogs/plan-editor/default", "dialogs/plan-editor/busy", "dialogs/remove-plan/default", "dialogs/remove-plan/failed",
                 "dialogs/delete-household/default", "dialogs/how-sure/default",
                 "pages/admin-event-images/selected", "dialogs/admin-delete-image/cover", "notifications/admin-image-notice/deleted",
-                "dialogs/admin-set-home/default", "dialogs/admin-set-home/failed"],
+                "dialogs/admin-set-home/default", "dialogs/admin-set-home/failed",
+                "dialogs/admin-override-score/invalid", "dialogs/admin-revert-score/default"],
 }
 
 # ------------------------------------------------------------------ tables ----
@@ -516,7 +517,7 @@ TABLES = {
                + day("Tuesday", "Tue 16", "Lego builders", "likely") + "</ol>"), "Skip days, which reads as missing data."),
     ],
     "sources": ["pages/plans/default", "pages/plans/loading", "pages/plans/limit", "pages/ahead/default", "pages/ahead/month",
-                "pages/household/default", "pages/admin-events/default", "pages/admin-admins/default"],
+                "pages/household/default", "pages/admin-events/default", "pages/admin-events/review", "pages/admin-admins/default"],
 }
 
 # ----------------------------------------------------------- notifications ----
@@ -563,7 +564,8 @@ NOTIFICATIONS = {
          block(toast("success", OK, "Success! The operation was completed successfully and your data has been saved.")), "Pad the message and say nothing."),
     ],
     "sources": ["notifications/today-toast/success", "notifications/today-toast/info", "notifications/today-toast/warning",
-                "notifications/plan-toast/success", "notifications/plan-toast/with-action", "notifications/plan-toast/stacked"],
+                "notifications/plan-toast/success", "notifications/plan-toast/with-action", "notifications/plan-toast/stacked",
+                "notifications/admin-score-notice/success", "notifications/admin-score-notice/danger"],
 }
 
 # ----------------------------------------------------------------- content ----
