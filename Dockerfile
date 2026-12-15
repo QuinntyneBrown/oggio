@@ -15,11 +15,12 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS server
 WORKDIR /src
 COPY global.json ./
 COPY backend/ backend/
-RUN dotnet restore backend/Oggio.slnx --locked-mode
+# Compile ahead of time. Starting on a quarter CPU otherwise spends most of its time in the JIT.
+RUN dotnet restore backend/Oggio.slnx --locked-mode -p:RuntimeIdentifier=linux-x64 -p:PublishReadyToRun=true
 # Publish the Angular files with the API so the SDK builds Brotli and gzip assets once.
 COPY --from=client /client/dist/oggio/browser/ backend/src/Oggio.Api/wwwroot/
-RUN dotnet publish backend/src/Oggio.Api -c Release --no-restore -o /api && \
-    dotnet publish backend/src/Oggio.Discovery -c Release --no-restore -o /job
+RUN dotnet publish backend/src/Oggio.Api -c Release --no-restore -r linux-x64 --no-self-contained -p:PublishReadyToRun=true -o /api && \
+    dotnet publish backend/src/Oggio.Discovery -c Release --no-restore -r linux-x64 --no-self-contained -p:PublishReadyToRun=true -o /job
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 WORKDIR /app
