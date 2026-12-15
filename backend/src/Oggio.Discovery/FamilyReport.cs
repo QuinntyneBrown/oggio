@@ -112,7 +112,8 @@ internal static class FamilyReport
                         registerBy = o.Event.RegisterBy is { } by ? TimeZoneInfo.ConvertTime(by, zone) : (DateTimeOffset?)null,
                         o.Event.Url, o.Event.OrganizerUrl, o.Event.Price, o.Event.MinAge, o.Event.MaxAge,
                         o.Event.Audience, o.Event.ChildRequired, o.Event.Category, o.Event.Provider,
-                        o.Minutes, o.Interests, o.Confidence, o.Event.VerifiedAt, o.Event.Facility, o.Supervision,
+                        o.Minutes, o.Interests, o.Confidence, o.Event.VerifiedAt, o.Event.PublisherUpdatedAt,
+                        o.Event.Facility, o.Supervision,
                         o.Event.StartConflict, o.Event.TicketQuote, o.Event.DonationRequested, o.Event.Corroboration, o.Trip,
                         earlierPart = o.EarlierPart is { } prior
                             ? prior with { Start = TimeZoneInfo.ConvertTime(prior.Start, zone) } : null

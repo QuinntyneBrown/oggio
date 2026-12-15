@@ -22,9 +22,12 @@ function panel(...reference) {
 
 test('retains booking deadlines independently of the scheduled start and end', () => {
   const registerBy = '2038-05-10T17:00:00-04:00';
-  const snapshot = study({ rounds: [{ search: search({ ...first, registerBy }), references: [panel(first)] }] });
+  const publisherUpdatedAt = '2038-04-05T16:00:00Z';
+  const snapshot = study({ rounds: [{ search: search({ ...first, registerBy, publisherUpdatedAt }), references: [panel(first)] }] });
   const row = snapshot.rounds[0].rows[0];
   assert.equal(row.picks[0].actual.registerBy, registerBy);
+  assert.equal(row.picks[0].actual.publisherUpdatedAt, publisherUpdatedAt);
+  assert.equal(row.picks[0].actual.verifiedAt, undefined);
   assert.equal(row.picks[0].actual.start, first.start);
   assert.equal(row.picks[0].actual.end, first.end);
 });

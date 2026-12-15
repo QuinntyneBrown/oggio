@@ -18,6 +18,21 @@ public class FamilySearchTests
             0, 5, 9, [], null, ChildRequired: true);
 
     [Fact]
+    public void OlderAvailabilityKeepsFuturePlanningButCannotConfirmToday()
+    {
+        var start = new DateTimeOffset(2028, 3, 5, 15, 0, 0, TimeSpan.Zero);
+        var instant = start.AddHours(-2);
+        var row = At(start) with { VerifiedAt = instant, PublisherUpdatedAt = instant - Verification.MaxAge };
+        FamilyOption[] Search(Listing item) => FamilySearch.Find([Family], [item],
+            new StraightLine(Data), instant, Data).Single().Options;
+        Assert.Empty(Search(row));
+        Assert.Single(Search(row with { PublisherUpdatedAt = instant.AddMinutes(-1) }));
+        Assert.Single(Search(row with { PublisherUpdatedAt = null }));
+        var future = row with { Start = start.AddDays(7), End = start.AddDays(7).AddHours(1) };
+        Assert.Equal("Check availability", Assert.Single(Search(future)).Confidence);
+    }
+
+    [Fact]
     public void ARequiredRegistrationDeadlineIsExclusiveEvenOnAnUnmergedSnapshot()
     {
         var item = At(new(2028, 3, 12, 19, 0, 0, TimeSpan.Zero)) with { RegisterBy = Now };

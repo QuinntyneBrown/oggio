@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { compare } from './compare.mjs';
 
 const profileKeys = 'id family home adults ages mode minutes days earliest latest admission interests goal';
-const eventKeys = 'title venue start end registerBy source provider minutes price low high minAge maxAge audience note confidence verifiedAt donationRequested';
+const eventKeys = 'title venue start end registerBy source provider minutes price low high minAge maxAge audience note confidence verifiedAt publisherUpdatedAt donationRequested';
 const fields = (row, keys) => Object.fromEntries(keys.split(' ').filter(key => row?.[key] != null &&
   ['string', 'number', 'boolean'].includes(typeof row[key])).map(key => [key, row[key]]));
 

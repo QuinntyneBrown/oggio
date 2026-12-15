@@ -15,9 +15,13 @@ public sealed partial class LibraryAdapter : IEventAdapter
         using var document = JsonDocument.Parse(content);
         var sessions = Sessions(document, source).ToArray();
         var held = LibraryHours.Uncertain(source.HolidayProvince, sessions);
+        var dated = source.Url.Query.Contains("LastUpdatedOn", StringComparison.Ordinal);
         foreach (var session in sessions)
         {
             var row = session.Row;
+            var updated = row.Field("LastUpdatedOn");
+            var changed = updated == null ? null : Facts.ParseDate(updated, source.Zone);
+            if (changed == null && (dated || updated != null)) continue;
             var id = row.Field("EventID");
             var title = row.Field("Title");
             if (id is not { Length: 24 } || !id.All(char.IsAsciiHexDigit) ||
@@ -32,6 +36,7 @@ public sealed partial class LibraryAdapter : IEventAdapter
                 yield return item with
                 {
                     HoursUncertain = held.Contains(session.Start),
+                    PublisherUpdatedAt = changed,
                     Category = row.Field("EventTypes") is { Length: <= 180 } category ? category : null,
                     Audience = audience.Label,
                     ChildRequired = !audience.Adults,

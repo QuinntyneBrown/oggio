@@ -9,6 +9,14 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore]
     public string[] Tags { get; init; } = [];
 
+    // A record's last change is distinct from the generation time of a
+    // whole feed and from our own download and schedule checks.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? PublisherUpdatedAt { get; init; }
+
+    public bool NeedsAvailabilityCheck(DateTimeOffset now) =>
+        PublisherUpdatedAt is { } changed && !Verification.Fresh(changed, now);
+
     // Some feeds name a branch without the city used in the display name.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? PublisherVenue { get; init; }

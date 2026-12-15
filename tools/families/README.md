@@ -80,6 +80,8 @@ For otherwise similar choices, shorter travel, lower cost, freshness, the audien
 - A child-specific age range adds 18 points divided by one plus the age span in years divided by six. For example, a session for ages 4–10 gets nine points. An explicit child attendance requirement gives a minimum audience bonus of eight, even with no upper age limit.
 - A recent confirmation adds up to four points. When admission is `any`, cost carries a third of its usual weight. Free admission adds four points in that case.
 
+Where a publisher supplies a record timestamp, `publisherUpdatedAt` shows the last change to the event. `verifiedAt` refers to matching schedule checks. A calendar download cannot confirm availability on a record at least 48 hours old. Older records can appear for future days with `Check availability`. A fresh record also needs a scheduled confirmation before it can appear for today. Always check seats and admission on the publisher’s page.
+
 Check the audience, child attendance requirement, category and provider where available. A published age range expressed in years can hide age limits expressed in months.
 
 Interests describe subject matter. For example, Animals includes prehistoric animals and wildlife exhibits. It does not imply contact with living animals. The category and title describe the advertised activity. Check the linked programme for specific experiences.

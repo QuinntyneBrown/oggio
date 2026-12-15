@@ -56,7 +56,7 @@ public static class FamilySearch
             double Fit(RankedOuting match)
             {
                 var item = match.Event;
-                var hours = item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
+                var hours = !item.NeedsAvailabilityCheck(now) && item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
                 var extra = Math.Min(2, query.Interests.Count(item.Interests.Contains) - 1);
                 var ageFit = item.MaxAge < 18 ? 18d / (1 + (item.MaxAge - item.MinAge) / 6d) : 0;
                 // Two explicit programme categories are stronger evidence than

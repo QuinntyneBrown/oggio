@@ -42,6 +42,21 @@ public class PublicCalendarTests
         $$$"""{"success":true,"result":{"total":1,"records":[{{{row}}}]}}""").ToArray();
 
     [Fact]
+    public void KeepsPublisherRecordClockSeparateFromEventTimeAndDownloadTime()
+    {
+        var record = Replace(Program, "LastUpdatedOn", "2026-01-04T12:15:45");
+        var item = Assert.Single(Programs(record));
+        Assert.Equal(new DateTimeOffset(2026, 1, 4, 17, 15, 45, TimeSpan.Zero), item.PublisherUpdatedAt);
+        Assert.Equal(new DateTimeOffset(2026, 7, 11, 18, 0, 0, TimeSpan.Zero), item.Start);
+        Assert.Null(item.VerifiedAt);
+        Assert.Empty(Programs(Replace(Program, "LastUpdatedOn", "yesterday")));
+        Assert.Empty(Programs(Replace(Program, "LastUpdatedOn", "2026-11-01T01:30:00")));
+        var dated = Library with { Url = new(Library.Url, "?fields=Title,LastUpdatedOn") };
+        Assert.Empty(new LibraryAdapter().Parse(dated,
+            $$$"""{"success":true,"result":{"total":1,"records":[{{{Program}}}]}}"""));
+    }
+
+    [Fact]
     public void RegistryRetainsEmptyMapsAndRejectsDuplicateOrInvalidEntries()
     {
         static Registry Read(params Source[] sources)

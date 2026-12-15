@@ -193,14 +193,19 @@ function outing(label, event, profile, row, check, actual = event) {
     warnings.push(label + day(actual.registerBy, tz) + ' at ' + time(actual.registerBy, tz) + '.');
   }
   if (actual.conflict) warnings.push('The venue also lists ' + time(actual.conflict.otherStart, tz) + '. Confirm the start.');
+  if (actual.publisherUpdatedAt && round().asOf &&
+      (actual.confidence === 'Check availability' || Date.parse(round().asOf) - Date.parse(actual.publisherUpdatedAt) >= 48 * 3600000))
+    warnings.push('The publisher last updated this record on ' + dated(actual.publisherUpdatedAt, tz, true) +
+      '. Check registration and space with the organizer.');
   if (actual.earlier) warnings.push('Check whether you need to attend “' + actual.earlier.title + '” on ' +
     day(actual.earlier.start, tz) + ' at ' + time(actual.earlier.start, tz) + ' first.');
   if (evidence && (evidence.status !== 'NoneListed' && evidence.status !== 'Unknown'))
     warnings.push('Rink status at last check · ' + evidence.status);
   if (check?.originalRank) warnings.push('The calendar displays the venue as ' + actual.venue + '.');
   if (check?.organizerRank) warnings.push('The organizer link agrees. The returned title is “' + actual.title + '”.');
-  const footnotes = [event.note, actual.audience, actual.confidence, actual.verifiedAt &&
-    'Confirmed ' + day(actual.verifiedAt, tz) + ' at ' + time(actual.verifiedAt, tz),
+  const footnotes = [event.note, actual.audience, actual.confidence,
+    actual.publisherUpdatedAt && 'Publisher update on ' + dated(actual.publisherUpdatedAt, tz, true), actual.verifiedAt &&
+    'Schedule checked ' + day(actual.verifiedAt, tz) + ' at ' + time(actual.verifiedAt, tz),
     actual.interests?.length && actual.interests.join(', ')].filter(Boolean);
   return element('div', 'outing',
     element('div', 'between', element('div', 'eyebrow', label), check && match(check)),

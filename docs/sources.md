@@ -570,8 +570,15 @@ the index. Keep publisher examples in tests only.
 registered URL so multiple feeds at one host can be distinguished without
 logging their query strings. Routine refreshes print warnings automatically.
 
-The Toronto library feed includes a recurrence flag. The first refresh after
-adding this column needs a new download because the query URL changes.
+The Toronto library feed includes a recurrence flag and a record update
+time. A change to the requested columns requires a new download because
+the query URL changes. `LastUpdatedOn` describes the individual record.
+It can predate the latest HTTP response by weeks. When a record is at
+least 48 hours old, or claims a future update, it gets no verification or
+freshness bonus. The schedule remains useful for planning future days.
+Same-day suggestions require a current record and a verified schedule.
+`olderRecords` counts upcoming entries needing this check. If all of them
+do, health reports `partial` unless a stronger warning applies.
 For this feed, `uncertainHours` counts upcoming sessions retained for audit
 but withheld from recommendations and public exports. It is part of
 `upcoming`. The count does not establish that a branch is closed.
