@@ -3,6 +3,7 @@ using Oggio.Application;
 using Oggio.Infrastructure;
 using Oggio.Api;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.ResponseCompression;
@@ -21,6 +22,8 @@ if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_
 // The framework writes about ten lines for each request. Keep its warnings and our own messages.
 if (!builder.Environment.IsDevelopment()) builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 builder.Services.AddHealthChecks();
+builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<CreationLimiter>();
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
@@ -86,6 +89,11 @@ app.Use(async (context, next) =>
     catch (ArgumentException ex) { await Results.Problem(statusCode: 400, detail: ex.Message).ExecuteAsync(context); }
     catch (UnauthorizedAccessException) { await Results.Problem(statusCode: 401).ExecuteAsync(context); }
     catch (DbUpdateConcurrencyException) { await Results.Problem(statusCode: 409).ExecuteAsync(context); }
+    catch (RateLimitedException ex)
+    {
+        context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(ex.RetryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        await Results.Problem(statusCode: 429, detail: "Too many new households. Try again shortly.").ExecuteAsync(context);
+    }
 });
 app.UseCrossSiteGuard();
 app.UseBodyLimit();

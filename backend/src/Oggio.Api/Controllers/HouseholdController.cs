@@ -7,13 +7,14 @@ namespace Oggio.Api.Controllers;
 
 [ApiController]
 [Route("api")]
-public sealed class HouseholdController(IMediator bus) : ControllerBase
+public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) : ControllerBase
 {
     [HttpPost("household")]
     public async Task<ActionResult<Journey>> Open(CancellationToken token)
     {
         var raw = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-        var session = await bus.Send(new OpenHousehold(BrowserSession.Current(HttpContext), BrowserSession.Hash(raw)), token);
+        var session = await bus.Send(new OpenHousehold(BrowserSession.Current(HttpContext), BrowserSession.Hash(raw),
+            () => limiter.TrySpend(CreationLimiter.Address(HttpContext))), token);
         if (session.Created) Response.Cookies.Append(BrowserSession.Cookie, raw, BrowserSession.Options);
         return Ok(session.State);
     }
