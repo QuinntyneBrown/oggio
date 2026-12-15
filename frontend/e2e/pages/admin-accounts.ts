@@ -11,6 +11,7 @@ export class AdminAccountsPage extends AdminPage {
   readonly owner = this.invitation.getByRole('radio', { name: /^Owner/ });
   readonly send = this.invitation.getByRole('button', { name: 'Send invite' });
   readonly grant = this.invitation.getByRole('button', { name: 'Grant access' });
+  readonly retry = this.alert.getByRole('button', { name: 'Try again' });
   readonly closeDialog = this.button('Close');
   readonly cancelDialog = this.button('Cancel');
   readonly confirm = this.confirmation.getByRole('button', { name: 'Remove access' });

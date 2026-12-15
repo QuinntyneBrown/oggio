@@ -25,6 +25,10 @@ html {
 html:has(.publish-bar) {
   scroll-padding-bottom: calc(var(--tabs-height) + 10rem);
 }
+// A toast sits over the bottom of the page. Keep the focused control clear of it.
+html:has(og-toast) {
+  scroll-padding-bottom: calc(var(--tabs-height) + 6rem);
+}
 html:has(dialog[open]) {
   overflow: hidden;
 }
