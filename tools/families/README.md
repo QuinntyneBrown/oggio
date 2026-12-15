@@ -153,6 +153,8 @@ For drop-in boards and centre schedules with a limit measured from birth, `birth
 
 Interests describe subject matter. For example, Animals includes prehistoric animals and wildlife exhibits. It does not imply contact with living animals. The category and title describe the advertised activity. Check the linked programme for specific experiences.
 
+Some calendars describe activities only in the body of a programme. For those calendars the reader keeps recognised activity names with the event category. Local search can still find a craft table, board games or a gallery tour after the description has been discarded. A separately priced class uses its own activity line and supporting class details. The rest of a fair's programme does not describe that class.
+
 The JSON includes each ID, local date range, time zone, eligible session count and up to three different activity titles. Use `--all` to include every qualifying occurrence in rank order. A family with no options still has a row. Times include the local UTC offset. Unknown prices and unlisted end times are null. The listing link is the place to check remaining space, exact age rules, weather and admission before leaving. A calendar recheck does not reserve seats or confirm ticket inventory.
 
 An accent difference between two calendars takes just one shortlist spot when the venue, start, known end, price and age range match. The full list preserves both published titles. The exact comparison still distinguishes the two spellings.

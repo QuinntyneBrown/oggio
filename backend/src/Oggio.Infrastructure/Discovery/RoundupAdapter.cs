@@ -92,13 +92,14 @@ public sealed partial class RoundupAdapter(Catalog catalog) : IEventAdapter
             !Attendance.InPerson(evidence, address) || Restrictions().IsMatch(evidence) ||
             !Attendance.AllAges(evidence) && !Family().IsMatch(evidence)) return null;
         var name = header.Split(" · ", 2)[0];
+        var topics = interests.InFields(fields.Skip(2));
         DateTimeOffset? At(TimeOnly t) => Facts.ParseDate(day.ToDateTime(t).ToString("s",
             CultureInfo.InvariantCulture), source.Zone);
         return Facts.Make(source, name, address, page.AbsoluteUri, At(hours.Open), At(hours.Close), price: 0)
             is { } result ? result with
             {
                 Audience = Attendance.AllAges(evidence) ? "All ages" : "Families",
-                Tags = interests.InFields(fields.Skip(2))
+                Category = topics.Length == 0 ? null : string.Join(", ", topics)
             } : null;
     }
 }

@@ -76,6 +76,9 @@ public sealed partial class LocalVenueAdapter
                 {
                     Price = entry.Free && !CostTerms().IsMatch(text) ? 0 : null,
                     Audience = "Family programme · confirm ages and availability",
+                    // Keep the exact notice marker for branch reconciliation. Only
+                    // recognised activities can become persistent search labels.
+                    Category = library ? category : string.Join(", ", tags.Prepend(category)),
                     Tags = [.. entry.Tags, .. tags]
                 };
     }

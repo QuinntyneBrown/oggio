@@ -81,6 +81,19 @@ public class ClassCalendarTests
         Assert.DoesNotContain("ticket covers", JsonSerializer.Serialize(result));
     }
 
+    [Fact]
+    public void PreservesActivitiesOnlyFromTheReviewedClassField()
+    {
+        var text = Body.Replace("Cooking workshop", "Cooking workshop with a craft table")
+            .Replace("<p>Cost:", "<p>Other sessions include board games</p><p>Cost:");
+        var entries = reader.Sessions(Detail, Link, text);
+        var saved = Assert.Single(Verification.Check(null, entries, new(2033, 2, 18, 0, 0, 0, TimeSpan.Zero), Catalog));
+        Assert.Contains("Crafts", ActivitySearch.AfterStorage(saved).Interests);
+        Assert.Contains("Cooking", saved.Interests);
+        Assert.DoesNotContain("Board games", ActivitySearch.AfterStorage(saved).Interests);
+        Assert.DoesNotContain("craft table", JsonSerializer.Serialize(saved));
+    }
+
     [Theory]
     [InlineData("2:15-3:45", "2:15-4:45")]
     [InlineData("2 Bay", "2 Other")]

@@ -70,6 +70,22 @@ public class RoundupAdapterTests
         Assert.Empty(new RoundupAdapter(catalog).Parse(Feed, Xml().Replace(before, after)));
 
     [Fact]
+    public void AdjacentActivitiesStayWithTheirOwnCalendarCard()
+    {
+        var left = Card.Replace("kids’ corner", "kids’ corner with board games");
+        var right = Card.Replace("Maker &amp; Grower Day", "Moon Fair").Replace("kids’ corner", "kids’ corner with a lantern walk");
+        var rows = new RoundupAdapter(catalog).Parse(Feed, Xml(left + right));
+        var saved = Verification.Check(null, rows, new(2031, 6, 1, 0, 0, 0, TimeSpan.Zero), catalog);
+        Assert.Equal(2, saved.Length);
+        var games = ActivitySearch.AfterStorage(saved[0]);
+        var walk = ActivitySearch.AfterStorage(saved[1]);
+        Assert.Contains("Board games", games.Interests);
+        Assert.DoesNotContain("Lights", games.Interests);
+        Assert.DoesNotContain("Board games", walk.Interests);
+        Assert.Contains("Lights", walk.Interests);
+    }
+
+    [Fact]
     public void CardsDoNotShareAudienceOrCancellation()
     {
         var second = Card.Replace("Maker &amp; Grower Day", "Open House").Replace("kids’ corner", "snacks");

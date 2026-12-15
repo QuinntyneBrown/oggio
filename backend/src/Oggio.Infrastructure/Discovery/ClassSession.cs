@@ -81,10 +81,11 @@ public sealed partial class ClassCalendar
             Ticket($"Ages: {Field("Ages")} Cost: {Field("Cost")}") != card.Ticket ||
             Facts.Make(detail, slot.Title, card.VenueKey, detail.Url.AbsoluteUri, card.When.Start, card.When.End,
                 min: card.Ticket.Minimum, max: card.Ticket.Maximum) is not { } listing) return [];
+        var topics = activities.InFields([topic, slot.Title]);
         return [listing with
         {
-            Category = "Workshop", Audience = $"Ages {listing.MinAge}–{listing.MaxAge}",
-            ChildRequired = true, Tags = activities.InFields([topic, slot.Title]),
+            Category = string.Join(", ", topics.Prepend("Workshop")), Audience = $"Ages {listing.MinAge}–{listing.MaxAge}",
+            ChildRequired = true,
             TicketQuote = new(card.Ticket.Amount, card.Ticket.Amount, "per child")
         }];
     }

@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text.Json;
 using System.Xml;
 using Oggio.Application.Discovery;
-using Oggio.Application.Outings;
 using Oggio.Domain;
 using Oggio.Infrastructure;
 using Oggio.Infrastructure.Discovery;
@@ -48,7 +47,7 @@ public class NewsAdapterTests
         Assert.Equal(0, listing.Price);
         Assert.Contains("registration", listing.Audience);
         Assert.Contains("Live music", listing.Interests);
-        Assert.Contains("Crafts", SearchTopics.Include([listing], catalog).Single().Interests);
+        Assert.Contains("Crafts", ActivitySearch.AfterStorage(listing).Interests);
         Assert.Empty(listing.Tags);
         Assert.Null(listing.VerifiedAt);
         Assert.Equal("https://calendar.example/bulletins/open-house", listing.Url);

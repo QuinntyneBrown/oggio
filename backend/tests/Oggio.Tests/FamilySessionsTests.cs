@@ -18,6 +18,23 @@ public partial class DestinationCalendarTests
         new LocalVenueAdapter(LocalData.Load()).Index(Source, Board(item), new(2036, 6, 1)).Direct;
 
     [Fact]
+    public void KeepsActivityLabelsButDiscardsNewsTextAndOtherPublisherTags()
+    {
+        var invitation = Occasion(Pair.Replace("story time", "a gallery tour with free play"));
+        var items = FamilyCard(invitation);
+        var saved = Oggio.Domain.Verification.Check(null, items, new(2036, 6, 5, 0, 0, 0, TimeSpan.Zero), LocalData.Load());
+        Assert.Equal(2, saved.Length);
+        Assert.All(saved, entry =>
+        {
+            var found = ActivitySearch.AfterStorage(entry);
+            Assert.Contains("Museums", found.Interests);
+            Assert.Contains("Play", found.Interests);
+            Assert.DoesNotContain("event-kids-family", found.Category);
+            Assert.DoesNotContain("gallery tour", found.Category);
+        });
+    }
+
+    [Fact]
     public void MatchingTimePairSuppliesExactlyTwoSessionsOnTheLocalDate()
     {
         var items = FamilyCard(Occasion());

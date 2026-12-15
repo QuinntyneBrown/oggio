@@ -56,7 +56,8 @@ public sealed partial class MonthCalendar
             starts.Add(at);
         }
         if (starts.Count == 0 || !InPerson(name, e.Venue) || AgeLimited(name)) return null;
-        return new(name, [.. starts], fee.Minimum, topics.InFields(body.QuerySelectorAll("p,li").Select(WordsIn)));
+        // Other activities in the parent fair need not be part of this class.
+        return new(name, [.. starts], fee.Minimum, topics.InFields([line]));
     }
 
     public bool MayNeedCompanion(CalendarLink link) => link is Card { CheckClasses: true };
@@ -73,6 +74,7 @@ public sealed partial class MonthCalendar
             OtherEvent(other, e, await read(other.Url)) is not { } match ||
             ConfirmClasses(match, e, classes, detail.Zone, await read(match.Url)) is not { } terms) return [];
 
+        var category = string.Join(", ", classes.Topics.Union(terms.Topics).Prepend("Class"));
         var result = new List<Listing>();
         foreach (var start in classes.Starts)
         {
@@ -83,10 +85,9 @@ public sealed partial class MonthCalendar
             result.Add(item with
             {
                 Audience = $"Ages {terms.Low}–{terms.High}, advance registration required",
-                Provider = detail.Url.IdnHost, ChildRequired = true, Category = "Class",
+                Provider = detail.Url.IdnHost, ChildRequired = true, Category = category,
                 TicketQuote = new(classes.Fee, classes.Fee, "per child"),
-                Corroboration = new(match.Url.AbsoluteUri, e.Title),
-                Tags = [.. classes.Topics.Union(terms.Topics)]
+                Corroboration = new(match.Url.AbsoluteUri, e.Title)
             });
         }
         return [.. result];

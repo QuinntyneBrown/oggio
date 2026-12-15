@@ -63,6 +63,23 @@ public partial class MonthCalendarTests
     }
 
     [Fact]
+    public async Task DoesNotInheritOtherActivitiesFromTheParentEvent()
+    {
+        var pages = OpenDay();
+        pages.Bodies[Fair.Path] = Fair.Detail.Replace("Saturday, December 30<br>", "Saturday, December 30<br>– Board games all morning<br>");
+        foreach (var path in new[] { Guide.Url.AbsolutePath, new Uri(ClassPage).AbsolutePath })
+            pages.Bodies[path] = pages.Bodies[path].Replace(Message, Message + " Make a craft.");
+        var snapshot = (await Refresh(pages, Winter.AddDays(-12), Combined)).Latest!;
+        Assert.Equal(3, snapshot.Listings.Length);
+        Assert.All(snapshot.Listings, row =>
+        {
+            var found = ActivitySearch.AfterStorage(row);
+            Assert.Contains("Crafts", found.Interests);
+            Assert.DoesNotContain("Board games", found.Interests);
+        });
+    }
+
+    [Fact]
     public async Task CrossCheckOpenDayClassesWithoutUsingFreeParentHoursOrPrice()
     {
         var pages = OpenDay();

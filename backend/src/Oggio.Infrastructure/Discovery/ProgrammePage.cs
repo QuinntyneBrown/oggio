@@ -37,13 +37,17 @@ public sealed partial class LocalProgramAdapter
         var local = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(start, source.Zone);
         if (!Agrees(Attendance.WordsIn(when), local, source.Zone, out var window)) yield break;
         var title = Attendance.WordsIn(name);
+        var topics = source.ConfirmStarts ? activities?.InFields(panel.QuerySelectorAll("p")
+            .Where(p => p.Closest(hidden) == null && p.QuerySelector(hidden) == null)
+            .Select(Attendance.WordsIn).Prepend(title)) ?? [] : [];
         if (Facts.Make(source, title, venue, source.Url.AbsoluteUri, start,
             Facts.NextMidnight(start, source.Zone), unknownEnd: true) is { } item)
             yield return item with
             {
                 Audience = "Family programme · check tickets and age guidance", Provider = source.Url.IdnHost,
                 ProgrammeWindow = window,
-                Tags = activities?.InFields([evidence]) ?? []
+                Category = topics.Length == 0 ? null : string.Join(", ", topics),
+                Tags = source.ConfirmStarts ? [] : activities?.InFields([evidence]) ?? []
             };
     }
 

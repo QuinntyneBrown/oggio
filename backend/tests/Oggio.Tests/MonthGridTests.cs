@@ -29,18 +29,21 @@ public class MonthGridTests
               <time datetime="2036-07-06T13:15:00">Jul 6 <span>• 1:15 - 4 PM</span></time>
               <a href="/places/art">Hall</a>
               <p>Bring the whole family to this performance.</p>
+              <p>Try our board games.</p><p hidden>Plus a craft table.</p>
             </section></html>
             """;
         var pages = new CalendarIndexTests.Pages();
         var store = new FakeFeed();
         var clock = new Clock(new DateTimeOffset(2036, 7, 5, 12, 0, 0, TimeSpan.Zero));
-        var reader = new LocalProgramAdapter();
+        var reader = new LocalProgramAdapter(Infrastructure.LocalData.Load());
         var handler = new RefreshHandler(store, pages, [reader], Infrastructure.LocalData.Load(), clock, new CalendarIndex());
         pages.Bodies["/whats-on/"] = Grid;
         pages.Bodies["/events/show/"] = detail;
         await handler.Handle(new(Calendar), default);
         var show = Assert.Single(Verification.Merge([store.Latest!], clock.GetUtcNow()));
         Assert.Equal("Summer Story", show.Title);
+        Assert.Contains("Board games", ActivitySearch.AfterStorage(show).Interests);
+        Assert.DoesNotContain("Crafts", ActivitySearch.AfterStorage(show).Interests);
         Assert.True(show.UnknownEnd);
         Assert.Equal(new ProgrammeWindow(show.Start, show.Start.AddMinutes(165)), show.ProgrammeWindow);
         Assert.Equal(2, pages.Visits.Count);
