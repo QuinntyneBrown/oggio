@@ -101,8 +101,8 @@ top_bar = {
 def rail(current="Today"):
     items = [("home", "Today"), ("calendar", "Ahead"), ("repeat", "Plans"), ("users", "Household")]
     links = "".join(f'<a href="#"{" aria-current=" + chr(34) + "page" + chr(34) if n == current else ""}>{icon(i)}{n}</a>' for i, n in items)
-    return ('<aside class="app__side" style="width: 14rem"><div class="app__brand">' + wordmark("lg", "#") + '</div>'
-            f'<nav class="side-nav" aria-label="Primary {{n}}">{links}</nav><p class="app__household">Maya’s household · Ottawa</p></aside>')
+    return ('<div class="adm"><aside class="app__side" style="width: 14rem"><div class="app__brand">' + wordmark("lg", "#") + '</div>'
+            f'<nav class="side-nav" aria-label="Primary {{n}}">{links}</nav><p class="app__household">Maya’s household · Ottawa</p></aside></div>')
 
 
 GROUPED = ('<aside class="sidebar" style="width: 14rem" aria-label="Household sections {n}"><nav class="stack stack--sm" aria-label="Grouped {n}">'
@@ -114,7 +114,7 @@ sidebar = {
     "slug": "sidebar-navigation", "name": "Sidebar navigation", "group": "Navigation",
     "lead": "The left rail from 768px: wordmark, four destinations and whose household this is.",
     "native": "Native <code>&lt;nav&gt;</code> and links",
-    "overview": "<p>The rail replaces the <a href=\"bottom-navigation.html\">bottom bar</a> from 768px. For a signed-in family its foot also carries the <a href=\"account-entry.html\">account entry</a>, outside the Primary <code>nav</code> because it is not a tab. The mocks use <code>.side-nav</code> inside "
+    "overview": "<p><b>The family app no longer uses it:</b> the Today design replaces the sidebar with the <a href=\"top-navigation.html\">top navigation</a>. Only the Oggio Admin shell keeps the rail, from 768px, in place of its <a href=\"bottom-navigation.html\">bottom bar</a>. The mocks use <code>.side-nav</code> inside "
                 "<code>.app__side</code>. <code>.sidebar</code> with <code>.nav-link</code> is the core-set version for grouped lists.</p>",
     "anatomy": {
         "figure": contain(rail(), "22rem"),
@@ -172,7 +172,7 @@ bottom_nav = {
     "slug": "bottom-navigation", "name": "Bottom navigation", "group": "Navigation",
     "lead": "Four tabs fixed to the foot of the phone screen: Today, Ahead, Plans, Household.",
     "native": "Native <code>&lt;nav&gt;</code> and links",
-    "overview": "<p>The phone’s primary navigation, below 768px. These are links between pages, not <a href=\"tabs.html\">ARIA tabs</a>. The bar always has four items: a signed-in family reaches My Account from the <a href=\"account-entry.html\">avatar in the top bar</a>, not from a fifth tab.</p>",
+    "overview": "<p>The phone’s primary navigation, below 768px; from 768px the <a href=\"top-navigation.html\">top navigation</a> carries the same four tabs. These are links between pages, not <a href=\"tabs.html\">ARIA tabs</a>. The bar always has four items: a signed-in family reaches My Account from the <a href=\"top-navigation.html\">avatar in the header</a>, not from a fifth tab. Labels are 13px.</p>",
     "anatomy": {
         "figure": contain(bottom(), "6rem"),
         "callouts": [(5, 30), (24, 30), (24, 75)],

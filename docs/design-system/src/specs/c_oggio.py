@@ -123,42 +123,42 @@ SIDE = (f'<aside class="app__side"><div class="app__brand">{BRAND_LINK.format(si
 MAIN = ('<div class="app__main"><div class="page"><p class="page-title">Two good things today, Maya.</p>'
         '<p class="page-sub">Saturday 13 June</p></div></div>')
 BOTTOM = f'<nav class="bottom-nav" aria-label="Primary"><ul>{"".join(f"<li>{a}</li>" for a in nav_links())}</ul></nav>'
-TOP = f'<header class="app__top">{BRAND_LINK.format(size="")}<span class="app__date">Saturday 13 June</span></header>'
-APP_WIDE = frame(f'<div class="app">{SIDE}<div class="app__body">{MAIN}</div></div>')
-APP_PHONE = frame(f'<div class="app" style="display: flex; flex-direction: column"><div class="app__body">{TOP}{MAIN}</div>{BOTTOM}</div>')
+TOP = part("pages/today/default", "app__top", 0)
+APP_WIDE = frame(f'<div class="app">{TOP}{MAIN}</div>')
+APP_PHONE = frame(f'<div class="app" style="display: flex; flex-direction: column">{TOP}{MAIN}{BOTTOM}</div>')
 
 app_shell = {
     "slug": "app-shell",
     "name": "App shell",
     "group": "Oggio",
-    "lead": "The frame around Today, Ahead, Plans and Household: bottom tabs on phones, a side rail from MD.",
+    "lead": "The frame around Today, Ahead, Plans and Household: a top navigation from MD, bottom tabs on phones.",
     "native": "<code>&lt;aside&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>",
-    "overview": "<p>Every app page sits in this shell. It holds four destinations and one content column. Onboarding and welcome do not use it. A family that has signed in also gets an <a href=\"account-entry.html\">account entry</a>: an avatar link in the phone top bar and, from MD, the avatar, name and household line at the foot of the rail. It is a fifth destination but not a tab. A household with no account sees no avatar.</p>",
+    "overview": "<p>Every app page sits in this shell. It holds four destinations and one content column. Onboarding and welcome do not use it. A family that has signed in also gets an <a href=\"account-entry.html\">account entry</a>: an avatar link at the end of the <a href=\"top-navigation.html\">top navigation</a>. It is a fifth destination but not a tab. A household with no account sees no avatar.</p>",
     "anatomy": {
         "figure": APP_WIDE,
         "callouts": [(28, 16), (34, 39), (42, 86), (72, 62)],
-        "parts": [("Brand", "Linked wordmark."), ("Primary navigation", "The four destinations; the current one has <code>aria-current</code>."),
-                  ("Household line", "Pinned to the bottom of the rail."), ("Main", "<code>.page</code> limits the width; <code>.page--wide</code> for Today.")],
+        "parts": [("Brand", "Linked wordmark."), ("Primary navigation", "The four destinations as pills; the current one has <code>aria-current</code>."),
+                  ("Right slot", "The date on Today; the avatar when signed in."), ("Main", "<code>.page</code> limits the width; <code>.page--wide</code> for Today.")],
     },
     "variants": [
-        {"title": "From MD: side rail", "html": APP_WIDE, "caption": "Sticky full-height rail beside the content.",
-         "code": '<div class="app">\n  <aside class="app__side">…</aside>\n  <div class="app__body">\n    <header class="app__top">…</header>\n'
-                 '    <main id="main" class="app__main"><div class="page">…</div></main>\n  </div>\n  <nav class="bottom-nav" aria-label="Primary">…</nav>\n</div>'},
-        {"title": "Phone: top bar and bottom tabs", "html": APP_PHONE, "caption": "Wordmark and date on top, tabs fixed at the bottom."},
+        {"title": "From MD: top navigation", "html": APP_WIDE, "caption": "One header over the content, with the household line and appearance switch in a footer.",
+         "code": '<div class="app">\n  <header class="app__top">…</header>\n'
+                 '  <main id="main" class="app__main"><div class="page">…</div></main>\n  <footer class="app__foot">…</footer>\n  <nav class="bottom-nav" aria-label="Primary">…</nav>\n</div>'},
+        {"title": "Phone: header and bottom tabs", "html": APP_PHONE, "caption": "Wordmark and date on top (the tabs show only from MD), tabs fixed at the bottom."},
     ],
     "sizes": {"na": "One layout; widths come from the viewport."},
     "states": {"na": "The shell has no states. Link states belong to the side and bottom navigation."},
-    "responsive": ["Below <code>--layout-breakpoint-md</code> the rail is hidden; the top bar and fixed bottom tabs show.",
-                   "From 768px the grid is rail plus content, and the top bar and tabs are hidden.",
-                   "From 1200px the rail widens to <code>--layout-sidebar-width-xl</code>.",
+    "responsive": ["Below <code>--layout-breakpoint-md</code> the header shows the wordmark and right slot, and the fixed bottom tabs show.",
+                   "From 768px the header also shows the four tabs, the footer shows, and the bottom tabs are hidden.",
+                   "The header, content and footer share one maximum width and are centred.",
                    "The main area pads its bottom by the tab bar height on phones so nothing hides behind it."],
-    "theming": "The rail uses <code>--color-bg-rail</code> with a hairline border; the content sits on the canvas.",
+    "theming": "The header sits on the canvas with a hairline under it from MD.",
     "a11y": a11y("Landmarks: <code>aside</code>, <code>nav aria-label=\"Primary\"</code>, one <code>main</code>. A skip link precedes the shell.",
                  "Both navigations are named Primary; only one is displayed at a time, so only one is exposed. The wordmark link is <code>Oggio, Today</code>.",
-                 [TEXT, MUTED, ("Muted text on rail", "--color-fg-muted", "--color-bg-subtle", 4.5), RING_PAGE],
-                 keys=LINK_KEYS, focus="DOM order: rail, top bar, main, bottom tabs.",
+                 [TEXT, MUTED, ("Muted text on canvas", "--color-fg-muted", "--color-bg-canvas", 4.5), RING_PAGE],
+                 keys=LINK_KEYS, focus="DOM order: header, main, footer, bottom tabs.",
                  touch="Rail links and tabs are at least <code>--target-comfortable</code> tall."),
-    "content": ["Destinations are one word: Today, Ahead, Plans, Household.", "The household line reads \"Maya’s household · Ottawa\"; for a signed-in family it is the second line of the account entry, under the name."],
+    "content": ["Destinations are one word: Today, Ahead, Plans, Household.", "The footer reads \"Maya’s household · Ottawa\" beside the appearance switch, from MD."],
     "dos": [
         (frame(f'<div class="app" style="display: block">{BOTTOM}</div>', "8rem"), "Keep the same four destinations in the same order everywhere.",
          frame('<div class="app" style="display: block"><nav class="bottom-nav" aria-label="Primary"><ul>'
@@ -169,8 +169,8 @@ app_shell = {
          block('<div class="page"><p class="page-title">Every week</p><p class="page-title">Your household</p></div>'),
          "Two page titles mean two pages."),
     ],
-    "code": '<div class="app">\n  <aside class="app__side">…</aside>\n  <div class="app__body">…</div>\n  <nav class="bottom-nav" aria-label="Primary">…</nav>\n</div>',
-    "classes": [(".app", "Grid from MD."), (".app__side / __brand / __household", "Side rail."), (".app__body / __main", "Content column."),
+    "code": '<div class="app">\n  <header class="app__top">…</header>\n  <main class="app__main">…</main>\n  <footer class="app__foot">…</footer>\n  <nav class="bottom-nav" aria-label="Primary">…</nav>\n</div>',
+    "classes": [(".app", "Column."), (".app__top / __top-inner / __top-end", "Header."), (".app__foot", "Footer, from MD."), (".app__main", "Content column."),
                 (".page / .page--wide", "Content width."), (".page-head / .page-title / .page-sub", "Page heading block."),
                 (".banner-slot", "Sticky slot above the content for banners.")],
     "sources": ["pages/today/default", "pages/today/signed-in", "pages/household/default", "pages/plans/default"],
@@ -643,10 +643,10 @@ pick_card = {
     "slug": "pick-card",
     "name": "Pick card",
     "group": "Oggio",
-    "lead": "Today's one good thing: picture, facts, why it fits and the listing.",
+    "lead": "One of today's picks: picture, facts, why it fits, an add button and the listing.",
     "native": "<code>&lt;article&gt;</code>",
-    "overview": "<p>Use once per day view, for the main pick. It answers what, where, what it costs, why this family, and how sure. "
-                "Further picks use the pick summary.</p>",
+    "overview": "<p>Use it for each of today\'s picks, inside the <a href=\"pick-swiper.html\">pick swiper</a>. It answers what, where, what it costs, why this family and how sure, and ends with the <a href=\"add-to-plans-button.html\">add button</a> and a quiet listing link. "
+                "<b>Today design adopted:</b> the 4:3 rounded picture, the ages line and the add button are new; the card is the same for both picks, and the compact <a href=\"pick-summary.html\">pick summary</a> is no longer used on Today. The markup below is the earlier lead pick; the strip above is current (<code>.pick-card</code>).</p>",
     "anatomy": {
         "figure": PICK,
         "callouts": [(50, 18), (20, 54), (58, 60), (93, 70), (26, 74), (76, 82), (50, 97)],
@@ -692,6 +692,7 @@ pick_card = {
                 (".today-grid / .side-col", "Today layout.")],
     "sources": ["pages/today/default", "pages/today/sample", "pages/today/edge"],
 }
+pick_card["variants"].insert(0, {"title": "In the strip (current)", "html": f'<div class="ds-block ds-force" style="max-width: 26rem">{part("pages/today/default", "pick-card", 0)}</div>', "caption": "The 4:3 picture, details, reason, ages, add button and listing link."})
 
 
 # ------------------------------------------------------------ pick summary ----
@@ -714,7 +715,7 @@ pick_summary = {
     "group": "Oggio",
     "lead": "A compact second pick, and the sample card on welcome.",
     "native": "<code>&lt;article&gt;</code>",
-    "overview": "<p>Use <code>.pick-mini</code> under \"Also good today\" so the second choice stays smaller than the first. "
+    "overview": "<p><b>No longer used on Today</b> (the second pick is now a full <a href=\"pick-card.html\">pick card</a> in the swiper). Kept for reference. <code>.pick-mini</code> sat under \"Also good today\". "
                 "<code>.sample-card</code> previews a pick on the welcome side panel.</p>",
     "anatomy": {
         "figure": MINI,
@@ -964,7 +965,7 @@ coming_up = {
     "group": "Oggio",
     "lead": "A short preview of the next days beside today's pick.",
     "native": "<code>&lt;section&gt;</code> with a list",
-    "overview": "<p>Use on Today from MD to glance ahead. Phones use the Ahead tab instead, so this is hidden there.</p>",
+    "overview": "<p><b>Removed from Today</b> by the Today design, which has no side column; Ahead shows the week. The component is kept for reference.</p>",
     "anatomy": {
         "figure": UP,
         "callouts": [(22, 15), (3, 28), (50, 28), (27, 34), (26, 82)],

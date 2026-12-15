@@ -112,7 +112,7 @@ page("layout", "Layout", "One readable column, three shells and four breakpoints
       + '<div class="ds-grid-demo" aria-hidden="true">' + "".join(f"<span>{i}</span>" for i in range(1, 13)) + "</div>"
       + "<p>Media queries cannot read custom properties, so the rem values are repeated in the CSS; the <code>--layout-breakpoint-*</code> tokens document them.</p>"),
      ("shells", "Shells", table(["Shell", "Phone", "Wider", "Page"], [
-         ["App", "Top wordmark and date, bottom tabs", "Left rail from 768px (14rem; 16rem from 1200px)", '<a href="../components/app-shell.html">App shell</a>'],
+         ["App", "Top wordmark and date, bottom tabs", "Top navigation with tab pills from 768px", '<a href="../components/app-shell.html">App shell</a>'],
          ["Onboarding", "Progress bar, question, sticky actions", "Step list beside the question from 992px", '<a href="../components/onboarding-shell.html">Onboarding shell</a>'],
          ["Welcome", "Top wordmark, 4:3 featured pick photo, sticky bottom action", "Top-bar action from 576px, 16:9 / 21:9 photo and inline details + action row from 768px", '<a href="../components/welcome-screen.html">Welcome screen</a>']])),
      ("usage", "Usage", ul("App pages use <code>.page</code> (44rem); Today and Ahead use <code>.page--wide</code> (72rem) with a side column from 992px.",
@@ -138,9 +138,9 @@ page("layout", "Layout", "One readable column, three shells and four breakpoints
      ("app-shell-grid", "App-tab shell",
       table(["Width", "Layout"], [
           ["390 (XS)", "Top wordmark, bottom tabs, one column with a 20px gutter."],
-          ["768 (MD)", "Sidebar <code>--layout-sidebar-width</code> (224px) and an 8-column content grid."],
+          ["768 (MD)", "Top navigation and an 8-column content grid (the sidebar remains in Oggio Admin)."],
           ["1024 (LG)", "Sidebar 224px and a 12-column content grid: main <code>--layout-region-main</code> (8) plus side <code>--layout-region-side</code> (4), as in L2-084 c2."],
-          ["1440 (XL)", "Sidebar <code>--layout-sidebar-width-xl</code> (256px); the same 8/4 regions."]])
+          ["1440 (XL)", "Top navigation; the same 8/4 regions."]])
       + ul("List pages (Household, Plans, Ahead) put the list in the main region and a supporting panel in the side region: your data, the plan form, the day panel.",
            "Pages with nothing for a side column span all 12 columns; they do not centre a narrow column in the pane.",
            "Empty and unavailable states centre their message in the content region, both ways.")),
