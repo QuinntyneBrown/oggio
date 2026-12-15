@@ -161,6 +161,25 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-centre",
+      "Url": "https://cdrcp.com/dundas-earlyon/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://cdrcp.com/privacy-policy/",
+      "Venues": {
+        "Dundas EarlyON": {
+          "Latitude": 43.5829, "Longitude": -79.6123,
+          "Street": "130 Dundas St East, Mississauga L5A 1W7, Unit 103"
+        }
+      },
+      "Programmes": [{
+        "Category": "Play", "Audience": "Children with a caregiver",
+        "MinAge": 0, "MaxAge": 6, "Free": true,
+        "Evidence": "https://cdrcp.com/earlyon/"
+      }]
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-month",
       "Url": "https://www.saugaartshub.com/events/month/",
       "DetailPath": "/events/",

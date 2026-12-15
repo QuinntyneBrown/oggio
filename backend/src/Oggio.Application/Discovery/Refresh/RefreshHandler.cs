@@ -37,7 +37,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             Version = source.Format == "local-daily"
                 ? (object)new { version, First = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
                     now, source.Zone).Date) }
-                : source.Format is "library-ical" or "local-roundup" || source.Series != null || source.CategoryPath != null ||
+                : source.Format is "library-ical" or "local-roundup" or "local-centre" || source.Series != null || source.CategoryPath != null ||
                 source.Format == "local-program" && source.DetailPath != null
                 ? (object)new { version, catalog.ActivityKeywords }
                 : source.AccompaniedTeamGames != null ? new { version, Topics = catalog.SearchKeywords.Keys } : version,

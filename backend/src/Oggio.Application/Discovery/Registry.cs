@@ -48,7 +48,7 @@ public sealed record Registry(Source[] Sources)
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
             "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" or
-            "local-classes" or "local-daily" or "local-month" &&
+            "local-classes" or "local-daily" or "local-month" or "local-centre" &&
         (source.Notices == null || source.Format == "local-program" && source.DetailPath != null &&
             source.Venues.Count > 0 && source.Notices is { Topic.Length: > 2 and <= 64 } notice &&
             notice.Topic.All(c => char.IsAsciiLetter(c) || c == ' ') && notice.Topic == notice.Topic.Trim() &&
@@ -76,7 +76,7 @@ public sealed record Registry(Source[] Sources)
         TimeZoneInfo.TryFindSystemTimeZoneById(source.Zone, out _) && !string.IsNullOrWhiteSpace(source.Region) &&
         Uri.TryCreate(source.Terms, UriKind.Absolute, out var terms) && terms.Scheme == "https" &&
         source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 } &&
-            (point.Street == null || source.Format is ("local-drop-in" or "local-weekly" or "local-classes" or "local-daily") && point.Street.Length is >= 3 and <= 120 &&
+            (point.Street == null || source.Format is ("local-drop-in" or "local-weekly" or "local-classes" or "local-daily" or "local-centre") && point.Street.Length is >= 3 and <= 120 &&
                 point.Street.Trim() == point.Street && point.Street.Any(char.IsLetter) &&
                 point.Street.Any(char.IsAsciiDigit) && !point.Street.Any(char.IsControl)));
 
@@ -175,6 +175,13 @@ public sealed record Registry(Source[] Sources)
             text.All(c => char.IsLetter(c) || c == ' ');
         if (source.BookingPath is { } root && (source.Format != "local-drop-in" || !Public(root) ||
             root.Query.Length > 0 || root.AbsolutePath.Length < 3 || !root.AbsolutePath.EndsWith('/'))) return false;
+        if (source.Format == "local-centre")
+            return Public(source.Url) && source.Url.Query.Length == 0 && source.Url.AbsolutePath.Length > 1 &&
+                source.Venues.Count == 1 && source.Venues.Single() is { Key.Length: > 0, Value.Street: not null } &&
+                source.Programmes is [{ MinAge: 0, MaxAge: >= 1 and <= 17, Free: true, Qualifier: null, Activity: null } visitor] &&
+                Words(visitor.Category) && Words(visitor.Audience) && Public(visitor.Evidence) &&
+                visitor.Evidence.IdnHost == source.Url.IdnHost && visitor.Evidence.Query.Length == 0 &&
+                visitor.Evidence != source.Url;
         if (source.Programmes is not { } policies) return true;
         var city = source.Format == "toronto-drop-in";
         if (!city && source.BookingPath == null) return false;
