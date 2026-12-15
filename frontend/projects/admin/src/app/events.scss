@@ -1,3 +1,9 @@
+// Dates and venues are facts a person needs, so wrap them instead of cutting them off.
+.trim {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
 og-text-field {
   width: min(100%, 19rem);
 }

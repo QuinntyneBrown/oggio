@@ -17,6 +17,7 @@ export class AdminHomePage extends AdminPage {
   readonly clearSearch = this.button('Clear search');
   readonly more = this.button('Show more events');
   readonly replacing = this.main.locator('.publish-bar');
+  readonly discardButton = this.replacing.getByRole('button', { name: 'Discard' });
   readonly publishButton = this.replacing.getByRole('button', { name: 'Put it live' });
 
   /** The same facts, in the same order, as `WelcomePage.details`. */
@@ -45,6 +46,9 @@ export class AdminHomePage extends AdminPage {
   select(title: string) {
     return this.choice(title).check();
   }
+  cropOption(size: 'Desktop' | 'Phone') {
+    return this.radio(size);
+  }
   switchPreview(size: 'Desktop' | 'Phone') {
     return size === 'Phone'
       ? this.radio('Desktop').press('ArrowRight')
@@ -60,7 +64,7 @@ export class AdminHomePage extends AdminPage {
     return this.more.click();
   }
   discard() {
-    return this.button('Discard').click();
+    return this.discardButton.click();
   }
   retry() {
     return this.button('Try again').click();
