@@ -47,7 +47,10 @@ public class DiscoveryScaleTests(ITestOutputHelper output)
             .ConfigureServices(services =>
             {
                 services.AddScoped(_ => new FamilyDb(options));
-                services.AddSingleton<TimeProvider>(new Clock(now));
+                var clock = new Clock(now);
+                services.AddSingleton<TimeProvider>(clock);
+                // Test-only: 200 timed reads per path would meet the production limit of 120 a minute.
+                services.AddSingleton(new ReadLimiter(clock, 100_000));
                 services.AddSingleton(new Registry(sources));
             }));
         const string token = "0000000000000000000000000000000000000000000000000000000000000000";

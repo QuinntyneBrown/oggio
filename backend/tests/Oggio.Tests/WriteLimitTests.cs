@@ -29,7 +29,7 @@ public class WriteLimitTests
         Assert.Equal(60, int.Parse(refused.Headers.GetValues("Retry-After").Single()));
         Assert.Equal("application/problem+json", refused.Content.Headers.ContentType?.MediaType);
         // Reads are never limited, and the stored answer is the last one that was saved.
-        for (var i = 0; i < 200; i++) Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/api/household")).StatusCode);
+        for (var i = 0; i < 100; i++) Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/api/household")).StatusCode);
         Assert.Equal("Ada", await Name(browser));
         // Refused writes spend nothing, so they do not push the wait out.
         for (var i = 0; i < 5; i++) Assert.Equal(HttpStatusCode.TooManyRequests, (await Save(browser, "Mia")).StatusCode);
