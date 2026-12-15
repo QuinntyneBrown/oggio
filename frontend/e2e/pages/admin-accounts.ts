@@ -74,6 +74,26 @@ export class AdminAccountsPage extends AdminPage {
     return this.grant.click();
   }
 
+  /** Replace the browser clipboard for this document only, before using Copy link. */
+  async copyInvitationLink(email: string, permission: 'granted' | 'denied') {
+    await this.page.evaluate((permission) => {
+      const writes: string[] = [];
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writes,
+          async writeText(text: string) {
+            if (permission === 'denied')
+              throw new DOMException('Clipboard blocked', 'NotAllowedError');
+            writes.push(text);
+          },
+        },
+      });
+    }, permission);
+    await this.copyLink(email).press('Enter');
+    return this.page.evaluate(
+      () => (navigator.clipboard as Clipboard & { writes: string[] }).writes,
+    );
+  }
   copyLink(email: string) {
     return this.member(email).getByRole('button', { name: 'Copy link' });
   }

@@ -15,6 +15,7 @@ const pending = {
   pending: true,
 };
 const newcomer = 'new@example.org';
+const signIn = 'https://admin.oggio.ca/sign-in';
 
 test('shows the roster with the current owner protected and pending actions by member', async ({
   accounts,
@@ -277,16 +278,43 @@ test('requires confirmation to remove a member and keeps their account when the 
   ]);
 });
 
-test('offers a shareable sign-in link when email is off', async ({ accounts, api }) => {
+test('grants access and copies the sign-in link when email is off', async ({ accounts, api }) => {
   api.session.emailInvites = false;
   await accounts.open();
   await accounts.startInvitation();
   await expect(accounts.invitation).toContainText('Email delivery is off');
+  await expect(accounts.send).toHaveCount(0);
+  await expect(accounts.grant).toBeDisabled();
   await accounts.enterEmail(newcomer);
   await accounts.grantAccess();
-  await expect(accounts.status).toContainText('Access granted');
+  await expect(accounts.status).toHaveText('Access granted. Share the sign-in link with them.');
   await expect(accounts.copyLink(newcomer)).toBeVisible();
   await expect(accounts.resend(newcomer)).toHaveCount(0);
+  const copied = await accounts.copyInvitationLink(newcomer, 'granted');
+  await expect(accounts.status).toHaveText('Sign-in link copied.');
+  expect(copied).toEqual([signIn]);
+  expect(api.requests).toEqual([
+    'GET /api/admin/session',
+    'GET /api/admin/admins',
+    'POST /api/admin/admins',
+  ]);
+});
+
+test('offers a dismissible manual link when the browser blocks copying', async ({
+  accounts,
+  api,
+}) => {
+  api.session.emailInvites = false;
+  api.members.push(pending);
+  await accounts.open();
+  const copied = await accounts.copyInvitationLink(pending.email, 'denied');
+  await expect(accounts.alert).toHaveText('Share this sign-in link with them — ' + signIn);
+  expect(copied).toEqual([]);
+  await expect(accounts.status).toHaveCount(0);
+  await accounts.dismissNotice();
+  await expect(accounts.alert).toBeHidden();
+  await expect(accounts.member(pending.email)).toContainText('Invited');
+  expect(api.requests).toEqual(['GET /api/admin/session', 'GET /api/admin/admins']);
 });
 
 test('allows an editor to read the roster without granting membership controls', async ({
