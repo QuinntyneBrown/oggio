@@ -2,6 +2,7 @@ import { test as base } from '@playwright/test';
 import { AheadPage } from '../pages/ahead';
 import { HouseholdPage } from '../pages/household';
 import { PlansPage } from '../pages/plans';
+import { PublicCalendars } from '../pages/public-calendars';
 import { SetupPage } from '../pages/setup';
 import { TodayPage } from '../pages/today';
 import { UnavailablePage } from '../pages/unavailable';
@@ -15,6 +16,7 @@ export interface Pages {
   plans: PlansPage;
   household: HouseholdPage;
   unavailable: UnavailablePage;
+  calendars: PublicCalendars;
 }
 
 /**
@@ -29,6 +31,7 @@ export const test = base.extend<Pages>({
   plans: async ({ page }, use) => use(new PlansPage(page)),
   household: async ({ page }, use) => use(new HouseholdPage(page)),
   unavailable: async ({ page }, use) => use(new UnavailablePage(page)),
+  calendars: async ({ page }, use) => use(new PublicCalendars(page)),
 });
 
 export { expect } from '@playwright/test';

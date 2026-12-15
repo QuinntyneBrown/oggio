@@ -65,14 +65,15 @@ export class WebCalendars {
     const toronto = this.area()?.extra === 'toronto';
     return [
       ...(this.cityAvailable && toronto
-        ? [{ value: 'city', label: 'Toronto recreation and library' }]
+        ? [{ value: 'city', label: 'Toronto recreation & library' }]
         : []),
       { value: 'all', label: this.cityAvailable ? 'All calendars' : 'All categories' },
       ...this.branches().map((key) => ({ value: key, label: libraries[key].provider })),
       ...(toronto
         ? domains.map((domain) => ({
             value: domain,
-            label: this.cityAvailable ? 'Togather · ' + domain + ' and Artsdata' : domain,
+            // The picker names every site it contacts below, so the choice stays short.
+            label: this.cityAvailable ? 'Togather · ' + domain : domain,
           }))
         : []),
     ];

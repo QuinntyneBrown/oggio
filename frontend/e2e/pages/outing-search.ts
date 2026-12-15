@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { cutOptions } from './screen';
 
 /** Find outings inside Ahead: the search box, its filters, what they found and the results. */
 export class OutingSearch {
@@ -33,22 +34,9 @@ export class OutingSearch {
   get results() {
     return this.page.getByRole('list', { name: 'Outing results' }).getByRole('listitem');
   }
-  /** Options too long for their box once chosen, which a select cuts off without a sign. */
+  /** Options of any filter too long for their box once chosen. */
   cutChoices() {
-    return this.choices.evaluateAll((boxes) =>
-      boxes.flatMap((box) => {
-        const select = box as HTMLSelectElement;
-        const style = getComputedStyle(select);
-        const brush = new OffscreenCanvas(1, 1).getContext('2d')!;
-        brush.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-        const room =
-          select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-        return Array.from(select.options, (option) => option.text)
-          .map((words) => ({ words, needed: brush.measureText(words).width }))
-          .filter(({ needed }) => needed > room + 1)
-          .map(({ words, needed }) => `${words}: ${needed.toFixed(0)} in ${room.toFixed(0)} px`);
-      }),
-    );
+    return cutOptions(this.choices);
   }
   /** Where keyboard focus is in the results, and any part of it out of view or covered. */
   focusedResult() {
