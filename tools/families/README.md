@@ -210,6 +210,8 @@ Open `.oggio/outings.html` locally. The file contains each family ID, eligible o
 
 Choose a family, then select all the interests an outing should match. The list keeps the original rank on each card even when sorted by trip length or start. Use **One per title** to see the first remaining occurrence of each title in the selected order. The date filter uses the family's local start date. **Listed finish time** requires an end for the specific event. **Free admission** excludes unknown fees and donation requests.
 
+In this [fictional family example](offline-example.png), selecting **Nature** and **Free admission** narrows six outings to four. The second visible card still shows rank 3 because the outing ranked second charges admission.
+
 The travel filter uses the padded trip duration when supplied. **Still time to leave** checks departure and any published registration deadline against the device clock when the view updates. Without a trip plan it subtracts the one-way estimate from the start. Confirm availability with the organizer. Rebuild the page from a new search to change the date window or use a refreshed calendar. Browsing the file never changes the original search, comparisons or future ranking.
 
 ## Find an alternative before leaving home
