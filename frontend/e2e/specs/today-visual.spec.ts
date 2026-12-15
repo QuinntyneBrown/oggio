@@ -1,6 +1,6 @@
 // Acceptance Test
-// Traces to: L2-032, L2-033, L2-034, L2-035, L2-036, L2-037, L2-073, L2-074,
-// L2-038, L2-078, L2-079, L2-080, L2-082, L2-083, L2-084, L2-085, L2-086
+// Traces to: L2-032, L2-033, L2-034, L2-035, L2-036, L2-037, L2-073, L2-074, L2-038, L2-078, L2-079, L2-080, L2-082, L2-083, L2-084, L2-085, L2-086
+// Description: Today matches its mock visuals in every state across themes and viewports.
 import { expect, test } from '../fixtures/pages';
 import { expectMock, visualOptions } from '../fixtures/visual';
 import { messages, openToday, states } from '../fixtures/today';
