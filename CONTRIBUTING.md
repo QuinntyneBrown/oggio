@@ -35,12 +35,29 @@ change and the corresponding lockfile update together.
 
 ## Run the checks
 
-Run the full local suite with [the same script](ci) used by
+While you work, run the fast checks. On Windows, use `.\ci.cmd` in PowerShell
+in place of `./ci`.
+
+```sh
+./ci fast
+```
+
+This compares your files with `origin/main`, runs the affected build, lint,
+type and unit checks in parallel and reuses unchanged results. To compare with
+another commit, add it to the command, as in `./ci fast HEAD`. It runs only the
+browser specs you edited. A change to the check scripts or an unrecognised file
+runs the full suite. When you add a build input, list it in
+[`tools/checks.mjs`](tools/checks.mjs).
+
+Before you open a pull request, run the full local suite with [the same script](ci) used by
 [GitHub Actions](.github/workflows/ci.yml).
 
 ```sh
 ./ci
 ```
+
+Use `./ci --clean` to delete installed packages, build output and saved results
+first.
 
 This installs locked dependencies and Chromium, builds both projects, runs
 xUnit and Vitest with coverage, checks ESLint and TypeScript, then runs
@@ -97,6 +114,9 @@ paired images in `docs/mocks/.cache/today-review/` when a comparison fails.
   real feeds, household records and model simulations out of app assets.
 
 ## Open a pull request
+
+GitHub runs the checks for pull requests and `main`, not for other branch pushes.
+Open a draft pull request to check unfinished work.
 
 Target `main`. Explain the user-visible change, link any related issue and
 list the checks you ran. For visual changes, include a screenshot with

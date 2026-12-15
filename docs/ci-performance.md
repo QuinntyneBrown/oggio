@@ -17,3 +17,9 @@ Each entry records one change to the local `./ci` run or the GitHub workflow, wi
 The 67 Playwright tests add up to about 145 s of test time, so the worker count sets the e2e wall clock. Locally `playwright.config.ts` now uses six workers (twelve caused timeouts under load). On GitHub, where a runner has four vCPUs, it uses four workers, and the `e2e` job runs as a three-way matrix with `--shard=N/3`. Each shard builds the app itself (about 5 s) instead of polling for and downloading the `frontend` job's artifact, so the artifact upload and the `actions: read` permission are gone. `./ci e2e` passes extra arguments through to Playwright.
 
 Combined local plus GitHub time after iteration 2 is about 1m41s, under the two-minute goal.
+
+## 3. Run affected checks locally and share one build
+
+`./ci fast` picks checks from the changed files, runs them in parallel and skips any check whose inputs, command scripts and tool versions match its last pass. On the same workstation, 20 warm single-file edits (backend, Angular and design tokens) had a median of 10.7 s and a p95 of 12.6 s. An unchanged Angular rerun took 1.4 s. Limiting Vitest to four workers cut the time spent starting jsdom.
+
+GitHub now builds the frontend once and shares it with the three Playwright shards. This reverses the trade-off in iteration 2: the shards wait for the build, but use fewer runner minutes. A push to a pull request branch runs the checks once instead of twice. Pull requests also check changes to design tokens, licences and the notices script, which the earlier path filter missed. Every `main` commit runs the complete suite.

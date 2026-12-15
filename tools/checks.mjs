@@ -41,6 +41,7 @@ const shared = [
   'tools/checks.mjs',
   'tools/ci.test.mjs',
   '.github/workflows/',
+  '.github/actions/',
 ];
 // No check here reads these. Launchers have their own workflow.
 const unchecked = [

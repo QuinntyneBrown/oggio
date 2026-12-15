@@ -1,0 +1,21 @@
+name: Affected checks
+description: Find which checks a pull request can affect. Other events run everything.
+outputs:
+  backend: { value: '${{ steps.plan.outputs.backend }}', description: Backend build and tests }
+  families: { value: '${{ steps.plan.outputs.families }}', description: Tool tests }
+  unit: { value: '${{ steps.plan.outputs.unit }}', description: Frontend unit tests }
+  lint: { value: '${{ steps.plan.outputs.lint }}', description: Lint and type checks }
+  e2e: { value: '${{ steps.plan.outputs.e2e }}', description: Production build and browser tests }
+runs:
+  using: composite
+  steps:
+    - id: plan
+      shell: bash
+      env:
+        BASE: ${{ github.event.pull_request.base.sha }}
+      run: |
+        if [[ -n "$BASE" ]]; then
+          git cat-file -e "$BASE" 2>/dev/null || git fetch --depth=1 origin "$BASE" || true
+        fi
+        # An empty or missing base selects every check.
+        ./ci affected "${BASE:-none}"

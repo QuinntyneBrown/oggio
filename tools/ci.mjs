@@ -119,17 +119,18 @@ function clean() {
 }
 
 // Null means the starting commit is unknown, so every check must run.
-function changes(base) {
+function changes(base, exact) {
   try {
-    const from = git('merge-base', base, 'HEAD').trim();
+    // GitHub supplies an exact commit and a shallow history without a merge base.
+    const from = exact ? base : git('merge-base', base, 'HEAD').trim();
     return [...new Set([...paths('diff', '--name-only', '--no-renames', from),
       ...paths('ls-files', '--others', '--exclude-standard')])];
   } catch {
     return null;
   }
 }
-function plan(base) {
-  const files = changes(base);
+function plan(base, exact = false) {
+  const files = changes(base, exact);
   return files ? { ...affected(files), files } : { names: Object.keys(inputs), full: 'an unknown base commit', files: [] };
 }
 
@@ -189,7 +190,7 @@ try {
     await full();
   } else if (command === 'fast') await fast(base);
   else if (command === 'affected') {
-    const work = plan(base);
+    const work = plan(base, true);
     const lines = Object.keys(inputs).map((name) => `${name}=${work.names.includes(name)}`).join('\n') + '\n';
     process.stdout.write(lines);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, lines);
