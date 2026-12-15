@@ -132,8 +132,13 @@ internal static class LinkedCalendar
                 throw new InvalidDataException("Missing admission information.");
             return policies[url] = policy;
         }
-        foreach (var link in cache.Select(links, clock.GetUtcNow()))
+        var navigation = source.CategoryPath == null ? null : index as ISessionNavigation;
+        if (navigation != null) LastSession.Identify(links);
+        var visits = cache.Select(links, clock.GetUtcNow()).ToList();
+        var followed = false;
+        for (var i = 0; i < visits.Count && i < DetailCache.RequestLimit; i++)
         {
+            var link = visits[i];
             token.ThrowIfCancellationRequested();
             var url = link.Url;
             var detail = source with { Url = url };
@@ -145,7 +150,7 @@ internal static class LinkedCalendar
             {
                 // An admission decision depending on a second page cannot be
                 // revalidated using the event page's HTTP headers alone.
-                var prior = cards == null ? cache.Conditional(link, clock.GetUtcNow()) : null;
+                var prior = cards == null && link is not LastSession ? cache.Conditional(link, clock.GetUtcNow()) : null;
                 var download = await fetch.Read(detail, prior, token);
                 if (download is { Body: null } && prior != null)
                 {
@@ -160,7 +165,15 @@ internal static class LinkedCalendar
                     (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
                 var before = results.Count;
                 results.AddRange(page.Where(item => link.Matches(item) && checks.SamePage(url, item.Url)));
-                if (results.Count > before) cache.Record(link, download.Tag, download.Modified);
+                if (results.Count == before) continue;
+                cache.Record(link, download.Tag, download.Modified);
+                if (!followed && i + 1 < DetailCache.RequestLimit && link is LastSession { Slot: { } slot } &&
+                    navigation?.NextSession(detail, body, slot.Title) is { } next && Approved(source, next) &&
+                    !calendar.Any(p => p.Url.AbsolutePath.TrimEnd('/') == next.AbsolutePath.TrimEnd('/')))
+                {
+                    visits.Insert(i + 1, new FollowingSession(next, slot, local.AddDays(30)));
+                    followed = true;
+                }
             }
             catch (Exception error) when (!token.IsCancellationRequested && remaining >= 0 &&
                 error is InvalidDataException or HttpRequestException or OperationCanceledException)
@@ -227,7 +240,8 @@ internal static class LinkedCalendar
         if (source.Format == "local-imis")
             return categoryPath == null && slug == RegistrationLink.Page && RegistrationLink.Read(url, out _);
         if (url.Query.Length > 0) return false;
-        if (slug.EndsWith('/') && (categoryPath != null || source.Format is "local-timetable" or "local-classes")) slug = slug[..^1];
+        if (slug.EndsWith('/') && (categoryPath != null || source.CategoryPath != null ||
+            source.Format is "local-timetable" or "local-classes")) slug = slug[..^1];
         return slug.Length is > 0 and <= 180 && slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }
 }

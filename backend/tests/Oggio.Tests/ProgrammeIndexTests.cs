@@ -149,6 +149,58 @@ public class ProgrammeIndexTests
         if (available) Assert.Contains(feed.Listings, x => x.MinAge == 9 && x.Price == 0);
     }
 
+    private static string Next(string slug, string name) => $"""
+        <div class=nav-next><a href="/events/{slug}/" rel=next><span class=nav-title>{name}</span></a></div>
+        """;
+
+    [Theory]
+    [InlineData("Sprouts", "2035-02-05", "All ages.", true)]
+    [InlineData("Other", "2035-02-05", "All ages.", false)]
+    [InlineData("Sprouts", "2035-02-03", "All ages.", false)]
+    [InlineData("Sprouts", "2035-04-08", "All ages.", false)]
+    [InlineData("Sprouts", "2035-02-05", "All ages. Sold out.", false)]
+    public async Task VerifiesOneMoreDateWithoutFollowingAChain(string title, string day, string evidence, bool accepted)
+    {
+        var pages = new CalendarIndexTests.Pages();
+        var store = new FakeFeed();
+        var clock = new Clock(new DateTimeOffset(2035, 2, 2, 12, 0, 0, TimeSpan.Zero));
+        var catalog = Infrastructure.LocalData.Load();
+        var handler = new RefreshHandler(store, pages, [new LocalSchemaAdapter(catalog)], catalog, clock, new CalendarIndex());
+        var rows = Row("one", "Sprouts") + Row("two", "Sprouts").Replace("2035-02-03", "2035-02-04");
+        pages.Bodies["/whats-on/"] = Page("/whats-on/", rows);
+        pages.Bodies["/events/one/"] = Next("two", "Sprouts") + Session("one", "Sprouts", "All ages.");
+        var second = Session("two", "Sprouts", "All ages.").Replace("2035-02-03", "2035-02-04");
+        pages.Bodies["/events/two/"] = Next("extra", "Sprouts") + second;
+        pages.Bodies["/events/extra/"] = Next("last", "Sprouts") +
+            Session("extra", title, evidence).Replace("2035-02-03", day);
+        await handler.Handle(new(Calendar), default);
+        Assert.Equal(accepted ? 3 : 2, store.Latest!.Listings.Length);
+        Assert.Equal(4, pages.Visits.Count);
+        Assert.DoesNotContain(pages.Visits, v => v.AbsolutePath == "/events/last/");
+        clock.Advance(TimeSpan.FromHours(3));
+        pages.Bodies["/events/two/"] = second;
+        await handler.Handle(new(Calendar), default);
+        Assert.Equal(2, store.Latest.Listings.Length);
+        Assert.Single(pages.Visits, v => v.AbsolutePath == "/events/extra/");
+    }
+
+    [Theory]
+    [InlineData("rel=next", "rel=nofollow")]
+    [InlineData("rel=next", "rel=prev")]
+    [InlineData("nav-title", "other")]
+    [InlineData("/events/new/", "/order/")]
+    [InlineData("/events/new/", "/events/new/?tracking=secret")]
+    [InlineData("/events/new/", "https://other.example/events/new/")]
+    [InlineData("Sprouts", "New title")]
+    [InlineData("class=nav-next", "hidden class=nav-next")]
+    public void StaysOnTheSameProgrammeAndApprovedHost(string before, string after)
+    {
+        var index = new CalendarIndex();
+        var source = Calendar with { Url = new(Calendar.Url, "/events/one/") };
+        var link = Next("new", "Sprouts");
+        Assert.Null(index.NextSession(source, Page("/events/one/", link.Replace(before, after)), "Sprouts"));
+    }
+
     [Fact]
     public void RequiresARepeatedCategoryOnDifferentUpcomingTitlesAndFullConfirmation()
     {

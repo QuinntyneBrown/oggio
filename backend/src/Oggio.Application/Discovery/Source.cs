@@ -87,7 +87,7 @@ public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
     // A bare link, menu title or date hint cannot corroborate a schedule.
     public virtual bool PublishesSchedule() => Slot != null && DateHint == null;
 
-    public bool Matches(Listing item) => (Slot == null || Slot.Matches(item)) &&
+    public virtual bool Matches(Listing item) => (Slot == null || Slot.Matches(item)) &&
         (DateHint == null || DateHint.Matches(item, Day)) &&
         (MenuTitle == null || MenuTitle.Equals(item.Title, StringComparison.OrdinalIgnoreCase) ||
             $"{item.Start.Year} {MenuTitle}".Equals(item.Title, StringComparison.OrdinalIgnoreCase));
@@ -115,4 +115,9 @@ public interface ICalendarIndex
     CalendarLink[] Details(Source source, string html, Uri? origin = null);
     Uri? Article(CalendarGuide guide, string html);
     Uri? Category(Source source, string html, DateOnly first);
+}
+
+public interface ISessionNavigation
+{
+    Uri? NextSession(Source page, string html, string title);
 }
