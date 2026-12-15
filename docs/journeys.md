@@ -1,12 +1,12 @@
 # Oggio User Journeys
 
-**15 December 2026 · 37% of requirements implemented.** The [L2 register](specs/L2.md) marks 88 of 235 requirements implemented, 28 partial and 119 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned by 17 when the [family accounts](#family-accounts-with-google) were planned, by 13 when [My Account](#my-account-and-the-avatar) was planned by 15 when the [morning pick](#email-and-notifications) was planned by 13 when [devices](#devices-and-remote-sign-out) were planned by 14 when [data export and account deletion](#data-export-and-account-deletion) were planned by 8 when [grouped onboarding](#grouped-onboarding) was planned and by 4 when the [inline plan editor](#inline-plan-editor) was planned. Without those nine, 88 of 119 are implemented (74%). The inline plan editor also reopened two requirements that were complete: the [plan fields](specs/L2.md#l2-025-plan-fields-and-validation) (`L2-025`) and the [Plans tab list](specs/L2.md#l2-027-plans-tab-list) (`L2-027`) are now partial, because the design renames Activity, replaces the seven-button day picker with a select, and gives the tab a new heading, subline, Add button and week at a glance that the Angular code does not have. Grouped onboarding also reopened 19 requirements that were complete under the one-question-per-screen design: 18 are now partial and the question path (`L2-005`) is a gap, because the Angular wizard still asks one question per screen. Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+**15 December 2026 · 32% of requirements implemented.** The [L2 register](specs/L2.md) marks 78 of 243 requirements implemented, 36 partial and 129 gaps (one of them superseded and one removed by the Today design). The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned by 17 when the [family accounts](#family-accounts-with-google) were planned, by 13 when [My Account](#my-account-and-the-avatar) was planned by 15 when the [morning pick](#email-and-notifications) was planned by 13 when [devices](#devices-and-remote-sign-out) were planned by 14 when [data export and account deletion](#data-export-and-account-deletion) were planned by 8 when [grouped onboarding](#grouped-onboarding) was planned by 4 when the [inline plan editor](#inline-plan-editor) was planned and by 8 when the [swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) were planned. Without those ten, 78 of 119 are implemented (66%). The inline plan editor also reopened two requirements that were complete: the [plan fields](specs/L2.md#l2-025-plan-fields-and-validation) (`L2-025`) and the [Plans tab list](specs/L2.md#l2-027-plans-tab-list) (`L2-027`) are now partial, because the design renames Activity, replaces the seven-button day picker with a select, and gives the tab a new heading, subline, Add button and week at a glance that the Angular code does not have. Grouped onboarding also reopened 19 requirements that were complete under the one-question-per-screen design: 18 are now partial and the question path (`L2-005`) is a gap, because the Angular wizard still asks one question per screen. The Today design's swipeable picks, top navigation and "Add to today's plans" reverse the earlier decision not to adopt them and reopened 10 requirements that were complete: the [heading](specs/L2.md#l2-032-today-heading-and-pick-count) (`L2-032`), the [pick card](specs/L2.md#l2-033-lead-pick-card) (`L2-033`), the [exclusion rules](specs/L2.md#l2-044-exclusion-rules) (`L2-044`), the [tabs](specs/L2.md#l2-075-tabs) (`L2-075`), the [dark theme](specs/L2.md#l2-080-dark-theme) switch place (`L2-080`) and the XS, MD and LG layouts (`L2-082` to `L2-084`) are now partial, and the [second pick](specs/L2.md#l2-034-second-pick) (`L2-034`) and the [Coming up panel](specs/L2.md#l2-036-coming-up-panel) (`L2-036`) are counted as gaps because the design drops the compact card and the panel. The Angular app still has the lead pick, the side column and the sidebar. Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
 
 | Area | Requirements | Implemented | Partial | Gaps |
 |---|---|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 60/81 | 20 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 54/81 | 24 | 3 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 6/7 | 1 | 0 |
-| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 22/31 | 6 | 3 |
+| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 18/31 | 10 | 3 |
 | [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark), planned | `L2-120–L2-134` | 0/15 | 0 | 15 |
 | [Today carousels](#today-carousels), planned | `L2-135–L2-151` | 0/17 | 0 | 17 |
 | [Family accounts with Google](#family-accounts-with-google), planned | `L2-152–L2-168` | 0/17 | 0 | 17 |
@@ -16,8 +16,9 @@
 | [Data export and account deletion](#data-export-and-account-deletion), planned | `L2-210–L2-223` | 0/14 | 0 | 14 |
 | [Grouped onboarding](#grouped-onboarding), planned | `L2-224–L2-231` | 0/8 | 0 | 8 |
 | [Inline plan editor](#inline-plan-editor), planned | `L2-232–L2-235` | 0/4 | 1 | 3 |
+| [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans), planned | `L2-236–L2-243` | 0/8 | 0 | 8 |
 
-Apart from the score, the carousels, the accounts, My Account, the morning pick, devices, data export and deletion, grouped onboarding and the inline plan editor, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
+Apart from the score, the carousels, the accounts, My Account, the morning pick, devices, data export and deletion, grouped onboarding, the inline plan editor and the swipeable picks and top navigation, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
 
 ## Welcome and event discovery
 
@@ -29,8 +30,8 @@ Welcome shows the same editorial pick to every visitor. **Find events** starts h
 | [Browse public events](test-plans/discovery.md#public-calendars-and-saved-files) | Open `/explore`, choose an area and check one or all calendars. Public listings show their sources and skip household checks. | `L2-061`, `L2-072`, `L2-076`, `L2-102` | 100% |
 | [Check more calendars](discovery.md#choosing-a-calendar) | Switch from Ahead to public listings, stop a check early or request the next Togather page. Return to **My schedule** for household matches. | `L2-061`, `L2-072` | 100% |
 | [Open saved event files](discovery.md#saved-files) | Search a saved calendar, event page or JSON file on this device without uploading it. | `L2-072` | 100% |
-| [Preview the next four days](../frontend/e2e/specs/today.spec.ts) | On tablets and larger screens, check **Coming up** on Today and open the whole week in Ahead. | `L2-036` | 100% |
-| [Find outings that fit](test-plans/discovery.md#full-app) | Open a date or browse all eligible sessions over 7 or 30 days, including outings below the recommendation threshold. | `L2-040–L2-042`, `L2-044`, `L2-045` | 100% |
+| [Preview the next four days](../frontend/e2e/specs/today.spec.ts) | On tablets and larger screens, check **Coming up** on Today and open the whole week in Ahead. The Today design removes the panel, so this is a gap; Ahead holds the week. | `L2-036` | 0% |
+| [Find outings that fit](test-plans/discovery.md#full-app) | Open a date or browse all eligible sessions over 7 or 30 days, including outings below the recommendation threshold. | `L2-040–L2-042`, `L2-044`, `L2-045` | 80% |
 | [Filter and plan locally](discovery.md#on-device-search) | Search by date, time, topic or cost. Limit household travel or choose **One per day** for a varied plan. | `L2-041`, `L2-072`, `L2-110` | 100% |
 | [Sort by price](specs/L2.md#l2-110-order-outings-by-price) | Compare prices in either direction. Listings with an unknown price stay separate from free events. | `L2-110` | 100% |
 | [Sort by occasion](specs/L2.md#l2-111-order-outings-from-memorable-to-casual) | Choose **Memorable** for rarer occasions or **Casual** for everyday activities. | `L2-111` | 100% |
@@ -62,7 +63,7 @@ The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../fronten
 
 | Journey | What you can do | Requirements | Completion |
 |---|---|---|---:|
-| [Open a saved link](../frontend/e2e/specs/navigation.spec.ts) | Resume the next question if setup is incomplete. Once ready, move between Today, Ahead, Plans and Household. | `L2-011`, `L2-075`, `L2-076` | 100% |
+| [Open a saved link](../frontend/e2e/specs/navigation.spec.ts) | Resume the next question if setup is incomplete. Once ready, move between Today, Ahead, Plans and Household. | `L2-011`, `L2-075`, `L2-076` | 67% |
 | [Choose an appearance](test-plans/appearance.md) | Choose Light or Dark on this device or follow its settings with Auto. Deleting the household restores Auto. | `L2-109` | 100% |
 
 The following 29 journeys follow the [video series](videos/README.md) in order. Effort is the original estimate in days, including completed work. Newer journeys have no recorded estimates. Completion is the share of a journey’s requirements that are fully implemented, so the 13 setup journeys that touch a [grouped onboarding](#grouped-onboarding) requirement dropped from 100% when that design replaced the one-question screens. The [videos](videos/README.md) and [test plans](test-plans/household-setup.md) still show the shipped flow.
@@ -71,8 +72,8 @@ The following 29 journeys follow the [video series](videos/README.md) in order. 
 
 | Journey | Description | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [See today's picks](test-plans/see-todays-picks.md) | Find one or two verified outings that suit your family today, in a lead card and a second pick. | L2-032–L2-034, L2-037, L2-044, L2-045, L2-047, L2-050, L2-051 | 100% | 12 |
-| [Picks adjust](test-plans/picks-adjust.md) | Get outings that leave time for weekly plans, round-trip travel and a buffer around each plan. | L2-044, L2-049 | 100% | 3 |
+| [See today's picks](test-plans/see-todays-picks.md) | Find one or two verified outings that suit your family today, in a lead card and a second pick today, as swipeable cards in the design. | L2-032–L2-034, L2-037, L2-044, L2-045, L2-047, L2-050, L2-051 | 56% | 12 |
+| [Picks adjust](test-plans/picks-adjust.md) | Get outings that leave time for weekly plans, round-trip travel and a buffer around each plan. | L2-044, L2-049 | 50% | 3 |
 | [Go to the event](test-plans/go-to-the-event.md) | Open the original listing to confirm details before leaving. | L2-039, L2-061 | 100% | 0.5 |
 | [See why it fits](test-plans/see-why-it-fits.md) | See who each outing suits, how long the trip takes and which plan it follows. | L2-048 | 100% | 1.5 |
 | [Nothing today](test-plans/nothing-today.md) | Know when nothing nearby fits, with the real number checked and tomorrow's pick. | L2-035 | 100% | 1.5 |
@@ -274,9 +275,20 @@ The Plans tab and the plans step of setup follow the design. On the tab a plan i
 | [Use the plan sheet](detailed-designs/plans/create-and-edit-weekly-plans/README.md) | Add or change a plan in a bottom sheet or a centred panel, and confirm before removing it on the Plans tab. | `L2-234` | 0% |
 | [Fill in a plan](detailed-designs/plans/create-and-edit-weekly-plans/README.md) | Enter Activity, who goes, where, the weekday and the times in one order, in the sheet or the pane. | `L2-235` | 0% |
 
+## Swipeable picks, top navigation and today's plans
+
+Today follows the Magic Patterns Today design, reversing the earlier decision not to adopt it. The two picks are cards in a row that snaps as it scrolls, with the second peeking on a phone, each with an "Add to today's plans" button. The sidebar is replaced by a top navigation from tablet size. An added outing becomes a one-off plan for today that blocks its time, shows in Plans under "Today" and ends at midnight. The button's other states, the toasts and the today plan are assumptions, because the design draws only the idle button. The [mocks](mocks/README.md) and [design system](design-system/components/pick-swiper.html) show every state, and none of it is built.
+
+| Journey | What you can do | Requirements | Completion |
+|---|---|---|---:|
+| [Swipe through today's picks](detailed-designs/today/swipe-through-todays-picks/README.md) | See the first pick with the second peeking, swipe or Tab to the second, and see both side by side from tablet size. | `L2-236`, `L2-237` | 0% |
+| [Move between the tabs in the top bar](detailed-designs/experience/navigate-with-the-top-bar/README.md) | Use the wordmark, four tab pills and the date or avatar from tablet size, and the bottom bar on a phone. | `L2-238`, `L2-239` | 0% |
+| [Add an outing to today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Press "Add to today's plans" on a pick, see it added, clashing or failed, and undo it. | `L2-240`, `L2-241`, `L2-243` | 0% |
+| [See and remove today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Find a plan for today above the weekly plans and remove it. | `L2-242` | 0% |
+
 ## Shared requirements
 
-**22 of 31 implemented (71%).** A family can complete a journey while checks across screens, devices and environments remain open.
+**18 of 31 implemented (58%).** A family can complete a journey while checks across screens, devices and environments remain open.
 
 [Keep sensitive data out of logs](../backend/tests/Oggio.Tests/LoggingTests.cs) (L2-094) sends synthetic cookies, names, ages, faith, coordinates and plan text through success, validation-failure and exception paths, then verifies the captured operational records and request spans name only the operation. The mocks need no change: error copy stays anonymous. The design-system feedback and error patterns keep their anonymous messages with no diagnostic identifiers, so their components are unchanged.
 
@@ -284,8 +296,8 @@ The Plans tab and the plans step of setup follow the design. On the tab a plan i
 
 | Area | Requirements | Implemented | Partial | Gaps | Completion |
 |---|---|---:|---:|---:|---:|
-| Brand, themes and motion | `L2-078–L2-081` | 4/4 | 0 | 0 | 100% |
-| Layout and reflow | `L2-082–L2-085` | 3/4 | 1 | 0 | 75% |
+| Brand, themes and motion | `L2-078–L2-081` | 3/4 | 1 | 0 | 75% |
+| Layout and reflow | `L2-082–L2-085` | 0/4 | 4 | 0 | 0% |
 | [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 3/4 | 1 | 0 | 75% |
 | [Security](../SECURITY.md) | `L2-090–L2-096` | 3/7 | 3 | 1 | 43% |
 | [Performance](test-plans/discovery.md#static-build-and-workload-checks) | `L2-097–L2-100` | 2/4 | 1 | 1 | 50% |
