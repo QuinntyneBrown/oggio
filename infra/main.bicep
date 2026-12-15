@@ -11,7 +11,8 @@ param image string = 'disabled'
 param commit string = ''
 // Keep the live revision's traffic when applying the template again.
 param liveRevision string = ''
-param repository string = 'QuinntyneBrown/oggio'
+// GitHub's OIDC subject includes permanent owner and repository IDs, so a reused name is not trusted.
+param repository string = 'QuinntyneBrown@1749159/oggio@1495361467'
 param budgetStart string = utcNow('yyyy-MM-01')
 
 var tags = { 'azd-env-name': environmentName }
