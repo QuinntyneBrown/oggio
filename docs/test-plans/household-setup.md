@@ -51,6 +51,22 @@ Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light,
 
 **Real zoom:** on 15 December 2026, the name error, age error, location question and denied location were opened in the same way at the browser's 200% zoom, 633 px wide. The field, its error, Back, **Use my location** and Continue, where enabled, were each fully in view when focused, in light and dark. A script drove the browser. The dark screens were then checked by eye from pictures.
 
+#### Choice and travel questions
+
+Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light, Auto-dark and Dark.
+
+| Question | States |
+|---|---|
+| Home, another child, cars | On arrival, chosen, refused by the server |
+| Faith | Empty with Continue disabled, chosen, refused, skipped |
+| Partner's and child's interests | First nine, all fifteen after **More…**, refused |
+| Travel | Driving, longest limit refused, walking at the shortest limit |
+| Interests, cars, travel, faith and home changed from Household | Saved answer, and the warning before people are removed |
+
+[setup-choice-reflow.spec.ts](../../frontend/e2e/specs/setup-choice-reflow.spec.ts) makes the checks above for every answer, **More…**, the slider, Back, Skip and Continue. Continue is skipped while it is disabled. After a refusal the reason must be in view with Continue, which has focus. The travel limit must be in view with the slider.
+
+**Real zoom:** on 15 December 2026, home, all fifteen interests, faith, cars and travel were opened in the same way at the browser's 200% zoom, 633 px wide. Every control was fully in view when focused, in light and dark. A script drove the browser. Home, interests, faith and travel were then checked by eye from pictures in the light theme.
+
 ## About you, partner and children
 
 The [desktop example in dark mode](../assets/household-interests-dark.png) shows Leo's interests before choosing **More…**.
