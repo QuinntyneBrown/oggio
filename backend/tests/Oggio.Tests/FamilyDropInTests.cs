@@ -45,11 +45,33 @@ public class FamilyDropInTests
     }
 
     [Theory]
+    [InlineData("No registration is needed.", true)]
+    [InlineData("No pre-registration required.", true)]
+    [InlineData("No registration needed—just drop in and play!", true)]
+    [InlineData("No registration needed—just drop in with a reserved ticket.", false)]
+    [InlineData("Adult supervision is required, but no pre-registration is needed—just drop in!", true)]
+    [InlineData("No registration is needed for demonstrations.", false)]
+    [InlineData("No registration is needed. Book a slot before arrival.", false)]
+    [InlineData("No registration is needed. <a href='/signup'>Apply here</a>", false)]
+    [InlineData("Free family activities every weekend.", false)]
+    public void OnlyAnExplicitUnqualifiedStatementConfirmsWalkInAccess(string note, bool expected)
+    {
+        var html = Page.Replace("an adult.</p>", $"an adult.</p><p>{note}</p>");
+        foreach (var labels in new[] { "", "<div aria-label='Event age groups'><span class=small>Family</span></div>" })
+        {
+            var rows = parser.Parse(City, html.Replace("</main>", labels + "</main>")).ToArray();
+            Assert.Equal(2, rows.Length);
+            Assert.All(rows, e => Assert.Equal(expected, e.Audience!.Contains("no advance registration")));
+        }
+    }
+
+    [Theory]
     [InlineData("children and their caregivers", "your friends")]
     [InlineData("Drop in", "Return")]
     [InlineData("must be accompanied", "can be accompanied")]
     [InlineData("accompanied by an adult", "accompanied by an adult. For ages six to nine")]
     [InlineData("their caregivers", "their caregivers, members only")]
+    [InlineData("their caregivers", "their caregivers. No registration is needed for members")]
     [InlineData("their caregivers", "their caregivers. Registration is required")]
     [InlineData("their caregivers", "their caregivers. Event cancelled")]
     [InlineData("their caregivers", "their caregivers aged 18+")]

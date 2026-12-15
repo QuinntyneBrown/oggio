@@ -237,6 +237,9 @@ Each visible session must match the date and time in its link. A separate
 statement of free admission or free family activities in the introduction
 can establish the price when there is no price field or conflicting cost.
 A title alone cannot establish age eligibility or admission.
+An explicit statement that no advance registration is needed can accompany
+the supervision notice. Omit this notice when another booking instruction
+or link could qualify it. Confirm space on arrival.
 
 For City of Mississauga programmes the importer also checks the
 [MississaugaIQ City Hall feed](https://mississaugaiq.ca/feeds/town-hall.xml)

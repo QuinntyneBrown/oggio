@@ -6,7 +6,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 public sealed partial class LocalProgramAdapter
 {
-    private sealed record FamilyDropIn(bool Free);
+    private sealed record FamilyDropIn(bool Free, bool NoAdvanceRegistration);
 
     // Some layouts omit the whole audience sidebar. A visit still needs
     // an explicit invitation to children and adults, and a supervision
@@ -30,7 +30,7 @@ public sealed partial class LocalProgramAdapter
         var evidence = title + " " + intro + " " + description;
         if (intro.Length is < 1 or > 400 || description.Length is < 1 or > 4000 ||
             Unavailable(evidence) || !InPerson(evidence, venue) || AgeLimited(evidence) ||
-            AdditionalLimits().IsMatch(evidence) || CalendarDate().IsMatch(evidence) ||
+            AdditionalLimits().IsMatch(WalkInStatement().Replace(evidence, " ")) || CalendarDate().IsMatch(evidence) ||
             !DropIn().IsMatch(description) || !Together().IsMatch(description) ||
             !Supervised().IsMatch(description)) return null;
 
@@ -40,7 +40,10 @@ public sealed partial class LocalProgramAdapter
         var suffix = " at " + venue;
         if (statement.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
             statement = statement[..^suffix.Length];
-        return new(ExplicitlyFree().IsMatch(statement) && !CostOrCondition().IsMatch(evidence));
+        var noBooking = WalkInStatement().IsMatch(description) &&
+            !BookingCondition().IsMatch(WalkInStatement().Replace(evidence, " ")) &&
+            body.QuerySelector("a,button,form") == null;
+        return new(ExplicitlyFree().IsMatch(statement) && !CostOrCondition().IsMatch(evidence), noBooking);
     }
 
     private const RegexOptions Compare = RegexOptions.CultureInvariant | RegexOptions.IgnoreCase;
@@ -53,6 +56,15 @@ public sealed partial class LocalProgramAdapter
 
     [GeneratedRegex(@"(?:^|[.!?] )(?:adult supervision is required|children must be accompanied by an adult)(?=[,!.]|$)", Compare)]
     private static partial Regex Supervised();
+
+    // A drop-in can still require a reservation or a ticket. Only carry a
+    // direct statement for this programme, without a competing instruction.
+    [GeneratedRegex(@"(?:^|[.!?] |, but )no (?:pre[ -]?)?registration (?:is )?(?:necessary|needed|required)" +
+        @"(?=$|[.!]|[—–]just drop in\b)", Compare)]
+    private static partial Regex WalkInStatement();
+
+    [GeneratedRegex(@"\b(?:pre[ -]?)?(?:regist\w*|book\w*|reserv\w*|tickets?|passes|sign[ -]?up|rsvp|enrol\w*|unless|if)\b", Compare)]
+    private static partial Regex BookingCondition();
 
     [GeneratedRegex(@"\b(?:ages?|years?|months?|grades?|older|younger|under|over|infants?|toddlers?|teens?|" +
         @"limited to|only|restricted|members|exclusive|except|not|no drop|registration (?:is )?required)\b|\d", Compare)]

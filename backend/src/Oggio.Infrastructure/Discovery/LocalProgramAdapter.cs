@@ -163,12 +163,16 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
         var audience = agePanels is [var panel] && panel.QuerySelectorAll(".small") is [var group]
             ? Text(group) : "";
         var recurring = page.QuerySelector(".recurring-events-schedule") != null;
-        var family = recurring && agePanels.Length == 0 ? SupervisedDropIn(page, title, venue) : null;
-        if (family != null) audience = "Family · adult supervision required";
-        else if (audience is not ("Family" or "All Ages" or "All ages")) yield break;
+        if (agePanels.Length > 0 && audience is not ("Family" or "All Ages" or "All ages")) yield break;
+        var family = recurring ? SupervisedDropIn(page, title, venue) : null;
+        if (family != null)
+            audience = family.NoAdvanceRegistration
+                ? "Family · adult supervision required · no advance registration"
+                : "Family · adult supervision required";
+        else if (agePanels.Length == 0) yield break;
         var tags = Text(page.QuerySelector("[aria-label='Event categories'] .small")).Split(',', StringSplitOptions.TrimEntries);
         var (free, donation, quote) = TicketPrices.Visible(page);
-        if (family != null && page.QuerySelector(".price,.price-free") == null) free = family.Free;
+        if (agePanels.Length == 0 && family != null && page.QuerySelector(".price,.price-free") == null) free = family.Free;
         var descriptions = recurring ? SharedActivities(page) :
             page.QuerySelectorAll(".event-content > p, .event-content > ul > li").Select(Text);
         var topics = activities?.InFields(tags.Concat(descriptions)) ?? [];
