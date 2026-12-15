@@ -21,6 +21,11 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? PublisherVenue { get; init; }
 
+    // A venue-wide schedule is a navigation aid only. It cannot identify
+    // an occurrence or count as an independent confirmation.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? VenueCalendarUrl { get; init; }
+
     // A corroborated event-specific link to a reviewed organizer. The
     // calendar URL remains the source for scheduling and revalidation.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

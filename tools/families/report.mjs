@@ -20,6 +20,7 @@ function page(value) {
 function event(x) {
   if (!x) return;
   const e = { ...fields(x, eventKeys), url: page(x.url), organizer: page(x.organizerUrl) };
+  if (x.venueCalendarUrl) e.venueCalendar = page(x.venueCalendarUrl);
   const interests = x.matched ?? x.interests;
   if (Array.isArray(interests)) e.interests = interests.filter(v => typeof v === 'string');
   if (x.ticketQuote) e.quote = fields(x.ticketQuote, 'minimum maximum extras');

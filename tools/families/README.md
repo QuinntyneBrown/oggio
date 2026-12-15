@@ -99,6 +99,8 @@ For otherwise similar choices, shorter travel, lower cost, freshness, the audien
 
 Where a publisher supplies a record timestamp, `publisherUpdatedAt` shows the last change to the event. `verifiedAt` refers to matching schedule checks. A calendar download cannot confirm availability on a record at least 48 hours old. Older records can appear for future days with `Check availability`. A fresh record also needs a scheduled confirmation before it can appear for today. Always check seats and admission on the publisher’s page.
 
+If a publisher replaces an event page, use `venueCalendarUrl` where available to look for the same title, date and time on the venue's current schedule. This link appears as **Venue calendar** in the offline report. It supplies no extra verification or score.
+
 Check the audience, child attendance requirement, category and provider where available. A published age range expressed in years can hide age limits expressed in months.
 
 Interests describe subject matter. For example, Animals includes prehistoric animals and wildlife exhibits. It does not imply contact with living animals. The category and title describe the advertised activity. Check the linked programme for specific experiences.

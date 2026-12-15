@@ -128,6 +128,19 @@ test('rejects missing observations, inconsistent households and references dated
   assert.throws(() => study({ rounds: [{ ...configured, extras: [{ h2: { optional: second } }] }] }), /extra/i);
 });
 
+test('a venue calendar can help locate a reissued event without confirming it', () => {
+  const venueCalendarUrl = 'https://example.org/events?locations=NE';
+  const data = study({ rounds: [{ search: search({ ...first, venueCalendarUrl }),
+    references: [panel(first, { ...second, url: venueCalendarUrl })] }] });
+  const [round] = data.rounds;
+  assert.equal(round.score.exact, 1);
+  assert.equal(round.score.organizerOnly, 0);
+  assert.equal(round.rows[0].suggestions[0].venueCalendar, venueCalendarUrl);
+  assert.equal(round.rows[0].picks[0].actual.url, first.url);
+  assert.equal(round.rows[0].picks[0].actual.venueCalendar, venueCalendarUrl);
+  assert.equal(round.rows[0].picks[0].actual.secondSource, undefined);
+});
+
 test('a venue advisory is separate from events and costs keep partial and missing feeds visible', () => {
   const related = { title: 'First session', start: '2038-05-10T18:00:00-04:00', url: 'https://example.org/earlier' };
   const data = study({ rounds: [{ search: search({ ...first, earlierPart: related }), references: [panel(first)],
@@ -145,7 +158,7 @@ test('a venue advisory is separate from events and costs keep partial and missin
 
 test('does not ship local paths, arbitrary fields or active content from a source', () => {
   const hostile = { ...first, title: '</script><img src=x onerror=alert(1)>', url: 'javascript:alert(2)',
-    file: '/private/raw.html', password: 'omitted-key' };
+    venueCalendarUrl: 'javascript:alert(3)', file: '/private/raw.html', password: 'omitted-key' };
   const data = study({ rounds: [{ search: search(hostile), references: [panel(hostile)] }] });
   const html = report(data);
   assert.doesNotMatch(html, /javascript:alert|<img src=x|omitted-key|private\/raw/);

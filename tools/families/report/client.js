@@ -181,6 +181,7 @@ function outing(label, event, profile, row, check, actual = event) {
     link(event.url, event.source || event.provider || 'Event page'),
     actual.url !== event.url && link(actual.url, 'Calendar listing'),
     actual.organizer !== event.url && actual.organizer !== actual.url && link(actual.organizer, 'Organizer'),
+    actual.venueCalendar !== event.url && actual.venueCalendar !== actual.url && link(actual.venueCalendar, 'Venue calendar'),
     actual.secondSource !== event.url && actual.secondSource !== actual.organizer && link(actual.secondSource, 'Second source'),
     actual.earlier && link(actual.earlier.url, 'Earlier session'),
     actual.conflict && link(actual.conflict.page, 'Check start time'),

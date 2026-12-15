@@ -51,7 +51,9 @@ public sealed partial class LibraryAdapter : IPagedCalendar
                 row.Field("RegistrationIsFull") is { } full && full != "None" && !False(full) ||
                 Attendance.Unavailable(title) || Audience(row.Field("Audiences"), title!) is not { } audience) continue;
 
-            var url = "https://tpl.bibliocommons.com/events/" + id;
+            const string site = "https://tpl.bibliocommons.com";
+            var url = site + "/events/" + id;
+            var code = source.Venues[session.Branch].BranchCode;
             if (Facts.Make(source, title, session.Branch, url, Facts.ParseDate(row.Field("StartTime")!, source.Zone),
                 Facts.ParseDate(row.Field("EndTime")!, source.Zone),
                 price: FreeProgram(title!, audience.Min) ? 0 : null, min: audience.Min, max: audience.Max) is { } item)
@@ -59,6 +61,7 @@ public sealed partial class LibraryAdapter : IPagedCalendar
                 {
                     HoursUncertain = held.Contains(session.Start),
                     PublisherUpdatedAt = changed,
+                    VenueCalendarUrl = Venue.ValidCode(code) ? site + "/v2/events?locations=" + code : null,
                     Category = row.Field("EventTypes") is { Length: <= 180 } category ? category : null,
                     Audience = Experience().IsMatch(title!) ? audience.Label + " · check prerequisites" : audience.Label,
                     ChildRequired = !audience.Adults,

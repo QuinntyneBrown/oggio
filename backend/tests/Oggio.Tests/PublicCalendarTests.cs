@@ -42,6 +42,22 @@ public class PublicCalendarTests
         $$$"""{"success":true,"result":{"total":1,"records":[{{{row}}}]}}""").ToArray();
 
     [Fact]
+    public void ABranchCalendarProvidesDirectionsWithoutVerifyingOrReplacingAnEvent()
+    {
+        var point = Library.Venues["Centre"] with { BranchCode = "WST" };
+        var source = Library with { Venues = new() { ["Centre"] = point } };
+        var input = $$$"""{"success":true,"result":{"total":1,"records":[{{{Program}}}]}}""";
+        var item = Assert.Single(new LibraryAdapter().Parse(source, input));
+        var original = Assert.Single(Programs(Program));
+        Assert.Equal("https://tpl.bibliocommons.com/v2/events?locations=WST", item.VenueCalendarUrl);
+        Assert.Null(original.VenueCalendarUrl);
+        Assert.Equal(JsonSerializer.Serialize(original), JsonSerializer.Serialize(item with { VenueCalendarUrl = null }));
+        Assert.Null(item.VerifiedAt);
+        Assert.Null(item.Corroboration);
+        Assert.Equal(1, item.Sources);
+    }
+
+    [Fact]
     public void KeepsPublisherRecordClockSeparateFromEventTimeAndDownloadTime()
     {
         var record = Replace(Program, "LastUpdatedOn", "2026-01-04T12:15:45");
@@ -72,6 +88,14 @@ public class PublicCalendarTests
         Assert.Throws<InvalidDataException>(() => Read(publicFeed with { HolidayProvince = "ON" }));
         Assert.Throws<InvalidDataException>(() => Read(Library with { HolidayProvince = "UNKNOWN" }));
         Assert.Throws<InvalidDataException>(() => Read(publicFeed with { Terms = "" }));
+        var point = Library.Venues["Centre"] with { BranchCode = "XY" };
+        var map = Library with { Venues = new() { ["Centre"] = point } };
+        Assert.Equal("XY", Read(map).Sources.Single().Venues["Centre"].BranchCode);
+        Assert.Throws<InvalidDataException>(() => Read(publicFeed with { Venues = map.Venues }));
+        Assert.Throws<InvalidDataException>(() => Read(Library with { Venues = new() { ["A"] = point, ["B"] = point } }));
+        foreach (var code in new[] { "", "X", "wx", "W1", "XY&z=1", "AÉ", "ABCDEFGHI" })
+            Assert.Throws<InvalidDataException>(() => Read(Library with
+                { Venues = new() { ["Centre"] = point with { BranchCode = code } } }));
         Assert.Throws<InvalidDataException>(() => Read(Library with { Venues = new() { ["x"] = new(999, 2) } }));
         using var missing = new MemoryStream("""{"Sources":[{"Region":"Toronto"}]}"""u8.ToArray());
         Assert.Throws<JsonException>(() => Registry.Read(missing));

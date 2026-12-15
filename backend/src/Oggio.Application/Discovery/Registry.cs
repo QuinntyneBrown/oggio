@@ -77,11 +77,13 @@ public sealed record Registry(Source[] Sources)
         TimeZoneInfo.TryFindSystemTimeZoneById(source.Zone, out _) && !string.IsNullOrWhiteSpace(source.Region) &&
         Uri.TryCreate(source.Terms, UriKind.Absolute, out var terms) && terms.Scheme == "https" &&
         source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 } &&
+            (point.BranchCode == null || source.Format == "toronto-library" && Venue.ValidCode(point.BranchCode)) &&
             (point.Street == null || (source.Format is "local-drop-in" or "local-weekly" or "local-classes" or "local-daily" or "local-centre" ||
                     source.Format == "local-schema" && source.DetailPath == null && Public(source.Url)) &&
                 point.Street.Length is >= 3 and <= 120 &&
                 point.Street.Trim() == point.Street && point.Street.Any(char.IsLetter) &&
-                point.Street.Any(char.IsAsciiDigit) && !point.Street.Any(char.IsControl)));
+                point.Street.Any(char.IsAsciiDigit) && !point.Street.Any(char.IsControl))) &&
+        source.Venues.Values.Where(v => v.BranchCode != null).GroupBy(v => v.BranchCode).All(g => g.Count() == 1);
 
     private static bool Public(Uri? url) => url is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true,
         IsLoopback: false, HostNameType: UriHostNameType.Dns, UserInfo.Length: 0, Fragment.Length: 0 };

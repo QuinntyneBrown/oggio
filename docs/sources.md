@@ -615,6 +615,14 @@ freshness bonus. The schedule remains useful for planning future days.
 Same-day suggestions require a current record and a verified schedule.
 `olderRecords` counts upcoming entries needing this check. If all of them
 do, health reports `partial` unless a stronger warning applies.
+
+The library can change an event identifier while keeping the same session.
+For a mapped location, `BranchCode` comes from the city's [branch directory](https://open.toronto.ca/dataset/library-branch-general-information/).
+When updating the map, match the physical location by name and coordinates.
+Keep codes unique within the feed. They supply a branch calendar link
+for people to check if the event page moves. The reader never fetches
+that page or uses it as evidence of a match or registration status.
+
 For this feed, `uncertainHours` counts upcoming sessions retained for audit
 but withheld from recommendations and public exports. It is part of
 `upcoming`. The count does not establish that a branch is closed.
