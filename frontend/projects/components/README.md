@@ -8,6 +8,7 @@ Run these commands from `frontend`.
 
 - `npm run catalog` serves the development catalog. Open the welcome, setup, app and error links to preview full screens.
 - `npm run test:catalog` builds the catalog and checks keyboard interaction, accessibility and viewport overflow in Chromium.
+- The library has no unit tests and is not built test-first. The catalog checks cover it. Do not add `*.spec.ts` files here.
 - `npm run ng -- build components` compiles the library. `npm run build` builds the production app without the catalog.
 
 ## Using the controls

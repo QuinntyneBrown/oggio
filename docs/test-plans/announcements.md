@@ -8,7 +8,6 @@ Covers [L2-088](../specs/L2.md#l2-088-forms-and-announcements): loading, errors 
 | --- | --- |
 | Plans, Today, Ahead, search, setup, deletion | [announcements.spec.ts](../../frontend/e2e/specs/announcements.spec.ts) |
 | Admin loading, search, upload, invitations | [admin-announcements.spec.ts](../../frontend/e2e/specs/admin-announcements.spec.ts) |
-| A search waits for typing to pause | [announcement.spec.ts](../../frontend/projects/components/src/lib/announcement/announcement.spec.ts) |
 
 These follow the ARIA rules for live regions. They do not run a screen reader.
 

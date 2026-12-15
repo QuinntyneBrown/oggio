@@ -57,9 +57,6 @@
       "path": "./projects/components/tsconfig.lib.json"
     },
     {
-      "path": "./projects/components/tsconfig.spec.json"
-    },
-    {
       "path": "./projects/api/tsconfig.lib.json"
     },
     {

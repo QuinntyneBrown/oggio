@@ -1,9 +1,8 @@
 # Go to the event
 
-From `frontend`, check the [listing source](../../frontend/projects/components/src/lib/event-card/event-card.spec.ts) and [browser navigation](../../frontend/e2e/specs/listing.spec.ts).
+From `frontend`, check [browser navigation](../../frontend/e2e/specs/listing.spec.ts).
 
 ~~~sh
-npm run ng -- test components --include=src/lib/event-card/event-card.spec.ts --watch=false
 npm run build
 npm run e2e -- listing.spec.ts
 ~~~
