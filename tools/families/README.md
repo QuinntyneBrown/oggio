@@ -134,7 +134,12 @@ Keep one full search and its independent reference files per round. Save a manif
       "change": "Added venue timetables",
       "search": "next/eligible.json",
       "references": ["next/choices.json"],
-      "measurement": "next/cost.json"
+      "measurement": "next/cost.json",
+      "retry": {
+        "change": "Library calendar",
+        "search": "next/retry.json",
+        "measurement": "next/retry-cost.json"
+      }
     }
   ]
 }
@@ -150,6 +155,8 @@ Supply every family exactly once in each round. The report reads the optional pr
 
 For timed research, include `first` and `through` timestamps with offsets on each reference file, `seconds` per family and an optional `research` array of searches with a `purpose`. The report adds overlapping family durations, shows the group windows separately and rejects a reference closed after its search or recorded refresh start. A shared `profiles_sha256` can identify the original TSV.
 
-The optional measurement file accepts `start`, `seconds`, `revision`, the `traffic` counters from `--traffic` and `health` counts such as `ok`, `failed`, `partial` and `missing`. Use the exact search timestamp for `asOf` if included. Document changes or a separate retry in the round’s `note`. Keep the main timing and traffic confined to that run.
+The optional measurement file accepts `start`, `seconds`, `revision`, the `traffic` counters from `--traffic` and `health` counts such as `ok`, `failed`, `partial`, `drop` and `missing`. Use the exact search timestamp for `asOf` if included. Document changes in the round’s `note`. Keep the main timing and traffic confined to that run.
+
+If you retry a calendar, save a new `--all` search and optionally a separate cost file. Include the `retry` object only when you have this second observation. It must fall after the original search and before the next round, with the same families, time zones and local date ranges. The report shows exact matches gained and lost, marks the affected family choices and preserves the first run for all comparisons across rounds. Start a new round when the local window rolls over.
 
 The report uses Node built-ins. Installed frontend fonts are embedded with their licenses when available. Viewing the file makes no requests until you open a source link. It contains family notes and event links. Keep it and its inputs private.

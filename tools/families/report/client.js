@@ -233,8 +233,11 @@ function detail() {
     p.goal && element('p', 'goal', p.goal),
     element('div', 'chips', ...constraints.map(x => tag(x, 'subtle'))),
     p.interests && line('Interests in order', p.interests.replaceAll(',', ' → ')));
-  const picks = row.picks.map(({ event, check, actual }, index) =>
-    outing(index === 0 ? 'First choice' : index === 1 ? 'Backup' : 'Option ' + (index + 1), event, p, row, check, actual));
+  const picks = row.picks.map(({ event, check, actual, retry }, index) => {
+    const card = outing(index === 0 ? 'First choice' : index === 1 ? 'Backup' : 'Option ' + (index + 1), event, p, row, check, actual);
+    if (retry) card.append(element('div', 'between', line('Separate retry'), match(retry)));
+    return card;
+  });
   const journeys = row.suggestions.map((e, i) => outing('Suggestion ' + (i + 1), e, p, row));
   const extra = row.extra;
   const recommendation = row.picks[0].check;
@@ -290,15 +293,29 @@ function results() {
     ['Round', 'First set', 'Started¹', 'This set', 'Previous²', 'Top picks', 'Both or all', 'Distinct', 'Branch only'],
     rounds.map(({ fixed, score, previous }, i) => [select(i), ratio(fixed), fixed.started, ratio(score), ratio(previous),
       score.primary, score.every, score.uniqueExact + ' / ' + score.unique, score.publisher.originalOnly]));
+  const bytes = t => t?.BodyBytes == null ? null : (t.UnknownSize ? '≥ ' : '') + (t.BodyBytes / 1e6).toFixed(1) + ' MB';
   const costs = table('Refresh cost and coverage',
-    ['Round', 'Requests', 'Policy checks', 'Hosts', 'Data read', 'Run time', 'Failed', 'Missing', 'Partial', 'Revision'],
+    ['Round', 'Requests', 'Policy checks', 'Hosts', 'Data read', 'Run time', 'Failed', 'Missing', 'Partial', 'Drops', 'Revision'],
     rounds.map(({ measurement: m }, i) => {
       const t = m?.traffic;
-      const bytes = t?.BodyBytes == null ? null : (t.UnknownSize ? '≥ ' : '') + (t.BodyBytes / 1e6).toFixed(1) + ' MB';
-      return [select(i), t?.Requests, t?.Policies, t?.Hosts, bytes, m?.seconds != null ? deadline(m.seconds) : null,
-        ...['failed', 'missing', 'partial'].map(key => m?.health[key] ?? (m?.health.ok != null ? 0 : null)),
+      return [select(i), t?.Requests, t?.Policies, t?.Hosts, bytes(t), m?.seconds != null ? deadline(m.seconds) : null,
+        ...['failed', 'missing', 'partial', 'drop'].map(key => m?.health[key] ?? (m?.health.ok != null ? 0 : null)),
         m?.revision?.slice(0, 7)];
     }));
+  const repeats = rounds.map((r, i) => ({ ...r, i })).filter(r => r.retry);
+  const retryRequests = repeats.reduce((total, r) => total + (r.retry.measurement?.traffic.Requests ?? 0), 0);
+  const retries = repeats.length && element('section', 'box', element('h2', '', 'Separate retries'),
+    line(retryRequests && plural(retryRequests, 'additional request') + ' measured',
+      'The original scores, suggestions and refresh costs above stay unchanged.'),
+    table('Same choices after a retry',
+      ['Round', 'Calendar', 'Before', 'After', 'Gained', 'Lost', 'Ranked first', 'Requests', 'Data read', 'Run time', 'Revision'],
+      repeats.map(({ retry, i, score }) => {
+        const m = retry.measurement;
+        return [select(i), retry.change, ratio(score), ratio(retry.score), retry.gained, retry.lost,
+          retry.score.primaryFirst, m?.traffic.Requests, bytes(m?.traffic), m?.seconds != null ? deadline(m.seconds) : null,
+          m?.revision?.slice(0, 7)];
+      }), repeats.findIndex(r => r.i === current)),
+    line('Gains and losses count exact choices separately. Changed choices have a retry label on the family plan.'));
   const requests = rounds.reduce((total, item) => total + (item.measurement?.traffic.Requests ?? 0), 0);
   const seconds = rounds.reduce((total, item) => total + item.timing.total, 0);
   const timed = rounds.reduce((total, item) => total + item.timing.timed, 0);
@@ -309,7 +326,7 @@ function results() {
   const fees = element('section', 'box', element('h2', '', 'Shared calendar cost'),
     line(requests && plural(requests, 'request') + ' across measured refreshes',
       'The batch search runs locally after a refresh.'), costs,
-    line('Counts include policy checks. An inequality marks incomplete byte measurements. Feed status is measured after each run. Separate retries are excluded.'));
+    line('Counts include policy checks. An inequality marks incomplete byte measurements. Drops flag a sharp fall in listings. Separate retries are excluded.'));
   const timeNote = timed && plural(timed, 'timed family search') + ' · ' + (seconds / 3600).toFixed(1) +
     ' family-hours · Shortest ' + deadline(Math.floor(min)) + '.';
   const panels = r.timing.panels.map((p, i) => [
@@ -335,7 +352,7 @@ function results() {
         s.publisher.originalOnly + ' additional choices met this rule, giving ' + s.publisher.confirmed + ' of ' + s.expected +
         ' including exact matches. ' + plural(s.organizerOnly, 'additional organizer link') + ' agreed on time and venue. Both categories stay outside the exact score.'),
       element('p', '', 'Ranking compares the first reference to the leading automatic suggestion and to the first three distinct titles. Coverage counts any eligible rank.')));
-  byId('analysis').replaceChildren(evidence, fees, research);
+  byId('analysis').replaceChildren(...[evidence, fees, retries, research].filter(Boolean));
 }
 
 function setRound(index) {

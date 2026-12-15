@@ -69,6 +69,40 @@ test('keeps exactly the first three distinct titles and records when frozen choi
   assert.deepEqual(data.rounds[1].rows[0].suggestions.map(x => x.title), [repeated.title, second.title, third.title]);
 });
 
+test('records retry gains and losses without replacing the first measurement or previous result', () => {
+  const retryTime = '2038-05-09T18:10:00Z';
+  const data = study({ rounds: [{
+    search: search(first), references: [panel(first, second)],
+    measurement: { traffic: { Requests: 30 }, health: { ok: 3, drop: 1 } },
+    retry: { change: 'Park calendar', search: { ...search(second), asOf: retryTime },
+      measurement: { asOf: retryTime, traffic: { Requests: 2 } } },
+  }, { search: { ...search(second), asOf: '2038-05-09T19:00:00Z' }, references: [panel(first)] }] });
+  const [a, b] = data.rounds;
+  assert.equal(a.measurement.health.drop, 1);
+  assert.equal(a.measurement.traffic.Requests, 30);
+  assert.equal(a.retry.measurement.traffic.Requests, 2);
+  assert.equal(a.retry.score.exact, 1);
+  assert.equal(a.retry.gained, 1);
+  assert.equal(a.retry.lost, 1);
+  assert.equal(a.rows[0].suggestions[0].title, first.title);
+  assert.equal(a.rows[0].picks[0].retry.rank, null);
+  assert.equal(a.rows[0].picks[1].retry.rank, 1);
+  assert.equal(b.previous.primaryFirst, 1);
+  assert.equal(b.score.exact, 0);
+});
+
+test('rejects a retry before the original search or with different days, zones or families', () => {
+  const original = { search: search(first), references: [panel(first)] };
+  const next = { ...search(second), asOf: '2038-05-09T18:01:00Z' };
+  const run = (search, measurement) => study({ rounds: [{ ...original, retry: { search, measurement } }] });
+  assert.throws(() => run(search(first)), /retry/i);
+  assert.throws(() => run(next, { start: '2038-05-09T17:59:00Z' }), /retry/i);
+  assert.throws(() => run({ ...next, days: 8 }), /retry/i);
+  assert.throws(() => run({ ...next, families: [{ ...next.families[0], zone: 'UTC' }] }), /retry/i);
+  assert.throws(() => run({ ...next, families: [...next.families, { ...next.families[0], id: 'h2' }] }), /retry/i);
+  assert.throws(() => study({ rounds: [{ ...original, retry: { search: next } }, original] }), /sort/i);
+});
+
 test('rejects missing observations, inconsistent households and references dated after a run', () => {
   const configured = { search: search(first), references: [panel(first)] };
   assert.throws(() => study({ rounds: [] }), /round/i);

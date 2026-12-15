@@ -80,9 +80,38 @@ function measurement(value, asOf) {
     throw Error('Measurement belongs to another search');
   const traffic = fields(value.traffic, 'Hosts Requests Policies Conditional NotModified Responses BodyBytes UnknownSize');
   const counters = { ...fields(value, 'exit seconds'), ...traffic };
-  if (Object.values(counters).some(x => !Number.isFinite(x) || x < 0)) throw Error('Invalid measurement');
+  const health = fields(value.health, 'ok failed missing partial empty drop');
+  if (Object.values({ ...counters, ...health }).some(x => !Number.isFinite(x) || x < 0)) throw Error('Invalid measurement');
   return { ...fields(value, 'start seconds exit revision'), traffic,
-    health: fields(value.health, 'ok failed missing partial empty'), raw: fields(value.raw, 'in_calendar uniqueInCalendar') };
+    health, raw: fields(value.raw, 'in_calendar uniqueInCalendar') };
+}
+
+// A retry is a separate observation of the same families and local date range.
+// Compare choices individually so a new match cannot hide a different loss.
+function recheck(retry, read, refs, search, rows) {
+  if (!retry) return;
+  const next = read(retry.search);
+  const measured = retry.measurement ? measurement(read(retry.measurement), next.asOf) : undefined;
+  if (!(Date.parse(next.asOf) > Date.parse(search.asOf)) ||
+      measured?.start && Date.parse(measured.start) < Date.parse(search.asOf))
+    throw Error('Retry must follow the original search');
+  const result = compare(next, refs);
+  if (result.candidates !== rows.length || next.days !== search.days) throw Error('Different retry sample');
+  const families = new Map(next.families.map(f => [f.id, f]));
+  const byId = new Map(result.results.map(f => [f.id, f.checks]));
+  let gained = 0, lost = 0;
+  for (const row of rows) {
+    if (['zone', 'from', 'through'].some(k => row[k] !== families.get(row.id)[k]))
+      throw Error('Different retry date range for ' + row.id);
+    const checks = byId.get(row.id);
+    for (const [i, pick] of row.picks.entries()) {
+      if (Boolean(checks[i].rank) === Boolean(pick.check.rank)) continue;
+      pick.retry = checks[i];
+      if (checks[i].rank) gained++;
+      else lost++;
+    }
+  }
+  return { ...fields(retry, 'change'), gained, lost, score: summarized(result, refs), measurement: measured };
 }
 
 function optional(files, profiles) {
@@ -98,7 +127,7 @@ function optional(files, profiles) {
 }
 
 // Call the same comparator as the CLI, after the full search has finished.
-// At most two consecutive --all snapshots and the baseline stay in memory.
+// Retain the original search for the next comparison, never a retry.
 export function study(manifest, read = value => value) {
   if (!Array.isArray(manifest.rounds) || !manifest.rounds.length) throw Error('Supply at least one round');
   const baseline = manifest.baseline ? read(manifest.baseline) : null;
@@ -108,7 +137,8 @@ export function study(manifest, read = value => value) {
   for (const row of manifest.rounds) {
     const search = read(row.search);
     if (!Number.isFinite(Date.parse(search.asOf))) throw Error('Missing search time');
-    if (previous && Date.parse(search.asOf) < Date.parse(previous.asOf)) throw Error('Sort rounds by search time');
+    const last = rounds.at(-1)?.retry?.score ?? previous;
+    if (last && Date.parse(search.asOf) < Date.parse(last.asOf)) throw Error('Sort rounds by search time');
     const refs = row.references.map(path => read(path));
     const result = compare(search, refs);
     if (result.assessed !== result.candidates) throw Error('Supply references for every family');
@@ -153,6 +183,7 @@ export function study(manifest, read = value => value) {
       previous: previous ? summarized(compare(previous, refs), refs) : undefined,
       fixed: fixed === refs ? score : summarized(compare(search, fixed), fixed),
       measurement: measured,
+      retry: recheck(row.retry, read, refs, search, rows),
     });
     previous = search;
   }
