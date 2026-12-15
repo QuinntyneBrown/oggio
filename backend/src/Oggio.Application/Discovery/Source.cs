@@ -64,7 +64,13 @@ public interface IClosureReader
 // A provider-wide rule for a particular audience and programme category.
 // No event IDs, dates or individual session overrides.
 public record ProgrammePolicy(string Category, string Audience, int MinAge, int MaxAge,
-    Uri Evidence, string? Qualifier = null, string? Activity = null, bool Free = false);
+    Uri Evidence, string? Qualifier = null, string? Activity = null, bool Free = false)
+{
+    // A programme can promise free admission while dividing participants
+    // into different age groups by time slot or venue.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RequireSessionAges { get; init; }
+}
 
 // An optional inventory and service notices covering many locations at once.
 public record FacilityGuide(Uri Indoor, Uri Notices, Uri Page, bool Approved, string Terms);

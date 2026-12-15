@@ -197,6 +197,28 @@ public class DropInCalendarTests
     }
 
     [Fact]
+    public void ASharedPriceDoesNotMeanEverySessionIsOpenToTheWholeProgramme()
+    {
+        var split = Reviewed with { Programmes = [Reviewed.Programmes![0] with { RequireSessionAges = true }] };
+        var reader = new DropInCalendar();
+        Assert.Empty(reader.Parse(split, Enrol()));
+        Assert.Empty(reader.Parse(split, Enrol("Free")));
+        Assert.Empty(reader.Parse(split, Enrol("Ages 7 to 9")));
+        Assert.Empty(reader.Parse(split, Enrol("Ages 14 to 16")));
+
+        var younger = Assert.Single(reader.Parse(split, Enrol("Ages 8 to 11")));
+        var older = Assert.Single(reader.Parse(split, Enrol("Ages 12 to 14 · Free")));
+        Assert.Equal(0, younger.Price);
+        Assert.Equal(0, older.Price);
+        Assert.True(younger.FitsAges([8, 11]));
+        Assert.True(older.FitsAges([12, 14]));
+        Assert.False(younger.FitsAges([11, 12]));
+        Assert.False(older.FitsAges([11, 12]));
+        Assert.Null(Assert.Single(reader.Parse(split, Enrol("Ages 12 to 14")
+            .Replace("78652", "bad"))).Price);
+    }
+
+    [Fact]
     public void DoesNotReplaceContradictoryValuesOrBroadenNarrowerSessions()
     {
         var reader = new DropInCalendar();
@@ -255,6 +277,8 @@ public class DropInCalendarTests
             System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new Registry([board]))));
         Assert.Single(Read(Reviewed).Sources);
         var rule = Reviewed.Programmes![0];
+        Assert.True(Assert.Single(Read(Reviewed with { Programmes = [rule with { RequireSessionAges = true }] })
+            .Sources).Programmes![0].RequireSessionAges);
         Assert.Throws<InvalidDataException>(() => Read(Reviewed with { Programmes = [rule, rule] }));
         Assert.Throws<InvalidDataException>(() => Read(Reviewed with { BookingPath = null }));
         Assert.Throws<InvalidDataException>(() => Read(Reviewed with { BookingPath = new("https://example.org/") }));

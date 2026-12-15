@@ -281,6 +281,12 @@ activity as the board. Standard audience rules are scoped to a category,
 an audience label and a qualifier such as baby or family. A narrower
 published range wins. Reject an ambiguous age, incompatible label or
 conflicting limit. Never count an unspecified charge as free.
+Set `RequireSessionAges` on a drop-in policy if the provider splits its
+audience between sessions. The policy can still establish admission and
+check the outer age limits. Each session must supply its own age range.
+For example, the same youth sports programme at one gym can have different
+age groups on successive days. A shared price or a booking link alone
+cannot establish that siblings can attend together.
 For multilingual family library programmes, the entire booking link
 must agree with the title, including the language. Apply the audience
 rule to the underlying activity only when the suffix names a recognised

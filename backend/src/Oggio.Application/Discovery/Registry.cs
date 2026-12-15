@@ -183,7 +183,7 @@ public sealed record Registry(Source[] Sources)
     {
         static bool CityProgramme(ProgrammePolicy rule)
         {
-            if (rule.Free) return false;
+            if (rule.Free || rule.RequireSessionAges) return false;
             if (rule.Activity != null)
             {
                 // These describe programme types. The schedule must still
@@ -211,7 +211,7 @@ public sealed record Registry(Source[] Sources)
         if (source.Format == "local-centre")
             return Public(source.Url) && source.Url.Query.Length == 0 && source.Url.AbsolutePath.Length > 1 &&
                 source.Venues.Count == 1 && source.Venues.Single() is { Key.Length: > 0, Value.Street: not null } &&
-                source.Programmes is [{ MinAge: 0, MaxAge: >= 1 and <= 17, Free: true, Activity: null } visitor] &&
+                source.Programmes is [{ MinAge: 0, MaxAge: >= 1 and <= 17, Free: true, Activity: null, RequireSessionAges: false } visitor] &&
                 (visitor.Qualifier == null || Words(visitor.Qualifier)) &&
                 Words(visitor.Category) && Words(visitor.Audience) && Public(visitor.Evidence) &&
                 visitor.Evidence.IdnHost == source.Url.IdnHost && visitor.Evidence.Query.Length == 0 &&

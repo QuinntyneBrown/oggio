@@ -113,7 +113,7 @@ public sealed partial class DropInCalendar : IEventAdapter
         var booking = Booking(source, go.GetAttribute("href")!, title);
         var policy = booking == null ? null : Policy(source, row, title, tag);
         var band = Band(tag, fields);
-        if (band == null && policy != null && fields.All(f => f == "Free"))
+        if (band == null && policy is { RequireSessionAges: false } && fields.All(f => f == "Free"))
             band = (policy.MinAge, policy.MaxAge, tag);
         if (band is not { } audience || policy != null &&
             (audience.Low < policy.MinAge || audience.High > policy.MaxAge)) return null;

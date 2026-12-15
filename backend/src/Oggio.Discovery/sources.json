@@ -126,7 +126,7 @@
       "Url": "https://onkids.ca/mississauga/drop-in-sports/",
       "BookingPath": "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/",
       "Programmes": [
-        { "Category": "sports", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" },
+        { "Category": "sports", "Audience": "Kids", "Qualifier": "Youth Sauga At Play", "MinAge": 10, "MaxAge": 17, "Free": true, "RequireSessionAges": true, "Evidence": "https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/" },
         { "Category": "sports", "Audience": "Family", "Qualifier": "Family", "Activity": "Basketball", "MinAge": 0, "MaxAge": 12, "Evidence": "https://scoutmyspot.com/mississauga/drop-in/drop-in-basketball" }
       ],
       "Zone": "America/Toronto",
