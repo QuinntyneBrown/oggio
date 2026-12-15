@@ -71,6 +71,7 @@ test('start, restart and stop one checkout with spaces and occupied ports', asyn
     try {
       listener.listen(port, '127.0.0.1');
       await once(listener, 'listening');
+      listener.unref();
       t.after(() => listener.close());
     } catch (error) {
       if (error.code !== 'EADDRINUSE') throw error;

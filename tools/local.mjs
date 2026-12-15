@@ -105,6 +105,7 @@ async function stop() {
     const script = readFileSync(join(root, 'tools/stop-windows.ps1'), 'utf8');
     execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
       cwd: root,
+      env: { ...process.env, OGGIO_CHECKOUT: root },
       windowsHide: true,
       stdio: 'inherit',
     });
