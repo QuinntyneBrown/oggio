@@ -16,6 +16,10 @@ export class AdminPage extends Screen {
       .toBe(width);
   }
 
+  escape() {
+    return this.page.keyboard.press('Escape');
+  }
+
   async checkAccessibility() {
     expect(await this.accessibilityIssues()).toEqual([]);
   }

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-085, L2-118
+// Traces to: L2-085, L2-088, L2-118
 // Description: Invite and remove admins while restricting changes to owners.
 import { expect, test } from '../fixtures/admin';
 
@@ -354,4 +354,24 @@ test('allows an editor to read the roster without granting membership controls',
     await expect(accounts.management).toHaveCount(0);
   }
   await accounts.checkAccessibility();
+});
+
+test('links each email error to its field, keeps it current and clears it when fixed', async ({
+  accounts,
+}) => {
+  await accounts.open();
+  await accounts.openInvitationByKeyboard();
+  await expect(accounts.email).toHaveAccessibleDescription('');
+  expect(await accounts.unlabelledFields()).toEqual([]);
+  await accounts.enterEmail('bad-address');
+  await accounts.leaveEmail();
+  await expect(accounts.email).toHaveAccessibleDescription('Enter a valid email address.');
+  await accounts.enterEmail(tom);
+  await expect(accounts.email).toHaveAccessibleDescription(tom + ' is already an admin.');
+  await expect(accounts.alert).toHaveCount(1);
+  await accounts.enterEmail(newcomer);
+  await expect(accounts.alert).toHaveCount(0);
+  await expect(accounts.email).toHaveAccessibleDescription('');
+  await expect(accounts.email).not.toHaveAttribute('aria-invalid');
+  expect(await accounts.brokenDescriptions()).toEqual([]);
 });

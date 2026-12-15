@@ -6,13 +6,67 @@ Keyboard and screen-reader users need the same controls, errors and feedback acr
 
 ## Description
 
-The proposed `DialogFrame` remembers the opener, enters the dialog, contains Tab movement and restores focus. It ignores Escape during a locked deletion. Visible focus and control edges meet 3:1. Interactive targets measure at least 44 CSS pixels in both dimensions.
+Visible focus and control edges meet 3:1. Interactive targets measure at least 44 CSS pixels in both dimensions.
 
-Inputs reference labels and linked errors. Radio groups represent one choice. Toggle chips expose pressed state. Persistent live regions announce busy, success and failure changes. Text accompanies every status colour.
+### Dialogs
+
+`Dialog` (`dialog.ts`) wraps the native `<dialog>` element and serves both apps. The browser makes the page behind it inert, moves focus inside when it opens and returns focus to the opener when it closes. The component adds what the browser leaves out:
+
+| Situation | Behaviour |
+|---|---|
+| Tab on the last control, Shift+Tab on the first | Focus continues from the other end. The browser alone would move to its own toolbar. |
+| Escape on an idle dialog | The dialog stays up until the app records the change, then closes. The opener is out of reach in between. |
+| Escape on a busy dialog | Nothing. `closedby="none"` turns it off. Browsers without `closedby` close on a second Escape, so the component shows the dialog again. |
+| Work fails | The button was disabled while busy and lost focus. It gets focus back, ready for another try. |
+| Opened again at once | A late `close` event from the earlier dialog is ignored. |
+
+Two empty spans with `tabindex="0"` mark the ends of the panel. The browser moves focus between controls, including the parts of a time field, and the spans act only when focus reaches an end.
+
+A confirmation opened from a dialog is a second native dialog on top of the first. Escape closes the top one and focus returns to the control that opened it.
+
+Some actions remove the control that opened the dialog. The view then chooses the next position. In Admin, removing a member moves focus to the page title, and publishing a pick moves it to that choice in the list. `Menu` closes and focuses its own button before it reports a choice, so a dialog opened from a menu returns to that button.
+
+### Focus rings
+
+Every control shares one ring: 2 px of `--color-focus-ring`, 2 px outside the control. A hidden radio draws it on its card or chip. The ring moves where that position does not work:
+
+| Control | Ring |
+|---|---|
+| Scrolling tabs, Admin phone tabs | Inside, because the strip or screen edge clips it |
+| Skip link | Inside, because it opens over unknown colours |
+| Calendar days | Inside. A chosen day uses its text colour, because violet is faint on ink. |
+| Weekday chips | Outside and above the neighbouring chips |
+| Time fields | Around the whole field, also while the clock button inside it has focus |
+| Messages | The message's text colour |
+
+`scroll-padding` keeps a focused control clear of the bars at the top and bottom of the screen. The Admin account panel closes when focus goes elsewhere.
+
+The browser tests press Tab through each screen and take two pictures at each stop, with and without the ring. Each side of the ring has to change the picture by at least 3:1 along 90% of its length. This also catches a ring that is clipped or covered.
+
+| Tested | Controls |
+|---|---|
+| Family app | Links, buttons, text and time fields, errors, cards, chips, slider, tabs, calendar days, switches of appearance, messages and dialogs |
+| Admin | Skip link, navigation, filter tabs, rows and menus, photos, upload, staged pick, account panel, invitation and sign-in |
+
+Both run in light and dark themes at 390 and 1280 px.
+
+### Forms, choices and announcements
+
+Each input has a label of its own. A placeholder is only an example. Errors follow one path:
+
+| Step | Behaviour |
+|---|---|
+| Validation or the server refuses an answer | A message with `role="alert"` appears and is announced. The field gains `aria-invalid` and lists the message in `aria-describedby`, after any help text. |
+| Focus | Saving disables the form, which drops focus. Setup moves it to the marked field, or back to Continue when the answer is a choice or slider. |
+| The answer changes | The message and both attributes go, so no stale description remains. |
+| A group of choices | The message describes the whole group. |
+| The connection fails | The message belongs to the form. No field is marked, and focus returns to the button. |
+
+`FormField` supplies the link for the control inside it. `PlanForm` marks the activity when it is blank and both times when the end is not after the start.
+
+Radio groups represent one choice. Toggle chips expose pressed state. Persistent live regions announce busy, success and failure changes. Text accompanies every status colour.
 
 The current Playwright checks cover a subset of screens. The target suite exercises every required state in both themes with axe plus explicit focus, target-size and contrast checks.
-
-**Proposed design elements** — `DialogFrame`.
 
 | Mock | States |
 |---|---|
@@ -23,7 +77,9 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 | Confidence explainer | [default](../../../mocks/dialogs/how-sure/default.html) |
 | Today message | [success](../../../mocks/notifications/today-toast/success.html) |
 
-**Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
+**Implementation references** — [form-field.ts](../../../../frontend/projects/components/src/lib/form-field/form-field.ts) · [plan-form.ts](../../../../frontend/projects/components/src/lib/plan-form/plan-form.ts) · [dialog.ts](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) · [dialog.html](../../../../frontend/projects/components/src/lib/dialog/dialog.html) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
+
+**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [focus-ring.spec.ts](../../../../frontend/e2e/specs/focus-ring.spec.ts) · [admin-focus-ring.spec.ts](../../../../frontend/e2e/specs/admin-focus-ring.spec.ts) · [field-errors.spec.ts](../../../../frontend/e2e/specs/field-errors.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
 
 ## Requirements
 
@@ -42,18 +98,18 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 </details>
 
 <details>
-<summary>L2-087: Focus and dialogs · Partial in the spec baseline</summary>
+<summary>L2-087: Focus and dialogs · Implemented</summary>
 
-1. Given any dialog opens, when it renders, then focus moves into it, Tab cycles within it, and closing returns focus to the opener.
-2. Given a dialog that is not busy, when Escape is pressed, then it closes.
-3. Given any interactive element, when focused by keyboard, then a visible focus indicator with at least 3:1 contrast is shown.
+1. Given any dialog opens, when it renders, then focus moves into it, Tab cycles within it, and closing returns focus to the opener, or to the result or the page title if the opener is gone. The opener works again as soon as it can be reached.
+2. Given a dialog that is not busy, when Escape is pressed, then only the top dialog closes. A busy dialog stays open however often Escape is pressed. If its work fails, the control that started it has focus again.
+3. Given any interactive element, when focused by keyboard, then a visible focus indicator with at least 3:1 contrast is shown on every side. Bars, messages, open panels and neighbouring controls do not cover it.
 
 </details>
 
 <details>
-<summary>L2-088: Forms and announcements · Partial in the spec baseline</summary>
+<summary>L2-088: Forms and announcements · Partial</summary>
 
-1. Given any input, when rendered, then it has a programmatic label. Errors are linked by `aria-describedby` and announced.
+1. Given any input, when rendered, then it has a programmatic label. Errors are linked by `aria-describedby` to the field they concern and announced. Help text stays linked beside them. Changing the answer clears the error and its link. A failure that no field can fix is announced without marking a field.
 2. Given single-choice options, when rendered, then they use radio semantics. Multi-choice chips use `aria-pressed`.
 3. Given messages and loading changes, when they occur, then they are announced through a live region.
 
@@ -84,7 +140,7 @@ The feature spans the Angular application, browser services and the build and te
 
 ### Components
 
-`DialogFrame` manages focus while `Wizard` associates field errors with their inputs. `Playwright` checks both.
+`Dialog` manages focus while `Wizard` associates field errors with their inputs. `Playwright` checks both.
 
 ![Components — Support accessible interactions](diagrams/c4-component.png)
 
@@ -96,7 +152,7 @@ Modal focus ownership and live announcements serve separate accessibility needs.
 
 ### Behaviour — Manage modal focus
 
-Escape closes an idle dialog and returns focus to its opener.
+Tab stays inside, Escape closes an idle dialog, and focus returns to the opener.
 
 ![Behaviour — Manage modal focus — Support accessible interactions](diagrams/sequence-manage-modal-focus.png)
 

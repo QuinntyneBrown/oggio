@@ -45,6 +45,11 @@
 .dialog__panel--lg {
   max-width: var(--layout-dialog-lg);
 }
+// Catches Tab at either end of the panel and takes no space.
+.dialog__edge {
+  position: absolute;
+  outline: none;
+}
 .dialog__header {
   display: flex;
   align-items: center;

@@ -39,7 +39,7 @@
             startLabel="Round the corner"
             endLabel="An hour"
             [ticks]="[20, 30, 40, 50]"
-            hintId="travel-help"
+            [hintId]="fieldError() ? 'travel-help choice-error' : 'travel-help'"
             (valueChange)="travel($event)"
           />
           <p id="travel-help">
@@ -59,7 +59,7 @@
             [cards]="true"
             [columns]="current.key === 'cars' ? 3 : 2"
             [hideLabel]="true"
-            [describedBy]="error() ? 'choice-error' : null"
+            [describedBy]="fieldError() ? 'choice-error' : null"
             [label]="current.question"
             [options]="options()"
             [value]="data().text"
@@ -70,7 +70,7 @@
           <og-chip-group
             [buttons]="current.kind === 'interests' || current.optional"
             [hideLabel]="true"
-            [describedBy]="error() ? 'choice-error' : null"
+            [describedBy]="fieldError() ? 'choice-error' : null"
             [single]="current.kind !== 'interests'"
             [allowClear]="current.optional"
             [label]="current.question"
@@ -90,7 +90,7 @@
             is plenty.
           </p>
           <div class="place-pick" [class.place-pick--split]="!singleEdit()">
-            <og-form-field label="City or postal code" [error]="error()">
+            <og-form-field label="City or postal code" [error]="fieldError()">
               <og-text-field
                 [formField]="fields.text"
                 [placeholder]="
@@ -128,7 +128,7 @@
                   ? 'Age in years'
                   : 'First name'
             "
-            [error]="error()"
+            [error]="fieldError()"
           >
             <og-text-field
               [formField]="fields.text"
@@ -153,7 +153,7 @@
             plans under Everyone.
           </og-alert>
         }
-        @if (error() && (current.options || current.kind === 'travel')) {
+        @if (error() && (!fieldError() || current.options || current.kind === 'travel')) {
           <og-inline-message id="choice-error" tone="danger">{{ error() }}</og-inline-message>
         }
       </div>

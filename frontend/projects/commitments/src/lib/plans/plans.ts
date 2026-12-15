@@ -152,6 +152,7 @@ export class Plans {
   }
 
   protected remember(draft: Commitment) {
+    this.error.set('');
     this.draft.set(draft);
     sessionStorage.setItem('draft.plan', JSON.stringify(draft));
   }

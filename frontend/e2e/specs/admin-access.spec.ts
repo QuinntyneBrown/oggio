@@ -121,6 +121,8 @@ for (const theme of ['light', 'dark'] as const) {
     api,
     signIn,
   }) => {
+    // Sixteen full scans in one test.
+    test.slow();
     api.session.me = null;
     await signIn.useTheme(theme);
     const check = async () => {

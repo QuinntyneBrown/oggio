@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-087, L2-116
+// Traces to: L2-087, L2-088, L2-116
 // Description: Describe, change, delete and restore event photos.
 import { expect, test } from '../fixtures/admin';
 
@@ -385,4 +385,26 @@ test('moves focus to the event title if Undo expires while it has focus', async 
   await images.advanceSeconds(6);
   await expect(images.undo).toHaveCount(0);
   await expect(images.title).toBeFocused();
+});
+
+test('swaps the alt text help for its error and back as the description changes', async ({
+  images,
+  events,
+}) => {
+  await images.fit(1280);
+  await images.visit('seashore');
+  await images.choose('Child holding a crab');
+  const help = '20 / 140 · read aloud by screen readers';
+  await expect(images.alt).toHaveAccessibleDescription(help);
+  await images.editAlt(' ');
+  await expect(images.alt).toHaveAccessibleDescription(
+    'Needed before this image can be the cover.',
+  );
+  await images.editAlt('Child holding a crab');
+  await expect(images.alt).toHaveAccessibleDescription(help);
+  await expect(images.alt).not.toHaveAttribute('aria-invalid');
+  expect(await images.unlabelledFields()).toEqual([]);
+  expect(await images.brokenDescriptions()).toEqual([]);
+  await events.open();
+  expect(await events.unlabelledFields()).toEqual([]);
 });

@@ -107,7 +107,7 @@ The following 29 journeys follow the [video series](videos/README.md) in order. 
 |---|---|---:|---:|---:|---:|
 | Brand, themes and motion | `L2-078–L2-081` | 3/4 | 1 | 0 | 75% |
 | Layout and reflow | `L2-082–L2-085` | 3/4 | 1 | 0 | 75% |
-| [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 0/4 | 4 | 0 | 0% |
+| [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 1/4 | 3 | 0 | 25% |
 | [Security](../SECURITY.md) | `L2-090–L2-096` | 2/7 | 4 | 1 | 29% |
 | [Performance](test-plans/discovery.md#static-build-and-workload-checks) | `L2-097–L2-100` | 2/4 | 1 | 1 | 50% |
 | [Operations and deployment](deployment.md) | `L2-101–L2-105` | 5/5 | 0 | 0 | 100% |

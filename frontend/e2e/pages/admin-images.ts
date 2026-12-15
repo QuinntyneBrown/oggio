@@ -53,6 +53,12 @@ export class AdminImagesPage extends AdminPage {
   requestDeletion() {
     return this.button('Delete image').click();
   }
+  openDeletionByKeyboard() {
+    return this.button('Delete image').press('Enter');
+  }
+  openUploadByKeyboard() {
+    return this.uploadButton.press('Enter');
+  }
   async deleteByKeyboard() {
     await this.button('Delete image').press('Enter');
     await this.confirmDelete.press('Enter');
@@ -103,9 +109,6 @@ export class AdminImagesPage extends AdminPage {
   }
   chooseWithKeyboard(name: string) {
     return this.photo(name).press('Enter');
-  }
-  escape() {
-    return this.page.keyboard.press('Escape');
   }
   picture(name: string) {
     return this.photo(name).locator('img');

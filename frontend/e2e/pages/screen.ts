@@ -66,6 +66,53 @@ export abstract class Screen {
   get title() {
     return this.page.getByRole('heading', { level: 1 });
   }
+  /** Visible fields with no label of their own. A placeholder goes away, so it does not count. */
+  unlabelledFields() {
+    return this.page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLInputElement>('input, select, textarea'))
+        .filter((field) => field.type !== 'hidden' && field.checkVisibility())
+        .filter((field) => {
+          const ids = field.getAttribute('aria-labelledby')?.split(' ') ?? [];
+          const named = ids.map((id) => document.getElementById(id)?.textContent).join('');
+          const labels = Array.from(field.labels ?? [], (label) => label.textContent).join('');
+          return !(field.ariaLabel || named || labels).trim();
+        })
+        .map((field) => field.outerHTML.slice(0, 120)),
+    );
+  }
+  /** Ids in `aria-describedby` that point at nothing, left behind by a message that has gone. */
+  brokenDescriptions() {
+    return this.page.evaluate(() =>
+      Array.from(document.querySelectorAll('[aria-describedby]')).flatMap((element) =>
+        element
+          .getAttribute('aria-describedby')!
+          .split(' ')
+          .filter((id) => !document.getElementById(id)?.textContent?.trim()),
+      ),
+    );
+  }
+  /** The name of what has keyboard focus, or where focus went if nothing in a dialog has it. */
+  focusName() {
+    return this.page.evaluate(() => {
+      const active = document.activeElement as HTMLElement | null;
+      const top = [...document.querySelectorAll('dialog[open]')].at(-1);
+      if (!active || !top?.contains(active)) return 'outside the dialog';
+      const field = active as HTMLInputElement;
+      const label = field.labels?.[0]?.textContent ?? active.closest('label')?.textContent;
+      return (active.ariaLabel ?? label ?? active.innerText ?? active.tagName)
+        .replace(/\s+/g, ' ')
+        .trim();
+    });
+  }
+  /** Press Tab, or Shift+Tab, and report each stop. */
+  async tabStops(count: number, key: 'Tab' | 'Shift+Tab' = 'Tab') {
+    const stops: string[] = [];
+    for (let i = 0; i < count; i++) {
+      await this.page.keyboard.press(key);
+      stops.push(await this.focusName());
+    }
+    return stops;
+  }
   useDeviceTheme(colorScheme: 'light' | 'dark') {
     return this.page.emulateMedia({ colorScheme });
   }

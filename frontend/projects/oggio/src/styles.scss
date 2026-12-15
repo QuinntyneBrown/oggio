@@ -18,6 +18,13 @@ html:has(.onboard--embedded) {
   }
 }
 
+// On phones the top bar stays in view and would cover a control scrolled up to the edge.
+@media (width < 48rem) {
+  html:has(.app__top) {
+    scroll-padding-top: 5.5rem;
+  }
+}
+
 // Keep keyboard targets above the fixed tabs and any open Today notice.
 html:has(og-today, og-household, og-plans, og-forecast) {
   --focus-clearance: 5rem;
