@@ -1,6 +1,10 @@
 param location string
 param tags object
 param image string
+param commit string
+param liveRevision string
+param repository string
+param budgetStart string
 param administrator string
 param administratorId string
 var suffix = uniqueString(resourceGroup().id)
@@ -41,18 +45,20 @@ resource database 'Microsoft.Sql/servers/databases@2023-08-01' = {
   location: location
   tags: tags
   sku: {
-    name: 'GP_S_Gen5'
-    tier: 'GeneralPurpose'
-    family: 'Gen5'
-    capacity: 2
+    name: 'S0'
+    tier: 'Standard'
   }
   properties: {
     createMode: 'Default'
     maxSizeBytes: 34359738368
-    useFreeLimit: true
-    freeLimitExhaustionBehavior: 'AutoPause'
     requestedBackupStorageRedundancy: 'Local'
   }
+}
+
+resource backups 'Microsoft.Sql/servers/databases/backupShortTermRetentionPolicies@2023-08-01' = {
+  parent: database
+  name: 'default'
+  properties: { retentionDays: 14 }
 }
 
 resource apiIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
@@ -64,6 +70,26 @@ resource jobIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-3
   name: 'oggio-job-${suffix}'
   location: location
   tags: tags
+}
+resource migrateIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+  name: 'oggio-migrate-${suffix}'
+  location: location
+  tags: tags
+}
+resource githubIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+  name: 'oggio-github-${suffix}'
+  location: location
+  tags: tags
+}
+// Only jobs in this repository's production environment can sign in. GitHub limits it to main.
+resource githubTrust 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = {
+  parent: githubIdentity
+  name: 'production'
+  properties: {
+    issuer: 'https://token.actions.githubusercontent.com'
+    subject: 'repo:${repository}:environment:production'
+    audiences: ['api://AzureADTokenExchange']
+  }
 }
 
 resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
@@ -139,12 +165,13 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
     environmentId: environment.id
     workloadProfileName: 'Consumption'
     configuration: {
-      activeRevisionsMode: 'Single'
+      activeRevisionsMode: 'Multiple'
       ingress: {
         external: true
         targetPort: 8080
         allowInsecure: false
         transport: 'auto'
+        traffic: [empty(liveRevision) ? { latestRevision: true, weight: 100 } : { revisionName: liveRevision, weight: 100 }]
       }
       secrets: [
         {
@@ -164,6 +191,7 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
           env: [
             { name: 'ConnectionStrings__Sql', value: '${connection}${apiIdentity.properties.clientId}' }
             { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', secretRef: 'telemetry' }
+            { name: 'OGGIO_COMMIT', value: commit }
           ]
           probes: [
             { type: 'Liveness', httpGet: { path: '/health', port: 8080 }, periodSeconds: 30 }
@@ -214,6 +242,140 @@ resource discovery 'Microsoft.App/jobs@2025-01-01' = if (deployCode) {
   }
   dependsOn: [database, firewall]
 }
+
+resource migrate 'Microsoft.App/jobs@2025-01-01' = if (deployCode) {
+  name: 'migrate-${suffix}'
+  location: location
+  tags: tags
+  identity: {
+    type: 'UserAssigned'
+    userAssignedIdentities: { '${migrateIdentity.id}': {} }
+  }
+  properties: {
+    environmentId: environment.id
+    workloadProfileName: 'Consumption'
+    configuration: {
+      triggerType: 'Manual'
+      replicaTimeout: 300
+      replicaRetryLimit: 0
+      manualTriggerConfig: { parallelism: 1, replicaCompletionCount: 1 }
+    }
+    template: {
+      containers: [
+        {
+          name: 'migrate'
+          image: image
+          command: ['dotnet']
+          args: ['/job/Oggio.Discovery.dll', '--migrate']
+          resources: sizing
+          env: [
+            { name: 'ConnectionStrings__Sql', value: '${connection}${migrateIdentity.properties.clientId}' }
+          ]
+        }
+      ]
+    }
+  }
+  dependsOn: [database, firewall]
+}
+
+// Releases change images and traffic only. Starting the migration job also lends its schema access.
+resource releaser 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
+  name: guid(resourceGroup().id, 'oggio-releaser')
+  properties: {
+    roleName: 'Oggio releaser ${suffix}'
+    description: 'Release an Oggio image to its existing app and jobs.'
+    type: 'CustomRole'
+    assignableScopes: [resourceGroup().id]
+    permissions: [
+      {
+        actions: [
+          'Microsoft.App/containerApps/read'
+          'Microsoft.App/containerApps/write'
+          'Microsoft.App/containerApps/revisions/read'
+          'Microsoft.App/containerApps/revisions/deactivate/action'
+          'Microsoft.App/containerApps/operationResults/read'
+          'Microsoft.App/containerApps/operationStatuses/read'
+          'Microsoft.App/jobs/read'
+          'Microsoft.App/jobs/write'
+          'Microsoft.App/jobs/start/action'
+          'Microsoft.App/jobs/execution/read'
+          'Microsoft.App/jobs/executions/read'
+          'Microsoft.App/jobs/operationResults/read'
+          'Microsoft.App/jobs/operationStatuses/read'
+          'Microsoft.App/managedEnvironments/read'
+          'Microsoft.App/managedEnvironments/join/action'
+          'Microsoft.ManagedIdentity/userAssignedIdentities/read'
+          'Microsoft.ManagedIdentity/userAssignedIdentities/assign/action'
+        ]
+      }
+    ]
+  }
+}
+resource release 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(resourceGroup().id, githubIdentity.id, releaser.id)
+  properties: {
+    roleDefinitionId: releaser.id
+    principalId: githubIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// Notify subscription owners without storing an address in this repository.
+resource owners 'Microsoft.Insights/actionGroups@2023-01-01' = {
+  name: 'oggio-owners-${suffix}'
+  location: 'global'
+  tags: tags
+  properties: {
+    groupShortName: 'oggio'
+    enabled: true
+    armRoleReceivers: [
+      { name: 'owners', roleId: '8e3af657-a8ff-443c-a75c-2fe8c4bcb635', useCommonAlertSchema: true }
+    ]
+  }
+}
+resource busyDatabase 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+  name: 'oggio-sql-load-${suffix}'
+  location: 'global'
+  tags: tags
+  properties: {
+    description: 'SQL has used over 80% of its capacity for 15 minutes. Consider S1.'
+    severity: 2
+    enabled: true
+    scopes: [database.id]
+    evaluationFrequency: 'PT5M'
+    windowSize: 'PT15M'
+    criteria: {
+      'odata.type': 'Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria'
+      allOf: [
+        {
+          criterionType: 'StaticThresholdCriterion'
+          name: 'dtu'
+          metricName: 'dtu_consumption_percent'
+          operator: 'GreaterThan'
+          threshold: 80
+          timeAggregation: 'Average'
+        }
+      ]
+    }
+    actions: [{ actionGroupId: owners.id }]
+  }
+}
+resource budget 'Microsoft.Consumption/budgets@2023-11-01' = {
+  name: 'oggio-monthly'
+  properties: {
+    category: 'Cost'
+    amount: 40
+    timeGrain: 'Monthly'
+    timePeriod: { startDate: budgetStart }
+    notifications: {
+      half: { enabled: true, operator: 'GreaterThan', threshold: 60, thresholdType: 'Actual', contactEmails: [], contactRoles: ['Owner'] }
+      forecast: { enabled: true, operator: 'GreaterThan', threshold: 100, thresholdType: 'Forecasted', contactEmails: [], contactRoles: ['Owner'] }
+    }
+  }
+}
+
+output migrateId string = migrateIdentity.properties.clientId
+output githubId string = githubIdentity.properties.clientId
 output sqlServer string = sql.properties.fullyQualifiedDomainName
 output apiId string = apiIdentity.properties.clientId
 output jobId string = jobIdentity.properties.clientId

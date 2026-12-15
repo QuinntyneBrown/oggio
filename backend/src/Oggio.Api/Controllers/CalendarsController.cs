@@ -29,8 +29,18 @@ public sealed class CalendarsController(IMediator bus, TimeProvider clock) : Con
             return Problem(statusCode: 503, detail: "The public calendar is unavailable.");
         }
         // Only the approved, public file can be reused by a browser or shared cache.
-        Response.GetTypedHeaders().CacheControl = new CacheControlHeaderValue { Public = true, MaxAge = remaining };
-        return File(file.Bytes, "application/json", fileDownloadName: null, lastModified: null,
+        // A shared cache checks back within a minute, so a refresh reaches everyone without a purge.
+        // Neither cache may serve the file after its deadline.
+        var shared = TimeSpan.FromMinutes(1);
+        Response.GetTypedHeaders().CacheControl = new CacheControlHeaderValue
+        {
+            Public = true, MaxAge = remaining, SharedMaxAge = remaining < shared ? remaining : shared, MustRevalidate = true
+        };
+        // The compression middleware leaves an already encoded response alone.
+        Response.Headers.Vary = "Accept-Encoding";
+        var gzip = Request.GetTypedHeaders().AcceptEncoding.Any(x => x.Value == "gzip" && x.Quality is not 0);
+        if (gzip) Response.Headers.ContentEncoding = "gzip";
+        return File(gzip ? file.Gzip : file.Bytes, "application/json", fileDownloadName: null, lastModified: null,
             entityTag: new EntityTagHeaderValue('"' + file.Tag + '"', isWeak: true));
     }
 }

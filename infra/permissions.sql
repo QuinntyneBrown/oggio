@@ -1,15 +1,26 @@
--- Run as Entra administrator in oggio after migrations, with sqlcmd variables.
+-- infra/setup.ps1 runs this as the Entra administrator, before and after the first migration.
 DECLARE @api uniqueidentifier = '$(ApiClientId)'
 DECLARE @job uniqueidentifier = '$(JobClientId)'
+DECLARE @migrate uniqueidentifier = '$(MigrateClientId)'
 DECLARE @apiSid varchar(34) = CONVERT(varchar(34),CONVERT(varbinary(16),@api),1)
 DECLARE @jobSid varchar(34) = CONVERT(varchar(34),CONVERT(varbinary(16),@job),1)
+DECLARE @migrateSid varchar(34) = CONVERT(varchar(34),CONVERT(varbinary(16),@migrate),1)
 
 IF USER_ID('oggio-api') IS NULL
   EXEC ('CREATE USER [oggio-api] WITH SID = ' + @apiSid + ', TYPE = E')
 IF USER_ID('oggio-job') IS NULL
   EXEC ('CREATE USER [oggio-job] WITH SID = ' + @jobSid + ', TYPE = E')
+IF USER_ID('oggio-migrate') IS NULL
+  EXEC ('CREATE USER [oggio-migrate] WITH SID = ' + @migrateSid + ', TYPE = E')
+ALTER ROLE db_ddladmin ADD MEMBER [oggio-migrate]
+ALTER ROLE db_datareader ADD MEMBER [oggio-migrate]
+ALTER ROLE db_datawriter ADD MEMBER [oggio-migrate]
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.Families TO [oggio-api]
-GRANT SELECT ON dbo.Feeds TO [oggio-api]
-GRANT SELECT, INSERT, UPDATE ON dbo.Feeds TO [oggio-job]
+IF OBJECT_ID('dbo.Families') IS NOT NULL
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.Families TO [oggio-api]
+IF OBJECT_ID('dbo.Feeds') IS NOT NULL
+BEGIN
+  GRANT SELECT ON dbo.Feeds TO [oggio-api]
+  GRANT SELECT, INSERT, UPDATE ON dbo.Feeds TO [oggio-job]
+END
 GO

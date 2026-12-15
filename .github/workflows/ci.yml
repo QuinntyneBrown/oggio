@@ -12,18 +12,54 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
+    if: github.event_name != 'push'
     uses: ./.github/workflows/verify.yml
     with:
       ref: ${{ github.sha }}
+  # One push can add several commits. A merged pull request counts as its merge commit.
+  commits:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - id: list
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if git merge-base --is-ancestor "$BEFORE" "$GITHUB_SHA" 2>/dev/null; then
+            commits=$(git rev-list --first-parent --reverse "$BEFORE..$GITHUB_SHA")
+          else
+            commits=$GITHUB_SHA
+          fi
+          echo "list=$(jq -Rnc '[inputs]' <<< "$commits")" >> "$GITHUB_OUTPUT"
+  main:
+    needs: commits
+    strategy:
+      fail-fast: false
+      matrix:
+        commit: ${{ fromJSON(needs.commits.outputs.list) }}
+    permissions:
+      contents: read
+      packages: write
+      statuses: write
+    uses: ./.github/workflows/commit.yml
+    with:
+      ref: ${{ matrix.commit }}
   # One stable name to require before merging. Skipped checks still pass.
   ci:
-    needs: verify
+    needs: [verify, main]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - env:
-          RESULT: ${{ needs.verify.result }}
+          RESULT: ${{ github.event_name == 'push' && needs.main.result || needs.verify.result }}
         run: |
           echo "Checks finished with: $RESULT"
           test "$RESULT" = success

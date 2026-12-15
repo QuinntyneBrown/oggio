@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { queue, release } from './release.mjs';
+
+const statuses = (map) => async (commit) => map[commit] ?? { state: 'pending' };
+const passed = { state: 'verified', digest: 'sha256:1' };
+
+test('ships commits in order, skips failures and never passes an unfinished commit', async () => {
+  const commits = ['a', 'b', 'c', 'd'];
+  const ready = async (map) => {
+    const result = await queue(commits, statuses(map));
+    return [result.ready.map((item) => item.commit).join(''), result.waiting];
+  };
+  assert.deepEqual(await ready({ a: passed, b: { state: 'failed' }, c: passed, d: passed }), ['acd', null]);
+  assert.deepEqual(await ready({ a: passed, c: passed, d: passed }), ['a', 'b']);
+  assert.deepEqual(await ready({ a: { state: 'expired' }, b: passed }), ['b', 'c']);
+});
+
+// Records every change, with responses chosen by each test.
+function cloud({ health = () => 'Healthy', calendar = () => 200, fail } = {}) {
+  const state = { traffic: 'old', discovery: 'image-old', actions: [] };
+  const act = (name) => {
+    state.actions.push(name);
+    if (fail === name) throw Error(name + ' failed');
+  };
+  return {
+    state,
+    wait: async () => {},
+    live: async () => ({ revision: 'old', origin: 'https://site', commit: 'a', discoveryImage: 'image-old' }),
+    migrate: async () => act('migrate'),
+    create: async () => (act('create'), { name: 'new', origin: 'https://new' }),
+    route: async (name) => ((state.traffic = name), act('route ' + name)),
+    discovery: async (image) => ((state.discovery = image), act('discovery ' + image)),
+    retire: async (name) => act('retire ' + name),
+    tidy: async () => act('tidy'),
+    get: async (url) => {
+      const target = url.startsWith('https://new') ? 'new' : state.traffic;
+      const body = url.endsWith('/health') ? health(target, state) : '';
+      return { status: url.endsWith('/health') ? (body ? 200 : 500) : calendar(target), body };
+    },
+  };
+}
+const next = { commit: 'b', image: 'image-new' };
+const quiet = () => {};
+
+test('checks a revision before sending it traffic', async () => {
+  const azure = cloud();
+  await release(next, azure, quiet);
+  assert.deepEqual(azure.state.actions, ['migrate', 'create', 'route new', 'discovery image-new', 'tidy']);
+});
+
+test('an unhealthy revision leaves or returns both workloads to the previous image', async () => {
+  for (const options of [
+    { health: (target) => target !== 'new' && 'Healthy' },
+    { health: (target, state) => state.traffic !== 'new' && 'Healthy' },
+    { calendar: (target) => (target === 'new' ? 503 : 200) },
+    { fail: 'discovery image-new' },
+  ]) {
+    const azure = cloud(options);
+    await assert.rejects(release(next, azure, quiet));
+    assert.equal(azure.state.traffic, 'old');
+    assert.equal(azure.state.discovery, 'image-old');
+    assert.equal(azure.state.actions.at(-1), 'retire new');
+  }
+});
+
+test('a failed migration changes neither workload', async () => {
+  const azure = cloud({ fail: 'migrate' });
+  await assert.rejects(release(next, azure, quiet));
+  assert.deepEqual(azure.state.actions, ['migrate']);
+});
+
+test('missing calendars on both versions do not block a fix', async () => {
+  const azure = cloud({ calendar: () => 503 });
+  await release(next, azure, quiet);
+  assert.equal(azure.state.traffic, 'new');
+});

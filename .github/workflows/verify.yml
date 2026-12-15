@@ -6,6 +6,10 @@ on:
         description: The exact commit to check
         required: true
         type: string
+      image:
+        description: Also build and test the production image
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -25,6 +29,13 @@ jobs:
           global-json-file: global.json
           cache: true
           cache-dependency-path: backend/**/packages.lock.json
+      # A disposable database on the provider used in Azure. The tests wait until it accepts connections.
+      - if: steps.affected.outputs.backend == 'true'
+        run: |
+          password="Ci-$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          docker run -d -p 1433:1433 -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$password" mcr.microsoft.com/mssql/server:2022-latest
+          echo "OGGIO_TEST_SQL=Server=localhost;User Id=sa;Password=$password;TrustServerCertificate=True;Connect Timeout=5" >> "$GITHUB_ENV"
       - if: steps.affected.outputs.backend == 'true'
         run: ./ci backend
   frontend:
@@ -107,3 +118,33 @@ jobs:
       - run: ./ci install
       - run: ./ci browsers
       - run: ./ci e2e --shard=${{ matrix.shard }}/3
+  image:
+    needs: build
+    if: inputs.image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-${{ inputs.ref }}
+          path: client/client/dist
+      # Use the assets from the browser tests instead of the Dockerfile's own client build.
+      - run: docker build --build-context client=client -t oggio:test .
+      - name: Test the image
+        run: |
+          docker run -d --name oggio -p 8080:8080 oggio:test
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8080/health | grep -qx Healthy
+          curl -fsS http://localhost:8080/household | grep -q '<html'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/missing)" = 404
+          test "$(docker inspect -f '{{.Config.User}}' oggio:test)" != ''
+          docker run --rm oggio:test /job/Oggio.Discovery.dll --list | grep -q Toronto
+      - run: docker save oggio:test | zstd -3 -T0 -o image.tar.zst
+      - uses: actions/upload-artifact@v7
+        with:
+          name: image-${{ inputs.ref }}
+          path: image.tar.zst
+          compression-level: 0
+          retention-days: 3

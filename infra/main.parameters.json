@@ -6,6 +6,8 @@
     "location":{"value":"${AZURE_LOCATION}"},
     "administrator":{"value":"${OGGIO_ADMIN_LOGIN}"},
     "administratorId":{"value":"${AZURE_PRINCIPAL_ID}"},
-    "image":{"value":"${OGGIO_IMAGE}"}
+    "image":{"value":"${OGGIO_IMAGE}"},
+    "commit":{"value":"${OGGIO_COMMIT}"},
+    "liveRevision":{"value":"${OGGIO_LIVE_REVISION}"}
   }
 }

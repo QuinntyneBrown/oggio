@@ -56,7 +56,14 @@ public static class DataServices
         services.AddSingleton<IFetcher>(s => new PoliteFetcher(s.GetRequiredService<HttpClient>(), (delay, token) => Task.Delay(delay, s.GetRequiredService<TimeProvider>(), token)));
         services.AddDbContext<FamilyDb>(options =>
         {
-            if (!string.IsNullOrWhiteSpace(sql)) options.UseSqlServer(sql, server => server.EnableRetryOnFailure());
+            if (!string.IsNullOrWhiteSpace(sql))
+            {
+                options.UseSqlServer(sql, server => server.EnableRetryOnFailure());
+                // The shared snapshot records SQLite column types, which always look like changes here.
+                // The SQLite test still finds a model change without a migration.
+                options.ConfigureWarnings(warnings =>
+                    warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+            }
             else
             {
                 var path = file ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "oggio.db");

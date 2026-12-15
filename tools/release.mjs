@@ -1,0 +1,60 @@
+// The release rules, separate from Azure and GitHub so that tests can replay failures.
+
+// Walk forward from the live commit. Stop at unfinished checks, so commits always ship in order.
+// A commit's status is 'verified' with a digest, 'failed', 'pending' or 'expired'.
+export async function queue(commits, status) {
+  const ready = [];
+  for (const commit of commits) {
+    const result = await status(commit);
+    if (result.state === 'pending') return { ready, waiting: commit };
+    if (result.state === 'verified') ready.push({ commit, digest: result.digest });
+  }
+  return { ready, waiting: null };
+}
+
+// Put one image live. On failure, restore both workloads and throw.
+export async function release({ commit, image }, azure, log = console.log) {
+  const before = await azure.live();
+  log(`Releasing ${commit} over ${before.commit || 'the first image'}`);
+  // Schema changes must also work with the previous image, so a failure here needs no undo.
+  await azure.migrate(image);
+  const revision = await azure.create(commit, image);
+  try {
+    const required = await calendar(before.origin, azure);
+    await check(revision.origin, required, azure);
+    await azure.route(revision.name);
+    await azure.discovery(image);
+    await check(before.origin, required, azure);
+  } catch (error) {
+    log(`Restoring ${before.revision}: ${error.message}`);
+    const undo = await Promise.allSettled([azure.route(before.revision), azure.discovery(before.discoveryImage)]);
+    const lost = undo.find((result) => result.status === 'rejected');
+    if (lost) throw Error(`${error.message}. Restoring the previous release also failed: ${lost.reason.message}`);
+    await azure.retire(revision.name);
+    throw error;
+  }
+  // Keep the previous revision ready for a quick manual rollback.
+  await azure.tidy([revision.name, before.revision]).catch((error) => log('Could not retire old revisions: ' + error.message));
+}
+
+const path = '/toronto-v1.json';
+const calendar = async (origin, azure) => (await azure.get(origin + path)).status === 200;
+
+// A publisher outage must not block a fix, so require calendars only when the live app has them.
+async function check(origin, required, azure) {
+  let problem;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      const health = await azure.get(origin + '/health');
+      if (health.status === 200 && health.body === 'Healthy') {
+        const { status } = await azure.get(origin + path);
+        if (status === 200 || (status === 503 && !required)) return;
+        problem = 'calendar status ' + status;
+      } else problem = 'health status ' + health.status;
+    } catch (error) {
+      problem = error.message;
+    }
+    await azure.wait(3000);
+  }
+  throw Error(`${origin} is not ready: ${problem}`);
+}
