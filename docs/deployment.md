@@ -24,7 +24,7 @@ GitHub signs in with OIDC from the `production` environment, which accepts only 
 
 1. [CI](../.github/workflows/commit.yml) checks each new commit on `main`, then publishes the tested image.
 2. [Deploy](../.github/workflows/deploy.yml) takes verified commits after the live one, oldest first. It waits for a commit whose checks are unfinished and skips a failed one.
-3. It applies migrations, creates a revision without traffic, and checks `/health` and a public calendar. It then moves the traffic, updates the discovery job and checks again.
+3. It applies any new migrations, creates a revision without traffic, and checks `/health` and a public calendar. It then moves the traffic, updates the discovery job and checks again.
 4. If a check fails, it restores both workloads to the previous image. The commit's `release` status shows the reason. The schema is not rolled back.
 
 To retry a failed release, run the Deploy workflow with **Try failed releases again**. To undo a release, revert its commit. For an immediate rollback, choose the previous revision, which stays active:
