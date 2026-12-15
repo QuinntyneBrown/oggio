@@ -15,9 +15,10 @@ internal static partial class WorkshopHours
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Range();
 
-    internal static (TimeOnly Open, TimeOnly Close)? Hours(string text)
+    internal static (TimeOnly Open, TimeOnly Close)? Hours(string text, bool entireField = false)
     {
         if (Range().Matches(text) is not [var pair]) return null;
+        if (entireField && (pair.Index != 0 || pair.Length != text.TrimEnd('.').Length)) return null;
         bool At(int number, int meridiem, out TimeOnly result)
         {
             var suffix = pair.Groups[meridiem].Value.Replace(".", "");

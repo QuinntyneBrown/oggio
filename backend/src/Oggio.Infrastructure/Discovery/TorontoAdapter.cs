@@ -21,9 +21,7 @@ public sealed partial class TorontoAdapter : IPagedCalendar
             "second" => DaysPerRequest,
             _ => throw new InvalidDataException("Unexpected recreation window.")
         };
-        var dates = Enumerable.Range(offset, DaysPerRequest).Select(first.AddDays).ToArray();
-        var filter = JsonSerializer.Serialize(new Dictionary<string, DateOnly[]> { ["First Date"] = dates });
-        return new(source.Url.AbsoluteUri + "&filters=" + Uri.EscapeDataString(filter));
+        return CityData.Dates(source.Url, "First Date", first.AddDays(offset), DaysPerRequest);
     }
 
     public string? NextCursor(string content, int page = 1) => page == 1 ? "second" : null;
@@ -31,6 +29,7 @@ public sealed partial class TorontoAdapter : IPagedCalendar
     public IEnumerable<Listing> Parse(Source source, string content)
     {
         using var document = JsonDocument.Parse(content);
+        var activities = ReviewedActivities(source);
         foreach (var row in CityData.Records(document, "Location ID", "Course Title", "Age Min", "Age Max",
             "First Date", "Last Date", "DayOftheWeek", "Start Hour", "Start Minute", "End Hour", "End Min"))
         {
@@ -38,7 +37,7 @@ public sealed partial class TorontoAdapter : IPagedCalendar
             var id = row.Field("Location ID");
             if (title is null || id is null || !int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out _) ||
                 !source.Venues.TryGetValue(id, out var place) || string.IsNullOrWhiteSpace(place.Name) ||
-                Audience(source, row, title) is not { } audience) continue;
+                Audience(source, row, title, activities.GetValueOrDefault(title)) is not { } audience) continue;
 
             var day = row.Field("First Date");
             if (day != row.Field("Last Date") ||
@@ -54,6 +53,7 @@ public sealed partial class TorontoAdapter : IPagedCalendar
             var link = "https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-and-recreation-facilities/location/?id=" + id;
             // Admission only. The City publishes these fees separately from the CKAN schedule (see docs/sources.md).
             var free = place.FreeDropIns || title is "Figure Skating" or "Ice Breakdancing" ||
+                FreeYouthSport(row, title, audience.Min, audience.Max) ||
                 title.StartsWith("Leisure Swim", StringComparison.OrdinalIgnoreCase) ||
                 title.StartsWith("Leisure Skate", StringComparison.OrdinalIgnoreCase) ||
                 title.StartsWith("Shinny", StringComparison.OrdinalIgnoreCase);
@@ -77,14 +77,46 @@ public sealed partial class TorontoAdapter : IPagedCalendar
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex FamilySport();
 
-    private static (int Min, int Max, bool ChildRequired, string Category, string Label)? Audience(Source source, CityData.Row row, string title)
+    // Keep open sport titles separate from family and fitness sessions. Only
+    // a recognised drop-in section with a bounded age range can waive a fee.
+    private static bool Sport(string title) => title is
+        "Badminton" or "Basketball" or "Table Tennis" or "Volleyball" or "Soccer" or
+        "Pickleball" or "Open Gym" or "Ball Hockey" or "Cricket" or "Multi-Sport";
+
+    private static bool FreeYouthSport(CityData.Row row, string title, int min, int max) =>
+        Sport(title) && min < 18 && row.Field("Section") switch
+        {
+            "Sports - Drop-In" => max <= 18,
+            "EYS - Sports Drop-In" => min >= 13 && max <= 24,
+            _ => false
+        };
+
+    // City drop-in categories can carry a subtitle in either notation.
+    // Require a whole label. Never strip additional restrictions from the row.
+    private static Dictionary<string, ProgrammePolicy> ReviewedActivities(Source source)
+    {
+        var result = new Dictionary<string, ProgrammePolicy>(StringComparer.Ordinal);
+        foreach (var rule in source.Programmes ?? [])
+        {
+            if (rule.Activity is not { } name) continue;
+            if (rule.Qualifier is not { } qualifier) result.Add(name, rule);
+            else
+            {
+                result.Add($"{name}: {qualifier}", rule);
+                result.Add($"{name} ({qualifier})", rule);
+            }
+        }
+        return result;
+    }
+
+    private static (int Min, int Max, bool ChildRequired, string Category, string Label)? Audience(
+        Source source, CityData.Row row, string title, ProgrammePolicy? activity)
     {
         var family = FamilySport().IsMatch(title);
-        var category = family ? "Sports & fitness" : title switch
+        var category = family || Sport(title) ? "Sports & fitness" : title switch
         {
-            "Leisure Swim" or "Leisure Skate" or "Leisure Swim: Preschool" or "Badminton" or "Basketball" or "Table Tennis" or "Volleyball" or
-            "Soccer" or "Walking/Running Track" or "Yoga" or "Pickleball" or "Open Gym" or "Ball Hockey" or
-            "Cricket" or "Multi-Sport" or "Shinny: Child" or "Shinny: Child with Caregiver" or
+            "Leisure Swim" or "Leisure Skate" or "Leisure Swim: Preschool" or
+            "Walking/Running Track" or "Yoga" or "Shinny: Child" or "Shinny: Child with Caregiver" or
             "Shinny: Early Years with Caregiver" or "Shinny: Youth" or "Leisure Skate: Child with Caregiver" or
             "Leisure Skate: Early Years with Caregiver" or "Leisure Skate: Youth" or "Figure Skating" or
             "Qigong" or "Tai Chi" or "Meditation" or "Pilates" or "Fit Flow" or "Yoga/Pilates Fusion" or
@@ -97,10 +129,21 @@ public sealed partial class TorontoAdapter : IPagedCalendar
             "Open Gym With Family" or "Recreation Fun and Play with Caregiver" => "Family play",
             _ => null
         };
+        // A reviewed extension cannot replace an existing age or family rule.
+        if (category != null && activity != null) return null;
+        category ??= activity?.Category switch
+        {
+            "swim" or "skate" => "Sports & fitness",
+            "dance" => "Dance",
+            "movies" => "Movies",
+            _ => null
+        };
         var max = row.Field("Age Max") == "None" ? 120 : int.TryParse(row.Field("Age Max"), out var age) ? age : -1;
         if (category == null || !int.TryParse(row.Field("Age Min"), out var min) || min is < 0 or > 18 ||
             max < min || max > 120) return null;
-        if (title is "Leisure Skate" or "Leisure Swim" && (min != 0 || max != 120)) return null;
+        if (activity != null && (min < activity.MinAge || max > activity.MaxAge)) return null;
+        if ((title is "Leisure Skate" or "Leisure Swim" || activity?.Audience == "All ages") &&
+            (min != 0 || max != 120)) return null;
         if (title == "Leisure Swim: Preschool" && max > 5)
         {
             // The publisher sometimes omits the upper bound. A numeric
@@ -111,7 +154,19 @@ public sealed partial class TorontoAdapter : IPagedCalendar
             max = limit.MaxAge;
         }
         if ((category == "Youth activities" || title.StartsWith("Shinny:", StringComparison.Ordinal) ||
-            title.StartsWith("Leisure Skate:", StringComparison.Ordinal)) && max > 24) return null;
+            activity == null && title.StartsWith("Leisure Skate:", StringComparison.Ordinal)) && max > 24) return null;
+
+        // Some facilities publish a narrower band, others a generic lower
+        // bound of zero. A child must qualify under both published rules.
+        if (activity == null && (title.StartsWith("Shinny: ", StringComparison.Ordinal) ||
+            title.StartsWith("Leisure Skate: ", StringComparison.Ordinal)) &&
+            source.Programmes?.SingleOrDefault(rule => rule.Activity == null && rule.Category == "skate" &&
+                title.AsSpan(title.IndexOf(':') + 2).SequenceEqual(rule.Audience)) is { } band)
+        {
+            min = Math.Max(min, band.MinAge);
+            max = Math.Min(max, band.MaxAge);
+            if (min > max) return null;
+        }
 
         if (family && min >= 18) return null;
         var child = family || title.Contains("with Family", StringComparison.OrdinalIgnoreCase) ||

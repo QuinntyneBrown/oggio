@@ -13,7 +13,7 @@ public sealed partial class RegistrationCalendar
     {
         if (link is not Appointment entry || entry.Page != detail.Url)
             throw new InvalidDataException("Missing registration card.");
-        using var page = PublicPage(content, entry.Canonical);
+        using var page = CalendarIndex.Canonical(content, entry.Canonical);
         if (page.QuerySelectorAll("form[action]") is not [var form] ||
             !Uri.TryCreate(detail.Url, form.GetAttribute("action"), out var posted) || posted != detail.Url ||
             form.QuerySelectorAll("h2.panel-title") is not [var title] || WordsIn(title) != entry.Title ||
@@ -22,24 +22,49 @@ public sealed partial class RegistrationCalendar
             body.QuerySelectorAll(".EventDetails [id$=WhenData]") is not [var when] ||
             body.QuerySelectorAll(".EventDetails [id$=AddressData]") is not [var where] ||
             !Times(when, entry.Date, detail.Zone, out var start, out var finish) ||
-            !detail.Venues.ContainsKey(WordsIn(where)) || UnavailableIn(body)) yield break;
-        var location = WordsIn(where);
+            Address(detail, WordsIn(where), page) is not { } location || UnavailableIn(body)) yield break;
         var description = WordsIn(summary);
         if (description.Length is < 1 or > 8192 || !InPerson(description, location) ||
             !Ages(entry.Title + " " + description, out var low, out var high)) yield break;
 
-        // The booking window can include admission or a reception. Do not
-        // promise a performance runtime or treat free membership as free entry.
+        var required = Required().IsMatch(description);
+        DateTimeOffset? deadline = null;
+        if (required && !Deadline(body, detail.Zone, start, out deadline)) yield break;
+        // A short, registered class has a teaching slot. General bookings
+        // may include a reception or building access beyond a performance.
+        var guided = deadline != null && finish - start <= TimeSpan.FromHours(3) &&
+            Workshop().IsMatch(entry.Title) && ArtInstructor().IsMatch(description) && Making().IsMatch(description) &&
+            !OtherSchedule().IsMatch(entry.Title + " " + description);
         if (Facts.Make(detail, entry.Title, location, entry.Url.AbsoluteUri, start, finish,
-            min: low, max: high, unknownEnd: true) is not { } listing) yield break;
+            min: low, max: high, unknownEnd: !guided) is not { } listing) yield break;
         var topics = activities.InFields(description.Split('\n'));
+        if (!topics.Contains("Crafts") && Workshop().IsMatch(entry.Title) &&
+            (ArtProject().IsMatch(description) ||
+             ArtInstructor().IsMatch(description) && Making().IsMatch(description)))
+            topics = [.. topics, "Crafts"];
         yield return listing with
         {
-            Audience = "Family programme · confirm registration and admission",
+            Audience = required ? "Family programme · registration required, check admission"
+                : "Family programme · confirm registration and admission",
+            RegisterBy = deadline, TicketQuote = WorkshopFee(description),
             ChildRequired = high < 18, Provider = listing.Venue,
             Category = string.Join(", ", topics.Prepend("Family")), Tags = topics
         };
     }
+
+    private const RegexOptions Case = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+
+    [GeneratedRegex(@"\b(?:workshop|class|studio|lab)\b", Case)]
+    private static partial Regex Workshop();
+
+    [GeneratedRegex(@"\b(?:art projects?|art[- ]making|hands[- ]on art|paper folding|printmaking)\b", Case)]
+    private static partial Regex ArtProject();
+
+    [GeneratedRegex(@"\b(?:arts? (?:educator|instructor|teacher|facilitator)|teaching artist)\b", Case)]
+    private static partial Regex ArtInstructor();
+
+    [GeneratedRegex(@"\b(?:(?:make|create|design|decorate) (?:your|their|a|an)|creations? per|take home your)\b", Case)]
+    private static partial Regex Making();
 
     private static bool Times(IElement element, DateOnly date, string zone, out DateTimeOffset start,
         out DateTimeOffset end)

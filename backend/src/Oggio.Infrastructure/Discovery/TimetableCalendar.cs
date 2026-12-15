@@ -20,7 +20,12 @@ public sealed partial class TimetableCalendar(Catalog catalog) : ISeriesCalendar
 
     private sealed record DayStart(DateOnly Date, TimeOnly Time);
     private sealed record Programme(Uri Page, string Title, DayStart[] Days)
-        : CalendarLink(Page, Days[0].Date, true);
+        : CalendarLink(Page, Days[0].Date, true)
+    {
+        public override bool PublishesSchedule() => true;
+        public override bool CanPauseEmpty(DateTimeOffset localCutoff) =>
+            Days.All(d => d.Date > DateOnly.FromDateTime(localCutoff.Date));
+    }
 
     public IEnumerable<Listing> Parse(Source source, string content) =>
         throw new InvalidDataException("Timetables require a dated index.");

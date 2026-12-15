@@ -6,9 +6,26 @@ namespace Oggio.Infrastructure.Discovery;
 
 // WP Event Manager publishes a small chronological page and category
 // archives. Look for a category shared by distinct sessions of a programme.
-public sealed partial class CalendarIndex
+public sealed partial class CalendarIndex : ISessionNavigation
 {
     private const string PublishedRow = ".event_listing.status-publish";
+
+    // A calendar can end part way through a weekend. A publisher's own
+    // navigation sometimes explicitly identifies another date of this run.
+    public Uri? NextSession(Source source, string html, string title)
+    {
+        if (source.CategoryPath == null || source.DetailPath == null) return null;
+        using var page = Parse(html);
+        if (page.QuerySelector("base[href]") != null ||
+            page.QuerySelectorAll("link[rel=canonical]") is not [var canonical] ||
+            canonical.GetAttribute("href") != source.Url.AbsoluteUri ||
+            page.QuerySelectorAll(".nav-next a[rel=next]") is not [var next] ||
+            next.Closest("[hidden], [aria-hidden=true], template, del") != null ||
+            next.QuerySelectorAll(".nav-title") is not [var label] || Attendance.WordsIn(label) != title ||
+            Attendance.UnavailableIn(next)) return null;
+        return Links(page, source.Url, source.Url, source.DetailPath)
+            .Where(l => l.Anchor == next && l.Url.Query.Length == 0).Select(l => l.Url).SingleOrDefault();
+    }
 
     public Uri? Category(Source source, string html, DateOnly first)
     {

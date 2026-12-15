@@ -42,6 +42,37 @@ public class CalendarHealthTests
     }
 
     [Fact]
+    public async Task OldPublisherRecordsRemainDiscoverableButRechecksAndHttpValidatorsCannotRefreshAvailability()
+    {
+        var first = Snapshot(Now, 1);
+        var row = first.Listings.Single() with { PublisherUpdatedAt = Now.AddHours(-47), VerifiedAt = Now };
+        var stored = first with { Listings = [row] };
+        var health = FeedHealth.Success(stored, null);
+        Assert.Equal(0, health.OlderRecords);
+        var clock = new Clock(Now.AddHours(1).AddTicks(-1));
+        using var index = new PublicCalendarIndex(clock, new([Source]));
+        Task<Listing[]> Read() => index.Read(
+            _ => Task.FromResult(new Dictionary<string, DateTimeOffset?> { [stored.Source] = Now }),
+            (_, _) => Task.FromResult(new[] { stored }), default);
+        Assert.Equal(Now, Assert.Single(await Read()).VerifiedAt);
+        clock.Advance(TimeSpan.FromTicks(1));
+        Assert.Null(Assert.Single(await Read()).VerifiedAt);
+        var later = clock.GetUtcNow();
+        var check = FeedHealth.Success(stored with { CheckedAt = later }, health);
+        Assert.Equal(1, check.OlderRecords);
+        Assert.Equal("partial", check.Status(later));
+        foreach (var unchanged in new[] { false, true })
+        {
+            var result = Verification.Check(stored, [row], later, LocalData.Load(), revalidated: unchanged);
+            Assert.Null(Assert.Single(result).VerifiedAt);
+        }
+        var fresh = row with { PublisherUpdatedAt = later };
+        Assert.Equal(later, Assert.Single(Verification.Check(stored, [fresh], later, LocalData.Load())).VerifiedAt);
+        var second = stored with { Source = "https://second.example/", CheckedAt = later, Listings = [fresh] };
+        Assert.Equal(Now, Assert.Single(Verification.Merge([stored, second], later)).VerifiedAt);
+    }
+
+    [Fact]
     public async Task MigratesUpAndDownAndKeepsFailuresSeparateFromCalendarFreshness()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");

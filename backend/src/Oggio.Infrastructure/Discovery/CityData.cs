@@ -4,6 +4,16 @@ namespace Oggio.Infrastructure.Discovery;
 
 internal static class CityData
 {
+    // Keep the configured endpoint, resource and column selection intact.
+    // Only add complete local calendar dates. CKAN accepts a list as an OR.
+    public static Uri Dates(Uri endpoint, string field, DateOnly first, int count)
+    {
+        var dates = Enumerable.Range(0, count).Select(first.AddDays).ToArray();
+        var filter = JsonSerializer.Serialize(new Dictionary<string, DateOnly[]> { [field] = dates });
+        return new(endpoint.AbsoluteUri + (endpoint.Query.Length == 0 ? "?" : "&") +
+            "filters=" + Uri.EscapeDataString(filter));
+    }
+
     // CKAN's lists format sends each field name just once. Resolve by name so that a
     // publisher-side column reorder can never make an age or start time change meaning.
     internal readonly record struct Row(JsonElement Data, Dictionary<string, int>? Columns)

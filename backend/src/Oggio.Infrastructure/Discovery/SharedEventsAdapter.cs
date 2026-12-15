@@ -8,6 +8,7 @@ namespace Oggio.Infrastructure.Discovery;
 public sealed class SharedEventsAdapter : IPagedCalendar
 {
     public string Format => "shared-events";
+    internal static readonly CalendarArea Area = new(42, 45, -81, -77);
 
     public Uri Page(Source source, DateOnly first, string? cursor)
     {
@@ -47,7 +48,7 @@ public sealed class SharedEventsAdapter : IPagedCalendar
                 row.Field("eventAttendanceMode") is not (null or "OfflineEventAttendanceMode" or "https://schema.org/OfflineEventAttendanceMode") ||
                 !row.TryGetProperty("location", out var place) || place.ValueKind != JsonValueKind.Object ||
                 !place.TryGetProperty("geo", out var geo) || !geo.Coordinate("latitude", out var lat) ||
-                !geo.Coordinate("longitude", out var lon) || lat is < 42 or > 45 || lon is < -81 or > -77) continue;
+                !geo.Coordinate("longitude", out var lon) || !Area.Contains(lat, lon)) continue;
 
             var name = WebUtility.HtmlDecode(row.Field("name"));
             var venue = WebUtility.HtmlDecode(place.Field("name"));

@@ -3,11 +3,13 @@ namespace Oggio.Domain;
 
 public static class Ranking
 {
-    public static double Score(int matches, int minutes, int limit, decimal? price, double ageHours)
+    public static double Score(int matches, int minutes, int limit, decimal? price, double ageHours,
+        double priceWeight = 1, double freshnessWeight = 1)
     {
         var cost = price == 0 ? 12 : price is null ? 0 : -Math.Min(20, (double)price / 3);
         var freshness = Math.Max(0, 12 - ageHours / 4);
-        return 50 + Math.Min(3, matches) * 24 - 30d * minutes / limit + cost + freshness;
+        return 50 + Math.Min(3, matches) * 24 - 30d * minutes / limit +
+            cost * priceWeight + freshness * freshnessWeight;
     }
 
     public static Pick[] ForDay(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events,
@@ -30,9 +32,11 @@ public static class Ranking
         foreach (var (item, minutes) in events)
         {
             var start = Local(item.Start);
-            var verified = item.VerifiedAt is { } check && check <= now && DateOnly.FromDateTime(Local(check)) == today;
+            var outdated = item.NeedsAvailabilityCheck(now);
+            var verified = !outdated && item.VerifiedAt is { } check && check <= now && DateOnly.FromDateTime(Local(check)) == today;
             var leave = item.Start.AddMinutes(-minutes);
-            if (DateOnly.FromDateTime(start) != date || leave < now || item.End <= item.Start ||
+            if (item.HoursUncertain || item.RegistrationClosed(now) ||
+                DateOnly.FromDateTime(start) != date || leave < now || item.End <= item.Start ||
                 date == today && !verified || minutes > limit || !item.FitsAges(ages) ||
                 Conflicts(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes))) continue;
 
@@ -43,10 +47,11 @@ public static class Ranking
                 if (!item.Interests.Contains(interest.Interest)) continue;
                 if (matches++ == 0) first = interest;
             }
-            var ageHours = item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
+            var ageHours = !outdated && item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
             var score = Score(matches, minutes, limit, item.Price, ageHours);
             if (faith != null) score += faith.Adjustment(item.Title, Local(leave), Local(item.End.AddMinutes(minutes)));
             var label = item.StartConflict != null ? "Check start time" :
+                outdated ? "Check availability" :
                 Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources);
             scored.Add(new(item, minutes, score, verified, label, first.Name, first.Interest));
         }

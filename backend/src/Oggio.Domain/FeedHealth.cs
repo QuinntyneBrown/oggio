@@ -9,6 +9,10 @@ public record FeedHealth(DateTimeOffset Attempt, DateTimeOffset? AsOf, int Failu
     public record DailyCount(DateOnly Day, int Count);
     public int FailedDetails { get; init; }
     public int DeferredDetails { get; init; }
+    public int UncertainHours { get; init; }
+    public int MissingAudiences { get; init; }
+    public int EarlierAudiences { get; init; }
+    public int OlderRecords { get; init; }
 
     public static FeedHealth Success(FeedSnapshot snapshot, FeedHealth? previous)
     {
@@ -24,7 +28,11 @@ public record FeedHealth(DateTimeOffset Attempt, DateTimeOffset? AsOf, int Failu
             month.Length, month.Count(l => l.Interests.Length > 0), month.Select(l => l.Venue).Distinct().Count(),
             month.Select(l => l.Category).OfType<string>().Distinct().Count(), upcoming.Max(l => (DateTimeOffset?)l.Start), history)
         {
-            FailedDetails = snapshot.Details?.Failed ?? 0, DeferredDetails = snapshot.Details?.Deferred ?? 0
+            FailedDetails = snapshot.Details?.Failed ?? 0, DeferredDetails = snapshot.Details?.Deferred ?? 0,
+            UncertainHours = upcoming.Count(l => l.HoursUncertain),
+            MissingAudiences = snapshot.Details?.MissingAudiences ?? 0,
+            EarlierAudiences = snapshot.Details?.Validators?.Values.Count(v => v?.AudienceUntil > now) ?? 0,
+            OlderRecords = upcoming.Count(l => l.NeedsAvailabilityCheck(now))
         };
     }
 
@@ -43,6 +51,6 @@ public record FeedHealth(DateTimeOffset Attempt, DateTimeOffset? AsOf, int Failu
         var prior = History.SkipLast(1).Select(h => h.Count).Order().ToArray();
         var baseline = Math.Max(History.LastOrDefault()?.Count ?? 0, prior.Length == 0 ? 0 : prior[prior.Length / 2]);
         if (baseline >= 10 && NextMonth <= baseline / 4) return "drop";
-        return "ok";
+        return MissingAudiences > 0 || EarlierAudiences > 0 || OlderRecords == Upcoming ? "partial" : "ok";
     }
 }

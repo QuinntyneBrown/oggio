@@ -1,3 +1,4 @@
+using Oggio.Application;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 
@@ -11,7 +12,7 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
     private readonly Dictionary<string, string> approved = registry.Sources.Where(s => s.Approved)
         .Select(s => s.Url.AbsoluteUri).ToDictionary(FeedStore.Id, StringComparer.Ordinal);
     private Dictionary<string, FeedSnapshot> snapshots = [];
-    private Listing[] listings = [];
+    private CalendarInventory calendar = new([], []);
     private DateTimeOffset expires;
     private DateTimeOffset nextExpiry;
     private readonly DateTimeOffset startupEnds = clock.GetUtcNow().AddMinutes(2);
@@ -19,14 +20,22 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
 
     public bool AwaitingCalendars => refreshingLocally && missing && clock.GetUtcNow() < startupEnds;
 
+    internal static Listing[] Merge(Registry registry, IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>
+        LibraryAdapter.AttachNotices(CentreCalendar.JoinDirectory(registry, Verification.Merge(feeds, now)));
+
     public async Task<Listing[]> Read(
+        Func<CancellationToken, Task<Dictionary<string, DateTimeOffset?>>> revisions,
+        Func<string[], CancellationToken, Task<FeedSnapshot[]>> load, CancellationToken token) =>
+        (await ReadInventory(revisions, load, token)).Listings;
+
+    public async Task<CalendarInventory> ReadInventory(
         Func<CancellationToken, Task<Dictionary<string, DateTimeOffset?>>> revisions,
         Func<string[], CancellationToken, Task<FeedSnapshot[]>> load, CancellationToken token)
     {
         await gate.WaitAsync(token);
         try
         {
-            if (clock.GetUtcNow() < expires) return listings;
+            if (clock.GetUtcNow() < expires) return calendar;
             var versions = await revisions(token);
             var now = clock.GetUtcNow();
             var current = new Dictionary<string, FeedSnapshot>();
@@ -49,17 +58,28 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
                     }
                 }
                 now = clock.GetUtcNow();
-                listings = Verification.Merge(current.Values, now);
+                var listings = Merge(registry, current.Values, now);
+                var pending = current.Values.Where(s => Verification.Fresh(s.CheckedAt, now) &&
+                        Verification.Fresh(s.AsOf(), now) && s.Details?.PendingAudience != null)
+                    .SelectMany(s => s.Details!.PendingAudience!.Where(p => s.Details.Fresh(new Uri(p.Url), now)))
+                    .Distinct().ToArray();
+                calendar = new(listings, pending);
                 nextExpiry = current.Values.Select(s => s.AsOf())
                     .Concat(current.Values.Where(s => s.Details != null).SelectMany(s => s.Details!.Attempts.Values))
                     .Select(at => at.Add(Verification.MaxAge))
+                    .Concat(current.Values.SelectMany(s => s.Details?.Validators?.Values
+                        .Select(v => v?.AudienceUntil).OfType<DateTimeOffset>() ?? []))
+                    .Concat(current.Values.SelectMany(s => s.Listings).Where(x => x.VerifiedAt != null &&
+                        x.PublisherUpdatedAt is { } at && Verification.Fresh(at, now))
+                        .Select(x => x.PublisherUpdatedAt!.Value.Add(Verification.MaxAge)))
+                    .Concat(listings.Select(item => item.RegisterBy).OfType<DateTimeOffset>())
                     .Where(expiry => expiry > now).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
                 snapshots = current;
             }
             missing = current.Count < approved.Count;
             var refresh = AwaitingCalendars ? now.AddSeconds(10) : now.AddMinutes(2);
             expires = refresh < nextExpiry ? refresh : nextExpiry;
-            return listings;
+            return calendar;
         }
         finally
         {

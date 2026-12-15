@@ -12,8 +12,12 @@ public record FamilyQuery(string Id, Place Origin, int Adults, int[] Ages, bool 
     // run a search and neither should appear in the machine-readable results.
     private const string Header = "id\thome\tfamily\tadults\tages\tmode\tminutes\tdays\tearliest\tlatest\tadmission\tinterests\tgoal";
 
-    public static FamilyQuery[] Read(IEnumerable<string> lines, Catalog catalog)
+    public bool LocalOrigin { get; init; }
+
+    public static FamilyQuery[] Read(IEnumerable<string> lines, Catalog catalog, Stream? origins = null)
     {
+        var areas = origins == null ? null : FamilyOrigins.Read(origins, catalog);
+        var used = new HashSet<string>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var interests = SearchTopics.Choices(catalog);
         var days = Enum.GetValues<DayOfWeek>();
@@ -53,7 +57,10 @@ public record FamilyQuery(string Id, Place Origin, int Adults, int[] Ages, bool 
             var start = Time(fields[8]);
             var end = Time(fields[9]);
             if (start > end) throw Invalid("start window");
-            rows.Add(new(id, Place.Find(fields[1], catalog) ?? throw Invalid("home area"),
+            var home = FamilyOrigins.Key(fields[1]);
+            var point = areas?.GetValueOrDefault(home);
+            if (point != null) used.Add(home);
+            rows.Add(new(id, point ?? Place.Find(fields[1], catalog) ?? throw Invalid("home area"),
                 Number(fields[3], 1, int.MaxValue, "adult count"),
                 Split(fields[4]).Select(age => Number(age, 0, 17, "child age")).ToArray(),
                 fields[5] switch { "walk" => true, "drive" => false, _ => throw Invalid("travel mode") },
@@ -65,8 +72,11 @@ public record FamilyQuery(string Id, Place Origin, int Adults, int[] Ages, bool 
                     "any" => AdmissionPreference.Any, _ => throw Invalid("admission preference")
                 },
                 Split(fields[11]).Select(v => interests.FirstOrDefault(i =>
-                    i.Equals(v, StringComparison.OrdinalIgnoreCase)) ?? throw Invalid("interest")).Distinct().ToArray()));
+                    i.Equals(v, StringComparison.OrdinalIgnoreCase)) ?? throw Invalid("interest")).Distinct().ToArray())
+                { LocalOrigin = point != null });
         }
+        if (areas != null && used.Count != areas.Count)
+            throw new ArgumentException("Every area in the origins file must match a home in the family file.");
         return rows.Count > 0 ? rows.ToArray() : throw new ArgumentException("No families in the family file.");
     }
 }

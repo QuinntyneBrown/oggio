@@ -129,6 +129,7 @@ public sealed partial class LocalSchemaAdapter
         return item with
         {
             Audience = ages + (free ? " · check registration" : " · check ticket prices"),
+            TicketQuote = free || entry.Price != null ? null : TicketPrices.Read(fee["Ticket Price: ".Length..]),
             Provider = source.Url.IdnHost, ChildRequired = max < 18,
             Category = topics.Length == 0 ? null : string.Join(", ", topics)
         };

@@ -11,23 +11,41 @@ using Oggio.Application.Outings;
 using Oggio.Domain;
 using MediatR;
 
-if (args.Contains("--lineup") || args.Contains("--families"))
+if (args.Contains("--recheck-plan") && args[0] != "--families")
+{
+    Console.Error.WriteLine("Use --recheck-plan with --families.");
+    Environment.ExitCode = 2;
+    return;
+}
+if (args.Contains("--inventory") && (args[0] != "--families" || !args.Contains("--all")))
+{
+    Console.Error.WriteLine("Use --inventory with --families and --all.");
+    Environment.ExitCode = 2;
+    return;
+}
+if (args.Contains("--lineup") || args.Contains("--families") || args.Contains("--school-release"))
 {
     var families = args[0] == "--families";
-    if (!families && (args is not ["--lineup", _, ..] || args[1].StartsWith("--")))
+    var school = args[0] == "--school-release";
+    if (!families && !school && (args is not ["--lineup", _, ..] || args[1].StartsWith("--")))
     {
         Console.Error.WriteLine("Use --lineup followed by a city or postal area.");
         Environment.ExitCode = 2;
         return;
     }
     var local = Host.CreateApplicationBuilder();
-    if (families) local.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
+    if (families || school) local.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
     if (!local.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(local.Configuration.GetConnectionString("Sql")))
         throw new InvalidOperationException("Lineups require local development with SQLite.");
     local.Services.AddOggioData(null, local.Configuration["LocalDatabase"], Registry.Load(includeLocal: true));
     using var app = local.Build();
     await using var scope = app.Services.CreateAsyncScope();
     var services = scope.ServiceProvider;
+    if (school)
+    {
+        Environment.ExitCode = await FamilyReport.School(args[1..], services);
+        return;
+    }
     if (families)
     {
         Environment.ExitCode = await FamilyReport.Run(args[1..], services);
@@ -103,16 +121,84 @@ if (at >= 0)
     args = [..args[..at], ..args[(at + 2)..]];
 }
 
+var selector = Array.FindIndex(args, a => a.StartsWith("--source", StringComparison.OrdinalIgnoreCase));
+string? sourceId = null;
+if (selector >= 0)
+{
+    if (args[selector] != "--source" || selector + 1 >= args.Length || args[selector + 1].StartsWith("--") ||
+        args.Skip(selector + 2).Any(a => a.StartsWith("--source", StringComparison.OrdinalIgnoreCase)))
+    {
+        Console.Error.WriteLine("Use --source once with one or more comma-separated calendar IDs.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    sourceId = args[selector + 1];
+    args = [..args[..selector], ..args[(selector + 2)..]];
+}
+
+var reach = Array.FindIndex(args, a => a.StartsWith("--for-famil", StringComparison.OrdinalIgnoreCase));
+string? familyFile = null;
+if (reach >= 0)
+{
+    if (args[reach] != "--for-families" || reach + 1 >= args.Length || string.IsNullOrWhiteSpace(args[reach + 1]) ||
+        args[reach + 1].StartsWith("--") || args.Skip(reach + 2).Any(a => a.StartsWith("--for-famil", StringComparison.OrdinalIgnoreCase)))
+    {
+        Console.Error.WriteLine("Use --for-families once with the TSV path on a calendar command.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    familyFile = args[reach + 1];
+    args = [..args[..reach], ..args[(reach + 2)..]];
+}
+
+var meeting = Array.FindIndex(args, a => a.StartsWith("--origin", StringComparison.OrdinalIgnoreCase));
+string? originsFile = null;
+if (meeting >= 0)
+{
+    if (familyFile == null || args[meeting] != "--origins" || meeting + 1 >= args.Length ||
+        string.IsNullOrWhiteSpace(args[meeting + 1]) || args[meeting + 1].StartsWith("--") ||
+        args.Skip(meeting + 2).Any(a => a.StartsWith("--origin", StringComparison.OrdinalIgnoreCase)))
+    {
+        Console.Error.WriteLine("Use --origins once with a JSON path and --for-families on a calendar command.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    originsFile = args[meeting + 1];
+    args = [..args[..meeting], ..args[(meeting + 2)..]];
+}
+
 // A scheduled cloud execution always runs once. Local watch passes get fresh HTTP policy and DI scopes.
+var ahead = Array.FindIndex(args, a => a.StartsWith("--in-minutes", StringComparison.OrdinalIgnoreCase));
+var minutesAhead = 0;
+if (ahead >= 0)
+{
+    if (args[ahead] != "--in-minutes" || ahead + 1 >= args.Length || !args.Contains("--estimate") ||
+        !CalendarEstimate.TryMinutes(args[ahead + 1], out minutesAhead) || args.Length != 3)
+    {
+        Console.Error.WriteLine("Use --in-minutes once with --estimate and 0–527040 whole minutes.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    args = [..args[..ahead], ..args[(ahead + 2)..]];
+}
 var watch = args.Contains("--watch");
 var health = args.Contains("--health");
 var traffic = args.Contains("--traffic");
+var estimate = args.Contains("--estimate");
+if (estimate && args is not ["--estimate"])
+    throw new ArgumentException("Use --estimate with optional --region, --source, --for-families and --in-minutes.");
 if (health && args is not ["--health"])
-    throw new ArgumentException("Use --health alone or with --region.");
+    throw new ArgumentException("Use --health alone or with --region or --source.");
 do
 {
-    var builder = Host.CreateApplicationBuilder(args.Where(a => a is not ("--watch" or "--health" or "--traffic")).ToArray());
+    var builder = Host.CreateApplicationBuilder(args.Where(a => a is not ("--watch" or "--health" or "--traffic" or "--estimate")).ToArray());
     var sql = builder.Configuration.GetConnectionString("Sql");
+    if (estimate)
+    {
+        if (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql))
+            throw new InvalidOperationException("Estimates require local development with SQLite.");
+        builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
+    }
     var registry = Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql));
     var sources = registry.Sources;
     if (region != null)
@@ -126,6 +212,33 @@ do
             return;
         }
     }
+    if (familyFile != null)
+    {
+        if (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql))
+            throw new InvalidOperationException("Family calendar selection requires local development with SQLite.");
+        try
+        {
+            using var origins = originsFile == null ? null : File.OpenRead(originsFile);
+            var queries = FamilyQuery.Read(File.ReadLines(familyFile), LocalData.Load(), origins);
+            sources = CalendarReach.Select(sources, queries);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Console.Error.WriteLine(error is ArgumentException ? error.Message : "Cannot read the family or origins file.");
+            Environment.ExitCode = 2;
+            return;
+        }
+    }
+    if (sourceId != null)
+    {
+        if (CalendarEstimate.Select(sources, sourceId) is not { } selected)
+        {
+            Console.Error.WriteLine("Each ID must match a different approved calendar in this selection. See --estimate.");
+            Environment.ExitCode = 2;
+            return;
+        }
+        sources = selected;
+    }
     if (args.Contains("--list"))
     {
         foreach (var source in sources) Console.WriteLine("{0} {1} {2}", source.Region, source.Format, source.Url.Host);
@@ -137,7 +250,8 @@ do
     {
         if (watch || !string.IsNullOrWhiteSpace(sql) || !Path.IsPathFullyQualified(output) || !Directory.Exists(output))
             throw new ArgumentException("Calendar exports require an existing absolute directory and local SQLite.");
-        if (region != null) throw new ArgumentException("Calendar exports always include every region.");
+        if (region != null || sourceId != null || familyFile != null)
+            throw new ArgumentException("Calendar exports always include every region.");
         sources = CalendarExport.Sources(registry);
         if (includeLibraries)
             sources = [..sources, ..PublicLibrary.Approved.SelectMany(library => CalendarExport.Sources(registry, library))];
@@ -151,6 +265,19 @@ do
         builder.Services.AddSingleton(_ => LocalHttps.Client(node));
     builder.Services.AddOggioRequests();
     using var host = builder.Build();
+    if (estimate)
+    {
+        // Do not create, migrate or refresh a calendar to inspect its cost.
+        await using var scope = host.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var db = services.GetRequiredService<FamilyDb>();
+        var file = db.Database.GetDbConnection().DataSource;
+        IFeedStore? store = File.Exists(file) ? services.GetRequiredService<IFeedStore>() : null;
+        var plan = await CalendarEstimate.Read(sources, store, services.GetRequiredService<Catalog>(),
+            services.GetRequiredService<TimeProvider>().GetUtcNow().AddMinutes(minutesAhead), default);
+        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(plan, System.Text.Json.JsonSerializerOptions.Web));
+        return;
+    }
     await host.StartAsync();
     var token = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
     try
@@ -216,13 +343,15 @@ do
 
 static async Task RefreshCalendars(IServiceProvider services, Source[] sources, bool exporting, bool watch, bool traffic, CancellationToken token)
 {
+    var directories = new LocationDirectories();
     var completed = await CalendarPass.Run(sources, services.GetRequiredService<TimeProvider>(), async (source, cancellation) =>
     {
         await using var scope = services.CreateAsyncScope();
         string? failure = null;
         try
         {
-            var outcome = await scope.ServiceProvider.GetRequiredService<IMediator>().Send(new Refresh(source), cancellation);
+            var outcome = await scope.ServiceProvider.GetRequiredService<IMediator>()
+                .Send(new Refresh(source) { Directories = directories }, cancellation);
             Console.WriteLine("{0} {1} {2} {3}", source.Region, source.Format, source.Url.Host, outcome);
             if (exporting && outcome == Refresh.Unavailable) Environment.ExitCode = 1;
             if (outcome == Refresh.Unavailable) failure = "unavailable";
@@ -272,12 +401,12 @@ static async Task ReportHealth(IServiceProvider services, Source[] sources, bool
         var report = await monitor.Read(source, token);
         var status = report?.Status(now) ?? "unobserved";
         if (!all && status == "ok") continue;
-        var id = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-            System.Text.Encoding.UTF8.GetBytes(source.Url.AbsoluteUri)))[..10];
-        Console.WriteLine("Health {0} {1} {2} {3} {4} attempt={5:u} asOf={6:u} failures={7} lastError={8} upcoming={9} 7d={10} 30d={11} classified={12} venues={13} categories={14} lastStart={15:u} failedDetails={16} deferred={17}",
+        var id = CalendarEstimate.Id(source);
+        Console.WriteLine("Health {0} {1} {2} {3} {4} attempt={5:u} asOf={6:u} failures={7} lastError={8} upcoming={9} 7d={10} 30d={11} classified={12} venues={13} categories={14} lastStart={15:u} failedDetails={16} deferred={17} uncertainHours={18} missingAudiences={19} earlierAudiences={20} olderRecords={21}",
             source.Region, source.Format, source.Url.Host, id, status, report?.Attempt, report?.AsOf, report?.Failures,
             report?.Failure, report?.Upcoming, report?.NextWeek, report?.NextMonth, report?.Classified, report?.Venues,
-            report?.Categories, report?.LastStart, report?.FailedDetails, report?.DeferredDetails);
+            report?.Categories, report?.LastStart, report?.FailedDetails, report?.DeferredDetails, report?.UncertainHours,
+            report?.MissingAudiences, report?.EarlierAudiences, report?.OlderRecords);
         if (all && status != "ok") Environment.ExitCode = 1;
     }
 }

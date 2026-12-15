@@ -11,6 +11,18 @@ public record FeedSnapshot(string Source, DateTimeOffset CheckedAt, string? Tag,
 
 public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Failed, int Deferred)
 {
+    public const int MaxPending = 512;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ServiceHours? Hours { get; init; }
+
+    // Details deliberately retained at their original check time.
+    public int Reused { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int SkippedEmpty { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int MissingAudiences { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PendingSchedule[]? PendingAudience { get; init; }
     public Dictionary<string, PageValidator>? Validators { get; init; }
 
     // A schedule may link several performances on one page. Other publishers
@@ -20,6 +32,13 @@ public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Fail
 
     public string Key(Uri page) => IncludeQuery ? page.PathAndQuery : page.AbsolutePath;
 
+    public bool Fresh(Uri page, DateTimeOffset now)
+    {
+        var key = Key(page);
+        return Attempts.TryGetValue(key, out var at) && Verification.Fresh(at, now) &&
+            !(Validators?.GetValueOrDefault(key)?.AudienceUntil <= now);
+    }
+
     public bool SamePage(Uri expected, string address)
     {
         var actual = new Uri(address);
@@ -28,4 +47,24 @@ public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Fail
     }
 }
 
-public record PageValidator(string Identity, string? Tag, DateTimeOffset? Modified);
+public record PageValidator(string Identity, string? Tag, DateTimeOffset? Modified)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int EmptyReads { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? AudienceDigest { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? AudienceUntil { get; init; }
+}
+
+// Timetable evidence only. No age, price, location coordinates or ranking
+// fields. A missing audience cannot implicitly become an all-ages event.
+public record PendingSchedule(string Title, string Venue, DateTimeOffset Start, DateTimeOffset End, string Url);
+
+public record ServiceHours(DateTimeOffset CheckedAt, VenueClosure[] Closures);
+
+public record VenueClosure(string Venue, DateTimeOffset From, DateTimeOffset? Until)
+{
+    public bool Overlaps(Listing item) => Venue == item.Venue &&
+        (Until == null || item.Start < Until) && (item.UnknownEnd ? item.Start >= From : item.End > From);
+}

@@ -1,12 +1,83 @@
 import test from 'node:test';
 import { strict as assert } from 'node:assert';
-import { compare } from './compare.mjs';
+import { compare, shortlistIndices } from './compare.mjs';
 
 const slot = { title: 'Café     CLub', venue: 'Commons', start: '2031-11-02T01:30:00-04:00', end: '2031-11-02T02:30:00-05:00' };
 const same = { ...slot, title: 'cafe\u0301 club', start: '2031-11-02T05:30:00Z' };
 const later = { ...slot, start: '2031-11-02T01:30:00-05:00' };
 const reference = (id, ...reference) => ({ families: [{ id, reference }] });
 const observed = (id, ...options) => ({ id, options, eligible: options.length });
+
+test('separates calendar coverage from eligibility without changing strict scores', () => {
+  const url = 'https://library.example/calendar/204';
+  const other = { ...later, publisherVenue: 'Central Hall', url };
+  const inventory = [same, other, { ...same, title: 'After lunch', end: null }];
+  const input = { all: true, families: [observed('out'), observed('in', same, other)], listings: inventory.length };
+  const references = [reference('out', slot, { ...other, venue: other.publisherVenue },
+    { ...slot, title: 'New performance' }, { ...later, venue: 'Another place' },
+    { ...slot, start: '2031-11-02T04:30:00Z' }, { ...slot, title: 'After lunch' }),
+  reference('in', slot, { ...other, venue: other.publisherVenue })];
+  const a = compare(input, references);
+  const b = compare({ ...input, inventory }, references);
+  assert.equal(a.calendar, undefined);
+  assert.equal(b.exact, 1);
+  assert.deepEqual(a.publisher, b.publisher);
+  assert.deepEqual(b.calendar, { exact: 2, originalOnly: 2, confirmed: 4, filtered: 2 });
+  assert.deepEqual(b.results[0].checks.map(c => c.calendar), ['exact', 'publisher', 'absent', 'venue', 'start', 'end']);
+  assert(b.results[0].checks.every(c => c.rank === null && c.originalRank === null));
+  const change = (field, value) => compare({ ...input, inventory },
+    [reference('out', { ...other, venue: other.publisherVenue, [field]: value })]);
+  assert.equal(change('url', url + '-old').calendar.confirmed, 0);
+  assert.equal(change('end', '2031-11-02T02:29:59.9999999-05:00').calendar.confirmed, 0);
+  assert.equal(change('venue', 'Commons').calendar.exact, 1);
+});
+
+test('a held time can explain an absence but earns no calendar or family credit', () => {
+  const held = { ...same, url: 'https://calendar.example/events/465' };
+  const input = { all: true, families: [observed('one')], listings: 0, inventory: [], pendingAudience: [held, held] };
+  const review = (change, expected = slot) => compare({ ...input, ...change }, [reference('one', expected)]);
+  const result = review({});
+  assert.deepEqual(result.calendar, { exact: 0, originalOnly: 0, confirmed: 0, filtered: 0, pendingAudience: 1 });
+  assert.equal(result.results[0].checks[0].pendingAudience, true);
+  assert.equal(result.results[0].checks[0].status, 'absent');
+  assert.equal(result.publisher.confirmed, 0);
+  assert.equal(result.exact, 0);
+  for (const change of [later, { ...slot, venue: 'Other' }, { ...slot, title: 'Café' }, { ...slot, end: null },
+    { ...slot, end: '2031-11-02T02:30:00.0000001-05:00' }]) assert.equal(review({}, change).calendar.pendingAudience, 0);
+  const present = review({ listings: 1, inventory: [slot] });
+  assert.equal(present.calendar.pendingAudience, 0);
+  assert.equal(present.calendar.filtered, 1);
+  assert.equal(review({ listings: 1, inventory: [slot], families: [observed('one', slot)] }).exact, 1);
+  assert.throws(() => review({ inventory: null }), /inventory/);
+  assert.throws(() => review({ pendingAudience: [same] }), /audience review/);
+  assert.throws(() => review({ pendingAudience: [{ ...held, end: null }] }), /audience review/);
+});
+
+test('refuses incomplete inventory and inconsistent times or publisher evidence', () => {
+  const row = { ...same, publisherVenue: 'Main', url: 'https://library.example/events/123' };
+  const compute = inventory => compare({ all: true, families: [observed('in', row)], listings: 1, inventory },
+    [reference('in', slot)]);
+  for (const items of [{}, [], [row, row], [{ ...row, end: null }], [{ ...row, venue: 'Minor' }],
+    [{ ...row, publisherVenue: null }], [{ ...row, url: row.url + '4' }], [{ ...row, start: later.start }]])
+    assert.throws(() => compute(items), /inventory/);
+  assert.equal(compute([row]).calendar.filtered, 0);
+});
+
+test('an accent variant with identical session terms occupies one slot and earns only exact credit', () => {
+  const accented = { ...same, minAge: 6, maxAge: 11, price: 0 };
+  const plain = { ...slot, title: 'Cafe Club', minAge: 6, maxAge: 11, price: 0 };
+  const third = { ...slot, title: 'Workshop' };
+  const fourth = { ...slot, title: 'Stories' };
+  const options = [accented, plain, third, fourth];
+  assert.deepEqual(shortlistIndices(options), [0, 2, 3]);
+  const score = (...items) => compare({ all: true, families: [observed('one', ...items)] },
+    [reference('one', plain, fourth)]);
+  assert.equal(score(accented).exact, 0);
+  assert.deepEqual(score(...options).results[0].checks.map(c => [c.rank, c.featured]), [[2, false], [4, true]]);
+  for (const delta of [{ price: 1 }, { minAge: 5 }, { maxAge: 9 }, { venue: 'Annex' },
+    { end: null }, { start: later.start }, { end: '2031-11-02T03:30:00-05:00' }, { title: 'Cafe-Club' }])
+    assert.deepEqual(shortlistIndices([accented, { ...plain, ...delta }]), [0, 1]);
+});
 
 test('checks actual family results, repeated local hours, exact venue, end and unique titles in the shortlist', () => {
   const search = { all: true, families: [

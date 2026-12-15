@@ -16,7 +16,7 @@ public sealed partial class LocalSchemaAdapter(Catalog? catalog = null) : IPaged
 
     public string? NextCursor(string content, int page = 1)
     {
-        if (page >= 8) return null;
+        if (page >= CalendarPass.SchemaPageLimit) return null;
         using var document = new HtmlParser().ParseDocument(content);
         if (CalendarIndex.Restricted(document)) return null;
         var next = (page + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -36,17 +36,27 @@ public sealed partial class LocalSchemaAdapter(Catalog? catalog = null) : IPaged
             if (Programme(source, page) is { } item) yield return item;
             yield break;
         }
-        foreach (var item in Events(source, page)) yield return item;
+        foreach (var item in Events(source, page, catalog)) yield return item;
     }
 
-    internal static IEnumerable<Listing> Events(Source source, AngleSharp.Dom.IDocument page)
+    internal static IEnumerable<Listing> Events(Source source, AngleSharp.Dom.IDocument page, Catalog? catalog = null)
     {
-        foreach (var item in SchemaAdapter.Events(source, page, requireAudience: true))
+        var events = SchemaAdapter.Scheduled(page);
+        InlineProgramme? articles = null;
+        if (source.Format == "local-schema" && source.DetailPath == null && source.Venues.Values.Any(v => v.Street != null))
+        {
+            events = events.ToArray();
+            articles = new(source, page, catalog, events);
+            if (source.SinglePage)
+                foreach (var entry in DailyAnswers(source, page, events)) yield return entry;
+        }
+        foreach (var item in SchemaAdapter.Events(source, events, requireAudience: true))
         {
             if (!source.AcceptsLocation(item.Venue, item.Latitude, item.Longitude) ||
                 new Uri(item.Url).Host != source.Url.Host ||
                 source.DetailPath == null && item.Url == source.Url.AbsoluteUri) continue;
-            yield return item with { Provider = source.Url.Host };
+            if ((articles == null ? item : articles.Check(item)) is { } result)
+                yield return result with { Provider = source.Url.Host };
         }
     }
 }

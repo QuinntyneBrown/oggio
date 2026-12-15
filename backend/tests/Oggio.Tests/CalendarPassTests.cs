@@ -78,4 +78,31 @@ public class CalendarPassTests
         }
         Assert.Equal(1, calls);
     }
+
+    [Fact]
+    public async Task GivesTheFirstFourSlotsToLargerPageBudgetsEvenWithOneFeedPerHost()
+    {
+        static Source Feed(string name) => new("Here", "rss", new("https://" + name + ".example.org/events"),
+            "UTC", true, "https://example.org/terms", []);
+        Source[] small = [Feed("single"), Feed("pair"), Feed("pair") with { Url = new("https://pair.example.org/main") },
+            Feed("offline") with { Approved = false, DetailPath = "/detail/" }];
+        Source[] large = [
+            Feed("series") with { Format = "local-program", DetailPath = "/events/" },
+            Feed("paging") with { Format = "local-schema" },
+            Feed("sports") with { Format = "local-venue", AccompaniedTeamGames = new("https://sports.example.org/teams") },
+            Feed("cards") with { Format = "local-venue", DetailPath = "/tickets/" }
+        ];
+        var first = new List<Source>();
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Assert.True(await CalendarPass.Run(small.Concat(large), TimeProvider.System, async (source, token) =>
+        {
+            lock (first)
+            {
+                if (first.Count < 4) first.Add(source);
+                if (first.Count == 4) ready.TrySetResult();
+            }
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+        }, default));
+        Assert.Equal(large.OrderBy(s => s.Url.Host), first.OrderBy(s => s.Url.Host));
+    }
 }

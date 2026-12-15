@@ -56,6 +56,12 @@
           "System.Security.Cryptography.Pkcs": "10.0.13"
         }
       },
+      "PublicHoliday": {
+        "type": "Direct",
+        "requested": "[4.1.0, )",
+        "resolved": "4.1.0",
+        "contentHash": "MAYDr2EOIcfNrH8GnfiwKfunO39AR1xUI9WDQuXuZDEgqqgDXrpzX0S4zXJjXDSuaNS1k2KWKihRBsOm0WI/7Q=="
+      },
       "TurnerSoftware.RobotsExclusionTools": {
         "type": "Direct",
         "requested": "[0.9.1, )",

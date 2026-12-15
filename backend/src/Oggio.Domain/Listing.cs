@@ -9,9 +9,32 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore]
     public string[] Tags { get; init; } = [];
 
+    // Keep the published upper limit when a group starts at birth. The
+    // eligibility bounds above still refer to complete years of age.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? BirthToMonths { get; init; }
+
+    // The published programme can include several activities or a
+    // reception. Its window never establishes an individual finish.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ProgrammeWindow? ProgrammeWindow { get; init; }
+
+    // A record's last change is distinct from the generation time of a
+    // whole feed and from our own download and schedule checks.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? PublisherUpdatedAt { get; init; }
+
+    public bool NeedsAvailabilityCheck(DateTimeOffset now) =>
+        PublisherUpdatedAt is { } changed && !Verification.Fresh(changed, now);
+
     // Some feeds name a branch without the city used in the display name.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? PublisherVenue { get; init; }
+
+    // A venue-wide schedule is a navigation aid only. It cannot identify
+    // an occurrence or count as an independent confirmation.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? VenueCalendarUrl { get; init; }
 
     // A corroborated event-specific link to a reviewed organizer. The
     // calendar URL remains the source for scheduling and revalidation.
@@ -19,7 +42,29 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     public string? OrganizerUrl { get; init; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CalendarEvidence? Corroboration { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ScheduleConflict? StartConflict { get; init; }
+
+    // Retain the source record for review when the wider calendar indicates
+    // reduced hours. A repeated sighting alone cannot resolve these doubts.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HoursUncertain { get; init; }
+
+    // A future start does not mean required registration is still open.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? RegisterBy { get; init; }
+
+    public bool RegistrationClosed(DateTimeOffset now) => RegisterBy <= now;
+
+    // A published base price or range is useful for planning but does not
+    // establish a flat admission charge or the total for a household.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public TicketQuote? TicketQuote { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DonationRequested { get; init; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public FacilityCheck? Facility { get; init; }
@@ -35,6 +80,13 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
 public record FacilityCheck(string Page, bool ConfirmedIndoor, Notice Status, DateTimeOffset? CheckedAt);
 
 public record ScheduleConflict(string Page, DateTimeOffset OtherStart);
+public record ProgrammeWindow(DateTimeOffset Start, DateTimeOffset End);
+
+// Preserve the primary calendar heading when a second listing confirms
+// a more specific title, fee, age group or session within the event.
+public record CalendarEvidence(string Page, string PublisherTitle);
+
+public record TicketQuote(decimal Minimum, decimal? Maximum, string? Extras);
 
 [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Notice>))]
-public enum Notice { Unknown, NoneListed, Alert, ClosureReported }
+public enum Notice { Unknown, NoneListed, Alert, ClosureReported, SiteNotice }

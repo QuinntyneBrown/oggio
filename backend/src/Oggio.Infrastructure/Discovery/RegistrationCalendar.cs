@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using AngleSharp.Dom;
-using AngleSharp.Html.Parser;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 using static Oggio.Infrastructure.Discovery.Attendance;
@@ -19,28 +17,22 @@ public sealed partial class RegistrationCalendar(Catalog catalog) : ISeriesCalen
         catalog.ActivityKeywords, includeName: false);
 
     private sealed record Appointment(Uri Page, string Title, DateOnly Date, Uri Canonical)
-        : CalendarLink(Page, Date, false);
+        : CalendarLink(Page, Date, false)
+    {
+        // The full local date and event key are on the index. The time
+        // appears only on the detail, so protect the whole boundary day.
+        public override bool CanPauseEmpty(DateTimeOffset localCutoff) =>
+            Date > DateOnly.FromDateTime(localCutoff.Date);
+    }
 
     public IEnumerable<Listing> Parse(Source source, string content) =>
         throw new InvalidDataException("A registration page requires a dated calendar entry.");
-
-    private static IDocument PublicPage(string html, Uri canonical)
-    {
-        if (!html.Contains("</html>", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Incomplete calendar.");
-        var page = new HtmlParser().ParseDocument(html);
-        if (!CalendarIndex.Restricted(page) && page.QuerySelector("base[href]") == null &&
-            page.QuerySelectorAll("link[rel=canonical]") is [var link] &&
-            link.GetAttribute("href") == canonical.AbsoluteUri) return page;
-        page.Dispose();
-        throw new InvalidDataException("Unconfirmed registration calendar.");
-    }
 
     public CalendarOverview Index(Source source, string content, DateOnly first)
     {
         if (source.Series is not { } policy || source.DetailPath == null)
             throw new InvalidDataException("Missing registration calendar policy.");
-        using var page = PublicPage(content, source.Url);
+        using var page = CalendarIndex.Canonical(content, source.Url);
         var cards = new List<Appointment>();
         var blocked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var dated = false;

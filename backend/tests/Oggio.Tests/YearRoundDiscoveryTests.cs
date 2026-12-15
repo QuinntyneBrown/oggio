@@ -53,6 +53,13 @@ public class YearRoundDiscoveryTests
             var concert = arena.DetailPath + "show-" + key + "/";
             pages.Bodies.Clear();
             var guide = Assert.IsType<CalendarGuide>(city.Guide);
+            var notices = Assert.IsType<ServiceNotice>(city.Notices);
+            pages.Bodies[notices.Url.AbsolutePath] = $$"""
+                <rss xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+                <atom:link href="{{notices.Url}}" rel="self"/>
+                <item><title>New community centre</title></item>
+                </channel></rss>
+                """;
             var current = guide.ArticlePrefix + key + "/";
             pages.Bodies[guide.Url.AbsolutePath] = $"<a href='{current}'>Guide</a></html>";
             pages.Bodies[current] = $"<a href='{new Uri(city.Url, page)}?eventdate={key}T16:00:00&amp;schedule=123'>Guide link</a></html>";

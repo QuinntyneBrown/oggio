@@ -7,7 +7,7 @@ using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
 // Personal local calendars only. An adult listing never establishes eligibility for a child.
-public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeriesCalendar, IProgrammeGuide
+public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeriesCalendar, IProgrammeGuide, ICombinedCalendar
 {
     private readonly InterestMatcher? activities = catalog == null ? null :
         new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);
@@ -21,6 +21,7 @@ public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeries
             throw new InvalidDataException("Truncated venue calendar.");
         using var page = new HtmlParser().ParseDocument(content);
         if (SchemaAdapter.NoIndex(page)) return [];
+        if (source.SinglePage) return EventTypeGames(source, page, catalog?.SearchKeywords.Keys.AsEnumerable() ?? []);
         var events = source.AccompaniedTeamGames != null ? Arena(source, page) : source.Url.Host switch
         {
             "www.destinationtoronto.com" => Direct(source, Entries(source, page)),

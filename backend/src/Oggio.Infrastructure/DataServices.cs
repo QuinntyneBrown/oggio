@@ -41,6 +41,8 @@ public static class DataServices
         services.AddSingleton<ICalendarIndex, CalendarIndex>();
         services.AddSingleton<IEventAdapter, LocalSchemaAdapter>();
         services.AddSingleton<IEventAdapter, FeedAdapter>();
+        services.AddSingleton<IEventAdapter, RoundupAdapter>();
+        services.AddSingleton<IEventAdapter, NewsAdapter>();
         services.AddSingleton<IEventAdapter, TorontoAdapter>();
         services.AddSingleton<IEventAdapter, LibraryAdapter>();
         services.AddSingleton<IEventAdapter, OttawaCalendarAdapter>();
@@ -50,7 +52,14 @@ public static class DataServices
         services.AddSingleton<IEventAdapter, LocalProgramAdapter>();
         services.AddSingleton<IEventAdapter, LocalVenueAdapter>();
         services.AddSingleton<IEventAdapter, TimetableCalendar>();
+        services.AddSingleton<IEventAdapter, WeeklyCalendar>();
         services.AddSingleton<IEventAdapter, RegistrationCalendar>();
+        services.AddSingleton<IEventAdapter, ClassCalendar>();
+        services.AddSingleton<IEventAdapter, DailyCalendar>();
+        services.AddSingleton<IEventAdapter, CentreCalendar>();
+        services.AddSingleton<IEventAdapter, AccordionCalendar>();
+        services.AddSingleton<IEventAdapter, MonthCalendar>();
+        services.AddSingleton<IEventAdapter, SeasonCalendar>();
         services.AddSingleton<IEventAdapter, KakioutCalendar>();
         services.AddSingleton(_ => CalendarClient());
         services.AddSingleton<IFetcher>(s => new PoliteFetcher(s.GetRequiredService<HttpClient>(), (delay, token) => Task.Delay(delay, s.GetRequiredService<TimeProvider>(), token)));

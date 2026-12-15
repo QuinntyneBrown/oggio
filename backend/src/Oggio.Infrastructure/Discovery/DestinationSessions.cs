@@ -55,21 +55,32 @@ public sealed partial class LocalVenueAdapter
             card.Has("classes-and-workshops") && !WorkshopHours.Agrees(description, detail.Zone, rows)) yield break;
         var tags = activities?.InFields(description.Split('\n')) ?? [];
         var organizer = OrganizerPage(detail.Series, page, item);
+        var starting = StartingPrice(page, card.Title);
+        var quote = starting is [var fee] && TicketPrices.Read(fee, starting: true) is { } price &&
+            item.Price == price.Minimum ? price : null;
         var category = card.Has("exhibition") ? "Exhibition" : card.Has("theatre-opera") ? "Theatre" :
             card.Has("film-media") ? "Movies" : card.Has("markets") ? "Markets" : "Family";
         foreach (var (start, end) in rows)
         {
             if (Facts.Make(detail, item.Name, card.Venue, card.Url.AbsoluteUri, start, end, card.Latitude,
-                card.Longitude, item.Price, item.MinAge, item.MaxAge) is not { } session) continue;
+                card.Longitude, starting.Length == 0 ? item.Price : null, item.MinAge, item.MaxAge) is not { } session) continue;
             yield return session with
             {
-                Provider = "Destination Toronto", OrganizerUrl = organizer,
+                Provider = "Destination Toronto", OrganizerUrl = organizer, TicketQuote = quote,
                 Category = string.Join(", ", tags.Prepend(category).Distinct()),
                 Audience = "Family programme · confirm age limits and tickets", ChildRequired = item.MaxAge < 18,
                 Tags = [.. tags, .. card.Tags]
             };
         }
     }
+
+    private static string[] StartingPrice(IDocument page, string title) =>
+        [.. page.QuerySelectorAll("a[data-track=booking][data-item-name]").Where(a =>
+            a.GetAttribute("data-item-name") == title && CalendarFrames.Placed(page, a))
+            .SelectMany(a => a.ParentElement!.Children.Where(p => p.LocalName == "p" && CalendarFrames.Placed(page, p)))
+            .Select(p => string.Concat(p.ChildNodes.OfType<IText>().Select(t => t.Data)).Trim())
+            .Where(text => text.StartsWith("From $", StringComparison.OrdinalIgnoreCase))
+            .Select(text => text["From ".Length..]).Distinct()];
 
     // Keep only an unambiguous, event-specific link. Do not issue a request,
     // follow redirects or drop arbitrary query parameters (which can identify

@@ -42,6 +42,37 @@ public class PublicCalendarTests
         $$$"""{"success":true,"result":{"total":1,"records":[{{{row}}}]}}""").ToArray();
 
     [Fact]
+    public void ABranchCalendarProvidesDirectionsWithoutVerifyingOrReplacingAnEvent()
+    {
+        var point = Library.Venues["Centre"] with { BranchCode = "WST" };
+        var source = Library with { Venues = new() { ["Centre"] = point } };
+        var input = $$$"""{"success":true,"result":{"total":1,"records":[{{{Program}}}]}}""";
+        var item = Assert.Single(new LibraryAdapter().Parse(source, input));
+        var original = Assert.Single(Programs(Program));
+        Assert.Equal("https://tpl.bibliocommons.com/v2/events?locations=WST", item.VenueCalendarUrl);
+        Assert.Null(original.VenueCalendarUrl);
+        Assert.Equal(JsonSerializer.Serialize(original), JsonSerializer.Serialize(item with { VenueCalendarUrl = null }));
+        Assert.Null(item.VerifiedAt);
+        Assert.Null(item.Corroboration);
+        Assert.Equal(1, item.Sources);
+    }
+
+    [Fact]
+    public void KeepsPublisherRecordClockSeparateFromEventTimeAndDownloadTime()
+    {
+        var record = Replace(Program, "LastUpdatedOn", "2026-01-04T12:15:45");
+        var item = Assert.Single(Programs(record));
+        Assert.Equal(new DateTimeOffset(2026, 1, 4, 17, 15, 45, TimeSpan.Zero), item.PublisherUpdatedAt);
+        Assert.Equal(new DateTimeOffset(2026, 7, 11, 18, 0, 0, TimeSpan.Zero), item.Start);
+        Assert.Null(item.VerifiedAt);
+        Assert.Empty(Programs(Replace(Program, "LastUpdatedOn", "yesterday")));
+        Assert.Empty(Programs(Replace(Program, "LastUpdatedOn", "2026-11-01T01:30:00")));
+        var dated = Library with { Url = new(Library.Url, "?fields=Title,LastUpdatedOn") };
+        Assert.Empty(new LibraryAdapter().Parse(dated,
+            $$$"""{"success":true,"result":{"total":1,"records":[{{{Program}}}]}}"""));
+    }
+
+    [Fact]
     public void RegistryRetainsEmptyMapsAndRejectsDuplicateOrInvalidEntries()
     {
         static Registry Read(params Source[] sources)
@@ -54,7 +85,17 @@ public class PublicCalendarTests
         Assert.Throws<InvalidDataException>(() => Read(Library, Library));
         Assert.Throws<InvalidDataException>(() => Read(Library, publicFeed with { Approved = true, Url = new("https://localhost") }));
         Assert.Throws<InvalidDataException>(() => Read(publicFeed with { Format = "unknown" }));
+        Assert.Throws<InvalidDataException>(() => Read(publicFeed with { HolidayProvince = "ON" }));
+        Assert.Throws<InvalidDataException>(() => Read(Library with { HolidayProvince = "UNKNOWN" }));
         Assert.Throws<InvalidDataException>(() => Read(publicFeed with { Terms = "" }));
+        var point = Library.Venues["Centre"] with { BranchCode = "XY" };
+        var map = Library with { Venues = new() { ["Centre"] = point } };
+        Assert.Equal("XY", Read(map).Sources.Single().Venues["Centre"].BranchCode);
+        Assert.Throws<InvalidDataException>(() => Read(publicFeed with { Venues = map.Venues }));
+        Assert.Throws<InvalidDataException>(() => Read(Library with { Venues = new() { ["A"] = point, ["B"] = point } }));
+        foreach (var code in new[] { "", "X", "wx", "W1", "XY&z=1", "AÉ", "ABCDEFGHI" })
+            Assert.Throws<InvalidDataException>(() => Read(Library with
+                { Venues = new() { ["Centre"] = point with { BranchCode = code } } }));
         Assert.Throws<InvalidDataException>(() => Read(Library with { Venues = new() { ["x"] = new(999, 2) } }));
         using var missing = new MemoryStream("""{"Sources":[{"Region":"Toronto"}]}"""u8.ToArray());
         Assert.Throws<JsonException>(() => Registry.Read(missing));
@@ -113,6 +154,11 @@ public class PublicCalendarTests
     [InlineData("3D design for kids (9+)", "School Age Children (6-12)", 9, 12, "Ages 9–12")]
     [InlineData("Robotics (Ages 9-11)", "School Age Children (6-12)", 9, 11, "Ages 9–11")]
     [InlineData("Creative arts (Ages 16 & up)", "Teens (13-17)", 16, 17, "Ages 16–17")]
+    [InlineData("Puppet lab, ages 4 to 7", "Preschool Children (0-5), School Age Children (6-12)", 4, 7, "Ages 4–7")]
+    [InlineData("Building for ages 9 and up", "School Age Children (6-12)", 9, 12, "Ages 9–12")]
+    [InlineData("Aged 8 or older", "School Age Children (6-12)", 8, 12, "Ages 8–12")]
+    [InlineData("Ages: 6 through 8", "School Age Children (6-12)", 6, 8, "Ages 6–8")]
+    [InlineData("Puzzles ( 9—15 )", "School Age Children (6-12)", 9, 12, "Ages 9–12")]
     public void NarrowsBroadAudienceBandsWhenTheProgramHasSpecificAgeLimits(string title, string band, int min, int max, string label)
     {
         var listing = Assert.Single(Programs(Replace(Replace(Program, "Title", title), "Audiences", band)));
@@ -121,7 +167,29 @@ public class PublicCalendarTests
         Assert.False(listing.FitsAges([]));
     }
 
+    [Fact]
+    public void DescribesBroadAudienceGroupsAndCallsOutExperienceRequirements()
+    {
+        var group = Assert.Single(Programs(Program));
+        Assert.Contains("confirm exact ages", group.Audience);
+        Assert.DoesNotContain("prerequisites", group.Audience);
+        var timed = Assert.Single(Programs(Replace(Program, "Title", "Craft club (2–4 p.m.)")));
+        Assert.Equal(group.Audience, timed.Audience);
+        var skilled = Assert.Single(Programs(Replace(Program, "Title", "Intermediate art club")));
+        Assert.Contains("confirm exact ages", skilled.Audience);
+        Assert.Contains("check prerequisites", skilled.Audience);
+        Assert.Contains("check prerequisites", Assert.Single(Programs(Replace(Program, "Title", "Advanced games (10+)"))).Audience);
+    }
+
     [Theory]
+    [InlineData("Title", "Crafts ages 7-9 or ages 11-12")]
+    [InlineData("Title", "Club for children under 7")]
+    [InlineData("Title", "Discovery for ages 8 only")]
+    [InlineData("Title", "Drama ages 9 to 7")]
+    [InlineData("Title", "Families (ages 8+), siblings under 6")]
+    [InlineData("Title", "Puzzles for grades 3+")]
+    [InlineData("Title", "Games for 9-year-olds")]
+    [InlineData("Title", "Ages 6+ months")]
     [InlineData("Title", "Restricted (Ages 14–16)")]
     [InlineData("Title", "Crafts (Ages 7–٩)")]
     [InlineData("Title", "Crafts 55+")]

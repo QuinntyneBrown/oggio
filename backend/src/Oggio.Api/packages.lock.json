@@ -566,6 +566,7 @@
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.16, )",
           "Oggio.Application": "[1.0.0, )",
+          "PublicHoliday": "[4.1.0, )",
           "TurnerSoftware.RobotsExclusionTools": "[0.9.1, )"
         }
       },
@@ -624,6 +625,12 @@
           "Microsoft.EntityFrameworkCore.Relational": "10.0.16",
           "System.Security.Cryptography.Pkcs": "10.0.13"
         }
+      },
+      "PublicHoliday": {
+        "type": "CentralTransitive",
+        "requested": "[4.1.0, )",
+        "resolved": "4.1.0",
+        "contentHash": "MAYDr2EOIcfNrH8GnfiwKfunO39AR1xUI9WDQuXuZDEgqqgDXrpzX0S4zXJjXDSuaNS1k2KWKihRBsOm0WI/7Q=="
       },
       "TurnerSoftware.RobotsExclusionTools": {
         "type": "CentralTransitive",
