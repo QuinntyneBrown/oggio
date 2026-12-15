@@ -159,3 +159,82 @@ test('returns to the catalogue from an unavailable event', async ({ images }) =>
   await images.expectPath('/events');
   await expect(images.text('Seashore safari')).toBeVisible();
 });
+
+test('selects, switches and closes image details, with the same photo and crops across breakpoints', async ({
+  images,
+}) => {
+  await images.fit(1280);
+  await images.visit('seashore');
+  await expect(images.panel).toContainText('Pick an image');
+  const first = images.photo('Family at the rock pools');
+  await images.chooseWithKeyboard('Family at the rock pools');
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await expect(images.panel).toContainText('This is the cover');
+  await expect(images.panel).toContainText('1280 × 800 · 280 KB');
+  await expect(images.panel).toContainText('Priya Shah, 11 Jun');
+  await expect(images.wideCrop).toHaveCSS('aspect-ratio', '21 / 9');
+  await expect(images.phoneCrop).toHaveCSS('aspect-ratio', '4 / 3');
+  await expect(images.wideCrop).toHaveAttribute('src', '/api/admin/photos/s1');
+  await expect(images.phoneCrop).toHaveAttribute('src', '/api/admin/photos/s1');
+  await images.choose('Child holding a crab');
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  await expect(images.panel).toContainText('Wide screens');
+  await expect(images.alt).toHaveValue('Child holding a crab');
+  await expect(images.wideCrop).toHaveAttribute('src', '/api/admin/photos/s2');
+  await images.closeDetails();
+  await expect(images.detailsHeading).toBeHidden();
+  await images.choose('Child holding a crab');
+  await images.choose('Child holding a crab');
+  await expect(images.detailsHeading).toBeHidden();
+  await images.fit(991);
+  await images.chooseWithKeyboard('Family at the rock pools');
+  await expect(images.sheet).toBeVisible();
+  await expect(images.panel).toBeHidden();
+  await images.editAlt('An unsaved change');
+  await images.escape();
+  await expect(images.sheet).toBeHidden();
+  await expect(first).toBeFocused();
+  await images.fit(992);
+  await images.choose('Family at the rock pools');
+  await expect(images.alt).toHaveValue('Family at the rock pools');
+});
+
+test('rejects blank and unchanged descriptions, trims saves and blocks conflicting edits while saving', async ({
+  images,
+  api,
+}) => {
+  await images.fit(1280);
+  await images.visit('seashore');
+  await images.choose('Child holding a crab');
+  await expect(images.save).toBeDisabled();
+  await images.editAlt('  Child holding a crab  ');
+  await expect(images.save).toBeDisabled();
+  await images.editAlt('   ');
+  await expect(images.alt).toHaveAttribute('aria-invalid', 'true');
+  await expect(images.save).toBeDisabled();
+  await expect(images.setCover).toBeDisabled();
+  await expect(images.text('Needed before this image can be the cover.')).toBeVisible();
+  await images.editAlt('a'.repeat(145));
+  await expect(images.alt).toHaveValue('a'.repeat(140));
+  await expect(images.text('140 / 140 · read aloud by screen readers')).toBeVisible();
+  await images.editAlt('  Child beside the sea  ');
+  const release = await api.hold('events/seashore/images/s2/alt');
+  try {
+    await images.saveAlt();
+    await expect(images.alt).toBeDisabled();
+    await expect(images.save).toBeDisabled();
+    await expect(images.closePanel).toBeDisabled();
+    await expect(images.uploadButton).toBeDisabled();
+    await expect(images.addMore).toBeDisabled();
+    await images.choose('Family at the rock pools');
+    await expect(images.alt).toHaveValue('  Child beside the sea  ');
+  } finally {
+    release();
+  }
+  await expect(images.notice).toContainText('Alt text saved.');
+  await expect(images.photo('Child beside the sea')).toHaveAttribute('aria-pressed', 'true');
+  expect(api.data.events[0].images[1].alt).toEqual('Child beside the sea');
+  await images.dismissNotice();
+  await expect(images.notice).toBeHidden();
+  await expect(images.setCover).toBeEnabled();
+});

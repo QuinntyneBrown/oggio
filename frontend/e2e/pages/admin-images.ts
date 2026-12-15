@@ -12,6 +12,21 @@ export class AdminImagesPage extends AdminPage {
   readonly empty = this.heading('No images yet');
   readonly photos = this.main.locator('button[aria-pressed]');
   readonly addMore = this.button('Add more');
+  readonly sheet = this.page.getByRole('dialog', { name: 'Image details' });
+  readonly panel = this.page.getByRole('complementary', { name: 'Image details' });
+  readonly detailsHeading = this.heading('Image details');
+  readonly wideCrop = this.page
+    .getByRole('figure')
+    .filter({ hasText: /Home page, desktop|Wide screens/ })
+    .locator('img');
+  readonly phoneCrop = this.page.getByRole('figure').filter({ hasText: 'Phone' }).locator('img');
+  readonly alt = this.page.getByRole('textbox', { name: 'Alt text' });
+  readonly save = this.button('Save alt text');
+  readonly setCover = this.button('Make cover');
+  readonly closePanel = this.button('Close details');
+  readonly uploadButton = this.button('Upload images').first();
+  readonly notice = this.status.filter({ has: this.button('Dismiss') });
+  readonly warning = this.text('1 image needs alt text.');
 
   visit(eventId: string) {
     return this.open('/events/' + encodeURIComponent(eventId) + '/images');
@@ -19,6 +34,31 @@ export class AdminImagesPage extends AdminPage {
 
   photo(name: string) {
     return this.main.getByRole('button', { name });
+  }
+
+  choose(name: string) {
+    return this.photo(name).click();
+  }
+  chooseWithKeyboard(name: string) {
+    return this.photo(name).press('Enter');
+  }
+  escape() {
+    return this.page.keyboard.press('Escape');
+  }
+  closeDetails() {
+    return this.closePanel.click();
+  }
+  editAlt(alt: string) {
+    return this.alt.fill(alt);
+  }
+  saveAlt() {
+    return this.save.click();
+  }
+  makeCover() {
+    return this.setCover.click();
+  }
+  dismissNotice() {
+    return this.button('Dismiss').click();
   }
 
   goBack() {
