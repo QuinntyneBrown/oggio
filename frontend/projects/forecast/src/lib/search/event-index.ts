@@ -244,10 +244,15 @@ export class EventIndex {
     }
     if (filters.sort === 'time') hits.sort((a, b) => a.starts - b.starts);
     if (filters.sort === 'price-high' || filters.sort === 'price-low') {
-      // A missing price is neither free nor expensive, so it follows every published one.
-      const direction = filters.sort === 'price-high' ? -1 : 1;
-      const cost = (item: Indexed) =>
-        item.event.price === null ? Infinity : direction * item.event.price;
+      // A missing price is usually a paid one that the feed leaves unpublished, so it follows
+      // every published price but is never ranked among the free outings.
+      const high = filters.sort === 'price-high';
+      const cost = (item: Indexed) => {
+        const price = item.event.price;
+        if (price === null) return high ? 0 : Infinity;
+        if (!high) return price;
+        return price === 0 ? 1 : -price;
+      };
       hits.sort((a, b) => (cost(a) === cost(b) ? 0 : cost(a) - cost(b)) || a.starts - b.starts);
     }
     if (filters.sort === 'memorable')

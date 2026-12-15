@@ -8,16 +8,20 @@ import {
   openSync,
   readFileSync,
   readlinkSync,
+  realpathSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const root = resolve(import.meta.dirname, '..');
+// cmd.exe can preserve an 8.3 path that PowerShell expands. Use the same
+// spelling for the lock, process arguments and browser profile in both shells.
+const launcher = realpathSync.native(import.meta.filename);
+const root = dirname(dirname(launcher));
 const web = join(root, 'frontend');
 const api = join(root, 'backend/src/Oggio.Api');
 const discovery = join(root, 'backend/src/Oggio.Discovery');
@@ -58,7 +62,7 @@ function instances() {
       browsers.push(Number(id));
       continue;
     }
-    if (command.includes('/node ' + import.meta.filename + ' browser http://localhost:')) {
+    if (command.includes('/node ' + launcher + ' browser http://localhost:')) {
       found.push(Number(id));
       continue;
     }
@@ -251,7 +255,7 @@ async function start() {
   const browser = launch(
     'browser',
     process.execPath,
-    [import.meta.filename, 'browser', url],
+    [launcher, 'browser', url],
     root,
     true,
   );

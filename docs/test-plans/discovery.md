@@ -33,7 +33,8 @@ publisher will be online.
 6. Record requests while typing `free this weekend except swimming`,
    selecting **One per day**, each price and occasion order under **Sort by**,
    changing filters and scrolling to the last result. Listings marked “Check price”
-   must follow every priced one in both price orders.
+   must follow every paid one with a price and must never sit among the free
+   ones: free outings come last under **Highest price**.
    Search terms, filter changes and scrolling must stay local. There is no
    **Show more** button: the list is virtually scrolled (L2-112), so count the
    rendered cards in DevTools and expect only the rows near the screen.
