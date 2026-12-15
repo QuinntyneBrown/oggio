@@ -41,7 +41,7 @@ Editors and owners manage events and photos. Only owners manage access. The [adm
 | [Sign in and sign out](admin.md#access) | Use an invited Google account, switch accounts after denial and sign in again after a session expires. | [L2-113](specs/L2.md#l2-113-admin-sign-in-and-sessions) | 4/4 | 100% |
 | [Navigate Admin](../frontend/e2e/specs/admin-access.spec.ts) | Move between Events, Home page and Admins, open a direct link and choose Light, Dark or Auto. | [L2-114](specs/L2.md#l2-114-admin-navigation-and-appearance) | 3/3 | 100% |
 | [Find an event](../frontend/e2e/specs/admin-events.spec.ts) | Search titles, venues and organisers. Filter drafts or events needing image work, then open the gallery. | [L2-115](specs/L2.md#l2-115-admin-event-list) | 3/3 | 100% |
-| [Manage event images](admin.md#updating-the-family-landing-page) | Upload photos, retry failed files, describe a cover, check both crops and undo a deletion within one minute. | [L2-116](specs/L2.md#l2-116-event-images) | 5/5 | 100% |
+| [Manage event images](admin.md#updating-the-family-landing-page) | Upload photos, retry only the failed files, describe a cover, check both crops and undo a deletion within one minute. | [L2-116](specs/L2.md#l2-116-event-images) | 5/5 | 100% |
 | [Publish the Welcome pick](../frontend/e2e/live/admin.spec.ts) | Preview an eligible event on desktop and phone. Discard it or confirm **Put it live**, then check Welcome. | [L2-117](specs/L2.md#l2-117-publishing-the-home-page-pick) | 4/4 | 100% |
 | [Manage admin access](../frontend/e2e/specs/admin-accounts.spec.ts) | Review members. Owners can invite editors or owners, share a link, resend or cancel invitations and revoke access. | [L2-118](specs/L2.md#l2-118-admin-directory) | 4/4 | 100% |
 

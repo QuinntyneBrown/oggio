@@ -11,8 +11,25 @@ export class AdminUpload extends Screen {
   readonly add = this.dialog.getByRole('button', { name: /^Add .*images?$/ });
   readonly entries = this.dialog.getByRole('listitem');
 
+  /** Each result is added here once, so assistive technology reads it once. */
+  readonly announcements = this.dialog.getByRole('log', { name: 'Upload results' });
+  readonly results = this.announcements.getByRole('paragraph');
+  readonly list = this.dialog.getByRole('list');
+
+  entry(name: string) {
+    return this.entries.filter({ hasText: name });
+  }
   error(name: string) {
-    return this.entries.filter({ hasText: name }).getByRole('alert');
+    return this.entry(name).getByRole('paragraph');
+  }
+  added(name: string) {
+    return this.entry(name).getByText('Added', { exact: true });
+  }
+  retryButton(name: string) {
+    return this.dialog.getByRole('button', { name: 'Retry ' + name, exact: true });
+  }
+  retryByKeyboard(name: string) {
+    return this.retryButton(name).press('Enter');
   }
   progress(name: string) {
     return this.dialog.getByRole('progressbar', { name, exact: true });

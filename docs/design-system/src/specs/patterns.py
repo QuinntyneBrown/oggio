@@ -215,6 +215,15 @@ FEEDBACK = {
               + ex(toast("warning", WARN, "Local wording is unavailable."))
               + "<h3>Confirmed in place</h3>"
               + ex(f'<p class="status-pill">{OK}Found you near Ottawa</p>')
+              + "<h3>File uploads in Oggio Admin</h3><p>Each file keeps its own result. A batch carries on after one file fails.</p>"
+              + table(["Result", "Show", "Announce"], [
+                  ["File not suitable", "What to choose instead, and Remove", "File name and reason"],
+                  ["Uploading", "A progress bar named for the file", "Nothing"],
+                  ["Added", "Added, with a check icon", "File name and “added”"],
+                  ["Not accepted by the server", "The reason, Retry and Remove", "File name and reason"],
+              ])
+              + "<p>Add each result to one <code>role=\"log\"</code> region so it is read once. Retry sends only its own file and keeps focus "
+                "if it fails again.</p>"
               + "<h3>Sign-in in Oggio Admin</h3><p>The Google button stays in one place. The message below it explains what happened.</p>"
               + table(["State", "Action", "Message"], [
                   ["Checking the session", "Continue with Google, disabled", "None"],
@@ -246,7 +255,8 @@ FEEDBACK = {
     ],
     "sources": ["pages/today/loading", "pages/plans/loading", "pages/household/loading", "dialogs/remove-plan/busy",
                 "dialogs/remove-plan/failed", "notifications/plan-toast/with-action", "notifications/today-toast/warning",
-                "pages/admin-sign-in/default", "pages/admin-sign-in/denied"],
+                "pages/admin-sign-in/default", "pages/admin-sign-in/denied",
+                "dialogs/admin-upload/uploading", "dialogs/admin-upload/mixed"],
 }
 
 # ------------------------------------------------------------ empty states ----

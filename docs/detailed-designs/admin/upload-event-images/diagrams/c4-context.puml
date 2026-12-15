@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Upload event images
+Person(editor, "Editor or owner")
+System(og, "Oggio Admin", "Checks photos and adds them\nto an event's gallery.")
+Rel(editor, og, "Choose or drop photos, retry a failure")
+@enduml

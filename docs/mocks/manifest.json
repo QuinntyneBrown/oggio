@@ -1029,6 +1029,7 @@
         "ready",
         "invalid",
         "busy",
+        "mixed",
         "failed"
       ],
       "opens_from": "admin-event-images",

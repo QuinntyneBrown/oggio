@@ -22,7 +22,7 @@
         >JPG or PNG · landscape · at least 1600 px wide · up to 8 MB and 24 megapixels</span
       >
     </button>
-    <ul aria-live="polite">
+    <ul #list tabindex="-1" aria-label="Chosen photos">
       @for (item of queue(); track item.file) {
         <li>
           <span class="thumbnail">
@@ -32,17 +32,18 @@
                 [src]="item.preview"
                 alt=""
                 (load)="check(item, img)"
-                (error)="update(item, { error: 'Couldn’t open this image.' })"
+                (error)="reject(item, 'Couldn’t open this image.')"
               />
             }
           </span>
           <div>
             <div class="spread">
-              <strong class="trim">{{ item.file.name }}</strong
-              ><span class="small muted">{{ (item.file.size / 1048576).toFixed(1) }} MB</span>
+              <strong class="trim">{{ item.file.name }}</strong><span class="small muted"
+                >{{ (item.file.size / 1048576).toFixed(1) }} MB</span
+              >
             </div>
             @if (item.error) {
-              <p role="alert">{{ item.error }}</p>
+              <p>{{ item.error }}</p>
             } @else if (busy() || item.percent) {
               <progress
                 max="100"
@@ -50,9 +51,21 @@
                 [attr.aria-label]="item.file.name"
               ></progress>
             }
+            @if (item.failed) {
+              <og-button
+                #again
+                variant="link"
+                size="sm"
+                [label]="'Retry ' + item.file.name"
+                [loading]="busy() && !item.error"
+                [disabled]="busy()"
+                (activated)="retry(item, again)"
+                >Retry</og-button
+              >
+            }
           </div>
           @if (item.percent === 100) {
-            <og-icon name="check" />
+            <span class="inline small added"><og-icon name="check" /> Added</span>
           } @else if (!busy()) {
             <og-button
               variant="ghost"
@@ -65,6 +78,11 @@
         </li>
       }
     </ul>
+    <div class="sr-only" role="log" aria-label="Upload results">
+      @for (result of results(); track $index) {
+        <p>{{ result }}</p>
+      }
+    </div>
   </div>
   <og-button actions variant="ghost" [disabled]="busy()" (activated)="close()">{{
     complete() ? 'Done' : 'Cancel'

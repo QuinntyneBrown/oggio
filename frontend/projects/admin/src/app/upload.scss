@@ -31,6 +31,15 @@ progress {
   width: 100%;
   accent-color: var(--focus);
 }
-li > og-icon {
+.added {
   color: var(--success);
+  font-weight: 600;
+  gap: 0.25rem;
+}
+ul:focus {
+  outline: none;
+}
+// Line the link up with the message above it.
+li og-button[variant='link'] {
+  margin-left: -1rem;
 }

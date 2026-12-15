@@ -1,0 +1,61 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Upload event images
+class "Upload" as up {
+  +eventId: InputSignal<string>
+  +open: ModelSignal<boolean>
+  +updated: Output<AdminEvent>
+  +added: Output<number>
+  #queue: WritableSignal<QueuedImage[]>
+  #results: WritableSignal<string[]>
+  +drop(e: DragEvent): void
+  #add(files: FileList | null): void
+  #check(item, img): void
+  #reject(item, error, changes): void
+  #save(items): Promise<void>
+  #retry(item, button): Promise<void>
+}
+class "QueuedImage" as q {
+  +file: File
+  +preview: string
+  +error: string
+  +percent: number
+  +ready: boolean
+  +failed: boolean
+}
+class "AdminApi" as api {
+  +upload(event, file, progress): Promise<AdminEvent>
+}
+class "PhotoUpload" as ph <<static>> {
+  +MaximumBytes: 8 MiB
+  +Read(file, member, now, token): Task<(AdminPhoto, EventImage)>
+}
+class "AdminPhoto" as ap {
+  +Id: Guid
+  +Bytes: byte[]
+  +ContentType: string
+}
+class "EventImage" as ei <<record>> {
+  +Id: string
+  +Src: string
+  +Alt: string
+  +Size: string
+  +Dims: string
+  +UploadedBy: string
+  +UploadedAt: string
+}
+up *-- "*" q
+up --> api
+api ..> ph : POST images
+ph ..> ap : creates
+ph ..> ei : describes
+@enduml

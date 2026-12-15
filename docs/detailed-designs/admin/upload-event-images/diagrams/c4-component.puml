@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Upload event images
+Container_Boundary(web, "Admin web app") {
+  Component(images, "Images", "Angular", "Gallery and empty-gallery\ndrop area")
+  Component(upload, "Upload", "Angular", "Queue, results and Retry")
+  Component(check, "fileError", "TypeScript", "Type and size checks")
+  Component(client, "AdminApi", "Angular service", "Upload with progress")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminEventsController", "ASP.NET Core", "POST events/{id}/images")
+  Component(photo, "PhotoUpload", "C#", "Decode, limits and re-encode")
+  Component(cat, "AdminCatalogue", "C#", "Adds the image to the event")
+}
+Rel(images, upload, "Opens, passes dropped files")
+Rel(upload, check, "Checks each file")
+Rel(upload, client, "Sends one photo at a time")
+Rel(client, ctrl, "multipart/form-data")
+Rel(ctrl, photo, "Read")
+Rel(ctrl, cat, "Add")
+@enduml

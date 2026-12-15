@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Upload event images
+Person(editor, "Editor or owner")
+System_Boundary(og, "Oggio") {
+  Container(web, "Admin web app", "Angular", "Checks files and shows\na result per photo")
+  Container(api, "Oggio API", "ASP.NET Core, SkiaSharp", "Validates, decodes and\nre-encodes each photo")
+  ContainerDb(db, "Oggio database", "SQL", "Photo bytes and\ncatalogue document")
+}
+Rel(editor, web, "Upload images", "HTTPS")
+Rel(web, api, "One multipart request per photo", "HTTPS")
+Rel(api, db, "Saves the photo and gallery", "EF Core")
+@enduml

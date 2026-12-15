@@ -1,0 +1,48 @@
+@startuml
+title UML sequence behaviour — Upload and retry
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Upload" as p
+  participant "AdminApi" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminEventsController" as c
+  participant "PhotoUpload" as h
+  participant "AdminCatalogue" as k
+end box
+u -> p : Add 2 images
+loop each ready photo, in order
+p -> a : upload(event, file, progress)
+a -> c : POST /api/admin/events/{id}/images
+c -> h : Read
+h -> h : L2-116 Decode, check limits, re-encode without metadata
+alt rejected, or the request failed
+c --> a : Error
+a --> p : Reason
+p --> u : L2-116 Show and announce the file name and reason, offer Retry
+else accepted
+h --> c : Photo and details
+c -> k : Add
+c --> a : 200 Updated event
+a --> p : Updated event
+p --> u : L2-116 Added, and announce the file name
+end
+end
+opt one photo failed
+u -> p : Retry
+p -> a : L2-116 Send only that photo
+a --> p : Result
+p --> u : Focus Retry after a failure, or the photo list after success
+end
+p --> u : Close once every photo is added, or on Done
+@enduml

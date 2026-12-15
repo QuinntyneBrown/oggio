@@ -533,7 +533,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         busy = state == "busy"
         back = path("event-images" if name == "upload" else "admins")
         under = images() if name == "upload" else admins()
-        controls = button("Cancel", "" if busy else back, "btn btn--ghost")
+        controls = button("Done" if state == "mixed" else "Cancel", "" if busy else back, "btn btn--ghost")
         controls += button(action, "" if busy else target, "btn btn--primary", ' aria-busy="true"' if busy else "")
         return dialog(title, extra + content, controls, under=under, close_href=back, busy=busy)
 
@@ -541,6 +541,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         chosen = state != "default"
         error = state in ("invalid", "uploading")
         busy = state == "busy"
+        mixed = state == "mixed"
         intro = (alert("Upload didn’t finish. Your selection is still here. Please try again.") if state == "failed" else
                  alert('<a href="#file-error">Check one file</a>. The other two are ready to add.') if state == "invalid" else "")
         zone = (f'<span class="empty__icon">{icon("upload")}</span><b>Drop photos here, or choose files</b>'
@@ -551,18 +552,24 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             second = 64 if state in ("uploading", "busy") else 100
             body += '<ul class="adm-queue">'
             for label, size, thumb, progress in [("lagoon-group.jpg", "1.4 MB", "s3", 100), ("crab-closeup.jpg", "1.2 MB", "s2", second)]:
+                if mixed and thumb == "s2":
+                    body += (f'<li>{image(thumb)}<div><div class="adm-pair"><b>{label}</b><small>{size}</small></div>'
+                             '<p class="adm-issue">Couldn’t save your changes. Please try again.</p>'
+                             + button("Retry", notice("image-notice", "uploaded"), "adm-text", f' aria-label="Retry {label}"')
+                             + f'</div>{i("alert-circle")}</li>')
+                    continue
                 body += (f'<li>{image(thumb)}<div><div class="adm-pair"><b>{label}</b><small>{size}</small></div>'
                          f'<progress aria-label="{label}" value="{progress}" max="100">{progress}%</progress></div>'
-                         f'{i("check" if progress == 100 else "loader")}</li>')
+                         f'{flag(i("check") + "Added", "adm-success") if mixed else i("check" if progress == 100 else "loader")}</li>')
             if error:
                 body += ('<li><span></span><div><div class="adm-pair"><b>IMG_4410.HEIC</b><small>11.4 MB</small></div>'
                          '<p id="file-error" class="adm-issue">Too large. Choose a JPG or PNG under 8 MB.</p></div>' + i("alert-circle") + '</li>')
             body += "</ul>"
         target = notice("image-notice", "uploaded") if chosen else ""
-        return sheet("upload", "Upload images", body, "Add 2 images", state, target, intro)
+        return sheet("upload", "Upload images", body, "Add images" if mixed else "Add 2 images", state, "" if mixed else target, intro)
 
     group("upload", "Upload images", "L2-114 L2-116",
-          {st: upload_sheet(st) for st in ("default", "uploading", "ready", "invalid", "busy", "failed")},
+          {st: upload_sheet(st) for st in ("default", "uploading", "ready", "invalid", "busy", "mixed", "failed")},
           origin="event-images", kind="dialog")
 
     def delete_image(state):

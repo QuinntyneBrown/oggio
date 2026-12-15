@@ -1,4 +1,16 @@
-import { Component, computed, inject, input, model, output, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Button, Dialog, Icon } from '@oggio/components';
 import { AdminApi, failure } from './admin-api';
 import type { AdminEvent } from './models';
@@ -9,6 +21,8 @@ interface QueuedImage {
   error: string;
   percent: number;
   ready: boolean;
+  /** The server did not accept the photo. Local checks need a different file instead. */
+  failed: boolean;
 }
 
 export function fileError(file: File) {
@@ -25,12 +39,16 @@ export function fileError(file: File) {
 })
 export class Upload {
   private readonly api = inject(AdminApi);
+  private readonly injector = inject(Injector);
+  private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   readonly eventId = input.required<string>();
   readonly open = model(false);
   readonly updated = output<AdminEvent>();
   readonly added = output<number>();
   protected readonly busy = signal(false);
   protected readonly queue = signal<QueuedImage[]>([]);
+  /** One line per result. Assistive technology reads each addition once. */
+  protected readonly results = signal<string[]>([]);
   protected readonly ready = computed(() =>
     this.queue().filter((item) => item.ready && !item.error && item.percent < 100),
   );
@@ -53,41 +71,63 @@ export class Upload {
       const error = fileError(file);
       this.queue.update((items) => [
         ...items,
-        { file, preview: error ? '' : URL.createObjectURL(file), error, percent: 0, ready: false },
+        {
+          file,
+          preview: error ? '' : URL.createObjectURL(file),
+          error,
+          percent: 0,
+          ready: false,
+          failed: false,
+        },
       ]);
+      if (error) this.announce(file.name + ': ' + error);
     }
   }
   protected check(item: QueuedImage, img: HTMLImageElement) {
     const width = img.naturalWidth,
       height = img.naturalHeight;
-    this.update(item, {
-      ready: true,
-      error:
-        width < 1600 || width <= height
-          ? 'Use a landscape image at least 1600 px wide.'
-          : width * height > 24000000
-            ? 'Choose a photo up to 24 megapixels.'
-            : '',
-    });
+    if (width < 1600 || width <= height)
+      this.reject(item, 'Use a landscape image at least 1600 px wide.');
+    else if (width * height > 24000000) this.reject(item, 'Choose a photo up to 24 megapixels.');
+    else this.update(item, { ready: true });
   }
-  protected update(item: QueuedImage, changes: Partial<QueuedImage>) {
+  protected reject(item: QueuedImage, error: string, changes: Partial<QueuedImage> = {}) {
+    this.update(item, { ...changes, error });
+    this.announce(item.file.name + ': ' + error);
+  }
+  private announce(result: string) {
+    this.results.update((results) => [...results, result]);
+  }
+  private update(item: QueuedImage, changes: Partial<QueuedImage>) {
     this.queue.update((items) =>
       items.map((i) => (i.file === item.file ? { ...i, ...changes } : i)),
     );
   }
-  protected async save() {
-    if (this.busy() || this.validating()) return;
+  protected async retry(item: QueuedImage, button: Button) {
+    if (this.busy()) return;
+    this.update(item, { error: '', percent: 0 });
+    await this.save([item]);
+    if (!this.open()) return;
+    // The button is disabled during the upload and goes away once the photo is added.
+    const failed = this.queue().some((i) => i.file === item.file && i.failed);
+    afterNextRender(() => (failed ? button : this.list().nativeElement).focus(), {
+      injector: this.injector,
+    });
+  }
+  protected async save(items = this.ready()) {
+    if (this.busy()) return;
     this.busy.set(true);
     try {
-      for (const item of this.ready()) {
+      for (const item of items) {
         try {
           const event = await this.api.upload(this.eventId(), item.file, (percent) =>
             this.update(item, { percent }),
           );
-          this.update(item, { percent: 100 });
+          this.update(item, { percent: 100, failed: false });
+          this.announce(item.file.name + ' added.');
           this.updated.emit(event);
         } catch (error) {
-          this.update(item, { error: failure(error) });
+          this.reject(item, failure(error), { failed: true });
         }
       }
     } finally {
@@ -108,6 +148,7 @@ export class Upload {
   private clear() {
     for (const item of this.queue()) if (item.preview) URL.revokeObjectURL(item.preview);
     this.queue.set([]);
+    this.results.set([]);
   }
   ngOnDestroy() {
     this.clear();
