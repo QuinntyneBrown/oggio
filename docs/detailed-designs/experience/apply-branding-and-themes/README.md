@@ -59,6 +59,19 @@ The system colour preference selects a complete palette unless the visitor picks
 
 `contrast-pairs.json` lists the text, edge and indicator pairs that components use, each with a 4.5:1 or 3:1 minimum. The same test measures each pair as the browser paints it in both themes. Both apps run it.
 
+### Motion
+
+Entrances share the easing `cubic-bezier(0.23, 1, 0.32, 1)`:
+
+| Element | Movement | Duration |
+|---|---|---|
+| Message | Slides up 16 px and fades in | 220 ms |
+| Menu and Admin account panel | Grow from 96% and fade in | 220 ms |
+| Dialog below 768 px | Slides up 16 px and fades in | 260 ms |
+| Dialog from 768 px | Grows from 96% and fades in | 260 ms |
+
+With `prefers-reduced-motion: reduce`, `_system.scss` turns off every animation and transition. Each element appears at once in its final place. Card and photo hover effects apply their movement only when motion is allowed. Native dialogs and popovers manage focus, so opening, closing and the return of focus never wait for an animation.
+
 `BrandTokens` in the diagrams stands for the two token files.
 
 | Mock | States |
@@ -72,7 +85,7 @@ The system colour preference selects a complete palette unless the visitor picks
 
 **Implementation references** — [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [tokens.css](../../../design-system/tokens/tokens.css) · [tokens.scss](../../../../frontend/projects/components/src/tokens.scss) · [appearance.ts](../../../../frontend/projects/components/src/lib/appearance/appearance.ts) · [header.ts](../../../../frontend/projects/components/src/lib/header/header.ts)
 
-**Acceptance tests** — [branding.spec.ts](../../../../frontend/e2e/specs/branding.spec.ts) · [question-heading.spec.ts](../../../../frontend/e2e/specs/question-heading.spec.ts) · [button-sizes.spec.ts](../../../../frontend/e2e/specs/button-sizes.spec.ts) · [admin-buttons.spec.ts](../../../../frontend/e2e/specs/admin-buttons.spec.ts) · [admin-type.spec.ts](../../../../frontend/e2e/specs/admin-type.spec.ts) · [dark-theme.spec.ts](../../../../frontend/e2e/specs/dark-theme.spec.ts) · [admin-dark.spec.ts](../../../../frontend/e2e/specs/admin-dark.spec.ts) · [appearance.spec.ts](../../../../frontend/e2e/specs/appearance.spec.ts)
+**Acceptance tests** — [branding.spec.ts](../../../../frontend/e2e/specs/branding.spec.ts) · [question-heading.spec.ts](../../../../frontend/e2e/specs/question-heading.spec.ts) · [button-sizes.spec.ts](../../../../frontend/e2e/specs/button-sizes.spec.ts) · [admin-buttons.spec.ts](../../../../frontend/e2e/specs/admin-buttons.spec.ts) · [admin-type.spec.ts](../../../../frontend/e2e/specs/admin-type.spec.ts) · [dark-theme.spec.ts](../../../../frontend/e2e/specs/dark-theme.spec.ts) · [admin-dark.spec.ts](../../../../frontend/e2e/specs/admin-dark.spec.ts) · [motion.spec.ts](../../../../frontend/e2e/specs/motion.spec.ts) · [admin-motion.spec.ts](../../../../frontend/e2e/specs/admin-motion.spec.ts) · [appearance.spec.ts](../../../../frontend/e2e/specs/appearance.spec.ts)
 
 ## Requirements
 
@@ -81,7 +94,7 @@ The system colour preference selects a complete palette unless the visitor picks
 | [`L2-078`](../../../specs/L2.md#l2-078-brand-tokens-and-type) | `L1-018` | The light theme shall resolve each brand token to its specified value. Headings, the wordmark and brand numerals shall use Fredoka 500 or 600. Body text shall use DM Sans 400, 500 or 600 with `font-display: swap`. |
 | [`L2-079`](../../../specs/L2.md#l2-079-logo-and-icon) | `L1-018` | Given any header, when rendered, then the wordmark reads "oggi" followed by a ring-and-dot mark in place of the final "o" (ink ring, sun dot), with the accessible name "Oggio". |
 | [`L2-080`](../../../specs/L2.md#l2-080-dark-theme) | `L1-018` | Given `prefers-color-scheme: dark`, when any screen renders, then every brand token resolves to a dark counterpart and `color-scheme` is `dark`. |
-| [`L2-081`](../../../specs/L2.md#l2-081-motion) | `L1-018` | Given messages, panels and dialogs, when they appear, then they animate with easing `cubic-bezier(0.23, 1, 0.32, 1)` in 0.22 s to 0.26 s. |
+| [`L2-081`](../../../specs/L2.md#l2-081-motion) | `L1-018` | Messages, panels, menus and dialogs shall ease in over 220 to 260 ms with `cubic-bezier(0.23, 1, 0.32, 1)`. With reduced motion, only opacity may change. |
 | [`L2-109`](../../../specs/L2.md#l2-109-appearance-switch) | `L1-018` | Given Light or Dark is chosen, when any screen renders, then every brand token resolves to that theme and `color-scheme` matches it, whatever the device preference. |
 
 <details>
@@ -112,10 +125,10 @@ The system colour preference selects a complete palette unless the visitor picks
 </details>
 
 <details>
-<summary>L2-081: Motion · Partial in the spec baseline</summary>
+<summary>L2-081: Motion · Implemented</summary>
 
-1. Given messages, panels and dialogs, when they appear, then they animate with easing `cubic-bezier(0.23, 1, 0.32, 1)` in 0.22 s to 0.26 s.
-2. Given `prefers-reduced-motion: reduce`, when any of them appears, then only opacity changes.
+1. Given messages, panels, menus and dialogs, when they appear, then they animate with easing `cubic-bezier(0.23, 1, 0.32, 1)` in 0.22 s to 0.26 s.
+2. Given `prefers-reduced-motion: reduce`, when any of them appears, then only opacity may change. Hover effects do not move or resize content. Opening, closing and returning focus work the same way.
 
 </details>
 
@@ -172,6 +185,6 @@ A choice sets the root attribute and is remembered; the next visit applies it be
 
 ### Behaviour — Respect reduced motion
 
-Reduced motion preserves the opacity transition and suppresses movement.
+Reduced motion shows the dialog in its final place without movement.
 
 ![Behaviour — Respect reduced motion — Apply branding and themes](diagrams/sequence-respect-reduced-motion.png)

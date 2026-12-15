@@ -119,6 +119,7 @@
   position: absolute; top: 100%; right: 0; z-index: var(--z-dropdown); width: min(var(--layout-sidebar-width-xl), 85vw);
   padding: var(--space-1-5); background: var(--color-bg-surface); box-shadow: var(--shadow-3);
   border: var(--admin-line); border-radius: var(--radius-lg);
+  animation: scale-in var(--duration-base) var(--ease-enter); transform-origin: top right;
 }
 .adm-menu p { padding: var(--space-2) var(--space-3); }
 .adm-menu b { color: var(--color-fg-default); font-size: var(--font-size-sm); }
@@ -133,7 +134,7 @@
 .adm-option:disabled, .adm-choice:disabled, .adm-picker:disabled { cursor: not-allowed; color: var(--color-fg-subtle); }
 @media (min-width: 48rem) {
   .app__household .adm-account { width: calc(var(--admin-rail) - var(--space-10)); }
-  .adm-account .adm-menu { left: calc(-1 * var(--space-3)); bottom: calc(100% + var(--space-2)); top: auto; width: calc(var(--admin-rail) - var(--space-8)); }
+  .adm-account .adm-menu { left: calc(-1 * var(--space-3)); bottom: calc(100% + var(--space-2)); top: auto; width: calc(var(--admin-rail) - var(--space-8)); transform-origin: bottom left; }
 }
 
 /* Search, filter navigation and event rows */

@@ -69,6 +69,8 @@ nav a:hover {
   border-radius: var(--radius);
   box-shadow: var(--floating-shadow);
   font: var(--secondary);
+  animation: scale-in var(--duration-base) var(--ease-enter);
+  transform-origin: top right;
 }
 [popover] p {
   font: var(--caption);
@@ -147,6 +149,7 @@ nav a:hover {
   }
   [popover] {
     inset: auto auto 5.5rem 1rem;
+    transform-origin: bottom left;
     width: calc(var(--rail) - 2rem);
   }
   main {

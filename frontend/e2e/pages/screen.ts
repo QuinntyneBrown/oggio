@@ -19,6 +19,17 @@ export async function accessibilityIssues(page: Page) {
   ]);
 }
 
+export interface Motion {
+  /** The id, first class or tag of the element that moved. */
+  element: string;
+  duration: number;
+  easing: string;
+  /** A spinner or skeleton, which reports status and is not an entrance. */
+  loops: boolean;
+  /** The CSS properties that change, such as `opacity` or `translate`. */
+  changes: string[];
+}
+
 /**
  * Locators every screen shares. Each Page Object adds the locators and actions of its own
  * screen, so a spec reads which screen it is on from the object it uses.
@@ -57,6 +68,54 @@ export abstract class Screen {
   }
   useDeviceTheme(colorScheme: 'light' | 'dark') {
     return this.page.emulateMedia({ colorScheme });
+  }
+  /** Record every animation and transition from the next page load. Call before opening a page. */
+  recordMotion() {
+    return this.page.addInitScript(() => {
+      const log: Motion[] = [];
+      Object.assign(window, { motionLog: log });
+      const name = (target: EventTarget | null) =>
+        (target as Element).id || (target as Element).classList[0] || (target as Element).localName;
+      addEventListener('animationstart', (event) => {
+        const running = (event.target as Element)
+          .getAnimations()
+          .find((item) => (item as CSSAnimation).animationName === event.animationName);
+        const effect = running?.effect as KeyframeEffect | undefined;
+        const { duration, iterations } = effect?.getComputedTiming() ?? {};
+        const frames = effect?.getKeyframes() ?? [];
+        const fixed = ['offset', 'computedOffset', 'easing', 'composite'];
+        log.push({
+          element: name(event.target),
+          duration: Number(duration),
+          easing: String(frames[0]?.easing),
+          loops: iterations === Infinity,
+          changes: [...new Set(frames.flatMap(Object.keys))].filter((key) => !fixed.includes(key)),
+        });
+      });
+      addEventListener('transitionrun', (event) => {
+        const changes = [event.propertyName];
+        log.push({ element: name(event.target), duration: 0, easing: '', loops: false, changes });
+      });
+    });
+  }
+  /** What moved since the last call. Two frames let an animation that just began report itself. */
+  motion() {
+    return this.page.evaluate(async () => {
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+      return (window as unknown as { motionLog: Motion[] }).motionLog.splice(0);
+    });
+  }
+  /** The animation and transition styles of an open element, found by id or class. */
+  motionStyle(element: string) {
+    return this.page.evaluate((name) => {
+      const shown = Array.from(document.querySelectorAll<HTMLElement>(`#${name}, .${name}`)).find(
+        (el) => el.checkVisibility(),
+      );
+      if (!shown) return null;
+      const { animationName, transitionProperty, transitionDuration } = getComputedStyle(shown);
+      const moves = transitionDuration.split(', ').some((time) => parseFloat(time) > 0);
+      return { animation: animationName, transition: moves ? transitionProperty : 'none' };
+    }, element);
   }
   /** How the browser paints each CSS colour value, such as `var(--sun)`, in the current theme. */
   paint(values: string[]) {
