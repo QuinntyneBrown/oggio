@@ -43,7 +43,9 @@ Use one row per family, UTF-8 text, tabs between columns and no embedded tabs or
 | days | `*` or comma-separated weekday abbreviations such as `Thu,Sat`. |
 | earliest, latest | Inclusive local start times in 24-hour HH:mm format. These do not limit finish time. |
 | admission | `free` requires a confirmed zero fee. `prefer-free` gives free events priority within the same interest. `any` allows unknown prices. |
-| interests | Ordered comma-separated topics in the [catalog](../../backend/src/Oggio.Infrastructure/catalog.json) under Interests or SearchKeywords. |
+| interests | Ordered comma-separated topics in the [catalog](../../backend/src/Oggio.Infrastructure/catalog.json) under Interests, SearchKeywords or SearchContexts. |
+
+Contextual matches need evidence from two fields on one listing. For example, a title about feathers or beaks in a natural history programme can match Animals. A sports team name alone does not qualify. This matching runs on the downloaded facts. It uses no extra requests and leaves the publisher’s title intact.
 
 ## Optional departure and return limits
 

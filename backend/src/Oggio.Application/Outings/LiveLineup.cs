@@ -23,7 +23,8 @@ public static class LiveLineup
             (item.ChildRequired ? children.Length > 0 : item.FitsAges(profile.Ages)) &&
             (profile.Interests.Length == 0 || profile.Interests.Any(interest => item.Interests.Contains(interest) ||
                 interest == "Live sports" && item.Category is "Live sports" or "Sports tour"));
-        if (preferences != null && profile.Interests.Any(catalog.SearchKeywords.ContainsKey))
+        if (preferences != null && profile.Interests.Any(i =>
+            catalog.SearchKeywords.ContainsKey(i) || catalog.SearchContexts.ContainsKey(i)))
             listings = SearchTopics.Include(listings, catalog);
         var candidates = Schedule.Options(group, listings, travel, now, profile.Days, catalog)
             .OrderByDescending(day => profile.PreferredDays.Contains(day.Date.DayOfWeek.ToString()))

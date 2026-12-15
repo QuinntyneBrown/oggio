@@ -7,6 +7,58 @@ namespace Oggio.Tests;
 public class SearchTopicsTests
 {
     [Theory]
+    [InlineData("Saturday bingo", "Games and sports", "Board games", true)]
+    [InlineData("Beginner cribbage", "Tabletop", "Board games", true)]
+    [InlineData("Bingo scavenger hunt", "Nature", "Board games", false)]
+    [InlineData("Trading card game", "Games & sports", "Board games", true)]
+    [InlineData("Deck building", "Home improvement", "Board games", false)]
+    [InlineData("Magic show", "Culture, arts & entertainment", "Theatre", true)]
+    [InlineData("The travelling illusionist", "Performing arts", "Theatre", true)]
+    [InlineData("Movie magic", "Culture, arts & entertainment", "Theatre", false)]
+    [InlineData("Learn a magician's trick", "Workshop", "Theatre", false)]
+    public void InterpretsActivityNamesInTheirPublishedCategory(string name, string category, string interest, bool expected)
+    {
+        var listing = new Listing(name, default, default, "Club", 0, 0, "https://programme.example/show",
+            null, 0, 17, [], null, Category: category);
+        Assert.Equal(expected, SearchTopics.Include([listing], LocalData.Load()).Single().Interests.Contains(interest));
+    }
+
+    [Fact]
+    public void TwoFieldsMustIndependentlySupportTheSameConfiguredInterest()
+    {
+        var data = new Catalog([], [])
+        {
+            SearchContexts = new() { ["Weaving"] = new(["loom"], ["studio"]), ["History"] = new(["map"], ["archive"]) }
+        };
+        Assert.Contains("History", SearchTopics.Choices(data));
+        var item = new Listing("A map", default, default, "School", 0, 0, "https://site.example/map",
+            null, 0, 17, [], null, Category: "Studio");
+        var rows = SearchTopics.Include([item, item with { Category = "Archive" },
+            item with { Title = "Loom" }, item with { Title = "Map and archive", Category = null },
+            item with { Title = "Bloom", Category = "Studio" }, item with { Title = "Drawing", Category = "Map archive" }], data);
+        Assert.Empty(rows[0].Interests);
+        Assert.Equal(["History"], rows[1].Interests);
+        Assert.Equal(["Weaving"], rows[2].Interests);
+        Assert.All(rows.Skip(3), row => Assert.Empty(row.Interests));
+    }
+
+    [Theory]
+    [InlineData("Furry visitors", "Science and engineering", true)]
+    [InlineData("Furry visitors", "Crafts and hobbies", false)]
+    [InlineData("Beaks and talons", "Natural history", true)]
+    [InlineData("Scaly neighbours", "Nature & the environment", true)]
+    [InlineData("Meet the therapy dog", "Wellness", true)]
+    [InlineData("The Golden Talons", "Sports", false)]
+    [InlineData("Photography with a feathered brush", "Digital art", false)]
+    [InlineData("Four seasons", "Science and engineering", false)]
+    public void AnimalTraitsNeedContextWhileExplicitAnimalVisitsStandAlone(string name, string category, bool animal)
+    {
+        var listing = new Listing(name, default, default, "Club", 0, 0, "https://programme.example/show",
+            null, 0, 17, [], null, Category: category);
+        Assert.Equal(animal, SearchTopics.Include([listing], LocalData.Load()).Single().Interests.Contains("Animals"));
+    }
+
+    [Theory]
     [InlineData("Films for families", "Arts", true, false)]
     [InlineData("Children’s filmstrip workshop", "Arts", false, false)]
     [InlineData("Community sing-along", "Recreation", false, true)]

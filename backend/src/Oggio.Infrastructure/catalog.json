@@ -39,8 +39,22 @@
     "Nature walks": ["guided walk", "nature hike", "nature walk", "guided hike", "birding", "guided nature hike"],
     "Lights": ["lantern walk", "light installation", "light show", "illuminations", "filled with lights", "light display", "light displays", "festival of lights"]
   },
+  "SearchContexts": {
+    "Animals": {
+      "Titles": ["furry", "scaly", "feathered", "antlers", "hooves", "whiskers", "beaks", "paws", "talons", "snake", "snakes", "turtles"],
+      "Categories": ["natural history", "nature", "science", "zoology", "environmental education"]
+    },
+    "Board games": {
+      "Titles": ["bingo", "mahjong", "mah jongg", "cribbage", "trading card game", "TCG", "deck building", "tabletop roleplaying", "role playing game", "TTRPG", "dungeons and dragons", "dungeons & dragons"],
+      "Categories": ["games", "tabletop", "gaming"]
+    },
+    "Theatre": {
+      "Titles": ["magic show", "magician", "illusionist", "pantomime", "ventriloquist", "stage comedy"],
+      "Categories": ["arts & entertainment", "performing arts", "stage", "family performance", "live performances"]
+    }
+  },
   "SearchKeywords": {
-    "Animals": ["wildlife", "birds of prey", "prehistoric animals", "dinosaur", "dinosaurs"],
+    "Animals": ["wildlife", "birds of prey", "prehistoric animals", "dinosaur", "dinosaurs", "therapy dog", "therapy dogs", "petting farm", "zoology", "reptiles", "amphibians", "mammals"],
     "Cooking": ["cookie decorating", "cake decorating", "make pasta", "bread making", "pizza making", "cooking class"],
     "Skating": ["skate", "skates", "ice rink"],
     "Play": ["playtime", "playgroup", "playdate", "playdates", "family time", "baby time", "toddler time", "storytime", "sensory exploration", "physical literacy", "music and movement", "music & movement", "earlyon", "family drop-in"],
