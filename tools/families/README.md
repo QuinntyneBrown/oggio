@@ -46,6 +46,21 @@ Each home must appear in the TSV. Spaces and letter case are ignored. A full pos
 
 Supply the same file for the estimate, refresh and search. The search returns the number of families using a meeting point in `localOrigins`. The points stay out of the shared catalogue, publisher requests and results. The usual travel estimate still uses straight-line distance with a detour allowance. Check crossings, entrances and construction for trips close to a time limit.
 
+### Check walking detours offline
+
+For neighbourhoods separated by a highway or river, use `--walkways` with the local meeting points. Prepare a small public-area extract of [Overture transportation segments](https://docs.overturemaps.org/guides/transportation/) once. The optional [Overture client](https://docs.overturemaps.org/getting-data/overturemaps-py/) takes a bounding box in west, south, east, north order. This example covers part of Ottawa. Include enough space for connecting paths beyond the venues.
+
+```sh
+overturemaps download --bbox=-75.74,45.39,-75.66,45.45 --type=segment -f geojsonseq -o .oggio/walkways.geojsonseq
+./ingest --families .oggio/group.tsv --origins .oggio/origins.json --walkways .oggio/walkways.geojsonseq --all > .oggio/group.json
+```
+
+Only the download contacts a map provider. Reuse the extract across dates and households. Replace it when the area or path network changes. The search reads a GeoJSON sequence with one segment per line, up to 128 million characters total. It connects footpaths by shared junction IDs, including cycle paths only with explicit pedestrian access. It omits stairs, marked construction, restricted paths and conditional pedestrian access. A path may start or finish up to 100 metres from a junction. The estimate includes these gaps and uses the same walking speed as the usual calculation.
+
+The result uses the longer of `walking.usualMinutes` and `walking.pathMinutes`. If either endpoint lacks a connection, the path time is null and the usual estimate still applies. The initial calendar selection can use the usual estimate throughout. A walking map cannot bring a more distant source inside the limit. This optional check leaves drives unchanged. It cannot confirm a step-free entrance, open sidewalk or safe route. Check current conditions and the full walk yourself.
+
+Map data from Overture Maps, © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). Data from TomTom. See [Overture attribution and licensing](https://docs.overturemaps.org/attribution/). Keep local extracts out of version control.
+
 ## Input
 
 Use one row per family, UTF-8 text, tabs between columns and no embedded tabs or newlines. Keep the header in the supplied order. A malformed row stops the batch with its line number.

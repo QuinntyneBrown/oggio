@@ -41,6 +41,7 @@ internal static class FamilyReport
         var all = false;
         string? availabilityPath = null;
         string? originsPath = null;
+        string? walkwaysPath = null;
         var days = 14;
         static bool IsPath(string value) => !string.IsNullOrWhiteSpace(value) && !value.StartsWith("--", StringComparison.Ordinal);
         if (args is not [var file, ..] || !IsPath(file)) return Usage();
@@ -54,22 +55,28 @@ internal static class FamilyReport
                 CultureInfo.InvariantCulture, out days) && days is >= 1 and <= 30) continue;
             else if (key == "--availability" && ++i < args.Length && IsPath(args[i])) availabilityPath = args[i];
             else if (key == "--origins" && ++i < args.Length && IsPath(args[i])) originsPath = args[i];
+            else if (key == "--walkways" && ++i < args.Length && IsPath(args[i])) walkwaysPath = args[i];
             else return Usage();
         }
+        if (walkwaysPath != null && originsPath == null) return Usage();
 
         static int Usage()
         {
-            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>] [--origins <file.json>].");
+            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]].");
             return 2;
         }
 
         var catalog = services.GetRequiredService<Catalog>();
         FamilyQuery[] queries;
         FamilyAvailability? availability = null;
+        var travel = services.GetRequiredService<ITravel>();
+        MappedWalks? walks = null;
         try
         {
             using var origins = originsPath == null ? null : File.OpenRead(originsPath);
             queries = FamilyQuery.Read(File.ReadLines(file), catalog, origins);
+            if (walkwaysPath != null)
+                walks = MappedWalks.Read(File.ReadLines(walkwaysPath), travel, queries);
             if (availabilityPath != null)
             {
                 using var json = File.OpenRead(availabilityPath);
@@ -78,7 +85,7 @@ internal static class FamilyReport
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            Console.Error.WriteLine(error is ArgumentException ? error.Message : "Cannot read the family, origins or availability file.");
+            Console.Error.WriteLine(error is ArgumentException ? error.Message : "Cannot read a local family search file.");
             return 2;
         }
 
@@ -90,7 +97,7 @@ internal static class FamilyReport
         var listings = await services.GetRequiredService<IListings>().Read(default);
         var now = DateTimeOffset.UtcNow;
         FamilyResult[] results;
-        try { results = FamilySearch.Find(queries, listings, services.GetRequiredService<ITravel>(), now, catalog, days, availability); }
+        try { results = FamilySearch.Find(queries, listings, walks ?? travel, now, catalog, days, availability); }
         catch (ArgumentException error)
         {
             Console.Error.WriteLine(error.Message);
@@ -100,10 +107,17 @@ internal static class FamilyReport
         {
             asOf = now, days, all, listings = listings.Length,
             localOrigins = queries.Count(q => q.LocalOrigin),
+            walkingMap = walks == null ? null : new
+            {
+                attribution = "Overture Maps transportation, © OpenStreetMap contributors, ODbL. Data from TomTom.",
+                terms = "https://docs.overturemaps.org/attribution/",
+                notice = "Estimates allow short gaps to a public path. Confirm entrances, construction and conditions. A missing path time means the route was not verified."
+            },
             availability = availability == null ? null : new { availability.Coverage, availability.Attribution,
                 availability.TravelBufferPercent, availability.ArriveEarlyMinutes, availability.RequireScheduleCheck },
-            families = results.Select(row =>
+            families = results.Select((row, index) =>
             {
+                var query = queries[index];
                 var zone = TimeZoneInfo.FindSystemTimeZoneById(row.Zone);
                 var options = all ? row.Options : row.Shortlist();
                 return new
@@ -117,6 +131,7 @@ internal static class FamilyReport
                         o.Event.Url, o.Event.OrganizerUrl, o.Event.VenueCalendarUrl, o.Event.Price, o.Event.MinAge, o.Event.MaxAge,
                         o.Event.Audience, o.Event.ChildRequired, o.Event.Category, o.Event.Provider,
                         o.Minutes, o.Interests, o.Confidence, o.Event.VerifiedAt, o.Event.PublisherUpdatedAt,
+                        walking = query.Walk ? walks?.Estimate(query.Origin, o.Event) : null,
                         o.Event.Facility, o.Supervision,
                         o.Event.StartConflict, o.Event.TicketQuote, o.Event.DonationRequested, o.Event.Corroboration, o.Trip,
                         earlierPart = o.EarlierPart is { } prior

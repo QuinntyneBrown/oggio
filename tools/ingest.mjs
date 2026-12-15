@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 // Works on macOS, Linux and Windows. Leaves running servers alone: the API reads new listings.
 const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>] | --watch] [--region <name>] [--source <id>] [--for-families <file.tsv> [--origins <file.json>]] [--traffic]
        ./ingest --lineup <city-or-postal-area> [preferences]
-       ./ingest --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>] [--origins <file.json>]
+       ./ingest --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]]
        ./ingest --school-release <region> HH:mm
 
   (no options)      Fetch every approved source that is due and store its events
@@ -19,6 +19,7 @@ const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>
   --source <id>     Select a single approved calendar by ID from --health or --estimate
   --for-families    Skip calendars whose mapped venues are beyond every family's travel limit
   --origins         Use local meeting points for matching home areas in either family command
+  --walkways        Check walking detours against local Overture transportation segments
   --families <file> Search one local snapshot for every row and write JSON.
                     Defaults to three distinct activities per family over 14 days.
                     --all includes every eligible session. See tools/families/.
@@ -48,6 +49,12 @@ if (origins !== -1 && ((reach === -1 && args[0] !== '--families') ||
   console.error('Use --origins once with a JSON file and --families or --for-families.');
   process.exit(2);
 }
+const walkways = args.indexOf('--walkways');
+if (walkways !== -1 && (args[0] !== '--families' || origins === -1 ||
+    args.lastIndexOf('--walkways') !== walkways || !args[walkways + 1]?.trim() || args[walkways + 1].startsWith('--'))) {
+  console.error('Use --walkways once with a local file, --families and --origins.');
+  process.exit(2);
+}
 const ahead = args.indexOf('--in-minutes');
 if (ahead !== -1 && (lineup || !args.includes('--estimate') || args.lastIndexOf('--in-minutes') !== ahead ||
     !/^[0-9]{1,6}$/.test(args[ahead + 1] ?? '') || Number(args[ahead + 1]) > 366 * 24 * 60)) {
@@ -56,7 +63,8 @@ if (ahead !== -1 && (lineup || !args.includes('--estimate') || args.lastIndexOf(
 }
 if (args[0] === '--families') {
   for (let i = 1; i < args.length; i++) {
-    if ((i === 1 || i - 1 === origins || args[i - 1] === '--availability') && args[i] && !args[i].startsWith('--'))
+    if ((i === 1 || ['--origins', '--walkways', '--availability'].includes(args[i - 1])) &&
+        args[i] && !args[i].startsWith('--'))
       args[i] = resolve(args[i]);
   }
 }

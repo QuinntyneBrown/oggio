@@ -29,6 +29,20 @@ test('meeting points require exactly one path and a local family selection', () 
   }
 });
 
+test('walking maps require one local file and an origin-aware search', () => {
+  const launcher = fileURLToPath(new URL('../ingest.mjs', import.meta.url));
+  const homes = ['--families', 'x.tsv', '--origins', 'area.json'];
+  for (const args of [['--walkways', 'local'], ['--families', 'x.tsv', '--walkways', 'local'],
+    ['--estimate', '--for-families', 'x.tsv', '--origins', 'area.json', '--walkways', 'local'],
+    [...homes, '--walkways'], [...homes, '--walkways', '--all'],
+    [...homes, '--walkways', 'one', '--walkways', 'two']]) {
+    const result = spawnSync(process.execPath, [launcher, ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Use --walkways once/);
+    assert.equal(result.stdout, '');
+  }
+});
+
 test('one hundred distinct synthetic families share an origin and have actionable preferences', () => {
   const [headers, ...lines] = readFileSync(new URL('households.tsv', import.meta.url), 'utf8')
     .trimEnd().split(/\r?\n/).map(row => row.split('\t'));
