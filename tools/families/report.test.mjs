@@ -20,6 +20,37 @@ function panel(...reference) {
     seconds: 923, reference, judgement: 'The trail is short.' }] };
 }
 
+test('reviewed journeys use their own minutes even for a miss or a different automated estimate', () => {
+  const trip = { travelMinutes: 20, leaveBy: '2038-05-11T17:40:00-04:00', homeAt: '2038-05-11T19:50:00-04:00' };
+  const row = { search: search({ ...first, minutes: 20, trip }), references: [panel(first, second)],
+    extras: [{ h1: { optional: { ...second, minutes: 7 } } }] };
+  const view = options => study({ rounds: [{ ...row, ...options }] }).rounds[0];
+  const original = view({});
+  assert.equal(original.rows[0].picks[0].event.reviewTrip, undefined);
+  const result = view({ reviewArrivalMinutes: 15 });
+  assert.deepEqual(result.score, original.score);
+  const { picks, suggestions, extra } = result.rows[0];
+  assert.deepEqual(picks[0].event.reviewTrip,
+    { arrival: 15, leaveBy: '2038-05-11T21:33:00.000Z', homeAt: '2038-05-11T23:42:00.000Z' });
+  assert.deepEqual(picks[1].event.reviewTrip, { arrival: 15, leaveBy: '2038-05-12T21:33:00.000Z' });
+  assert.deepEqual(extra.event.reviewTrip, { arrival: 15, leaveBy: '2038-05-12T21:38:00.000Z' });
+  assert.equal(suggestions[0].reviewTrip, undefined);
+  assert.deepEqual(suggestions[0].trip, trip);
+  assert.deepEqual(picks[0].actual.trip, trip);
+});
+
+test('trip estimates cross offset changes using elapsed time and reject invalid allowances', () => {
+  const event = { ...first, start: '2030-03-10T01:50:00-05:00', end: '2030-03-10T03:30:00-04:00' };
+  const run = (arrival, choice = event) => study({ rounds: [{ search: search(), references: [panel(choice)],
+    reviewArrivalMinutes: arrival }] }).rounds[0].rows[0].picks[0].event;
+  assert.deepEqual(run(0).reviewTrip, { arrival: 0, leaveBy: '2030-03-10T06:38:00.000Z', homeAt: '2030-03-10T07:42:00.000Z' });
+  assert.equal(run(10, { ...event, minutes: null }).reviewTrip, undefined);
+  for (const n of [241, -1, 0.5, '10']) {
+    assert.throws(() => run(n), /allowance/);
+    assert.throws(() => run(0, { ...event, minutes: n }), /travel time/);
+  }
+});
+
 test('keeps programme hours separate from missing or different session ends', () => {
   const programmeWindow = { start: first.start, end: first.end };
   const row = { ...first, end: null, programmeWindow: { ...programmeWindow, private: 'private' } };

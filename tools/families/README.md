@@ -216,6 +216,7 @@ Keep one full search and its independent reference files per round. Save a manif
       "change": "Added venue timetables",
       "search": "next/eligible.json",
       "references": ["next/choices.json"],
+      "reviewArrivalMinutes": 15,
       "measurement": "next/cost.json",
       "retry": {
         "change": "Library calendar",
@@ -232,6 +233,12 @@ node tools/families/report.mjs .oggio/study.json > .oggio/plans.html
 ```
 
 Open the HTML file locally. Search by household, interest, event or venue. Each plan shows the reviewer’s choices and the first three distinct titles from that search. Each exact rank refers to the full eligible list. When the search includes `--backup`, the report shows the departure check separately below the shortlist and counts families with an alternative in the results view.
+
+Set `reviewArrivalMinutes` to the number of minutes the reviewer allowed
+for early arrival that round (0–240). Give each reviewed or optional
+event its one-way `minutes` estimate. The report shows a departure and,
+when the reviewer supplied an end, a return time. Automatic suggestions
+keep the search’s own trip estimates. This setting affects only the report.
 
 The results view compares the first round’s fixed choices with every new search, including the number of choices that had already started. It also scores each new set of choices against the previous search. The optional `baseline` is another `--all` snapshot taken before the study.
 

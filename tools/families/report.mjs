@@ -155,20 +155,34 @@ function evidenceIndex(source) {
   }));
 }
 
-function reviewed(choice, evidence) {
+function reviewed(choice, evidence, arrival) {
   const e = event(choice);
   const links = evidence.get(choice?.ref);
   if (e && links) e.reading = links;
+  // The reviewed trip can exist without a matching calendar listing.
+  // Use its own times and never infer a finish from programme hours.
+  if (e && arrival != null && e.minutes != null) {
+    if (!Number.isSafeInteger(e.minutes) || e.minutes < 1 || e.minutes > 240)
+      throw Error('Invalid reviewed travel time');
+    function shift(value, minutes) {
+      return new Date(Date.parse(instant(value)) + minutes * 60000).toISOString();
+    }
+    e.reviewTrip = { leaveBy: shift(e.start, -e.minutes - arrival), arrival };
+    if (e.end != null) {
+      if (instant(e.end) <= instant(e.start)) throw Error('Invalid reviewed finish');
+      e.reviewTrip.homeAt = shift(e.end, e.minutes);
+    }
+  }
   return e;
 }
 
-function optional(files, profiles, evidence) {
+function optional(files, profiles, evidence, arrival) {
   const extras = new Map();
   for (const file of files) {
     for (const [id, row] of Object.entries(file)) {
       if (!profiles.has(id) || extras.has(id)) throw Error('Unknown or duplicate extra for ' + id);
       if (!row.optional?.title && !(page(row.url) && row.when)) throw Error('Invalid advice for ' + id);
-      extras.set(id, { ...fields(row, 'kind when'), url: page(row.url), event: reviewed(row.optional, evidence) });
+      extras.set(id, { ...fields(row, 'kind when'), url: page(row.url), event: reviewed(row.optional, evidence, arrival) });
     }
   }
   return extras;
@@ -208,7 +222,10 @@ export function study(manifest, read = value => value) {
       }
     }
     if (profiles.size !== families.size) throw Error('Missing families in this round');
-    const extras = optional((row.extras ?? []).map(path => read(path)), profiles, evidence);
+    const arrival = row.reviewArrivalMinutes;
+    if (arrival != null && (!Number.isSafeInteger(arrival) || arrival < 0 || arrival > 240))
+      throw Error('Invalid arrival allowance for reviewed choices');
+    const extras = optional((row.extras ?? []).map(path => read(path)), profiles, evidence, arrival);
     const rows = Array.from(profiles.keys(), id => {
       const actual = families.get(id);
       const { family, panel } = observationsById.get(id);
@@ -216,7 +233,7 @@ export function study(manifest, read = value => value) {
       const picks = family.reference.map((choice, i) => {
         const check = observations[i];
         const rank = check.rank ?? check.originalRank ?? check.organizerRank ?? check.unconfirmedEndRank;
-        return { event: reviewed(choice, evidence), check, actual: rank ? event(actual.options[rank - 1]) : undefined };
+        return { event: reviewed(choice, evidence, arrival), check, actual: rank ? event(actual.options[rank - 1]) : undefined };
       });
       return { id, panel, ...fields(family, 'judgement seconds checked'),
         ...fields(actual, 'from through zone eligible'), picks, extra: extras.get(id),

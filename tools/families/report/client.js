@@ -183,7 +183,8 @@ function outing(label, event, profile, row, check, actual = event) {
   const walking = mode === 'walk' && (actual.walking || event.walking);
   const evidence = actual.facility;
   const care = actual.supervision;
-  const trip = actual.trip;
+  const trip = event.reviewTrip ?? actual.trip;
+  const at = value => day(value, tz) === day(event.start, tz) ? time(value, tz) : day(value, tz) + ' at ' + time(value, tz);
   const sourceLinks = element('div', 'links',
     link(event.url, event.source || event.provider || 'Event page'),
     actual.url !== event.url && link(actual.url, 'Calendar listing'),
@@ -203,6 +204,7 @@ function outing(label, event, profile, row, check, actual = event) {
   if (walking && walking.pathMinutes == null) warnings.push('No connected path found. Confirm the walk before leaving.');
   if (Date.parse(event.start) <= Date.parse(round().asOf)) warnings.push('Already started when this search ran.');
   else if (Date.parse(event.start) <= Date.now()) warnings.push('This start time has passed.');
+  else if (trip?.leaveBy && Date.parse(trip.leaveBy) < Date.now()) warnings.push('The suggested departure time has passed.');
   if (actual.registerBy && Number.isFinite(Date.parse(actual.registerBy))) {
     const label = Date.parse(actual.registerBy) <= Date.now() ? 'Registration closed on ' : 'Register by ';
     warnings.push(label + day(actual.registerBy, tz) + ' at ' + time(actual.registerBy, tz) + '.');
@@ -233,7 +235,8 @@ function outing(label, event, profile, row, check, actual = event) {
     walking && walking.pathMinutes != null && line('Mapped paths ' + walking.pathMinutes + ' min',
       'Usual estimate ' + walking.usualMinutes + ' min'),
     care && line('Plan for ' + plural(care.caregiversToPlanFor, 'caregiver') + ' in the water'),
-    trip?.leaveBy && line('Leave by ' + time(trip.leaveBy, tz), trip.homeAt && 'Home around ' + time(trip.homeAt, tz)),
+    trip?.leaveBy && line('Leave by ' + at(trip.leaveBy), trip.homeAt && 'Home around ' + at(trip.homeAt)),
+    event.reviewTrip?.arrival > 0 && line('Includes ' + plural(trip.arrival, 'minute') + ' to arrive early.'),
     warnings.length > 0 && element('p', 'warning', warnings.join(' ')),
     sourceLinks,
     event.reading?.length && disclosure('Plan your visit', ...event.reading.map(item =>
