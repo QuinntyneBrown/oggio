@@ -18,7 +18,7 @@ createServer(async (req, res) => {
         '.css': 'text/css',
         '.woff2': 'font/woff2',
         '.svg': 'image/svg+xml',
-        '.webp': 'image/webp',
+        '.jpg': 'image/jpeg',
       }[ext] ?? 'text/html',
     );
     res.end(data);

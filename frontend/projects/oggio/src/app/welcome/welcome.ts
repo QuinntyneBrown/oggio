@@ -1,7 +1,7 @@
-import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
+import { DatePipe, NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { FAMILY, OutingsClient } from '@oggio/api';
+import { FAMILY } from '@oggio/api';
 import {
   Alert,
   BrandMark,
@@ -9,23 +9,22 @@ import {
   Icon,
   Link,
   PageHeading,
-  Skeleton,
   SkipLink,
   Toast,
 } from '@oggio/components';
-import { describeEvent } from './featured-event';
+import { featuredEvent } from './featured-event';
 
 @Component({
   imports: [
     Alert,
     BrandMark,
     Button,
+    DatePipe,
     Icon,
     Link,
     NgOptimizedImage,
     NgTemplateOutlet,
     PageHeading,
-    Skeleton,
     SkipLink,
     Toast,
   ],
@@ -37,13 +36,7 @@ import { describeEvent } from './featured-event';
 export class Welcome {
   private readonly api = inject(FAMILY);
   private readonly router = inject(Router);
-  protected readonly featured = inject(OutingsClient).featured();
-  protected readonly pick = computed(() => {
-    const { resource, refreshPending } = this.featured;
-    if (refreshPending() || resource.isLoading()) return null;
-    const event = resource.hasValue() ? resource.value() : null;
-    return event && describeEvent(event, Date.now());
-  });
+  protected readonly event = featuredEvent;
   protected readonly deleted = this.router.currentNavigation()?.extras.info === 'deleted';
   protected readonly resume = computed(() => {
     const state = this.api.state();

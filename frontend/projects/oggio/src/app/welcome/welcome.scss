@@ -4,15 +4,12 @@
   flex-direction: column;
   background: var(--color-bg-canvas);
 }
-.landing__header,
-.landing__links {
+.landing__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-4);
   flex-wrap: wrap;
-}
-.landing__header {
   padding: var(--space-4) var(--layout-margin);
 }
 .landing__head-actions {
@@ -53,7 +50,6 @@
 
   img {
     object-fit: cover;
-    object-position: 64% center;
   }
 }
 .landing__badge {
@@ -119,15 +115,8 @@ h2 {
     gap: var(--space-1-5);
   }
 }
-.landing__loading {
-  flex: 1;
-}
 .landing__links {
   margin-top: var(--space-6);
-  small {
-    font: var(--text-caption);
-    color: var(--color-fg-muted);
-  }
 }
 .landing__action-md {
   display: none;

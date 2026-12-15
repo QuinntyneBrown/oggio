@@ -3,33 +3,29 @@
 // Description: Read Welcome before creating a household, then enter a name and choose who lives at home.
 import { expect, test } from '../fixtures/app';
 
-test('features a public event and waits for Find events before creating a household', async ({
+test('features Charlie Brown Christmas and waits for Find events before creating a household', async ({
   welcome,
   setup,
   page,
-  context,
-  baseURL,
 }) => {
-  await context.addCookies([{ name: 'private-test', value: 'not-for-listings', url: baseURL! }]);
-  const featured = page.waitForRequest('**/api/featured');
   const requests: string[] = [];
   page.on('request', (req) => {
     if (req.url().endsWith('/api/household')) requests.push(req.method());
   });
   await welcome.open();
   await expect(welcome.headline).toHaveCount(1);
-  expect(await (await featured).headerValue('cookie')).toBeNull();
   await expect(welcome.brand).toBeVisible();
   await expect(welcome.text("Today's pick")).toBeVisible();
-  await expect(welcome.featured.getByRole('heading', { name: 'Family storytime' })).toBeVisible();
-  await expect(welcome.featured.locator('.landing__date')).toHaveText(/sat\s*11/i);
-  await expect(welcome.featured).toContainText('2:00 PM – 3:00 PM');
-  await expect(welcome.featured).toContainText('Riverdale Branch, Toronto');
-  await expect(welcome.featured).toContainText('Free');
-  await expect(page.getByRole('link', { name: /Toronto Public Library/ })).toHaveAttribute(
-    'href',
-    'https://tpl.bibliocommons.com/events/0123456789abcdef01234567',
-  );
+  await expect(welcome.featured.getByRole('heading')).toHaveText('Charlie Brown Christmas');
+  const date = welcome.featured.locator('time');
+  await expect(date).toHaveAttribute('datetime', /^2026-12-19/);
+  await expect(date).toHaveText(/sat\s*19/i);
+  await expect(welcome.featured.getByRole('listitem')).toHaveText([
+    '2:00 PM – 3:30 PM',
+    'Hugh’s Room Live, Toronto',
+    'From $16.37',
+  ]);
+  await expect(welcome.photo).toHaveAttribute('src', '/images/charlie-brown-christmas.jpg');
   await expect
     .poll(() => welcome.photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0);
@@ -63,32 +59,28 @@ test('features a public event and waits for Find events before creating a househ
   }
 });
 
-test('retires a started event and checks again when the visitor returns', async ({
-  welcome,
-  page,
-}) => {
-  await welcome.open();
-  await expect(welcome.heading('Family storytime')).toBeVisible();
-  await page.route('**/api/featured', (route) => route.fulfill({ status: 204 }));
-  await page.clock.setFixedTime(new Date('2026-07-11T18:01:00Z'));
-  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(welcome.heading('Family storytime')).toHaveCount(0);
-  const refreshed = page.waitForResponse('**/api/featured');
-  await page.keyboard.press('Tab');
-  await refreshed;
-  await expect(welcome.heading('Events curated for your family')).toBeVisible();
-});
-
-test('keeps setup and public browsing available when there is no event to feature', async ({
+test('keeps the same pick after the concert without fetching a replacement', async ({
   welcome,
   setup,
   page,
 }) => {
-  await page.route('**/api/featured', (route) => route.fulfill({ status: 204 }));
+  const calls: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/api/')) calls.push(path);
+  });
+  await page.clock.setFixedTime(new Date('2026-12-19T18:00:00Z'));
   await welcome.open();
-  await expect(welcome.heading('Events curated for your family')).toBeVisible();
+  await expect(welcome.heading('Charlie Brown Christmas')).toBeVisible();
+  await page.clock.setFixedTime(new Date('2026-12-20T15:00:00Z'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.keyboard.press('Tab');
+  await expect(welcome.heading('Charlie Brown Christmas')).toBeVisible();
+  await page.reload();
+  await expect(welcome.heading('Charlie Brown Christmas')).toBeVisible();
+  await expect(welcome.text("Today's pick")).toBeVisible();
   await expect(welcome.link('Browse public events')).toBeVisible();
-  await expect(welcome.text("Today's pick")).toHaveCount(0);
+  expect(calls).toEqual(['/api/household', '/api/household']);
   await welcome.start();
   await expect(setup.question("First, who's this for?")).toBeFocused();
 });

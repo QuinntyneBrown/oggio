@@ -4,28 +4,14 @@ import type { Day } from './day';
 import { readDiscovery } from './discovery';
 import { outingRefresh } from './outing-refresh';
 
-export interface FeaturedEvent {
-  title: string;
-  start: string;
-  end: string;
-  venue: string;
-  price: number | null;
-  provider: string;
-  url: string;
-}
-
 function recheck(read: () => Day | undefined, reload: () => void, paused: () => boolean) {
+  const refresh = outingRefresh(reload);
   const deadline = computed(() => {
     const seconds = read()?.recheckAfterSeconds;
     return seconds && Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 86400
       ? Date.now() + seconds * 1000
       : undefined;
   });
-  return refreshAt(deadline, reload, paused);
-}
-
-function refreshAt(deadline: () => number | undefined, reload: () => void, paused = () => false) {
-  const refresh = outingRefresh(reload);
   effect((onCleanup) => {
     refresh.cancel();
     const due = deadline();
@@ -45,24 +31,6 @@ function refreshAt(deadline: () => number | undefined, reload: () => void, pause
 
 @Service()
 export class OutingsClient {
-  featured() {
-    // The public pick is independent of the household, even while resuming setup.
-    const resource = httpResource<FeaturedEvent | null>(() => ({
-      url: '/api/featured',
-      credentials: 'omit',
-      timeout: 6000,
-    }));
-    const refreshPending = refreshAt(
-      () => {
-        const event = resource.hasValue() ? resource.value() : null;
-        const start = event && Date.parse(event.start);
-        return start && start > Date.now() ? start : undefined;
-      },
-      () => resource.reload(),
-    );
-    return { resource, refreshPending };
-  }
-
   forecast(count: () => number | undefined, paused: () => boolean = () => false) {
     const resource = httpResource<Day[]>(() => {
       const days = count();

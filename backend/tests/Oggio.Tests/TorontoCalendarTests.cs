@@ -28,7 +28,6 @@ public class TorontoCalendarTests
     private sealed class PublicFeeds : IFeedStore
     {
         public int Reads { get; private set; }
-        public Listing[] RecreationItems { get; set; } = [Gym];
         public FeedSnapshot? LibraryData { get; set; } = new(Library.Url.AbsoluteUri, Now.AddHours(-1), "private-tag", null,
             [Club, Club with { Start = Club.Start.AddDays(1), End = Club.End.AddDays(1) },
              Club with { Start = Now.AddDays(-1) }, Club with { Start = Now.AddDays(30) }]);
@@ -38,114 +37,11 @@ public class TorontoCalendarTests
             Reads++;
             if (url == Library.Url.AbsoluteUri) return Task.FromResult(LibraryData);
             Assert.Equal(Recreation.Url.AbsoluteUri, url);
-            return Task.FromResult<FeedSnapshot?>(new(url, Now, null, null, RecreationItems));
+            return Task.FromResult<FeedSnapshot?>(new(url, Now, null, null, [Gym]));
         }
         public Task<DateTimeOffset?[]> Revisions(string[] urls, CancellationToken token) => Task.FromResult(urls
             .Select(url => url == Library.Url.AbsoluteUri ? LibraryData?.CheckedAt : Now).ToArray());
         public Task Put(FeedSnapshot snapshot, CancellationToken token) => throw new InvalidOperationException();
-    }
-
-    private static readonly Listing Story = Club with
-    {
-        Title = "Family Storytime",
-        Url = "https://tpl.bibliocommons.com/events/0123456789abcdef01234567"
-    };
-    private static readonly Listing Play = Gym with
-    {
-        Url = "https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-and-recreation-facilities/location/?id=123"
-    };
-
-    [Fact]
-    public async Task WelcomeSharesOnlyTheNextPublicPickAndAdvancesWithoutReloadingTheCalendar()
-    {
-        var clock = new Clock(Now);
-        var feeds = new PublicFeeds { RecreationItems = [Play with { Start = Now.AddMinutes(1) }, Play] };
-        feeds.LibraryData = feeds.LibraryData! with
-        {
-            Listings = [Story with { Start = Now.AddDays(3), End = Now.AddDays(3).AddHours(1) },
-                Story with { Start = Now.AddDays(1), End = Now.AddDays(1).AddHours(1) },
-                Story with { Start = Now.AddMinutes(5) }]
-        };
-        await using var host = new FamilyHost();
-        await using var app = host.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-        {
-            services.AddSingleton<TimeProvider>(clock);
-            services.AddSingleton(Registry);
-            services.AddSingleton<IFeedStore>(feeds);
-        }));
-        using var client = app.CreateClient();
-        const string url = "/api/featured";
-        using var response = await client.GetAsync(url);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.False(response.Headers.Contains("Set-Cookie"));
-        Assert.True(response.Headers.CacheControl?.NoStore);
-        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        var pick = json.RootElement;
-        Assert.Equal(["title", "start", "end", "venue", "price", "provider", "url"],
-            pick.EnumerateObject().Select(field => field.Name));
-        Assert.Equal(Story.Title, pick.GetProperty("title").GetString());
-        Assert.Equal("2026-07-10T16:05:00-04:00", pick.GetProperty("start").GetString());
-        Assert.Equal("2026-07-10T18:00:00-04:00", pick.GetProperty("end").GetString());
-        Assert.Equal(Story.Venue, pick.GetProperty("venue").GetString());
-        Assert.Equal(JsonValueKind.Null, pick.GetProperty("price").ValueKind);
-        Assert.Equal(Story.Provider, pick.GetProperty("provider").GetString());
-        Assert.Equal(Story.Url, pick.GetProperty("url").GetString());
-        client.DefaultRequestHeaders.Add("Cookie", "__Host-oggio=unrelated");
-        Assert.Equal(await response.Content.ReadAsStringAsync(), await client.GetStringAsync(url));
-
-        clock.Advance(TimeSpan.FromMinutes(5));
-        using var next = JsonDocument.Parse(await client.GetStringAsync(url));
-        Assert.Equal(Play.Title, next.RootElement.GetProperty("title").GetString());
-        Assert.Equal(0, next.RootElement.GetProperty("price").GetDecimal());
-        Assert.Equal(2, feeds.Reads);
-
-        clock.Advance(TimeSpan.FromMinutes(55));
-        using var tomorrow = JsonDocument.Parse(await client.GetStringAsync(url));
-        Assert.Equal("2026-07-11T16:00:00-04:00", tomorrow.RootElement.GetProperty("start").GetString());
-        clock.Advance(TimeSpan.FromHours(46));
-        using var expired = await client.GetAsync(url);
-        Assert.Equal(HttpStatusCode.NoContent, expired.StatusCode);
-        Assert.Empty(host.Store.Families);
-    }
-
-    [Fact]
-    public async Task WelcomeHasNoPickForUnverifiedRestrictedOrExpiredSessions()
-    {
-        var feeds = new PublicFeeds
-        {
-            RecreationItems = [
-                Play with { Facility = new(Play.Url, true, Notice.ClosureReported, Now) },
-                Play with { Facility = new(Play.Url, true, Notice.Unknown, null) },
-                Play with { Facility = new(Play.Url, true, Notice.Alert, Now) },
-                Play with { Url = Play.Url + "&key=private" }]
-        };
-        feeds.LibraryData = feeds.LibraryData! with
-        {
-            Listings = [
-                Story with { Start = Now.AddMinutes(-1) },
-                Story with { Start = Now.AddDays(7), End = Now.AddDays(7).AddHours(1) },
-                Story with { VerifiedAt = null },
-                Story with { VerifiedAt = Now.AddDays(-1) },
-                Story with { VerifiedAt = Now.AddMinutes(1) },
-                Story with { MinAge = 18, MaxAge = 120, Audience = "Adults 18+" },
-                Story with { Audience = null },
-                Story with { StartConflict = new(Story.Url, Story.Start.AddHours(1)) },
-                Story with { Url = Story.Url + "?key=private" }]
-        };
-        await using var host = new FamilyHost();
-        await using var app = host.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-        {
-            services.AddSingleton<TimeProvider>(new Clock(Now));
-            services.AddSingleton(Registry);
-            services.AddSingleton<IFeedStore>(feeds);
-        }));
-        using var client = app.CreateClient();
-        using var response = await client.GetAsync("/api/featured");
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Empty(await response.Content.ReadAsStringAsync());
-        Assert.False(response.Headers.Contains("Set-Cookie"));
-        Assert.True(response.Headers.CacheControl?.NoStore);
-        Assert.Empty(host.Store.Families);
     }
 
     private sealed class Subscriptions : IFeedStore

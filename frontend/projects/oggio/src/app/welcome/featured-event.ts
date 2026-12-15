@@ -1,32 +1,10 @@
-import type { FeaturedEvent } from '@oggio/api';
-
-// Times belong to the venue, regardless of the browser's time zone.
-const timeZone = 'America/Toronto';
-const date = new Intl.DateTimeFormat('en-CA', { timeZone, dateStyle: 'full' });
-const weekday = new Intl.DateTimeFormat('en-CA', { timeZone, weekday: 'short' });
-const day = new Intl.DateTimeFormat('en-CA', { timeZone, day: 'numeric' });
-const time = new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' });
-const dollars = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
-
-export function describeEvent(event: FeaturedEvent, now: number) {
-  const start = Date.parse(event.start);
-  const end = Date.parse(event.end);
-  if (!(start > now && end > start)) return null;
-
-  const today = date.format(start) === date.format(now);
-  return {
-    ...event,
-    today,
-    date: date.format(start),
-    day: day.format(start),
-    weekday: weekday.format(start),
-    when: time.format(start) + ' – ' + time.format(end),
-    cost:
-      event.price == null
-        ? 'Check price'
-        : event.price === 0
-          ? 'Free'
-          : dollars.format(event.price),
-    location: /\bToronto\b/i.test(event.venue) ? event.venue : event.venue + ', Toronto',
-  };
-}
+// This editorial selection stays on Welcome until it is replaced here.
+export const featuredEvent = {
+  title: 'Charlie Brown Christmas',
+  date: '2026-12-19',
+  when: '2:00 PM – 3:30 PM',
+  location: 'Hugh’s Room Live, Toronto',
+  cost: 'From $16.37',
+  image: '/images/charlie-brown-christmas.jpg',
+  alt: 'A jazz trio performing A Charlie Brown Christmas for a multicultural Toronto family audience at Hugh’s Room Live',
+} as const;
