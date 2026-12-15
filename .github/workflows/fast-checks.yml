@@ -29,8 +29,9 @@ jobs:
           echo "// edited" >> frontend/projects/today/src/lib/reasons.ts
           echo "// edited" >> backend/src/Oggio.Domain/Ranking.cs
           ./ci fast HEAD
-          ./ci fast HEAD | tee again.txt
-          test "$(grep -c unchanged again.txt)" = 5
+          # An unknown file in the checkout would force the full suite.
+          ./ci fast HEAD | tee "$RUNNER_TEMP/again.txt"
+          test "$(grep -c unchanged "$RUNNER_TEMP/again.txt")" = 5
       - name: Use the Windows command
         if: runner.os == 'Windows'
         shell: cmd
