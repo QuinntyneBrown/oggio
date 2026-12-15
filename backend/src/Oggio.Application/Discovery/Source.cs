@@ -95,7 +95,21 @@ public record VenueBounds(double South, double North, double West, double East)
 
 // A reviewed guide can point to an organiser's events. Its copy never supplies
 // dates, prices or attendance rules to a listing.
-public record CalendarGuide(Uri Url, string Terms, bool Approved, string ArticlePrefix);
+public record CalendarGuide(Uri Url, string Terms, bool Approved, string ArticlePrefix)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public VenueCalendar? VenueCalendar { get; init; }
+}
+
+// A reviewed venue can point to a newer detail route for the same scheduled
+// visit. Never rewrite a slug or try arbitrary query strings from a guide.
+public record VenueCalendar(string Venue, string Street, Uri Url, string DetailPath);
+
+public interface IVenueCalendarReader
+{
+    bool ReferencesVenue(CalendarLink[] links, DateOnly first);
+    CalendarLink[] Resolve(Source source, CalendarLink[] links, string html, DateOnly first);
+}
 
 public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
 {

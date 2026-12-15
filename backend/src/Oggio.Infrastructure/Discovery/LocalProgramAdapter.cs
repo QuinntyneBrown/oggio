@@ -110,6 +110,12 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
 
     private IEnumerable<Listing> City(Source source, IDocument page)
     {
+        if (source.Guide is { Approved: true, VenueCalendar: { } policy } &&
+            source.Url.AbsolutePath.StartsWith(policy.DetailPath, StringComparison.Ordinal))
+        {
+            if (VenueProgramme(source, policy, page) is { } result) yield return result;
+            yield break;
+        }
         var title = Text(page.QuerySelector("h1.event-title"));
         var venue = Text(page.QuerySelector("[aria-label='Event location'] a"));
         if (title.Length == 0) throw new InvalidDataException("Missing event title.");

@@ -223,6 +223,14 @@ public sealed record Registry(Source[] Sources)
             !Uri.TryCreate(guide.Terms, UriKind.Absolute, out var terms) || terms.Scheme != "https" ||
             guide.ArticlePrefix is not { Length: >= 6 and <= 160 } prefix || !prefix.StartsWith('/') ||
             !prefix.EndsWith('-') || !prefix[1..].Split('/').All(Slug))) return false;
+        if (source.Guide?.VenueCalendar is { } venue &&
+            (!source.Guide.Approved || source.Format != "local-program" || !Public(source.Url) ||
+            string.IsNullOrWhiteSpace(venue.Venue) || !source.Venues.ContainsKey(venue.Venue) ||
+            venue.Street is not { Length: >= 3 and <= 120 } || !venue.Street.Any(char.IsAsciiDigit) ||
+            !venue.Street.Any(char.IsLetter) || venue.Street.Trim() != venue.Street || venue.Street.Any(char.IsControl) ||
+            !ValidSupplement(venue.Url, venue.DetailPath, source.Terms) || venue.Url.IdnHost != source.Url.IdnHost ||
+            venue.Url == source.Url || venue.Url.AbsolutePath.StartsWith(source.DetailPath, StringComparison.Ordinal) ||
+            venue.DetailPath == source.DetailPath)) return false;
         if (source.DetailSuffixes?.All(s => s is { Length: >= 4 and <= 64 } && Slug(s)) == false) return false;
         if (source.DetailPath == "/") return source.DetailSuffixes is { Length: > 0 } || source.EventMenu != null;
         return source.DetailPath is { Length: > 2 and <= 160 } path && path.StartsWith('/') && path.EndsWith('/') &&

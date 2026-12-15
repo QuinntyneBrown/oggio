@@ -58,7 +58,11 @@ public sealed record CalendarEstimate(DateTimeOffset AsOf, SourceEstimate[] Sour
                 yield return (s.Url, 1);
             if (s.CategoryPath != null) yield return (s.Url, 1);
             foreach (var page in s.DayCards?.AdmissionPages ?? []) yield return (page, 1);
-            if (s.Guide is { Approved: true } guide) yield return (guide.Url, 2);
+            if (s.Guide is { Approved: true } guide)
+            {
+                yield return (guide.Url, 2);
+                if (guide.VenueCalendar != null) yield return (guide.VenueCalendar.Url, 1);
+            }
             if (s.Series?.Schedule is { Approved: true } news) yield return (news.Url, 2);
             if (s.Series?.Companion is { Approved: true } other) yield return (other.Url, CompanionPages.Limit);
             if (s.Notices is { Approved: true } changes) yield return (changes.Url, 2);

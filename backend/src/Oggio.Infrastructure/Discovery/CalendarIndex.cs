@@ -8,7 +8,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 // Every link is evaluated against its document's origin and its approved
 // destination. An external guide cannot supply relative organiser links.
-public sealed partial class CalendarIndex : ICalendarIndex
+public sealed partial class CalendarIndex : ICalendarIndex, IVenueCalendarReader
 {
     [GeneratedRegex(@"\A\?eventdate=\d{4}-\d\d-\d\dT\d\d(?::|%253A|%3A)\d\d(?::|%253A|%3A)\d\d&schedule=\d{1,10}\z")]
     private static partial Regex CitySession();
@@ -115,7 +115,12 @@ public sealed partial class CalendarIndex : ICalendarIndex
                 day = date;
             }
             var text = (anchor.Closest("p,li") ?? anchor).TextContent;
-            links.Add(new(uri, day, day != null && text.Length <= 2048 && Recurring().IsMatch(text)));
+            var series = day != null && text.Length <= 2048 && Recurring().IsMatch(text);
+            if (origin != null && source.Guide is { Approved: true, VenueCalendar: { } venue } &&
+                day is { } dateHint && text.Length <= 2048 && NamesVenue(text, venue.Venue) &&
+                Attendance.WordsIn(anchor) is { Length: > 0 and <= 240 } name && !Attendance.Unavailable(name))
+                links.Add(new Referral(uri, dateHint, series, name));
+            else links.Add(new(uri, day, series));
         }
         return links.DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
     }

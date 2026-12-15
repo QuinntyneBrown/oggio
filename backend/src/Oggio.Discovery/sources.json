@@ -554,13 +554,20 @@
         "Url": "https://www.visitmississauga.ca/",
         "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
         "Approved": true,
-        "ArticlePrefix": "/whats-happening-in-mississauga-"
+        "ArticlePrefix": "/whats-happening-in-mississauga-",
+        "VenueCalendar": {
+          "Venue": "Celebration Square",
+          "Street": "300 City Centre Dr",
+          "Url": "https://www.mississauga.ca/arts-and-culture/locations/celebration-square/",
+          "DetailPath": "/events-and-attractions/events-calendar/"
+        }
       },
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
       "Venues": {
         "Adamson Estate": { "Latitude": 43.5625, "Longitude": -79.5677 },
+        "Celebration Square": { "Latitude": 43.5889, "Longitude": -79.6447 },
         "Benares Historic House": { "Latitude": 43.5276, "Longitude": -79.6372 },
         "Bradley Museum": { "Latitude": 43.5117, "Longitude": -79.6115 },
         "Meadowvale Theatre": { "Latitude": 43.5854, "Longitude": -79.7470 },

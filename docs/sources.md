@@ -182,6 +182,16 @@ independent age and duration evidence. Skip conflicting sessions. No
 registration portal is contacted. Keep the original calendar link and
 confirm the total charge with the organiser.
 
+For a near-term link in a guide that names a configured venue, the importer
+can check one public venue calendar such as
+[Celebration Square](https://www.mississauga.ca/arts-and-culture/locations/celebration-square/).
+It follows a new city event URL only when the venue heading, event title,
+schedule identifier and local start agree. It reads the venue page once
+even for several referrals. The destination must independently confirm its
+canonical URL, family audience, address, date and both times. Conflicting
+or missing links leave the original URL in place. Programme names and
+dates come from the calendars. The detail cap stays at eight pages.
+
 For City of Mississauga programmes the importer also checks the
 [MississaugaIQ City Hall feed](https://mississaugaiq.ca/feeds/town-hall.xml)
 ([privacy](https://mississaugaiq.ca/privacy/)). At most one recent notice

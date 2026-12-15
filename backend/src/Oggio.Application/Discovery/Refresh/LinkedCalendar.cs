@@ -89,6 +89,22 @@ internal static class LinkedCalendar
                     ?? throw new InvalidDataException("Missing current guide.");
                 var supplement = index.Details(source, await ReadGuide(article, guide.Terms), article);
                 missingGuide = supplement.Length == 0;
+                // A venue's own current calendar can supersede an old guide
+                // URL. Share one page across all matching referrals.
+                if (guide.VenueCalendar is { } venue && index is IVenueCalendarReader locator &&
+                    locator.ReferencesVenue(supplement, first))
+                {
+                    try
+                    {
+                        supplement = locator.Resolve(source, supplement, await ReadGuide(venue.Url, source.Terms), first);
+                    }
+                    catch (Exception error) when (!token.IsCancellationRequested && remaining >= 0 &&
+                        error is InvalidDataException or HttpRequestException or OperationCanceledException)
+                    {
+                        // Keep the original, approved links if the venue cannot be read.
+                        missingGuide = true;
+                    }
+                }
                 calendar = [.. calendar, .. supplement];
             }
             catch (Exception error) when (!token.IsCancellationRequested &&
