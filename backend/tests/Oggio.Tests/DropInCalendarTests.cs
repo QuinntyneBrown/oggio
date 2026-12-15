@@ -147,12 +147,13 @@ public class DropInCalendarTests
 
     [Theory]
     [InlineData("Ages 0 to 6", 0, 6)]
-    [InlineData("Birth to 12 months", 0, 0)]
-    [InlineData("Birth to 18 months", 0, 0)]
+    [InlineData("Birth to 12 months", 0, 0, 12)]
+    [InlineData("Birth to 18 months", 0, 0, 18)]
+    [InlineData("Birth to 36 months", 0, 2, 36)]
     [InlineData("36 to 48 months", 3, 3)]
     [InlineData("12 months to 6 years", 1, 6)]
     [InlineData("Ages 10 to 17", 10, 17)]
-    public void UsesThePublisherDayVisibleTimesAndExplicitAgeRange(string ages, int low, int high)
+    public void UsesThePublisherDayVisibleTimesAndExplicitAgeRange(string ages, int low, int high, int? limit = null)
     {
         var (items, stamp) = new DropInCalendar().Read(Board, Page("Family", ages + " <i>·</i> Free"));
         var one = Assert.Single(items);
@@ -162,6 +163,7 @@ public class DropInCalendarTests
         Assert.Equal("Future Shapes", one.Title);
         Assert.Equal(low, one.MinAge);
         Assert.Equal(high, one.MaxAge);
+        Assert.Equal(limit, one.BirthToMonths);
         Assert.Equal(0, one.Price);
         Assert.True(one.ChildRequired);
     }

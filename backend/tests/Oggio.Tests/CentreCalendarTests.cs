@@ -117,10 +117,12 @@ public class CentreCalendarTests
             Assert.True(e.FitsAges([0]));
             Assert.False(e.FitsAges([1]));
             Assert.False(e.FitsAges([0, 1]));
+            Assert.Equal(18, e.BirthToMonths);
+            Assert.Contains("Birth to 18 months", e.Audience);
             Assert.Contains("check age in months", e.Audience);
         });
-        Assert.Single(reader.Parse(Centre, Babies.Replace("18 months", "12 months")));
-        Assert.Single(reader.Parse(Centre, Babies.Replace("18 months", "23 months")));
+        foreach (var limit in new[] { 12, 15, 23 })
+            Assert.Equal(limit, Assert.Single(reader.Parse(Centre, Babies.Replace("18 months", $"{limit} months"))).BirthToMonths);
         Assert.Empty(reader.Parse(Centre, NextWeek(Page, Page)));
         Assert.Empty(reader.Parse(Centre, NextWeek(Babies, Babies).Replace("20320414", "20320407")));
         Assert.Empty(reader.Parse(Centre, NextWeek(Babies, Babies).Replace("04-14T", "04-07T")));

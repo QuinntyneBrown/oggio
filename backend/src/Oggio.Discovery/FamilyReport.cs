@@ -131,7 +131,7 @@ internal static class FamilyReport
                     end = o.Event.UnknownEnd ? (DateTimeOffset?)null : TimeZoneInfo.ConvertTime(o.Event.End, zone),
                     registerBy = o.Event.RegisterBy is { } by ? TimeZoneInfo.ConvertTime(by, zone) : (DateTimeOffset?)null,
                     o.Event.Url, o.Event.OrganizerUrl, o.Event.VenueCalendarUrl, o.Event.Price, o.Event.MinAge, o.Event.MaxAge,
-                    o.Event.Audience, o.Event.ChildRequired, o.Event.Category, o.Event.Provider,
+                    o.Event.Audience, o.Event.BirthToMonths, o.Event.ChildRequired, o.Event.Category, o.Event.Provider,
                     o.Minutes, o.Interests, o.Confidence, o.Event.VerifiedAt, o.Event.PublisherUpdatedAt,
                     walking = query.Walk ? walks?.Estimate(query.Origin, o.Event) : null,
                     o.Event.Facility, o.Supervision,

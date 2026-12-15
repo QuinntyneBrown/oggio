@@ -141,12 +141,12 @@ public sealed partial class DropInCalendar : IEventAdapter
                     titleNode.Children is not [var badge] || badge.Children.Length > 0) return null;
                 var label = policy.MaxAge < 120 ? $"Ages {policy.MinAge} to {policy.MaxAge}" :
                     policy.MinAge == 0 ? tag : $"Ages {policy.MinAge} and up";
-                band = (policy.MinAge, policy.MaxAge, label);
+                band = new(policy.MinAge, policy.MaxAge, label);
             }
             else if (RequiresGuidance(source.Programmes, row, tag, title, venue)) return null;
         }
         if (band == null && policy is { RequireSessionAges: false } && fields.All(f => f == "Free"))
-            band = (policy.MinAge, policy.MaxAge, tag);
+            band = new(policy.MinAge, policy.MaxAge, tag);
         if (band is not { } audience || policy != null &&
             (audience.Low < policy.MinAge || audience.High > policy.MaxAge)) return null;
         if (tag == "All ages" && Attendance.AgeLimited(title) ||
@@ -165,6 +165,7 @@ public sealed partial class DropInCalendar : IEventAdapter
         return listing == null ? null : listing with
         {
             Provider = source.Url.Host, Audience = audience.Label, ChildRequired = tag != "All ages",
+            BirthToMonths = audience.BirthToMonths,
             Supervision = row.ClassList.Contains("cat-swim") ? source.PoolSupervision : null,
             Category = row.ClassList.Contains("cat-library") ? "Library"
                 : tag == "Family" && audience.High <= 6 && row.ClassList.Contains("cat-early_years") &&
@@ -271,10 +272,12 @@ public sealed partial class DropInCalendar : IEventAdapter
         @"(?<months>\d{1,2}) to (?<high>\d{1,2}) (?<unit>months))\z")]
     private static partial Regex Ages();
 
-    private static (int Low, int High, string Label)? Band(string tag, string[] fields)
+    private readonly record struct AudienceBand(int Low, int High, string Label, int? BirthToMonths = null);
+
+    private static AudienceBand? Band(string tag, string[] fields)
     {
         var detail = fields.Where(v => v != "Free").ToArray();
-        if (detail.Length == 0 && tag == "All ages") return (0, 120, tag);
+        if (detail.Length == 0 && tag == "All ages") return new(0, 120, tag);
         if (tag is not ("Family" or "Kids") || detail.Length != 1) return null;
         var match = Ages().Match(detail[0]);
         if (!match.Success) return null;
@@ -282,7 +285,9 @@ public sealed partial class DropInCalendar : IEventAdapter
             ? int.Parse(match.Groups[field].Value, CultureInfo.InvariantCulture) : 0;
         // Include only full age years when the family supplies ages in years.
         var low = Math.Max(Number("low"), (Number("months") + 11) / 12);
-        var high = match.Groups["unit"].Value == "months" ? Number("high") / 12 - 1 : Number("high");
-        return low <= high && high <= 17 ? (low, high, detail[0]) : null;
+        var inMonths = match.Groups["unit"].Value == "months";
+        var high = inMonths ? Number("high") / 12 - 1 : Number("high");
+        return low <= high && high <= 17
+            ? new(low, high, detail[0], inMonths && low == 0 ? Number("high") : null) : null;
     }
 }

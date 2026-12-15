@@ -9,6 +9,11 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore]
     public string[] Tags { get; init; } = [];
 
+    // Keep the published upper limit when a group starts at birth. The
+    // eligibility bounds above still refer to complete years of age.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? BirthToMonths { get; init; }
+
     // A record's last change is distinct from the generation time of a
     // whole feed and from our own download and schedule checks.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

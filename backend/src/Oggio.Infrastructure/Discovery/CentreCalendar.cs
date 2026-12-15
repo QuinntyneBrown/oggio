@@ -63,19 +63,19 @@ public sealed partial class CentreCalendar(Catalog catalog) : IEventAdapter
             if (description.Length is < 1 or > 2048 || Unavailable(evidence) || AgeLimited(evidence) ||
                 !InPerson(name, venue) || !InPerson(description, venue) ||
                 !Family().IsMatch(description)) continue;
-            var infant = InfantGroup(name, venue, description);
-            if (!infant && !WholeGroup(name, venue, description, policy.MaxAge) &&
+            var months = InfantLimit(name, venue, description);
+            if (months == null && !WholeGroup(name, venue, description, policy.MaxAge) &&
                 (repeats || Limited().IsMatch(evidence))) continue;
 
             if (Facts.Make(source, name, venue, link, from, to, price: 0,
-                min: policy.MinAge, max: infant ? 0 : policy.MaxAge) is not { } listing) continue;
+                min: policy.MinAge, max: months != null ? 0 : policy.MaxAge) is not { } listing) continue;
             string[] fields = [name, description];
             var tags = topics.InFields(fields).Concat(activities.InFields(fields)).Prepend(policy.Category).Distinct().ToArray();
             yield return listing with
             {
                 Provider = venue, Category = string.Join(", ", tags), Tags = tags,
-                ChildRequired = true, Audience = infant
-                    ? $"{policy.Audience} · check age in months, space and registration"
+                ChildRequired = true, BirthToMonths = months, Audience = months != null
+                    ? $"Birth to {months} months · {policy.Audience} · check age in months, space and registration"
                     : $"{policy.Audience} · check space and registration"
             };
         }
@@ -108,13 +108,13 @@ public sealed partial class CentreCalendar(Catalog catalog) : IEventAdapter
 
     // Only a complete first year fits a whole-year profile. The age band
     // must immediately follow this activity's name, not a sibling activity.
-    private static bool InfantGroup(string name, string venue, string description)
+    private static int? InfantLimit(string name, string venue, string description)
     {
         var match = Birth().Match(description);
         if (!match.Success || !int.TryParse(match.Groups[1].Value, CultureInfo.InvariantCulture, out var months) ||
-            months is < 12 or >= 24 || description[..match.Index] != Subject(name, venue)) return false;
+            months is < 12 or >= 24 || description[..match.Index] != Subject(name, venue)) return null;
         var other = name + " " + description[(match.Index + match.Length)..];
-        return !Limited().IsMatch(InfantTerms().Replace(other, " ")) && !OtherLimit().IsMatch(other);
+        return Limited().IsMatch(InfantTerms().Replace(other, " ")) || OtherLimit().IsMatch(other) ? null : months;
     }
 
     private static string Subject(string name, string venue)

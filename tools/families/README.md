@@ -145,6 +145,7 @@ Where a publisher supplies a record timestamp, `publisherUpdatedAt` shows the la
 If a publisher replaces an event page, use `venueCalendarUrl` where available to look for the same title, date and time on the venue's current schedule. This link appears as **Venue calendar** in the offline report. It supplies no extra verification or score.
 
 Check the audience, child attendance requirement, category and provider where available. A published age range expressed in years can hide age limits expressed in months.
+For drop-in boards and centre schedules with a limit measured from birth, `birthToMonths` preserves that published number. A group from birth to 15 months includes the entire first year. For a one-year-old, the search needs coverage for the full second year because the household supplies whole years. Confirm the exact cutoff with the centre.
 
 Interests describe subject matter. For example, Animals includes prehistoric animals and wildlife exhibits. It does not imply contact with living animals. The category and title describe the advertised activity. Check the linked programme for specific experiences.
 
