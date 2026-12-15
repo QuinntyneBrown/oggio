@@ -76,6 +76,22 @@ if (args.Contains("--lineup") || args.Contains("--families"))
     return;
 }
 
+// Releases run this once in Azure, with an identity that can change the schema.
+if (args is ["--migrate"])
+{
+    var release = Host.CreateApplicationBuilder();
+    var target = release.Configuration.GetConnectionString("Sql");
+    if (string.IsNullOrWhiteSpace(target)) throw new InvalidOperationException("Migrations need ConnectionStrings:Sql.");
+    release.Services.AddOggioData(target, null);
+    using var app = release.Build();
+    await using var scope = app.Services.CreateAsyncScope();
+    var database = scope.ServiceProvider.GetRequiredService<FamilyDb>().Database;
+    var pending = (await database.GetPendingMigrationsAsync()).ToArray();
+    await database.MigrateAsync();
+    Console.WriteLine("Applied {0} migrations.", pending.Length);
+    return;
+}
+
 // --region <name> limits the list or refresh to one registry region, such as Toronto.
 var at = Array.IndexOf(args, "--region");
 string? region = null;

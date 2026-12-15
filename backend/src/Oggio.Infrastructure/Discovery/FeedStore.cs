@@ -40,6 +40,13 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
     internal static string Id(string url) => url.Length <= 450 ? url : "sha256:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url)));
     public async Task<FeedSnapshot?> Find(string url, CancellationToken token) =>
         await db.Feeds.FindAsync([Id(url)], token) is { } row ? Decode(row) : null;
+    public async Task<DateTimeOffset?[]> Revisions(string[] urls, CancellationToken token)
+    {
+        var keys = urls.Select(Id).ToArray();
+        var found = await db.Feeds.AsNoTracking().Where(row => keys.Contains(row.Id))
+            .Select(row => new { row.Id, row.CheckedAt }).ToDictionaryAsync(row => row.Id, row => row.CheckedAt, token);
+        return keys.Select(key => found.GetValueOrDefault(key)).ToArray();
+    }
     public async Task Put(FeedSnapshot snapshot, CancellationToken token)
     {
         var data = JsonSerializer.Serialize(snapshot);

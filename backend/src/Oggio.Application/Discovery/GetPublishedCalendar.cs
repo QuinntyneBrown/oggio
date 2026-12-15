@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Security.Cryptography;
 using MediatR;
 
@@ -5,7 +6,8 @@ namespace Oggio.Application.Discovery;
 
 public sealed record GetPublishedCalendar(PublicLibrary? Library = null) : IRequest<PublishedCalendar?>;
 
-public sealed record PublishedCalendar(byte[] Bytes, string Tag, DateTimeOffset RecheckAt);
+// Compress once per file. Doing it for every response can use a whole container's CPU.
+public sealed record PublishedCalendar(byte[] Bytes, byte[] Gzip, string Tag, DateTimeOffset RecheckAt);
 
 public sealed class GetPublishedCalendarHandler(PublishedCalendarCache cache, IFeedStore store)
     : IRequestHandler<GetPublishedCalendar, PublishedCalendar?>
@@ -18,10 +20,16 @@ public sealed class GetPublishedCalendarHandler(PublishedCalendarCache cache, IF
 // Do not retain the scoped database service.
 public sealed class PublishedCalendarCache(Registry registry, TimeProvider clock) : IDisposable
 {
+    // Other replicas and the refresh job share only the database. Check its small revisions
+    // this often, and read whole calendars again only after a change.
+    public static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(30);
+
+    private sealed record Saved(PublishedCalendar File, DateTimeOffset?[] Revisions, DateTimeOffset NextCheck);
+
     private sealed class Entry
     {
         public readonly SemaphoreSlim Gate = new(1);
-        public PublishedCalendar? Current;
+        public volatile Saved? Current;
         public DateTimeOffset Retry;
     }
 
@@ -32,35 +40,66 @@ public sealed class PublishedCalendarCache(Registry registry, TimeProvider clock
     {
         var entry = library == null ? toronto : libraries.GetValueOrDefault(library);
         if (entry == null) return null;
-        await entry.Gate.WaitAsync(token);
+        token.ThrowIfCancellationRequested();
+        if (entry.Current is { } ready && clock.GetUtcNow() < ready.File.RecheckAt)
+        {
+            if (clock.GetUtcNow() < ready.NextCheck) return ready.File;
+            // One request checks for a newer calendar. The others keep using this valid file.
+            if (!await entry.Gate.WaitAsync(0, token)) return ready.File;
+        }
+        else await entry.Gate.WaitAsync(token);
         try
         {
             var now = clock.GetUtcNow();
             if (now < entry.Retry) return null;
-            if (entry.Current != null && now < entry.Current.RecheckAt) return entry.Current;
-            entry.Current = null;
+            var saved = entry.Current is { } current && now < current.File.RecheckAt ? current : null;
+            if (saved != null && now < saved.NextCheck) return saved.File;
             try
             {
+                // Read revisions before the calendars. A refresh in between is then found by the next check.
+                var urls = CalendarExport.Sources(registry, library).Select(source => source.Url.AbsoluteUri).ToArray();
+                var revisions = await feeds.Revisions(urls, token);
+                if (saved != null && revisions.SequenceEqual(saved.Revisions))
+                {
+                    entry.Current = saved with { NextCheck = now + CheckEvery };
+                    return saved.File;
+                }
                 var file = await CalendarExport.Create(registry, feeds, now, token, library);
                 var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
                 var tomorrow = TimeZoneInfo.ConvertTime(now, zone).Date.AddDays(1);
                 DateTimeOffset midnight = TimeZoneInfo.ConvertTimeToUtc(tomorrow, zone);
                 var until = new[] { now.AddMinutes(15), midnight, file.ExpiresAt }.Min();
+                entry.Current = null;
                 if (until <= clock.GetUtcNow()) return null;
-                entry.Current = new(file.Bytes, Convert.ToHexString(SHA256.HashData(file.Bytes)), until);
-                return entry.Current;
+                var next = new PublishedCalendar(file.Bytes, Compress(file.Bytes), Convert.ToHexString(SHA256.HashData(file.Bytes)), until);
+                entry.Current = new(next, revisions, now + CheckEvery);
+                return next;
             }
             catch (InvalidDataException)
             {
                 // A new installation can still be loading its initial calendars.
+                entry.Current = null;
                 entry.Retry = clock.GetUtcNow().AddSeconds(20);
                 return null;
+            }
+            catch (Exception) when (saved != null && !token.IsCancellationRequested)
+            {
+                // A brief database failure does not shorten the file's published lifetime.
+                entry.Current = saved with { NextCheck = now + CheckEvery };
+                return saved.File;
             }
         }
         finally
         {
             entry.Gate.Release();
         }
+    }
+
+    private static byte[] Compress(byte[] bytes)
+    {
+        using var result = new MemoryStream();
+        using (var gzip = new GZipStream(result, CompressionLevel.Optimal)) gzip.Write(bytes);
+        return result.ToArray();
     }
 
     public void Dispose()

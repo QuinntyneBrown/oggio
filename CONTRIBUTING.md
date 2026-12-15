@@ -105,6 +105,9 @@ paired images in `docs/mocks/.cache/today-review/` when a comparison fails.
 - For a screen change, check keyboard focus, reflow and both themes. Use the
   [accessibility checklist](ACCESSIBILITY.md#reviewing-a-change) and link
   the relevant [acceptance criteria](docs/specs/L2.md) in the test.
+- For a database migration, keep the previous release working. Add columns and
+  tables first and remove old ones in a later release. Grant access to a new
+  table in [`permissions.sql`](infra/permissions.sql), then run the setup script.
 - For a new feed, document its terms, attribution and venue coverage in
   [event sources](docs/sources.md). Test the adapter with a small fixture in
   [the test project](backend/tests/Oggio.Tests/Fixtures) so CI stays independent
@@ -121,8 +124,8 @@ Open a draft pull request to check unfinished work.
 Target `main`. Explain the user-visible change, link any related issue and
 list the checks you ran. For visual changes, include a screenshot with
 fictional data. Leave out local databases, cookies, credentials and generated
-test output. Keep deployment separate from the change review. See the
-[deployment guide](docs/deployment.md) for the approval process.
+test output. Merging to `main` releases the change. See the
+[deployment guide](docs/deployment.md).
 
 By contributing, you agree to make your contribution available under the
 project’s [MIT License](LICENSE). Keep applicable

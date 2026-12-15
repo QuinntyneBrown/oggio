@@ -1,0 +1,52 @@
+name: Main commit
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The exact commit to check and publish
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+    with:
+      ref: ${{ inputs.ref }}
+      image: true
+  # Publish only after every check, then record the exact image that passed.
+  publish:
+    needs: verify
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: write
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IMAGE: ghcr.io/quinntynebrown/oggio
+      REF: ${{ inputs.ref }}
+    steps:
+      - if: needs.verify.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: image-${{ inputs.ref }}
+      - if: needs.verify.result == 'success'
+        id: push
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          zstd -dc image.tar.zst | docker load
+          docker tag oggio:test "$IMAGE:$REF"
+          docker push "$IMAGE:$REF"
+          digest=$(docker inspect -f '{{index .RepoDigests 0}}' "$IMAGE:$REF")
+          echo "digest=${digest#*@}" >> "$GITHUB_OUTPUT"
+      - if: always()
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          state=success
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then state=failure; DIGEST="Checks did not pass"; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$REF" -f state=$state -f context=verified -f description="$DIGEST" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          test $state = success

@@ -1,0 +1,56 @@
+// Traces to: L2-104
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Oggio.Infrastructure;
+
+namespace Oggio.Tests;
+
+public class MigrationTests
+{
+    [Fact]
+    public void EveryModelChangeHasAMigration()
+    {
+        using var services = Services(null);
+        using var scope = services.CreateScope();
+        Assert.False(scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.HasPendingModelChanges());
+    }
+
+    // GitHub Actions supplies a disposable SQL Server.
+    [Fact]
+    public async Task SqlServerAcceptsTheMigrationsTwice()
+    {
+        if (Environment.GetEnvironmentVariable("OGGIO_TEST_SQL") is not { Length: > 0 } server) return;
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                await using var probe = new SqlConnection(server);
+                await probe.OpenAsync();
+                break;
+            }
+            catch (SqlException) when (attempt < 60) { await Task.Delay(1000); }
+        }
+        var target = new SqlConnectionStringBuilder(server) { InitialCatalog = "oggio_" + Guid.NewGuid().ToString("N") };
+        await using var services = Services(target.ConnectionString);
+        for (var run = 0; run < 2; run++)
+        {
+            await using var scope = services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+            await db.Database.MigrateAsync();
+            Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+            db.Add(new FeedRow { Id = "feed-" + run, Data = "null", CheckedAt = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync();
+            Assert.Equal(run + 1, await db.Feeds.CountAsync());
+        }
+        await using var last = services.CreateAsyncScope();
+        await last.ServiceProvider.GetRequiredService<FamilyDb>().Database.EnsureDeletedAsync();
+    }
+
+    private static ServiceProvider Services(string? sql)
+    {
+        var services = new ServiceCollection();
+        services.AddOggioData(sql, Path.Combine(Path.GetTempPath(), "oggio-model.db"));
+        return services.BuildServiceProvider();
+    }
+}

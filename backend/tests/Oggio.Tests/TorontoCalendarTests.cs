@@ -39,6 +39,8 @@ public class TorontoCalendarTests
             Assert.Equal(Recreation.Url.AbsoluteUri, url);
             return Task.FromResult<FeedSnapshot?>(new(url, Now, null, null, [Gym]));
         }
+        public Task<DateTimeOffset?[]> Revisions(string[] urls, CancellationToken token) => Task.FromResult(urls
+            .Select(url => url == Library.Url.AbsoluteUri ? LibraryData?.CheckedAt : Now).ToArray());
         public Task Put(FeedSnapshot snapshot, CancellationToken token) => throw new InvalidOperationException();
     }
 
@@ -51,6 +53,8 @@ public class TorontoCalendarTests
             Reads++;
             return Task.FromResult(Data.GetValueOrDefault(url));
         }
+        public Task<DateTimeOffset?[]> Revisions(string[] urls, CancellationToken token) =>
+            Task.FromResult(urls.Select(url => Data.GetValueOrDefault(url)?.CheckedAt).ToArray());
         public Task Put(FeedSnapshot snapshot, CancellationToken token) => throw new InvalidOperationException();
     }
 
@@ -148,6 +152,8 @@ public class TorontoCalendarTests
         Assert.True(file.Headers.CacheControl?.Public);
         Assert.False(file.Headers.Contains("Set-Cookie"));
         Assert.Equal(TimeSpan.FromMinutes(15), file.Headers.CacheControl?.MaxAge);
+        Assert.Equal(TimeSpan.FromMinutes(1), file.Headers.CacheControl?.SharedMaxAge);
+        Assert.True(file.Headers.CacheControl?.MustRevalidate);
         Assert.Contains("Book club", await file.Content.ReadAsStringAsync());
         Assert.Empty(host.Store.Families);
 
@@ -155,7 +161,15 @@ public class TorontoCalendarTests
         compressed.Headers.AcceptEncoding.ParseAdd("gzip");
         compressed.Headers.Add("Cookie", "__Host-oggio=unrelated");
         using var next = await client.SendAsync(compressed);
-        Assert.Contains("gzip", next.Content.Headers.ContentEncoding);
+        Assert.Equal("gzip", Assert.Single(next.Content.Headers.ContentEncoding));
+        Assert.Contains("Accept-Encoding", next.Headers.Vary);
+        await using (var body = new System.IO.Compression.GZipStream(await next.Content.ReadAsStreamAsync(),
+            System.IO.Compression.CompressionMode.Decompress))
+            Assert.Equal(await file.Content.ReadAsStringAsync(), await new StreamReader(body).ReadToEndAsync());
+        using var declined = new HttpRequestMessage(HttpMethod.Get, url);
+        declined.Headers.AcceptEncoding.ParseAdd("gzip;q=0");
+        using var plain = await client.SendAsync(declined);
+        Assert.Empty(plain.Content.Headers.ContentEncoding);
         Assert.Equal(file.Headers.ETag, next.Headers.ETag);
         client.DefaultRequestHeaders.IfNoneMatch.Add(file.Headers.ETag!);
         using var unchanged = await client.GetAsync(url);

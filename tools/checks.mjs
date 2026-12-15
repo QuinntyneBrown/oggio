@@ -24,6 +24,9 @@ export const inputs = {
   families: [
     'tools/families/',
     'tools/ingest.mjs',
+    'tools/deploy.mjs',
+    'tools/release.mjs',
+    'tools/release.test.mjs',
     'backend/src/Oggio.Discovery/calendar-https.mjs',
   ],
   lint: ['frontend/', '.editorconfig'],
@@ -67,6 +70,7 @@ const unchecked = [
   'tools/local.test.mjs',
   'tools/stop-windows.ps1',
   'tools/toronto-calendar.mjs',
+  'tools/load.mjs',
 ];
 
 export function matches(file, patterns) {
