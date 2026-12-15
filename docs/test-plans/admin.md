@@ -51,3 +51,22 @@ From the repository root with dependencies, Chromium and the .NET SDK installed,
 ```
 
 The first browser run uses an isolated API fixture for deterministic loading, errors and role changes. The second sends requests to the local server with the appropriate host header. It simulates Google consent and external responses, disables email and never contacts production. The [API tests](../../backend/tests/Oggio.Tests/AdminApiTests.cs) cover server rules such as verified identity, revocation and private photo access. [Host tests](../../backend/tests/Oggio.Tests/AdminHostTests.cs) verify the two sites remain separate. Check live Google access after DNS, the certificate and OAuth registration are in place.
+
+## Small screens and zoom: sign-in and access
+
+[admin-access-reflow.spec.ts](../../frontend/e2e/specs/admin-access-reflow.spec.ts) opens each state at 320 px wide (640 px tall) and at 640 × 400, which stands in for 200% zoom of a 1280 px window, in Light, Auto-dark and explicit Dark. That is 18 cells (2 sizes × 3 appearances × 3 tests), and all pass.
+
+| State | Actions that must show in full |
+|---|---|
+| Sign-in, and after denied, error, expired and signed-out | Continue with Google, or Use another Google account |
+| Member list with a long pending invitation | Invite admin, Remove, Resend, Cancel invite, and the member dates |
+| Account menu | Sign out |
+| Invitation with an invalid address, and for an existing admin | Google account email, Cancel |
+| Removal confirmation | Remove access, Cancel |
+| Roster that cannot load | Try again |
+
+The page does not scroll sideways, no text is cut off, each action takes focus and then shows in full with nothing over it, and axe finds no violations. The test fails if a member date is hidden.
+
+**Found and fixed:** at 200% zoom, the signed-out toast covered the bottom of the Continue with Google button. The sign-in page now leaves room below its content while the toast shows, and Admin's scroll padding keeps a focused control clear of a toast. The same run found the served Admin build was older than the source, so a stale `dist/admin` hid the member dates on narrow screens; rebuild with `npm run build:admin` before running browser tests.
+
+**Not done:** real browser zoom has not been checked by hand for these states. The automated cells use 640 px as the effective viewport. Open each state in a 1280 px window at 200% zoom and press Tab through it before treating this as confirmed.
