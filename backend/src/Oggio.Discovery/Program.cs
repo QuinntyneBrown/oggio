@@ -109,15 +109,30 @@ if (at >= 0)
     args = [..args[..at], ..args[(at + 2)..]];
 }
 
+var selector = Array.FindIndex(args, a => a.StartsWith("--source", StringComparison.OrdinalIgnoreCase));
+string? sourceId = null;
+if (selector >= 0)
+{
+    if (args[selector] != "--source" || selector + 1 >= args.Length || args[selector + 1].StartsWith("--") ||
+        args.Skip(selector + 2).Any(a => a.StartsWith("--source", StringComparison.OrdinalIgnoreCase)))
+    {
+        Console.Error.WriteLine("Use --source once with a calendar ID from --health or --estimate.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    sourceId = args[selector + 1];
+    args = [..args[..selector], ..args[(selector + 2)..]];
+}
+
 // A scheduled cloud execution always runs once. Local watch passes get fresh HTTP policy and DI scopes.
 var watch = args.Contains("--watch");
 var health = args.Contains("--health");
 var traffic = args.Contains("--traffic");
 var estimate = args.Contains("--estimate");
 if (estimate && args is not ["--estimate"])
-    throw new ArgumentException("Use --estimate alone or with --region.");
+    throw new ArgumentException("Use --estimate alone or with --region or --source.");
 if (health && args is not ["--health"])
-    throw new ArgumentException("Use --health alone or with --region.");
+    throw new ArgumentException("Use --health alone or with --region or --source.");
 do
 {
     var builder = Host.CreateApplicationBuilder(args.Where(a => a is not ("--watch" or "--health" or "--traffic" or "--estimate")).ToArray());
@@ -141,6 +156,16 @@ do
             return;
         }
     }
+    if (sourceId != null)
+    {
+        if (CalendarEstimate.ById(sources, sourceId) is not { } selected)
+        {
+            Console.Error.WriteLine("The ID must match one approved calendar in this selection. See --estimate.");
+            Environment.ExitCode = 2;
+            return;
+        }
+        sources = [selected];
+    }
     if (args.Contains("--list"))
     {
         foreach (var source in sources) Console.WriteLine("{0} {1} {2}", source.Region, source.Format, source.Url.Host);
@@ -152,7 +177,7 @@ do
     {
         if (watch || !string.IsNullOrWhiteSpace(sql) || !Path.IsPathFullyQualified(output) || !Directory.Exists(output))
             throw new ArgumentException("Calendar exports require an existing absolute directory and local SQLite.");
-        if (region != null) throw new ArgumentException("Calendar exports always include every region.");
+        if (region != null || sourceId != null) throw new ArgumentException("Calendar exports always include every region.");
         sources = CalendarExport.Sources(registry);
         if (includeLibraries)
             sources = [..sources, ..PublicLibrary.Approved.SelectMany(library => CalendarExport.Sources(registry, library))];

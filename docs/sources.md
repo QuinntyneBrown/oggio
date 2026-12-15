@@ -412,6 +412,14 @@ development SQLite calendar without running migrations. A missing database
 gives a first-run estimate. The JSON identifies sources by the same short
 ID as `--health` and groups network limits by host.
 
+Use `./ingest --estimate --source <id>` with one of those ten-character
+IDs to inspect an individual calendar. Run `./ingest --source <id> --traffic`
+to refresh just that calendar if due or if its mapping has changed. This
+keeps the normal publication, caching, request and delay rules, including
+any approved companion pages. You can also combine the selector with
+`--region` or `--health`. An unknown, ambiguous or disabled ID stops the
+command before it reads a publisher.
+
 - `new` means there is no usable saved revision, `due` means the regular
   refresh interval has elapsed, and `changed` means the current reader
   settings or local date invalidate the stored revision.

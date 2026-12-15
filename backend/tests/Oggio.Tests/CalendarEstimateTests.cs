@@ -13,6 +13,29 @@ public class CalendarEstimateTests
     private readonly Catalog catalog = LocalData.Load();
 
     [Fact]
+    public async Task DiagnosticIdCanNarrowToOneApprovedCalendarButNeverForceADownload()
+    {
+        var other = Feed with { Url = new("https://calendar.example/feed?filter=other") };
+        var sources = new[] { Feed, other };
+        var id = CalendarEstimate.Id(Feed);
+        Assert.Same(Feed, CalendarEstimate.ById(sources, id.ToLowerInvariant()));
+        Assert.Null(CalendarEstimate.ById([other], id));
+        Assert.Null(CalendarEstimate.ById([Feed with { Approved = false }], id));
+        Assert.Null(CalendarEstimate.ById([Feed, Feed with { Region = "Elsewhere" }], id));
+        Assert.Null(CalendarEstimate.ById(sources, id[..8]));
+        Assert.Null(CalendarEstimate.ById(sources, Feed.Url.AbsoluteUri));
+        var store = new FakeFeed();
+        var refresh = new RefreshHandler(store, store, [store], catalog, new Clock(Monday));
+        var selected = CalendarEstimate.ById(sources, id)!;
+        await refresh.Handle(new(selected), default);
+        var estimate = await CalendarEstimate.Read([selected], store, catalog, Monday, default);
+        Assert.Equal("cached", Assert.Single(estimate.Sources).Reason);
+        Assert.Equal(0, estimate.RequestLimit);
+        Assert.Equal("Not due", await refresh.Handle(new(selected), default));
+        Assert.Equal(1, store.Reads);
+    }
+
+    [Fact]
     public async Task ReusesRefreshDecisionWithoutFetchingOrWriting()
     {
         var store = new FakeFeed();

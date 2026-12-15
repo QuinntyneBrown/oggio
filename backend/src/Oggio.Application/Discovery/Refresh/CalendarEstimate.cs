@@ -19,6 +19,13 @@ public sealed record CalendarEstimate(DateTimeOffset AsOf, SourceEstimate[] Sour
     public static string Id(Source source) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.Url.AbsoluteUri)))[..10];
 
+    // The short diagnostic ID is a selector, never authorization. Resolve
+    // inside the active registry and reject a collision or a disabled entry.
+    public static Source? ById(IEnumerable<Source> sources, string id) =>
+        id.Length == 10 && id.All(char.IsAsciiHexDigit) &&
+        sources.Where(s => Id(s).Equals(id, StringComparison.OrdinalIgnoreCase)).Take(2).ToArray()
+            is [{ Approved: true } match] ? match : null;
+
     public static async Task<CalendarEstimate> Read(IEnumerable<Source> sources, IFeedStore? store,
         Catalog catalog, DateTimeOffset now, CancellationToken token)
     {
