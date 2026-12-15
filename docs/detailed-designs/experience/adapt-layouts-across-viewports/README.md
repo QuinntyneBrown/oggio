@@ -63,6 +63,10 @@ The photo fills its frame with `object-fit: cover`, so the crop changes and the 
 
 A returning visitor sees the heading and the saved question above the photo. "Carry on" and "Start over" sit in the pinned bar below 768 px and in the top bar from 576 px. "Carry on" also appears beside the event details from 768 px. The heading wraps a long name, which moves the photo down and leaves the actions in place.
 
+After a deletion, the message sits above the pinned bar and covers the end of the page. While it is open, `--message-room` adds space below the last link so it can scroll clear. Below 768 px this applies to touch and keyboard. On wider screens it applies to the keyboard alone, so the scrollbar does not come and go.
+
+At 200% zoom a 1280 px window lays out as 640 px, so the phone layout with the top actions applies.
+
 | Mock | States |
 |---|---|
 | Welcome | [default](../../../mocks/pages/welcome/default.html) |
@@ -71,7 +75,7 @@ A returning visitor sees the heading and the saved question above the photo. "Ca
 | Household | [edge](../../../mocks/pages/household/edge.html) |
 | Plan message | [stacked](../../../mocks/notifications/plan-toast/stacked.html) |
 
-**Implementation references** — [welcome.scss](../../../../frontend/projects/oggio/src/app/welcome/welcome.scss) · [container-grid-stack.scss](../../../../frontend/projects/components/src/lib/container-grid-stack/container-grid-stack.scss) · [household.ts](../../../../frontend/projects/api/src/lib/household.ts) · [bottom-navigation.scss](../../../../frontend/projects/components/src/lib/bottom-navigation/bottom-navigation.scss) · [styles.scss](../../../../frontend/projects/oggio/src/styles.scss) · [onboarding-shell.scss](../../../../frontend/projects/components/src/lib/onboarding-shell/onboarding-shell.scss) · [footer.ts](../../../../frontend/projects/components/src/lib/footer/footer.ts) · [radio-group.scss](../../../../frontend/projects/components/src/lib/radio-group/radio-group.scss) · [keep-typing-in-view.ts](../../../../frontend/projects/oggio/src/app/keep-typing-in-view.ts) · [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts)
+**Implementation references** — [welcome-reflow.spec.ts](../../../../frontend/e2e/specs/welcome-reflow.spec.ts) · [welcome.scss](../../../../frontend/projects/oggio/src/app/welcome/welcome.scss) · [container-grid-stack.scss](../../../../frontend/projects/components/src/lib/container-grid-stack/container-grid-stack.scss) · [household.ts](../../../../frontend/projects/api/src/lib/household.ts) · [bottom-navigation.scss](../../../../frontend/projects/components/src/lib/bottom-navigation/bottom-navigation.scss) · [styles.scss](../../../../frontend/projects/oggio/src/styles.scss) · [onboarding-shell.scss](../../../../frontend/projects/components/src/lib/onboarding-shell/onboarding-shell.scss) · [footer.ts](../../../../frontend/projects/components/src/lib/footer/footer.ts) · [radio-group.scss](../../../../frontend/projects/components/src/lib/radio-group/radio-group.scss) · [keep-typing-in-view.ts](../../../../frontend/projects/oggio/src/app/keep-typing-in-view.ts) · [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts)
 
 **Acceptance tests** — [space-setup.spec.ts](../../../../frontend/e2e/specs/space-setup.spec.ts) · [safe-area.spec.ts](../../../../frontend/e2e/specs/safe-area.spec.ts) · [space-tabs.spec.ts](../../../../frontend/e2e/specs/space-tabs.spec.ts) · [space-welcome.spec.ts](../../../../frontend/e2e/specs/space-welcome.spec.ts)
 

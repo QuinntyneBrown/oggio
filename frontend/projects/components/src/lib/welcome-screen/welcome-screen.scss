@@ -13,7 +13,8 @@
 }
 .welcome__copy {
   margin-top: auto;
-  padding-bottom: var(--space-10);
+  // Auto leaves no gap under the picture on a short or zoomed screen.
+  padding-block: var(--space-6) var(--space-10);
 }
 .welcome__title {
   overflow-wrap: anywhere;

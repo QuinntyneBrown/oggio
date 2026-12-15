@@ -1,0 +1,115 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+import type { Screen } from '../pages/screen';
+
+/**
+ * The two narrow views a screen must survive (L2-085). At 200% zoom a 1280 × 800 window has
+ * 640 × 400 CSS pixels, so that size stands in for zoom. Real zoom is recorded in the test plans.
+ */
+export const reflowSizes = [
+  { name: '320 px', width: 320, height: 640 },
+  { name: '200% zoom', width: 640, height: 400 },
+] as const;
+
+/** Light and Dark follow the device. Explicit Dark overrides a light device. */
+export const appearances = [
+  { name: 'Light', device: 'light', chosen: null },
+  { name: 'Auto-dark', device: 'dark', chosen: null },
+  { name: 'Dark', device: 'light', chosen: 'dark' },
+] as const;
+export type Appearance = (typeof appearances)[number];
+
+/** Use one size and appearance for every page the test opens. Call before opening a page. */
+export async function setView(
+  page: Page,
+  size: { width: number; height: number },
+  appearance: Appearance,
+) {
+  await page.setViewportSize({ width: size.width, height: size.height });
+  await page.emulateMedia({ colorScheme: appearance.device, reducedMotion: 'reduce' });
+  await page.addInitScript(
+    (chosen) => chosen && localStorage.setItem('oggio.appearance', chosen),
+    appearance.chosen,
+  );
+}
+
+/** Text that runs off the side of the page, or is cut off by a box that cannot scroll. */
+function clippedText(page: Page) {
+  return page.evaluate(async () => {
+    await document.fonts.ready;
+    const cut: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const owner = node.parentElement!;
+      const words = node.textContent!.trim();
+      if (!words || !owner.checkVisibility({ visibilityProperty: true })) continue;
+      if (owner.closest('.sr-only, .visually-hidden, .skip-link, [aria-hidden=true]')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const line of range.getClientRects()) {
+        let [left, right, top, bottom] = [0, innerWidth, -Infinity, Infinity];
+        for (let box: Element | null = owner; box; box = box.parentElement) {
+          const { overflowX, overflowY } = getComputedStyle(box);
+          const edge = box.getBoundingClientRect();
+          if (/hidden|clip/.test(overflowX)) {
+            left = Math.max(left, edge.left);
+            right = Math.min(right, edge.right);
+          }
+          if (/hidden|clip/.test(overflowY)) {
+            top = Math.max(top, edge.top);
+            bottom = Math.min(bottom, edge.bottom);
+          }
+        }
+        // A line box is taller than its letters, so allow for the space around them.
+        const slack = line.height * 0.2;
+        if (
+          line.left < left - 1 ||
+          line.right > right + 1 ||
+          line.top < top - slack ||
+          line.bottom > bottom + slack
+        )
+          cut.push(words.slice(0, 50));
+      }
+    }
+    return [...new Set(cut)];
+  });
+}
+
+/** Each action can take focus by keyboard and then shows in full, with nothing over it. */
+async function hiddenParts(action: Locator) {
+  await action.focus();
+  return action.evaluate(async (element) => {
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const box = element.getBoundingClientRect();
+    const [x1, x2, y1, y2] = [box.left + 12, box.right - 12, box.top + 4, box.bottom - 4];
+    const points = {
+      middle: [(x1 + x2) / 2, (y1 + y2) / 2],
+      'top left': [x1, y1],
+      'top right': [x2, y1],
+      'bottom left': [x1, y2],
+      'bottom right': [x2, y2],
+    };
+    const hidden = Object.entries(points)
+      .filter(([, [x, y]]) => !element.contains(document.elementFromPoint(x, y)))
+      .map(([name]) => name);
+    return document.activeElement === element ? hidden : ['cannot take focus', ...hidden];
+  });
+}
+
+/** Nothing scrolls sideways or is cut off, and every copy of each action can be used. */
+export async function expectReflow(
+  screen: Screen,
+  place: string,
+  actions: Record<string, Locator>,
+) {
+  const { page } = screen;
+  for (const [name, action] of Object.entries(actions)) {
+    const shown = action.filter({ visible: true });
+    await expect(shown.first(), `${place}: ${name}`).toBeVisible();
+    for (const copy of await shown.all())
+      expect(await hiddenParts(copy), `${place}: hidden parts of ${name}`).toEqual([]);
+  }
+  const { width } = page.viewportSize()!;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), place).toBe(width);
+  expect(await clippedText(page), `${place}: clipped text`).toEqual([]);
+}

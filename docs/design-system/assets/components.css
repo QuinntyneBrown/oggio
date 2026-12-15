@@ -595,7 +595,7 @@ body:has(.landing__foot) .toast-region { bottom: calc(var(--layout-toast-offset-
 @media (min-width: 48rem) { body:has(.landing__foot) .toast-region { bottom: var(--space-10); } }
 .welcome { display: flex; flex-direction: column; width: 100%; max-width: var(--layout-welcome-max); min-height: 100dvh; margin-inline: auto; padding: var(--space-10) var(--layout-margin) var(--space-6); }
 .welcome__art { margin-top: var(--space-10); max-width: var(--layout-popover-max); }
-.welcome__copy { margin-top: auto; padding-bottom: var(--space-10); }
+.welcome__copy { margin-top: auto; padding-block: var(--space-6) var(--space-10); }
 .welcome__title { font: var(--text-display); letter-spacing: var(--letter-spacing-display); }
 .welcome__lead { margin-top: var(--space-4); font: var(--text-body-lg); color: var(--color-fg-muted); }
 .welcome__quote { margin-top: var(--space-1); font: var(--font-weight-medium) var(--font-size-xl) / var(--line-height-snug) var(--font-family-brand); }
