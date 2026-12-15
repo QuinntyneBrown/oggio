@@ -7,6 +7,8 @@ public static class CalendarPass
     public static readonly TimeSpan Budget = TimeSpan.FromSeconds(440);
     public const int SchemaPageLimit = 8;
 
+    internal static int DetailLimit(Source source) => source.Format == "local-month" ? 4 : DetailCache.RequestLimit;
+
     // A single index may require many more host pauses than several small
     // feeds. Estimate a first run without network requests or database reads.
     // This orders the queues only. Cursors, due dates and publisher delays
@@ -15,7 +17,8 @@ public static class CalendarPass
     {
         if (!source.Approved) return 0;
         if (source.DetailPath != null)
-            return 1 + DetailCache.RequestLimit + (source.DayCards?.AdmissionPages.Length ?? 0) +
+            return 1 + DetailLimit(source) + (source.Format == "local-month" ? 1 : 0) +
+                (source.DayCards?.AdmissionPages.Length ?? 0) +
                 (source.CategoryPath != null ? 1 : 0) + (source.Guide?.Approved == true ? 2 : 0) +
                 (source.Series?.Schedule?.Approved == true ? 2 : 0);
         if (source.AccompaniedTeamGames != null) return 1 + TeamSchedule.SupplementLimit;

@@ -161,6 +161,21 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-month",
+      "Url": "https://www.saugaartshub.com/events/month/",
+      "DetailPath": "/events/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.saugaartshub.com/content-policy/",
+      "Series": {
+        "Priority": ["kids", "family"],
+        "FamilyAdmission": {}
+      },
+      "NewVenues": { "South": 43.4, "North": 43.9, "West": -80.0, "East": -79.3 },
+      "Venues": {}
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-daily",
       "Url": "https://riverdalefarmtoronto.ca/",
       "Zone": "America/Toronto",

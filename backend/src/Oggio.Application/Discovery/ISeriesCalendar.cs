@@ -9,6 +9,10 @@ public record CalendarOverview(Listing[] Direct, CalendarLink[] Series)
     // Some boards list other audiences and prices. An intact calendar
     // with no qualifying entries is different from a broken page.
     public bool ConfirmedEmpty { get; init; }
+
+    // Optional published next-month navigation. The application verifies
+    // scope and the fourteen-day window before following it once.
+    public Uri? NextMonth { get; init; }
 }
 
 public interface ISeriesCalendar : IEventAdapter

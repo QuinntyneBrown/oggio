@@ -20,10 +20,10 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
     // A long index can start with the same sold-out or unrelated programmes
     // every day. Give those cards a turn in the rotation without spending
     // the priority slots on them again at each two-hour refresh.
-    public CalendarLink[] Select(CalendarLink[] links, DateTimeOffset now)
+    public CalendarLink[] Select(CalendarLink[] links, DateTimeOffset now, int limit = RequestLimit)
     {
         if (prior?.Details is not { } details || prior.CheckedAt > now)
-            return [.. links.Take(RequestLimit)];
+            return [.. links.Take(limit)];
         var current = prior.Listings.Where(item => item.End > now)
             .ToLookup(item => checks.Key(new Uri(item.Url)));
         string Key(CalendarLink link) => checks.Key(link.Url);
@@ -43,7 +43,7 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
         }
         var candidates = links.Where(NeedsVisit).ToArray();
         Reused = links.Length - candidates.Length;
-        if (candidates.Length <= RequestLimit) return candidates;
+        if (candidates.Length <= limit) return candidates;
         bool RecentMiss(CalendarLink link)
         {
             var key = Key(link);
@@ -51,10 +51,10 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
                 now - at < TimeSpan.FromHours(12) &&
                 details.Validators?.GetValueOrDefault(key)?.Identity == Identity(link);
         }
-        var priority = candidates.Where(link => !RecentMiss(link)).Take(RequestLimit / 2).ToArray();
+        var priority = candidates.Where(link => !RecentMiss(link)).Take(limit / 2).ToArray();
         var rotate = candidates.ExceptBy(priority.Select(Key), Key)
             .OrderBy(link => details.Attempts.GetValueOrDefault(Key(link)));
-        return [.. priority, .. rotate.Take(RequestLimit - priority.Length)];
+        return [.. priority, .. rotate.Take(limit - priority.Length)];
     }
 
     public void Record(CalendarLink link, string? tag, DateTimeOffset? modified)

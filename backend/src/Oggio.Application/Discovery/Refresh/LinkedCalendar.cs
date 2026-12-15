@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Oggio.Domain;
 
@@ -20,8 +21,6 @@ internal static class LinkedCalendar
             parser as ICardCalendar ?? throw new InvalidDataException("Unsupported calendar cards.");
         var overview = reader?.Index(source, html, first);
         var calendar = overview?.Series ?? index.Details(source, html);
-        if (overview != null && calendar.Any(link => !Approved(source, link.Url)))
-            throw new InvalidDataException("Series link outside the approved calendar.");
         var missingGuide = false;
         // Leave at least half the combined budget for event details. Only
         // current guide pages can corroborate a new calendar snapshot.
@@ -35,6 +34,28 @@ internal static class LinkedCalendar
             remaining -= Encoding.UTF8.GetByteCount(body);
             return remaining >= 6 * 1024 * 1024 ? body : throw new InvalidDataException("Guide too large.");
         }
+        if (source.Format == "local-month" && first.AddDays(13).Month != first.Month)
+        {
+            var month = first.AddDays(1 - first.Day).AddMonths(1);
+            var expected = new Uri(source.Url, month.ToString("yyyy-MM", CultureInfo.InvariantCulture) + "/");
+            if (overview?.NextMonth is { } next && next.AbsoluteUri != expected.AbsoluteUri)
+                throw new InvalidDataException("Unexpected monthly calendar link.");
+            try
+            {
+                if (overview?.NextMonth == null) throw new InvalidDataException("Missing next month.");
+                var body = await ReadGuide(expected, source.Terms);
+                var future = reader!.Index(source with { Url = expected }, body, month);
+                calendar = [.. calendar, .. future.Series.Where(l =>
+                    l.Day is { } day && day >= month && day <= first.AddDays(13))];
+            }
+            catch (Exception error) when (!token.IsCancellationRequested &&
+                error is InvalidDataException or HttpRequestException or OperationCanceledException)
+            {
+                missingGuide = true;
+            }
+        }
+        if (overview != null && calendar.Any(link => !Approved(source, link.Url)))
+            throw new InvalidDataException("Series link outside the approved calendar.");
         if (source.Series?.Schedule is { Approved: true } schedule && reader is IProgrammeGuide programmes &&
             calendar.Any(programmes.NeedsSchedule))
         {
@@ -134,9 +155,10 @@ internal static class LinkedCalendar
         }
         var navigation = source.CategoryPath == null ? null : index as ISessionNavigation;
         if (navigation != null) LastSession.Identify(links);
-        var visits = cache.Select(links, clock.GetUtcNow()).ToList();
+        var limit = CalendarPass.DetailLimit(source);
+        var visits = cache.Select(links, clock.GetUtcNow(), limit).ToList();
         var followed = false;
-        for (var i = 0; i < visits.Count && i < DetailCache.RequestLimit; i++)
+        for (var i = 0; i < visits.Count && i < limit; i++)
         {
             var link = visits[i];
             token.ThrowIfCancellationRequested();
@@ -167,7 +189,7 @@ internal static class LinkedCalendar
                 results.AddRange(page.Where(item => link.Matches(item) && checks.SamePage(url, item.Url)));
                 if (results.Count == before) continue;
                 cache.Record(link, download.Tag, download.Modified);
-                if (!followed && i + 1 < DetailCache.RequestLimit && link is LastSession { Slot: { } slot } &&
+                if (!followed && i + 1 < limit && link is LastSession { Slot: { } slot } &&
                     navigation?.NextSession(detail, body, slot.Title) is { } next && Approved(source, next) &&
                     !calendar.Any(p => p.Url.AbsolutePath.TrimEnd('/') == next.AbsolutePath.TrimEnd('/')))
                 {
@@ -241,7 +263,7 @@ internal static class LinkedCalendar
             return categoryPath == null && slug == RegistrationLink.Page && RegistrationLink.Read(url, out _);
         if (url.Query.Length > 0) return false;
         if (slug.EndsWith('/') && (categoryPath != null || source.CategoryPath != null ||
-            source.Format is "local-timetable" or "local-classes")) slug = slug[..^1];
+            source.Format is "local-timetable" or "local-classes" or "local-month")) slug = slug[..^1];
         return slug.Length is > 0 and <= 180 && slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }
 }
