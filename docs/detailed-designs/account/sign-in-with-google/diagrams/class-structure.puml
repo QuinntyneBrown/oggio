@@ -1,0 +1,70 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Sign in with Google
+class AuthPage {
+  #mode: "sign-up" | "sign-in"
+  #state: AuthState
+  #email?: string
+  +start(): void
+  +useAnotherAccount(): void
+}
+enum AuthState {
+  default
+  signing-in
+  loading
+  cancelled
+  no-account
+  error
+  unconfigured
+}
+class AuthController {
+  +Start(request): IActionResult
+  +Callback(code, state, error): Task<IActionResult>
+  +AcceptPending(): Task<IActionResult>
+  +Session(): IActionResult
+}
+class ReturnAddress <<static>> {
+  +Sanitize(value): string
+}
+class AuthAttempt {
+  +State: string
+  +Nonce: string
+  +CodeVerifierHash: string
+  +Mode: string
+  +ReturnTo: string
+  +ExpiresAt: DateTimeOffset
+  +UsedAt: DateTimeOffset?
+}
+class PendingIdentity {
+  +Subject: string
+  +Email: string
+  +Name: string
+  +ExpiresAt: DateTimeOffset
+}
+class AccountSession {
+  +IdHash: string
+  +AccountId: Guid
+  +ExpiresAt: DateTimeOffset
+  +RevokedAt: DateTimeOffset?
+}
+class SessionService {
+  +Issue(account): string
+  +Validate(cookie): Task<AccountSession?>
+}
+AuthPage --> AuthState
+AuthPage ..> AuthController : HTTP
+AuthController ..> ReturnAddress
+AuthController ..> AuthAttempt : consumes
+AuthController ..> PendingIdentity : holds on no account
+AuthController ..> SessionService
+SessionService --> AccountSession : creates
+@enduml

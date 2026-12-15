@@ -1,0 +1,40 @@
+@startuml
+title UML sequence behaviour — Sign up with the email Google already gave
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AuthPage" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AuthController" as c
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "AccountService" as a
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+u -> p : Sign up with {email} (L2-157)
+p -> c : POST /api/auth/pending/accept
+c -> db : Load the held identity (10 minutes, server side only)
+alt held identity expired or already used
+  db --> c : None
+  c --> p : 410
+  p --> u : L2-158 Google sign-in didn’t finish. Please try again.
+else held identity present
+  c -> a : FindOrCreate(identity)
+  a -> db : Insert Account
+  c -> db : Delete the held identity
+  c --> p : Session cookie and redirect to the first setup question
+  p --> u : Continue without a second Google window
+end
+@enduml
