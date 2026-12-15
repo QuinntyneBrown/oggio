@@ -93,7 +93,7 @@ public sealed record CalendarEstimate(DateTimeOffset AsOf, SourceEstimate[] Sour
         {
             yield return (s.Url, s.Format switch
             {
-                "local-schema" => CalendarPass.SchemaPageLimit,
+                "local-schema" when !s.SinglePage => CalendarPass.SchemaPageLimit,
                 "toronto-drop-in" => 2,
                 "shared-events" or "local-kakiout" => CalendarPass.WindowLimit,
                 _ => 1

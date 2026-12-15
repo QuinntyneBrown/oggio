@@ -93,7 +93,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         {
             items = await WeeklyWindow.Read(source, weeks, fetch, clock.GetUtcNow(), token);
         }
-        else if (parser is IPagedCalendar pages)
+        else if (parser is IPagedCalendar pages && !source.SinglePage)
         {
             // One page's validator cannot revalidate an entire rolling window.
             items = await ReadWindow(pages, source, token);

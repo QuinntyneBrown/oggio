@@ -743,7 +743,11 @@ calendars verify the pipeline, while live reports measure publisher supply.
    When changing adapter semantics independently of the registry, update
    the mapping version in [RefreshHandler](../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs).
    For a local publisher that embeds schema.org Event objects, start with
-   `local-schema`. For a calendar that links to events, configure
+   `local-schema`. When one approved page contains the whole listing,
+   set `SinglePage` to true. This caps the estimate at one calendar request
+   and lets a validator cover that document. Leave it off for paginated
+   listings, where a validator can only describe the first page.
+   For a calendar that links to events, configure
    `DetailPath` as the approved path prefix. The reader accepts one plain
    slug below that path on the same HTTPS host. Root paths require
    `DetailSuffixes` or the exact same-site URL of an `EventMenu`.

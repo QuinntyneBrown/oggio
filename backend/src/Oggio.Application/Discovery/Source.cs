@@ -8,6 +8,10 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     public string? Credit { get; init; }
 
     public string? DetailPath { get; init; }
+    // Structured guides can publish a complete programme in one document.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SinglePage { get; init; }
+
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ConfirmStarts { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

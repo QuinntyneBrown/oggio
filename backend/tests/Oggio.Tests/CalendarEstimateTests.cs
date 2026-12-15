@@ -12,6 +12,41 @@ public class CalendarEstimateTests
     private static readonly DateTimeOffset Monday = new(2034, 12, 18, 12, 0, 0, TimeSpan.Zero);
     private readonly Catalog catalog = LocalData.Load();
 
+    [Fact]
+    public async Task SingleDocumentGuidesUseOneConditionalRequestAndCannotRevalidateAPagedView()
+    {
+        var clock = new Clock(Monday);
+        var source = Feed with { Format = "local-schema", SinglePage = true };
+        var store = new FakeFeed { Response = new("<a href='?page=2'>More</a></html>", "revision") };
+        var handler = new RefreshHandler(store, store,
+            [new Oggio.Infrastructure.Discovery.LocalSchemaAdapter()], catalog, clock);
+        var plan = await CalendarEstimate.Read([source], store, catalog, Monday, default);
+        Assert.Equal(1, plan.PageLimit);
+        await handler.Handle(new(source), default);
+        Assert.Equal(1, store.Reads);
+        Assert.Equal("revision", store.Latest!.Tag);
+        clock.Advance(TimeSpan.FromHours(2));
+        store.Response = new(null);
+        await handler.Handle(new(source), default);
+        Assert.Equal(clock.GetUtcNow(), store.Latest.CheckedAt);
+        var paged = source with { SinglePage = false };
+        var other = await CalendarEstimate.Read([paged], store, catalog, clock.GetUtcNow(), default);
+        Assert.Equal("changed", Assert.Single(other.Sources).Reason);
+        Assert.Equal(CalendarPass.SchemaPageLimit, other.PageLimit);
+        await Assert.ThrowsAsync<InvalidDataException>(() => handler.Handle(new(paged), default));
+    }
+
+    [Fact]
+    public void OnlyInlineLocalSchemasCanOptIntoOneDocumentRevalidation()
+    {
+        static Registry Read(Source item) => Registry.Read(new MemoryStream(
+            JsonSerializer.SerializeToUtf8Bytes(new Registry([item]))));
+        var source = Feed with { Format = "local-schema", SinglePage = true };
+        Assert.True(Assert.Single(Read(source).Sources).SinglePage);
+        Assert.Throws<InvalidDataException>(() => Read(source with { Format = "jsonld" }));
+        Assert.Throws<InvalidDataException>(() => Read(source with { DetailPath = "/event/" }));
+    }
+
     [Theory]
     [InlineData("0", true)]
     [InlineData("527040", true)]
