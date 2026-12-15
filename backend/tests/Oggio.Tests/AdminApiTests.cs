@@ -200,7 +200,7 @@ public class AdminApiTests
     private static MultipartFormDataContent Form(byte[] contents) =>
         new() { { new ByteArrayContent(contents), "file", "test.jpg" } };
 
-    private sealed class Site : WebApplicationFactory<Program>
+    public sealed class Site : WebApplicationFactory<Program>
     {
         private readonly string path = Path.Combine(Path.GetTempPath(), $"oggio-admin-{Guid.NewGuid():N}.db");
         private readonly bool configured;
@@ -243,9 +243,12 @@ public class AdminApiTests
             return client;
         }
 
+        public void GoogleAccount(string email, bool verified = true, string? subject = null) =>
+            google.User = new { email, email_verified = verified, sub = subject ?? email, name = "Test Editor" };
+
         public async Task SignIn(HttpClient client, string email, bool allow = true, bool verified = true, string? subject = null)
         {
-            google.User = new { email, email_verified = verified, sub = subject ?? email, name = "Test Editor" };
+            GoogleAccount(email, verified, subject);
             var start = await client.GetAsync("/api/admin/google");
             var state = QueryHelpers.ParseQuery(start.Headers.Location!.Query)["state"];
             var response = await client.GetAsync("/api/admin/google/callback?code=fake&state=" + state);

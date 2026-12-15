@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 const baseURL = 'http://localhost:4784';
 export default defineConfig({
   testDir: './live',
+  testIgnore: 'admin.spec.ts',
   timeout: 60000,
   workers: 1,
   use: {
