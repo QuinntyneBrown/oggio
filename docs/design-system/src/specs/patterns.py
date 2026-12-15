@@ -236,7 +236,8 @@ FEEDBACK = {
               ]),
     "responsive": [
         "Skeletons follow the content layout, so the Today side column is skeletoned only from 48rem, where it shows.",
-        "Toasts span the width on phones, above the bottom tabs; from 48rem they are centred and capped.",
+        "Toasts span the width on phones, 96px above the bottom plus the safe area, clear of the tabs; from 48rem they are centred and capped.",
+        "Leave room to scroll the last action clear of an open toast, so keyboard focus is never under it.",
     ],
     "accessibility": "<ul><li>Hide skeletons with <code>aria-hidden</code> and give the wait one <code>role=\"status\"</code> line.</li>"
                      "<li>Toasts are announced politely; failures use <code>role=\"alert\"</code>.</li>"

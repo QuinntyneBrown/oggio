@@ -26,6 +26,18 @@ Flexible tracks, wrapping labels and safe-area offsets keep controls available a
 
 `RadioGroup` draws the household choices as cards in `.option-grid`. The grid has one column below 576 px and two from there. The choices are native radios, so Tab enters the group once and the arrow keys move the selection in reading order in both layouts.
 
+### Tabs, messages and the safe area
+
+Some phones reserve a strip at the bottom edge for the home bar. The browser reports its height as `env(safe-area-inset-bottom)`, which is 0 elsewhere. Everything fixed to the bottom adds it:
+
+| Element below 768 px | Position |
+|---|---|
+| Tab bar | On the bottom edge. The links end above the safe area. Labels are 11 px. |
+| Message on a tab | 96 px plus the safe area, above the bar |
+| End of the page | 48 px above the bar |
+
+The page must also scroll far enough to show the last action above an open message. While a message is open and an action has keyboard focus, Today and Plans add space at the end of the page. `scroll-padding-bottom` then brings the focused action into the visible part.
+
 | Mock | States |
 |---|---|
 | Welcome | [default](../../../mocks/pages/welcome/default.html) |
@@ -34,9 +46,9 @@ Flexible tracks, wrapping labels and safe-area offsets keep controls available a
 | Household | [edge](../../../mocks/pages/household/edge.html) |
 | Plan message | [stacked](../../../mocks/notifications/plan-toast/stacked.html) |
 
-**Implementation references** — [onboarding-shell.scss](../../../../frontend/projects/components/src/lib/onboarding-shell/onboarding-shell.scss) · [footer.ts](../../../../frontend/projects/components/src/lib/footer/footer.ts) · [radio-group.scss](../../../../frontend/projects/components/src/lib/radio-group/radio-group.scss) · [keep-typing-in-view.ts](../../../../frontend/projects/oggio/src/app/keep-typing-in-view.ts) · [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts)
+**Implementation references** — [bottom-navigation.scss](../../../../frontend/projects/components/src/lib/bottom-navigation/bottom-navigation.scss) · [styles.scss](../../../../frontend/projects/oggio/src/styles.scss) · [onboarding-shell.scss](../../../../frontend/projects/components/src/lib/onboarding-shell/onboarding-shell.scss) · [footer.ts](../../../../frontend/projects/components/src/lib/footer/footer.ts) · [radio-group.scss](../../../../frontend/projects/components/src/lib/radio-group/radio-group.scss) · [keep-typing-in-view.ts](../../../../frontend/projects/oggio/src/app/keep-typing-in-view.ts) · [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [today.ts](../../../../frontend/projects/today/src/lib/today/today.ts)
 
-**Acceptance tests** — [space-setup.spec.ts](../../../../frontend/e2e/specs/space-setup.spec.ts) · [space-tabs.spec.ts](../../../../frontend/e2e/specs/space-tabs.spec.ts) · [space-welcome.spec.ts](../../../../frontend/e2e/specs/space-welcome.spec.ts)
+**Acceptance tests** — [space-setup.spec.ts](../../../../frontend/e2e/specs/space-setup.spec.ts) · [safe-area.spec.ts](../../../../frontend/e2e/specs/safe-area.spec.ts) · [space-tabs.spec.ts](../../../../frontend/e2e/specs/space-tabs.spec.ts) · [space-welcome.spec.ts](../../../../frontend/e2e/specs/space-welcome.spec.ts)
 
 ## Requirements
 
@@ -48,10 +60,10 @@ Flexible tracks, wrapping labels and safe-area offsets keep controls available a
 | [`L2-085`](../../../specs/L2.md#l2-085-reflow) | `L1-019` | Given a 320 px wide viewport, when any screen and state renders, then there is no horizontal scrolling and no clipped content. |
 
 <details>
-<summary>L2-082: XS and SM layout · Partial</summary>
+<summary>L2-082: XS and SM layout · Implemented</summary>
 
 1. Given XS (360 × 780), when a question renders, then it is a single column with a sticky footer holding a full-width main button, and the Back control shows only an arrow named "Back to the previous question". While the on-screen keyboard is open, the footer scrolls with the page so that it does not cover the answer.
-2. Given XS on an app tab, when it renders, then a bottom tab bar (11 px labels) respects `env(safe-area-inset-bottom)`, and messages sit 96 px above the bottom.
+2. Given XS on an app tab, when it renders, then a bottom tab bar (11 px labels) respects `env(safe-area-inset-bottom)`, and messages sit 96 px above the bottom, plus the safe area. Each tab leaves 48 px between the end of its content and the bar. A message covers neither the bar nor the action in focus.
 3. Given SM (600 px), when `home` renders, then its options use two columns. They start at 576 px.
 
 </details>
