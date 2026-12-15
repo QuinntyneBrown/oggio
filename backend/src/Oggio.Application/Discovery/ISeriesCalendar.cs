@@ -28,6 +28,12 @@ public interface IProgrammeGuide
     CalendarLink[] Confirm(Source source, CalendarLink[] links, Uri article, string content);
 }
 
+public interface IAppointmentCalendar
+{
+    bool NeedsAppointment(CalendarLink link);
+    CalendarLink[] MatchAppointments(Source source, CalendarLink[] links, DateOnly first, string content);
+}
+
 public interface ICombinedCalendar
 {
     bool MayNeedCompanion(CalendarLink link);

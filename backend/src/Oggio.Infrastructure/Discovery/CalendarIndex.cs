@@ -46,7 +46,7 @@ public sealed partial class CalendarIndex : ICalendarIndex, IVenueCalendarReader
     }
 
     internal static IEnumerable<(Uri Url, string Slug, IElement Anchor)> Links(
-        IDocument page, Uri origin, Uri destination, string prefix)
+        IDocument page, Uri origin, Uri destination, string prefix, bool occurrences = false)
     {
         foreach (var anchor in page.QuerySelectorAll("a[href]"))
         {
@@ -59,7 +59,8 @@ public sealed partial class CalendarIndex : ICalendarIndex, IVenueCalendarReader
                 uri.AbsolutePath == destination.AbsolutePath) continue;
             var slug = uri.AbsolutePath[prefix.Length..];
             if (slug.EndsWith('/')) slug = slug[..^1];
-            if (slug.Length is 0 or > 180 || !slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')) continue;
+            if (!(slug.Length is > 0 and <= 180 && slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')) &&
+                !(occurrences && AppointmentBoard.Occurrence(slug, out _))) continue;
             yield return (uri, slug, anchor);
         }
     }

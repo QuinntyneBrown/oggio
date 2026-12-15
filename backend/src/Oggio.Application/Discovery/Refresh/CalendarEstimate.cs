@@ -65,6 +65,7 @@ public sealed record CalendarEstimate(DateTimeOffset AsOf, SourceEstimate[] Sour
             }
             if (s.Series?.Schedule is { Approved: true } news) yield return (news.Url, 2);
             if (s.Series?.Companion is { Approved: true } other) yield return (other.Url, CompanionPages.Limit);
+            if (s.Series?.Appointments is { Approved: true } venue) yield return (venue.Url, 1);
             if (s.Notices is { Approved: true } changes) yield return (changes.Url, 2);
         }
         else if (s.AccompaniedTeamGames != null) yield return (s.Url, 1 + TeamSchedule.SupplementLimit);

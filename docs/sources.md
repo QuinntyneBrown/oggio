@@ -182,6 +182,16 @@ independent age and duration evidence. Skip conflicting sessions. No
 registration portal is contacted. Keep the original calendar link and
 confirm the total charge with the organiser.
 
+For a dated series included in venue admission, the same monthly reader
+can check all qualifying dates against one approved
+[public museum timetable](https://pama.imiscloud.com/PAMA/PAMA/Events/Events_Calendar.aspx).
+The venue, address and day must match. Compare both local times and
+the visible title with the corresponding appointment, then recheck
+the event page under the same four-page limit. Skip a date if the venue
+closes early, omits the session or gives conflicting hours. The registration
+page is public and no form is submitted. Membership benefits do not make
+general admission free.
+
 For a near-term link in a guide that names a configured venue, the importer
 can check one public venue calendar such as
 [Celebration Square](https://www.mississauga.ca/arts-and-culture/locations/celebration-square/).

@@ -60,6 +60,8 @@ public sealed partial class MonthCalendar
         var expected = card.Categories.Select(c => new Uri(root, c + "/").AbsoluteUri).ToHashSet();
         if (!expected.SetEquals(tags.Select(t => t.GetAttribute("href") ?? ""))) return false;
         var label = WordsIn(cost);
+        if (e.Price == null)
+            return card.ConfirmedHours && label.Equals("included in admission", StringComparison.OrdinalIgnoreCase);
         return e.Price == 0 ? label == "Free" :
             TicketPrices.Read(label) is { Minimum: var low, Maximum: var high, Extras: null } &&
             low == e.Price && high == e.Price;
@@ -91,13 +93,25 @@ public sealed partial class MonthCalendar
         if (text.Contains('$') || Audience(e, text) is not { } audience ||
             Facts.Make(source, e.Title, e.Venue, null, e.Start, e.End, e.Lat, e.Lon, e.Price,
                 audience.Min, audience.Max) is not { } item) return [];
+        var tags = topics.InFields(body.QuerySelectorAll("p,li").Select(WordsIn));
+        if (e.Price == null)
+        {
+            if (!card.ConfirmedHours || !text.Contains("included in admission", StringComparison.OrdinalIgnoreCase) ||
+                !text.Contains("self-guided", StringComparison.OrdinalIgnoreCase)) return [];
+            if (ArtActivity().IsMatch(text)) tags = [.. tags.Union(["Crafts"])];
+            if (card.Categories.Contains("museum")) tags = [.. tags.Union(["Museums"])];
+        }
         return [item with
         {
             Audience = audience.Max < 120 ? $"Ages {audience.Min}–{audience.Max}" :
                 audience.Min > 0 ? $"Ages {audience.Min}+" : "Families",
             ChildRequired = audience.Max < 18, Provider = source.Url.IdnHost,
-            Category = string.Join(", ", card.Categories.Select(c => c.Replace('-', ' '))),
-            Tags = topics.InFields(body.QuerySelectorAll("p,li").Select(WordsIn))
+            Category = string.Join(", ", card.Categories.Select(c => c.Replace('-', ' ')).Union(tags)),
+            Tags = tags
         }];
     }
+
+    [GeneratedRegex(@"\b(?:art projects?|create (?:[a-z]+ ){0,2}art|paper crafts?)\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ArtActivity();
 }

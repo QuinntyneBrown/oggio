@@ -56,6 +56,25 @@ internal static class LinkedCalendar
         }
         if (overview != null && calendar.Any(link => !Approved(source, link.Url)))
             throw new InvalidDataException("Series link outside the approved calendar.");
+        if (source.Series?.Appointments is { Approved: true } venueBoard && reader is IAppointmentCalendar appointments &&
+            calendar.Any(appointments.NeedsAppointment))
+        {
+            try
+            {
+                var hoursPage = await ReadGuide(venueBoard.Url, venueBoard.Terms);
+                var current = appointments.MatchAppointments(source, calendar, first, hoursPage);
+                var approved = calendar.Select(link => link.Url).ToHashSet();
+                if (current.Any(link => !approved.Contains(link.Url)))
+                    throw new InvalidDataException("Venue timetable supplied a new link.");
+                calendar = current;
+            }
+            catch (Exception error) when (!token.IsCancellationRequested && remaining >= 0 &&
+                error is InvalidDataException or HttpRequestException or OperationCanceledException)
+            {
+                missingGuide = true;
+                calendar = [.. calendar.Where(l => !appointments.NeedsAppointment(l))];
+            }
+        }
         if (source.Series?.Schedule is { Approved: true } schedule && reader is IProgrammeGuide programmes &&
             calendar.Any(programmes.NeedsSchedule))
         {
@@ -332,6 +351,8 @@ internal static class LinkedCalendar
         if (url.Query.Length > 0) return false;
         if (slug.EndsWith('/') && (categoryPath != null || source.CategoryPath != null ||
             source.Format is "local-timetable" or "local-classes" or "local-month")) slug = slug[..^1];
+        if (source.Format == "local-month" && categoryPath == null && source.Series?.Appointments?.Approved == true &&
+            AppointmentBoard.Occurrence(slug, out _)) return true;
         return slug.Length is > 0 and <= 180 && slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }
 }

@@ -128,6 +128,17 @@ public sealed record Registry(Source[] Sources)
             return source.Format is not ("local-timetable" or "local-imis" or "local-classes" or "local-month");
         if (source.Format == "local-month" && (source.Url.Query.Length != 0 ||
             source.Url.AbsolutePath != source.DetailPath + "month/" || source.NewVenues == null)) return false;
+        if (rules.Appointments is { } board && (source.Format != "local-month" ||
+            !Public(board.Url) || board.Url.Query.Length != 0 || board.Url.IdnHost == source.Url.IdnHost ||
+            !board.Url.AbsolutePath.EndsWith("/Events_Calendar.aspx", StringComparison.Ordinal) ||
+            !Uri.TryCreate(board.Terms, UriKind.Absolute, out var terms) || !Public(terms) ||
+            board.Venue is not { Length: > 2 and <= 240 } || board.Street is not { Length: > 2 and <= 160 } ||
+            board.City is not { Length: > 1 and <= 80 } || !board.Street.Any(char.IsAsciiDigit) ||
+            board.PublishedAddress is not { Length: >= 5 and <= 240 } ||
+            !board.PublishedAddress.Contains(board.City, StringComparison.OrdinalIgnoreCase) ||
+            !board.PublishedAddress.Any(char.IsAsciiDigit) ||
+            new[] { board.Venue, board.Street, board.City, board.PublishedAddress }
+                .Any(s => s.Trim() != s || s.Any(char.IsControl)))) return false;
         if (rules.Companion is { } companion && (source.Format != "local-month" &&
             !(source.Format == "local-venue" && rules.FamilyAdmission is { Count: > 0 }) ||
             !ValidSupplement(companion.Url, companion.DetailPath, companion.Terms) ||

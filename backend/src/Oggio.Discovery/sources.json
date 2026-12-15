@@ -189,6 +189,15 @@
       "Series": {
         "Priority": ["kids", "family"],
         "FamilyAdmission": {},
+        "Appointments": {
+          "Url": "https://pama.imiscloud.com/PAMA/PAMA/Events/Events_Calendar.aspx",
+          "Terms": "https://www.pama.peelregion.ca/about/privacy",
+          "Approved": true,
+          "Venue": "Peel Art Gallery, Museum and Archives",
+          "Street": "9 Wellington St. East",
+          "City": "Brampton",
+          "PublishedAddress": "9 Wellington St. E., Brampton ON, L6W 1Y1"
+        },
         "Companion": {
           "Url": "https://stayhappening.com/mississauga--kids",
           "DetailPath": "/e/",

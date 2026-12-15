@@ -10,7 +10,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 // The Events Calendar publishes month cells and a structured index. Use
 // both to select public, timed, single-day events before reading details.
-public sealed partial class MonthCalendar(Catalog catalog) : ISeriesCalendar, ICombinedCalendar
+public sealed partial class MonthCalendar(Catalog catalog) : ISeriesCalendar, ICombinedCalendar, IAppointmentCalendar
 {
     public string Format => "local-month";
     private static readonly CultureInfo English = CultureInfo.InvariantCulture;
@@ -18,11 +18,12 @@ public sealed partial class MonthCalendar(Catalog catalog) : ISeriesCalendar, IC
         catalog.ActivityKeywords, includeName: false);
 
     private sealed record Event(string Title, string Venue, string Street, string City, double Lat, double Lon,
-        DateTimeOffset Start, DateTimeOffset End, decimal Price, int Low, int High);
+        DateTimeOffset Start, DateTimeOffset End, decimal? Price, int Low, int High);
 
     private sealed record Card(Uri Page, DateOnly Date, Event Summary, string[] Categories, bool CheckClasses)
         : CalendarLink(Page, Date, false)
     {
+        public bool ConfirmedHours { get; init; }
         // The parent hours do not verify individual class times or fees.
         public override bool PublishesSchedule() => !CheckClasses && base.PublishesSchedule();
 
@@ -57,8 +58,7 @@ public sealed partial class MonthCalendar(Catalog catalog) : ISeriesCalendar, IC
             Time(data["startDate"], source.Zone) is not { } start ||
             Time(data["endDate"], source.Zone) is not { } end || start >= end || start.Date != end.Date ||
             data["offers"] is not JsonObject offer || Field(offer["@type"]) != "Offer" ||
-            Field(offer["priceCurrency"]) != "CAD" || entry.Price is not { } price ||
-            price < 0 || Field(offer["url"]) != page.AbsoluteUri ||
+            Field(offer["priceCurrency"]) != "CAD" || entry.Price < 0 || Field(offer["url"]) != page.AbsoluteUri ||
             Field(offer["availability"]) is not ("inStock" or "InStock" or "https://schema.org/InStock") ||
             Field(entry.Location["@type"]) != "Place" ||
             Field(entry.Location["name"]) is not { Length: > 0 and <= 240 } venue ||
@@ -69,7 +69,10 @@ public sealed partial class MonthCalendar(Catalog catalog) : ISeriesCalendar, IC
             !Coordinate(geo["longitude"], out var longitude) || !source.AcceptsLocation(venue, latitude, longitude) ||
             entry.MinAge is < 0 or >= 18 || entry.MaxAge > 120 || entry.MinAge > entry.MaxAge ||
             !InPerson(title, venue)) return null;
-        return new(title, venue, street, city, latitude, longitude, start, end, price, entry.MinAge, entry.MaxAge);
+        if (entry.Price == null && (source.Series?.Appointments is not { Approved: true } board ||
+            board.Venue != venue || board.Street != street || board.City != city || data["isAccessibleForFree"] != null ||
+            !string.Equals(Field(offer["price"]), "included in admission", StringComparison.OrdinalIgnoreCase))) return null;
+        return new(title, venue, street, city, latitude, longitude, start, end, entry.Price, entry.MinAge, entry.MaxAge);
     }
 
     private static bool Clock(IElement field, DateTimeOffset expected) =>
@@ -111,7 +114,8 @@ public sealed partial class MonthCalendar(Catalog catalog) : ISeriesCalendar, IC
         var cards = new List<(int Rank, Card Link)>();
         var seen = new HashSet<string>();
         var duplicates = new HashSet<string>();
-        foreach (var (url, _, anchor) in CalendarIndex.Links(doc, source.Url, source.Url, source.DetailPath))
+        var appointments = rules.Appointments?.Approved == true;
+        foreach (var (url, slug, anchor) in CalendarIndex.Links(doc, source.Url, source.Url, source.DetailPath, appointments))
         {
             if (url.Query.Length != 0 || !anchor.ClassList.Contains("tribe-events-calendar-month__calendar-event-title-link") ||
                 anchor.Closest("article.tribe-events-calendar-month__calendar-event.status-publish") is not { } row ||
@@ -129,6 +133,9 @@ public sealed partial class MonthCalendar(Catalog catalog) : ISeriesCalendar, IC
                 !Clock(begins, e.Start) || !Clock(ends, e.End) || tags.Contains("free") && e.Price != 0) continue;
             var day = DateOnly.FromDateTime(e.Start.Date);
             if (day.DayNumber - first.DayNumber is < 0 or >= 30) continue;
+            var dated = appointments && AppointmentBoard.Occurrence(slug, out var occurrence) && occurrence == day;
+            if (e.Price == null ? !dated || !row.ClassList.Contains("tribe-recurring-event") || !tags.Contains("kids")
+                : slug.Contains('/')) continue;
             var classes = e.Price == 0 && rules.Companion?.Approved == true && tags.Contains("kids");
             cards.Add((rank, new Card(url, day, e, tags, classes)
             {

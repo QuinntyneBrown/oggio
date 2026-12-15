@@ -75,6 +75,23 @@ public record SeriesPolicy(string[] Priority, Dictionary<string, Uri> FamilyAdmi
     public ProgrammeGuide? Schedule { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public CompanionCalendar? Companion { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AppointmentBoard? Appointments { get; init; }
+}
+
+// Public opening windows for a specific venue on a multi-venue calendar.
+public record AppointmentBoard(Uri Url, string Terms, bool Approved, string Venue, string Street, string City,
+    string PublishedAddress)
+{
+    // Only extend a plain event slug by one ISO local date segment.
+    public static bool Occurrence(string path, out DateOnly day)
+    {
+        day = default;
+        return path.Split('/') is [var slug, { Length: 10 } date] && slug.Length is > 0 and <= 180 &&
+            slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') &&
+            DateOnly.TryParseExact(date, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out day);
+    }
 }
 
 // A second public calendar can confirm a class inside a broader event.
