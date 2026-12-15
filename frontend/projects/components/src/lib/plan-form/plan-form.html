@@ -12,7 +12,8 @@
       autocomplete="off"
       autofocus
       [formField]="fields.name"
-      [attr.aria-describedby]="error() ? 'plan-error' : null"
+      [attr.aria-invalid]="invalidName()"
+      [attr.aria-describedby]="invalidName() ? 'plan-error' : null"
     />
   </label>
   <fieldset>

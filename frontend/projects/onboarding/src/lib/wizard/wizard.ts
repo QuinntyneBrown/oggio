@@ -1,4 +1,14 @@
-import { Component, DestroyRef, computed, effect, inject, linkedSignal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  linkedSignal,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField } from '@angular/forms/signals';
@@ -49,6 +59,8 @@ import { relatedAnswers, removal } from './household-edit';
 export class Wizard {
   private readonly api = inject(FAMILY);
   private readonly lifetime = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly router = inject(Router);
   private readonly activated = inject(ActivatedRoute);
   private readonly route = toSignal(this.activated.paramMap, { requireSync: true });
@@ -92,6 +104,10 @@ export class Wizard {
   });
   protected readonly busy = computed(() => !!this.pending());
   protected readonly error = linkedSignal({ source: this.route, computation: () => '' });
+  /** The save failed for a reason the answer cannot change, such as a lost connection. */
+  private readonly blameless = linkedSignal({ source: this.error, computation: () => false });
+  /** The message, when it is about the answer. */
+  protected readonly fieldError = computed(() => (this.blameless() ? '' : this.error()));
   protected readonly canLocate = !!navigator.geolocation;
   private readonly draftKey = computed(
     () => (this.editing() ? 'draft.edit.' : 'draft.') + this.route().get('key'),
@@ -147,10 +163,12 @@ export class Wizard {
     });
   }
   protected remember(text: string) {
+    this.error.set('');
     if (this.found()) this.data.set({ text, values: [] });
     sessionStorage.setItem(this.draftKey(), JSON.stringify([text]));
   }
   protected select(values: string[]) {
+    this.error.set('');
     this.data.set({ text: values[0] ?? '', values });
     sessionStorage.setItem(this.draftKey(), JSON.stringify(values));
   }
@@ -221,10 +239,12 @@ export class Wizard {
     const step = this.step();
     if (step.key === 'name' && !this.data().text.trim()) {
       this.error.set('Add your first name so we know what to call you.');
+      this.returnFocus();
       return;
     }
     this.pending.set('save');
     this.error.set('');
+    const used = document.activeElement as HTMLElement | null;
     const editing = this.editing();
     const removed = this.removal();
     const route = this.route();
@@ -247,13 +267,22 @@ export class Wizard {
         queryParams: editing && state.next ? { from: 'household' } : {},
       });
     } catch (e) {
-      this.error.set(
-        e instanceof HttpErrorResponse && e.error?.detail
-          ? e.error.detail
-          : 'Couldn’t save. Please try again.',
-      );
+      const detail = e instanceof HttpErrorResponse && e.error?.detail;
+      this.error.set(detail || 'Couldn’t save. Please try again.');
+      this.blameless.set(!detail);
+      this.returnFocus(used);
     } finally {
       if (route === this.route()) this.pending.set(undefined);
     }
+  }
+  /** Saving disables the form and drops focus. Go to the field to correct, or back to the button. */
+  private returnFocus(used?: HTMLElement | null) {
+    afterNextRender(
+      () => {
+        const field = this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
+        (field ?? used)?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 }

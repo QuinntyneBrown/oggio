@@ -52,7 +52,19 @@ Both run in light and dark themes at 390 and 1280 px.
 
 ### Forms, choices and announcements
 
-Inputs reference labels and linked errors. Radio groups represent one choice. Toggle chips expose pressed state. Persistent live regions announce busy, success and failure changes. Text accompanies every status colour.
+Each input has a label of its own. A placeholder is only an example. Errors follow one path:
+
+| Step | Behaviour |
+|---|---|
+| Validation or the server refuses an answer | A message with `role="alert"` appears and is announced. The field gains `aria-invalid` and lists the message in `aria-describedby`, after any help text. |
+| Focus | Saving disables the form, which drops focus. Setup moves it to the marked field, or back to Continue when the answer is a choice or slider. |
+| The answer changes | The message and both attributes go, so no stale description remains. |
+| A group of choices | The message describes the whole group. |
+| The connection fails | The message belongs to the form. No field is marked, and focus returns to the button. |
+
+`FormField` supplies the link for the control inside it. `PlanForm` marks the activity when it is blank and both times when the end is not after the start.
+
+Radio groups represent one choice. Toggle chips expose pressed state. Persistent live regions announce busy, success and failure changes. Text accompanies every status colour.
 
 The current Playwright checks cover a subset of screens. The target suite exercises every required state in both themes with axe plus explicit focus, target-size and contrast checks.
 
@@ -65,9 +77,9 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 | Confidence explainer | [default](../../../mocks/dialogs/how-sure/default.html) |
 | Today message | [success](../../../mocks/notifications/today-toast/success.html) |
 
-**Implementation references** — [dialog.ts](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) · [dialog.html](../../../../frontend/projects/components/src/lib/dialog/dialog.html) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
+**Implementation references** — [form-field.ts](../../../../frontend/projects/components/src/lib/form-field/form-field.ts) · [plan-form.ts](../../../../frontend/projects/components/src/lib/plan-form/plan-form.ts) · [dialog.ts](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) · [dialog.html](../../../../frontend/projects/components/src/lib/dialog/dialog.html) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
 
-**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [focus-ring.spec.ts](../../../../frontend/e2e/specs/focus-ring.spec.ts) · [admin-focus-ring.spec.ts](../../../../frontend/e2e/specs/admin-focus-ring.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
+**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [focus-ring.spec.ts](../../../../frontend/e2e/specs/focus-ring.spec.ts) · [admin-focus-ring.spec.ts](../../../../frontend/e2e/specs/admin-focus-ring.spec.ts) · [field-errors.spec.ts](../../../../frontend/e2e/specs/field-errors.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
 
 ## Requirements
 
@@ -95,9 +107,9 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 </details>
 
 <details>
-<summary>L2-088: Forms and announcements · Partial in the spec baseline</summary>
+<summary>L2-088: Forms and announcements · Partial</summary>
 
-1. Given any input, when rendered, then it has a programmatic label. Errors are linked by `aria-describedby` and announced.
+1. Given any input, when rendered, then it has a programmatic label. Errors are linked by `aria-describedby` to the field they concern and announced. Help text stays linked beside them. Changing the answer clears the error and its link. A failure that no field can fix is announced without marking a field.
 2. Given single-choice options, when rendered, then they use radio semantics. Multi-choice chips use `aria-pressed`.
 3. Given messages and loading changes, when they occur, then they are announced through a live region.
 

@@ -27,6 +27,10 @@ export class PlanForm {
   });
   protected readonly days = weekdays;
   protected readonly people = computed(() => [...new Set([...this.names(), 'Everyone'])]);
+  // Mark only what the person can correct. Other failures belong to the whole form.
+  protected readonly invalidName = computed(() =>
+    this.error() && !this.value().name.trim() ? true : null,
+  );
   protected readonly invalidTime = computed(() => {
     const { start, end } = this.value();
     return this.error() && (!start || !end || start >= end) ? true : null;
