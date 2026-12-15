@@ -46,7 +46,7 @@ COMPONENTS = [{
                  '<div class="ds-block"><button class="btn btn--accent btn--block" type="button">Find events</button></div>',
          "caption": "Icon-only buttons need an aria-label."},
     ],
-    "sizes": {"note": "Small is 44px (inside rows and cards); medium, the default, and large are 48px; tile is 56px. "
+    "sizes": {"note": "Small is 44px (inside rows and cards); medium, the default, and large are 48px; tile is 56px. Every size has a 15px semibold label. "
                       "<code>.btn--lg</code> marks a page's main action and currently matches the default.",
               "html": '<button class="btn btn--primary btn--sm" type="button">Small · 44px</button>'
                       '<button class="btn btn--primary" type="button">Default · 48px</button>'

@@ -33,6 +33,17 @@ The setup shell sets each question in the `--text-question` token. `tokens.css` 
 
 First-time setup and an edit from Household use the same shell, so both show the same size. The heading has no fixed height. A long question, such as one that repeats a long name, wraps and moves the answers down.
 
+Every button style uses the `--text-button` token, which is DM Sans 600 at 15 px. A size changes the height and side padding. It never changes the label:
+
+| Size | Height | Side padding | Use |
+|---|---|---|---|
+| Default and large | 48 px | 24 px | Main actions and dialogs |
+| Small | 44 px | 16 px | Rows, cards and page headings |
+| Icon only | 44 × 44 px | None | Close, menu and remove |
+| Tile | 56 px | 24 px | Full-width choices, with 16 px corners in place of a pill |
+
+`Button` and the links styled as buttons share these rules through `.btn`. The listing link uses `.pill`, which repeats them.
+
 The system colour preference selects a complete palette unless the visitor picks one with the Appearance switch (L2-109). The app's names use `light-dark()`, and the design-system tokens change with `data-theme`. A choice sets one attribute: `data-theme="light"` or `"dark"` on the root overrides the preference, for both the design-system tokens and the app's own, and no attribute means Auto. `Appearance` holds the choice, sets the attribute and keeps Light or Dark in `localStorage['oggio.appearance']`. Deleting the household clears it. A small `appearance.js` in the document head applies a stored choice before first paint; it is a separate file because the content security policy (`script-src 'self'`) blocks inline scripts. `AppearanceSwitch` uses native radios, compact in the sidebar and setup panel and worded on Household. The ring changes to cream in dark mode. The icon retains the sun tile. The [component styles](../../../design-system/assets/components.css) supply pill controls and panel movement. The mock toolbar and theme shortcut serve review only; the switch in the mocks drives the same theme.
 
 `BrandTokens` in the diagrams stands for the two token files.
@@ -48,7 +59,7 @@ The system colour preference selects a complete palette unless the visitor picks
 
 **Implementation references** — [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [tokens.css](../../../design-system/tokens/tokens.css) · [tokens.scss](../../../../frontend/projects/components/src/tokens.scss) · [appearance.ts](../../../../frontend/projects/components/src/lib/appearance/appearance.ts) · [header.ts](../../../../frontend/projects/components/src/lib/header/header.ts)
 
-**Acceptance tests** — [branding.spec.ts](../../../../frontend/e2e/specs/branding.spec.ts) · [question-heading.spec.ts](../../../../frontend/e2e/specs/question-heading.spec.ts) · [admin-type.spec.ts](../../../../frontend/e2e/specs/admin-type.spec.ts) · [appearance.spec.ts](../../../../frontend/e2e/specs/appearance.spec.ts)
+**Acceptance tests** — [branding.spec.ts](../../../../frontend/e2e/specs/branding.spec.ts) · [question-heading.spec.ts](../../../../frontend/e2e/specs/question-heading.spec.ts) · [button-sizes.spec.ts](../../../../frontend/e2e/specs/button-sizes.spec.ts) · [admin-buttons.spec.ts](../../../../frontend/e2e/specs/admin-buttons.spec.ts) · [admin-type.spec.ts](../../../../frontend/e2e/specs/admin-type.spec.ts) · [appearance.spec.ts](../../../../frontend/e2e/specs/appearance.spec.ts)
 
 ## Requirements
 
@@ -61,11 +72,11 @@ The system colour preference selects a complete palette unless the visitor picks
 | [`L2-109`](../../../specs/L2.md#l2-109-appearance-switch) | `L1-018` | Given Light or Dark is chosen, when any screen renders, then every brand token resolves to that theme and `color-scheme` matches it, whatever the device preference. |
 
 <details>
-<summary>L2-078: Brand tokens and type · Partial</summary>
+<summary>L2-078: Brand tokens and type · Implemented</summary>
 
 1. Given the light theme, when the stylesheet is inspected, then the [palette tokens](../../../design-system/tokens/tokens.css) resolve to the current navy-and-violet values, and the app's own colour names refer to them: cream `#F8F6FF`, paper `#EFE9FB`, card `#FFFFFF`, line `#E1DBEF`, ink `#002B80`, ink-soft `#4A5478`, ink-faint `#9AA0BB`, sun `#7E2EE9`, sun-deep `#6620C9`, sun-wash `#EFE3FF`, leaf `#1F7A4D`, leaf-wash `#DCF7E4`, danger `#B3261E`, danger-wash `#F9DEDB`.
 2. Given headings, the wordmark and brand numerals, when rendered, then they use Fredoka 500/600. Body text uses DM Sans 400/500/600 with `font-display: swap`.
-3. Given a primary, accent, secondary, ghost or danger button, when rendered, then it is pill-shaped, at least 48 px tall (44 px for small variants) and uses 15 px semibold text.
+3. Given a primary, accent, secondary, ghost or danger button, when rendered, then it is pill-shaped, at least 48 px tall (44 px for small and icon-only variants) and uses 15 px semibold text at every size.
 4. Given question headings, when rendered, then they are 30 px below MD, 40 px from MD and 46 px from XL. A long question wraps in full without covering its answers. Sizes match during setup and when changing an answer from Household.
 
 </details>
