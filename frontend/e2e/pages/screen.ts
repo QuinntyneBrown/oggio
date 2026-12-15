@@ -74,7 +74,7 @@ export abstract class Screen {
       if (!active || !top?.contains(active)) return 'outside the dialog';
       const field = active as HTMLInputElement;
       const label = field.labels?.[0]?.textContent ?? active.closest('label')?.textContent;
-      return (active.ariaLabel ?? label ?? active.textContent ?? active.tagName)
+      return (active.ariaLabel ?? label ?? active.innerText ?? active.tagName)
         .replace(/\s+/g, ' ')
         .trim();
     });

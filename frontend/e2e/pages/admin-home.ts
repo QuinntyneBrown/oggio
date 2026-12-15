@@ -68,6 +68,13 @@ export class AdminHomePage extends AdminPage {
     await this.select(title);
     await this.publishButton.click();
   }
+  async reviewByKeyboard(title: string) {
+    await this.select(title);
+    await this.publishButton.press('Enter');
+  }
+  discardByKeyboard() {
+    return this.button('Discard').press('Enter');
+  }
   dismissNotice() {
     return this.button('Dismiss').click();
   }

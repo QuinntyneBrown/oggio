@@ -4,21 +4,10 @@
 import type { Commitment } from '@oggio/api';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/app';
+import { expectCycle } from '../fixtures/dialogs';
 import { editHousehold } from '../fixtures/household';
-import type { Screen } from '../pages/screen';
 
 test.use({ complete: true, viewport: { width: 390, height: 844 } });
-
-/** One full turn in each direction visits every stop once and ends where it began. */
-async function expectCycle(screen: Screen, stops: string[]) {
-  expect(await screen.focusName()).toBe(stops[0]);
-  const ahead = [...stops.slice(1), stops[0]];
-  expect(await screen.tabStops(stops.length)).toEqual(ahead);
-  expect(await screen.tabStops(stops.length, 'Shift+Tab')).toEqual([
-    ...stops.slice(1).reverse(),
-    stops[0],
-  ]);
-}
 
 async function servePlan(page: Page) {
   const plan: Commitment = {

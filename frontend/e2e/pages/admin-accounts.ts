@@ -106,6 +106,9 @@ export class AdminAccountsPage extends AdminPage {
   cancelPending(email: string) {
     return this.member(email).getByRole('button', { name: 'Cancel invite' });
   }
+  cancelByKeyboard(email: string) {
+    return this.cancelPending(email).press('Enter');
+  }
   cancelInvitation(email: string) {
     return this.cancelPending(email).click();
   }
@@ -114,6 +117,12 @@ export class AdminAccountsPage extends AdminPage {
   }
   requestRemoval(email: string) {
     return this.remove(email).click();
+  }
+  openRemovalByKeyboard(email: string) {
+    return this.remove(email).press('Enter');
+  }
+  removeByKeyboard() {
+    return this.confirm.press('Enter');
   }
   removeMember() {
     return this.confirm.click();
