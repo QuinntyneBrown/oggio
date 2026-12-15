@@ -52,6 +52,8 @@ public sealed record Registry(Source[] Sources)
         (!source.SinglePage || source.Format == "local-schema" && source.DetailPath == null && Public(source.Url)) &&
         (source.Format == "local-accordion"
             ? Public(source.Url) && source.Url.Query.Length == 0 && source.Venues.Count > 0 &&
+                (source.DetailPath == null || source.DetailSuffixes == null && source.Venues.Count == 1 &&
+                    source.Venues.Values.Single()?.Street != null) &&
                 source.Credit is { Length: > 0 and <= 100 } credit && credit == credit.Trim() &&
                 !credit.Any(char.IsControl) && source.Venues.Keys.All(k => k.Length is > 0 and <= 120)
             : source.Credit == null) &&
@@ -85,6 +87,7 @@ public sealed record Registry(Source[] Sources)
         source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 } &&
             (point.BranchCode == null || source.Format == "toronto-library" && Venue.ValidCode(point.BranchCode)) &&
             (point.Street == null || (source.Format is "local-drop-in" or "local-weekly" or "local-classes" or "local-daily" or "local-centre" ||
+                    source.Format == "local-accordion" && source.DetailPath != null ||
                     source.Format == "local-schema" && source.DetailPath == null && Public(source.Url)) &&
                 point.Street.Length is >= 3 and <= 120 &&
                 point.Street.Trim() == point.Street && point.Street.Any(char.IsLetter) &&
@@ -266,7 +269,7 @@ public sealed record Registry(Source[] Sources)
             source.Guide != null || source.DetailSuffixes != null)) return false;
         if (source.DetailPath == null) return source.DetailSuffixes == null && source.Guide == null;
         if (source.Format is not ("local-program" or "local-venue" or "local-schema" or "local-timetable" or "local-imis" or
-            "local-classes" or "local-month") ||
+            "local-classes" or "local-month" or "local-accordion") ||
             !source.Url.IsDefaultPort || source.Url.HostNameType != UriHostNameType.Dns) return false;
         static bool Slug(string part) => part.Length > 0 && part.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
         if (source.Guide is { } guide && (guide.Url is not { IsAbsoluteUri: true, Scheme: "https",

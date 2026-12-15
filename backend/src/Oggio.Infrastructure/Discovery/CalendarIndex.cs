@@ -75,6 +75,20 @@ public sealed partial class CalendarIndex : ICalendarIndex, IVenueCalendarReader
     public CalendarLink[] Details(Source source, string html, Uri? origin = null)
     {
         if (source.DetailPath is not { } prefix) throw new InvalidDataException("Missing event scope.");
+        if (source.Format == "local-accordion")
+        {
+            // Only visible featured cards. A menu or footer can keep links
+            // to a previous season long after it leaves the programme.
+            using var directory = Canonical(html, source.Url);
+            const string excluded = "nav,header,footer,[hidden],[aria-hidden=true],template,del,s,strike";
+            return Links(directory, source.Url, source.Url, prefix).Where(x =>
+                x.Url.Query.Length == 0 && x.Anchor.Matches(".page-container section a.card-link") &&
+                x.Anchor.Closest(excluded) == null && x.Anchor.QuerySelector(excluded) == null &&
+                x.Anchor.QuerySelectorAll(".card-link_title") is [var label] &&
+                Attendance.WordsIn(label).Length is > 0 and <= 240 && !Attendance.UnavailableIn(x.Anchor))
+                .Select(x => new CalendarLink(x.Url, null, true))
+                .DistinctBy(link => link.Url.AbsolutePath.TrimEnd('/')).ToArray();
+        }
         using var page = Parse(html);
         if (source.CategoryPath != null) return ProgrammeLinks(source, page, origin ?? source.Url);
         if (origin == null && source.Format == "local-venue" &&
