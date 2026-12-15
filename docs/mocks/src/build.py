@@ -243,9 +243,9 @@ def more_plans(n):
 
 PICK_STORY = {"title": "Animal tales storytime", "when": "11:00 AM – 11:45 AM", "where": "Rockcliffe Park branch, Ottawa Public Library",
               "travel": "6 min drive", "price": "Free", "why": "Ada loves animals, a 6-minute drive away. It starts after Ada's Ballet.",
-              "check": "Verified today"}
+              "check": "Verified today", "ages": "Ages 3–8"}
 PICK_DINO = {"title": "Dinosaur dig and Lego build", "when": "2:00 PM – 3:30 PM", "where": "Main branch, Ottawa Public Library",
-             "travel": "14 min drive", "price": "Free", "why": "Leo loves dinosaurs, a 14-minute drive away.", "check": "Verified today"}
+             "travel": "14 min drive", "price": "Free", "why": "Leo loves dinosaurs, a 14-minute drive away.", "check": "Verified today", "ages": "Ages 5+"}
 TOMORROW = {"title": "Sunday songs and stories", "why": "Luca loves live music, a 9-minute drive away. It starts after Mass."}
 DATE_XS = "Saturday 13 June"
 
@@ -285,7 +285,7 @@ def appearance(compact: bool = False) -> str:
 
 # Requirement IDs shared by every screen of a kind (docs/specs/L2.md).
 R_SETUP = "L2-006 L2-008 L2-009 L2-010 L2-224 L2-225 L2-226 L2-231 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109"
-R_APP = "L2-075 L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109 L2-173 L2-174"
+R_APP = "L2-075 L2-076 L2-238 L2-239 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109 L2-173 L2-174"
 R_DIALOG = "L2-081 L2-087 L2-088 L2-089"
 R_MSG = "L2-081 L2-088"
 
@@ -326,34 +326,27 @@ def account_entry(active: str, household: str, photo: bool = False) -> str:
 
 
 def app(active: str, main: str, *, top_right: str = "", household: str = HOUSEHOLD_LINE, signed_in: bool = False, photo: bool = False) -> str:
-    """The app shell. A household with no account sees no avatar (L2-174); a signed-in family sees the account entry (L2-173)."""
+    """The app shell: a top navigation from MD, a bottom bar below (L2-238, L2-239). A household with no account sees no avatar (L2-174)."""
     signed_in = signed_in or active == "account"
     links = []
     for sid, label, ic in NAV:
         cur = ' aria-current="page"' if sid == active else ""
         links.append(f'<a href="{P(sid)}"{cur}>{icon(ic)}{label}</a>')
-    side = "\n      ".join(links)
-    bottom = "".join(f"<li>{a}</li>" for a in links)
-    foot = (f"{appearance(compact=True)}\n      {account_entry(active, household, photo)}" if signed_in
-            else f"<p>{household}</p>\n      {appearance(compact=True)}")
-    top_end = f'<span class="app__top-end">{top_right}{account_link(active, photo)}</span>' if signed_in else top_right
+    pills = "".join(f"<li>{a}</li>" for a in links)
+    right = f'{top_right}{account_link(active, photo)}' if signed_in else top_right
     return f'''<div class="app">
-  <aside class="app__side">
-    <div class="app__brand">{wordmark("lg", P("today"))}</div>
-    <nav class="side-nav" aria-label="Primary">
-      {side}
-    </nav>
-    <div class="app__household">
-      {foot}
+  <header class="app__top">
+    <div class="app__top-inner">
+      {wordmark("lg", P("today"))}
+      <nav class="top-nav" aria-label="Primary"><ul>{pills}</ul></nav>
+      <span class="app__top-end">{right}</span>
     </div>
-  </aside>
-  <div class="app__body">
-    <header class="app__top">{wordmark(link=P("today"))}{top_end}</header>
-    <main id="main" class="app__main">
+  </header>
+  <main id="main" class="app__main">
 {main}
-    </main>
-  </div>
-  <nav class="bottom-nav" aria-label="Primary"><ul>{bottom}</ul></nav>
+  </main>
+  <footer class="app__foot"><p>{household}</p>{appearance(compact=True)}</footer>
+  <nav class="bottom-nav" aria-label="Primary"><ul>{pills}</ul></nav>
 </div>'''
 
 
@@ -856,9 +849,9 @@ RENDER[("setup-plans", "error")] = (RENDER[("setup-plans", "error")][0], RENDER[
 RENDER[("setup-plans", "submitting")] = (RENDER[("setup-plans", "submitting")][0], RENDER[("setup-plans", "submitting")][1].replace(">Saving…<", ">Finishing…<"))
 
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
-screen("today", "page", "Today", ["default", "one", "picks-only", "carousels-loading", "carousels-error", "empty", "loading", "error",
-                                  "sample", "rephrasing", "rephrased", "edge"],
-       route="/today", reqs="L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
+screen("today", "page", "Today", ["default", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",
+                                  "carousels-error", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge"],
+       route="/today", reqs="L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
                             "L2-125 L2-135 L2-136 L2-137 L2-139 " + R_APP)
 
 
@@ -884,43 +877,52 @@ def listing(title, primary=True):
             f'<span class="visually-hidden"> for {title} (opens in a new tab)</span></a>')
 
 
-def lead_pick(p, *, rephrase="idle", why_text=None, why_extra="", sample=False):
-    check = (f'<p class="verified verified--sample">{icon("info")}Sample only</p>' if sample else
-             f'<p class="verified">{icon("badge-check")}{p["check"]}</p>')
-    link = '<p class="text-caption">Samples have no listing page.</p>' if sample else listing(p["title"])
-    return f'''<article class="pick" aria-labelledby="pick-1">
-        {art()}
-        {meta(p)}
-        <h2 class="pick__title" id="pick-1">{p["title"]}</h2>
-        <p class="pick__where">{p["where"]}</p>
-        {why(why_text or p["why"], why_extra)}
-        {check}
-        {link}
-        {"" if rephrase == "hidden" else "<div>" + rephrase_btn(rephrase) + "</div>"}
-        {"" if sample else LICENCE}
-      </article>'''
+def add_plan(p, state="idle", clash=None):
+    """The "Add to today’s plans" button and what sits around it (L2-240). The design draws the idle button only."""
+    ttl = f'<span class="visually-hidden">: {p["title"]}</span>'
+    if state == "adding":
+        return f'<button class="btn btn--primary add-plan" type="button" aria-busy="true" disabled>{icon("plus")}Adding…{ttl}</button>'
+    if state == "added":
+        return (f'<button class="btn add-plan add-plan--added" type="button" aria-pressed="true" data-mock-href="{P("today")}">{icon("check")}In today’s plans'
+                f'<span class="visually-hidden">: {p["title"]}. Select to remove it.</span></button>')
+    if state == "clash":
+        return (f'<button class="btn btn--primary add-plan" type="button" disabled aria-describedby="clash-note">{icon("plus")}Clashes with your plans</button>'
+                f'<p class="add-plan__note" id="clash-note">{icon("alert-triangle")}<span>It overlaps {clash[0]}, {clash[1]}.</span></p>')
+    if state == "failed":
+        return (f'<div class="alert alert--danger add-plan__alert" role="alert">{icon("alert-circle")}<div class="alert__body">'
+                f'<p class="alert__title">Couldn’t add it to today’s plans. Please try again.</p></div></div>'
+                f'<button class="btn btn--primary add-plan" type="button" data-mock-href="{P("today", "adding")}">{icon("refresh")}Try again{ttl}</button>')
+    return f'<button class="btn btn--primary add-plan" type="button" data-mock-href="{P("today", "adding")}">{icon("plus")}Add to today’s plans{ttl}</button>'
 
 
-def second_pick(p):
-    return f'''<section aria-labelledby="also">
-        <h2 class="section-label" id="also">Also good today</h2>
-        <article class="pick-mini" aria-labelledby="pick-2">
-          <div class="pick-mini__head">
-            {art("art--thumb", "leaf")}
-            <div>
-              <h3 class="pick-mini__title" id="pick-2">{p["title"]}</h3>
-              <p class="pick-mini__meta">{p["when"]} · {p["travel"]} · {p["price"]}</p>
-              <p class="pick-mini__meta">{p["where"]}</p>
+def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="", sample=False, clash=None):
+    """One card of the swipeable strip (L2-236, L2-237)."""
+    check = (f'<span class="verified verified--sample">{icon("info")}Sample only</span>' if sample else
+             f'<span class="verified">{icon("badge-check")}{p["check"]}</span>')
+    link = ('<p class="text-caption">Samples have no listing page.</p>' if sample else
+            f'<a class="btn btn--link btn--sm" href="{OPL}" target="_blank" rel="noopener noreferrer">See the listing{icon("arrow-up-right")}'
+            f'<span class="visually-hidden"> for {p["title"]} (opens in a new tab)</span></a>')
+    reph = "" if rephrase == "hidden" or sample else rephrase_btn(rephrase)
+    return f'''<article class="pick-card" aria-labelledby="pick-{n}">
+          <div class="pick-card__art">{art("art--pick", "leaf" if n == 2 else "")}</div>
+          <div class="pick-card__body">
+            {meta(p)}
+            <h2 class="pick__title" id="pick-{n}">{p["title"]}</h2>
+            <p class="pick__where">{p["where"]}</p>
+            {why(why_text or p["why"], why_extra)}
+            <p class="pick-card__facts"><span>{p.get("ages", "All ages")}</span>{check}</p>
+            <div class="pick-card__foot">
+              {add_plan(p, state, clash)}
+              <div class="pick-card__links">{link}{reph}</div>
             </div>
           </div>
-          {why(p["why"])}
-          <div class="cluster cluster--between">
-            <p class="verified">{icon("badge-check")}{p["check"]}</p>
-            {listing(p["title"], False)}
-          </div>
-          {LICENCE}
-        </article>
-      </section>'''
+        </article>'''
+
+
+def pick_strip(*cards, scroll_to=None, sample=False):
+    one = " pick-swiper--one" if len(cards) == 1 else ""
+    sc = f' data-mock-scroll-to="{scroll_to}"' if scroll_to else ""
+    return f'<section class="pick-swiper{one}" aria-label="Today’s picks"{sc}>\n        {"".join(cards)}\n      </section>{"" if sample else LICENCE}'
 
 
 def coming_up():
@@ -1093,41 +1095,49 @@ def browse(state="default"):
 
 def today_page(title, inner, more=""):
     return app("today", f'''      <div class="page page--wide">
-        <p class="kicker only-md">{DATE_XS}</p>
         {title}
         {inner}
         {more}
       </div>''', top_right=f'<span class="app__date">{DATE_XS}</span>')
 
 
-TWO_T = f'<h1 class="page-title">Two good things today, {YOU}.</h1>'
-ONE_T = f'<h1 class="page-title">One good thing today, {YOU}.</h1>'
+TWO_T = f'<h1 class="page-title page-title--today">Two good things<br class="below-lg"><span class="from-lg"> </span>today, {YOU}.</h1>'
+ONE_T = f'<h1 class="page-title page-title--today">One good thing<br class="below-lg"><span class="from-lg"> </span>today, {YOU}.</h1>'
+CLASH = ("Pottery drop-in", "1:00 PM – 2:15 PM")
 
 
-def today_two(carousels="default", **kw):
-    return today_page(TWO_T, f'''<div class="today-grid">
-      {lead_pick(PICK_STORY, **kw)}
-      <div class="side-col">{second_pick(PICK_DINO)}{coming_up()}</div>
-      </div>''', browse(carousels) if carousels else "")
+def today_two(carousels="default", *, s1="idle", s2="idle", scroll_to=None, **kw):
+    return today_page(TWO_T, pick_strip(pick_card(PICK_STORY, 1, state=s1, **kw), pick_card(PICK_DINO, 2, state=s2, clash=CLASH),
+                                        scroll_to=scroll_to), browse(carousels) if carousels else "")
 
 
 def today_one(p, carousels="", **kw):
-    return today_page(ONE_T, f'<div class="today-grid">{lead_pick(p, **kw)}<div class="side-col">{coming_up()}</div></div>',
-                      browse(carousels) if carousels else "")
+    return today_page(ONE_T, pick_strip(pick_card(p, 1, **kw)), browse(carousels) if carousels else "")
 
 
 TODAY_DEFAULT = today_two()
-add("today", "default", "Two verified picks, Coming up beside them from MD, then “Everything else on today”: eleven carousels of events that passed the same checks.",
+add("today", "default", "Two verified picks in a swipeable strip under the top navigation, then “Everything else on today”: eleven carousels of events that passed the same checks.",
     TODAY_DEFAULT,
-    note("Carousels come in the order the Oggio team set in Admin. Hand-picked, automatic and personal ones look the same here (L2-140). "
-         "Cards open the original listing. From MD the round buttons scroll a carousel.", "top: 5rem; right: 1rem;"))
-add("today", "one", "One pick passed today’s checks; the carousels follow it.", today_one(PICK_STORY, "default"))
+    note("Phones: the second pick peeks at the edge; swipe to bring it in. From SM both picks show side by side (L2-236). Carousels come in the order the Oggio team set in Admin (L2-140); from MD the round buttons scroll one.", "bottom: 6rem; right: 1rem;"))
+add("today", "second", "The second pick swiped into view: its leading edge sits at the page margin and the first card peeks at the left. Phones only; from SM both picks always show.",
+    today_two(scroll_to=2), note("Scroll snap lands on a card’s leading edge. There are no dots or arrows and nothing moves by itself (L2-236).", "bottom: 6rem; right: 1rem;"))
+ADD_NOTE = "The design draws only the idle button. The states, copy and toasts are assumptions (L2-240)."
+add("today", "adding", "Add to today’s plans was pressed on the first pick: the button is busy and disabled; the second pick stays usable.",
+    today_two(s1="adding"), note(ADD_NOTE, "bottom: 6rem; right: 1rem;"))
+add("today", "added", "The first pick is in today’s plans: its button reads “In today’s plans” and a toast offers Undo. The second pick stays idle.",
+    today_two(s1="added") + toast_region(toast("success", "Added “Animal tales storytime” to today’s plans.", "Undo", P("today", "default"))),
+    note("Pressing “In today’s plans” again removes it (L2-240.4). The heading and the count do not change while the page is open (L2-243).", "bottom: 10rem; right: 1rem;"))
+add("today", "clash", "A plan added from another device clashes with the second pick: its button is disabled and says what it overlaps.",
+    today_two(s1="added", s2="clash", scroll_to=2), note("A clashing pick stays until the next load removes it (L2-241.4).", "bottom: 6rem; right: 1rem;"))
+add("today", "add-failed", "The add failed: nothing was added; an alert sits above a Try again button on the pick.",
+    today_two(s1="failed"), note("Nothing typed or shown is lost; Try again repeats the request (L2-240.6).", "bottom: 6rem; right: 1rem;"))
+add("today", "one", "One pick passed today’s checks: one full-width card, no strip to scroll; the carousels follow it.", today_one(PICK_STORY, "default"))
 add("today", "picks-only", "No carousel has three events that qualify: the picks stand alone and the section is absent.", today_two(""))
 add("today", "carousels-loading", "The picks are in and usable while the carousels are still on their way.", today_two("loading"),
     note("The carousels are requested after the picks and never hold them up (L2-139, L2-151).", "top: 5rem; right: 1rem;"))
 add("today", "carousels-error", "The carousels failed to load: the picks stay, and Try again retries only the carousels.", today_two("error"))
 add("today", "empty", "Nothing qualifies: the real number checked, an honest quiet day and tomorrow’s pick.", today_page(
-    "", f'''<div class="today-grid">
+    "", f'''<div>
       <section class="quiet-day" style="margin-top: var(--space-10);">
         {mark("mark--muted")}
         <h1 class="page-title">Nothing worth going out for today.</h1>
@@ -1138,14 +1148,12 @@ add("today", "empty", "Nothing qualifies: the real number checked, an honest qui
           {icon("chevron-right")}
         </a>
       </section>
-      <div class="side-col">{coming_up()}</div>
       </div>'''))
-add("today", "loading", "Placeholder blocks shaped like the picks while today is checked.", today_page(
+add("today", "loading", "Placeholder blocks shaped like the pick strip while today is checked.", today_page(
     '<h1 class="visually-hidden">Today</h1>',
     f'''<section aria-label="Finding today's picks" aria-busy="true">
-      <div class="today-grid" aria-hidden="true">
-        <div class="stack"><span class="skeleton skeleton--title" style="width: 80%;"></span><span class="skeleton skeleton--art"></span><span class="skeleton skeleton--text" style="width: 50%;"></span><span class="skeleton skeleton--title" style="width: 70%;"></span><span class="skeleton skeleton--text"></span></div>
-        <div class="stack only-md"><span class="skeleton skeleton--text" style="width: 40%;"></span><span class="skeleton skeleton--row"></span><span class="skeleton skeleton--text"></span></div>
+      <div class="pick-swiper" aria-hidden="true">
+        {"".join('<div class="pick-card"><span class="skeleton skeleton--art"></span><div class="pick-card__body"><span class="skeleton skeleton--text" style="width: 50%;"></span><span class="skeleton skeleton--title" style="width: 70%;"></span><span class="skeleton skeleton--text"></span><span class="skeleton skeleton--row"></span></div></div>' for _ in range(2))}
       </div>
       {status("Checking this morning's listings…")}
       </section>'''))
@@ -1157,7 +1165,7 @@ add("today", "error", "The request failed: the message and Try again, which retr
 SAMPLE = {"title": "Family splash", "when": "10:00 AM – 11:00 AM", "where": "Community pool", "travel": "4 min drive", "price": "Free",
           "why": "Leo loves swimming, a 4-minute drive away.", "check": ""}
 add("today", "sample", "Development only: a sample pick labelled “Sample only”, with no listing page.",
-    today_page(ONE_T, f'<div class="today-grid">{lead_pick(SAMPLE, sample=True)}</div>'),
+    today_page(ONE_T, pick_strip(pick_card(SAMPLE, 1, sample=True), sample=True)),
     note("Only with Samples=true in Development, for Toronto. Never served elsewhere (L2-052).", "top: 5rem; right: 1rem;"))
 add("today", "rephrasing", "Rephrasing on the device: the button is busy; the original reason stays until a reply passes the checks.",
     today_two(rephrase="busy"),
@@ -1185,7 +1193,7 @@ def see_all(slug, inner=None, count=True):
         <h1 class="page-title">{title}</h1>
         <p class="page-sub">{sub + " · " if sub and count else ""}{f"{len(keys)} events today" if count else sub}</p>
         {grid}
-      </div>''', top_right=f'<span class="app__date">{DATE_XS}</span>')
+      </div>''')
 
 
 for _slug, _state in SEE_ALL.items():
@@ -1204,7 +1212,7 @@ add("today-carousel", "empty", "The carousel was paused or ran out of events sin
           <p class="text-muted">These events have finished or are no longer on. Today has the rest.</p>
           <a class="btn btn--primary" href="{P("today")}">Back to Today</a>
         </div>
-      </div>''', top_right=f'<span class="app__date">{DATE_XS}</span>'))
+      </div>'''))
 add("today-carousel", "error", "The request failed: the message and Try again, which retries without a reload.", see_all(
     "this-afternoon", page_error("We couldn’t load these events.", "Usually this is a connection blip.",
                                  f'<button class="btn btn--primary" type="button" data-mock-href="{P("today-carousel", "loading")}">{icon("refresh")}Try again</button>'
@@ -1377,8 +1385,8 @@ add("ahead", "empty", "No day has a pick yet: seven “A day at home” rows wou
       </div>'''))
 
 # ---- Plans (L2-027 – L2-031) -------------------------------------------------------------------
-screen("plans", "page", "Plans", ["default", "loading", "empty", "error", "limit"], route="/plans",
-       reqs="L2-025 L2-026 L2-027 L2-028 L2-029 L2-031 L2-232 L2-235 " + R_APP)
+screen("plans", "page", "Plans", ["default", "today-plan", "loading", "empty", "error", "limit"], route="/plans",
+       reqs="L2-025 L2-026 L2-027 L2-028 L2-029 L2-031 L2-232 L2-235 L2-242 " + R_APP)
 
 
 GLANCE_FROM, GLANCE_TO = 8, 20
@@ -1413,7 +1421,26 @@ def week_glance(plans) -> str:
         </section>'''
 
 
-def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=True):
+TODAY_PLAN = {"title": "Animal tales storytime", "start": "11:00 AM", "end": "11:45 AM", "where": "Rockcliffe Park branch, Ottawa Public Library"}
+
+
+def today_group(plans) -> str:
+    """The "Today" group above the weekly list (L2-242): one-off plans added from a pick, removed at midnight."""
+    rows = "".join(
+        f'''<li class="plan-row">
+          <div class="plan-row__when" aria-hidden="true"><span class="plan-row__day">Today</span></div>
+          <div class="plan-row__body">
+            <p class="plan-row__title truncate">{p["title"]} <span class="tag">Today only</span></p>
+            <p class="plan-row__meta"><span>{icon("clock")}<span class="visually-hidden">Today, </span>{p["start"]} – {p["end"]}</span><span>{icon("map-pin")}{p["where"]}</span></p>
+          </div>
+          <button class="btn btn--ghost btn--icon" type="button" aria-label="Remove {esc(p["title"])} from today’s plans" data-mock-href="{P("plans")}">{icon("trash")}</button>
+        </li>''' for p in plans)
+    return (f'<section aria-labelledby="today-plans"><h2 class="section-label" id="today-plans" style="margin-top: var(--space-8);">Today</h2>'
+            f'<ul class="rows" style="margin-top: var(--space-3);" aria-labelledby="today-plans">{rows}</ul></section>'
+            '<h2 class="section-label" id="weekly-plans" style="margin-top: var(--space-8);">Every week</h2>')
+
+
+def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=True, today=None):
     btn = (f'<button class="btn btn--primary" type="button" disabled aria-describedby="limit">{icon("plus")}<span>Add<span class="from-sm"> a plan</span></span></button>' if add_disabled else
            f'<button class="btn btn--primary" type="button" data-mock-href="{D("plan-editor")}">{icon("plus")}<span>Add<span class="from-sm"> a plan</span></span></button>')
     side = week_glance(sorted_plans(plans or [])) if glance else ""
@@ -1428,6 +1455,7 @@ def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=Tr
         {sub_extra}
         <div class="plans-layout">
           <div class="plans-main">
+        {today_group(today) if today else ""}
         {inner}
           </div>
           {side}
@@ -1437,6 +1465,9 @@ def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=Tr
 
 PLANS_DEFAULT = plans_page(plans_list(PLANS), plans=PLANS)
 add("plans", "default", "Three weekly plans, Monday to Sunday, each with a Change button, and from MD “Your week at a glance”.", PLANS_DEFAULT)
+add("plans", "today-plan", "A plan for today from a pick sits above the weekly plans, marked Today only, with Remove and no Change.",
+    plans_page(plans_list(PLANS), plans=PLANS, today=[TODAY_PLAN]),
+    note("Added from Today’s “Add to today’s plans”. It ends at midnight and is not one of the 30 weekly plans (L2-241, L2-242).", "bottom: 6rem; right: 1rem;"))
 add("plans", "loading", "Placeholder rows while plans load.", plans_page(
     '<ul class="rows" aria-hidden="true">' + "".join(
         '<li class="plan-row"><span class="skeleton skeleton--row" style="width: 3.5rem;"></span><span style="flex: 1;"><span class="skeleton skeleton--text" style="width: 40%;"></span><span class="skeleton skeleton--text" style="width: 70%;"></span></span></li>' for _ in range(3))
@@ -1652,12 +1683,24 @@ add("how-sure", "default", "What Verified, Likely and Early look mean: slides up
 # ==========================================================================
 # NOTIFICATIONS
 # ==========================================================================
-screen("today-toast", "notification", "Today message", ["success", "info", "warning"], opens_from="today",
-       reqs="L2-029 L2-030 L2-038 L2-074 " + R_MSG,
-       na={"danger": "Today’s failures are shown in the page with Try again (pages/today/error), never as a passing message."})
+screen("today-toast", "notification", "Today message", ["success", "info", "warning", "added", "removed", "clash", "add-failed"], opens_from="today",
+       reqs="L2-029 L2-030 L2-038 L2-074 L2-240 L2-242 " + R_MSG,
+       na={"danger": "Failing to load Today is shown in the page with Try again (pages/today/error); a failed add is the add-failed state."})
 add("today-toast", "success", "Setup just finished: the welcome message with OK; it doesn’t come back on reload.",
     TODAY_DEFAULT + toast_region(toast("success", f"You're all set, {YOU}. Here's today.", "OK", P("today"))),
     note("Sits 96 px above the bottom on phones; 32 px and at most 448 px wide from MD.", "bottom: 10rem; right: 1rem;"))
+add("today-toast", "added", "A pick was added to today’s plans: the toast names it and offers Undo.",
+    today_two(s1="added") + toast_region(toast("success", "Added “Animal tales storytime” to today’s plans.", "Undo", P("today"))),
+    note("Undo removes the plan again for 8 seconds (L2-242.4). Announced politely.", "bottom: 10rem; right: 1rem;"))
+add("today-toast", "removed", "The plan was removed, from the button, Undo or Plans.",
+    today_two() + toast_region(toast("info", "Removed from today’s plans.", "", "", "trash")),
+    note("Closes after 4.5 s without interaction; announced politely.", "bottom: 10rem; right: 1rem;"))
+add("today-toast", "clash", "The add was refused: the pick overlaps a plan.",
+    today_two(s1="added", s2="clash", scroll_to=2) + toast_region(toast("warning", f"That clashes with {CLASH[0]} at 1:00 PM.")),
+    note("Shown with the 409 answer of L2-241.3; the button explains it too.", "bottom: 10rem; right: 1rem;"))
+add("today-toast", "add-failed", "The add failed: nothing was added.",
+    today_two(s1="failed") + toast_region(toast("danger", "Couldn’t add it to today’s plans. Please try again."), alert=True),
+    note("Announced at once through an alert (L2-240.6).", "bottom: 10rem; right: 1rem;"))
 add("today-toast", "info", "A plan changed since Today was last shown.",
     TODAY_DEFAULT + toast_region(toast("info", "Picks updated around your plans.", "See week", P("ahead"), "repeat")),
     note("Closes after 4.5 s without interaction; announced politely.", "bottom: 10rem; right: 1rem;"))

@@ -183,8 +183,13 @@
       "states": [
         "default",
         "signed-in",
+        "second",
         "one",
         "picks-only",
+        "adding",
+        "added",
+        "clash",
+        "add-failed",
         "carousels-loading",
         "carousels-error",
         "empty",
@@ -203,6 +208,11 @@
         "L2-034",
         "L2-035",
         "L2-036",
+        "L2-236",
+        "L2-237",
+        "L2-240",
+        "L2-241",
+        "L2-243",
         "L2-037",
         "L2-039",
         "L2-048",
@@ -219,6 +229,8 @@
         "L2-139",
         "L2-075",
         "L2-076",
+        "L2-238",
+        "L2-239",
         "L2-078",
         "L2-079",
         "L2-080",
@@ -258,6 +270,8 @@
         "L2-140",
         "L2-075",
         "L2-076",
+        "L2-238",
+        "L2-239",
         "L2-078",
         "L2-079",
         "L2-080",
@@ -300,6 +314,8 @@
         "L2-112",
         "L2-075",
         "L2-076",
+        "L2-238",
+        "L2-239",
         "L2-078",
         "L2-079",
         "L2-080",
@@ -321,6 +337,7 @@
       "states": [
         "default",
         "signed-in",
+        "today-plan",
         "loading",
         "empty",
         "error",
@@ -336,8 +353,11 @@
         "L2-031",
         "L2-232",
         "L2-235",
+        "L2-242",
         "L2-075",
         "L2-076",
+        "L2-238",
+        "L2-239",
         "L2-078",
         "L2-079",
         "L2-080",
@@ -375,6 +395,8 @@
         "L2-229",
         "L2-075",
         "L2-076",
+        "L2-238",
+        "L2-239",
         "L2-078",
         "L2-079",
         "L2-080",
@@ -510,7 +532,11 @@
       "states": [
         "success",
         "info",
-        "warning"
+        "warning",
+        "added",
+        "removed",
+        "clash",
+        "add-failed"
       ],
       "opens_from": "today",
       "requirements": [
@@ -518,11 +544,13 @@
         "L2-030",
         "L2-038",
         "L2-074",
+        "L2-240",
+        "L2-242",
         "L2-081",
         "L2-088"
       ],
       "not_applicable": {
-        "danger": "Today’s failures are shown in the page with Try again (pages/today/error), never as a passing message."
+        "danger": "Failing to load Today is shown in the page with Try again (pages/today/error); a failed add is the add-failed state."
       }
     },
     {

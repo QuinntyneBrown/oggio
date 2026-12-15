@@ -466,13 +466,11 @@ def register(g):
                 f'<a class="btn btn--primary btn--lg btn--block" href="{P("account")}">Open My Account</a>', sample=False))
 
     # The signed-in shell on the four tabs (L2-173, L2-174). Built from each page's default so the two never drift.
-    HOUSE = re.compile(r'<div class="app__household">\s*<p>(.*?)</p>\s*(<div class="appearance appearance--compact".*?</div>)\s*</div>', re.S)
-    TOP = re.compile(r'(<header class="app__top">)(.*?</a>)(.*?)(</header>)', re.S)
+    TOP = re.compile(r'(<span class="app__top-end">)(.*?)(</span>\s*</div>\s*</header>)', re.S)
     for sid, kind in (("today", "Today"), ("ahead", "Ahead"), ("plans", "Plans"), ("household", "Household")):
         desc, doc = RENDER[(sid, "default")]
-        doc, n1 = HOUSE.subn(lambda m: f'<div class="app__household">\n      {m.group(2)}\n      {account_entry(sid, m.group(1))}\n    </div>', doc, count=1)
-        doc, n2 = TOP.subn(lambda m: f'{m.group(1)}{m.group(2)}<span class="app__top-end">{m.group(3)}{account_link(sid)}</span>{m.group(4)}', doc, count=1)
-        assert n1 == 1 and n2 == 1, (sid, n1, n2)
+        doc, n2 = TOP.subn(lambda m: f'{m.group(1)}{m.group(2)}{account_link(sid)}{m.group(3)}', doc, count=1)
+        assert n2 == 1, (sid, n2)
         if sid == "household":
             old = "There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them."
             assert old in doc
@@ -482,4 +480,4 @@ def register(g):
         # document() puts the state name and links in the mock bar, so render again from the default body.
         body_html = doc[doc.index('<div class="app">'):doc.index('<nav class="mock-bar"')]
         body_html = body_html[:body_html.rindex("</div>") + 6]
-        add(sid, "signed-in", f"The signed-in shell: the same four tabs and an avatar entry to My Account, in the phone top bar and at the foot of the sidebar. Without an account there is no avatar (default).", body_html)
+        add(sid, "signed-in", f"The signed-in shell: the same four tabs and an avatar entry to My Account at the end of the top navigation. Without an account there is no avatar (default).", body_html)
