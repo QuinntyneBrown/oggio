@@ -1,7 +1,7 @@
 // Acceptance Test
 // Traces to: L2-116
 // Description: Describe, change, delete and restore event photos.
-import { expect, test } from '../fixtures/admin-images';
+import { expect, test } from '../fixtures/admin';
 
 test('fixes missing alt text and retries a failed live cover change without losing the previous cover', async ({
   api,

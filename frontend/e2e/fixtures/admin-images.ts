@@ -1,5 +1,4 @@
 import { test as base } from './admin';
-import { AdminImagesPage } from '../pages/admin-images';
 
 type Picture = (
   name: string,
@@ -7,8 +6,7 @@ type Picture = (
   height?: number,
 ) => Promise<{ name: string; mimeType: string; buffer: Buffer }>;
 
-export const test = base.extend<{ images: AdminImagesPage; picture: Picture }>({
-  images: async ({ page }, use) => use(new AdminImagesPage(page)),
+export const test = base.extend<{ picture: Picture }>({
   // Real encoded files exercise the browser decoder, including the dimension limits.
   picture: async ({ page }, use) =>
     use(async (name, width = 1600, height = 900) => {

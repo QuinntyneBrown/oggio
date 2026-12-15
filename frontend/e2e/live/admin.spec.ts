@@ -2,7 +2,7 @@
 // Traces to: L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119
 // Description: Sign in, grant access, publish a photo and verify the public listing against SQLite.
 import { resolve } from 'node:path';
-import { expect, test } from '../fixtures/admin-local';
+import { expect, test } from '../fixtures/admin-pages';
 
 test('uses the admin session on reload and loses access after signing out', async ({
   signIn,

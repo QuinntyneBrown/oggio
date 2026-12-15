@@ -5,13 +5,13 @@ import { expect, test } from '../fixtures/admin';
 
 test('guards deep links, shows the public pick and waits for Google before loading events', async ({
   api,
-  admin,
+  shell,
   signIn,
 }) => {
   api.session.me = null;
-  await admin.open('/events/seashore/images');
+  await shell.open('/events/seashore/images');
   await signIn.expectPath('/sign-in');
-  await expect(admin.title).toHaveText('Sign in to manage Oggio');
+  await expect(signIn.title).toHaveText('Sign in to manage Oggio');
   await expect(signIn.google).toBeEnabled();
   expect(api.requests).not.toContain('GET /api/admin/events');
   await signIn.fit(360);
@@ -26,19 +26,18 @@ test('guards deep links, shows the public pick and waits for Google before loadi
   await expect(signIn.waiting).toBeDisabled();
   await signIn.reload();
   await signIn.continueWithGoogle();
-  await expect(admin.title).toHaveText('Events');
-  await expect(admin.text('Seashore safari')).toBeVisible();
+  await expect(shell.title).toHaveText('Events');
+  await expect(shell.text('Seashore safari')).toBeVisible();
 });
 
 test('explains denied and failed sign-in, disabled Google access and retry on session failure', async ({
   api,
-  admin,
   signIn,
 }) => {
   Object.assign(api.session, { me: null, deniedEmail: 'guest@example.org' });
   await signIn.visit('denied');
-  await expect(admin.title).toHaveText('This account isn’t an admin');
-  await expect(admin.text('guest@example.org')).toBeVisible();
+  await expect(signIn.title).toHaveText('This account isn’t an admin');
+  await expect(signIn.text('guest@example.org')).toBeVisible();
   await expect(signIn.switchAccount).toBeEnabled();
   await signIn.checkAccessibility();
   await signIn.visit('error');
@@ -78,35 +77,35 @@ test('keeps Google disabled while checking the account and shows the original pi
 test('lets a denied visitor switch to an invited editor and skips sign-in on return', async ({
   api,
   signIn,
-  admin,
+  shell,
 }) => {
   api.session.me = null;
   api.googleAccount = api.members[1];
   await signIn.visit('denied');
   await expect(signIn.text('This account')).toBeVisible();
   await signIn.useAnotherAccount();
-  await admin.expectPath('/events');
-  await expect(admin.title).toHaveText('Events');
+  await shell.expectPath('/events');
+  await expect(shell.title).toHaveText('Events');
   await signIn.visit();
-  await admin.expectPath('/events');
-  await expect(admin.title).toHaveText('Events');
+  await shell.expectPath('/events');
+  await expect(shell.title).toHaveText('Events');
   expect(api.requests.filter((request) => request === 'GET /api/admin/google')).toHaveLength(1);
 });
 
 test('fails closed when a protected route cannot load a session and recovers on retry', async ({
   api,
   signIn,
-  admin,
+  shell,
 }) => {
   await api.failNext('session');
   await api.failNext('session');
-  await admin.open('/admins');
+  await shell.open('/admins');
   await signIn.expectPath('/sign-in?state=unavailable');
   await expect(signIn.alert).toContainText('Couldn’t check your account');
   expect(api.requests).not.toContain('GET /api/admin/admins');
   await signIn.retry();
-  await admin.expectPath('/events');
-  await expect(admin.title).toHaveText('Events');
+  await shell.expectPath('/events');
+  await expect(shell.title).toHaveText('Events');
 });
 
 test('expires a session during an authenticated request and removes the private view', async ({

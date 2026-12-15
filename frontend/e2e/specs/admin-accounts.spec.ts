@@ -1,7 +1,7 @@
 // Acceptance Test
 // Traces to: L2-118
 // Description: Invite and remove admins while restricting changes to owners.
-import { expect, test } from '../fixtures/admin-accounts';
+import { expect, test } from '../fixtures/admin';
 
 const priya = 'priya@example.org';
 const tom = 'tom@example.org';

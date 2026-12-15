@@ -1,7 +1,8 @@
 // Acceptance Test
 // Traces to: L2-115, L2-117
 // Description: Search, filter and select an eligible event for the home page.
-import { expect, test, includeConcert, homeWrites } from '../fixtures/admin-events';
+import { expect, test } from '../fixtures/admin';
+import { includeConcert, homeWrites } from '../fixtures/admin-events';
 
 test('shows the original concert, upcoming listings, image health and publication state', async ({
   events,
