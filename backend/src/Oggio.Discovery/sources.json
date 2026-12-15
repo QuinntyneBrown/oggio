@@ -778,6 +778,13 @@
         ]
       },
       "Programmes": [
+        { "Category": "swim", "Activity": "Leisure Swim", "Qualifier": "Open and Inclusive", "Audience": "All ages", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/" },
+        { "Category": "skate", "Activity": "Leisure Skate", "Qualifier": "Pride Skate", "Audience": "All ages", "MinAge": 0, "MaxAge": 120, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" },
+        { "Category": "dance", "Activity": "Dance", "Qualifier": "Basics", "Audience": "Youth", "MinAge": 13, "MaxAge": 24, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/arts-hobbies-interests/dance-programs/" },
+        { "Category": "dance", "Activity": "Dance", "Qualifier": "Breakdance", "Audience": "Youth", "MinAge": 13, "MaxAge": 24, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/arts-hobbies-interests/dance-programs/" },
+        { "Category": "dance", "Activity": "Dance", "Qualifier": "Urban", "Audience": "Youth", "MinAge": 13, "MaxAge": 24, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/arts-hobbies-interests/dance-programs/" },
+        { "Category": "dance", "Activity": "Cardio", "Qualifier": "Dance", "Audience": "Fitness", "MinAge": 13, "MaxAge": 120, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/fitness/" },
+        { "Category": "movies", "Activity": "Movie Time", "Audience": "Youth", "MinAge": 13, "MaxAge": 24, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/youth-recreation/" },
         { "Category": "swim", "Audience": "Preschool", "MinAge": 0, "MaxAge": 5, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/" },
         { "Category": "skate", "Audience": "Child", "MinAge": 6, "MaxAge": 12, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" },
         { "Category": "skate", "Audience": "Child with Caregiver", "MinAge": 6, "MaxAge": 12, "Evidence": "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/" },

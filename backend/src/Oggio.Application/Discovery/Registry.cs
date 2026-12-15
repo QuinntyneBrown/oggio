@@ -179,12 +179,29 @@ public sealed record Registry(Source[] Sources)
 
     private static bool ValidProgrammes(Source source)
     {
-        static bool CityProgramme(ProgrammePolicy rule) =>
-            rule is { Qualifier: null, Activity: null, Free: false } && rule is
+        static bool CityProgramme(ProgrammePolicy rule)
+        {
+            if (rule.Free) return false;
+            if (rule.Activity != null)
+            {
+                // These describe programme types. The schedule must still
+                // publish its own ages and admission stays a separate check.
+                if (rule.Qualifier != null && !Words(rule.Qualifier)) return false;
+                if (rule.Activity.StartsWith("Leisure Swim", StringComparison.Ordinal) && rule.Category != "swim" ||
+                    rule.Activity.StartsWith("Leisure Skate", StringComparison.Ordinal) && rule.Category != "skate" ||
+                    rule.Activity.StartsWith("Shinny", StringComparison.Ordinal)) return false;
+                return rule is
+                    { Category: "swim", Activity: "Leisure Swim", Qualifier: not null, Audience: "All ages", MinAge: 0, MaxAge: 120 } or
+                    { Category: "skate", Activity: "Leisure Skate", Qualifier: not null, Audience: "All ages", MinAge: 0, MaxAge: 120 } or
+                    { Category: "dance" or "movies", Audience: "Youth", MinAge: >= 13, MaxAge: <= 24 } or
+                    { Category: "dance", Audience: "Fitness", MinAge: >= 13, MaxAge: 120 };
+            }
+            return rule.Qualifier == null && rule is
                 { Category: "swim", Audience: "Preschool", MinAge: 0, MaxAge: <= 5 } or
                 { Category: "skate", Audience: "Early Years with Caregiver", MinAge: 0, MaxAge: <= 5 } or
                 { Category: "skate", Audience: "Child" or "Child with Caregiver", MinAge: >= 6, MaxAge: <= 12 } or
                 { Category: "skate", Audience: "Youth", MinAge: >= 13, MaxAge: <= 24 };
+        }
         static bool Words(string? text) => text is { Length: > 0 and <= 52 } && text.Trim() == text &&
             text.All(c => char.IsLetter(c) || c == ' ');
         if (source.BookingPath is { } root && (source.Format != "local-drop-in" || !Public(root) ||
@@ -204,7 +221,8 @@ public sealed record Registry(Source[] Sources)
             (city ? CityProgramme(p) : Words(p.Qualifier)) &&
             (p.Activity == null || Words(p.Activity)) && p.MinAge is >= 0 and < 18 &&
             p.MaxAge >= p.MinAge && (city || p.MaxAge <= 17 || p.MaxAge == 120)) &&
-            policies.DistinctBy(p => (p.Category, p.Audience, p.Qualifier, p.Activity)).Count() == policies.Length;
+            policies.DistinctBy(p => (p.Category, p.Audience, p.Qualifier, p.Activity)).Count() == policies.Length &&
+            (!city || policies.Where(p => p.Activity != null).GroupBy(p => (p.Activity, p.Qualifier)).All(g => g.Count() == 1));
     }
 
     private static bool ValidDetails(Source source)

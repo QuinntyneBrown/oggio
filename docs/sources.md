@@ -94,6 +94,14 @@ Most of its branch entries lacked coordinates when checked.
   For age-specific shinny and leisure skating, use the intersection of
   the facility ages and the city's published audience band. A narrower
   local session keeps its limits. Skip sessions with no ages in common.
+  A reviewed `Activity` may also include a `Qualifier` in the source registry.
+  Match the entire drop-in category, including its subtitle after a colon or
+  in parentheses. The row must still supply compatible ages, date and times.
+  The open swim and skate categories above require all-ages admission.
+  [Youth spaces](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/youth-recreation/)
+  and [dance drop-ins](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/arts-hobbies-interests/dance-programs/)
+  keep their published limits. A [fitness class](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/fitness/)
+  may have a lower age limit only. These mappings cannot set prices.
   A free admission label covers the session. Equipment, rentals and reservations may have separate conditions.
 - For swimming, `PoolSupervision` records the applicable city's age bands.
   Check Toronto's swimming policy above and [Mississauga's wristband rules](https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/swimming-wristbands/)
