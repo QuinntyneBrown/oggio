@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-095, L2-107
+// Description: Select the affected checks, always run the dependency audit and fail on advisories or unusable reports.
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

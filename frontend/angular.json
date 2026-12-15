@@ -98,6 +98,7 @@
               "**/*.spec.ts",
               "../../*/src/lib/**/*.spec.ts"
             ],
+            "coverageReporters": ["html", "lcovonly", "text-summary"],
             "coverageInclude": [
               "projects/*/src/lib/**/*.{ts,html}"
             ],
@@ -359,6 +360,7 @@
             "include": [
               "**/*.spec.ts"
             ],
+            "coverageReporters": ["html", "lcovonly", "text-summary"],
             "coverageInclude": [
               "projects/admin/src/**/*.ts"
             ],

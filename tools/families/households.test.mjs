@@ -1,3 +1,4 @@
+// Unit Test: the families harness is developer tooling for household commands.
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';

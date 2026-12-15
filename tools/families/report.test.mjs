@@ -1,3 +1,4 @@
+// Unit Test: the families harness is developer tooling for its reports.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { report, study } from './report.mjs';
