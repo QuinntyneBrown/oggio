@@ -596,6 +596,64 @@ card = {
 }
 
 
+# -------------------------------------------------------------------- panel ----
+KEY = ('<aside class="panel" aria-labelledby="sure-title"><h2 class="sure__title" id="sure-title">How sure are we?</h2>'
+        '<p class="sure__lead">Picks firm up as the day gets closer. Today’s are always checked that morning.</p></aside>')
+KEY_CODE = ('<aside ogPanel aria-labelledby="sure-title">\n  <h2 id="sure-title">How sure are we?</h2>\n'
+             '  <p>Picks firm up as the day gets closer.</p>\n</aside>')
+
+
+def note(cls, text):
+    return f'<div class="panel{cls}"><p>{text}</p></div>'
+
+
+subtle_panel = {
+    "slug": "panel", "name": "Panel", "group": "Containers",
+    "lead": "A subtle rounded fill behind a landmark, with no border or shadow.",
+    "native": "Native landmark, such as <code>&lt;aside&gt;</code>",
+    "overview": "<p>Use a panel to set a supporting region apart from the page: the outing search, the confidence key beside the week, "
+                "“Your data” on Household and “Other answers” beside a setup question. The panel is drawn on the landmark itself, "
+                "so the element keeps its role, its accessible name and its heading. In the app it is the <code>ogPanel</code> attribute. "
+                "Use a <a href=\"card.html\">card</a> when an item needs a border and its own actions.</p>",
+    "anatomy": {"figure": KEY, "callouts": [(3, 8), (52, 32), (22, 70)],
+                "parts": [("Surface", "<code>--color-bg-subtle</code>, <code>--radius-xl</code>, no border or shadow."),
+                          ("Heading", "The page’s own heading; it names the landmark."), ("Body", "Free content.")]},
+    "variants": [
+        {"title": "Default", "html": KEY, "caption": "The confidence key beside the week, from XL.", "code": KEY_CODE},
+        {"title": "From LG", "html": '<section class="panel panel--from-lg" aria-labelledby="data-title"><h2 class="sure__title" id="data-title">Your data</h2>'
+                                     '<p class="sure__lead">There’s no account. Your answers are tied to this browser.</p></section>',
+         "caption": "<code>from=\"lg\"</code>: plain page content below LG (62rem), a panel from LG. Narrow the window to see the fill go.",
+         "code": '<section ogPanel from="lg" aria-labelledby="data">\n  <h2 id="data">Your data</h2>\n  …\n</section>'},
+    ],
+    "sizes": {"note": "Three paddings: <code>sm</code> (<code>--space-4</code>) for a compact toolbar such as the search, <code>md</code> "
+                      "(<code>--space-5</code>, the default) and <code>lg</code> (<code>--space-6</code>) for a side column with room to spare.",
+              "html": block(note(" panel--sm", "Small") + "<br>" + note("", "Medium") + "<br>" + note(" panel--lg", "Large"))},
+    "states": {"na": "A panel is not interactive."},
+    "responsive": ["Fills its column. The page sets its <code>display</code>, grid column and margins.",
+                   "With <code>from=\"lg\"</code> the fill, radius and padding apply only from LG (62rem); below that the page pads the content.",
+                   "The confidence key is hidden below XL by its page, not by the panel."],
+    "theming": THEME,
+    "a11y": {"role": "The role is the host element’s: <code>search</code>, <code>complementary</code>, <code>navigation</code> or <code>region</code>. The panel adds none.",
+             "keys": [("<kbd>Tab</kbd>", "Reaches the links and controls inside.")],
+             "focus": "Not focusable itself.",
+             "labelling": "Name the landmark with <code>aria-labelledby</code> pointing at its heading, or <code>aria-label</code> when it has none, as the search does.",
+             "contrast": [("Text", "--color-fg-default", "--color-bg-subtle", 4.5), ("Muted text", "--color-fg-muted", "--color-bg-subtle", 4.5),
+                          ("Link", "--color-fg-link", "--color-bg-subtle", 4.5)],
+             "motion": "None.", "touch": "Targets inside keep their own sizes."},
+    "content": ["One region per panel, with a short heading where the page shows one."],
+    "dos": [
+        (KEY, "Put the panel on the landmark, so it keeps its name.",
+         '<div class="panel"><p class="sure__lead">Picks firm up as the day gets closer.</p></div>', "A bare <code>div</code> loses the landmark."),
+        (note("", "Picks always leave room for your plans."), "One fill, flat on the page.",
+         '<div class="panel"><div class="panel"><p>A panel inside a panel</p></div></div>', "Do not nest panels or put a card’s border on one."),
+    ],
+    "code": KEY_CODE,
+    "classes": [("ogPanel / .panel", "Subtle fill on the host element."), ("padding=\"sm\" / .panel--sm", "<code>--space-4</code> padding."),
+                ("padding=\"lg\" / .panel--lg", "<code>--space-6</code> padding."), ("from=\"lg\" / .panel--from-lg", "A panel only from LG.")],
+    "sources": ["pages/ahead/default", "pages/household/default", "pages/setup-child-name/household"],
+}
+
+
 # ------------------------------------------------------------------- dialog ----
 def panel(title, body, foot, size="", foot_cls="", n="{n}", close=""):
     return (f'<div class="ds-block"><div class="dialog__panel{size}"><div class="dialog__header"><h2 class="dialog__title" id="dlg-{n}">{title}</h2>'
@@ -875,4 +933,4 @@ accordion = {
 }
 
 COMPONENTS = [top_bar, sidebar, bottom_nav, tabs, breadcrumb, pagination, skip_link, stepper, footer, segmented,
-              card, dialog, tooltip, divider, layout, accordion]
+              card, subtle_panel, dialog, tooltip, divider, layout, accordion]

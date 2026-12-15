@@ -239,6 +239,12 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .stat__delta--up { color: var(--color-success-fg); }
 .stat__delta--down { color: var(--color-danger-fg); }
 
+/* == component: panel ====================================================== */
+.panel { --panel-padding: var(--space-5); padding: var(--panel-padding); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
+.panel--sm { --panel-padding: var(--space-4); }
+.panel--lg { --panel-padding: var(--space-6); }
+@media (max-width: 61.99rem) { .panel--from-lg { padding: 0; border-radius: 0; background: none; } }
+
 /* == component: badge ====================================================== */
 .badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); min-height: var(--space-6); border-radius: var(--radius-full); font: var(--text-overline); letter-spacing: var(--letter-spacing-wide); text-transform: uppercase; background: var(--color-bg-subtle); color: var(--color-fg-muted); white-space: nowrap; }
 .badge::before { content: ""; width: var(--space-1-5); height: var(--space-1-5); border-radius: 50%; background: currentColor; }

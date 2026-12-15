@@ -186,7 +186,9 @@ def dodont(pairs: list[tuple]) -> str:
     return f'<div class="ds-dodont">{"".join(out)}</div>'
 
 
-def source_list(sources: list[str]) -> str:
+def source_list(sources: list[str], note: str = "") -> str:
+    if note:
+        return f"<p>{note}</p>"
     items = "".join(f'<li><a href="../../mocks/{s}.html">{s}</a></li>' for s in sources)
     if not sources:
         return "<p>No mock uses it yet; it is part of the core set, styled from the mocks' starter kit.</p>"
@@ -247,7 +249,7 @@ def component_page(c: dict) -> str:
     classes = "".join(f"<tr><td><code>{html.escape(k)}</code></td><td>{v}</td></tr>" for k, v in c["classes"])
     code = (f'<pre><code>{html.escape(c["code"])}</code></pre><div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Class / attribute</th>'
             f'<th scope="col">Effect</th></tr></thead><tbody>{classes}</tbody></table></div>')
-    sources = source_list(c["sources"]) + f'<p>Drift fixed during extraction: {c.get("drift", "none.")}</p>'
+    sources = source_list(c["sources"], c.get("sources_note", "")) + f'<p>Drift fixed during extraction: {c.get("drift", "none.")}</p>'
     tokens = component_tokens(c)
     na = c.get("na", {})
 
