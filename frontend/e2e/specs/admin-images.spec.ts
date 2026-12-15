@@ -2,7 +2,7 @@
 // Traces to: L2-116
 // Description: Upload, describe, change, delete and restore event photos.
 import { resolve } from 'node:path';
-import { expect, test } from '../fixtures/admin';
+import { expect, test } from '../fixtures/admin-images';
 import { photos } from '../fixtures/admin-api';
 
 test('edits missing alt text, sets a cover and undoes a confirmed deletion', async ({
@@ -110,10 +110,52 @@ test('rejects unsuitable files, submits a valid image and waits for the server t
   ).toHaveLength(1);
 });
 
-test('returns to the catalogue from an unavailable event', async ({ admin, page }) => {
-  await admin.open('/events/unknown/images');
-  await expect(admin.title).toHaveText('Event unavailable');
-  await admin.link('Back to events').click();
-  await expect(page).toHaveURL(/\/events$/);
-  await expect(admin.text('Seashore safari')).toBeVisible();
+test('loads the image manager, retries a failed request and follows the events link', async ({
+  images,
+  api,
+}) => {
+  await api.failNext('events');
+  const release = await api.hold('events');
+  try {
+    await images.visit('seashore');
+    await expect(images.status).toContainText('Loading events');
+    await expect(images.status).toHaveAttribute('aria-busy', 'true');
+    await expect(images.photos).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(images.alert).toContainText('Couldn’t load events');
+  await images.retryLoading();
+  await expect(images.title).toHaveText('Seashore safari');
+  await expect(images.eventsTab).toHaveAttribute('aria-current', 'page');
+  await expect(images.banner).toBeVisible();
+  await expect(images.draft).toBeHidden();
+  await expect(images.text('Sat 13 Jun · 10:00 AM – 11:00 AM · Hove Lagoon')).toBeVisible();
+  await expect(images.photos).toHaveCount(3);
+  await expect(images.photo('Family at the rock pools')).toContainText('Cover');
+  await expect(images.photo('Image 3 without alt text')).toContainText('No alt');
+  await expect(images.addMore).toBeEnabled();
+  await images.goBack();
+  await images.expectPath('/events');
+  await expect(images.title).toBeFocused();
+});
+
+test('identifies a draft event and its single cover without a live badge', async ({ images }) => {
+  await images.visit('story');
+  await expect(images.title).toHaveText('Storytime');
+  await expect(images.draft).toBeVisible();
+  await expect(images.banner).toBeHidden();
+  await expect(images.heading('1 image')).toBeVisible();
+  await expect(images.photo('Storytelling circle')).toContainText('Cover');
+  await expect(images.text('Choose a cover for this event')).toBeVisible();
+});
+
+test('returns to the catalogue from an unavailable event', async ({ images }) => {
+  await images.visit('unknown');
+  await expect(images.title).toHaveText('Event unavailable');
+  await expect(images.photos).toHaveCount(0);
+  await expect(images.addMore).toBeHidden();
+  await images.returnFromMissingEvent();
+  await images.expectPath('/events');
+  await expect(images.text('Seashore safari')).toBeVisible();
 });
