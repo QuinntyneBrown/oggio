@@ -37,7 +37,7 @@ def register(screen, add, icon, wordmark, P, featured, esc, note):
         <h1 class="auth__title" tabindex="-1">No Oggio account for that email yet</h1>
         <p class="auth__lead"><strong>{EMAIL}</strong> hasn’t signed up. Start a new household with it, or try the Google account you used before.</p>
         <div class="auth__actions">
-          <button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="{P("setup-name")}">Sign up with {EMAIL}</button>
+          <button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="{P("setup-about", "empty")}">Sign up with {EMAIL}</button>
           {google("Use another Google account", href=again)}
         </div>'''
         else:
