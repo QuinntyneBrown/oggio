@@ -18,7 +18,7 @@ An ineligible event is disabled in the list and states its reason:
 | Draft | `Draft — publish it first` |
 | Cover without alt text | `Cover needs alt text` |
 
-"Fix in Events" opens its gallery. Choosing another event changes only the preview. "Discard" returns to the live event without a request.
+"Fix in Events" opens its gallery. Choosing another event changes only the preview. "Discard" returns to the live event without a request. After Discard or a successful publication, keyboard focus moves to the live choice, or to the page title if a search hides it.
 
 `Publish` (`publish.ts`) is the one confirmation for both entry points: "Put it live" on Home page and "Put on the home page" in the Events menu. It shows the new photo, names the new event and names the event it replaces. Cancel, Close and Escape change nothing. A failure keeps the dialog open with the reason and the previous pick stays on Welcome.
 

@@ -399,11 +399,15 @@ DIALOGS = {
          "The main button says Put it live.</p>"
        + "<h3>After the action</h3><p>Closing a dialog returns focus to the button that opened it. If the action removed that button, "
          "move focus to the result.</p>"
-       + table(["In the Admin image gallery", "Focus goes to"], [
+       + table(["In Oggio Admin", "Focus goes to"], [
            ["Alt text saved or cover changed", "That photo"],
            ["Photo deleted", "The next photo, or the event title if none remains"],
            ["Deletion undone", "The restored photo"],
            ["Undo refused, expired or dismissed", "The event title"],
+           ["Member removed or invitation cancelled", "The Admins title"],
+           ["Home page pick discarded or published", "The live choice in the list"],
+           ["Dialog opened from a menu", "The button that opens the menu"],
+           ["Work failed", "The button that started it"],
        ]),
     "structure": "<p>Header with title and Close, scrolling body, footer with actions. The safe action is focused first.</p>"
                  + contain(dialog("base", "Remove Swimming?", "Leo’s Tue 16:00 slot will be free for picks again.", KEEP), "20rem"),

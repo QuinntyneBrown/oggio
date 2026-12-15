@@ -24,6 +24,8 @@ Two empty spans with `tabindex="0"` mark the ends of the panel. The browser move
 
 A confirmation opened from a dialog is a second native dialog on top of the first. Escape closes the top one and focus returns to the control that opened it.
 
+Some actions remove the control that opened the dialog. The view then chooses the next position. In Admin, removing a member moves focus to the page title, and publishing a pick moves it to that choice in the list. `Menu` closes and focuses its own button before it reports a choice, so a dialog opened from a menu returns to that button.
+
 ### Forms, choices and announcements
 
 Inputs reference labels and linked errors. Radio groups represent one choice. Toggle chips expose pressed state. Persistent live regions announce busy, success and failure changes. Text accompanies every status colour.
@@ -41,7 +43,7 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 
 **Implementation references** — [dialog.ts](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) · [dialog.html](../../../../frontend/projects/components/src/lib/dialog/dialog.html) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
 
-**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
+**Acceptance tests** — [dialog-focus.spec.ts](../../../../frontend/e2e/specs/dialog-focus.spec.ts) · [admin-dialog-focus.spec.ts](../../../../frontend/e2e/specs/admin-dialog-focus.spec.ts) · [dialog-reopen.spec.ts](../../../../frontend/e2e/specs/dialog-reopen.spec.ts)
 
 ## Requirements
 
@@ -62,10 +64,10 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 <details>
 <summary>L2-087: Focus and dialogs · Partial</summary>
 
-1. Criteria 1 and 2 are checked in the [family dialogs](../../frontend/e2e/specs/dialog-focus.spec.ts). Admin dialogs and focus indicators still need coverage.
+1. Criteria 1 and 2 are checked in the [family](../../frontend/e2e/specs/dialog-focus.spec.ts) and [Admin](../../frontend/e2e/specs/admin-dialog-focus.spec.ts) dialogs. Focus indicators still need coverage.
 
 **Acceptance Criteria:**
-1. Given any dialog opens, when it renders, then focus moves into it, Tab cycles within it, and closing returns focus to the opener. The opener works again as soon as it can be reached.
+1. Given any dialog opens, when it renders, then focus moves into it, Tab cycles within it, and closing returns focus to the opener, or to the result or the page title if the opener is gone. The opener works again as soon as it can be reached.
 2. Given a dialog that is not busy, when Escape is pressed, then only the top dialog closes. A busy dialog stays open however often Escape is pressed. If its work fails, the control that started it has focus again.
 3. Given any interactive element, when focused by keyboard, then a visible focus indicator with at least 3:1 contrast is shown.
 
