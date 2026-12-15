@@ -45,6 +45,7 @@ def clean(markup: str) -> str:
     out = re.sub(r'\sdata-mock-href="[^"]*"', "", markup)
     out = re.sub(r'href="(?:\.\./)+(?:pages|dialogs|notifications)/[^"]*"', 'href="#"', out)
     out = re.sub(r'(src|href)="(?:\.\./){2}assets/', r'\1="../../mocks/assets/', out)
+    out = re.sub(r'href="(?:\.\./){4}[^"]*"', 'href="#"', out)
     ids = set(re.findall(r'\sid="([^"]+)"', out))
     for i in sorted(ids, key=len, reverse=True):
         out = re.sub(rf'(\s(?:id|for|aria-labelledby|aria-describedby|aria-controls)=")({re.escape(i)})(")', r"\1\2-{n}\3", out)

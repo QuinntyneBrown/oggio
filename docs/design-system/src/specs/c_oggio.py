@@ -265,7 +265,7 @@ LANDING_ALT = "A jazz trio performing A Charlie Brown Christmas for a multicultu
 def landing_demo(*, resuming=False, deleted=False):
     head_actions = (
         btn("btn--ghost btn--sm", "Start over") + btn("btn--accent btn--sm", "Carry on")
-        if resuming else btn("btn--accent btn--sm", "Find events")
+        if resuming else btn("btn--ghost btn--sm", "Sign in") + btn("btn--accent btn--sm", "Find events")
     )
     copy = (
         '<p class="landing__title">Welcome back, Maya.</p>'
@@ -273,7 +273,7 @@ def landing_demo(*, resuming=False, deleted=False):
         if resuming else ""
     )
     primary = btn("btn--primary btn--lg", "Carry on") if resuming else btn("btn--accent btn--lg", "Find events")
-    foot = primary + (btn("btn--ghost", "Start over") if resuming else "")
+    foot = primary + (btn("btn--ghost", "Start over") if resuming else btn("btn--ghost", "I have an account · Sign in"))
     toast_html = (
         '<div class="toast-region" role="status" aria-live="polite" style="position: absolute;">'
         f'<div class="toast toast--info">{icon("info")}<div class="toast__body">'
@@ -313,7 +313,7 @@ welcome_screen = {
         "figure": W_FIRST,
         "callouts": [(12, 8), (88, 8), (15, 28), (14, 83), (88, 83)],
         "parts": [("Wordmark", "Oggio wordmark in the top bar."),
-                  ("Header action", "Find events (or Start over + Carry on) from 576px."),
+                  ("Header action", "Sign in and Find events (or Start over + Carry on) from 576px. Below that, “I have an account · Sign in” sits under the main button."),
                   ("Featured photo", "Rounded hero photo with a Today’s pick pill badge."),
                   ("Event details", "Date tile, title, and time, venue and price metadata."),
                   ("Primary action", "Inline beside the event from 768px; sticky bottom bar on phones.")],
