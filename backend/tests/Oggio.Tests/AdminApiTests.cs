@@ -200,6 +200,37 @@ public class AdminApiTests
         Assert.Equal(-1, stored.AsSpan().IndexOf(secret));
     }
 
+    [Fact]
+    public async Task OnlyTheDeletingAdminCanUndoWithinOneMinute()
+    {
+        await using var site = new Site();
+        using var owner = site.Browser();
+        await site.SignIn(owner, Owner);
+        await owner.PostAsJsonAsync(Accounts, new { email = Editor, role = "Editor" });
+        using var editor = site.Browser();
+        await site.SignIn(editor, Editor);
+        var events = (await editor.GetFromJsonAsync<EventList>(Events))!;
+        var gallery = Events + "/" + events.Events.Single(item => item.Title == "Swimming").Id + "/images";
+        var first = Assert.Single((await Upload(editor, gallery)).Images);
+        var path = gallery + "/" + first.Id;
+        await editor.PutAsJsonAsync(path + "/alt", new { alt = "Pool" });
+        await Upload(editor, gallery);
+
+        Assert.Equal(HttpStatusCode.OK, (await editor.DeleteAsync(path)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.PostAsJsonAsync(path + "/restore", new { })).StatusCode);
+        site.Clock.Advance(TimeSpan.FromSeconds(59));
+        var restored = (await (await editor.PostAsJsonAsync(path + "/restore", new { })).Content.ReadFromJsonAsync<AdminEvent>())!;
+        Assert.Equal(first.Id, restored.CoverId);
+        Assert.Equal(2, restored.Images.Length);
+        Assert.Equal((first.Id, "Pool"), (restored.Images[0].Id, restored.Images[0].Alt));
+        Assert.Equal(HttpStatusCode.NotFound, (await editor.PostAsJsonAsync(path + "/restore", new { })).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await editor.DeleteAsync(path)).StatusCode);
+        site.Clock.Advance(TimeSpan.FromSeconds(60));
+        Assert.Equal(HttpStatusCode.NotFound, (await editor.PostAsJsonAsync(path + "/restore", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await editor.GetAsync(first.Src)).StatusCode);
+    }
+
     private static async Task<AdminEvent> Upload(HttpClient client, string gallery, SKEncodedImageFormat format = SKEncodedImageFormat.Png)
     {
         using var content = Form([.. Picture(1600, 900, format), .. "private metadata"u8]);

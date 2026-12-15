@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Manage event images
+Person(editor, "Editor or owner")
+Person(family, "Family visitor")
+System(og, "Oggio", "Keeps each event's photos,\ndescriptions and cover.")
+Rel(editor, og, "Describe, choose a cover,\ndelete and undo", "Oggio Admin")
+Rel(family, og, "Sees the live cover", "Welcome")
+@enduml

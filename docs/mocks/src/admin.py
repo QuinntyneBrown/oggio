@@ -574,9 +574,9 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
 
     def delete_image(state):
         cover = state in ("cover", "only-cover")
-        body = ("This is the only image. Put another event on the home page before removing it." if state == "only-cover" else
-                "The next image becomes the cover, and the home page changes with it." if cover else
-                "It comes off the event straight away. Families who saved the event keep their copy.")
+        body = ("Choose another home page event or add another photo with alt text before deleting this cover." if state == "only-cover" else
+                "The next available image with alt text becomes the cover. The home page changes with it." if cover else
+                "It comes off the event straight away.")
         source = "cover" if cover else "selected"
         return confirm("Delete the cover image?" if cover else "Delete this image?", f"<p>{body}</p>",
                        images("only-cover", CONCERT) if state == "only-cover" else images(source), path("event-images", source),
@@ -701,9 +701,9 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         "uploaded": message(images("uploaded"), "2 images added."),
         "deleted": message(images("deleted"), "Image deleted.", "info", "Undo", path("event-images")),
         "deleted-cover": message(images("deleted-cover"), "Image deleted.", "info", "Undo", path("event-images")),
-        "info": message(images(), "Image restored.", "info"),
+        "info": message(images(), "Image restored."),
         "warning": message(images(), "One image needs alt text.", "warning", "Review", path("event-images", "invalid")),
-        "danger": message(images("deleted"), "Couldn’t restore this image.", "danger", "Retry", path("event-images")),
+        "danger": message(images("deleted"), "This image can no longer be restored.", "danger"),
     })
     messages("team-notice", "Admin feedback", "L2-118", "admins", {
         "success": message(admins("invited"), "Invite sent. They can sign in with Google once they accept."),

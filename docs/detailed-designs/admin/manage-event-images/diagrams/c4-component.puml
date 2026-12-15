@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Manage event images
+Container_Boundary(web, "Admin web app") {
+  Component(images, "Images", "Angular", "Gallery, details, crops\nand confirmation")
+  Component(action, "Action", "TypeScript", "One change at a time,\nkeeps the form on failure")
+  Component(feedback, "Feedback", "Angular", "Result message and\none-minute Undo")
+  Component(client, "AdminApi", "Angular service", "HTTP client")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminEventsController", "ASP.NET Core", "Image endpoints")
+  Component(cat, "AdminCatalogue", "C#", "Save, Delete and Restore")
+}
+Rel(images, action, "Runs each change")
+Rel(images, feedback, "Reports results")
+Rel(images, client, "Changes an image")
+Rel(client, ctrl, "JSON/HTTPS")
+Rel(ctrl, cat, "Applies")
+@enduml

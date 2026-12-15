@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Delete and undo
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Images" as i
+  participant "Feedback" as f
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminEventsController" as c
+  participant "AdminCatalogue" as k
+end box
+u -> i : Delete image
+alt last described photo on the live event
+i --> u : L2-116 Explain why, disable Delete
+else allowed
+i --> u : L2-116 Confirm, naming the effect on the cover
+u -> i : Delete image
+i -> c : DELETE .../images/{imageId}
+c -> k : Delete
+k -> k : Keep the photo, position, cover state and admin for one minute
+c --> i : 200 Updated event
+i -> f : Image deleted, with Undo for 60 seconds
+i --> u : L2-116 Focus the next photo or the title
+end
+u -> f : Undo
+f -> i : Restore
+i -> c : POST .../images/{imageId}/restore
+alt same admin, within one minute
+c -> k : Restore the position, description and cover
+c --> i : 200 Updated event
+i --> u : L2-116 Image restored, focus the photo
+else another admin, or too late
+c --> i : 404
+i --> u : L2-116 This image can no longer be restored
+end
+@enduml

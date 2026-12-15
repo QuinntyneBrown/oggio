@@ -1,5 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  linkedSignal,
+  signal,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { fromEvent, map } from 'rxjs';
@@ -33,7 +46,10 @@ import { Upload } from './upload';
 export class Images {
   readonly id = input.required<string>();
   private readonly api = inject(AdminApi);
+  private readonly injector = inject(Injector);
   private readonly feedback = viewChild.required(Feedback);
+  private readonly title = viewChild<ElementRef<HTMLElement>>('title');
+  private readonly tiles = viewChildren<ElementRef<HTMLElement>>('tile');
   private readonly desktop = matchMedia('(min-width:62rem)');
   protected readonly wide = toSignal(
     fromEvent<MediaQueryListEvent>(this.desktop, 'change').pipe(map((e) => e.matches)),
@@ -86,8 +102,10 @@ export class Images {
           event = await this.api.remove(id, image.id);
           break;
       }
+      const position = this.row()?.event.images.indexOf(image) ?? 0;
       this.list.update(event);
       if (operation === 'delete') {
+        this.focusPhoto(event.images[Math.min(position, event.images.length - 1)]?.id);
         this.deleting.set(false);
         this.selected.set(null);
         this.feedback().show(
@@ -97,6 +115,7 @@ export class Images {
           60_000,
         );
       } else {
+        this.focusPhoto(image.id);
         if (!this.wide()) this.selected.set(null);
         this.feedback().show(operation === 'alt' ? 'Alt text saved.' : 'New cover set.');
       }
@@ -109,8 +128,24 @@ export class Images {
     try {
       this.list.update(await this.api.restore(event, image));
       this.feedback().show('Image restored.');
+      this.focusPhoto(image);
     } catch (error) {
-      this.feedback().error(failure(error));
+      // Only the admin who deleted the photo can restore it, for one minute.
+      const late = error instanceof HttpErrorResponse && error.status === 404;
+      this.feedback().error(late ? 'This image can no longer be restored.' : failure(error));
+      this.focusPhoto();
     }
+  }
+  /** The control that was used is disabled or gone, so continue from the photo or the title. */
+  protected focusPhoto(id?: string) {
+    afterNextRender(
+      () => {
+        const index = this.row()?.event.images.findIndex((image) => image.id === id) ?? -1;
+        const tile = this.tiles()[index];
+        if (tile) tile.nativeElement.focus();
+        else this.title()?.nativeElement.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 }
