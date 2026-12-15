@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { FAMILY } from '@oggio/api';
+import { Today } from '@oggio/today';
 import { Welcome } from './welcome/welcome';
 
 const resume: CanActivateFn = async (route) => {
@@ -76,7 +77,8 @@ export const routes: Routes = [
     path: 'today',
     title: 'Today · Oggio',
     canActivate: [resume],
-    loadComponent: () => import('@oggio/today').then((m) => m.Today),
+    // Returning households land here every day, so it ships in the main bundle like Welcome.
+    component: Today,
   },
   { path: '**', redirectTo: 'today' },
 ];

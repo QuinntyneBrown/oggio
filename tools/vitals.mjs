@@ -1,7 +1,7 @@
-// Mobile web vitals for the Welcome page (L2-099).
-//   node tools/vitals.mjs            publish the production app, run Lighthouse on it, check the budgets
-//   node tools/vitals.mjs --save f   also keep the Lighthouse JSON report
-//   node tools/vitals.mjs --report f check an existing Lighthouse JSON report against the budgets
+// Mobile web vitals for the Welcome and Today pages (L2-099).
+//   node tools/vitals.mjs            publish the production app, run Lighthouse on Welcome and on a seeded Today, check the budgets
+//   node tools/vitals.mjs --save f   also keep the raw Lighthouse reports
+//   node tools/vitals.mjs --report f check an existing report (one report, or an array of runs) against the budgets
 // Lighthouse is pinned and fetched with npx, so it adds nothing to the app's lockfiles.
 import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -52,6 +52,14 @@ export function median(reports) {
   return merged;
 }
 
+/** The measured page must be the one named. A redirect to setup or a quiet day is not a Today measurement. */
+export function checkPage(report, path) {
+  const final = report?.finalDisplayedUrl ?? report?.finalUrl;
+  if (!final) return [`The report has no final URL, so ${path} cannot be confirmed`];
+  const got = new URL(final).pathname;
+  return got === path ? [] : [`The measured page was ${got}, not ${path}`];
+}
+
 const round = (n) => (n < 1 ? Math.round(n * 1000) / 1000 : Math.round(n));
 
 export function summary(report, result) {
@@ -81,10 +89,41 @@ function chromePath() {
   return chromium.executablePath();
 }
 
+const answers = {
+  name: ['Ada'], home: ['Me and my kids'],
+  'child1-name': ['Mia'], 'child1-age': ['6'], 'child1-interests': ['Swimming'], 'child1-more': ['No'],
+  faith: [], location: ['Toronto'], cars: ['One'], travel: ['30'], commitments: [],
+};
+
+/** Finishes setup for a synthetic household over HTTP and returns its cookie header, or throws if Today has no picks. */
+async function populatedHousehold(base) {
+  const opened = await fetch(base + 'api/household', { method: 'POST' });
+  const cookie = opened.headers.getSetCookie().map((c) => c.split(';')[0]).find((c) => c.startsWith('__Host-oggio='));
+  if (!cookie) throw new Error('No household cookie was issued');
+  const headers = { cookie, 'content-type': 'application/json' };
+  for (const [key, values] of Object.entries(answers)) {
+    const saved = await fetch(`${base}api/steps/${key}`, { method: 'PUT', headers, body: JSON.stringify(values) });
+    if (!saved.ok) throw new Error(`Saving ${key} failed with ${saved.status}`);
+  }
+  const today = await fetch(base + 'api/today', { headers });
+  const day = today.ok ? await today.json() : null;
+  if (!day?.picks?.length) throw new Error(`Today has no picks (status ${today.status}). It cannot be measured as a populated page.`);
+  return { cookie, picks: day.picks.map((p) => p.title) };
+}
+
+function lighthouse(url, out, headersFile) {
+  const flags = process.platform === 'win32' ? '"--headless=new --no-sandbox"' : '--headless=new --no-sandbox';
+  run('npx', ['--yes', `lighthouse@${LIGHTHOUSE}`, url, '--output=json', `--output-path=${out}`, '--only-categories=performance',
+    '--form-factor=mobile', '--throttling-method=simulate', '--quiet', `--chrome-flags=${flags}`,
+    ...(headersFile ? [`--extra-headers=${headersFile}`] : [])], { env: { ...process.env, CHROME_PATH: chromePath() } });
+  return JSON.parse(readFileSync(out, 'utf8'));
+}
+
 async function measure() {
   const work = mkdtempSync(join(tmpdir(), 'oggio-vitals-'));
   const wwwroot = join(root, 'backend/src/Oggio.Api/wwwroot');
   const hadWwwroot = existsSync(wwwroot);
+  const database = join(work, 'vitals.db');
   let server;
   try {
     if (!hadWwwroot) {
@@ -93,30 +132,37 @@ async function measure() {
     }
     // Publish as the Dockerfile does, so the SDK serves Brotli and gzip assets.
     run('dotnet', ['publish', join(root, 'backend/src/Oggio.Api'), '-c', 'Release', '-o', join(work, 'api'), '--nologo', '-v', 'q']);
+    // One verified public listing for today, so the Today run has real picks.
+    run('dotnet', ['run', join(here, 'vitals-seed.cs'), database, join(root, 'backend/src/Oggio.Discovery/sources.json')]);
     const port = 4790 + Math.floor(Math.random() * 100);
     server = spawn('dotnet', [join(work, 'api/Oggio.Api.dll')], {
       cwd: join(work, 'api'),
-      env: { ...process.env, ASPNETCORE_URLS: `http://127.0.0.1:${port}`, ASPNETCORE_ENVIRONMENT: 'Production', LocalDatabase: join(work, 'vitals.db') },
+      env: { ...process.env, ASPNETCORE_URLS: `http://127.0.0.1:${port}`, ASPNETCORE_ENVIRONMENT: 'Production', LocalDatabase: database },
       stdio: 'ignore',
     });
-    const url = `http://127.0.0.1:${port}/`;
+    const base = `http://127.0.0.1:${port}/`;
     for (let i = 0; i < 60; i++) {
-      try { if ((await fetch(url + 'health')).ok) break; } catch { /* not up yet */ }
+      try { if ((await fetch(base + 'health')).ok) break; } catch { /* not up yet */ }
       await delay(500);
       if (i === 59) throw new Error('The production app did not start');
     }
+    const household = await populatedHousehold(base);
+    const headersFile = join(work, 'headers.json');
+    writeFileSync(headersFile, JSON.stringify({ Cookie: household.cookie }));
+    const pages = [
+      { name: 'Welcome', path: '/', headers: null },
+      { name: 'Today', path: '/today', headers: headersFile, picks: household.picks },
+    ];
     const runs = Number(process.env.VITALS_RUNS ?? 3);
-    const reports = [];
-    for (let n = 0; n < runs; n++) {
-      const out = join(work, `report-${n}.json`);
-      run('npx', ['--yes', `lighthouse@${LIGHTHOUSE}`, url, '--output=json', `--output-path=${out}`, '--only-categories=performance',
-        '--form-factor=mobile', '--throttling-method=simulate', '--quiet', `--chrome-flags=${process.platform === 'win32' ? '"--headless=new --no-sandbox"' : '--headless=new --no-sandbox'}`],
-        { env: { ...process.env, CHROME_PATH: chromePath() } });
-      reports.push(JSON.parse(readFileSync(out, 'utf8')));
+    const results = [];
+    for (const page of pages) {
+      const reports = [];
+      for (let n = 0; n < runs; n++) reports.push(lighthouse(base.slice(0, -1) + page.path, join(work, `${page.name}-${n}.json`), page.headers));
+      results.push({ ...page, reports });
     }
     const saveAt = process.argv.indexOf('--save');
-    if (saveAt > 0) writeFileSync(process.argv[saveAt + 1], JSON.stringify(reports));
-    return median(reports);
+    if (saveAt > 0) writeFileSync(process.argv[saveAt + 1], JSON.stringify(Object.fromEntries(results.map((r) => [r.name, r.reports]))));
+    return results;
   } finally {
     if (server && server.exitCode === null) {
       const exited = new Promise((resolve) => server.once('exit', resolve));
@@ -131,11 +177,23 @@ async function measure() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const at = process.argv.indexOf('--report');
-  const report = at > 0 ? JSON.parse(readFileSync(process.argv[at + 1], 'utf8')) : await measure();
-  const result = evaluate(report);
-  console.log(summary(report, result));
-  if (result.failures.length) {
-    console.error(result.failures.map((f) => `- ${f}`).join('\n'));
-    process.exit(1);
+  let results;
+  if (at > 0) {
+    const saved = JSON.parse(readFileSync(process.argv[at + 1], 'utf8'));
+    const named = Array.isArray(saved) ? { Welcome: saved } : saved;
+    results = Object.entries(named).map(([name, reports]) => ({ name, path: name === 'Today' ? '/today' : '/', reports: Array.isArray(reports) ? reports : [reports] }));
+  } else results = await measure();
+  let failed = false;
+  for (const page of results) {
+    const report = median(page.reports);
+    const result = evaluate(report);
+    const problems = [...result.failures, ...page.reports.flatMap((r) => checkPage(r, page.path))];
+    console.log(`\n== ${page.name} (${page.path})${page.picks ? ' · picks: ' + page.picks.join(', ') : ''}`);
+    console.log(summary(report, result));
+    if (problems.length) {
+      failed = true;
+      console.error([...new Set(problems)].map((f) => `- ${page.name}: ${f}`).join('\n'));
+    }
   }
+  if (failed) process.exit(1);
 }

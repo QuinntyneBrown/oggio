@@ -3,7 +3,7 @@
 // Description: The web vitals gate passes within LCP 2.5 s, CLS 0.1 and TBT 200 ms and fails on an over-budget or missing metric.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { evaluate, median } from './vitals.mjs';
+import { checkPage, evaluate, median } from './vitals.mjs';
 
 const report = (lcp, cls, tbt) => ({
   audits: {
@@ -39,4 +39,10 @@ test('the median of several runs decides, and a run missing a metric counts as m
   const flaky = report(1000, 0, 50);
   delete flaky.audits['largest-contentful-paint'];
   assert.deepEqual(evaluate(median([report(1000, 0, 50), flaky, report(1000, 0, 50)])).failures, ['LCP is missing from the report']);
+});
+
+test('the measured page must be the requested one, not a redirect to setup', () => {
+  assert.deepEqual(checkPage({ finalDisplayedUrl: 'http://127.0.0.1:4800/today' }, '/today'), []);
+  assert.match(checkPage({ finalDisplayedUrl: 'http://127.0.0.1:4800/' }, '/today')[0], /was \/, not \/today/);
+  assert.match(checkPage({}, '/today')[0], /no final URL/);
 });
