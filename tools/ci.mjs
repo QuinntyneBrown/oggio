@@ -49,30 +49,37 @@ async function all(tasks) {
 // A report that cannot be produced or parsed fails the check instead of passing as clean.
 async function audit() {
   await run('dotnet', ['restore', '--locked-mode'], api);
-  // An unavailable report exits non-zero; a non-object report fails parsing below.
-  const nuget = JSON.parse(execFileSync('dotnet',
-    ['list', 'package', '--vulnerable', '--include-transitive', '--format', 'json'],
-    { cwd: api, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
-  const findings = nugetFindings(JSON.stringify(nuget));
+  // An unavailable report exits non-zero; a malformed report fails parsing.
+  let nugetReport;
+  try {
+    nugetReport = execFileSync('dotnet',
+      ['list', 'package', '--vulnerable', '--include-transitive', '--format', 'json'],
+      { cwd: api, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  } catch {
+    throw Error('The vulnerable package report was unavailable');
+  }
+  const findings = nugetFindings(nugetReport);
   for (const finding of findings)
     console.error(`✗ ${finding.severity} NuGet advisory in ${finding.id} ${finding.version}` +
       ` (${finding.transitive ? 'transitive' : 'direct'}, ${finding.project}) ${finding.advisory}`);
   if (findings.length) throw Error(`${findings.length} high or critical NuGet ${findings.length === 1 ? 'advisory' : 'advisories'}`);
-  let audit;
+  let npmReport;
   try {
-    audit = execFileSync('npm', ['audit', '--audit-level=high', '--json'],
+    npmReport = execFileSync('npm', ['audit', '--audit-level=high', '--json'],
       { cwd: web, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] });
   } catch (error) {
-    // npm exits 1 for findings; any other exit means the audit was unavailable.
+    // npm exits 1 for findings and for an unavailable audit. Only the JSON report
+    // distinguishes them: an error document has no vulnerabilities section and
+    // fails the check below instead of passing as clean.
     if (error.status !== 1 || !error.stdout) throw Error('npm audit did not produce a report');
-    audit = error.stdout;
+    npmReport = error.stdout;
   }
   try {
-    if (npmAuditPassed(audit)) return;
+    if (npmAuditPassed(npmReport)) return;
   } catch {
     throw Error('npm audit did not produce a usable report');
   }
-  // Show the same summary npm prints on a failure.
+  // Show the same actionable summary npm prints for the findings.
   console.error(execFileSync('npm', ['audit', '--audit-level=high'], { cwd: web, encoding: 'utf8' }));
   throw Error('npm audit found a high or critical vulnerability');
 }
