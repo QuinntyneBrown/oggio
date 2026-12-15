@@ -1,0 +1,41 @@
+@startuml
+title UML sequence behaviour — Sign in after a rejected account
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "SignIn" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminAccountsController" as c
+  participant "Google events" as g
+  participant "AdminDirectory" as d
+end box
+participant "Google" as x
+u -> p : Continue with Google
+p -> p : L2-113 Waiting for Google…
+p -> c : GET /api/admin/google
+c -> x : Challenge with account chooser
+x -> g : Callback with the account
+g -> d : Admit(email, subject, name)
+alt not verified, not listed or a different Google identifier
+d --> g : None
+g -> g : Clear any session, protect the email for 2 minutes
+g --> p : Redirect /sign-in?state=denied
+p -> c : GET /api/admin/session
+c --> p : deniedEmail, then clear it
+p --> u : L2-113 Name the account, offer Use another Google account
+else listed
+d -> d : Bind the Google identifier on first use
+d --> g : Member
+g --> u : Session cookie, redirect /events
+end
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Sign in and recover
+Container_Boundary(web, "Admin web app") {
+  Component(guard, "requireAdmin", "Route guard", "Checks the session before\na private view loads")
+  Component(page, "SignIn", "Angular", "One action and the\nmessage for each state")
+  Component(expired, "expired", "HTTP interceptor", "Returns a 401 to sign-in")
+  Component(client, "AdminApi", "Angular service", "Session signal and HTTP client")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminAccountsController", "ASP.NET Core", "session, google and sign-out")
+  Component(auth, "AdminServices", "Authentication setup", "Google events and\ncookie validation")
+  Component(dir, "AdminDirectory", "C#", "Admit and Current")
+}
+Rel(guard, client, "identify")
+Rel(page, client, "identify")
+Rel(client, expired, "Responses pass through")
+Rel(client, ctrl, "JSON/HTTPS")
+Rel(page, ctrl, "Opens /api/admin/google")
+Rel(ctrl, auth, "Challenges and signs out")
+Rel(auth, dir, "Admits and rechecks members")
+@enduml

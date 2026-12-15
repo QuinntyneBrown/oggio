@@ -113,6 +113,7 @@ export class AdminServer {
   readonly errors: string[] = [];
   private readonly uploads = new Map<string, File>();
   private previous?: AdminEvent;
+  private readonly rejected: string[] = [];
 
   constructor(private readonly page: Page) {}
 
@@ -121,6 +122,18 @@ export class AdminServer {
     await this.page.route('**/api/admin/google', (route) => route.fulfill({ status: 204 }), {
       times: 1,
     });
+  }
+
+  /** Queue Google accounts that are not on the admin list. Later attempts use `googleAccount`. */
+  rejectGoogle(...emails: string[]) {
+    this.rejected.push(...emails);
+  }
+
+  /** Admin data requested so far. Session, sign-in and sign-out calls carry none. */
+  get privateRequests() {
+    return this.requests.filter((request) =>
+      /\/api\/admin\/(events|admins|photos|home)\b/.test(request),
+    );
   }
 
   get uploadedFileNames() {
@@ -185,8 +198,18 @@ export class AdminServer {
     }
     if (!path.startsWith('/api/admin/')) return this.unexpected(route);
     const [, , , resource, id, action, imageId, change] = path.split('/');
-    if (method === 'GET' && resource === 'session') return json(this.session);
+    if (method === 'GET' && resource === 'session') {
+      // The server reports a denied address once, then clears it.
+      const status = { ...this.session };
+      delete this.session.deniedEmail;
+      return json(status);
+    }
     if (method === 'GET' && resource === 'google') {
+      const denied = this.rejected.shift();
+      if (denied) {
+        Object.assign(this.session, { me: null, deniedEmail: denied });
+        return route.fulfill({ status: 302, headers: { Location: '/sign-in?state=denied' } });
+      }
       this.session.me = this.googleAccount;
       return route.fulfill({ status: 302, headers: { Location: '/events' } });
     }

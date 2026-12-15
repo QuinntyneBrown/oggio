@@ -1,0 +1,39 @@
+@startuml
+title UML sequence behaviour — Expire and sign out
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Private view" as v
+  participant "expired interceptor" as i
+  participant "requireAdmin" as r
+  participant "SignIn" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "Oggio API" as a
+end box
+== Session expired or access revoked ==
+v -> a : Any private request
+a --> i : 401
+i -> i : Clear the session signal
+i -> p : L2-113 /sign-in?state=expired
+p --> u : Your session ended
+== Sign out ==
+u -> a : POST /api/admin/sign-out
+a --> v : 204, cookie cleared
+v -> p : /sign-in?state=signed-out
+p --> u : L2-113 You’re signed out
+== Back ==
+u -> r : Browser Back to a private route
+r -> a : GET /api/admin/session
+a --> r : No member
+r -> p : L2-113 /sign-in
+@enduml

@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Sign in and recover
+Person(member, "Editor or owner")
+System(og, "Oggio Admin", "Admits accounts on the admin list.")
+System_Ext(google, "Google", "Verifies the account")
+Rel(member, og, "Sign in, switch account and sign out")
+Rel(og, google, "Requests a verified email from", "OAuth 2.0 with PKCE")
+@enduml
