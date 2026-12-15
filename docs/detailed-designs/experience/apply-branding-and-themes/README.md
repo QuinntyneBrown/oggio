@@ -46,6 +46,19 @@ Every button style uses the `--text-button` token, which is DM Sans 600 at 15 px
 
 The system colour preference selects a complete palette unless the visitor picks one with the Appearance switch (L2-109). The app's names use `light-dark()`, and the design-system tokens change with `data-theme`. A choice sets one attribute: `data-theme="light"` or `"dark"` on the root overrides the preference, for both the design-system tokens and the app's own, and no attribute means Auto. `Appearance` holds the choice, sets the attribute and keeps Light or Dark in `localStorage['oggio.appearance']`. Deleting the household clears it. A small `appearance.js` in the document head applies a stored choice before first paint; it is a separate file because the content security policy (`script-src 'self'`) blocks inline scripts. `AppearanceSwitch` uses native radios, compact in the sidebar and setup panel and worded on Household. The ring changes to cream in dark mode. The icon retains the sun tile. The [component styles](../../../design-system/assets/components.css) supply pill controls and panel movement. The mock toolbar and theme shortcut serve review only; the switch in the mocks drives the same theme.
 
+### Dark theme
+
+`tokens.css` declares the dark values twice: under `data-theme="dark"` for an explicit choice, and under `prefers-color-scheme: dark` for Auto. CSS cannot share one block between an attribute and a media query. A test paints every `--color-*` token both ways and compares each result with the explicit block, so the two cannot drift apart.
+
+| Part | Light | Dark |
+|---|---|---|
+| Logo ring | Ink `#002B80` | Cream `#F8F6FF` |
+| Logo dot | Sun `#7E2EE9` | Sun `#7E2EE9` |
+| Interface colours | Palette | A dark counterpart for each |
+| Landscape illustration | Illustration palette | The same paint, with a darker sky, cloud and outline |
+
+`contrast-pairs.json` lists the text, edge and indicator pairs that components use, each with a 4.5:1 or 3:1 minimum. The same test measures each pair as the browser paints it in both themes. Both apps run it.
+
 `BrandTokens` in the diagrams stands for the two token files.
 
 | Mock | States |
@@ -59,7 +72,7 @@ The system colour preference selects a complete palette unless the visitor picks
 
 **Implementation references** — [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [tokens.css](../../../design-system/tokens/tokens.css) · [tokens.scss](../../../../frontend/projects/components/src/tokens.scss) · [appearance.ts](../../../../frontend/projects/components/src/lib/appearance/appearance.ts) · [header.ts](../../../../frontend/projects/components/src/lib/header/header.ts)
 
-**Acceptance tests** — [branding.spec.ts](../../../../frontend/e2e/specs/branding.spec.ts) · [question-heading.spec.ts](../../../../frontend/e2e/specs/question-heading.spec.ts) · [button-sizes.spec.ts](../../../../frontend/e2e/specs/button-sizes.spec.ts) · [admin-buttons.spec.ts](../../../../frontend/e2e/specs/admin-buttons.spec.ts) · [admin-type.spec.ts](../../../../frontend/e2e/specs/admin-type.spec.ts) · [appearance.spec.ts](../../../../frontend/e2e/specs/appearance.spec.ts)
+**Acceptance tests** — [branding.spec.ts](../../../../frontend/e2e/specs/branding.spec.ts) · [question-heading.spec.ts](../../../../frontend/e2e/specs/question-heading.spec.ts) · [button-sizes.spec.ts](../../../../frontend/e2e/specs/button-sizes.spec.ts) · [admin-buttons.spec.ts](../../../../frontend/e2e/specs/admin-buttons.spec.ts) · [admin-type.spec.ts](../../../../frontend/e2e/specs/admin-type.spec.ts) · [dark-theme.spec.ts](../../../../frontend/e2e/specs/dark-theme.spec.ts) · [admin-dark.spec.ts](../../../../frontend/e2e/specs/admin-dark.spec.ts) · [appearance.spec.ts](../../../../frontend/e2e/specs/appearance.spec.ts)
 
 ## Requirements
 

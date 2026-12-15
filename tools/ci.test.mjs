@@ -22,6 +22,7 @@ test('selects only the checks that read a changed file', () => {
 
 test('includes files outside the app that are built into it', () => {
   assert.deepEqual(names('docs/design-system/tokens/tokens.css'), ['unit', ...browser]);
+  assert.deepEqual(names('docs/design-system/tokens/contrast-pairs.json'), ['e2e']);
   for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/licenses/lucide.txt', 'tools/browser-notices.mjs'])
     assert.deepEqual(names(file), browser, file);
 });

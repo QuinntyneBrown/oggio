@@ -58,6 +58,34 @@ export abstract class Screen {
   useDeviceTheme(colorScheme: 'light' | 'dark') {
     return this.page.emulateMedia({ colorScheme });
   }
+  /** How the browser paints each CSS colour value, such as `var(--sun)`, in the current theme. */
+  paint(values: string[]) {
+    return this.page.evaluate((list) => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      const painted = list.map((value) => {
+        probe.style.color = 'rgb(1, 2, 3)';
+        probe.style.color = value;
+        return getComputedStyle(probe).color;
+      });
+      probe.remove();
+      return painted;
+    }, values);
+  }
+  /** The ring and dot of every Oggio logo in view. */
+  logos() {
+    return this.page
+      .getByRole('img', { name: 'Oggio', exact: true })
+      .filter({ visible: true })
+      .evaluateAll((marks) =>
+        marks.map((mark) => ({
+          ring: getComputedStyle(mark.querySelector('.mark__ring')!).stroke,
+          dot: getComputedStyle(mark.querySelector('.mark__dot')!).fill,
+        })),
+      );
+  }
+  colourScheme() {
+    return this.page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  }
   /** The colour a token resolves to in the current theme, as `#rrggbb`. */
   colour(token: string) {
     return this.page.evaluate((name) => {
