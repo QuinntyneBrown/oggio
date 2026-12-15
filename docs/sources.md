@@ -261,6 +261,16 @@ lists exact venue names and rounded coordinates.
 | [Tonightlife](https://tonightlife.co/events) · [listing checks](https://tonightlife.co/about/how-we-check) | Headliner cards at CODA, the Phoenix and REBEL. Require the link date and section date to agree. Check ID and doors with the club. |
 | [Tourism Hamilton](https://tourismhamilton.com/events-calendar/partner/td-coliseum/) · [city terms](https://www.hamilton.ca/terms-use) | Follow the venue calendar’s sports and music listings with a mapped venue and a dated local start. No automated requests to the league or Coliseum. |
 
+For a multi-day exhibition at a reviewed venue, the tourism calendar
+can include the venue name or its initials in the title. Check the
+[TorontoDo venue calendar](https://torontodo.com/venues/royal-ontario-museum-toronto)
+([privacy](https://torontodo.com/privacy)) and at most one event page.
+Use its heading only when the words also identify the organiser’s event
+URL and the title, venue and full date range agree. Keep the tourism
+calendar’s explicit sessions, original heading and link. A stated
+surcharge is separate from admission. A starting price is only a lower
+bound. Check the cost of tickets for the whole household before booking.
+
 To run the offline tests use
 `dotnet test backend/tests/Oggio.Tests --filter FullyQualifiedName~LocalVenueTests`.
 The same replay process as above accepts `OGGIO_VENUE_REPLAY` and

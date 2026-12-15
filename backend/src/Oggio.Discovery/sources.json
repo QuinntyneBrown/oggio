@@ -281,6 +281,12 @@
       "DetailPath": "/events/",
       "Series": {
         "Priority": ["classes-and-workshops", "theatre-opera", "markets", "performing-arts"],
+        "Companion": {
+          "Url": "https://torontodo.com/venues/royal-ontario-museum-toronto",
+          "DetailPath": "/events/",
+          "Terms": "https://torontodo.com/privacy",
+          "Approved": true
+        },
         "Schedule": {
           "Url": "https://www.ttc.ca/riding-the-ttc/Updates",
           "Topic": "events",

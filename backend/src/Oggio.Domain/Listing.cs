@@ -19,6 +19,9 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     public string? OrganizerUrl { get; init; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CalendarEvidence? Corroboration { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ScheduleConflict? StartConflict { get; init; }
 
     // A published base price or range is useful for planning but does not
@@ -43,6 +46,10 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
 public record FacilityCheck(string Page, bool ConfirmedIndoor, Notice Status, DateTimeOffset? CheckedAt);
 
 public record ScheduleConflict(string Page, DateTimeOffset OtherStart);
+
+// Preserve the primary calendar heading when a second listing confirms
+// a more specific title, fee, age group or session within the event.
+public record CalendarEvidence(string Page, string PublisherTitle);
 
 public record TicketQuote(decimal Minimum, decimal? Maximum, string? Extras);
 

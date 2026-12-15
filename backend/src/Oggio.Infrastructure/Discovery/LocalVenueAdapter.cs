@@ -7,7 +7,7 @@ using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
 // Personal local calendars only. An adult listing never establishes eligibility for a child.
-public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeriesCalendar, IProgrammeGuide
+public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeriesCalendar, IProgrammeGuide, ICombinedCalendar
 {
     private readonly InterestMatcher? activities = catalog == null ? null :
         new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);

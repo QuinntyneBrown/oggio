@@ -187,8 +187,20 @@ internal static class LinkedCalendar
                 if (download?.Body is not { } body) { failed++; continue; }
                 if ((remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                     throw new InvalidDataException("Event detail budget exceeded.");
-                var page = cards != null ? await cards.ReadCard(detail, link.DateHint!, body, Admission) :
-                    corroborate ? await combined!.Sessions(detail, link, body, companion.Read) :
+                Listing[] page;
+                if (corroborate)
+                {
+                    try { page = await combined!.Sessions(detail, link, body, companion.Read); }
+                    catch (Exception error) when (!token.IsCancellationRequested && remaining >= 0 &&
+                        error is InvalidDataException or HttpRequestException or OperationCanceledException)
+                    {
+                        // Retain only what the independent primary reader can
+                        // establish without any of the missing information.
+                        page = reader!.Sessions(detail, link, body).ToArray();
+                        failed++;
+                    }
+                }
+                else page = cards != null ? await cards.ReadCard(detail, link.DateHint!, body, Admission) :
                     (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
                 var before = results.Count;
                 results.AddRange(page.Where(item => link.Matches(item) && checks.SamePage(url, item.Url)));
@@ -209,7 +221,8 @@ internal static class LinkedCalendar
             }
         }
         token.ThrowIfCancellationRequested();
-        if (failed > 0 && failed == attempts.Count && overview?.Direct.Length is not > 0)
+        if (failed > 0 && failed >= attempts.Count && results.Count == 0 && unchanged.Count == 0 &&
+            overview?.Direct.Length is not > 0)
             throw new InvalidDataException("All event details unavailable.");
 
         ServiceHours? hours = null;

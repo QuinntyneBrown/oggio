@@ -85,6 +85,7 @@ public sealed partial class MonthCalendar
                 Audience = $"Ages {terms.Low}–{terms.High}, advance registration required",
                 Provider = detail.Url.IdnHost, ChildRequired = true, Category = "Class",
                 TicketQuote = new(classes.Fee, classes.Fee, "per child"),
+                Corroboration = new(match.Url.AbsoluteUri, e.Title),
                 Tags = [.. classes.Topics.Union(terms.Topics)]
             });
         }

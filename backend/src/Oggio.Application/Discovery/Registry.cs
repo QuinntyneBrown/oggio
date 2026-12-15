@@ -125,7 +125,8 @@ public sealed record Registry(Source[] Sources)
             return source.Format is not ("local-timetable" or "local-imis" or "local-classes" or "local-month");
         if (source.Format == "local-month" && (source.Url.Query.Length != 0 ||
             source.Url.AbsolutePath != source.DetailPath + "month/" || source.NewVenues == null)) return false;
-        if (rules.Companion is { } companion && (source.Format != "local-month" ||
+        if (rules.Companion is { } companion && (source.Format != "local-month" &&
+            !(source.Format == "local-venue" && rules.FamilyAdmission is { Count: > 0 }) ||
             !ValidSupplement(companion.Url, companion.DetailPath, companion.Terms) ||
             companion.Url.IdnHost == source.Url.IdnHost)) return false;
         if (source.Format == "local-classes" && (source.Url.Query.Length != 0 ||

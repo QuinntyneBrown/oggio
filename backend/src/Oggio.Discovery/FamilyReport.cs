@@ -112,7 +112,7 @@ internal static class FamilyReport
                         o.Event.Url, o.Event.OrganizerUrl, o.Event.Price, o.Event.MinAge, o.Event.MaxAge,
                         o.Event.Audience, o.Event.ChildRequired, o.Event.Category, o.Event.Provider,
                         o.Minutes, o.Interests, o.Confidence, o.Event.VerifiedAt, o.Event.Facility, o.Supervision,
-                        o.Event.StartConflict, o.Event.TicketQuote, o.Event.DonationRequested, o.Trip
+                        o.Event.StartConflict, o.Event.TicketQuote, o.Event.DonationRequested, o.Event.Corroboration, o.Trip
                     })
                 };
             })

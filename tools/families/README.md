@@ -106,6 +106,8 @@ The separate `publisher` counts include exact display matches and a second kind 
 
 Some tourism calendars publish a separate booking page on a reviewed venue domain. The importer keeps an `organizerUrl` when the visible named link agrees with the structured offer. It removes tracking parameters only and makes no request to the linked site. The calendar remains the source for times.
 
+For events checked against a second public calendar, `corroboration.page` links to that listing. The original calendar heading is in `corroboration.publisherTitle`. Check both pages for class times inside a longer event, and check `ticketQuote.extras` for per-child charges or surcharges on admission. The comparison still uses the returned display title only.
+
 `organizerOnly` identifies additional evidence for manual review. It requires one candidate with the exact HTTPS organizer link, display venue, start and known end. All title words must match the event page slug and appear in the candidate title in order, allowing punctuation changes or an appended “at” location. Generic admission pages, ambiguous results and query strings are excluded. These cases remain outside both the strict and publisher counts.
 
 Never give the importer the reference file. Keep the input dates and source evidence for each comparison. Schedule changes and expiring listings can change results across runs.
