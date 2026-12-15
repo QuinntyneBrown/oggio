@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { FAMILY } from '@oggio/api';
+import { Welcome } from './welcome/welcome';
 
 const resume: CanActivateFn = async (route) => {
   const router = inject(Router);
@@ -25,7 +26,8 @@ export const routes: Routes = [
     pathMatch: 'full',
     title: 'Events in GTA | Oggio',
     canActivate: [resume],
-    loadComponent: () => import('./welcome/welcome').then((m) => m.Welcome),
+    // The first visit lands here. Bundling it saves two round trips before the first paint.
+    component: Welcome,
   },
   {
     path: 'explore',
