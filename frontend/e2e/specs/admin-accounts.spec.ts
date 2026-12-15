@@ -4,6 +4,7 @@
 import { expect, test } from '../fixtures/admin';
 
 test('validates an invitation, saves the chosen role, resends and cancels it', async ({
+  api,
   admin,
   page,
 }) => {
@@ -25,7 +26,7 @@ test('validates an invitation, saves the chosen role, resends and cancels it', a
   await email.fill('new@example.org');
   await invite.getByRole('radio', { name: /Owner/ }).check();
   await admin.checkAccessibility();
-  await admin.failNext('admins', 409, 'Check the member list again.');
+  await api.failNext('admins', 409, 'Check the member list again.');
   await admin.button('Send invite').click();
   await expect(admin.alert).toContainText('Check the member list again');
   await expect(email).toHaveValue('new@example.org');
@@ -33,17 +34,18 @@ test('validates an invitation, saves the chosen role, resends and cancels it', a
   await expect(admin.status).toContainText('Invite sent');
   const pending = page.getByRole('listitem').filter({ hasText: 'new@example.org' });
   await expect(pending).toContainText('Invited');
-  expect(admin.api.members.at(-1)?.role).toBe('Owner');
+  expect(api.members.at(-1)?.role).toBe('Owner');
   await admin.button('Resend').click();
   await expect(admin.status).toContainText('Invite sent again');
   await admin.button('Cancel invite').click();
   await expect(admin.status).toContainText('Invitation cancelled');
   await expect(pending).toHaveCount(0);
-  expect(admin.api.requests).toContain('POST /api/admin/admins/new/resend');
-  expect(admin.api.requests).toContain('DELETE /api/admin/admins/new');
+  expect(api.requests).toContain('POST /api/admin/admins/new/resend');
+  expect(api.requests).toContain('DELETE /api/admin/admins/new');
 });
 
 test('requires confirmation to remove a member and keeps their account when the request fails', async ({
+  api,
   admin,
 }) => {
   await admin.open('/admins');
@@ -52,19 +54,19 @@ test('requires confirmation to remove a member and keeps their account when the 
   await expect(admin.confirmation).toContainText('tom@example.org');
   await admin.button('Cancel').click();
   await expect(admin.confirmation).toBeHidden();
-  expect(admin.api.requests).not.toContain('DELETE /api/admin/admins/a2');
+  expect(api.requests).not.toContain('DELETE /api/admin/admins/a2');
   await remove.click();
-  await admin.failNext('admins/a2', 403);
+  await api.failNext('admins/a2', 403);
   await admin.button('Remove access').click();
   await expect(admin.alert).toContainText('permission');
-  expect(admin.api.members).toHaveLength(2);
+  expect(api.members).toHaveLength(2);
   await admin.button('Remove access').click();
   await expect(admin.status).toContainText('Tom Okafor can no longer sign in');
   await expect(admin.text('tom@example.org')).toHaveCount(0);
 });
 
-test('offers a shareable sign-in link when email is off', async ({ admin, page }) => {
-  admin.api.session.emailInvites = false;
+test('offers a shareable sign-in link when email is off', async ({ api, admin, page }) => {
+  api.session.emailInvites = false;
   await admin.open('/admins');
   await admin.button('Invite admin').click();
   await expect(page.getByText(/Email delivery is off/)).toBeVisible();
@@ -76,12 +78,13 @@ test('offers a shareable sign-in link when email is off', async ({ admin, page }
 });
 
 test('allows an editor to read the roster without granting membership controls', async ({
+  api,
   admin,
   page,
 }) => {
-  admin.api.session.me = admin.api.members[1];
-  admin.api.members.push({
-    ...admin.api.members[1],
+  api.session.me = api.members[1];
+  api.members.push({
+    ...api.members[1],
     id: 'pending',
     name: 'Pat',
     email: 'pat@example.org',

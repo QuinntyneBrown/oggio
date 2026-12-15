@@ -6,6 +6,7 @@ import { expect, test } from '../fixtures/admin';
 import { photos } from '../fixtures/admin-api';
 
 test('edits missing alt text, sets a cover and undoes a confirmed deletion', async ({
+  api,
   admin,
   page,
 }) => {
@@ -21,7 +22,7 @@ test('edits missing alt text, sets a cover and undoes a confirmed deletion', asy
   await expect(alt).toHaveAttribute('maxlength', '140');
   await alt.fill('Tide pools at low tide');
   await expect(admin.button('Make cover')).toBeDisabled();
-  await admin.failNext('events/seashore/images/s3/alt', 400, 'Please describe the picture.');
+  await api.failNext('events/seashore/images/s3/alt', 400, 'Please describe the picture.');
   await admin.button('Save alt text').click();
   await expect(admin.alert).toContainText('Please describe the picture.');
   await expect(alt).toHaveValue('Tide pools at low tide');
@@ -36,7 +37,7 @@ test('edits missing alt text, sets a cover and undoes a confirmed deletion', asy
   await expect(admin.confirmation).toContainText('Delete the cover image?');
   await admin.button('Keep it').click();
   await expect(admin.confirmation).toBeHidden();
-  expect(admin.api.data.events[0].images).toHaveLength(3);
+  expect(api.data.events[0].images).toHaveLength(3);
   await admin.button('Delete image').click();
   await admin.confirmation.getByRole('button', { name: 'Delete image' }).click();
   await expect(admin.heading('2 images')).toBeVisible();
@@ -49,10 +50,11 @@ test('edits missing alt text, sets a cover and undoes a confirmed deletion', asy
 });
 
 test('edits in a phone dialog and keeps the last usable cover on the live event', async ({
+  api,
   admin,
   page,
 }) => {
-  admin.api.data.defaultId = 'print';
+  api.data.defaultId = 'print';
   await admin.open('/events/print/images');
   await page.getByRole('button', { name: /Children printing with paint/ }).click();
   const details = page.getByRole('dialog', { name: 'Image details' });
@@ -66,10 +68,11 @@ test('edits in a phone dialog and keeps the last usable cover on the live event'
   await admin.button('Save alt text').click();
   await expect(details).toBeHidden();
   await expect(page.getByRole('button', { name: /A child paints a print/ })).toBeVisible();
-  expect(admin.api.requests.filter((request) => request.startsWith('DELETE'))).toEqual([]);
+  expect(api.requests.filter((request) => request.startsWith('DELETE'))).toEqual([]);
 });
 
 test('rejects unsuitable files, submits a valid image and waits for the server to finish', async ({
+  api,
   admin,
   page,
 }) => {
@@ -91,7 +94,7 @@ test('rejects unsuitable files, submits a valid image and waits for the server t
   await file.setInputFiles(resolve('../docs/videos/assets/wide-ahead-default.png'));
   await expect(admin.button('Add 1 image')).toBeEnabled();
   await admin.checkAccessibility();
-  const release = await admin.hold('events/lanterns/images');
+  const release = await api.hold('events/lanterns/images');
   try {
     await admin.button('Add 1 image').click();
     await expect(upload.getByRole('progressbar')).toBeVisible();
@@ -103,7 +106,7 @@ test('rejects unsuitable files, submits a valid image and waits for the server t
   await expect(admin.heading('1 image')).toBeVisible();
   await expect(page.getByRole('button', { name: /Image 1 without alt text/ })).toBeVisible();
   expect(
-    admin.api.requests.filter((item) => item === 'POST /api/admin/events/lanterns/images'),
+    api.requests.filter((item) => item === 'POST /api/admin/events/lanterns/images'),
   ).toHaveLength(1);
 });
 

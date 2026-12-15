@@ -35,12 +35,13 @@ test('searches by title, venue or organiser and combines filters from the keyboa
 });
 
 test('loads, retries and refreshes an empty catalogue, then pages through results', async ({
+  api,
   admin,
   page,
 }) => {
-  const [first] = admin.api.data.events.splice(0);
-  await admin.failNext('events');
-  const release = await admin.hold('events');
+  const [first] = api.data.events.splice(0);
+  await api.failNext('events');
+  const release = await api.hold('events');
   try {
     await admin.open('/events');
     await expect(admin.status).toContainText('Loading events');
@@ -50,7 +51,7 @@ test('loads, retries and refreshes an empty catalogue, then pages through result
   await expect(admin.alert).toContainText('Couldn’t load events');
   await admin.button('Try again').click();
   await expect(admin.heading('No events yet')).toBeVisible();
-  admin.api.data.events = Array.from({ length: 31 }, (_, i) => ({
+  api.data.events = Array.from({ length: 31 }, (_, i) => ({
     ...first,
     id: String(i),
     title: 'Event ' + (i + 1),
@@ -64,6 +65,7 @@ test('loads, retries and refreshes an empty catalogue, then pages through result
 });
 
 test('explains ineligible and already-live picks, then opens the image manager from the keyboard', async ({
+  api,
   admin,
   page,
 }) => {
@@ -87,10 +89,11 @@ test('explains ineligible and already-live picks, then opens the image manager f
   await manage.press('Enter');
   await expect(page).toHaveURL(/\/events\/lanterns\/images$/);
   await expect(admin.title).toHaveText('Lantern parade');
-  expect(admin.api.requests).not.toContain('PUT /api/admin/home');
+  expect(api.requests).not.toContain('PUT /api/admin/home');
 });
 
 test('publishes from the event menu only after confirmation and follows View to the live preview', async ({
+  api,
   admin,
   page,
 }) => {
@@ -101,10 +104,10 @@ test('publishes from the event menu only after confirmation and follows View to 
   await admin.checkAccessibility();
   await page.keyboard.press('Escape');
   await expect(admin.confirmation).toBeHidden();
-  expect(admin.api.data.defaultId).toBe('seashore');
+  expect(api.data.defaultId).toBe('seashore');
   await admin.button('Actions for Family print workshop').click();
   await page.getByRole('menuitem', { name: 'Put on the home page' }).click();
-  const release = await admin.hold('home');
+  const release = await api.hold('home');
   try {
     await admin.button('Put it live').click();
     await expect(admin.button('Put it live')).toBeDisabled();
@@ -116,10 +119,11 @@ test('publishes from the event menu only after confirmation and follows View to 
   await admin.button('View').click();
   await expect(admin.heading('Family print workshop')).toBeVisible();
   await expect(admin.heading('Live now')).toBeVisible();
-  expect(admin.api.requests.filter((item) => item === 'PUT /api/admin/home')).toHaveLength(1);
+  expect(api.requests.filter((item) => item === 'PUT /api/admin/home')).toHaveLength(1);
 });
 
 test('previews phone and desktop, discards, retries a failed publication and persists the selection', async ({
+  api,
   admin,
   page,
 }) => {
@@ -138,7 +142,7 @@ test('previews phone and desktop, discards, retries a failed publication and per
   await expect(admin.heading('Preview · not live yet')).toBeVisible();
   await admin.button('Discard').click();
   await expect(admin.heading('Seashore safari')).toBeVisible();
-  expect(admin.api.requests).not.toContain('PUT /api/admin/home');
+  expect(api.requests).not.toContain('PUT /api/admin/home');
   await next.check();
   await admin.button('Put it live').click();
   await admin.button('Cancel').click();
@@ -146,10 +150,10 @@ test('previews phone and desktop, discards, retries a failed publication and per
   await expect(next).toBeChecked();
   await admin.button('Put it live').click();
   const confirm = admin.confirmation.getByRole('button', { name: 'Put it live' });
-  await admin.failNext('home', 409, 'This event changed. Check it and try again.');
+  await api.failNext('home', 409, 'This event changed. Check it and try again.');
   await confirm.click();
   await expect(admin.alert).toContainText('This event changed');
-  expect(admin.api.data.defaultId).toBe('seashore');
+  expect(api.data.defaultId).toBe('seashore');
   await confirm.click();
   await expect(admin.status).toContainText('Visitors see Family print workshop now');
   await page.reload();

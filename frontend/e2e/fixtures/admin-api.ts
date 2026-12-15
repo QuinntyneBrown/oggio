@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import type { Route } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import type {
   Admin,
   AdminEvent,
@@ -111,6 +111,32 @@ export class AdminServer {
   readonly requests: string[] = [];
   readonly errors: string[] = [];
   private previous?: AdminEvent;
+
+  constructor(private readonly page: Page) {}
+
+  async failNext(endpoint: string, status = 503, detail = '') {
+    await this.page.route(
+      '**/api/admin/' + endpoint,
+      (route) => route.fulfill({ status, json: { detail } }),
+      { times: 1 },
+    );
+  }
+
+  async hold(endpoint: string) {
+    let release!: () => void;
+    const wait = new Promise<void>((done) => {
+      release = done;
+    });
+    await this.page.route(
+      '**/api/admin/' + endpoint,
+      async (route) => {
+        await wait;
+        await route.fallback();
+      },
+      { times: 1 },
+    );
+    return release;
+  }
 
   async route(route: Route) {
     const request = route.request();
