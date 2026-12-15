@@ -203,6 +203,7 @@ export class Wizard {
       return;
     }
     const requestRoute = this.route();
+    const used = document.activeElement as HTMLElement | null;
     this.error.set('');
     this.pending.set('location');
     // Browser permission prompts and the city preview can outlast the native position timeout.
@@ -214,6 +215,9 @@ export class Wizard {
       if (this.lifetime.destroyed || requestRoute !== this.route()) return;
       this.pending.set(undefined);
       this.error.set(error);
+      // Someone who has moved on, such as to Back, stays there.
+      if ([document.body, used].includes(document.activeElement as HTMLElement | null))
+        this.returnFocus(used);
     };
     const denied = () =>
       finish(
@@ -281,7 +285,8 @@ export class Wizard {
     } catch (e) {
       const detail = e instanceof HttpErrorResponse && e.error?.detail;
       this.error.set(detail || 'Couldn’t save. Please try again.');
-      this.blameless.set(!detail);
+      // Too many saves is not about the answer, so keep it out of the field and say so beside the button.
+      this.blameless.set(!detail || (e instanceof HttpErrorResponse && e.status === 429));
       this.returnFocus(used);
     } finally {
       if (route === this.route()) this.pending.set(undefined);

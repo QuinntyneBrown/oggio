@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { npmAuditPassed, nugetFindings } from './audit.mjs';
-import { affected, fingerprint, inputs } from './checks.mjs';
+import { affected, alwaysRun, fingerprint, inputs } from './checks.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const web = join(root, 'frontend');
@@ -65,8 +65,10 @@ async function audit() {
   if (findings.length) throw Error(`${findings.length} high or critical NuGet ${findings.length === 1 ? 'advisory' : 'advisories'}`);
   let npmReport;
   try {
+    // On Windows npm is a script, which only a shell can start.
     npmReport = execFileSync('npm', ['audit', '--audit-level=high', '--json'],
-      { cwd: web, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] });
+      { cwd: web, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'],
+        shell: process.platform === 'win32' });
   } catch (error) {
     // npm exits 1 for findings and for an unavailable audit. Only the JSON report
     // distinguishes them: an error document has no vulnerabilities section and
@@ -86,10 +88,12 @@ async function audit() {
 
 const stages = {
   audit,
+  // L2-106: unknown or missing acceptance headers and untraced implemented requirements fail.
+  trace: () => node(['tools/trace.mjs', '--check'], root),
   async families(log) {
     for (const file of ['ingest', 'deploy', 'load']) await node(['--check', `tools/${file}.mjs`], root, log);
     const tests = readdirSync(join(root, 'tools/families')).filter((file) => file.endsWith('.test.mjs'));
-    await node(['--test', 'tools/ci.test.mjs', 'tools/release.test.mjs', ...tests.map((file) => 'tools/families/' + file)], root, log);
+    await node(['--test', 'tools/ci.test.mjs', 'tools/release.test.mjs', 'tools/designs-check.test.mjs', 'tools/trace.test.mjs', 'tools/vitals.test.mjs', 'tools/pipeline.test.mjs', 'tools/markup.test.mjs', 'tools/latency.test.mjs', 'tools/csp.test.mjs', ...tests.map((file) => 'tools/families/' + file)], root, log);
   },
   async backend() {
     await run('dotnet', ['restore', '--locked-mode'], api);
@@ -125,6 +129,7 @@ async function unitTests(log, args = []) {
 
 const fastChecks = {
   audit: () => audit(),
+  trace: (log) => node(['tools/trace.mjs', '--check'], root, log),
   async backend(log) {
     await run('dotnet', ['build', '-c', 'Release', '-p:RestoreLockedMode=true', '--nologo'], api, log);
     await run('dotnet', ['test', '-c', 'Release', '--no-build', '--nologo'], api, log);
@@ -147,6 +152,7 @@ async function full() {
   const timed = (name, task) => task.then(() => console.log(`${name} finished in ${seconds(started)}`));
   const backend = timed('Backend', stages.backend());
   backend.catch(() => {}); // Reported by all() below.
+  await stages.trace();
   await stages.families();
   await stages.install();
   const browsers = stages.browsers();
@@ -209,7 +215,7 @@ async function fast(base) {
     const outputs = { build: ['oggio', 'admin'], calendars: ['calendars'] }[name] ?? [];
     const markers = outputs.map((output) => join(web, 'dist', output, '.ci-hash'));
     const saved = (file) => existsSync(file) && readFileSync(file, 'utf8') === key;
-    if (saved(stamp) && markers.every(saved)) return console.log(`✓ ${name} unchanged`);
+    if (!alwaysRun.includes(name) && saved(stamp) && markers.every(saved)) return console.log(`✓ ${name} unchanged`);
     const log = [];
     try {
       await fastChecks[name](log);

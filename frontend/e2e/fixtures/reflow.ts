@@ -49,6 +49,8 @@ function clippedText(page: Page) {
       for (const line of range.getClientRects()) {
         let [left, right, top, bottom] = [0, innerWidth, -Infinity, Infinity];
         for (let box: Element | null = owner; box; box = box.parentElement) {
+          // An open dialog sits on top and scrolls itself, while the page behind it is locked.
+          if (box === document.documentElement && owner.closest('dialog[open]')) continue;
           const { overflowX, overflowY } = getComputedStyle(box);
           const edge = box.getBoundingClientRect();
           if (/hidden|clip/.test(overflowX)) {
@@ -90,7 +92,11 @@ async function hiddenParts(action: Locator) {
       'bottom right': [x2, y2],
     };
     const hidden = Object.entries(points)
-      .filter(([, [x, y]]) => !element.contains(document.elementFromPoint(x, y)))
+      .filter(([, [x, y]]) => {
+        const hit = document.elementFromPoint(x, y);
+        // A radio is round, and its label takes a press on the corners.
+        return !element.contains(hit) && hit?.closest('label')?.control !== element;
+      })
       .map(([name]) => name);
     return document.activeElement === element ? hidden : ['cannot take focus', ...hidden];
   });
@@ -112,4 +118,22 @@ export async function expectReflow(
   const { width } = page.viewportSize()!;
   expect(await page.evaluate(() => document.documentElement.scrollWidth), place).toBe(width);
   expect(await clippedText(page), `${place}: clipped text`).toEqual([]);
+}
+
+/** Words that are not a control, such as a confidence label, can be scrolled clear of any bar. */
+export async function expectReadable(words: Locator, place: string) {
+  await expect(words.first(), place).toBeVisible();
+  const covered = await words.evaluateAll((elements) =>
+    elements
+      .filter((element) => element.checkVisibility())
+      .filter((element) => {
+        element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+        const inView = left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight;
+        return !inView || !(element.contains(hit) || hit?.contains(element));
+      })
+      .map((element) => element.textContent!.trim()),
+  );
+  expect(covered, `${place}: words out of view or covered`).toEqual([]);
 }

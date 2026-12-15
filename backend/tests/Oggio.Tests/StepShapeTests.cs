@@ -1,0 +1,89 @@
+// Acceptance Test
+// Traces to: L2-093
+// Description: Check the step answer shape limits (50 values, 100 characters) at and beyond the boundary, and that wrong types and malformed JSON return a safe 400 and change nothing.
+using System.Net;
+using System.Net.Http.Json;
+using System.Text;
+using Microsoft.AspNetCore.Mvc;
+using Oggio.Domain;
+namespace Oggio.Tests;
+
+public class StepShapeTests
+{
+    private static async Task<(FamilyHost host, HttpClient browser)> Family()
+    {
+        var host = new FamilyHost();
+        var browser = host.Browser();
+        (await browser.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync("/api/steps/name", new[] { "Ada" })).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync("/api/steps/home", new[] { "Me and my kids" })).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync("/api/steps/child1-name", new[] { "Mia" })).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync("/api/steps/child1-age", new[] { "6" })).EnsureSuccessStatusCode();
+        return (host, browser);
+    }
+
+    private static async Task<string> Next(HttpClient browser) => (await browser.GetFromJsonAsync<Journey>("/api/household"))!.Next!;
+
+    private static async Task AssertSafeProblem(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var text = await response.Content.ReadAsStringAsync();
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal("Check your answer.", problem!.Detail);
+        foreach (var leak in new[] { "Exception", "   at ", "Oggio.", "stackTrace", "errors" }) Assert.DoesNotContain(leak, text);
+    }
+
+    [Fact]
+    public async Task FiftyValuesPassTheShapeCheckAndFiftyOneDoNot()
+    {
+        var (host, browser) = await Family();
+        await using var _ = host;
+        using var __ = browser;
+        Assert.Equal("child1-interests", await Next(browser));
+        // Question-specific validation is separate: the answers must also be known interests.
+        await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", Enumerable.Repeat("Swimming", 51)));
+        await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", Enumerable.Repeat("Swimming", 50).Append("Not an interest")));
+        Assert.Equal("child1-interests", await Next(browser));
+        Assert.Equal(HttpStatusCode.OK, (await browser.PutAsJsonAsync("/api/steps/child1-interests", Enumerable.Repeat("Swimming", 50))).StatusCode);
+        Assert.NotEqual("child1-interests", await Next(browser));
+    }
+
+    [Fact]
+    public async Task ValuesOverOneHundredCharactersAreRefusedWhateverTheQuestion()
+    {
+        var (host, browser) = await Family();
+        await using var _ = host;
+        using var __ = browser;
+        foreach (var length in new[] { 101, 200, 5000 })
+            await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", new[] { new string('a', length) }));
+        // A value at the limit passes the shape check and is then judged by the question, which says so differently.
+        var atLimit = await browser.PutAsJsonAsync("/api/steps/child1-interests", new[] { new string('a', 100) });
+        Assert.Equal(HttpStatusCode.BadRequest, atLimit.StatusCode);
+        Assert.Equal("Choose an option.", (await atLimit.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail);
+        await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", new[] { "Swimming", new string('a', 101) }));
+        Assert.Equal("child1-interests", await Next(browser));
+    }
+
+    [Theory]
+    [InlineData("{\"values\":[\"Swimming\"]}")]
+    [InlineData("\"Swimming\"")]
+    [InlineData("[1,2,3]")]
+    [InlineData("[null]")]
+    [InlineData("[[\"Swimming\"]]")]
+    [InlineData("[true]")]
+    [InlineData("[\"Swimming\"")]
+    [InlineData("{")]
+    [InlineData("not json")]
+    [InlineData("")]
+    [InlineData("null")]
+    public async Task WrongTypesAndMalformedJsonReturnASafeProblemAndChangeNothing(string body)
+    {
+        var (host, browser) = await Family();
+        await using var _ = host;
+        using var __ = browser;
+        using var request = new HttpRequestMessage(HttpMethod.Put, "/api/steps/child1-interests") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        await AssertSafeProblem(await browser.SendAsync(request));
+        Assert.Equal("child1-interests", await Next(browser));
+    }
+}

@@ -19,6 +19,12 @@ li {
   padding: 0.75rem 0;
   border-bottom: var(--admin-line);
 }
+// A file name is the only way to tell which file an error belongs to, so wrap it instead of cutting it off.
+.trim {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
 .thumbnail {
   height: 2.75rem;
 }

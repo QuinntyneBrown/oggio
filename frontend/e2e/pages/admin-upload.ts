@@ -8,6 +8,7 @@ export class AdminUpload extends Screen {
   readonly prompt = this.dialog.getByRole('button', { name: /Drop photos here, or choose files/ });
   readonly cancelButton = this.dialog.getByRole('button', { name: 'Cancel' });
   readonly closeButton = this.dialog.getByRole('button', { name: 'Close' });
+  readonly doneButton = this.dialog.getByRole('button', { name: 'Done' });
   readonly add = this.dialog.getByRole('button', { name: /^Add .*images?$/ });
   readonly entries = this.dialog.getByRole('listitem');
 
@@ -53,7 +54,7 @@ export class AdminUpload extends Screen {
     return this.add.click();
   }
   done() {
-    return this.dialog.getByRole('button', { name: 'Done' }).click();
+    return this.doneButton.click();
   }
   close() {
     return this.closeButton.click();

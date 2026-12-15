@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import { AdminPage } from './admin';
 
 /** Account-specific actions stay scoped to the intended member and open dialog. */
@@ -10,6 +11,7 @@ export class AdminAccountsPage extends AdminPage {
   readonly owner = this.invitation.getByRole('radio', { name: /^Owner/ });
   readonly send = this.invitation.getByRole('button', { name: 'Send invite' });
   readonly grant = this.invitation.getByRole('button', { name: 'Grant access' });
+  readonly retry = this.alert.getByRole('button', { name: 'Try again' });
   readonly closeDialog = this.button('Close');
   readonly cancelDialog = this.button('Cancel');
   readonly confirm = this.confirmation.getByRole('button', { name: 'Remove access' });
@@ -34,8 +36,10 @@ export class AdminAccountsPage extends AdminPage {
   retryRoster() {
     return this.alert.getByRole('button', { name: 'Try again' }).click();
   }
-  openInvitationByKeyboard() {
-    return this.invite.press('Enter');
+  async openInvitationByKeyboard() {
+    // The button waits for the list, and a key press on a disabled button is lost.
+    await expect(this.invite).toBeEnabled();
+    await this.invite.press('Enter');
   }
   chooseOwnerByKeyboard() {
     return this.editor.press('ArrowDown');

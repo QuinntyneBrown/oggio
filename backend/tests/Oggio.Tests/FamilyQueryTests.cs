@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-044
+// Description: Verify a batch of household queries is accepted whole or rejected with only the line and field.
 using Oggio.Application.Outings;
 using Oggio.Infrastructure;
 

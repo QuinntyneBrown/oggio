@@ -64,3 +64,11 @@ p {
   align-items: center;
   gap: var(--space-3);
 }
+// On the narrowest phones the fields need the whole column, or long place names are cut off.
+@media (width < 22.5rem) {
+  section {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}

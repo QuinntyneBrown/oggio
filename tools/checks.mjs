@@ -19,6 +19,10 @@ const bundle = [
   'docs/videos/assets/fredoka-LICENSE.txt',
   'tools/browser-notices.mjs',
 ];
+// The advisory databases change without any file here changing (L2-095). Acceptance traceability
+// reads specs and tests from every suite, so it runs on spec-only and test-only changes too (L2-106).
+// Both are cheap, run on every revision and never reuse a saved result.
+export const alwaysRun = ['audit', 'trace'];
 export const inputs = {
   backend: ['backend/', 'global.json', '.editorconfig'],
   audit: [
@@ -29,12 +33,17 @@ export const inputs = {
     'frontend/package.json',
     'frontend/package-lock.json',
   ],
+  trace: ['docs/specs/L2.md', 'tools/trace.mjs', 'backend/tests/', 'frontend/projects/', 'frontend/e2e/', 'tools/**/.test.mjs'],
   families: [
     'tools/families/',
     'tools/ingest.mjs',
     'tools/deploy.mjs',
     'tools/release.mjs',
     'tools/release.test.mjs',
+    'tools/pipeline.test.mjs',
+    'tools/markup.test.mjs',
+    'tools/latency.test.mjs',
+    'tools/csp.test.mjs',
     'backend/src/Oggio.Discovery/calendar-https.mjs',
   ],
   lint: ['frontend/', '.editorconfig'],
@@ -127,7 +136,7 @@ export function affected(files) {
     const known = file.endsWith('.md') || matches(file, unchecked);
     if (matches(file, shared) || !known) return { names: Object.keys(inputs), full: file };
   }
-  return { names: Object.keys(inputs).filter((name) => names.has(name)), full: null };
+  return { names: Object.keys(inputs).filter((name) => names.has(name) || alwaysRun.includes(name)), full: null };
 }
 
 // Include each path so that a rename or deletion also changes the key.

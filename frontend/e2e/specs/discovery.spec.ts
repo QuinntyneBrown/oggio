@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-040, L2-041, L2-042, L2-073, L2-074, L2-086, L2-088, L2-112
+// Traces to: L2-040, L2-041, L2-042, L2-062, L2-073, L2-074, L2-086, L2-088, L2-112
 // Description: Search only calendar facts on this device, with optional local model assistance.
 import { expect, type Page } from '@playwright/test';
 import type { DiscoveryEvent, DiscoveryWindow } from '@oggio/api';

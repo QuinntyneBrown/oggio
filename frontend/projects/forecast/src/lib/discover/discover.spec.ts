@@ -1,4 +1,6 @@
-// Traces to L2-040, L2-041, L2-042 and L2-112.
+// Acceptance Test
+// Traces to: L2-040, L2-041, L2-042, L2-110, L2-111, L2-112
+// Description: Search shows publisher facts in local time as one scrolled list, reorders them without another request and retries a clean calendar.
 import type { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';

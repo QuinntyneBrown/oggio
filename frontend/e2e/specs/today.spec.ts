@@ -1,5 +1,6 @@
 // Acceptance Test
 // Traces to: L2-032, L2-033, L2-034, L2-035, L2-036, L2-037, L2-039, L2-085, L2-087
+// Description: Today shows the verified pick with a source and reason, handles quiet days and retries, and keeps focus and reflow usable.
 import { day } from '../fixtures/day';
 import { expect, test } from '../fixtures/app';
 import { openToday } from '../fixtures/today';

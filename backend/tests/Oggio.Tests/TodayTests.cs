@@ -1,5 +1,6 @@
 // Acceptance Test
 // Traces to: L2-032, L2-035, L2-044, L2-047
+// Description: Today uses the home date, rechecks briefly at startup and at midnight, and counts distinct nearby listings.
 using Oggio.Application.Outings;
 using Oggio.Domain;
 namespace Oggio.Tests;

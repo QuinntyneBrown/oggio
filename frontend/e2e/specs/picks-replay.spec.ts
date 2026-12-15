@@ -1,5 +1,6 @@
 // Acceptance Test
-// Traces to: L2-032, L2-033, L2-034, L2-037
+// Traces to: L2-032, L2-033, L2-034, L2-037, L2-062
+// Description: Replay the saved Today picks across states, including an unlisted end time and a missing price.
 import { expect, test } from '../fixtures/pages';
 import { openToday } from '../fixtures/today';
 import { day } from '../fixtures/day';

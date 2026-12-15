@@ -50,6 +50,10 @@ The browser tests press Tab through each screen and take two pictures at each st
 
 Both run in light and dark themes at 390 and 1280 px.
 
+### Dialogs taller than the screen
+
+Under zoom, a dialog's text can be taller than its body. A form scrolls as its fields take focus. Text alone has nothing to focus, so `Dialog` makes the body itself a Tab stop, named by the dialog's heading, and the arrow, Page and End keys scroll it. A `ResizeObserver` adds the stop only while the text does not fit.
+
 ### Target size
 
 Every control takes a press across at least 44 × 44 px (`--target-comfortable`). Where the drawing is smaller, the extra area is unseen:
@@ -71,7 +75,7 @@ Each input has a label of its own. A placeholder is only an example. Errors foll
 | Step | Behaviour |
 |---|---|
 | Validation or the server refuses an answer | A message with `role="alert"` appears and is announced. The field gains `aria-invalid` and lists the message in `aria-describedby`, after any help text. |
-| Focus | Saving disables the form, which drops focus. Setup moves it to the marked field, or back to Continue when the answer is a choice or slider. |
+| Focus | Saving disables the form, which drops focus. Setup moves it to the marked field, or back to Continue when the answer is a choice or slider. A device location request does the same: to the field when it fails, back to its button when it works. |
 | The answer changes | The message and both attributes go, so no stale description remains. |
 | A group of choices | The message describes the whole group. |
 | The connection fails | The message belongs to the form. No field is marked, and focus returns to the button. |

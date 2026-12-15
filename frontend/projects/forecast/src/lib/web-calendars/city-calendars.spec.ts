@@ -1,3 +1,4 @@
+// Unit Test: Calgary and Edmonton city feed readers. A parser check with no implemented L2 behaviour of its own, so it carries no trace.
 import { calendarWindow } from './calendar-facts';
 import { calgaryCalendar, edmontonCalendar } from './city-calendars';
 

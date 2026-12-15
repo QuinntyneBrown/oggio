@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-055
+// Description: Verify protocol handling stays within the registered public address, bounds the request and remembers only a confirmed host issue.
 using System.Security.Authentication;
 using Oggio.Application.Discovery;
 using Oggio.Infrastructure;

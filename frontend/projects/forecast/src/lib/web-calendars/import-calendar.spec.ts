@@ -1,3 +1,4 @@
+// Unit Test: saved calendar file reader. A parser check with no implemented L2 behaviour of its own, so it carries no trace.
 import { readFiles } from './import-calendar';
 
 const now = Date.parse('2026-06-08T16:00:00Z');

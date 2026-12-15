@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 /** Lists axe violations by rule, with the failing targets, so a failure names what to fix. */
 export async function accessibilityIssues(page: Page) {
@@ -17,6 +17,24 @@ export async function accessibilityIssues(page: Page) {
     rule.id,
     rule.nodes.map((node) => [node.target, node.failureSummary]),
   ]);
+}
+
+/** Options too long for their box once chosen, which a select cuts off without a sign. */
+export function cutOptions(selects: Locator) {
+  return selects.evaluateAll((boxes) =>
+    boxes.flatMap((box) => {
+      const select = box as HTMLSelectElement;
+      const style = getComputedStyle(select);
+      const brush = new OffscreenCanvas(1, 1).getContext('2d')!;
+      brush.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const room =
+        select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return Array.from(select.options, (option) => option.text)
+        .map((words) => ({ words, needed: brush.measureText(words).width }))
+        .filter(({ needed }) => needed > room + 1)
+        .map(({ words, needed }) => `${words}: ${needed.toFixed(0)} in ${room.toFixed(0)} px`);
+    }),
+  );
 }
 
 export interface Motion {

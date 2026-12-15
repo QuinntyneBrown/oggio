@@ -1,3 +1,4 @@
+// Unit Test: import worker client with a local fallback. A parser check with no implemented L2 behaviour of its own, so it carries no trace.
 import { openFiles } from './import-client';
 import type { ImportRequest } from './import-calendar';
 

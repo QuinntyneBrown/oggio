@@ -1,3 +1,4 @@
+// Unit Test: published city and library calendar reader. A parser check with no implemented L2 behaviour of its own, so it carries no trace.
 import { readPublished } from './published-calendar';
 
 const now = Date.parse('2026-07-11T12:00:00Z');

@@ -1,4 +1,6 @@
-// Traces to L2-112.
+// Acceptance Test
+// Traces to: L2-112
+// Description: Results render only the rows near the screen, announce each position and reach the last outing.
 import { TestBed } from '@angular/core/testing';
 import type { SearchEvent } from '../search/event-index';
 import { SearchResults } from './search-results';

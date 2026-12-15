@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-044
+// Description: Verify personalised lineup preferences replace the preset yet keep schedule and age checks.
 using Oggio.Application.Outings;
 using Oggio.Domain;
 using Oggio.Infrastructure;

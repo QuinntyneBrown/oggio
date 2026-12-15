@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-044, L2-054
+// Description: Verify feed coverage follows each reader's own bounds and never infers coverage from a region.
 using Oggio.Application.Discovery;
 using Oggio.Application.Outings;
 using Oggio.Domain;

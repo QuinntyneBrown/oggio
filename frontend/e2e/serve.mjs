@@ -7,13 +7,17 @@ import { extname, basename } from 'node:path';
 // a redirect back to the real callback, using the test provider's code.
 function serveApi(req, res, app, url) {
   const host = app === 'admin' ? 'admin.oggio.ca' : 'oggio.ca';
+  const sent = { ...req.headers, host };
+  // The API refuses a write whose Origin names another host (L2-091). Rename this server's own
+  // origin along with its host, and pass any other origin on so that it is still refused.
+  if (sent.origin === 'http://' + req.headers.host) sent.origin = 'https://' + host;
   const upstream = request(
     {
       hostname: '127.0.0.1',
       port: 4785,
       path: url.pathname + url.search,
       method: req.method,
-      headers: { ...req.headers, host },
+      headers: sent,
     },
     (reply) => {
       const headers = reply.headers;

@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-037, L2-051
+// Description: Today refreshes once on the next interaction after an idle screen and rechecks a visible departure.
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';

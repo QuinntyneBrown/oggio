@@ -40,6 +40,10 @@ og-alert {
 aside {
   display: none;
 }
+// The signed-out toast sits over the bottom of the page. Leave room to scroll the button clear of it.
+main:has(+ og-toast) section {
+  padding-bottom: 7rem;
+}
 @media (min-width: 62rem) {
   section {
     padding: 2.5rem 4rem;

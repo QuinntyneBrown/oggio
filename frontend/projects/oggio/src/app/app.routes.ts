@@ -1,11 +1,15 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { FAMILY } from '@oggio/api';
+import { Today } from '@oggio/today';
+import { Welcome } from './welcome/welcome';
+import { backendForToday, startToday } from './today-head-start';
 
 const resume: CanActivateFn = async (route) => {
   const router = inject(Router);
   const api = inject(FAMILY);
   const welcome = route.routeConfig?.path === '';
+  if (route.routeConfig?.path === 'today') startToday(backendForToday());
   if (welcome && router.currentNavigation()?.extras.info === 'deleted') return true;
   try {
     const state = await api.restore();
@@ -25,7 +29,8 @@ export const routes: Routes = [
     pathMatch: 'full',
     title: 'Events in GTA | Oggio',
     canActivate: [resume],
-    loadComponent: () => import('./welcome/welcome').then((m) => m.Welcome),
+    // The first visit lands here. Bundling it saves two round trips before the first paint.
+    component: Welcome,
   },
   {
     path: 'explore',
@@ -74,7 +79,8 @@ export const routes: Routes = [
     path: 'today',
     title: 'Today · Oggio',
     canActivate: [resume],
-    loadComponent: () => import('@oggio/today').then((m) => m.Today),
+    // Returning households land here every day, so it ships in the main bundle like Welcome.
+    component: Today,
   },
   { path: '**', redirectTo: 'today' },
 ];

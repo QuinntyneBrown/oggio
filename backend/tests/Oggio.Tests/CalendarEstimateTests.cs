@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-058
+// Description: Verify the offline estimate uses the same due, cache and conditional-request rules as a refresh without advancing the clock.
 using System.Text.Json;
 using Oggio.Application.Discovery;
 using Oggio.Domain;

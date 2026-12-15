@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-040, L2-057
+// Description: Search reads one bounded discovery window by local start date and drops malformed or non-public links.
 import { type DiscoveryWindow, readDiscovery } from './discovery';
 
 const response: DiscoveryWindow = {

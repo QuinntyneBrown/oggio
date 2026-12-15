@@ -1,3 +1,4 @@
+// Unit Test: saved show directory reader. A parser check with no implemented L2 behaviour of its own, so it carries no trace.
 import { readFiles } from './import-calendar';
 
 const now = Date.parse('2026-06-10T14:30:00Z');

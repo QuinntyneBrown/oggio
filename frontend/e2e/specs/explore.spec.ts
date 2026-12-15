@@ -79,13 +79,16 @@ for (const path of ['/explore', '/static-calendars/']) {
 
 test('an unavailable account service still leaves a local file search', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-14T16:00:00Z'));
-  let requests = 0;
+  const requests: string[] = [];
   await page.route('**/api/**', (r) => {
-    requests++;
+    requests.push(new URL(r.request().url()).pathname);
     return r.fulfill({ status: 503 });
   });
   await page.goto('/today');
   await page.getByRole('link', { name: 'Browse public events' }).click();
+  await expect(page).toHaveURL('/explore');
+  // Opening Today asks for the household and the picks together. Public search asks for neither.
+  expect(requests.splice(0).sort()).toEqual(['/api/household', '/api/today']);
   await page.getByText('Open a calendar file').click();
   await page.getByLabel('Calendar files').setInputFiles({
     name: 'calendar.jsonld',
@@ -101,7 +104,7 @@ test('an unavailable account service still leaves a local file search', async ({
     ),
   });
   await expect(page.getByRole('article', { name: 'Pottery class' })).toBeVisible();
-  expect(requests).toBe(1);
+  expect(requests).toEqual([]);
 });
 
 test('searches the shared Toronto file without a session or a cross-site request', async ({

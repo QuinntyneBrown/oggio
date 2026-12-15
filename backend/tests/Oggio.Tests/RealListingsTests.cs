@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-052
+// Description: Verify the API reads only stored public listings, even with a legacy sample setting.
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;

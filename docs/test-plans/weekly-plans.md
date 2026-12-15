@@ -27,3 +27,23 @@ Start the [local app](../../README.md#local-use). Set up a household for Maya wi
 | L2-029 | Follow **See week** after adding or changing a plan. Open Today. | Ahead opens. Today shows **Picks updated around your plans.** Notices close after 4.5 seconds without interaction. |
 | L2-028 | Choose **Remove this plan** from the editor. Choose **Keep it**, reopen the confirmation, then choose **Remove plan** and **Undo**. | Keep it returns focus to the editor. Removal frees the slot. Undo restores the saved fields. Repeat the removal without Undo to confirm the empty state returns. |
 | L2-031 | Reach 30 plans, then edit or remove one. | Add is disabled at 30 and the explanation is visible. Editing is still possible. Removal restores Add. |
+
+## Small screens and zoom
+
+[plans-reflow.spec.ts](../../frontend/e2e/specs/plans-reflow.spec.ts) opens each state at 320 px wide (640 px tall) and at 640 × 400, which stands in for 200% zoom of a 1280 px window, in Light, Auto-dark and explicit Dark. That is 12 cells (2 sizes × 3 appearances × 2 tests), and all pass.
+
+| State | Must show in full |
+|---|---|
+| Empty list | Add |
+| Creating a plan with a 60-character name and an 80-character place | Every field, each person and weekday, Add plan |
+| Plan added message | See week, Dismiss |
+| Populated list with a long plan | Add, each plan's button |
+| Invalid edit | The error, Until, Save changes, Remove this plan |
+| Removal confirmation | Remove plan, Keep it |
+| Undo | Undo, Dismiss |
+
+The page does not scroll sideways, no text is cut off, actions take focus and show in full, and axe finds no violations. No layout change was needed.
+
+**Note:** with a long plan name, the "Plan added" message is tall and covers the list at 320 px until it is dismissed or times out. Its own buttons stay reachable. The test dismisses it before checking the list.
+
+**Not done:** real browser zoom has not been checked by hand for these states. Open each in a 1280 px window at 200% zoom and press Tab through it before treating this as confirmed.

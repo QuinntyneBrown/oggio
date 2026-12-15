@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-100
+// Description: Verify the refresh pass cancels at 440 seconds, works on at most four hosts at once, keeps each host sequential and starts no feed after a stall or shutdown.
 using Oggio.Application.Discovery;
 
 namespace Oggio.Tests;

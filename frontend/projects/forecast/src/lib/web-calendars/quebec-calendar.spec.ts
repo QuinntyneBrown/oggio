@@ -1,3 +1,4 @@
+// Unit Test: Quebec provincial calendar reader. A parser check with no implemented L2 behaviour of its own, so it carries no trace.
 import { calendarWindow } from './calendar-facts';
 import { CalendarClient } from './calendar-client';
 import { quebecCalendar as calendar } from './quebec-calendar';

@@ -721,7 +721,7 @@ dialog = {
                    "The footer pads for the safe area."],
     "theming": "Panel on <code>--color-bg-surface-raised</code> over <code>--color-bg-backdrop</code>, both themed.",
     "a11y": {"role": "<code>role=\"dialog\"</code> (or <code>alertdialog</code> to confirm) with <code>aria-modal=\"true\"</code>. The CSS only draws it: script must trap focus, make the page <code>inert</code>, close on Escape and return focus.",
-             "keys": [("<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>", "Cycles inside the dialog."), ("<kbd>Esc</kbd>", "Closes, except while busy."), ("<kbd>Enter</kbd>, <kbd>Space</kbd>", "Activates the focused button.")],
+             "keys": [("<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>", "Cycles inside the dialog."), ("<kbd>Esc</kbd>", "Closes, except while busy."), ("<kbd>Enter</kbd>, <kbd>Space</kbd>", "Activates the focused button."), ("Arrow keys, <kbd>Page Down</kbd>, <kbd>End</kbd>", "Scroll the body when it holds only text and does not fit. It is then a Tab stop, with the ring inside.")],
              "focus": "Start on the first field of a form, or on the safe choice (“Keep it”, “Cancel”) in a confirmation.",
              "labelling": "<code>aria-labelledby</code> the title; <code>aria-describedby</code> the description. Failures use <code>role=\"alert\"</code> in the product (the specimen here is silenced).",
              "contrast": [("Title", "--color-fg-default", "--color-bg-surface-raised", 4.5), ("Description", "--color-fg-muted", "--color-bg-surface-raised", 4.5),

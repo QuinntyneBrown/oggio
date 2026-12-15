@@ -35,3 +35,17 @@ The [API tests](../../backend/tests/Oggio.Tests/ForecastTests.cs) use a fixed cl
 | L2-043 3 | The sheet slides up at 320 px and centres at 768 and 1280 px. |
 
 The [Angular test](../../frontend/projects/forecast/src/lib/forecast/forecast.spec.ts) switches ranges while loading, simulates a failed request and retries the active range.
+
+## Small screens and zoom
+
+Covers L2-080, L2-085 and L2-086 for the week, the [month](month-ahead.md) and **How sure?** Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light, Auto-dark and Dark. The second size is a 1280 × 800 window at 200%.
+
+| View | States |
+|---|---|
+| Next 7 days | Loading, failed, a full week with a long title, a quiet week |
+| Next 30 days | Every date, the key, a chosen day at each confidence, a chosen day with no picks |
+| How sure? | Opened from the week and from the month |
+
+[ahead-reflow.spec.ts](../../frontend/e2e/specs/ahead-reflow.spec.ts) checks each state. The page does not scroll sideways and no text is cut off. Every control takes focus and then shows in full with nothing over it. Picks, confidence labels and explanations can be scrolled clear of the tabs. Axe finds no violations. At 640 × 400 px the explanations are taller than the dialog, so the test also scrolls them by keyboard.
+
+**Real zoom:** on 15 December 2026 all three views were opened in a visible Chromium 160 window 1280 px wide, with the browser's zoom set to 200%. The page measured 633 px wide. Every control was fully in view when focused, in light and dark. A script drove the browser. The dark screens were then checked by eye from pictures.

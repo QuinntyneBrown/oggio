@@ -1,3 +1,4 @@
+// Unit Test: the families harness is developer tooling for scoring calendar coverage.
 import test from 'node:test';
 import { strict as assert } from 'node:assert';
 import { compare, shortlistIndices } from './compare.mjs';

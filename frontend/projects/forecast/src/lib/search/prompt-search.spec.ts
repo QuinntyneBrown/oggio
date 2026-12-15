@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-072
+// Description: On-device search keeps listings and household details out of the prompt and falls back safely.
 import { askOnDevice } from './prompt-search';
 import { CalendarToolbox, prioritize } from './search-tools';
 import { emptyFilters } from './intent';

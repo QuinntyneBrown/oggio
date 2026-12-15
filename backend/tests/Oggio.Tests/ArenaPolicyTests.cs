@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-044, L2-056
+// Description: Verify team-game attendance is an explicit single-venue policy and only unrestricted on-sale games include children.
 using Oggio.Application.Discovery;
 using Oggio.Infrastructure.Discovery;
 
