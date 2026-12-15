@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-{{jsHash}}'; style-src 'sha256-{{cssHash}}'; font-src data:">
+<title>Family outings · Oggio</title>
+<style>{{styles}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the study</a>
+<header class="mast">
+  <div class="wrap">
+    <div class="logo" aria-label="Oggio">oggio<span></span></div>
+    <nav aria-label="Study view">
+      <button id="plans" aria-pressed="true" aria-controls="families">Family plans</button>
+      <button id="results" aria-pressed="false" aria-controls="analysis">Round results</button>
+    </nav>
+    <button id="print">Print view</button>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <div class="heading">
+    <div>
+      <h1 id="title">Family outings</h1>
+      <p id="scope"></p>
+    </div>
+    <div class="stepper">
+      <button id="earlier" aria-label="Previous round">‹</button>
+      <select id="round" aria-label="Study round"></select>
+      <button id="later" aria-label="Next round">›</button>
+    </div>
+  </div>
+  <section id="measures" aria-label="Round summary"></section>
+  <section id="families" aria-label="Family plans">
+    <aside aria-label="Find a household">
+      <div class="tools">
+        <input type="search" id="query" placeholder="Find a family, interest or event" aria-label="Find a family, interest or event">
+        <select id="filter" aria-label="Filter families">
+          <option value="all">All families</option>
+          <option value="unmatched">At least one missing choice</option>
+          <option value="publisher">Original branch name only</option>
+          <option value="other">Different first suggestion</option>
+          <option value="first">First suggestion matches</option>
+          <option value="every">All choices exact</option>
+          <option value="walk">Walking</option>
+          <option value="free">Free only</option>
+        </select>
+        <div class="list-meta"><span id="count" role="status"></span><button id="clear">Clear filters</button></div>
+      </div>
+      <div id="list" aria-label="Select a family" role="group"></div>
+    </aside>
+    <article id="detail" aria-label="Selected family"></article>
+  </section>
+  <section id="analysis" aria-label="Results by round" hidden></section>
+  <noscript>Enable JavaScript to view this local report.</noscript>
+  <footer>
+    <p id="stamp"></p>
+    <p>Personal planning only. Travel times are estimates. Check admission, registration, age limits, weather and cancellations with the organizer before leaving.</p>
+    {{licenses}}
+  </footer>
+</main>
+<script id="study" type="application/json">{{embedded}}</script>
+<script>{{client}}</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { compare } from './compare.mjs';
+
+const profileKeys = 'id family home adults ages mode minutes days earliest latest admission interests goal';
+const eventKeys = 'title venue start end source provider minutes price low high minAge maxAge audience note confidence verifiedAt donationRequested';
+const fields = (row, keys) => Object.fromEntries(keys.split(' ').filter(key => row?.[key] != null &&
+  ['string', 'number', 'boolean'].includes(typeof row[key])).map(key => [key, row[key]]));
+
+function page(value) {
+  if (typeof value !== 'string' || !URL.canParse(value)) return;
+  const u = new URL(value);
+  if (u.protocol === 'https:' && !u.username && !u.password && !u.port) return u.href;
+}
+
+// This small projection is the only part of a downloaded result that travels
+// with a report. Keep private paths, raw listings and request logs out.
+function event(x) {
+  if (!x) return;
+  const e = { ...fields(x, eventKeys), url: page(x.url), organizer: page(x.organizerUrl) };
+  const interests = x.matched ?? x.interests;
+  if (Array.isArray(interests)) e.interests = interests.filter(v => typeof v === 'string');
+  if (x.ticketQuote) e.quote = fields(x.ticketQuote, 'minimum maximum extras');
+  if (x.facility) e.facility = { ...fields(x.facility, 'status confirmedIndoor checkedAt'), page: page(x.facility.page) };
+  if (x.supervision) e.supervision = { ...fields(x.supervision, 'caregiversToPlanFor'), page: page(x.supervision.evidence) };
+  if (x.startConflict) e.conflict = { ...fields(x.startConflict, 'otherStart'), page: page(x.startConflict.page) };
+  if (x.corroboration) e.secondSource = page(x.corroboration.page);
+  if (x.trip) e.trip = fields(x.trip, 'travelMinutes leaveBy homeAt');
+  return e;
+}
+
+function suggestions(options) {
+  const seen = new Set();
+  const featured = [];
+  for (const option of options) {
+    const key = option.title.normalize('NFC').trim().replace(/\s+/gu, ' ').toUpperCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    featured.push(event(option));
+    if (featured.length === 3) break;
+  }
+  return featured;
+}
+
+function summarized({ results, ...summary }, references) {
+  const started = references.flatMap(x => x.families).flatMap(f => f.reference)
+    .filter(choice => Date.parse(choice.start) <= Date.parse(summary.asOf)).length;
+  return { ...summary, started };
+}
+
+function observations(references, asOf, refresh) {
+  const panels = [];
+  const seconds = [];
+  for (const ref of references) {
+    if (ref.through != null && !(Date.parse(ref.through) <= Date.parse(asOf)))
+      throw Error('Reference closed after this search or has invalid timing');
+    if (ref.through != null && refresh && Date.parse(ref.through) > Date.parse(refresh))
+      throw Error('Reference closed after the refresh started');
+    if (ref.first != null && !(Date.parse(ref.first) <= Date.parse(ref.through)))
+      throw Error('Invalid research window');
+    const panel = { ...fields(ref, 'first through seconds'), size: ref.families.length };
+    if (Array.isArray(ref.research)) panel.queries = ref.research.map(q => fields(q, 'purpose criterion start'));
+    panels.push(panel);
+    for (const family of ref.families) {
+      if (family.seconds == null) continue;
+      if (!Number.isFinite(family.seconds) || family.seconds < 0) throw Error('Invalid family duration');
+      seconds.push(family.seconds);
+    }
+  }
+  return { panels, timed: seconds.length, minimum: seconds.length ? Math.min(...seconds) : null,
+    total: seconds.reduce((a, b) => a + b, 0) };
+}
+
+function measurement(value, asOf) {
+  if (!value) return;
+  if (value.asOf != null && value.asOf !== asOf || value.start != null && !(Date.parse(value.start) <= Date.parse(asOf)))
+    throw Error('Measurement belongs to another search');
+  const traffic = fields(value.traffic, 'Hosts Requests Policies Conditional NotModified Responses BodyBytes UnknownSize');
+  const counters = { ...fields(value, 'exit seconds'), ...traffic };
+  if (Object.values(counters).some(x => !Number.isFinite(x) || x < 0)) throw Error('Invalid measurement');
+  return { ...fields(value, 'start seconds exit revision'), traffic,
+    health: fields(value.health, 'ok failed missing partial empty'), raw: fields(value.raw, 'in_calendar uniqueInCalendar') };
+}
+
+function optional(files, profiles) {
+  const extras = new Map();
+  for (const file of files) {
+    for (const [id, row] of Object.entries(file)) {
+      if (!profiles.has(id) || extras.has(id)) throw Error('Unknown or duplicate extra for ' + id);
+      if (!row.optional?.title && !(page(row.url) && row.when)) throw Error('Invalid advice for ' + id);
+      extras.set(id, { ...fields(row, 'kind when'), url: page(row.url), event: event(row.optional) });
+    }
+  }
+  return extras;
+}
+
+// Call the same comparator as the CLI, after the full search has finished.
+// At most two consecutive --all snapshots and the baseline stay in memory.
+export function study(manifest, read = value => value) {
+  if (!Array.isArray(manifest.rounds) || !manifest.rounds.length) throw Error('Supply at least one round');
+  const baseline = manifest.baseline ? read(manifest.baseline) : null;
+  const profiles = new Map();
+  const rounds = [];
+  let fixed, previous, fingerprint;
+  for (const row of manifest.rounds) {
+    const search = read(row.search);
+    if (!Number.isFinite(Date.parse(search.asOf))) throw Error('Missing search time');
+    if (previous && Date.parse(search.asOf) < Date.parse(previous.asOf)) throw Error('Sort rounds by search time');
+    const refs = row.references.map(path => read(path));
+    const result = compare(search, refs);
+    if (result.assessed !== result.candidates) throw Error('Supply references for every family');
+    const families = new Map(search.families.map(f => [f.id, f]));
+    const checks = new Map(result.results.map(f => [f.id, f.checks]));
+    const observationsById = new Map();
+    for (const [index, group] of refs.entries()) {
+      if (group.profiles_sha256) {
+        fingerprint ??= group.profiles_sha256;
+        if (group.profiles_sha256 !== fingerprint) throw Error('Different profile file');
+      }
+      for (const family of group.families) {
+        const profile = fields(family, profileKeys);
+        if (!previous) profiles.set(family.id, profile);
+        if (JSON.stringify(profile) !== JSON.stringify(profiles.get(family.id)))
+          throw Error('Different family profile for ' + family.id);
+        observationsById.set(family.id, { family, panel: index });
+      }
+    }
+    if (profiles.size !== families.size) throw Error('Missing families in this round');
+    const extras = optional((row.extras ?? []).map(path => read(path)), profiles);
+    const rows = Array.from(profiles.keys(), id => {
+      const actual = families.get(id);
+      const { family, panel } = observationsById.get(id);
+      const observations = checks.get(id);
+      const picks = family.reference.map((choice, i) => {
+        const check = observations[i];
+        const rank = check.rank ?? check.originalRank ?? check.organizerRank;
+        return { event: event(choice), check, actual: rank ? event(actual.options[rank - 1]) : undefined };
+      });
+      return { id, panel, ...fields(family, 'judgement seconds checked'),
+        ...fields(actual, 'from through zone eligible'), picks, extra: extras.get(id),
+        suggestions: suggestions(actual.options) };
+    });
+    fixed ??= refs;
+    const score = summarized(result, refs);
+    const measured = row.measurement ? measurement(read(row.measurement), search.asOf) : undefined;
+    rounds.push({
+      ...fields(row, 'change note'), ...fields(search, 'asOf days listings'), rows, score,
+      timing: observations(refs, search.asOf, measured?.start),
+      before: baseline ? summarized(compare(baseline, refs), refs) : undefined,
+      previous: previous ? summarized(compare(previous, refs), refs) : undefined,
+      fixed: fixed === refs ? score : summarized(compare(search, fixed), fixed),
+      measurement: measured,
+    });
+    previous = search;
+  }
+  return { profiles: Array.from(profiles.values()), rounds };
+}
+
+const asset = path => readFileSync(new URL('./report/' + path, import.meta.url), 'utf8').replace(/\r\n?/g, '\n');
+const hash = source => createHash('sha256').update(source).digest('base64');
+
+// Use the project's licensed local typefaces when installed. Offline and
+// dependency-free checkouts use system fonts and make no network requests.
+function fonts(base) {
+  let css = '', licenses = '';
+  for (const [dir, family] of [['dm-sans', 'DM Sans'], ['fredoka', 'Fredoka']]) {
+    const file = new URL(dir + '/files/' + dir + '-latin-wght-normal.woff2', base);
+    const license = new URL(dir + '/LICENSE', base);
+    if (!existsSync(file) || !existsSync(license)) continue;
+    css += "@font-face{font-family:'" + family + "';font-style:normal;font-weight:300 700;font-display:swap;src:url(data:font/woff2;base64," +
+      readFileSync(file).toString('base64') + ") format('woff2')}\n";
+    const words = readFileSync(license, 'utf8').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    licenses += '<details><summary>' + family + ' license</summary><pre>' + words + '</pre></details>';
+  }
+  return { css, licenses };
+}
+
+export function report(data, fontBase = new URL('../../frontend/node_modules/@fontsource-variable/', import.meta.url)) {
+  const { css, licenses } = fonts(fontBase);
+  const styles = css + asset('styles.css');
+  const client = asset('client.js');
+  const embedded = JSON.stringify(data).replace(/[<>&\u2028\u2029]/gu,
+    char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
+  const substitutions = { styles, client, embedded, licenses, cssHash: hash(styles), jsHash: hash(client) };
+  return asset('index.html').replace(/\{\{(\w+)\}\}/g, (_, key) => substitutions[key]);
+}
+
+export function loadStudy(file) {
+  const read = name => JSON.parse(readFileSync(name, 'utf8'));
+  return study(read(file), name => read(resolve(dirname(file), name)));
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  try {
+    const [file, ...extra] = process.argv.slice(2);
+    if (!file || extra.length) throw Error('Usage: node tools/families/report.mjs study.json > report.html');
+    process.stdout.write(report(loadStudy(file)));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 2;
+  }
+}

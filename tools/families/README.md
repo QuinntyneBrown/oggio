@@ -112,3 +112,40 @@ For events checked against a second public calendar, `corroboration.page` links 
 `organizerOnly` identifies additional evidence for manual review. It requires one candidate with the exact HTTPS organizer link, display venue, start and known end. All title words must match the event page slug and appear in the candidate title in order, allowing punctuation changes or an appended “at” location. Generic admission pages, ambiguous results and query strings are excluded. These cases remain outside both the strict and publisher counts.
 
 Never give the importer the reference file. Keep the input dates and source evidence for each comparison. Schedule changes and expiring listings can change results across runs.
+
+## Compare repeated searches offline
+
+Keep one full search and its independent reference files per round. Save a manifest such as `.oggio/study.json`. Paths are relative to the manifest.
+
+```json
+{
+  "baseline": "original.json",
+  "rounds": [
+    {
+      "change": "First calendar refresh",
+      "search": "first/eligible.json",
+      "references": ["first/morning.json", "first/afternoon.json"]
+    },
+    {
+      "change": "Added venue timetables",
+      "search": "next/eligible.json",
+      "references": ["next/choices.json"],
+      "measurement": "next/cost.json"
+    }
+  ]
+}
+```
+
+```sh
+node tools/families/report.mjs .oggio/study.json > .oggio/plans.html
+```
+
+Open the HTML file locally. Search by household, interest, event or venue. Each plan shows the reviewer’s choices and the first three distinct titles from that search. Each exact rank refers to the full eligible list. The results view compares the first round’s fixed choices with every new search, including the number of choices that had already started. It also scores each new set of choices against the previous search. The optional `baseline` is another `--all` snapshot taken before the study.
+
+Supply every family exactly once in each round. The report reads the optional profile columns from the reference rows alongside `id` and `reference`. Keep these profiles consistent. An optional `judgement` explains the selection. An event may include `url`, `source`, `minutes`, `price`, `matched` interests and a `note`. To show an unscored backup, supply `extras` as an array of JSON paths on the round. Each file maps family IDs to objects containing an `optional` event or a venue `url`, with `kind` and `when` for the explanation.
+
+For timed research, include `first` and `through` timestamps with offsets on each reference file, `seconds` per family and an optional `research` array of searches with a `purpose`. The report adds overlapping family durations, shows the group windows separately and rejects a reference closed after its search or recorded refresh start. A shared `profiles_sha256` can identify the original TSV.
+
+The optional measurement file accepts `start`, `seconds`, `revision`, the `traffic` counters from `--traffic` and `health` counts such as `ok`, `failed`, `partial` and `missing`. Use the exact search timestamp for `asOf` if included. Document changes or a separate retry in the round’s `note`. Keep the main timing and traffic confined to that run.
+
+The report uses Node built-ins. Installed frontend fonts are embedded with their licenses when available. Viewing the file makes no requests until you open a source link. It contains family notes and event links. Keep it and its inputs private.

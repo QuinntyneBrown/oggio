@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { report, study } from './report.mjs';
+
+const first = {
+  title: 'Night walk', venue: 'Lodge', start: '2038-05-11T18:00:00-04:00', end: '2038-05-11T19:30:00-04:00',
+  minutes: 12, url: 'https://example.org/events/night-walk', price: 0,
+};
+const second = { ...first, title: 'Creek walk', start: '2038-05-12T18:00:00-04:00',
+  end: null, url: 'https://example.org/events/creek-walk' };
+
+function search(...options) {
+  return { asOf: '2038-05-09T18:00:00Z', all: true, days: 7, families: [
+    { id: 'h1', zone: 'America/Toronto', from: '2038-05-09', through: '2038-05-15', options, eligible: options.length },
+  ] };
+}
+
+function panel(...reference) {
+  return { families: [{ id: 'h1', family: 'Cedar', home: 'Example', minutes: '20', goal: 'See owls.',
+    seconds: 923, reference, judgement: 'The trail is short.' }] };
+}
+
+test('scores moving, fixed and previous snapshots separately without treating a publisher label as exact', () => {
+  const located = { ...second, venue: 'Mountain Lodge', publisherVenue: 'Lodge' };
+  const data = study({ baseline: search(), rounds: [
+    { search: search(first), references: [panel(first, second)] },
+    { search: search(first, located), references: [panel(second)],
+      extras: [{ h1: { optional: first, kind: 'Nearby', when: 'Try this if the trail is open.' } }] },
+  ] });
+  const [a, b] = data.rounds;
+  assert.equal(data.profiles[0].family, 'Cedar');
+  assert.equal(a.score.primaryFirst, 1);
+  assert.equal(a.before.exact, 0);
+  assert.equal(b.fixed.expected, 2);
+  assert.equal(b.fixed.exact, 1);
+  assert.equal(b.previous.expected, 1);
+  assert.equal(b.previous.exact, 0);
+  assert.equal(b.score.expected, 1);
+  assert.equal(b.score.exact, 0);
+  assert.equal(b.score.publisher.originalOnly, 1);
+  assert.equal(b.rows[0].picks[0].check.originalRank, 2);
+  assert.equal(b.rows[0].picks[0].actual.venue, 'Mountain Lodge');
+  assert.equal(b.rows[0].extra.event.title, 'Night walk');
+  assert.equal(b.rows[0].suggestions[0].title, 'Night walk');
+  assert.equal(b.timing.minimum, 923);
+  assert.equal(b.timing.total, 923);
+});
+
+test('keeps exactly the first three distinct titles and records when frozen choices have elapsed', () => {
+  const repeated = { ...first, start: second.start, end: null, title: ' NIGHT   WALK ' };
+  const third = { ...second, title: 'Workshop' };
+  const data = study({ rounds: [
+    { search: search(first), references: [panel(first)] },
+    { search: { ...search(repeated, { ...second, title: 'Night walk' }, second, third, { ...third, title: 'Fourth' }),
+      asOf: '2038-05-12T17:00:00Z' }, references: [panel(third)] },
+  ] });
+  assert.equal(data.rounds[1].fixed.started, 1);
+  assert.equal(data.rounds[1].score.primaryFirst, 0);
+  assert.equal(data.rounds[1].score.primaryFeatured, 1);
+  assert.deepEqual(data.rounds[1].rows[0].suggestions.map(x => x.title), [repeated.title, second.title, third.title]);
+});
+
+test('rejects missing observations, inconsistent households and references dated after a run', () => {
+  const configured = { search: search(first), references: [panel(first)] };
+  assert.throws(() => study({ rounds: [] }), /round/i);
+  assert.throws(() => study({ rounds: [{ ...configured, search: { ...search(), all: false } }] }), /--all/);
+  const changed = panel(first);
+  changed.families[0].minutes = '5';
+  assert.throws(() => study({ rounds: [configured, { ...configured, references: [changed] }] }), /profile/i);
+  const extra = { ...configured, search: { ...search(), families: [
+    ...search().families, { id: 'h2', eligible: 0, options: [] },
+  ] } };
+  assert.throws(() => study({ rounds: [extra] }), /family|families/i);
+  assert.throws(() => study({ rounds: [{ ...configured, references: [
+    { ...panel(first), through: '2038-05-10T01:00:00Z' },
+  ] }] }), /after/i);
+  assert.throws(() => study({ rounds: [{ ...configured, measurement: { asOf: '2037-01-01T00:00:00Z' } }] }), /measurement/i);
+  assert.throws(() => study({ rounds: [{ ...configured,
+    references: [{ ...panel(first), through: '2038-05-09T17:55:00Z' }],
+    measurement: { start: '2038-05-09T17:54:00Z' } }] }), /after the refresh/i);
+  assert.throws(() => study({ rounds: [{ ...configured, measurement: { traffic: { Requests: -1 } } }] }), /measurement/i);
+  assert.throws(() => study({ rounds: [{ ...configured, extras: [{ h2: { optional: second } }] }] }), /extra/i);
+});
+
+test('a venue advisory is separate from events and costs keep partial and missing feeds visible', () => {
+  const data = study({ rounds: [{ search: search(first), references: [panel(first)],
+    extras: [{ h1: { url: 'https://example.org/venue', when: 'Check notices before leaving.' } }],
+    measurement: { start: '2038-05-09T17:54:00Z', traffic: { Requests: 8, Policies: 2 }, health: { missing: 1, partial: 2 } },
+  }] });
+  const [a] = data.rounds;
+  assert.equal(a.score.expected, 1);
+  assert.equal(a.rows[0].extra.event, undefined);
+  assert.equal(a.rows[0].extra.url, 'https://example.org/venue');
+  assert.equal(a.measurement.traffic.Requests, 8);
+  assert.deepEqual(a.measurement.health, { missing: 1, partial: 2 });
+});
+
+test('does not ship local paths, arbitrary fields or active content from a source', () => {
+  const hostile = { ...first, title: '</script><img src=x onerror=alert(1)>', url: 'javascript:alert(2)',
+    file: '/private/raw.html', password: 'omitted-key' };
+  const data = study({ rounds: [{ search: search(hostile), references: [panel(hostile)] }] });
+  const html = report(data);
+  assert.doesNotMatch(html, /javascript:alert|<img src=x|omitted-key|private\/raw/);
+  assert.match(html, /Content-Security-Policy/);
+  assert.match(html, /default-src 'none'/);
+  assert.doesNotMatch(html, /<script [^>]*src=/);
+  assert.equal(JSON.parse(html.match(/<script id="study" type="application\/json">([\s\S]*?)<\/script>/)[1])
+    .rounds[0].rows[0].picks[0].event.title, hostile.title);
+});
