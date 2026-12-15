@@ -82,6 +82,9 @@ function heading() {
     metric('Ranked first', s.primaryFirst, s.assessed, 'Top pick leads the automatic list'));
   byId('stamp').textContent = bar(['Round ' + (current + 1), 'Search on ' + dated(r.asOf, zone(), true) +
     ' at ' + time(r.asOf, zone()), zone(), r.listings != null && plural(r.listings, 'calendar entry', 'calendar entries')]);
+  const credits = byId('map-credit');
+  credits.hidden = !r.walkingMap;
+  credits.replaceChildren(...[r.walkingMap?.attribution, link(r.walkingMap?.terms, 'Map data terms')].filter(Boolean));
   choices.value = current;
   byId('earlier').disabled = current === 0;
   byId('later').disabled = current === rounds.length - 1;
@@ -174,6 +177,7 @@ function outing(label, event, profile, row, check, actual = event) {
     time(event.end, tz) : ' · End unlisted';
   const mode = profile.mode === 'walk' ? 'walk' : profile.mode === 'drive' ? 'drive' : 'trip';
   const minutes = event.minutes ?? actual.minutes;
+  const walking = mode === 'walk' && (actual.walking || event.walking);
   const evidence = actual.facility;
   const care = actual.supervision;
   const trip = actual.trip;
@@ -187,6 +191,7 @@ function outing(label, event, profile, row, check, actual = event) {
     actual.conflict && link(actual.conflict.page, 'Check start time'),
     care && link(care.page, 'Pool rules'), evidence && link(evidence.page, 'Rink notices'));
   const warnings = [];
+  if (walking && walking.pathMinutes == null) warnings.push('No connected path found. Confirm the walk before leaving.');
   if (Date.parse(event.start) <= Date.parse(round().asOf)) warnings.push('Already started when this search ran.');
   else if (Date.parse(event.start) <= Date.now()) warnings.push('This start time has passed.');
   if (actual.registerBy && Number.isFinite(Date.parse(actual.registerBy))) {
@@ -214,6 +219,8 @@ function outing(label, event, profile, row, check, actual = event) {
     element('p', 'slot', starts, ends),
     element('p', 'location', event.venue),
     line(minutes != null && minutes + ' min ' + mode, admission(event, actual)),
+    walking && walking.pathMinutes != null && line('Mapped paths ' + walking.pathMinutes + ' min',
+      'Usual estimate ' + walking.usualMinutes + ' min'),
     care && line('Plan for ' + plural(care.caregiversToPlanFor, 'caregiver') + ' in the water'),
     trip?.leaveBy && line('Leave by ' + time(trip.leaveBy, tz), trip.homeAt && 'Home around ' + time(trip.homeAt, tz)),
     warnings.length > 0 && element('p', 'warning', warnings.join(' ')),
@@ -241,7 +248,9 @@ function detail() {
     element('div', 'between', element('h2', '', p.family || p.id), element('span', 'code', bar([p.id, p.home]))),
     p.goal && element('p', 'goal', p.goal),
     element('div', 'chips', ...constraints.map(x => tag(x, 'subtle'))),
-    p.interests && line('Interests in order', p.interests.replaceAll(',', ' → ')));
+    p.interests && line('Interests in order', p.interests.replaceAll(',', ' → ')),
+    p.mode === 'walk' && line(r.walkingMap?.notice ||
+      'These walking times use approximate distances. Check for detours before relying on them.'));
   const picks = row.picks.map(({ event, check, actual, retry }, index) => {
     const card = outing(index === 0 ? 'First choice' : index === 1 ? 'Backup' : 'Option ' + (index + 1), event, p, row, check, actual);
     if (retry) card.append(element('div', 'between', line('Separate retry'), match(retry)));

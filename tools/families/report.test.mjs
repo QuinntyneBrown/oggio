@@ -20,6 +20,22 @@ function panel(...reference) {
     seconds: 923, reference, judgement: 'The trail is short.' }] };
 }
 
+test('shows walking estimates and map credit without exporting coordinates or map inputs', () => {
+  const mapped = { ...first, walking: { usualMinutes: 9, pathMinutes: 12, latitude: 44.0301 } };
+  const missing = { ...second, walking: { usualMinutes: 12, pathMinutes: null, origin: 'hidden' } };
+  const walkingMap = {
+    attribution: 'Map contributors', file: '/local/private.geojsonseq', terms: 'https://map.example/license',
+    notice: 'Check crossings.',
+  };
+  const sample = study({ rounds: [{ search: { ...search(mapped, missing), walkingMap },
+    references: [panel(first, second)] }] });
+  const round = sample.rounds[0];
+  assert.deepEqual(round.walkingMap, { attribution: 'Map contributors', terms: walkingMap.terms, notice: walkingMap.notice });
+  assert.deepEqual(round.rows[0].picks[0].actual.walking, { usualMinutes: 9, pathMinutes: 12 });
+  assert.deepEqual(round.rows[0].suggestions[1].walking, { usualMinutes: 12, pathMinutes: null });
+  assert.doesNotMatch(JSON.stringify(sample), /44\.0301|hidden|private\.geojsonseq/);
+});
+
 test('retains booking deadlines independently of the scheduled start and end', () => {
   const registerBy = '2038-05-10T17:00:00-04:00';
   const publisherUpdatedAt = '2038-04-05T16:00:00Z';

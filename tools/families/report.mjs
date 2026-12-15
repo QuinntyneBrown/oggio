@@ -30,6 +30,10 @@ function event(x) {
   if (x.corroboration) e.secondSource = page(x.corroboration.page);
   if (x.earlierPart) e.earlier = { ...fields(x.earlierPart, 'title start'), url: page(x.earlierPart.url) };
   if (x.trip) e.trip = fields(x.trip, 'travelMinutes leaveBy homeAt');
+  if (Number.isSafeInteger(x.walking?.usualMinutes) && x.walking.usualMinutes > 0) {
+    const { usualMinutes, pathMinutes } = x.walking;
+    e.walking = { usualMinutes, pathMinutes: Number.isSafeInteger(pathMinutes) && pathMinutes > 0 ? pathMinutes : null };
+  }
   return e;
 }
 
@@ -199,6 +203,9 @@ export function study(manifest, read = value => value) {
     const measured = row.measurement ? measurement(read(row.measurement), search.asOf) : undefined;
     rounds.push({
       ...fields(row, 'change note'), ...fields(search, 'asOf days listings'), rows, score,
+      walkingMap: search.walkingMap && {
+        ...fields(search.walkingMap, 'attribution notice'), terms: page(search.walkingMap.terms),
+      },
       timing: observations(refs, search.asOf, measured?.start),
       before: baseline ? summarized(compare(baseline, refs), refs) : undefined,
       previous: previous ? summarized(compare(previous, refs), refs) : undefined,
