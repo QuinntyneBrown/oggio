@@ -274,6 +274,9 @@ class into following weeks. A configured street requires a matching name
 and address on the venue page. On a shared board, verify the same details
 in the venue directory and require the session link to agree. The reader skips
 ambiguous or moved locations. Check the provider for closures and exact entrances.
+If a board shows a weekday and date above the sessions, both must agree
+with the calendar day ID. Ignore repeated day IDs and hidden times. The
+displayed publication date must also be visible and unambiguous.
 
 The [swim](https://onkids.ca/mississauga/drop-in-swim/) and
 [skating](https://onkids.ca/mississauga/public-skating/) boards each cover

@@ -19,7 +19,9 @@ public sealed partial class DropInCalendar : IEventAdapter
         if (!content.Contains("</html>", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Incomplete drop-in schedule.");
         using var page = new HtmlParser().ParseDocument(content);
-        var stamp = Text(page.QuerySelector(".trust b"));
+        if (page.QuerySelectorAll(".trust b") is not [var published] || !Visible(published))
+            throw new InvalidDataException("Missing or ambiguous schedule date.");
+        var stamp = Text(published);
         const string label = "Last checked: ";
         if (CalendarIndex.Restricted(page) || !stamp.StartsWith(label, StringComparison.Ordinal) ||
             !DateOnly.TryParseExact(stamp[label.Length..], "yyyy-MM-dd", CultureInfo.InvariantCulture,
@@ -32,13 +34,15 @@ public sealed partial class DropInCalendar : IEventAdapter
         var sections = page.QuerySelectorAll("section.day[id^='d-']");
         if (sections.Length == 0) throw new InvalidDataException("Missing drop-in dates.");
         var items = new List<Listing>();
-        foreach (var section in sections)
+        foreach (var group in sections.GroupBy(s => s.Id))
         {
+            if (group.Take(2).ToArray() is not [var section]) continue;
             var date = section.Id![2..];
             if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ||
-                day.DayNumber - checkedDay.DayNumber is < 0 or > 30) continue;
+                day.DayNumber - checkedDay.DayNumber is < 0 or > 30 || !Agrees(section, day)) continue;
             foreach (var row in section.QuerySelectorAll("li.session"))
-                if (Session(source, row, heading, date, directory) is { } session) items.Add(session);
+                if (row.Closest("section.day") == section &&
+                    Session(source, row, heading, date, directory) is { } session) items.Add(session);
         }
         return (items, generated);
     }
@@ -46,6 +50,21 @@ public sealed partial class DropInCalendar : IEventAdapter
     private static bool Visible(IElement element) =>
         element.Closest("[hidden],[aria-hidden=true],template") == null &&
         element.QuerySelector("[hidden],[aria-hidden=true],template") == null;
+
+    // A regenerated day ID must not move last week's visible timetable.
+    private static bool Agrees(IElement section, DateOnly day)
+    {
+        var headings = section.QuerySelectorAll("h3");
+        if (headings.Length == 0) return true;
+        if (headings is not [var label] || !Visible(label)) return false;
+        var expected = day.ToString("dddd, MMMM d", CultureInfo.InvariantCulture);
+        if (label.Children.Length == 0) return Text(label) == expected;
+        if (label.Children is not [var badge] || !badge.ClassList.Contains("badge")) return false;
+        var marker = Text(badge);
+        return (marker is "Today" or "Tomorrow" ||
+            marker == "Weekend" && day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) &&
+            Text(label) == expected + " " + marker;
+    }
 
     private static bool Matches(IElement address, string street) =>
         Visible(address) && Text(address).Split(',')[0].Trim().Equals(street, StringComparison.OrdinalIgnoreCase);
@@ -92,9 +111,10 @@ public sealed partial class DropInCalendar : IEventAdapter
     private static Listing? Session(Source source, IElement row, string heading, string date,
         Dictionary<string, Uri> directory)
     {
-        if (row.QuerySelector(".s-title") is not { } titleNode ||
-            row.QuerySelector(".s-meta") is not { } meta ||
-            row.QuerySelector("a.s-go[href]") is not { } go || !Facts.PublicLink(go.GetAttribute("href")) ||
+        if (row.QuerySelectorAll(".s-title") is not [var titleNode] || !Visible(titleNode) ||
+            row.QuerySelectorAll(".s-meta") is not [var meta] || !Visible(meta) ||
+            row.QuerySelectorAll("a.s-go") is not [var go] || go.Closest("[hidden],[aria-hidden=true],template") != null ||
+            !Facts.PublicLink(go.GetAttribute("href")) ||
             Attendance.UnavailableIn(row)) return null;
         var title = string.Concat(titleNode.ChildNodes.OfType<IText>().Select(n => n.Data)).Trim();
         var tag = Text(titleNode.QuerySelector(".tag"));
@@ -117,7 +137,8 @@ public sealed partial class DropInCalendar : IEventAdapter
         {
             if (policy?.Audience == "All ages")
             {
-                if (band == null || policy.Activity == null || !ClearActivity(row, titleNode, meta, go)) return null;
+                if (band == null || policy.Activity == null || Category(row) == null ||
+                    titleNode.Children is not [var badge] || badge.Children.Length > 0) return null;
                 var label = policy.MaxAge < 120 ? $"Ages {policy.MinAge} to {policy.MaxAge}" :
                     policy.MinAge == 0 ? tag : $"Ages {policy.MinAge} and up";
                 band = (policy.MinAge, policy.MaxAge, label);
@@ -131,7 +152,8 @@ public sealed partial class DropInCalendar : IEventAdapter
         if (tag == "All ages" && Attendance.AgeLimited(title) ||
             audience.High > 1 && Infant().IsMatch(title) && !Toddler().IsMatch(title) ||
             audience.High > 3 && Toddler().IsMatch(title)) return null;
-        var times = row.QuerySelectorAll(".s-time bdi");
+        if (row.QuerySelectorAll(".s-time") is not [var interval] || !Visible(interval)) return null;
+        var times = interval.QuerySelectorAll("bdi");
         if (times.Length != 2) return null;
         DateTimeOffset? At(IElement element) =>
             TimeOnly.TryParseExact(Text(element), "h:mm tt", CultureInfo.InvariantCulture, DateTimeStyles.None, out var t)
@@ -201,12 +223,6 @@ public sealed partial class DropInCalendar : IEventAdapter
 
     private static string? Category(IElement row) =>
         row.ClassList.Where(c => c.StartsWith("cat-", StringComparison.Ordinal)).ToArray() is [var one] ? one : null;
-
-    private static bool ClearActivity(IElement row, IElement title, IElement meta, IElement go) =>
-        Category(row) != null && Visible(title) && title.Children is [var badge] && badge.Children.Length == 0 &&
-        Visible(meta) && go.Closest("[hidden],[aria-hidden=true],template") == null &&
-        row.QuerySelectorAll(".s-title").Length == 1 && row.QuerySelectorAll(".s-meta").Length == 1 &&
-        row.QuerySelectorAll("a.s-go").Length == 1;
 
     private static string ProgrammeName(string title)
     {

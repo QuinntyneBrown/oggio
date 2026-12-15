@@ -18,6 +18,47 @@ public class DropInCalendarTests
         """;
 
     [Fact]
+    public void ReadsNewDatesAcrossYearBoundariesAndUsesLocalTimeAfterTheClockChanges()
+    {
+        var reader = new DropInCalendar();
+        var first = new DateOnly(2027, 12, 27);
+        foreach (var week in new[] { first, first.AddYears(1), new(2028, 2, 24), new(2029, 3, 7), new(2030, 11, 1) })
+        {
+            var day = week.AddDays(5);
+            var label = day.ToString("dddd, MMMM d", System.Globalization.CultureInfo.InvariantCulture);
+            var html = Page("Family", "Ages 3 to 6")
+                .Replace("2029-01-18", week.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))
+                .Replace("2029-01-23", day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))
+                .Replace("<ul>", $"<h3>{label}</h3><ul>");
+            var session = Assert.Single(reader.Parse(Board, html));
+            var start = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(session.Start, Board.Zone);
+            Assert.Equal(day.ToDateTime(new(11, 40)), start.DateTime);
+            Assert.Equal(TimeSpan.FromMinutes(35), session.End - session.Start);
+            Assert.Empty(reader.Parse(Board, html.Replace(label, "Friday, January 1")));
+        }
+    }
+
+    [Fact]
+    public void ChecksVisibleDayAndTimesAndRejectsAmbiguousOrWithdrawnDates()
+    {
+        var reader = new DropInCalendar();
+        var html = Page("Kids", "Ages 8 to 12").Replace("2029-01-23", "2029-01-20")
+            .Replace("<ul>", "<h3>Saturday, January 20 <span class=badge>Weekend</span></h3><ul>");
+        Assert.Single(reader.Parse(Board, html));
+        Assert.Empty(reader.Parse(Board, html.Replace("Saturday", "Sunday")));
+        Assert.Empty(reader.Parse(Board, html.Replace("January 20", "January 21")));
+        Assert.Empty(reader.Parse(Board, html.Replace("Weekend", "Cancelled")));
+        Assert.Empty(reader.Parse(Board, html.Replace("<h3>", "<h3 hidden>")));
+        Assert.Empty(reader.Parse(Board, html.Replace("<ul>", "<h3>Monday, January 22</h3><ul>")));
+        Assert.Empty(reader.Parse(Board, html.Replace("</html>", "<section class=day id=d-2029-01-20></section></html>")));
+        Assert.Empty(reader.Parse(Board, html.Replace("<bdi>", "<bdi hidden>")));
+        Assert.Empty(reader.Parse(Board, html.Replace("<li ", "<li aria-hidden=true ")));
+        Assert.Empty(reader.Parse(Board, html.Replace("<ul>", "<ul hidden>")));
+        Assert.Throws<InvalidDataException>(() => reader.Read(Board, html.Replace("<b>Last", "<b hidden>Last")));
+        Assert.Throws<InvalidDataException>(() => reader.Read(Board, html.Replace("<b>Last", "<b>Earlier</b><b>Last")));
+    }
+
+    [Fact]
     public void ChecksOneVisibleAddressAndHeadingForAStandaloneVenue()
     {
         var source = Board with { Venues = new() { ["Town Hall"] = new(43.6, -79.5) { Street = "9 West Ave" } } };
