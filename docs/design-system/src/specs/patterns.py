@@ -663,11 +663,11 @@ BROWSING = {
               + ex(part("pages/today-carousel/error", "page-error"), "The title stays; the retry does not reload the page.")
               + ex(part("pages/today-carousel/empty", "empty"), "A carousel that was paused, or has fewer than three events left."),
     "responsive": [
-        "The section spans the full page width at every breakpoint, below the picks and Coming up.",
+        "The section spans the full page width at every breakpoint, below the picks.",
         "Below 768px each track runs to both screen edges and the next card peeks in; there are no scroll buttons.",
         "From 768px tracks stay inside the page and each carousel gets back and forward buttons.",
         "See all: 2 columns, 3 from 576px, 4 from 992px, 5 from 1200px.",
-        "With twelve carousels at 320px and at 200% zoom nothing overlaps and only tracks scroll sideways.",
+        "With fifteen carousels at 320px and at 200% zoom nothing overlaps and only tracks scroll sideways.",
     ],
     "accessibility": "<ul><li>The section is a region named by its heading; each carousel is a region named by its own <code>h3</code>.</li>"
                      "<li>While loading, the placeholders are hidden and the group is labelled “Finding more for today” with <code>aria-busy</code>.</li>"
@@ -680,7 +680,9 @@ BROWSING = {
         "Count: “38 more events within a 25-minute drive”, “1 more event within a 20-minute walk”. An event in two carousels counts once.",
         "End: “That’s today.” with “See the week ahead”.",
         "Loading label: “Finding more for today”. Failure: “We couldn’t load the rest of today.”",
-        "See all: “34 events today”; when it is gone, “Nothing left here today.”",
+        "See all: “34 events today”, “11 events this weekend” on the weekend row; when it is gone, “Nothing left here today.”",
+        "Rows from the household’s own records: “Because you saved {event}”, “Just the two of you” with “Because you booked a sitter last Friday”. No control that saves an event or books a sitter is drawn, so none is documented.",
+        "“Coming up this weekend” is the one row about other days: Saturday and Sunday, never today, left out on Sundays. Ahead keeps the forecast of one outing a day with its confidence.",
     ],
     "dos": [
         (block(part("pages/today/carousels-error", "empty")), "Fail the section and keep the picks.",

@@ -198,10 +198,16 @@
         "sample",
         "rephrasing",
         "rephrased",
-        "edge"
+        "edge",
+        "no-saved",
+        "no-weekend"
       ],
       "route": "/today",
       "requirements": [
+        "L2-244",
+        "L2-245",
+        "L2-246",
+        "L2-247",
         "L2-011",
         "L2-032",
         "L2-033",
@@ -253,8 +259,12 @@
         "default",
         "together",
         "free",
+        "saved",
+        "two-of-you",
         "close",
         "favourites",
+        "weekend",
+        "weekend-both",
         "loading",
         "empty",
         "error"
@@ -262,6 +272,10 @@
       "route": "/today/carousels/:slug",
       "opens_from": "today",
       "requirements": [
+        "L2-244",
+        "L2-245",
+        "L2-246",
+        "L2-247",
         "L2-011",
         "L2-061",
         "L2-125",
@@ -1181,6 +1195,9 @@
         "L2-143",
         "L2-146",
         "L2-147",
+        "L2-244",
+        "L2-245",
+        "L2-246",
         "L2-119"
       ],
       "not_applicable": {}
@@ -1194,6 +1211,9 @@
         "automatic",
         "personal",
         "faith",
+        "saved",
+        "night-out",
+        "weekend",
         "new",
         "suggested",
         "thin",
@@ -1220,6 +1240,9 @@
         "L2-147",
         "L2-148",
         "L2-150",
+        "L2-244",
+        "L2-245",
+        "L2-246",
         "L2-119"
       ],
       "not_applicable": {

@@ -18,12 +18,15 @@ RULES = {
     "Close to home": "Events 15 minutes away or less, nearest first.",
     "New on Oggio": "Events first seen in the last 24 hours, newest first.",
     "Family favourites": "Events with an Oggio score of 85 or more, highest first.",
+    "This weekend": "Events on the coming Saturday and Sunday that suit the family, best fit first. Left out on Sundays.",
 }
 SIGNALS = {
     "A person’s interest": ("{name} {interest}", "One carousel for each person and interest with enough events. Up to 3 per family."),
     "Children together": ("{children} {ages}", "Events whose age range fits every child. Needs two or more children."),
     "Faith": ("{faith}", "Events tagged for the family’s faith. Only for families who shared one."),
     "Good fits": ("", "The best-ranked events after today’s picks."),
+    "Something you saved": ("{saved}", "Events like the one the family saved most recently. Left out for families with nothing saved."),
+    "A night out": ("{when}", "Evening events for two adults, for families with a partner who booked a sitter in the last 14 days."),
 }
 TOPUPS = ["Off", "Suggest events for me to approve", "Add matching events automatically"]
 # key: title, note, kind, wide, status, rule or signal, chosen events, events AI wants to add, flag
@@ -35,6 +38,9 @@ CAROUSELS = [
     ("sunshine", "Out in the sunshine", "", "hand", False, "Live", "", ("seashore", "dino", "beach", "farm", "bats"), ("cinema",), ""),
     ("faith", "Because you’re {faith}", "", "personal", False, "Live", "Faith", (), (), ""),
     ("favourites", "Family favourites", "Oggio score of 85 or more", "auto", False, "Live", "Family favourites", (), (), ""),
+    ("saved", "Because you saved {saved}", "", "personal", False, "Live", "Something you saved", (), (), ""),
+    ("night", "Just the two of you", "Because you booked a sitter {when}", "personal", False, "Live", "A night out", (), (), ""),
+    ("weekend", "Coming up this weekend", "", "auto", True, "Live", "This weekend", (), (), ""),
     ("new", "New on Oggio", "Added in the last 24 hours", "auto", False, "Paused", "New on Oggio", (), (), ""),
     ("make", "Make something", "", "hand", False, "Draft", "", ("printmaking",), (), ""),
 ]
@@ -65,7 +71,8 @@ def register(k):
 
     def state_of(key):
         c = by_key[key]
-        named = {"sunshine": "default", "sea": "suggested", "animals": "suggested", "make": "thin", "faith": "faith"}
+        named = {"sunshine": "default", "sea": "suggested", "animals": "suggested", "make": "thin", "faith": "faith",
+                 "saved": "saved", "night": "night-out", "weekend": "weekend"}
         return named.get(key, "automatic" if c[3] == "auto" else "personal")
 
     def filled(c):
@@ -198,7 +205,7 @@ def register(k):
         return k.shell("carousels", head + body)
 
     list_states = ("default", "live", "drafts", "suggested", "menu-sunshine", "suggesting", "ai-unavailable", "loading", "empty", "error")
-    k.group("carousels", "Carousels", "L2-114 L2-143 L2-146 L2-147", {st: carousels(st) for st in list_states}, route="/carousels")
+    k.group("carousels", "Carousels", "L2-114 L2-143 L2-146 L2-147 L2-244 L2-245 L2-246", {st: carousels(st) for st in list_states}, route="/carousels")
 
     # ---- editor -------------------------------------------------------------------------------
     def field(fid, label, value, *, limit=0, error="", optional=False, typ="text", hint="", ph=""):
@@ -236,7 +243,7 @@ def register(k):
 
     def editor(state="default"):
         key = {"default": "sunshine", "automatic": "favourites", "personal": "interest", "faith": "faith", "suggested": "sea",
-               "thin": "make", "unsaved": "sunshine", "stale": "sunshine", "new": "", "invalid": ""}.get(state, "sunshine")
+               "thin": "make", "saved": "saved", "night-out": "night", "weekend": "weekend", "unsaved": "sunshine", "stale": "sunshine", "new": "", "invalid": ""}.get(state, "sunshine")
         back = f'<a class="adm-back" href="{path("carousels")}">{i("arrow-left")}Carousels</a>'
         if state == "loading":
             return k.shell("carousels", back + k.summary("Carousel", "Loading…") + '<p class="sr-only" role="status">Loading…</p>'
@@ -286,7 +293,8 @@ def register(k):
             form += select("rule", "Rule", RULES, source, RULES[source])
         elif kind == "personal":
             slots, meaning = SIGNALS[source]
-            form += select("signal", "Signal", SIGNALS, source, meaning + (f" The title must use {' and '.join(slots.split()[:2])}." if slots else ""))
+            where_used = "note" if source == "A night out" else "title"
+            form += select("signal", "Signal", SIGNALS, source, meaning + (f" The {where_used} must use {' and '.join(slots.split()[:2])}." if slots else ""))
             form += (f'<p class="adm-keeps">{i("lock")}<span>You write the template. Oggio fills it for each family from their own answers, on their own '
                      'screen. Admin never shows which families it matched, or how many.</span></p>')
         else:
@@ -339,11 +347,17 @@ def register(k):
             if source == "Faith":
                 preview = ('<p class="carousel__title">Because you’re Christian</p>'
                            '<p class="text-muted adm-nomatch">No events match the sample family this week. Families who match see it when 3 events do.</p>')
+            elif source == "Something you saved":
+                preview = family("Because you saved Dinosaur trail at Stanmer Park", "", wide, ("seashore", "farm", "beach", "lanterns"))
+            elif source == "A night out":
+                preview = family("Just the two of you", "Because you booked a sitter last Friday", wide, ("cinema", "lanterns", "bats"))
             elif source == "Children together":
                 preview = family("For Leo and Ada together", "Things Leo (8) and Ada (5) can both do", wide, ("seashore", "dino", "farm", "beach"))
             else:
                 preview = family("Because Leo loves dinosaurs", "", wide, ("dino", "printmaking", "farm"))
-            caption = "A made-up family (Maya, Luca, Leo 8, Ada 5). No real family is shown here."
+            caption = ("A made-up family (Maya, Luca, Leo 8, Ada 5) with a made-up saved event and a made-up sitter date. No real family, saved event or booking is shown here."
+                       if source in ("Something you saved", "A night out") else
+                       "A made-up family (Maya, Luca, Leo 8, Ada 5). No real family is shown here.")
         elif kind == "auto":
             keys = [e.key for e in published if S.enough(S.SCORES[e.key]) and S.shown(S.SCORES[e.key]) >= 85]
             preview = family(title, sub, wide, sorted(keys, key=lambda x: -S.shown(S.SCORES[x])))
@@ -366,9 +380,9 @@ def register(k):
                 + (f'<section><h2>History</h2><ol class="adm-history">{history}</ol></section>' if history else "") + "</aside>")
         return k.shell("carousels", back + k.summary(heading, where, "", badges) + f'<div class="adm-editor">{form}{side}</div>')
 
-    edit_states = ("default", "automatic", "personal", "faith", "new", "suggested", "thin", "invalid", "unsaved", "stale",
+    edit_states = ("default", "automatic", "personal", "faith", "saved", "night-out", "weekend", "new", "suggested", "thin", "invalid", "unsaved", "stale",
                    "loading", "error", "missing")
-    k.group("carousel", "Carousel", "L2-114 L2-141 L2-142 L2-144 L2-147 L2-148 L2-150", {st: editor(st) for st in edit_states},
+    k.group("carousel", "Carousel", "L2-114 L2-141 L2-142 L2-144 L2-147 L2-148 L2-150 L2-244 L2-245 L2-246", {st: editor(st) for st in edit_states},
             route="/carousels/:id", na={"empty": "A carousel with no events is the “new” and “thin” states."})
 
     # ---- Add events ---------------------------------------------------------------------------
@@ -455,7 +469,7 @@ def register(k):
         "success": k.message(carousels(rows=[*CAROUSELS, sea_live], waiting=SUGGESTED[1:]),
                              "By the sea is live. Families see it on their next visit."),
         "saved": k.message(editor(), "Changes saved. Families see them on their next visit."),
-        "moved": k.message(carousels(rows=swap(CAROUSELS, 3, 4)), "Out in the sunshine, now 4 of 9.", "info"),
+        "moved": k.message(carousels(rows=swap(CAROUSELS, 3, 4)), "Out in the sunshine, now 4 of 12.", "info"),
         "paused": k.message(carousels(rows=with_status("sunshine", "Paused")), "Out in the sunshine is paused.", "info", "Undo", path("carousels")),
         "deleted": k.message(carousels(rows=[c for c in CAROUSELS if c[0] != "sunshine"]), "Carousel deleted.", "info", "Undo", path("carousels")),
         "dismissed": k.message(carousels("suggested", waiting=SUGGESTED[1:]), "Suggestion dismissed.", "info", "Undo", path("carousels", "suggested")),

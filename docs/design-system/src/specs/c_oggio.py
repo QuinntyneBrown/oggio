@@ -1403,6 +1403,9 @@ def ecarousel(title, sub="", wide=False, count=0, cards=ECARDS, n="{n}"):
 CAROUSEL = ecarousel("This afternoon", "Starts between noon and 5", count=23)
 CAROUSEL_WIDE = ecarousel("This afternoon", "Starts between noon and 5", wide=True, count=23, cards=ECARDS[:3])
 CAROUSEL_SHORT = ecarousel("Because Leo loves swimming", cards=[ECARDS[1], ECARDS[0], ECARDS[4]])
+ROW_SAVED = block(part("pages/today/default", "carousel", 9), " ds-force")
+ROW_SITTER = block(part("pages/today/default", "carousel", 10), " ds-force")
+ROW_WEEKEND = block(part("pages/today/default", "carousel", 13), " ds-force")
 CAROUSEL_CODE = ('<section class="carousel" aria-labelledby="c-free">\n  <div class="carousel__head">\n'
                  '    <div><h3 class="carousel__title" id="c-free">Free today</h3><p class="carousel__note">…</p></div>\n'
                  '    <div class="carousel__tools">\n      <a class="carousel__all" href="/today/carousels/free">All 19</a>\n'
@@ -1433,6 +1436,12 @@ event_carousel = {
     "variants": [
         {"html": CAROUSEL, "caption": "Standard: 4:3 images. The last card leads to every event.", "code": CAROUSEL_CODE},
         {"title": "Wide", "html": CAROUSEL_WIDE, "caption": "Larger 16:10 cards for one or two carousels that lead the section."},
+        {"title": "Because you saved…", "html": ROW_SAVED,
+         "caption": "A personal row named after the event the household saved most recently. No note. Left out for a household that saved nothing."},
+        {"title": "With a note from a sitter booking", "html": ROW_SITTER,
+         "caption": "“Just the two of you”, with a note that says why it is here. Left out for a household that booked no sitter."},
+        {"title": "Coming up this weekend", "html": ROW_WEEKEND,
+         "caption": "A wide automatic row of events on Saturday and Sunday; each card leads with its weekday. Left out on Sundays and when fewer than three qualify."},
         {"title": "Everything fits", "html": CAROUSEL_SHORT, "caption": "With no more events than cards there is no All link and no last card."},
     ],
     "sizes": {"note": "Standard cards are 148px, 172px from 576px. Wide cards are 248px, 280px from 576px. The gap is 12px.",
@@ -1461,6 +1470,7 @@ event_carousel = {
     "content": ["Titles are short and say why the events belong together: “Free today”, “Because Leo loves swimming”.",
                 "One line for when, travel and price: <code>1:00 PM · 9 min · $6</code>. Free events drop the price and get the label.",
                 "Say “All 23” and “See all 23” with the real number.",
+                "Rows that read the household’s own records say so in the title or note: “Because you saved Meet the lambs”, “Because you booked a sitter last Friday”. They never name a sitter, a price or a date.",
                 "Nothing tells families whether a carousel was hand-picked, automatic or personal."],
     "dos": [
         (CAROUSEL_SHORT, "Show a carousel from three events.",
@@ -1478,7 +1488,8 @@ event_carousel = {
                 (".carousel__more / __more-icon", "The See all card."),
                 (".event-card", 'The <a href="event-card.html">event card</a>, documented on its own page.'),
                 (".event-grid", "The See all grid."), (".back-link", "The way back above a See all page.")],
-    "sources": ["pages/today/default", "pages/today/carousels-loading", "pages/today-carousel/default", "pages/admin-carousel/default"],
+    "sources": ["pages/today/default", "pages/today/no-saved", "pages/today/no-weekend", "pages/today/carousels-loading", "pages/today-carousel/default",
+                "pages/today-carousel/saved", "pages/today-carousel/two-of-you", "pages/today-carousel/weekend", "pages/admin-carousel/default"],
     "drift": "the design hides the scroll buttons below 768px and so do we; its hover zoom is kept, and its Tailwind sizes became the carousel tokens.",
 }
 

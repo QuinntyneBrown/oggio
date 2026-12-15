@@ -850,8 +850,8 @@ RENDER[("setup-plans", "submitting")] = (RENDER[("setup-plans", "submitting")][0
 
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
 screen("today", "page", "Today", ["default", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",
-                                  "carousels-error", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge"],
-       route="/today", reqs="L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
+                                  "carousels-error", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge", "no-saved", "no-weekend"],
+       route="/today", reqs="L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
                             "L2-125 L2-135 L2-136 L2-137 L2-139 " + R_APP)
 
 
@@ -980,7 +980,47 @@ POOL = {
     "science": ("Planetarium pop-up", "Canada Science and Technology Museum", "2:00 PM", 17, "$12", "museum", 90),
     "swim4": ("Wave pool family hour", "Splash Wave Pool", "3:30 PM", 19, "$7", "swim", 77),
     "birds": ("Bird walk for beginners", "Mud Lake", "10:45 AM", 21, "Free", "outdoors", 83),
+    "scavenger": ("Nature scavenger hunt", "Hog’s Back Park", "10:30 AM", 9, "Free", "outdoors", 82),
+    "gardenstory": ("Storytime in the garden", "Rockcliffe Park pavilion", "11:00 AM", 6, "Free", "outdoors", 84),
+    "wildflower": ("Wildflower walk", "Stony Swamp trails", "2:30 PM", 18, "Free", "outdoors", 80),
+    "paddle": ("Paddle a canoe: first try", "Mooney’s Bay Beach", "3:30 PM", 12, "$10", "outdoors", 76),
 }
+# Evening events for adults (age range 16 and up), shown only in "Just the two of you" (L2-245). Same tuple as POOL.
+ADULTS = {
+    "candle": ("Candlelight concert", "St Brigid’s, Lowertown", "8:00 PM", 8, "$30", "faith", 88),
+    "gallery": ("Late night at the gallery", "Ottawa Art Gallery", "6:00 PM", 6, "$10", "museum", 86),
+    "pottery": ("Pottery date night", "Gladstone Clayworks", "7:00 PM", 13, "$45", "crafts", 85),
+    "couples": ("Couples cooking class", "C’est Bon Cooking", "6:30 PM", 9, "$75", "food", 84),
+    "film": ("Late film: a Hitchcock double bill", "ByTowne Cinema", "8:30 PM", 6, "$12", "music", 82),
+    "jazz": ("Late jazz set", "Brookstreet Hotel", "9:00 PM", 22, "$15", "music", 81),
+    "salsa": ("Salsa social with a beginners’ lesson", "Ottawa Dance Directive", "8:30 PM", 10, "$12", "music", 80),
+    "wine": ("Wine and cheese tasting", "ByWard Market cellar", "7:00 PM", 10, "$35", "food", 79),
+    "canal": ("Sunset canal walk with a guide", "Dow’s Lake Pavilion", "7:30 PM", 14, "Free", "outdoors", 78),
+    "improv": ("Improv comedy night", "Ottawa Little Theatre", "8:00 PM", 8, "$18", "music", 77),
+    "tapas": ("Tapas and live guitar", "Elgin Street patio", "7:00 PM", 7, "Free", "food", 74),
+}
+# Events on the coming weekend (L2-246): the start leads with the weekday. Same tuple as POOL.
+WEEKEND = {
+    "farmday": ("Open farm day", "Canada Agriculture and Food Museum", "Sun 12:30 PM", 15, "$13", "outdoors", 91),
+    "bugs": ("Museum after hours: bugs and bones", "Canadian Museum of Nature", "Sun 6:00 PM", 12, "$17", "museum", 90),
+    "swimsun": ("Splash and slide family swim", "Plant Recreation Centre", "Sun 12:00 PM", 9, "$6", "swim", 88),
+    "songs": ("Sunday songs and stories", "Vanier branch, Ottawa Public Library", "Sun 12:00 PM", 9, "Free", "music", 84),
+    "fiddle": ("Family brunch with the fiddlers", "Lansdowne Park", "Sun 12:15 PM", 11, "$12", "food", 83),
+    "lantern": ("Lantern walk", "Rockcliffe Park", "Sun 7:00 PM", 4, "Free", "outdoors", 82),
+    "regatta": ("Paper boat regatta", "Dow’s Lake Pavilion", "Sun 12:30 PM", 14, "Free", "outdoors", 80),
+    "yoga": ("Kids’ yoga in the park", "Strathcona Park", "Sun 12:15 PM", 6, "$8", "toddler", 79),
+    "supper": ("Sunday supper club for kids", "C’est Bon Cooking", "Sun 6:00 PM", 9, "$22", "food", 78),
+    "moviepark": ("Movie night in the park", "Major’s Hill Park", "Sun 6:30 PM", 7, "Free", "music", 85),
+    "pizzagym": ("Open gym and pizza night", "Jack Purcell Community Centre", "Sun 6:30 PM", 10, "$8", "basketball", 76),
+    "berries": ("Pick-your-own strawberries", "Orléans farm stand", "Sat 10:30 AM", 24, "$14", "food", 87),
+    "kitefest": ("Kite festival day", "Major’s Hill Park", "Sat 11:00 AM", 7, "Free", "outdoors", 89),
+    "splashsat": ("Splash pad party", "Brewer Park", "Sat 1:00 PM", 13, "Free", "swim", 84),
+    "puppetsat": ("Puppet show: Jack and the Beanstalk", "Ottawa Little Theatre", "Sat 2:30 PM", 8, "$12", "music", 83),
+    "bikeparade": ("Canal-side bike parade", "Dow’s Lake Pavilion", "Sat 2:00 PM", 14, "Free", "outdoors", 81),
+    "openair": ("Open-air film: Moana", "Strathcona Park", "Sat 8:30 PM", 6, "Free", "music", 80),
+    "softplay": ("Toddler Saturday: soft play", "Jack Purcell Community Centre", "Sat 10:30 AM", 10, "$5", "toddler", 77),
+}
+EVERY = {**POOL, **ADULTS, **WEEKEND}
 CAROUSEL_SHOWN, CAROUSEL_MIN = 10, 3
 
 
@@ -1007,20 +1047,29 @@ CAROUSELS = {
     "faith": ("Because you’re Catholic", "", False, ["faith2", "faith1", "faith3"]),
     "new": ("New on Oggio", "Added in the last 24 hours", False, ["birdhouse", "turtle", "swim5", "hoops", "faith3", "bake", "skate"]),
     "luca-music": ("Because Luca loves live music", "", False, ["concert", "busk", "choir", "drum"]),
+    # L2-244: the household's most recent saved event, and today's events that share an interest tag with it, best first.
+    "saved": ("Because you saved Meet the lambs", "", False,
+              _by(lambda k: -(POOL[k][6] or 0), [k for k in POOL if POOL[k][5] == "outdoors" and k != "farm"])),
+    # L2-245: evening events for adults, because a sitter was booked in the last 14 days.
+    "two-of-you": ("Just the two of you", "Because you booked a sitter last Friday", False, _by(lambda k: -ADULTS[k][6], ADULTS)),
     "close": ("Close to home", "15 minutes or less", False, _by(lambda k: POOL[k][3], [k for k in POOL if POOL[k][3] <= 15])),
     "favourites": ("Family favourites", "Oggio score of 85 or more", False,
                    _by(lambda k: -POOL[k][6], [k for k in POOL if (POOL[k][6] or 0) >= 85])),
+    # L2-246: today is Saturday, so only Sunday is left in the weekend; Monday to Friday it holds both days (see WEEKEND_BOTH).
+    "weekend": ("Coming up this weekend", "", True, _by(lambda k: -WEEKEND[k][6], [k for k in WEEKEND if WEEKEND[k][2].startswith("Sun")])),
 }
+WEEKEND_BOTH = _by(lambda k: -WEEKEND[k][6], WEEKEND)
 SEE_ALL = {slug: "default" if slug == "this-afternoon" else slug for slug, c in CAROUSELS.items() if len(c[3]) > CAROUSEL_SHOWN}
 
 
 def event_card(key):
-    title, venue, start, minutes, price, photo, value = POOL[key]
+    title, venue, start, minutes, price, photo, value = EVERY[key]
     free = price == "Free"
     tier = S.tier_of(value or 0, S.MIN_SOURCES if value else 0)
     line = f"{start} · {minutes} min" + ("" if free else f" · {price}")
     heard = "Oggio score: New" if value is None else f"Oggio score {value}, {S.TIERS[tier][0]}"
-    name = esc(f"{title}, {start}, {minutes}-minute drive, {price}, {venue}, {heard} (opens in a new tab)")
+    spoken = start.replace("Sat ", "Saturday ", 1).replace("Sun ", "Sunday ", 1)
+    name = esc(f"{title}, {spoken}, {minutes}-minute drive, {price}, {venue}, {heard} (opens in a new tab)")
     return (f'<a class="event-card" href="{OPL}" target="_blank" rel="noopener noreferrer" aria-label="{name}">'
             f'<span class="event-card__art"><img src="../../assets/carousels/{photo}.jpg" alt="" loading="lazy">'
             + ('<span class="event-card__free">Free</span>' if free else "")
@@ -1062,7 +1111,7 @@ def carousel_skeleton(wide=False, n=6):
 BROWSE_T = '<h2 class="browse__title" id="browse-title">Everything else on today</h2>'
 
 
-def browse(state="default"):
+def browse(state="default", omit=()):
     if state == "loading":
         return f'''<section class="browse" aria-labelledby="browse-title">
         {BROWSE_T}
@@ -1081,10 +1130,11 @@ def browse(state="default"):
           <button class="btn" type="button" data-mock-href="{P("today", "carousels-loading")}">{icon("refresh")}Try again</button>
         </div>
       </section>'''
-    rows = "\n        ".join(carousel(slug) for slug in CAROUSELS)
+    rows = "\n        ".join(carousel(slug) for slug in CAROUSELS if slug not in omit)
+    # Distinct events on today only: the weekend carousel's events are not counted (L2-135.2, L2-246.8).
     return f'''<section class="browse" aria-labelledby="browse-title">
         {BROWSE_T}
-        <p class="browse__sub">{len(POOL)} more events within a 25-minute drive</p>
+        <p class="browse__sub">{len(POOL) + len(ADULTS)} more events within a 25-minute drive</p>
         <div class="browse__rows">
         {rows}
         </div>
@@ -1106,9 +1156,9 @@ ONE_T = f'<h1 class="page-title page-title--today">One good thing<br class="belo
 CLASH = ("Pottery drop-in", "1:00 PM – 2:15 PM")
 
 
-def today_two(carousels="default", *, s1="idle", s2="idle", scroll_to=None, **kw):
+def today_two(carousels="default", *, s1="idle", s2="idle", scroll_to=None, omit=(), **kw):
     return today_page(TWO_T, pick_strip(pick_card(PICK_STORY, 1, state=s1, **kw), pick_card(PICK_DINO, 2, state=s2, clash=CLASH),
-                                        scroll_to=scroll_to), browse(carousels) if carousels else "")
+                                        scroll_to=scroll_to), browse(carousels, omit) if carousels else "")
 
 
 def today_one(p, carousels="", **kw):
@@ -1116,9 +1166,9 @@ def today_one(p, carousels="", **kw):
 
 
 TODAY_DEFAULT = today_two()
-add("today", "default", "Two verified picks in a swipeable strip under the top navigation, then “Everything else on today”: eleven carousels of events that passed the same checks.",
+add("today", "default", "Two verified picks in a swipeable strip under the top navigation, then “Everything else on today”: fourteen carousels, among them “Because you saved Meet the lambs”, “Just the two of you” and, last, “Coming up this weekend”.",
     TODAY_DEFAULT,
-    note("Phones: the second pick peeks at the edge; swipe to bring it in. From SM both picks show side by side (L2-236). Carousels come in the order the Oggio team set in Admin (L2-140); from MD the round buttons scroll one.", "bottom: 6rem; right: 1rem;"))
+    note("Phones: the second pick peeks at the edge; swipe to bring it in. From SM both picks show side by side (L2-236). Carousels come in the order the Oggio team set in Admin (L2-140); from MD the round buttons scroll one. The design draws no way to save an event or book a sitter, so how Maya’s household came to have either is an open question (L2-247). Today is Saturday, so “this weekend” holds Sunday only; Monday to Friday it holds both days (L2-246.2).", "bottom: 6rem; right: 1rem;"))
 add("today", "second", "The second pick swiped into view: its leading edge sits at the page margin and the first card peeks at the left. Phones only; from SM both picks always show.",
     today_two(scroll_to=2), note("Scroll snap lands on a card’s leading edge. There are no dots or arrows and nothing moves by itself (L2-236).", "bottom: 6rem; right: 1rem;"))
 ADD_NOTE = "The design draws only the idle button. The states, copy and toasts are assumptions (L2-240)."
@@ -1131,6 +1181,11 @@ add("today", "clash", "A plan added from another device clashes with the second 
     today_two(s1="added", s2="clash", scroll_to=2), note("A clashing pick stays until the next load removes it (L2-241.4).", "bottom: 6rem; right: 1rem;"))
 add("today", "add-failed", "The add failed: nothing was added; an alert sits above a Try again button on the pick.",
     today_two(s1="failed"), note("Nothing typed or shown is lost; Try again repeats the request (L2-240.6).", "bottom: 6rem; right: 1rem;"))
+add("today", "no-saved", "A household that has saved nothing and booked no sitter: the saved and sitter carousels are left out with no message or placeholder; the others are unchanged.",
+    today_two(omit=("saved", "two-of-you")),
+    note("This is every household today, until a way to save an event or record a sitter exists (L2-247.7). “Coming up this weekend” does not depend on either.", "bottom: 6rem; right: 1rem;"))
+add("today", "no-weekend", "Fewer than 3 events qualify on the weekend (or it is Sunday): “Coming up this weekend” is left out with no message.",
+    today_two(omit=("weekend",)), note("Left out when fewer than 3 events qualify, and on Sundays (L2-246.2, L2-246.5).", "bottom: 6rem; right: 1rem;"))
 add("today", "one", "One pick passed today’s checks: one full-width card, no strip to scroll; the carousels follow it.", today_one(PICK_STORY, "default"))
 add("today", "picks-only", "No carousel has three events that qualify: the picks stand alone and the section is absent.", today_two(""))
 add("today", "carousels-loading", "The picks are in and usable while the carousels are still on their way.", today_two("loading"),
@@ -1180,24 +1235,28 @@ add("today", "edge", "A long title and venue, an unlisted end time, an unknown p
     today_one(EDGE), note("An unlisted end blocks the rest of the day for planning (L2-062).", "top: 5rem; right: 1rem;"))
 
 # ---- See all of a carousel (L2-138) -------------------------------------------------------------
-screen("today-carousel", "page", "Today · See all", [*SEE_ALL.values(), "loading", "empty", "error"],
-       route="/today/carousels/:slug", opens_from="today", reqs="L2-011 L2-061 L2-125 L2-137 L2-138 L2-140 " + R_APP)
+screen("today-carousel", "page", "Today · See all", [*SEE_ALL.values(), "weekend-both", "loading", "empty", "error"],
+       route="/today/carousels/:slug", opens_from="today", reqs="L2-244 L2-245 L2-246 L2-247 L2-011 L2-061 L2-125 L2-137 L2-138 L2-140 " + R_APP)
 BACK_TODAY = f'<a class="back-link" href="{P("today")}">{icon("arrow-left")}Today</a>'
 
 
-def see_all(slug, inner=None, count=True):
-    title, sub, _, keys = CAROUSELS[slug]
+def see_all(slug, inner=None, count=True, keys=None):
+    title, sub, _, own = CAROUSELS[slug]
+    keys = keys or own
+    unit = "this weekend" if slug == "weekend" else "today"
     grid = inner or f'<ul class="event-grid">{"".join(f"<li>{event_card(k)}</li>" for k in keys)}</ul>\n        {LICENCE}'
     return app("today", f'''      <div class="page page--wide">
         {BACK_TODAY}
         <h1 class="page-title">{title}</h1>
-        <p class="page-sub">{sub + " · " if sub and count else ""}{f"{len(keys)} events today" if count else sub}</p>
+        <p class="page-sub">{sub + " · " if sub and count else ""}{f"{len(keys)} events {unit}" if count else sub}</p>
         {grid}
       </div>''')
 
 
 for _slug, _state in SEE_ALL.items():
     add("today-carousel", _state, f"Every event in “{CAROUSELS[_slug][0]}” that passes today’s checks, in the carousel’s order.", see_all(_slug))
+add("today-carousel", "weekend-both", "Monday to Friday the same page holds both days: Saturday and Sunday events together, each card leading with its weekday.",
+    see_all("weekend", keys=WEEKEND_BOTH))
 add("today-carousel", "loading", "Placeholder cards in the same grid while the events load.", see_all(
     "this-afternoon", f'''<section aria-label="Finding events" aria-busy="true">
           <ul class="event-grid" aria-hidden="true">{('<li><span class="skeleton skeleton--card"></span><span class="skeleton skeleton--text" style="width: 60%;"></span><span class="skeleton skeleton--text"></span></li>') * 10}</ul>
