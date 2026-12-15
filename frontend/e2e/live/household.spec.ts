@@ -16,7 +16,7 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   const origins = new Set<string>();
   page.on('request', (r) => origins.add(new URL(r.url()).origin));
   await welcome.open();
-  await expect(welcome.getStarted).toBeVisible();
+  await expect(welcome.findEvents).toBeVisible();
   expect(await context.cookies()).toEqual([]);
   await page.screenshot({ path: info.outputPath('welcome.png') });
   await welcome.start();

@@ -4,9 +4,12 @@ Begin at `/` in a fresh browser profile. Use sample names and a local database. 
 
 ## Start, leave and resume
 
+Compare the [first visit on a phone](welcome-phone.jpg) and [Maya's return in dark mode](welcome-resume.jpg). Both examples use a fictional storytime listing. The public pick will vary with the Toronto calendars.
+
 | Requirement | Action | Expected result |
 |---|---|---|
-| L2-001 | Open Welcome on a phone and then at 800 px wide. Check the network log. | The phone shows the wordmark above the illustration and the action near the bottom. Wider screens preview the recommendation layout beside the introduction. Only **Get started** creates a household. |
+| L2-001 | Open Welcome on a phone and then at 800 px wide. Check the network log. | The wordmark sits above the photo. **Find events** stays at the bottom on the phone and sits beside the event details on the wider screen. Only activating it creates a household. |
+| L2-001, L2-072 | Inspect `GET /api/featured`. Repeat with a later event, an empty response and a failed request. | The request sends no cookies. **Today's pick** shows a Toronto event for today, **Coming up** indicates a later date, and empty or failed responses leave setup and **Browse public events** available. |
 | L2-002, L2-006, L2-008 | Enter part of a name and reload the question. Save Maya, choose **Just me**, and open `/` again. | The partial name survives reload in that tab. The saved name replaces the draft. Welcome quotes the faith question and **Carry on** restores it. An unreachable setup link goes to the saved question. After completion, `/` opens Today. |
 | L2-003 | Return to Welcome before finishing, select **Start over**, then repeat with a failing delete request. | A successful restart clears the drafts, creates a new household and leaves the name empty. A failed restart retains the original answers and offers another attempt. |
 | L2-007, L2-009 | Use Back from home, then from name. On a wide screen, choose a family with a partner and children. Revisit home and remove the partner. | The previous question is filled in. Back from name reaches Welcome. The side panel tracks applicable sections. On smaller screens the progress bar counts applicable questions and stays below 100%. Removing a person clears their answers and updates the remaining questions. |

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-004, L2-066, L2-070, L2-071, L2-072, L2-087
+// Traces to: L2-004, L2-066, L2-070, L2-071, L2-072, L2-083, L2-086, L2-087
 // Description: Confirm deletion, preserve the household on failure and show the receipt just once.
 import { expect, test } from '../fixtures/app';
 
@@ -10,9 +10,17 @@ test('confirms deletion and removes the current draft', async ({ welcome, setup,
   await setup.privacy.privacy.click();
   await setup.privacy.confirm.click();
   await expect(welcome.deleted).toBeVisible();
+  await expect(welcome.findEvents).toBeVisible();
+  await expect
+    .poll(async () => {
+      const toast = (await welcome.deleted.boundingBox())!;
+      return toast.y + toast.height;
+    })
+    .toBeLessThanOrEqual((await welcome.footer.boundingBox())!.y);
+  expect(await welcome.accessibilityIssues()).toEqual([]);
   expect(await page.evaluate(() => sessionStorage.getItem('draft.name'))).toBeNull();
   await page.reload();
-  await expect(welcome.getStarted).toBeVisible();
+  await expect(welcome.findEvents).toBeVisible();
   await expect(page.getByText(/Everything's deleted/)).toBeHidden();
   await welcome.start();
   await expect(setup.answer).toHaveValue('');
@@ -21,6 +29,8 @@ test('confirms deletion and removes the current draft', async ({ welcome, setup,
 test.describe('completed household', () => {
   test.use({ complete: true });
   test('locks the confirmation while deleting', async ({ household, welcome, page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.emulateMedia({ colorScheme: 'dark' });
     const { privacy } = household;
     await household.open();
     await privacy.deleteEverything.click();
@@ -46,6 +56,12 @@ test.describe('completed household', () => {
     await expect(dialog).toBeVisible();
     release();
     await expect(welcome.deleted).toBeVisible();
+    await expect
+      .poll(async () => {
+        const toast = (await welcome.deleted.boundingBox())!;
+        return page.viewportSize()!.height - (toast.y + toast.height);
+      })
+      .toBeCloseTo(40, 0);
     expect(await welcome.accessibilityIssues()).toEqual([]);
   });
 });

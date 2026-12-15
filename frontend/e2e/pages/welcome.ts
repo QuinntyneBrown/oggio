@@ -12,34 +12,45 @@ export class WelcomePage extends Screen {
     return this.page.getByRole('img', { name: 'Oggio', exact: true });
   }
   get headline() {
-    return this.heading('One good thing to do today, picked for your family.');
+    return this.page.getByRole('heading', { level: 1, name: "Oggio — today's pick", exact: true });
   }
-  /** The illustration panel beside Welcome on wide screens. */
-  get aside() {
-    return this.page.getByRole('complementary');
+  get featured() {
+    return this.main.getByRole('article');
   }
-  get getStarted() {
-    return this.button('Get started');
+  get photo() {
+    return this.featured.locator('img');
+  }
+  get header() {
+    return this.main.locator('header');
+  }
+  get footer() {
+    return this.main.locator('.landing__foot');
+  }
+  /** Prefer the action beside the pick or in the sticky footer when the header repeats it. */
+  get findEvents() {
+    return this.button('Find events').last();
   }
   get carryOn() {
-    return this.button('Carry on');
+    return this.button('Carry on').last();
   }
   get startOver() {
-    return this.button('Start over');
+    return this.button('Start over').last();
   }
   /** Shown once after the household is deleted. */
   get deleted() {
-    return this.text("Everything's deleted. Your household is gone from Oggio.");
+    return this.status.filter({
+      hasText: "Everything's deleted. Your household is gone from Oggio.",
+    });
   }
   welcomeBack(name?: string) {
     return this.heading(name ? `Welcome back, ${name}.` : 'Welcome back.');
   }
   /** The saved question that Carry on returns to. */
   stoppedAt(question: string) {
-    return this.text(`“${question}”`);
+    return this.text(`You stopped at "${question}"`);
   }
   start() {
-    return this.getStarted.click();
+    return this.findEvents.click();
   }
   resume() {
     return this.carryOn.click();

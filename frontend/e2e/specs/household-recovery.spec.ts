@@ -4,7 +4,12 @@
 import { expect, test } from '../fixtures/pages';
 import { household as saved } from '../fixtures/household';
 
-test('recovers from a failed Get started without creating a household on page load', async ({
+// An unavailable public listing must not prevent household recovery.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/featured', (route) => route.fulfill({ status: 503 }));
+});
+
+test('recovers from a failed Find events request without creating a household on page load', async ({
   welcome,
   unavailable,
   page,
@@ -18,12 +23,15 @@ test('recovers from a failed Get started without creating a household on page lo
     return route.fulfill({ status: 401 });
   });
   await welcome.open();
+  await expect(welcome.heading('Events curated for your family')).toBeVisible();
+  await expect(welcome.link('Browse public events')).toBeVisible();
+  await expect(welcome.text("Today's pick")).toHaveCount(0);
   await welcome.start();
   await expect(page).toHaveURL(unavailable.path);
   await expect(unavailable.headline).toBeVisible();
   await expect(unavailable.message).toBeVisible();
   await unavailable.tryAgain.click();
-  await expect(welcome.getStarted).toBeVisible();
+  await expect(welcome.findEvents).toBeVisible();
   expect(attempts).toBe(1);
 });
 

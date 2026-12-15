@@ -1,5 +1,11 @@
 @use '../../components/src/tokens';
 
+@media (width < 48rem) {
+  html:has(og-welcome) {
+    scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+  }
+}
+
 html:has(og-onboarding-shell) {
   scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
 }

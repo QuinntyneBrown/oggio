@@ -7,7 +7,12 @@ namespace Oggio.Application.Discovery;
 public sealed record GetPublishedCalendar(PublicLibrary? Library = null) : IRequest<PublishedCalendar?>;
 
 // Compress once per file. Doing it for every response can use a whole container's CPU.
-public sealed record PublishedCalendar(byte[] Bytes, byte[] Gzip, string Tag, DateTimeOffset RecheckAt);
+public sealed record PublishedCalendar(byte[] Bytes, byte[] Gzip, string Tag, DateTimeOffset RecheckAt)
+{
+    internal FeaturedEvent[] Candidates { get; init; } = [];
+    public FeaturedEvent? FeaturedAt(DateTimeOffset now) =>
+        now < RecheckAt ? Candidates.FirstOrDefault(item => item.Start > now && item.ExpiresAt > now) : null;
+}
 
 public sealed class GetPublishedCalendarHandler(PublishedCalendarCache cache, IFeedStore store)
     : IRequestHandler<GetPublishedCalendar, PublishedCalendar?>
@@ -71,7 +76,10 @@ public sealed class PublishedCalendarCache(Registry registry, TimeProvider clock
                 var until = new[] { now.AddMinutes(15), midnight, file.ExpiresAt }.Min();
                 entry.Current = null;
                 if (until <= clock.GetUtcNow()) return null;
-                var next = new PublishedCalendar(file.Bytes, Compress(file.Bytes), Convert.ToHexString(SHA256.HashData(file.Bytes)), until);
+                var next = new PublishedCalendar(file.Bytes, Compress(file.Bytes), Convert.ToHexString(SHA256.HashData(file.Bytes)), until)
+                {
+                    Candidates = file.Candidates
+                };
                 entry.Current = new(next, revisions, now + CheckEvery);
                 return next;
             }

@@ -3,7 +3,10 @@ using Oggio.Domain;
 
 namespace Oggio.Application.Discovery;
 
-public sealed record CityCalendar(byte[] Bytes, DateTimeOffset ExpiresAt);
+public sealed record CityCalendar(byte[] Bytes, DateTimeOffset ExpiresAt)
+{
+    internal FeaturedEvent[] Candidates { get; init; } = [];
+}
 
 // Export only the public facts of the explicitly selected calendar. A library
 // file is independent of every other subscription, including its expiration.
@@ -68,6 +71,9 @@ public static class CalendarExport
         var bytes = JsonSerializer.SerializeToUtf8Bytes(new { version = 1, asOf, count = listings.Count, events },
             JsonSerializerOptions.Web);
         if (bytes.Length > 4 * 1024 * 1024) throw new InvalidDataException("Public calendar exceeds 4 MiB.");
-        return new(bytes, asOf + Verification.MaxAge);
+        return new(bytes, asOf + Verification.MaxAge)
+        {
+            Candidates = library == null ? FeaturedEvent.Upcoming(listings, now, zone) : []
+        };
     }
 }

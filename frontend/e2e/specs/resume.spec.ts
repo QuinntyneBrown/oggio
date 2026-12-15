@@ -44,7 +44,6 @@ test('redirects unreachable questions and resumes on faith with walking defaults
   await expect(page).toHaveURL('/setup/faith');
   await welcome.open();
   await expect(welcome.welcomeBack('Maya')).toBeVisible();
-  await expect(welcome.text('Your answers are saved. You stopped at')).toBeVisible();
   await expect(welcome.stoppedAt('Does your family follow a faith?')).toBeVisible();
   await welcome.resume();
   await setup.skipQuestion();
