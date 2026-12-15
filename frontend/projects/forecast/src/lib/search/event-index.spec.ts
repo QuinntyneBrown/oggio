@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-110, L2-111
+// Description: Price and occasion orders keep unknown prices after paid outings, repeat sessions listed and ties ordered by start.
 import { EventIndex, type SearchEvent } from './event-index';
 import { emptyFilters, parseIntent, type Refinement, type SearchFilters } from './intent';
 import { occasionScore } from './occasion';
