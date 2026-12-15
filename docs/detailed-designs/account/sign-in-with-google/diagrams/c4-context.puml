@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Sign in with Google
+Person(family, "Family member", "Has an Oggio account")
+System(og, "Oggio", "Opens the account's household on any browser")
+System_Ext(google, "Google", "Verifies the person and gives name and email")
+Rel(family, og, "Signs in and signs out")
+Rel(og, google, "Requests a verified name and email from", "OpenID Connect with PKCE")
+@enduml

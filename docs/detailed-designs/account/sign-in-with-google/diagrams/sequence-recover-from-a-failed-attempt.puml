@@ -1,0 +1,48 @@
+@startuml
+title UML sequence behaviour — Recover from a failed attempt
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AuthPage" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AuthController" as c
+  participant "AuthRateLimit" as l
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+participant "Google" as g
+u -> p : Sign in with Google
+p -> c : POST /api/auth/google/start
+c -> l : Check the client IP (L2-164)
+alt more than 10 starts in 60 s
+  l --> c : Refused
+  c --> p : 429 with Retry-After
+  p --> u : L2-158 Too many tries. Wait a minute, then try again.
+else allowed
+  c --> p : Redirect to Google
+  p -> g : Authorization request
+  alt window closed or access denied
+    g --> c : error=access_denied
+    c --> p : Redirect /sign-in?state=cancelled
+    p --> u : L2-156 The Google window closed before you finished.
+  else Google fails, is slow past 15 s, or a check fails
+    g --> c : Error, timeout or invalid answer
+    c -> db : Mark the attempt used, log without code, token or email (L2-094)
+    c --> p : Redirect /sign-in?state=error
+    p --> u : L2-158 Google sign-in didn’t finish. Please try again.
+  end
+end
+u -> p : Try again
+p -> p : Clear the alert, start a new attempt with new state and verifier
+@enduml

@@ -1,0 +1,55 @@
+@startuml
+title UML sequence behaviour — Sign up on a browser with a household
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AuthPage" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AuthController" as c
+  participant "GoogleOidcClient" as o
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "AccountService" as a
+  participant "HouseholdAttachment" as h
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+participant "Google" as g
+u -> p : Sign up with Google
+p -> p : L2-155 Waiting for Google…
+p -> c : POST /api/auth/google/start (L2-161, L2-164)
+c -> o : Begin with state, nonce and PKCE verifier
+o -> db : Save the attempt, 10 minutes
+c --> p : Redirect and ""__Host-oggio-auth"" cookie
+p -> g : Authorization request, scope openid email profile
+g --> c : GET /auth/google/callback?code&state
+c -> o : Complete(code, state)
+o -> db : Consume the attempt once
+o -> g : Exchange the code with the verifier
+g --> o : ID token
+o -> o : Verify signature, audience, expiry, nonce, email_verified
+o --> c : GoogleIdentity (subject, email, name)
+c -> a : FindOrCreate(identity)
+alt no account for the subject
+  a -> db : Insert Account (L2-153)
+else account exists
+  a -> db : Update name, email, last sign-in
+end
+a --> c : Account
+c -> h : Attach(account, household from ""__Host-oggio"") (L2-160)
+h -> db : Set Household.AccountId
+c -> c : Issue ""__Host-oggio-session"", discard Google tokens (L2-162)
+c --> p : Redirect to the first setup question or Today (L2-153)
+p --> u : L2-163 Continue
+@enduml

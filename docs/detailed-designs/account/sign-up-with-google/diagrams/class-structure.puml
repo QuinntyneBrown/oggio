@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Sign up with Google
+class AuthPage {
+  #mode: "sign-up" | "sign-in"
+  #state: "default" | "signing-in" | "loading" | "cancelled" | "error" | "unconfigured"
+  +start(): void
+}
+class AuthApi {
+  +start(mode, returnTo): Promise<{ redirect: string }>
+  +session(): Promise<Session | null>
+}
+class AuthController {
+  +Start(request): IActionResult
+  +Callback(code, state): Task<IActionResult>
+  +Session(): IActionResult
+}
+class GoogleOidcClient {
+  +BeginAsync(mode, returnTo): Task<Uri>
+  +CompleteAsync(code, state): Task<GoogleIdentity>
+}
+class GoogleIdentity <<record>> {
+  +Subject: string
+  +Email: string
+  +Name: string
+}
+class Account {
+  +Id: Guid
+  +GoogleSubject: string
+  +Email: string
+  +Name: string
+  +CreatedAt: DateTimeOffset
+  +LastSignInAt: DateTimeOffset
+}
+class AccountService {
+  +FindOrCreate(identity): Task<Account>
+}
+class HouseholdAttachment {
+  +Attach(account, householdId): Task<void>
+}
+class Household {
+  +Id: string
+  +AccountId: Guid?
+}
+AuthPage --> AuthApi
+AuthApi ..> AuthController : HTTP
+AuthController ..> GoogleOidcClient
+AuthController ..> AccountService
+AuthController ..> HouseholdAttachment
+GoogleOidcClient --> GoogleIdentity : returns
+AccountService --> Account : creates
+HouseholdAttachment --> Household : sets AccountId
+Account "1" o-- "0..1" Household
+@enduml

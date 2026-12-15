@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · cancelled — Oggio mocks</title>
+<meta name="mock:kind" content="page">
+<meta name="mock:screen" content="sign-in">
+<meta name="mock:state" content="cancelled">
+<meta name="mock:requirements" content="L2-152 L2-153 L2-155 L2-156 L2-158 L2-161 L2-162 L2-163 L2-164 L2-165 L2-166 L2-167 L2-168 L2-154 L2-157 L2-159">
+<meta name="description" content="The Google window closed first: an alert says so and the button is ready again.">
+<link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
+<link rel="stylesheet" href="../../../design-system/assets/components.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="auth">
+  <div class="auth__col">
+    <header class="auth__header">
+      <a class="auth__home" href="../../pages/welcome/default.html" aria-label="Back to oggio.app"><span class="wordmark wordmark--lg" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a>
+      <a class="btn btn--ghost btn--sm" href="../../pages/welcome/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Back</a>
+    </header>
+    <main id="main" class="auth__scroll">
+      <div class="auth__content">
+        <h1 class="auth__title" tabindex="-1">Welcome back</h1>
+        <p class="auth__lead">Sign in with the Google account you signed up with. Today’s picks are waiting.</p>
+        <div class="auth__actions"><button class="btn btn--google btn--lg" type="button" data-mock-href="../../pages/sign-in/signing-in.html"><svg class="google-g" aria-hidden="true" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign in with Google</button><div class="alert alert--danger auth__alert" role="alert"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><div class="alert__body"><p>The Google window closed before you finished. Try again when you’re ready.</p></div></div></div>
+        
+        <p class="auth__switch">New to Oggio? <a href="../../pages/sign-up/default.html">Sign up</a></p>
+        
+      </div>
+    </main>
+  </div>
+  <aside class="auth__aside" aria-hidden="true">
+    <div class="auth__photo">
+      <img src="../../assets/charlie-brown-christmas.jpg" alt="">
+      <div class="auth__pick">
+        <p class="auth__pick-label">Today’s pick near Toronto</p>
+        <p class="auth__pick-title">Charlie Brown Christmas</p>
+        <p class="auth__pick-meta">2:00 PM – 3:30 PM · Hugh’s Room Live · From $16.37</p>
+      </div>
+    </div>
+  </aside>
+</div>
+<p class="mock-note" style="bottom: 5rem; right: 1rem;">Closing the window or choosing Cancel at Google ends here (L2-156).</p>
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
+  <span class="mock-bar__screen">Sign in</span>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="signing-in.html">signing-in</a></li><li><a href="loading.html">loading</a></li><li><a href="cancelled.html" aria-current="page">cancelled</a></li><li><a href="no-account.html">no-account</a></li><li><a href="error.html">error</a></li><li><a href="unconfigured.html">unconfigured</a></li></ul>
+  <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>

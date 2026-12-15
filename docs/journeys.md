@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**15 December 2026 · 72% of requirements implemented.** The [L2 register](specs/L2.md) marks 109 of 151 requirements implemented, 7 partial and 35 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned and by 17 when the [Today carousels](#today-carousels) were planned. Without those two, 109 of 119 are implemented (92%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+**15 December 2026 · 65% of requirements implemented.** The [L2 register](specs/L2.md) marks 109 of 168 requirements implemented, 7 partial and 52 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned and by 17 when the [family accounts](#family-accounts-with-google) were planned. Without those three, 109 of 119 are implemented (92%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
 
 | Area | Requirements | Implemented | Partial | Gaps |
 |---|---|---:|---:|---:|
@@ -9,8 +9,9 @@
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 22/31 | 6 | 3 |
 | [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark), planned | `L2-120–L2-134` | 0/15 | 0 | 15 |
 | [Today carousels](#today-carousels), planned | `L2-135–L2-151` | 0/17 | 0 | 17 |
+| [Family accounts with Google](#family-accounts-with-google), planned | `L2-152–L2-168` | 0/17 | 0 | 17 |
 
-Apart from the score and the carousels, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
+Apart from the score, the carousels and the accounts, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
 
 ## Welcome and event discovery
 
@@ -132,6 +133,28 @@ Each journey links its detailed design. Effort is an estimate in days from the d
 - The design system documents the [event carousel](design-system/components/event-carousel.html), the [event card](design-system/components/event-card.html), the [browsing pattern](design-system/patterns/browsing.html) and five Oggio Admin components: [carousel row](design-system/components/carousel-row.html), [admin banner](design-system/components/admin-banner.html), [suggestion card](design-system/components/suggestion-card.html), [event pick list](design-system/components/event-pick-list.html) and [carousel preview](design-system/components/carousel-preview.html).
 - The [Today mock comparison](../frontend/e2e/fixtures/visual.ts) leaves the carousel section out until the first carousel is built.
 - The Oggio score on each card depends on the [score requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), which are also planned. Cards work without a score.
+
+## Family accounts with Google
+
+**Planned · 0 of 17 requirements implemented.** A family can keep using Oggio without an account and can add one at any time. Signing up or signing in with Google attaches the household to the family’s Google identity, so the same household opens on any browser. Oggio takes only the name and email. The [requirements](specs/L2.md#l2-152-sign-up-and-sign-in-page) (`L2-152–L2-168`, with [L1-028](specs/L1.md#l1-028-optional-family-accounts)), the [sign-up](mocks/pages/sign-up/default.html) and [sign-in](mocks/pages/sign-in/default.html) mocks, the [design system](design-system/components/auth-page.html) and two [detailed designs](detailed-designs/README.md#feature-directory) are ready. No code is written yet. My Account, email and push, devices, data export and account deletion are separate areas still to be specified.
+
+Each journey links its detailed design. Effort is an estimate in days from the designs, for design-complete work: code, tests and browser checks. The seven journeys total 23 days.
+
+| Journey | What you will be able to do | Requirements | Completion | Effort (days) |
+|---|---|---|---:|---:|
+| [Sign up with Google](detailed-designs/account/sign-up-with-google/README.md) | Open **Sign up** and choose **Sign up with Google**. Read that Oggio takes only your name and email, then tell Oggio who is in your family. Switch to **Sign in** if you already have an account. | `L2-152`, `L2-153`, `L2-165`, `L2-166` | 0% | 5 |
+| [Keep your household when you sign up](detailed-designs/account/sign-up-with-google/README.md#description) | Sign up on a browser that already has a household. Every answer, plan and your place in setup stay. If you sign in on a browser that holds a different household, your account’s household opens and the other is left alone. | `L2-160` | 0% | 3 |
+| [Sign in with Google](detailed-designs/account/sign-in-with-google/README.md) | Choose **Sign in with Google** and see **Waiting for Google…** while the window is open. Land on the page you came from, with your household open on this browser. | `L2-154`, `L2-155`, `L2-161`, `L2-162`, `L2-163` | 0% | 6 |
+| [Try again when Google doesn’t finish](detailed-designs/account/sign-in-with-google/README.md#description) | Close the Google window and read “The Google window closed before you finished.” If Google is unreachable, read one plain message and try again. After too many tries, wait a minute. Oggio keeps working without an account. | `L2-156`, `L2-158`, `L2-164` | 0% | 3 |
+| [Sign up from a sign-in with no account](detailed-designs/account/sign-in-with-google/README.md#description) | Sign in with an email that has no account and read “No Oggio account for that email yet.” Choose **Sign up with** that email, or **Use another Google account**. | `L2-157` | 0% | 2.5 |
+| [Find Sign in on Welcome](detailed-designs/account/sign-in-with-google/README.md#description) | See a quiet **Sign in** beside **Find events**, or **I have an account · Sign in** on a phone. After you sign out, read “You’re signed out. Your household is saved for next time.” | `L2-159` | 0% | 1.5 |
+| [Use sign-in with a keyboard and screen reader](detailed-designs/account/sign-in-with-google/README.md#requirements) | Reach every control by keyboard, hear waiting and failures announced once, and meet the speed budgets on a phone. | `L2-167`, `L2-168` | 0% | 2 |
+
+### What supports the account journeys
+
+- The sign-in is an OpenID Connect authorization code flow with PKCE, `state` and `nonce`. It asks for no scope beyond `openid email profile`, stores no Google token, and sets a `__Host-oggio-session` cookie (`L2-161`, `L2-162`).
+- The design system documents the [Google button](design-system/components/google-button.html) and the [auth page](design-system/components/auth-page.html).
+- Accounts change the [Storage decision](specs/L2.md#decisions) and amend [L1-015](specs/L1.md#l1-015-browser-household-optional-account-and-deletion) without ending anonymous households.
 
 ## Shared requirements
 

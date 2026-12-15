@@ -283,6 +283,8 @@
   --layout-welcome-wide: 36rem;
   --layout-landing-max: 80rem;      /* 1280px landing content container */
   --layout-landing-action: 12.5rem; /* 200px landing primary button from MD */
+  --layout-auth: 26.25rem;          /* 420px sign-up and sign-in column */
+  --layout-auth-aside: 45rem;       /* 720px most the sign-in pick aside takes from LG */
   --layout-card-max: 26rem;
   --layout-popover-max: 20rem;
   --layout-action-min: 13.75rem;    /* onboarding primary button */

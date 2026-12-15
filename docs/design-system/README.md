@@ -24,6 +24,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | Component | Group | Variants | States | Source mocks |
 |---|---|---|---|---|
 | [Button](components/button.html) | Actions | Primary, Accent, Secondary, Ghost, Link, Danger, Quiet danger, Icon | Default, Hover, Focus, Active, Disabled, Loading | pages/welcome/default, pages/setup-name/submitting, pages/household/default |
+| [Google button](components/google-button.html) | Actions | Google button | Default, Hover, Focus, Disabled | pages/sign-in/default, pages/sign-in/signing-in, pages/sign-up/default |
 | [Link](components/link.html) | Actions | Inline, With icon | Default, Hover, Focus, Active, Visited | pages/today/default |
 | [Menu](components/menu.html) | Actions | Item, Danger | Default, Hover, Focus, Active, Disabled | core set |
 | [Appearance switch](components/appearance-switch.html) | Inputs | Compact | Default, Hover, Focus | pages/household/default, pages/today/default, pages/setup-name/default |
@@ -70,6 +71,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Toast](components/toast.html) | Feedback | Action, Dismiss | Default, Hover, Focus | notifications/plan-toast/success, notifications/plan-toast/with-action, notifications/plan-toast/stacked |
 | [Add button](components/add-button.html) | Oggio | Add | Default, Hover, Focus, Disabled | core set |
 | [App shell](components/app-shell.html) | Oggio | — | — | pages/today/default, pages/household/default, pages/plans/default |
+| [Auth page](components/auth-page.html) | Oggio | — | — | pages/sign-up/default, pages/sign-up/signing-in, pages/sign-in/cancelled |
 | [Brand mark](components/brand-mark.html) | Oggio | — | — | pages/welcome/default, pages/today/default, pages/today/empty |
 | [Chip group](components/chip-group.html) | Oggio | Toggle, Large radio | Default, Hover, Focus, Selected, Disabled | pages/setup-partner-interests/default, pages/setup-child-interests/default, pages/setup-cars/default |
 | [Coming up](components/coming-up.html) | Oggio | Whole week | Default, Hover, Focus | pages/today/default, pages/today/edge |

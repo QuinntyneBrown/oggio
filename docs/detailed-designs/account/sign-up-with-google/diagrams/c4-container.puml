@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Sign up with Google
+Person(family, "Family member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Sign-up page and the Google button")
+  Container(api, "Oggio API", "ASP.NET Core", "Authorization code flow, account creation,\nhousehold attachment and session cookie")
+  ContainerDb(db, "Oggio database", "SQL", "Households, accounts, sessions\nand sign-in attempts")
+}
+System_Ext(google, "Google", "Authorization and token endpoints")
+Rel(family, web, "Opens /sign-up", "HTTPS")
+Rel(web, api, "POST /api/auth/google/start", "JSON/HTTPS")
+Rel(api, google, "Redirects to and exchanges the code with", "OAuth 2.0")
+Rel(api, db, "Reads and writes", "EF Core")
+@enduml

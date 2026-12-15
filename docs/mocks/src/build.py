@@ -89,6 +89,7 @@ ICONS = {
     "alert-circle": '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
     "sparkles": '<path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/>',
     "loader": '<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',
+    "user-x": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
     "moon": '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     "monitor": '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
@@ -500,8 +501,8 @@ NO_COLLECTION = "A single question; there is no collection to be empty."
 # ==========================================================================
 
 # ---- Welcome (L2-001 – L2-004) -------------------------------------------
-screen("welcome", "page", "Welcome", ["default", "resume", "deleted", "loading", "error"], route="/",
-       reqs="L2-001 L2-002 L2-003 L2-004 L2-071 L2-078 L2-079 L2-083 L2-084",
+screen("welcome", "page", "Welcome", ["default", "resume", "deleted", "signed-out", "loading", "error"], route="/",
+       reqs="L2-001 L2-002 L2-003 L2-004 L2-159 L2-071 L2-078 L2-079 L2-083 L2-084",
        na={"empty": "The welcome page has no collection."})
 
 FEATURED = {
@@ -540,7 +541,7 @@ def welcome(copy: str, actions: str, top: str = "", sample: bool = True) -> str:
 </div>'''
 
 
-def landing(*, resuming: bool = False, deleted: bool = False, loading: bool = False, top: str = "") -> str:
+def landing(*, resuming: bool = False, deleted: bool = False, loading: bool = False, top: str = "", signed_out: bool = False) -> str:
     """Landing / Welcome screen per Magic Patterns (Landing design, Welcome screen)."""
     if loading:
         head_actions = '<span class="skeleton" aria-hidden="true" style="width: 7.5rem; height: var(--control-height-md); border-radius: var(--radius-full);"></span>'
@@ -570,10 +571,12 @@ def landing(*, resuming: bool = False, deleted: bool = False, loading: bool = Fa
             foot = (f'<button class="btn btn--primary btn--lg btn--block" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>'
                     f'<button class="btn btn--ghost btn--block" type="button" data-mock-href="{P("setup-name", "empty")}">Start over</button>')
         else:
-            head_actions = f'<button class="btn btn--accent btn--sm" type="button" data-mock-href="{P("setup-name")}">Find events</button>'
+            head_actions = (f'<button class="btn btn--ghost btn--sm" type="button" data-mock-href="{P("sign-in")}">Sign in</button>'
+                            f'<button class="btn btn--accent btn--sm" type="button" data-mock-href="{P("setup-name")}">Find events</button>')
             copy = '    <h1 class="visually-hidden">Oggio — today’s pick</h1>'
             primary_md = f'<button class="btn btn--accent btn--lg" type="button" data-mock-href="{P("setup-name")}">Find events</button>'
-            foot = f'<button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="{P("setup-name")}">Find events</button>'
+            foot = (f'<button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="{P("setup-name")}">Find events</button>'
+                    f'<button class="btn btn--ghost btn--block" type="button" data-mock-href="{P("sign-in")}">I have an account · Sign in</button>')
 
         ev_cls = "landing__event landing__event--after-copy" if (resuming or top) else "landing__event"
         event_html = f'''    <article class="{ev_cls}">
@@ -600,6 +603,8 @@ def landing(*, resuming: bool = False, deleted: bool = False, loading: bool = Fa
       </div>
     </article>'''
         toast_html = ("\n" + toast_region(toast("info", "Everything’s deleted. Your household is gone from Oggio."))) if deleted else ""
+        if signed_out:
+            toast_html = "\n" + toast_region(toast("info", "You’re signed out. Your household is saved for next time."))
 
     top_html = f"\n    {top}" if top else ""
     return f'''<main id="main" class="landing">
@@ -623,6 +628,9 @@ add("welcome", "resume", "Setup unfinished: Welcome back heading and stopped-at 
     note("Start over deletes the unfinished household, clears drafts, creates a new one and opens an empty name question (L2-003).", "bottom: 6rem; right: 1rem;"))
 add("welcome", "deleted", "Straight after Delete everything: confirmation toast over the first-visit landing screen; gone on reload.",
     landing(deleted=True))
+add("welcome", "signed-out", "Straight after signing out: the first-visit landing screen with a confirmation toast; gone on reload.",
+    landing(signed_out=True),
+    note("Sign out itself is in the account menu, specified with My Account. A signed-out browser keeps its household cookie (L2-160).", "top: 5rem; right: 1rem;"))
 add("welcome", "loading", "Opening the household from the cookie before deciding where to go.",
     landing(loading=True),
     note("Only after 300 ms. A finished household goes straight to Today (L2-002).", "bottom: 6rem; right: 1rem;"))
@@ -1741,6 +1749,8 @@ def main() -> None:
     admin.register(screen, add, ICONS, icon, wordmark, appearance, dialog, toast_region, toast)
     import score
     score.register(screen, add, icon, wordmark)
+    import auth
+    auth.register(screen, add, icon, wordmark, P, FEATURED, esc, note)
     for sub in FOLDER.values():
         folder = ROOT / sub
         if folder.exists():

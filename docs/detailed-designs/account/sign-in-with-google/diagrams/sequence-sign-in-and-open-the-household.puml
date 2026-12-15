@@ -1,0 +1,58 @@
+@startuml
+title UML sequence behaviour — Sign in and open the household
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "Welcome" as w
+  participant "AuthPage" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AuthController" as c
+  participant "ReturnAddress" as r
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "AccountService" as a
+  participant "SessionService" as s
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+participant "Google" as g
+u -> w : Sign in (L2-159)
+w -> p : Open /sign-in?return=/
+p -> p : L2-152 Show Welcome back and the Google button
+u -> p : Sign in with Google
+p -> p : L2-155 Waiting for Google…
+p -> c : POST /api/auth/google/start (L2-161)
+c -> r : Sanitize(return) (L2-163)
+c --> p : Redirect to Google with state, nonce and PKCE
+p -> g : Authorization request
+g --> c : Callback with code and state
+c -> c : Verify state, exchange code, verify ID token (L2-161)
+c -> a : Find(subject)
+alt account found
+  a -> db : Update name, email, last sign-in
+  c -> s : Issue session (L2-162)
+  alt account has a household
+    c -> db : Read the account's household
+    c --> p : Set ""__Host-oggio"" and ""__Host-oggio-session"", redirect (L2-154)
+    note right of c : A different anonymous household on this browser\nis left in place and not used (L2-160)
+  else no household yet
+    c --> p : Set session, redirect to the first setup question
+  end
+  p --> u : L2-154 Open the household
+else no account for the subject
+  c -> db : Hold the identity for 10 minutes
+  c --> p : Redirect /sign-in?state=no-account
+  p --> u : L2-157 No Oggio account for that email yet
+end
+@enduml
