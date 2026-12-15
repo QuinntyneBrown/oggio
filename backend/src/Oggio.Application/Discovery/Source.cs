@@ -140,6 +140,11 @@ public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
     // A bare link, menu title or date hint cannot corroborate a schedule.
     public virtual bool PublishesSchedule() => Slot != null && DateHint == null;
 
+    // An empty result may be revisited less often only if the index itself
+    // rules out a near date. A broad season or date hint cannot establish it.
+    public virtual bool CanPauseEmpty(DateTimeOffset localCutoff) =>
+        !Series && Day != null && PublishesSchedule() && Slot is { Title.Length: > 0 } slot && slot.Start > localCutoff;
+
     // Detail pages that name a single date can be selected within a rolling
     // horizon, even when only the detail itself supplies the performance time.
     public virtual bool InWindow(DateOnly first) => true;

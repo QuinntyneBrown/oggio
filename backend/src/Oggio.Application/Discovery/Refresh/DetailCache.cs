@@ -7,7 +7,7 @@ namespace Oggio.Application.Discovery;
 
 // A detail validator is only meaningful for the same URL, parser, policy
 // and index evidence. Store a digest, never page content or descriptions.
-internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, bool seasonal)
+internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, Source source)
 {
     public const int RequestLimit = 8;
     private static readonly TimeSpan ReuseWindow = TimeSpan.FromHours(6);
@@ -18,18 +18,24 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, bool
     private static string Identity(CalendarLink link) => Convert.ToHexString(SHA256.HashData(
         JsonSerializer.SerializeToUtf8Bytes(new { link.Url.AbsoluteUri, Card = link.Evidence() })));
 
-    private bool UndatedMenu(CalendarLink link) => seasonal && link.GetType() == typeof(CalendarLink) &&
+    private bool UndatedMenu(CalendarLink link) =>
+        (source.EventMenu != null || source.DetailSuffixes is { Length: > 0 }) && link.GetType() == typeof(CalendarLink) &&
         link is { Day: null, Slot: null, DateHint: null, Series: false } && link.Url.Query.Length == 0;
 
-    // Seasonal navigation often keeps links to past festivals year-round.
-    // Require two separate, successful parses. Transport errors, a revised
-    // menu or a new reader configuration restart the observation period.
-    public bool RecordEmptyMenu(CalendarLink link, Listing[] listings)
+    private bool Distant(CalendarLink link, DateTimeOffset now) =>
+        link.CanPauseEmpty(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(now.AddHours(48), source.Zone));
+
+    // Require two successful observations. With a dated card, a nonempty
+    // page that disagrees with the index is a conflict, never an empty read.
+    public bool RecordEmpty(CalendarLink link, Listing[] listings)
     {
-        if (!UndatedMenu(link)) return false;
         var key = checks.Key(link.Url);
         var at = checks.Attempts[key];
-        if (listings.Any(item => item.End > at)) return false;
+        if (UndatedMenu(link))
+        {
+            if (listings.Any(item => item.End > at)) return false;
+        }
+        else if (listings.Length > 0 || !Distant(link, at)) return false;
         var page = Next[key];
         var repeated = prior?.Details is { } details &&
             details.Validators?.GetValueOrDefault(key) is { EmptyReads: 1 or 2 } previous &&
@@ -61,7 +67,7 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, bool
                 return true;
             if (!current.Contains(key))
             {
-                if (previous.EmptyReads != 2 || !UndatedMenu(link)) return true;
+                if (previous.EmptyReads != 2 || !UndatedMenu(link) && !Distant(link, now)) return true;
                 SkippedEmpty++;
                 return false;
             }

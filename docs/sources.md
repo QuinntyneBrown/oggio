@@ -477,6 +477,16 @@ failed request restarts the check. This stores only the card digest,
 attempt time and a count capped at two. The log reports these skips
 separately from reused sessions.
 
+The same two-read pause applies to an unchanged, named appointment
+when the calendar rules out a start in the next 48 hours. The index is
+still read on every due refresh. A registration with a date but no time
+protects the whole local day at that boundary. A dated timetable must
+have all its published days beyond the cutoff. Count an empty result
+only when the detail reader completes without yielding a session.
+Network failures and parsed sessions that conflict with the card do
+not count. A matching new session after a pause still requires a
+second observation for verification.
+
 On an index with more than eight details, four requests favour high
 priority events. Other slots go to unvisited pages and then the oldest
 attempts. A failed or empty page keeps only the card digest and attempt

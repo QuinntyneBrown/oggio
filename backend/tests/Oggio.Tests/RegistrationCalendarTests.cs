@@ -85,6 +85,65 @@ public class RegistrationCalendarTests
     }
 
     [Fact]
+    public async Task PausesOnlyRepeatedlyEmptyDetailsAcrossFiveRefreshes()
+    {
+        var clock = new Clock(new DateTimeOffset(2034, 2, 12, 15, 0, 0, TimeSpan.Zero));
+        var pages = new CalendarIndexTests.Pages();
+        var ids = Enumerable.Range(1, 7).Select(i => $"future{i}").ToArray();
+        var soon = Day.AddDays(-5);
+        pages.Bodies[Board.Url.AbsolutePath] = List([Card("now", soon), .. ids.Select(id => Card(id, Day))]);
+        pages.Bodies[Page("now").PathAndQuery] = Detail("now", soon);
+        foreach (var id in ids)
+            pages.Bodies[Page(id).PathAndQuery] = Detail(id, Day).Replace("ages 6 – 12", "ages 22 – 39");
+        var store = new FakeFeed();
+        var refresh = new RefreshHandler(store, pages, [reader], LocalData.Load(), clock, new CalendarIndex());
+        for (var round = 0; round < 5; round++)
+        {
+            if (round == 4) pages.Bodies[Page(ids[0]).PathAndQuery] = Detail(ids[0], Day);
+            await refresh.Handle(new(Board), default);
+            var snapshot = store.Latest!;
+            Assert.Equal(round is 2 or 3 ? 7 : 0, snapshot.Details!.SkippedEmpty);
+            Assert.Equal(0, snapshot.Details.Deferred);
+            Assert.Equal(0, snapshot.Details.Failed);
+            Assert.Equal(round == 4 ? 2 : 1, snapshot.Listings.Length);
+            Assert.Equal(clock.GetUtcNow(), snapshot.Details.Attempts[Page("now").PathAndQuery]);
+            clock.Advance(TimeSpan.FromHours(2));
+        }
+        Assert.Equal(5, pages.Visits.Count(v => v == Board.Url));
+        Assert.Equal(5, pages.Visits.Count(v => v == Page("now")));
+        Assert.All(ids, id => Assert.Equal(3, pages.Visits.Count(v => v == Page(id))));
+        Assert.Equal(31, pages.Visits.Count);
+    }
+
+    [Fact]
+    public async Task ADateOnlyRegistrationCanPauseUntilItsLocalDayReachesTheUrgentWindow()
+    {
+        var clock = new Clock(new DateTimeOffset(2034, 2, 16, 0, 0, 0, TimeSpan.Zero));
+        // The 48-hour boundary starts at 7 pm on the 17th in Toronto.
+        var pages = new CalendarIndexTests.Pages();
+        pages.Bodies[Board.Url.AbsolutePath] = List(Card("matinee", Day), Card("extra", Day));
+        pages.Bodies[Page("matinee").PathAndQuery] = Detail("matinee", Day).Replace("ages 6 – 12", "ages 22 – 39");
+        pages.Bodies[Page("extra").PathAndQuery] = Detail("extra", Day).Replace("ages 6 – 12", "ages 22 – 39");
+        var store = new FakeFeed();
+        var refresh = new RefreshHandler(store, pages, [reader], LocalData.Load(), clock, new CalendarIndex());
+        await refresh.Handle(new(Board), default);
+        clock.Advance(TimeSpan.FromHours(2));
+        await refresh.Handle(new(Board), default);
+        pages.Bodies[Board.Url.AbsolutePath] = List(Card("matinee", Day), Card("extra", Day, "New title"));
+        clock.Advance(TimeSpan.FromHours(2));
+        await refresh.Handle(new(Board), default);
+        Assert.Equal(1, store.Latest!.Details!.SkippedEmpty);
+        Assert.Equal(2, pages.Visits.Count(v => v == Page("matinee")));
+        Assert.Equal(3, pages.Visits.Count(v => v == Page("extra")));
+        pages.Bodies[Page("matinee").PathAndQuery] = Detail("matinee", Day);
+        clock.Advance(TimeSpan.FromHours(2));
+        await refresh.Handle(new(Board), default);
+        Assert.Equal(0, store.Latest.Details!.SkippedEmpty);
+        Assert.Equal(3, pages.Visits.Count(v => v == Page("matinee")));
+        Assert.Null(Assert.Single(store.Latest.Listings).VerifiedAt);
+    }
+
+    [Fact]
     public void RejectsAmbiguousCardsRedirectsAndUntrustedQueries()
     {
         var card = Card("sample", Day);

@@ -23,6 +23,8 @@ public sealed partial class TimetableCalendar(Catalog catalog) : ISeriesCalendar
         : CalendarLink(Page, Days[0].Date, true)
     {
         public override bool PublishesSchedule() => true;
+        public override bool CanPauseEmpty(DateTimeOffset localCutoff) =>
+            Days.All(d => d.Date > DateOnly.FromDateTime(localCutoff.Date));
     }
 
     public IEnumerable<Listing> Parse(Source source, string content) =>

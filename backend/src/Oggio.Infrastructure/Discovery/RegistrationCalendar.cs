@@ -17,7 +17,13 @@ public sealed partial class RegistrationCalendar(Catalog catalog) : ISeriesCalen
         catalog.ActivityKeywords, includeName: false);
 
     private sealed record Appointment(Uri Page, string Title, DateOnly Date, Uri Canonical)
-        : CalendarLink(Page, Date, false);
+        : CalendarLink(Page, Date, false)
+    {
+        // The full local date and event key are on the index. The time
+        // appears only on the detail, so protect the whole boundary day.
+        public override bool CanPauseEmpty(DateTimeOffset localCutoff) =>
+            Date > DateOnly.FromDateTime(localCutoff.Date);
+    }
 
     public IEnumerable<Listing> Parse(Source source, string content) =>
         throw new InvalidDataException("A registration page requires a dated calendar entry.");

@@ -170,8 +170,7 @@ internal static class LinkedCalendar
         var attempts = checks.Attempts;
         var results = new List<Listing>();
         var unchanged = new List<Listing>();
-        var cache = new DetailCache(seen == null ? null : previous, checks,
-            source.EventMenu != null || source.DetailSuffixes is { Length: > 0 });
+        var cache = new DetailCache(seen == null ? null : previous, checks, source);
         var failed = 0;
         var policies = new Dictionary<Uri, string?>();
         async Task<string> Admission(Uri url)
@@ -238,7 +237,7 @@ internal static class LinkedCalendar
                 }
                 else page = cards != null ? await cards.ReadCard(detail, link.DateHint!, body, Admission) :
                     (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
-                if (cache.RecordEmptyMenu(link, page)) continue;
+                if (!corroborate && !missingGuide && cache.RecordEmpty(link, page)) continue;
                 var before = results.Count;
                 results.AddRange(page.Where(item => link.Matches(item) && checks.SamePage(url, item.Url)));
                 if (results.Count == before) continue;

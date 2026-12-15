@@ -98,6 +98,64 @@ public class DetailCacheTests
     private static readonly Uri MenuPage = new(Board.Url, "/events/summer");
 
     [Fact]
+    public async Task TwoCleanEmptyReadsCanPauseADistantAppointmentButNeverTheNextFortyEightHours()
+    {
+        var start = Now.AddHours(54);
+        pages.Menu = new(MenuPage, DateOnly.FromDateTime(start.UtcDateTime), false)
+            { Slot = new("Session summer", start) };
+        pages.NoMatches.Add(MenuPage);
+        await Run();
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        var twice = store.Latest!.Details!;
+        Assert.Equal(2, twice.Validators![MenuPage.AbsolutePath].EmptyReads);
+        Assert.Equal(2, pages.Visits.Count(uri => uri == MenuPage));
+
+        clock.Advance(TimeSpan.FromHours(2));
+        pages.NoMatches.Clear();
+        await Run();
+        var held = store.Latest.Details!;
+        Assert.Equal(1, held.SkippedEmpty);
+        Assert.Equal(0, held.Deferred);
+        Assert.Equal(0, held.Reused);
+        Assert.Equal(Now.AddHours(2), held.Attempts[MenuPage.AbsolutePath]);
+        Assert.Equal(2, pages.Visits.Count(uri => uri == MenuPage));
+
+        clock.Advance(TimeSpan.FromHours(2));
+        pages.Start = start;
+        await Run();
+        Assert.Equal(3, pages.Visits.Count(uri => uri == MenuPage));
+        Assert.Equal(0, store.Latest.Details!.SkippedEmpty);
+        Assert.All(pages.Visits.Zip(pages.Previous).Where(pair => pair.First == MenuPage), pair => Assert.Null(pair.Second));
+        Assert.Null(store.Latest.Listings.Single(x => x.Url == MenuPage.AbsoluteUri).VerifiedAt);
+    }
+
+    [Theory]
+    [InlineData("failure")]
+    [InlineData("changed")]
+    [InlineData("conflict")]
+    [InlineData("near")]
+    [InlineData("series")]
+    public async Task FailedOrUncertainDatesDoNotQualifyForAnEmptyPause(string reason)
+    {
+        var start = Now.AddHours(reason == "near" ? 46 : 100);
+        pages.Menu = new(MenuPage, DateOnly.FromDateTime(start.UtcDateTime), reason == "series")
+            { Slot = new("Session summer", start) };
+        if (reason != "conflict") pages.NoMatches.Add(MenuPage);
+        await Run();
+        if (reason == "failure") pages.Failures.Add(MenuPage);
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        if (reason == "changed") pages.Menu = pages.Menu with { Slot = new("Revised", start) };
+        pages.Failures.Clear();
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run();
+        Assert.Equal(0, store.Latest!.Details!.SkippedEmpty);
+        Assert.Equal(3, pages.Visits.Count(uri => uri == MenuPage));
+        Assert.All(pages.Visits.Zip(pages.Previous).Where(pair => pair.First == MenuPage), pair => Assert.Null(pair.Second));
+    }
+
+    [Fact]
     public async Task RepeatedlyEmptySeasonalMenusGetAShortPauseWithoutVerifyingOrPostponingCurrentEvents()
     {
         pages.Menu = new(MenuPage, null, false) { MenuTitle = "Session summer" };
