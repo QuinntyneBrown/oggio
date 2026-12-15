@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Delete the account
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "DataPanel" as p
+  participant "DeleteAccountDialog" as d
+  participant "AccountApi" as a
+  participant "BrowserCleaner" as b
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AccountController" as c
+  participant "AccountEraser" as e
+end box
+database "Oggio database" as db
+u -> p : Delete account (L2-210)
+p -> d : open()
+d --> u : Alert dialog, focus on "Keep my account" (L2-216)
+alt Keep my account, Esc, close or backdrop
+  d --> u : Closes, focus back on Delete account
+else Delete account
+  u -> d : Confirm
+  d --> u : Busy "Deleting…", Esc disabled (L2-217)
+  d -> a : deleteAccount(key)
+  a -> c : DELETE /api/account, Idempotency-Key (L2-218)
+  c -> e : Erase(accountId, key)
+  e -> db : One transaction: account, sessions, push, preferences, tokens, exports, household, plans, picks; ledger and audit (L2-220)
+  alt committed
+    c --> a : 204, both cookies cleared where they apply
+    d -> b : clear()
+    d --> u : Welcome, deleted state
+  else 5xx, 429 or timeout after 10 s
+    c --> a : Error, nothing removed
+    d --> u : "Couldn't delete your account. Please try again." Focus on Delete account; same key on retry
+  end
+end
+@enduml

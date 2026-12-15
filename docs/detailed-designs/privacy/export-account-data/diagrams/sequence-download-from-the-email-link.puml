@@ -1,0 +1,47 @@
+@startuml
+title UML sequence behaviour — Download from the email link
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "ExportDownloadPage" as p
+  participant "ExportApi" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "SessionAuthentication" as g
+  participant "ExportController" as c
+  participant "ExportService" as s
+end box
+database "Oggio database" as db
+u -> p : Opens /account/export#t=token (L2-214)
+p --> u : Removes the token from the address bar
+alt not signed in
+  p --> u : "Sign in to download", token kept 10 minutes in sessionStorage
+else signed in
+  p --> u : "Your data is ready" (nothing used yet)
+  u -> p : Download my data
+  p --> u : Busy "Preparing your file…"
+  p -> a : download(token)
+  a -> g : POST /api/account/export/download { token }
+  g -> c : Account of the session; origin checked (L2-220)
+  c -> s : Redeem(accountId, token)
+  s -> db : Find by SHA-256, ready, unexpired, unused, same account
+  alt valid
+    s --> c : File stream
+    c --> a : 200 attachment, no-store
+    s -> db : After the last byte: mark used, delete the file
+    p --> u : "Your file is downloading. The link has now been used."
+  else expired, used, unknown or another account
+    c --> a : 404
+    p --> u : "This link has expired" (the same for all four)
+  end
+end
+@enduml

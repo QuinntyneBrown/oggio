@@ -1,0 +1,67 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Export account data
+class DataPanel {
+  #state: "ready"|"requesting"|"pending"|"failed"
+  +request(): Promise<void>
+}
+class ExportApi {
+  +request(): Promise<ExportStatus>
+  +download(token): Promise<Blob>
+}
+class ExportStatus {
+  +status: "none"|"pending"|"failed"
+  +requestedAt: DateTimeOffset?
+  +alreadyPending: boolean
+}
+class ExportController {
+  +Request(): IActionResult
+  +Download(token): IActionResult
+}
+class ExportService {
+  +Request(accountId): ExportStatus
+  +Redeem(accountId, token): Stream
+}
+class ExportRecord {
+  +AccountId: Guid
+  +Status: string
+  +TokenHash: byte[32]?
+  +File: byte[] (encrypted)?
+  +RequestedAt: DateTimeOffset
+  +ExpiresAt: DateTimeOffset
+  +UsedAt: DateTimeOffset?
+}
+class ExportBuilder {
+  +Build(accountId): ExportFile
+}
+class ExportFile {
+  +about: string
+  +version: int
+  +account: object
+  +household: object?
+  +plans: list
+  +picks: list
+  +preferences: object
+  +devices: list
+}
+class ExportMailer {
+  +Send(email, token): void
+}
+DataPanel --> ExportApi
+ExportApi --> ExportStatus
+ExportApi ..> ExportController : POST
+ExportController --> ExportService
+ExportService --> ExportRecord
+ExportService --> ExportBuilder
+ExportBuilder --> ExportFile
+ExportService --> ExportMailer
+@enduml
