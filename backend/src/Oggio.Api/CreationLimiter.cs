@@ -45,8 +45,11 @@ public sealed class CreationLimiter(TimeProvider clock) : SlidingWindow(clock, 1
 /// At most 60 writes per household in any 60 seconds. The count is separate from creation, and reads
 /// and other households are never affected. A refused write changes nothing and spends nothing.
 /// </summary>
-public sealed class WriteLimiter(TimeProvider clock) : SlidingWindow(clock, 60, TimeSpan.FromSeconds(60))
+public sealed class WriteLimiter(TimeProvider clock, int allowed = WriteLimiter.Default) : SlidingWindow(clock, allowed, TimeSpan.FromSeconds(60))
 {
+    /// <summary>The production allowance. Only a test passes another one.</summary>
+    public const int Default = 60;
+
     public static void Use(WebApplication app) =>
         app.Use(async (context, next) =>
         {
