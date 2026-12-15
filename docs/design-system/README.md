@@ -52,6 +52,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026. Open [index
 | [Container, grid and stack](components/container-grid-stack.html) | Containers | — | — | dialogs/plan-editor/default |
 | [Dialog](components/dialog.html) | Containers | Confirm, Cancel, Close | Default, Hover, Focus, Active, Disabled, Busy | dialogs/plan-editor/default, dialogs/plan-editor/invalid, dialogs/remove-plan/default |
 | [Divider](components/divider.html) | Containers | — | — | pages/setup-location/default |
+| [Panel](components/panel.html) | Containers | — | — | pages/ahead/default, pages/household/default, pages/setup-child-name/household |
 | [Tooltip](components/tooltip.html) | Containers | Names an icon button, Describes a button | Hidden, Visible | core set |
 | [Alert](components/alert.html) | Data display | Dismiss, Action link | Default, Focus | dialogs/plan-editor/failed, dialogs/plan-editor/invalid, dialogs/delete-household/failed |
 | [Avatar](components/avatar.html) | Data display | — | — | core set |

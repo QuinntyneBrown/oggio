@@ -133,7 +133,7 @@ LIST = {
     "lead": "A vertical run of similar items, each with a title and a line of detail.",
     "native": "Native <code>&lt;ul&gt;</code> / <code>&lt;li&gt;</code>",
     "overview": "<p>Use a list for items read one at a time, such as plans or answers. Use a <a href=\"table.html\">table</a> to compare columns. "
-                "The Plans and Household mocks use their own row layouts; this is the general form.</p>",
+                "Rows are either the title-and-detail form shown here or any row component placed in an <code>&lt;li&gt;</code>, such as a <a href=\"row-link.html\">row link</a>; the Plans, Household and setup pages place their rows this way and the list draws the dividers.</p>",
     "anatomy": {
         "figure": LIST_TWO.replace('class="ds-block"', 'class="ds-block" style="width: 100%;"'),
         "callouts": [(10, 30), (35, 30), (35, 68)],
@@ -161,10 +161,11 @@ LIST = {
                "columns": [DEFAULT, HOVER, FOCUS],
                "rows": [("Interactive row", block('<nav class="list" aria-label="Answer {n}">' + link_item("Children", "Leo, 8 · Ada, 5", "{s}") + "</nav>"))]},
     "responsive": ["Full width at every size; the body shrinks and its text wraps.",
+                   "With <code>columns</code>, rows sit in two columns from XL (75rem), as on Plans.",
                    "Leading and trailing elements keep their size."],
     "theming": "The list has no background of its own; dividers, hover tint and muted meta are semantic tokens.",
     "a11y": {
-        "role": "<code>&lt;ul&gt;</code> for static items. Interactive rows are links (go somewhere) or buttons (do something).",
+        "role": "<code>&lt;ul&gt;</code> for static items. Give the list a <code>label</code> when no heading or landmark names it. Interactive rows are links (go somewhere) or buttons (do something).",
         "keys": [("<kbd>Tab</kbd>", "Moves between interactive rows."), ("<kbd>Enter</kbd>", "Follows the link.")],
         "focus": "The global focus ring around the whole row.",
         "labelling": "The title and meta form the link name, so keep both short. Icons are <code>aria-hidden</code>.",
@@ -182,10 +183,12 @@ LIST = {
          "Changing patterns make rows hard to scan."),
     ],
     "code": '<ul class="list">\n  <li class="list__item"><div class="list__body"><p class="list__title">…</p><p class="list__meta">…</p></div></li>\n</ul>',
-    "classes": [(".list", "Unstyled column."), (".list__item", "Row with divider; none on the last child."),
+    "classes": [(".list", "Column with a hairline above, below and between rows."), (".list__item", "Row of the title-and-detail form."),
                 (".list__item--interactive", "Hover tint for a link row."), (".list__body", "Flexible text column."),
                 (".list__title / .list__meta", "Two-line text.")],
     "sources": [],
+    "sources_note": "The title-and-detail form is part of the core set, styled from the mocks' starter kit. "
+                    "The divided rows come from the Plans, Household and setup mocks.",
 }
 
 # ------------------------------------------------------- description-list ----

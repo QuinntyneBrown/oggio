@@ -44,6 +44,7 @@ export * from './lib/next-card/next-card';
 export * from './lib/onboarding-shell/onboarding-shell';
 export * from './lib/option-card/option-card';
 export * from './lib/pagination/pagination';
+export * from './lib/panel/panel';
 export * from './lib/pick-card/pick-card';
 export * from './lib/pick-summary/pick-summary';
 export * from './lib/plan-form/plan-form';

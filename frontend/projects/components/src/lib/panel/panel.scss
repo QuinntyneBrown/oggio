@@ -1,0 +1,22 @@
+@mixin panel {
+  padding: var(--panel-padding);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-subtle);
+}
+:host {
+  --panel-padding: var(--space-5);
+}
+:host(.panel--sm) {
+  --panel-padding: var(--space-4);
+}
+:host(.panel--lg) {
+  --panel-padding: var(--space-6);
+}
+:host(:not(.panel--from-lg)) {
+  @include panel;
+}
+@media (min-width: 62rem) {
+  :host(.panel--from-lg) {
+    @include panel;
+  }
+}
