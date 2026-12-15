@@ -7,6 +7,29 @@ namespace Oggio.Tests;
 public class SearchTopicsTests
 {
     [Theory]
+    [InlineData("Films for families", "Arts", true, false)]
+    [InlineData("Children’s filmstrip workshop", "Arts", false, false)]
+    [InlineData("Community sing-along", "Recreation", false, true)]
+    [InlineData("Singalong in the park", null, false, true)]
+    [InlineData("Sing-a-long by the fire", "Books", false, true)]
+    [InlineData("Winter sing-along", "Movies", true, false)]
+    [InlineData("Singalong film", "Children", true, false)]
+    [InlineData("A cappella afternoon", "Arts", false, true)]
+    [InlineData("A single song", "Arts", false, false)]
+    public void DistinguishesGroupSingingFromAFilmScreening(string title, string? category, bool movies, bool singing)
+    {
+        var item = new Listing(title, default, default, "Hall", 0, 0, "https://centre.example/programme",
+            null, 0, 17, [], null, Category: category);
+        var rows = SearchTopics.Include([item with { Interests = ["Movies"] }, item,
+            item with { Interests = ["Live music"] }], LocalData.Load());
+        Assert.DoesNotContain("Live music", rows[0].Interests);
+        Assert.Equal(movies, rows[1].Interests.Contains("Movies"));
+        Assert.Equal(singing, rows[1].Interests.Contains("Live music"));
+        Assert.Contains("Live music", rows[2].Interests);
+        Assert.Empty(item.Interests);
+    }
+
+    [Theory]
     [InlineData("Art and sensory play for toddlers", true)]
     [InlineData("Art & sensory table", true)]
     [InlineData("Sensory art in the park", true)]

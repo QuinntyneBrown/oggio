@@ -19,6 +19,10 @@ public static class SearchTopics
             var key = (item.Title, item.Category);
             if (!cache.TryGetValue(key, out var extra))
                 cache[key] = extra = matcher.Match(item with { Tags = [] });
+            // Singing along with a film need not involve live performers.
+            // Retain explicit music evidence from the original calendar.
+            if (extra.Contains("Live music") && (extra.Contains("Movies") || item.Interests.Contains("Movies")))
+                extra = extra.Where(topic => topic != "Live music").ToArray();
             return extra.Length == 0 ? item : item with { Interests = item.Interests.Union(extra).ToArray() };
         }).ToArray();
     }
