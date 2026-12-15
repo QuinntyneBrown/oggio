@@ -70,7 +70,18 @@ Run the setup script afterwards to confirm permissions. Public calendars need no
 
 Each replica keeps public calendars in memory and checks the database for changes at most every 30 seconds. Responses allow shared caches to keep them for up to 60 seconds. Never cache `/api/*`.
 
-In a local five-minute check with 30,000 sessions, 15,000 requests had a p95 of 17 ms and used 9 SQL reads instead of 30,000. Azure runs on a smaller CPU, so measure it there too. To repeat the local check:
+In a local five-minute check with 30,000 sessions, 15,000 requests had a p95 of 17 ms and used 9 SQL reads instead of 30,000. On 15 December 2026 the same load ran against production:
+
+| Client | Failed | p50 | p95 | Max |
+| --- | --- | --- | --- | --- |
+| GitHub runner | 0 of 15,000 | 33 ms | 102 ms | 6.4 s |
+| Home connection | 0 of 15,000 | 49 ms | 387 ms | 1.7 s |
+
+The target is a p95 under 200 ms. The server answered in under 3 ms at p95 during the home run, which points to the network. Each run is one sample. The app added a second replica under load.
+
+A release with no migration and no queue took 241 s from commit to live. About a minute of that was the new revision starting and passing its checks.
+
+To repeat the local check:
 
 ```sh
 OGGIO_PERF=1 dotnet test backend/tests/Oggio.Tests -c Release --filter ServesFifty --logger "console;verbosity=detailed"
