@@ -1,86 +1,83 @@
 // Acceptance Test
 // Traces to: L2-118
 // Description: Invite and remove admins while restricting changes to owners.
-import { expect, test } from '../fixtures/admin';
+import { expect, test } from '../fixtures/admin-accounts';
+
+const tom = 'tom@example.org';
+const newcomer = 'new@example.org';
 
 test('validates an invitation, saves the chosen role, resends and cancels it', async ({
+  accounts,
   api,
-  admin,
-  page,
 }) => {
-  await admin.open('/admins');
-  await expect(admin.text('Owner can’t be removed')).toBeVisible();
-  for (const width of [320, 390, 768, 1024, 1280]) await admin.fit(width);
-  await admin.checkAccessibility();
-  await admin.button('Invite admin').click();
-  const invite = page.getByRole('dialog', { name: 'Invite an admin' });
-  const email = invite.getByRole('textbox', { name: 'Google account email' });
-  await expect(invite.getByRole('radio', { name: /Editor/ })).toBeChecked();
-  await expect(admin.button('Send invite')).toBeDisabled();
-  await email.fill('bad-address');
-  await email.press('Tab');
-  await expect(admin.alert).toContainText('Enter a valid email address');
-  await email.fill('TOM@example.org');
-  await expect(admin.alert).toContainText('already an admin');
-  await expect(admin.button('Send invite')).toBeDisabled();
-  await email.fill('new@example.org');
-  await invite.getByRole('radio', { name: /Owner/ }).check();
-  await admin.checkAccessibility();
+  await accounts.open();
+  await expect(accounts.member('priya@example.org')).toContainText('Owner can’t be removed');
+  for (const width of [320, 390, 768, 1024, 1280]) await accounts.fit(width);
+  await accounts.checkAccessibility();
+  await accounts.startInvitation();
+  await expect(accounts.editor).toBeChecked();
+  await expect(accounts.send).toBeDisabled();
+  await accounts.enterEmail('bad-address');
+  await accounts.leaveEmail();
+  await expect(accounts.alert).toContainText('Enter a valid email address');
+  await accounts.enterEmail('TOM@example.org');
+  await expect(accounts.alert).toContainText('already an admin');
+  await expect(accounts.send).toBeDisabled();
+  await accounts.enterEmail(newcomer);
+  await accounts.chooseOwner();
+  await accounts.checkAccessibility();
   await api.failNext('admins', 409, 'Check the member list again.');
-  await admin.button('Send invite').click();
-  await expect(admin.alert).toContainText('Check the member list again');
-  await expect(email).toHaveValue('new@example.org');
-  await admin.button('Send invite').click();
-  await expect(admin.status).toContainText('Invite sent');
-  const pending = page.getByRole('listitem').filter({ hasText: 'new@example.org' });
-  await expect(pending).toContainText('Invited');
+  await accounts.sendInvitation();
+  await expect(accounts.alert).toContainText('Check the member list again');
+  await expect(accounts.email).toHaveValue(newcomer);
+  await accounts.sendInvitation();
+  await expect(accounts.status).toContainText('Invite sent');
+  await expect(accounts.member(newcomer)).toContainText('Invited');
   expect(api.members.at(-1)?.role).toBe('Owner');
-  await admin.button('Resend').click();
-  await expect(admin.status).toContainText('Invite sent again');
-  await admin.button('Cancel invite').click();
-  await expect(admin.status).toContainText('Invitation cancelled');
-  await expect(pending).toHaveCount(0);
+  await accounts.resendInvitation(newcomer);
+  await expect(accounts.status).toContainText('Invite sent again');
+  await accounts.cancelInvitation(newcomer);
+  await expect(accounts.status).toContainText('Invitation cancelled');
+  await expect(accounts.member(newcomer)).toHaveCount(0);
   expect(api.requests).toContain('POST /api/admin/admins/new/resend');
   expect(api.requests).toContain('DELETE /api/admin/admins/new');
 });
 
 test('requires confirmation to remove a member and keeps their account when the request fails', async ({
+  accounts,
   api,
-  admin,
 }) => {
-  await admin.open('/admins');
-  const remove = admin.button('Remove Tom Okafor');
-  await remove.click();
-  await expect(admin.confirmation).toContainText('tom@example.org');
-  await admin.button('Cancel').click();
-  await expect(admin.confirmation).toBeHidden();
+  await accounts.open();
+  await accounts.requestRemoval(tom);
+  await expect(accounts.confirmation).toContainText(tom);
+  await accounts.keepMember();
+  await expect(accounts.confirmation).toBeHidden();
   expect(api.requests).not.toContain('DELETE /api/admin/admins/a2');
-  await remove.click();
+  await accounts.requestRemoval(tom);
   await api.failNext('admins/a2', 403);
-  await admin.button('Remove access').click();
-  await expect(admin.alert).toContainText('permission');
+  await accounts.removeMember();
+  await expect(accounts.alert).toContainText('permission');
   expect(api.members).toHaveLength(2);
-  await admin.button('Remove access').click();
-  await expect(admin.status).toContainText('Tom Okafor can no longer sign in');
-  await expect(admin.text('tom@example.org')).toHaveCount(0);
+  await accounts.removeMember();
+  await expect(accounts.status).toContainText('Tom Okafor can no longer sign in');
+  await expect(accounts.member(tom)).toHaveCount(0);
 });
 
-test('offers a shareable sign-in link when email is off', async ({ api, admin, page }) => {
+test('offers a shareable sign-in link when email is off', async ({ accounts, api }) => {
   api.session.emailInvites = false;
-  await admin.open('/admins');
-  await admin.button('Invite admin').click();
-  await expect(page.getByText(/Email delivery is off/)).toBeVisible();
-  await page.getByRole('textbox', { name: 'Google account email' }).fill('new@example.org');
-  await admin.button('Grant access').click();
-  await expect(admin.status).toContainText('Access granted');
-  await expect(admin.button('Copy link')).toBeVisible();
-  await expect(admin.button('Resend')).toHaveCount(0);
+  await accounts.open();
+  await accounts.startInvitation();
+  await expect(accounts.invitation).toContainText('Email delivery is off');
+  await accounts.enterEmail(newcomer);
+  await accounts.grantAccess();
+  await expect(accounts.status).toContainText('Access granted');
+  await expect(accounts.copyLink(newcomer)).toBeVisible();
+  await expect(accounts.resend(newcomer)).toHaveCount(0);
 });
 
 test('allows an editor to read the roster without granting membership controls', async ({
+  accounts,
   api,
-  admin,
-  page,
 }) => {
   api.session.me = api.members[1];
   api.members.push({
@@ -90,10 +87,8 @@ test('allows an editor to read the roster without granting membership controls',
     email: 'pat@example.org',
     pending: true,
   });
-  await admin.open('/admins');
-  await expect(admin.text('Invited')).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: /Invite admin|Remove |Resend|Cancel invite/ }),
-  ).toHaveCount(0);
-  await admin.checkAccessibility();
+  await accounts.open();
+  await expect(accounts.member('pat@example.org')).toContainText('Invited');
+  await expect(accounts.management).toHaveCount(0);
+  await accounts.checkAccessibility();
 });
