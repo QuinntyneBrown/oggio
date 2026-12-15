@@ -46,7 +46,12 @@
             <span [class.owner]="member.role === 'Owner'">{{ member.role }}</span>
           }
         </div>
-        <span class="last small muted">{{ member.lastSeen }}</span>
+        <div class="last small muted">
+          @if (!member.pending) {
+            <span class="label">Last signed in: </span>
+          }
+          <span>{{ member.lastSeen }}</span>
+        </div>
         @if (owner()) {
           <div class="actions">
             @if (member.pending) {

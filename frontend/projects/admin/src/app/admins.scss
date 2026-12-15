@@ -23,13 +23,15 @@ li,
 .owner {
   font-weight: 600;
 }
-.columns,
-.last {
+.columns {
   display: none;
 }
+.last,
 .actions {
   grid-column: 1/-1;
-  padding-left: 3rem;
+  padding-left: 3.25rem;
+}
+.actions {
   flex-wrap: wrap;
 }
 .danger {
@@ -52,12 +54,15 @@ li,
     color: var(--subtle);
     padding-block: 0.75rem;
   }
-  .last {
-    display: block;
-  }
+  .last,
   .actions {
     grid-column: auto;
-    justify-content: end;
     padding: 0;
+  }
+  .label {
+    display: none;
+  }
+  .actions {
+    justify-content: end;
   }
 }

@@ -257,7 +257,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     <span class="adm-summary">
       <span><b class="adm-crop" title="{name}">{name}</b>{flag(i("home")+"Home") if is_live else ""}</span>
       <small class="adm-crop" title="{escape(event.venue)}">{event.day} · {escape(event.venue)}</small>
-      <span class="adm-compact">{i("images")}{count}{issue}{"Draft" if event.draft else ""}</span>
+      <span class="adm-compact">{i("images")}{count}{issue}{status}</span>
     </span>
   </a>
   <span class="adm-col"><b>{count}</b> {"image" if count == 1 else "images"}{issue}</span>
@@ -621,7 +621,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
   <div class="adm-identity">{avatar(initials, pending)}
     <div><b>{name}</b>{" (you)" if me else ""}<small>{email}</small></div>
   </div>
-  <span>{flag("Invited", "adm-muted") if pending else role}</span><small>{last}</small>
+  <span>{flag("Invited", "adm-muted") if pending else role}</span><small>{"" if pending else '<span class="adm-last">Last signed in: </span>'}{last}</small>
   <div class="adm-tools">{actions}</div>
 </li>'''
         content = (head + '<div class="adm-member adm-labels" aria-hidden="true"><span>Person</span><span>Role</span>'

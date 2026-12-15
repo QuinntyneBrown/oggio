@@ -53,7 +53,9 @@
                       ><og-icon name="alert-triangle" />{{ row.issue }}</span
                     >
                   }
-                  @if (!event.published) {
+                  @if (event.published) {
+                    <span>Published</span>
+                  } @else {
                     <strong>Draft</strong>
                   }
                 </span>
