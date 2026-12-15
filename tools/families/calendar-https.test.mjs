@@ -1,3 +1,4 @@
+// Unit Test: the calendar fetch helper is developer tooling for the families harness.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Readable } from 'node:stream';

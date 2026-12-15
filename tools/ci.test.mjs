@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-095, L2-107
+// Description: Select the affected checks, always run the dependency audit and fail on advisories or unusable reports.
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -6,8 +9,8 @@ import { test } from 'node:test';
 import { npmAuditPassed, nugetFindings } from './audit.mjs';
 import { affected, alwaysRun, fingerprint, inputs } from './checks.mjs';
 
-// The audit runs on every revision, so most cases leave it out of the comparison.
-const names = (...files) => affected(files).names.filter((name) => name !== 'audit');
+// The audit and the trace check run on every revision, so most cases leave them out of the comparison.
+const names = (...files) => affected(files).names.filter((name) => !alwaysRun.includes(name));
 const browser = ['build', 'calendars', 'e2e'];
 
 test('selects only the checks that read a changed file', () => {
@@ -38,15 +41,21 @@ test('runs everything for build scripts and unknown files', () => {
 });
 
 test('runs the audit on every revision, even when no lockfile changed', () => {
-  assert.deepEqual(alwaysRun, ['audit']);
+  assert.deepEqual(alwaysRun, ['audit', 'trace']);
   for (const files of [['docs/sources.md'], ['backend/src/Oggio.Domain/Ranking.cs'], ['frontend/projects/today/src/lib/reasons.ts'], []])
     assert.ok(affected(files).names.includes('audit'), files.join() || 'no files');
   // A new advisory can be published for a lockfile that has not changed.
-  assert.deepEqual(affected(['docs/sources.md']).names, ['audit']);
+  assert.deepEqual(affected(['docs/sources.md']).names, ['audit', 'trace']);
+});
+
+test('runs the trace check for spec-only and test-only changes', () => {
+  for (const file of ['docs/specs/L2.md', 'backend/tests/Oggio.Tests/HouseholdTests.cs', 'frontend/e2e/specs/today.spec.ts', 'tools/trace.mjs'])
+    assert.ok(affected([file]).names.includes('trace'), file);
+  assert.deepEqual(affected(['docs/specs/L2.md']).names, ['audit', 'trace']);
 });
 
 test('still selects the audit with the build checks for either package lockfile', () => {
-  const plan = (file) => affected([file]).names;
+  const plan = (file) => affected([file]).names.filter((name) => name !== 'trace');
   assert.deepEqual(plan('backend/Directory.Packages.props'), ['backend', 'audit', 'e2e']);
   assert.deepEqual(plan('backend/src/Oggio.Api/packages.lock.json'), ['backend', 'audit']);
   assert.deepEqual(plan('frontend/package.json'), ['audit', 'lint', 'unit', ...browser]);

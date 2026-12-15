@@ -1,6 +1,7 @@
 // Acceptance traceability report (L2-106): validates the opening header of every acceptance file
 // and lists implemented L2 requirements that no acceptance file traces to.
-// Usage: node tools/trace.mjs [--json]. Reports only; it does not gate CI yet.
+// Usage: node tools/trace.mjs [--json | --check]. --check fails with each offending path or requirement ID,
+// and is the pull request and main gate (./ci trace).
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,7 @@ export const suites = [
   { name: 'xUnit', dir: 'backend/tests', match: (f) => f.endsWith('.cs') },
   { name: 'Vitest', dir: 'frontend/projects', match: (f) => f.endsWith('.spec.ts') },
   { name: 'Playwright', dir: 'frontend/e2e', match: (f) => f.endsWith('.spec.ts') },
+  { name: 'Node', dir: 'tools', match: (f) => f.endsWith('.test.mjs') },
 ];
 
 /** L2 IDs from `## L2-nnn:` headings, and the subset whose Status is Implemented. */
@@ -68,6 +70,14 @@ export function analyse(files, spec) {
   return { offenders, uncovered, perSuite, distinct: covered.size, implemented: spec.implemented.size };
 }
 
+/** One line per problem, each naming the file or the requirement ID to fix. */
+export function failures(result) {
+  return [
+    ...result.offenders.map((o) => `${o.path}: ${o.problems.join('; ')}`),
+    ...result.uncovered.map((id) => `${id} is Implemented in docs/specs/L2.md but no acceptance test traces to it`),
+  ];
+}
+
 function walk(dir, match, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     if (skip.has(e.name)) continue;
@@ -97,7 +107,14 @@ export function report(result) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const spec = parseSpec(readFileSync(join(root, 'docs/specs/L2.md'), 'utf8'));
   const result = analyse(collect(), spec);
-  console.log(process.argv.includes('--json')
+  const problems = failures(result);
+  if (process.argv.includes('--check')) {
+    console.log(report(result));
+    if (problems.length) {
+      console.error(`\nAcceptance traceability failed (${problems.length}):\n` + problems.map((p) => '  ✗ ' + p).join('\n'));
+      process.exitCode = 1;
+    }
+  } else console.log(process.argv.includes('--json')
     ? JSON.stringify({ ...result, perSuite: Object.fromEntries(Object.entries(result.perSuite).map(([k, v]) => [k, { files: v.files, units: v.units, helpers: v.helpers ?? 0, ids: [...v.ids] }])) }, null, 2)
     : report(result));
 }

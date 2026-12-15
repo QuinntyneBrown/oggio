@@ -192,8 +192,18 @@ licences for bundled libraries, fonts and icons. Use correct JS, font, CSS
 and JSON MIME types. Enable gzip or Brotli where
 available. Revalidate HTML and cache fingerprinted scripts, workers, styles
 and fonts for up to a year. Keep the CSP in [calendars.html](../frontend/projects/oggio/src/calendars.html).
-If the host supports headers, add `frame-ancestors 'none'` for pages and
-`connect-src 'none'` for the two worker scripts.
+The page's own policy is a meta tag, which cannot carry `frame-ancestors`. Send
+these headers from the static host:
+
+- `frame-ancestors 'none'` in a `Content-Security-Policy` header on pages.
+- `default-src 'none'; script-src 'self'; connect-src 'none'` on the two
+  `worker-*.js` files, so the saved-file and search workers have no network.
+- `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`.
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains` over HTTPS.
+
+The meta policy already limits connections to the seven calendar providers
+listed in the CSP, allows no form posts and keeps scripts to `'self'`. The only
+relaxation is `style-src 'unsafe-inline'`, which Angular's component styles need.
 
 ### Optional Ontario calendar files
 

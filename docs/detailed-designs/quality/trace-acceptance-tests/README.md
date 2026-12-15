@@ -65,3 +65,7 @@ The coverage check compares the implemented and referenced identifier sets.
 A valid header still leaves a failure when an implemented requirement lacks a test.
 
 ![Behaviour — Check acceptance coverage — Trace acceptance tests](diagrams/sequence-check-acceptance-coverage.png)
+
+The report also reads the Node tests under `tools/`: `tools/pipeline.test.mjs` checks the bundle budgets, lazy routes, pull request versus main workflows and coverage settings against the real configuration. Developer-tool tests with no product requirement are marked `// Unit Test:`.
+
+**Gate.** `./ci trace` (`node tools/trace.mjs --check`) runs as the `trace` job of the verification workflow, on every pull request and main commit and on spec-only and test-only changes. It prints each offending path or requirement ID and exits 1. It never reuses a saved result. No mock or design-system change is needed.

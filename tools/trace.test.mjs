@@ -3,7 +3,8 @@
 // Description: Verify the trace report flags missing headers, unknown IDs and body-only references, and lists uncovered implemented requirements.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { analyse, parseHeader, parseSpec } from './trace.mjs';
+import { readFileSync } from 'node:fs';
+import { analyse, collect, failures, parseHeader, parseSpec } from './trace.mjs';
 
 const spec = parseSpec(`## L2-001: One\n**Status:** Implemented (x)\n## L2-002: Two\n**Status:** Gap\n## L2-003: Three\n**Status:** Implemented\n`);
 const file = (suite, path, source) => ({ suite, path, source });
@@ -54,4 +55,26 @@ test('an xUnit helper with no tests is neither reported nor counted as coverage'
   assert.deepEqual(r.offenders, []);
   assert.equal(r.perSuite.xUnit.helpers, 1);
   assert.equal(r.perSuite.xUnit.files, 1);
+});
+
+test('a complete fixture passes the gate', () => {
+  assert.deepEqual(failures(analyse([file('xUnit', 'a.cs', good), file('xUnit', 'b.cs', good.replace('L2-001, L2-002', 'L2-003'))], spec)), []);
+});
+
+test('the gate names the file with a bad header and the requirement nobody traces to', () => {
+  const messages = failures(analyse([file('Vitest', 'x/b.spec.ts', 'no header'), file('xUnit', 'a.cs', good.replace('L2-001, L2-002', 'L2-001, L2-777'))], spec));
+  assert.ok(messages.some((m) => m.startsWith('x/b.spec.ts: missing "// Acceptance Test"')), messages.join('\n'));
+  assert.ok(messages.some((m) => m === 'a.cs: unknown ID L2-777'), messages.join('\n'));
+  assert.ok(messages.some((m) => m.startsWith('L2-003 is Implemented') && m.includes('no acceptance test')), messages.join('\n'));
+});
+
+test('the real repository passes, and removing a trace from it fails with that ID', () => {
+  const real = parseSpec(readFileSync(new URL('../docs/specs/L2.md', import.meta.url), 'utf8'));
+  const files = collect();
+  assert.deepEqual(failures(analyse(files, real)), []);
+  // Delete every mention of one requirement from the headers, as if its test had lost the trace.
+  const id = 'L2-108';
+  const stripped = files.map((f) => ({ ...f, source: f.source.replace(/^(\/\/ Traces to:.*)$/m, (line) => line.replace(new RegExp(`\\b${id}\\b,?\\s*`), '')) }));
+  const messages = failures(analyse(stripped, real));
+  assert.ok(messages.some((m) => m.startsWith(id + ' is Implemented')), messages.join('\n'));
 });

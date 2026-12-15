@@ -1,0 +1,76 @@
+// Acceptance Test
+// Traces to: L2-098, L2-107, L2-108
+// Description: Check the build budgets, lazy routes, pull request versus main workflows and coverage reports against the real configuration.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = join(fileURLToPath(import.meta.url), '../..');
+const read = (path) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
+const angular = JSON.parse(read('frontend/angular.json'));
+const workflow = (name) => read(`.github/workflows/${name}.yml`);
+
+test('every application build warns at 500 kB and fails at 1 MB, and warns at 4 kB and fails at 8 kB per stylesheet', () => {
+  const apps = Object.entries(angular.projects).filter(([, project]) => project.projectType === 'application');
+  assert.deepEqual(apps.map(([name]) => name).sort(), ['admin', 'oggio']);
+  for (const [name, project] of apps) {
+    const budgets = project.architect.build.configurations.production.budgets;
+    assert.deepEqual(
+      budgets.map(({ type, maximumWarning, maximumError }) => [type, maximumWarning, maximumError]),
+      [['initial', '500kB', '1MB'], ['anyComponentStyle', '4kB', '8kB']],
+      name,
+    );
+  }
+});
+
+test('the routes besides Welcome and Today load their code only when visited', () => {
+  const routes = read('frontend/projects/oggio/src/app/app.routes.ts');
+  const eager = [...routes.matchAll(/^import \{ (\w+) \} from '([^']+)';$/gm)].filter(([, , from]) => from === '@oggio/today' || from.startsWith('./'));
+  assert.deepEqual(eager.map(([, name]) => name).sort(), ['Today', 'Welcome']);
+  const lazy = [...routes.matchAll(/loadComponent: \(\) => import\('([^']+)'\)/g)].map((m) => m[1]);
+  for (const feature of ['@oggio/forecast', '@oggio/commitments', '@oggio/onboarding', './explore/explore', './household/household'])
+    assert.ok(lazy.includes(feature), `${feature} is lazy`);
+  assert.doesNotMatch(routes, /import \{[^}]*\} from '@oggio\/(forecast|commitments|onboarding)'/);
+});
+
+test('a pull request runs the checks and publishes nothing; only a passing main commit publishes', () => {
+  const ci = workflow('ci');
+  assert.match(ci, /on:\n {2}push:\n {4}branches: \[main\]\n {2}pull_request:/);
+  assert.match(ci, /verify:\n {4}if: github.event_name != 'push'/);
+  assert.match(ci, /main:\n {4}needs: commits/);
+  const verify = workflow('verify');
+  assert.doesNotMatch(verify, /packages: write|docker push|deploy/i);
+  for (const stage of ['backend', 'families', 'check', 'build', 'e2e']) assert.match(verify, new RegExp(`\\./ci ${stage}`), stage);
+  const commit = workflow('commit');
+  assert.match(commit, /publish:\n {4}needs: verify/);
+  assert.match(commit, /if: needs\.verify\.result == 'success'\n {8}[^\n]*\n?[\s\S]*docker push/);
+});
+
+test('any failing check fails the run through the single required check', () => {
+  const ci = workflow('ci');
+  assert.match(ci, /needs: \[verify, main\]\n {4}if: always\(\)/);
+  assert.match(ci, /test "\$RESULT" = success/);
+});
+
+test('the backend builds with warnings as errors', () => {
+  assert.match(read('backend/Directory.Build.props'), /<TreatWarningsAsErrors>true<\/TreatWarningsAsErrors>/);
+});
+
+test('coverage is Cobertura for Domain and Application and lcov for the frontend libraries, with no threshold', () => {
+  const settings = read('backend/coverage.runsettings');
+  assert.match(settings, /<Include>\[Oggio\.Domain\]\*,\[Oggio\.Application\]\*<\/Include>/);
+  assert.match(settings, /<Format>cobertura<\/Format>/);
+  const ci = read('tools/ci.mjs');
+  assert.match(ci, /'--settings', 'coverage\.runsettings'/);
+  assert.match(ci, /'--collect:XPlat Code Coverage'/);
+  assert.match(ci, /\['--', '--coverage'\]/);
+  for (const name of ['oggio', 'admin']) {
+    const test = angular.projects[name].architect.test.options;
+    // The family app covers every library; the admin app covers its own source.
+    assert.deepEqual(test.coverageInclude, [name === 'oggio' ? 'projects/*/src/lib/**/*.{ts,html}' : 'projects/admin/src/**/*.ts'], name);
+    assert.ok(test.coverageReporters.includes('lcovonly'), `${name} writes lcov`);
+  }
+  assert.doesNotMatch(settings + JSON.stringify(angular), /threshold|minimumCoverage|failBelow/i);
+});
