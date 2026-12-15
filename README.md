@@ -21,7 +21,7 @@ an outing. Each pick explains why it fits. Live picks link to the original listi
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/today-dark.png">
-  <img src="docs/videos/assets/wide-today.png" alt="Oggio’s Today screen showing a library storytime after ballet, a second outing and the next four days">
+  <img src="docs/assets/today.png" alt="Oggio’s Today screen showing a library storytime after ballet, a second outing and the next four days">
 </picture>
 
 ## Local use
