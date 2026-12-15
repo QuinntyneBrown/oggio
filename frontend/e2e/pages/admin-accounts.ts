@@ -44,7 +44,7 @@ export class AdminAccountsPage extends AdminPage {
     return this.page.keyboard.press('Escape');
   }
   clickOutsideDialog() {
-    return this.page.mouse.click(2, 2);
+    return this.invitation.or(this.confirmation).click({ position: { x: 2, y: 2 } });
   }
   close() {
     return this.closeDialog.click();
