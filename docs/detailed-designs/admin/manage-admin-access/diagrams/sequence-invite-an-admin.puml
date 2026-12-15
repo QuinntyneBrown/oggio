@@ -1,0 +1,43 @@
+@startuml
+title UML sequence behaviour — Invite an admin
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Admins" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminAccountsController" as c
+  participant "Invitations" as i
+  participant "AdminDirectory" as d
+end box
+u -> a : Enter an email and role
+a -> a : L2-118 Reject invalid and duplicate addresses
+a -> c : POST /api/admin/admins
+alt not an owner
+c --> a : 403
+else invalid email or role
+c --> a : 400
+else account already listed
+c --> a : 409
+else accepted
+c -> i : Send
+alt relay fails
+c --> a : 503, with no new entry
+a --> u : Error in the open form
+else sent, or no relay configured
+c -> d : Invite
+d -> d : Save a pending entry
+c --> a : 200 Updated members
+a --> u : L2-118 "Invite sent" or "Access granted"
+end
+end
+@enduml

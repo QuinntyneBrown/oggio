@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Manage admin access
+Person(member, "Owner or editor")
+System_Boundary(og, "Oggio") {
+  Container(web, "Admin web app", "Angular", "Admins screen")
+  Container(api, "Oggio API", "ASP.NET Core", "Directory rules and authorization")
+  ContainerDb(db, "Oggio database", "SQL", "Directory document")
+}
+System_Ext(mail, "SMTP relay", "Optional")
+Rel(member, web, "Review or change access", "HTTPS")
+Rel(web, api, "/api/admin/admins", "JSON/HTTPS")
+Rel(api, db, "Reads and writes", "EF Core")
+Rel(api, mail, "Sends invitation", "SMTP")
+@enduml

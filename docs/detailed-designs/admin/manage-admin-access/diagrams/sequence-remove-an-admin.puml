@@ -1,0 +1,40 @@
+@startuml
+title UML sequence behaviour — Remove an admin
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Admins" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminAccountsController" as c
+  participant "Cookie validation" as v
+  participant "AdminDirectory" as d
+end box
+u -> a : Remove
+a --> u : L2-118 Confirmation
+u -> a : Remove access
+a -> c : DELETE /api/admin/admins/{id}
+c -> d : Remove
+alt own account or last active owner
+d --> c : Rejected
+c --> a : 400
+a --> u : Error in the open confirmation
+else removed
+d -> d : Save without the entry
+c --> a : 200 Updated members
+a --> u : The member can no longer sign in
+end
+== Next request from the removed member ==
+v -> d : Current(id)
+d --> v : No entry
+v -> v : L2-118 Reject the session
+@enduml

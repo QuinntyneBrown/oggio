@@ -1,0 +1,32 @@
+@startuml
+title UML sequence behaviour — Open a gallery
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Events" as e
+  participant "Router" as r
+  participant "Publish" as p
+end box
+alt row link or Manage images
+u -> e : Choose the event or Manage images
+e -> r : L2-115 /events/:id/images
+else actions menu
+u -> e : Open Actions for the event
+alt eligible
+u -> e : Put on the home page
+e -> p : Pending row
+p --> u : L2-117 Confirmation
+else live or ineligible
+e --> u : L2-115 Disabled action, with the reason when ineligible
+end
+end
+@enduml
