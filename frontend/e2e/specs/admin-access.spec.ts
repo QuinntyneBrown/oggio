@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-113, L2-114, L2-119
+// Traces to: L2-086, L2-113, L2-114, L2-119
 // Description: Sign in, navigate, change the theme and end an admin session.
 import { expect, test } from '../fixtures/admin';
 
@@ -90,6 +90,99 @@ test('lets a denied visitor switch to an invited editor and skips sign-in on ret
   await shell.expectPath('/events');
   await expect(shell.title).toHaveText('Events');
   expect(api.requests.filter((request) => request === 'GET /api/admin/google')).toHaveLength(1);
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`recovers from rejected accounts with the keyboard in the ${theme} theme`, async ({
+    api,
+    shell,
+    signIn,
+  }) => {
+    api.session.me = null;
+    api.rejectGoogle('guest@example.org', 'other@example.org');
+    await signIn.useTheme(theme);
+    await shell.open('/admins');
+    await signIn.expectPath('/sign-in');
+    await signIn.continueByKeyboard();
+    for (const email of ['guest@example.org', 'other@example.org']) {
+      await signIn.expectPath('/sign-in?state=denied');
+      await expect(signIn.title).toHaveText('This account isn’t an admin');
+      await expect(signIn.text(email)).toBeVisible();
+      await expect(shell.navigation).toHaveCount(0);
+      expect(api.privateRequests).toEqual([]);
+      await signIn.checkAccessibility();
+      await signIn.useAnotherAccountByKeyboard();
+    }
+    await shell.expectPath('/events');
+    await expect(shell.title).toHaveText('Events');
+  });
+
+  test(`has no accessibility issues in any sign-in state in the ${theme} theme`, async ({
+    api,
+    signIn,
+  }) => {
+    api.session.me = null;
+    await signIn.useTheme(theme);
+    const check = async () => {
+      for (const width of [390, 1280]) {
+        await signIn.fit(width);
+        await signIn.checkAccessibility();
+      }
+    };
+    const release = await api.hold('session');
+    await signIn.visit();
+    await expect(signIn.google).toBeDisabled();
+    await check();
+    release();
+    await expect(signIn.google).toBeEnabled();
+    await check();
+    await signIn.visit('error');
+    await expect(signIn.alert).toContainText('Google sign-in didn’t finish');
+    await check();
+    await signIn.visit('expired');
+    await expect(signIn.status).toContainText('Your session ended');
+    await check();
+    await signIn.visit('signed-out');
+    await expect(signIn.status).toContainText('You’re signed out');
+    await check();
+    await api.deferGoogle();
+    await signIn.continueWithGoogle();
+    await expect(signIn.waiting).toBeDisabled();
+    await check();
+    await api.failNext('session');
+    await signIn.visit();
+    await expect(signIn.alert).toContainText('Couldn’t check your account');
+    await check();
+    api.session.configured = false;
+    await signIn.visit();
+    await expect(signIn.unconfigured).toBeVisible();
+    await check();
+  });
+}
+
+test('signs in again after expiry and keeps private views closed on Back after signing out', async ({
+  api,
+  shell,
+  signIn,
+}) => {
+  await shell.open('/events');
+  await expect(shell.text('Seashore safari')).toBeVisible();
+  api.session.me = null;
+  await shell.navigate('Admins');
+  await signIn.expectPath('/sign-in?state=expired');
+  await signIn.continueWithGoogle();
+  await shell.expectPath('/events');
+  await shell.navigate('Admins');
+  await expect(shell.text('tom@example.org')).toBeVisible();
+  await shell.openAccount();
+  await shell.signOut();
+  await signIn.expectPath('/sign-in?state=signed-out');
+  const before = api.privateRequests.length;
+  await signIn.goBack();
+  await expect(signIn.title).toHaveText('Sign in to manage Oggio');
+  await expect(shell.navigation).toHaveCount(0);
+  await expect(shell.text('tom@example.org')).toHaveCount(0);
+  expect(api.privateRequests).toHaveLength(before);
 });
 
 test('fails closed when a protected route cannot load a session and recovers on retry', async ({

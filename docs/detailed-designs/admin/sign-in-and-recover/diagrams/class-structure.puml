@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Sign in and recover
+class "SignIn" as si {
+  #state: string | null
+  #waiting: WritableSignal<boolean>
+  #unavailable: WritableSignal<boolean>
+  #check(): Promise<void>
+  #signIn(): void
+}
+class "AdminApi" as api {
+  +session: WritableSignal<Session | null>
+  +identify(): Promise<Session>
+  +signOut(): Promise<void>
+}
+class "Session" as s {
+  +me: Admin | null
+  +configured: boolean
+  +emailInvites: boolean
+  +deniedEmail?: string
+}
+class "AdminAccountsController" as c {
+  +Session(): IActionResult
+  +Google(): IActionResult
+  +EndSession(): Task<IActionResult>
+}
+class "AdminServices" as a <<static>> {
+  +Cookie: "__Host-oggio-admin"
+  +Denied: "__Host-oggio-denied"
+  +Configured(config): bool
+  +AddOggioAdmin(services, config): void
+}
+class "AdminDirectory" as d {
+  ~Admit(email, subject, name): Task<DirectoryEntry?>
+  ~Current(id): Task<AdminMember?>
+}
+si --> api
+api --> s
+api ..> c : HTTP
+c ..> a
+a ..> d : admits and rechecks
+@enduml

@@ -211,7 +211,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         elif state == "unavailable":
             control = alert("Couldn’t check your account.") + button("Try again", path("sign-in"), "btn btn--block")
         elif state == "loading":
-            control = '<div role="status" aria-label="Checking session" class="skeleton skeleton--row"></div>'
+            control = button(google + label, cls="btn btn--block")
         return f'''<main id="main" class="adm-entry">
   <section><header>{brand("lg")}</header>
     <div class="adm-entry__form">

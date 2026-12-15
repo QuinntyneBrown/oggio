@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Sign in and recover
+Person(member, "Editor or owner")
+System_Boundary(og, "Oggio") {
+  Container(web, "Admin web app", "Angular", "Sign-in screen and route guard")
+  Container(api, "Oggio API", "ASP.NET Core", "Google callback, admission\nand session cookie")
+  ContainerDb(db, "Oggio database", "SQL", "Directory document and\ndata protection keys")
+}
+System_Ext(google, "Google", "Account chooser")
+Rel(member, web, "Sign in", "HTTPS")
+Rel(web, api, "Session, sign-in and sign-out", "HTTPS")
+Rel(api, google, "Challenge and callback", "OAuth 2.0")
+Rel(api, db, "Reads and writes", "EF Core")
+@enduml

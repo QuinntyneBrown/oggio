@@ -214,7 +214,17 @@ FEEDBACK = {
               + "<h3>Degraded</h3><p>An optional feature gave up and the standard result stands.</p>"
               + ex(toast("warning", WARN, "Local wording is unavailable."))
               + "<h3>Confirmed in place</h3>"
-              + ex(f'<p class="status-pill">{OK}Found you near Ottawa</p>'),
+              + ex(f'<p class="status-pill">{OK}Found you near Ottawa</p>')
+              + "<h3>Sign-in in Oggio Admin</h3><p>The Google button stays in one place. The message below it explains what happened.</p>"
+              + table(["State", "Action", "Message"], [
+                  ["Checking the session", "Continue with Google, disabled", "None"],
+                  ["Waiting for Google", "Busy button: Waiting for Google…", "None"],
+                  ["Google failed", "Continue with Google", "Danger alert: try again"],
+                  ["Session ended or signed out", "Continue with Google", "Info alert, or a toast after signing out"],
+                  ["Account not invited", "Use another Google account", "The heading and text name the account"],
+                  ["Session check failed", "Try again", "Danger alert"],
+                  ["Google not set up", "Continue with Google, disabled", "Warning alert: contact the team"],
+              ]),
     "responsive": [
         "Skeletons follow the content layout, so the Today side column is skeletoned only from 48rem, where it shows.",
         "Toasts span the width on phones, above the bottom tabs; from 48rem they are centred and capped.",
@@ -235,7 +245,8 @@ FEEDBACK = {
          block(toast("danger", ALERT, "Error.")), "Put a failure in a message that disappears."),
     ],
     "sources": ["pages/today/loading", "pages/plans/loading", "pages/household/loading", "dialogs/remove-plan/busy",
-                "dialogs/remove-plan/failed", "notifications/plan-toast/with-action", "notifications/today-toast/warning"],
+                "dialogs/remove-plan/failed", "notifications/plan-toast/with-action", "notifications/today-toast/warning",
+                "pages/admin-sign-in/default", "pages/admin-sign-in/denied"],
 }
 
 # ------------------------------------------------------------ empty states ----
