@@ -8,7 +8,12 @@ public static class CalendarPass
     public const int SchemaPageLimit = 8;
     internal const int WindowLimit = 12;
 
-    internal static int DetailLimit(Source source) => source.Format == "local-month" ? 4 : DetailCache.RequestLimit;
+    internal static int DetailLimit(Source source) => source switch
+    {
+        { Format: "local-month" } => 4,
+        { Series.FeaturedClasses: true } => 2,
+        _ => DetailCache.RequestLimit
+    };
 
     // A single index may require many more host pauses than several small
     // feeds. Estimate a first run without network requests or database reads.

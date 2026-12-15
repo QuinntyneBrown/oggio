@@ -9,7 +9,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 // Squarespace event lists mix past events, adult sessions and children's
 // workshops. Only follow a dated upcoming title, never a checkout or export.
-public sealed partial class ClassCalendar(Catalog catalog) : ISeriesCalendar
+public sealed partial class ClassCalendar(Catalog catalog, TimeProvider? clock = null) : ISeriesCalendar
 {
     public string Format => "local-classes";
     private static readonly CultureInfo English = CultureInfo.InvariantCulture;
@@ -19,7 +19,11 @@ public sealed partial class ClassCalendar(Catalog catalog) : ISeriesCalendar
     private sealed record Appointment(DateOnly Day, DateTimeOffset Start, DateTimeOffset End);
     private sealed record Admission(int Minimum, int Maximum, decimal Amount);
     private sealed record ClassLink(Uri Page, Appointment When, string VenueKey, Admission Ticket)
-        : CalendarLink(Page, When.Day, false);
+        : CalendarLink(Page, When.Day, false)
+    {
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string[]? Topics { get; init; }
+    }
 
     public IEnumerable<Listing> Parse(Source source, string content) =>
         throw new InvalidDataException("Workshop details require an upcoming calendar card.");
@@ -76,6 +80,7 @@ public sealed partial class ClassCalendar(Catalog catalog) : ISeriesCalendar
     {
         if (source.DetailPath == null || source.Series is not { } rules)
             throw new InvalidDataException("Missing workshop index scope.");
+        if (rules.FeaturedClasses) return Featured(source, content, first);
         using var page = CalendarIndex.Canonical(content, source.Url, allowEmptyBase: true);
         if (page.QuerySelectorAll(".eventlist--upcoming") is not [var list])
             throw new InvalidDataException("Missing upcoming workshops.");

@@ -145,8 +145,11 @@ public sealed record Registry(Source[] Sources)
             !(source.Format == "local-venue" && rules.FamilyAdmission is { Count: > 0 }) ||
             !ValidSupplement(companion.Url, companion.DetailPath, companion.Terms) ||
             companion.Url.IdnHost == source.Url.IdnHost)) return false;
+        if (rules.FeaturedClasses && (source.Format != "local-classes" || !Public(source.Url) ||
+            source.DetailPath is not { Length: > 2 } || source.Url.AbsolutePath.StartsWith(source.DetailPath, StringComparison.Ordinal) ||
+            source.Venues.Keys.Any(key => key.Length is < 4 or > 240 || key.Trim() != key || key.Any(char.IsControl)))) return false;
         if (source.Format == "local-classes" && (source.Url.Query.Length != 0 ||
-            source.DetailPath != source.Url.AbsolutePath.TrimEnd('/') + "/" ||
+            !rules.FeaturedClasses && source.DetailPath != source.Url.AbsolutePath.TrimEnd('/') + "/" ||
             source.Venues.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value?.Street == null))) return false;
         if (rules.Schedule is { } schedule && (source.Format != "local-venue" || !Public(schedule.Url) ||
             schedule.Url.Query.Length > 0 || schedule.Url.AbsolutePath.Trim('/').Length < 2 ||

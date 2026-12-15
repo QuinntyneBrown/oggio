@@ -285,6 +285,26 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-classes",
+      "Url": "https://tinkertrail.ca/",
+      "DetailPath": "/event/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://tinkertrail.ca/privacy-policy/",
+      "Series": {
+        "FeaturedClasses": true,
+        "Priority": ["kids", "children", "family", "youth"],
+        "FamilyAdmission": {}
+      },
+      "Venues": {
+        "MindShare Workspace, Erin Mills Town Centre, Mississauga": {
+          "Name": "MindShare Workspace", "Latitude": 43.55865, "Longitude": -79.71092,
+          "Street": "5100 Erin Mills Pkwy, Mississauga, ON L5M 4Z5"
+        }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-classes",
       "Url": "https://www.tadatreats.ca/workshops",
       "DetailPath": "/workshops/",
       "Zone": "America/Toronto",

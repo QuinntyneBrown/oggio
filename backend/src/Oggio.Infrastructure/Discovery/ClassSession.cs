@@ -61,6 +61,8 @@ public sealed partial class ClassCalendar
     {
         if (link is not ClassLink { Slot: { } slot } card || card.Url != detail.Url ||
             !detail.Venues.TryGetValue(card.VenueKey, out var venue) || venue.Street == null) return [];
+        if (detail.Series?.FeaturedClasses == true) return FeaturedSession(detail, card, content);
+        if (card.Topics != null) return [];
         using var page = CalendarIndex.Canonical(content, detail.Url, allowEmptyBase: true);
         if (page.QuerySelectorAll("article.eventitem") is not [var item] || !Visible(item) ||
             item.QuerySelectorAll("h1.eventitem-title") is not [var title] || WordsIn(title) != slot.Title ||

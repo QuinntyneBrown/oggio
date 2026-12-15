@@ -79,6 +79,10 @@ public record FacilityGuide(Uri Indoor, Uri Notices, Uri Page, bool Approved, st
 // General visitor admission applies only at the explicitly reviewed venues.
 public record SeriesPolicy(string[] Priority, Dictionary<string, Uri> FamilyAdmission)
 {
+    // Some organisers feature individual classes on the front page. The
+    // ticket calendar can omit the location and ages shown in that section.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool FeaturedClasses { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ProgrammeGuide? Schedule { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
