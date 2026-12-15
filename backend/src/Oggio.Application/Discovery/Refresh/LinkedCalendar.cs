@@ -171,6 +171,7 @@ internal static class LinkedCalendar
         var results = new List<Listing>();
         var unchanged = new List<Listing>();
         var earlier = new List<Listing>();
+        var unlabelled = new List<(CalendarLink Link, AudienceCandidate Candidate)>();
         var missingAudiences = 0;
         var cache = new DetailCache(seen == null ? null : previous, checks, source);
         var failed = 0;
@@ -246,7 +247,13 @@ internal static class LinkedCalendar
                     if (parsed.MissingAudience && parsed.Listings.Length == 0)
                     {
                         missingAudiences++;
-                        if (!missingGuide) earlier.AddRange(cache.EarlierAudience(link, parsed.AudienceDigest));
+                        if (!missingGuide)
+                        {
+                            var retainedAudience = cache.EarlierAudience(link, parsed.AudienceDigest);
+                            earlier.AddRange(retainedAudience);
+                            if (retainedAudience.Length == 0)
+                                foreach (var candidate in parsed.Unlabelled) unlabelled.Add((link, candidate));
+                        }
                         continue;
                     }
                     page = parsed.Listings;
@@ -345,6 +352,11 @@ internal static class LinkedCalendar
             if (cache.Next.GetValueOrDefault(key)?.AudienceUntil == null) cache.Next.Remove(key);
             return false;
         }
+        // Only this pass's observations. Do not retain, revalidate or pass
+        // these through Verification.Check on subsequent refreshes.
+        var pending = unlabelled.Select(x => x.Candidate.Check(x.Link, checks, hours)).OfType<PendingSchedule>()
+            .Where(s => s.Start >= now && s.Start < now.AddDays(30)).Distinct()
+            .OrderBy(s => s.Start).Take(DetailChecks.MaxPending).ToArray();
         return new FeedSnapshot(source.Url.AbsoluteUri, now, null, null,
             fresh.Concat(confirmed).Concat(earlier).Concat(retained).Where(Available).DistinctBy(Verification.Key).ToArray())
         {
@@ -352,6 +364,7 @@ internal static class LinkedCalendar
             {
                 Failed = failed + (missingGuide ? 1 : 0), Deferred = deferred.Count - cache.Reused - cache.SkippedEmpty,
                 SkippedEmpty = cache.SkippedEmpty, MissingAudiences = missingAudiences,
+                PendingAudience = pending.Length == 0 ? null : pending,
                 Reused = cache.Reused, Hours = hours,
                 Validators = cache.Next.Count == 0 ? null : cache.Next
             }

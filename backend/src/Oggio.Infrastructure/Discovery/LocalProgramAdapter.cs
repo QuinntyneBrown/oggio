@@ -198,6 +198,13 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             }
             yield break;
         }
+        foreach (var item in RecurringSessions(source, page, title, venue, free, family != null))
+            yield return Label(item);
+    }
+
+    private static IEnumerable<Listing> RecurringSessions(Source source, IDocument page,
+        string title, string venue, bool free, bool confirmStart)
+    {
         foreach (var row in page.QuerySelectorAll(".recurring-events-schedule > li"))
         {
             const string hidden = "[hidden],[aria-hidden=true],template,del,s,strike";
@@ -211,8 +218,8 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             if (!Uri.TryCreate(source.Url, url, out var link) || link.GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path))
                 continue;
             if (Session(source, title, venue, day, time[0], time[1], link.AbsoluteUri, free ? 0 : null) is { } item &&
-                (family == null || CalendarIndex.SessionStart(link, source.Zone) == item.Start))
-                yield return Label(item);
+                (!confirmStart || CalendarIndex.SessionStart(link, source.Zone) == item.Start))
+                yield return item;
         }
     }
 
@@ -223,8 +230,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             TimeOnly.TryParseExact(time.Replace(" ", ""), ["htt", "h:mmtt"], Culture, DateTimeStyles.None, out var clock)
                 ? Facts.ParseDate(day.ToDateTime(clock).ToString("s", Culture), source.Zone) : null;
         if (Attendance.Unavailable(title) || Attendance.AdultOnly(title)) return null;
-        return Facts.Make(source, title, venue, url, At(from), At(until), price: price) is { } item
-            ? item with { Audience = "Family" } : null;
+        return Facts.Make(source, title, venue, url, At(from), At(until), price: price);
     }
 
     private static IEnumerable<Listing> Farm(Source source, IDocument page)
@@ -248,7 +254,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             {
                 if (DateOnly.TryParseExact($"{pair.Groups[1]} {number} {year}", "MMM d yyyy", Culture, DateTimeStyles.None, out var day)
                     && Session(source, title, venue, day, banner.Groups[2].Value, banner.Groups[3].Value) is { } item)
-                    yield return item with { Provider = venue, Category = "Farm animals" };
+                    yield return item with { Audience = "Family", Provider = venue, Category = "Farm animals" };
             }
         }
     }
@@ -293,7 +299,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             {
                 if (!excluded.Contains(day) &&
                     Session(source, title, venue, day, hours.Groups[1].Value + "pm", hours.Groups[2].Value + "pm") is { } item)
-                    yield return item with { Provider = "Royal Botanical Gardens", Category = "Nature walk" };
+                    yield return item with { Audience = "Family", Provider = "Royal Botanical Gardens", Category = "Nature walk" };
             }
         }
     }

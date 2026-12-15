@@ -11,6 +11,7 @@ public record FeedSnapshot(string Source, DateTimeOffset CheckedAt, string? Tag,
 
 public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Failed, int Deferred)
 {
+    public const int MaxPending = 512;
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ServiceHours? Hours { get; init; }
 
@@ -20,6 +21,8 @@ public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Fail
     public int SkippedEmpty { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int MissingAudiences { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PendingSchedule[]? PendingAudience { get; init; }
     public Dictionary<string, PageValidator>? Validators { get; init; }
 
     // A schedule may link several performances on one page. Other publishers
@@ -53,6 +56,10 @@ public record PageValidator(string Identity, string? Tag, DateTimeOffset? Modifi
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? AudienceUntil { get; init; }
 }
+
+// Timetable evidence only. No age, price, location coordinates or ranking
+// fields. A missing audience cannot implicitly become an all-ages event.
+public record PendingSchedule(string Title, string Venue, DateTimeOffset Start, DateTimeOffset End, string Url);
 
 public record ServiceHours(DateTimeOffset CheckedAt, VenueClosure[] Closures);
 

@@ -100,6 +100,7 @@ function include(i) {
   const checks = row.picks.map(x => x.check);
   const name = filter.value;
   if (name === 'unmatched' && checks.every(hasEvidence) ||
+      name === 'audience' && !checks.some(c => c.pendingAudience) ||
       name === 'publisher' && !checks.some(c => c.originalRank != null) ||
       name === 'first' && checks[0].rank !== 1 || name === 'other' && checks[0].rank === 1 ||
       name === 'every' && !checks.every(c => c.rank != null) ||
@@ -168,6 +169,7 @@ function match(check) {
   if (check.rank) return tag('Exact · #' + check.rank, 'good');
   if (check.originalRank) return tag('Publisher venue · #' + check.originalRank);
   if (check.calendar === 'exact' || check.calendar === 'publisher') return tag('Filtered out', 'attention');
+  if (check.pendingAudience) return tag('Check ages', 'attention');
   if (check.organizerRank) return tag('Organizer link · #' + check.organizerRank, 'attention');
   if (check.unconfirmedEndRank) return tag('End unconfirmed', 'attention');
   const issue = { absent: 'Missing', start: 'Different start', end: 'Different end' };
@@ -222,6 +224,8 @@ function outing(label, event, profile, row, check, actual = event) {
     warnings.push(evidence.status === 'ClosureReported' ? 'The facility reported a closure. Check with the operator before leaving.' :
       'Check the facility notice for affected dates and activities.');
   if (check?.originalRank) warnings.push('The calendar displays the venue as ' + actual.venue + '.');
+  if (check?.pendingAudience)
+    warnings.push('The organizer published this time without age guidance. Confirm that all the children can attend.');
   if (check?.organizerRank) warnings.push('The organizer link agrees. The returned title is “' + actual.title + '”.');
   const footnotes = [event.note, actual.audience, actual.confidence,
     actual.provider && actual.provider !== (event.source || event.provider) && actual.provider,
@@ -401,6 +405,9 @@ function results() {
         plural(s.calendar.originalOnly, 'match', 'matches') + ' using the publisher’s original venue name.'),
       line(plural(s.calendar.filtered, 'choice') + ' appeared only before family filtering. ' +
         'These entries receive no credit in the household results.'));
+    if (s.calendar.pendingAudience) evidence.append(line(
+      'Published times matched ' + plural(s.calendar.pendingAudience, 'other choice') +
+      '. Missing age guidance kept these out of the calendar and family scores.'));
   }
   if (r.rows[0]?.backup) {
     const alternatives = r.rows.filter(row => row.backup?.event);

@@ -616,6 +616,18 @@ from same-day plans. It expires at most six hours after that earlier
 check. A second omission, a change in the page or an explicit replacement
 age group prevents reuse. A first visit cannot use this path.
 
+When reuse is unavailable, the local inventory can explain a missing
+audience without turning the timetable into listings. The approved page
+and its canonical link must identify the same event and session. Visible
+details must agree with a scheduled, in-person event in the page metadata.
+Every repeated date needs a matching start in its own link. The reader
+applies link and closure checks and stores at most 512 upcoming times
+per source for the next 30 days. No age, price or page text is retained
+with those times. A fresh detail observation replaces them, and deferred
+or removed pages cannot carry them forward. Only a local
+[`--all --inventory` search](../tools/families/README.md) exposes this
+evidence. It never participates in recommendations or public exports.
+
 When the same index card publishes a matching schedule and every remaining
 session on the page is more than 48 hours away, a refresh can keep the
 detail result for six hours from its original check. This frees requests

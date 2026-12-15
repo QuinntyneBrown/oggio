@@ -33,6 +33,9 @@ public sealed partial class CalendarIndex
     private static string? Schedule(Uri link) => CitySession().IsMatch(link.Query)
         ? link.Query.Replace("%253A", ":").Replace("%3A", ":") : null;
 
+    internal static bool SameSchedule(Uri left, Uri right) =>
+        Schedule(left) is { } key && Schedule(right) == key;
+
     internal static DateTimeOffset? SessionStart(Uri link, string zone) => Schedule(link) is { } key
         ? Facts.ParseDate(key.Substring("?eventdate=".Length, 19), zone) : null;
 

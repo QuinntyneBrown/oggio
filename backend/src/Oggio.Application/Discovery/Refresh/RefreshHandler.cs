@@ -19,7 +19,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         // Reparse after changing a venue, policy, or adapter contract.
         var version = source.Format switch
         {
-            "local-program" when source.Guide != null => 8,
+            "local-program" when source.Guide != null => 9,
             "local-program" when source.ConfirmStarts => 6,
             "local-accordion" when source.DetailPath != null => 2,
             "local-program" when source.DetailPath != null => 5,

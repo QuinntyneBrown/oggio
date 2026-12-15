@@ -215,6 +215,10 @@ The optional `calendar` summary counts exact matches and verified original venue
 
 Each check also includes a `calendar` field. Its value is `exact` or `publisher` for the two kinds of match, `end` or `start` for a time mismatch, `venue` for a matching title elsewhere, or `absent` when the title is missing. Changes in the published wording can affect these counts. The inventory contains titles, venues and times, with a URL only for entries with an original publisher venue. The report omits the inventory itself.
 
+The separate `pendingAudience` array holds times on freshly read event pages that lost their audience, category and accessibility labels. A supported reader must confirm the venue, event link, visible schedule and event metadata. For a series, each date needs a matching session link. This evidence expires with the detail check and is replaced on refresh. It cannot supply ages, prices or recommendations.
+
+A check with `pendingAudience: true` means the title, venue, start and known finish matched a held schedule and the session was missing from the merged calendar. The `calendar.pendingAudience` count is separate from `confirmed`, `filtered` and every household score. Check the organizer’s age policy before planning a visit.
+
 ## Compare repeated searches offline
 
 Keep one full search and its independent reference files per round. Save a manifest such as `.oggio/study.json`. Paths are relative to the manifest.

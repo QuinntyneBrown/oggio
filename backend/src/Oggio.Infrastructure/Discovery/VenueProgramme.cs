@@ -37,15 +37,7 @@ public sealed partial class LocalProgramAdapter
         if (data["eventStatus"] == null || data["eventAttendanceMode"] == null ||
             Facts.ParseDate(data["startDate"]?.ToString(), source.Zone) is not { } start ||
             Facts.ParseDate(data["endDate"]?.ToString(), source.Zone) is not { } end ||
-            start != expected) return null;
-        DateTimeOffset Local(DateTimeOffset time) => TimeZoneInfo.ConvertTimeBySystemTimeZoneId(time, source.Zone);
-        var day = Local(start);
-        var finish = Local(end);
-        static string Clock(DateTimeOffset time) => time.ToString("h:mm tt", Culture);
-        var displayed = Text(times).Replace(".", "").Replace('–', '-');
-        if (day.Date != finish.Date || day.Second != 0 || finish.Second != 0 ||
-            Text(date) != day.ToString("dddd, MMMM d, yyyy", Culture) ||
-            !displayed.Equals($"{Clock(day)} - {Clock(finish)}", StringComparison.OrdinalIgnoreCase)) return null;
+            start != expected || !ShowsSchedule(source, date, times, start, end)) return null;
         var (free, donation, quote) = TicketPrices.Visible(page);
         var conflicting = free && programme.Price > 0 ||
             !free && programme.Price == 0 && page.QuerySelector(".price,.price-free") != null;
@@ -57,5 +49,17 @@ public sealed partial class LocalProgramAdapter
             DonationRequested = donation, TicketQuote = price == null ? quote : null,
             Category = string.Join(", ", (activities?.InFields([body]) ?? []).Prepend("Arts and culture"))
         };
+    }
+
+    private static bool ShowsSchedule(Source source, IElement date, IElement times,
+        DateTimeOffset start, DateTimeOffset end)
+    {
+        var day = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(start, source.Zone);
+        var finish = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(end, source.Zone);
+        static string Clock(DateTimeOffset time) => time.ToString("h:mm tt", Culture);
+        var displayed = Text(times).Replace(".", "").Replace('–', '-');
+        return day.Date == finish.Date && day.Second == 0 && finish.Second == 0 &&
+            Text(date) == day.ToString("dddd, MMMM d, yyyy", Culture) &&
+            displayed.Equals($"{Clock(day)} - {Clock(finish)}", StringComparison.OrdinalIgnoreCase);
     }
 }

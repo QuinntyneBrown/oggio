@@ -75,6 +75,21 @@ test('shows filtered occurrences without embedding the calendar or giving match 
   assert.doesNotMatch(JSON.stringify(sample), /unreviewed calendar item/);
 });
 
+test('reports only the audience check, without leaking unpublished inventory or a recommendation', () => {
+  const pendingAudience = [{ ...first, url: 'https://example.org/calendar/pending' },
+    { ...first, title: 'unreviewed schedule' }];
+  const raw = { ...search(), inventory: [], listings: 0, pendingAudience };
+  const sample = study({ rounds: [{ search: raw, references: [panel(first)] }] });
+  const r = sample.rounds[0];
+  assert.equal(r.score.calendar.pendingAudience, 1);
+  assert.equal(r.score.calendar.confirmed, 0);
+  assert.equal(r.score.publisher.confirmed, 0);
+  assert.equal(r.rows[0].picks[0].check.pendingAudience, true);
+  assert.equal(r.rows[0].picks[0].actual, undefined);
+  assert.deepEqual(r.rows[0].suggestions, []);
+  assert.doesNotMatch(JSON.stringify(sample), /unreviewed schedule|calendar\/pending/);
+});
+
 test('keeps programme hours separate from missing or different session ends', () => {
   const programmeWindow = { start: first.start, end: first.end };
   const row = { ...first, end: null, programmeWindow: { ...programmeWindow, private: 'private' } };

@@ -100,6 +100,21 @@ function calendarIndex(search) {
   return titles;
 }
 
+// These are not calendar entries. Count a held schedule only when all
+// four facts agree, including the published finish, with no venue aliases.
+function pendingIndex(search) {
+  if (search.pendingAudience == null) return null;
+  if (search.inventory == null || !Array.isArray(search.pendingAudience))
+    throw Error('Missing inventory or invalid audience review');
+  const held = new Set();
+  for (const item of search.pendingAudience) {
+    const facts = session(item);
+    if (facts.end == null || !publicPage(item.url)) throw Error('Incomplete schedule for audience review');
+    held.add(JSON.stringify(facts));
+  }
+  return held;
+}
+
 function coverage(titles, { title, venue, start, end }, url) {
   const sameTitle = titles.get(title);
   if (!sameTitle) return 'absent';
@@ -117,6 +132,7 @@ function coverage(titles, { title, venue, start, end }, url) {
 export function compare(search, references) {
   if (search.all !== true) throw Error('Use the full --families --all output');
   const inventory = calendarIndex(search);
+  const pending = pendingIndex(search);
   const families = byId(search.families);
   const truth = byId(references.flatMap(file => file.families));
   if (!truth.size) throw Error('No reference families');
@@ -157,8 +173,11 @@ export function compare(search, references) {
       if (found) shared.matched++;
       if (found || original) shared.confirmed++;
       sessions.set(key, shared);
+      const calendar = inventory && coverage(inventory, requested, expected.url);
       return {
-        ...(inventory && { calendar: coverage(inventory, requested, expected.url) }),
+        ...(inventory && { calendar }),
+        ...(calendar !== 'exact' && calendar !== 'publisher' &&
+          pending?.has(JSON.stringify(requested)) && { pendingAudience: true }),
         status: found ? 'exact' : at.length ? 'end' : same.length ? 'start' : 'absent',
         ...(!found && !original && at.length === 1 && at[0].end == null ? { unconfirmedEndRank: at[0].rank } : {}),
         rank: found?.rank ?? null, featured: found?.featured ?? false,
@@ -197,6 +216,7 @@ export function compare(search, references) {
       originalOnly: all.filter(c => c.calendar === 'publisher').length,
       confirmed: all.filter(inCalendar).length,
       filtered: all.filter(c => inCalendar(c) && !confirmed(c)).length,
+      ...(pending && { pendingAudience: all.filter(c => c.pendingAudience).length }),
     } }),
     results,
   };

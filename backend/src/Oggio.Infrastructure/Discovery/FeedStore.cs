@@ -21,6 +21,13 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         {
             var snapshot = JsonSerializer.Deserialize<FeedSnapshot>(row.Data, ReadOptions);
             return snapshot is { Source.Length: > 0, Listings: not null } && Id(snapshot.Source) == row.Id &&
+                (snapshot.Details?.PendingAudience is not { } pending ||
+                    pending.Length <= DetailChecks.MaxPending && snapshot.Details.MissingAudiences > 0 &&
+                    Uri.TryCreate(snapshot.Source, UriKind.Absolute, out var source) &&
+                    pending.All(p => p is { Title.Length: > 0 and <= 240, Venue.Length: > 0 and <= 240 } &&
+                        p.Start >= snapshot.CheckedAt && p.Start - snapshot.CheckedAt < TimeSpan.FromDays(30) &&
+                        p.End > p.Start && p.End - p.Start <= TimeSpan.FromDays(1) && Facts.PublicLink(p.Url) &&
+                        source.IdnHost == new Uri(p.Url).IdnHost)) &&
                 (snapshot.Details?.Hours is not { } hours || hours.CheckedAt <= snapshot.CheckedAt &&
                     hours.Closures.All(c => c is { Venue.Length: > 0 and <= 240 } &&
                         (c.Until == null || c.From < c.Until))) &&
@@ -80,7 +87,8 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
     }
     public bool IsMerged => true; // PublicCalendarIndex uses Verification.Merge once per revision.
     public bool AwaitingCalendars => index.AwaitingCalendars;
-    public Task<Listing[]> Read(CancellationToken token) => index.Read(
+    public async Task<Listing[]> Read(CancellationToken token) => (await ReadInventory(token)).Listings;
+    public Task<CalendarInventory> ReadInventory(CancellationToken token) => index.ReadInventory(
         cancellation => db.Feeds.AsNoTracking().Select(row => new { row.Id, row.CheckedAt })
             .ToDictionaryAsync(row => row.Id, row => row.CheckedAt, cancellation),
         (keys, cancellation) =>

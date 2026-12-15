@@ -99,7 +99,9 @@ internal static class FamilyReport
             Console.Error.WriteLine("No local calendar yet. Run ingest first.");
             return 1;
         }
-        var listings = await services.GetRequiredService<IListings>().Read(default);
+        var store = services.GetRequiredService<IListings>();
+        var calendar = inventory ? await store.ReadInventory(default) : new(await store.Read(default), []);
+        var listings = calendar.Listings;
         var now = DateTimeOffset.UtcNow;
         FamilyResult[] results;
         try { results = FamilySearch.Find(queries, listings, walks ?? travel, now, catalog, days, availability); }
@@ -118,6 +120,7 @@ internal static class FamilyReport
                 e.Title, e.Venue, e.Start, end = e.UnknownEnd ? (DateTimeOffset?)null : e.End,
                 e.PublisherVenue, url = e.PublisherVenue == null ? null : e.Url
             }) : null,
+            pendingAudience = inventory ? calendar.PendingAudience.Where(e => e.Start >= now) : null,
             localOrigins = queries.Count(q => q.LocalOrigin),
             walkingMap = walks == null ? null : new
             {

@@ -32,6 +32,27 @@ test('separates calendar coverage from eligibility without changing strict score
   assert.equal(change('venue', 'Commons').calendar.exact, 1);
 });
 
+test('a held time can explain an absence but earns no calendar or family credit', () => {
+  const held = { ...same, url: 'https://calendar.example/events/465' };
+  const input = { all: true, families: [observed('one')], listings: 0, inventory: [], pendingAudience: [held, held] };
+  const review = (change, expected = slot) => compare({ ...input, ...change }, [reference('one', expected)]);
+  const result = review({});
+  assert.deepEqual(result.calendar, { exact: 0, originalOnly: 0, confirmed: 0, filtered: 0, pendingAudience: 1 });
+  assert.equal(result.results[0].checks[0].pendingAudience, true);
+  assert.equal(result.results[0].checks[0].status, 'absent');
+  assert.equal(result.publisher.confirmed, 0);
+  assert.equal(result.exact, 0);
+  for (const change of [later, { ...slot, venue: 'Other' }, { ...slot, title: 'Café' }, { ...slot, end: null },
+    { ...slot, end: '2031-11-02T02:30:00.0000001-05:00' }]) assert.equal(review({}, change).calendar.pendingAudience, 0);
+  const present = review({ listings: 1, inventory: [slot] });
+  assert.equal(present.calendar.pendingAudience, 0);
+  assert.equal(present.calendar.filtered, 1);
+  assert.equal(review({ listings: 1, inventory: [slot], families: [observed('one', slot)] }).exact, 1);
+  assert.throws(() => review({ inventory: null }), /inventory/);
+  assert.throws(() => review({ pendingAudience: [same] }), /audience review/);
+  assert.throws(() => review({ pendingAudience: [{ ...held, end: null }] }), /audience review/);
+});
+
 test('refuses incomplete inventory and inconsistent times or publisher evidence', () => {
   const row = { ...same, publisherVenue: 'Main', url: 'https://library.example/events/123' };
   const compute = inventory => compare({ all: true, families: [observed('in', row)], listings: 1, inventory },
