@@ -24,6 +24,7 @@ Run these commands from `frontend`.
 - A file field emits the chosen files through `selected` and then clears, so show the result yourself. It takes `multiple`, `accept` and `describedBy`.
 - Provide a `label` for icon-only buttons. Connect a tooltip's `tipId` to the button's `describedBy` or a native trigger's `aria-describedby`.
 - Tabs and setup steps use zero-based indices. Bind `[(selected)]` on tabs and project the current panel. Use `links` on a segmented control for navigation.
+- Put `ogPanel` on a `<search>`, `<aside>`, `<nav>` or `<section>` for a subtle rounded panel that keeps the landmark. Set `padding` to `sm`, `md` or `lg`, and `from="lg"` when it is a panel only from LG. The page keeps the element's `display` and margins.
 - Date picker values are local calendar dates in `YYYY-MM-DD` format. Supply consecutive `days` for a Monday-first calendar. Without days the component renders a date input.
 - Bind `[(open)]` for dialogs, alerts and toasts. Project dialog actions with `actions`. Errors and actionable toasts stay visible until dismissed.
 - Use the app or onboarding shell as the page layout. Each provides its own main landmark. The original Header and StepLayout remain available for existing feature pages.

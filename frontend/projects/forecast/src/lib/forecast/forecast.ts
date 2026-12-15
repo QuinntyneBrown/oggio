@@ -27,6 +27,7 @@ import {
   Link,
   ListingSource,
   PageHeading,
+  Panel,
   Tabs,
   type ConfidenceLevel,
 } from '@oggio/components';
@@ -51,6 +52,7 @@ function preview(day: Day, index: number): DayPreview {
     Discover,
     DecimalPipe,
     PageHeading,
+    Panel,
     ContainerGridStack,
     DatePicker,
     DayPanel,

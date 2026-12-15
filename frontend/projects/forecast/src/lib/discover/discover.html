@@ -88,7 +88,7 @@
   <p role="status">Your outings need a fresh check. We’ll keep your search.</p>
   <og-button (activated)="refresh.resume()">Refresh outings</og-button>
 } @else if (window(); as data) {
-  <search aria-label="Find outings">
+  <search ogPanel padding="sm" aria-label="Find outings">
     <og-text-field
       type="search"
       icon="search"

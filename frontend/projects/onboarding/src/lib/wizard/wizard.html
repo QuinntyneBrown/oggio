@@ -158,7 +158,15 @@
         }
       </div>
       @if (related().length) {
-        <nav side class="related" aria-labelledby="other-answers" [inert]="busy()">
+        <nav
+          ogPanel
+          padding="lg"
+          from="lg"
+          side
+          class="related"
+          aria-labelledby="other-answers"
+          [inert]="busy()"
+        >
           <h2 id="other-answers">Other answers</h2>
           <og-list>
             @for (row of related(); track row.key) {

@@ -10,7 +10,6 @@
 }
 // Beside the question from LG, under it below (#22); aligned with its padding.
 .related {
-  padding: 0 var(--layout-margin) var(--space-10);
   overflow-wrap: anywhere;
   text-align: left;
   h2 {
@@ -31,7 +30,13 @@
     align-items: end;
   }
 }
-@media (min-width: 48rem) {
+// ogPanel draws the panel from LG, so the page padding stops there.
+@media (width < 62rem) {
+  .related {
+    padding: 0 var(--layout-margin) var(--space-10);
+  }
+}
+@media (48rem <= width < 62rem) {
   .related {
     padding-inline: var(--space-10);
   }
@@ -40,8 +45,5 @@
   .related {
     grid-column: span var(--layout-region-side);
     margin: var(--space-14) var(--layout-margin) var(--space-10) 0;
-    padding: var(--space-6);
-    border-radius: var(--radius-xl);
-    background: var(--color-bg-subtle);
   }
 }
