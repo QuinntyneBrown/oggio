@@ -1,12 +1,12 @@
 # Oggio User Journeys
 
-**15 December 2026 · 78% of requirements implemented.** The [L2 register](specs/L2.md) marks 106 of 134 requirements implemented, 10 partial and 18 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned. Without the score, 106 of 119 are implemented (89%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+**15 December 2026 · 79% of requirements implemented.** The [L2 register](specs/L2.md) marks 107 of 134 requirements implemented, 9 partial and 18 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned. Without the score, 107 of 119 are implemented (90%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
 
 | Area | Requirements | Implemented | Partial | Gaps |
 |---|---|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 81/81 | 0 | 0 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 |
-| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 18/31 | 10 | 3 |
+| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 19/31 | 9 | 3 |
 | [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark), planned | `L2-120–L2-134` | 0/15 | 0 | 15 |
 
 Apart from the score, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability).
@@ -101,7 +101,7 @@ The following 29 journeys follow the [video series](videos/README.md) in order. 
 
 ## Shared requirements
 
-**18 of 31 implemented (58%).** A family can complete a journey while checks across screens, devices and environments remain open.
+**19 of 31 implemented (61%).** A family can complete a journey while checks across screens, devices and environments remain open.
 
 [Keep sensitive data out of logs](../backend/tests/Oggio.Tests/LoggingTests.cs) (L2-094) sends synthetic cookies, names, ages, faith, coordinates and plan text through success, validation-failure and exception paths, then verifies the captured operational records and request spans name only the operation. The mocks need no change: error copy stays anonymous. The design-system feedback and error patterns keep their anonymous messages with no diagnostic identifiers, so their components are unchanged.
 
@@ -110,7 +110,7 @@ The following 29 journeys follow the [video series](videos/README.md) in order. 
 | Brand, themes and motion | `L2-078–L2-081` | 3/4 | 1 | 0 | 75% |
 | Layout and reflow | `L2-082–L2-085` | 3/4 | 1 | 0 | 75% |
 | [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 1/4 | 3 | 0 | 25% |
-| [Security](../SECURITY.md) | `L2-090–L2-096` | 2/7 | 4 | 1 | 29% |
+| [Security](../SECURITY.md) | `L2-090–L2-096` | 3/7 | 3 | 1 | 43% |
 | [Performance](test-plans/discovery.md#static-build-and-workload-checks) | `L2-097–L2-100` | 2/4 | 1 | 1 | 50% |
 | [Operations and deployment](deployment.md) | `L2-101–L2-105` | 5/5 | 0 | 0 | 100% |
 | [Traceability, CI and coverage](specs/L2.md#l2-106-acceptance-test-traceability) | `L2-106–L2-108` | 2/3 | 0 | 1 | 67% |

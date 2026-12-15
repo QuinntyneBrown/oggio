@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { npmAuditPassed, nugetFindings } from './audit.mjs';
 import { affected, fingerprint, inputs } from './checks.mjs';
 
 const names = (...files) => affected(files).names;
@@ -33,6 +34,91 @@ test('runs everything for build scripts and unknown files', () => {
     assert.equal(work.full, file);
     assert.deepEqual(work.names, Object.keys(inputs));
   }
+});
+
+test('selects the audit for either package lockfile', () => {
+  assert.deepEqual(names('backend/Directory.Packages.props'), ['backend', 'audit', 'e2e']);
+  assert.deepEqual(names('backend/src/Oggio.Api/packages.lock.json'), ['backend', 'audit']);
+  assert.deepEqual(names('frontend/package.json'), ['audit', 'lint', 'unit', ...browser]);
+  assert.deepEqual(names('frontend/package-lock.json'), ['audit', 'lint', 'unit', ...browser]);
+});
+
+// L2-095: only high and critical NuGet advisories fail verification.
+test('accepts a clean locked NuGet report and passes advisories below high severity', () => {
+  const report = (projects) => JSON.stringify({ version: 1, parameters: '--vulnerable --include-transitive', projects });
+  assert.deepEqual(nugetFindings(report([])), []);
+  // Clean projects omit the empty frameworks section.
+  assert.deepEqual(nugetFindings(report([{ path: 'src/Oggio.Api/Oggio.Api.csproj' }])), []);
+  const below = nugetFindings(report([{
+    path: 'src/Oggio.Api/Oggio.Api.csproj',
+    frameworks: [{
+      framework: 'net10.0',
+      topLevelPackages: [{
+        id: 'Example.Library', resolvedVersion: '1.0.0', transitive: false,
+        vulnerabilities: [{ severity: 'Moderate', advisoryurl: 'https://github.com/advisories/GHSA-example' }],
+      }],
+      transitivePackages: [{
+        id: 'Example.Transitive', resolvedVersion: '2.0.0', transitive: true,
+        vulnerabilities: [{ severity: 'Low', advisoryurl: 'https://github.com/advisories/GHSA-transitive' }],
+      }],
+    }],
+  }]));
+  assert.deepEqual(below, []);
+});
+
+test('fails verification on high or critical NuGet advisories, direct or transitive', () => {
+  const finding = nugetFindings(JSON.stringify({
+    version: 1,
+    projects: [{
+      path: 'src/Oggio.Infrastructure/Oggio.Infrastructure.csproj',
+      frameworks: [{
+        framework: 'net10.0',
+        topLevelPackages: [],
+        transitivePackages: [{
+          id: 'Example.Depth', resolvedVersion: '3.1.0', transitive: true,
+          vulnerabilities: [{ severity: 'Critical', advisoryurl: 'https://github.com/advisories/GHSA-critical' }],
+        }],
+      }],
+    }],
+  }));
+  assert.deepEqual(finding, [{
+    project: 'src/Oggio.Infrastructure/Oggio.Infrastructure.csproj',
+    id: 'Example.Depth',
+    version: '3.1.0',
+    transitive: true,
+    severity: 'Critical',
+    advisory: 'https://github.com/advisories/GHSA-critical',
+  }]);
+});
+
+// Unavailable or malformed NuGet reports cannot silently pass as clean.
+test('rejects an unavailable or malformed NuGet report', () => {
+  for (const report of ['', 'not json', '{"projects":null}',
+      JSON.stringify({ projects: [{ path: 'a/a.csproj', frameworks: [{ framework: 'net10.0', topLevelPackages: [{ id: 'X' }] }] }] })])
+    assert.throws(() => nugetFindings(report), /vulnerable package report/);
+});
+
+test('passes a clean npm audit and one below the high level', () => {
+  assert.equal(npmAuditPassed(JSON.stringify({ vulnerabilities: {} })), true);
+  const below = npmAuditPassed(JSON.stringify({
+    vulnerabilities: { example: { severity: 'moderate', effects: [], via: ['example-dep'] } },
+    metadata: { vulnerabilities: { total: 1, moderate: 1 } },
+  }));
+  assert.equal(below, true);
+});
+
+test('fails npm audits with high or critical vulnerabilities', () => {
+  const report = JSON.stringify({
+    vulnerabilities: { example: { severity: 'high', via: ['example-dep'] } },
+    metadata: { vulnerabilities: { total: 1, high: 1 } },
+  });
+  assert.equal(npmAuditPassed(report), false);
+  assert.equal(npmAuditPassed(JSON.stringify({ vulnerabilities: { example: { severity: 'critical' } } })), false);
+});
+
+test('rejects an unavailable or malformed npm audit report', () => {
+  for (const report of ['', 'not json', '{"vulnerabilities":null}', '[]'])
+    assert.throws(() => npmAuditPassed(report), /npm audit report/);
 });
 
 test('a saved result depends on content, paths and tool versions', () => {

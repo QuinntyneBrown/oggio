@@ -2,6 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { npmAuditPassed, nugetFindings } from './audit.mjs';
 import { affected, fingerprint, inputs } from './checks.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -44,7 +45,47 @@ async function all(tasks) {
   if (failed) throw failed.reason;
 }
 
+// L2-095: high or critical advisories in either lockfile fail verification.
+// A report that cannot be produced or parsed fails the check instead of passing as clean.
+async function audit() {
+  await run('dotnet', ['restore', '--locked-mode'], api);
+  // An unavailable report exits non-zero; a malformed report fails parsing.
+  let nugetReport;
+  try {
+    nugetReport = execFileSync('dotnet',
+      ['list', 'package', '--vulnerable', '--include-transitive', '--format', 'json'],
+      { cwd: api, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  } catch {
+    throw Error('The vulnerable package report was unavailable');
+  }
+  const findings = nugetFindings(nugetReport);
+  for (const finding of findings)
+    console.error(`✗ ${finding.severity} NuGet advisory in ${finding.id} ${finding.version}` +
+      ` (${finding.transitive ? 'transitive' : 'direct'}, ${finding.project}) ${finding.advisory}`);
+  if (findings.length) throw Error(`${findings.length} high or critical NuGet ${findings.length === 1 ? 'advisory' : 'advisories'}`);
+  let npmReport;
+  try {
+    npmReport = execFileSync('npm', ['audit', '--audit-level=high', '--json'],
+      { cwd: web, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] });
+  } catch (error) {
+    // npm exits 1 for findings and for an unavailable audit. Only the JSON report
+    // distinguishes them: an error document has no vulnerabilities section and
+    // fails the check below instead of passing as clean.
+    if (error.status !== 1 || !error.stdout) throw Error('npm audit did not produce a report');
+    npmReport = error.stdout;
+  }
+  try {
+    if (npmAuditPassed(npmReport)) return;
+  } catch {
+    throw Error('npm audit did not produce a usable report');
+  }
+  // Show the same actionable summary npm prints for the findings.
+  console.error(execFileSync('npm', ['audit', '--audit-level=high'], { cwd: web, encoding: 'utf8' }));
+  throw Error('npm audit found a high or critical vulnerability');
+}
+
 const stages = {
+  audit,
   async families(log) {
     for (const file of ['ingest', 'deploy', 'load']) await node(['--check', `tools/${file}.mjs`], root, log);
     const tests = readdirSync(join(root, 'tools/families')).filter((file) => file.endsWith('.test.mjs'));
@@ -83,6 +124,7 @@ async function unitTests(log, args = []) {
 }
 
 const fastChecks = {
+  audit: () => audit(),
   async backend(log) {
     await run('dotnet', ['build', '-c', 'Release', '-p:RestoreLockedMode=true', '--nologo'], api, log);
     await run('dotnet', ['test', '-c', 'Release', '--no-build', '--nologo'], api, log);
