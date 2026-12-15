@@ -23,8 +23,10 @@ A missing metric, a Lighthouse runtime error, an over-budget median or a measure
 
 | Page | LCP runs | LCP median | CLS | TBT | Verdict |
 |---|---|---|---|---|---|
-| Welcome | 2 300, 2 383, 2 415 ms | **2 383 ms** | 0 | 146 ms | Within budget |
-| Today | 2 482, 2 682, 2 673 ms | **2 673 ms** | 0 | 162 ms | **LCP over budget by 173 ms** |
+| Welcome | 2 242, 2 386, 2 415 ms | **2 386 ms** | 0 | 187 ms | Within budget |
+| Today | 2 331, 2 445, 2 559 ms | **2 445 ms** | 0.011 | 180 ms | Within budget |
+
+The margins are thin: 114 ms on Welcome's LCP and 55 ms on Today's, and TBT is within 20 ms of its budget. One Today run (2 559 ms) was over on its own, which is why the median of three decides.
 
 ### What changed
 
@@ -36,12 +38,10 @@ The first Welcome measurement was LCP 6 545 ms. The largest paint was the featur
 
 A preload of the featured image helped Welcome, but it also made `/today` download 72 KB it never uses, so Today got slower. With Welcome in the main bundle the preload no longer helped Welcome either, so it was removed.
 
-### Why Today is still over
-
-The critical path is the main bundle (112 kB transfer, about 0.6 s at the simulated speed), then `GET /api/household` for the route guard, then `GET /api/today`, then the render. The two API calls run one after the other. Starting `/api/today` in parallel with the household check is the next change. It touches the route guard and the Today data flow, so it is a separate piece of work. `appearance.js` and the stylesheet block rendering by design (the theme must apply before the first paint, L2-109).
+4. **Head start for Today's data.** The route guard's `GET /api/household` ran before the page asked for `GET /api/today`. The guard now starts Today's request beside the household check, and an interceptor hands that response to the page's own request once (`today-head-start.ts`). If the household check fails, the early response is never used. Today went from 2 673 ms to 2 445 ms.
 
 ## Known limits
 
 - Single Lighthouse runs vary by about ±130 ms, which is why the median decides.
-- L2-099 stays **Partial**: Welcome meets the budgets and Today does not yet.
-- The command is not in the pull request workflow. Lighthouse needs a browser and about four minutes, so it runs on request until Today passes.
+- Re-run the command after changes to the main bundle, fonts or the route guard. A regression of 100 ms is enough to fail Today.
+- The command is not in the pull request workflow. Lighthouse needs a browser and about four minutes, so it runs on request.
