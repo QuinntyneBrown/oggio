@@ -1,9 +1,15 @@
 import { expect, test as base } from '@playwright/test';
 import { AdminPage } from '../pages/admin';
 import { AdminSignInPage } from '../pages/admin-sign-in';
+import { AdminShell } from '../pages/admin-shell';
 import { AdminServer } from './admin-api';
 
-export const test = base.extend<{ api: AdminServer; admin: AdminPage; signIn: AdminSignInPage }>({
+export const test = base.extend<{
+  api: AdminServer;
+  admin: AdminPage;
+  shell: AdminShell;
+  signIn: AdminSignInPage;
+}>({
   api: [
     async ({ page }, use) => {
       const api = new AdminServer(page);
@@ -15,6 +21,7 @@ export const test = base.extend<{ api: AdminServer; admin: AdminPage; signIn: Ad
     { auto: true },
   ],
   signIn: async ({ page }, use) => use(new AdminSignInPage(page)),
+  shell: async ({ page }, use) => use(new AdminShell(page)),
   admin: async ({ page }, use) => use(new AdminPage(page)),
 });
 export { expect };

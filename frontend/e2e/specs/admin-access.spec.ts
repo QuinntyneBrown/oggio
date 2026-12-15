@@ -111,50 +111,56 @@ test('fails closed when a protected route cannot load a session and recovers on 
 
 test('expires a session during an authenticated request and removes the private view', async ({
   api,
-  admin,
-  page,
+  shell,
+  signIn,
 }) => {
-  await admin.open('/events');
-  await expect(admin.text('Seashore safari')).toBeVisible();
+  await shell.open('/events');
+  await expect(shell.text('Seashore safari')).toBeVisible();
   api.session.me = null;
-  await admin.link('Admins').click();
-  await expect(page).toHaveURL(/\/sign-in\?state=expired$/);
-  await expect(admin.status).toContainText('Your session ended');
-  await expect(page.getByRole('navigation')).toHaveCount(0);
-  await expect(admin.text('priya@example.org')).toHaveCount(0);
+  await shell.navigate('Admins');
+  await signIn.expectPath('/sign-in?state=expired');
+  await expect(signIn.status).toContainText('Your session ended');
+  await expect(shell.navigation).toHaveCount(0);
+  await expect(shell.text('priya@example.org')).toHaveCount(0);
 });
 
 for (const width of [390, 1280]) {
   test(
     'navigates, remembers dark mode and signs out at ' + width + 'px',
-    async ({ api, admin, page }) => {
-      await admin.fit(width);
-      await admin.open('/');
-      await expect(admin.title).toHaveText('Events');
-      await expect(admin.link('Events')).toHaveAttribute('aria-current', 'page');
-      const account = page.getByRole('button', { name: /Account/ });
-      if (width < 768) await account.click();
-      await admin.radio('Dark').check();
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-      await page.reload();
-      await expect(admin.text('Seashore safari')).toBeVisible();
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-      await admin.checkAccessibility();
-      for (const label of ['Home page', 'Admins', 'Events']) {
-        await admin.link(label).click();
-        await expect(admin.title).toHaveText(label);
-        await expect(admin.link(label)).toHaveAttribute('aria-current', 'page');
+    async ({ api, shell, signIn }) => {
+      await shell.fit(width);
+      await shell.open('/');
+      await expect(shell.title).toHaveText('Events');
+      await expect(shell.destination('Events')).toHaveAttribute('aria-current', 'page');
+      if (width < 768) await shell.openAccount();
+      await shell.setTheme('Dark');
+      await expect(shell.document).toHaveAttribute('data-theme', 'dark');
+      await shell.reload();
+      await expect(shell.text('Seashore safari')).toBeVisible();
+      await expect(shell.document).toHaveAttribute('data-theme', 'dark');
+      await shell.checkAccessibility();
+      for (const label of ['Home page', 'Admins', 'Events'] as const) {
+        await shell.navigate(label);
+        await expect(shell.title).toHaveText(label);
+        await expect(shell.destination(label)).toHaveAttribute('aria-current', 'page');
       }
-      await account.click();
-      await expect(admin.text('priya@example.org').filter({ visible: true }).last()).toBeVisible();
+      await shell.openAccount();
+      await expect(shell.email).toBeVisible();
+      await expect(shell.email).toHaveText('priya@example.org');
       await api.failNext('sign-out');
-      await admin.button('Sign out').click();
-      await expect(admin.alert).toContainText('Couldn’t sign out');
-      await admin.button('Sign out').click();
-      await expect(page).toHaveURL(/\/sign-in\?state=signed-out$/);
-      await expect(admin.status).toContainText('You’re signed out');
-      await admin.open('/admins');
-      await expect(admin.title).toHaveText('Sign in to manage Oggio');
+      await shell.signOut();
+      await expect(shell.alert).toContainText('Couldn’t sign out');
+      const release = await api.hold('sign-out');
+      try {
+        await shell.signOut();
+        await expect(shell.signOutButton).toBeDisabled();
+      } finally {
+        release();
+      }
+      await signIn.expectPath('/sign-in?state=signed-out');
+      await expect(signIn.status).toContainText('You’re signed out');
+      await shell.open('/admins');
+      await expect(shell.title).toHaveText('Sign in to manage Oggio');
     },
   );
 }
