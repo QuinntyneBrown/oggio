@@ -69,7 +69,7 @@ test('drops photos into an empty gallery and the dialog, then makes the first de
   await expect(images.notice).toContainText('2 images added.');
   await expect(images.text('2 images need alt text.')).toBeVisible();
   await expect(images.photo('Image 1 without alt text')).not.toContainText('Cover');
-  expect(Array.from(api.uploads.values(), (file) => file.name)).toEqual([jpeg.name, png.name]);
+  expect(api.uploadedFileNames).toEqual([jpeg.name, png.name]);
   await images.choose('Image 2 without alt text');
   await images.editAlt('A red lantern over the path');
   await images.saveAlt();
@@ -146,4 +146,69 @@ test('ignores non-file drops and clears the queue on Escape, Close and Cancel', 
   await expect(upload.entries).toHaveCount(0);
   await expect(upload.add).toBeDisabled();
   expect(api.requests).not.toContain('POST /api/admin/events/lanterns/images');
+});
+
+test('adds only valid photos, keeps file-level errors and reports the successful count on Done', async ({
+  images,
+  api,
+  picture,
+}) => {
+  const { upload } = images;
+  await images.visit('print');
+  await images.addImages();
+  const rejected = await picture('old.jpg');
+  const accepted = await picture('workshop.png');
+  await upload.choose([
+    rejected,
+    accepted,
+    { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('notes') },
+  ]);
+  await expect(upload.entries).toHaveCount(3);
+  await expect(upload.add).toHaveText('Add 2 images');
+  await api.failNext('events/print/images', 413);
+  await upload.submit();
+  await expect(upload.error(rejected.name)).toHaveText(
+    'This image is too large. Choose a file up to 8 MB.',
+  );
+  await expect(upload.error('notes.txt')).toHaveText('Choose a JPG or PNG.');
+  await expect(upload.progress(accepted.name)).toHaveAttribute('value', '100');
+  await expect(upload.removeButton(accepted.name)).toBeHidden();
+  await expect(upload.removeButton(rejected.name)).toBeEnabled();
+  await expect(upload.add).toBeDisabled();
+  await upload.done();
+  await expect(upload.dialog).toBeHidden();
+  await expect(images.notice).toContainText('1 image added.');
+  await expect(images.photo('Children printing with paint')).toContainText('Cover');
+  await expect(images.photo('Image 2 without alt text')).toBeVisible();
+  expect(api.uploadedFileNames).toEqual([accepted.name]);
+  await images.addImages();
+  await expect(upload.entries).toHaveCount(0);
+});
+
+test('retries a rejected file without resubmitting its successful sibling', async ({
+  images,
+  api,
+  picture,
+}) => {
+  const { upload } = images;
+  await images.visit('lanterns');
+  await images.startUpload();
+  const retry = await picture('park.jpg');
+  const accepted = await picture('green.png');
+  await upload.choose([retry, accepted]);
+  await expect(upload.add).toHaveText('Add 2 images');
+  await api.failNext('events/lanterns/images', 422, 'The uploaded photo could not be processed.');
+  await upload.submit();
+  await expect(upload.error(retry.name)).toHaveText('The uploaded photo could not be processed.');
+  await expect(upload.progress(accepted.name)).toHaveAttribute('value', '100');
+  await upload.remove(retry.name);
+  await expect(upload.entries).toHaveCount(1);
+  await expect(upload.add).toBeDisabled();
+  await upload.choose(retry);
+  await expect(upload.add).toHaveText('Add 1 image');
+  await upload.submit();
+  await expect(upload.dialog).toBeHidden();
+  await expect(images.notice).toContainText('2 images added.');
+  await expect(images.photos).toHaveCount(2);
+  expect(api.uploadedFileNames).toEqual([accepted.name, retry.name]);
 });

@@ -35,6 +35,9 @@ export class AdminUpload extends Screen {
   submit() {
     return this.add.click();
   }
+  done() {
+    return this.dialog.getByRole('button', { name: 'Done' }).click();
+  }
   close() {
     return this.closeButton.click();
   }

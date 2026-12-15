@@ -111,7 +111,7 @@ export class AdminServer {
   readonly data = catalogue();
   readonly requests: string[] = [];
   readonly errors: string[] = [];
-  readonly uploads = new Map<string, File>();
+  private readonly uploads = new Map<string, File>();
   private previous?: AdminEvent;
 
   constructor(private readonly page: Page) {}
@@ -121,6 +121,10 @@ export class AdminServer {
     await this.page.route('**/api/admin/google', (route) => route.fulfill({ status: 204 }), {
       times: 1,
     });
+  }
+
+  get uploadedFileNames() {
+    return Array.from(this.uploads.values(), (file) => file.name);
   }
 
   async failNext(endpoint: string, status = 503, detail = '') {
@@ -176,6 +180,7 @@ export class AdminServer {
           body: Buffer.from(await file.arrayBuffer()),
           contentType: file.type,
         });
+      if (asset[1].startsWith('upload')) return this.unexpected(route);
       return route.fulfill({ path: resolve(photos, asset[1] + '.jpg') });
     }
     if (!path.startsWith('/api/admin/')) return this.unexpected(route);
