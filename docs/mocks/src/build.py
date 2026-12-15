@@ -1015,8 +1015,8 @@ add("today", "edge", "A long title and venue, an unlisted end time, an unknown p
     today_one(EDGE), note("An unlisted end blocks the rest of the day for planning (L2-062).", "top: 5rem; right: 1rem;"))
 
 # ---- Ahead (L2-041 – L2-043, L2-050, L2-053) -------------------------------------------------
-screen("ahead", "page", "Ahead", ["default", "month", "loading", "error", "empty"], route="/ahead",
-       reqs="L2-011 L2-040 L2-041 L2-042 L2-043 L2-050 L2-053 " + R_APP)
+screen("ahead", "page", "Ahead", ["default", "month", "outings", "outings-scrolled", "loading", "error", "empty"], route="/ahead",
+       reqs="L2-011 L2-040 L2-041 L2-042 L2-043 L2-050 L2-053 L2-110 L2-111 L2-112 " + R_APP)
 
 
 def range_bar(current: str) -> str:
@@ -1115,6 +1115,56 @@ def month_view():
 
 
 add("ahead", "month", "Thirty days on a Monday-first grid with a dot per day, a key, and details for the chosen day.", ahead(month_view(), "month"))
+OUTINGS = [
+    ("Sat, Jun 13", "Free", "Family splash", "10:00 am – 11:00 am", "Plant Recreation Centre · 4 min drive", "All ages"),
+    ("Sat, Jun 13", "$12", "Dinosaur dig workshop", "1:30 pm – 3:00 pm", "Canadian Museum of Nature · 14 min drive", "Ages 6–10"),
+    ("Sat, Jun 13", "Check price", "Saturday drop-in: build, paint and tell stories", "10:30 am · end unlisted", "St-Laurent branch, Ottawa Public Library · 24 min drive", "Ages 4–12"),
+    ("Sun, Jun 14", "Free", "Animal tales storytime", "11:00 am – 11:45 am", "Rideau branch · 6 min drive", "Ages 3–6"),
+    ("Sun, Jun 14", "Free", "Leisure skate", "1:00 pm – 2:30 pm", "Minto Skating Centre · 12 min drive", "All ages"),
+    ("Sun, Jun 14", "$8", "Junior painting studio", "2:00 pm – 3:30 pm", "Arts Court · 9 min drive", "Ages 5–9"),
+    ("Mon, Jun 15", "Free", "Lego club", "4:00 pm – 5:00 pm", "Main branch · 8 min drive", "Ages 6–12"),
+    ("Mon, Jun 15", "Free", "Walking/running track", "6:30 pm – 7:30 pm", "Jim Durrell Complex · 17 min drive", "Ages 13+"),
+    ("Tue, Jun 16", "$5", "Family dance party", "6:00 pm – 7:00 pm", "Routhier Community Centre · 7 min drive", "All ages"),
+]
+
+
+def outing_card(o, n, total):
+    day, price, title, when, where, ages = o
+    free = ' class="event__free"' if price == "Free" else ""
+    return f'''<li aria-posinset="{n}" aria-setsize="{total}"><article class="event" aria-label="{title}">
+            <p class="event__when"><time>{day}</time><span{free}>{price}</span></p>
+            <h3 class="event__title">{title}</h3>
+            <p class="meta"><span>{icon("clock")}{when}</span></p>
+            <p class="meta"><span>{icon("map-pin")}{where}</span></p>
+            <p class="text-caption">{ages}</p>
+            <div class="event__foot"><p class="verified">{icon("badge-check")}Verified today</p>{listing(title, primary=False)}</div>
+            {LICENCE}
+          </article></li>'''
+
+
+def outings_view(first: int, above: int, below: int) -> str:
+    """Find outings with 196 matches: only rows near the screen hold cards (L2-112)."""
+    total = 196
+    cards = "".join(outing_card(OUTINGS[i % len(OUTINGS)], first + i, total) for i in range(9 if first == 1 else 6))
+    top = (f'<li class="outings__reserved" aria-hidden="true" style="height: {above}px;">Rows 1–{(first - 1) // 3} reserved · not in the page</li>' if above else "")
+    bottom = f'<li class="outings__reserved" aria-hidden="true" style="height: {below}px;">Rows {(first + (8 if first == 1 else 5)) // 3 + 1}–66 reserved · not in the page</li>'
+    return f'''<h2 style="margin-top: var(--space-8); font: var(--text-h2);">Find outings</h2>
+        <p class="text-caption">Fits your plans and a 25 min drive. Check the listing for tickets and age limits.</p>
+        <search class="panel panel--sm" aria-label="Find outings" style="margin-top: var(--space-4);">
+          <div class="field"><label class="field__label" for="q">Search outings</label>
+            <input class="input" id="q" type="search" placeholder="Activity, venue or day" autocomplete="off"></div>
+          <p class="text-caption" style="margin-top: var(--space-2);">Search stays on this device. Try “tomorrow after 3 pm”.</p>
+        </search>
+        <p style="margin-top: var(--space-5);"><strong>196 outings</strong></p>
+        <ol class="outings" aria-label="Outing results">{top}{cards}{bottom}</ol>'''
+
+
+add("ahead", "outings", "Find outings: every match in one virtually scrolled list. No Show more button; rows below the screen are reserved space.",
+    ahead(outings_view(1, 0, 2400), legend=False),
+    note("Virtual scroll (L2-112): cards render for the rows on screen plus one screen above and below. The dashed blocks are reserved height, shown only in the mock; in the product they are empty padding. Each item announces “n of 196”.", "top: 5rem; right: 1rem;"))
+add("ahead", "outings-scrolled", "Find outings scrolled to the middle: rows above and below are reserved, the scrollbar still covers all 196 matches.",
+    ahead(outings_view(97, 1800, 1400), legend=False),
+    note("Scrolled to item 97 of 196. A focused card stays in the page even when scrolled away, so keyboard focus is never lost. Tab past the last rendered card scrolls the next one in.", "top: 5rem; right: 1rem;"))
 add("ahead", "loading", "Placeholder rows shaped like the week list.", ahead(
     '<ol class="days" aria-hidden="true">' + "".join(
         '<li style="padding: var(--space-4) 0;"><span class="skeleton skeleton--text" style="width: 30%;"></span><span class="skeleton skeleton--text" style="width: 75%;"></span></li>' for _ in range(5))

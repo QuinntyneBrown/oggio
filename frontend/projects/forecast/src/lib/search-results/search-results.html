@@ -1,29 +1,40 @@
-<ol class="choices" aria-label="Outing results">
-  @for (entry of visible(); track entry.id) {
-    @let item = entry.item;
-    <li>
-      <article [attr.aria-label]="item.title">
-        <div class="date-cost">
-          <time [attr.datetime]="item.start">{{ entry.day }}</time>
-          <span [class.free]="item.price === 0">{{ entry.price }}</span>
-        </div>
-        <h3 #itemHeading tabindex="-1">{{ item.title }}</h3>
-        <p><og-icon name="clock" />{{ entry.when }}</p>
-        <p>
-          <og-icon name="map-pin" />{{ item.venue }}
-          @if (item.minutes !== null) {
-            · {{ item.minutes }} min {{ travel() }}
-          }
-        </p>
-        <div class="listing">
-          <og-listing-source [pick]="item" [compact]="true" />
-        </div>
-      </article>
-    </li>
+<ol
+  #list
+  class="choices"
+  aria-label="Outing results"
+  [style.--columns]="columns()"
+  (focusin)="focusIn($event)"
+  (focusout)="focusOut($event)"
+>
+  @for (block of visible(); track block.key) {
+    @if (block.spacer !== undefined) {
+      <li class="spacer" aria-hidden="true" [style.height.px]="block.spacer"></li>
+    } @else {
+      @let item = block.item;
+      <li
+        [attr.data-id]="block.id"
+        [attr.data-position]="block.position"
+        [attr.aria-posinset]="block.position"
+        [attr.aria-setsize]="ids().length"
+      >
+        <article [attr.aria-label]="item.title">
+          <div class="date-cost">
+            <time [attr.datetime]="item.start">{{ block.day }}</time>
+            <span [class.free]="item.price === 0">{{ block.price }}</span>
+          </div>
+          <h3>{{ item.title }}</h3>
+          <p><og-icon name="clock" />{{ block.when }}</p>
+          <p>
+            <og-icon name="map-pin" />{{ item.venue }}
+            @if (item.minutes !== null) {
+              · {{ item.minutes }} min {{ travel() }}
+            }
+          </p>
+          <div class="listing">
+            <og-listing-source [pick]="item" [compact]="true" />
+          </div>
+        </article>
+      </li>
+    }
   }
 </ol>
-@if (ids().length > limit()) {
-  <og-button variant="secondary" [block]="true" (activated)="more()">
-    Show more ({{ ids().length - limit() | number }} left)
-  </og-button>
-}

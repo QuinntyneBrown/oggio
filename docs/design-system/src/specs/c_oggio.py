@@ -1064,9 +1064,114 @@ row_link = {
 }
 
 
+# ------------------------------------------------------------- outing list ----
+LISTING_LINK = ('<a class="btn btn--sm" href="#">See the listing{arrow}'
+                '<span class="visually-hidden"> for {title} (opens in a new tab)</span></a>')
+
+
+def outing(title, n, total, day="Sat, Jun 13", price="Free", when="10:00 am – 11:00 am",
+           where="Plant Recreation Centre · 4 min drive", ages="All ages", attrs=""):
+    free = ' class="event__free"' if price == "Free" else ""
+    link = LISTING_LINK.format(arrow=icon("arrow-up-right"), title=title)
+    return (f'<li aria-posinset="{n}" aria-setsize="{total}"><article class="event" aria-label="{title}" {attrs}>'
+            f'<p class="event__when"><time>{day}</time><span{free}>{price}</span></p>'
+            f'<h3 class="event__title">{title}</h3>'
+            f'<p class="meta"><span>{icon("clock")}{when}</span></p>'
+            f'<p class="meta"><span>{icon("map-pin")}{where}</span></p>'
+            f'<p class="text-caption">{ages}</p>'
+            f'<div class="event__foot"><p class="verified">{icon("badge-check")}Verified today</p>{link}</div>'
+            f'</article></li>')
+
+
+def reserved(height, label):
+    return f'<li class="outings__reserved" aria-hidden="true" style="height: {height}">{label}</li>'
+
+
+OUTING_A = outing("Family splash", 1, 196)
+OUTING_B = outing("Dinosaur dig workshop", 2, 196, price="$12", when="1:30 pm – 3:00 pm",
+                  where="Canadian Museum of Nature · 14 min drive", ages="Ages 6–10")
+OUTING_C = outing("Saturday drop-in: build, paint and tell stories", 3, 196, price="Check price", when="10:30 am · end unlisted",
+                  where="St-Laurent branch, Ottawa Public Library · 24 min drive", ages="Ages 4–12")
+OUTINGS = block(f'<ol class="outings" aria-label="Outing results">{OUTING_A}{OUTING_B}'
+                f'{reserved("6rem", "Rows 2–66 reserved · not in the page")}</ol>')
+OUTINGS_MID = block(f'<ol class="outings" aria-label="Outing results">{reserved("5rem", "Rows 1–32 reserved")}'
+                    f'{outing("Animal tales storytime", 97, 196, day="Sun, Jun 14", when="11:00 am – 11:45 am", where="Rideau branch · 6 min drive", ages="Ages 3–6")}'
+                    f'{outing("Leisure skate", 98, 196, day="Sun, Jun 14", when="1:00 pm – 2:30 pm", where="Minto Skating Centre · 12 min drive")}'
+                    f'{reserved("5rem", "Rows 34–66 reserved")}</ol>')
+
+
+def outing_state(attrs):
+    return outing("Family splash", 1, 196, attrs=attrs).replace("<li ", '<li style="list-style: none" ', 1)
+
+
+outing_list = {
+    "slug": "outing-list",
+    "name": "Outing list",
+    "group": "Oggio",
+    "lead": "Every outing that matches a search, in one virtually scrolled grid of cards.",
+    "native": "<code>&lt;ol&gt;</code> with <code>aria-posinset</code> and <code>aria-setsize</code>",
+    "overview": "<p>Use for the results of Find outings on Ahead (L2-112). All matches are one list that scrolls with the page: "
+                "there is no Show more button and no pagination. Only the rows near the screen hold cards. Hidden, full-width spacers "
+                "reserve the height of the other rows, so the scrollbar still covers the whole list.</p>"
+                "<p>Use a plain list instead when there are only ever a few items, such as plans or the seven days ahead.</p>",
+    "anatomy": {
+        "figure": block(f'<ol class="outings" aria-label="Outing results">{OUTING_A}{reserved("4rem", "Rows 2–66 reserved")}</ol>'),
+        "callouts": [(4, 20), (4, 31), (4, 62), (4, 84)],
+        "parts": [("Date and price", "Date on the left; price on the right, green when free."),
+                  ("Title", "The listing's own name, wrapped, never truncated."),
+                  ("Verified and listing", "How fresh the facts are, and the organiser's page."),
+                  ("Reserved rows", "Spacers for rows not in the page. Empty in the product; dashed here only to show them.")],
+    },
+    "variants": [
+        {"html": OUTINGS, "caption": "The top of the list: rows below the screen are reserved.",
+         "code": '<ol class="outings" aria-label="Outing results" style="--columns: 3">\n'
+                 '  <li aria-posinset="1" aria-setsize="196"><article class="event" aria-label="Family splash">…</article></li>\n'
+                 '  <li class="spacer" aria-hidden="true" style="height: 2400px"></li>\n</ol>'},
+        {"html": OUTINGS_MID, "caption": "Scrolled to the middle: spacers above and below the rendered rows.",
+         "code": '<ol class="outings" aria-label="Outing results">\n  <li class="spacer" aria-hidden="true" style="height: 10100px"></li>\n'
+                 '  <li aria-posinset="97" aria-setsize="196">…</li>\n  <li class="spacer" aria-hidden="true" style="height: 10400px"></li>\n</ol>'},
+    ],
+    "sizes": {"na": "One density. Columns follow the width, not a size option."},
+    "states": {"note": "The card is not interactive; its listing link carries the states. A focused card stays in the page while it is scrolled away.",
+               "columns": [DEF, HOVER, FOCUS], "rows": [("Card", block(outing_state("{s}")))]},
+    "responsive": ["As many 21rem columns as fit, at least one: one on phones, two from about 720px of list width, three from about 1060px.",
+                   "The column count is computed by the component and written to <code>--columns</code>, so it knows which cards share a row.",
+                   "The window is one screen height above and below the visible part, at most 17 rows; the focused card's row and its neighbours are added.",
+                   "A width change recalculates the reserved heights from the new rows."],
+    "theming": "Cards are <code>.event</code> surfaces with a hairline border. Spacers have no paint of their own.",
+    "tokens": ["--color-success-fg", "--radius-xl"],
+    "a11y": a11y("An ordered list named \"Outing results\". Each card item has <code>aria-posinset</code> and <code>aria-setsize</code>, "
+                 "so it reads \"3 of 196\" although only a few items are in the page. Spacers are <code>aria-hidden</code>.",
+                 "Each card is an <code>article</code> named by its title. The listing link names its outing and says it opens a new tab.",
+                 [ON_SURFACE, MUTED_SURFACE, ("Free price", "--color-success-fg", "--color-bg-surface", 4.5), RING_PAGE],
+                 keys=[("<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>", "Moves to the next or previous card's links in order; the browser scrolls it into view and the window follows."),
+                       ("<kbd>Enter</kbd>", "Opens the listing.")],
+                 focus="Links take the global focus ring. The focused card and its neighbouring rows are never removed, so focus is never lost.",
+                 motion="No motion of its own. Cards swap in as the page scrolls; nothing animates.",
+                 touch="The listing link is at least 44px tall."),
+    "content": ["Price reads \"Free\", \"$12\" or \"Check price\"; an unknown price is never shown as free.",
+                "An unlisted end reads \"· end unlisted\"; a date with no time reads \"Date only · check start time\".",
+                "The count above the list says how many: \"196 outings\". Never \"Show more (188 left)\"."],
+    "dos": [
+        (OUTINGS, "One list that scrolls to the last match.",
+         block(f'<ol class="outings" aria-label="Outing results">{OUTING_A}{OUTING_B}</ol>'
+               f'<button class="btn btn--block" type="button">Show more (188 left)</button>'),
+         "A Show more button makes the last match dozens of presses away."),
+        (block(f'<ol class="outings" aria-label="Outing results">{OUTING_C}</ol>'), "Announce each card's place in the whole list.",
+         block(f'<ol class="outings" aria-label="Outing results">{OUTING_C.replace(" aria-posinset=\"3\" aria-setsize=\"196\"", "")}</ol>'),
+         "Without posinset and setsize a screen reader counts only the cards in the page."),
+    ],
+    "code": '<ol class="outings" aria-label="Outing results">\n  <li aria-posinset="1" aria-setsize="196"><article class="event">…</article></li>\n'
+            '  <li class="spacer" aria-hidden="true" style="height: 2400px"></li>\n</ol>',
+    "classes": [(".outings", "The grid."), (".event / __title / __when / __free / __foot", "One card."),
+                (".outings__reserved", "Mock-only visible stand-in for a spacer. The product uses an empty <code>li.spacer</code>.")],
+    "sources": ["pages/ahead/outings", "pages/ahead/outings-scrolled"],
+}
+
+
 COMPONENTS = [brand_mark, app_shell, onboarding_shell, welcome_screen, option_card, chip_group, add_button, danger_link,
               status_pill, pick_card, pick_summary, next_card_spec, confidence_meter, day_list, day_panel, coming_up,
-              plan_row, row_link]
+              outing_list, plan_row, row_link]
 
 # The anatomy frame centres its content; give block-level figures the full width so callouts line up.
 for _c in COMPONENTS:

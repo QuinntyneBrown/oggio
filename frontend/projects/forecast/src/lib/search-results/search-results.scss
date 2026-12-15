@@ -7,8 +7,16 @@
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  // Columns come from the component (L2-112 3) so rows can be measured and reserved.
+  grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
   gap: var(--space-4);
+}
+li {
+  min-width: 0;
+}
+// Stands in for a run of rows that are not in the page (L2-112 2).
+.spacer {
+  grid-column: 1 / -1;
 }
 article {
   background: var(--color-bg-surface);

@@ -408,12 +408,15 @@ TABLES = {
     "name": "Data tables and lists",
     "lead": "Oggio shows its data as short lists: plan rows by week and a row per day ahead.",
     "overview": "<p>No mock uses a data table. A family has a handful of plans and at most 30, so rows beat columns: no sorting, filtering, "
-                "selection or pagination.</p>",
+                "selection or pagination.</p>"
+                "<p>The one long list is Find outings, which can hold hundreds of matches. It is a "
+                f"{link('outing-list', 'virtually scrolled outing list')}: one list to the last match, never a Show more button or pages.</p>",
     "when": table(["Data", "Use"], [
         ["Weekly plans", f"{link('plan-row', 'Plan rows')}, ordered by day then time"],
         ["The next 7 days", f"{link('day-list', 'Day list')}"],
         ["The next 30 days", f"{link('date-picker', 'Month grid')} with a {link('day-panel', 'day panel')}"],
         ["Household answers", f"{link('row-link', 'Row links')}"],
+        ["Search results, possibly hundreds", f"{link('outing-list', 'Outing list')}, virtually scrolled"],
         ["A comparison across several columns", f"{link('table', 'Table')} (core set, unused)"],
     ]),
     "structure": "<h3>Plan rows</h3>" + ex(ROWS) + "<h3>Day list</h3>" + ex(DAYS),

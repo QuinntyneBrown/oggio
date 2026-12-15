@@ -789,6 +789,18 @@ body:has(.bottom-nav) .toast-region { bottom: var(--layout-toast-offset-xs); }
 .event { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-xl); background: var(--color-bg-surface); }
 .event__title { font: var(--text-h4); }
 
+/* == component: outing-list ================================================ */
+/* Find outings (L2-112): one list, virtually scrolled. Only rows near the screen hold cards; the padding reserves the rest. */
+.outings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: var(--space-4); list-style: none; margin: var(--space-5) 0 0; padding: 0; }
+.outings > li { min-width: 0; }
+.outings .event { height: 100%; overflow-wrap: anywhere; }
+.event__when { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); font: var(--text-body-sm); color: var(--color-fg-muted); }
+.event__when time { font-weight: var(--font-weight-semibold); }
+.event__free { color: var(--color-success-fg); font-weight: var(--font-weight-semibold); }
+.event__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: auto; padding-top: var(--space-3); }
+.outings > .spacer { grid-column: 1 / -1; }
+.outings__reserved { grid-column: 1 / -1; border: var(--border-width-hairline) dashed var(--color-border-default); border-radius: var(--radius-xl); display: grid; place-items: center; color: var(--color-fg-muted); font: var(--text-caption); }
+
 /* == component: next-card ================================================== */
 .next-card { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-10); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-xl); background: var(--color-bg-surface); color: var(--color-fg-default); text-decoration: none; transition: border-color var(--duration-fast) var(--ease-standard); }
 .next-card:hover, .next-card[data-state="hover"] { border-color: var(--color-border-strong); color: var(--color-fg-default); }

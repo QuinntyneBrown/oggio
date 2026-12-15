@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Scroll through outing results
+class "Discover" as d {
+  #search: Signal<SearchState>
+  #result: Resource<SearchResult>
+}
+class "SearchResults" as sr {
+  +events: InputSignal<SearchEvent[]>
+  +ids: InputSignal<number[]>
+  +search: InputSignal<unknown>
+  +travel: InputSignal<string>
+  #columns: Signal<number>
+  -gap: Signal<number>
+  -viewport: Signal<{top, height}>
+  -heights: LinkedSignal<number[]>
+  -focused: Signal<number | null>
+  -rows: Signal<number>
+  -offsets: Signal<number[]>
+  -range: Signal<{start, end}>
+  -rendered: Signal<number[]>
+  #visible: Signal<Block[]>
+  #schedule(): void
+  #focusIn(event): void
+  #focusOut(event): void
+  -measure(): void
+}
+class "Entry" as e {
+  +key: number
+  +id: number
+  +item: SearchEvent
+  +position: number
+  +day: string
+  +when: string
+  +price: string
+}
+class "Spacer" as sp {
+  +key: string
+  +spacer: number
+}
+class "ListingSource" as ls
+d *-- sr : passes ordered ids
+sr ..> e : renders card
+sr ..> sp : reserves rows
+sr ..> ls : per card
+note right of sr
+  offsets[i] = top of row i
+  rows in range = one screen above
+  and below the visible part,
+  at most 17, plus the focused
+  row and its neighbours
+end note
+@enduml

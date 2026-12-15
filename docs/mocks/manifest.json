@@ -579,6 +579,8 @@
       "states": [
         "default",
         "month",
+        "outings",
+        "outings-scrolled",
         "loading",
         "error",
         "empty"
@@ -592,6 +594,9 @@
         "L2-043",
         "L2-050",
         "L2-053",
+        "L2-110",
+        "L2-111",
+        "L2-112",
         "L2-075",
         "L2-076",
         "L2-078",
