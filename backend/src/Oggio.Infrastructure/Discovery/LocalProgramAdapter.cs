@@ -108,6 +108,41 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
         }
     }
 
+    // The main description applies to the whole run. An independently
+    // dated section (including its nested biographies) does not.
+    [GeneratedRegex(@"\b(?:\d{4}-\d{2}-\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|" +
+        @"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.? +(?:0?[1-9]|[12][0-9]|3[01])(?:st|nd|rd|th)?)\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex CalendarDate();
+
+    private static IEnumerable<string> SharedActivities(IDocument page)
+    {
+        static bool Dated(IElement section) =>
+            section.LocalName == "time" || section.QuerySelector("time[datetime]") != null ||
+            CalendarDate().IsMatch(Text(section));
+
+        foreach (var body in page.QuerySelectorAll(".event-content"))
+        {
+            var excluded = 7;
+            foreach (var node in body.Children)
+            {
+                if (node.LocalName is "h1" or "h2" or "h3" or "h4" or "h5" or "h6")
+                {
+                    var depth = node.LocalName[1] - '0';
+                    if (depth > excluded) continue;
+                    excluded = Dated(node) || node.NextElementSibling is { LocalName: "p" or "time" } first &&
+                        Dated(first) ? depth : 7;
+                    continue;
+                }
+                if (excluded < 7) continue;
+                if (node.LocalName == "p" && !Dated(node)) yield return Text(node);
+                if (node.LocalName == "ul")
+                    foreach (var point in node.Children.Where(e => e.LocalName == "li" && !Dated(e)))
+                        yield return Text(point);
+            }
+        }
+    }
+
     private IEnumerable<Listing> City(Source source, IDocument page)
     {
         if (source.Guide is { Approved: true, VenueCalendar: { } policy } &&
@@ -124,10 +159,11 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             audience is not ("Family" or "All Ages" or "All ages")) yield break;
         var tags = Text(page.QuerySelector("[aria-label='Event categories'] .small")).Split(',', StringSplitOptions.TrimEntries);
         var (free, donation, quote) = TicketPrices.Visible(page);
-        var descriptions = page.QuerySelectorAll(".event-content > p, .event-content > ul > li").Select(Text);
+        var recurring = page.QuerySelector(".recurring-events-schedule") != null;
+        var descriptions = recurring ? SharedActivities(page) :
+            page.QuerySelectorAll(".event-content > p, .event-content > ul > li").Select(Text);
         var topics = activities?.InFields(tags.Concat(descriptions)) ?? [];
-        var performance = tags.Contains("Music") && !tags.Contains("Exhibitions") &&
-            page.QuerySelector(".recurring-events-schedule") == null;
+        var performance = tags.Contains("Music") && !tags.Contains("Exhibitions") && !recurring;
         Listing Label(Listing item) => item with
         {
             Provider = "City of Mississauga",
@@ -135,7 +171,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             Audience = audience, Tags = [.. item.Tags, .. tags],
             DonationRequested = donation, TicketQuote = item.Price == null ? quote : null
         };
-        if (page.QuerySelector(".recurring-events-schedule") == null)
+        if (!recurring)
         {
             // A one-off performance has a single published time pair in JSON-LD.
             foreach (var item in SchemaAdapter.Events(source, page))

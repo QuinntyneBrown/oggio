@@ -210,6 +210,11 @@ canonical URL, family audience, address, date and both times. Conflicting
 or missing links leave the original URL in place. Programme names and
 dates come from the calendars. The detail cap stays at eight pages.
 
+On a recurring City programme page, use shared descriptions and activity
+lists for search topics. A heading with a separate date or a date in its
+first paragraph introduces a special programme. Omit that section and
+its subheadings when assigning topics to regular opening hours.
+
 For City of Mississauga programmes the importer also checks the
 [MississaugaIQ City Hall feed](https://mississaugaiq.ca/feeds/town-hall.xml)
 ([privacy](https://mississaugaiq.ca/privacy/)). At most one recent notice

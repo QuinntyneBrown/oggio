@@ -201,6 +201,47 @@ public class LocalProgramTests(ITestOutputHelper output)
         Assert.DoesNotContain("Choose a", System.Text.Json.JsonSerializer.Serialize(stored));
     }
 
+    [Theory]
+    [InlineData("<h3>Special evening</h3><p>Wednesday, August 17, 2039 at 7 p.m.</p>")]
+    [InlineData("<h3>Special evening on Aug 17</h3>")]
+    [InlineData("<h3>Special evening</h3><p><time datetime='2039-08-17'>One evening only</time></p>")]
+    [InlineData("<h3>Special evening</h3><p>2039-08-17</p>")]
+    public void DatedGuestProgrammesDoNotSupplyTopicsForEverySession(string special)
+    {
+        var source = Programs.Single(s => s.Url.Host == "www.mississauga.ca");
+        var catalog = Infrastructure.LocalData.Load();
+        var extra = $"""
+            <div aria-label="Event categories"><span class="small">Music, Exhibitions</span></div>
+            <div class="event-content">
+            <p>View an exhibition of vintage instruments from the year 2000.</p>
+            <h3>Daily activities</h3><ul><li>Make a craft project.</li></ul>
+            {special}
+            <p>Live music and a dance workshop.</p><h4>About the artist</h4><p>Known for singing and baking workshops.</p>
+            <h3>For visitors</h3><p>Try table games.</p></div>
+            """;
+        var html = Examples[source.Url.Host] + extra + "</html>";
+        var adapter = new LocalProgramAdapter(catalog);
+        var raw = adapter.Parse(source, html);
+        var stored = Verification.Check(null, raw, DateTimeOffset.UnixEpoch, catalog);
+        var item = Assert.Single(SearchTopics.Include(stored, catalog));
+        Assert.Equal(["Board games", "Crafts", "Museums"], item.Interests.Order(StringComparer.Ordinal));
+        Assert.Equal(0, item.Price);
+        Assert.DoesNotContain("Special evening", System.Text.Json.JsonSerializer.Serialize(stored));
+    }
+
+    [Fact]
+    public void RecurringPerformancesKeepSharedActivityTopics()
+    {
+        var source = Programs.Single(s => s.Url.Host == "www.mississauga.ca");
+        var html = Examples[source.Url.Host] + """
+            <div class="event-content"><h2>What to expect</h2>
+            <p>Enjoy live music every Saturday.</p><ul><li>Try a dance workshop.</li></ul></div></html>
+            """;
+        var item = Assert.Single(new LocalProgramAdapter(Infrastructure.LocalData.Load()).Parse(source, html));
+        Assert.Contains("Live music", item.Category);
+        Assert.Contains("Dancing", item.Category);
+    }
+
     [Fact]
     public void CityAcceptsSingleAndRepeatingAllAgesPerformancesWithMatchingVenues()
     {
