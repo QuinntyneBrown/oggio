@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
 import { AdminUpload } from './admin-upload';
 
@@ -11,6 +12,7 @@ export class AdminImagesPage extends AdminPage {
   readonly banner = this.text('On the home page');
   readonly draft = this.text('Draft');
   readonly empty = this.heading('No images yet');
+  readonly emptyDropZone = this.main.locator('.empty');
   readonly photos = this.main.locator('button[aria-pressed]');
   readonly addMore = this.button('Add more');
   readonly sheet = this.page.getByRole('dialog', { name: 'Image details' });
@@ -35,6 +37,9 @@ export class AdminImagesPage extends AdminPage {
 
   startUpload() {
     return this.uploadButton.click();
+  }
+  dropIntoEmptyGallery(files: NonNullable<Parameters<Locator['drop']>[0]['files']>) {
+    return this.emptyDropZone.drop({ files });
   }
   requestDeletion() {
     return this.button('Delete image').click();

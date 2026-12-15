@@ -1,4 +1,4 @@
-import type { FileChooser } from '@playwright/test';
+import type { FileChooser, Locator } from '@playwright/test';
 import { Screen } from './screen';
 
 /** Upload controls are scoped to the dialog so Close cannot target image details. */
@@ -28,6 +28,9 @@ export class AdminUpload extends Screen {
   }
   remove(name: string) {
     return this.removeButton(name).click();
+  }
+  drop(files: NonNullable<Parameters<Locator['drop']>[0]['files']>) {
+    return this.prompt.drop({ files });
   }
   submit() {
     return this.add.click();

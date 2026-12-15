@@ -111,6 +111,7 @@ export class AdminServer {
   readonly data = catalogue();
   readonly requests: string[] = [];
   readonly errors: string[] = [];
+  readonly uploads = new Map<string, File>();
   private previous?: AdminEvent;
 
   constructor(private readonly page: Page) {}
@@ -167,9 +168,16 @@ export class AdminServer {
           })
         : route.fulfill({ status: 204 });
     }
-    const asset = /^\/api\/(?:admin\/photos|home-pick\/photo)\/([a-z]\d)$/.exec(path);
-    if (method === 'GET' && asset)
+    const asset = /^\/api\/(?:admin\/photos|home-pick\/photo)\/([a-z]\d|upload\d+)$/.exec(path);
+    if (method === 'GET' && asset) {
+      const file = this.uploads.get(asset[1]);
+      if (file)
+        return route.fulfill({
+          body: Buffer.from(await file.arrayBuffer()),
+          contentType: file.type,
+        });
       return route.fulfill({ path: resolve(photos, asset[1] + '.jpg') });
+    }
     if (!path.startsWith('/api/admin/')) return this.unexpected(route);
     const [, , , resource, id, action, imageId, change] = path.split('/');
     if (method === 'GET' && resource === 'session') return json(this.session);
@@ -218,9 +226,19 @@ export class AdminServer {
       !imageId &&
       request.headers()['content-type']?.startsWith('multipart/form-data')
     ) {
-      event.images = [...event.images, photo('d1')];
+      const data = request.postDataBuffer();
+      if (!data) return this.unexpected(route);
+      const body = new Response(new Uint8Array(data), {
+        headers: { 'content-type': request.headers()['content-type'] },
+      });
+      const file = (await body.formData()).get('file');
+      if (!file || typeof file === 'string' || !file.size) return this.unexpected(route);
+      const key = 'upload' + this.uploads.size;
+      this.uploads.set(key, file);
+      event.images = [...event.images, photo(key)];
     } else if (method === 'PUT' && change === 'alt' && image) {
       image.alt = request.postDataJSON().alt;
+      event.coverId ??= imageId;
     } else if (method === 'PUT' && change === 'cover' && image?.alt) {
       event.coverId = imageId;
     } else if (method === 'DELETE' && image) {
