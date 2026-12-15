@@ -28,8 +28,10 @@ public abstract class SlidingWindow(TimeProvider clock, int allowed, TimeSpan wi
 }
 
 /// <summary>At most ten new households per client address in any 60 seconds. Reopening spends nothing.</summary>
-public sealed class CreationLimiter(TimeProvider clock) : SlidingWindow(clock, 10, TimeSpan.FromSeconds(60))
+public sealed class CreationLimiter(TimeProvider clock) : SlidingWindow(clock, Default, TimeSpan.FromSeconds(60))
 {
+    public const int Default = 10;
+
     /// <summary>
     /// The address the ingress saw. The platform appends it to X-Forwarded-For, so the last entry is
     /// the one a caller cannot choose; the connection address is used when there is no proxy.
@@ -42,8 +44,8 @@ public sealed class CreationLimiter(TimeProvider clock) : SlidingWindow(clock, 1
 }
 
 /// <summary>
-/// At most 60 writes per household in any 60 seconds. The count is separate from creation, and reads
-/// and other households are never affected. A refused write changes nothing and spends nothing.
+/// At most 60 writes per household in any 60 seconds. The count is separate from creation and from
+/// reads, and other households are never affected. A refused write changes nothing and spends nothing.
 /// </summary>
 public sealed class WriteLimiter(TimeProvider clock, int allowed = WriteLimiter.Default) : SlidingWindow(clock, allowed, TimeSpan.FromSeconds(60))
 {
@@ -62,8 +64,38 @@ public sealed class WriteLimiter(TimeProvider clock, int allowed = WriteLimiter.
                 BrowserSession.Current(context) is { } household &&
                 context.RequestServices.GetRequiredService<WriteLimiter>().TrySpend(household) is { } wait)
             {
-                context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                await Results.Problem(statusCode: StatusCodes.Status429TooManyRequests, detail: "Too many changes. Try again in a moment.").ExecuteAsync(context);
+                await Refuse(context, wait, "Too many changes. Try again in a moment.");
+                return;
+            }
+            await next();
+        });
+
+    internal static Task Refuse(HttpContext context, TimeSpan wait, string detail)
+    {
+        context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return Results.Problem(statusCode: StatusCodes.Status429TooManyRequests, detail: detail).ExecuteAsync(context);
+    }
+}
+
+/// <summary>
+/// At most 120 household reads in any 60 seconds, counted apart from writes. Only a read that carries a
+/// household cookie counts, so the public pages, Admin and other households are unaffected.
+/// </summary>
+public sealed class ReadLimiter(TimeProvider clock, int allowed = ReadLimiter.Default) : SlidingWindow(clock, allowed, TimeSpan.FromSeconds(60))
+{
+    /// <summary>The production allowance. Only a test passes another one.</summary>
+    public const int Default = 120;
+
+    public static void Use(WebApplication app) =>
+        app.Use(async (context, next) =>
+        {
+            var request = context.Request;
+            if ((HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method)) &&
+                request.Path.StartsWithSegments("/api") && !request.Path.StartsWithSegments("/api/admin") &&
+                BrowserSession.Current(context) is { } household &&
+                context.RequestServices.GetRequiredService<ReadLimiter>().TrySpend(household) is { } wait)
+            {
+                await WriteLimiter.Refuse(context, wait, "Too many requests. Try again in a moment.");
                 return;
             }
             await next();

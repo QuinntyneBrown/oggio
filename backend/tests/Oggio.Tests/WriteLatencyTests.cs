@@ -55,6 +55,7 @@ public class WriteLatencyTests(ITestOutputHelper output)
                 services.AddSingleton(new Registry(sources));
                 // Test-only quota: 230 writes in one minute would otherwise meet the production limit of 60.
                 services.AddSingleton(new WriteLimiter(clock, 100_000));
+                services.AddSingleton(new ReadLimiter(clock, 100_000));
             }));
         const string token = "1111111111111111111111111111111111111111111111111111111111111111";
         var id = BrowserSession.Hash(token);
