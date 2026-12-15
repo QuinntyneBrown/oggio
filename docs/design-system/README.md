@@ -99,6 +99,8 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Person fields](components/person-fields.html) | Oggio | — | — | pages/setup-partner/default, pages/setup-children/default, pages/household-edit/partner |
 | [Pick card](components/pick-card.html) | Oggio | — | — | pages/today/default, pages/today/sample, pages/today/edge |
 | [Pick summary](components/pick-summary.html) | Oggio | — | — | pages/today/default, pages/welcome/default |
+| [Plan fields](components/plan-fields.html) | Oggio | — | — | pages/setup-plans/adding, dialogs/plan-editor/default |
+| [Plan pane](components/plan-pane.html) | Oggio | — | — | pages/setup-plans/adding, pages/setup-plans/editing, pages/setup-plans/invalid |
 | [Plan row](components/plan-row.html) | Oggio | Change | Default, Hover, Focus, Disabled | pages/plans/default, pages/plans/limit, pages/setup-plans/default |
 | [Preference row](components/pref-row.html) | Oggio | Preference row | Default | pages/account/default, pages/account/email-off, pages/account/push-asking |
 | [Push notification preview](components/push-notification.html) | Oggio | — | — | notifications/push-notification/default, notifications/push-notification/changed |
@@ -107,6 +109,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
 | [Settings section](components/settings-section.html) | Oggio | — | — | pages/account/default, pages/account/loading |
 | [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located, pages/welcome/deleted |
+| [Week at a glance](components/week-glance.html) | Oggio | — | — | pages/plans/default, pages/plans/limit |
 | [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/resume, pages/welcome/deleted |
 | [Admin banner](components/admin-banner.html) | Oggio Admin | — | — | pages/admin-carousels/default, pages/admin-carousels/ai-unavailable, pages/admin-carousel/thin |
 | [Carousel preview](components/carousel-preview.html) | Oggio Admin | — | — | pages/admin-carousel/default, pages/admin-carousel/personal, pages/admin-carousel/automatic |

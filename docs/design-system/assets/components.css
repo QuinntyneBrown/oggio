@@ -997,14 +997,17 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .week-glance__block { left: calc(var(--from) * 1%); width: calc(var(--span) * 1%); display: flex; align-items: center; padding-inline: var(--space-1-5); overflow: hidden; background: var(--color-brand-accent); color: var(--color-fg-on-brand-accent); font: var(--text-overline); text-transform: none; }
 .week-glance__block span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* == component: plan-pane ==================================================== */
-/* The add or change form beside the saved plans in setup, from XL (L2-233). Below XL it is hidden and the same fields open as a sheet. */
+/* == component: plan-fields ================================================== */
+/* The six answers of one plan, in one order in the sheet and in the pane (L2-235). */
 .plan-fields { display: flex; flex-direction: column; gap: var(--space-5); }
 .plan-fields__when { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
 @media (min-width: 40rem) { .plan-fields__when { gap: var(--space-3); } }
 .plan-fields__when .input, .plan-fields__when .select { padding-inline: var(--space-2); font-size: var(--font-size-sm); }
 .plan-fields__when .select { padding-right: var(--space-8); }
 .plan-pane .plan-fields__when .input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+
+/* == component: plan-pane ==================================================== */
+/* The add or change form beside the saved plans in setup, from XL (L2-233). Below XL it is hidden and the same fields open as a sheet. */
 .plan-panes { display: block; }
 .plan-panes__saved-title { display: none; font: var(--text-label); }
 .plan-pane { display: none; }

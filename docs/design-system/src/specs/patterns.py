@@ -135,7 +135,7 @@ FORMS = {
     "name": "Forms",
     "lead": "One group of related questions at a time in setup, one short sheet for a plan. Validation on submit, answers never lost. Changing an answer clears its error.",
     "overview": "<p>Oggio has two kinds of form. <b>Setup</b> asks the related questions together on one screen (seven at most) inside the "
-                f"{link('onboarding-shell', 'onboarding shell')}. The <b>plan editor</b> is a short form in a {link('dialog', 'dialog')}. "
+                f"{link('onboarding-shell', 'onboarding shell')}. The <b>plan form</b> is a short form in a {link('dialog', 'sheet')}, or, in setup from XL, a {link('plan-pane', 'pane')} beside the saved plans. "
                 "Both use the same fields, the same error messages and the same rule: whatever goes wrong, the answer stays as typed.</p>",
     "when": table(["Need", "Use"], [
         ["One decision, a few fixed answers", f"{link('option-card', 'Option cards')} (radio)"],
