@@ -65,3 +65,5 @@ The coverage check compares the implemented and referenced identifier sets.
 A valid header still leaves a failure when an implemented requirement lacks a test.
 
 ![Behaviour — Check acceptance coverage — Trace acceptance tests](diagrams/sequence-check-acceptance-coverage.png)
+
+The report also reads the Node tests under `tools/`: `tools/pipeline.test.mjs` checks the bundle budgets, lazy routes, pull request versus main workflows and coverage settings against the real configuration. Developer-tool tests with no product requirement are marked `// Unit Test:`.

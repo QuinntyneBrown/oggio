@@ -12,6 +12,7 @@ export const suites = [
   { name: 'xUnit', dir: 'backend/tests', match: (f) => f.endsWith('.cs') },
   { name: 'Vitest', dir: 'frontend/projects', match: (f) => f.endsWith('.spec.ts') },
   { name: 'Playwright', dir: 'frontend/e2e', match: (f) => f.endsWith('.spec.ts') },
+  { name: 'Node', dir: 'tools', match: (f) => f.endsWith('.test.mjs') },
 ];
 
 /** L2 IDs from `## L2-nnn:` headings, and the subset whose Status is Implemented. */

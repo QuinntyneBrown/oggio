@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-107
+// Description: Release passing main commits in order, skip failed ones and restore the previous image when a revision is unhealthy.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { queue, rehearse, release } from './release.mjs';

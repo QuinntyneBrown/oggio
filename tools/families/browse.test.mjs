@@ -1,3 +1,4 @@
+// Unit Test: the families harness is developer tooling for comparing search results.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
