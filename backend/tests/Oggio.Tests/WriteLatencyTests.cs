@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-097
-// Description: Time 200 successful step writes against a warm database holding 50 feeds of 500 listings, check each response and the stored answer, and hold the p95 to 200 ms when OGGIO_PERF=1.
+// Description: Time 200 successful step writes and 200 successful plan updates, each against a warm database holding 50 feeds of 500 listings, check each response and the stored result, and hold each p95 to 200 ms when OGGIO_PERF=1.
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
@@ -23,8 +23,17 @@ public class WriteLatencyTests(ITestOutputHelper output)
 {
     private const int Measured = 200, WarmUp = 30, BudgetMs = 200;
 
-    [Fact]
-    public async Task TwoHundredWarmStepWritesAreAllSavedAndFastEnough()
+    private sealed record Workload(WebApplicationFactory<Program> App, HttpClient Client, string Id) : IAsyncDisposable
+    {
+        public async ValueTask DisposeAsync()
+        {
+            Client.Dispose();
+            await App.DisposeAsync();
+        }
+    }
+
+    /// <summary>One household and 50 feeds of 500 listings, with a test-only write allowance.</summary>
+    private static async Task<Workload> Warm(SqliteConnection database)
     {
         var now = new DateTimeOffset(2026, 7, 10, 11, 0, 0, TimeSpan.Zero);
         const string zone = "America/Toronto";
@@ -32,11 +41,10 @@ public class WriteLatencyTests(ITestOutputHelper output)
         var sources = Enumerable.Range(0, 50).Select(n => new Source(
             "Toronto", "ical", new($"https://library-{n}.example.org/calendar"), zone, true,
             "https://example.org/terms", [])).ToArray();
-        await using var database = new SqliteConnection("Data Source=:memory:");
         await database.OpenAsync();
         var options = new DbContextOptionsBuilder<FamilyDb>().UseSqlite(database).Options;
-        await using var parent = new WebApplicationFactory<Program>();
-        await using var app = parent.WithWebHostBuilder(builder => builder
+        var parent = new WebApplicationFactory<Program>();
+        var app = parent.WithWebHostBuilder(builder => builder
             .UseEnvironment("Testing")
             .UseWebRoot(Path.Combine(AppContext.BaseDirectory, "public"))
             .ConfigureServices(services =>
@@ -69,8 +77,17 @@ public class WriteLatencyTests(ITestOutputHelper output)
             }
         }
 
-        using var client = app.CreateClient();
+        var client = app.CreateClient();
         client.DefaultRequestHeaders.Add("Cookie", BrowserSession.Cookie + "=" + token);
+        return new(app, client, id);
+    }
+
+    [Fact]
+    public async Task TwoHundredWarmStepWritesAreAllSavedAndFastEnough()
+    {
+        await using var database = new SqliteConnection("Data Source=:memory:");
+        await using var workload = await Warm(database);
+        var (app, client, id) = (workload.App, workload.Client, workload.Id);
         // Warm the database, the JSON paths and the handlers. These writes are not in the sample.
         for (var i = 0; i < WarmUp; i++) (await client.PutAsJsonAsync("/api/steps/name", new[] { "Warm" + Letters(i) })).EnsureSuccessStatusCode();
 
@@ -100,6 +117,49 @@ public class WriteLatencyTests(ITestOutputHelper output)
         output.WriteLine($"PUT /api/steps/name, {Measured} writes after {WarmUp} warm-up, p95 {p95:F1} ms, max {elapsed[^1]:F1} ms");
         if (Environment.GetEnvironmentVariable("OGGIO_PERF") == "1")
             Assert.True(p95 <= BudgetMs, $"step write p95 {p95:F1} ms exceeds {BudgetMs} ms.");
+    }
+
+
+    [Fact]
+    public async Task TwoHundredWarmPlanUpdatesAreAllSavedAndFastEnough()
+    {
+        await using var database = new SqliteConnection("Data Source=:memory:");
+        await using var workload = await Warm(database);
+        var (app, client) = (workload.App, workload.Client);
+        // Setup, not timed: the one plan that every later write updates.
+        object Plan(int n) => new { name = "Swim " + Letters(n), day = "Saturday", start = "10:" + (n % 50).ToString("D2"), end = "12:00", who = "Everyone", where = "Pool " + Letters(n) };
+        var created = await client.PostAsJsonAsync("/api/commitments", Plan(0));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var plan = (await created.Content.ReadFromJsonAsync<Commitment>())!;
+        var path = "/api/commitments/" + plan.Id;
+        for (var i = 1; i <= WarmUp; i++) (await client.PutAsJsonAsync(path, Plan(i))).EnsureSuccessStatusCode();
+
+        var elapsed = new double[Measured];
+        for (var i = 0; i < Measured; i++)
+        {
+            var n = WarmUp + 1 + i;
+            var before = Stopwatch.GetTimestamp();
+            using var response = await client.PutAsJsonAsync(path, Plan(n));
+            elapsed[i] = Stopwatch.GetElapsedTime(before).TotalMilliseconds;
+            // An update only: it never inserts a second plan, and a rejection or a 429 fails the test.
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var saved = (await response.Content.ReadFromJsonAsync<Commitment>())!;
+            Assert.Equal((plan.Id, "Swim " + Letters(n), "Pool " + Letters(n)), (saved.Id, saved.Name, saved.Where));
+        }
+
+        var last = WarmUp + Measured;
+        var stored = (await client.GetFromJsonAsync<Commitment[]>("/api/commitments"))!;
+        var only = Assert.Single(stored);
+        Assert.Equal((plan.Id, "Swim " + Letters(last), "Pool " + Letters(last)), (only.Id, only.Name, only.Where));
+        await using var scope = app.Services.CreateAsyncScope();
+        var household = await scope.ServiceProvider.GetRequiredService<IHouseholds>().Find(workload.Id, default);
+        Assert.Single(household!.Plans);
+
+        Array.Sort(elapsed);
+        var p95 = elapsed[(int)Math.Ceiling(Measured * 0.95) - 1];
+        output.WriteLine($"PUT /api/commitments/{{id}}, {Measured} updates after {WarmUp} warm-up, p95 {p95:F1} ms, max {elapsed[^1]:F1} ms");
+        if (Environment.GetEnvironmentVariable("OGGIO_PERF") == "1")
+            Assert.True(p95 <= BudgetMs, $"plan write p95 {p95:F1} ms exceeds {BudgetMs} ms.");
     }
 
     [Fact]
