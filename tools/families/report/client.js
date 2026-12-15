@@ -198,7 +198,8 @@ function outing(label, event, profile, row, check, actual = event) {
     const label = Date.parse(actual.registerBy) <= Date.now() ? 'Registration closed on ' : 'Register by ';
     warnings.push(label + day(actual.registerBy, tz) + ' at ' + time(actual.registerBy, tz) + '.');
   }
-  if (actual.conflict) warnings.push('The venue also lists ' + time(actual.conflict.otherStart, tz) + '. Confirm the start.');
+  if (actual.conflict) warnings.push('Another listing gives ' + time(actual.conflict.otherStart, tz) +
+    '. Confirm the start with the organizer.');
   if (actual.publisherUpdatedAt && round().asOf &&
       (actual.confidence === 'Check availability' || Date.parse(round().asOf) - Date.parse(actual.publisherUpdatedAt) >= 48 * 3600000))
     warnings.push('The publisher last updated this record on ' + dated(actual.publisherUpdatedAt, tz, true) +

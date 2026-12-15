@@ -150,6 +150,25 @@ public class CentreCalendarTests
     }
 
     [Fact]
+    public void RepeatingWholeAgeGroupsRequireTheReviewedBandOnThatActivityAndDate()
+    {
+        var art = Page.Replace("Children and families play together",
+            "River makers (Birth to 5 years) Caregivers and children play");
+        var rows = reader.Parse(Centre, NextWeek(art, art)).OrderBy(e => e.Start).ToArray();
+        Assert.Equal([7, 14], rows.Select(e => e.Start.Day));
+        Assert.All(rows, row => Assert.Equal((0, 5, true), (row.MinAge, row.MaxAge, row.ChildRequired)));
+        foreach (var claim in new[] { "Birth to 4 years", "Birth to 7 years", "Birth to 5 months",
+            "Birth to 5 years) for walkers only (", "Birth to 5 years) registration required (",
+            "Birth to 5 years) for children age four and up (" })
+        {
+            var change = art.Replace("Birth to 5 years", claim);
+            Assert.Equal(7, Assert.Single(reader.Parse(Centre, NextWeek(art, change))).Start.Day);
+        }
+        var wrongTitle = art.Replace("River makers (Birth to", "Other class (Birth to");
+        Assert.Empty(reader.Parse(Centre, wrongTitle));
+    }
+
+    [Fact]
     public async Task AReviewedOperatorAndBranchCanCorroborateOneDirectoryEntryWithoutTransferringVerification()
     {
         var centre = Centre with { Programmes = [Policy with { Qualifier = "Local Club" }] };
@@ -180,6 +199,49 @@ public class CentreCalendarTests
         Assert.Equal(2, (await Merge(reported with { Latitude = 43.1 }, primary)).Length);
         Assert.Equal(3, (await Merge(reported, primary, primary with { Title = "Baby makers" })).Length);
         Assert.Null(Assert.Single(await Merge(reported)).OrganizerUrl);
+    }
+
+    [Fact]
+    public async Task AUniqueClockConflictKeepsTheCentreTimeAndNeitherConfirmation()
+    {
+        var centre = Centre with { Programmes = [Policy with { Qualifier = "Arts" }] };
+        var board = Centre with { Format = "local-drop-in", Url = new("https://directory.example/river/"), Programmes = null };
+        var start = new DateTimeOffset(2032, 4, 7, 20, 30, 0, TimeSpan.FromHours(-4));
+        var now = start.AddDays(-1);
+        var actual = Assert.Single(reader.Parse(centre, Page)) with
+        {
+            Start = start, End = start.AddMinutes(50), VerifiedAt = now
+        };
+        var other = actual with
+        {
+            Title = "River makers (Arts)", Provider = board.Url.Host, Category = "Early years play",
+            Url = board.Url.AbsoluteUri + "#d-2032-04-07",
+            Start = start.AddHours(-4).ToUniversalTime(), End = actual.End.AddHours(-4).ToUniversalTime()
+        };
+        async Task<Listing[]> Merge(Listing[] main, Listing[] copies)
+        {
+            using var index = new PublicCalendarIndex(new Clock(now), new([centre, board]));
+            FeedSnapshot[] feeds = [new(centre.Url.AbsoluteUri, now, null, null, main),
+                new(board.Url.AbsoluteUri, now, null, null, copies)];
+            return await index.Read(_ => Task.FromResult(feeds.ToDictionary(f => f.Source, f => (DateTimeOffset?)f.CheckedAt)),
+                (_, _) => Task.FromResult(feeds), default);
+        }
+        var warning = Assert.Single(await Merge([actual], [other]));
+        Assert.Equal(actual.Start, warning.Start);
+        Assert.Equal(actual.Url, warning.Url);
+        Assert.Equal(new ScheduleConflict(other.Url, other.Start), warning.StartConflict);
+        Assert.Equal(1, warning.Sources);
+        Assert.Null(warning.VerifiedAt);
+        Assert.Null(warning.Corroboration);
+        var prior = other with { Start = other.Start.AddHours(-1), End = other.End.AddHours(-1) };
+        var ambiguous = await Merge([actual], [prior, other]);
+        Assert.Equal(3, ambiguous.Length);
+        Assert.DoesNotContain(ambiguous, x => x.StartConflict != null);
+        var changedDay = other with { Start = start.AddHours(4), End = actual.End.AddHours(4) };
+        Assert.Equal(2, (await Merge([actual], [changedDay])).Length);
+        Assert.Equal(2, (await Merge([actual], [other with { MaxAge = 4 }])).Length);
+        var same = other with { Start = start.ToUniversalTime(), End = actual.End.ToUniversalTime() };
+        Assert.Equal(2, Assert.Single(await Merge([actual], [same])).Sources);
     }
 
     [Fact]

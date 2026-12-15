@@ -20,6 +20,16 @@ function panel(...reference) {
     seconds: 923, reference, judgement: 'The trail is short.' }] };
 }
 
+test('keeps conflicting times and the alternative link separate from confirmation', () => {
+  const startConflict = { otherStart: '2038-05-11T15:00:00-04:00', page: 'https://guide.example/activities/' };
+  const disputed = { ...first, startConflict };
+  const sample = study({ rounds: [{ search: search(disputed, second), references: [panel(first, second)] }] });
+  const row = sample.rounds[0].rows[0];
+  assert.deepEqual(row.picks[0].actual.conflict, startConflict);
+  assert.equal(row.picks[0].actual.secondSource, undefined);
+  assert.equal(row.suggestions[1].conflict, undefined);
+});
+
 test('shows walking estimates and map credit without exporting coordinates or map inputs', () => {
   const mapped = { ...first, walking: { usualMinutes: 9, pathMinutes: 12, latitude: 44.0301 } };
   const missing = { ...second, walking: { usualMinutes: 12, pathMinutes: null, origin: 'hidden' } };

@@ -261,11 +261,16 @@ The centre reader also accepts groups whose description pairs their name
 with a range from birth to at least 12 and less than 24 months. Only the
 first full year is eligible. Check the precise cut-off with the centre.
 For recurring groups, each local day needs one timetable entry and one
-matching event record. Other recurring programmes stay on the directory
+matching event record. A repeated family activity can also qualify when
+its description pairs its own title with the entire published age range
+from birth in years. Other recurring programmes stay on the directory
 feed. The optional centre qualifier identifies the operator as written
 in the directory. If both calendars agree on the programme, location,
 times, admission and eligible ages, the directory entry gains a direct
-centre link. Each source retains its own verification history.
+centre link. Each source retains its own verification history. If both
+calendars show exactly one session on the local day and agree on duration
+but give different starts, the centre time is shown with a warning and both
+links. The visit stays unconfirmed. Multiple possible matches remain separate.
 
 The [citywide EarlyON board](https://onkids.ca/mississauga/earlyon/) can show just
 the next two days. It supplements the Valley, Dundas and

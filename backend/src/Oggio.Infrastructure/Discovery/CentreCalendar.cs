@@ -64,7 +64,8 @@ public sealed partial class CentreCalendar(Catalog catalog) : IEventAdapter
                 !InPerson(name, venue) || !InPerson(description, venue) ||
                 !Family().IsMatch(description)) continue;
             var infant = InfantGroup(name, venue, description);
-            if (!infant && (repeats || Limited().IsMatch(evidence))) continue;
+            if (!infant && !WholeGroup(name, venue, description, policy.MaxAge) &&
+                (repeats || Limited().IsMatch(evidence))) continue;
 
             if (Facts.Make(source, name, venue, link, from, to, price: 0,
                 min: policy.MinAge, max: infant ? 0 : policy.MaxAge) is not { } listing) continue;
@@ -124,6 +125,18 @@ public sealed partial class CentreCalendar(Catalog catalog) : IEventAdapter
         return venue == place || venue.StartsWith(place + " ", StringComparison.Ordinal) ? name[..at] : name;
     }
 
+    // A repeated activity can carry its own explicit age range. Only
+    // accept the entire reviewed programme band, with no other limits.
+    private static bool WholeGroup(string name, string venue, string description, int maximum)
+    {
+        var match = BirthYears().Match(description);
+        if (!match.Success || description[..match.Index] != Subject(name, venue) ||
+            !int.TryParse(match.Groups[1].Value, CultureInfo.InvariantCulture, out var high) ||
+            high != maximum) return false;
+        var remaining = name + " " + description[(match.Index + match.Length)..];
+        return !Limited().IsMatch(remaining) && !OtherLimit().IsMatch(remaining);
+    }
+
     private static string Clean(string? text) =>
         string.Join(' ', (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
@@ -170,6 +183,9 @@ public sealed partial class CentreCalendar(Catalog catalog) : IEventAdapter
 
     [GeneratedRegex(@" \(Birth to ([1-9][0-9]?) months\) ", IgnoreCase)]
     private static partial Regex Birth();
+
+    [GeneratedRegex(@" \(Birth to ([1-9][0-9]?) years\) ", IgnoreCase)]
+    private static partial Regex BirthYears();
 
     [GeneratedRegex(@"\b(?:babies|baby|infants?|similar ages|age-appropriate)\b", IgnoreCase)]
     private static partial Regex InfantTerms();
