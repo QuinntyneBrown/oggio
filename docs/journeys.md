@@ -8,7 +8,7 @@
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 12/31 | 16 | 3 |
 
-The Admin review below tracks two display issues that the L2 status labels miss. The three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability).
+The three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability).
 
 ## Welcome and event discovery
 
@@ -34,19 +34,18 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 
 Editors and owners manage events and photos. Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen.
 
-**21 of 23 journey criteria met (91%).** This review counts the numbered criteria in L2-113 through L2-118. A criterion stays open if a required field disappears on a smaller screen. The two exceptions below were reproduced in Chromium.
+**23 of 23 journey criteria met (100%).** This review counts the numbered criteria in L2-113 through L2-118. A criterion stays open if a required field disappears on a smaller screen.
 
 | Journey | What you can do | Requirement | Criteria met | Completion |
 |---|---|---|---:|---:|
 | [Sign in and sign out](admin.md#access) | Use an invited Google account, switch accounts after denial and sign in again after a session expires. | [L2-113](specs/L2.md#l2-113-admin-sign-in-and-sessions) | 4/4 | 100% |
 | [Navigate Admin](../frontend/e2e/specs/admin-access.spec.ts) | Move between Events, Home page and Admins, open a direct link and choose Light, Dark or Auto. | [L2-114](specs/L2.md#l2-114-admin-navigation-and-appearance) | 3/3 | 100% |
-| [Find an event](../frontend/e2e/specs/admin-events.spec.ts) | Search titles, venues and organisers. Filter drafts or events needing image work, then open the gallery. | [L2-115](specs/L2.md#l2-115-admin-event-list) | 2/3 | 67% |
+| [Find an event](../frontend/e2e/specs/admin-events.spec.ts) | Search titles, venues and organisers. Filter drafts or events needing image work, then open the gallery. | [L2-115](specs/L2.md#l2-115-admin-event-list) | 3/3 | 100% |
 | [Manage event images](admin.md#updating-the-family-landing-page) | Upload photos, retry failed files, describe a cover, check both crops and undo a deletion within one minute. | [L2-116](specs/L2.md#l2-116-event-images) | 5/5 | 100% |
 | [Publish the Welcome pick](../frontend/e2e/live/admin.spec.ts) | Preview an eligible event on desktop and phone. Discard it or confirm **Put it live**, then check Welcome. | [L2-117](specs/L2.md#l2-117-publishing-the-home-page-pick) | 4/4 | 100% |
-| [Manage admin access](../frontend/e2e/specs/admin-accounts.spec.ts) | Review members. Owners can invite editors or owners, share a link, resend or cancel invitations and revoke access. | [L2-118](specs/L2.md#l2-118-admin-directory) | 3/4 | 75% |
+| [Manage admin access](../frontend/e2e/specs/admin-accounts.spec.ts) | Review members. Owners can invite editors or owners, share a link, resend or cancel invitations and revoke access. | [L2-118](specs/L2.md#l2-118-admin-directory) | 4/4 | 100% |
 
-- **Events, criterion 1.** Below 992 px the [compact row](../frontend/projects/admin/src/app/events.html) shows **Draft** but hides **Published**. See the [layout rules](../frontend/projects/admin/src/app/events.scss).
-- **Admins, criterion 1.** Below 1040 px the [directory](../frontend/projects/admin/src/app/admins.html) hides the last sign-in or invitation time. See the [layout rules](../frontend/projects/admin/src/app/admins.scss).
+The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../frontend/e2e/specs/admin-accounts.spec.ts) checks confirm that publication status and the last sign-in or invitation time stay visible from 320 px, including both sides of each layout change.
 
 [L2-119](specs/L2.md#l2-119-separate-admin-application-and-host) covers the separate admin build, host and CI checks. The [local API tests](test-plans/admin.md#automated-browser-coverage) simulate Google sign-in and disable email. Verify DNS, HTTPS and Google OAuth separately during [production setup](deployment.md#admin-site).
 

@@ -43,12 +43,14 @@ test('shows the roster with the current owner protected and pending actions by m
   await expect(accounts.memberDetail(pending.email, 'Invited')).toBeVisible();
   await expect(accounts.resend(pending.email)).toBeEnabled();
   await expect(accounts.remove(pending.email)).toHaveCount(0);
-  for (const width of [320, 390, 768, 1024, 1280]) await accounts.fit(width);
-  await expect(accounts.memberDetail(priya, 'Owner')).toBeVisible();
-  await expect(accounts.memberDetail(priya, 'Now')).toBeVisible();
-  await expect(accounts.memberDetail(tom, 'Yesterday')).toBeVisible();
-  await expect(accounts.memberDetail(pending.email, pending.lastSeen)).toBeVisible();
-  await accounts.checkAccessibility();
+  for (const width of [320, 390, 768, 1039, 1040, 1280]) {
+    await accounts.fit(width);
+    await expect(accounts.memberDetail(priya, 'Owner')).toBeVisible();
+    await expect(accounts.memberDetail(priya, 'Now')).toBeVisible();
+    await expect(accounts.memberDetail(tom, 'Yesterday')).toBeVisible();
+    await expect(accounts.memberDetail(pending.email, pending.lastSeen)).toBeVisible();
+    await accounts.checkAccessibility();
+  }
 });
 
 test('retries an unavailable roster before enabling invitations and distinguishes an empty response', async ({
@@ -151,6 +153,7 @@ test('explains both roles and resets cancelled or dismissed invitation drafts', 
   await accounts.close();
   await expect(accounts.invitation).toBeHidden();
   await accounts.startInvitation();
+  await expect(accounts.invitation).toBeVisible();
   await accounts.clickOutsideDialog();
   await expect(accounts.invitation).toBeHidden();
   expect(api.requests).not.toContain('POST /api/admin/admins');

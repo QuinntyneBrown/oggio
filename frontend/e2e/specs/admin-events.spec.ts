@@ -11,7 +11,11 @@ test('shows the original concert, upcoming listings, image health and publicatio
   includeConcert(api);
   await events.open();
   await expect(events.rows).toHaveCount(6);
-  for (const width of [320, 390, 768, 1024, 1440]) await events.fit(width);
+  for (const width of [320, 390, 768, 991, 992, 1024, 1440]) {
+    await events.fit(width);
+    await expect(events.publication('Seashore safari', 'Published')).toHaveCount(1);
+    await expect(events.publication('Storytime', 'Draft')).toHaveCount(1);
+  }
   await events.checkAccessibility();
   await expect(events.text('6 events · 3 need image work')).toBeVisible();
   const concert = 'Charlie Brown Christmas';

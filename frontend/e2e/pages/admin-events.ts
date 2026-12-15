@@ -25,6 +25,10 @@ export class AdminEventsPage extends AdminPage {
   homeMarker(title: string) {
     return this.row(title).getByText('Home', { exact: true });
   }
+  /** The wide column and compact summary both render the status; only one is shown. */
+  publication(title: string, status: 'Published' | 'Draft') {
+    return this.row(title).getByText(status, { exact: true }).filter({ visible: true });
+  }
   actions(title: string) {
     return this.button('Actions for ' + title);
   }
