@@ -4,11 +4,14 @@
   [attr.aria-labelledby]="id"
   aria-modal="true"
   [attr.role]="confirmation() ? 'alertdialog' : 'dialog'"
+  [attr.closedby]="busy() ? 'none' : null"
   (cancel)="cancel($event)"
   (close)="sync()"
   (click)="backdrop($event)"
+  (focusin)="remember($event)"
 >
   <div class="dialog__panel" [class]="'dialog__panel--' + size()">
+    <span class="dialog__edge" tabindex="0" (focus)="wrap($event, 'start')"></span>
     <header class="dialog__header">
       <h2 class="dialog__title" [id]="id">{{ heading() }}</h2>
       <og-button
@@ -24,5 +27,6 @@
     <footer class="dialog__footer" [class.dialog__footer--stack]="stacked()">
       <ng-content select="[actions]" />
     </footer>
+    <span class="dialog__edge" tabindex="0" (focus)="wrap($event, 'end')"></span>
   </div>
 </dialog>
