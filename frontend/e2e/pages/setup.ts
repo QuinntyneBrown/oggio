@@ -20,11 +20,41 @@ export class SetupPage extends Screen {
   open(key: string) {
     return this.page.goto('/setup/' + key);
   }
+  /** The same question opened from its Household row. */
+  edit(key: string) {
+    return this.page.goto('/setup/' + key + '?from=household');
+  }
   waitFor(key: string) {
     return this.page.waitForURL('**/setup/' + key);
   }
   question(text: string) {
     return this.heading(text);
+  }
+  /** How the question is set: its size, its lines, and any part hidden or covered. */
+  questionLayout() {
+    return this.title.evaluate(async (heading) => {
+      await document.fonts.ready;
+      const style = getComputedStyle(heading);
+      const box = heading.getBoundingClientRect();
+      const covered = Array.from(document.querySelectorAll<HTMLElement>('body *')).filter((el) => {
+        if (el.contains(heading) || heading.contains(el) || !el.checkVisibility()) return false;
+        const other = el.getBoundingClientRect();
+        return (
+          Math.min(box.right, other.right) - Math.max(box.left, other.left) > 1 &&
+          Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 1
+        );
+      });
+      return {
+        size: parseFloat(style.fontSize),
+        lines: Math.round(box.height / parseFloat(style.lineHeight)),
+        problems: [
+          ...covered.map((el) => 'overlaps ' + el.tagName.toLowerCase()),
+          ...(heading.scrollWidth > heading.clientWidth + 1 ? ['cut off sideways'] : []),
+          ...(heading.scrollHeight > heading.clientHeight + 8 ? ['cut off below'] : []),
+          ...(box.left < 0 || box.right > innerWidth ? ['off the screen'] : []),
+        ],
+      };
+    });
   }
   get answer() {
     return this.page.getByRole('textbox');

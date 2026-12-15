@@ -55,3 +55,22 @@ export async function editHousehold(page: Page, state = household(), afterSave?:
   await page.goto('/household');
   return saved;
 }
+
+/** A household partway through first-time setup, at `key`, whose partner has this name. */
+export async function resumeSetup(page: Page, key: string, partner: string) {
+  const state = namePartner(household(), partner);
+  const at = state.steps.findIndex((step) => step.key === key);
+  state.steps.slice(at).forEach((step) => (step.values = null));
+  state.next = key;
+  await page.route('**/api/household', (route) => route.fulfill({ json: state }));
+  await page.goto('/setup/' + key);
+}
+
+/** Put a name into the partner's answer and the questions that repeat it. */
+export function namePartner(state: Household, name: string) {
+  for (const step of state.steps) {
+    if (step.key === 'partner-name') step.values = [name];
+    if (step.key === 'partner-interests') step.question = `What does ${name} love?`;
+  }
+  return state;
+}
