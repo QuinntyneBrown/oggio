@@ -62,8 +62,13 @@ function probe(url) {
 }
 
 test('start, restart and stop one checkout with spaces and occupied ports', async (t) => {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'Oggio launch ')));
-  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5 }));
+  const parent = realpathSync.native(mkdtempSync(join(tmpdir(), 'Oggio launch ')));
+  t.after(() => rmSync(parent, { recursive: true, force: true, maxRetries: 5 }));
+  // Exercise an 8.3 parent alias where supported, retaining spaces in the
+  // checkout name. Restart and stop through the full path.
+  const short = windows ? execFileSync('cmd.exe', ['/d', '/c', 'for %I in (.) do @echo %~fsI'],
+    { cwd: parent, encoding: 'utf8' }).trim() : parent;
+  const dir = join(parent, 'Oggio checkout');
   copyCheckout(dir);
   mkdirSync(join(dir, '.oggio'));
   for (const port of [4200, 5080]) {
@@ -82,7 +87,7 @@ test('start, restart and stop one checkout with spaces and occupied ports', asyn
   let api, web;
   try {
     for (const restart of [false, true]) {
-      const output = run(dir, 'start', restart);
+      const output = run(restart ? dir : join(short, 'Oggio checkout'), 'start', restart);
       const urls = output.match(/Oggio is running at (http:\/\/localhost:\d+) \(API (http:\/\/127\.0\.0\.1:\d+)\)/);
       assert.ok(urls, output);
       [, web, api] = urls;
