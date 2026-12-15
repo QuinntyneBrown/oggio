@@ -48,6 +48,19 @@ To send invitations by email, add `Admin__Smtp__Host`, `Admin__Smtp__From` and o
 
 Changing environment variables creates a revision. Production traffic stays pinned until a release switches it. The next deployment copies these settings. Verify that the admin sign-in page opens both at `/` and on a fresh visit to `/events`, that Google returns an invited account to the admin app, and that `https://oggio.ca/api/admin/google` returns 404.
 
+### What CI proves
+
+CI runs both builds against an isolated API. It sets the host name itself and replaces Google with a local responder, so a green run says nothing about the live domain.
+
+| Concern | In CI | On the live site |
+| --- | --- | --- |
+| Host split, private routes and caching | [Host tests](../backend/tests/Oggio.Tests/AdminHostTests.cs), [cookie and cache tests](../backend/tests/Oggio.Tests/AdminApiTests.cs) and the [release image check](../.github/workflows/verify.yml) | `https://oggio.ca/api/admin/google` returns 404 |
+| Sign-in, invitations and publishing | [Browser journeys](../frontend/e2e/live/admin.spec.ts) with simulated Google consent and email off | Sign in with an invited account |
+| DNS | Not checked | Both records resolve and `admin-domain.ps1` reports them |
+| HTTPS | Not checked. The tests use HTTP on this computer or an in-memory server. | The browser accepts the certificate for `admin.oggio.ca` |
+| Google OAuth registration | Not checked | Google accepts the redirect URI and returns to `/events` |
+| Invitation email | Not checked | An invited address receives the message, if a relay is configured |
+
 ## Releases
 
 1. [CI](../.github/workflows/commit.yml) checks each new commit on `main`, then publishes the tested image.

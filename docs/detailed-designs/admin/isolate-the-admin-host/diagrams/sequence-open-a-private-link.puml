@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Open a private link
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Visitor" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "requireAdmin" as g
+  participant "SignIn" as s
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "Cookie authentication" as a
+  participant "Admin controllers" as c
+end box
+u -> g : Open admin.oggio.ca/admins
+g -> a : GET /api/admin/session
+alt no admin cookie, or only a family cookie
+a -> c : No member
+c --> g : me is null
+g -> s : L2-119 /sign-in, with no private request
+else admin cookie
+a -> a : L2-119 Check current membership
+a -> c : Member
+c --> g : Member
+g --> u : Admins
+end
+opt direct API request without a member
+u -> a : GET /api/admin/admins
+a --> u : L2-119 401 with no-store
+end
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Isolate the admin host
+Container_Boundary(api, "Oggio API") {
+  Component(policy, "BrowserPolicy", "C#", "Security headers for each host")
+  Component(cache, "Cache middleware", "ASP.NET Core", "no-store on every /api response")
+  Component(host, "AdminHost", "C#", "Host split for files and API")
+  Component(auth, "Cookie authentication", "ASP.NET Core", "Checks membership\non each request")
+  Component(writes, "AdminWritesAttribute", "Authorization filter", "X-Oggio-Admin on writes")
+  Component(private, "Admin controllers", "ASP.NET Core", "/api/admin")
+  Component(public, "HomePickController", "ASP.NET Core", "/api/home-pick,\nthe one shared API")
+  Component(family, "Household controllers", "ASP.NET Core", "/api/household and others")
+}
+Rel(policy, cache, "Then")
+Rel(cache, host, "Then")
+Rel(host, auth, "Admin host only")
+Rel(auth, writes, "Member")
+Rel(writes, private, "Allowed")
+Rel(host, public, "GET and HEAD on both hosts")
+Rel(host, family, "Public host only")
+@enduml

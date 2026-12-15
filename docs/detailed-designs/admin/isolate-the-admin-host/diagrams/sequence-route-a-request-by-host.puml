@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Route a request by host
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Browser" as b
+box "Backend — Oggio API" #D1FADF
+  participant "AdminHost" as h
+  participant "Admin files" as a
+  participant "Family files" as f
+  participant "Controllers" as c
+end box
+b -> h : Request
+alt admin.oggio.ca, page or asset
+h -> a : L2-119 File, or index.html for a direct link
+a --> b : Admin app
+else admin.oggio.ca, /api/admin or reading /api/home-pick
+h -> c : Continue
+c --> b : L2-119 Response with no-store
+else admin.oggio.ca, any other /api route
+h --> b : L2-119 404 with no-store
+else oggio.ca, /api/admin
+h --> b : L2-119 404 with no-store, before any cookie is read
+else oggio.ca, anything else
+h -> f : Page or asset
+h -> c : Family or public API
+f --> b : Family app
+c --> b : Response with no-store
+end
+@enduml

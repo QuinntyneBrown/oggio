@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Isolate the admin host
+class "AdminHost" as ah <<static>> {
+  +{static} IsAdmin(request): bool
+  +{static} UseAdminHost(app): void
+  -{static} AllowsApi(request, development): bool
+}
+class "BrowserPolicy" as bp <<static>> {
+  +{static} Apply(context, development): void
+}
+class "AdminServices" as se <<static>> {
+  +{static} Cookie: "__Host-oggio-admin"
+  +{static} Configured(config): bool
+}
+class "AdminWritesAttribute" as aw {
+  +OnAuthorization(context): void
+}
+class "AdminAccountsController" as ac
+class "AdminEventsController" as ec
+class "HomePickController" as hc
+bp ..> ah : IsAdmin
+aw <.. ac : applies
+aw <.. ec : applies
+se <.. ac : session cookie
+ah ..> hc : allows on both hosts
+@enduml
