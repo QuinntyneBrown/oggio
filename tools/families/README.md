@@ -199,6 +199,19 @@ For events checked against a second public calendar, `corroboration.page` links 
 
 Never give the importer the reference file. Keep the input dates and source evidence for each comparison. Schedule changes and expiring listings can change results across runs.
 
+### Separate calendar coverage from household eligibility
+
+When an expected event is missing, use `--inventory` with `--all` to check whether the merged local calendar had the session before filtering. The search reads the same snapshot once. This adds no publisher requests. Keep the output private because it also lists sessions outside the selected families and date range.
+
+```sh
+./ingest --families tools/families/households.tsv --all --inventory > .oggio/observed.json
+node tools/families/compare.mjs .oggio/observed.json .oggio/review-*.json
+```
+
+The optional `calendar` summary counts exact matches and verified original venue names separately. `confirmed` combines those two counts. `filtered` counts the choices present in the calendar that the household search excluded. They receive no household credit. Inspect age, travel, schedule, admission, interests and verification before changing an importer.
+
+Each check also includes a `calendar` field. Its value is `exact` or `publisher` for the two kinds of match, `end` or `start` for a time mismatch, `venue` for a matching title elsewhere, or `absent` when the title is missing. Changes in the published wording can affect these counts. The inventory contains titles, venues and times, with a URL only for entries with an original publisher venue. The report omits the inventory itself.
+
 ## Compare repeated searches offline
 
 Keep one full search and its independent reference files per round. Save a manifest such as `.oggio/study.json`. Paths are relative to the manifest.

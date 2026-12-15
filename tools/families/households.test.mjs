@@ -4,6 +4,17 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+test('inventory needs a full family result and never starts a calendar refresh', () => {
+  const launcher = fileURLToPath(new URL('../ingest.mjs', import.meta.url));
+  for (const args of [['--inventory'], ['--estimate', '--inventory'],
+    ['--families', 'test.tsv', '--inventory'], ['--families', 'test.tsv', '--all', '--inventory', '--inventory']]) {
+    const result = spawnSync(process.execPath, [launcher, ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Use --inventory once/);
+    assert.equal(result.stdout, '');
+  }
+});
+
 test('malformed travel filters never silently select every calendar', () => {
   const launcher = fileURLToPath(new URL('../ingest.mjs', import.meta.url));
   for (const args of [['--list', '--for-families'], ['--for-families', '--estimate'],

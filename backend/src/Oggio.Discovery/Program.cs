@@ -11,6 +11,12 @@ using Oggio.Application.Outings;
 using Oggio.Domain;
 using MediatR;
 
+if (args.Contains("--inventory") && (args[0] != "--families" || !args.Contains("--all")))
+{
+    Console.Error.WriteLine("Use --inventory with --families and --all.");
+    Environment.ExitCode = 2;
+    return;
+}
 if (args.Contains("--lineup") || args.Contains("--families") || args.Contains("--school-release"))
 {
     var families = args[0] == "--families";

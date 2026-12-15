@@ -80,9 +80,43 @@ function byId(rows) {
   return map;
 }
 
+function occurrence(item) {
+  const branch = item.publisherVenue == null ? null : normalized(item.publisherVenue);
+  return { ...session(item), branch, url: item.url };
+}
+
+// An optional inventory comes from the same merged calendar, before the
+// household filters. It never gives a family credit for an ineligible option.
+function calendarIndex(search) {
+  if (search.inventory == null) return null;
+  if (!Array.isArray(search.inventory) || search.inventory.length !== search.listings)
+    throw Error('Incomplete calendar inventory');
+  const titles = new Map();
+  for (const item of search.inventory) {
+    const data = occurrence(item);
+    if (!titles.has(data.title)) titles.set(data.title, []);
+    titles.get(data.title).push(data);
+  }
+  return titles;
+}
+
+function coverage(titles, { title, venue, start, end }, url) {
+  const sameTitle = titles.get(title);
+  if (!sameTitle) return 'absent';
+  const allowBranch = publicPage(url);
+  const place = sameTitle.filter(o => o.venue === venue || (allowBranch && o.branch === venue && o.url === url));
+  if (!place.length) return 'venue';
+  const at = place.filter(o => o.start === start);
+  if (!at.length) return 'start';
+  const matches = at.filter(o => end == null || o.end === end);
+  if (!matches.length) return 'end';
+  return matches.some(o => o.venue === venue) ? 'exact' : 'publisher';
+}
+
 // Evaluate only after discovery. No reference, URL or event name is passed to an importer.
 export function compare(search, references) {
   if (search.all !== true) throw Error('Use the full --families --all output');
+  const inventory = calendarIndex(search);
   const families = byId(search.families);
   const truth = byId(references.flatMap(file => file.families));
   if (!truth.size) throw Error('No reference families');
@@ -95,14 +129,17 @@ export function compare(search, references) {
     if (!Array.isArray(family.reference) || !family.reference.length) throw Error('Missing reference for ' + id);
     const selected = new Set(shortlistIndices(actual.options));
     const options = actual.options.map((candidate, index) => {
-      const facts = session(candidate);
-      const featured = selected.has(index);
-      const branch = candidate.publisherVenue == null ? null : normalized(candidate.publisherVenue);
-      return { ...facts, rank: index + 1, featured, branch, url: candidate.url, organizer: candidate.organizerUrl };
+      const facts = occurrence(candidate);
+      if (inventory && !inventory.get(facts.title)?.some(o => o.venue === facts.venue &&
+          o.start === facts.start && o.end === facts.end && o.branch === facts.branch &&
+          (o.branch == null || o.url === facts.url)))
+        throw Error('Calendar inventory differs from family result for ' + id);
+      return { ...facts, rank: index + 1, featured: selected.has(index), organizer: candidate.organizerUrl };
     });
     const seen = new Set();
     const checks = family.reference.map(expected => {
-      const { title, venue, start, end } = session(expected);
+      const requested = session(expected);
+      const { title, venue, start, end } = requested;
       const key = JSON.stringify([title, venue, start]);
       if (seen.has(key)) throw Error('Duplicate reference for ' + id);
       seen.add(key);
@@ -121,6 +158,7 @@ export function compare(search, references) {
       if (found || original) shared.confirmed++;
       sessions.set(key, shared);
       return {
+        ...(inventory && { calendar: coverage(inventory, requested, expected.url) }),
         status: found ? 'exact' : at.length ? 'end' : same.length ? 'start' : 'absent',
         ...(!found && !original && at.length === 1 && at[0].end == null ? { unconfirmedEndRank: at[0].rank } : {}),
         rank: found?.rank ?? null, featured: found?.featured ?? false,
@@ -135,6 +173,7 @@ export function compare(search, references) {
   const confirmed = check => exact(check) || check.originalRank != null;
   const all = results.flatMap(row => row.checks);
   const unique = [...sessions.values()];
+  const inCalendar = check => check.calendar === 'exact' || check.calendar === 'publisher';
   return {
     asOf: search.asOf, candidates: families.size, assessed: truth.size,
     primary: count(checks => exact(checks[0])), primaryFirst: count(checks => checks[0].rank === 1),
@@ -153,6 +192,12 @@ export function compare(search, references) {
       uniqueForEveryFamily: unique.filter(s => s.confirmed === s.requested).length,
     },
     organizerOnly: all.filter(c => c.organizerRank != null).length,
+    ...(inventory && { calendar: {
+      exact: all.filter(c => c.calendar === 'exact').length,
+      originalOnly: all.filter(c => c.calendar === 'publisher').length,
+      confirmed: all.filter(inCalendar).length,
+      filtered: all.filter(c => inCalendar(c) && !confirmed(c)).length,
+    } }),
     results,
   };
 }

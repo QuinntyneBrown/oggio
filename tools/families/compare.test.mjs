@@ -8,6 +8,40 @@ const later = { ...slot, start: '2031-11-02T01:30:00-05:00' };
 const reference = (id, ...reference) => ({ families: [{ id, reference }] });
 const observed = (id, ...options) => ({ id, options, eligible: options.length });
 
+test('separates calendar coverage from eligibility without changing strict scores', () => {
+  const url = 'https://library.example/calendar/204';
+  const other = { ...later, publisherVenue: 'Central Hall', url };
+  const inventory = [same, other, { ...same, title: 'After lunch', end: null }];
+  const input = { all: true, families: [observed('out'), observed('in', same, other)], listings: inventory.length };
+  const references = [reference('out', slot, { ...other, venue: other.publisherVenue },
+    { ...slot, title: 'New performance' }, { ...later, venue: 'Another place' },
+    { ...slot, start: '2031-11-02T04:30:00Z' }, { ...slot, title: 'After lunch' }),
+  reference('in', slot, { ...other, venue: other.publisherVenue })];
+  const a = compare(input, references);
+  const b = compare({ ...input, inventory }, references);
+  assert.equal(a.calendar, undefined);
+  assert.equal(b.exact, 1);
+  assert.deepEqual(a.publisher, b.publisher);
+  assert.deepEqual(b.calendar, { exact: 2, originalOnly: 2, confirmed: 4, filtered: 2 });
+  assert.deepEqual(b.results[0].checks.map(c => c.calendar), ['exact', 'publisher', 'absent', 'venue', 'start', 'end']);
+  assert(b.results[0].checks.every(c => c.rank === null && c.originalRank === null));
+  const change = (field, value) => compare({ ...input, inventory },
+    [reference('out', { ...other, venue: other.publisherVenue, [field]: value })]);
+  assert.equal(change('url', url + '-old').calendar.confirmed, 0);
+  assert.equal(change('end', '2031-11-02T02:29:59.9999999-05:00').calendar.confirmed, 0);
+  assert.equal(change('venue', 'Commons').calendar.exact, 1);
+});
+
+test('refuses incomplete inventory and inconsistent times or publisher evidence', () => {
+  const row = { ...same, publisherVenue: 'Main', url: 'https://library.example/events/123' };
+  const compute = inventory => compare({ all: true, families: [observed('in', row)], listings: 1, inventory },
+    [reference('in', slot)]);
+  for (const items of [{}, [], [row, row], [{ ...row, end: null }], [{ ...row, venue: 'Minor' }],
+    [{ ...row, publisherVenue: null }], [{ ...row, url: row.url + '4' }], [{ ...row, start: later.start }]])
+    assert.throws(() => compute(items), /inventory/);
+  assert.equal(compute([row]).calendar.filtered, 0);
+});
+
 test('an accent variant with identical session terms occupies one slot and earns only exact credit', () => {
   const accented = { ...same, minAge: 6, maxAge: 11, price: 0 };
   const plain = { ...slot, title: 'Cafe Club', minAge: 6, maxAge: 11, price: 0 };

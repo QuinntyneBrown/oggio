@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 // Works on macOS, Linux and Windows. Leaves running servers alone: the API reads new listings.
 const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>] | --watch] [--region <name>] [--source <id>] [--for-families <file.tsv> [--origins <file.json>]] [--traffic]
        ./ingest --lineup <city-or-postal-area> [preferences]
-       ./ingest --families <file.tsv> [--days 1-30] [--all] [--backup 0-240] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]]
+       ./ingest --families <file.tsv> [--days 1-30] [--all [--inventory]] [--backup 0-240] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]]
        ./ingest --school-release <region> HH:mm
 
   (no options)      Fetch every approved source that is due and store its events
@@ -23,6 +23,7 @@ const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>
   --families <file> Search one local snapshot for every row and write JSON.
                     Defaults to three distinct activities per family over 14 days.
                     --all includes every eligible session. See tools/families/.
+  --inventory       With --families and --all, compare coverage before household filtering
   --availability    Check local departure and return times with the family search
   --backup <n>      Find another reachable venue with n minutes to change plans at home
   --school-release  Get school holidays once and write optional availability JSON
@@ -38,6 +39,12 @@ if (args.includes('--help') || args.includes('-h')) {
   process.exit(0);
 }
 const lineup = ['--lineup', '--families', '--school-release'].includes(args[0]);
+const inventory = args.indexOf('--inventory');
+if (inventory !== -1 && (args[0] !== '--families' || !args.includes('--all') ||
+    args.lastIndexOf('--inventory') !== inventory)) {
+  console.error('Use --inventory once with --families and --all.');
+  process.exit(2);
+}
 const reach = args.indexOf('--for-families');
 if (reach !== -1 && (lineup || args.lastIndexOf('--for-families') !== reach ||
     !args[reach + 1]?.trim() || args[reach + 1].startsWith('--'))) {

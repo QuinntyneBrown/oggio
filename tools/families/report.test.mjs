@@ -51,6 +51,18 @@ test('trip estimates cross offset changes using elapsed time and reject invalid 
   }
 });
 
+test('shows filtered occurrences without embedding the calendar or giving match credit', () => {
+  const inventory = [first, { ...second, title: 'unreviewed calendar item' }];
+  const raw = { ...search(), inventory, listings: 2 };
+  const sample = study({ rounds: [{ search: raw, references: [panel(first)] }] });
+  const r = sample.rounds[0];
+  assert.equal(r.score.exact, 0);
+  assert.equal(r.score.calendar.filtered, 1);
+  assert.equal(r.rows[0].picks[0].check.calendar, 'exact');
+  assert.equal(r.rows[0].picks[0].actual, undefined);
+  assert.doesNotMatch(JSON.stringify(sample), /unreviewed calendar item/);
+});
+
 test('keeps programme hours separate from missing or different session ends', () => {
   const programmeWindow = { start: first.start, end: first.end };
   const row = { ...first, end: null, programmeWindow: { ...programmeWindow, private: 'private' } };

@@ -39,6 +39,7 @@ internal static class FamilyReport
     public static async Task<int> Run(string[] args, IServiceProvider services)
     {
         var all = false;
+        var inventory = false;
         string? availabilityPath = null;
         string? originsPath = null;
         string? walkwaysPath = null;
@@ -52,6 +53,7 @@ internal static class FamilyReport
             var key = args[i];
             if (!seen.Add(key)) return Usage();
             if (key == "--all") all = true;
+            else if (key == "--inventory") inventory = true;
             else if (key == "--backup" && ++i < args.Length && int.TryParse(args[i], NumberStyles.None,
                 CultureInfo.InvariantCulture, out var minutes) && minutes is >= 0 and <= 240) backupMinutes = minutes;
             else if (key == "--days" && ++i < args.Length && int.TryParse(args[i], NumberStyles.None,
@@ -61,11 +63,11 @@ internal static class FamilyReport
             else if (key == "--walkways" && ++i < args.Length && IsPath(args[i])) walkwaysPath = args[i];
             else return Usage();
         }
-        if (walkwaysPath != null && originsPath == null) return Usage();
+        if (walkwaysPath != null && originsPath == null || inventory && !all) return Usage();
 
         static int Usage()
         {
-            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all] [--backup 0-240] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]].");
+            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all [--inventory]] [--backup 0-240] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]].");
             return 2;
         }
 
@@ -109,6 +111,13 @@ internal static class FamilyReport
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             asOf = now, days, all, backupMinutes, listings = listings.Length,
+            // Keep the pre-filter evidence on the same read and clock as the
+            // family results. A publisher venue needs its exact event URL.
+            inventory = inventory ? listings.Select(e => new
+            {
+                e.Title, e.Venue, e.Start, end = e.UnknownEnd ? (DateTimeOffset?)null : e.End,
+                e.PublisherVenue, url = e.PublisherVenue == null ? null : e.Url
+            }) : null,
             localOrigins = queries.Count(q => q.LocalOrigin),
             walkingMap = walks == null ? null : new
             {

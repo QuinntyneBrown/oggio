@@ -167,6 +167,7 @@ function admission(event, actual) {
 function match(check) {
   if (check.rank) return tag('Exact · #' + check.rank, 'good');
   if (check.originalRank) return tag('Publisher venue · #' + check.originalRank);
+  if (check.calendar === 'exact' || check.calendar === 'publisher') return tag('Filtered out', 'attention');
   if (check.organizerRank) return tag('Organizer link · #' + check.organizerRank, 'attention');
   if (check.unconfirmedEndRank) return tag('End unconfirmed', 'attention');
   const issue = { absent: 'Missing', start: 'Different start', end: 'Different end' };
@@ -393,6 +394,13 @@ function results() {
         s.publisher.originalOnly + ' additional choices met this rule, giving ' + s.publisher.confirmed + ' of ' + s.expected +
         ' including exact matches. ' + plural(s.organizerOnly, 'additional organizer link') + ' agreed on time and venue. Both categories stay outside the exact score.'),
       element('p', '', 'Ranking compares the first reference to the leading automatic suggestion and to the first three distinct titles. Coverage counts any eligible rank.')));
+  if (s.calendar) {
+    evidence.append(element('h3', '', 'Before household filters'),
+      line(s.calendar.confirmed + ' of ' + plural(s.expected, 'choice') + ' appeared in the local calendar, including ' +
+        plural(s.calendar.originalOnly, 'match', 'matches') + ' using the publisher’s original venue name.'),
+      line(plural(s.calendar.filtered, 'choice') + ' appeared only before family filtering. ' +
+        'These entries receive no credit in the household results.'));
+  }
   if (r.rows[0]?.backup) {
     const alternatives = r.rows.filter(row => row.backup?.event);
     evidence.append(element('h3', '', 'Changes at departure'),
