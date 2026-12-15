@@ -1,4 +1,7 @@
-// Traces to L2-044, L2-047, L2-055, L2-057 and L2-058.
+// Acceptance Test
+// Traces to: L2-044, L2-047, L2-055, L2-057, L2-058
+// Description: Verify discovery search results follow the stored listings, polite sources and refresh windows.
+
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;

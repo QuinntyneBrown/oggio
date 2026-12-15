@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-060
+// Traces to: L2-056, L2-060
 // Description: Assign catalog interests only to mapped Toronto drop-in titles.
 using System.Text.Json;
 using Oggio.Application.Discovery;
