@@ -41,6 +41,7 @@ export const inputs = {
     'tools/release.mjs',
     'tools/release.test.mjs',
     'tools/pipeline.test.mjs',
+    'tools/markup.test.mjs',
     'backend/src/Oggio.Discovery/calendar-https.mjs',
   ],
   lint: ['frontend/', '.editorconfig'],
