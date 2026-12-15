@@ -1,34 +1,35 @@
 namespace Oggio.Api;
 
 /// <summary>
-/// L2-092: at most ten new households per client address in any 60 seconds. The count is in memory,
-/// so a restart or another replica starts fresh; it limits bursts and is not a quota. Only a creation
-/// spends an allowance. A refused request spends nothing and creates nothing.
+/// L2-092: a sliding window count per key, held in memory. A restart or another replica starts fresh,
+/// so it limits bursts and is not a quota. Only a spent allowance counts: a refused request adds nothing.
 /// </summary>
-public sealed class CreationLimiter(TimeProvider clock)
+public abstract class SlidingWindow(TimeProvider clock, int allowed, TimeSpan window)
 {
-    public const int Allowed = 10;
-    public static readonly TimeSpan Window = TimeSpan.FromSeconds(60);
     private readonly Dictionary<string, Queue<DateTimeOffset>> recent = [];
 
-    /// <summary>Null when the client may create now (and the allowance is spent), otherwise how long to wait.</summary>
-    public TimeSpan? TrySpend(string address)
+    /// <summary>Null when the key may go ahead (and the allowance is spent), otherwise how long to wait.</summary>
+    public TimeSpan? TrySpend(string key)
     {
         lock (recent)
         {
             var now = clock.GetUtcNow();
-            foreach (var (key, queue) in recent.ToList())
+            foreach (var (name, queue) in recent.ToList())
             {
-                while (queue.Count > 0 && now - queue.Peek() >= Window) queue.Dequeue();
-                if (queue.Count == 0) recent.Remove(key);
+                while (queue.Count > 0 && now - queue.Peek() >= window) queue.Dequeue();
+                if (queue.Count == 0) recent.Remove(name);
             }
-            if (!recent.TryGetValue(address, out var times)) recent[address] = times = new();
-            if (times.Count >= Allowed) return times.Peek() + Window - now;
+            if (!recent.TryGetValue(key, out var times)) recent[key] = times = new();
+            if (times.Count >= allowed) return times.Peek() + window - now;
             times.Enqueue(now);
             return null;
         }
     }
+}
 
+/// <summary>At most ten new households per client address in any 60 seconds. Reopening spends nothing.</summary>
+public sealed class CreationLimiter(TimeProvider clock) : SlidingWindow(clock, 10, TimeSpan.FromSeconds(60))
+{
     /// <summary>
     /// The address the ingress saw. The platform appends it to X-Forwarded-For, so the last entry is
     /// the one a caller cannot choose; the connection address is used when there is no proxy.
@@ -38,4 +39,30 @@ public sealed class CreationLimiter(TimeProvider clock)
         var forwarded = context.Request.Headers["X-Forwarded-For"].ToString().Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         return forwarded.Length > 0 ? forwarded[^1] : context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
     }
+}
+
+/// <summary>
+/// At most 60 writes per household in any 60 seconds. The count is separate from creation, and reads
+/// and other households are never affected. A refused write changes nothing and spends nothing.
+/// </summary>
+public sealed class WriteLimiter(TimeProvider clock) : SlidingWindow(clock, 60, TimeSpan.FromSeconds(60))
+{
+    public static void Use(WebApplication app) =>
+        app.Use(async (context, next) =>
+        {
+            var request = context.Request;
+            var write = HttpMethods.IsPost(request.Method) || HttpMethods.IsPut(request.Method) ||
+                HttpMethods.IsPatch(request.Method) || HttpMethods.IsDelete(request.Method);
+            // Creating a household has its own limit, and Admin writes are by signed-in people, not households.
+            if (write && request.Path.StartsWithSegments("/api") && !request.Path.StartsWithSegments("/api/admin") &&
+                !(HttpMethods.IsPost(request.Method) && request.Path == "/api/household") &&
+                BrowserSession.Current(context) is { } household &&
+                context.RequestServices.GetRequiredService<WriteLimiter>().TrySpend(household) is { } wait)
+            {
+                context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                await Results.Problem(statusCode: StatusCodes.Status429TooManyRequests, detail: "Too many changes. Try again in a moment.").ExecuteAsync(context);
+                return;
+            }
+            await next();
+        });
 }
