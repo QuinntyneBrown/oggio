@@ -1,15 +1,16 @@
 # Oggio User Journeys
 
-**15 December 2026 · 81% of requirements implemented.** The [L2 register](specs/L2.md) marks 108 of 134 requirements implemented, 8 partial and 18 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned. Without the score, 108 of 119 are implemented (91%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+**15 December 2026 · 71% of requirements implemented.** The [L2 register](specs/L2.md) marks 107 of 151 requirements implemented, 9 partial and 35 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned and by 17 when the [Today carousels](#today-carousels) were planned. Without those two, 107 of 119 are implemented (90%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
 
 | Area | Requirements | Implemented | Partial | Gaps |
 |---|---|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 81/81 | 0 | 0 |
-| [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 |
+| [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 6/7 | 1 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 20/31 | 8 | 3 |
 | [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark), planned | `L2-120–L2-134` | 0/15 | 0 | 15 |
+| [Today carousels](#today-carousels), planned | `L2-135–L2-151` | 0/17 | 0 | 17 |
 
-Apart from the score, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability).
+Apart from the score and the carousels, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
 
 ## Welcome and event discovery
 
@@ -35,12 +36,12 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 
 Editors and owners manage events and photos. Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen.
 
-**23 of 23 journey criteria met (100%).** This review counts the numbered criteria in L2-113 through L2-118. A criterion stays open if a required field disappears on a smaller screen.
+**22 of 23 journey criteria met (96%).** This review counts the numbered criteria in L2-113 through L2-118. The open criterion is the Carousels link in the navigation, which arrives with the [carousel journeys](#in-oggio-admin). A criterion stays open if a required field disappears on a smaller screen.
 
 | Journey | What you can do | Requirement | Criteria met | Completion |
 |---|---|---|---:|---:|
 | [Sign in and sign out](admin.md#access) | Use an invited Google account, switch accounts after denial and sign in again after a session expires. | [L2-113](specs/L2.md#l2-113-admin-sign-in-and-sessions) | 4/4 | 100% |
-| [Navigate Admin](../frontend/e2e/specs/admin-access.spec.ts) | Move between Events, Home page and Admins, open a direct link and choose Light, Dark or Auto. | [L2-114](specs/L2.md#l2-114-admin-navigation-and-appearance) | 3/3 | 100% |
+| [Navigate Admin](../frontend/e2e/specs/admin-access.spec.ts) | Move between Events, Home page and Admins, open a direct link and choose Light, Dark or Auto. The Carousels destination is planned. | [L2-114](specs/L2.md#l2-114-admin-navigation-and-appearance) | 2/3 | 67% |
 | [Find an event](../frontend/e2e/specs/admin-events.spec.ts) | Search titles, venues and organisers. Filter drafts or events needing image work, then open the gallery. | [L2-115](specs/L2.md#l2-115-admin-event-list) | 3/3 | 100% |
 | [Manage event images](admin.md#updating-the-family-landing-page) | Upload photos, retry only the failed files, describe a cover, check both crops and undo a deletion within one minute. | [L2-116](specs/L2.md#l2-116-event-images) | 5/5 | 100% |
 | [Publish the Welcome pick](../frontend/e2e/live/admin.spec.ts) | Preview an eligible event on desktop and phone. Discard it or confirm **Put it live**, then check Welcome. | [L2-117](specs/L2.md#l2-117-publishing-the-home-page-pick) | 4/4 | 100% |
@@ -98,6 +99,39 @@ The following 29 journeys follow the [video series](videos/README.md) in order. 
 - [Calendar discovery](sources.md#refresh-rules) uses approved feeds, checks freshness, merges duplicates and tags interests. Only tests can inject fictional listings (`L2-052`, `L2-054–L2-060`).
 - [Listing details](sources.md) identify the source and show an unknown end time as “end unlisted”. Oggio reserves the rest of that day when planning (`L2-061–L2-063`).
 - [Household access](../backend/tests/Oggio.Tests/HouseholdTests.cs) uses a browser cookie. A conflicting save from a second tab preserves the first change (`L2-067–L2-069`).
+
+## Today carousels
+
+**Planned · 0 of 17 requirements implemented.** Under today’s picks, a family browses everything else that is on today in carousels that the Oggio team manages. Every event in a carousel passes the same checks as a pick, and today’s picks are not repeated. The [requirements](specs/L2.md#l2-135-carousels-on-today) (`L2-135–L2-151`), the [mocks](mocks/index.html), the [design system](design-system/README.md#components) and eight [detailed designs](detailed-designs/README.md#feature-directory) are ready. No code is written yet.
+
+Each journey links its detailed design. Effort is an estimate in days from the designs, for design-complete work: code, tests and browser checks. The ten journeys total 39.5 days.
+
+### On Today
+
+| Journey | What you will be able to do | Requirements | Completion | Effort (days) |
+|---|---|---|---:|---:|
+| [Browse everything else on today](detailed-designs/today/browse-todays-carousels/README.md) | Scroll past the picks to “Everything else on today”. See how many more events are within your travel limit, in carousels such as “This afternoon” and “Free today”. The picks stay usable while the carousels load, and a failure offers **Try again** without losing the picks. | `L2-135`, `L2-139`, `L2-140`, `L2-141`, `L2-151` | 0% | 8 |
+| [Scroll a carousel](detailed-designs/today/scroll-an-event-carousel/README.md) | Swipe a row of event cards, or use the back and forward buttons on a larger screen. Each card shows a photo, the start time, your travel time, the price or a Free label, and the Oggio score. A card opens the original listing in a new tab. Nothing moves by itself. | `L2-136`, `L2-137` | 0% | 4 |
+| [See all of a carousel](detailed-designs/today/see-all-of-a-carousel/README.md) | Choose **All 34** or the last card to see every event of one carousel in a grid. Go back to the same place on Today. A carousel that has ended says “Nothing left here today.” | `L2-138` | 0% | 2 |
+| [Get carousels made for your family](detailed-designs/recommendations/fill-personal-carousels/README.md) | See carousels built from your own answers, such as “Because Leo loves swimming”, “For Leo and Ava together” or one for your faith. Oggio fills them when you open Today and stores none of them. The Oggio team never sees your names or which carousels you got. | `L2-142` | 0% | 3 |
+
+### In Oggio Admin
+
+| Journey | What the team will be able to do | Requirements | Completion | Effort (days) |
+|---|---|---|---:|---:|
+| [Review the carousel list](detailed-designs/admin/list-and-order-carousels/README.md) | Open **Carousels** between Events and Home page. See every carousel in the order families see them, with its kind, how it is filled, its size and its status. Filter by Live, Drafts or Suggested, and spot “Needs 3 events” or “1 to review”. | `L2-143`, `L2-114` | 0% | 2.5 |
+| [Create and edit a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md) | Choose Hand-picked, Automatic or Personal. Set the title, note, size and dates, pick a rule or a signal, and check “As families see it”. Errors show beside each field, unsaved changes ask before you leave, and a newer copy saved by a colleague is never overwritten. | `L2-144`, `L2-150` | 0% | 6 |
+| [Choose events for a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md#description) | Open **Add events**, search upcoming published events and tick up to 30. Reorder them with Move up and Move down, or remove one. | `L2-145` | 0% | 2 |
+| [Publish, pause, reorder and delete](detailed-designs/admin/list-and-order-carousels/README.md#description) | Confirm **Put it live**, pause without a confirmation, move a carousel up or down, or delete it and undo within one minute. Families see each change on their next visit. | `L2-146` | 0% | 3 |
+| [Review AI-suggested carousels](detailed-designs/admin/suggest-carousels-with-ai/README.md) | Find up to five suggestions each morning, or choose **Suggest carousels**. Read why each was proposed, then review and publish it or dismiss it. Nothing a model proposes reaches families by itself, and the model reads public event details only. | `L2-147`, `L2-149` | 0% | 5 |
+| [Top up a carousel with AI](detailed-designs/admin/suggest-carousels-with-ai/README.md#description) | Get suggested events for a carousel’s title in **Add events**. Choose whether new matches wait for **Add** or **Skip**, join automatically, or are switched off. Everything manual still works when AI is unavailable. | `L2-148`, `L2-149` | 0% | 4 |
+
+### What supports the carousel journeys
+
+- The [carousels API](detailed-designs/recommendations/fill-todays-carousels/README.md) reuses the checks behind today’s picks, leaves the picks out, shows a carousel from 3 events, returns at most 12 carousels of 10 cards, and gives the same answer for the same inputs (`L2-140`, `L2-141`).
+- The design system documents the [event carousel](design-system/components/event-carousel.html), the [event card](design-system/components/event-card.html), the [browsing pattern](design-system/patterns/browsing.html) and five Oggio Admin components: [carousel row](design-system/components/carousel-row.html), [admin banner](design-system/components/admin-banner.html), [suggestion card](design-system/components/suggestion-card.html), [event pick list](design-system/components/event-pick-list.html) and [carousel preview](design-system/components/carousel-preview.html).
+- The [Today mock comparison](../frontend/e2e/fixtures/visual.ts) leaves the carousel section out until the first carousel is built.
+- The Oggio score on each card depends on the [score requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), which are also planned. Cards work without a score.
 
 ## Shared requirements
 

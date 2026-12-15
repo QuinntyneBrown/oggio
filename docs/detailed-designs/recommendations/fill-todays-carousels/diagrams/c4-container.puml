@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Fill today's carousels
+Person(member, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Oggio web app", "Angular", "Today")
+  Container(api, "Oggio API", "ASP.NET Core", "Carousel lineup")
+  ContainerDb(db, "Oggio database", "SQL", "Households, listings,\nAdminDocument 'carousels'")
+  Container(job, "Discovery job", ".NET", "Listings and scores")
+}
+Rel(member, web, "Opens Today", "HTTPS")
+Rel(web, api, "GET /api/today/carousels", "JSON/HTTPS, cookie")
+Rel(api, db, "Reads household, listings\nand definitions", "EF Core")
+Rel(job, db, "Writes listings", "EF Core")
+@enduml

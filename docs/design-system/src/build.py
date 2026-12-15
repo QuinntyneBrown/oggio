@@ -26,9 +26,10 @@ from kit import ICONS, icon, mark, wordmark, art, confidence  # noqa: E402,F401
 
 TOKENS = (ROOT / "tokens" / "tokens.css").read_text(encoding="utf-8")
 CSS = (ROOT / "assets" / "components.css").read_text(encoding="utf-8")
+ADMIN_CSS = (ROOT / "assets" / "admin.css").read_text(encoding="utf-8")  # Oggio Admin components live here
 PRODUCT = "Oggio"
 ONLY = os.environ.get("SPEC_ONLY")  # check_spec.py loads one spec file at a time
-GROUPS = ["Actions", "Inputs", "Navigation", "Containers", "Data display", "Feedback", "Oggio"]
+GROUPS = ["Actions", "Inputs", "Navigation", "Containers", "Data display", "Feedback", "Oggio", "Oggio Admin"]
 
 
 def load(name: str, attr: str) -> list:
@@ -71,10 +72,11 @@ def category(token: str) -> str:
 
 
 def section_css(slug: str) -> str:
-    parts = re.split(r"/\* == (component: [\w-]+|[\w]+)[^\n]*?\*/", CSS)
-    for i in range(1, len(parts), 2):
-        if parts[i] == f"component: {slug}":
-            return parts[i + 1]
+    for css in (CSS, ADMIN_CSS):
+        parts = re.split(r"/\* == (component: [\w-]+|[\w]+)[^\n]*?\*/", css)
+        for i in range(1, len(parts), 2):
+            if parts[i] == f"component: {slug}":
+                return parts[i + 1]
     return ""
 
 
@@ -271,8 +273,12 @@ def component_page(c: dict) -> str:
     body = "\n".join(section(i, t, b, na.get(i, n)) for i, t, b, n in blocks)
     meta = (f'<div class="ds-meta"><span class="ds-pill ds-pill--ok">WCAG 2.2 AA</span><span class="ds-pill">Status: stable</span>'
             f'<span class="ds-pill">{c["native"]}</span></div>')
-    return shell(c["name"], c["lead"], f'Component · {c["group"]}', c["name"], c["lead"], meta,
+    page = shell(c["name"], c["lead"], f'Component · {c["group"]}', c["name"], c["lead"], meta,
                  [(i, t) for i, t, _, _ in blocks], body)
+    if c.get("admin"):  # admin.css loads after components.css and before the documentation chrome
+        page = page.replace('<link rel="stylesheet" href="../assets/ds.css">',
+                            '<link rel="stylesheet" href="../assets/admin.css">\n<link rel="stylesheet" href="../assets/ds.css">')
+    return page
 
 
 # ---------------------------------------------------- patterns, foundations ----
@@ -339,7 +345,7 @@ def readme() -> str:
         return re.sub(r"<[^>]+>", "", text).replace("|", "\\|")
 
     lines = ["# Oggio design system", "",
-             "Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated on 15 December 2026 for the Oggio score and the Today carousels. Open [index.html](index.html) locally.", "",
+             "Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated on 15 December 2026 for the Oggio score, the Today carousels and the Oggio Admin carousel components. Open [index.html](index.html) locally.", "",
              "## Foundations", "", "| Page | Covers |", "|---|---|"]
     lines += [f'| [{f["name"]}](foundations/{f["slug"]}.html) | {plain(f["lead"])} |' for f in FOUNDATIONS]
     lines += ["", "## Components", "", "| Component | Group | Variants | States | Source mocks |", "|---|---|---|---|---|"]

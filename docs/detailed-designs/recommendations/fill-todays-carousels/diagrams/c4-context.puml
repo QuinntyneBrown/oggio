@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Fill today's carousels
+Person(member, "Household member")
+Person(team, "Oggio team")
+System(og, "Oggio", "Fills carousels for one\nhousehold and today.")
+System_Ext(feeds, "Public calendars", "Approved sources")
+Rel(member, og, "Requests today's carousels", "Cookie")
+Rel(team, og, "Defines carousels", "Oggio Admin")
+Rel(og, feeds, "Reads ahead of time", "Discovery")
+@enduml

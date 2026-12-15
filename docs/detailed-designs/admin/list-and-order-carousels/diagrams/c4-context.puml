@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — List and order carousels
+Person(editor, "Editor or owner")
+Person(family, "Household member")
+System(og, "Oggio", "Keeps carousels in the\nteam's order.")
+Rel(editor, og, "Publishes, pauses, reorders, deletes", "Oggio Admin")
+Rel(family, og, "Sees the order under the picks", "Today")
+@enduml

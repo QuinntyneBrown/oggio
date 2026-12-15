@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — See all of a carousel
+class "CarouselPage" as cp {
+  #slug: Signal<string>
+  #events: HttpResourceRef<CarouselPageData>
+  #state: Signal<'pending' | 'failed' | 'gone' | 'ready'>
+  #retry(): void
+}
+class "CarouselPageData" as d <<interface>> {
+  +slug: string
+  +title: string
+  +note: string | null
+  +size: 'standard' | 'wide'
+  +count: number
+  +events: CarouselEvent[]
+}
+class "TodayReturn" as tr {
+  +day: WritableSignal<CarouselDay | undefined>
+  +scrollY: number
+  +slug: string | undefined
+  +leave(slug: string): void
+  +restore(): void
+}
+class "OutingsClient" as oc {
+  +carousel(slug: () => string): HttpResourceRef<CarouselPageData>
+}
+class "CarouselCard" as cc
+cp --> oc
+cp ..> d : reads
+cp *-- cc
+cp ..> tr : back link
+@enduml

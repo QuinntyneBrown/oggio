@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Suggest carousels with AI
+Person(editor, "Editor or owner")
+System_Boundary(og, "Oggio") {
+  Container(admin, "Admin web app", "Angular", "Suggested, Add events,\ntop-up review")
+  Container(api, "Oggio API", "ASP.NET Core", "On-request suggestions,\n30 s timeout")
+  Container(job, "Discovery job", ".NET", "Nightly SuggestCarousels step")
+  ContainerDb(db, "Oggio database", "SQL", "Suggestions, waiting top-ups,\nhistory, budget")
+}
+System_Ext(llm, "Language model", "Provider <TO SUPPLY>")
+Rel(editor, admin, "Uses", "HTTPS, admin session")
+Rel(admin, api, "POST suggestions", "JSON/HTTPS, 5 a minute")
+Rel(api, llm, "Propose, Match", "HTTPS")
+Rel(job, llm, "Propose, Match", "HTTPS")
+Rel(api, db, "Reads and saves", "EF Core")
+Rel(job, db, "Saves suggestions and top-ups", "EF Core")
+@enduml

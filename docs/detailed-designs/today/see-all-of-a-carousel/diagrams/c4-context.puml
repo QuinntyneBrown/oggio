@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — See all of a carousel
+Person(member, "Household member")
+System(og, "Oggio", "Lists every event of\none carousel.")
+System_Ext(site, "Organiser websites", "Original listings")
+Rel(member, og, "Opens All and goes back", "Today")
+Rel(member, site, "Opens a listing", "New tab")
+@enduml

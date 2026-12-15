@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — See all of a carousel
+Person(member, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Oggio web app", "Angular", "/today/carousels/{slug}")
+  Container(api, "Oggio API", "ASP.NET Core", "One carousel, at most\n200 events")
+  ContainerDb(db, "Oggio database", "SQL", "Households, listings and\ncarousel definitions")
+}
+Rel(member, web, "Opens All 19", "HTTPS")
+Rel(web, api, "GET /api/today/carousels/{slug}", "JSON/HTTPS, cookie")
+Rel(api, db, "Reads", "EF Core")
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+title UML sequence behaviour — Tab to a card and open it
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as m
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "EventCarousel" as c
+  participant "CarouselCard" as k
+end box
+participant "Organiser website" as site
+m -> c : Tab
+c --> m : Focus "All 19"
+m -> c : Tab past the scroll buttons
+c -> k : Focus card 1
+k --> m : L2-137 Name: title, start, travel, price, venue, score, "(opens in a new tab)"
+m -> k : Tab to a card outside the view
+k --> m : L2-136 Card scrolls fully into view
+m -> k : Enter
+k -> site : L2-039 Open http(s) URL, target _blank, noopener noreferrer
+site --> m : Listing in a new tab
+@enduml

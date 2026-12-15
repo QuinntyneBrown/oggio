@@ -1,0 +1,34 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Create and edit a carousel
+Container_Boundary(admin, "Admin web app") {
+  Component(ed, "CarouselEditor", "Angular", "Draft, dirty state,\nsave and publish")
+  Component(kind, "KindPicker", "Angular", "Once, on new")
+  Component(picks, "EventPicks", "Angular", "Ordered events")
+  Component(add, "AddEvents", "Angular", "Searchable sheet")
+  Component(prev, "CarouselPreview", "Angular", "As families see it")
+  Component(val, "validateCarousel", "TypeScript", "Field messages")
+  Component(guard, "keepChanges", "CanDeactivateFn", "Discard confirmation")
+  Component(client, "AdminApi", "Angular service", "Carousel calls")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminCarouselsController", "ASP.NET Core", "Authorize, AdminWrites")
+  Component(svc, "AdminCarousels", "C#", "Create, update, preview")
+  Component(sv, "CarouselValidator", "C#", "Fixed lists, lengths,\ndates, event IDs")
+  Component(slug, "Slugs", "C#, static", "Unique, stable slug")
+}
+Rel(ed, kind, "Shows on new")
+Rel(ed, picks, "Hand-picked")
+Rel(picks, add, "Opens")
+Rel(ed, prev, "Draft")
+Rel(ed, val, "Before save")
+Rel(guard, ed, "Reads dirty")
+Rel(ed, client, "save(draft, version)")
+Rel(add, client, "events(q)")
+Rel(prev, client, "preview(draft)")
+Rel(client, ctrl, "JSON/HTTPS")
+Rel(ctrl, svc, "Calls")
+Rel(svc, sv, "Validate")
+Rel(svc, slug, "On first save")
+@enduml

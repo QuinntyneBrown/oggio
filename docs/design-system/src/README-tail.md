@@ -35,6 +35,15 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**15 December 2026: carousel components extracted.** No token changed value and no page moved.
+
+- Five components added from the carousel mocks: [Event card](components/event-card.html), and in a new group, Oggio Admin: [Carousel row](components/carousel-row.html), [Admin banner](components/admin-banner.html), [Suggestion card](components/suggestion-card.html), [Event pick list](components/event-pick-list.html) and [Carousel preview](components/carousel-preview.html).
+- One pattern added: [Browsing more events](patterns/browsing.html), the section under today's picks and its See all page in every state.
+- The event card's styles moved out of the Event carousel section of `assets/components.css` into their own `component: event-card` section. No rule changed.
+- `assets/admin.css` now names its carousel sections (`component: carousel-row`, `admin-banner`, `suggestion-card`, `event-pick-list`, `carousel-preview`), so admin components get the same token table as the rest. One rule was added: `.adm-row:has(.adm-open[data-state="hover"])`, to show the hover state on a documentation page.
+- `src/mockparts.py` lifts each specimen on these pages out of the built mock, so a specimen cannot drift from its mock. Rebuild the mocks before the design system when a carousel mock changes.
+- Admin component pages load `assets/admin.css` after `components.css`. Their specimens sit in `.adm` with the app grid switched off.
+
 **15 December 2026: Today carousels.** No existing token changed value and no page moved.
 
 - One component added: [Event carousel](components/event-carousel.html) (the carousel, its wide size, the event card and the See all grid).
@@ -97,3 +106,4 @@ Run on 15 December 2026, after the Oggio score update:
 - `select`, `switch`, `table`, `menu`, `tabs`, `breadcrumb`, `pagination`, `tooltip` and `drawer` are core-set components no mock uses yet.
 - The Angular app in `frontend/` has not adopted these styles.
 - The admin score layouts in `assets/admin.css` have no component pages of their own; the patterns cite their mocks.
+- The carousel form layout (`.adm-editor`, `.adm-form`, kind and size choices) and the Add events sheet have no component pages; they compose [Form field](components/form-field.html), [Radio group](components/radio-group.html), [Dialog](components/dialog.html) and the pages above.
