@@ -42,6 +42,7 @@ public class MonthGridTests
         var show = Assert.Single(Verification.Merge([store.Latest!], clock.GetUtcNow()));
         Assert.Equal("Summer Story", show.Title);
         Assert.True(show.UnknownEnd);
+        Assert.Equal(new ProgrammeWindow(show.Start, show.Start.AddMinutes(165)), show.ProgrammeWindow);
         Assert.Equal(2, pages.Visits.Count);
         clock.Advance(TimeSpan.FromHours(2));
         pages.Bodies["/whats-on/"] = Grid.Replace("1:15 pm", "2:30 pm");
@@ -49,6 +50,13 @@ public class MonthGridTests
         Assert.Empty(store.Latest!.Listings);
 
         var source = Calendar with { Url = new(show.Url) };
+        foreach (var alternative in new[] { "1:15 PM", "1:15 PM - TBD", "1:15 PM - 11 AM", "1:15 PM - 4:74 PM" })
+        {
+            var partial = Assert.Single(reader.Parse(source, detail.Replace("1:15 - 4 PM", alternative)));
+            Assert.True(partial.UnknownEnd);
+            Assert.Null(partial.ProgrammeWindow);
+        }
+        Assert.Empty(reader.Parse(source, detail.Replace("<span>", "<span hidden>")));
         foreach (var pair in new[] { ("1:15", "3:15"), ("Jul 6", "Jul 5"), ("Jul 6", "Jul 6 - 7"),
             ("/show/", "/other/"), ("Hall", "Not Hall"), ("whole family", "company"),
             ("Bring", "Cancelled. Bring"), ("Bring", "Ages 14+. Bring") })

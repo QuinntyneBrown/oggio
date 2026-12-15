@@ -20,6 +20,25 @@ function panel(...reference) {
     seconds: 923, reference, judgement: 'The trail is short.' }] };
 }
 
+test('keeps programme hours separate from missing or different session ends', () => {
+  const programmeWindow = { start: first.start, end: first.end };
+  const row = { ...first, end: null, programmeWindow: { ...programmeWindow, private: 'private' } };
+  const view = option => study({ rounds: [{ search: search(option), references: [panel(first)] }] }).rounds[0];
+  const result = view(row);
+  assert.equal(result.score.exact, 0);
+  assert.equal(result.score.publisher.confirmed, 0);
+  const pick = result.rows[0].picks[0];
+  assert.equal(pick.check.status, 'end');
+  assert.equal(pick.check.rank, null);
+  assert.equal(pick.check.unconfirmedEndRank, 1);
+  assert.deepEqual(pick.actual.programmeWindow, programmeWindow);
+  assert.equal(pick.actual.end, undefined);
+  const later = view({ ...row, end: '2038-05-11T20:30:00-04:00' }).rows[0].picks[0];
+  assert.equal(later.check.unconfirmedEndRank, undefined);
+  assert.equal(later.actual, undefined);
+  assert.throws(() => view({ ...row, programmeWindow: { start: second.start, end: first.end } }), /programme hours/);
+});
+
 test('shows a change of plan from its actual rank without changing the score or copying arbitrary fields', () => {
   const alternative = { ...second, venue: 'Farm', end: '2038-05-12T19:00:00-04:00' };
   const result = search(first, alternative);

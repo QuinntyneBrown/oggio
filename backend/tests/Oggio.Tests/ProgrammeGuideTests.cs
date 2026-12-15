@@ -71,6 +71,8 @@ public class ProgrammeGuideTests
         Assert.All(results, row =>
         {
             Assert.True(row.UnknownEnd);
+            var begins = row.Start.Day == Start.Day ? Start : Start.AddDays(7);
+            Assert.Equal(new ProgrammeWindow(begins, begins.AddHours(3)), row.ProgrammeWindow);
             Assert.True(row.FitsAges([7, 13]));
             Assert.False(row.FitsAges([12, 14]));
             Assert.Null(row.Price);

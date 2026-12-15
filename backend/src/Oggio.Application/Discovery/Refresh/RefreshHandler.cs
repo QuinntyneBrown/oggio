@@ -20,11 +20,13 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         var version = source.Format switch
         {
             "local-program" when source.Guide != null => 8,
+            "local-program" when source.ConfirmStarts => 6,
             "local-accordion" when source.DetailPath != null => 2,
             "local-program" when source.DetailPath != null => 5,
             "local-schema" when source.CategoryPath != null => 4,
             "local-schema" when source.SinglePage && source.Venues.Values.Any(v => v.Street != null) => 6,
             "local-schema" when source.DetailPath == null && source.Venues.Values.Any(v => v.Street != null) => 5,
+            "local-venue" when source.Series?.Schedule != null => 10,
             "local-venue" when source.Series != null => 9,
             "local-month" => 4,
             "local-venue" when source.AccompaniedTeamGames != null => 7,

@@ -168,6 +168,7 @@ function match(check) {
   if (check.rank) return tag('Exact · #' + check.rank, 'good');
   if (check.originalRank) return tag('Publisher venue · #' + check.originalRank);
   if (check.organizerRank) return tag('Organizer link · #' + check.organizerRank, 'attention');
+  if (check.unconfirmedEndRank) return tag('End unconfirmed', 'attention');
   const issue = { absent: 'Missing', start: 'Different start', end: 'Different end' };
   return tag(issue[check.status], 'attention');
 }
@@ -193,6 +194,12 @@ function outing(label, event, profile, row, check, actual = event) {
     actual.conflict && link(actual.conflict.page, 'Check start time'),
     care && link(care.page, 'Pool rules'), evidence && link(evidence.page, 'Rink notices'));
   const warnings = [];
+  if (actual.programmeWindow) {
+    const { start, end } = actual.programmeWindow;
+    const until = (day(start, tz) === day(end, tz) ? '' : day(end, tz) + ' ') + time(end, tz);
+    warnings.push('The programme runs from ' + time(start, tz) + ' to ' + until +
+      '. Confirm when this session finishes.');
+  }
   if (walking && walking.pathMinutes == null) warnings.push('No connected path found. Confirm the walk before leaving.');
   if (Date.parse(event.start) <= Date.parse(round().asOf)) warnings.push('Already started when this search ran.');
   else if (Date.parse(event.start) <= Date.now()) warnings.push('This start time has passed.');
@@ -213,6 +220,7 @@ function outing(label, event, profile, row, check, actual = event) {
   if (check?.originalRank) warnings.push('The calendar displays the venue as ' + actual.venue + '.');
   if (check?.organizerRank) warnings.push('The organizer link agrees. The returned title is “' + actual.title + '”.');
   const footnotes = [event.note, actual.audience, actual.confidence,
+    actual.provider && actual.provider !== (event.source || event.provider) && actual.provider,
     actual.publisherUpdatedAt && 'Publisher update on ' + dated(actual.publisherUpdatedAt, tz, true), actual.verifiedAt &&
     'Schedule checked ' + day(actual.verifiedAt, tz) + ' at ' + time(actual.verifiedAt, tz),
     actual.interests?.length && actual.interests.join(', ')].filter(Boolean);

@@ -6,7 +6,7 @@ function normalized(value) {
   return value.normalize('NFC').trim().replace(/\s+/gu, ' ').toUpperCase();
 }
 
-function instant(value) {
+export function instant(value) {
   const iso = /^(\d{4}-\d\d-\d\d)T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.(\d{1,7}))?)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/u;
   const match = typeof value === 'string' && iso.exec(value);
   if (!match || !Number.isFinite(Date.parse(value)) || new Date(match[1]).toISOString().slice(0, 10) !== match[1])
@@ -122,6 +122,7 @@ export function compare(search, references) {
       sessions.set(key, shared);
       return {
         status: found ? 'exact' : at.length ? 'end' : same.length ? 'start' : 'absent',
+        ...(!found && !original && at.length === 1 && at[0].end == null ? { unconfirmedEndRank: at[0].rank } : {}),
         rank: found?.rank ?? null, featured: found?.featured ?? false,
         originalRank: original?.rank ?? null, originalFeatured: original?.featured ?? false,
         organizerRank: found || original ? null : organizerRank(options, expected, { title, venue, start, end }),

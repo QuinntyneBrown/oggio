@@ -129,6 +129,8 @@ internal static class FamilyReport
                 {
                     o.Event.Title, o.Event.Venue, o.Event.PublisherVenue, start = TimeZoneInfo.ConvertTime(o.Event.Start, zone),
                     end = o.Event.UnknownEnd ? (DateTimeOffset?)null : TimeZoneInfo.ConvertTime(o.Event.End, zone),
+                    programmeWindow = o.Event.ProgrammeWindow is { } window ? new ProgrammeWindow(
+                        TimeZoneInfo.ConvertTime(window.Start, zone), TimeZoneInfo.ConvertTime(window.End, zone)) : null,
                     registerBy = o.Event.RegisterBy is { } by ? TimeZoneInfo.ConvertTime(by, zone) : (DateTimeOffset?)null,
                     o.Event.Url, o.Event.OrganizerUrl, o.Event.VenueCalendarUrl, o.Event.Price, o.Event.MinAge, o.Event.MaxAge,
                     o.Event.Audience, o.Event.BirthToMonths, o.Event.ChildRequired, o.Event.Category, o.Event.Provider,

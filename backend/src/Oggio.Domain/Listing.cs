@@ -14,6 +14,11 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? BirthToMonths { get; init; }
 
+    // The published programme can include several activities or a
+    // reception. Its window never establishes an individual finish.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ProgrammeWindow? ProgrammeWindow { get; init; }
+
     // A record's last change is distinct from the generation time of a
     // whole feed and from our own download and schedule checks.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -75,6 +80,7 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
 public record FacilityCheck(string Page, bool ConfirmedIndoor, Notice Status, DateTimeOffset? CheckedAt);
 
 public record ScheduleConflict(string Page, DateTimeOffset OtherStart);
+public record ProgrammeWindow(DateTimeOffset Start, DateTimeOffset End);
 
 // Preserve the primary calendar heading when a second listing confirms
 // a more specific title, fee, age group or session within the event.

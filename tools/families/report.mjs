@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { compare, shortlistIndices } from './compare.mjs';
+import { compare, instant, shortlistIndices } from './compare.mjs';
 
 const profileKeys = 'id family home adults ages mode minutes days earliest latest admission interests goal';
 const eventKeys = 'title venue start end registerBy source provider minutes price low high minAge maxAge audience note confidence verifiedAt publisherUpdatedAt donationRequested';
@@ -30,6 +30,12 @@ function event(x) {
   if (x.corroboration) e.secondSource = page(x.corroboration.page);
   if (x.earlierPart) e.earlier = { ...fields(x.earlierPart, 'title start'), url: page(x.earlierPart.url) };
   if (x.trip) e.trip = fields(x.trip, 'travelMinutes leaveBy homeAt');
+  if (x.programmeWindow && x.end == null) {
+    const { start, end } = x.programmeWindow;
+    if (instant(start) > instant(x.start) || instant(x.start) >= instant(end) ||
+        Date.parse(end) - Date.parse(start) > 86400000) throw Error('Invalid programme hours');
+    e.programmeWindow = { start, end };
+  }
   if (Number.isSafeInteger(x.walking?.usualMinutes) && x.walking.usualMinutes > 0) {
     const { usualMinutes, pathMinutes } = x.walking;
     e.walking = { usualMinutes, pathMinutes: Number.isSafeInteger(pathMinutes) && pathMinutes > 0 ? pathMinutes : null };
@@ -209,7 +215,7 @@ export function study(manifest, read = value => value) {
       const observations = checks.get(id);
       const picks = family.reference.map((choice, i) => {
         const check = observations[i];
-        const rank = check.rank ?? check.originalRank ?? check.organizerRank;
+        const rank = check.rank ?? check.originalRank ?? check.organizerRank ?? check.unconfirmedEndRank;
         return { event: reviewed(choice, evidence), check, actual: rank ? event(actual.options[rank - 1]) : undefined };
       });
       return { id, panel, ...fields(family, 'judgement seconds checked'),
