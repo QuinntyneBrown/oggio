@@ -6,7 +6,7 @@ Weekly plans form the final setup question. A household with no recurring commit
 
 ## Description
 
-`Plans` shares its editor and list with the Plans tab. Each plan saves independently. A pending edit disables Finish. An empty list changes the action label. The setup editor removes plans directly.
+`Plans` shares its editor and list with the Plans tab. Each plan saves independently. A pending edit disables Finish. An empty list changes the action label. From XL the form sits beside the saved plans as a pane, and choosing a row outlines it and fills the pane (L2-233); below XL the same fields open in the sheet. Both remove a plan at once, with no confirm and no Undo.
 
 `Plans.finish` submits an empty array for the commitments answer. This marks the question complete without replacing the plans array. Success clears `draft.plan`, queues the welcome message and routes to Today. Failure leaves the draft available.
 
@@ -14,7 +14,7 @@ Weekly plans form the final setup question. A household with no recurring commit
 
 | Mock | States |
 |---|---|
-| Setup · Weekly plans | [default](../../../mocks/pages/setup-plans/default.html) · [empty](../../../mocks/pages/setup-plans/empty.html) · [loading](../../../mocks/pages/setup-plans/loading.html) · [error](../../../mocks/pages/setup-plans/error.html) · [submitting](../../../mocks/pages/setup-plans/submitting.html) |
+| Setup · Weekly plans | [default](../../../mocks/pages/setup-plans/default.html) · [empty](../../../mocks/pages/setup-plans/empty.html) · [loading](../../../mocks/pages/setup-plans/loading.html) · [error](../../../mocks/pages/setup-plans/error.html) · [submitting](../../../mocks/pages/setup-plans/submitting.html) · [adding](../../../mocks/pages/setup-plans/adding.html) · [editing](../../../mocks/pages/setup-plans/editing.html) · [invalid](../../../mocks/pages/setup-plans/invalid.html) · [saving](../../../mocks/pages/setup-plans/saving.html) |
 | Add or change a plan | [default](../../../mocks/dialogs/plan-editor/default.html) |
 | Today message | [success](../../../mocks/notifications/today-toast/success.html) |
 
@@ -25,6 +25,7 @@ Weekly plans form the final setup question. A household with no recurring commit
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-030`](../../../specs/L2.md#l2-030-plans-during-setup) | `L1-007` | Given the `commitments` group, when it renders, then it shows "Anything you do every week?", the lead "Lessons, clubs, church. We'll plan around them, with time to get there and back.", the list and "+ Add a plan". |
+| [`L2-233`](../../../specs/L2.md#l2-233-plans-step-pane-beside-the-list-from-xl-sheet-below) | `L1-007` | Given XL, when the `commitments` group renders, then two columns show: "Saved so far" (the list of L2-027 rows) and a pane that is a card with a hairline, headed "Add a plan", with the fields of L2-235, a secondary "Add plan" button with a plus icon (disabled while Activity is blank) and no "Add a plan" tile. "Finish" in the footer remains the only primary button. |
 
 <details>
 <summary>L2-030: Plans during setup · Partial in the spec baseline</summary>
@@ -32,7 +33,25 @@ Weekly plans form the final setup question. A household with no recurring commit
 1. Given the `commitments` group, when it renders, then it shows "Anything you do every week?", the lead "Lessons, clubs, church. We'll plan around them, with time to get there and back.", the list and "+ Add a plan".
 2. Given no plans, when it renders, then the list is replaced by a quiet panel with a calendar icon and "Nothing yet. Add one, or finish if your weeks are free.", and the main button reads "No regular plans — finish". With plans, it reads "Finish" and the footer note reads "{n} plan saved" or "{n} plans saved" (L2-225).
 3. Given either button is activated, when the step saves `{}` (the plans are already saved one by one), then setup completes and Today shows with the welcome message (L2-038).
-4. Given XL, when the group renders, then the saved plans and the add or change form sit side by side and "Finish" is the only primary button; below XL the form opens as a sheet (L2-025).
+4. Given XL, when the group renders, then the saved plans and the add or change form sit side by side and "Finish" is the only primary button (L2-233); below XL the form opens as a sheet (L2-234).
+
+</details>
+
+<details>
+<summary>L2-233: Plans step: pane beside the list from XL, sheet below · Gap in the spec baseline</summary>
+
+This is the one place the design edits a plan inline. It applies to the `commitments` group of onboarding only (the Plans tab: L2-232).
+
+1. Given XL, when the `commitments` group renders, then two columns show: "Saved so far" (the list of L2-027 rows) and a pane that is a card with a hairline, headed "Add a plan", with the fields of L2-235, a secondary "Add plan" button with a plus icon (disabled while Activity is blank) and no "Add a plan" tile. "Finish" in the footer remains the only primary button.
+2. Given a row's "Change {title}" button, when it is activated at XL, then that row is outlined and `aria-current="true"`, the pane is headed "Change {title}" and holds the plan's values, and its buttons are "Save changes", "Cancel" and an icon-only "Remove {title}" at the end, in the danger tone.
+3. Given "Add plan" or "Save changes", when the save succeeds, then the row appears or changes in order, the pane returns to a blank "Add a plan" with the defaults of L2-025, the footer note updates (L2-225) and focus goes to the pane's Activity field.
+4. Given "Cancel", when activated, then nothing is saved and the pane returns to a blank "Add a plan".
+5. Given "Remove {title}" in the pane, when activated, then the plan is removed at once without a confirm and without Undo (L2-028), and the pane returns to a blank "Add a plan".
+6. Given the API refuses the plan (L2-025 criterion 3), when the answer arrives, then the message shows above the fields as an alert, focus moves to it, the From and Until fields are marked `aria-invalid`, and nothing typed is lost.
+7. Given a request is in flight, when it is pending, then the fields are read-only, the button reads "Adding plan…" with `aria-busy`, and "Finish" is disabled until it ends.
+8. Given below XL, when the group renders, then the pane is not in the page, the list shows with an "Add a plan" dashed tile, and the tile and each "Change {title}" open the sheet of L2-234.
+9. Given the viewport crosses XL while the pane or the sheet is open, when it resizes, then the draft is kept and shown in the surface of the new width.
+10. Given a keyboard, when Tab is pressed at XL, then the order is Back, the rows' "Change" buttons, the pane's fields and buttons, then "Finish". The pane is a `section` named by its heading.
 
 </details>
 
@@ -67,3 +86,9 @@ The completion marker and the list of plans occupy distinct fields.
 A single step write completes either an empty or a populated week.
 
 ![Behaviour — Complete the final step — Finish setup with plans](diagrams/sequence-complete-the-final-step.png)
+
+### Behaviour — Change a plan beside the list
+
+From XL the pane takes the chosen plan; below XL the sheet does. Remove skips the confirm in both.
+
+![Behaviour — Change a plan beside the list — Finish setup with plans](diagrams/sequence-change-a-plan-beside-the-list.png)
