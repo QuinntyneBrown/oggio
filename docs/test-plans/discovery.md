@@ -127,3 +127,18 @@ OGGIO_PERF=1 dotnet test backend/tests/Oggio.Tests -c Release \
 For the deployed image, check the [deployment runbook](../deployment.md)
 and record cold starts, memory, warm latency and source counts independently.
 The SQLite test cannot establish hosted SQL latency or a cloud bill.
+
+## API latency on an isolated host
+
+`node tools/latency.mjs` publishes the API as the Dockerfile does and gives it a temporary SQLite file with 50 synthetic feeds of 500 listings (`tools/latency-seed.cs`, with a registry naming those feeds). It starts the host on a local port with production settings, creates ten synthetic households (the creation limit) and completes their setup. It warms each path with two untimed requests per household, then takes 200 timed samples per path, 20 from each household. The production rate limits stay on: each household stays under its 60 writes and 120 reads a minute. Any status other than the expected 200 stops the run, so a rejection, a retry or a 429 is never sampled. Each response is checked (Today has picks, the forecast has 30 days, each write returns what it saved) and every household must still hold exactly one plan. The p95 is the nearest rank (the 190th of 200 sorted samples). `tools/latency.test.mjs` shows the report fails on a short, missing or invalid sample set and on an over-budget p95, including a failing sample, before any run is recorded.
+
+Result, 15 December 2026, revision `a7e373be`. Environment: isolated local host, published Release build, SQLite file on disk, Windows x64, 11th Gen Intel Core i7-1185G7. Times are measured by the client over loopback HTTP, so they include the server and the local network stack.
+
+| Path | Samples | p95 | Max | Budget | Result |
+|---|---|---|---|---|---|
+| `GET /api/today` | 200 | 22.1 ms | 55.9 ms | 300 ms | Within budget |
+| `GET /api/forecast?days=30` | 200 | 103.5 ms | 161.7 ms | 800 ms | Within budget |
+| `PUT /api/steps/name` | 200 | 17.4 ms | 21.2 ms | 200 ms | Within budget |
+| `PUT /api/commitments/{id}` | 200 | 17.1 ms | 21.2 ms | 200 ms | Within budget |
+
+**Not measured: hosted SQL.** No authorised, isolated hosted environment was available, so there is no run against hosted SQL, and L2-097 stays Partial. Never point this command at production or at real households. When an isolated hosted environment exists, run the same samples against it and add its environment, revision, counts and p95 here.
