@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-005, L2-007, L2-008, L2-010, L2-015, L2-020, L2-023, L2-065
+// Traces to: L2-005, L2-092, L2-007, L2-008, L2-010, L2-015, L2-020, L2-023, L2-065
 // Description: Keep answers local to each question until a successful save.
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -282,4 +282,28 @@ it('discards a typed edit and a late device reply after returning to Household',
   expect(sessionStorage.getItem('draft.edit.location')).toBeNull();
   locate.mock.calls[0][0]({ coords: { latitude: 43.65432, longitude: -79.38123 } });
   expect(save).not.toHaveBeenCalled();
+});
+it('keeps the answer and saves it once when a retry is allowed after too many saves', async () => {
+  const { save, harness, host } = await start(next);
+  const input = host.querySelector<HTMLInputElement>('main input')!;
+  input.value = 'Toronto';
+  input.dispatchEvent(new Event('input'));
+  harness.detectChanges();
+  const detail = 'Too many changes. Try again in a moment.';
+  save.mockRejectedValueOnce(new HttpErrorResponse({ status: 429, error: { detail } }));
+  button(host, 'Continue').click();
+  await Promise.resolve();
+  await harness.fixture.whenStable();
+  harness.detectChanges();
+  expect(host.textContent).toContain(detail);
+  expect(host.querySelector('[aria-invalid="true"]')).toBeNull();
+  expect(input.value).toBe('Toronto');
+  expect(input.disabled).toBe(false);
+  expect(save).toHaveBeenCalledTimes(1);
+
+  save.mockResolvedValueOnce({ next: null });
+  button(host, 'Continue').click();
+  await harness.fixture.whenStable();
+  expect(save).toHaveBeenCalledTimes(2);
+  expect(save.mock.calls.map(([, values]) => values)).toEqual([['Toronto'], ['Toronto']]);
 });

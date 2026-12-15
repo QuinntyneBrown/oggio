@@ -24,6 +24,7 @@ if (!builder.Environment.IsDevelopment()) builder.Logging.AddFilter("Microsoft.A
 builder.Services.AddHealthChecks();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<CreationLimiter>();
+builder.Services.AddSingleton<WriteLimiter>();
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
@@ -97,6 +98,7 @@ app.Use(async (context, next) =>
 });
 app.UseCrossSiteGuard();
 app.UseBodyLimit();
+WriteLimiter.Use(app);
 app.UseAdminHost();
 app.UseRouting();
 app.UseAuthentication();
