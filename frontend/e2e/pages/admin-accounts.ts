@@ -23,6 +23,12 @@ export class AdminAccountsPage extends AdminPage {
     return this.members.filter({ has: this.text(email) });
   }
 
+  memberDetail(email: string, value: string) {
+    return this.member(email).getByText(value, { exact: true });
+  }
+  retryRoster() {
+    return this.alert.getByRole('button', { name: 'Try again' }).click();
+  }
   startInvitation() {
     return this.invite.click();
   }
@@ -54,10 +60,11 @@ export class AdminAccountsPage extends AdminPage {
   cancelInvitation(email: string) {
     return this.member(email).getByRole('button', { name: 'Cancel invite' }).click();
   }
+  remove(email: string) {
+    return this.member(email).getByRole('button', { name: /^Remove / });
+  }
   requestRemoval(email: string) {
-    return this.member(email)
-      .getByRole('button', { name: /^Remove / })
-      .click();
+    return this.remove(email).click();
   }
   keepMember() {
     return this.confirmation.getByRole('button', { name: 'Cancel' }).click();
