@@ -13,36 +13,46 @@ public sealed partial class LibraryAdapter : IEventAdapter
     public IEnumerable<Listing> Parse(Source source, string content)
     {
         using var document = JsonDocument.Parse(content);
-        foreach (var row in CityData.Records(document, "EventID", "LocationName", "Title", "Status", "IsFull",
-            "RegistrationClosed", "RegistrationIsFull", "Audiences", "StartTime", "EndTime", "StartDateLocal"))
+        var sessions = Sessions(document, source).ToArray();
+        var held = LibraryHours.Uncertain(source.HolidayProvince, sessions);
+        foreach (var session in sessions)
         {
+            var row = session.Row;
             var id = row.Field("EventID");
-            var branch = row.Field("LocationName");
             var title = row.Field("Title");
             if (id is not { Length: 24 } || !id.All(char.IsAsciiHexDigit) ||
-                branch == null || !source.Venues.ContainsKey(branch) ||
-                row.Field("Status") is not ("ACTIVE" or "UPCOMING") ||
                 !False(row.Field("IsFull")) || !False(row.Field("RegistrationClosed")) ||
                 row.Field("RegistrationIsFull") is { } full && full != "None" && !False(full) ||
                 Attendance.Unavailable(title) || Audience(row.Field("Audiences"), title!) is not { } audience) continue;
 
-            var start = row.Field("StartTime");
-            var end = row.Field("EndTime");
-            if (start is null || end is null ||
-                !DateTime.TryParseExact(start, "s", CultureInfo.InvariantCulture, DateTimeStyles.None, out var local) ||
-                !DateTime.TryParseExact(end, "s", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ||
-                local.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) != row.Field("StartDateLocal")) continue;
-
             var url = "https://tpl.bibliocommons.com/events/" + id;
-            if (Facts.Make(source, title, branch, url, Facts.ParseDate(start, source.Zone), Facts.ParseDate(end, source.Zone),
+            if (Facts.Make(source, title, session.Branch, url, Facts.ParseDate(row.Field("StartTime")!, source.Zone),
+                Facts.ParseDate(row.Field("EndTime")!, source.Zone),
                 price: FreeProgram(title!, audience.Min) ? 0 : null, min: audience.Min, max: audience.Max) is { } item)
                 yield return item with
                 {
+                    HoursUncertain = held.Contains(session.Start),
                     Category = row.Field("EventTypes") is { Length: <= 180 } category ? category : null,
                     Audience = audience.Label,
                     ChildRequired = !audience.Adults,
                     Provider = "Toronto Public Library"
                 };
+        }
+    }
+
+    // An activity that is full or outside a family's age band still counts
+    // toward the branch's published timetable.
+    private static IEnumerable<LibraryHours.Session> Sessions(JsonDocument document, Source source)
+    {
+        foreach (var row in CityData.Records(document, "EventID", "LocationName", "Title", "Status", "IsFull",
+            "RegistrationClosed", "RegistrationIsFull", "Audiences", "StartTime", "EndTime", "StartDateLocal"))
+        {
+            if (row.Field("Status") is not ("ACTIVE" or "UPCOMING") ||
+                row.Field("LocationName") is not { } branch || !source.Venues.ContainsKey(branch) ||
+                !DateTime.TryParseExact(row.Field("StartTime"), "s", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start) ||
+                !DateTime.TryParseExact(row.Field("EndTime"), "s", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end) ||
+                end <= start || start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) != row.Field("StartDateLocal")) continue;
+            yield return new(row, branch, start, end, bool.TryParse(row.Field("IsRecurring"), out var flag) ? flag : null);
         }
     }
 

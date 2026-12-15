@@ -1,0 +1,99 @@
+using System.Text.Json;
+using Oggio.Application.Discovery;
+using Oggio.Domain;
+using Oggio.Infrastructure.Discovery;
+
+namespace Oggio.Tests;
+
+public sealed class LibraryHoursTests
+{
+    private static readonly Source Calendar = new("Toronto", "toronto-library",
+        new("https://calendar.example/data"), "America/Toronto", true, "https://calendar.example/licence",
+        Enumerable.Range(1, 30).ToDictionary(i => $"Branch {i}", i => new Venue(43.65, -79.38, $"Branch {i} Library")))
+        { HolidayProvince = "ON" };
+
+    private static object[] Day(DateOnly day, int size, bool? repeats = false,
+        int start = 10, int minutes = 60, bool full = false)
+    {
+        var time = day.ToDateTime(new TimeOnly(start, 0));
+        return Enumerable.Range(1, size).Select(i => new
+        {
+            EventID = i.ToString("x24"), Title = "Story circle", Status = "ACTIVE",
+            LocationName = $"Branch {i}", Audiences = "School Age Children (6-12)",
+            StartDateLocal = day, StartTime = time, EndTime = time.AddMinutes(minutes),
+            IsFull = full, RegistrationClosed = false, RegistrationIsFull = false, IsRecurring = repeats
+        }).ToArray();
+    }
+
+    private static Listing[] Parse(object[] records, bool enabled = true) => new LibraryAdapter()
+        .Parse(enabled ? Calendar : Calendar with { HolidayProvince = null },
+            JsonSerializer.Serialize(new { success = true, result = new { records, total = records.Length } })).ToArray();
+
+    // A Friday public holiday with a quiet Saturday. Closed bookings still
+    // indicate a branch with scheduled activity on each comparison day.
+    [Fact]
+    public void RequiresSeveralBusyDatesIncludingOneAfterTheQuietPeriod()
+    {
+        var holiday = new DateOnly(2033, 7, 1);
+        object[] before = [.. Day(holiday.AddDays(-4), 30, full: true), .. Day(holiday.AddDays(-3), 30, full: true),
+            .. Day(holiday.AddDays(-2), 30, full: true)];
+        object[] quiet = [.. Day(holiday, 2, true), .. Day(holiday.AddDays(1), 4, true),
+            .. Day(holiday.AddDays(1), 1, start: 14)];
+        object[] complete = [.. before, .. quiet, .. Day(holiday.AddDays(3), 30, full: true)];
+        Assert.All(Parse([.. before, .. quiet]), row => Assert.False(row.HoursUncertain));
+        Assert.All(Parse(complete, false), row => Assert.False(row.HoursUncertain));
+        var held = Parse(complete);
+        Assert.Equal(7, held.Length);
+        Assert.All(held, row => Assert.True(row.HoursUncertain));
+    }
+
+    [Fact]
+    public void UncertainHoursRemainAuditableWithoutGainingVerificationOrAppearingInSearch()
+    {
+        var sample = Assert.Single(Parse(Day(new(2038, 5, 8), 1)));
+        var now = sample.Start.AddHours(-6);
+        var catalog = new Catalog([], []);
+        FeedSnapshot Feed(Listing item) => new(Calendar.Url.AbsoluteUri, now.AddHours(-3), null, null, [item]);
+        var held = Assert.Single(Verification.Check(Feed(sample), [sample with { HoursUncertain = true }], now, catalog));
+        Assert.Null(held.VerifiedAt);
+        Assert.Empty(Verification.Merge([Feed(held)], now));
+        var status = FeedHealth.Success(Feed(held), null);
+        Assert.Equal(1, status.UncertainHours);
+        Assert.Equal(1, status.Upcoming);
+        var restored = Assert.Single(Verification.Check(Feed(held), [sample], now, catalog));
+        Assert.Null(restored.VerifiedAt);
+        Assert.Single(Verification.Merge([Feed(restored)], now));
+        Assert.Equal(now, Assert.Single(Verification.Check(Feed(restored), [sample], now, catalog)).VerifiedAt);
+    }
+
+    [Fact]
+    public void KeepsOrdinaryQuietDaysAndHolidaySchedulesWithIndependentProgrammes()
+    {
+        var holiday = new DateOnly(2033, 7, 1);
+        object[] busy = [.. Day(holiday.AddDays(-2), 29), .. Day(holiday.AddDays(-3), 29), .. Day(holiday.AddDays(4), 29)];
+        object[] normal = [.. busy, .. Day(holiday, 2), .. Day(holiday.AddDays(-4), 1, true),
+            .. Day(holiday.AddDays(1), 8, true)];
+        Assert.All(Parse(normal), row => Assert.False(row.HoursUncertain));
+        Assert.All(Parse([.. busy, .. Day(holiday, 4, null)]), row => Assert.False(row.HoursUncertain));
+        Assert.All(Parse([.. Day(holiday.AddDays(-2), 30), .. Day(holiday.AddDays(2), 30), .. Day(holiday, 1, true)]),
+            row => Assert.False(row.HoursUncertain));
+    }
+
+    [Theory]
+    [InlineData(2034, 12, 31, 130, 13)]
+    [InlineData(2035, 6, 30, 60, 11)]
+    [InlineData(2037, 6, 30, 240, 14)]
+    public void DetectsAnUnusualLateTailFromActualEndTimes(int year, int month, int day, int length, int hour)
+    {
+        var eve = new DateOnly(year, month, day);
+        object[] entries = [.. Day(eve, 22, minutes: length), .. Day(eve, 1, true, hour - 1), .. Day(eve, 2, true, hour)];
+        var rows = Parse(entries);
+        Assert.Equal(2, rows.Count(row => row.HoursUncertain));
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(Calendar.Zone);
+        Assert.All(rows.Where(row => row.HoursUncertain),
+            row => Assert.Equal(hour, TimeZoneInfo.ConvertTime(row.Start, zone).Hour));
+        Assert.All(Parse([.. entries, .. Day(eve, 1, start: 15)]), row => Assert.False(row.HoursUncertain));
+        Assert.All(Parse([.. entries, .. Day(eve, 5, true, 16)]), row => Assert.False(row.HoursUncertain));
+        Assert.All(Parse([.. entries, .. Day(eve, 1, null, 16)]), row => Assert.False(row.HoursUncertain));
+    }
+}

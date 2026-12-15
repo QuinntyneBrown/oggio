@@ -4,7 +4,6 @@ using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
-using PublicHoliday;
 using static Oggio.Infrastructure.Discovery.Attendance;
 
 namespace Oggio.Infrastructure.Discovery;
@@ -47,7 +46,7 @@ public sealed partial class WeeklyCalendar : IWeeklyCalendar
             !Week(WordsIn(title), policy.Heading, first))
             throw new InvalidDataException("Weekly programme, venue or dates changed.");
 
-        var holidays = Holidays(policy.Province, first);
+        var holidays = CanadianHolidays.Dates(policy.Province, [first.Year, first.AddDays(6).Year]);
         var results = new List<Listing>();
         for (var i = 0; i < 7; i++)
         {
@@ -74,15 +73,6 @@ public sealed partial class WeeklyCalendar : IWeeklyCalendar
         return label.StartsWith(prefix, StringComparison.Ordinal) &&
             int.TryParse(label.AsSpan(prefix.Length), NumberStyles.None, English, out var number) &&
             number == ISOWeek.GetWeekOfYear(day.ToDateTime(TimeOnly.MinValue));
-    }
-
-    private static HashSet<DateOnly> Holidays(string province, DateOnly first)
-    {
-        var calendar = new CanadaPublicHoliday { Province = province };
-        return new[] { first.Year, first.AddDays(6).Year }.Distinct()
-            .SelectMany(calendar.PublicHolidaysInformation)
-            .SelectMany(day => new[] { day.HolidayDate, day.ObservedDate })
-            .Select(DateOnly.FromDateTime).ToHashSet();
     }
 
     // Require a numeric child age band. Registration symbols, trailing

@@ -45,7 +45,7 @@ public static class CalendarExport
             var origin = library?.Host ?? (tpl ? "tpl.bibliocommons.com" : "www.toronto.ca");
             foreach (var item in data.Listings)
             {
-                if (item.Start < now || Local(item.Start).Date >= end) continue;
+                if (item.HoursUncertain || item.Start < now || Local(item.Start).Date >= end) continue;
                 if (item.Provider != provider || item.UnknownEnd || item.End <= item.Start ||
                     !Uri.TryCreate(item.Url, UriKind.Absolute, out var link) ||
                     link.Scheme != "https" || link.Host != origin || !link.IsDefaultPort || link.UserInfo.Length != 0 ||

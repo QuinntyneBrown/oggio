@@ -54,6 +54,8 @@ public class PublicCalendarTests
         Assert.Throws<InvalidDataException>(() => Read(Library, Library));
         Assert.Throws<InvalidDataException>(() => Read(Library, publicFeed with { Approved = true, Url = new("https://localhost") }));
         Assert.Throws<InvalidDataException>(() => Read(publicFeed with { Format = "unknown" }));
+        Assert.Throws<InvalidDataException>(() => Read(publicFeed with { HolidayProvince = "ON" }));
+        Assert.Throws<InvalidDataException>(() => Read(Library with { HolidayProvince = "UNKNOWN" }));
         Assert.Throws<InvalidDataException>(() => Read(publicFeed with { Terms = "" }));
         Assert.Throws<InvalidDataException>(() => Read(Library with { Venues = new() { ["x"] = new(999, 2) } }));
         using var missing = new MemoryStream("""{"Sources":[{"Region":"Toronto"}]}"""u8.ToArray());

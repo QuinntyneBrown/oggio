@@ -25,12 +25,12 @@ public static class Verification
     {
         var old = new Dictionary<((string, DateTimeOffset, string), DateTimeOffset), DateTimeOffset?>();
         if (prior != null && prior.CheckedAt <= now)
-            foreach (var item in prior.Listings.Where(x => x.StartConflict == null))
+            foreach (var item in prior.Listings.Where(x => x.StartConflict == null && !x.HoursUncertain))
                 old[(Key(item), item.End)] = scheduledRecheck ? now : item.VerifiedAt;
         var matcher = revalidated ? null : new InterestMatcher(catalog.Interests, catalog.Keywords);
         return listings.Where(x => x.End > now).DistinctBy(Key).Select(item => item with
         {
-            VerifiedAt = item.StartConflict == null ? old.GetValueOrDefault((Key(item), item.End)) : null,
+            VerifiedAt = item.StartConflict == null && !item.HoursUncertain ? old.GetValueOrDefault((Key(item), item.End)) : null,
             Tags = [],
             Interests = matcher?.Match(item) ?? item.Interests
         }).ToArray();
@@ -41,8 +41,8 @@ public static class Verification
         .SelectMany(s =>
         {
             var host = new Uri(s.Source).Host;
-            return s.Listings.Where(x => s.Details == null ||
-                s.Details.Attempts.TryGetValue(s.Details.Key(new Uri(x.Url)), out var at) && Fresh(at, now))
+            return s.Listings.Where(x => !x.HoursUncertain && (s.Details == null ||
+                s.Details.Attempts.TryGetValue(s.Details.Key(new Uri(x.Url)), out var at) && Fresh(at, now)))
                 .Select(x => (Host: host, Item: x));
         })
         .GroupBy(x => Key(x.Item)).Select(group =>

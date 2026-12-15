@@ -120,7 +120,8 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         var listings = Verification.Check(previous, items, now, catalog, scheduledRecheck: due,
             revalidated: revalidated);
         await store.Put(new(key, now, tag, modified, listings) { GeneratedAt = generatedAt, Mapping = mapping }, token);
-        return $"Checked {listings.Length} listings";
+        var held = listings.Count(x => x.HoursUncertain);
+        return $"Checked {listings.Length} listings" + (held == 0 ? "" : $", {held} with uncertain hours");
     }
 
     private async Task<List<Listing>> ReadWindow(IPagedCalendar adapter, Source source, CancellationToken token)

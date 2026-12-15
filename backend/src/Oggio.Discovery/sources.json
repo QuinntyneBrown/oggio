@@ -976,7 +976,8 @@
     {
       "Region": "Toronto",
       "Format": "toronto-library",
-      "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c73bbe54-3a48-4ada-8eef-a1a2864021e4&fields=EventID,Title,StartTime,EndTime,StartDateLocal,LocationName,Audiences,EventTypes,IsFull,RegistrationClosed,Status,RegistrationIsFull&limit=16000&records_format=lists",
+      "HolidayProvince": "ON",
+      "Url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=c73bbe54-3a48-4ada-8eef-a1a2864021e4&fields=EventID,Title,StartTime,EndTime,StartDateLocal,LocationName,Audiences,EventTypes,IsFull,RegistrationClosed,Status,RegistrationIsFull,IsRecurring&limit=16000&records_format=lists",
       "Zone": "America/Toronto",
       "Approved": true,
       "Terms": "https://open.toronto.ca/open-data-licence/",

@@ -34,7 +34,7 @@ public static class Ranking
             var start = Local(item.Start);
             var verified = item.VerifiedAt is { } check && check <= now && DateOnly.FromDateTime(Local(check)) == today;
             var leave = item.Start.AddMinutes(-minutes);
-            if (DateOnly.FromDateTime(start) != date || leave < now || item.End <= item.Start ||
+            if (item.HoursUncertain || DateOnly.FromDateTime(start) != date || leave < now || item.End <= item.Start ||
                 date == today && !verified || minutes > limit || !item.FitsAges(ages) ||
                 Conflicts(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes))) continue;
 

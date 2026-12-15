@@ -463,6 +463,30 @@ the index. Keep publisher examples in tests only.
 registered URL so multiple feeds at one host can be distinguished without
 logging their query strings. Routine refreshes print warnings automatically.
 
+The Toronto library feed includes a recurrence flag. The first refresh after
+adding this column needs a new download because the query URL changes.
+For this feed, `uncertainHours` counts upcoming sessions retained for audit
+but withheld from recommendations and public exports. It is part of
+`upcoming`. The count does not establish that a branch is closed.
+
+The optional Ontario holiday check uses provincial dates and their observed
+dates offline. It compares the number of mapped branches with active sessions
+before filtering for registration or audience. It requires known recurrence
+flags across the day and one of two patterns.
+
+- On a holiday or adjacent weekend day, activity covers at most a fifth as
+  many branches as on three comparison days within a week. Each comparison
+  needs at least 16 branches, with at least one date later than the quiet day.
+  At least three quarters of the sessions repeat and the rest cover at most
+  one branch.
+- On the day before a holiday, at least 16 branches have activity and eight
+  offer single sessions. If the last single session ends between 11 a.m. and
+  3 p.m. exclusive of 3, round up to the hour. Withhold only sessions starting
+  from that time when they all repeat and cover at most a fifth of the branches.
+
+This can omit real programmes or miss a local exception. A fresh timetable
+without these signals restores the sessions. No branch pages are fetched.
+
 - `ok` means the latest observation has upcoming dates within 30 days.
 - `unobserved` or `missing` means no recorded health or no successful
   download. A migration alone cannot reconstruct historical counts.

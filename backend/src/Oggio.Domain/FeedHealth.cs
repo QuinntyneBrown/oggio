@@ -9,6 +9,7 @@ public record FeedHealth(DateTimeOffset Attempt, DateTimeOffset? AsOf, int Failu
     public record DailyCount(DateOnly Day, int Count);
     public int FailedDetails { get; init; }
     public int DeferredDetails { get; init; }
+    public int UncertainHours { get; init; }
 
     public static FeedHealth Success(FeedSnapshot snapshot, FeedHealth? previous)
     {
@@ -24,7 +25,8 @@ public record FeedHealth(DateTimeOffset Attempt, DateTimeOffset? AsOf, int Failu
             month.Length, month.Count(l => l.Interests.Length > 0), month.Select(l => l.Venue).Distinct().Count(),
             month.Select(l => l.Category).OfType<string>().Distinct().Count(), upcoming.Max(l => (DateTimeOffset?)l.Start), history)
         {
-            FailedDetails = snapshot.Details?.Failed ?? 0, DeferredDetails = snapshot.Details?.Deferred ?? 0
+            FailedDetails = snapshot.Details?.Failed ?? 0, DeferredDetails = snapshot.Details?.Deferred ?? 0,
+            UncertainHours = upcoming.Count(l => l.HoursUncertain)
         };
     }
 

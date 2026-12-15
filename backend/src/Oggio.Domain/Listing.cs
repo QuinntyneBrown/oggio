@@ -24,6 +24,11 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ScheduleConflict? StartConflict { get; init; }
 
+    // Retain the source record for review when the wider calendar indicates
+    // reduced hours. A repeated sighting alone cannot resolve these doubts.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HoursUncertain { get; init; }
+
     // A published base price or range is useful for planning but does not
     // establish a flat admission charge or the total for a household.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

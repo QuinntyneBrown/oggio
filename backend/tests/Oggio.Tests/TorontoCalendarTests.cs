@@ -114,6 +114,18 @@ public class TorontoCalendarTests
     }
 
     [Fact]
+    public async Task DoesNotPublishSessionsWithUncertainOpeningHours()
+    {
+        var feeds = new PublicFeeds();
+        var data = feeds.LibraryData!;
+        feeds.LibraryData = data with { Listings = [Club with { HoursUncertain = true }] };
+        var export = await CalendarExport.Create(Registry, feeds, Now, default);
+        using var document = JsonDocument.Parse(export.Bytes);
+        Assert.Equal(1, document.RootElement.GetProperty("count").GetInt32());
+        Assert.DoesNotContain(Club.Title, document.RootElement.GetRawText());
+    }
+
+    [Fact]
     public async Task PackagesOnlyTheUpcomingPublicCityFactsWithTheEarlierObservationTime()
     {
         var data = await CalendarExport.Create(Registry, new PublicFeeds(), Now, default);
