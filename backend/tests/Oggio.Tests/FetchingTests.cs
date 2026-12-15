@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-054, L2-055
+// Description: Verify unapproved sources are skipped and fetching is polite: robots rules, identification, delays, redirects and validators.
 using Oggio.Application.Discovery;
 using Oggio.Infrastructure.Discovery;
 namespace Oggio.Tests;

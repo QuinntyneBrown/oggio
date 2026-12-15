@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-056, L2-057
+// Description: Verify calendar and structured-data parsers skip cancelled, unusable and unclear events and never invent a date.
 using Oggio.Application.Discovery;
 using Oggio.Infrastructure.Discovery;
 namespace Oggio.Tests;

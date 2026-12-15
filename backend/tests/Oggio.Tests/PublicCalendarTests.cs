@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-054, L2-056
+// Description: Verify the registry rejects duplicate or invalid sources and library subscriptions keep only complete, eligible programs.
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
