@@ -38,32 +38,28 @@ git clone https://github.com/QuinntyneBrown/oggio.git
 cd oggio
 ```
 
-On macOS or Linux, start Oggio from the repository root.
+Run the start command for your platform from the repository root.
 
-```sh
-./start
-```
+| Platform | Start or restart | Stop |
+| --- | --- | --- |
+| Windows PowerShell or Command Prompt | `.\start.cmd` | `.\stop.cmd` |
+| macOS or Linux | `./start` | `./stop` |
 
-It installs missing frontend dependencies, builds the API, starts
+The launcher installs missing frontend dependencies, builds the API, starts
 both servers and a calendar job, then opens Oggio in a dedicated Chrome
 window. The job checks for updates at startup and every two hours while
 the app runs. If Chrome is missing, Playwright installs Chromium. The
 first run can take a few minutes.
 
-Run `./start` again to replace this checkout’s previous servers and browser.
+Run the same command again to replace this checkout’s previous servers and browser.
 The launcher prefers ports 4200 and 5080, automatically selects free ports
 when needed and prints the addresses. Use the window it opens to keep your
 household in the same browser profile across runs.
 
-To close the dedicated browser and stop both servers and the job, run the following
-from the same directory.
-
-```sh
-./stop
-```
-
-Other browser profiles and unrelated services stay open. Logs and the
-development browser profile live in the ignored `.oggio/` directory.
+Run the stop command from the same directory to close the dedicated browser,
+both servers and the calendar job. Other checkouts, browser profiles and
+unrelated services stay open. Logs and the development browser profile live
+in the ignored `.oggio/` directory.
 See [manual setup](SUPPORT.md#manual-setup) to run the services separately.
 
 ### Set up your household

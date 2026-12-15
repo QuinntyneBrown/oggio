@@ -1,9 +1,12 @@
 import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import {
   closeSync,
   existsSync,
   mkdirSync,
   openSync,
+  readFileSync,
   readlinkSync,
   symlinkSync,
   unlinkSync,
@@ -22,7 +25,11 @@ const calendarJob = join(discovery, 'bin/Debug/net10.0/Oggio.Discovery.dll');
 const runtime = join(root, '.oggio');
 const profile = join(runtime, 'chrome');
 const proxy = join(runtime, 'proxy.json');
-const dotnet = existsSync(join(root, '.dotnet/dotnet')) ? join(root, '.dotnet/dotnet') : 'dotnet';
+const windows = process.platform === 'win32';
+const sdk = join(root, '.dotnet', windows ? 'dotnet.exe' : 'dotnet');
+const dotnet = existsSync(sdk) ? sdk : 'dotnet';
+const stopCommand = windows ? '.\\stop.cmd' : './stop';
+const chrome = chromePath();
 const requireWeb = createRequire(join(web, 'package.json'));
 const action = process.argv[2];
 const shutdown = new AbortController();
@@ -94,6 +101,15 @@ function signal(pid, name) {
 }
 
 async function stop() {
+  if (windows) {
+    const script = readFileSync(join(root, 'tools/stop-windows.ps1'), 'utf8');
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+      cwd: root,
+      windowsHide: true,
+      stdio: 'inherit',
+    });
+    return;
+  }
   // Let Playwright close the profile cleanly. Also recover an orphaned browser.
   const { services, browsers } = instances();
   const owned = new Set([...services, ...browsers]);
@@ -140,6 +156,7 @@ function launch(name, bin, args, cwd, ipc = false) {
   const child = spawn(bin, args, {
     cwd,
     detached: true,
+    windowsHide: true,
     stdio: ['ignore', log, log, ...(ipc ? ['ipc'] : [])],
     env: {
       ...process.env,
@@ -180,10 +197,12 @@ async function start() {
     !existsSync(join(web, 'node_modules/@angular/cli/bin/ng.js')) ||
     !existsSync(join(web, 'node_modules/@playwright/test/package.json'))
   ) {
-    execFileSync('npm', ['ci'], { cwd: web, stdio: 'inherit' });
+    const options = { cwd: web, stdio: 'inherit' };
+    if (windows) execFileSync('cmd.exe', ['/d', '/c', 'npm.cmd', 'ci'], options);
+    else execFileSync('npm', ['ci'], options);
   }
   const { chromium } = requireWeb('@playwright/test');
-  if (!existsSync(chromePath()) && !existsSync(chromium.executablePath())) {
+  if (!chrome && !existsSync(chromium.executablePath())) {
     execFileSync(
       process.execPath,
       [join(web, 'node_modules/playwright/cli.js'), 'install', 'chromium', '--no-shell'],
@@ -242,19 +261,26 @@ async function start() {
   });
   await ready(browser, 'browser', () => loaded);
   browser.disconnect();
-  console.log('Oggio is running at ' + url + ' (API ' + target + '). Run ./stop to close it.');
+  console.log('Oggio is running at ' + url + ' (API ' + target + '). Run ' + stopCommand + ' to close it.');
 }
 
 function chromePath() {
-  return process.platform === 'darwin'
+  if (windows) {
+    return [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA]
+      .filter(Boolean)
+      .map((dir) => join(dir, 'Google/Chrome/Application/chrome.exe'))
+      .find(existsSync);
+  }
+  const path = process.platform === 'darwin'
     ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
     : '/usr/bin/google-chrome';
+  return existsSync(path) ? path : undefined;
 }
 
 async function browser() {
   const { chromium } = requireWeb('@playwright/test');
   const context = await chromium.launchPersistentContext(profile, {
-    executablePath: existsSync(chromePath()) ? chromePath() : undefined,
+    executablePath: chrome,
     headless: false,
     viewport: null,
     handleSIGTERM: false,
@@ -274,16 +300,29 @@ async function browser() {
   process.send('ready');
 }
 
-if (action === 'browser') {
-  await browser();
-} else {
-  // Serialize repeated commands, including two starts from different terminals.
-  if (!['start', 'stop'].includes(action)) throw Error('Use ./start or ./stop');
+// Only one start or stop at a time per checkout. Windows releases a named
+// pipe on exit, even after a crash, without requiring symlink privileges.
+async function acquireLock() {
+  if (windows) {
+    const key = createHash('sha256').update(root.toLowerCase()).digest('hex');
+    const pipe = '\\\\.\\pipe\\oggio-' + key;
+    for (;;) {
+      const server = createServer((socket) => socket.destroy());
+      try {
+        server.listen(pipe);
+        await once(server, 'listening');
+        return () => server.close();
+      } catch (error) {
+        if (error.code !== 'EADDRINUSE') throw error;
+        await delay(200);
+      }
+    }
+  }
   const lock = join(runtime, 'lock');
   for (;;) {
     try {
       symlinkSync(String(process.pid), lock);
-      break;
+      return () => unlinkSync(lock);
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
       try {
@@ -308,6 +347,13 @@ if (action === 'browser') {
       await delay(200);
     }
   }
+}
+
+if (action === 'browser') {
+  await browser();
+} else {
+  if (!['start', 'stop'].includes(action)) throw Error('Use start or stop');
+  const release = await acquireLock();
   const cancel = () => shutdown.abort(Error('Local startup cancelled.'));
   process.once('SIGINT', cancel);
   process.once('SIGTERM', cancel);
@@ -321,6 +367,6 @@ if (action === 'browser') {
     await stop();
     process.exitCode = 1;
   } finally {
-    unlinkSync(lock);
+    release();
   }
 }

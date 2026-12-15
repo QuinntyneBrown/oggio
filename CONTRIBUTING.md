@@ -55,6 +55,7 @@ For a focused run, use the relevant stages in the order shown.
 | Backend build and xUnit | `./ci backend` |
 | Frontend lint, type checks and Vitest | `./ci install` then `./ci check` |
 | Family queries and occurrence comparison | `./ci families` |
+| Local start and stop commands | `node --test tools/local.test.mjs` with a desktop session or `xvfb-run -a node --test tools/local.test.mjs` on headless Linux |
 | Browser tests from a fresh checkout | `./ci install`, `./ci browsers`, `./ci build`, then `./ci e2e` |
 
 Repeat `./ci build` after changing the app and before rerunning browser tests.

@@ -5,6 +5,17 @@ and the checks below. If you still need help, [search the issue tracker](https:/
 or [open an issue](https://github.com/QuinntyneBrown/oggio/issues/new/choose).
 For a security or privacy incident, follow [SECURITY.md](SECURITY.md).
 
+## Starting and stopping Oggio
+
+From the repository root, use `.\start.cmd` and `.\stop.cmd` in Windows
+PowerShell or Command Prompt. On macOS and Linux, use `./start` and `./stop`.
+Starting again replaces this checkout’s servers, calendar job and dedicated
+browser. You can safely run the stop command twice.
+
+Use the addresses the launcher prints if the default ports are busy.
+If startup fails, check `.oggio/api.log`, `.oggio/frontend.log` and
+`.oggio/browser.log`. Calendar checks write to `.oggio/calendars.log`.
+
 ## Manual setup
 
 To run without the launcher, use two terminals at the repository root.
@@ -22,9 +33,7 @@ npm start --prefix frontend
 ```
 
 Use Ctrl+C in each terminal and close any tabs you opened yourself.
-The addresses below are the defaults. With `./start`, use the ports printed
-by the launcher and check `.oggio/api.log`, `.oggio/frontend.log` and
-`.oggio/browser.log` if startup fails. Calendar checks write to `.oggio/calendars.log`.
+The addresses below are the defaults.
 
 ## Local development
 
@@ -48,7 +57,7 @@ environment variable to the same absolute path in both terminals.
   ranges or plans. **More calendars** lets you check the wider area.
 - **Nothing today after a fresh install.** A first observation can populate
   future dates. Today needs the same listing again on today's local date.
-  Leave `./start` running for the next check. Manually repeating the command
+  Leave Oggio running for the next check. Manually repeating the command
   before a source is due won't verify it. To browse public listings before
   verification, open `/explore`.
 - **A calendar didn't load.** Results can be partial. Check the named
