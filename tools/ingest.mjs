@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 
 // Ingest public events into the local SQLite database with the built-in discovery job.
 // Works on macOS, Linux and Windows. Leaves running servers alone: the API reads new listings.
-const usage = `Usage: ./ingest [--list | --health | --watch] [--region <name>] [--traffic]
+const usage = `Usage: ./ingest [--list | --health | --estimate | --watch] [--region <name>] [--traffic]
        ./ingest --lineup <city-or-postal-area> [preferences]
        ./ingest --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>]
        ./ingest --school-release <region> HH:mm
@@ -12,6 +12,7 @@ const usage = `Usage: ./ingest [--list | --health | --watch] [--region <name>] [
   (no options)      Fetch every approved source that is due and store its events
   --list            Show the configured sources instead of fetching
   --health          Report stored source health and coverage without fetching
+  --estimate        Print due sources and request limits as JSON without contacting publishers
   --traffic         Include per-host request counts, body bytes and requested delays on a refresh
   --region <name>   Only use sources in one region, for example Toronto
   --families <file> Search one local snapshot for every row and write JSON.
@@ -38,12 +39,17 @@ if (args[0] === '--families') {
 }
 for (let i = 0; !lineup && i < args.length; i++) {
   if (args[i] === '--region' && args[i + 1] && !args[i + 1].startsWith('--')) i++;
-  else if (!['--list', '--watch', '--health', '--traffic'].includes(args[i])) {
+  else if (!['--list', '--watch', '--health', '--estimate', '--traffic'].includes(args[i])) {
     console.error(`Unknown option: ${args[i]}\n\n${usage}`);
     process.exit(2);
   }
 }
 
+const estimate = args.includes('--estimate');
+if (estimate && (lineup || args.some(arg => ['--list', '--health', '--watch', '--traffic'].includes(arg)))) {
+  console.error('Use --estimate alone or with --region.');
+  process.exit(2);
+}
 if (!lineup && args.includes('--traffic') && (args.includes('--list') || args.includes('--health'))) {
   console.error('Use --traffic with a refresh.');
   process.exit(2);
@@ -53,7 +59,7 @@ const root = resolve(import.meta.dirname, '..');
 mkdirSync(join(root, '.oggio'), { recursive: true, mode: 0o700 });
 const sdk = join(root, '.dotnet', process.platform === 'win32' ? 'dotnet.exe' : 'dotnet');
 const dotnet = existsSync(sdk) ? sdk : 'dotnet';
-if (!lineup && !args.includes('--list') && !args.includes('--health')) console.log('Ingesting public events. Sources that are not due yet are skipped.');
+if (!lineup && !estimate && !args.includes('--list') && !args.includes('--health')) console.log('Ingesting public events. Sources that are not due yet are skipped.');
 const result = spawnSync(
   dotnet,
   ['run', '--project', join(root, 'backend/src/Oggio.Discovery'), '--', ...args],

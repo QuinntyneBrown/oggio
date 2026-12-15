@@ -1,0 +1,100 @@
+using System.Text.Json;
+using Oggio.Application.Discovery;
+using Oggio.Domain;
+using Oggio.Infrastructure;
+
+namespace Oggio.Tests;
+
+public class CalendarEstimateTests
+{
+    private static readonly Source Feed = new("Region", "fake", new("https://calendar.example/feed?filter=private"),
+        "America/Toronto", true, "https://calendar.example/terms", []);
+    private static readonly DateTimeOffset Monday = new(2034, 12, 18, 12, 0, 0, TimeSpan.Zero);
+    private readonly Catalog catalog = LocalData.Load();
+
+    [Fact]
+    public async Task ReusesRefreshDecisionWithoutFetchingOrWriting()
+    {
+        var store = new FakeFeed();
+        var clock = new Clock(Monday);
+        var handler = new RefreshHandler(store, store, [store], catalog, clock);
+        async Task Check(string reason, int calls)
+        {
+            var before = store.Latest;
+            var reads = store.Reads;
+            var result = await CalendarEstimate.Read([Feed], store, catalog, clock.GetUtcNow(), default);
+            Assert.Equal(reason, Assert.Single(result.Sources).Reason);
+            Assert.Equal(calls, result.RequestLimit);
+            Assert.Same(before, store.Latest);
+            Assert.Equal(reads, store.Reads);
+            await handler.Handle(new(Feed), default);
+            Assert.Equal(reads + result.ToRefresh, store.Reads);
+        }
+        await Check("new", 2);
+        await Check("cached", 0);
+        clock.Advance(TimeSpan.FromHours(2));
+        await Check("due", 2);
+        store.Latest = store.Latest! with { Mapping = "prior-version" };
+        await Check("changed", 2);
+        await Check("cached", 0);
+    }
+
+    [Fact]
+    public async Task CountsCommonHostsOnceAndOmitsPathsAndDisabledSourcesFromCosts()
+    {
+        var pages = Feed with { Url = new Uri("https://calendar.example/other"), Format = "shared-events" };
+        var disabled = Feed with { Url = new Uri("https://disabled.example/new"), Approved = false };
+        var result = await CalendarEstimate.Read([Feed, pages, disabled], null, catalog, Monday, default);
+        Assert.Equal(2, result.ToRefresh);
+        Assert.Equal(13, result.PageLimit);
+        Assert.Equal(14, result.RequestLimit);
+        Assert.Equal("disabled", result.Sources.Last().Reason);
+        Assert.Equal(0, result.Sources.Last().PageLimit);
+        Assert.Equal(3, result.Sources.DistinctBy(s => s.Id).Count());
+        Assert.Equal(new PublisherEstimate("calendar.example", 13), Assert.Single(result.Publishers));
+        Assert.DoesNotContain("filter", JsonSerializer.Serialize(result));
+        Assert.DoesNotContain("private", JsonSerializer.Serialize(result));
+    }
+
+    [Fact]
+    public async Task CoversTheActualLocalWindowAndOnlyApprovedSupplements()
+    {
+        var weekly = Feed with
+        {
+            Format = "local-weekly",
+            Weekly = new("Activities", "ON", new("https://centre.example/guide"))
+        };
+        var month = Feed with
+        {
+            Format = "local-month", DetailPath = "/events/", Url = new("https://hall.example/events/month/"),
+            Series = new(["family"], [])
+            {
+                Companion = new(new("https://centre.example/events"), "/e/", "https://centre.example/terms", true)
+            }
+        };
+        // Local Monday the 18th covers exactly two calendar weeks and ends
+        // at month end. The UTC day changes before the local day changes.
+        var first = await CalendarEstimate.Read([weekly, month], null, catalog, Monday.AddHours(16), default);
+        Assert.Equal(10, first.PageLimit);
+        Assert.Equal(3, first.PolicyLimit);
+        Assert.Equal(3, first.Publishers.Single(p => p.Host == "centre.example").PageLimit);
+        var next = await CalendarEstimate.Read([weekly, month], null, catalog, Monday.AddHours(17), default);
+        Assert.Equal(12, next.PageLimit);
+        var limited = month with { Series = month.Series! with { Companion = month.Series.Companion! with { Approved = false } } };
+        var denied = await CalendarEstimate.Read([limited], null, catalog, Monday, default);
+        Assert.Equal(5, denied.PageLimit);
+        Assert.Single(denied.Publishers);
+    }
+
+    [Fact]
+    public async Task IncludesGuidesAndAgreesAcrossSourceAndPublisherTotals()
+    {
+        var registry = Registry.Load(includeLocal: true);
+        var cold = await CalendarEstimate.Read(registry.Sources, null, catalog, Monday, default);
+        Assert.Equal(registry.Sources.Count(s => s.Approved), cold.ToRefresh);
+        Assert.Equal(cold.Sources.Sum(c => c.PageLimit), cold.Publishers.Sum(c => c.PageLimit));
+        Assert.Equal(cold.Sources.Select(c => c.Id).Distinct().Count(), cold.Sources.Length);
+        foreach (var s in registry.Sources.Where(s => s.Approved && s.Notices?.Approved == true))
+            Assert.Contains(cold.Publishers, h => h.Host == s.Notices!.Url.IdnHost && h.PageLimit >= 2);
+    }
+}

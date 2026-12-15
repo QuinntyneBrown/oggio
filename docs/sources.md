@@ -331,6 +331,26 @@ on the linked event page. This data stays on the device.
 
 ## Refresh rules
 
+Run `./ingest --estimate` to inspect the next local refresh offline. Add
+`--region "Greater Toronto"` to narrow the estimate. This reads an existing
+development SQLite calendar without running migrations. A missing database
+gives a first-run estimate. The JSON identifies sources by the same short
+ID as `--health` and groups network limits by host.
+
+- `new` means there is no usable saved revision, `due` means the regular
+  refresh interval has elapsed, and `changed` means the current reader
+  settings or local date invalidate the stored revision.
+- `cached` and `disabled` cost zero requests at the reported instant.
+  `toRefresh` counts the remaining sources.
+- `pageLimit` includes all possible pages, secondary guides, service
+  notices and admission checks. `policyLimit` allows one robots check per
+  distinct publisher. `requestLimit` is the sum. These are ceilings for
+  the current set of due sources. A clock change, new local day, registry
+  edit or another process updating the cache can change that set.
+
+Use the traffic report for actual request and byte counts. Publishers
+can return fewer pages, and calendar indexes can save individual visits.
+
 The job checks robots once per host per pass and applies its rules to each URL.
 Each refresh prints aggregate `Calendar traffic` counters. `Requests`
 includes policy fetches and attempts without a response. `Policies` counts

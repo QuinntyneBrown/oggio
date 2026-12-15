@@ -5,12 +5,13 @@
 Run from the repository root with the same local SQLite database for each command.
 
 ```sh
-./ingest
+./ingest --estimate
+./ingest --traffic
 ./ingest --families tools/families/households.tsv > .oggio/shortlist.json
 ./ingest --families tools/families/households.tsv --days 14 --all > .oggio/eligible.json
 ```
 
-Only the first command contacts calendar publishers. It checks the approved sources that are due. Searches read one merged calendar, use one clock for the entire batch and leave saved households alone. The command requires the local Development environment and SQLite. Keep downloaded reports private and follow the [calendar source terms](../../docs/sources.md).
+The [offline estimate](../../docs/sources.md#refresh-rules) lists due calendars and request limits. Only `./ingest --traffic` contacts calendar publishers in this example. It refreshes approved sources when due and reports actual requests and bytes. Searches read one merged calendar, use one clock for the entire batch and leave saved households alone. The command requires the local Development environment and SQLite. Keep downloaded reports private and follow the [calendar source terms](../../docs/sources.md).
 
 ## Input
 

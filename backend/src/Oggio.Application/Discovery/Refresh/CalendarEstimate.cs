@@ -1,0 +1,88 @@
+using System.Security.Cryptography;
+using System.Text;
+using Oggio.Domain;
+
+namespace Oggio.Application.Discovery;
+
+public record SourceEstimate(string Id, string Region, string Host, string Format, string Reason, int PageLimit);
+public record PublisherEstimate(string Host, int PageLimit);
+
+// Snapshot at one instant. This reports page ceilings for then-due sources.
+// A later refresh can cross another due time or a local midnight.
+public sealed record CalendarEstimate(DateTimeOffset AsOf, SourceEstimate[] Sources, PublisherEstimate[] Publishers)
+{
+    public int ToRefresh => Sources.Count(s => s.PageLimit > 0);
+    public int PageLimit => Publishers.Sum(p => p.PageLimit);
+    public int PolicyLimit => Publishers.Length;
+    public int RequestLimit => PageLimit + PolicyLimit;
+
+    public static string Id(Source source) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.Url.AbsoluteUri)))[..10];
+
+    public static async Task<CalendarEstimate> Read(IEnumerable<Source> sources, IFeedStore? store,
+        Catalog catalog, DateTimeOffset now, CancellationToken token)
+    {
+        var plans = new List<SourceEstimate>();
+        var hosts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var source in sources)
+        {
+            token.ThrowIfCancellationRequested();
+            var reason = "disabled";
+            var count = 0;
+            if (source.Approved)
+            {
+                var previous = store == null ? null : await store.Find(source.Url.AbsoluteUri, token);
+                reason = RefreshHandler.Check(source, previous, catalog, now).Reason;
+                if (reason != "cached")
+                {
+                    var first = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(now, source.Zone).Date);
+                    foreach (var (url, size) in Pages(source, first))
+                    {
+                        count += size;
+                        hosts[url.IdnHost] = hosts.GetValueOrDefault(url.IdnHost) + size;
+                    }
+                }
+            }
+            plans.Add(new(Id(source), source.Region, source.Url.IdnHost, source.Format, reason, count));
+        }
+        return new(now, [.. plans], [.. hosts.OrderBy(h => h.Key, StringComparer.Ordinal)
+            .Select(h => new PublisherEstimate(h.Key, h.Value))]);
+    }
+
+    internal static IEnumerable<(Uri Url, int Count)> Pages(Source s, DateOnly? first)
+    {
+        if (s.DetailPath != null)
+        {
+            yield return (s.Url, 1 + CalendarPass.DetailLimit(s));
+            if (s.Format == "local-month" && (first == null || first.Value.AddDays(13).Month != first.Value.Month))
+                yield return (s.Url, 1);
+            if (s.CategoryPath != null) yield return (s.Url, 1);
+            foreach (var page in s.DayCards?.AdmissionPages ?? []) yield return (page, 1);
+            if (s.Guide is { Approved: true } guide) yield return (guide.Url, 2);
+            if (s.Series?.Schedule is { Approved: true } news) yield return (news.Url, 2);
+            if (s.Series?.Companion is { Approved: true } other) yield return (other.Url, CompanionPages.Limit);
+            if (s.Notices is { Approved: true } changes) yield return (changes.Url, 2);
+        }
+        else if (s.AccompaniedTeamGames != null) yield return (s.Url, 1 + TeamSchedule.SupplementLimit);
+        else if (s.Weekly is { } weekly)
+        {
+            yield return (weekly.Centre, 1);
+            yield return (s.Url, first?.DayOfWeek == DayOfWeek.Monday ? 2 : 3);
+        }
+        else
+        {
+            yield return (s.Url, s.Format switch
+            {
+                "local-schema" => CalendarPass.SchemaPageLimit,
+                "toronto-drop-in" => 2,
+                "shared-events" or "local-kakiout" => CalendarPass.WindowLimit,
+                _ => 1
+            });
+            if (s.Facilities is { Approved: true } facilities)
+            {
+                yield return (facilities.Indoor, 1);
+                yield return (facilities.Notices, 1);
+            }
+        }
+    }
+}

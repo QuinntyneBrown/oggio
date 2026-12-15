@@ -6,6 +6,7 @@ public static class CalendarPass
 {
     public static readonly TimeSpan Budget = TimeSpan.FromSeconds(440);
     public const int SchemaPageLimit = 8;
+    internal const int WindowLimit = 12;
 
     internal static int DetailLimit(Source source) => source.Format == "local-month" ? 4 : DetailCache.RequestLimit;
 
@@ -15,22 +16,11 @@ public static class CalendarPass
     // still determine which requests are made and when.
     private static int ExpectedRequests(Source source)
     {
+        // A cursor feed usually completes on its first page, even though
+        // the offline upper bound must allow for all remaining pages.
         if (!source.Approved) return 0;
-        if (source.DetailPath != null)
-            return 1 + DetailLimit(source) + (source.Format == "local-month" ? 1 : 0) +
-                (source.DayCards?.AdmissionPages.Length ?? 0) +
-                (source.CategoryPath != null ? 1 : 0) + (source.Guide?.Approved == true ? 2 : 0) +
-                (source.Series?.Schedule?.Approved == true ? 2 : 0) +
-                (source.Series?.Companion?.Approved == true ? CompanionPages.Limit : 0) +
-                (source.Notices?.Approved == true ? 2 : 0);
-        if (source.AccompaniedTeamGames != null) return 1 + TeamSchedule.SupplementLimit;
-        return source.Format switch
-        {
-            "local-schema" => SchemaPageLimit,
-            "local-weekly" => 4,
-            "toronto-drop-in" => source.Facilities?.Approved == true ? 4 : 2,
-            _ => 1
-        };
+        return source.Format is "shared-events" or "local-kakiout" ? 1 :
+            CalendarEstimate.Pages(source, null).Sum(p => p.Count);
     }
 
     public static async Task<bool> Run(IEnumerable<Source> sources, TimeProvider clock,

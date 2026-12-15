@@ -113,12 +113,21 @@ if (at >= 0)
 var watch = args.Contains("--watch");
 var health = args.Contains("--health");
 var traffic = args.Contains("--traffic");
+var estimate = args.Contains("--estimate");
+if (estimate && args is not ["--estimate"])
+    throw new ArgumentException("Use --estimate alone or with --region.");
 if (health && args is not ["--health"])
     throw new ArgumentException("Use --health alone or with --region.");
 do
 {
-    var builder = Host.CreateApplicationBuilder(args.Where(a => a is not ("--watch" or "--health" or "--traffic")).ToArray());
+    var builder = Host.CreateApplicationBuilder(args.Where(a => a is not ("--watch" or "--health" or "--traffic" or "--estimate")).ToArray());
     var sql = builder.Configuration.GetConnectionString("Sql");
+    if (estimate)
+    {
+        if (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql))
+            throw new InvalidOperationException("Estimates require local development with SQLite.");
+        builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
+    }
     var registry = Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql));
     var sources = registry.Sources;
     if (region != null)
@@ -157,6 +166,19 @@ do
         builder.Services.AddSingleton(_ => LocalHttps.Client(node));
     builder.Services.AddOggioRequests();
     using var host = builder.Build();
+    if (estimate)
+    {
+        // Do not create, migrate or refresh a calendar to inspect its cost.
+        await using var scope = host.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var db = services.GetRequiredService<FamilyDb>();
+        var file = db.Database.GetDbConnection().DataSource;
+        IFeedStore? store = File.Exists(file) ? services.GetRequiredService<IFeedStore>() : null;
+        var plan = await CalendarEstimate.Read(sources, store, services.GetRequiredService<Catalog>(),
+            services.GetRequiredService<TimeProvider>().GetUtcNow(), default);
+        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(plan, System.Text.Json.JsonSerializerOptions.Web));
+        return;
+    }
     await host.StartAsync();
     var token = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
     try
@@ -278,8 +300,7 @@ static async Task ReportHealth(IServiceProvider services, Source[] sources, bool
         var report = await monitor.Read(source, token);
         var status = report?.Status(now) ?? "unobserved";
         if (!all && status == "ok") continue;
-        var id = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-            System.Text.Encoding.UTF8.GetBytes(source.Url.AbsoluteUri)))[..10];
+        var id = CalendarEstimate.Id(source);
         Console.WriteLine("Health {0} {1} {2} {3} {4} attempt={5:u} asOf={6:u} failures={7} lastError={8} upcoming={9} 7d={10} 30d={11} classified={12} venues={13} categories={14} lastStart={15:u} failedDetails={16} deferred={17}",
             source.Region, source.Format, source.Url.Host, id, status, report?.Attempt, report?.AsOf, report?.Failures,
             report?.Failure, report?.Upcoming, report?.NextWeek, report?.NextMonth, report?.Classified, report?.Venues,
