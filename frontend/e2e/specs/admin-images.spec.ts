@@ -255,3 +255,73 @@ test('rejects blank and unchanged descriptions, trims saves and blocks conflicti
   await expect(images.notice).toBeHidden();
   await expect(images.setCover).toBeEnabled();
 });
+
+test('keeps ordinary deletion reversible and explains a rejected Undo', async ({ images, api }) => {
+  await images.visit('seashore');
+  await images.choose('Child holding a crab');
+  await images.requestDeletion();
+  await expect(images.confirmation).toHaveAccessibleName('Delete this image?');
+  await expect(images.confirmation).toContainText('It comes off the event straight away.');
+  await images.escape();
+  await expect(images.confirmation).toBeHidden();
+  await expect(images.sheet).toBeVisible();
+  expect(api.requests).not.toContain('DELETE /api/admin/events/seashore/images/s2');
+  await images.requestDeletion();
+  await api.failNext('events/seashore/images/s2', 503);
+  await images.deleteImage();
+  await expect(images.confirmation).toContainText('Couldn’t save your changes. Please try again.');
+  expect(api.data.events[0].images).toHaveLength(3);
+  const release = await api.hold('events/seashore/images/s2');
+  try {
+    await images.deleteImage();
+    await expect(images.confirmDelete).toBeDisabled();
+    await expect(images.keep).toBeDisabled();
+    await images.escape();
+    await expect(images.confirmation).toBeVisible();
+  } finally {
+    release();
+  }
+  await expect(images.photo('Child holding a crab')).toHaveCount(0);
+  await expect(images.photo('Family at the rock pools')).toContainText('Cover');
+  await api.failNext(
+    'events/seashore/images/s2/restore',
+    409,
+    'The time to undo this deletion has passed.',
+  );
+  await images.undoDeletion();
+  await expect(images.alert).toContainText('The time to undo this deletion has passed.');
+  await expect(images.undo).toBeHidden();
+  await images.dismissNotice();
+  await expect(images.alert).toBeHidden();
+  await images.reload();
+  await expect(images.heading('2 images')).toBeVisible();
+});
+
+test('allows a non-live gallery to lose its last photo and restores it with Undo', async ({
+  images,
+}) => {
+  await images.visit('print');
+  await images.choose('Children printing with paint');
+  await images.requestDeletion();
+  await expect(images.confirmation).toContainText('This is the only image.');
+  await expect(images.confirmDelete).toBeEnabled();
+  await images.deleteImage();
+  await expect(images.empty).toBeVisible();
+  await images.undoDeletion();
+  await expect(images.photo('Children printing with paint')).toContainText('Cover');
+  await expect(images.empty).toBeHidden();
+});
+
+test('does not replace a live cover with an undescribed alternative', async ({ images, api }) => {
+  const current = api.data.events[0];
+  current.images[1].alt = '';
+  await images.visit('seashore');
+  await expect(images.text('2 images need alt text.')).toBeVisible();
+  await images.choose('Family at the rock pools');
+  await images.requestDeletion();
+  await expect(images.confirmDelete).toBeDisabled();
+  await expect(images.confirmation).toContainText('add another photo with alt text');
+  await images.keepImage();
+  await images.escape();
+  await expect(images.photo('Family at the rock pools')).toContainText('Cover');
+});
