@@ -93,6 +93,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/oggio/tsconfig.spec.json",
+            "runnerConfig": "vitest-base.config.ts",
             "include": [
               "**/*.spec.ts",
               "../../*/src/lib/**/*.spec.ts"

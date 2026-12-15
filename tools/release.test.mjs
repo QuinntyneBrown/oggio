@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { queue, release } from './release.mjs';
+import { queue, rehearse, release } from './release.mjs';
 
 const statuses = (map) => async (commit) => map[commit] ?? { state: 'pending' };
 const passed = { state: 'verified', digest: 'sha256:1' };
@@ -26,7 +26,7 @@ function cloud({ schema = true, health = () => 'Healthy', calendar = () => 200, 
   return {
     state,
     wait: async () => {},
-    live: async () => ({ revision: 'old', origin: 'https://site', commit: 'a', discoveryImage: 'image-old' }),
+    live: async () => ({ revision: state.traffic, origin: 'https://site', commit: 'a', discoveryImage: state.discovery }),
     schemaChanged: async () => schema,
     migrate: async () => act('migrate'),
     create: async () => (act('create'), { name: 'new', origin: 'https://new' }),
@@ -81,4 +81,16 @@ test('missing calendars on both versions do not block a fix', async () => {
   const azure = cloud({ calendar: () => 503 });
   await release(next, azure, quiet);
   assert.equal(azure.state.traffic, 'new');
+});
+
+test('a rehearsal moves traffic, fails on purpose and restores both workloads', async () => {
+  const azure = cloud({ schema: false });
+  await rehearse(azure, quiet);
+  assert.deepEqual(azure.state.actions,
+    ['create', 'route new', 'discovery image-old', 'route old', 'discovery image-old', 'retire new']);
+});
+
+test('a rehearsal fails when it cannot reach or restore the release', async () => {
+  await assert.rejects(rehearse(cloud({ schema: false, fail: 'create' }), quiet), /create failed/);
+  await assert.rejects(rehearse(cloud({ schema: false, fail: 'route old' }), quiet), /route old failed/);
 });
