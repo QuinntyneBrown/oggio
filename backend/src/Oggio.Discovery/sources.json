@@ -493,6 +493,18 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-schema",
+      "Url": "https://burlingtoniq.ca/holiday-events/",
+      "SinglePage": true,
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://burlingtoniq.ca/privacy/",
+      "Venues": {
+        "Spencer Smith Park": { "Latitude": 43.32057, "Longitude": -79.79735, "Street": "1400 Lakeshore Rd." }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-schema",
       "Url": "https://oakvilledigest.ca/events/",
       "NewVenues": { "South": 43.37, "North": 43.55, "West": -79.83, "East": -79.6 },
       "Zone": "America/Toronto",

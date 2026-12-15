@@ -66,6 +66,9 @@ public class LocalProgramTests(ITestOutputHelper output)
               <p>For the whole family</p>
             </section>
             """,
+        ["burlingtoniq.ca"] = DailyAnswerTests.Guide.Replace("</html>", "")
+            .Replace("https://town.example/guide/", "https://burlingtoniq.ca/holiday-events/")
+            .Replace("Winter Garden", "Spencer Smith Park").Replace("91 Elm St.", "1400 Lakeshore Rd."),
         ["oakvilledigest.ca"] = """
             <script type="application/ld+json">
             {"@type":"MusicEvent","name":"Oakville Christmas Market & Music Performance",

@@ -47,6 +47,8 @@ public sealed partial class LocalSchemaAdapter(Catalog? catalog = null) : IPaged
         {
             events = events.ToArray();
             articles = new(source, page, catalog, events);
+            if (source.SinglePage)
+                foreach (var entry in DailyAnswers(source, page, events)) yield return entry;
         }
         foreach (var item in SchemaAdapter.Events(source, events, requireAudience: true))
         {
