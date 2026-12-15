@@ -141,7 +141,8 @@ public class AdminApiTests
         Assert.Equal("Swimming", pick.GetProperty("title").GetString());
         Assert.Equal("Colourful pool", pick.GetProperty("alt").GetString());
         Assert.Equal("Free", pick.GetProperty("cost").GetString());
-        Assert.DoesNotContain("uploadedBy", pick.GetRawText());
+        Assert.Equal(["title", "date", "when", "location", "cost", "image", "alt"],
+            pick.EnumerateObject().Select(property => property.Name));
         var publicPhoto = "https://oggio.ca" + pick.GetProperty("image").GetString();
         Assert.Equal(uploaded, await visitor.GetByteArrayAsync(publicPhoto));
         Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.GetAsync(photo.Src)).StatusCode);
@@ -162,6 +163,13 @@ public class AdminApiTests
         Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(Home, new { eventId = draft.Id })).StatusCode);
         site.Clock.Advance(TimeSpan.FromDays(20));
         Assert.Equal("Pool deck", (await visitor.GetFromJsonAsync<JsonElement>(Public)).GetProperty("alt").GetString());
+        // Returning to the concert closes public access to the previous cover.
+        await site.SignIn(owner, Owner);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync(Home, new { eventId = initial.Id })).StatusCode);
+        var concert = await visitor.GetFromJsonAsync<JsonElement>(Public);
+        Assert.Equal(("Charlie Brown Christmas", "/images/charlie-brown-christmas.jpg"),
+            (concert.GetProperty("title").GetString(), concert.GetProperty("image").GetString()));
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync(Public + "/photo/" + other.Id)).StatusCode);
     }
 
     [Fact]

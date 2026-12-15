@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119
+// Traces to: L2-001, L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119
 // Description: Sign in, grant access, publish a photo and verify the public listing against SQLite.
 import { resolve } from 'node:path';
 import { expect, test } from '../fixtures/admin-pages';
@@ -43,6 +43,27 @@ test('persists and cancels a pending invitation without emailing anyone', async 
   await expect(accounts.member('editor@example.org')).toHaveCount(0);
 });
 
+test('previews the original concert exactly as Welcome shows it before any selection', async ({
+  signIn,
+  home,
+  welcome,
+}) => {
+  await signIn.visit();
+  await signIn.continueWithGoogle();
+  await signIn.expectPath('/events');
+  await home.open();
+  await expect(home.live).toBeVisible();
+  const preview = await home.details();
+  expect(preview.title).toBe('Charlie Brown Christmas');
+  await home.switchPreview('Phone');
+  expect(await home.details()).toEqual(preview);
+  await welcome.open();
+  await expect(welcome.heading(preview.title)).toBeVisible();
+  expect(await welcome.details()).toEqual(preview);
+  await expect(welcome.photo).toHaveAttribute('src', /^\/images\/charlie-brown-christmas/);
+  await expect.poll(() => welcome.photoWidth()).toBeGreaterThan(0);
+});
+
 test('publishes an uploaded cover to Welcome and updates its description across origins', async ({
   signIn,
   events,
@@ -65,12 +86,15 @@ test('publishes an uploaded cover to Welcome and updates its description across 
   await images.saveAlt();
   await expect(images.photo(alt)).toContainText('Cover');
   await shell.navigate('Home page');
+  await home.select(title);
+  const preview = await home.details();
   await home.review(title);
   await expect(home.confirmation).toContainText('Charlie Brown Christmas');
   await home.publish.accept();
   await expect(home.status).toContainText('Visitors see Swimming now');
   await welcome.open();
   await expect(welcome.heading(title)).toBeVisible();
+  expect(await welcome.details()).toEqual(preview);
   await expect(welcome.photo).toHaveAttribute('src', /^\/api\/home-pick\/photo\//);
   await expect(welcome.photo).toHaveAttribute('alt', alt);
   await expect.poll(() => welcome.photoWidth()).toBeGreaterThan(0);
@@ -86,5 +110,53 @@ test('publishes an uploaded cover to Welcome and updates its description across 
   await welcome.open();
   await expect(welcome.heading(title)).toBeVisible();
   await expect(welcome.photo).toHaveAttribute('alt', 'Children at the pool');
+  await expect.poll(() => welcome.photoWidth()).toBeGreaterThan(0);
+});
+
+test('keeps the previous pick after Discard and a failure, then returns to the concert from Events', async ({
+  signIn,
+  events,
+  home,
+  welcome,
+  shell,
+  failNextPublish,
+}) => {
+  const concert = 'Charlie Brown Christmas';
+  await signIn.visit();
+  await signIn.continueWithGoogle();
+  await signIn.expectPath('/events');
+  await home.open();
+  await home.select(concert);
+  await expect(home.staged).toBeVisible();
+  await home.discard();
+  await expect(home.previewTitle).toHaveText('Swimming');
+  await welcome.open();
+  await expect(welcome.heading('Swimming')).toBeVisible();
+
+  await events.open();
+  await events.review(concert);
+  await failNextPublish();
+  await events.publish.accept();
+  await expect(events.publish.error).toContainText('Couldn’t save your changes');
+  await events.publish.cancel();
+  await expect(events.homeMarker('Swimming')).toBeVisible();
+  await welcome.open();
+  await expect(welcome.heading('Swimming')).toBeVisible();
+
+  await events.open();
+  await events.review(concert);
+  await events.publish.accept();
+  await expect(events.status).toContainText('Home page updated');
+  await expect(events.homeMarker(concert)).toBeVisible();
+  await events.viewLive();
+  await expect(home.live).toBeVisible();
+  const preview = await home.details();
+  await shell.openAccount();
+  await shell.signOut();
+  await signIn.expectPath('/sign-in?state=signed-out');
+  await welcome.open();
+  await expect(welcome.heading(concert)).toBeVisible();
+  expect(await welcome.details()).toEqual(preview);
+  await expect(welcome.photo).toHaveAttribute('src', /^\/images\/charlie-brown-christmas/);
   await expect.poll(() => welcome.photoWidth()).toBeGreaterThan(0);
 });

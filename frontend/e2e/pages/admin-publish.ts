@@ -6,6 +6,9 @@ export class PublishDialog {
   get photo() {
     return this.root.getByRole('img');
   }
+  get message() {
+    return this.root.getByRole('paragraph');
+  }
   get error() {
     return this.root.getByRole('alert');
   }

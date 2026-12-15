@@ -296,8 +296,9 @@ for (const entry of ['Events', 'Home page'] as const) {
       await screen.open();
       await screen.review(title);
       await expect(dialog.root).toHaveAccessibleName('Put this event on the home page?');
-      await expect(dialog.root).toContainText(title);
-      await expect(dialog.root).toContainText('replacing Seashore safari');
+      await expect(dialog.message).toHaveText(
+        title + ' becomes the first thing every visitor sees. It replaces Seashore safari.',
+      );
       await expect(dialog.photo).toHaveAccessibleName('Children printing with paint');
       await expect(dialog.photo).toHaveAttribute('src', '/api/admin/photos/p1');
       await screen.checkAccessibility();

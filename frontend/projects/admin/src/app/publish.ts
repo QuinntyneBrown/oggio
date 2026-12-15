@@ -19,11 +19,10 @@ import type { eventRow } from './models';
         <img [src]="cover.src" [alt]="cover.alt" />
       }
       <p>
-        <strong>{{ item.event.title }}</strong> becomes the first thing every visitor sees
+        <strong>{{ item.event.title }}</strong> becomes the first thing every visitor sees.
         @if (list().home(); as current) {
-          , replacing <strong>{{ current.event.title }}</strong>
+          It replaces <strong>{{ current.event.title }}</strong>.
         }
-        .
       </p>
     }
     @if (task.error()) {

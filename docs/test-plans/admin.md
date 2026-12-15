@@ -40,7 +40,7 @@ The [admin page objects](../../frontend/e2e/fixtures/admin-pages.ts) own navigat
 | L2-115, L2-117 | [Events and Home page](../../frontend/e2e/specs/admin-events.spec.ts) cover searches, filters, paging, retries, eligibility, menus, both previews, discarded changes, confirmation from either entry point and publication failures. |
 | L2-116 | [Gallery](../../frontend/e2e/specs/admin-images.spec.ts) covers image selection, crops, alt text, cover changes, deletion and the one-minute Undo window. [Uploads](../../frontend/e2e/specs/admin-upload.spec.ts) exercise the file chooser, drag and drop, invalid files, progress, one announcement per result and retrying only the failed photo in a batch. |
 | L2-118 | [Accounts](../../frontend/e2e/specs/admin-accounts.spec.ts) cover access by role, pending and active members, validation, keyboard submission, delivery, link copying, cancellation and removal. |
-| L2-113 through L2-119 | [Local API journeys](../../frontend/e2e/live/admin.spec.ts) run both Angular builds with the ASP.NET API and a fresh SQLite database. They cover cookie persistence and sign-out, granting and cancelling access, and the full path from uploading a photo to seeing it and subsequent edits on Welcome. |
+| L2-113 through L2-119 | [Local API journeys](../../frontend/e2e/live/admin.spec.ts) run both Angular builds with the ASP.NET API and a fresh SQLite database. They cover cookie persistence and sign-out, granting and cancelling access, and the full path from uploading a photo to seeing it and subsequent edits on Welcome. They compare each preview with Welcome, and check Discard, a failed change and the return to the original concert. |
 
 From the repository root with dependencies, Chromium and the .NET SDK installed, run
 

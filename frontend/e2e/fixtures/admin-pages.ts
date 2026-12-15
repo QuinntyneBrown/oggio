@@ -13,6 +13,8 @@ export const test = base.extend<{
   home: AdminHomePage;
   images: AdminImagesPage;
   accounts: AdminAccountsPage;
+  /** Refuse one publish request before it reaches the API. */
+  failNextPublish: () => Promise<void>;
 }>({
   signIn: async ({ page }, use) => use(new AdminSignInPage(page)),
   shell: async ({ page }, use) => use(new AdminShell(page)),
@@ -20,6 +22,12 @@ export const test = base.extend<{
   home: async ({ page }, use) => use(new AdminHomePage(page)),
   images: async ({ page }, use) => use(new AdminImagesPage(page)),
   accounts: async ({ page }, use) => use(new AdminAccountsPage(page)),
+  failNextPublish: async ({ page }, use) =>
+    use(async () => {
+      await page.route('**/api/admin/home', (route) => route.fulfill({ status: 503 }), {
+        times: 1,
+      });
+    }),
 });
 
 export { expect };

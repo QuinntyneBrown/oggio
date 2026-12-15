@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Publish the home pick
+Container_Boundary(web, "Admin web app") {
+  Component(page, "HomePage", "Angular", "Preview, choices\nand Discard")
+  Component(events, "Events", "Angular", "Row action")
+  Component(publish, "Publish", "Angular", "Shared confirmation")
+}
+Container_Boundary(family, "Oggio web app") {
+  Component(welcome, "Welcome", "Angular", "Featured event")
+  Component(pick, "homePick", "TypeScript", "Public pick or the\nbundled concert")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminEventsController", "ASP.NET Core", "PUT home")
+  Component(public, "HomePickController", "ASP.NET Core", "Public pick and cover")
+  Component(cat, "AdminCatalogue", "C#", "Publish and Home")
+}
+Rel(page, publish, "Opens")
+Rel(events, publish, "Opens")
+Rel(publish, ctrl, "JSON/HTTPS")
+Rel(ctrl, cat, "Publish")
+Rel(welcome, pick, "Reads")
+Rel(pick, public, "JSON/HTTPS")
+Rel(public, cat, "Home and Photo")
+@enduml
