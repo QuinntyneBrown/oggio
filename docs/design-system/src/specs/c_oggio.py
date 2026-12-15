@@ -132,7 +132,7 @@ app_shell = {
     "group": "Oggio",
     "lead": "The frame around Today, Ahead, Plans and Household: bottom tabs on phones, a side rail from MD.",
     "native": "<code>&lt;aside&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>",
-    "overview": "<p>Every signed-in page sits in this shell. It holds four destinations and one content column. Onboarding and welcome do not use it.</p>",
+    "overview": "<p>Every app page sits in this shell. It holds four destinations and one content column. Onboarding and welcome do not use it. A family that has signed in also gets an <a href=\"account-entry.html\">account entry</a>: an avatar link in the phone top bar and, from MD, the avatar, name and household line at the foot of the rail. It is a fifth destination but not a tab. A household with no account sees no avatar.</p>",
     "anatomy": {
         "figure": APP_WIDE,
         "callouts": [(28, 16), (34, 39), (42, 86), (72, 62)],
@@ -157,7 +157,7 @@ app_shell = {
                  [TEXT, MUTED, ("Muted text on rail", "--color-fg-muted", "--color-bg-subtle", 4.5), RING_PAGE],
                  keys=LINK_KEYS, focus="DOM order: rail, top bar, main, bottom tabs.",
                  touch="Rail links and tabs are at least <code>--target-comfortable</code> tall."),
-    "content": ["Destinations are one word: Today, Ahead, Plans, Household.", "The household line reads \"Maya’s household · Ottawa\"."],
+    "content": ["Destinations are one word: Today, Ahead, Plans, Household.", "The household line reads \"Maya’s household · Ottawa\"; for a signed-in family it is the second line of the account entry, under the name."],
     "dos": [
         (frame(f'<div class="app" style="display: block">{BOTTOM}</div>', "8rem"), "Keep the same four destinations in the same order everywhere.",
          frame('<div class="app" style="display: block"><nav class="bottom-nav" aria-label="Primary"><ul>'
@@ -172,7 +172,7 @@ app_shell = {
     "classes": [(".app", "Grid from MD."), (".app__side / __brand / __household", "Side rail."), (".app__body / __main", "Content column."),
                 (".page / .page--wide", "Content width."), (".page-head / .page-title / .page-sub", "Page heading block."),
                 (".banner-slot", "Sticky slot above the content for banners.")],
-    "sources": ["pages/today/default", "pages/household/default", "pages/plans/default"],
+    "sources": ["pages/today/default", "pages/today/signed-in", "pages/household/default", "pages/plans/default"],
 }
 
 

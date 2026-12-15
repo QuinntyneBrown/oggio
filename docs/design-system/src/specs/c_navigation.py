@@ -114,7 +114,7 @@ sidebar = {
     "slug": "sidebar-navigation", "name": "Sidebar navigation", "group": "Navigation",
     "lead": "The left rail from 768px: wordmark, four destinations and whose household this is.",
     "native": "Native <code>&lt;nav&gt;</code> and links",
-    "overview": "<p>The rail replaces the <a href=\"bottom-navigation.html\">bottom bar</a> from 768px. The mocks use <code>.side-nav</code> inside "
+    "overview": "<p>The rail replaces the <a href=\"bottom-navigation.html\">bottom bar</a> from 768px. For a signed-in family its foot also carries the <a href=\"account-entry.html\">account entry</a>, outside the Primary <code>nav</code> because it is not a tab. The mocks use <code>.side-nav</code> inside "
                 "<code>.app__side</code>. <code>.sidebar</code> with <code>.nav-link</code> is the core-set version for grouped lists.</p>",
     "anatomy": {
         "figure": contain(rail(), "22rem"),
@@ -172,7 +172,7 @@ bottom_nav = {
     "slug": "bottom-navigation", "name": "Bottom navigation", "group": "Navigation",
     "lead": "Four tabs fixed to the foot of the phone screen: Today, Ahead, Plans, Household.",
     "native": "Native <code>&lt;nav&gt;</code> and links",
-    "overview": "<p>The phone’s primary navigation, below 768px. These are links between pages, not <a href=\"tabs.html\">ARIA tabs</a>.</p>",
+    "overview": "<p>The phone’s primary navigation, below 768px. These are links between pages, not <a href=\"tabs.html\">ARIA tabs</a>. The bar always has four items: a signed-in family reaches My Account from the <a href=\"account-entry.html\">avatar in the top bar</a>, not from a fifth tab.</p>",
     "anatomy": {
         "figure": contain(bottom(), "6rem"),
         "callouts": [(5, 30), (24, 30), (24, 75)],
