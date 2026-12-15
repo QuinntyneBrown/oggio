@@ -68,6 +68,9 @@
   padding: var(--space-2) var(--space-5) var(--space-4);
   overflow-y: auto;
 }
+.dialog__body:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
 .dialog__desc {
   font: var(--text-body-compact);
   color: var(--color-fg-muted);

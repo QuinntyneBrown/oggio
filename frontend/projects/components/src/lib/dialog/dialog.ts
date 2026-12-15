@@ -1,5 +1,13 @@
 import { Button } from '../button/button';
-import { Component, input, model, viewChild, ElementRef, afterRenderEffect } from '@angular/core';
+import {
+  Component,
+  input,
+  model,
+  viewChild,
+  ElementRef,
+  afterRenderEffect,
+  signal,
+} from '@angular/core';
 import { Icon } from '../icon/icon';
 import { uniqueId } from '../unique-id';
 @Component({
@@ -18,6 +26,12 @@ export class Dialog {
   readonly heading = input.required<string>();
   protected readonly id = uniqueId();
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
+  /**
+   * Text alone is too tall for the dialog, such as under zoom. The body then takes focus, or the
+   * keyboard could not scroll it. A body with its own controls scrolls as they take focus.
+   */
+  protected readonly scrolls = signal(false);
   /**
    * Showing, as far as this component has asked for. The browser reports a close in a later
    * task, so a report about an earlier close must not cancel a new request to open.
@@ -32,6 +46,18 @@ export class Dialog {
       if (this.shown) {
         if (!d.open) d.showModal();
       } else if (d.open) d.close();
+    });
+    afterRenderEffect((cleanup) => {
+      if (!this.open() || typeof ResizeObserver === 'undefined') return;
+      const body = this.body().nativeElement;
+      const watch = new ResizeObserver(() =>
+        this.scrolls.set(
+          body.scrollHeight > body.clientHeight + 1 &&
+            !body.querySelector('a[href], button, input, select, textarea, [tabindex="0"]'),
+        ),
+      );
+      watch.observe(body);
+      cleanup(() => watch.disconnect());
     });
     // A busy dialog disables the button that was used. Give it focus again if the work fails.
     afterRenderEffect(() => {

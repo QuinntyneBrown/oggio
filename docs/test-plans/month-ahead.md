@@ -5,7 +5,7 @@ After setup, open **Ahead** and choose **Next 30 days**. The [walkthrough](../vi
 | [L2-042](../specs/L2.md#l2-042-next-30-days-calendar) | Check |
 |---|---|
 | 1 | The introduction reads “An early look. Most of these will change as organisers publish and confirm.” The weekday headings start on Monday. June 13 falls under the first S, with five empty spaces before it. Count 30 dates, including quiet days, across the month boundary. |
-| 2 | Use Tab to read the full weekday, date and confidence of each button. A quiet day announces “No picks”. A filled dot uses the colour shown beside its label in the key. The selected button reports its pressed state. |
+| 2 | Use Tab to read the full weekday, date and confidence of each button. A quiet day announces “No picks”. Three dots mean Verified, two Likely and one Early look, as in the key. The selected button reports its pressed state. |
 | 3 | Open Friday 19 June. Check the title, meter, reason and source. Open Monday 15 June with Enter. Its panel says “Nothing yet — we'll keep looking.” Press Space on Sunday 12 July. The date, pick and confidence change without another forecast request. |
 | 4 | The key shows Verified, Likely and Early look in both themes. Check that the grid fits at 320 px and the day panel sits beside the grid at desktop width. |
 

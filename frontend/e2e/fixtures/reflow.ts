@@ -117,3 +117,21 @@ export async function expectReflow(
   expect(await page.evaluate(() => document.documentElement.scrollWidth), place).toBe(width);
   expect(await clippedText(page), `${place}: clipped text`).toEqual([]);
 }
+
+/** Words that are not a control, such as a confidence label, can be scrolled clear of any bar. */
+export async function expectReadable(words: Locator, place: string) {
+  await expect(words.first(), place).toBeVisible();
+  const covered = await words.evaluateAll((elements) =>
+    elements
+      .filter((element) => element.checkVisibility())
+      .filter((element) => {
+        element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+        const inView = left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight;
+        return !inView || !(element.contains(hit) || hit?.contains(element));
+      })
+      .map((element) => element.textContent!.trim()),
+  );
+  expect(covered, `${place}: words out of view or covered`).toEqual([]);
+}
