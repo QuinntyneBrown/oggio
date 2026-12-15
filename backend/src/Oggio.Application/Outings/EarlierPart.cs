@@ -22,7 +22,7 @@ public sealed partial record EarlierPart(string Title, DateTimeOffset Start, str
     {
         foreach (var item in items)
         {
-            if (item.Start <= now || item.HoursUncertain || item.StartConflict != null ||
+            if (item.Start <= now || item.HoursUncertain || item.RegistrationClosed(now) || item.StartConflict != null ||
                 item.Title.Length > 240 || Numbered().Match(item.Title) is not { Success: true } marker ||
                 !Uri.TryCreate(item.Url, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps ||
                 url.UserInfo.Length > 0 || !url.IsDefaultPort) continue;

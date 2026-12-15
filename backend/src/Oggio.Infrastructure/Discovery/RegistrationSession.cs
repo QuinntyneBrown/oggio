@@ -27,10 +27,16 @@ public sealed partial class RegistrationCalendar
         if (description.Length is < 1 or > 8192 || !InPerson(description, location) ||
             !Ages(entry.Title + " " + description, out var low, out var high)) yield break;
 
-        // The booking window can include admission or a reception. Do not
-        // promise a performance runtime or treat free membership as free entry.
+        var required = Required().IsMatch(description);
+        DateTimeOffset? deadline = null;
+        if (required && !Deadline(body, detail.Zone, start, out deadline)) yield break;
+        // A short, registered class has a teaching slot. General bookings
+        // may include a reception or building access beyond a performance.
+        var guided = deadline != null && finish - start <= TimeSpan.FromHours(3) &&
+            Workshop().IsMatch(entry.Title) && ArtInstructor().IsMatch(description) && Making().IsMatch(description) &&
+            !OtherSchedule().IsMatch(entry.Title + " " + description);
         if (Facts.Make(detail, entry.Title, location, entry.Url.AbsoluteUri, start, finish,
-            min: low, max: high, unknownEnd: true) is not { } listing) yield break;
+            min: low, max: high, unknownEnd: !guided) is not { } listing) yield break;
         var topics = activities.InFields(description.Split('\n'));
         if (!topics.Contains("Crafts") && Workshop().IsMatch(entry.Title) &&
             (ArtProject().IsMatch(description) ||
@@ -38,7 +44,9 @@ public sealed partial class RegistrationCalendar
             topics = [.. topics, "Crafts"];
         yield return listing with
         {
-            Audience = "Family programme · confirm registration and admission",
+            Audience = required ? "Family programme · registration required, check admission"
+                : "Family programme · confirm registration and admission",
+            RegisterBy = deadline, TicketQuote = WorkshopFee(description),
             ChildRequired = high < 18, Provider = listing.Venue,
             Category = string.Join(", ", topics.Prepend("Family")), Tags = topics
         };

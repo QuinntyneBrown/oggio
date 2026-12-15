@@ -16,7 +16,8 @@ public static class Verification
     {
         if (prior == null || prior.CheckedAt > now) return true;
         var urgent = !Fresh(prior.AsOf(), now) || prior.Details is { Failed: > 0 } or { Deferred: > 0 } ||
-            prior.Listings.Length == 0 || prior.Listings.Any(x => x.Start < now.AddHours(48) && x.End > now);
+            prior.Listings.Length == 0 || prior.Listings.Any(x => x.Start < now.AddHours(48) && x.End > now ||
+                x.RegisterBy > now && x.RegisterBy < now.AddHours(48));
         return now - prior.CheckedAt >= TimeSpan.FromHours(urgent ? 2 : 24);
     }
 
@@ -48,6 +49,13 @@ public static class Verification
         .GroupBy(x => Key(x.Item)).Select(group =>
         {
             var best = group.OrderByDescending(x => x.Item.VerifiedAt).ThenBy(x => x.Item.Url, StringComparer.Ordinal).First().Item;
-            return best with { Sources = group.Where(x => x.Item.End == best.End).Select(x => x.Host).Distinct().Count() };
-        }).ToArray();
+            // The source with the latest verification may omit registration
+            // terms. Keep the earliest cutoff for the same appointment.
+            var same = group.Where(x => x.Item.End == best.End);
+            return best with
+            {
+                Sources = same.Select(x => x.Host).Distinct().Count(),
+                RegisterBy = same.Min(x => x.Item.RegisterBy)
+            };
+        }).Where(x => !x.RegistrationClosed(now)).ToArray();
 }

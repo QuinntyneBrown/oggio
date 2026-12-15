@@ -29,6 +29,12 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool HoursUncertain { get; init; }
 
+    // A future start does not mean required registration is still open.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? RegisterBy { get; init; }
+
+    public bool RegistrationClosed(DateTimeOffset now) => RegisterBy <= now;
+
     // A published base price or range is useful for planning but does not
     // establish a flat admission charge or the total for a household.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

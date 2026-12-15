@@ -18,6 +18,17 @@ public class FamilySearchTests
             0, 5, 9, [], null, ChildRequired: true);
 
     [Fact]
+    public void ARequiredRegistrationDeadlineIsExclusiveEvenOnAnUnmergedSnapshot()
+    {
+        var item = At(new(2028, 3, 12, 19, 0, 0, TimeSpan.Zero)) with { RegisterBy = Now };
+        FamilyOption[] Options(DateTimeOffset instant) => FamilySearch.Find([Family],
+            [item], new StraightLine(Data), instant, Data).Single().Options;
+        Assert.Single(Options(Now.AddSeconds(-1)));
+        Assert.Empty(Options(Now));
+        Assert.Empty(Options(Now.AddDays(1)));
+    }
+
+    [Fact]
     public void EnforcesEachChildPriceDayLocalClockAndTravelAcrossTheSpringChange()
     {
         var first = At(new(2028, 3, 5, 15, 0, 0, TimeSpan.Zero));

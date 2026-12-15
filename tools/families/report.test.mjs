@@ -20,6 +20,15 @@ function panel(...reference) {
     seconds: 923, reference, judgement: 'The trail is short.' }] };
 }
 
+test('retains booking deadlines independently of the scheduled start and end', () => {
+  const registerBy = '2038-05-10T17:00:00-04:00';
+  const snapshot = study({ rounds: [{ search: search({ ...first, registerBy }), references: [panel(first)] }] });
+  const row = snapshot.rounds[0].rows[0];
+  assert.equal(row.picks[0].actual.registerBy, registerBy);
+  assert.equal(row.picks[0].actual.start, first.start);
+  assert.equal(row.picks[0].actual.end, first.end);
+});
+
 test('scores moving, fixed and previous snapshots separately without treating a publisher label as exact', () => {
   const located = { ...second, venue: 'Mountain Lodge', publisherVenue: 'Lodge' };
   const data = study({ baseline: search(), rounds: [

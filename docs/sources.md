@@ -178,6 +178,15 @@ seats and fees with the organiser. These pages and their markup can change.
 The index can follow new links automatically. Review empty or partial
 results when publishers change their markup or publish a new programme.
 
+For a required iMIS booking, check the separate registration deadline
+against the event start and local time zone. A date alone leaves the exact
+cutoff unknown. A precise deadline expires a recommendation even if a
+second calendar omits the cutoff. A short instructor-led making workshop
+with a registration deadline can show the booked class window. Leave the
+finish unconfirmed for performances, receptions and conflicting schedules.
+When the listing gives a per-project charge with tax and separate admission,
+show that base fee and flag the additional costs.
+
 The month reader checks up to four individual event pages per refresh. It
 only requests the linked next month when the next 14 local days cross a month
 boundary. A free family outing can include paid children's classes. For a

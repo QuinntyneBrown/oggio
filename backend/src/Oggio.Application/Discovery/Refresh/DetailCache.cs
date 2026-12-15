@@ -72,7 +72,7 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, Sour
                 return false;
             }
             if (!link.PublishesSchedule()) return true;
-            return current[key].Any(item => item.Start <= now.AddHours(48) || !link.Matches(item) ||
+            return current[key].Any(item => item.Start <= now.AddHours(48) || item.RegisterBy <= now.AddHours(48) || !link.Matches(item) ||
                 !checks.SamePage(link.Url, item.Url));
         }
         var candidates = links.Where(NeedsVisit).ToArray();

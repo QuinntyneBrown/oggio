@@ -203,6 +203,83 @@ public class RegistrationCalendarTests
         Assert.DoesNotContain("Crafts", Read("One snack per registration.").Tags);
     }
 
+    private const string Terms = "Registration is required. An art educator will help you design a landscape. " +
+        "Public: $12.50 +GST (admission not included). One creation per registration.";
+
+    private Listing[] Session(string cutoff, string description = Terms, string title = "Art workshop",
+        string first = "1:15 PM")
+    {
+        var card = Assert.Single(reader.Index(Board, List(Card("key", Day, title)), Day).Series);
+        var body = Detail("key", Day, first: first).Replace("Family Musical", title)
+            .Replace("$5 + HST.", description)
+            .Replace("</div></form>", "<div class=RegistrationArea>" +
+                $"<span id=ctl_LabelRegisterButtonError>{cutoff}</span></div></div></form>");
+        return reader.Sessions(Board with { Url = card.Url }, card, body).ToArray();
+    }
+
+    [Fact]
+    public void RequiredWorkshopHasSeparateRegistrationAndClassClocksAndOnlyAPartialFee()
+    {
+        const string ends = "Registration ends 2/17/2034 9:15 PM EST";
+        var item = Assert.Single(Session(ends));
+        Assert.Equal(new DateTimeOffset(2034, 2, 18, 2, 15, 0, TimeSpan.Zero), item.RegisterBy);
+        Assert.Equal(new DateTimeOffset(2034, 2, 18, 18, 15, 0, TimeSpan.Zero), item.Start);
+        Assert.Equal(TimeSpan.FromMinutes(75), item.End - item.Start);
+        Assert.False(item.UnknownEnd);
+        Assert.Null(item.Price);
+        Assert.Equal(new TicketQuote(12.50m, 12.50m, "per creation plus GST and admission"), item.TicketQuote);
+        Assert.Null(Assert.Single(Session(ends, Terms.Replace("Public:", "Members:"))).TicketQuote);
+        Assert.Null(Assert.Single(Session(ends, Terms.Replace("not included", "included"))).TicketQuote);
+        Assert.Null(Assert.Single(Session(ends, Terms.Replace("One creation", "One family"))).TicketQuote);
+        Assert.Null(Assert.Single(Session(ends, Terms.Replace("required", "optional"))).RegisterBy);
+        Assert.Null(Assert.Single(Session(ends, Terms.Replace("Registration is", "No registration"))).RegisterBy);
+        Assert.Null(Assert.Single(Session(ends, Terms.Replace("required.", "required for lunch."))).RegisterBy);
+        var project = Assert.Single(Session(ends, Terms.Replace("creation", "project")));
+        Assert.Equal("per project plus GST and admission", project.TicketQuote?.Extras);
+        Assert.True(Assert.Single(Session(ends, title: "Family musical")).UnknownEnd);
+        Assert.True(Assert.Single(Session(ends, first: "9:00 AM")).UnknownEnd);
+        Assert.True(Assert.Single(Session(ends, Terms + " The workshop lasts 20 minutes.")).UnknownEnd);
+        Assert.True(Assert.Single(Session(ends, Terms + " Doors at 12:45.")).UnknownEnd);
+        var general = Assert.Single(Session("Last day to register is 2/18/2034"));
+        Assert.True(general.UnknownEnd);
+        Assert.Null(general.RegisterBy);
+    }
+
+    [Theory]
+    [InlineData("Registration ends 2/18/2034 3:00 PM EST")]
+    [InlineData("Registration ends 2/18/2034 12:30 PM EDT")]
+    [InlineData("Registration ends 2/18/2034 12:30 PM PST")]
+    [InlineData("Registration ends 2/18/2034 12:30 PM")]
+    [InlineData("Registration ends 2/18/2034 12:30 PM <del>EST</del>")]
+    [InlineData("Registration ends by phone")]
+    [InlineData("Registration closed")]
+    public void RejectsInvalidOrAmbiguousRequiredBookingClocks(string text) => Assert.Empty(Session(text));
+
+    [Fact]
+    public async Task ADeadlineOnEitherSourceExpiresACachedResultEvenBeforeTheNextRefresh()
+    {
+        var item = Assert.Single(Session("Registration ends 2/12/2034 12:00 PM EST"));
+        var at = item.RegisterBy!.Value;
+        var checkedAt = at.AddHours(-3);
+        var clock = new Clock(at.AddSeconds(-1));
+        var second = Board with { Url = new("https://club.example/board") };
+        var other = item with { RegisterBy = null, Url = second.Url.AbsoluteUri, VerifiedAt = checkedAt };
+        FeedSnapshot[] feeds = [new(Board.Url.AbsoluteUri, checkedAt, null, null, [item]),
+            new(second.Url.AbsoluteUri, checkedAt, null, null, [other])];
+        Assert.True(Verification.Due(feeds[0], clock.GetUtcNow()));
+        Assert.False(Verification.Due(feeds[1], clock.GetUtcNow()));
+        using var cache = new PublicCalendarIndex(clock, new([Board, second]));
+        var reads = 0;
+        Task<Listing[]> Get() => cache.Read(_ => Task.FromResult(feeds.ToDictionary(s => s.Source, s => (DateTimeOffset?)s.CheckedAt)),
+            (_, _) => { reads++; return Task.FromResult(feeds); }, default);
+        var current = Assert.Single(await Get());
+        Assert.Equal(other.Url, current.Url);
+        Assert.Equal(at, current.RegisterBy);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.Empty(await Get());
+        Assert.Equal(1, reads);
+    }
+
     [Fact]
     public void UsesOnlyTheVerifiedStreetAndPostcodeForALocalRegistration()
     {

@@ -26,6 +26,7 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
                         (c.Until == null || c.From < c.Until))) &&
                 snapshot.Listings.All(item => item is { Title.Length: > 0 and <= 240, Venue.Length: > 0 and <= 240 } &&
                     item.PublisherVenue is null or { Length: > 0 and <= 240 } &&
+                    (item.RegisterBy == null || item.RegisterBy <= item.Start) &&
                     (item.OrganizerUrl == null || Facts.PublicLink(item.OrganizerUrl)) &&
                     (item.Corroboration == null || item.Corroboration.PublisherTitle.Length is > 0 and <= 240 &&
                         Facts.PublicLink(item.Corroboration.Page)) &&
