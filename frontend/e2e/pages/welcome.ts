@@ -32,6 +32,27 @@ export class WelcomePage extends Screen {
       alt: await this.photo.getAttribute('alt'),
     };
   }
+  /** The centred column that holds the heading, photo and details. */
+  get container() {
+    return this.main.locator('.landing__inner');
+  }
+  /** The rounded frame that crops the photo, and the photo as drawn inside it. */
+  crop() {
+    return this.featured.locator('.landing__media').evaluate((frame) => {
+      const image = frame.querySelector('img')!;
+      const [outer, inner] = [frame.getBoundingClientRect(), image.getBoundingClientRect()];
+      return {
+        ratio: outer.width / outer.height,
+        fills: Math.abs(outer.width - inner.width) < 1 && Math.abs(outer.height - inner.height) < 1,
+        fit: getComputedStyle(image).objectFit,
+        loaded: image.complete && image.naturalWidth > 0,
+      };
+    });
+  }
+  /** The two actions of an unfinished setup, wherever this width shows them. */
+  action(name: 'Carry on' | 'Start over') {
+    return this.button(name).filter({ visible: true });
+  }
   get header() {
     return this.main.locator('header');
   }

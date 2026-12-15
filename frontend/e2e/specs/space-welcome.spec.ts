@@ -2,6 +2,7 @@
 // Traces to: L2-001, L2-002, L2-082, L2-083, L2-084, L2-085, L2-086
 // Description: Welcome keeps the featured event and setup actions usable at every breakpoint.
 import { expect, test } from '../fixtures/app';
+import { household } from '../fixtures/household';
 import { expectNoSidewaysScroll, expectSpaceRules, sizes } from '../fixtures/space';
 
 for (const [width, height] of [...sizes, [576, 844], [992, 768]]) {
@@ -78,6 +79,66 @@ test('keeps the saved question above the pick with actions for every screen size
   await welcome.resume();
   await expect(page).toHaveURL('/setup/home');
 });
+
+// Both sides of each breakpoint, and screens wider than the container (L2-084.3).
+test('crops the photo and limits the container on first visit at every width', async ({
+  welcome,
+  page,
+}) => {
+  await welcome.open();
+  await expect(welcome.findEvents).toBeVisible();
+  for (const width of [575, 576, 767, 768, 991, 992, 1024, 1200, 1280, 1440, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(async () => (await welcome.crop()).loaded).toBe(true);
+    const { ratio, fills, fit } = await welcome.crop();
+    const wanted = width >= 992 ? 21 / 9 : width >= 576 ? 16 / 9 : 4 / 3;
+    expect(ratio, `crop at ${width}px`).toBeCloseTo(wanted, 2);
+    expect({ width, fills, fit }).toEqual({ width, fills: true, fit: 'cover' });
+    const box = (await welcome.container.boundingBox())!;
+    expect(box.width, `container at ${width}px`).toBe(Math.min(width, 1280));
+    expect(box.x, `centred at ${width}px`).toBeCloseTo((width - box.width) / 2, 0);
+    await expect(welcome.findEvents, `action at ${width}px`).toBeInViewport({ ratio: 1 });
+  }
+});
+
+for (const name of ['Maya', 'Bartholomew-Alexander Featherstonehaugh']) {
+  test(`keeps the heading and both actions usable for ${name}`, async ({ welcome, page }) => {
+    const state = household();
+    state.next = 'faith';
+    state.steps.find((step) => step.key === 'name')!.values = [name];
+    await page.route('**/api/household', (route) => route.fulfill({ json: state }));
+    await welcome.open();
+    const heading = welcome.welcomeBack(name);
+    await expect(heading).toBeVisible();
+    await expect(welcome.stoppedAt('Does your family follow a faith?')).toBeVisible();
+    for (const [width, size] of [
+      [320, 30],
+      [767, 30],
+      [768, 44],
+      [1024, 44],
+      [1199, 44],
+      [1200, 52],
+      [1280, 52],
+      [1440, 52],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(heading).toHaveCSS('font-size', size + 'px');
+      const [title, photo] = [(await heading.boundingBox())!, (await welcome.photo.boundingBox())!];
+      expect(title.y + title.height).toBeLessThan(photo.y);
+      for (const action of ['Carry on', 'Start over'] as const) {
+        for (const button of await welcome.action(action).all()) {
+          await expect(button, `${action} at ${width}px`).toBeInViewport({ ratio: 1 });
+          await button.focus();
+          await expect(button).toBeFocused();
+        }
+        expect(await welcome.action(action).count()).toBeGreaterThan(0);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await welcome.action('Carry on').first().press('Enter');
+    await expect(page).toHaveURL('/setup/faith');
+  });
+}
 
 test.describe('a returning household', () => {
   test.use({ complete: true });
