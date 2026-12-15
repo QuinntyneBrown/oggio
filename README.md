@@ -73,10 +73,9 @@ To add or remove people, open **Household → You → Who's at home?**
 
 ### Find outings
 
-- **On Welcome**, Oggio shows a public Toronto library or recreation event
-  before you share a location. **Today's pick** starts today in Toronto.
-  **Coming up** marks a later date. Setup and public browsing still work
-  when no verified event is available.
+- **On Welcome**, everyone sees the same featured event until it is replaced.
+  To change it, edit [the featured event](frontend/projects/oggio/src/app/welcome/featured-event.ts)
+  and put its photo in [the public images folder](frontend/projects/oggio/public/images/).
 - **Without setup**, choose **Browse public events** or visit `/explore`.
   Choose an area and **Check calendars**. For Greater Toronto, try the
   city’s recreation and library listings or select Ajax, Brampton or Oakville

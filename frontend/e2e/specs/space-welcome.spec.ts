@@ -10,7 +10,7 @@ for (const [width, height] of [...sizes, [576, 844], [992, 768]]) {
     await welcome.open();
     await expect(welcome.headline).toHaveCount(1);
     await expect(page).toHaveURL(/\/$/);
-    await expect(welcome.featured.getByRole('heading')).toHaveText('Family storytime');
+    await expect(welcome.featured.getByRole('heading')).toHaveText('Charlie Brown Christmas');
     await expect(welcome.photo).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const photo = (await welcome.photo.boundingBox())!;
@@ -49,6 +49,7 @@ test('keeps the saved question above the pick with actions for every screen size
   await expect(page).toHaveURL('/setup/home');
   await welcome.open();
   await expect(welcome.stoppedAt("Who's at home?")).toBeVisible();
+  await expect(welcome.featured.getByRole('heading')).toHaveText('Charlie Brown Christmas');
   await expect(welcome.photo).toBeVisible();
   for (const width of [320, 576, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });

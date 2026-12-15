@@ -1,5 +1,4 @@
 @let saved = resume();
-@let event = pick();
 <og-skip-link target="welcome-details" />
 <main class="landing">
   <header class="landing__header">
@@ -20,9 +19,7 @@
       <h1 ogPageHeading class="landing__title">{{ saved.heading }}</h1>
       <p class="landing__lead">You stopped at "{{ saved.question }}"</p>
     } @else {
-      <h1 ogPageHeading class="visually-hidden">
-        {{ event?.today ? "Oggio — today's pick" : 'Oggio — family events' }}
-      </h1>
+      <h1 ogPageHeading class="visually-hidden">Oggio — today's pick</h1>
     }
     @if (error()) {
       <div class="landing__alert">
@@ -33,48 +30,32 @@
     <article class="landing__event" [class.landing__event--returning]="saved">
       <div class="landing__media">
         <img
-          ngSrc="/images/landing-family.webp"
+          [ngSrc]="event.image"
           fill
           priority
           sizes="(min-width: 1280px) 1168px, 100vw"
-          alt="Two children and their mother exploring a colourful community centre"
+          [alt]="event.alt"
         />
-        @if (event) {
-          <span class="landing__badge">{{ event.today ? "Today's pick" : 'Coming up' }}</span>
-        }
+        <span class="landing__badge">Today's pick</span>
       </div>
       <div class="landing__details">
         <div class="landing__info">
-          @if (event) {
-            <time
-              class="landing__date"
-              [attr.datetime]="event.start"
-              [attr.aria-label]="event.date"
-            >
-              <span class="landing__dow">{{ event.weekday }}</span>
-              <span class="landing__day">{{ event.day }}</span>
-            </time>
-            <div>
-              <h2>{{ event.title }}</h2>
-              <ul class="landing__meta">
-                <li><og-icon name="clock" />{{ event.when }}</li>
-                <li><og-icon name="map-pin" />{{ event.location }}</li>
-                <li><og-icon name="ticket" />{{ event.cost }}</li>
-              </ul>
-            </div>
-          } @else if (featured.resource.isLoading()) {
-            <div class="landing__loading" role="status">
-              <span class="visually-hidden">Finding a family event…</span>
-              <og-skeleton shape="title" /><og-skeleton width="80%" />
-            </div>
-          } @else {
-            <div>
-              <h2>Events curated for your family</h2>
-              <p class="landing__lead">
-                We'll suggest one or two nearby outings that fit your interests and schedule.
-              </p>
-            </div>
-          }
+          <time
+            class="landing__date"
+            [attr.datetime]="event.date"
+            [attr.aria-label]="event.date | date: 'fullDate'"
+          >
+            <span class="landing__dow">{{ event.date | date: 'EEE' }}</span>
+            <span class="landing__day">{{ event.date | date: 'd' }}</span>
+          </time>
+          <div>
+            <h2>{{ event.title }}</h2>
+            <ul class="landing__meta">
+              <li><og-icon name="clock" />{{ event.when }}</li>
+              <li><og-icon name="map-pin" />{{ event.location }}</li>
+              <li><og-icon name="ticket" />{{ event.cost }}</li>
+            </ul>
+          </div>
         </div>
         <div class="landing__action-md"><ng-container [ngTemplateOutlet]="primary" /></div>
       </div>
@@ -82,23 +63,6 @@
 
     <div class="landing__links">
       <og-link href="/explore">Browse public events</og-link>
-      @if (event) {
-        <small>
-          <a [href]="event.url" target="_blank" rel="noopener noreferrer"
-            >{{ event.provider
-            }}<span class="visually-hidden">
-              listing for {{ event.title }} (opens in a new tab)</span
-            ></a
-          >
-          · Contains information licensed under the
-          <a
-            href="https://open.toronto.ca/open-data-licence/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Open Government Licence – Toronto</a
-          >.
-        </small>
-      }
     </div>
   </div>
   <div class="landing__foot">

@@ -8,13 +8,6 @@ namespace Oggio.Api.Controllers;
 [ApiController]
 public sealed class CalendarsController(IMediator bus, TimeProvider clock) : ControllerBase
 {
-    [HttpGet("api/featured")]
-    public async Task<ActionResult<FeaturedEvent>> Featured(CancellationToken token)
-    {
-        var calendar = await bus.Send(new GetPublishedCalendar(), token);
-        return calendar?.FeaturedAt(clock.GetUtcNow()) is { } pick ? Ok(pick) : NoContent();
-    }
-
     [HttpGet("toronto-v1.json")]
     public Task<IActionResult> Toronto(CancellationToken token) => Download(null, token);
 
