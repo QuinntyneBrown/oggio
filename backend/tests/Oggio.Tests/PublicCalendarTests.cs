@@ -130,6 +130,11 @@ public class PublicCalendarTests
     [InlineData("3D design for kids (9+)", "School Age Children (6-12)", 9, 12, "Ages 9–12")]
     [InlineData("Robotics (Ages 9-11)", "School Age Children (6-12)", 9, 11, "Ages 9–11")]
     [InlineData("Creative arts (Ages 16 & up)", "Teens (13-17)", 16, 17, "Ages 16–17")]
+    [InlineData("Puppet lab, ages 4 to 7", "Preschool Children (0-5), School Age Children (6-12)", 4, 7, "Ages 4–7")]
+    [InlineData("Building for ages 9 and up", "School Age Children (6-12)", 9, 12, "Ages 9–12")]
+    [InlineData("Aged 8 or older", "School Age Children (6-12)", 8, 12, "Ages 8–12")]
+    [InlineData("Ages: 6 through 8", "School Age Children (6-12)", 6, 8, "Ages 6–8")]
+    [InlineData("Puzzles ( 9—15 )", "School Age Children (6-12)", 9, 12, "Ages 9–12")]
     public void NarrowsBroadAudienceBandsWhenTheProgramHasSpecificAgeLimits(string title, string band, int min, int max, string label)
     {
         var listing = Assert.Single(Programs(Replace(Replace(Program, "Title", title), "Audiences", band)));
@@ -138,7 +143,29 @@ public class PublicCalendarTests
         Assert.False(listing.FitsAges([]));
     }
 
+    [Fact]
+    public void DescribesBroadAudienceGroupsAndCallsOutExperienceRequirements()
+    {
+        var group = Assert.Single(Programs(Program));
+        Assert.Contains("confirm exact ages", group.Audience);
+        Assert.DoesNotContain("prerequisites", group.Audience);
+        var timed = Assert.Single(Programs(Replace(Program, "Title", "Craft club (2–4 p.m.)")));
+        Assert.Equal(group.Audience, timed.Audience);
+        var skilled = Assert.Single(Programs(Replace(Program, "Title", "Intermediate art club")));
+        Assert.Contains("confirm exact ages", skilled.Audience);
+        Assert.Contains("check prerequisites", skilled.Audience);
+        Assert.Contains("check prerequisites", Assert.Single(Programs(Replace(Program, "Title", "Advanced games (10+)"))).Audience);
+    }
+
     [Theory]
+    [InlineData("Title", "Crafts ages 7-9 or ages 11-12")]
+    [InlineData("Title", "Club for children under 7")]
+    [InlineData("Title", "Discovery for ages 8 only")]
+    [InlineData("Title", "Drama ages 9 to 7")]
+    [InlineData("Title", "Families (ages 8+), siblings under 6")]
+    [InlineData("Title", "Puzzles for grades 3+")]
+    [InlineData("Title", "Games for 9-year-olds")]
+    [InlineData("Title", "Ages 6+ months")]
     [InlineData("Title", "Restricted (Ages 14–16)")]
     [InlineData("Title", "Crafts (Ages 7–٩)")]
     [InlineData("Title", "Crafts 55+")]

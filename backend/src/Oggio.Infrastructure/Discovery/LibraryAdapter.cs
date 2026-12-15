@@ -60,7 +60,7 @@ public sealed partial class LibraryAdapter : IPagedCalendar
                     HoursUncertain = held.Contains(session.Start),
                     PublisherUpdatedAt = changed,
                     Category = row.Field("EventTypes") is { Length: <= 180 } category ? category : null,
-                    Audience = audience.Label,
+                    Audience = Experience().IsMatch(title!) ? audience.Label + " · check prerequisites" : audience.Label,
                     ChildRequired = !audience.Adults,
                     Provider = Publisher
                 };
@@ -97,32 +97,51 @@ public sealed partial class LibraryAdapter : IPagedCalendar
         _ => false
     };
 
-    [GeneratedRegex(@"\b(\d{1,2})\s*(?:\+|&\s*up\b)|(?:\bages?\s+|\()(\d{1,2})\s*[-–]\s*(\d{1,2})(?!\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\b(?:intermediate|advanced|experienced (?:players|participants)|prerequisites?)\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Experience();
+
+    [GeneratedRegex(@"\b(?<low>\d{1,2})\s*(?:\+|&\s*up\b)|" +
+        @"(?:\bage[sd]?\s*:?\s+|\(\s*)(?<low>\d{1,2})\s*(?:" +
+        @"(?:[-–—]|to\b|through\b)\s*(?<high>\d{1,2})(?!\d|:\d|\s*[ap]\.?m\b)|(?:and|or)\s+(?:up|over|older|above)\b)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AgeRule();
+
+    [GeneratedRegex(@"\b(?:grades?\s*:?\s*\d|\d+\s*\+?\s*(?:months?|weeks?)\b)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OtherUnit();
+
+    [GeneratedRegex(@"\b(?:age[sd]?\s*:?\s*\(?\d|under \d|\d+[- ]years?[- ]olds?\b)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OtherLimit();
 
     // The open feed's "preschool" bucket covers five years. Apply the library's more
     // specific Ready for Reading guidance, including the exact month boundary in the UI.
     private static (int Min, int Max, bool Adults, string Label)? Audience(string? value, string title)
     {
         if (Bands(value) is not { } band) return null;
+        var rules = AgeRule().Matches(title);
+        if (rules.Count > 1 || OtherUnit().IsMatch(title)) return null;
+        var remainder = rules.Count == 0 ? title : title.Remove(rules[0].Index, rules[0].Length);
+        if (OtherLimit().IsMatch(remainder)) return null;
         if (title.Equals("After School Club", StringComparison.OrdinalIgnoreCase))
             return band.Min <= 6 && band.Max >= 12 ? (6, 12, false, "Ages 6–12") : null;
         if (band.Min == 0)
         {
-            if (title.StartsWith("Baby Time", StringComparison.OrdinalIgnoreCase)) return (0, 1, false, "Birth to 18 months");
+            if (title.StartsWith("Baby Time", StringComparison.OrdinalIgnoreCase))
+                return rules.Count == 0 ? (0, 1, false, "Birth to 18 months") : null;
             if (title.Equals("Toddler Time", StringComparison.OrdinalIgnoreCase)) return (1, 3, false, "19 months to 3 years");
             if (title.Equals("Baby & Toddler Time", StringComparison.OrdinalIgnoreCase)) return (0, 3, false, "Babies and toddlers");
             if (title.Equals("Preschool Time", StringComparison.OrdinalIgnoreCase)) return (3, 5, false, "Ages 3–5");
             if (title.Equals("Family Time", StringComparison.OrdinalIgnoreCase)) return (0, 5, false, "Ages 0–5");
         }
-        var rules = AgeRule().Matches(title);
-        if (rules.Count == 0) return band;
-        if (rules.Count > 1 || title.Contains("months", StringComparison.OrdinalIgnoreCase)) return null;
+        if (rules.Count == 0) return band.Min >= 18 ? band :
+            (band.Min, band.Max, band.Adults, $"Library audience group · {band.Label} · confirm exact ages");
         var rule = rules[0];
-        var lower = rule.Groups[1].Success ? rule.Groups[1] : rule.Groups[2];
-        if (!int.TryParse(lower.Value, out var from) || from > 18) return null;
+        if (!int.TryParse(rule.Groups["low"].Value, out var from) || from > 18) return null;
         var upper = 120;
-        if (rule.Groups[3].Success && !int.TryParse(rule.Groups[3].Value, out upper)) return null;
+        var high = rule.Groups["high"];
+        if (high.Success && !int.TryParse(high.Value, out upper)) return null;
         var min = Math.Max(from, band.Min);
         var max = Math.Min(upper, band.Max);
         if (max < min) return null;

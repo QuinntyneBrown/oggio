@@ -124,7 +124,11 @@ Most of its branch entries lacked coordinates when checked.
   [After School Club](https://tpl.ca/programs-and-classes/programs-for-kids-families/after-school-clubs/)
   and [children's program](https://tpl.ca/programs-and-classes/programs-for-kids-families/) guidance.
   Ages in setup are whole years. For a one-year-old, check the exact month range
-  on the listing. Only explicitly identified free programs, including selected
+  on the listing. When only a broad audience group is available, confirm
+  exact ages on the event page. A title can narrow the published group,
+  but a school grade or number of months cannot be read as years.
+  Check prerequisites for an advanced or intermediate session.
+  Only explicitly identified free programs, including selected
   [EarlyON](https://www.ontario.ca/page/early-child-development) sessions and
   [Leading to Reading](https://tpl.ca/using-the-library/services/leading-to-reading/),
   receive a zero price.
