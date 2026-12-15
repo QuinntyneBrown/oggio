@@ -12,7 +12,9 @@ The check compares the union of referenced IDs to the Implemented set in the spe
 
 **Proposed design elements** — `TraceCheck`.
 
-**Implementation references** — [ci.yml](../../../../.github/workflows/ci.yml)
+**Report command** — `node tools/trace.mjs` ([source](../../../../tools/trace.mjs), [fixtures](../../../../tools/trace.test.mjs)) implements the parser and prints per-suite file and distinct-requirement totals, offending paths, and uncovered implemented IDs. It only reports; the CI gate follows the coverage work. It adds no screen, so `docs/mocks` and `docs/design-system` are unchanged.
+
+**Implementation references** — [trace.mjs](../../../../tools/trace.mjs) · [ci.yml](../../../../.github/workflows/ci.yml)
 
 ## Requirements
 
