@@ -52,16 +52,18 @@
               ></progress>
             }
             @if (item.failed) {
-              <og-button
-                #again
-                variant="link"
-                size="sm"
-                [label]="'Retry ' + item.file.name"
-                [loading]="busy() && !item.error"
-                [disabled]="busy()"
-                (activated)="retry(item, again)"
-                >Retry</og-button
-              >
+              <div class="retry">
+                <og-button
+                  #again
+                  variant="link"
+                  size="sm"
+                  [label]="'Retry ' + item.file.name"
+                  [loading]="busy() && !item.error"
+                  [disabled]="busy()"
+                  (activated)="retry(item, again)"
+                  >Retry</og-button
+                >
+              </div>
             }
           </div>
           @if (item.percent === 100) {
