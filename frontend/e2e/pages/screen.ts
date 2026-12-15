@@ -88,6 +88,44 @@ export abstract class Screen {
         !weights[family]?.includes(weight) || (heading && family !== 'Fredoka'),
     );
   }
+  /**
+   * Every visible button and link that uses the shared button style, with whatever breaks
+   * L2-078.3 or the 44px target of L2-089.1. Tiles are square-cornered answers, not pills.
+   */
+  buttons() {
+    return this.page.evaluate(async () => {
+      await document.fonts.ready;
+      // A dialog grows as it opens, so measure it at rest. A busy spinner never ends.
+      const entering = document
+        .getAnimations()
+        .filter((animation) => Number(animation.effect?.getComputedTiming().endTime) <= 1000);
+      await Promise.allSettled(entering.map((animation) => animation.finished));
+      return Array.from(document.querySelectorAll<HTMLElement>('.btn, .pill'))
+        .filter((button) => button.checkVisibility())
+        .map((button) => {
+          const style = getComputedStyle(button);
+          const { width, height } = button.getBoundingClientRect();
+          const has = (name: string) => button.classList.contains(name);
+          const small = has('btn--sm') || has('small') || has('btn--icon');
+          const variant = ['primary', 'accent', 'ghost', 'danger', 'danger-quiet', 'link'].find(
+            (name) => has('btn--' + name) || has(name),
+          );
+          return {
+            name: (button.ariaLabel || button.innerText).trim(),
+            kind: (variant ?? 'secondary') + (small ? ' small' : ''),
+            problems: [
+              ...(style.fontSize === '15px' ? [] : ['label ' + style.fontSize]),
+              ...(style.fontWeight === '600' ? [] : ['weight ' + style.fontWeight]),
+              ...(height >= (small ? 44 : 48) - 0.01 ? [] : ['height ' + height]),
+              ...(width >= 44 - 0.01 ? [] : ['width ' + width]),
+              ...(has('btn--tile') || parseFloat(style.borderTopLeftRadius) >= height / 2
+                ? []
+                : ['corners ' + style.borderTopLeftRadius]),
+            ],
+          };
+        });
+    });
+  }
   /** The typeface and weight of every element that draws its own text. */
   type() {
     return this.page.evaluate(() =>

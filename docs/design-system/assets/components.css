@@ -96,7 +96,7 @@ a:hover, a[data-state="hover"] { color: var(--color-fg-link-hover); text-decorat
 .btn--ghost:hover, .btn--ghost[data-state="hover"] { color: var(--color-fg-default); }
 .btn--link { --btn-bg: transparent; --btn-border: transparent; --btn-fg: var(--color-fg-link); --btn-bg-hover: var(--color-accent-subtle); text-decoration: underline; text-underline-offset: 0.15em; }
 .btn--danger-quiet { --btn-bg: transparent; --btn-fg: var(--color-danger-fg); --btn-border: var(--color-danger-border); --btn-bg-hover: var(--color-danger-bg); --btn-bg-active: var(--color-danger-bg); }
-.btn--sm { --btn-height: var(--control-height-md); padding-inline: var(--space-4); font-size: var(--font-size-sm); }
+.btn--sm { --btn-height: var(--control-height-md); padding-inline: var(--space-4); }
 .btn--lg { --btn-height: var(--control-height-lg); }
 .btn--block { display: flex; width: 100%; }
 .btn--icon { --btn-height: var(--control-height-md); padding: 0; width: var(--control-height-md); }
