@@ -89,6 +89,8 @@ Interests describe subject matter. For example, Animals includes prehistoric ani
 
 The JSON includes each ID, local date range, time zone, eligible session count and up to three different activity titles. Use `--all` to include every qualifying occurrence in rank order. A family with no options still has a row. Times include the local UTC offset. Unknown prices and unlisted end times are null. The listing link is the place to check remaining space, exact age rules, weather and admission before leaving. A calendar recheck does not reserve seats or confirm ticket inventory.
 
+An accent difference between two calendars takes just one shortlist spot when the venue, start, known end, price and age range match. The full list preserves both published titles. The exact comparison still distinguishes the two spellings.
+
 A ticketed event may have a `ticketQuote` with the advertised base amounts in dollars. A missing `maximum` indicates a starting price. Identical bounds describe a single advertised base amount. `extras` contains any stated tax or fee labels. Confirm the actual total for your group. A `donationRequested` flag can appear for a suggested contribution. Neither field qualifies an event for a free-only search.
 
 For required registration, `registerBy` gives the published cutoff with the local UTC offset when the calendar supplies a precise deadline. The event drops out of recommendations at that moment. A missing value leaves the cutoff unknown. Check available places with the organizer before travelling.

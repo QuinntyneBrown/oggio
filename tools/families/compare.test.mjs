@@ -1,12 +1,28 @@
 import test from 'node:test';
 import { strict as assert } from 'node:assert';
-import { compare } from './compare.mjs';
+import { compare, shortlistIndices } from './compare.mjs';
 
 const slot = { title: 'Café     CLub', venue: 'Commons', start: '2031-11-02T01:30:00-04:00', end: '2031-11-02T02:30:00-05:00' };
 const same = { ...slot, title: 'cafe\u0301 club', start: '2031-11-02T05:30:00Z' };
 const later = { ...slot, start: '2031-11-02T01:30:00-05:00' };
 const reference = (id, ...reference) => ({ families: [{ id, reference }] });
 const observed = (id, ...options) => ({ id, options, eligible: options.length });
+
+test('an accent variant with identical session terms occupies one slot and earns only exact credit', () => {
+  const accented = { ...same, minAge: 6, maxAge: 11, price: 0 };
+  const plain = { ...slot, title: 'Cafe Club', minAge: 6, maxAge: 11, price: 0 };
+  const third = { ...slot, title: 'Workshop' };
+  const fourth = { ...slot, title: 'Stories' };
+  const options = [accented, plain, third, fourth];
+  assert.deepEqual(shortlistIndices(options), [0, 2, 3]);
+  const score = (...items) => compare({ all: true, families: [observed('one', ...items)] },
+    [reference('one', plain, fourth)]);
+  assert.equal(score(accented).exact, 0);
+  assert.deepEqual(score(...options).results[0].checks.map(c => [c.rank, c.featured]), [[2, false], [4, true]]);
+  for (const delta of [{ price: 1 }, { minAge: 5 }, { maxAge: 9 }, { venue: 'Annex' },
+    { end: null }, { start: later.start }, { end: '2031-11-02T03:30:00-05:00' }, { title: 'Cafe-Club' }])
+    assert.deepEqual(shortlistIndices([accented, { ...plain, ...delta }]), [0, 1]);
+});
 
 test('checks actual family results, repeated local hours, exact venue, end and unique titles in the shortlist', () => {
   const search = { all: true, families: [

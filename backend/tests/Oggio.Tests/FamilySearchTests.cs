@@ -18,6 +18,31 @@ public class FamilySearchTests
             0, 5, 9, [], null, ChildRequired: true);
 
     [Fact]
+    public void CorroboratingAccentVariantsTakeOnlyOneSlotWithoutLosingEitherPublisher()
+    {
+        var first = At(Now) with { Title = "L'été Quartet" };
+        var other = first with { Title = "L'ete Quartet", Url = "https://board.example/show" };
+        var third = first with { Title = "Two ensembles" };
+        var fourth = first with { Title = "Evening quintet" };
+        FamilyResult Results(params Listing[] events) => new("a", Home.Zone, default, default,
+            events.Select(e => new FamilyOption(e, 1, [], "Early look", null)).ToArray());
+        var matches = SearchTopics.Include([first, other, third, fourth], Data);
+        var result = Results(matches);
+        Assert.Equal(4, result.Options.Length);
+        Assert.Equal([first.Title, third.Title, fourth.Title], result.Shortlist().Select(o => o.Event.Title));
+        Assert.All(result.Options.Where(o => o.Event.Title != third.Title), o => Assert.Contains("Live music", o.Event.Interests));
+        Assert.Single(Results(first, first with { Title = "L'e\u0301te\u0301  quartet", Venue = "Other" }).Shortlist());
+        foreach (var different in new[]
+        {
+            other with { Venue = "Other" }, other with { Price = 1 }, other with { MinAge = 6 },
+            other with { MaxAge = 10 }, other with { End = first.End.AddMinutes(2) },
+            other with { Start = Now.AddMinutes(1) }, other with { UnknownEnd = true },
+            other with { Title = "L-ete Quartet" }
+        })
+            Assert.Equal(2, Results(first, different).Shortlist().Count());
+    }
+
+    [Fact]
     public void OlderAvailabilityKeepsFuturePlanningButCannotConfirmToday()
     {
         var start = new DateTimeOffset(2028, 3, 5, 15, 0, 0, TimeSpan.Zero);

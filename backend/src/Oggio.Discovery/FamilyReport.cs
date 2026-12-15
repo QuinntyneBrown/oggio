@@ -101,7 +101,7 @@ internal static class FamilyReport
             families = results.Select(row =>
             {
                 var zone = TimeZoneInfo.FindSystemTimeZoneById(row.Zone);
-                var options = all ? row.Options : row.Options.DistinctBy(o => o.Event.Title, StringComparer.OrdinalIgnoreCase).Take(3);
+                var options = all ? row.Options : row.Shortlist();
                 return new
                 {
                     row.Id, row.Zone, row.From, row.Through, eligible = row.Options.Length,

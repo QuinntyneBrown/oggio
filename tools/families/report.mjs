@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { compare } from './compare.mjs';
+import { compare, shortlistIndices } from './compare.mjs';
 
 const profileKeys = 'id family home adults ages mode minutes days earliest latest admission interests goal';
 const eventKeys = 'title venue start end registerBy source provider minutes price low high minAge maxAge audience note confidence verifiedAt publisherUpdatedAt donationRequested';
@@ -33,16 +33,7 @@ function event(x) {
 }
 
 function suggestions(options) {
-  const seen = new Set();
-  const featured = [];
-  for (const option of options) {
-    const key = option.title.normalize('NFC').trim().replace(/\s+/gu, ' ').toUpperCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    featured.push(event(option));
-    if (featured.length === 3) break;
-  }
-  return featured;
+  return shortlistIndices(options).map(i => event(options[i]));
 }
 
 function summarized({ results, ...summary }, references) {

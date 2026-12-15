@@ -51,7 +51,7 @@
     "Basketball": ["hoops"],
     "Live sports": ["sports tour"],
     "Movies": ["movie", "film", "films", "cinema", "film screening"],
-    "Live music": ["singalong", "sing along", "sing a long", "choirs", "orchestras", "philharmonic", "a cappella", "string ensemble"],
+    "Live music": ["singalong", "sing along", "sing a long", "choirs", "orchestras", "philharmonic", "a cappella", "string ensemble", "quartet", "quintet"],
     "Museums": ["museum", "historic house", "exhibition", "heritage tour"],
     "Lights": ["lanterns", "lantern walk", "light show", "illuminations", "light displays"],
     "Books": ["stories", "rhymes", "early literacy", "baby time", "family reading"],

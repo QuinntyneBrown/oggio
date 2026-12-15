@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using Oggio.Domain;
 
 namespace Oggio.Application.Outings;
@@ -9,7 +10,30 @@ public record FamilyOption(Listing Event, int Minutes, string[] Interests, strin
     public FamilyTrip? Trip { get; init; }
     public EarlierPart? EarlierPart { get; init; }
 }
-public record FamilyResult(string Id, string Zone, DateOnly From, DateOnly Through, FamilyOption[] Options);
+public record FamilyResult(string Id, string Zone, DateOnly From, DateOnly Through, FamilyOption[] Options)
+{
+    // Keep both publisher spellings in the full ranking and exact scores.
+    // A missing accent should not consume a second slot on a short list
+    // when the place, complete interval, price and age range agree.
+    public IEnumerable<FamilyOption> Shortlist()
+    {
+        static string Accentless(string title) => new(title.ToUpperInvariant().Normalize(NormalizationForm.FormD)
+            .Where(c => c is < '\u0300' or > '\u036f').ToArray());
+        var titles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var slots = new HashSet<(string, string, DateTimeOffset, DateTimeOffset, decimal?, int, int)>();
+        var chosen = 0;
+        foreach (var option in Options)
+        {
+            var e = option.Event;
+            var title = string.Join(' ', e.Title.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).Normalize();
+            if (!titles.Add(title)) continue;
+            if (!e.UnknownEnd && !slots.Add((Accentless(title), e.Venue.Normalize().ToUpperInvariant(),
+                e.Start, e.End, e.Price, e.MinAge, e.MaxAge))) continue;
+            yield return option;
+            if (++chosen == 3) yield break;
+        }
+    }
+}
 
 public static class FamilySearch
 {

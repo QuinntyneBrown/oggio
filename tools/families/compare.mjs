@@ -24,6 +24,28 @@ function session(event) {
   return { title, venue, start, end };
 }
 
+// Mirror FamilyResult.Shortlist for display only. The comparison below
+// still requires the credited publisher's full title, including accents.
+export function shortlistIndices(options) {
+  const titles = new Set();
+  const slots = new Set();
+  const indices = [];
+  for (const [index, option] of options.entries()) {
+    const { title, venue, start, end } = session(option);
+    if (titles.has(title)) continue;
+    titles.add(title);
+    if (end != null) {
+      const plain = title.normalize('NFD').replace(/[\u0300-\u036f]/gu, '');
+      const key = JSON.stringify([plain, venue, start, end, option.price, option.minAge, option.maxAge]);
+      if (slots.has(key)) continue;
+      slots.add(key);
+    }
+    indices.push(index);
+    if (indices.length === 3) break;
+  }
+  return indices;
+}
+
 function publicPage(value) {
   if (typeof value !== 'string' || !URL.canParse(value)) return false;
   const link = new URL(value);
@@ -71,11 +93,10 @@ export function compare(search, references) {
     if (!Array.isArray(actual?.options) || actual.options.length !== actual.eligible)
       throw Error('Missing or incomplete family result for ' + id);
     if (!Array.isArray(family.reference) || !family.reference.length) throw Error('Missing reference for ' + id);
-    const titles = new Set();
+    const selected = new Set(shortlistIndices(actual.options));
     const options = actual.options.map((candidate, index) => {
       const facts = session(candidate);
-      const featured = !titles.has(facts.title) && titles.size < 3;
-      titles.add(facts.title);
+      const featured = selected.has(index);
       const branch = candidate.publisherVenue == null ? null : normalized(candidate.publisherVenue);
       return { ...facts, rank: index + 1, featured, branch, url: candidate.url, organizer: candidate.organizerUrl };
     });
