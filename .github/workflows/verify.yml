@@ -13,6 +13,28 @@ on:
 permissions:
   contents: read
 jobs:
+  # L2-095: high or critical NuGet or npm advisories block the revision.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 2
+      - id: affected
+        uses: ./.github/actions/affected
+      - if: steps.affected.outputs.audit == 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      # npm audit needs no installed packages, so this job restores nothing into a cache.
+      - if: steps.affected.outputs.audit == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - if: steps.affected.outputs.audit == 'true'
+        run: ./ci audit
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
