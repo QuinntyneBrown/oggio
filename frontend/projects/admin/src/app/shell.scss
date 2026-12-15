@@ -1,0 +1,163 @@
+:host {
+  display: block;
+}
+aside {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.25rem;
+  border-bottom: var(--admin-line);
+}
+.wide {
+  display: none;
+}
+nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-sticky, 20);
+  background: var(--sky);
+  display: flex;
+  border-top: var(--admin-line);
+  padding-bottom: env(safe-area-inset-bottom);
+  height: var(--tabs-height);
+}
+nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  flex: 1;
+  color: var(--muted);
+  text-decoration: none;
+  font: var(--caption);
+  font-weight: 600;
+  border-radius: 0.75rem;
+}
+nav a.active,
+nav a:hover {
+  color: var(--ink);
+}
+button {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  border-radius: 0.75rem;
+  min-height: 2.5rem;
+  font: var(--secondary);
+  text-align: left;
+}
+button:hover,
+nav a:hover {
+  background: var(--soft);
+}
+.account span {
+  min-width: 0;
+}
+.account .muted {
+  font: var(--caption);
+}
+[popover] {
+  position: fixed;
+  inset: 3.65rem 1rem auto auto;
+  margin: 0;
+  width: min(16rem, 90vw);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 1rem;
+  border: var(--admin-line);
+  border-radius: var(--radius);
+  box-shadow: var(--floating-shadow);
+  font: var(--secondary);
+}
+[popover] p {
+  font: var(--caption);
+  color: var(--muted);
+}
+[popover] button {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-top: var(--admin-line);
+  border-radius: 0;
+  font-weight: 600;
+  padding-top: 0.5rem;
+  --space-5: 1rem;
+}
+.phone {
+  display: block;
+  margin-top: 0.5rem;
+}
+.page {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 1.5rem 1.25rem calc(3rem + var(--tabs-height));
+}
+@media (min-width: 48rem) {
+  aside {
+    position: fixed;
+    inset: 0 auto 0 0;
+    overflow: auto;
+    border-bottom: 0;
+    border-right: var(--admin-line);
+    width: var(--rail);
+    background: color-mix(in srgb, var(--paper) 50%, transparent);
+    padding: 1.5rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .brand,
+  .wide {
+    padding-left: 0.75rem;
+  }
+  .account .wide {
+    padding-left: 0;
+  }
+  .wide {
+    display: block;
+  }
+  .phone {
+    display: none;
+  }
+  nav {
+    position: static;
+    background: transparent;
+    height: auto;
+    border: 0;
+    padding: 0;
+    margin: 1.5rem 0 auto;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  nav a {
+    flex: none;
+    flex-direction: row;
+    justify-content: start;
+    padding: 0 0.75rem;
+    min-height: 2.75rem;
+    font: var(--button);
+    gap: 0.75rem;
+  }
+  nav a.active {
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .account {
+    padding: 0.5rem 0.75rem;
+  }
+  [popover] {
+    inset: auto auto 5.5rem 1rem;
+    width: calc(var(--rail) - 2rem);
+  }
+  main {
+    margin-left: var(--rail);
+  }
+  .page {
+    padding: 2.5rem 2.5rem 3rem;
+  }
+}
+@media (min-width: 62rem) {
+  .page {
+    padding-inline: 3.5rem;
+  }
+}

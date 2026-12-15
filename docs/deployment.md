@@ -4,7 +4,7 @@ Every commit to `main` that passes its checks is released to Azure. Pull request
 
 The [static site](discovery.md#static-site) runs from ordinary file hosting and is the cheapest option for public event search. The Azure setup supports households and personalised picks.
 
-One HTTPS Container App serves Angular, deep links and the API. A scheduled Container Apps job runs the same image at 10, 12, 16 and 21 UTC to refresh the calendars. A manual job runs it to apply migrations. The app and the two jobs have separate identities. Probes use `/health`, which never opens the database. No browser telemetry is installed.
+One HTTPS Container App serves the two Angular apps and the API. The family site uses the public web root. Only `admin.oggio.ca` serves the separate admin build and its deep links. A scheduled Container Apps job runs the same image at 10, 12, 16 and 21 UTC to refresh the calendars. A manual job runs it to apply migrations. The app and the two jobs have separate identities. Probes use `/health`, which never opens the database. No browser telemetry is installed.
 
 ## First setup
 
@@ -19,6 +19,34 @@ gh auth login
 The [script](../infra/setup.ps1) creates the resources in [Bicep](../infra/main.bicep), opens the SQL firewall to your address while it adds the [database permissions](../infra/permissions.sql), applies migrations, connects GitHub and loads the calendars. Run it again without arguments after changing the Bicep or the permissions. It keeps the live image and traffic.
 
 GitHub signs in with OIDC from the `production` environment, which accepts only `main`. No Azure secret is stored. Its role can change only the images, traffic and jobs in this resource group. Starting the migration job also gives it that job's schema access.
+
+## Admin site
+
+Run `./infra/admin-domain.ps1` to see the DNS targets for the production app that already serves `oggio.ca`. Add the two records at the domain registrar. The `admin` CNAME must point directly to the generated Container App hostname. Put the verification code in the `asuid.admin` TXT record. After both resolve, run `./infra/admin-domain.ps1 -Bind` to request and bind an [Azure managed certificate](https://learn.microsoft.com/en-us/azure/container-apps/custom-domains-managed-certificates). Keep the DNS records in place for renewal.
+
+The release runs the migration job automatically. For an existing installation, apply the new SQL grants after the first admin migration with `./infra/setup.ps1 -PermissionsOnly` as the SQL server's Entra administrator. This uses the recorded deployment identities and closes its temporary firewall rule on exit. Later runs of `setup.ps1` preserve the domain bindings and admin configuration.
+
+### Google sign-in
+
+Register a Google OAuth web client with the exact redirect URI `https://admin.oggio.ca/api/admin/google/callback`. In the Container App, add a [Key Vault reference](https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets) named `admin-google-secret` for its client secret using the API's user-assigned identity. Set these environment variables on the API container. The sign-in service stays disabled until all three are set.
+
+| Setting | Value |
+| --- | --- |
+| `Admin__Owner` | Verified Google email for the first owner. Bootstrap applies only to an empty directory. |
+| `Admin__Google__ClientId` | Google web client ID |
+| `Admin__Google__ClientSecret` | Reference to `admin-google-secret` |
+
+For example, from PowerShell with `$appName`, `$ownerEmail` and `$googleClientId` set locally, use
+
+```powershell
+az containerapp update -g rg-oggio-prod -n $appName --set-env-vars `
+  "Admin__Owner=$ownerEmail" "Admin__Google__ClientId=$googleClientId" `
+  "Admin__Google__ClientSecret=secretref:admin-google-secret" -o none
+```
+
+To send invitations by email, add `Admin__Smtp__Host`, `Admin__Smtp__From` and optionally `Admin__Smtp__Port` (default 587), `Admin__Smtp__Username` and a Key Vault reference for `Admin__Smtp__Password`. Without a relay, an owner can share the sign-in link directly.
+
+Changing environment variables creates a revision. Production traffic stays pinned until a release switches it. The next deployment copies these settings. Verify that the admin sign-in page opens both at `/` and on a fresh visit to `/events`, that Google returns an invited account to the admin app, and that `https://oggio.ca/api/admin/google` returns 404.
 
 ## Releases
 

@@ -11,6 +11,10 @@ param image string = 'disabled'
 param commit string = ''
 // Keep the live revision's traffic when applying the template again.
 param liveRevision string = ''
+// The registrar and the managed certificate are set up after the first deployment.
+param customDomains array = []
+@secure()
+param adminConfig object = {}
 // GitHub's OIDC subject includes permanent owner and repository IDs, so a reused name is not trusted.
 param repository string = 'QuinntyneBrown@1749159/oggio@1495361467'
 param budgetStart string = utcNow('yyyy-MM-01')
@@ -32,6 +36,8 @@ module platform 'platform.bicep' = {
     image: image
     commit: commit
     liveRevision: liveRevision
+    customDomains: customDomains
+    adminConfig: adminConfig
     repository: repository
     budgetStart: budgetStart
     administrator: administrator

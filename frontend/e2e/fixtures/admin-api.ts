@@ -1,0 +1,212 @@
+import { resolve } from 'node:path';
+import type { Route } from '@playwright/test';
+import type {
+  Admin,
+  AdminEvent,
+  Catalogue,
+  EventImage,
+  Session,
+} from '../../projects/admin/src/app/models';
+
+export const photos = resolve('../docs/mocks/assets/admin');
+
+function photo(id: string, alt = ''): EventImage {
+  return {
+    id,
+    src: '/api/admin/photos/' + id,
+    alt,
+    size: '280 KB',
+    dims: '1280 × 800',
+    uploadedBy: 'Priya Shah',
+    uploadedAt: '11 Jun',
+  };
+}
+
+function catalogue(): Catalogue {
+  const event: AdminEvent = {
+    id: 'seashore',
+    title: 'Seashore safari',
+    venue: 'Hove Lagoon',
+    organiser: 'Sea Life Trust',
+    day: 'Sat',
+    date: '13 Jun',
+    isoDate: '2026-06-13',
+    time: '10:00 AM – 11:00 AM',
+    cost: 'Free',
+    published: true,
+    coverId: 's1',
+    images: [
+      photo('s1', 'Family at the rock pools'),
+      photo('s2', 'Child holding a crab'),
+      photo('s3'),
+    ],
+  };
+  return {
+    defaultId: event.id,
+    events: [
+      event,
+      {
+        ...event,
+        id: 'print',
+        title: 'Family print workshop',
+        venue: 'Hove Museum',
+        organiser: 'Brighton Museums',
+        coverId: 'p1',
+        images: [photo('p1', 'Children printing with paint')],
+      },
+      {
+        ...event,
+        id: 'lanterns',
+        title: 'Lantern parade',
+        venue: 'Hove Park',
+        organiser: 'Arts Club',
+        coverId: null,
+        images: [],
+      },
+      {
+        ...event,
+        id: 'story',
+        title: 'Storytime',
+        venue: 'Jubilee Library',
+        organiser: 'Libraries',
+        published: false,
+        coverId: 'l1',
+        images: [photo('l1', 'Storytelling circle')],
+      },
+      {
+        ...event,
+        id: 'farm',
+        title: 'Feeding time',
+        venue: 'City farm',
+        organiser: 'Friends of the farm',
+        coverId: 'f1',
+        images: [photo('f1')],
+      },
+    ],
+  };
+}
+
+/** Mutable data is per browser context. Every write must use the admin header. */
+export class AdminServer {
+  readonly members: Admin[] = [
+    {
+      id: 'a1',
+      role: 'Owner',
+      name: 'Priya Shah',
+      email: 'priya@example.org',
+      initials: 'PS',
+      lastSeen: 'Now',
+    },
+    {
+      id: 'a2',
+      role: 'Editor',
+      name: 'Tom Okafor',
+      email: 'tom@example.org',
+      initials: 'TO',
+      lastSeen: 'Yesterday',
+    },
+  ];
+  readonly session: Session = { me: this.members[0], configured: true, emailInvites: true };
+  readonly data = catalogue();
+  readonly requests: string[] = [];
+  readonly errors: string[] = [];
+  private previous?: AdminEvent;
+
+  async route(route: Route) {
+    const request = route.request();
+    const method = request.method();
+    const path = new URL(request.url()).pathname;
+    this.requests.push(method + ' ' + path);
+    const json = (value: unknown) => route.fulfill({ json: value });
+    const live = this.data.events.find((event) => event.id === this.data.defaultId);
+    if (method === 'GET' && path === '/api/home-pick') {
+      const cover = live?.images.find((image) => image.id === live.coverId);
+      return live && cover
+        ? json({
+            title: live.title,
+            when: live.time,
+            date: live.isoDate,
+            location: live.venue,
+            cost: live.cost,
+            image: '/api/home-pick/photo/' + cover.id,
+            alt: cover.alt,
+          })
+        : route.fulfill({ status: 204 });
+    }
+    const asset = /^\/api\/(?:admin\/photos|home-pick\/photo)\/([a-z]\d)$/.exec(path);
+    if (method === 'GET' && asset)
+      return route.fulfill({ path: resolve(photos, asset[1] + '.jpg') });
+    if (!path.startsWith('/api/admin/')) return this.unexpected(route);
+    const [, , , resource, id, action, imageId, change] = path.split('/');
+    if (method === 'GET' && resource === 'session') return json(this.session);
+    if (method === 'GET' && resource === 'google') {
+      this.session.me = this.members[0];
+      return route.fulfill({ status: 302, headers: { Location: '/events' } });
+    }
+    if (!this.session.me) return route.fulfill({ status: 401 });
+    if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
+      return this.unexpected(route);
+    if (method === 'POST' && resource === 'sign-out') {
+      this.session.me = null;
+      return route.fulfill({ status: 204 });
+    }
+    if (method === 'GET' && resource === 'events' && !id) return json(this.data);
+    if (method === 'PUT' && resource === 'home') {
+      this.data.defaultId = request.postDataJSON().eventId;
+      return json(this.data);
+    }
+    if (resource === 'admins') {
+      if (method === 'GET') return json(this.members);
+      if (this.session.me.role !== 'Owner') return this.unexpected(route);
+      if (method === 'DELETE') {
+        const index = this.members.findIndex((member) => member.id === id);
+        if (index < 1) return this.unexpected(route);
+        this.members.splice(index, 1);
+      } else if (method === 'POST' && !id) {
+        const { email, role } = request.postDataJSON();
+        this.members.push({
+          id: 'new',
+          email,
+          name: email.split('@')[0],
+          role,
+          initials: 'N',
+          lastSeen: 'Now',
+          pending: true,
+        });
+      } else if (method !== 'POST' || action !== 'resend') return this.unexpected(route);
+      return json(this.members);
+    }
+    const event = this.data.events.find((item) => item.id === id);
+    if (resource !== 'events' || action !== 'images' || !event) return this.unexpected(route);
+    const image = event.images.find((item) => item.id === imageId);
+    if (
+      method === 'POST' &&
+      !imageId &&
+      request.headers()['content-type']?.startsWith('multipart/form-data')
+    ) {
+      event.images = [...event.images, photo('d1')];
+    } else if (method === 'PUT' && change === 'alt' && image) {
+      image.alt = request.postDataJSON().alt;
+    } else if (method === 'PUT' && change === 'cover' && image?.alt) {
+      event.coverId = imageId;
+    } else if (method === 'DELETE' && image) {
+      this.previous = structuredClone(event);
+      event.images = event.images.filter((item) => item.id !== imageId);
+      if (event.coverId === imageId)
+        event.coverId = event.images.find((item) => item.alt)?.id ?? null;
+    } else if (
+      method === 'POST' &&
+      change === 'restore' &&
+      this.previous?.images.some((item) => item.id === imageId)
+    ) {
+      Object.assign(event, this.previous);
+      this.previous = undefined;
+    } else return this.unexpected(route);
+    return json(event);
+  }
+
+  private unexpected(route: Route) {
+    this.errors.push(route.request().method() + ' ' + route.request().url());
+    return route.fulfill({ status: 404 });
+  }
+}

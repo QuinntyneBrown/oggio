@@ -48,6 +48,7 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
       url = new URL(req.url());
     if (url.origin === baseURL) {
       const call = req.method() + ' ' + url.pathname;
+      if (call === 'GET /api/home-pick') return route.fulfill({ status: 204 });
       if (call === 'GET /api/forecast' && ['?days=7', '?days=30'].includes(url.search)) {
         const days = Array.from({ length: Number(url.searchParams.get('days')) }, (_, i) => ({
           ...day,

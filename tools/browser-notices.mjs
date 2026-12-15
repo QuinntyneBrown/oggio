@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 // Only dist/<target>/browser reaches the static host or the API's web root.
 // Angular emits the bundled library licences in its parent directory.
 const target = process.argv[2];
-if (!['oggio', 'calendars'].includes(target)) throw new Error('Choose a browser build.');
+if (!['oggio', 'admin', 'calendars'].includes(target)) throw new Error('Choose a browser build.');
 const dist = resolve('dist', target);
 const root = resolve('..');
 const read = (file) => readFileSync(file, 'utf8').trim();

@@ -1,13 +1,26 @@
 <div class="menu-anchor" (keydown)="navigate($event)" (focusout)="leave($event)">
   <og-button
     #trigger
-    variant="secondary"
+    [variant]="compact() ? 'ghost' : 'secondary'"
+    [iconOnly]="compact()"
+    [label]="label()"
     [menu]="true"
     [expanded]="open()"
     (activated)="open() ? close() : show()"
-    >{{ label() }}<og-icon name="chevron-down"
-  /></og-button>
-  <div class="menu" role="menu" [attr.aria-label]="label()" [hidden]="!open()">
+  >
+    @if (compact()) {
+      <og-icon name="more" />
+    } @else {
+      {{ label() }}<og-icon name="chevron-down" />
+    }
+  </og-button>
+  <div
+    class="menu"
+    [class.menu--end]="compact()"
+    role="menu"
+    [attr.aria-label]="label()"
+    [hidden]="!open()"
+  >
     @for (item of items(); track $index) {
       @if (item.divider) {
         <div role="separator" class="menu__divider"></div>
@@ -22,7 +35,15 @@
         [attr.aria-disabled]="item.disabled || null"
         (click)="choose($index)"
       >
-        {{ item.label }}
+        @if (item.icon) {
+          <og-icon [name]="item.icon" />
+        }
+        <span
+          >{{ item.label }}
+          @if (item.hint) {
+            <small>{{ item.hint }}</small>
+          }
+        </span>
         @if (item.shortcut) {
           <kbd>{{ item.shortcut }}</kbd>
         }

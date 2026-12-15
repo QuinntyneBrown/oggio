@@ -2,7 +2,7 @@ import ts from 'typescript-eslint';
 const libraries = ['api', 'components', 'today', 'onboarding', 'forecast', 'commitments'];
 export default [
   ...ts.configs.recommended,
-  ...['oggio', ...libraries].map((project) => {
+  ...['oggio', 'admin', ...libraries].map((project) => {
     const allowed =
       project === 'oggio'
         ? libraries
@@ -24,7 +24,7 @@ export default [
             patterns: [
               '@oggio/*/*',
               '**/projects/**',
-              ...libraries.concat('oggio').map((n) => '**/' + n + '/src/**'),
+              ...libraries.concat('oggio', 'admin').map((n) => '**/' + n + '/src/**'),
             ],
           },
         ],
@@ -38,5 +38,5 @@ export default [
       },
     };
   }),
-  { files: ['projects/oggio/**/*.ts'], rules: { 'no-restricted-syntax': 'off' } },
+  { files: ['projects/{oggio,admin}/**/*.ts'], rules: { 'no-restricted-syntax': 'off' } },
 ];

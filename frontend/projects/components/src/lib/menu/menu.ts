@@ -9,9 +9,11 @@ import {
   viewChildren,
   ElementRef,
 } from '@angular/core';
-import { Icon } from '../icon/icon';
+import { Icon, type IconName } from '../icon/icon';
 export interface MenuItem {
   label: string;
+  icon?: IconName;
+  hint?: string;
   danger?: boolean;
   disabled?: boolean;
   shortcut?: string;
@@ -26,6 +28,7 @@ export interface MenuItem {
 })
 export class Menu {
   readonly label = input('Actions');
+  readonly compact = input(false);
   readonly items = input.required<readonly MenuItem[]>();
   readonly chosen = output<number>();
   protected readonly open = signal(false);

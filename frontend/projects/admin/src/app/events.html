@@ -1,0 +1,111 @@
+<div class="page-heading">
+  <div>
+    <h1 ogPageHeading>Events</h1>
+    @if (list.source.hasValue()) {
+      <p>{{ filters()[0].count }} events · {{ filters()[1].count }} need image work</p>
+    }
+  </div>
+  <og-text-field
+    type="search"
+    icon="search"
+    size="sm"
+    label="Search events"
+    placeholder="Search events, venues, organisers"
+    [(value)]="list.query"
+  />
+</div>
+<og-tabs [items]="filters()" [(selected)]="filter" label="Filter">
+  <og-load-state
+    [loading]="list.source.isLoading()"
+    [error]="list.source.error()"
+    (retry)="list.source.reload()"
+  >
+    @if (visible().length) {
+      <div class="columns" aria-hidden="true">
+        <span>Event</span><span>Images</span><span>Status</span>
+      </div>
+      <ul>
+        @for (row of visible(); track row.event.id) {
+          @let event = row.event;
+          <li>
+            <a [routerLink]="['/events', event.id, 'images']">
+              <span class="thumbnail">
+                @if (row.cover; as cover) {
+                  <img [src]="cover.src" loading="lazy" alt="" />
+                } @else {
+                  <og-icon name="image-off" />
+                }
+              </span>
+              <span class="description">
+                <span class="inline">
+                  <strong class="trim">{{ event.title }}</strong>
+                  @if (row.live) {
+                    <span class="chip"><og-icon name="home" /> Home</span>
+                  }
+                </span>
+                <span class="trim muted small"
+                  >{{ event.day }} {{ event.date }} · {{ event.venue }}</span
+                >
+                <span class="summary fine-icon">
+                  <span class="inline"><og-icon name="images" />{{ event.images.length }}</span>
+                  @if (row.issue) {
+                    <span class="issue inline"
+                      ><og-icon name="alert-triangle" />{{ row.issue }}</span
+                    >
+                  }
+                  @if (!event.published) {
+                    <strong>Draft</strong>
+                  }
+                </span>
+              </span>
+            </a>
+            <div class="wide small">
+              <strong>{{ event.images.length }}</strong>
+              {{ event.images.length === 1 ? 'image' : 'images' }}
+              @if (row.issue) {
+                <span class="inline issue fine-icon"
+                  ><og-icon name="alert-triangle" />{{ row.issue }}</span
+                >
+              }
+            </div>
+            <div class="wide">
+              <span class="chip" [class.live]="event.published" [class.neutral]="!event.published"
+                ><span class="dot"></span>{{ event.published ? 'Published' : 'Draft' }}</span
+              >
+            </div>
+            <og-menu
+              [compact]="true"
+              [items]="row.actions"
+              [label]="'Actions for ' + event.title"
+              (chosen)="choose(row, $event)"
+            />
+          </li>
+        }
+      </ul>
+      @if (visible().length < results().length) {
+        <og-button variant="secondary" (activated)="more()">Show more events</og-button>
+      }
+    } @else {
+      <div role="status" class="empty">
+        <span class="symbol"><og-icon name="search" /></span>
+        @if (list.query() || filter()) {
+          <h2>
+            {{
+              list.query()
+                ? 'No events match “' + list.query() + '”'
+                : 'No events match this filter'
+            }}
+          </h2>
+          <p>Try a venue or organiser name instead.</p>
+          <og-button variant="link" (activated)="clear()">Clear search and filters</og-button>
+        } @else {
+          <h2>No events yet</h2>
+          <p>Events will appear when the next calendar is ready.</p>
+          <og-button variant="link" (activated)="list.source.reload()">Check again</og-button>
+        }
+      </div>
+    }
+  </og-load-state>
+</og-tabs>
+<og-publish [list]="list" [(next)]="pending" (done)="updated()" />
+<og-feedback />

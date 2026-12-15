@@ -1,0 +1,84 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Oggio.Api.Controllers;
+
+[ApiController, Authorize, AdminWrites, Route("api/admin")]
+public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirectory directory, TimeProvider clock) : ControllerBase
+{
+    [HttpGet("events")]
+    public async Task<EventList> Events(CancellationToken token)
+    {
+        await catalogue.Load(token);
+        return await catalogue.List(token);
+    }
+
+    public record SetHome(string? EventId);
+
+    [HttpPut("home")]
+    public async Task<EventList> Home(SetHome request, CancellationToken token)
+    {
+        await catalogue.Load(token);
+        return await catalogue.Publish(request.EventId ?? "", token);
+    }
+
+    [HttpGet("photos/{id:guid}")]
+    public async Task<IActionResult> Photo(Guid id, CancellationToken token)
+    {
+        await catalogue.Load(token);
+        var photo = await catalogue.Photo(id, false, token);
+        return photo == null ? NotFound() : File(photo.Bytes, photo.ContentType);
+    }
+
+    [HttpPost("events/{eventId}/images")]
+    [RequestSizeLimit(PhotoUpload.MaximumBytes + 64 * 1024)]
+    public async Task<AdminEvent> Add(string eventId, IFormFile? file, CancellationToken token)
+    {
+        var item = await Event(eventId, token);
+        var (photo, image) = await PhotoUpload.Read(file, directory.Me.Name, clock.GetUtcNow(), token);
+        return await catalogue.Add(item, photo, image, token);
+    }
+
+    public record EditAlt(string? Alt);
+
+    [HttpPut("events/{eventId}/images/{imageId}/alt")]
+    public async Task<AdminEvent> Edit(string eventId, string imageId, EditAlt request, CancellationToken token)
+    {
+        var alt = request.Alt?.Trim();
+        if (alt is not { Length: > 0 and <= 140 })
+            throw new ArgumentException("Describe the image in 1 to 140 characters.");
+        var item = await Event(eventId, token);
+        var image = Image(item, imageId);
+        var images = item.Images.Select(other => other.Id == image.Id ? image with { Alt = alt } : other).ToArray();
+        return await catalogue.Save(item with { Images = images, CoverId = item.CoverId ?? imageId }, token);
+    }
+
+    [HttpPut("events/{eventId}/images/{imageId}/cover")]
+    public async Task<AdminEvent> Cover(string eventId, string imageId, CancellationToken token)
+    {
+        var item = await Event(eventId, token);
+        if (Image(item, imageId).Alt.Length == 0)
+            throw new ArgumentException("Save the alt text before choosing this cover.");
+        return await catalogue.Save(item with { CoverId = imageId }, token);
+    }
+
+    [HttpDelete("events/{eventId}/images/{imageId}")]
+    public async Task<AdminEvent> Delete(string eventId, string imageId, CancellationToken token)
+    {
+        var item = await Event(eventId, token);
+        return await catalogue.Delete(item, Image(item, imageId), directory.Me.Id, token);
+    }
+
+    [HttpPost("events/{eventId}/images/{imageId}/restore")]
+    public async Task<AdminEvent> Restore(string eventId, string imageId, CancellationToken token) =>
+        await catalogue.Restore(await Event(eventId, token), imageId, directory.Me.Id, token);
+
+    private async Task<AdminEvent> Event(string id, CancellationToken token)
+    {
+        await catalogue.Load(token);
+        return await catalogue.Require(id, token);
+    }
+
+    private static EventImage Image(AdminEvent item, string id) =>
+        item.Images.FirstOrDefault(image => image.Id == id) ?? throw new KeyNotFoundException();
+}

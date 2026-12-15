@@ -1,0 +1,116 @@
+// Acceptance Test
+// Traces to: L2-116
+// Description: Upload, describe, change, delete and restore event photos.
+import { resolve } from 'node:path';
+import { expect, test } from '../fixtures/admin';
+import { photos } from '../fixtures/admin-api';
+
+test('edits missing alt text, sets a cover and undoes a confirmed deletion', async ({
+  admin,
+  page,
+}) => {
+  await admin.open('/events/seashore/images');
+  await expect(admin.heading('3 images')).toBeVisible();
+  await expect(admin.text('1 image needs alt text.')).toBeVisible();
+  for (const width of [320, 390, 768, 1024, 1280]) await admin.fit(width);
+  await admin.checkAccessibility();
+  await page.getByRole('button', { name: /Image 3 without alt text/ }).click();
+  await expect(admin.heading('Image details')).toBeVisible();
+  await expect(admin.button('Make cover')).toBeDisabled();
+  const alt = page.getByRole('textbox', { name: 'Alt text' });
+  await expect(alt).toHaveAttribute('maxlength', '140');
+  await alt.fill('Tide pools at low tide');
+  await expect(admin.button('Make cover')).toBeDisabled();
+  await admin.failNext('events/seashore/images/s3/alt', 400, 'Please describe the picture.');
+  await admin.button('Save alt text').click();
+  await expect(admin.alert).toContainText('Please describe the picture.');
+  await expect(alt).toHaveValue('Tide pools at low tide');
+  await admin.button('Save alt text').click();
+  await expect(admin.status.filter({ hasText: 'Alt text saved' })).toBeVisible();
+  const updated = page.getByRole('button', { name: /Tide pools at low tide/ });
+  await expect(updated).toBeVisible();
+  await admin.button('Make cover').click();
+  await expect(updated).toContainText('Cover');
+  await expect(admin.text('Home page, desktop')).toBeVisible();
+  await admin.button('Delete image').click();
+  await expect(admin.confirmation).toContainText('Delete the cover image?');
+  await admin.button('Keep it').click();
+  await expect(admin.confirmation).toBeHidden();
+  expect(admin.api.data.events[0].images).toHaveLength(3);
+  await admin.button('Delete image').click();
+  await admin.confirmation.getByRole('button', { name: 'Delete image' }).click();
+  await expect(admin.heading('2 images')).toBeVisible();
+  await expect(updated).toHaveCount(0);
+  await admin.button('Undo').click();
+  await expect(updated).toContainText('Cover');
+  await expect(admin.status).toContainText('Image restored');
+  await page.reload();
+  await expect(updated).toContainText('Cover');
+});
+
+test('edits in a phone dialog and keeps the last usable cover on the live event', async ({
+  admin,
+  page,
+}) => {
+  admin.api.data.defaultId = 'print';
+  await admin.open('/events/print/images');
+  await page.getByRole('button', { name: /Children printing with paint/ }).click();
+  const details = page.getByRole('dialog', { name: 'Image details' });
+  await expect(details).toBeVisible();
+  await admin.checkAccessibility();
+  await admin.button('Delete image').click();
+  await expect(admin.confirmation).toContainText('Choose another home page event');
+  await expect(admin.confirmation.getByRole('button', { name: 'Delete image' })).toBeDisabled();
+  await admin.button('Keep it').click();
+  await details.getByRole('textbox', { name: 'Alt text' }).fill('A child paints a print');
+  await admin.button('Save alt text').click();
+  await expect(details).toBeHidden();
+  await expect(page.getByRole('button', { name: /A child paints a print/ })).toBeVisible();
+  expect(admin.api.requests.filter((request) => request.startsWith('DELETE'))).toEqual([]);
+});
+
+test('rejects unsuitable files, submits a valid image and waits for the server to finish', async ({
+  admin,
+  page,
+}) => {
+  await admin.open('/events/lanterns/images');
+  await expect(admin.heading('No images yet')).toBeVisible();
+  await admin.button('Upload images').first().click();
+  const upload = page.getByRole('dialog', { name: 'Upload images' });
+  const file = upload.getByLabel('Choose photos');
+  await file.setInputFiles({
+    name: 'notes.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('notes'),
+  });
+  await expect(admin.alert).toContainText('Choose a JPG or PNG');
+  await admin.button('Remove notes.txt').click();
+  await file.setInputFiles(resolve(photos, 's1.jpg'));
+  await expect(admin.alert).toContainText('at least 1600 px wide');
+  await admin.button('Remove s1.jpg').click();
+  await file.setInputFiles(resolve('../docs/videos/assets/wide-ahead-default.png'));
+  await expect(admin.button('Add 1 image')).toBeEnabled();
+  await admin.checkAccessibility();
+  const release = await admin.hold('events/lanterns/images');
+  try {
+    await admin.button('Add 1 image').click();
+    await expect(upload.getByRole('progressbar')).toBeVisible();
+    await expect(admin.button('Cancel')).toBeDisabled();
+  } finally {
+    release();
+  }
+  await expect(upload).toBeHidden();
+  await expect(admin.heading('1 image')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Image 1 without alt text/ })).toBeVisible();
+  expect(
+    admin.api.requests.filter((item) => item === 'POST /api/admin/events/lanterns/images'),
+  ).toHaveLength(1);
+});
+
+test('returns to the catalogue from an unavailable event', async ({ admin, page }) => {
+  await admin.open('/events/unknown/images');
+  await expect(admin.title).toHaveText('Event unavailable');
+  await admin.link('Back to events').click();
+  await expect(page).toHaveURL(/\/events$/);
+  await expect(admin.text('Seashore safari')).toBeVisible();
+});

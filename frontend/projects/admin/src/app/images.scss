@@ -1,0 +1,159 @@
+.page-heading {
+  align-items: start;
+  margin-top: 0.75rem;
+}
+.page-heading .chip {
+  margin-bottom: 0.5rem;
+}
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+.layout {
+  display: flex;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+section {
+  min-width: 0;
+  flex: 1;
+}
+aside {
+  width: min(21.25rem, 45%);
+  flex: none;
+}
+.panel,
+.placeholder,
+.empty {
+  border-radius: var(--round);
+  padding: 1.25rem;
+}
+.panel {
+  position: sticky;
+  top: 1.5rem;
+  border: var(--admin-line);
+  background: var(--paper);
+}
+.panel > .spread {
+  margin-bottom: 0.75rem;
+}
+.empty,
+.placeholder,
+.add {
+  border: 2px dashed var(--line);
+}
+.placeholder,
+.empty {
+  text-align: center;
+  padding-block: 3rem;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.cover {
+  grid-column: span 2;
+}
+.photo,
+.add {
+  display: flex;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  align-items: start;
+  padding: 0.65rem;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  border-radius: var(--radius);
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--speed);
+}
+.photo:hover img {
+  transform: scale(1.04);
+}
+.photo[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+.photo span {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+}
+.photo .selected {
+  margin-left: auto;
+  background: var(--focus);
+  color: var(--on-action);
+  display: flex;
+  border-radius: 50%;
+  padding: 0.2rem;
+}
+.photo .warning {
+  color: var(--error);
+  background: var(--danger-wash);
+}
+.add {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: var(--admin-accent);
+  font: var(--label);
+}
+.add:hover {
+  border-color: var(--focus);
+}
+.crops {
+  display: grid;
+  grid-template-columns: 7fr 3fr;
+  gap: 0.75rem;
+  align-items: end;
+  margin-top: 0.5rem;
+}
+.crops img {
+  border-radius: 0.65rem;
+  aspect-ratio: 21/9;
+  height: auto;
+}
+.crops figure:last-child img {
+  aspect-ratio: 4/3;
+}
+figcaption {
+  font: var(--caption);
+  margin-top: 0.35rem;
+  color: var(--muted);
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+  border-top: var(--admin-line);
+  padding-top: 1rem;
+}
+dt {
+  color: var(--muted);
+}
+dd {
+  text-align: right;
+}
+.cover-label {
+  justify-content: center;
+  background: var(--soft);
+  padding: 0.65rem;
+  border-radius: var(--pill);
+  color: var(--muted);
+  font: var(--label);
+}
+@media (min-width: 48rem) {
+  .gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .cover {
+    grid-row: span 2;
+  }
+}

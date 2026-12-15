@@ -3,6 +3,9 @@ param tags object
 param image string
 param commit string
 param liveRevision string
+param customDomains array
+@secure()
+param adminConfig object
 param repository string
 param budgetStart string
 param administrator string
@@ -171,15 +174,20 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
         targetPort: 8080
         allowInsecure: false
         transport: 'auto'
+        customDomains: customDomains
         traffic: [empty(liveRevision) ? { latestRevision: true, weight: 100 } : { revisionName: liveRevision, weight: 100 }]
       }
-      secrets: [
+      secrets: concat([
         {
           name: 'telemetry'
           keyVaultUrl: '${vault.properties.vaultUri}secrets/${telemetry.name}'
           identity: apiIdentity.id
         }
-      ]
+      ], map(adminConfig.?secrets ?? [], secret => {
+        name: secret.name
+        keyVaultUrl: secret.keyVaultUrl
+        identity: apiIdentity.id
+      }))
     }
     template: {
       scale: { minReplicas: 0, maxReplicas: 2 }
@@ -188,11 +196,11 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
           name: 'api'
           image: image
           resources: sizing
-          env: [
+          env: concat([
             { name: 'ConnectionStrings__Sql', value: '${connection}${apiIdentity.properties.clientId}' }
             { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', secretRef: 'telemetry' }
             { name: 'OGGIO_COMMIT', value: commit }
-          ]
+          ], adminConfig.?env ?? [])
           probes: [
             { type: 'Liveness', httpGet: { path: '/health', port: 8080 }, periodSeconds: 30 }
             { type: 'Readiness', httpGet: { path: '/health', port: 8080 }, periodSeconds: 10 }

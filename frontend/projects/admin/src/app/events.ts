@@ -1,0 +1,72 @@
+import { Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { Button, Icon, Menu, PageHeading, Tabs, TextField } from '@oggio/components';
+import { EventList } from './catalogue';
+import { LoadState } from './load-state';
+import { Feedback } from './feedback';
+import { Publish } from './publish';
+import type { eventRow } from './models';
+
+@Component({
+  selector: 'og-events',
+  imports: [
+    Button,
+    Icon,
+    LoadState,
+    Menu,
+    PageHeading,
+    Tabs,
+    TextField,
+    Feedback,
+    Publish,
+    RouterLink,
+  ],
+  templateUrl: './events.html',
+  styleUrl: './events.scss',
+})
+export class Events {
+  private readonly router = inject(Router);
+  private readonly feedback = viewChild.required(Feedback);
+  protected readonly list = new EventList();
+  protected readonly filter = signal(0);
+  protected readonly pending = signal<ReturnType<typeof eventRow> | null>(null);
+  protected readonly filters = computed(() => {
+    const rows = this.list.rows();
+    return [
+      { label: 'All', count: rows.length },
+      { label: 'Needs images', count: rows.filter((row) => row.issue).length },
+      { label: 'Drafts', count: rows.filter((row) => !row.event.published).length },
+    ];
+  });
+  protected readonly results = computed(() => {
+    const rows = this.list.matches();
+    switch (this.filter()) {
+      case 1:
+        return rows.filter((row) => row.issue);
+      case 2:
+        return rows.filter((row) => !row.event.published);
+      default:
+        return rows;
+    }
+  });
+  protected readonly limit = linkedSignal({ source: this.results, computation: () => 30 });
+  protected readonly visible = computed(() => this.results().slice(0, this.limit()));
+  protected more() {
+    this.limit.update((count) => count + 30);
+  }
+  protected clear() {
+    this.list.query.set('');
+    this.filter.set(0);
+  }
+  protected choose(row: ReturnType<typeof eventRow>, action: number) {
+    if (action === 0) void this.router.navigate(['/events', row.event.id, 'images']);
+    else this.pending.set(row);
+  }
+  protected updated() {
+    this.feedback().show(
+      'Home page updated. Visitors see the new event now.',
+      'View',
+      () => void this.router.navigateByUrl('/home-page'),
+    );
+  }
+}

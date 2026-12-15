@@ -39,6 +39,7 @@ builder.Services.AddControllers(options => options.SuppressImplicitRequiredAttri
         return new ObjectResult(problem) { StatusCode = 400, ContentTypes = { "application/problem+json" } };
     });
 builder.Services.AddOpenApi();
+builder.Services.AddOggioAdmin(builder.Configuration);
 var sql = builder.Configuration.GetConnectionString("Sql");
 builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"],
     Oggio.Application.Discovery.Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql)),
@@ -52,9 +53,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 // The index and read-only calendar reflect no search input or credentials.
-// Published scripts, styles and workers already have compressed variants.
+// The SDK precompresses the family site's scripts, styles and workers.
 app.UseWhen(context => HttpMethods.IsGet(context.Request.Method) &&
-    (context.Request.Path.StartsWithSegments("/api/discovery") ||
+    (AdminHost.IsAdmin(context.Request) && !context.Request.Path.StartsWithSegments("/api") ||
+     context.Request.Path.StartsWithSegments("/api/discovery") ||
      context.Request.Path == "/toronto-v1.json" || context.Request.Path.StartsWithSegments("/calendars") ||
      !context.Request.Path.StartsWithSegments("/api") && !Path.HasExtension(context.Request.Path.Value)),
     branch => branch.UseResponseCompression());
@@ -85,6 +87,10 @@ app.Use(async (context, next) =>
     catch (UnauthorizedAccessException) { await Results.Problem(statusCode: 401).ExecuteAsync(context); }
     catch (DbUpdateConcurrencyException) { await Results.Problem(statusCode: 409).ExecuteAsync(context); }
 });
+app.UseAdminHost();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapStaticAssets();
 app.UseStaticFiles(); // Also support a web root supplied after publish.
 app.MapFallback("/api/{**path}", () => TypedResults.Problem(statusCode: 404));

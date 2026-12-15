@@ -55,6 +55,52 @@
     if (event.target.closest('.appearance')) applyTheme(event.target.value, true);
   });
 
+  if (document.querySelector('.adm, .adm-entry')) {
+    var modal = document.querySelector('.dialog');
+    var panel = document.querySelector('.adm-details');
+    if (panel && !modal) {
+      var narrow = window.matchMedia('(width < 62rem)');
+      function updatePanel() {
+        panel.setAttribute('role', narrow.matches ? 'dialog' : 'complementary');
+        if (narrow.matches) panel.setAttribute('aria-modal', 'true');
+        else panel.removeAttribute('aria-modal');
+        document.querySelectorAll('.adm .app__side, .adm .app__top, .adm .bottom-nav, .adm main > :not(.adm-gallery), .adm-gallery section').forEach(function (node) {
+          node.inert = narrow.matches;
+        });
+        modal = narrow.matches ? panel : null;
+        if (modal) modal.querySelector('button:not(:disabled), textarea').focus();
+      }
+      updatePanel();
+      narrow.addEventListener('change', updatePanel);
+    }
+    document.addEventListener('click', function (event) {
+      var dismiss = event.target.closest('.toast .close');
+      if (dismiss) dismiss.closest('.toast').remove();
+      document.querySelectorAll('.adm details[open]').forEach(function (menu) {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        var menu = event.target.closest('.adm details[open]');
+        var overlay = modal || panel;
+        if (menu) {
+          menu.open = false;
+          menu.querySelector('summary').focus();
+        } else if (overlay && overlay.dataset.dismissHref) location.href = overlay.dataset.dismissHref;
+        event.stopImmediatePropagation();
+      }
+      if (event.key !== 'Tab' || !modal) return;
+      var controls = modal.querySelectorAll('button:enabled, a[href], input:enabled, textarea:enabled');
+      var first = controls[0], last = controls[controls.length - 1];
+      if (!first) event.preventDefault();
+      else if (!modal.contains(event.target) || event.target === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    });
+  }
+
   document.addEventListener('keydown', function (event) {
     if (event.target.matches('input, textarea, select, [contenteditable]')) return;
     if (event.key === 't' && !event.metaKey && !event.ctrlKey && !event.altKey) applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);

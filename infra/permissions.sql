@@ -23,4 +23,10 @@ BEGIN
   GRANT SELECT ON dbo.Feeds TO [oggio-api]
   GRANT SELECT, INSERT, UPDATE ON dbo.Feeds TO [oggio-job]
 END
+IF OBJECT_ID('dbo.AdminDocuments') IS NOT NULL
+  GRANT SELECT, UPDATE ON dbo.AdminDocuments TO [oggio-api]
+IF OBJECT_ID('dbo.AdminPhotos') IS NOT NULL
+  GRANT SELECT, INSERT, DELETE ON dbo.AdminPhotos TO [oggio-api]
+IF OBJECT_ID('dbo.DataProtectionKeys') IS NOT NULL
+  GRANT SELECT, INSERT ON dbo.DataProtectionKeys TO [oggio-api]
 GO

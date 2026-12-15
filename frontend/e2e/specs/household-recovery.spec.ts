@@ -1,8 +1,21 @@
 // Acceptance Test
-// Traces to: L2-003, L2-004, L2-008, L2-010, L2-070, L2-071, L2-077
+// Traces to: L2-001, L2-003, L2-004, L2-008, L2-010, L2-070, L2-071, L2-077, L2-117
 // Description: Preserve saved work on failed start, start-over, or delete requests.
 import { expect, test } from '../fixtures/pages';
 import { household as saved } from '../fixtures/household';
+
+test('keeps the original event and setup available if the pick is offline', async ({
+  welcome,
+  page,
+}) => {
+  await page.route('**/api/household', (route) => route.fulfill({ status: 401 }));
+  await page.route('**/api/home-pick', (route) => route.abort('failed'));
+  await welcome.open();
+  await page.waitForLoadState('networkidle');
+  await expect(welcome.heading('Charlie Brown Christmas')).toBeVisible();
+  await expect(welcome.link('Browse public events')).toBeVisible();
+  await expect(welcome.findEvents).toBeEnabled();
+});
 
 test('recovers from a failed Find events request without creating a household on page load', async ({
   welcome,

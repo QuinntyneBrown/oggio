@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-001, L2-009, L2-012, L2-013, L2-072, L2-086
+// Traces to: L2-001, L2-009, L2-012, L2-013, L2-072, L2-086, L2-117
 // Description: Read Welcome before creating a household, then enter a name and choose who lives at home.
 import { expect, test } from '../fixtures/app';
 
@@ -59,7 +59,45 @@ test('features Charlie Brown Christmas and waits for Find events before creating
   }
 });
 
-test('keeps the same pick after the concert without fetching a replacement', async ({
+test('uses the published home event without sending household cookies', async ({
+  welcome,
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([{ name: 'oggio-test', value: 'private', url: baseURL! }]);
+  let cookie: string | null = 'pending';
+  await page.route('**/api/home-pick', async (route) => {
+    cookie = await route.request().headerValue('cookie');
+    await route.fulfill({
+      json: {
+        title: 'Winter concert',
+        date: '2026-12-22',
+        when: '2:00 PM – 3:00 PM',
+        location: 'Town Hall, Toronto',
+        cost: 'Free',
+        image: '/api/home-pick/photo/test',
+        alt: 'A choir on stage',
+      },
+    });
+  });
+  await page.route('**/api/home-pick/photo/test', (route) =>
+    route.fulfill({ path: '../docs/mocks/assets/admin/p1.jpg' }),
+  );
+  await welcome.open();
+  await expect(welcome.heading('Winter concert')).toBeVisible();
+  expect(cookie).toBeNull();
+  await expect(welcome.photo).toHaveAttribute('src', '/api/home-pick/photo/test');
+  await expect(welcome.photo).toHaveAttribute('alt', 'A choir on stage');
+  await expect(welcome.featured.locator('time')).toHaveAttribute('datetime', '2026-12-22');
+  await expect(welcome.featured.getByRole('listitem')).toHaveText([
+    '2:00 PM – 3:00 PM',
+    'Town Hall, Toronto',
+    'Free',
+  ]);
+});
+
+test('keeps the original pick after the concert without an automatic calendar lookup', async ({
   welcome,
   setup,
   page,
@@ -80,7 +118,7 @@ test('keeps the same pick after the concert without fetching a replacement', asy
   await expect(welcome.heading('Charlie Brown Christmas')).toBeVisible();
   await expect(welcome.text("Today's pick")).toBeVisible();
   await expect(welcome.link('Browse public events')).toBeVisible();
-  expect(calls).toEqual(['/api/household', '/api/household']);
+  expect(calls).toEqual(['/api/household', '/api/home-pick', '/api/household', '/api/home-pick']);
   await welcome.start();
   await expect(setup.question("First, who's this for?")).toBeFocused();
 });

@@ -137,7 +137,10 @@ jobs:
         run: |
           docker run -d --name oggio -p 8080:8080 oggio:test
           curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8080/health | grep -qx Healthy
-          curl -fsS http://localhost:8080/household | grep -q '<html'
+          curl -fsS http://localhost:8080/household | grep -q '<og-root'
+          curl -fsS -H 'Host: admin.oggio.ca' http://localhost:8080/events | grep -q '<og-admin-root'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: admin.oggio.ca' http://localhost:8080/api/household)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/admin/index.html)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/missing)" = 404
           test "$(docker inspect -f '{{.Config.User}}' oggio:test)" != ''
           docker run --rm oggio:test /job/Oggio.Discovery.dll --list | grep -q Toronto
