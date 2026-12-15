@@ -144,7 +144,7 @@ for (const count of [0, 3]) {
       await page.evaluate(() => scrollTo(0, 0));
       if (count && width >= 1200) {
         // From XL the plans sit in two columns across the wide page (#43).
-        const rows = page.locator('og-plans .rows > li');
+        const rows = page.locator('og-plans og-list li');
         const [first, second] = [await rows.nth(0).boundingBox(), await rows.nth(1).boundingBox()];
         expect(Math.abs(first!.y - second!.y)).toBeLessThan(2);
         expect(second!.x).toBeGreaterThan(first!.x + first!.width);

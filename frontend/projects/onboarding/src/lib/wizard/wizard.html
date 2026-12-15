@@ -160,7 +160,7 @@
       @if (related().length) {
         <nav side class="related" aria-labelledby="other-answers" [inert]="busy()">
           <h2 id="other-answers">Other answers</h2>
-          <ul>
+          <og-list>
             @for (row of related(); track row.key) {
               <li>
                 <og-row-link
@@ -170,7 +170,7 @@
                 />
               </li>
             }
-          </ul>
+          </og-list>
           <og-inline-message icon="info">Changes apply from tomorrow’s picks.</og-inline-message>
         </nav>
       }
