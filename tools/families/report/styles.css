@@ -148,6 +148,7 @@ th:first-child { text-align: left; }
 thead { color: var(--text); background: var(--canvas); }
 tr.chosen { background: var(--tint); }
 table button { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+td button { min-width: 28px; min-height: 28px; text-align: right; }
 footer { font-size: .84rem; margin: 24px 0 40px; }
 footer p { margin-bottom: 5px; }
 #stamp { font-weight: 650; }

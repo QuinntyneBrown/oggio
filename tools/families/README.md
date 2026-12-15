@@ -262,6 +262,8 @@ node tools/families/report.mjs .oggio/study.json > .oggio/plans.html
 
 Open the HTML file locally. Search by household, interest, event or venue. Each plan shows the reviewer’s choices and the first three distinct titles from that search. Each exact rank refers to the full eligible list. When the search includes `--backup`, the report shows the departure check separately below the shortlist and counts families with an alternative in the results view.
 
+In **Round results**, select a count in **Where the first choice appeared** to open the corresponding family plans. The report separates exact matches in the first spot, elsewhere on the shortlist and farther down the eligible list. The last two groups cover choices found only with the original branch name and choices still missing. Each family appears once per round.
+
 To keep attribution with the offline report, set the manifest’s optional
 `credits` field to a JSON file path. Supply an array of objects with a
 short `label`, a distinct HTTPS `address` and an optional `summary` such

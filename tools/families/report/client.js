@@ -54,6 +54,22 @@ const query = byId('query');
 const choices = byId('round');
 rounds.forEach((_, i) => choices.add(new Option('Round ' + (i + 1) + ' of ' + rounds.length, i)));
 
+const positions = new Map([
+  ['first', 'Ranked first'],
+  ['shortlisted', 'Second or third on shortlist'],
+  ['below', 'Outside shortlist'],
+  ['branch', 'Original branch only'],
+  ['missing', 'No match'],
+]);
+for (const [key, label] of positions) byId('ranks').append(new Option(label, key));
+
+function position(row) {
+  const { rank, featured, originalRank } = row.picks[0].check;
+  if (rank === 1) return 'first';
+  if (rank != null) return featured ? 'shortlisted' : 'below';
+  return originalRank != null ? 'branch' : 'missing';
+}
+
 function metric(label, count, total, note) {
   const progress = element('progress');
   progress.max = total;
@@ -102,7 +118,7 @@ function include(i) {
   if (name === 'unmatched' && checks.every(hasEvidence) ||
       name === 'audience' && !checks.some(c => c.pendingAudience) ||
       name === 'publisher' && !checks.some(c => c.originalRank != null) ||
-      name === 'first' && checks[0].rank !== 1 || name === 'other' && checks[0].rank === 1 ||
+      positions.has(name) && position(row) !== name || name === 'other' && checks[0].rank === 1 ||
       name === 'every' && !checks.every(c => c.rank != null) ||
       name === 'free' && p.admission !== 'free' || name === 'walk' && p.mode !== 'walk') return false;
   if (!query.value.trim()) return true;
@@ -344,9 +360,30 @@ function results() {
     byId('round').focus();
   });
   const quality = table('Exact recovery by round',
-    ['Round', 'First set', 'Started¹', 'This set', 'Previous²', 'Top picks', 'Both or all', 'Distinct', 'Branch only'],
+    ['Round', 'First set', 'Started¹', 'This set', 'Previous²', 'Any match', 'All choices', 'Distinct', 'Branch only'],
     rounds.map(({ fixed, score, previous }, i) => [select(i), ratio(fixed), fixed.started, ratio(score), ratio(previous),
-      score.primary, score.every, score.uniqueExact + ' / ' + score.unique, score.publisher.originalOnly]));
+      score.any, score.every, score.uniqueExact + ' / ' + score.unique, score.publisher.originalOnly]));
+  const ranks = table('Where the first choice appeared', ['Round', ...positions.values()],
+    rounds.map(({ rows }, i) => {
+      const counts = new Map();
+      for (const row of rows) {
+        const key = position(row);
+        counts.set(key, (counts.get(key) || 0) + 1);
+      }
+      return [select(i), ...Array.from(positions, ([key, label]) => {
+        const count = counts.get(key);
+        if (!count) return 0;
+        const show = button(nf.format(count), () => {
+          query.value = '';
+          filter.value = key;
+          analysis = false;
+          setRound(i);
+          filter.focus();
+        });
+        show.setAttribute('aria-label', plural(count, 'family', 'families') + ' · ' + label + ' · Round ' + (i + 1));
+        return show;
+      })];
+    }));
   const bytes = t => t?.BodyBytes == null ? null : (t.UnknownSize ? '≥ ' : '') + (t.BodyBytes / 1e6).toFixed(1) + ' MB';
   const costs = table('Refresh cost and coverage',
     ['Round', 'Requests', 'Policy checks', 'Hosts', 'Data read', 'Run time', 'Failed', 'Missing', 'Partial', 'Drops', 'Revision'],
@@ -397,6 +434,7 @@ function results() {
     r.note && element('p', '', r.note), gains && element('p', '', gains), quality,
     line('¹ First-set choices already started by search time stay in the denominator.'),
     line('² The preceding snapshot is scored against the current round’s choices. The first set stays fixed across all rounds.'),
+    ranks, line('Select a count to see those families. Each family appears once per round. The shortlist shows the first three distinct titles. Only the first three columns of counts are exact matches.'),
     disclosure('How to read the results',
       element('p', '', 'An exact match requires the same family, title, venue, start and any known end. Times use the same instant. Text comparison ignores case, Unicode composition and whitespace.'),
       element('p', '', 'The distinct column counts each requested session once if any family that requested it found it. ' +
