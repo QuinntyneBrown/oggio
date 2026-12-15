@@ -4,7 +4,7 @@
   [attr.aria-labelledby]="id"
   aria-modal="true"
   [attr.role]="confirmation() ? 'alertdialog' : 'dialog'"
-  (cancel)="busy() ? $event.preventDefault() : open.set(false)"
+  (cancel)="cancel($event)"
   (close)="sync()"
   (click)="backdrop($event)"
 >

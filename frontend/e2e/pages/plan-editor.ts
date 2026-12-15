@@ -5,6 +5,25 @@ import type { Page } from '@playwright/test';
 export class PlanEditor {
   constructor(readonly page: Page) {}
 
+  /**
+   * Dismiss the editor and press its opener at the first moment the page behind can be reached.
+   * That is often before the browser reports, in a later task, that the dialog closed.
+   */
+  closeAndReopenAtOnce(opener: string) {
+    return this.page.evaluate(async (name) => {
+      const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')!;
+      dialog.requestClose();
+      const { port1, port2 } = new MessageChannel();
+      while (dialog.open) {
+        await new Promise((next) => {
+          port1.onmessage = next;
+          port2.postMessage(null);
+        });
+      }
+      const buttons = Array.from(document.querySelectorAll('button'));
+      buttons.find((button) => button.textContent!.trim() === name)!.click();
+    }, opener);
+  }
   get activity() {
     return this.page.getByLabel('What is it?');
   }
