@@ -148,6 +148,7 @@
 
   --color-border-default: var(--palette-line);
   --color-border-strong: var(--palette-ink-edge);
+  --color-border-control: var(--palette-line);
   --color-border-inverse: var(--palette-ink-soft);
 
   --color-accent: var(--palette-ink);                /* primary actions and selected choices are ink */
@@ -189,6 +190,7 @@
   --color-danger-bg: var(--palette-danger-wash);
   --color-danger-fg: var(--palette-danger);
   --color-danger-border: var(--palette-danger-edge);
+  --color-danger-border-control: var(--palette-danger-edge);
   --color-danger-icon: var(--palette-danger);
   --color-danger-solid: var(--palette-danger);
   --color-danger-solid-hover: var(--palette-danger-hover);
@@ -422,6 +424,7 @@
 
   --color-border-default: var(--palette-night-line);
   --color-border-strong: var(--palette-night-edge);
+  --color-border-control: var(--palette-night-edge);
   --color-border-inverse: var(--palette-ink-edge);
 
   --color-accent: var(--palette-cream);
@@ -463,6 +466,7 @@
   --color-danger-bg: var(--palette-danger-night);
   --color-danger-fg: var(--palette-danger-light);
   --color-danger-border: var(--palette-danger);
+  --color-danger-border-control: var(--palette-danger-light);
   --color-danger-icon: var(--palette-danger-light);
   --color-danger-solid: var(--palette-danger-light);
   --color-danger-solid-hover: var(--palette-danger-wash);
@@ -514,6 +518,7 @@
 
     --color-border-default: var(--palette-night-line);
     --color-border-strong: var(--palette-night-edge);
+    --color-border-control: var(--palette-night-edge);
     --color-border-inverse: var(--palette-ink-edge);
 
     --color-accent: var(--palette-cream);
@@ -555,6 +560,7 @@
     --color-danger-bg: var(--palette-danger-night);
     --color-danger-fg: var(--palette-danger-light);
     --color-danger-border: var(--palette-danger);
+    --color-danger-border-control: var(--palette-danger-light);
     --color-danger-icon: var(--palette-danger-light);
     --color-danger-solid: var(--palette-danger-light);
     --color-danger-solid-hover: var(--palette-danger-wash);
@@ -595,6 +601,7 @@
 @media (prefers-contrast: more) {
   :root {
     --color-border-default: var(--color-border-strong);
+    --color-border-control: var(--color-border-strong);
     --color-fg-muted: var(--color-fg-default);
     --color-fg-subtle: var(--color-fg-muted);
   }
@@ -605,5 +612,6 @@
     --color-focus-ring: Highlight;
     --color-border-default: CanvasText;
     --color-border-strong: CanvasText;
+    --color-border-control: CanvasText;
   }
 }

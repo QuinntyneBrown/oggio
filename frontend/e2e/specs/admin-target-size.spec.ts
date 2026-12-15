@@ -17,6 +17,7 @@ for (const width of [320, 390, 768, 1280]) {
       await expectFullTargets(events, 'Menu', ['Manage images']);
       await events.menuKey('Escape');
       await events.search('zebra');
+      await expect(events.rows).toHaveCount(0);
       await expectFullTargets(events, 'No events', ['Clear search and filters']);
       await images.visit('seashore');
       await images.choose('Child holding a crab');

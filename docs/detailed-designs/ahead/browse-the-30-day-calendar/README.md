@@ -28,7 +28,7 @@ A visible key explains the confidence dots. Accessible names combine date and la
 <summary>L2-042: Next 30 days calendar · Gap in the spec baseline</summary>
 
 1. Given "Next 30 days", when it renders, then the intro "An early look. Most of these will change as organisers publish and confirm." and a Monday-first grid (M T W T F S S) show 30 day cells starting today. Leading cells before today are empty.
-2. Given each day cell, when it renders, then it shows the date and a dot coloured by its label (Verified = leaf, Likely = ink, Early look = faint). Its accessible name includes the date and the label text.
+2. Given each day cell, when it renders, then it shows the date and a mark for its label: three leaf dots for Verified, two ink dots for Likely, one faint dot for Early look. The number of dots tells them apart without colour. Its accessible name includes the date and the label text.
 3. Given a day cell is activated, when the detail panel opens, then it shows "{Weekday} {d} {Month}" and the pick title with meter, or "Nothing yet — we'll keep looking."
 4. Given the grid, when it renders, then a key shows "Verified", "Likely" and "Early look".
 
