@@ -872,6 +872,7 @@
         "results",
         "no-results",
         "needs",
+        "review",
         "drafts",
         "menu-dino",
         "menu-lanterns",
@@ -895,6 +896,8 @@
         "L2-115",
         "L2-116",
         "L2-117",
+        "L2-120",
+        "L2-128",
         "L2-119"
       ],
       "not_applicable": {}
@@ -1159,6 +1162,107 @@
       }
     },
     {
+      "id": "admin-event-score",
+      "kind": "page",
+      "title": "Admin · Event score",
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "missing",
+        "rescoring",
+        "overridden",
+        "review",
+        "new",
+        "unscored",
+        "seashore",
+        "bats",
+        "beach",
+        "farm",
+        "original"
+      ],
+      "route": "/events/:id/score",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-120",
+        "L2-123",
+        "L2-124",
+        "L2-129",
+        "L2-132",
+        "L2-119"
+      ],
+      "not_applicable": {
+        "empty": "Every event has a score record. With too few sources the page shows the `new` and `unscored` states."
+      }
+    },
+    {
+      "id": "admin-override-score",
+      "kind": "dialog",
+      "title": "Admin · Override score",
+      "states": [
+        "default",
+        "editing",
+        "invalid",
+        "busy",
+        "failed",
+        "overridden",
+        "review",
+        "new",
+        "unscored",
+        "seashore",
+        "bats",
+        "beach",
+        "farm",
+        "original"
+      ],
+      "opens_from": "admin-event-score",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-120",
+        "L2-130"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-revert-score",
+      "kind": "dialog",
+      "title": "Admin · Revert to the engine’s score",
+      "states": [
+        "default",
+        "busy",
+        "failed"
+      ],
+      "opens_from": "admin-event-score",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-131"
+      ],
+      "not_applicable": {
+        "invalid": "This confirmation has no editable fields."
+      }
+    },
+    {
       "id": "admin-event-notice",
       "kind": "notification",
       "title": "Admin · Events feedback",
@@ -1243,6 +1347,36 @@
       "not_applicable": {}
     },
     {
+      "id": "admin-score-notice",
+      "kind": "notification",
+      "title": "Admin · Score feedback",
+      "states": [
+        "success",
+        "reverted",
+        "accepted",
+        "info",
+        "danger"
+      ],
+      "opens_from": "admin-event-score",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-129",
+        "L2-130",
+        "L2-131",
+        "L2-132"
+      ],
+      "not_applicable": {
+        "warning": "This outcome appears inline or in the confirmation dialog."
+      }
+    },
+    {
       "id": "admin-team-notice",
       "kind": "notification",
       "title": "Admin · Admin feedback",
@@ -1269,6 +1403,38 @@
       ],
       "not_applicable": {
         "warning": "This outcome appears inline or in the confirmation dialog."
+      }
+    },
+    {
+      "id": "score-concept",
+      "kind": "page",
+      "title": "Oggio score · concept",
+      "states": [
+        "default",
+        "overridden",
+        "new"
+      ],
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-120",
+        "L2-121",
+        "L2-122",
+        "L2-123",
+        "L2-124",
+        "L2-125",
+        "L2-126",
+        "L2-127",
+        "L2-133"
+      ],
+      "not_applicable": {
+        "loading": "A static explainer. Nothing loads after the page.",
+        "empty": "A static explainer with no collection.",
+        "error": "A static explainer. No request can fail."
       }
     }
   ]

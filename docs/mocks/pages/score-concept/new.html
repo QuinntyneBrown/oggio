@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oggio score · concept · new — Oggio mocks</title>
+<meta name="mock:kind" content="page">
+<meta name="mock:screen" content="score-concept">
+<meta name="mock:state" content="new">
+<meta name="mock:requirements" content="L2-078 L2-082 L2-083 L2-087 L2-088 L2-089 L2-120 L2-121 L2-122 L2-123 L2-124 L2-125 L2-126 L2-127 L2-133">
+<meta name="description" content="The Oggio score concept: how a score is made, shown with not enough sources to score">
+<link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
+<link rel="stylesheet" href="../../../design-system/assets/components.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="concept">
+<header class="concept__top"><span class="wordmark wordmark--lg" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span><span>Concept · the Oggio score</span></header>
+<main id="main">
+  <section class="concept__hero">
+    <div>
+      <h1>One number for “is it any good for kids?”</h1>
+      <p class="concept__lead">The Oggio score rates every event from 0 to 100. AI reads the reviews, listings and venue facts and rates each thing families care about. Our C# scoring engine weighs those ratings into one score, the same way every time. And when the machine gets it wrong, someone on the Oggio team can set it right.</p>
+    </div>
+    <div class="score-card">
+      <p class="score-card__value"><svg class="score-mark score-mark--new score-mark--xl" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/></svg><span><span class="sr-only">Oggio score </span>New</span></p>
+      <p class="score-card__verdict">Not enough to score</p>
+      <p class="text-muted">Dinosaur trail at Stanmer Park</p>
+      <p class="score-card__source"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>Only 3 sources so far · we score from 5</p>
+    </div>
+  </section>
+  <section class="concept__band">
+    <div class="concept__split">
+      <div>
+        <h2>How a score is made</h2>
+        <ol class="concept-steps"><li><span aria-hidden="true">1</span><div><b>Gather the evidence</b><p>Organiser listings, public reviews, venue facts, past run dates and Oggio families’ check-ins. Each is a source.</p></div></li><li><span aria-hidden="true">2</span><div><b>AI rates each factor</b><p>A model reads the sources and rates five factors from 0 to 100, with a one-line reason for each that an admin can check.</p></div></li><li><span aria-hidden="true">3</span><div><b>The engine weighs them</b><p>The C# scoring engine combines the ratings with fixed weights. Same ratings, same score — no model decides the final number.</p></div></li><li><span aria-hidden="true">4</span><div><b>An admin can override</b><p>In the admin app, anyone on the team can set a different score with a reason. The engine’s score is kept, and they can revert.</p></div></li></ol>
+      </div>
+      <figure class="concept-code">
+        <figcaption><b>ScoringEngine.cs</b><span>Oggio.Scoring</span></figcaption>
+        <pre tabindex="0" aria-label="ScoringEngine.cs"><code><b>public sealed class</b> ScoringEngine
+{
+    <b>public</b> EventScore Score(FactorRatings ai, Override? manual)
+    {
+        <i>// An admin’s number always wins, and is kept beside the engine’s.</i>
+        <b>if</b> (manual <b>is not null</b>) <b>return</b> EventScore.Overridden(manual, Compute(ai));
+
+        <b>if</b> (ai.Sources &lt; 5) <b>return</b> EventScore.NotEnough(ai.Sources);
+
+        <b>return</b> Compute(ai);
+    }
+
+    <i>// Same ratings in, same score out. The AI never picks the number.</i>
+    <b>static</b> EventScore Compute(FactorRatings ai) =&gt;
+        EventScore.FromEngine(Math.Round(
+            ai.Reviews     * 0.35 +
+            ai.MadeForKids * 0.25 +
+            ai.Value       * 0.15 +
+            ai.Reliability * 0.15 +
+            ai.Access      * 0.10));
+}</code></pre>
+      </figure>
+    </div>
+  </section>
+  <section class="concept__split concept__split--lead">
+    <div>
+      <h2>What goes into 91</h2>
+      <p class="concept__lead">Five factors, weighted by how much they decide a family’s day. Tap the score anywhere in Oggio and this is what opens.</p>
+      <p class="hint"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>Reasons are written by AI from the sources, and checked when an admin reviews the score.</p>
+    </div>
+    <ul class="score-factors"><li>
+        <div class="score-factor__head"><p><b>What families say</b> <span>35% of the score</span></p><b class="score-factor__rating">94</b></div>
+        <div class="score-factor__bar score-factor__bar--favourite" role="img" aria-label="94 out of 100" style="--value: 94%"><span></span></div>
+        <p class="score-factor__why">212 reviews across Google and Mumsnet; parents mention “kept both kids busy” 41 times.</p>
+      </li><li>
+        <div class="score-factor__head"><p><b>Made for children</b> <span>25% of the score</span></p><b class="score-factor__rating">96</b></div>
+        <div class="score-factor__bar score-factor__bar--favourite" role="img" aria-label="96 out of 100" style="--value: 96%"><span></span></div>
+        <p class="score-factor__why">Trail designed for ages 4–10, buggy-friendly path, picnic stops every 400m.</p>
+      </li><li>
+        <div class="score-factor__head"><p><b>Value</b> <span>15% of the score</span></p><b class="score-factor__rating">88</b></div>
+        <div class="score-factor__bar score-factor__bar--favourite" role="img" aria-label="88 out of 100" style="--value: 88%"><span></span></div>
+        <p class="score-factor__why">£4 per child, adults free. Cheaper than similar trails within 30 minutes.</p>
+      </li><li>
+        <div class="score-factor__head"><p><b>Runs as listed</b> <span>15% of the score</span></p><b class="score-factor__rating">90</b></div>
+        <div class="score-factor__bar score-factor__bar--favourite" role="img" aria-label="90 out of 100" style="--value: 90%"><span></span></div>
+        <p class="score-factor__why">Ran on all 9 listed dates last season. Organiser confirmed this weekend.</p>
+      </li><li>
+        <div class="score-factor__head"><p><b>Easy to get to</b> <span>10% of the score</span></p><b class="score-factor__rating">70</b></div>
+        <div class="score-factor__bar score-factor__bar--worth" role="img" aria-label="70 out of 100" style="--value: 70%"><span></span></div>
+        <p class="score-factor__why">Free parking fills by 11:00. Bus 78 stops 600m away, hourly on Sundays.</p>
+      </li></ul>
+  </section>
+  <section class="concept__block">
+    <h2>Four verdicts, one mark</h2>
+    <p class="concept__lead">The ring is the Oggio mark. What sits in the middle is how families felt — readable at 16px on a list, without the number.</p>
+    <table class="concept-verdicts">
+      <thead><tr><th scope="col">Mark</th><th scope="col">Verdict</th><th scope="col">When</th><th scope="col">What it means</th></tr></thead>
+      <tbody><tr><td><svg class="score-mark score-mark--favourite score-mark--lg" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/><circle class="score-mark__dot" cx="50" cy="50" r="17"/></svg></td><th scope="row">Family favourite<small>shown as 91</small></th><td>85 or more</td><td>Strong on every factor that matters to families. Eligible for the home page.</td></tr><tr><td><svg class="score-mark score-mark--worth score-mark--lg" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/><circle class="score-mark__dot" cx="50" cy="50" r="15"/></svg></td><th scope="row">Worth the trip<small>shown as 71</small></th><td>60 to 84</td><td>A good day out with a catch or two — the breakdown says which.</td></tr><tr><td><svg class="score-mark score-mark--skip score-mark--lg" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/><rect class="score-mark__dot" x="33" y="44" width="34" height="12" rx="6"/></svg></td><th scope="row">Not for most<small>shown as 44</small></th><td>Under 60</td><td>We only pick it when it fits a family exactly, and say why.</td></tr><tr><td><svg class="score-mark score-mark--new score-mark--lg" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/></svg></td><th scope="row">Not enough to score<small>shown as New</small></th><td>Fewer than 5 sources</td><td>Too little evidence to be fair. We show “New”, never a guess.</td></tr></tbody>
+    </table>
+  </section>
+  <section class="concept__band">
+    <div class="concept__block">
+      <h2>Where families see it</h2>
+      <div class="concept-places">
+        <figure>
+          <div class="concept-pick">
+            <div class="concept-pick__photo"><img src="../../assets/admin/d1.jpg" alt="Families walking the woodland dinosaur trail">
+              <span class="concept-pick__score"><span class="score-badge"><svg class="score-mark score-mark--favourite" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/><circle class="score-mark__dot" cx="50" cy="50" r="17"/></svg><b><span class="sr-only">Oggio score </span>91</b><span class="score-badge__word">Favourite</span></span></span></div>
+            <div class="concept-pick__body"><p>Dinosaur trail at Stanmer Park</p>
+              <p class="cluster text-muted"><span><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>11:45 – 14:00</span><span><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Stanmer Park</span></p></div>
+          </div>
+          <figcaption>Today’s pick: the verdict word sits beside the number.</figcaption>
+        </figure>
+        <div>
+          <figure>
+            <ul class="concept-list"><li><span><b>Twilight bat walk, Preston Park</b><small>Tue 17</small></span><span class="score-badge score-badge--sm"><svg class="score-mark score-mark--worth score-mark--sm" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/><circle class="score-mark__dot" cx="50" cy="50" r="15"/></svg><b><span class="sr-only">Oggio score </span>74<span class="sr-only">, Worth the trip</span></b></span></li><li><span><b>Storytime &amp; Lego club</b><small>Wed 18</small></span><span class="score-badge score-badge--sm"><svg class="score-mark score-mark--new score-mark--sm" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/></svg><b>New<span class="sr-only">: not enough to score yet</span></b></span></li><li><span><b>Outdoor cinema, Hove Lawns</b><small>Fri 20</small></span><span class="score-badge score-badge--sm"><svg class="score-mark score-mark--skip score-mark--sm" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/><rect class="score-mark__dot" x="33" y="44" width="34" height="12" rx="6"/></svg><b><span class="sr-only">Oggio score </span>52<span class="sr-only">, Not for most</span></b></span></li></ul>
+            <figcaption>Ahead and Plans: mark and number only.</figcaption>
+          </figure>
+          <figure>
+            <div class="concept-reviewed">
+              <div class="cluster cluster--between"><span class="score-badge"><svg class="score-mark score-mark--favourite" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/><circle class="score-mark__dot" cx="50" cy="50" r="17"/></svg><b><span class="sr-only">Oggio score </span>88</b><span class="score-badge__word">Favourite</span></span><span class="score-reviewed"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2m0-10 2 2 4-4"/></svg>Reviewed by Oggio</span></div>
+              <p>“The 2023 reviews were about the old venue. We visited the new one in May.”</p>
+            </div>
+            <figcaption>When the team overrides a score, families see that a person set it, and why.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="concept__split concept__split--lead">
+    <h2>The rules we hold it to</h2>
+    <dl class="concept-rules"><div><dt>The AI rates, the engine decides</dt><dd>The model only rates factors. The final number comes from fixed C# weights, so it can be tested and explained.</dd></div><div><dt>Every override has a reason</dt><dd>Admins can’t change a score without writing why. Families see “Reviewed by Oggio” and that reason.</dd></div><div><dt>The engine’s score is never lost</dt><dd>Overrides sit on top. The admin app shows both numbers, and any admin can revert.</dd></div><div><dt>Organisers can’t buy a score</dt><dd>Paid listings and partnerships aren’t inputs. An organiser can ask for a review, not a number.</dd></div><div><dt>No guesses on thin evidence</dt><dd>Under five sources, the event shows “New”. A score has to be earned.</dd></div><div><dt>Scores move with the evidence</dt><dd>The engine re-scores nightly. A big swing — 15 points or more — goes to an admin before it goes live.</dd></div></dl>
+    <p class="concept__foot">Oggio score · concept v1 · weights and thresholds to be tuned once 500 events are scored</p>
+  </section>
+</main>
+</div>
+
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
+  <span class="mock-bar__screen">Oggio score · concept</span>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="overridden.html">overridden</a></li><li><a href="new.html" aria-current="page">new</a></li></ul>
+  <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>

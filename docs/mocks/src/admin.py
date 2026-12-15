@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 from html import escape
 
+import score as S
+
 
 @dataclass(frozen=True)
 class Event:
@@ -126,6 +128,11 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         "user-plus": '<circle cx="8" cy="7" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 9h7M19.5 5.5v7"/>',
         "star": '<path d="m12 2 3.2 6.4 6.8 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 6.8-1z"/>',
         "upload": '<path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/>',
+        "cpu": '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/>',
+        "user-check": '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2m0-10 2 2 4-4"/>',
+        "trending-down": '<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
+        "undo": '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+        "gauge": '<path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
     })
 
     def group(sid, title, code, variants, *, route="", origin="", kind="page", na=None):
@@ -239,8 +246,23 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     def images_link(event):
         return path("event-images", "default" if event == LIVE else "empty" if not event.images else event.key)
 
+    def score_link(event):
+        named = {"dino": "default", "printmaking": "overridden", "cinema": "review", "lego": "new", "lanterns": "unscored"}
+        return path("event-score", named.get(event.key, event.key))
+
+    def score_cell(event):
+        d = S.SCORES[event.key]
+        review = d["swing"] and not d["override"]
+        under = (f'<span class="adm-set">{i("user-check")}Overridden</span>' if d["override"] else
+                 f'<span class="adm-issue">{i("alert-triangle")}<span class="sr-only">Score review: </span>'
+                 f'{d["swing"][0]} → {d["swing"][1]}</span>' if review else "")
+        cell = f'<a class="adm-scorelink" href="{score_link(event)}">{S.badge(S.shown(d), S.tier(d))}{under}</a>'
+        compact = S.badge(S.shown(d), S.tier(d), small=True) + ('<span class="adm-issue">Score review</span>' if review else "")
+        return cell, compact
+
     def event_row(event, state, live):
         is_live = event == live
+        score, compact = score_cell(event)
         status = "Draft" if event.draft else "Published"
         issue = f'<span class="adm-issue">{i("alert-triangle")}{event.issue}</span>' if event.issue else ""
         name = escape(event.title)
@@ -248,6 +270,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         opened = state == "menu-" + event.key
         put = modal("set-home", "from-events" if event == DINO else event.key) if not event.blocked and not is_live else ""
         actions = button(i("images") + "Manage images", images_link(event), "adm-option")
+        actions += button(i("gauge") + "Score and override", score_link(event), "adm-option")
         actions += button(i("home") + ("Already on the home page" if is_live else "Put on the home page"), put, "adm-option")
         if event.blocked:
             actions += f'<p>{event.blocked}.</p>'
@@ -257,9 +280,10 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     <span class="adm-summary">
       <span><b class="adm-crop" title="{name}">{name}</b>{flag(i("home")+"Home") if is_live else ""}</span>
       <small class="adm-crop" title="{escape(event.venue)}">{event.day} · {escape(event.venue)}</small>
-      <span class="adm-compact">{i("images")}{count}{issue}{status}</span>
+      <span class="adm-compact">{compact}<span class="adm-issue adm-count">{i("images")}{count}</span>{issue}<span>{status}</span></span>
     </span>
   </a>
+  <span class="adm-col">{score}</span>
   <span class="adm-col"><b>{count}</b> {"image" if count == 1 else "images"}{issue}</span>
   <span class="adm-col"><span class="adm-status {"adm-published" if not event.draft else ""}">{status}</span></span>
   <details class="adm-actions"{" open" if opened else ""}>
@@ -274,15 +298,17 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             live = CONCERT
         needs = [e for e in base if e.issue]
         drafts = [e for e in base if e.draft]
-        shown = needs if state == "needs" else drafts if state in ("drafts", "menu-lanterns", "menu-lego") else base
+        review = [e for e in base if S.SCORES[e.key]["swing"] and not S.SCORES[e.key]["override"]]
+        shown = needs if state == "needs" else review if state == "review" else drafts if state in ("drafts", "menu-lanterns", "menu-lego") else base
         query = "skating" if state == "no-results" else "Stanmer" if state == "results" else ""
         if state == "results":
             shown = [e for e in shown if query in " ".join((e.title, e.venue, e.organiser))]
         head = summary("Events", f"{len(base)} upcoming · {len(needs)} need image work",
                        search("Search events, venues, organisers", path("events", "results"), query))
         filters = []
-        for key, label, n in [("default", "All", len(base)), ("needs", "Needs images", len(needs)), ("drafts", "Drafts", len(drafts))]:
-            current = "drafts" if shown is drafts else "needs" if shown is needs else "default"
+        for key, label, n in [("default", "All", len(base)), ("needs", "Needs images", len(needs)),
+                              ("review", "Score review", len(review)), ("drafts", "Drafts", len(drafts))]:
+            current = "drafts" if shown is drafts else "needs" if shown is needs else "review" if shown is review else "default"
             selected = ' aria-current="page"' if key == current else ""
             filters.append(f'<a href="{path("events", key)}"{selected}>{label}<span>{n}</span></a>')
         head += f'<nav class="adm-filters" aria-label="Filter">{"".join(filters)}</nav>'
@@ -298,14 +324,14 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         else:
             if state == "paged":
                 shown = shown[:5]
-            body = ('<div class="adm-row adm-labels" aria-hidden="true"><span>Event</span><span>Images</span><span>Status</span></div>'
+            body = ('<div class="adm-row adm-labels" aria-hidden="true"><span>Event</span><span>Oggio score</span><span>Images</span><span>Status</span></div>'
                     '<ul class="adm-list">' + "".join(event_row(e, state, live) for e in shown) + "</ul>")
             if state == "paged":
                 body += button("Show more events", path("events"), "btn btn--block")
         return shell("events", head + body, opened=state == "account")
 
-    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117",
-          {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "drafts",
+    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128",
+          {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
                                      "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "paged")}, route="/events")
 
     def preview(event, phone):
@@ -461,6 +487,15 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
   </div>
 </aside>'''
 
+    def event_head(ev, tab, home_event, action=""):
+        badges = flag(i("home") + "On the home page") if home_event else flag("Draft", "adm-muted") if ev.draft else ""
+        here = ' aria-current="page"'
+        tabs = "".join(f'<a href="{target}"{here if name == tab else ""}>{label}</a>'
+                       for name, label, target in (("images", "Images", images_link(ev)), ("score", "Score", score_link(ev))))
+        return (f'<a class="adm-back" href="{path("events")}">{i("arrow-left")}Events</a>'
+                + summary(escape(ev.title), f'{ev.day} · {ev.time} · {escape(ev.venue)}', action, badges)
+                + f'<nav class="adm-filters" aria-label="Event">{tabs}</nav>')
+
     def images(state="default", ev=LIVE):
         home_event = ev in (LIVE, CONCERT) or state == "only-cover"
         items = list(ev.images)
@@ -474,10 +509,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             items += ["s3", "s2"]
         selected = {"cover": "s1", "selected": "s2", "invalid": "s3", "editing": "s3",
                     "busy": "s3", "failed": "s3", "saved": "s3"}.get(state)
-        badges = flag(i("home") + "On the home page") if home_event else flag("Draft", "adm-muted") if ev.draft else ""
         upload = button(i("upload") + "Upload images", modal("upload"), "btn btn--accent")
-        head = (f'<a class="adm-back" href="{path("events")}">{i("arrow-left")}Events</a>'
-                + summary(escape(ev.title), f'{ev.day} · {ev.time} · {escape(ev.venue)}', upload, badges))
+        head = event_head(ev, "images", home_event, upload)
         if state == "loading":
             return shell("events", head + '<div class="adm-gallery" aria-busy="true"><div class="skeleton skeleton--art"></div>'
                          '<div class="skeleton skeleton--art"></div></div>')
@@ -678,6 +711,144 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     group("remove", "Remove admin access", "L2-114 L2-118",
           {st: remove_member(st) for st in ("default", "busy", "failed", "tom")}, origin="admins", kind="dialog", na=no_input)
 
+    # The Oggio score: what families see, how the engine got there, and who changed it.
+    SCORE_STATES = {"default": DINO, "overridden": EVENTS[1], "review": EVENTS[5], "new": EVENTS[4], "unscored": EVENTS[8],
+                    "seashore": LIVE, "bats": EVENTS[3], "beach": EVENTS[6], "farm": EVENTS[7], "original": CONCERT}
+    NEW_REASON = "Half the trail is closed for path repairs until July. Visited 12 June."
+
+    def score_view(ev=DINO, d=None, *, state="default", log=()):
+        d = d or S.SCORES[ev.key]
+        head = event_head(ev, "score", ev in (LIVE, CONCERT))
+        if state == "loading":
+            return shell("events", head + '<div class="adm-scoring" role="status" aria-busy="true"><span class="sr-only">Loading…</span>'
+                         '<div class="skeleton skeleton--art"></div><div>' + '<div class="skeleton skeleton--row"></div>' * 5 + '</div></div>')
+        if state == "error":
+            return shell("events", head + retry("the score", "event-score"))
+        if state == "missing":
+            return shell("events", '<h1>Event unavailable</h1>' +
+                         empty("This event is no longer available", "Choose another event to review its score.",
+                               button("Return to Events", path("events"))))
+        eng, ok, over, swing = S.engine(d), S.enough(d), d["override"], d["swing"]
+        pending, busy = swing and not over, state == "rescoring"
+        name = S.tier(d)
+        own = next(key for key, event in SCORE_STATES.items() if event == ev)
+        banner = ""
+        if pending:
+            verb = "drop this" if swing[1] < swing[0] else "raise this"
+            banner = f'''<section class="adm-swing" aria-labelledby="swing-title">{i("trending-down")}
+  <div><h2 id="swing-title">The engine wants to {verb} from {swing[0]} to {swing[1]}</h2>
+    <p>{swing[2]} Families still see {swing[0]} until you decide.</p></div>
+  <div class="adm-swing__actions">{button("Set my own", modal("override-score", "review"), "btn btn--sm")}
+    {button(f"Accept {swing[1]}", notice("score-notice", "accepted"), "btn btn--primary btn--sm")}</div>
+</section>'''
+        count = f'{d["sources"]} {"source" if d["sources"] == 1 else "sources"}'
+        if busy:
+            source = f'<p role="status">{icon("loader", "icon icon--sm spin")}Re-scoring — reading {count}…</p>'
+        elif over:
+            source = (f'<p class="adm-set">{i("user-check")}Set by {over[2]}, {over[3]}</p><blockquote>“{over[1]}”</blockquote>'
+                      f'<p>{i("cpu")}Engine says {eng if ok else "New"} · {count} · {d["at"]}</p>')
+        elif ok:
+            source = f'<p>{i("cpu")}Engine score from {count} · {d["at"]}</p>'
+        else:
+            source = f'<p>{i("cpu")}Only {count} — the engine scores from {S.MIN_SOURCES}</p>'
+        actions = button(i("pencil") + ("Change override" if over else "Override score"),
+                         "" if busy else modal("override-score", own), "btn btn--primary")
+        if over:
+            actions += button(i("undo") + "Revert to engine", "" if busy else modal("revert-score"), "btn")
+        else:
+            again = notice("score-notice", "info") if ev == DINO else path("event-score", "rescoring")
+            actions += button(i("refresh") + "Re-score now", "" if busy else again, "btn")
+        rows = ""
+        for (label, weight), rating, reason in zip(S.FACTORS, d["ratings"], d["reasons"]):
+            number = rating if ok else '<span aria-hidden="true">–</span><span class="sr-only">Not rated</span>'
+            share = f'<span>+{rating * weight / 100:.1f}</span>' if ok else ""
+            rows += (f'<li><p><b>{label}</b> <span>× {weight}%</span></p><p class="adm-rating"><b>{number}</b>{share}</p>'
+                     f'<p class="adm-why">{reason}</p></li>')
+        past = list(log)
+        if swing:
+            past.append((f"Engine re-scored {swing[0]} → {swing[1]}, held for review", d["at"], False))
+        if over:
+            past.append((f"{over[2]} overrode to {over[0]}", over[3], True))
+        past.append((f"Engine scored {eng}" if ok else "Engine checked — not enough sources", d["at"], False))
+        past.append(("First scored when the event was added", "28 May", False))
+        history = "".join(f"<li{' class=adm-person' if person else ''}><b>{what}</b> · {when}</li>" for what, when, person in past)
+        value = "New" if name == "new" else S.shown(d)
+        return shell("events", head + banner + f'''<div class="adm-scoring">
+  <section class="adm-scorecard" aria-labelledby="live-title">
+    <h2 id="live-title">{"Families see" if pending else "Live score"}</h2>
+    <p class="adm-scorecard__value">{S.mark(name, "xl")}<span>{value}</span></p>
+    <p class="adm-scorecard__verdict">{S.TIERS[name][0]}</p>
+    <div class="adm-scorecard__source">{source}</div>
+    <div class="adm-scorecard__actions">{actions}</div>
+  </section>
+  <section>
+    <div class="adm-pair"><h2>Engine breakdown</h2><p class="adm-ai">{i("sparkles")}Ratings and reasons by AI</p></div>
+    <ul class="adm-factors">{rows}</ul>
+    <p class="adm-total"><span>Engine score</span><b>{eng if ok else "Not enough sources"}</b></p>
+    <h2>History</h2>
+    <ol class="adm-history">{history}</ol>
+  </section>
+</div>''')
+
+    score_states = {st: score_view(state=st) for st in ("default", "loading", "error", "missing", "rescoring")}
+    score_states.update({st: score_view(ev) for st, ev in SCORE_STATES.items() if st != "default"})
+    group("event-score", "Event score", "L2-114 L2-120 L2-123 L2-124 L2-129 L2-132", score_states, route="/events/:id/score",
+          na={"empty": "Every event has a score record. With too few sources the page shows the `new` and `unscored` states."})
+
+    def override_sheet(state):
+        ev = SCORE_STATES.get(state, DINO)
+        d = S.SCORES[ev.key]
+        eng, ok, over = S.engine(d), S.enough(d), d["override"]
+        value, reason = {"invalid": (64, "Too low")}.get(state, (84, NEW_REASON) if state in ("editing", "busy", "failed") else
+                                                         (over[0] if over else eng if ok else 70, over[1] if over else ""))
+        busy, short = state == "busy", state == "invalid"
+        same = ok and value == eng
+        name = S.tier_of(value, S.MIN_SOURCES)
+        back = path("event-score", state if state in SCORE_STATES else "default")
+        problem = f"Say why in at least {S.MIN_REASON} characters — families will read this."
+        intro = (alert(f'<a href="#reason">{problem}</a>') if short else
+                 alert("Couldn’t save the score. Your number and reason are still here. Please try again.") if state == "failed" else "")
+        info = (f'<small id="reason-info" class="adm-issue">{problem}</small>' if short else
+                '<small id="reason-info" class="text-caption">Shown to families beside “Reviewed by Oggio”.</small>')
+        lock = " readonly" if busy else ""
+        body = f'''{intro}<div class="adm-setscore">{S.mark(name, "lg")}
+  <p><b>{value}</b><span>{S.TIERS[name][0]}</span></p>
+  <p class="adm-ai">{i("cpu")}Engine: {eng if ok else "New"}</p>
+</div>
+<div class="range-field">
+  <div class="range-field__head"><label class="section-label" for="score">Score</label>
+    <input class="input adm-number" type="number" min="0" max="100" value="{value}" aria-label="Score, 0 to 100"{lock}></div>
+  <input class="range" id="score" type="range" min="0" max="100" value="{value}"{" disabled" if busy else ""}>
+  <div class="range-field__ends"><span>0</span><span>60 · Worth the trip</span><span>85 · Favourite</span><span>100</span></div>
+</div>
+<div class="field"><label class="section-label" for="reason">Why are you changing it?</label>
+  <textarea id="reason" class="textarea" rows="3" maxlength="280" aria-describedby="reason-info" aria-invalid="{str(short).lower()}"
+    placeholder="e.g. The bad reviews were about last year’s venue — we visited the new one in May."{lock}{"" if busy or reason else " autofocus"}>{reason}</textarea>
+  {info}
+</div>
+<p class="adm-keeps">Your score stays until someone reverts it. The engine keeps re-scoring underneath, and if its number moves {S.HOLD} points away from yours, you’ll be asked to look again.</p>'''
+        target = ("" if same or busy else modal("override-score", "invalid") if short or not reason else
+                  notice("score-notice", "success") if ev == DINO else back)
+        controls = button("Cancel", "" if busy else back, "btn btn--ghost")
+        controls += button(f"Set score to {value}", target, "btn btn--primary", ' aria-busy="true"' if busy else "")
+        return dialog("Override score", body, controls, under=score_view(ev), close_href=back, busy=busy)
+
+    group("override-score", "Override score", "L2-114 L2-120 L2-130",
+          {st: override_sheet(st) for st in ("default", "editing", "invalid", "busy", "failed", *list(SCORE_STATES)[1:])},
+          origin="event-score", kind="dialog")
+
+    def revert_score(state):
+        ev = SCORE_STATES["overridden"]
+        d = S.SCORES[ev.key]
+        eng, (value, _, by, _) = S.engine(d), d["override"]
+        return confirm(f"Go back to the engine’s {eng}?",
+                       f"<p>{by}’s score of {value} and its reason come off the event. Families see {eng} from now, "
+                       "and the nightly re-score takes over again.</p>", score_view(ev), path("event-score", "overridden"),
+                       "Use the engine’s score", notice("score-notice", "reverted"), state, cancel=f"Keep {value}")
+
+    group("revert-score", "Revert to the engine’s score", "L2-114 L2-131",
+          {st: revert_score(st) for st in ("default", "busy", "failed")}, origin="event-score", kind="dialog", na=no_input)
+
     def message(base, copy, tone="success", action="", url=""):
         return base + toast_region(toast(tone, copy, action, url), alert=tone == "danger")
 
@@ -704,6 +875,20 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         "info": message(images(), "Image restored."),
         "warning": message(images(), "One image needs alt text.", "warning", "Review", path("event-images", "invalid")),
         "danger": message(images("deleted"), "This image can no longer be restored.", "danger"),
+    })
+    dino, printed, cinema = (S.SCORES[key] for key in ("dino", "printmaking", "cinema"))
+    messages("score-notice", "Score feedback", "L2-129 L2-130 L2-131 L2-132", "event-score", {
+        "success": message(score_view(DINO, {**dino, "override": (84, NEW_REASON, "Priya Shah", "Just now")}),
+                           "Score overridden. Families see it with “Reviewed by Oggio”."),
+        "reverted": message(score_view(EVENTS[1], {**printed, "override": None},
+                                       log=[("Priya Shah went back to the engine’s score", "Just now", True),
+                                            ("Tom Okafor overrode to 88", "8 Jun", True)]), "Back to the engine’s score."),
+        "accepted": message(score_view(EVENTS[5], {**cinema, "swing": None},
+                                       log=[("Priya Shah accepted 71 → 53", "Just now", True),
+                                            ("Engine re-scored 71 → 53, held for review", cinema["at"], False)]),
+                            "New score accepted and live."),
+        "info": message(score_view(log=[("Engine re-scored — no change", "Just now", False)]), "Re-scored. No change.", "info"),
+        "danger": message(score_view(), "Couldn’t re-score. Families still see 91.", "danger", "Retry", path("event-score", "rescoring")),
     })
     messages("team-notice", "Admin feedback", "L2-118", "admins", {
         "success": message(admins("invited"), "Invite sent. They can sign in with Google once they accept."),
