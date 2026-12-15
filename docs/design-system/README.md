@@ -80,6 +80,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Coming up](components/coming-up.html) | Oggio | Whole week | Default, Hover, Focus | pages/today/default, pages/today/edge |
 | [Confidence meter](components/confidence-meter.html) | Oggio | — | — | pages/ahead/default, pages/today/default, dialogs/how-sure/default |
 | [Danger link](components/danger-link.html) | Oggio | Remove | Default, Hover, Focus, Disabled | core set |
+| [Data panel](components/data-panel.html) | Oggio | — | — | pages/account/default, pages/account/export-requesting, pages/account/export-pending |
 | [Day list](components/day-list.html) | Oggio | — | — | pages/ahead/default |
 | [Day panel](components/day-panel.html) | Oggio | — | — | pages/ahead/month |
 | [Device row](components/device-row.html) | Oggio | — | — | pages/account/default, pages/account/devices-many, pages/account/devices-loading |

@@ -1141,7 +1141,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 
 /* == component: pref-row ================================================== */
 /* Preference rows (L2-182 to L2-187): a setting row ending in a switch, with a status icon in its hint while it waits or cannot be changed. */
-.setting-row__hint .icon { display: inline-block; width: var(--icon-size-xs); height: var(--icon-size-xs); margin-inline-end: var(--space-1); vertical-align: -0.125em; }
+.settings__note .icon, .setting-row__hint .icon { display: inline-block; width: var(--icon-size-xs); height: var(--icon-size-xs); margin-inline-end: var(--space-1); vertical-align: -0.125em; }
 @media (max-width: 35.99rem) {
   .setting-row--pref.setting-row--stack { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .setting-row--pref.setting-row--stack > .setting-row__text { grid-column: 1; grid-row: 1; }
@@ -1188,6 +1188,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .account__grid { display: flex; flex-direction: column; gap: var(--space-8); margin-top: var(--space-8); }
 .account__grid > .account__sections { margin-top: 0; }
 .account__side { display: flex; flex-direction: column; gap: var(--space-6); }
+/* == component: data-panel ============================================== */
 .account__panel { padding-bottom: var(--space-4); }
 .account__panel .btn { margin-top: var(--space-4); }
 .account__panel .btn--ghost { margin-left: calc(-1 * var(--space-4)); }
