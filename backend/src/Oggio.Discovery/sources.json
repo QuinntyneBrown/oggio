@@ -15,6 +15,29 @@
   "Sources": [
     {
       "Region": "Greater Toronto",
+      "Format": "local-season",
+      "Url": "https://www.botg.ca/holidaypantomime",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.botg.ca/robots.txt",
+      "DetailPath": "/",
+      "BookingPath": "https://www.oakvillecentre.ca/whats-on/upcoming-events/",
+      "Series": {
+        "Priority": ["current-show"],
+        "FamilyAdmission": {},
+        "Companion": {
+          "Url": "https://visitoakville.com/events/",
+          "Terms": "https://visitoakville.com/robots.txt",
+          "DetailPath": "/events/",
+          "Approved": true
+        }
+      },
+      "Venues": {
+        "Oakville Centre for the Performing Arts": { "Latitude": 43.4444, "Longitude": -79.6711, "Street": "130 Navy Street" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-drop-in",
       "Url": "https://onkids.ca/mississauga/mississauga-valley-community-centre/",
       "PoolSupervision": {

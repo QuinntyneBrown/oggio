@@ -10,6 +10,7 @@ public static class CalendarPass
 
     internal static int DetailLimit(Source source) => source switch
     {
+        { Format: "local-season" } => 1,
         { Format: "local-month" } => 4,
         { Format: "local-accordion" } => 2,
         { Series.FeaturedClasses: true } => 2,

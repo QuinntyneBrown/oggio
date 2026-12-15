@@ -48,7 +48,7 @@ public sealed record Registry(Source[] Sources)
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
             "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" or
-            "local-classes" or "local-daily" or "local-month" or "local-centre" or "local-accordion" &&
+            "local-classes" or "local-daily" or "local-month" or "local-centre" or "local-accordion" or "local-season" &&
         (!source.SinglePage || source.Format == "local-schema" && source.DetailPath == null && Public(source.Url)) &&
         (source.Format == "local-accordion"
             ? Public(source.Url) && source.Url.Query.Length == 0 && source.Venues.Count > 0 &&
@@ -87,7 +87,7 @@ public sealed record Registry(Source[] Sources)
         source.Venues.Values.All(point => point is { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 } &&
             (point.BranchCode == null || source.Format == "toronto-library" && Venue.ValidCode(point.BranchCode)) &&
             (point.Street == null || (source.Format is "local-drop-in" or "local-weekly" or "local-classes" or "local-daily" or "local-centre" ||
-                    source.Format == "local-accordion" && source.DetailPath != null ||
+                    source.Format == "local-season" || source.Format == "local-accordion" && source.DetailPath != null ||
                     source.Format == "local-schema" && source.DetailPath == null && Public(source.Url)) &&
                 point.Street.Length is >= 3 and <= 120 &&
                 point.Street.Trim() == point.Street && point.Street.Any(char.IsLetter) &&
@@ -126,17 +126,31 @@ public sealed record Registry(Source[] Sources)
         return true;
     }
 
-    private static bool ValidSupplement(Uri url, string path, string policy) =>
+    private static bool ValidSupplement(Uri url, string path, string policy, bool directory = false) =>
         Public(url) && url.Query.Length == 0 && url.AbsolutePath.Trim('/').Length > 1 &&
         path is { Length: >= 3 and <= 96 } && path.StartsWith('/') && path.EndsWith('/') &&
         path[1..^1].Split('/').All(part => part.Length > 0 && part.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')) &&
-        !url.AbsolutePath.StartsWith(path, StringComparison.Ordinal) &&
+        (directory ? url.AbsolutePath == path : !url.AbsolutePath.StartsWith(path, StringComparison.Ordinal)) &&
         Uri.TryCreate(policy, UriKind.Absolute, out var terms) && Public(terms) && terms.IdnHost == url.IdnHost;
 
     private static bool ValidSeries(Source source)
     {
         if (source.Series is not { } rules)
-            return source.Format is not ("local-timetable" or "local-imis" or "local-classes" or "local-month");
+            return source.Format is not ("local-timetable" or "local-imis" or "local-classes" or "local-month" or "local-season");
+        if (source.Format == "local-season")
+        {
+            // A single season, one current production and one public directory.
+            // The booking prefix is compared only and is never a fetch target.
+            return Public(source.Url) && source.Url.Query.Length == 0 && source.Url.AbsolutePath.Length > 1 &&
+                source.DetailPath != null && source.DetailSuffixes == null && source.Guide == null &&
+                source.Venues is { Count: 1 } && source.Venues.Single() is { Key.Length: >= 3 and <= 120, Value.Street: not null } &&
+                rules is { FamilyAdmission.Count: 0, Schedule: null, Appointments: null, FeaturedClasses: false,
+                    Priority: [var current], Companion: { Approved: true } directory } &&
+                current is { Length: >= 3 and <= 60 } && current.All(c => char.IsAsciiLetter(c) || c == '-') &&
+                directory.Url != null && ValidSupplement(directory.Url, directory.DetailPath, directory.Terms, directory: true) &&
+                directory.Url.IdnHost != source.Url.IdnHost && source.BookingPath is { } office &&
+                office.IdnHost != source.Url.IdnHost && office.IdnHost != directory.Url.IdnHost;
+        }
         if (source.Format == "local-month" && (source.Url.Query.Length != 0 ||
             source.Url.AbsolutePath != source.DetailPath + "month/" || source.NewVenues == null)) return false;
         if (rules.Appointments is { } board && (source.Format != "local-month" ||
@@ -218,8 +232,9 @@ public sealed record Registry(Source[] Sources)
         }
         static bool Words(string? text) => text is { Length: > 0 and <= 52 } && text.Trim() == text &&
             text.All(c => char.IsLetter(c) || c == ' ');
-        if (source.BookingPath is { } root && (source.Format != "local-drop-in" || !Public(root) ||
+        if (source.BookingPath is { } root && (source.Format is not ("local-drop-in" or "local-season") || !Public(root) ||
             root.Query.Length > 0 || root.AbsolutePath.Length < 3 || !root.AbsolutePath.EndsWith('/'))) return false;
+        if (source.Format == "local-season") return source.Programmes == null;
         if (source.Format == "local-centre")
             return Public(source.Url) && source.Url.Query.Length == 0 && source.Url.AbsolutePath.Length > 1 &&
                 source.Venues.Count == 1 && source.Venues.Single() is { Key.Length: > 0, Value.Street: not null } &&
@@ -271,7 +286,7 @@ public sealed record Registry(Source[] Sources)
             source.Guide != null || source.DetailSuffixes != null)) return false;
         if (source.DetailPath == null) return source.DetailSuffixes == null && source.Guide == null;
         if (source.Format is not ("local-program" or "local-venue" or "local-schema" or "local-timetable" or "local-imis" or
-            "local-classes" or "local-month" or "local-accordion") ||
+            "local-classes" or "local-month" or "local-accordion" or "local-season") ||
             !source.Url.IsDefaultPort || source.Url.HostNameType != UriHostNameType.Dns) return false;
         static bool Slug(string part) => part.Length > 0 && part.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
         if (source.Guide is { } guide && (guide.Url is not { IsAbsoluteUri: true, Scheme: "https",
@@ -289,7 +304,8 @@ public sealed record Registry(Source[] Sources)
             venue.Url == source.Url || venue.Url.AbsolutePath.StartsWith(source.DetailPath, StringComparison.Ordinal) ||
             venue.DetailPath == source.DetailPath)) return false;
         if (source.DetailSuffixes?.All(s => s is { Length: >= 4 and <= 64 } && Slug(s)) == false) return false;
-        if (source.DetailPath == "/") return source.DetailSuffixes is { Length: > 0 } || source.EventMenu != null;
+        if (source.DetailPath == "/")
+            return source.Format == "local-season" || source.DetailSuffixes is { Length: > 0 } || source.EventMenu != null;
         return source.DetailPath is { Length: > 2 and <= 160 } path && path.StartsWith('/') && path.EndsWith('/') &&
             path[1..^1].Split('/').All(Slug);
     }
