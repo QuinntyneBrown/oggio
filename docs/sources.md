@@ -142,6 +142,10 @@ publisher terms before any other use.
 | [The Oakville Digest](https://oakvilledigest.ca/events/) · [terms](https://oakvilledigest.ca/terms/) | Read structured event data on up to eight upcoming pages. Check publisher links and venue locations. Child eligibility requires explicit age evidence. |
 | [Kakiout](https://kakiout.com/toronto) · [API](https://kakiout.com/openapi.yaml) · [terms](https://kakiout.com/terms) | Read public family events through the next 30 days, including events already underway. Require a published, in-person listing with a confirmed duration or explicit daily programme hours that agree with both endpoints. Skip ambiguous dates, booking status and age limits. Check availability and age suitability with the organiser. Credit Kakiout and retain the link to its listing. |
 | [Experience Brampton](https://experiencebrampton.ca/events/) · [city terms](https://www.brampton.ca/EN/Online-Services/Pages/TermsofUse.aspx) | Compare the monthly calendar with each linked event. Require the same title, start time and a known venue for a family programme. Check admission and duration separately with the organiser. |
+| [Sauga Arts HUB](https://www.saugaartshub.com/events/month/) · [content policy](https://www.saugaartshub.com/content-policy/) | Read the published month grid and structured events. Confirm the title, dates, times, address, venue, age guidance and cost against the linked page. Check the organiser’s listing for tickets and age recommendations. |
+| [Live Port Credit](https://liveportcredit.com/feed/) | Read the community RSS feed once. Use dated, family-friendly entries with explicit hours, a recognised address and clear admission information. Individual vendors may charge separately. |
+| [TaDa Treats](https://www.tadatreats.ca/workshops) | Match upcoming workshop cards to the full date, venue, time, age band and per-child fee. Confirm adult attendance and availability at booking. |
+| [Riverdale Farm](https://riverdalefarmtoronto.ca/) | Check the family audience, address, free access, year-round hours including holidays and explicit daily activity start. Skip exceptions and leave the end time unknown. |
 | [Downsview Park](https://downsviewpark.ca/events) · [terms](https://downsviewpark.ca/terms-and-conditions) | Follow upcoming single dates. Verify each against its full Smart Date fields, title, park zone and any linked [programme rules](https://downsviewpark.ca/nature-connection). Free admission requires an explicit tag. Register with the park and check the meeting point. |
 | [Toronto and Region Conservation Authority](https://calendar.trca.ca/) · [terms](https://trca.ca/terms-of-service/) | Read current programmes for temporary personal planning. Match a reviewed address, venue, title, times, admission type and age guidance across the index and detail page. Verify tickets with the organiser. Keep these facts local. |
 | [Christmas Fair Etobicoke](https://christmasfair.ca/) | Read dates from the organiser’s calendar link on its public homepage. Confirm the address and displayed market hours for each day. Admission and the hours for individual attractions are separate. |
@@ -150,7 +154,7 @@ publisher terms before any other use.
 | [Peel Art Gallery, Museum and Archives](https://pama.imiscloud.com/PAMA/PAMA/Events/Events_List.aspx) · [privacy](https://www.pama.peelregion.ca/about/privacy) · [Peel website terms](https://www.peelregion.ca/about/privacy/terms-use) | Read public iMIS calendar facts for personal use. Validate event and site keys against the public list. Confirm the date, timezone, title, age guidance and reviewed address on the registration page. Keep each booking separate. Membership discounts do not establish free admission. Confirm the finish time and check availability with the museum. The [museum location](https://en.wikipedia.org/wiki/Peel_Art_Gallery%2C_Museum_and_Archives) is approximate. |
 | [Toronto International Ballet Theatre](https://www.torontoballet.ca/) · [terms](https://www.torontoballet.ca/terms-conditions) | Match a current season and venue to individual performance times and audience information. Check ticket dates in the page without contacting sellers. Confirm seats and duration at booking. |
 | [The Christmas Story](https://www.thechristmasstory.ca/faq) | Match the weekday and time on reservation links with the year in the booking path. Children are welcome. Suggested donations are optional. |
-| [Second City Toronto](https://ca.tickets.secondcity.com/agb) | Public ticket calendar, single on-sale Kids performances at the Mainstage. Use the displayed minute and leave hidden end times and starting prices unknown. |
+| [Second City Toronto](https://ca.tickets.secondcity.com/agb) | Public ticket calendar, single on-sale Kids performances at the Mainstage. Use the displayed minute. Record a published starting price as a lower bound and leave hidden end times unknown. |
 | [Royal Botanical Gardens](https://www.rbg.ca/events-experiences/) · [terms](https://www.rbg.ca/website-terms-policies/) | Follow featured experiences and read structured events at Hendrie Park. For the winter operating calendar, account for the January rollover and closures. |
 | [Downey’s Farm](https://downeysfarm.com/) | Check linked festival and farm event pages for structured schedules. Use explicit Santa dates and farm hours where published. Individual activities can require separate reservations. |
 | [Mississauga neighbourhood schedules](https://onkids.ca/mississauga/) · [personal use terms](https://onkids.ca/terms/) | Use small public boards for local, non-commercial planning only. Read the dated sessions for reviewed locations. The publication date must be fresh. Do not fetch the individual calendar downloads or crawl booking systems. Check the linked schedule and confirm exceptions with the operator. |
@@ -165,6 +169,18 @@ Garden and farm hours describe the entire event window. Confirm timed entry,
 seats and fees with the organiser. These pages and their markup can change.
 The index can follow new links automatically. Review empty or partial
 results when publishers change their markup or publish a new programme.
+
+The month reader checks up to four individual event pages per refresh. It
+only requests the linked next month when the next 14 local days cross a month
+boundary. A free family outing can include paid children's classes. For a
+dated class line with explicit times, a per-child fee and advance enrolment,
+check [Stay Happening](https://stayhappening.com/mississauga--kids)
+([privacy](https://stayhappening.com/privacy.php)) for a matching public
+listing. A refresh can use one category page and one linked event there.
+Require the same location, host, event hours, class times and price, and
+independent age and duration evidence. Skip conflicting sessions. No
+registration portal is contacted. Keep the original calendar link and
+confirm the total charge with the organiser.
 
 The [citywide EarlyON board](https://onkids.ca/mississauga/earlyon/) can show just
 the next two days. It supplements the Valley, Dundas and

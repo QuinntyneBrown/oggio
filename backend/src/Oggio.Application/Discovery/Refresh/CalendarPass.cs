@@ -20,7 +20,8 @@ public static class CalendarPass
             return 1 + DetailLimit(source) + (source.Format == "local-month" ? 1 : 0) +
                 (source.DayCards?.AdmissionPages.Length ?? 0) +
                 (source.CategoryPath != null ? 1 : 0) + (source.Guide?.Approved == true ? 2 : 0) +
-                (source.Series?.Schedule?.Approved == true ? 2 : 0);
+                (source.Series?.Schedule?.Approved == true ? 2 : 0) +
+                (source.Series?.Companion?.Approved == true ? CompanionPages.Limit : 0);
         if (source.AccompaniedTeamGames != null) return 1 + TeamSchedule.SupplementLimit;
         return source.Format switch
         {

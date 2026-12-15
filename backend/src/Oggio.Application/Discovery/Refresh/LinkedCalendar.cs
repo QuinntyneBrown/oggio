@@ -154,6 +154,8 @@ internal static class LinkedCalendar
             return policies[url] = policy;
         }
         var navigation = source.CategoryPath == null ? null : index as ISessionNavigation;
+        var combined = source.Series?.Companion?.Approved == true ? reader as ICombinedCalendar : null;
+        var companion = new CompanionPages(source, ReadGuide);
         if (navigation != null) LastSession.Identify(links);
         var limit = CalendarPass.DetailLimit(source);
         var visits = cache.Select(links, clock.GetUtcNow(), limit).ToList();
@@ -172,7 +174,9 @@ internal static class LinkedCalendar
             {
                 // An admission decision depending on a second page cannot be
                 // revalidated using the event page's HTTP headers alone.
-                var prior = cards == null && link is not LastSession ? cache.Conditional(link, clock.GetUtcNow()) : null;
+                var corroborate = combined?.MayNeedCompanion(link) == true;
+                var prior = cards == null && !corroborate && link is not LastSession
+                    ? cache.Conditional(link, clock.GetUtcNow()) : null;
                 var download = await fetch.Read(detail, prior, token);
                 if (download is { Body: null } && prior != null)
                 {
@@ -184,6 +188,7 @@ internal static class LinkedCalendar
                 if ((remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                     throw new InvalidDataException("Event detail budget exceeded.");
                 var page = cards != null ? await cards.ReadCard(detail, link.DateHint!, body, Admission) :
+                    corroborate ? await combined!.Sessions(detail, link, body, companion.Read) :
                     (reader?.Sessions(detail, link, body) ?? parser.Parse(detail, body)).ToArray();
                 var before = results.Count;
                 results.AddRange(page.Where(item => link.Matches(item) && checks.SamePage(url, item.Url)));
@@ -252,7 +257,7 @@ internal static class LinkedCalendar
         };
     }
 
-    private static bool Approved(Source source, Uri url, string? categoryPath = null)
+    internal static bool Approved(Source source, Uri url, string? categoryPath = null)
     {
         if ((categoryPath ?? source.DetailPath) is not { } path || !url.IsAbsoluteUri || url.Scheme != "https" ||
             !url.IsDefaultPort || url.IdnHost != source.Url.IdnHost || url.UserInfo.Length > 0 ||

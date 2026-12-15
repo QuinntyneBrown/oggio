@@ -106,12 +106,22 @@ public sealed record Registry(Source[] Sources)
         return true;
     }
 
+    private static bool ValidCompanion(CompanionCalendar other) =>
+        Public(other.Url) && other.Url.Query.Length == 0 && other.Url.AbsolutePath.Trim('/').Length > 1 &&
+        other.DetailPath is { Length: >= 3 and <= 96 } path && path.StartsWith('/') && path.EndsWith('/') &&
+        path[1..^1].Split('/').All(part => part.Length > 0 && part.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')) &&
+        !other.Url.AbsolutePath.StartsWith(path, StringComparison.Ordinal) &&
+        Uri.TryCreate(other.Terms, UriKind.Absolute, out var terms) && Public(terms) &&
+        terms.IdnHost == other.Url.IdnHost;
+
     private static bool ValidSeries(Source source)
     {
         if (source.Series is not { } rules)
             return source.Format is not ("local-timetable" or "local-imis" or "local-classes" or "local-month");
         if (source.Format == "local-month" && (source.Url.Query.Length != 0 ||
             source.Url.AbsolutePath != source.DetailPath + "month/" || source.NewVenues == null)) return false;
+        if (rules.Companion is { } companion && (source.Format != "local-month" ||
+            !ValidCompanion(companion) || companion.Url.IdnHost == source.Url.IdnHost)) return false;
         if (source.Format == "local-classes" && (source.Url.Query.Length != 0 ||
             source.DetailPath != source.Url.AbsolutePath.TrimEnd('/') + "/" ||
             source.Venues.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value?.Street == null))) return false;

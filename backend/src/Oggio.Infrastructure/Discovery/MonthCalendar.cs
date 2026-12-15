@@ -10,7 +10,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 // The Events Calendar publishes month cells and a structured index. Use
 // both to select public, timed, single-day events before reading details.
-public sealed partial class MonthCalendar(Catalog catalog) : ISeriesCalendar
+public sealed partial class MonthCalendar(Catalog catalog) : ISeriesCalendar, ICombinedCalendar
 {
     public string Format => "local-month";
     private static readonly CultureInfo English = CultureInfo.InvariantCulture;
@@ -20,8 +20,17 @@ public sealed partial class MonthCalendar(Catalog catalog) : ISeriesCalendar
     private sealed record Event(string Title, string Venue, string Street, string City, double Lat, double Lon,
         DateTimeOffset Start, DateTimeOffset End, decimal Price, int Low, int High);
 
-    private sealed record Card(Uri Page, DateOnly Date, Event Summary, string[] Categories)
-        : CalendarLink(Page, Date, false);
+    private sealed record Card(Uri Page, DateOnly Date, Event Summary, string[] Categories, bool CheckClasses)
+        : CalendarLink(Page, Date, false)
+    {
+        // The parent hours do not verify individual class times or fees.
+        public override bool PublishesSchedule() => !CheckClasses && base.PublishesSchedule();
+
+        public override bool Matches(Listing item) => base.Matches(item) ||
+            CheckClasses && item.Price == null && item.TicketQuote is { Minimum: > 0, Extras: "per child" } &&
+            item.ChildRequired && item.MaxAge < 18 && !item.UnknownEnd && item.Venue == Slot?.Venue &&
+            item.Start >= Summary.Start && item.End <= Summary.End && item.Start < item.End;
+    }
 
     public IEnumerable<Listing> Parse(Source source, string content) =>
         throw new InvalidDataException("An individual event requires a matching month cell.");
@@ -120,7 +129,8 @@ public sealed partial class MonthCalendar(Catalog catalog) : ISeriesCalendar
                 !Clock(begins, e.Start) || !Clock(ends, e.End) || tags.Contains("free") && e.Price != 0) continue;
             var day = DateOnly.FromDateTime(e.Start.Date);
             if (day.DayNumber - first.DayNumber is < 0 or >= 30) continue;
-            cards.Add((rank, new Card(url, day, e, tags)
+            var classes = e.Price == 0 && rules.Companion?.Approved == true && tags.Contains("kids");
+            cards.Add((rank, new Card(url, day, e, tags, classes)
             {
                 Slot = new(e.Title, e.Start, e.End, source.Venues.GetValueOrDefault(e.Venue)?.Name ?? e.Venue, e.Price == 0)
             }));

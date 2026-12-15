@@ -57,7 +57,13 @@ public record SeriesPolicy(string[] Priority, Dictionary<string, Uri> FamilyAdmi
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ProgrammeGuide? Schedule { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CompanionCalendar? Companion { get; init; }
 }
+
+// A second public calendar can confirm a class inside a broader event.
+// Never follow an arbitrary registration link supplied in an event description.
+public record CompanionCalendar(Uri Url, string DetailPath, string Terms, bool Approved);
 
 // A public guide can corroborate individual starts inside a programme's
 // advertised hours. Calendar is an identity check only and is never fetched.

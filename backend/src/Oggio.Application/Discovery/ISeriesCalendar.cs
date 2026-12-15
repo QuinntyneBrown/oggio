@@ -27,3 +27,9 @@ public interface IProgrammeGuide
     Uri? Article(ProgrammeGuide policy, string index);
     CalendarLink[] Confirm(Source source, CalendarLink[] links, Uri article, string content);
 }
+
+public interface ICombinedCalendar
+{
+    bool MayNeedCompanion(CalendarLink link);
+    Task<Listing[]> Sessions(Source detail, CalendarLink link, string content, Func<Uri, Task<string>> read);
+}

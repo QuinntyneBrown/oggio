@@ -169,7 +169,13 @@
       "Terms": "https://www.saugaartshub.com/content-policy/",
       "Series": {
         "Priority": ["kids", "family"],
-        "FamilyAdmission": {}
+        "FamilyAdmission": {},
+        "Companion": {
+          "Url": "https://stayhappening.com/mississauga--kids",
+          "DetailPath": "/e/",
+          "Terms": "https://stayhappening.com/privacy.php",
+          "Approved": true
+        }
       },
       "NewVenues": { "South": 43.4, "North": 43.9, "West": -80.0, "East": -79.3 },
       "Venues": {}
