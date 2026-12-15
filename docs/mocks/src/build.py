@@ -1531,6 +1531,8 @@ def main() -> None:
     import re
     import admin
     admin.register(screen, add, ICONS, icon, wordmark, appearance, dialog, toast_region, toast)
+    import score
+    score.register(screen, add, icon, wordmark)
     for sub in FOLDER.values():
         folder = ROOT / sub
         if folder.exists():

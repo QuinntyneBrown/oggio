@@ -1,5 +1,11 @@
 """Oggio product components: brand, shells, onboarding choices, picks, calendar and household rows."""
-from kit import art, confidence, icon, mark, wordmark
+import sys
+from pathlib import Path
+
+from kit import ICONS, art, confidence, icon, mark, wordmark
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "mocks" / "src"))
+import score as S  # noqa: E402  the mock builder's score data, mark and badge
 
 # ------------------------------------------------------------------ helpers ----
 DEF = ("Default", "")
@@ -1206,11 +1212,159 @@ outing_list = {
 }
 
 
+# -------------------------------------------------------------- oggio score ----
+ICONS.setdefault("user-check", '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2m0-10 2 2 4-4"/>')
+ICONS.setdefault("cpu", '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>'
+                        '<path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/>')
+SCORES = [(91, "favourite"), (71, "worth"), (44, "skip"), (0, "new")]
+BADGES = '<div class="cluster">' + "".join(S.badge(n, t) for n, t in SCORES) + "</div>"
+BADGES_WORD = '<div class="cluster">' + "".join(S.badge(n, t, word=True) for n, t in SCORES) + "</div>"
+BADGES_SM = '<div class="cluster">' + "".join(S.badge(n, t, small=True) for n, t in SCORES) + "</div>"
+MARKS = '<div class="cluster">' + "".join(S.mark(t, size) for size in ("sm", "", "lg", "xl") for t in ("favourite",)) + "</div>"
+REVIEWED = f'<span class="score-reviewed">{icon("user-check", "icon icon--sm")}Reviewed by Oggio</span>'
+REVIEWED_ROW = f'<div class="cluster cluster--between">{S.badge(88, "favourite", word=True)}{REVIEWED}</div>'
+BADGE_CODE = ('<span class="score-badge">\n  <svg class="score-mark score-mark--favourite" aria-hidden="true" viewBox="0 0 100 100">\n'
+              '    <circle class="score-mark__ring" cx="50" cy="50" r="41.5"/>\n    <circle class="score-mark__dot" cx="50" cy="50" r="17"/>\n  </svg>\n'
+              '  <b><span class="sr-only">Oggio score </span>91</b>\n  <span class="score-badge__word">Favourite</span>\n</span>')
+
+oggio_score = {
+    "slug": "oggio-score",
+    "name": "Oggio score",
+    "group": "Oggio",
+    "lead": "A mark and a number from 0 to 100 that say how good an event is for families.",
+    "native": "<code>&lt;span&gt;</code> with inline SVG and a text number",
+    "overview": "<p>Use it wherever an event is named: on a pick, in a list, in the admin event list. The ring is the Oggio mark. "
+                "What sits in the middle is the verdict, so it reads at 16px without the number. It is not the "
+                '<a href="confidence-meter.html">confidence meter</a>, which says how firm a listing is.</p>',
+    "anatomy": {
+        "figure": S.badge(91, "favourite", word=True),
+        "callouts": [(40, 8), (46, 66), (56, 8)],
+        "parts": [("Mark", "Disc, ring, barred ring or dashed ring. Decorative; the text carries the meaning."),
+                  ("Number", "A whole number from 0 to 100, or New under five sources."),
+                  ("Verdict word", "Optional. Favourite, Worth it or Mixed, on a pick.")],
+    },
+    "variants": [
+        {"html": BADGES, "caption": "Family favourite (85 or more), Worth the trip (60 to 84), Not for most (under 60), Not enough to score.",
+         "code": BADGE_CODE},
+        {"title": "With the verdict word", "html": BADGES_WORD, "caption": "On today's pick the word sits beside the number."},
+        {"title": "Reviewed by Oggio", "html": REVIEWED_ROW, "caption": "When an admin set the number, families see that a person did, with the reason nearby."},
+    ],
+    "sizes": {"note": "Small in lists, default on cards. The mark alone also comes large (48px) and extra large (64px) for the score card.",
+              "html": f'<div class="stack">{BADGES_SM}{BADGES}{MARKS}</div>'},
+    "states": {"na": "Not interactive on its own. Wrap it in a link or button to open the breakdown; that control keeps its own states."},
+    "responsive": ["Never wraps; the title beside it truncates first.", "Lists use the small size at every width; picks use the default size with the word."],
+    "theming": "The favourite disc uses the brand accent with its on-accent dot, the ring follows the brand ring, and the faint marks use the subtle foreground, so the four shapes keep their order in both themes.",
+    "a11y": a11y("Text with a decorative SVG; no <code>meter</code> or <code>img</code> role.",
+                 "The mark is <code>aria-hidden</code>. Hidden text makes the number read as “Oggio score 91, Family favourite”, or “New: not enough to score yet”. "
+                 "With the verdict word shown, the word is the label. The four marks differ in shape, so colour is never the only cue.",
+                 [TEXT, MUTED, ("Favourite disc on page", "--color-brand-accent", "--color-bg-canvas", 3),
+                  ("Dot on the favourite disc", "--color-fg-on-brand-accent", "--color-brand-accent", 3),
+                  ("Ring on page", "--color-brand-ring", "--color-bg-canvas", 3), ("Faint marks on page", "--color-fg-subtle", "--color-bg-canvas", 3),
+                  ("Reviewed pill", "--color-fg-accent", "--color-accent-subtle", 4.5)],
+                 touch="Not a target of its own. When it opens the breakdown, the wrapping control is at least 44 by 44px."),
+    "content": ["Whole numbers only, no decimals and no “/100”.", "Under five sources say New, never a guessed number.",
+                "Verdicts are fixed: Family favourite, Worth the trip, Not for most, Not enough to score. Short words: Favourite, Worth it, Mixed.",
+                "An overridden score says Reviewed by Oggio, never the admin's name."],
+    "dos": [
+        (BADGES, "Keep the mark and the number together.",
+         '<div class="cluster">' + "".join(S.mark(t) for _, t in SCORES) + "</div>", "Marks alone leave the reader to learn a code."),
+        (S.badge(0, "new"), "Say New when there is too little evidence.",
+         S.badge(50, "skip"), "A middling guess reads as a real verdict."),
+    ],
+    "code": BADGE_CODE,
+    "classes": [(".score-badge", "Mark and number in a row."), (".score-badge--sm", "For lists."), (".score-badge__word", "The verdict word."),
+                (".score-mark", "The mark, 20px."), (".score-mark--favourite / --worth / --skip / --new", "Verdict."),
+                (".score-mark--sm / --lg / --xl", "16, 48 and 64px."), (".score-reviewed", "The Reviewed by Oggio pill.")],
+    "sources": ["pages/score-concept/default", "pages/admin-events/default", "pages/admin-events/review", "pages/admin-event-score/default"],
+    "drift": "the design's pink dot has no token, so the favourite disc carries the on-accent colour.",
+}
+
+
+def score_card(tier, value, source):
+    return (f'<div class="score-card"><p class="score-card__value">{S.mark(tier, "xl")}<span><span class="sr-only">Oggio score </span>{value}</span></p>'
+            f'<p class="score-card__verdict">{S.TIERS[tier][0]}</p><p class="score-card__source">{source}</p></div>')
+
+
+def score_factor(label, weight, rating, reason):
+    level = "favourite" if rating >= 85 else "worth" if rating >= 60 else "skip"
+    return (f'<li><div class="score-factor__head"><p><b>{label}</b> <span>{weight}% of the score</span></p><b class="score-factor__rating">{rating}</b></div>'
+            f'<div class="score-factor__bar score-factor__bar--{level}" role="img" aria-label="{rating} out of 100" style="--value: {rating}%"><span></span></div>'
+            f'<p class="score-factor__why">{reason}</p></li>')
+
+
+_dino = S.SCORES["dino"]
+_cinema = S.SCORES["cinema"]
+CPU = icon("cpu", "icon icon--sm")
+CARD = block(score_card("favourite", 91, CPU + "Scored by the Oggio engine from 23 sources · updated this morning"))
+CARD_NEW = block(score_card("new", "New", CPU + "Only 3 sources so far · we score from 5"))
+CARD_SET = block(score_card("favourite", 88, icon("user-check", "icon icon--sm") + "Set by the Oggio team · engine said 84"))
+FACTORS = block('<ul class="score-factors">' + "".join(
+    score_factor(label, weight, rating, reason) for (label, weight), rating, reason in zip(S.FACTORS, _dino["ratings"], _dino["reasons"])) + "</ul>")
+FACTORS_LOW = block('<ul class="score-factors">' + "".join(
+    score_factor(label, weight, rating, reason)
+    for (label, weight), rating, reason in list(zip(S.FACTORS, _cinema["ratings"], _cinema["reasons"]))[:3]) + "</ul>")
+
+score_breakdown = {
+    "slug": "score-breakdown",
+    "name": "Score breakdown",
+    "group": "Oggio",
+    "lead": "The score in large with where it came from, and the five factor ratings behind it.",
+    "native": "<code>&lt;div&gt;</code> and <code>&lt;ul&gt;</code>",
+    "overview": '<p>Use the card to state one event\'s <a href="oggio-score.html">Oggio score</a>, and the factor list to explain it. '
+                "This is what opens when someone activates a score. The admin's Score tab uses the same parts with weights and contributions.</p>",
+    "anatomy": {
+        "figure": CARD,
+        "callouts": [(1, 36), (36, 11), (1, 53), (1, 70)],
+        "parts": [("Mark", "Extra large, the verdict's shape."), ("Number", "Or New."), ("Verdict", "In words."),
+                  ("Source line", "Engine and source count, too few sources, or set by the team.")],
+    },
+    "variants": [
+        {"html": CARD, "caption": "The engine's score."},
+        {"title": "Not enough sources", "html": CARD_NEW, "caption": "No number until five sources."},
+        {"title": "Set by the team", "html": CARD_SET, "caption": "The engine's number stays visible."},
+        {"title": "Factors", "html": FACTORS, "caption": "Weight, rating, bar and the reason, in weight order.",
+         "code": '<ul class="score-factors">\n  <li>\n    <div class="score-factor__head"><p><b>What families say</b> <span>35% of the score</span></p><b class="score-factor__rating">94</b></div>\n'
+                 '    <div class="score-factor__bar score-factor__bar--favourite" role="img" aria-label="94 out of 100" style="--value: 94%"><span></span></div>\n'
+                 '    <p class="score-factor__why">212 reviews…</p>\n  </li>\n</ul>'},
+        {"title": "Low ratings", "html": FACTORS_LOW, "caption": "Bars under 60 are faint; 60 to 84 are ink; 85 and over take the accent."},
+    ],
+    "sizes": {"na": "One size; the card's padding grows from MD."},
+    "states": {"na": "Not interactive. Loading shows a skeleton of the same layout."},
+    "responsive": ["Card padding grows from 24px to 40px at MD.", "Below LG the card stacks above the factors; from LG they sit side by side.",
+                   "The factor label wraps before its rating moves."],
+    "theming": "The card sits on the subtle surface; bars reuse the mark's three colours, so a bar and a mark of the same verdict match in both themes.",
+    "themes": CARD,
+    "a11y": a11y("Text. Each bar is an image named by its rating.",
+                 "The number is prefixed with hidden “Oggio score”. Each bar has <code>role=\"img\"</code> and “94 out of 100”; the rating is also printed, so the bar adds nothing a reader cannot see as text. "
+                 "Say near the factors that the reasons were written by AI.",
+                 [("Number on the card", "--color-fg-default", "--color-bg-subtle", 4.5), ("Source line on the card", "--color-fg-muted", "--color-bg-subtle", 4.5),
+                  ("Disc on the card", "--color-brand-accent", "--color-bg-subtle", 3), ("Ring on the card", "--color-brand-ring", "--color-bg-subtle", 3),
+                  ("Faint mark on the card", "--color-fg-subtle", "--color-bg-subtle", 3), MUTED]),
+    "content": ["Factor names are fixed: What families say, Made for children, Value, Runs as listed, Easy to get to.",
+                "One reason per factor, one or two short sentences, with a fact in it.",
+                "Source lines: “Scored by the Oggio engine from 23 sources · updated this morning”, “Only 3 sources so far · we score from 5”, “Set by the Oggio team · engine said 84”."],
+    "dos": [
+        (CARD_SET, "Keep the engine's number beside an override.",
+         block(score_card("favourite", 88, "Updated this morning")), "Hiding who set it makes a person's judgement look like the machine's."),
+        (FACTORS_LOW, "Give every rating its reason.",
+         block('<ul class="score-factors"><li><div class="score-factor__head"><p><b>What families say</b></p><b class="score-factor__rating">50</b></div>'
+               '<div class="score-factor__bar score-factor__bar--skip" role="img" aria-label="50 out of 100" style="--value: 50%"><span></span></div></li></ul>'),
+         "A bare number cannot be checked or argued with."),
+    ],
+    "code": '<div class="score-card">\n  <p class="score-card__value"><svg class="score-mark score-mark--favourite score-mark--xl">…</svg><span>91</span></p>\n'
+            '  <p class="score-card__verdict">Family favourite</p>\n  <p class="score-card__source">Scored by the Oggio engine from 23 sources</p>\n</div>',
+    "classes": [(".score-card / __value / __verdict / __source", "The card."), (".score-factors", "The list."),
+                (".score-factor__head / __rating / __why", "One factor."), (".score-factor__bar", "The bar; <code>--value</code> sets its fill."),
+                (".score-factor__bar--favourite / --skip", "85 and over; under 60.")],
+    "sources": ["pages/score-concept/default", "pages/score-concept/overridden", "pages/score-concept/new", "pages/admin-event-score/default"],
+}
+
+
 COMPONENTS = [brand_mark, app_shell, onboarding_shell, welcome_screen, option_card, chip_group, add_button, danger_link,
               status_pill, pick_card, pick_summary, next_card_spec, confidence_meter, day_list, day_panel, coming_up,
-              outing_list, plan_row, row_link]
+              outing_list, plan_row, row_link, oggio_score, score_breakdown]
 
 # The anatomy frame centres its content; give block-level figures the full width so callouts line up.
 for _c in COMPONENTS:
-    if _c["slug"] not in ("brand-mark", "confidence-meter", "danger-link"):
+    if _c["slug"] not in ("brand-mark", "confidence-meter", "danger-link", "oggio-score"):
         _c["anatomy"]["figure"] = f'<div style="width: 100%">{_c["anatomy"]["figure"]}</div>'

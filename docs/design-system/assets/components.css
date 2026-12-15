@@ -987,3 +987,124 @@ body:has(.bottom-nav) .toast-region { bottom: var(--layout-toast-offset-xs); }
   .btn--primary { background: Highlight; color: HighlightText; }
 }
 @media print { .topbar, .sidebar, .app__side, .bottom-nav, .toast-region, .skip-link { display: none !important; } }
+
+/* == component: oggio-score ================================================ */
+/* The ring is the Oggio mark. What sits in the middle is the verdict, so it reads without colour or the number. */
+.score-mark { flex: none; width: var(--space-5); height: var(--space-5); }
+.score-mark--sm { width: var(--space-4); height: var(--space-4); }
+.score-mark--lg { width: var(--space-12); height: var(--space-12); }
+.score-mark--xl { width: var(--space-16); height: var(--space-16); }
+.score-mark__ring { fill: none; stroke: var(--color-brand-ring); stroke-width: 17; }
+.score-mark__dot { fill: var(--color-brand-sun); }
+.score-mark--favourite .score-mark__ring { fill: var(--color-brand-accent); stroke: var(--color-brand-accent); }
+.score-mark--favourite .score-mark__dot { fill: var(--color-fg-on-brand-accent); }
+.score-mark--skip .score-mark__ring, .score-mark--new .score-mark__ring { stroke: var(--color-fg-subtle); }
+.score-mark--skip .score-mark__dot { fill: var(--color-fg-subtle); }
+.score-mark--new .score-mark__ring { stroke-dasharray: 14 12; }
+.score-badge { display: inline-flex; align-items: center; gap: var(--space-1-5); white-space: nowrap; color: var(--color-fg-default); }
+.score-badge b { font: var(--font-weight-semibold) var(--font-size-md) / 1 var(--font-family-brand); }
+.score-badge--sm b { font-size: var(--font-size-sm); }
+.score-badge__word { font: var(--text-body-sm); color: var(--color-fg-muted); }
+.score-reviewed { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); background: var(--color-accent-subtle); color: var(--color-fg-accent); font: var(--text-overline); }
+
+/* == component: score-breakdown ============================================ */
+/* The live score in large, and the five factor ratings behind it. */
+.score-card { background: var(--color-bg-subtle); border-radius: var(--radius-2xl); padding: var(--space-8) var(--space-6); }
+.score-card__value { display: flex; align-items: center; gap: var(--space-5); font: var(--font-weight-semibold) var(--font-size-7xl) / 1 var(--font-family-brand); letter-spacing: var(--letter-spacing-display); }
+.score-card__verdict { margin-top: var(--space-5); font: var(--text-h2); }
+.score-card__source { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-6); padding-top: var(--space-4); border-top: var(--border-width-hairline) solid var(--color-border-default); font: var(--text-body-sm); color: var(--color-fg-muted); }
+.score-factors { list-style: none; padding: 0; }
+.score-factors li { padding-block: var(--space-5); }
+.score-factors li + li { border-top: var(--border-width-hairline) solid var(--color-border-default); }
+.score-factors li:first-child { padding-top: 0; }
+.score-factor__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.score-factor__head p { font: var(--text-body-lg); }
+.score-factor__head p b { font-weight: var(--font-weight-semibold); }
+.score-factor__head p span { font: var(--text-body-sm); color: var(--color-fg-subtle); }
+.score-factor__rating { font: var(--text-h2); }
+.score-factor__bar { height: var(--space-2); margin-top: var(--space-2); overflow: hidden; border-radius: var(--radius-full); background: var(--color-bg-subtle); }
+.score-factor__bar span { display: block; height: 100%; width: var(--value); border-radius: inherit; background: var(--color-brand-ring); }
+.score-factor__bar--favourite span { background: var(--color-brand-accent); }
+.score-factor__bar--skip span { background: var(--color-fg-subtle); }
+.score-factor__why { margin-top: var(--space-2); font: var(--text-body-compact); color: var(--color-fg-muted); }
+@media (min-width: 48rem) { .score-card { padding: var(--space-12) var(--space-10); } }
+
+/* == concept ================================================================ */
+/* The explainer for the Oggio score: one long page of plain sections, alternating with full-width bands. */
+.concept { overflow-wrap: anywhere; }
+.concept__top, .concept__hero, .concept__split, .concept__block { width: 100%; max-width: var(--layout-landing-max); margin-inline: auto; padding-inline: var(--space-5); }
+.concept__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-5); font: var(--text-body-sm); color: var(--color-fg-muted); }
+.concept__hero, .concept__split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); }
+.concept__hero { align-items: center; padding-block: var(--space-8) var(--space-16); }
+.concept__split--lead, .concept__block { padding-block: var(--space-16); }
+.concept__band { padding-block: var(--space-16); border-block: var(--border-width-hairline) solid var(--color-border-default); background: var(--color-bg-surface); }
+.concept__band + .concept__band, .concept__band:nth-of-type(odd) { background: var(--color-bg-rail); }
+.concept__band .concept__block { padding-block: 0; }
+.concept h1 { font: var(--text-display); letter-spacing: var(--letter-spacing-display); }
+.concept h2 { font: var(--font-weight-semibold) var(--font-size-question-sm) / var(--line-height-tight) var(--font-family-brand); }
+.concept__lead { margin-top: var(--space-4); max-width: var(--layout-measure); font: var(--text-body-lg); color: var(--color-fg-muted); }
+.concept .hint { margin-top: var(--space-6); }
+.concept__foot { padding-top: var(--space-6); border-top: var(--border-width-hairline) solid var(--color-border-default); font: var(--text-body-sm); color: var(--color-fg-subtle); }
+.concept-steps { list-style: none; padding: 0; margin-top: var(--space-8); }
+.concept-steps li { position: relative; display: flex; gap: var(--space-5); padding-bottom: var(--space-8); }
+.concept-steps li:last-child { padding-bottom: 0; }
+.concept-steps li:not(:last-child)::before { content: ""; position: absolute; left: var(--space-4); top: var(--space-8); bottom: 0; border-left: var(--border-width-hairline) solid var(--color-border-default); }
+.concept-steps li > span { flex: none; display: grid; place-items: center; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-full); background: var(--color-bg-inverse); color: var(--color-fg-inverse); font: var(--font-weight-semibold) var(--font-size-sm) / 1 var(--font-family-brand); }
+.concept-steps li:last-child > span { background: var(--color-brand-accent); color: var(--color-fg-on-brand-accent); }
+.concept-steps b { font: var(--text-body-lg); font-weight: var(--font-weight-semibold); }
+.concept-steps p { margin-top: var(--space-1); font: var(--text-body-compact); color: var(--color-fg-muted); }
+.concept-code { min-width: 0; align-self: start; overflow: hidden; border-radius: var(--radius-xl); background: var(--color-bg-inverse); color: var(--color-fg-inverse); }
+.concept-code figcaption { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-5); border-bottom: var(--border-width-hairline) solid var(--color-border-inverse); font: var(--text-caption); }
+.concept-code pre { margin: 0; border: 0; border-radius: 0; background: transparent; color: inherit; overflow-x: auto; padding: var(--space-5); font: var(--text-code); line-height: var(--line-height-relaxed); }
+.concept-code code { padding: 0; background: none; color: inherit; }
+.concept-code b { font-weight: var(--font-weight-semibold); }
+.concept-code i { font-style: normal; opacity: 0.75; }
+.concept-verdicts { width: 100%; margin-top: var(--space-8); border-collapse: collapse; text-align: start; }
+.concept-verdicts :is(th, td) { padding: var(--space-5) var(--space-4) var(--space-5) 0; border-bottom: var(--border-width-hairline) solid var(--color-border-default); text-align: start; vertical-align: middle; font: var(--text-body-compact); }
+.concept-verdicts thead th { padding-block: var(--space-3); font: var(--text-label); color: var(--color-fg-subtle); }
+.concept-verdicts tbody th { font: var(--text-h3); }
+.concept-verdicts tbody th small { display: block; font: var(--text-body-sm); color: var(--color-fg-muted); }
+.concept-verdicts td:last-child { color: var(--color-fg-muted); }
+.concept-places { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); margin-top: var(--space-10); }
+.concept-places > div { display: grid; gap: var(--space-8); align-content: start; }
+.concept-places figcaption { margin-top: var(--space-3); font: var(--text-body-sm); color: var(--color-fg-muted); }
+.concept-pick, .concept-list, .concept-reviewed { overflow: hidden; border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-2xl); background: var(--color-bg-surface); }
+.concept-pick__photo { position: relative; }
+.concept-pick__photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.concept-pick__score { position: absolute; inset: var(--space-4) auto auto var(--space-4); display: inline-flex; align-items: center; min-height: var(--space-8); padding-inline: var(--space-3); border-radius: var(--radius-full); background: var(--color-bg-surface); }
+.concept-pick__body { padding: var(--space-5); }
+.concept-pick__body p:first-child { font: var(--text-h2); }
+.concept-pick__body .cluster { margin-top: var(--space-2); font: var(--text-body-compact); }
+.concept-pick__body .cluster span { display: inline-flex; align-items: center; gap: var(--space-1-5); }
+.concept-list { list-style: none; padding: 0 var(--space-5); }
+.concept-list li { display: flex; align-items: center; gap: var(--space-4); padding-block: var(--space-4); }
+.concept-list li + li { border-top: var(--border-width-hairline) solid var(--color-border-default); }
+.concept-list li > span:first-child { flex: 1; min-width: 0; }
+.concept-list b { display: block; font: var(--text-body-compact); font-weight: var(--font-weight-semibold); }
+.concept-list small { display: block; color: var(--color-fg-muted); }
+.concept-reviewed { padding: var(--space-5); }
+.concept-reviewed p { margin-top: var(--space-3); font: var(--text-body-compact); color: var(--color-fg-muted); }
+.concept-rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8) var(--space-10); margin: 0; }
+.concept-rules dt { font: var(--text-body-lg); font-weight: var(--font-weight-semibold); }
+.concept-rules dd { margin: var(--space-1-5) 0 0; font: var(--text-body-compact); color: var(--color-fg-muted); }
+@media (max-width: 35.99rem) {
+  .concept-verdicts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .concept-verdicts tr { display: grid; grid-template-columns: var(--space-16) minmax(0, 1fr); padding-block: var(--space-5); border-bottom: var(--border-width-hairline) solid var(--color-border-default); }
+  .concept-verdicts :is(th, td) { padding: 0; border: 0; }
+  .concept-verdicts td:first-child { grid-row: span 3; }
+  .concept-verdicts td:nth-child(3) { font-weight: var(--font-weight-semibold); }
+}
+@media (min-width: 36rem) { .concept-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 48rem) {
+  .concept__top, .concept__hero, .concept__split, .concept__block { padding-inline: var(--space-10); }
+  .concept h1 { font-size: var(--font-size-7xl); }
+  .concept h2 { font-size: var(--font-size-4xl); }
+}
+@media (min-width: 62rem) {
+  .concept__hero { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); padding-block: var(--space-14) var(--space-24); }
+  .concept__split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-12); }
+  .concept__split--lead { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); padding-block: var(--space-24); }
+  .concept__split--lead .concept__foot { grid-column: 1 / -1; }
+  .concept__band, .concept__block { padding-block: var(--space-24); }
+  .concept-places { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
