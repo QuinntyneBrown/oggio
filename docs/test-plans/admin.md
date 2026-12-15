@@ -96,3 +96,23 @@ The page does not scroll sideways, no text is cut off, actions take focus and sh
 
 **Not done:** real browser zoom has not been checked by hand for these states. Open each in a 1280 px window at 200% zoom and press Tab through it before treating this as confirmed.
 
+## Small screens and zoom: event curation
+
+[admin-curation-reflow.spec.ts](../../frontend/e2e/specs/admin-curation-reflow.spec.ts) opens each state at 320 px wide (640 px tall) and at 640 × 400, which stands in for 200% zoom of a 1280 px window, in Light, Auto-dark and explicit Dark. That is 24 cells (2 sizes × 3 appearances × 4 tests), and all pass.
+
+| State | Must show in full |
+|---|---|
+| Events catalogue, with each filter tab and its count | Search, All, row actions, publication status |
+| Row menu | Manage images, Put on the home page |
+| Home page, with the Desktop and Phone crop selector | Desktop, Phone, the live choice |
+| Staged pick | Discard, Put it live |
+| Publishing confirmation, from Events and from Home page, and after a failed publish | Put it live, Cancel, Close, the error |
+
+The page does not scroll sideways, no text is cut off, actions take focus and show in full, and axe finds no violations.
+
+**Found and fixed:**
+- At 320 px the Drafts filter and its count ran past the edge of a sideways-scrolling strip. The Admin filter tabs now wrap.
+- A listing's date and venue were cut off with an ellipsis in the Events and Home page lists. They now wrap.
+
+**Not done:** real browser zoom has not been checked by hand for these states. Open each in a 1280 px window at 200% zoom and press Tab through it before treating this as confirmed.
+

@@ -32,6 +32,9 @@ export class AdminEventsPage extends AdminPage {
   actions(title: string) {
     return this.button('Actions for ' + title);
   }
+  openMenu(title: string) {
+    return this.actions(title).click();
+  }
   tab(name: Filter) {
     return this.main.getByRole('tab', { name: new RegExp('^' + name + '\\b') });
   }
