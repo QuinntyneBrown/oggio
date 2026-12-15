@@ -27,6 +27,22 @@ export class AdminImagesPage extends AdminPage {
   readonly uploadButton = this.button('Upload images').first();
   readonly notice = this.status.filter({ has: this.button('Dismiss') });
   readonly warning = this.text('1 image needs alt text.');
+  readonly confirmDelete = this.confirmation.getByRole('button', { name: 'Delete image' });
+  readonly keep = this.confirmation.getByRole('button', { name: 'Keep it' });
+  readonly undo = this.button('Undo');
+
+  requestDeletion() {
+    return this.button('Delete image').click();
+  }
+  keepImage() {
+    return this.keep.click();
+  }
+  deleteImage() {
+    return this.confirmDelete.click();
+  }
+  undoDeletion() {
+    return this.undo.click();
+  }
 
   visit(eventId: string) {
     return this.open('/events/' + encodeURIComponent(eventId) + '/images');
