@@ -28,6 +28,7 @@
       <button class="inline" (click)="signOut()" [disabled]="task.busy()">
         <og-icon name="sign-out" /> Sign out
       </button>
+      <p class="sr-only" role="status">{{ task.busy() ? 'Please wait…' : '' }}</p>
       @if (task.error()) {
         <og-alert tone="danger">Couldn’t sign out. Please try again.</og-alert>
       }

@@ -23,3 +23,8 @@ export class EventList {
     );
   }
 }
+
+/** The result of a search in words, announced when it changes. */
+export function eventsFound(count: number) {
+  return count ? `${count} ${count === 1 ? 'event' : 'events'} found` : 'No events found';
+}

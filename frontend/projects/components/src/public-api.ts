@@ -60,6 +60,7 @@ export * from './lib/sidebar-navigation/sidebar-navigation';
 export * from './lib/skeleton/skeleton';
 export * from './lib/skip-link/skip-link';
 export * from './lib/slider/slider';
+export * from './lib/announcement/announcement';
 export * from './lib/spinner/spinner';
 export * from './lib/status-pill/status-pill';
 export * from './lib/step-layout/step-layout';

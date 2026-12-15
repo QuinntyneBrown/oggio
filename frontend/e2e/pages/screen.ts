@@ -59,8 +59,9 @@ export abstract class Screen {
   get alert() {
     return this.page.getByRole('alert');
   }
+  /** Status messages with something to say. Some regions wait empty so a change is heard. */
   get status() {
-    return this.page.getByRole('status');
+    return this.page.getByRole('status').filter({ hasText: /\S/ });
   }
   /** The heading each route moves focus to when it opens. */
   get title() {

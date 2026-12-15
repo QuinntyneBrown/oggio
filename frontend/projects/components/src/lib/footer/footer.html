@@ -1,5 +1,6 @@
 @if (onboarding()) {
   <footer class="onboard__footer">
+    <p class="sr-only" role="status">{{ busy() ? busyMessage() : '' }}</p>
     <div class="onboard__bar">
       <og-button
         [submit]="submit()"

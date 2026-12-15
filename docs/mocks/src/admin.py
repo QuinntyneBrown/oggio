@@ -196,7 +196,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     def skeleton(n=6):
         row = ('<div class="adm-placeholder"><span class="skeleton skeleton--row"></span>'
                '<div><div class="skeleton skeleton--text"></div><div class="skeleton skeleton--text"></div></div></div>')
-        return f'<div role="status" aria-busy="true"><span class="sr-only">Loading…</span>{row*n}</div>'
+        return f'<p class="sr-only" role="status">Loading…</p><div aria-hidden="true">{row*n}</div>'
 
     def sign_in(state):
         denied, busy = state == "denied", state == "signing-in"
@@ -208,7 +208,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         label = "Use another Google account" if denied else "Continue with Google"
         control = button(google + label, path("sign-in") if denied else path("events"), "btn btn--block")
         if busy:
-            control = '<span role="status" aria-busy="true">' + button(i("loader") + "Waiting for Google…", cls="btn btn--block") + '</span>'
+            control = '<span role="status">' + button(i("loader") + "Waiting for Google…", cls="btn btn--block") + '</span>'
         elif state == "error":
             control += alert("Google sign-in didn’t finish. Please try again.")
         elif state == "expired":
@@ -720,7 +720,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         d = d or S.SCORES[ev.key]
         head = event_head(ev, "score", ev in (LIVE, CONCERT))
         if state == "loading":
-            return shell("events", head + '<div class="adm-scoring" role="status" aria-busy="true"><span class="sr-only">Loading…</span>'
+            return shell("events", head + '<p class="sr-only" role="status">Loading…</p><div class="adm-scoring" aria-hidden="true">'
                          '<div class="skeleton skeleton--art"></div><div>' + '<div class="skeleton skeleton--row"></div>' * 5 + '</div></div>')
         if state == "error":
             return shell("events", head + retry("the score", "event-score"))

@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   Component,
   computed,
   DestroyRef,
@@ -19,6 +20,7 @@ import { DecimalPipe, formatDate } from '@angular/common';
 import { form, FormField, maxLength } from '@angular/forms/signals';
 import { outingRefresh, type DiscoveryWindow } from '@oggio/api';
 import {
+  Announcement,
   Button,
   Chip,
   FormField as Field,
@@ -45,6 +47,7 @@ const calendarInterval = (starting?: boolean) => (starting ? 20_000 : 2 * 60 * 6
 
 @Component({
   imports: [
+    Announcement,
     Button,
     Chip,
     DecimalPipe,
@@ -193,7 +196,22 @@ export class Discover {
     return new Map(buckets.map(({ name, count }) => [name, count]));
   });
 
+  private readonly outcome = viewChild<ElementRef<HTMLElement>>('outcome');
+  /** The words of the search outcome as shown, so what is read cannot differ from them. */
+  protected readonly spoken = signal('');
+
   constructor() {
+    afterRenderEffect({
+      read: () => {
+        const outcome = this.outcome()?.nativeElement;
+        // These decide the words.
+        this.assistant.status();
+        this.result.status();
+        this.window();
+        this.choosing();
+        this.spoken.set((outcome?.innerText ?? outcome?.textContent ?? '').trim());
+      },
+    });
     afterNextRender(() => {
       if (this.listings()) this.heading().nativeElement.focus();
     });

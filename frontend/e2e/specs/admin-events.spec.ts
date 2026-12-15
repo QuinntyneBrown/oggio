@@ -59,7 +59,8 @@ test('counts and combines filters with case-insensitive title, venue and organis
   await events.moveFrom('All', 'ArrowRight');
   await expect(events.tab('Needs images')).toBeFocused();
   await expect(events.tab('Needs images')).toHaveAttribute('aria-selected', 'true');
-  await expect(events.status).toContainText('No events match “Brighton museums”');
+  await expect(events.heading('No events match “Brighton museums”')).toBeVisible();
+  await expect(events.status).toHaveText('No events found');
   await events.clear();
   await expect(events.searchBox).toHaveValue('');
   await expect(events.tab('All')).toHaveAttribute('aria-selected', 'true');
@@ -94,7 +95,8 @@ test('distinguishes loading, retry, empty catalogue and a filter with no matches
   await events.refresh();
   await expect(events.rows).toHaveCount(1);
   await events.select('Drafts');
-  await expect(events.status).toContainText('No events match this filter');
+  await expect(events.heading('No events match this filter')).toBeVisible();
+  await expect(events.status).toHaveText('No events found');
   await events.clear();
   await expect(events.homeMarker(first.title)).toBeVisible();
 });
@@ -212,7 +214,7 @@ test('retries the home picker after a failed load and distinguishes an empty cat
   await expect(home.alert).toContainText('Couldn’t load events');
   await home.retry();
   await expect(home.preview).toContainText('Choose an event to see its preview');
-  await expect(home.status).toContainText('No events found');
+  await expect(home.text('No events found.')).toBeVisible();
   await expect(home.text('0 ready')).toBeVisible();
   await expect(home.clearSearch).toBeHidden();
   await expect(home.publishButton).toBeHidden();

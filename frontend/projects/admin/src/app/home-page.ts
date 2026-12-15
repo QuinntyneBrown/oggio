@@ -11,8 +11,8 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BrandMark, Button, Icon, PageHeading, TextField } from '@oggio/components';
-import { EventList } from './catalogue';
+import { Announcement, BrandMark, Button, Icon, PageHeading, TextField } from '@oggio/components';
+import { EventList, eventsFound } from './catalogue';
 import { LoadState } from './load-state';
 import { Feedback } from './feedback';
 import { Publish } from './publish';
@@ -21,6 +21,7 @@ import type { eventRow } from './models';
 @Component({
   selector: 'og-home-page',
   imports: [
+    Announcement,
     BrandMark,
     Button,
     Icon,
@@ -47,6 +48,9 @@ export class HomePage {
   protected readonly pending = signal<ReturnType<typeof eventRow> | null>(null);
   protected readonly phone = signal(false);
   protected readonly ready = computed(() => this.list.rows().filter((row) => !row.reason).length);
+  protected readonly found = computed(() =>
+    this.list.query() ? eventsFound(this.list.matches().length) : '',
+  );
   protected readonly limit = linkedSignal({ source: this.list.matches, computation: () => 20 });
   protected readonly visible = computed(() => this.list.matches().slice(0, this.limit()));
   protected more() {

@@ -15,6 +15,8 @@ export class Footer {
   readonly skip = input('');
   readonly disabled = input(false);
   readonly busy = input(false);
+  /** Announced while busy. */
+  readonly busyMessage = input('Please wait…');
   readonly continued = output<void>();
   readonly skipped = output<void>();
   /**

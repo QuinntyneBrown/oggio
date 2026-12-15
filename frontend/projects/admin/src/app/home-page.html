@@ -92,6 +92,7 @@
         size="sm"
         [(value)]="list.query"
       />
+      <og-announcement [message]="found()" />
       <div role="radiogroup" aria-label="Home page event">
         <ul>
           @for (row of visible(); track row.event.id) {
@@ -131,7 +132,7 @@
               }
             </li>
           } @empty {
-            <li class="empty" role="status">
+            <li class="empty">
               <p>No events found.</p>
               @if (list.query()) {
                 <og-button variant="link" (activated)="list.query.set('')">Clear search</og-button>
