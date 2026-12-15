@@ -58,6 +58,8 @@ public static class FamilySearch
             for (var i = 0; i < query.Ages.Length; i++)
                 answers[$"child{i + 1}-age"] = [query.Ages[i].ToString(CultureInfo.InvariantCulture)];
             var household = new Household(answers, query.Origin);
+            var youngest = query.Ages.Length == 0 ? -1 : query.Ages.Min();
+            var oldest = query.Ages.Length == 0 ? -1 : query.Ages.Max();
             var zone = TimeZoneInfo.FindSystemTimeZoneById(query.Origin.Zone);
             var from = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
             var planner = availability?.Planner(query, zone, from, from.AddDays(days - 1), now);
@@ -82,7 +84,13 @@ public static class FamilySearch
                 var item = match.Event;
                 var hours = !item.NeedsAvailabilityCheck(now) && item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
                 var extra = Math.Min(2, query.Interests.Count(item.Interests.Contains) - 1);
-                var ageFit = item.MaxAge < 18 ? 18d / (1 + (item.MaxAge - item.MinAge) / 6d) : 0;
+                // A group spanning the children's exact ages is worth one
+                // secondary interest. Retain any extra fraction of a year
+                // advertised by the organiser without widening eligibility.
+                var span = item.MaxAge - item.MinAge;
+                var months = item.BirthToMonths is { } limit && limit / 12 == item.MaxAge + 1 ? limit % 12 : 0;
+                var ageFit = item.MaxAge < 18 ? 18d / (1 + (span + months / 12d) / 6) : 0;
+                if (ageFit > 0 && item.MinAge == youngest && item.MaxAge == oldest) ageFit += 6;
                 // Two explicit programme categories are stronger evidence than
                 // incidental title words. Never add two bonuses for the same
                 // child audience. A refresh must not swamp a short trip.

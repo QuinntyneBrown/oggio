@@ -88,6 +88,41 @@ public class FamilySearchTests
     }
 
     [Fact]
+    public void AGroupForTheChildsAgeCanBeatAnExtraInterestButNotAnExcessiveTrip()
+    {
+        var start = new DateTimeOffset(2028, 3, 5, 15, 0, 0, TimeSpan.Zero);
+        var infant = At(start.AddHours(1)) with
+        {
+            Title = "Caregiver circle", Interests = ["Play"], MinAge = 0, MaxAge = 0, BirthToMonths = 12
+        };
+        var longer = infant with { Title = "Activity room", BirthToMonths = 18, Start = start, End = start.AddHours(1) };
+        var broad = longer with
+        {
+            Title = "Group", MaxAge = 6, BirthToMonths = null, Interests = ["Play", "Books"], Category = "Play, Books"
+        };
+        var distant = infant with { Title = "Nursery", Latitude = 43.08 };
+        var query = Family with { Ages = [0], Interests = ["Play", "Books"] };
+        var result = FamilySearch.Find([query, query with { Id = "older", Ages = [1] }],
+            [broad, longer, distant, infant], new StraightLine(Data), Now, Data);
+        Assert.Equal([infant.Title, longer.Title, broad.Title, distant.Title],
+            result[0].Options.Select(o => o.Event.Title));
+        Assert.Equal(broad.Title, Assert.Single(result[1].Options).Event.Title);
+    }
+
+    [Fact]
+    public void GivesAnExactSiblingRangeOneTopicWithoutOverridingTheFirstInterest()
+    {
+        var day = new DateTimeOffset(2028, 3, 5, 15, 0, 0, TimeSpan.Zero);
+        var exact = At(day.AddHours(1)) with { Title = "Exact", Interests = ["Skating"] };
+        var wide = At(day) with { Title = "General", Interests = ["Skating", "Books"], MinAge = 4, MaxAge = 10 };
+        var second = At(day) with { Title = "Other", Interests = ["Books"] };
+        var rows = FamilySearch.Find([Family, Family with { Id = "siblings", Ages = [6, 8] }],
+            [second, wide, exact], new StraightLine(Data), Now, Data);
+        Assert.Equal([exact.Title, wide.Title, second.Title], rows[0].Options.Select(o => o.Event.Title));
+        Assert.Equal([wide.Title, exact.Title, second.Title], rows[1].Options.Select(o => o.Event.Title));
+    }
+
+    [Fact]
     public void PrefersNearbyAgeSpecificSessionsOverIncidentalExtraTopics()
     {
         var start = new DateTimeOffset(2028, 3, 5, 15, 0, 0, TimeSpan.Zero);

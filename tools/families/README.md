@@ -137,7 +137,7 @@ For a programme published in numbered parts, `earlierPart` links to the precedin
 For otherwise similar choices, shorter travel, lower cost, freshness, the audience and additional interests guide the order.
 
 - Extra topics contribute six points each, up to two. An explicit pair of matching programme categories adds another six.
-- A child-specific age range adds 18 points divided by one plus the age span in years divided by six. For example, a session for ages 4–10 gets nine points. An explicit child attendance requirement gives a minimum audience bonus of eight, even with no upper age limit.
+- A child-specific age range adds 18 points divided by one plus the age span in years divided by six. A session for ages 4–10 gets nine points. If the youngest and oldest children are four and ten, the exact fit adds another six. A group for babies up to 15 months has three months more range than a group up to 12 months. An explicit child attendance requirement gives a minimum audience bonus of eight, even with no upper age limit.
 - A recent confirmation adds up to four points. When admission is `any`, cost carries a third of its usual weight. Free admission adds four points in that case.
 
 Where a publisher supplies a record timestamp, `publisherUpdatedAt` shows the last change to the event. `verifiedAt` refers to matching schedule checks. A calendar download cannot confirm availability on a record at least 48 hours old. Older records can appear for future days with `Check availability`. A fresh record also needs a scheduled confirmation before it can appear for today. Always check seats and admission on the publisher’s page.
