@@ -89,6 +89,11 @@ ICONS = {
     "alert-circle": '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
     "sparkles": '<path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/>',
     "loader": '<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',
+    "external-link": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    "log-out": '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+    "download": '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    "smartphone": '<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
+    "laptop": '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
     "user-x": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
     "moon": '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -270,7 +275,7 @@ def appearance(compact: bool = False) -> str:
 
 # Requirement IDs shared by every screen of a kind (docs/specs/L2.md).
 R_SETUP = "L2-006 L2-008 L2-009 L2-010 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109"
-R_APP = "L2-075 L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109"
+R_APP = "L2-075 L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109 L2-173 L2-174"
 R_DIALOG = "L2-081 L2-087 L2-088 L2-089"
 R_MSG = "L2-081 L2-088"
 
@@ -280,13 +285,48 @@ R_MSG = "L2-081 L2-088"
 NAV = [("today", "Today", "home"), ("ahead", "Ahead", "calendar"), ("plans", "Plans", "repeat"), ("household", "Household", "users")]
 
 
-def app(active: str, main: str, *, top_right: str = "", household: str = HOUSEHOLD_LINE) -> str:
+# The signed-in family (Google's name, email and photo) for the avatar entry (L2-173, L2-181).
+ACCOUNT = {"name": "Maya Rossi", "email": "maya.rossi@gmail.com", "initial": "M", "since": "June 2"}
+PHOTO = ("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Crect width='72' height='72' fill='%23c9d8e6'/%3E"
+         "%3Ccircle cx='36' cy='28' r='13' fill='%23f1c9a5'/%3E%3Cpath d='M12 72c2-16 12-24 24-24s22 8 24 24z' fill='%23365a7a'/%3E%3Cpath d='M22 26c0-10 7-16 15-16s13 6 13 14c-4-4-10-6-16-6s-9 3-12 8z' fill='%234a3328'/%3E%3C/svg%3E")
+
+
+def account_avatar(size: str = "", photo: bool = False, skeleton: bool = False) -> str:
+    """The round avatar: Google's photo, or the first letter of the name (L2-181). Decorative: the name is beside it."""
+    cls = "account-avatar" + (f" account-avatar--{size}" if size else "") + (" account-avatar--skeleton skeleton" if skeleton else "")
+    if skeleton:
+        return f'<span class="{cls}" aria-hidden="true"></span>'
+    dims = {"": 34, "rail": 36, "profile": 72}[size]
+    img = f'<img src="{PHOTO}" alt="" width="{dims}" height="{dims}" referrerpolicy="no-referrer" decoding="async">' if photo else ""
+    return f'<span class="{cls}" aria-hidden="true">{ACCOUNT["initial"]}{img}</span>'
+
+
+def account_link(active: str, photo: bool = False) -> str:
+    """Phone top bar: the avatar as a link named My account."""
+    cur = ' aria-current="page"' if active == "account" else ""
+    return f'<a class="account-link" href="{P("account")}" aria-label="My account"{cur}>{account_avatar(photo=photo)}</a>'
+
+
+def account_entry(active: str, household: str, photo: bool = False) -> str:
+    """Sidebar foot: avatar, name and household line as one link."""
+    cur = ' aria-current="page"' if active == "account" else ""
+    return (f'<a class="account-entry" href="{P("account")}"{cur}><span class="visually-hidden">My account: </span>{account_avatar("rail", photo)}'
+            f'<span class="account-entry__text"><span class="account-entry__name">{ACCOUNT["name"]}</span>'
+            f'<span class="account-entry__line">{household}</span></span></a>')
+
+
+def app(active: str, main: str, *, top_right: str = "", household: str = HOUSEHOLD_LINE, signed_in: bool = False, photo: bool = False) -> str:
+    """The app shell. A household with no account sees no avatar (L2-174); a signed-in family sees the account entry (L2-173)."""
+    signed_in = signed_in or active == "account"
     links = []
     for sid, label, ic in NAV:
         cur = ' aria-current="page"' if sid == active else ""
         links.append(f'<a href="{P(sid)}"{cur}>{icon(ic)}{label}</a>')
     side = "\n      ".join(links)
     bottom = "".join(f"<li>{a}</li>" for a in links)
+    foot = (f"{appearance(compact=True)}\n      {account_entry(active, household, photo)}" if signed_in
+            else f"<p>{household}</p>\n      {appearance(compact=True)}")
+    top_end = f'<span class="app__top-end">{top_right}{account_link(active, photo)}</span>' if signed_in else top_right
     return f'''<div class="app">
   <aside class="app__side">
     <div class="app__brand">{wordmark("lg", P("today"))}</div>
@@ -294,12 +334,11 @@ def app(active: str, main: str, *, top_right: str = "", household: str = HOUSEHO
       {side}
     </nav>
     <div class="app__household">
-      <p>{household}</p>
-      {appearance(compact=True)}
+      {foot}
     </div>
   </aside>
   <div class="app__body">
-    <header class="app__top">{wordmark(link=P("today"))}{top_right}</header>
+    <header class="app__top">{wordmark(link=P("today"))}{top_end}</header>
     <main id="main" class="app__main">
 {main}
     </main>
@@ -1751,6 +1790,8 @@ def main() -> None:
     score.register(screen, add, icon, wordmark)
     import auth
     auth.register(screen, add, icon, wordmark, P, FEATURED, esc, note)
+    import account
+    account.register(globals())
     for sub in FOLDER.values():
         folder = ROOT / sub
         if folder.exists():
