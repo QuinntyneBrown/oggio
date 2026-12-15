@@ -16,15 +16,10 @@ class "Program" as napi {
 class "RequestPipeline" as npipe <<IPipelineBehavior>> {
   +Handle(message: T, next: RequestHandlerDelegate<R>, token: CancellationToken): Task<R>
 }
-class "SafeDiagnostics" as nred <<proposed>> {
-  +operation: string
-  +Filter(event: Event): Event
-}
 class "OpenTelemetry" as notel {
   +resource: Resource
   +Export(batch: Batch): ExportResult
 }
 napi ..> npipe : Handle message
-npipe ..> nred : Select safe operation\nfields
-nred ..> notel : Emit approved attributes
+npipe ..> notel : Log the operation\nname only
 @enduml

@@ -4,7 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Container — Keep sensitive data out of logs
 Person(person, "Operator")
 System_Boundary(og, "Oggio") {
-  Container(cA, "Oggio API", "ASP.NET Core", "Program, RequestPipeline,\nSafeDiagnostics, OpenTelemetry")
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, RequestPipeline,\nOpenTelemetry")
 }
 Rel(person, cA, "Exercise request")
 @enduml
