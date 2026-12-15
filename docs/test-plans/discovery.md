@@ -12,7 +12,7 @@ publisher will be online.
    is due should log `Not due`. The app must be usable while a check runs.
 2. With no household, open `/explore`. Inspect the browser network panel.
    Opening the picker and selecting an area must make no calendar requests.
-   **Greater Toronto → Toronto recreation and library → Check calendars**
+   **Greater Toronto → Toronto recreation & library → Check calendars**
    should request only `toronto-v1.json`. Inspect its public cache lifetime,
    ETag and compression. It must have no cookies, household facts, provider
    credentials or coordinates. An empty installation may return 503 until
@@ -97,6 +97,21 @@ Covers L2-080, L2-085 and L2-086 for outing search in Ahead. Each state passed o
 - Check light and dark themes at 320, 390, 768 and 1280 pixels. Test keyboard
   navigation, announcements, enlarged text and horizontal overflow. Use
   the [accessibility checklist](../../ACCESSIBILITY.md).
+
+### Public calendars on small screens and under zoom
+
+Covers L2-080, L2-085 and L2-086. Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light, Auto-dark and Dark. The second size is a 1280 × 800 window at 200%.
+
+| Area | States |
+|---|---|
+| Picker | Arrival, Greater Toronto with every section and link open, opened from Ahead above the tabs |
+| Checking | In progress, every calendar failed, one failed and one loaded, no listings |
+| Credits | Ottawa, with the longest addresses |
+| Saved files | Broken, without events, readable |
+
+[calendars-reflow.spec.ts](../../frontend/e2e/specs/calendars-reflow.spec.ts) checks each state. The page does not scroll sideways and no text is cut off. The picker, its sections and links, the file control, **Check calendars**, **Cancel** and each source link take focus and then show in full. Every area and calendar name fits its box. Axe finds no violations. Publishers are simulated, and no real site is contacted.
+
+**Real zoom:** on 15 December 2026 the open picker, an unreadable file and partial results were opened in a visible Chromium 160 window 1280 px wide, with the browser's zoom set to 200%. The page measured 633 px wide. Every control was fully in view when focused, in light and dark. A script drove the browser. The dark screens were then checked by eye from pictures, which showed a calendar name cut off. The name was shortened, and the test above now measures every choice.
 
 ## On-device model
 

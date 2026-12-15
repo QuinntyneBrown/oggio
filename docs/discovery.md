@@ -16,7 +16,7 @@ or coverage of every neighbourhood.
 | A wider search | Browse public events, or More calendars in Ahead | Public listings for the area you choose. Check the trip, age rules and your other plans yourself |
 | A venue missing from the directory | Open a calendar file | Local search of dates in the saved files. No upload or website visit |
 
-Choose **Greater Toronto** and **Toronto recreation and library** to search
+Choose **Greater Toronto** and **Toronto recreation & library** to search
 two city calendars in one download. This option is available in the full
 app and both enhanced static builds. Choose **All calendars** for the same
 city listings plus available libraries, Artsdata and all seven Togather
