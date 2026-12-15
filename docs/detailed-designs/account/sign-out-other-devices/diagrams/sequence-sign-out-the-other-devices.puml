@@ -1,0 +1,45 @@
+@startuml
+title UML sequence behaviour — Sign out the other devices
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "DevicesSection" as s
+  participant "SignOutOthersDialog" as d
+  participant "SessionsApi" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "SessionsController" as c
+  participant "SessionRevoker" as r
+end box
+database "Oggio database" as db
+u -> s : Sign out of other devices (L2-202)
+s -> d : open(devices)
+d --> u : Alert dialog, names joined, focus on Cancel
+alt Cancel, Esc, close or backdrop
+  d --> u : Closes, focus back on the action
+else Sign them out
+  u -> d : Confirm
+  d --> u : Busy "Signing out…", Esc disabled (L2-203)
+  d -> a : revokeOthers()
+  a -> c : POST /api/account/sessions/revoke-others, no body (L2-204)
+  c -> r : Revoke every other session of the account
+  r -> db : One transaction: end sessions, delete their push subscriptions, audit entry (L2-207)
+  alt committed
+    db --> r : n sessions
+    c --> a : 200 signedOut and the new list
+    d --> u : Closes; only this device; focus on the heading; "Signed out of your other devices."
+  else 5xx, 429 or timeout after 10 s
+    c --> a : Error, nothing ended
+    d --> u : "Couldn't sign them out. Please try again." Focus on Sign them out
+  end
+end
+@enduml

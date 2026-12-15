@@ -1,0 +1,36 @@
+@startuml
+title UML sequence behaviour — A failed read and its retry
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "DevicesSection" as s
+  participant "SessionsApi" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "SessionsController" as c
+end box
+s -> a : list()
+a -> c : GET /api/account/sessions
+alt 401
+  c --> a : 401
+  s --> u : Goes to /sign-in?return=%2Faccount once (L2-175)
+else 5xx, timeout or offline
+  c --> a : Error
+  s --> u : Alert "Couldn't load your devices." and Try again; no action (L2-206)
+  u -> s : Try again
+  s --> u : Skeleton row, focus on the heading
+  s -> a : list()
+  a -> c : GET /api/account/sessions
+  c --> a : 200
+  s --> u : The list
+end
+@enduml

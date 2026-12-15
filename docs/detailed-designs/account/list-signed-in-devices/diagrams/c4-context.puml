@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — List signed-in devices
+Person(family, "Signed-in family member", "Opens My Account to see where the account is signed in")
+System(og, "Oggio", "Keeps one session per browser sign-in and lists them")
+Rel(family, og, "Reads Signed in on")
+@enduml

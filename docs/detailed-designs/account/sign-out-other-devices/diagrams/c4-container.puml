@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Sign out other devices
+Person(family, "Family member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Dialog, busy and failed states, message")
+  Container(api, "Oggio API", "ASP.NET Core", "POST /api/account/sessions/revoke-others; session check on every call")
+  ContainerDb(db, "Oggio database", "SQL", "Sessions, push subscriptions, audit log")
+}
+Rel(family, web, "Confirms")
+Rel(web, api, "POST revoke-others", "HTTPS")
+Rel(api, db, "One transaction", "EF Core")
+@enduml
