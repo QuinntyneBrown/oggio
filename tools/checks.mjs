@@ -19,6 +19,9 @@ const bundle = [
   'docs/videos/assets/fredoka-LICENSE.txt',
   'tools/browser-notices.mjs',
 ];
+// The advisory databases change without any file here changing. These checks run on every
+// revision and never reuse a saved result (L2-095).
+export const alwaysRun = ['audit'];
 export const inputs = {
   backend: ['backend/', 'global.json', '.editorconfig'],
   audit: [
@@ -127,7 +130,7 @@ export function affected(files) {
     const known = file.endsWith('.md') || matches(file, unchecked);
     if (matches(file, shared) || !known) return { names: Object.keys(inputs), full: file };
   }
-  return { names: Object.keys(inputs).filter((name) => names.has(name)), full: null };
+  return { names: Object.keys(inputs).filter((name) => names.has(name) || alwaysRun.includes(name)), full: null };
 }
 
 // Include each path so that a rename or deletion also changes the key.
