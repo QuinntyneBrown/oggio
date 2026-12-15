@@ -195,7 +195,7 @@ internal static class LinkedCalendar
         if (navigation != null) LastSession.Identify(links);
         var limit = CalendarPass.DetailLimit(source);
         var visits = cache.Select(links, clock.GetUtcNow(), limit).ToList();
-        var followed = false;
+        FollowingSession? continuation = null;
         for (var i = 0; i < visits.Count && i < limit; i++)
         {
             var link = visits[i];
@@ -243,12 +243,14 @@ internal static class LinkedCalendar
                 results.AddRange(page.Where(item => link.Matches(item) && checks.SamePage(url, item.Url)));
                 if (results.Count == before) continue;
                 cache.Record(link, download.Tag, download.Modified);
-                if (!followed && i + 1 < limit && link is LastSession { Slot: { } slot } &&
+                if (continuation == null && link is LastSession { Slot: { } slot } &&
                     navigation?.NextSession(detail, body, slot.Title) is { } next && Approved(source, next) &&
                     !calendar.Any(p => p.Url.AbsolutePath.TrimEnd('/') == next.AbsolutePath.TrimEnd('/')))
                 {
-                    visits.Insert(i + 1, new FollowingSession(next, slot, local.AddDays(30)));
-                    followed = true;
+                    // One undated continuation can use a spare slot. It must
+                    // never displace a visit to a published, dated session.
+                    continuation = new(next, url, slot, local.AddDays(30));
+                    if (visits.Count < limit) visits.Add(continuation);
                 }
             }
             catch (Exception error) when (!token.IsCancellationRequested && remaining >= 0 &&
@@ -287,6 +289,7 @@ internal static class LinkedCalendar
         }
         var now = clock.GetUtcNow();
         var byPath = links.ToDictionary(l => checks.Key(l.Url));
+        if (continuation != null) byPath.Add(checks.Key(continuation.Url), continuation);
         var deferred = byPath.Keys.Where(p => !attempts.ContainsKey(p)).ToHashSet();
         if (overview != null)
         {

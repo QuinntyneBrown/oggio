@@ -479,6 +479,14 @@ time. For the next 12 hours the same card participates in the rotation
 without using a priority slot. An edited card can immediately qualify
 again. Deferral never renews the check time of a saved event.
 
+For a recurring programme with individually dated cards, the last
+published date can link to a further session of the same programme.
+Read at most one such page per refresh and only after the selected
+calendar cards. A full queue defers this lead. A previous result keeps
+its original timestamp only while the same parent page links to it
+and the title, venue, admission type and time window still agree.
+Removing the link removes that result.
+
 The job stores the source URL, freshness and revalidation information, a
 mapping digest and public listing facts. It discards the original body,
 descriptions and images. Removed and unapproved URLs stop contributing to

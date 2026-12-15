@@ -153,6 +153,63 @@ public class ProgrammeIndexTests
         <div class=nav-next><a href="/events/{slug}/" rel=next><span class=nav-title>{name}</span></a></div>
         """;
 
+    [Fact]
+    public async Task PublishedSessionsUseTheBudgetBeforeUndatedNavigationAndFreeASlotNextTime()
+    {
+        var pages = new CalendarIndexTests.Pages();
+        var store = new FakeFeed();
+        var clock = new Clock(new DateTimeOffset(2035, 2, 2, 12, 0, 0, TimeSpan.Zero));
+        var catalog = Infrastructure.LocalData.Load();
+        var handler = new RefreshHandler(store, pages, [new LocalSchemaAdapter(catalog)], catalog, clock, new CalendarIndex());
+        var cards = Row("one", "Sprouts") + Row("two", "Sprouts").Replace("2035-02-03", "2035-02-04");
+        pages.Bodies["/events/one/"] = Session("one", "Sprouts", "All ages.");
+        var second = Session("two", "Sprouts", "All ages.").Replace("2035-02-03", "2035-02-04");
+        pages.Bodies["/events/two/"] = Next("extra", "Sprouts") + second;
+        pages.Bodies["/events/extra/"] = Session("extra", "Sprouts", "All ages.").Replace("2035-02-03", "2035-02-05");
+        void Fill(string batch)
+        {
+            var rows = cards;
+            for (var i = 1; i <= 6; i++)
+            {
+                var name = batch + i;
+                var day = $"2035-02-1{i}";
+                rows += Row(name, name).Replace("2035-02-03", day);
+                pages.Bodies[$"/events/{name}/"] = Session(name, name, "Family friendly.").Replace("2035-02-03", day);
+            }
+            pages.Bodies["/whats-on/"] = Page("/whats-on/", rows);
+        }
+        Fill("workshop");
+        await handler.Handle(new(Calendar), default);
+        Assert.Equal(9, pages.Visits.Count);
+        Assert.Contains(store.Latest!.Listings, item => item.Title == "workshop6");
+        Assert.DoesNotContain(pages.Visits, url => url.AbsolutePath == "/events/extra/");
+        Assert.Equal(1, store.Latest.Details!.Deferred);
+
+        pages.Visits.Clear();
+        clock.Advance(TimeSpan.FromHours(3));
+        await handler.Handle(new(Calendar), default);
+        Assert.Equal(4, pages.Visits.Count);
+        Assert.Equal("/events/extra/", pages.Visits.Last().AbsolutePath);
+        Assert.Equal(9, store.Latest.Listings.Length);
+        Assert.Equal(6, store.Latest.Details!.Reused);
+        Assert.Equal(0, store.Latest.Details.Deferred);
+        var checkedAt = store.Latest.Details.Attempts["/events/extra/"];
+
+        Fill("studio");
+        clock.Advance(TimeSpan.FromHours(3));
+        await handler.Handle(new(Calendar), default);
+        Assert.Equal(9, store.Latest.Listings.Length);
+        Assert.Equal(checkedAt, store.Latest.Details!.Attempts["/events/extra/"]);
+        Assert.Equal(1, store.Latest.Details.Deferred);
+        Assert.Null(store.Latest.Listings.Single(x => x.Url.EndsWith("/extra/")).VerifiedAt);
+
+        pages.Bodies["/events/two/"] = second;
+        clock.Advance(TimeSpan.FromHours(3));
+        await handler.Handle(new(Calendar), default);
+        Assert.DoesNotContain(store.Latest.Listings, item => item.Url.EndsWith("/extra/"));
+        Assert.Single(pages.Visits, url => url.AbsolutePath == "/events/extra/");
+    }
+
     [Theory]
     [InlineData("Sprouts", "2035-02-05", "All ages.", true)]
     [InlineData("Other", "2035-02-05", "All ages.", false)]

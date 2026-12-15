@@ -23,9 +23,13 @@ internal sealed record LastSession(CalendarLink Card) : CalendarLink(Card.Url, C
     }
 }
 
-internal sealed record FollowingSession(Uri Page, PublishedStart Previous, DateTimeOffset Before)
+internal sealed record FollowingSession(Uri Page, Uri Parent, PublishedStart Previous, DateTimeOffset Before)
     : CalendarLink(Page, null, false)
 {
+    // Before is the moving horizon, checked again by Matches. Only the
+    // publisher's evidence can identify a previously observed continuation.
+    public override object Evidence() => new { Parent, Previous };
+
     public override bool Matches(Listing item) =>
         item.Title == Previous.Title && item.Venue == Previous.Venue &&
         Previous.Free == (item.Price == 0) && !item.UnknownEnd &&
