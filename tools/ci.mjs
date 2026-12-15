@@ -86,6 +86,8 @@ async function audit() {
 
 const stages = {
   audit,
+  // L2-106: unknown or missing acceptance headers and untraced implemented requirements fail.
+  trace: () => node(['tools/trace.mjs', '--check'], root),
   async families(log) {
     for (const file of ['ingest', 'deploy', 'load']) await node(['--check', `tools/${file}.mjs`], root, log);
     const tests = readdirSync(join(root, 'tools/families')).filter((file) => file.endsWith('.test.mjs'));
@@ -125,6 +127,7 @@ async function unitTests(log, args = []) {
 
 const fastChecks = {
   audit: () => audit(),
+  trace: (log) => node(['tools/trace.mjs', '--check'], root, log),
   async backend(log) {
     await run('dotnet', ['build', '-c', 'Release', '-p:RestoreLockedMode=true', '--nologo'], api, log);
     await run('dotnet', ['test', '-c', 'Release', '--no-build', '--nologo'], api, log);
@@ -147,6 +150,7 @@ async function full() {
   const timed = (name, task) => task.then(() => console.log(`${name} finished in ${seconds(started)}`));
   const backend = timed('Backend', stages.backend());
   backend.catch(() => {}); // Reported by all() below.
+  await stages.trace();
   await stages.families();
   await stages.install();
   const browsers = stages.browsers();
