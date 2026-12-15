@@ -1,6 +1,8 @@
 #:project ../../../backend/tests/Oggio.Tests/Oggio.Tests.csproj
 #:property PublishAot=false
 
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Oggio.Tests;
 
 // Share the isolated SQLite database, listings and Google responder with the HTTP tests.
@@ -11,4 +13,6 @@ await using var site = new AdminApiTests.Site();
 site.GoogleAccount("owner@example.org");
 site.UseKestrel(4785);
 site.StartServer();
-await Task.Delay(Timeout.Infinite);
+var lifetime = site.Services.GetRequiredService<IHostApplicationLifetime>();
+await Task.Delay(Timeout.Infinite, lifetime.ApplicationStopping)
+    .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);

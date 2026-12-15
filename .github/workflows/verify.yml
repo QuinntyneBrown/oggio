@@ -118,6 +118,15 @@ jobs:
       - run: ./ci install
       - run: ./ci browsers
       - run: ./ci e2e --shard=${{ matrix.shard }}/4
+      # One fresh database and test provider for the cross-site admin journeys.
+      - if: matrix.shard == 1
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: backend/**/packages.lock.json
+      - if: matrix.shard == 1
+        run: ./ci e2e -c e2e/admin-local.config.ts
   image:
     needs: build
     if: inputs.image

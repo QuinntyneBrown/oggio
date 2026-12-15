@@ -11,6 +11,8 @@ export default defineConfig({
       command: 'dotnet run --file e2e/live/AdminBrowser.cs -c Release',
       cwd: process.cwd(),
       url: 'http://127.0.0.1:4785/health',
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+      env: { Logging__LogLevel__Default: 'Error' },
       timeout: 180000,
     },
   ],

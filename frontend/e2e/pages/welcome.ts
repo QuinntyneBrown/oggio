@@ -20,6 +20,9 @@ export class WelcomePage extends Screen {
   get photo() {
     return this.featured.locator('img');
   }
+  photoWidth() {
+    return this.photo.evaluate((image: HTMLImageElement) => image.naturalWidth);
+  }
   get header() {
     return this.main.locator('header');
   }

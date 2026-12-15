@@ -33,7 +33,23 @@ export const inputs = {
   unit: app,
   build: bundle,
   calendars: bundle,
-  e2e: [...bundle, 'frontend/e2e/'],
+  e2e: [
+    ...bundle, 'frontend/e2e/',
+    'global.json',
+    'backend/Directory.Build.props',
+    'backend/Directory.Packages.props',
+    'backend/src/Oggio.Api/Oggio.Api.csproj',
+    'backend/src/Oggio.Api/Program.cs',
+    'backend/src/Oggio.Api/Admin/',
+    'backend/src/Oggio.Api/AdminHost.cs',
+    'backend/src/Oggio.Api/Controllers/AdminAccountsController.cs',
+    'backend/src/Oggio.Api/Controllers/AdminEventsController.cs',
+    'backend/src/Oggio.Api/Controllers/HomePickController.cs',
+    'backend/src/Oggio.Infrastructure/FamilyDb.cs',
+    'backend/src/Oggio.Infrastructure/AdminDocument.cs',
+    'backend/src/Oggio.Infrastructure/Migrations/',
+    'backend/tests/Oggio.Tests/AdminApiTests.cs',
+  ],
 };
 
 // A change to the checks themselves can affect every result.
