@@ -106,13 +106,41 @@ function recheck(retry, read, refs, search, rows) {
   return { ...fields(retry, 'change'), gained, lost, score: summarized(result, refs), measurement: measured };
 }
 
-function optional(files, profiles) {
+// Review notes may cite admissions, access or age rules. Keep them on the
+// reviewed occurrence, out of the importer, comparison and suggestions.
+function evidenceIndex(source) {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) throw Error('Invalid evidence index');
+  return new Map(Object.entries(source).map(([key, values]) => {
+    if (!key.trim() || key.length > 128 || !Array.isArray(values) || !values.length || values.length > 4)
+      throw Error('Supply one to four links per evidence key');
+    const seen = new Set();
+    return [key, values.map(row => {
+      const address = page(row?.address);
+      const label = typeof row?.label === 'string' && row.label.trim();
+      const summary = row?.summary;
+      if (!address || address.length > 2048 || seen.has(address) || !label || label.length > 72 ||
+          (summary != null && (typeof summary !== 'string' || summary.length > 300)))
+        throw Error('Invalid or duplicate evidence link');
+      seen.add(address);
+      return summary?.trim() ? { address, label, summary: summary.trim() } : { address, label };
+    })];
+  }));
+}
+
+function reviewed(choice, evidence) {
+  const e = event(choice);
+  const links = evidence.get(choice?.ref);
+  if (e && links) e.reading = links;
+  return e;
+}
+
+function optional(files, profiles, evidence) {
   const extras = new Map();
   for (const file of files) {
     for (const [id, row] of Object.entries(file)) {
       if (!profiles.has(id) || extras.has(id)) throw Error('Unknown or duplicate extra for ' + id);
       if (!row.optional?.title && !(page(row.url) && row.when)) throw Error('Invalid advice for ' + id);
-      extras.set(id, { ...fields(row, 'kind when'), url: page(row.url), event: event(row.optional) });
+      extras.set(id, { ...fields(row, 'kind when'), url: page(row.url), event: reviewed(row.optional, evidence) });
     }
   }
   return extras;
@@ -123,6 +151,7 @@ function optional(files, profiles) {
 export function study(manifest, read = value => value) {
   if (!Array.isArray(manifest.rounds) || !manifest.rounds.length) throw Error('Supply at least one round');
   const baseline = manifest.baseline ? read(manifest.baseline) : null;
+  const evidence = evidenceIndex(manifest.evidence == null ? {} : read(manifest.evidence));
   const profiles = new Map();
   const rounds = [];
   let fixed, previous, fingerprint;
@@ -151,7 +180,7 @@ export function study(manifest, read = value => value) {
       }
     }
     if (profiles.size !== families.size) throw Error('Missing families in this round');
-    const extras = optional((row.extras ?? []).map(path => read(path)), profiles);
+    const extras = optional((row.extras ?? []).map(path => read(path)), profiles, evidence);
     const rows = Array.from(profiles.keys(), id => {
       const actual = families.get(id);
       const { family, panel } = observationsById.get(id);
@@ -159,7 +188,7 @@ export function study(manifest, read = value => value) {
       const picks = family.reference.map((choice, i) => {
         const check = observations[i];
         const rank = check.rank ?? check.originalRank ?? check.organizerRank;
-        return { event: event(choice), check, actual: rank ? event(actual.options[rank - 1]) : undefined };
+        return { event: reviewed(choice, evidence), check, actual: rank ? event(actual.options[rank - 1]) : undefined };
       });
       return { id, panel, ...fields(family, 'judgement seconds checked'),
         ...fields(actual, 'from through zone eligible'), picks, extra: extras.get(id),

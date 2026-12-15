@@ -132,6 +132,7 @@ aside { position: sticky; top: 16px; }
 .blank { padding: 40px 10px; text-align: center; }
 .blank button { margin-top: 18px; }
 summary { padding: 4px 0; }
+.reading { margin-block: .75rem; }
 details[open] > summary { margin-bottom: 5px; }
 details p, details li { color: var(--text); font-size: .9rem; margin-bottom: 6px; }
 details .outing { margin-top: 10px; }

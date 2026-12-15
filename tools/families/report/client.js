@@ -217,7 +217,10 @@ function outing(label, event, profile, row, check, actual = event) {
     care && line('Plan for ' + plural(care.caregiversToPlanFor, 'caregiver') + ' in the water'),
     trip?.leaveBy && line('Leave by ' + time(trip.leaveBy, tz), trip.homeAt && 'Home around ' + time(trip.homeAt, tz)),
     warnings.length > 0 && element('p', 'warning', warnings.join(' ')),
-    sourceLinks, footnotes.length > 0 && disclosure('Details', ...footnotes.map(t => line(t))));
+    sourceLinks,
+    event.reading?.length && disclosure('Plan your visit', ...event.reading.map(item =>
+      element('div', 'reading', link(item.address, item.label), item.summary && line(item.summary)))),
+    footnotes.length > 0 && disclosure('Details', ...footnotes.map(t => line(t))));
 }
 
 function detail() {

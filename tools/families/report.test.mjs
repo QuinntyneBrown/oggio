@@ -156,6 +156,29 @@ test('a venue advisory is separate from events and costs keep partial and missin
   assert.deepEqual(a.measurement.health, { missing: 1, partial: 2 });
 });
 
+test('extra reading attaches only to the reviewed occurrence and leaves the score intact', () => {
+  const ref = 'night';
+  const link = { label: 'Admission', address: 'https://park.example.org/fees', summary: 'Check passes.' };
+  const choice = { ...first, ref };
+  const rounds = [{ search: search(choice), references: [panel(choice)],
+    extras: [{ h1: { optional: { ...second, ref: 'creek' } } }] }];
+  const evidence = { night: [{ ...link, file: 'private-data' }], creek: [{ ...link, label: 'Fees' }] };
+  const [round] = study({ evidence, rounds }).rounds;
+  assert.deepEqual(round.score, study({ rounds }).rounds[0].score);
+  const [row] = round.rows;
+  assert.deepEqual(row.picks[0].event.reading, [link]);
+  assert.equal(row.extra.event.reading[0].label, 'Fees');
+  assert.equal(row.picks[0].actual.reading, undefined);
+  assert.equal(row.suggestions[0].reading, undefined);
+  assert.equal(row.picks[0].event.ref, undefined);
+  assert.doesNotMatch(JSON.stringify(round), /private-data/);
+  for (const links of [[link, link], Array(5).fill(link), [{ ...link, label: ' ' }],
+    [{ ...link, summary: 'a'.repeat(301) }], [{ ...link, address: 'https://user@example.org' }],
+    [{ ...link, address: 'javascript:alert(1)' }], [null], []]) {
+    assert.throws(() => study({ rounds, evidence: { night: links } }), /evidence/);
+  }
+});
+
 test('does not ship local paths, arbitrary fields or active content from a source', () => {
   const hostile = { ...first, title: '</script><img src=x onerror=alert(1)>', url: 'javascript:alert(2)',
     venueCalendarUrl: 'javascript:alert(3)', file: '/private/raw.html', password: 'omitted-key' };
