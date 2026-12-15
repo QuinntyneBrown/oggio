@@ -90,7 +90,11 @@ async function hiddenParts(action: Locator) {
       'bottom right': [x2, y2],
     };
     const hidden = Object.entries(points)
-      .filter(([, [x, y]]) => !element.contains(document.elementFromPoint(x, y)))
+      .filter(([, [x, y]]) => {
+        const hit = document.elementFromPoint(x, y);
+        // A radio is round, and its label takes a press on the corners.
+        return !element.contains(hit) && hit?.closest('label')?.control !== element;
+      })
       .map(([name]) => name);
     return document.activeElement === element ? hidden : ['cannot take focus', ...hidden];
   });

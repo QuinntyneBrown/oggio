@@ -1,0 +1,118 @@
+// Acceptance Test
+// Traces to: L2-010, L2-013, L2-015, L2-017, L2-022, L2-023, L2-080, L2-085, L2-086, L2-088
+// Description: Choice and travel questions stay usable at 320 px and 200% zoom in each theme.
+import type { Page } from '@playwright/test';
+import { editHousehold, household, resumeSetup } from '../fixtures/household';
+import { expect, test } from '../fixtures/pages';
+import { appearances, expectReflow, reflowSizes, setView } from '../fixtures/reflow';
+import type { SetupPage } from '../pages/setup';
+
+/** Every answer and action is usable, and axe finds nothing. */
+async function expectUsable(setup: SetupPage, place: string) {
+  const ready = await setup.continue.isEnabled();
+  await expectReflow(setup, place, {
+    Back: setup.previous.or(setup.back),
+    ...((await setup.radios.count()) ? { 'each answer': setup.radios } : {}),
+    ...((await setup.options.count()) ? { 'each interest': setup.options } : {}),
+    ...((await setup.more.count()) ? { 'More…': setup.more } : {}),
+    ...((await setup.slider().count()) ? { slider: setup.slider() } : {}),
+    ...((await setup.skip.count()) ? { Skip: setup.skip } : {}),
+    ...(ready ? { Continue: setup.continue } : {}),
+  });
+  expect(await setup.accessibilityIssues(), place).toEqual([]);
+}
+
+/** The API refuses the answer. The reason shows with Continue, which takes focus back. */
+async function expectRefusal(setup: SetupPage, page: Page, place: string) {
+  await page.route(
+    '**/api/steps/*',
+    (route) => route.fulfill({ status: 400, json: { detail: 'Choose an option.' } }),
+    { times: 1 },
+  );
+  await setup.continue.press('Enter');
+  await expect(setup.alert, place).toHaveText('Choose an option.');
+  await expect(setup.continue, place).toBeFocused();
+  await expect(setup.continue, place).toBeInViewport({ ratio: 1 });
+  await expect(setup.alert, `${place}: the reason is in view`).toBeInViewport({ ratio: 1 });
+  await expectUsable(setup, place + ' refused');
+}
+
+for (const size of reflowSizes) {
+  for (const appearance of appearances) {
+    test.describe(`${size.name} in ${appearance.name}`, () => {
+      test.beforeEach(({ page }) => setView(page, size, appearance));
+      const theme = appearance.name === 'Light' ? 'light' : 'dark';
+
+      for (const [key, choice] of [
+        ['home', 'Me, a partner and kids'],
+        ['child1-more', 'Yes'],
+        ['faith', 'Something else'],
+        ['cars', 'Two or more'],
+      ]) {
+        test(key, async ({ setup, page }) => {
+          await resumeSetup(page, key);
+          await expect(setup.radios.first()).toBeVisible();
+          expect(await setup.colourScheme()).toBe(theme);
+          // Faith is optional and starts empty. The others start with a common answer.
+          await expect(setup.continue).toBeEnabled({ enabled: key !== 'faith' });
+          await expectUsable(setup, 'On arrival');
+          await setup.radio(choice).check();
+          await expectUsable(setup, 'Chosen');
+          await expectRefusal(setup, page, 'Choice');
+        });
+      }
+
+      for (const key of ['partner-interests', 'child1-interests']) {
+        test(key, async ({ setup, page }) => {
+          await resumeSetup(page, key, 'Bartholomew-Alexander');
+          await expect(setup.options).toHaveCount(9);
+          await expectUsable(setup, 'First nine');
+          await setup.more.press('Enter');
+          await expect(setup.options).toHaveCount(15);
+          await setup.options.last().press('Space');
+          await expectUsable(setup, 'All fifteen');
+          await expectRefusal(setup, page, 'Interests');
+        });
+      }
+
+      test('travel, driving and walking', async ({ setup, page }) => {
+        await resumeSetup(page, 'travel');
+        const value = setup.page.locator('output');
+        await expect(value).toHaveText('25 min');
+        await expectUsable(setup, 'Driving');
+        await setup.slider().press('End');
+        await expect(value).toHaveText('60 min');
+        await expect(value, 'the value is in view with the slider').toBeInViewport({ ratio: 1 });
+        await expectRefusal(setup, page, 'Travel');
+        await page.unrouteAll();
+        await page.evaluate(() => sessionStorage.clear());
+        await resumeSetup(page, 'travel', 'Luca', true);
+        await expect(setup.slider("Furthest you'll travel")).toBeVisible();
+        await setup.slider().press('Home');
+        await expect(value).toHaveText('5 min');
+        await expectUsable(setup, 'Walking');
+      });
+
+      test('skipping faith, and changing saved choices', async ({
+        household: screen,
+        setup,
+        page,
+      }) => {
+        const state = household();
+        const changes = await editHousehold(page, state);
+        for (const key of ['partner-interests', 'cars', 'travel', 'faith']) {
+          await setup.edit(key);
+          await expect(setup.back).toBeVisible();
+          await expectUsable(setup, 'Change ' + key);
+        }
+        await setup.skip.press('Enter');
+        await expect(screen.row('Faith Not shared')).toBeVisible();
+        expect(changes).toEqual([['faith', []]]);
+        await setup.edit('home');
+        await setup.radio('Just me').check();
+        await expect(setup.removalWarning).toBeVisible();
+        await expectUsable(setup, 'Removing people');
+      });
+    });
+  }
+}
