@@ -203,6 +203,7 @@ export class Wizard {
       return;
     }
     const requestRoute = this.route();
+    const used = document.activeElement as HTMLElement | null;
     this.error.set('');
     this.pending.set('location');
     // Browser permission prompts and the city preview can outlast the native position timeout.
@@ -214,6 +215,9 @@ export class Wizard {
       if (this.lifetime.destroyed || requestRoute !== this.route()) return;
       this.pending.set(undefined);
       this.error.set(error);
+      // Someone who has moved on, such as to Back, stays there.
+      if ([document.body, used].includes(document.activeElement as HTMLElement | null))
+        this.returnFocus(used);
     };
     const denied = () =>
       finish(
