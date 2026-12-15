@@ -15,6 +15,8 @@ The lab report checks each route independently against 2.5 s, 0.1 and 200 ms res
 | Welcome | [default](../../../mocks/pages/welcome/default.html) |
 | Today | [default](../../../mocks/pages/today/default.html) |
 
+**Welcome** is measured by `node tools/vitals.mjs` ([result and settings](../../../test-plans/web-vitals.md)): median LCP 2 360 ms, CLS 0 and TBT 77 ms. The populated Today page follows in a separate step. The change needs no new screen, so `docs/mocks` and `docs/design-system` are unchanged.
+
 ## Requirements
 
 | L2 ID | Refines (L1) | Requirement |
