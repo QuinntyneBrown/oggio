@@ -73,6 +73,7 @@ test('publishes an uploaded cover to Welcome and updates its description across 
   await expect(welcome.heading(title)).toBeVisible();
   await expect(welcome.photo).toHaveAttribute('src', /^\/api\/home-pick\/photo\//);
   await expect(welcome.photo).toHaveAttribute('alt', alt);
+  await expect.poll(() => welcome.photoWidth()).toBeGreaterThan(0);
   await events.open();
   await events.openGallery(title);
   await images.choose(alt);
@@ -85,4 +86,5 @@ test('publishes an uploaded cover to Welcome and updates its description across 
   await welcome.open();
   await expect(welcome.heading(title)).toBeVisible();
   await expect(welcome.photo).toHaveAttribute('alt', 'Children at the pool');
+  await expect.poll(() => welcome.photoWidth()).toBeGreaterThan(0);
 });
