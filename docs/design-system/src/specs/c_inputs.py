@@ -714,7 +714,7 @@ COMPONENTS = [
                     "how sure a day's picks are, and the weekday and time controls for regular plans.</p>",
         "anatomy": {"figure": CAL, "callouts": [(4, 6), (64, 45), (78, 90)],
                     "parts": [("Weekday headings", "Decorative; each day's name says the weekday."), ("Selected day", "<code>aria-pressed=\"true\"</code>, accent fill."),
-                              ("Confidence dot", "Verified, likely, early look, or blank for no picks.")]},
+                              ("Confidence dots", "Three for verified, two for likely, one for early look, none for no picks. The count works without colour.")]},
         "variants": [
             {"title": "Month grid", "html": CAL, "caption": "One selected day. Ahead shows 30 days with blank cells before the first.",
              "code": '<div class="cal" role="group" aria-label="13 June to 12 July">\n  <span class="cal__dow" aria-hidden="true">M</span>\n'
@@ -732,7 +732,7 @@ COMPONENTS = [
                             ("Date input", field("Date", inp('type="date" value="2026-06-13" {s}'))),
                             ("Invalid date", field("Date", inp('type="date" aria-invalid="true" aria-describedby="f{n}-e" {s}'), err("Choose a date.")))]},
         "responsive": ["Seven equal columns at every width.", "From 62rem <code>.month-layout</code> puts the day's details beside the grid."],
-        "theming": "Selected uses <code>--color-accent</code>; a likely dot switches to <code>--color-fg-on-accent</code> there. "
+        "theming": "Selected uses <code>--color-accent</code>; every dot switches to <code>--color-fg-on-accent</code> there. "
                    "Verified and early dots keep their colour on the accent fill.",
         "a11y": {"role": "A <code>role=\"group\"</code> of toggle buttons, not an APG <code>grid</code>.",
                  "keys": [("<kbd>Tab</kbd>", "Moves through every day; there is no arrow key navigation."), ("<kbd>Enter</kbd>, <kbd>Space</kbd>", "Selects a day.")],

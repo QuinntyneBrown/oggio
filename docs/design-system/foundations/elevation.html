@@ -25,7 +25,7 @@
 <ul class="ds-toc"><li><a href="#overview">Overview</a></li><li><a href="#levels">Shadow levels</a></li><li><a href="#surfaces">Surfaces and order</a></li><li><a href="#usage">Usage</a></li><li><a href="#tokens">Tokens</a></li></ul>
 </header>
 <section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
-<p>Cards and rows are separated by <code>--color-border-default</code>. Shadows mark what floats above the page: selected segments, toasts, sheets.</p>
+<p>Cards and rows are separated by <code>--color-border-default</code>. Controls use <code>--color-border-control</code>, which reaches 3:1 in the dark theme. Shadows mark what floats above the page: selected segments, toasts, sheets.</p>
 </section>
 <section class="ds-section" id="levels"><h2><a href="#levels">Shadow levels</a></h2>
 <div class="ds-shadow-grid"><div style="--shadow: var(--shadow-1);">--shadow-1</div><div style="--shadow: var(--shadow-2);">--shadow-2</div><div style="--shadow: var(--shadow-3);">--shadow-3</div><div style="--shadow: var(--shadow-4);">--shadow-4</div></div><div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Level</th><th scope="col">Used by</th></tr></thead><tbody><tr><td>1</td><td>Selected segment, switch thumb, card</td></tr><tr><td>2</td><td>Tooltip, hovered interactive card</td></tr><tr><td>3</td><td>Toast, menu, sample pick</td></tr><tr><td>4</td><td>Dialog and drawer</td></tr></tbody></table></div>

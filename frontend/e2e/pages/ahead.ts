@@ -36,6 +36,20 @@ export class AheadPage extends AppScreen {
   get howSure() {
     return this.button('How sure?');
   }
+  /**
+   * How wide each mark in the calendar is drawn, by what it means. The key below names its own
+   * marks; a date names its confidence for assistive technology.
+   */
+  async marks() {
+    const widths = (from: string) =>
+      this.picker.locator(from).evaluateAll((owners) =>
+        owners.map((owner) => ({
+          means: (owner.ariaLabel?.split(': ')[1] ?? owner.textContent!).trim(),
+          width: owner.querySelector('.cal__dot')!.getBoundingClientRect().width,
+        })),
+      );
+    return { key: await widths('.legend span'), dates: await widths('.cal__day') };
+  }
   get help() {
     return this.page.getByRole('dialog', { name: 'How sure are we?' });
   }

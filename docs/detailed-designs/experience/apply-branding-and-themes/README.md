@@ -87,6 +87,18 @@ With `prefers-reduced-motion: reduce`, `_system.scss` turns off every animation 
 
 **Acceptance tests** — [branding.spec.ts](../../../../frontend/e2e/specs/branding.spec.ts) · [question-heading.spec.ts](../../../../frontend/e2e/specs/question-heading.spec.ts) · [button-sizes.spec.ts](../../../../frontend/e2e/specs/button-sizes.spec.ts) · [admin-buttons.spec.ts](../../../../frontend/e2e/specs/admin-buttons.spec.ts) · [admin-type.spec.ts](../../../../frontend/e2e/specs/admin-type.spec.ts) · [dark-theme.spec.ts](../../../../frontend/e2e/specs/dark-theme.spec.ts) · [admin-dark.spec.ts](../../../../frontend/e2e/specs/admin-dark.spec.ts) · [motion.spec.ts](../../../../frontend/e2e/specs/motion.spec.ts) · [admin-motion.spec.ts](../../../../frontend/e2e/specs/admin-motion.spec.ts) · [appearance.spec.ts](../../../../frontend/e2e/specs/appearance.spec.ts)
 
+### Contrast as drawn
+
+Two kinds of line share the pale border colour in the light theme and part ways in the dark one:
+
+| Token | Use | Dark theme |
+|---|---|---|
+| `--color-border-default` | Rules, cards and other decoration | Quiet, below 3:1 |
+| `--color-border-control` | Buttons, chips, option cards, calendar days and switches | `--palette-night-edge`, at least 3:1 |
+| `--color-border-strong` | Fields | At least 3:1 in both themes |
+
+`--color-danger-border-control` does the same for quiet delete buttons. The contrast tests read the colours the browser resolved on each screen, blend any transparency, and compare every piece of text and every control with what is behind it.
+
 ## Requirements
 
 | L2 ID | Refines (L1) | Requirement |
@@ -116,10 +128,10 @@ With `prefers-reduced-motion: reduce`, `_system.scss` turns off every animation 
 </details>
 
 <details>
-<summary>L2-080: Dark theme · Partial in the spec baseline</summary>
+<summary>L2-080: Dark theme · Implemented</summary>
 
 1. Given `prefers-color-scheme: dark`, when any screen renders, then every brand token resolves to a dark counterpart and `color-scheme` is `dark`.
-2. Given the dark theme, when contrast is measured, then body text is at least 4.5:1 and large text and UI component boundaries are at least 3:1.
+2. Given the dark theme, when contrast is measured, then body text is at least 4.5:1 and large text and UI component boundaries are at least 3:1. A boundary is the border or fill that shows where a control is. Disabled controls are exempt.
 3. Given the dark theme, when the logo renders, then the ring is cream and the dot is sun.
 
 </details>

@@ -156,7 +156,7 @@ for (const width of [320, 1280]) {
       await expect(legend).toHaveText(['Verified', 'Likely', 'Early look']);
       const colours = await legend
         .locator('i')
-        .evaluateAll((dots) => dots.map((dot) => getComputedStyle(dot).backgroundColor));
+        .evaluateAll((dots) => dots.map((dot) => getComputedStyle(dot).color));
       expect(new Set(colours).size).toBe(3);
       expect(
         await grid
