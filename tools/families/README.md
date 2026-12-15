@@ -160,6 +160,18 @@ Toronto ice sessions can include a `facility` record. A service alert or reporte
 
 For swims with reviewed age limits, `supervision` links to the city's policy and gives a caregiver estimate. The search counts only accompanying adults, assumes no swim tests or extra equipment and applies the strictest relevant ratio to the children who need supervision. It leaves out sessions if the estimated number of caregivers exceeds the adult count. This conservative estimate can exclude a group the pool would admit. A missing estimate provides no assurance of entry.
 
+## Find an alternative before leaving home
+
+```sh
+./ingest --families tools/families/households.tsv --backup 15 > .oggio/with-backups.json
+```
+
+Use `--backup` with 0–240 minutes to change plans. If the first choice falls through just as the family is about to leave home, the command searches the full eligible list in order for another activity. This takes no network requests. The usual shortlist and exact scores stay the same.
+
+Each available `backup` gives the original departure time (`decisionAt`), the alternative’s latest departure (`leaveBy`), the full `option` and its one-based `rank` in the complete search. Both departures include any travel padding and early arrival set with `--availability`. With a 15-minute switch, an alternative must allow at least 15 minutes between departures and any published registration deadline must still be open after those 15 minutes. Use school or other availability rules if needed.
+
+The alternative must have a different title and venue, with map locations at least 100 metres apart. It needs a known end and a fresh schedule check. A conflicting start, earlier programme part, uncertain hours or a facility check with unknown status or an alert rules it out. With `--walkways`, a walking alternative also needs a connected path. A null backup with `backupMinutes` set means no option met those checks. Confirm admission, route, capacity and weather before setting out. This assumes the family is still at home and says nothing about travel between venues.
+
 ## Measure exact rediscovery
 
 Have a reviewer select real events independently of the importer. Save their choices before searching the local snapshot. Supply one or more private JSON files, each containing a `families` array. Each row needs the query `id` and a nonempty `reference` array with the primary choice first. Each choice has `title`, `venue`, `start` and optionally `end`. Use ISO 8601 timestamps including offsets. Do not put these files in the source registry.

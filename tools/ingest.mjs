@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 // Works on macOS, Linux and Windows. Leaves running servers alone: the API reads new listings.
 const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>] | --watch] [--region <name>] [--source <id>] [--for-families <file.tsv> [--origins <file.json>]] [--traffic]
        ./ingest --lineup <city-or-postal-area> [preferences]
-       ./ingest --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]]
+       ./ingest --families <file.tsv> [--days 1-30] [--all] [--backup 0-240] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]]
        ./ingest --school-release <region> HH:mm
 
   (no options)      Fetch every approved source that is due and store its events
@@ -24,6 +24,7 @@ const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>
                     Defaults to three distinct activities per family over 14 days.
                     --all includes every eligible session. See tools/families/.
   --availability    Check local departure and return times with the family search
+  --backup <n>      Find another reachable venue with n minutes to change plans at home
   --school-release  Get school holidays once and write optional availability JSON
   --lineup <area>   Read 14 days of local sports and music, Saturdays first
   Preferences       --ages 7,11 --interests "Books,Science" --prefer Sunday

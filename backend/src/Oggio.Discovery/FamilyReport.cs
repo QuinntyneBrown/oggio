@@ -42,6 +42,7 @@ internal static class FamilyReport
         string? availabilityPath = null;
         string? originsPath = null;
         string? walkwaysPath = null;
+        int? backupMinutes = null;
         var days = 14;
         static bool IsPath(string value) => !string.IsNullOrWhiteSpace(value) && !value.StartsWith("--", StringComparison.Ordinal);
         if (args is not [var file, ..] || !IsPath(file)) return Usage();
@@ -51,6 +52,8 @@ internal static class FamilyReport
             var key = args[i];
             if (!seen.Add(key)) return Usage();
             if (key == "--all") all = true;
+            else if (key == "--backup" && ++i < args.Length && int.TryParse(args[i], NumberStyles.None,
+                CultureInfo.InvariantCulture, out var minutes) && minutes is >= 0 and <= 240) backupMinutes = minutes;
             else if (key == "--days" && ++i < args.Length && int.TryParse(args[i], NumberStyles.None,
                 CultureInfo.InvariantCulture, out days) && days is >= 1 and <= 30) continue;
             else if (key == "--availability" && ++i < args.Length && IsPath(args[i])) availabilityPath = args[i];
@@ -62,7 +65,7 @@ internal static class FamilyReport
 
         static int Usage()
         {
-            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]].");
+            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all] [--backup 0-240] [--availability <file.json>] [--origins <file.json> [--walkways <file.geojsonseq>]].");
             return 2;
         }
 
@@ -105,7 +108,7 @@ internal static class FamilyReport
         }
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            asOf = now, days, all, listings = listings.Length,
+            asOf = now, days, all, backupMinutes, listings = listings.Length,
             localOrigins = queries.Count(q => q.LocalOrigin),
             walkingMap = walks == null ? null : new
             {
@@ -120,23 +123,30 @@ internal static class FamilyReport
                 var query = queries[index];
                 var zone = TimeZoneInfo.FindSystemTimeZoneById(row.Zone);
                 var options = all ? row.Options : row.Shortlist();
+                bool HasRoute(Listing e) => !query.Walk || walks == null || walks.Estimate(query.Origin, e).PathMinutes != null;
+                var backup = backupMinutes is { } delay ? FamilyBackup.Find(row, now, delay, HasRoute) : null;
+                object Describe(FamilyOption o) => new
+                {
+                    o.Event.Title, o.Event.Venue, o.Event.PublisherVenue, start = TimeZoneInfo.ConvertTime(o.Event.Start, zone),
+                    end = o.Event.UnknownEnd ? (DateTimeOffset?)null : TimeZoneInfo.ConvertTime(o.Event.End, zone),
+                    registerBy = o.Event.RegisterBy is { } by ? TimeZoneInfo.ConvertTime(by, zone) : (DateTimeOffset?)null,
+                    o.Event.Url, o.Event.OrganizerUrl, o.Event.VenueCalendarUrl, o.Event.Price, o.Event.MinAge, o.Event.MaxAge,
+                    o.Event.Audience, o.Event.ChildRequired, o.Event.Category, o.Event.Provider,
+                    o.Minutes, o.Interests, o.Confidence, o.Event.VerifiedAt, o.Event.PublisherUpdatedAt,
+                    walking = query.Walk ? walks?.Estimate(query.Origin, o.Event) : null,
+                    o.Event.Facility, o.Supervision,
+                    o.Event.StartConflict, o.Event.TicketQuote, o.Event.DonationRequested, o.Event.Corroboration, o.Trip,
+                    earlierPart = o.EarlierPart is { } prior
+                        ? prior with { Start = TimeZoneInfo.ConvertTime(prior.Start, zone) } : null
+                };
                 return new
                 {
                     row.Id, row.Zone, row.From, row.Through, eligible = row.Options.Length,
-                    options = options.Select(o => new
+                    options = options.Select(Describe),
+                    backup = backup == null ? null : new
                     {
-                        o.Event.Title, o.Event.Venue, o.Event.PublisherVenue, start = TimeZoneInfo.ConvertTime(o.Event.Start, zone),
-                        end = o.Event.UnknownEnd ? (DateTimeOffset?)null : TimeZoneInfo.ConvertTime(o.Event.End, zone),
-                        registerBy = o.Event.RegisterBy is { } by ? TimeZoneInfo.ConvertTime(by, zone) : (DateTimeOffset?)null,
-                        o.Event.Url, o.Event.OrganizerUrl, o.Event.VenueCalendarUrl, o.Event.Price, o.Event.MinAge, o.Event.MaxAge,
-                        o.Event.Audience, o.Event.ChildRequired, o.Event.Category, o.Event.Provider,
-                        o.Minutes, o.Interests, o.Confidence, o.Event.VerifiedAt, o.Event.PublisherUpdatedAt,
-                        walking = query.Walk ? walks?.Estimate(query.Origin, o.Event) : null,
-                        o.Event.Facility, o.Supervision,
-                        o.Event.StartConflict, o.Event.TicketQuote, o.Event.DonationRequested, o.Event.Corroboration, o.Trip,
-                        earlierPart = o.EarlierPart is { } prior
-                            ? prior with { Start = TimeZoneInfo.ConvertTime(prior.Start, zone) } : null
-                    })
+                        backup.Rank, backup.DecisionAt, backup.LeaveBy, option = Describe(backup.Option)
+                    }
                 };
             })
         }, JsonSerializerOptions.Web));
