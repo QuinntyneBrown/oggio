@@ -4,6 +4,7 @@
   padding: var(--space-1);
   border-radius: var(--radius-full);
   background: var(--color-bg-subtle);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-control);
 }
 .seg__item {
   display: inline-flex;

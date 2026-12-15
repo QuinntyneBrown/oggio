@@ -157,7 +157,7 @@ page("layout", "Layout", "One readable column, three shells and four breakpoints
           ["All sizes", "The main action and any skip link are visible without scrolling at all four sizes. No horizontal scroll at 320px (L2-085)."]])))
 
 page("elevation", "Elevation", "Mostly flat paper: borders separate, shadows are for things that float.",
-     "<p>Cards and rows are separated by <code>--color-border-default</code>. Shadows mark what floats above the page: selected segments, toasts, sheets.</p>",
+     "<p>Cards and rows are separated by <code>--color-border-default</code>. Controls use <code>--color-border-control</code>, which reaches 3:1 in the dark theme. Shadows mark what floats above the page: selected segments, toasts, sheets.</p>",
      ("levels", "Shadow levels", '<div class="ds-shadow-grid">' + "".join(
          f'<div style="--shadow: var(--shadow-{i});">--shadow-{i}</div>' for i in range(1, 5)) + "</div>"
       + table(["Level", "Used by"], [["1", "Selected segment, switch thumb, card"], ["2", "Tooltip, hovered interactive card"], ["3", "Toast, menu, sample pick"], ["4", "Dialog and drawer"]])),

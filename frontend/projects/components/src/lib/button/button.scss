@@ -1,7 +1,7 @@
 .btn {
   --btn-bg: var(--color-bg-surface);
   --btn-fg: var(--color-fg-default);
-  --btn-border: var(--color-border-default);
+  --btn-border: var(--color-border-control);
   --btn-bg-hover: var(--color-bg-subtle);
   --btn-bg-active: var(--color-bg-subtle-hover);
   --btn-radius: var(--radius-full);
@@ -88,7 +88,7 @@
 .btn--danger-quiet {
   --btn-bg: transparent;
   --btn-fg: var(--color-danger-fg);
-  --btn-border: var(--color-danger-border);
+  --btn-border: var(--color-danger-border-control);
   --btn-bg-hover: var(--color-danger-bg);
   --btn-bg-active: var(--color-danger-bg);
 }

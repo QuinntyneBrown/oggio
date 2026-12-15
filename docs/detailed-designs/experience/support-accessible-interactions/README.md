@@ -148,11 +148,11 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 </details>
 
 <details>
-<summary>L2-089: Targets, contrast and colour · Partial in the spec baseline</summary>
+<summary>L2-089: Targets, contrast and colour · Implemented</summary>
 
 1. Given any interactive target, when measured, then the area that takes its press is at least 44 × 44 CSS px. This includes text links and may extend past what is drawn. No neighbour, fixed bar or edge covers that area from 320 px up.
 2. Given text in either theme, when measured, then it meets 4.5:1, or 3:1 for large text.
-3. Given confidence, verification or error states, when shown, then each is conveyed by text as well as colour.
+3. Given confidence, verification or error states, when shown, then each is conveyed by text as well as colour. Calendar days are too small for words, so they use a different number of dots and a key in words. A missing price reads "Check price" and never looks free.
 
 </details>
 
