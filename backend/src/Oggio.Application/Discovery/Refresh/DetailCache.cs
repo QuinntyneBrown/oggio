@@ -7,15 +7,37 @@ namespace Oggio.Application.Discovery;
 
 // A detail validator is only meaningful for the same URL, parser, policy
 // and index evidence. Store a digest, never page content or descriptions.
-internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
+internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, bool seasonal)
 {
     public const int RequestLimit = 8;
     private static readonly TimeSpan ReuseWindow = TimeSpan.FromHours(6);
     public int Reused { get; private set; }
+    public int SkippedEmpty { get; private set; }
     public Dictionary<string, PageValidator> Next { get; } = [];
 
     private static string Identity(CalendarLink link) => Convert.ToHexString(SHA256.HashData(
         JsonSerializer.SerializeToUtf8Bytes(new { link.Url.AbsoluteUri, Card = link.Evidence() })));
+
+    private bool UndatedMenu(CalendarLink link) => seasonal && link.GetType() == typeof(CalendarLink) &&
+        link is { Day: null, Slot: null, DateHint: null, Series: false } && link.Url.Query.Length == 0;
+
+    // Seasonal navigation often keeps links to past festivals year-round.
+    // Require two separate, successful parses. Transport errors, a revised
+    // menu or a new reader configuration restart the observation period.
+    public bool RecordEmptyMenu(CalendarLink link, Listing[] listings)
+    {
+        if (!UndatedMenu(link)) return false;
+        var key = checks.Key(link.Url);
+        var at = checks.Attempts[key];
+        if (listings.Any(item => item.End > at)) return false;
+        var page = Next[key];
+        var repeated = prior?.Details is { } details &&
+            details.Validators?.GetValueOrDefault(key) is { EmptyReads: 1 or 2 } previous &&
+            previous.Identity == page.Identity && details.Attempts.TryGetValue(key, out var last) &&
+            Verification.Fresh(last, at) && at - last >= TimeSpan.FromHours(2);
+        Next[key] = page with { EmptyReads = repeated ? 2 : 1 };
+        return true;
+    }
 
     // A long index can start with the same sold-out or unrelated programmes
     // every day. Give those cards a turn in the rotation without spending
@@ -34,15 +56,21 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks)
         bool NeedsVisit(CalendarLink link)
         {
             var key = Key(link);
-            if (!link.PublishesSchedule() || !details.Attempts.TryGetValue(key, out var at) ||
-                at > now || now - at >= ReuseWindow ||
-                !current.Contains(key) || details.Validators?.GetValueOrDefault(key)?.Identity != Identity(link))
+            if (!details.Attempts.TryGetValue(key, out var at) || at > now || now - at >= ReuseWindow ||
+                details.Validators?.GetValueOrDefault(key) is not { } previous || previous.Identity != Identity(link))
                 return true;
+            if (!current.Contains(key))
+            {
+                if (previous.EmptyReads != 2 || !UndatedMenu(link)) return true;
+                SkippedEmpty++;
+                return false;
+            }
+            if (!link.PublishesSchedule()) return true;
             return current[key].Any(item => item.Start <= now.AddHours(48) || !link.Matches(item) ||
                 !checks.SamePage(link.Url, item.Url));
         }
         var candidates = links.Where(NeedsVisit).ToArray();
-        Reused = links.Length - candidates.Length;
+        Reused = links.Length - candidates.Length - SkippedEmpty;
         if (candidates.Length <= limit) return candidates;
         bool RecentMiss(CalendarLink link)
         {

@@ -419,6 +419,15 @@ and pages with no current sessions do not qualify. The refresh reports
 reused pages separately from deferred work. Reuse never bumps the date
 of a check or confirms a session for today.
 
+Some seasonal menus link to past festivals all year. For an undated
+menu link or a seasonal directory filtered by suffix, two successful
+reads at least two hours apart with no remaining dates allow a six-hour
+pause from the last visit. The index is still checked each time. A new
+link, revised menu label, published date, changed reader settings or
+failed request restarts the check. This stores only the card digest,
+attempt time and a count capped at two. The log reports these skips
+separately from reused sessions.
+
 On an index with more than eight details, four requests favour high
 priority events. Other slots go to unvisited pages and then the oldest
 attempts. A failed or empty page keeps only the card digest and attempt

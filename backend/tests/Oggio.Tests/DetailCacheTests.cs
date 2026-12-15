@@ -17,6 +17,7 @@ public class DetailCacheTests
     {
         public string Format => Board.Format;
         public Card[] Links = [new(new(Board.Url, "/events/one"), "First edition")];
+        public CalendarLink? Menu;
         public DateTimeOffset Start = Now.AddHours(30);
         public string? Tag = "\"edition\"";
         public DateTimeOffset? Modified = Now.AddDays(-1);
@@ -27,7 +28,8 @@ public class DetailCacheTests
         public readonly List<FeedSnapshot?> Previous = [];
         public int Parses;
 
-        public CalendarLink[] Details(Source source, string html, Uri? origin = null) => Links;
+        public CalendarLink[] Details(Source source, string html, Uri? origin = null) =>
+            Menu == null ? Links : [.. Links, Menu];
         public Uri? Article(CalendarGuide guide, string html) => null;
         public Uri? Category(Source source, string html, DateOnly first) => null;
         public Task<Download?> Read(Source source, FeedSnapshot? previous, CancellationToken token)
@@ -91,6 +93,106 @@ public class DetailCacheTests
     private readonly Clock clock = new(Now);
     private Task<string> Run(Source? changed = null) => new RefreshHandler(store, pages, [pages],
         Infrastructure.LocalData.Load(), clock, pages).Handle(new(changed ?? Board), default);
+
+    private static readonly Source Seasonal = Board with { EventMenu = new(Board.Url, "/events/") };
+    private static readonly Uri MenuPage = new(Board.Url, "/events/summer");
+
+    [Fact]
+    public async Task RepeatedlyEmptySeasonalMenusGetAShortPauseWithoutVerifyingOrPostponingCurrentEvents()
+    {
+        pages.Menu = new(MenuPage, null, false) { MenuTitle = "Session summer" };
+        pages.NoMatches.Add(MenuPage);
+        await Run(Seasonal);
+        for (var round = 1; round <= 4; ++round)
+        {
+            store.Latest = JsonSerializer.Deserialize<FeedSnapshot>(JsonSerializer.Serialize(store.Latest));
+            clock.Advance(TimeSpan.FromHours(2));
+            if (round == 4) pages.NoMatches.Clear();
+            await Run(Seasonal);
+            var latest = store.Latest!;
+            var report = latest.Details!;
+            Assert.Equal(0, report.Failed);
+            Assert.Equal(0, report.Deferred);
+            Assert.Equal(0, report.Reused);
+            Assert.Equal(round is 2 or 3 ? 1 : 0, report.SkippedEmpty);
+            Assert.Equal(round + 1, pages.Visits.Count(uri => uri != MenuPage));
+            Assert.Equal(clock.GetUtcNow(), latest.Listings.Single(e => e.Url != MenuPage.AbsoluteUri).VerifiedAt);
+            if (round < 4)
+            {
+                Assert.Equal(2, pages.Visits.Count(uri => uri == MenuPage));
+                Assert.Equal(Now.AddHours(2), report.Attempts[MenuPage.AbsolutePath]);
+                Assert.Single(latest.Listings);
+            }
+            else
+            {
+                Assert.Equal(3, pages.Visits.Count(uri => uri == MenuPage));
+                Assert.Null(pages.Previous.Last());
+                Assert.Null(latest.Listings.Single(e => e.Url == MenuPage.AbsoluteUri).VerifiedAt);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("failure")]
+    [InlineData("edited")]
+    [InlineData("mapping")]
+    [InlineData("dated")]
+    [InlineData("named series")]
+    [InlineData("changed after pause")]
+    [InlineData("ordinary")]
+    public async Task DoesNotPauseFailedChangedDatedOrOrdinaryEmptyDetails(string reason)
+    {
+        var source = reason == "ordinary" ? Board : Seasonal;
+        pages.Menu = new(MenuPage, reason == "dated" ? new(2031, 2, 3) : null, reason == "named series")
+            { MenuTitle = "Session summer" };
+        pages.NoMatches.Add(MenuPage);
+        await Run(source);
+        clock.Advance(TimeSpan.FromHours(2));
+        if (reason == "failure") pages.Failures.Add(MenuPage);
+        await Run(source);
+        pages.Failures.Clear();
+        pages.NoMatches.Clear();
+        if (reason == "changed after pause")
+        {
+            clock.Advance(TimeSpan.FromHours(2));
+            await Run(source);
+            Assert.Equal(1, store.Latest!.Details!.SkippedEmpty);
+        }
+        if (reason is "edited" or "changed after pause") pages.Menu = pages.Menu with { MenuTitle = "SESSION SUMMER" };
+        if (reason == "mapping") source = source with { Terms = "https://calendar.example/revised" };
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run(source);
+        Assert.Equal(3, pages.Visits.Count(uri => uri == MenuPage));
+        Assert.Null(store.Latest!.Listings.Single(e => e.Url == MenuPage.AbsoluteUri).VerifiedAt);
+    }
+
+    [Fact]
+    public async Task ExpiredFestivalInASeasonalDirectoryDoesNotCountAsACurrentDate()
+    {
+        var source = Board with { DetailSuffixes = ["summer"] };
+        pages.Links = [];
+        pages.Menu = new(MenuPage, null, false);
+        pages.Start = Now.AddDays(-21);
+        await Run(source);
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run(source);
+        clock.Advance(TimeSpan.FromHours(2));
+        await Run(source);
+        Assert.Equal(2, pages.Visits.Count);
+        var latest = store.Latest!;
+        Assert.Empty(latest.Listings);
+        Assert.Equal(1, latest.Details!.SkippedEmpty);
+        var saved = Assert.Single(latest.Details.Validators!).Value;
+        Assert.Null(saved.Tag);
+        Assert.Null(saved.Modified);
+        Assert.Equal(2, saved.EmptyReads);
+        pages.Start = Now.AddDays(4);
+        clock.Advance(TimeSpan.FromHours(4));
+        await Run(source);
+        Assert.Equal(3, pages.Visits.Count);
+        Assert.Null(Assert.Single(store.Latest!.Listings).VerifiedAt);
+        Assert.Equal(0, Assert.Single(store.Latest.Details!.Validators!).Value.EmptyReads);
+    }
 
     [Fact]
     public async Task UsesOnlyDetailHeadersAndPreservesEvidenceAfterRoundTripAndRecheck()

@@ -71,7 +71,8 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
                 previous, catalog, clock, due, mapping, token);
             await store.Put(linked, token);
             return $"Checked {linked.Listings.Length} listings, {linked.Details!.Failed} failed details, " +
-                $"{linked.Details.Deferred} deferred, {linked.Details.Reused} reused";
+                $"{linked.Details.Deferred} deferred, {linked.Details.Reused} reused, " +
+                $"{linked.Details.SkippedEmpty} empty menus skipped";
         }
         else if (source.AccompaniedTeamGames != null && parser is ITeamSchedule board)
         {

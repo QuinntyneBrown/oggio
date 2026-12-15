@@ -16,6 +16,8 @@ public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Fail
 
     // Details deliberately retained at their original check time.
     public int Reused { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int SkippedEmpty { get; init; }
     public Dictionary<string, PageValidator>? Validators { get; init; }
 
     // A schedule may link several performances on one page. Other publishers
@@ -33,7 +35,11 @@ public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Fail
     }
 }
 
-public record PageValidator(string Identity, string? Tag, DateTimeOffset? Modified);
+public record PageValidator(string Identity, string? Tag, DateTimeOffset? Modified)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int EmptyReads { get; init; }
+}
 
 public record ServiceHours(DateTimeOffset CheckedAt, VenueClosure[] Closures);
 
