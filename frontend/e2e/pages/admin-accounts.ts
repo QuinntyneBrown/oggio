@@ -83,8 +83,11 @@ export class AdminAccountsPage extends AdminPage {
   resendInvitation(email: string) {
     return this.resend(email).click();
   }
+  cancelPending(email: string) {
+    return this.member(email).getByRole('button', { name: 'Cancel invite' });
+  }
   cancelInvitation(email: string) {
-    return this.member(email).getByRole('button', { name: 'Cancel invite' }).click();
+    return this.cancelPending(email).click();
   }
   remove(email: string) {
     return this.member(email).getByRole('button', { name: /^Remove / });

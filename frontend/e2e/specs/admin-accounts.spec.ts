@@ -192,13 +192,59 @@ test('submits the default Editor once with Enter and guards dismissal while send
   await expect(accounts.member(newcomer)).toContainText('Invited');
 });
 
+test('recovers failed resend and cancellation on the intended pending account', async ({
+  accounts,
+  api,
+}) => {
+  const other = { ...pending, id: 'other', email: 'other@example.org', name: 'Another invitee' };
+  api.members.push(pending, other);
+  await accounts.open();
+  await api.failNext('admins/pending/resend');
+  await accounts.resendInvitation(pending.email);
+  await expect(accounts.alert).toContainText('Couldn’t save your changes.');
+  await expect(accounts.status).toHaveCount(0);
+  await expect(accounts.resend(pending.email)).toBeEnabled();
+  const release = await api.hold('admins/pending/resend');
+  try {
+    await accounts.resendInvitation(pending.email);
+    await expect(accounts.resend(pending.email)).toBeDisabled();
+    await expect(accounts.cancelPending(pending.email)).toBeDisabled();
+    await expect(accounts.remove(tom)).toBeDisabled();
+    await expect(accounts.invite).toBeDisabled();
+  } finally {
+    release();
+  }
+  await expect(accounts.status).toContainText('Invite sent again.');
+  await expect(accounts.alert).toHaveCount(0);
+  await accounts.dismissNotice();
+  await api.failNext('admins/pending', 403);
+  await accounts.cancelInvitation(pending.email);
+  await expect(accounts.alert).toContainText('You don’t have permission');
+  await expect(accounts.member(pending.email)).toContainText('Invited');
+  await accounts.cancelInvitation(pending.email);
+  await expect(accounts.status).toContainText('Invitation cancelled.');
+  await expect(accounts.alert).toHaveCount(0);
+  await expect(accounts.member(pending.email)).toHaveCount(0);
+  await expect(accounts.member(other.email)).toContainText('Invited');
+  expect(api.requests).toContain('POST /api/admin/admins/pending/resend');
+  expect(api.requests).toContain('DELETE /api/admin/admins/pending');
+});
+
 test('requires confirmation to remove a member and keeps their account when the request fails', async ({
   accounts,
   api,
 }) => {
   await accounts.open();
   await accounts.requestRemoval(tom);
+  await expect(accounts.confirmation).toHaveAccessibleName('Remove Tom Okafor?');
   await expect(accounts.confirmation).toContainText(tom);
+  await expect(accounts.confirmation).toContainText('The images they uploaded stay.');
+  await accounts.checkAccessibility();
+  await accounts.clickOutsideDialog();
+  await expect(accounts.confirmation).toBeVisible();
+  await accounts.escapeDialog();
+  await expect(accounts.remove(tom)).toBeFocused();
+  await accounts.requestRemoval(tom);
   await accounts.cancel();
   await expect(accounts.confirmation).toBeHidden();
   expect(api.requests).not.toContain('DELETE /api/admin/admins/a2');
@@ -207,9 +253,28 @@ test('requires confirmation to remove a member and keeps their account when the 
   await accounts.removeMember();
   await expect(accounts.alert).toContainText('permission');
   expect(api.members).toHaveLength(2);
-  await accounts.removeMember();
+  await expect(accounts.confirmation).toBeVisible();
+  const release = await api.hold('admins/a2');
+  try {
+    await accounts.removeMember();
+    await expect(accounts.confirm).toHaveAttribute('aria-busy', 'true');
+    await expect(accounts.cancelDialog).toBeDisabled();
+    await expect(accounts.closeDialog).toBeDisabled();
+    await accounts.escapeDialog();
+    await expect(accounts.confirmation).toBeVisible();
+  } finally {
+    release();
+  }
   await expect(accounts.status).toContainText('Tom Okafor can no longer sign in');
   await expect(accounts.member(tom)).toHaveCount(0);
+  await expect(accounts.member(priya)).toBeVisible();
+  await expect(accounts.remove(priya)).toHaveCount(0);
+  await expect(accounts.confirmation).toBeHidden();
+  expect(api.requests).toEqual([
+    'GET /api/admin/session',
+    'GET /api/admin/admins',
+    'DELETE /api/admin/admins/a2',
+  ]);
 });
 
 test('offers a shareable sign-in link when email is off', async ({ accounts, api }) => {
