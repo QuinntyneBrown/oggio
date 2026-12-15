@@ -98,12 +98,11 @@ export abstract class Screen {
       });
     });
   }
-  /** What moved since the last call. Two frames let an animation that just began report itself. */
+  /** What has reported moving since the last call. An animation reports itself a frame after it starts. */
   motion() {
-    return this.page.evaluate(async () => {
-      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
-      return (window as unknown as { motionLog: Motion[] }).motionLog.splice(0);
-    });
+    return this.page.evaluate(() =>
+      (window as unknown as { motionLog: Motion[] }).motionLog.splice(0),
+    );
   }
   /** The animation and transition styles of an open element, found by id or class. */
   motionStyle(element: string) {
