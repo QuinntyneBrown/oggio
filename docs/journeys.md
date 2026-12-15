@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**15 December 2026 · 60% of requirements implemented.** The [L2 register](specs/L2.md) marks 109 of 181 requirements implemented, 7 partial and 65 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned by 17 when the [family accounts](#family-accounts-with-google) were planned and by 13 when [My Account](#my-account-and-the-avatar) was planned. Without those four, 109 of 119 are implemented (92%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+**15 December 2026 · 56% of requirements implemented.** The [L2 register](specs/L2.md) marks 109 of 196 requirements implemented, 7 partial and 80 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned by 17 when the [family accounts](#family-accounts-with-google) were planned, by 13 when [My Account](#my-account-and-the-avatar) was planned and by 15 when the [morning pick](#email-and-notifications) was planned. Without those five, 109 of 119 are implemented (92%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
 
 | Area | Requirements | Implemented | Partial | Gaps |
 |---|---|---:|---:|---:|
@@ -11,8 +11,9 @@
 | [Today carousels](#today-carousels), planned | `L2-135–L2-151` | 0/17 | 0 | 17 |
 | [Family accounts with Google](#family-accounts-with-google), planned | `L2-152–L2-168` | 0/17 | 0 | 17 |
 | [My Account and the avatar](#my-account-and-the-avatar), planned | `L2-169–L2-181` | 0/13 | 0 | 13 |
+| [Email and notifications](#email-and-notifications), planned | `L2-182–L2-196` | 0/15 | 0 | 15 |
 
-Apart from the score, the carousels, the accounts and My Account, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
+Apart from the score, the carousels, the accounts, My Account and the morning pick, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
 
 ## Welcome and event discovery
 
@@ -159,7 +160,7 @@ Each journey links its detailed design. Effort is an estimate in days from the d
 
 ## My Account and the avatar
 
-**Planned · 0 of 13 requirements implemented.** A family that has signed in can see who is signed in, reach its account from an avatar on every screen size, and sign out. A household with no account sees no avatar and loses nothing. The sections for the morning pick, devices and data are drawn in the mocks and belong to later journeys.
+**Planned · 0 of 13 requirements implemented.** A family that has signed in can see who is signed in, reach its account from an avatar on every screen size, and sign out. A household with no account sees no avatar and loses nothing. The morning pick is described in [Email and notifications](#email-and-notifications). The sections for devices and data are drawn in the mocks and belong to later journeys.
 
 Each journey links its detailed design. Effort is an estimate in days from the designs, for design-complete work: code, tests and browser checks. The six journeys total 12.5 days.
 
@@ -177,6 +178,28 @@ Each journey links its detailed design. Effort is an estimate in days from the d
 - One endpoint, `GET /api/account`, returns the name, email, picture address and creation time of the session’s own account, uncached (`L2-176`).
 - The design system documents the [account avatar](design-system/components/account-avatar.html), [account entry](design-system/components/account-entry.html), [account header](design-system/components/account-header.html) and [settings section](design-system/components/settings-section.html), and updates the [app shell](design-system/components/app-shell.html).
 - Signing out keeps the browser’s household cookie, so the household opens again on this browser (`L2-171`).
+
+## Email and notifications
+
+**Planned · 0 of 15 requirements implemented.** A signed-in family can choose, from **Your morning pick** on My Account, whether Oggio emails today’s pick each morning, sends a notification to one device and emails a look-ahead on Sunday. Everything is off until the family turns it on. A household with no account gets nothing. The emails, the notification and the unsubscribe page are not in the Magic Patterns design; their mocks are derived from Today and Ahead and open to change.
+
+Each journey links its detailed design. Effort is an estimate in days from the designs, for design-complete work: code, tests and browser checks. The six journeys total 17 days.
+
+| Journey | What you will be able to do | Requirements | Completion | Effort (days) |
+|---|---|---|---:|---:|
+| [Get today’s pick by email](detailed-designs/account/schedule-the-morning-email/README.md) | Turn on **Email me today’s pick**, choose 06:30, 07:00, 07:30, 08:00 or 09:00, and receive one email at that time in your own time zone, only on a day with a pick, sent to your Google address. | `L2-183`, `L2-184`, `L2-189` | 0% | 5 |
+| [Change a setting and see it saved](detailed-designs/account/schedule-the-morning-email/README.md#description) | Flip any switch or time and read “Saved.” once the server has it. If it fails, the setting goes back and you read “Couldn’t save that. It’s back the way it was.” | `L2-182`, `L2-187`, `L2-188` | 0% | 3 |
+| [Get a nudge on this device](detailed-designs/account/enable-push-notifications/README.md) | Turn on **Notifications on this device**, answer the browser’s question, and get “Today’s pick is ready” and, if it changes, “Today’s pick changed”. If the browser blocks or can’t do it, read why. | `L2-185`, `L2-191` | 0% | 3.5 |
+| [Get the week on Sunday](detailed-designs/account/send-the-sunday-look-ahead/README.md) | Turn on **Sunday look-ahead** and receive Ahead’s seven days with the best bet of each, Sunday at 18:00. | `L2-186`, `L2-190` | 0% | 2 |
+| [Stop an email](detailed-designs/account/schedule-the-morning-email/README.md#description) | Use **Unsubscribe** in the mail app or the link in the footer, confirm, and read “You’re unsubscribed”. An expired link sends you to sign in. | `L2-192` | 0% | 1.5 |
+| [Trust the messages](detailed-designs/account/schedule-the-morning-email/README.md#requirements) | Nothing is sent until you turn it on, only to you, with no tracking, within limits that stop a flood, on a section that works from a phone to a desktop by keyboard and screen reader. | `L2-193`, `L2-194`, `L2-195`, `L2-196` | 0% | 2 |
+
+### What supports email and notifications
+
+- Three account preferences, read and changed through `GET` and `PATCH /api/account/preferences`; push subscriptions through `PUT` and `DELETE /api/account/push-subscription` (`L2-188`).
+- A send log keyed by account, kind and local date or week keeps every email to one (`L2-194`).
+- The design system documents the [preference row](design-system/components/pref-row.html), [email preview](design-system/components/email-preview.html) and [push notification preview](design-system/components/push-notification.html).
+- The mail and push providers are not chosen; the specs fix the contract (headers, VAPID, DKIM, no tracking).
 
 ## Shared requirements
 

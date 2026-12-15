@@ -1769,7 +1769,13 @@
         "loading",
         "error",
         "signing-out",
-        "sign-out-failed"
+        "sign-out-failed",
+        "email-off",
+        "push-asking",
+        "push-on",
+        "push-blocked",
+        "push-unsupported",
+        "saving"
       ],
       "route": "/account",
       "opens_from": "today",
@@ -1787,6 +1793,17 @@
         "L2-179",
         "L2-180",
         "L2-181",
+        "L2-182",
+        "L2-183",
+        "L2-184",
+        "L2-185",
+        "L2-186",
+        "L2-187",
+        "L2-188",
+        "L2-193",
+        "L2-194",
+        "L2-195",
+        "L2-196",
         "L2-076",
         "L2-078",
         "L2-079",
@@ -1800,6 +1817,117 @@
       ],
       "not_applicable": {
         "empty": "A signed-in account always has a name and an email, so there is nothing to be empty."
+      }
+    },
+    {
+      "id": "account-toast",
+      "kind": "notification",
+      "title": "My Account message",
+      "states": [
+        "success",
+        "warning",
+        "danger"
+      ],
+      "opens_from": "account",
+      "requirements": [
+        "L2-185",
+        "L2-187",
+        "L2-195",
+        "L2-088",
+        "L2-029"
+      ],
+      "not_applicable": {
+        "info": "A preference change either saves, is blocked by the browser or fails; nothing is only informational."
+      }
+    },
+    {
+      "id": "morning-email",
+      "kind": "notification",
+      "title": "Morning email",
+      "states": [
+        "default"
+      ],
+      "opens_from": "account",
+      "requirements": [
+        "L2-183",
+        "L2-184",
+        "L2-189",
+        "L2-192",
+        "L2-193",
+        "L2-194"
+      ],
+      "not_applicable": {
+        "info": "A message the family receives; it has no outcome of its own.",
+        "success": "A message the family receives; it has no outcome of its own.",
+        "warning": "A message the family receives; it has no outcome of its own.",
+        "danger": "A message the family receives; it has no outcome of its own."
+      }
+    },
+    {
+      "id": "sunday-email",
+      "kind": "notification",
+      "title": "Sunday look-ahead email",
+      "states": [
+        "default"
+      ],
+      "opens_from": "account",
+      "requirements": [
+        "L2-186",
+        "L2-190",
+        "L2-192",
+        "L2-193",
+        "L2-194"
+      ],
+      "not_applicable": {
+        "info": "A message the family receives; it has no outcome of its own.",
+        "success": "A message the family receives; it has no outcome of its own.",
+        "warning": "A message the family receives; it has no outcome of its own.",
+        "danger": "A message the family receives; it has no outcome of its own."
+      }
+    },
+    {
+      "id": "push-notification",
+      "kind": "notification",
+      "title": "Push notification",
+      "states": [
+        "default",
+        "changed"
+      ],
+      "opens_from": "account",
+      "requirements": [
+        "L2-185",
+        "L2-191",
+        "L2-193"
+      ],
+      "not_applicable": {
+        "info": "A message the family receives; it has no outcome of its own.",
+        "success": "A message the family receives; it has no outcome of its own.",
+        "warning": "A message the family receives; it has no outcome of its own.",
+        "danger": "A message the family receives; it has no outcome of its own."
+      }
+    },
+    {
+      "id": "unsubscribe",
+      "kind": "page",
+      "title": "Unsubscribe",
+      "states": [
+        "default",
+        "sunday",
+        "done",
+        "error"
+      ],
+      "route": "/unsubscribe",
+      "opens_from": "morning-email",
+      "requirements": [
+        "L2-192",
+        "L2-193",
+        "L2-194",
+        "L2-078",
+        "L2-085"
+      ],
+      "not_applicable": {
+        "loading": "The page has nothing to load: the token is checked when the button is activated.",
+        "empty": "No collection."
       }
     }
   ]

@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Schedule the morning email
+class MorningPickSection {
+  #rows: PrefRow[]
+  +change(field, value): Promise<void>
+}
+class PreferencesApi {
+  +get(): Promise<Preferences>
+  +patch(change): Promise<void>
+}
+class Preferences {
+  +emailPick: boolean
+  +emailTime: "06:30"|"07:00"|"07:30"|"08:00"|"09:00"
+  +weeklyLookAhead: boolean
+}
+class PreferencesController {
+  +Get(): IActionResult
+  +Patch(body): IActionResult
+}
+class EmailPreference {
+  +AccountId: Guid
+  +EmailPick: bool
+  +EmailTime: TimeOnly
+  +WeeklyLookAhead: bool
+  +ConsentAt: DateTimeOffset?
+}
+class MorningEmailJob {
+  +RunAsync(now): Task
+}
+class MorningEmailBuilder {
+  +Build(account, picks): Email
+}
+class SendLog {
+  +AccountId: Guid
+  +Kind: string
+  +LocalDate: DateOnly
+}
+class UnsubscribeToken {
+  +Create(accountId, kind): string
+  +Verify(token): (Guid, string)?
+}
+MorningPickSection --> PreferencesApi
+PreferencesApi ..> PreferencesController : PATCH
+PreferencesController --> EmailPreference
+MorningEmailJob --> EmailPreference : due
+MorningEmailJob --> MorningEmailBuilder
+MorningEmailJob --> SendLog : one per local date
+MorningEmailBuilder --> UnsubscribeToken
+PreferencesApi ..> Preferences
+@enduml

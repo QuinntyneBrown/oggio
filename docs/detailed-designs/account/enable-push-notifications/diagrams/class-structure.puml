@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Enable push notifications
+class PushRow {
+  #state: "off"|"asking"|"on"|"blocked"|"unsupported"
+  +toggle(on): Promise<void>
+}
+class PushPermission {
+  +supported(): boolean
+  +permission(): "default"|"granted"|"denied"
+  +subscribe(vapidKey): Promise<PushSubscription>
+  +unsubscribe(): Promise<string?>
+}
+class PushApi {
+  +put(subscription): Promise<void>
+  +delete(endpoint): Promise<void>
+}
+class PushSubscriptionController {
+  +Put(body): IActionResult
+  +Delete(body): IActionResult
+}
+class PushSubscriptionRecord {
+  +AccountId: Guid
+  +Endpoint: string
+  +P256dh: string
+  +Auth: string
+  +CreatedAt: DateTimeOffset
+}
+class PickChangeDetector {
+  +Detect(now): IEnumerable<PushEvent>
+}
+class WebPushSender {
+  +Send(subscription, title, body, ttl): Task<SendResult>
+}
+PushRow --> PushPermission
+PushRow --> PushApi
+PushApi ..> PushSubscriptionController : PUT, DELETE
+PushSubscriptionController --> PushSubscriptionRecord
+PickChangeDetector --> PushSubscriptionRecord
+PickChangeDetector --> WebPushSender
+@enduml

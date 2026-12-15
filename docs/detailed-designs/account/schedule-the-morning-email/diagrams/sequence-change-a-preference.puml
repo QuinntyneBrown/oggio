@@ -1,0 +1,39 @@
+@startuml
+title UML sequence behaviour — Change a preference
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "MorningPickSection" as s
+  participant "PreferencesApi" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "PreferencesController" as c
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+u -> s : Turn on Email me today's pick (L2-183)
+s --> u : Switch on, time select shown, switch busy (L2-187)
+s -> a : patch({ emailPick: true })
+a -> c : PATCH /api/account/preferences (L2-188)
+c -> c : Origin check, validate body, account from session
+c -> db : emailPick = true, emailTime = 07:00, consentAt = now (L2-193)
+alt saved
+  c --> a : 204
+  a --> s : ok
+  s --> u : "Saved." announced politely (L2-187)
+else fails, times out or 5xx
+  c --> a : error
+  a --> s : error
+  s --> u : Switch back to off, "Couldn't save that. It's back the way it was." (role=alert)
+end
+@enduml
