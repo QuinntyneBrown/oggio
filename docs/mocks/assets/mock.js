@@ -4,6 +4,7 @@
    - data-state links: elements with [data-set-state] swap data-state on a target
    - [data-mock-href] on a button moves to the mock its action leads to (dialogs, next steps)
    - Escape on a dialog with [data-dismiss-href] returns to the page it opened from
+   - [data-carousel-scroll] buttons scroll their carousel's track
    Everything degrades gracefully when JavaScript is off. */
 (function () {
   var root = document.documentElement;
@@ -49,6 +50,28 @@
       var target = document.querySelector(setter.getAttribute('data-target') || 'body');
       if (target) target.dataset.state = setter.getAttribute('data-set-state');
     }
+  });
+
+  // Carousels (L2-136): the buttons move the track by 80% of its width and switch off at either end.
+  document.querySelectorAll('.carousel').forEach(function (carousel) {
+    var track = carousel.querySelector('.carousel__track');
+    var buttons = carousel.querySelectorAll('[data-carousel-scroll]');
+    if (!track || !buttons.length) return;
+    function update() {
+      var max = track.scrollWidth - track.clientWidth - 1;
+      buttons.forEach(function (button) {
+        button.disabled = button.dataset.carouselScroll === 'back' ? track.scrollLeft <= 0 : track.scrollLeft >= max;
+      });
+    }
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        track.scrollBy({ left: (button.dataset.carouselScroll === 'back' ? -1 : 1) * track.clientWidth * 0.8, behavior: calm ? 'auto' : 'smooth' });
+      });
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   });
 
   document.addEventListener('change', function (event) {

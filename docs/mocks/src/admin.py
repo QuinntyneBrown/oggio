@@ -79,7 +79,7 @@ TEAM = [
     ("Ellie Marsh", "ellie@oggio.ca", "Editor", "3 days ago"),
     ("Josh Bennett", "josh@oggio.ca", "Invited", "Invited 1 Jun"),
 ]
-NAV = [("events", "Events", "images"), ("home-page", "Home page", "home"), ("admins", "Admins", "users")]
+NAV = [("events", "Events", "images"), ("carousels", "Carousels", "rows"), ("home-page", "Home page", "home"), ("admins", "Admins", "users")]
 
 
 def image(key, alt=""):
@@ -133,6 +133,10 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         "trending-down": '<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
         "undo": '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
         "gauge": '<path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+        "rows": '<rect x="2" y="4" width="8" height="6" rx="1.5"/><rect x="14" y="4" width="8" height="6" rx="1.5"/><rect x="2" y="14" width="8" height="6" rx="1.5"/><rect x="14" y="14" width="8" height="6" rx="1.5"/>',
+        "arrow-up": '<path d="m5 12 7-7 7 7M12 19V5"/>',
+        "arrow-down": '<path d="m19 12-7 7-7-7M12 5v14"/>',
+        "pause": '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
     })
 
     def group(sid, title, code, variants, *, route="", origin="", kind="page", na=None):
@@ -167,6 +171,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         links = []
         for sid, title, symbol in NAV:
             current = ' aria-current="page"' if sid == active else ""
+            if sid == active[:len(sid)] and not current:
+                current = ' aria-current="page"'
             links.append(f'<a href="{path(sid)}"{current}>{icon(symbol)}{title}</a>')
         bottom = "".join(f"<li>{link}</li>" for link in links)
         return f'''<div class="app adm">
@@ -899,3 +905,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         "info": message(admins("manual"), "Access granted. Share the sign-in link.", "info"),
         "danger": message(admins(), "Couldn’t resend the invite.", "danger", "Retry", notice("team-notice", "resent")),
     })
+
+    # Carousels (L1-027) reuse this kit.
+    import carousels
+    from types import SimpleNamespace
+    carousels.register(SimpleNamespace(**{**globals(), **locals()}))
