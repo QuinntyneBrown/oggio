@@ -66,24 +66,30 @@ test('cancels a cover deletion, promotes the next described photo and restores t
   await expect(cover).toContainText('Cover');
 });
 
-test('edits in a phone dialog and keeps the last usable cover on the live event', async ({
-  api,
-  images,
-}) => {
-  api.data.defaultId = 'print';
-  await images.visit('print');
-  await images.choose('Children printing with paint');
-  await expect(images.sheet).toBeVisible();
-  await images.checkAccessibility();
-  await images.requestDeletion();
-  await expect(images.confirmation).toContainText('Choose another home page event');
-  await expect(images.confirmDelete).toBeDisabled();
-  await images.keepImage();
-  await images.editAlt('A child paints a print');
-  await images.saveAlt();
-  await expect(images.sheet).toBeHidden();
-  await expect(images.photo('A child paints a print')).toContainText('Cover');
-  expect(api.requests).not.toContain('DELETE /api/admin/events/print/images/p1');
+test.describe('Image details with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('edits in a phone dialog and keeps the last usable cover on the live event', async ({
+    api,
+    images,
+  }) => {
+    api.data.defaultId = 'print';
+    await images.visit('print');
+    await images.choose('Children printing with paint');
+    await expect(images.sheet).toBeVisible();
+    await images.checkAccessibility();
+    await images.requestDeletion();
+    await expect(images.confirmation).toContainText('Choose another home page event');
+    await expect(images.confirmDelete).toBeDisabled();
+    await images.keepImage();
+    await expect(images.confirmation).toBeHidden();
+    await expect(images.sheet).toBeVisible();
+    await images.editAlt('A child paints a print');
+    await images.saveAlt();
+    await expect(images.sheet).toBeHidden();
+    await expect(images.photo('A child paints a print')).toContainText('Cover');
+    expect(api.requests).not.toContain('DELETE /api/admin/events/print/images/p1');
+  });
 });
 
 test('loads the image manager, retries a failed request and follows the events link', async ({
