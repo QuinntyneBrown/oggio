@@ -48,12 +48,18 @@ function layout(list: HTMLElement, top: number) {
   } as DOMRect);
 }
 
+// Run frame callbacks at once, so these tests never wait on a real (or faked) animation frame.
+beforeEach(() => {
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+    callback(0);
+    return 0;
+  });
+});
 afterEach(() => vi.restoreAllMocks());
 
-/** Scroll and resize work waits for the next animation frame. */
+/** Scroll and resize work is coalesced into one animation frame. */
 async function settle(view: { whenStable(): Promise<unknown> }, type: 'scroll' | 'resize') {
   (type === 'scroll' ? document : window).dispatchEvent(new Event(type));
-  await new Promise((resolve) => requestAnimationFrame(resolve));
   await view.whenStable();
 }
 
