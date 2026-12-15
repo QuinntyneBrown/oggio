@@ -6,7 +6,7 @@ import type { NavigationItem } from '../navigation';
 @Component({
   styleUrl: './top-bar.scss',
   selector: 'og-top-bar',
-  host: { class: 'og-ui' },
+  host: { class: 'og-ui', '[class.og-top-bar--sticky]': 'compact()' },
   imports: [Button, Destination, BrandMark],
   templateUrl: './top-bar.html',
 })
