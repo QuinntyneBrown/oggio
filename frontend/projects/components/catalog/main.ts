@@ -143,6 +143,7 @@ document.title = 'Oggio component catalog';
 class Catalog {
   readonly variants = [
     'primary',
+    'accent',
     'secondary',
     'ghost',
     'link',

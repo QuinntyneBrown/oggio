@@ -48,6 +48,19 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
       url = new URL(req.url());
     if (url.origin === baseURL) {
       const call = req.method() + ' ' + url.pathname;
+      if (call === 'GET /api/featured') {
+        return route.fulfill({
+          json: {
+            title: 'Family storytime',
+            start: '2026-07-11T14:00:00-04:00',
+            end: '2026-07-11T15:00:00-04:00',
+            venue: 'Riverdale Branch',
+            price: 0,
+            provider: 'Toronto Public Library',
+            url: 'https://tpl.bibliocommons.com/events/0123456789abcdef01234567',
+          },
+        });
+      }
       if (call === 'GET /api/forecast' && ['?days=7', '?days=30'].includes(url.search)) {
         const days = Array.from({ length: Number(url.searchParams.get('days')) }, (_, i) => ({
           ...day,
@@ -96,7 +109,9 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
       }
       if (
         !url.pathname.startsWith('/api/') &&
-        (req.resourceType() === 'document' || /\.(css|js|svg|ico|woff2)$/.test(url.pathname))
+        (req.resourceType() === 'document' ||
+          url.pathname === '/images/landing-family.webp' ||
+          /\.(css|js|svg|ico|woff2)$/.test(url.pathname))
       )
         return route.continue();
     }

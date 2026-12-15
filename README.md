@@ -64,7 +64,7 @@ See [manual setup](SUPPORT.md#manual-setup) to run the services separately.
 
 ### Set up your household
 
-Choose **Get started**. Oggio saves each answer as you continue. When you
+Choose **Find events**. Oggio saves each answer as you continue. When you
 return in the same browser, **Carry on** opens the saved question.
 **Start over** deletes the unfinished household. After setup, use
 **Household** to [change an answer](docs/test-plans/change-an-answer.md)
@@ -73,6 +73,10 @@ To add or remove people, open **Household → You → Who's at home?**
 
 ### Find outings
 
+- **On Welcome**, Oggio shows a public Toronto library or recreation event
+  before you share a location. **Today's pick** starts today in Toronto.
+  **Coming up** marks a later date. Setup and public browsing still work
+  when no verified event is available.
 - **Without setup**, choose **Browse public events** or visit `/explore`.
   Choose an area and **Check calendars**. For Greater Toronto, try the
   city’s recreation and library listings or select Ajax, Brampton or Oakville

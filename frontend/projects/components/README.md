@@ -22,6 +22,7 @@ Run these commands from `frontend`.
 - Place one control inside a form field. Use the control's `label` for a standalone control. Signal Forms can bind through `[formField]`. Checkboxes and switches expose `checked`, and other input controls expose `value`.
 - Give a text field `icon="search"` for a leading search icon, and `describedBy` to point at a hint outside its form field. A disclosure button takes `expanded` and `controls`, the id of the region it shows. Use `og-chip` for on/off filter toggles and `external` on `og-link` for links that open a new tab.
 - A file field emits the chosen files through `selected` and then clears, so show the result yourself. It takes `multiple`, `accept` and `describedBy`.
+- Use `<og-button variant="accent">Find events</og-button>` for the main action on the welcome screen. Buttons default to `primary` elsewhere.
 - Provide a `label` for icon-only buttons. Connect a tooltip's `tipId` to the button's `describedBy` or a native trigger's `aria-describedby`.
 - Tabs and setup steps use zero-based indices. Bind `[(selected)]` on tabs and project the current panel. Use `links` on a segmented control for navigation.
 - Put `ogPanel` on a `<search>`, `<aside>`, `<nav>` or `<section>` for a subtle rounded panel that keeps the landmark. Set `padding` to `sm`, `md` or `lg`, and `from="lg"` when it is a panel only from LG. The page keeps the element's `display` and margins.

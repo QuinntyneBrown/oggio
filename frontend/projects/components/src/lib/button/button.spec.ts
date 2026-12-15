@@ -1,5 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { Button } from './button';
+
+it('uses primary by default and switches to the accent variant on request', async () => {
+  const f = TestBed.createComponent(Button);
+  await f.whenStable();
+  const button: HTMLButtonElement = f.nativeElement.querySelector('button');
+  expect(button.classList.contains('btn--primary')).toBe(true);
+
+  f.componentRef.setInput('variant', 'accent');
+  await f.whenStable();
+  expect(button.classList.contains('btn--accent')).toBe(true);
+  expect(button.classList.contains('btn--primary')).toBe(false);
+});
+
 it('blocks repeated submissions while saving', async () => {
   const f = TestBed.createComponent(Button);
   f.componentRef.setInput('disabled', true);

@@ -7,9 +7,8 @@ createServer(async (req, res) => {
   const root = standalone ? 'dist/calendars/browser/' : 'dist/oggio/browser/';
   const path = standalone ? url.pathname.slice('/static-calendars'.length) : url.pathname;
   const ext = extname(path);
-  const file = ext
-    ? (path.startsWith('/media/') ? 'media/' : '') + basename(path)
-    : 'index.html';
+  const directory = path.match(/^\/(media\/|images\/)/)?.[1] ?? '';
+  const file = ext ? directory + basename(path) : 'index.html';
   try {
     const data = await readFile(root + file);
     res.setHeader(
@@ -19,6 +18,7 @@ createServer(async (req, res) => {
         '.css': 'text/css',
         '.woff2': 'font/woff2',
         '.svg': 'image/svg+xml',
+        '.webp': 'image/webp',
       }[ext] ?? 'text/html',
     );
     res.end(data);

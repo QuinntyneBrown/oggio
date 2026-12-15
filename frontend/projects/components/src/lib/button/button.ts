@@ -9,7 +9,7 @@ import { viewChild, ElementRef, Component, input, output } from '@angular/core';
 })
 export class Button {
   readonly variant = input<
-    'primary' | 'secondary' | 'ghost' | 'link' | 'danger' | 'danger-quiet' | 'tile'
+    'primary' | 'accent' | 'secondary' | 'ghost' | 'link' | 'danger' | 'danger-quiet' | 'tile'
   >('primary');
   readonly size = input<'sm' | 'md' | 'lg'>('md');
   readonly block = input(false);
