@@ -34,7 +34,7 @@ d -> se : Search with filters.sort
 se -> ei : Search request
 ei -> ei : Apply filters (unchanged)
 alt price-high or price-low
-ei -> ei : L2-110 Order by price, unknown last, then start
+ei -> ei : L2-110 Order by price, unknown after paid, then start
 else memorable or casual
 ei -> ei : L2-111 Order by occasion score, then start
 else variety, daily, time or near

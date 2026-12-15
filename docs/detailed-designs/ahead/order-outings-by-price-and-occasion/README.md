@@ -31,12 +31,12 @@ Ordering runs on the device in the search worker. It uses the listings already l
 
 | Sort | Primary key | Tie-break |
 |---|---|---|
-| `price-high` | Price descending, unknown price last | Earlier start |
+| `price-high` | Paid price descending, then unknown price, then free | Earlier start |
 | `price-low` | Price ascending, unknown price last | Earlier start |
 | `memorable` | Occasion score descending | Earlier start |
 | `casual` | Occasion score ascending | Earlier start |
 
-A free outing has price 0. An outing with no published price sorts after every priced outing in both price orders. Hits arrive in start order from the API, and `Array.prototype.sort` is stable, so equal keys keep a deterministic order.
+A free outing has price 0. An outing with no published price sorts after every paid outing with a published price in both orders and never among the free ones: before them in `price-high`, after them in `price-low`. Public feeds often publish only whether an outing is free, so an unknown price is usually a paid one. Hits arrive in start order from the API, and `Array.prototype.sort` is stable, so equal keys keep a deterministic order.
 
 Daily selection from the query ("one each day") and on-device AI priorities already apply only when the sort is `variety`. The new orders inherit that rule without a change to `Discover.result` or `CalendarToolbox`.
 
@@ -57,7 +57,7 @@ The sort costs one pass to score at index time and one `O(n log n)` sort per sea
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-110`](../../../specs/L2.md#l2-110-order-outings-by-price) | `L1-009` | The "Sort by" control in Find outings shall offer "Highest price" and "Lowest price". Outings with no published price shall follow every priced outing. Equal prices shall list the earlier start first. |
+| [`L2-110`](../../../specs/L2.md#l2-110-order-outings-by-price) | `L1-009` | The "Sort by" control in Find outings shall offer "Highest price" and "Lowest price". Outings with no published price shall follow every paid outing with a published price and never be listed among the free outings. Equal prices shall list the earlier start first. |
 | [`L2-111`](../../../specs/L2.md#l2-111-order-outings-from-memorable-to-casual) | `L1-009` | The "Sort by" control shall offer "Memorable" and "Casual". Each outing shall receive an occasion score from its own listing facts by fixed rules on the device. Equal scores shall list the earlier start first. |
 
 ## Diagrams
