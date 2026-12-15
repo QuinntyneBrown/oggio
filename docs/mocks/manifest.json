@@ -533,6 +533,9 @@
       "states": [
         "default",
         "one",
+        "picks-only",
+        "carousels-loading",
+        "carousels-error",
         "empty",
         "loading",
         "error",
@@ -558,6 +561,48 @@
         "L2-073",
         "L2-074",
         "L2-084",
+        "L2-125",
+        "L2-135",
+        "L2-136",
+        "L2-137",
+        "L2-139",
+        "L2-075",
+        "L2-076",
+        "L2-078",
+        "L2-079",
+        "L2-080",
+        "L2-082",
+        "L2-083",
+        "L2-085",
+        "L2-086",
+        "L2-089",
+        "L2-109"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "today-carousel",
+      "kind": "page",
+      "title": "Today · See all",
+      "states": [
+        "default",
+        "together",
+        "free",
+        "close",
+        "favourites",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "route": "/today/carousels/:slug",
+      "opens_from": "today",
+      "requirements": [
+        "L2-011",
+        "L2-061",
+        "L2-125",
+        "L2-137",
+        "L2-138",
+        "L2-140",
         "L2-075",
         "L2-076",
         "L2-078",
@@ -1404,6 +1449,193 @@
       "not_applicable": {
         "warning": "This outcome appears inline or in the confirmation dialog."
       }
+    },
+    {
+      "id": "admin-carousels",
+      "kind": "page",
+      "title": "Admin · Carousels",
+      "states": [
+        "default",
+        "live",
+        "drafts",
+        "suggested",
+        "menu-sunshine",
+        "suggesting",
+        "ai-unavailable",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "route": "/carousels",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-143",
+        "L2-146",
+        "L2-147",
+        "L2-119"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-carousel",
+      "kind": "page",
+      "title": "Admin · Carousel",
+      "states": [
+        "default",
+        "automatic",
+        "personal",
+        "faith",
+        "new",
+        "suggested",
+        "thin",
+        "invalid",
+        "unsaved",
+        "stale",
+        "loading",
+        "error",
+        "missing"
+      ],
+      "route": "/carousels/:id",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-141",
+        "L2-142",
+        "L2-144",
+        "L2-147",
+        "L2-148",
+        "L2-150",
+        "L2-119"
+      ],
+      "not_applicable": {
+        "empty": "A carousel with no events is the “new” and “thin” states."
+      }
+    },
+    {
+      "id": "admin-carousel-events",
+      "kind": "dialog",
+      "title": "Admin · Add events to a carousel",
+      "states": [
+        "default",
+        "selected",
+        "suggesting",
+        "ai-failed",
+        "no-results",
+        "busy",
+        "failed"
+      ],
+      "opens_from": "admin-carousel",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-145",
+        "L2-148"
+      ],
+      "not_applicable": {
+        "invalid": "Events are ticked from a list. The 30-event limit disables the remaining boxes instead of raising an error."
+      }
+    },
+    {
+      "id": "admin-publish-carousel",
+      "kind": "dialog",
+      "title": "Admin · Publish a carousel",
+      "states": [
+        "default",
+        "busy",
+        "failed"
+      ],
+      "opens_from": "admin-carousel",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-146"
+      ],
+      "not_applicable": {
+        "invalid": "This confirmation has no editable fields."
+      }
+    },
+    {
+      "id": "admin-delete-carousel",
+      "kind": "dialog",
+      "title": "Admin · Delete a carousel",
+      "states": [
+        "default",
+        "busy",
+        "failed"
+      ],
+      "opens_from": "admin-carousel",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-146"
+      ],
+      "not_applicable": {
+        "invalid": "This confirmation has no editable fields."
+      }
+    },
+    {
+      "id": "admin-carousel-notice",
+      "kind": "notification",
+      "title": "Admin · Carousel feedback",
+      "states": [
+        "success",
+        "saved",
+        "moved",
+        "paused",
+        "deleted",
+        "dismissed",
+        "info",
+        "warning",
+        "danger"
+      ],
+      "opens_from": "admin-carousels",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-143",
+        "L2-144",
+        "L2-146",
+        "L2-147",
+        "L2-148"
+      ],
+      "not_applicable": {}
     },
     {
       "id": "score-concept",
