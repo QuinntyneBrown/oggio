@@ -17,6 +17,7 @@
 .adm ul, .adm-queue { list-style: none; padding: 0; }
 .adm h1 { font-size: var(--font-size-question-sm); }
 .adm h2 { font: var(--text-h3); }
+.adm h2 .adm-flag { font-family: var(--font-family-brand); }
 .adm small, .adm-queue small { display: block; color: var(--color-fg-muted); }
 .adm .app__top { padding-block: var(--space-3); border-bottom: var(--admin-line); }
 .adm .app__main { padding-top: var(--space-6); max-width: var(--layout-landing-max); margin-inline: auto; width: 100%; }

@@ -14,10 +14,12 @@ class "App" as na {
   +error: Signal<boolean>
   +erase(): Promise<void>
 }
-class "BrandTokens" as ntk <<proposed>> {
-  +scheme: ColorScheme
-  +accent: Color
-  +font: FontFamily
+class "BrandTokens" as ntk <<tokens.css, tokens.scss>> {
+  +--palette-*: Color
+  +--color-*: Color
+  +--sun, --ink, --paper, ...: Color
+  +--brand: Fredoka
+  +--sans: DM Sans
 }
 class "MediaQueryList" as nmd {
   +matches: boolean
@@ -31,12 +33,11 @@ class "DialogFrame" as ndlg <<proposed>> {
   +open(): void
   +close(): void
 }
-class "Appearance" as nap <<proposed>> {
+class "Appearance" as nap <<service>> {
   +value: Signal<AppearanceChoice>
   +set(choice): void
-  +clear(): void
 }
-class "AppearanceSwitch" as nsw <<proposed>> {
+class "AppearanceSwitch" as nsw {
   +compact: InputSignal<boolean>
 }
 nsw --> nap : Set choice

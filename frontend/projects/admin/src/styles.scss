@@ -176,6 +176,9 @@ og-admin-root img {
   flex: none;
   white-space: nowrap;
 }
+h2 .chip {
+  font-family: var(--brand);
+}
 .chip.live {
   background: var(--leaf-wash);
   color: var(--success);

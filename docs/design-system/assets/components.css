@@ -28,6 +28,7 @@ small, .text-sm { font: var(--text-body-sm); }
 @media (min-width: 48rem) { .lead { font: var(--text-body-lg); } }
 .kicker { font: var(--text-label); color: var(--color-fg-muted); }
 .section-label { font: var(--text-label); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
+:is(h2, h3, h4).section-label { font-family: var(--font-family-brand); }
 code, kbd, pre { font: var(--text-code); }
 code { background: var(--color-bg-subtle); padding: 0.1em 0.35em; border-radius: var(--radius-sm); }
 kbd { background: var(--color-bg-surface); border: var(--border-width-hairline) solid var(--color-border-strong); border-bottom-width: var(--border-width-thick); border-radius: var(--radius-sm); padding: 0.05em 0.4em; }

@@ -21,9 +21,6 @@ export class AdminShell extends AdminPage {
   openFamilySite() {
     return this.page.goto('http://127.0.0.1:4782/');
   }
-  useDeviceTheme(colorScheme: 'light' | 'dark') {
-    return this.page.emulateMedia({ colorScheme });
-  }
   /** The rendered heading colour shows which palette is in use. */
   headingColour() {
     return this.title.evaluate((heading) => getComputedStyle(heading).color);

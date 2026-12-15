@@ -5,7 +5,7 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   border-radius: 1.5rem;
-  background: linear-gradient(var(--art-start, var(--sun-wash)), light-dark(#efe9fb, #041947));
+  background: linear-gradient(var(--art-start, var(--sun-wash)), light-dark(var(--palette-paper), var(--palette-night-850)));
   --illustration: 100%;
   --illustration-max: none;
   --illustration-margin: 0;

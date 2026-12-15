@@ -97,6 +97,9 @@ og-icon.og-ui {
     font-weight: var(--font-weight-semibold);
     color: var(--color-fg-muted);
   }
+  :is(h2, h3, h4).section-label {
+    font-family: var(--font-family-brand);
+  }
   code,
   kbd,
   pre {

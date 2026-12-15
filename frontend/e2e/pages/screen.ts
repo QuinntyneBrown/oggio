@@ -55,6 +55,61 @@ export abstract class Screen {
   get title() {
     return this.page.getByRole('heading', { level: 1 });
   }
+  useDeviceTheme(colorScheme: 'light' | 'dark') {
+    return this.page.emulateMedia({ colorScheme });
+  }
+  /** The colour a token resolves to in the current theme, as `#rrggbb`. */
+  colour(token: string) {
+    return this.page.evaluate((name) => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = `var(${name})`;
+      const rgb = getComputedStyle(probe).color.match(/\d+/g)!.slice(0, 3);
+      probe.remove();
+      return '#' + rgb.map((part) => Number(part).toString(16).padStart(2, '0')).join('');
+    }, token);
+  }
+  /** Bundled typefaces the page has finished loading, with their `font-display`. */
+  fonts() {
+    return this.page.evaluate(async () => {
+      await document.fonts.ready;
+      return Array.from(document.fonts)
+        .filter((face) => face.status === 'loaded')
+        .map((face) => face.family.replace(/["']/g, '') + ' ' + face.display)
+        .sort();
+    });
+  }
+  /** Visible text that breaks L2-078.2: Fredoka 500/600 headings, DM Sans 400/500/600 text. */
+  async typeProblems() {
+    const weights: Record<string, number[]> = { Fredoka: [500, 600], 'DM Sans': [400, 500, 600] };
+    const type = await this.type();
+    if (!type.length) return ['No text is visible.'];
+    return type.filter(
+      ({ family, weight, heading }) =>
+        !weights[family]?.includes(weight) || (heading && family !== 'Fredoka'),
+    );
+  }
+  /** The typeface and weight of every element that draws its own text. */
+  type() {
+    return this.page.evaluate(() =>
+      Array.from(document.body.querySelectorAll<HTMLElement>('*')).flatMap((element) => {
+        const text = Array.from(element.childNodes)
+          .filter((node) => node.nodeType === Node.TEXT_NODE)
+          .map((node) => node.textContent!.trim())
+          .join(' ')
+          .trim();
+        if (!text || !element.checkVisibility()) return [];
+        const style = getComputedStyle(element);
+        return [
+          {
+            text: text.slice(0, 60),
+            heading: !!element.closest('h1, h2, h3, h4, h5, h6'),
+            family: style.fontFamily.split(',')[0].replace(/["']/g, ''),
+            weight: Number(style.fontWeight),
+          },
+        ];
+      }),
+    );
+  }
   /** The status the current site gives its own page for an API path, with its cookies. */
   apiStatus(path: string) {
     return this.page.evaluate(async (url) => (await fetch(url)).status, path);
