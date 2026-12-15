@@ -43,6 +43,7 @@ export const inputs = {
     'tools/pipeline.test.mjs',
     'tools/markup.test.mjs',
     'tools/latency.test.mjs',
+    'tools/csp.test.mjs',
     'backend/src/Oggio.Discovery/calendar-https.mjs',
   ],
   lint: ['frontend/', '.editorconfig'],

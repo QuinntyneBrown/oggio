@@ -91,7 +91,7 @@ const stages = {
   async families(log) {
     for (const file of ['ingest', 'deploy', 'load']) await node(['--check', `tools/${file}.mjs`], root, log);
     const tests = readdirSync(join(root, 'tools/families')).filter((file) => file.endsWith('.test.mjs'));
-    await node(['--test', 'tools/ci.test.mjs', 'tools/release.test.mjs', 'tools/designs-check.test.mjs', 'tools/trace.test.mjs', 'tools/vitals.test.mjs', 'tools/pipeline.test.mjs', 'tools/markup.test.mjs', 'tools/latency.test.mjs', ...tests.map((file) => 'tools/families/' + file)], root, log);
+    await node(['--test', 'tools/ci.test.mjs', 'tools/release.test.mjs', 'tools/designs-check.test.mjs', 'tools/trace.test.mjs', 'tools/vitals.test.mjs', 'tools/pipeline.test.mjs', 'tools/markup.test.mjs', 'tools/latency.test.mjs', 'tools/csp.test.mjs', ...tests.map((file) => 'tools/families/' + file)], root, log);
   },
   async backend() {
     await run('dotnet', ['restore', '--locked-mode'], api);
