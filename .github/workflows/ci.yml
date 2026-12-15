@@ -1,101 +1,29 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer commit replaces an unfinished pull request run. Every main commit finishes.
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  backend:
+  verify:
+    uses: ./.github/workflows/verify.yml
+    with:
+      ref: ${{ github.sha }}
+  # One stable name to require before merging. Skipped checks still pass.
+  ci:
+    needs: verify
+    if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 2
-      - id: changes
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - env:
+          RESULT: ${{ needs.verify.result }}
         run: |
-          if [[ ! "$BASE" =~ ^0+$ && -n "$BASE" ]]; then
-            git cat-file -e "$BASE" 2>/dev/null || git fetch --depth=1 origin "$BASE"
-            if git diff --quiet "$BASE" HEAD -- backend ci .github global.json .editorconfig; then
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-            fi
-          fi
-      - if: steps.changes.outputs.skip != 'true'
-        uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-          cache: true
-          cache-dependency-path: backend/**/packages.lock.json
-      - if: steps.changes.outputs.skip != 'true'
-        run: ./ci backend
-  frontend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 2
-      - id: changes
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [[ ! "$BASE" =~ ^0+$ && -n "$BASE" ]]; then
-            git cat-file -e "$BASE" 2>/dev/null || git fetch --depth=1 origin "$BASE"
-            if git diff --quiet "$BASE" HEAD -- frontend ci .github global.json .editorconfig; then
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-            fi
-          fi
-      - if: steps.changes.outputs.skip != 'true'
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      # No npm packages required. Also run when only the CLI or its inputs change.
-      - run: ./ci families
-      - if: steps.changes.outputs.skip != 'true'
-        run: ./ci install
-      - if: steps.changes.outputs.skip != 'true'
-        run: ./ci build
-      - if: steps.changes.outputs.skip != 'true'
-        run: ./ci check
-  e2e:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 2
-      - id: changes
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [[ ! "$BASE" =~ ^0+$ && -n "$BASE" ]]; then
-            git cat-file -e "$BASE" 2>/dev/null || git fetch --depth=1 origin "$BASE"
-            if git diff --quiet "$BASE" HEAD -- frontend ci .github global.json .editorconfig; then
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-            fi
-          fi
-      - if: steps.changes.outputs.skip != 'true'
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - if: steps.changes.outputs.skip != 'true'
-        run: ./ci install
-      - if: steps.changes.outputs.skip != 'true'
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: chromium-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
-      - if: steps.changes.outputs.skip != 'true'
-        run: ./ci browsers
-      - if: steps.changes.outputs.skip != 'true'
-        run: ./ci build
-      - if: steps.changes.outputs.skip != 'true'
-        run: ./ci e2e --shard=${{ matrix.shard }}/3
+          echo "Checks finished with: $RESULT"
+          test "$RESULT" = success

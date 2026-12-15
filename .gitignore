@@ -29,3 +29,6 @@ docs/videos/*/*.mp3
 
 # Local servers, logs and dedicated development browser profile
 .oggio/
+
+# Saved results from ./ci fast
+.cache/

@@ -6,11 +6,11 @@ Continuous integration checks a revision before review. The repository shares a 
 
 ## Description
 
-The [workflow](../../../../.github/workflows/ci.yml) starts on pushes and pull requests. Its path checks select affected jobs. The [task script](../../../../ci) restores locked dependencies, builds Release with warnings as errors, runs xUnit and produces the Angular application.
+The [workflow](../../../../.github/workflows/ci.yml) starts on pull requests and pushes to `main`. Pull requests run the checks selected by the [input map](../../../../tools/checks.mjs). `main` runs them all. The [task script](../../../../ci) restores locked dependencies, builds Release with warnings as errors, runs xUnit and produces the Angular application.
 
 The frontend job uploads production assets before lint, TypeScript and Vitest checks finish. The browser job downloads the artifact for the same run attempt and executes Playwright with axe. A missing artifact or a failed check fails the run. The workflow has read permissions and no deployment stage.
 
-**Implementation references** — [ci.yml](../../../../.github/workflows/ci.yml) · [ci](../../../../ci) · [angular.json](../../../../frontend/angular.json) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
+**Implementation references** — [ci.yml](../../../../.github/workflows/ci.yml) · [verify.yml](../../../../.github/workflows/verify.yml) · [ci](../../../../ci) · [ci.mjs](../../../../tools/ci.mjs) · [angular.json](../../../../frontend/angular.json) · [playwright.config.ts](../../../../frontend/playwright.config.ts)
 
 ## Requirements
 

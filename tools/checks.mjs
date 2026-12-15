@@ -1,0 +1,110 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// A trailing slash matches a directory. Other entries match one exact file.
+// Local runs and GitHub Actions both use this map.
+const app = [
+  'frontend/',
+  '!frontend/e2e/',
+  '.editorconfig',
+  'docs/design-system/tokens/tokens.css',
+];
+const bundle = [
+  ...app,
+  'LICENSE',
+  'THIRD_PARTY_NOTICES.md',
+  'docs/licenses/lucide.txt',
+  'docs/videos/assets/dm-sans-LICENSE.txt',
+  'docs/videos/assets/fredoka-LICENSE.txt',
+  'tools/browser-notices.mjs',
+];
+export const inputs = {
+  backend: ['backend/', 'global.json', '.editorconfig'],
+  families: [
+    'tools/families/',
+    'tools/ingest.mjs',
+    'backend/src/Oggio.Discovery/calendar-https.mjs',
+  ],
+  lint: ['frontend/', '.editorconfig'],
+  unit: app,
+  build: bundle,
+  calendars: bundle,
+  e2e: [...bundle, 'frontend/e2e/'],
+};
+
+// A change to the checks themselves can affect every result.
+const shared = [
+  'ci',
+  'ci.cmd',
+  'tools/ci.mjs',
+  'tools/checks.mjs',
+  'tools/ci.test.mjs',
+  '.github/workflows/',
+  '.github/actions/',
+];
+// No check here reads these. Launchers have their own workflow.
+const unchecked = [
+  'docs/',
+  'infra/',
+  'tools/videos/',
+  '.agents/',
+  '.claude/',
+  '.codex/',
+  '.github/ISSUE_TEMPLATE/',
+  '.gitignore',
+  '.dockerignore',
+  'Dockerfile',
+  'azure.yaml',
+  'skills-lock.json',
+  'start',
+  'start.cmd',
+  'stop',
+  'stop.cmd',
+  'ingest',
+  'ingest.cmd',
+  'tools/local.mjs',
+  'tools/local.test.mjs',
+  'tools/stop-windows.ps1',
+  'tools/toronto-calendar.mjs',
+];
+
+export function matches(file, patterns) {
+  const hit = (pattern) =>
+    pattern.endsWith('/') ? file.startsWith(pattern) && !file.endsWith('.md') : file === pattern;
+  // A later, more specific entry can add back part of an excluded directory.
+  return patterns.reduce(
+    (found, pattern) =>
+      pattern.startsWith('!') ? found && !hit(pattern.slice(1)) : found || hit(pattern),
+    false,
+  );
+}
+
+// Returns the affected checks and any file that forced the full suite.
+export function affected(files) {
+  const names = new Set();
+  for (const file of files) {
+    const hits = Object.keys(inputs).filter((name) => matches(file, inputs[name]));
+    for (const name of hits) names.add(name);
+    if (hits.length) continue;
+    const known = file.endsWith('.md') || matches(file, unchecked);
+    if (matches(file, shared) || !known) return { names: Object.keys(inputs), full: file };
+  }
+  return { names: Object.keys(inputs).filter((name) => names.has(name)), full: null };
+}
+
+// Include each path so that a rename or deletion also changes the key.
+export function fingerprint(root, files, name, context) {
+  const hash = createHash('sha256').update(JSON.stringify([name, context]));
+  for (const file of files.filter((f) => matches(f, [...inputs[name], ...shared])).sort()) {
+    let data;
+    try {
+      data = readFileSync(join(root, file));
+    } catch (error) {
+      if (error.code === 'ENOENT') continue; // Deleted but still in the Git index.
+      throw error;
+    }
+    hash.update(`\0${file}\0${data.length}\0`).update(data);
+  }
+  return hash.digest('hex');
+}

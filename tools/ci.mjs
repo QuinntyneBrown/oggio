@@ -1,0 +1,205 @@
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { affected, fingerprint, inputs } from './checks.mjs';
+
+const root = resolve(import.meta.dirname, '..');
+const web = join(root, 'frontend');
+const api = join(root, 'backend');
+const cache = join(root, '.cache/ci');
+const started = Date.now();
+const env = {
+  ...process.env,
+  NG_CLI_ANALYTICS: 'false',
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1',
+  // Each worker starts its own jsdom. More workers cost more than they save.
+  VITEST_MAX_WORKERS: process.env.VITEST_MAX_WORKERS ?? '4',
+};
+const seconds = (from) => ((Date.now() - from) / 1000).toFixed(1) + ' s';
+
+// With a log, hold the output so that parallel checks stay readable.
+function run(bin, args, cwd, log) {
+  return new Promise((done, fail) => {
+    const child = spawn(bin, args, { cwd, env, stdio: log ? ['ignore', 'pipe', 'pipe'] : 'inherit' });
+    for (const stream of [child.stdout, child.stderr]) stream?.on('data', (data) => log.push(data));
+    child.on('error', fail);
+    child.on('close', (code) => (code === 0 ? done() : fail(Error([bin, ...args].join(' ') + ' failed'))));
+  });
+}
+const node = (args, cwd, log) => run(process.execPath, args, cwd, log);
+// npm is a batch file on Windows. Only fixed arguments may pass through cmd.exe.
+const npm = (args, log) =>
+  process.platform === 'win32'
+    ? run('cmd.exe', ['/d', '/c', 'npm.cmd', ...args], web, log)
+    : run('npm', args, web, log);
+const playwright = (args, log) => node(['node_modules/@playwright/test/cli.js', ...args], web, log);
+const git = (...args) =>
+  execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+const paths = (...args) => git(...args, '-z').split('\0').filter(Boolean);
+
+async function all(tasks) {
+  // Let every check report before failing.
+  const failed = (await Promise.allSettled(tasks)).find((result) => result.status === 'rejected');
+  if (failed) throw failed.reason;
+}
+
+const stages = {
+  async families(log) {
+    await node(['--check', 'tools/ingest.mjs'], root, log);
+    const tests = readdirSync(join(root, 'tools/families')).filter((file) => file.endsWith('.test.mjs'));
+    await node(['--test', 'tools/ci.test.mjs', ...tests.map((file) => 'tools/families/' + file)], root, log);
+  },
+  async backend() {
+    await run('dotnet', ['restore', '--locked-mode'], api);
+    await run('dotnet', ['build', '-c', 'Release', '--no-restore'], api);
+    await run('dotnet', ['test', '-c', 'Release', '--no-build', '--settings', 'coverage.runsettings',
+      '--collect:XPlat Code Coverage'], api);
+  },
+  async install() {
+    // Reuse node_modules when it was installed from this exact lockfile.
+    const stamp = join(web, 'node_modules/.ci-lock-hash');
+    const hash = createHash('sha256').update(readFileSync(join(web, 'package-lock.json'))).digest('hex');
+    if (existsSync(stamp) && readFileSync(stamp, 'utf8').trim() === hash) {
+      console.log('node_modules matches package-lock.json; skipping npm ci');
+      return;
+    }
+    await npm(['ci', '--prefer-offline', '--no-audit', '--no-fund']);
+    writeFileSync(stamp, hash + '\n');
+  },
+  async build() {
+    await npm(['run', 'build']);
+    await npm(['run', 'build:calendars']);
+  },
+  check: () => all([npm(['run', 'lint']), npm(['test', '--', '--coverage'])]),
+  browsers: () => playwright(['install', 'chromium', '--only-shell']),
+  e2e: (_, args = []) => playwright(['test', ...args]),
+};
+
+const fastChecks = {
+  async backend(log) {
+    await run('dotnet', ['build', '-c', 'Release', '-p:RestoreLockedMode=true', '--nologo'], api, log);
+    await run('dotnet', ['test', '-c', 'Release', '--no-build', '--nologo'], api, log);
+  },
+  families: stages.families,
+  lint: (log) =>
+    all([
+      node(['node_modules/eslint/bin/eslint.js', '--cache', '--cache-location', join(cache, 'eslint'), 'projects', 'e2e'], web, log),
+      node(['node_modules/typescript/bin/tsc', '-p', 'e2e'], web, log),
+    ]),
+  unit: (log) => npm(['test'], log),
+  build: (log) => npm(['run', 'build'], log),
+  calendars: (log) => npm(['run', 'build:calendars'], log),
+};
+
+async function full() {
+  const timed = (name, task) => task.then(() => console.log(`${name} finished in ${seconds(started)}`));
+  const backend = timed('Backend', stages.backend());
+  backend.catch(() => {}); // Reported by all() below.
+  await stages.families();
+  await stages.install();
+  const browsers = stages.browsers();
+  browsers.catch(() => {});
+  await stages.build();
+  const check = timed('Frontend', stages.check());
+  check.catch(() => {});
+  await browsers;
+  await all([timed('Chromium', stages.e2e()), check, backend]);
+  console.log('Total finished in ' + seconds(started));
+}
+
+function clean() {
+  for (const path of ['node_modules', 'dist', '.angular', 'coverage']) rmSync(join(web, path), { recursive: true, force: true });
+  rmSync(cache, { recursive: true, force: true });
+  for (const group of ['src', 'tests']) {
+    for (const project of readdirSync(join(api, group))) {
+      for (const path of ['bin', 'obj', 'TestResults']) rmSync(join(api, group, project, path), { recursive: true, force: true });
+    }
+  }
+}
+
+// Null means the starting commit is unknown, so every check must run.
+function changes(base, exact) {
+  try {
+    // GitHub supplies an exact commit and a shallow history without a merge base.
+    const from = exact ? base : git('merge-base', base, 'HEAD').trim();
+    return [...new Set([...paths('diff', '--name-only', '--no-renames', from),
+      ...paths('ls-files', '--others', '--exclude-standard')])];
+  } catch {
+    return null;
+  }
+}
+function plan(base, exact = false) {
+  const files = changes(base, exact);
+  return files ? { ...affected(files), files } : { names: Object.keys(inputs), full: 'an unknown base commit', files: [] };
+}
+
+async function fast(base) {
+  const work = plan(base);
+  if (work.full) {
+    console.log(`Running the full suite because of ${work.full}.`);
+    return full();
+  }
+  const specs = work.files.filter((file) => /^frontend\/e2e\/specs\/.+\.spec\.ts$/.test(file) && existsSync(join(root, file)));
+  const names = work.names.filter((name) => fastChecks[name] || (name === 'e2e' && specs.length));
+  if (!names.length) return console.log('No affected checks.');
+  if (names.some((name) => ['lint', 'unit', 'build', 'calendars', 'e2e'].includes(name))) await stages.install();
+  mkdirSync(cache, { recursive: true });
+  const files = paths('ls-files', '--cached', '--others', '--exclude-standard');
+  const context = [process.version, process.platform, process.arch, execFileSync('dotnet', ['--version'], { cwd: api, encoding: 'utf8' }).trim()];
+
+  async function verify(name) {
+    const at = Date.now();
+    const stamp = join(cache, name);
+    const key = fingerprint(root, files, name, context);
+    // The browser tests also need the matching build output.
+    const output = { build: 'oggio', calendars: 'calendars' }[name];
+    const marker = output && join(web, 'dist', output, '.ci-hash');
+    const saved = (file) => existsSync(file) && readFileSync(file, 'utf8') === key;
+    if (saved(stamp) && (!marker || saved(marker))) return console.log(`✓ ${name} unchanged`);
+    const log = [];
+    try {
+      await fastChecks[name](log);
+    } catch (error) {
+      console.error(`✗ ${name} failed after ${seconds(at)}\n${Buffer.concat(log)}`);
+      throw error;
+    }
+    // Do not save a result if an input changed during the check.
+    const now = paths('ls-files', '--cached', '--others', '--exclude-standard');
+    if (fingerprint(root, now, name, context) === key) {
+      if (marker) writeFileSync(marker, key);
+      writeFileSync(stamp, key);
+    }
+    console.log(`✓ ${name} in ${seconds(at)}`);
+  }
+  await all(names.filter((name) => name !== 'e2e').map(verify));
+  if (specs.length) {
+    await stages.browsers();
+    await stages.e2e(null, specs.map((file) => file.slice('frontend/e2e/specs/'.length)));
+  }
+  if (work.names.includes('e2e')) console.log('The full browser suite was not run. Use ./ci before merging.');
+  console.log('Fast checks finished in ' + seconds(started));
+}
+
+const [command = 'all', ...args] = process.argv.slice(2);
+const base = args[0] ?? 'origin/main';
+try {
+  if (command === 'all') await full();
+  else if (command === '--clean') {
+    clean();
+    await full();
+  } else if (command === 'fast') await fast(base);
+  else if (command === 'affected') {
+    const work = plan(base, true);
+    const lines = Object.keys(inputs).map((name) => `${name}=${work.names.includes(name)}`).join('\n') + '\n';
+    process.stdout.write(lines);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, lines);
+  } else if (Object.hasOwn(stages, command)) await stages[command](undefined, args);
+  else {
+    console.error('Use ./ci [fast|all|--clean|affected|' + Object.keys(stages).join('|') + ']');
+    process.exitCode = 2;
+  }
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}

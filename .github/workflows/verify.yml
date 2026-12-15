@@ -1,0 +1,109 @@
+name: Verify
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The exact commit to check
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 2
+      - id: affected
+        uses: ./.github/actions/affected
+      - if: steps.affected.outputs.backend == 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: backend/**/packages.lock.json
+      - if: steps.affected.outputs.backend == 'true'
+        run: ./ci backend
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 2
+      - id: affected
+        uses: ./.github/actions/affected
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # No npm packages required.
+      - if: steps.affected.outputs.families == 'true'
+        run: ./ci families
+      - if: steps.affected.outputs.lint == 'true' || steps.affected.outputs.unit == 'true'
+        run: ./ci install
+      - if: steps.affected.outputs.lint == 'true' || steps.affected.outputs.unit == 'true'
+        run: ./ci check
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      e2e: ${{ steps.affected.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 2
+      - id: affected
+        uses: ./.github/actions/affected
+      - if: steps.affected.outputs.e2e == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - if: steps.affected.outputs.e2e == 'true'
+        run: ./ci install
+      - if: steps.affected.outputs.e2e == 'true'
+        run: ./ci build
+      - if: steps.affected.outputs.e2e == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-${{ inputs.ref }}
+          path: frontend/dist
+          if-no-files-found: error
+          retention-days: 3
+  e2e:
+    needs: build
+    if: needs.build.outputs.e2e == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-${{ inputs.ref }}
+          path: frontend/dist
+      - run: ./ci install
+      - run: ./ci browsers
+      - run: ./ci e2e --shard=${{ matrix.shard }}/3
