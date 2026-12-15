@@ -154,19 +154,16 @@ for (const width of [320, 1280]) {
       ).toEqual(dates.map((d) => formatter.format(new Date(d.date)) + ': ' + d.confidence));
       const legend = ahead.picker.locator('.legend span');
       await expect(legend).toHaveText(['Verified', 'Likely', 'Early look']);
-      const colours = await legend
-        .locator('i')
-        .evaluateAll((dots) => dots.map((dot) => getComputedStyle(dot).color));
-      expect(new Set(colours).size).toBe(3);
-      expect(
-        await grid
-          .locator('.cal__dot')
-          .evaluateAll((dots) => dots.map((dot) => getComputedStyle(dot).backgroundColor)),
-      ).toEqual(
+      // Each level has its own number of dots, and a day with no picks has none.
+      const marks = await ahead.marks();
+      expect(new Set(marks.key.map((mark) => mark.width)).size).toBe(3);
+      expect(marks.dates).toEqual(
         dates.map(
           (d) =>
-            colours[['Verified', 'Likely', 'Early look'].indexOf(d.confidence)] ??
-            'rgba(0, 0, 0, 0)',
+            marks.key.find((mark) => mark.means === d.confidence) ?? {
+              means: d.confidence,
+              width: 0,
+            },
         ),
       );
       const size = (await buttons.first().boundingBox())!;

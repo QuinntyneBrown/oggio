@@ -14,6 +14,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(events.rows).toHaveCount(5);
         await expectContrast(events, 'Events', ['Storytime', 'Published', 'Draft', 'No images']);
         await events.search('zebra');
+        await expect(events.rows).toHaveCount(0);
         await expectContrast(events, 'No events', ['Try a venue or organiser name instead.']);
         await images.visit('seashore');
         await images.choose('Child holding a crab');
@@ -29,6 +30,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           mimeType: 'text/plain',
           buffer: Buffer.from('notes'),
         });
+        await expect(images.upload.error('notes.txt')).toBeVisible();
         await expectContrast(images, 'Upload error', ['Choose a JPG or PNG.']);
       });
 

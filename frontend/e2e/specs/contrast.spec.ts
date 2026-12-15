@@ -44,6 +44,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await page.unroute('**/api/household');
           await resumeSetup(page, key);
           await expect(setup.current).toBeVisible();
+          await expect(setup.continue).toBeVisible();
           if (key === 'home') await setup.radio('Just me').check();
           if (key === 'partner-interests') await setup.toggle('Painting');
           await expectContrast(setup, key, [...named]);
