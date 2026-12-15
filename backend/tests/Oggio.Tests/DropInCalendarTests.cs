@@ -215,6 +215,39 @@ public class DropInCalendarTests
         Assert.Null(fallback.Price);
     }
 
+    [Theory]
+    [InlineData("Spanish", "Sing Along")]
+    [InlineData("Arabic", "Book Club")]
+    [InlineData("French", "Craft Circle")]
+    public void PreservesPublishedLanguagesAndChecksTheEntireLinkBeforeUsingFamilyGuidance(string language, string topic)
+    {
+        var source = Reviewed with { Programmes = [new("library", "Family", 0, 120, Policy, "Family")] };
+        var reader = new DropInCalendar();
+        string Library(string subject, string suffix, string details = "")
+        {
+            var caption = $"Multilingual {subject}: {suffix}";
+            var key = caption.Replace(":", "").Replace(' ', '-').ToLowerInvariant();
+            return Page("Family", details).Replace("Future Shapes", caption)
+                .Replace("class=\"session\"", "class=\"session cat-library\"")
+                .Replace("https://provider.example.org/", source.BookingPath + key + "/39287");
+        }
+        var html = Library($"Family {topic}", language);
+        var result = Assert.Single(reader.Parse(source, html));
+        Assert.Equal($"Multilingual Family {topic}: {language}", result.Title);
+        Assert.True(result.ChildRequired);
+        Assert.Null(result.Price);
+        Assert.True(result.FitsAges([2, 12]));
+        Assert.EndsWith("/39287", result.Url);
+        Assert.Equal(9, Assert.Single(reader.Parse(source, Library($"Family {topic}", language, "Ages 5 to 9"))).MaxAge);
+        Assert.Empty(reader.Parse(source, html.Replace(language.ToLowerInvariant() + "/39287", "english/39287")));
+        Assert.Empty(reader.Parse(source, html.Replace("cat-library", "cat-sports")));
+        Assert.Empty(reader.Parse(source, Library($"Family {topic}", "Members")));
+        Assert.Empty(reader.Parse(source, Library($"Family {topic}", "Age 12")));
+        Assert.Empty(reader.Parse(source, Library($"Family {topic}", language + ": Morning")));
+        Assert.Empty(reader.Parse(source, Library("Adult Family Club", language)));
+        Assert.Empty(reader.Parse(source, Library("Youth Book Club", language)));
+    }
+
     [Fact]
     public void ProgrammePoliciesNeedEvidenceAndAnApprovedPath()
     {

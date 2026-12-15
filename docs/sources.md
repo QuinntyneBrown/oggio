@@ -260,6 +260,10 @@ activity as the board. Standard audience rules are scoped to a category,
 an audience label and a qualifier such as baby or family. A narrower
 published range wins. Reject an ambiguous age, incompatible label or
 conflicting limit. Never count an unspecified charge as free.
+For multilingual family library programmes, the entire booking link
+must agree with the title, including the language. Apply the audience
+rule to the underlying activity only when the suffix names a recognised
+language. Keep that language visible to families.
 
 Check the municipal policies for [pool sessions](https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf)
 and [free youth recreation](https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/),

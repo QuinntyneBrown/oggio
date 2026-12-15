@@ -169,10 +169,25 @@ public sealed partial class DropInCalendar : IEventAdapter
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex Restricted();
 
+    // The full title, including its language, must already agree with the
+    // booking link. Only remove a recognised language for the policy lookup.
+    // The displayed title and the link keep the publisher's exact wording.
+    private static readonly Lazy<HashSet<string>> Languages = new(() =>
+        CultureInfo.GetCultures(CultureTypes.NeutralCultures).Where(c => c.Name.Length != 0)
+            .Select(c => c.EnglishName).ToHashSet(StringComparer.OrdinalIgnoreCase));
+
     private static ProgrammePolicy? Policy(Source source, IElement row, string title, string tag)
     {
-        if (source.Programmes == null || tag is not ("Family" or "Kids") ||
-            !title.All(c => char.IsLetter(c) || c is ' ' or '-' or '&') || Restricted().IsMatch(title)) return null;
+        if (source.Programmes == null || tag is not ("Family" or "Kids") || Restricted().IsMatch(title)) return null;
+        const string prefix = "Multilingual ";
+        if (title.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            if (tag != "Family" || !row.ClassList.Contains("cat-library") ||
+                title[prefix.Length..].Split(": ") is not [var subject, var language] ||
+                !Languages.Value.Contains(language)) return null;
+            title = subject;
+        }
+        if (!title.All(c => char.IsLetter(c) || c is ' ' or '-' or '&')) return null;
         var name = string.Join(' ', Words(title));
         if (name.StartsWith("Drop In ", StringComparison.OrdinalIgnoreCase)) name = name[8..];
         ProgrammePolicy? match = null;
