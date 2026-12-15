@@ -182,12 +182,15 @@ function outing(label, event, profile, row, check, actual = event) {
     actual.url !== event.url && link(actual.url, 'Calendar listing'),
     actual.organizer !== event.url && actual.organizer !== actual.url && link(actual.organizer, 'Organizer'),
     actual.secondSource !== event.url && link(actual.secondSource, 'Second source'),
+    actual.earlier && link(actual.earlier.url, 'Earlier session'),
     actual.conflict && link(actual.conflict.page, 'Check start time'),
     care && link(care.page, 'Pool rules'), evidence && link(evidence.page, 'Rink notices'));
   const warnings = [];
   if (Date.parse(event.start) <= Date.parse(round().asOf)) warnings.push('Already started when this search ran.');
   else if (Date.parse(event.start) <= Date.now()) warnings.push('This start time has passed.');
   if (actual.conflict) warnings.push('The venue also lists ' + time(actual.conflict.otherStart, tz) + '. Confirm the start.');
+  if (actual.earlier) warnings.push('Check whether you need to attend “' + actual.earlier.title + '” on ' +
+    day(actual.earlier.start, tz) + ' at ' + time(actual.earlier.start, tz) + ' first.');
   if (evidence && (evidence.status !== 'NoneListed' && evidence.status !== 'Unknown'))
     warnings.push('Rink status at last check · ' + evidence.status);
   if (check?.originalRank) warnings.push('The calendar displays the venue as ' + actual.venue + '.');

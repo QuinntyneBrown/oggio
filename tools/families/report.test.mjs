@@ -83,7 +83,8 @@ test('rejects missing observations, inconsistent households and references dated
 });
 
 test('a venue advisory is separate from events and costs keep partial and missing feeds visible', () => {
-  const data = study({ rounds: [{ search: search(first), references: [panel(first)],
+  const related = { title: 'First session', start: '2038-05-10T18:00:00-04:00', url: 'https://example.org/earlier' };
+  const data = study({ rounds: [{ search: search({ ...first, earlierPart: related }), references: [panel(first)],
     extras: [{ h1: { url: 'https://example.org/venue', when: 'Check notices before leaving.' } }],
     measurement: { start: '2038-05-09T17:54:00Z', traffic: { Requests: 8, Policies: 2 }, health: { missing: 1, partial: 2 } },
   }] });
@@ -91,6 +92,7 @@ test('a venue advisory is separate from events and costs keep partial and missin
   assert.equal(a.score.expected, 1);
   assert.equal(a.rows[0].extra.event, undefined);
   assert.equal(a.rows[0].extra.url, 'https://example.org/venue');
+  assert.deepEqual(a.rows[0].picks[0].actual.earlier, related);
   assert.equal(a.measurement.traffic.Requests, 8);
   assert.deepEqual(a.measurement.health, { missing: 1, partial: 2 });
 });

@@ -27,6 +27,7 @@ function event(x) {
   if (x.supervision) e.supervision = { ...fields(x.supervision, 'caregiversToPlanFor'), page: page(x.supervision.evidence) };
   if (x.startConflict) e.conflict = { ...fields(x.startConflict, 'otherStart'), page: page(x.startConflict.page) };
   if (x.corroboration) e.secondSource = page(x.corroboration.page);
+  if (x.earlierPart) e.earlier = { ...fields(x.earlierPart, 'title start'), url: page(x.earlierPart.url) };
   if (x.trip) e.trip = fields(x.trip, 'travelMinutes leaveBy homeAt');
   return e;
 }

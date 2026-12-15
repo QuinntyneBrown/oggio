@@ -7,6 +7,7 @@ public record SupervisionEstimate(int CaregiversToPlanFor, Uri Evidence);
 public record FamilyOption(Listing Event, int Minutes, string[] Interests, string Confidence, SupervisionEstimate? Supervision)
 {
     public FamilyTrip? Trip { get; init; }
+    public EarlierPart? EarlierPart { get; init; }
 }
 public record FamilyResult(string Id, string Zone, DateOnly From, DateOnly Through, FamilyOption[] Options);
 
@@ -19,6 +20,7 @@ public static class FamilySearch
     {
         if (days is < 1 or > 30) throw new ArgumentOutOfRangeException(nameof(days));
         var events = SearchTopics.Include(listings, catalog);
+        var earlier = EarlierPart.Index(events, now);
         return queries.Select(ForFamily).ToArray();
 
         FamilyResult ForFamily(FamilyQuery query)
@@ -76,6 +78,7 @@ public static class FamilySearch
                 .ThenByDescending(match => query.Admission == AdmissionPreference.PreferFree && match.Event.Price == 0)
                 .ThenBy(match => match.Event.Facility?.Status is Notice.Alert or Notice.ClosureReported)
                 .ThenByDescending(match => match.Event.Facility?.ConfirmedIndoor == true)
+                .ThenBy(match => earlier.ContainsKey(match.Event))
                 .ThenByDescending(Fit)
                 .ThenBy(match => match.Event.Start)
                 .ThenBy(match => match.Event.Title, StringComparer.Ordinal)
@@ -83,7 +86,11 @@ public static class FamilySearch
                 .ThenBy(match => match.Event.Url, StringComparer.Ordinal)
                 .Select(x => new FamilyOption(x.Event, x.Minutes, query.Interests.Intersect(x.Event.Interests).ToArray(),
                     x.Confidence, x.Event.Supervision is { } rules && rules.PlanFor(query.Ages) is > 0 and var count
-                        ? new(count, rules.Evidence) : null) { Trip = planner?.Invoke(x) })
+                        ? new(count, rules.Evidence) : null)
+                {
+                    Trip = planner?.Invoke(x),
+                    EarlierPart = earlier.GetValueOrDefault(x.Event)
+                })
                 .Where(option => planner == null || option.Trip != null).ToArray();
             return new(query.Id, query.Origin.Zone, from, from.AddDays(days - 1), ranked);
         }

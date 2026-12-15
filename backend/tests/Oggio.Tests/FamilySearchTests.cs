@@ -103,6 +103,58 @@ public class FamilySearchTests
         Assert.Equal(new SupervisionEstimate(2, rules.Evidence), Assert.Single(rows[1].Options).Supervision);
     }
 
+    private static readonly Listing Intro = At(new(2028, 3, 5, 15, 0, 0, TimeSpan.Zero)) with
+    {
+        Title = "Forest Makers 5+, Part 1 (Sketches)", Provider = "Studio",
+        Url = "https://example.org/intro", Interests = ["Crafts"], VerifiedAt = Now
+    };
+    private static readonly Listing Workshop = Intro with
+    {
+        Title = "Forest Makers Part 2 (Sculpture)", Url = "https://example.org/clay",
+        Start = Intro.Start.AddDays(7), End = Intro.End.AddDays(7), Interests = ["Crafts", "Painting"]
+    };
+
+    [Fact]
+    public void SurfacesEarlierPartsOfTheSameProgrammeWithoutRequiringAttendance()
+    {
+        var queries = new[]
+        {
+            Family with { Interests = ["Crafts", "Painting"] },
+            Family with { Id = "two", Interests = ["Painting", "Crafts"] },
+            Family with { Id = "three", Interests = ["Painting"] }
+        };
+        var results = FamilySearch.Find(queries, [Workshop, Intro], new StraightLine(Data), Now, Data);
+        Assert.Equal([Intro.Title, Workshop.Title], results[0].Options.Select(o => o.Event.Title));
+        Assert.Equal(Workshop.Title, results[1].Options[0].Event.Title);
+        Assert.Equal(Workshop.Title, Assert.Single(results[2].Options).Event.Title);
+        Assert.Null(results[0].Options[0].EarlierPart);
+        Assert.All(results, row => Assert.Equal(new EarlierPart(Intro.Title, Intro.Start, Intro.Url),
+            row.Options.Single(o => o.Event.Title == Workshop.Title).EarlierPart));
+    }
+
+    [Fact]
+    public void AvoidsLinkingUnrelatedAmbiguousOrWithdrawnSessions()
+    {
+        void Unlinked(params Listing[] others)
+        {
+            var family = Family with { Interests = ["Painting"] };
+            var result = FamilySearch.Find([family], [Workshop, .. others], new StraightLine(Data), Now, Data);
+            Assert.Null(Assert.Single(result[0].Options).EarlierPart);
+        }
+        Unlinked();
+        Unlinked(Intro with { Provider = "Other" });
+        Unlinked(Intro with { Venue = "Other hall" });
+        Unlinked(Intro with { Latitude = 44 });
+        Unlinked(Intro with { MinAge = 15, MaxAge = 18 });
+        Unlinked(Intro with { Url = "https://other.example/intro" });
+        Unlinked(Intro with { Title = "Forest Models Part 1" });
+        Unlinked(Intro with { Title = "Forest Makers Part 10" });
+        Unlinked(Intro with { HoursUncertain = true });
+        Unlinked(Intro with { Start = Workshop.Start, End = Workshop.End });
+        Unlinked(Intro with { Start = Now.AddDays(-2), End = Now.AddDays(-1) });
+        Unlinked(Intro, Intro with { Start = Intro.Start.AddHours(3), End = Intro.End.AddHours(3) });
+    }
+
     [Fact]
     public void PreservesSameDayConfirmationAndRanksFirstInterestBeforeFallbacks()
     {

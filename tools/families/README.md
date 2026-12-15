@@ -72,6 +72,8 @@ The planning assumptions are a September–June school year, weekdays and childr
 
 The default horizon covers today through local day 13. Use `--days` to choose 1–30 calendar days. The current day requires a scheduled confirmation. Travel time, every child's age and the start window must fit. Only matching interests qualify. The first matching interest matters most. Within that interest, undisputed start times come first, followed by any preference for free admission, then rink conditions where known. When venue schedules disagree on a game, `startConflict` gives the other page and time. Check with the venue before travelling.
 
+For a programme published in numbered parts, `earlierPart` links to the preceding session when one unambiguous earlier match appears on the same calendar at the same venue. The parts must have compatible names and ages. Check attendance and registration separately. The earlier session may fall outside the family’s own filters. Within the same interest, fee preference and schedule conditions the search puts standalone and introductory sessions ahead of continuations.
+
 For otherwise similar choices, shorter travel, lower cost, freshness, the audience and additional interests guide the order.
 
 - Extra topics contribute six points each, up to two. An explicit pair of matching programme categories adds another six.
