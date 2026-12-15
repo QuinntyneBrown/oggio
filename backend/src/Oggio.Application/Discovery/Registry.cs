@@ -49,7 +49,10 @@ public sealed record Registry(Source[] Sources)
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
             "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" or
             "local-classes" or "local-daily" or "local-month" or "local-centre" or "local-accordion" or "local-season" &&
-        (!source.SinglePage || source.Format == "local-schema" && source.DetailPath == null && Public(source.Url)) &&
+        (!source.SinglePage || source.DetailPath == null && Public(source.Url) &&
+            (source.Format == "local-schema" || source.Format == "local-venue" && source.AccompaniedTeamGames != null &&
+                source.Url.Query.Length == 0 && source.Url.AbsolutePath.Split('/') is ["", "event-type", var sport, ""] &&
+                sport.Length is > 1 and <= 64 && sport.All(c => char.IsAsciiLetter(c) || c == '-'))) &&
         (source.Format == "local-accordion"
             ? Public(source.Url) && source.Url.Query.Length == 0 && source.Venues.Count > 0 &&
                 (source.DetailPath == null || source.DetailSuffixes == null && source.Venues.Count == 1 &&

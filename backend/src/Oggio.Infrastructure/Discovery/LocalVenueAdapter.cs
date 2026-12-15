@@ -21,6 +21,7 @@ public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeries
             throw new InvalidDataException("Truncated venue calendar.");
         using var page = new HtmlParser().ParseDocument(content);
         if (SchemaAdapter.NoIndex(page)) return [];
+        if (source.SinglePage) return EventTypeGames(source, page, catalog?.SearchKeywords.Keys.AsEnumerable() ?? []);
         var events = source.AccompaniedTeamGames != null ? Arena(source, page) : source.Url.Host switch
         {
             "www.destinationtoronto.com" => Direct(source, Entries(source, page)),

@@ -392,6 +392,7 @@ lists exact venue names and rounded coordinates.
 
 | Publisher | Scope |
 | --- | --- |
+| [CAA Centre](https://caacentre.com/event-type/hockey/) · [guest policy](https://caacentre.com/guest-information/) · [access rules](https://caacentre.com/robots.txt) · [venue coordinates](https://mapcarta.com/W225955971) © OpenStreetMap contributors | The hockey category lists home games on one page. Compare the visible day, start, team names and puck drop with the structured event and its timestamp. Require a link to the reviewed guest policy and ticket information. Check prices, seat availability and finish time separately. |
 | [West End YMCA](https://www.ymcagta.org/find-a-y/west-end-ymca) and [Mississauga YMCA](https://www.ymcagta.org/find-a-y/mississauga-ymca) · [terms](https://www.ymcagta.org/terms-of-use) | Read only public, dated Virtuagym child and youth programme facts with an explicit age range. Skip registered sessions and public holidays. Confirm day-pass access, fees, adult supervision and space with the centre. |
 | [Scotiabank Arena](https://www.scotiabankarena.com/events) · [policy](https://www.scotiabankarena.com/privacy-policy) | On-sale games with a dated start and a venue detail link on the upcoming page. The arena schedule takes precedence over syndicated game times. For cards marked as team games without an overriding age restriction, apply the [arena child ticket policy](https://www.scotiabankarena.com/plan-your-visit/plan-your-visit-faq). Check seats and adult accompaniment before attending. |
 | [Coca-Cola Coliseum](https://www.coca-colacoliseum.com/events) · [policy](https://www.coca-colacoliseum.com/privacy-policy) | Same schedule checks for home games. The [children's ticket policy](https://www.coca-colacoliseum.com/plan-your-visit/faq) requires an adult and a ticket for children older than 24 months. Use the [Coliseum coordinates](https://en.wikipedia.org/wiki/Coca-Cola_Coliseum). |
@@ -756,6 +757,13 @@ calendars verify the pipeline, while live reports measure publisher supply.
    If two schedules give different starts for one match, retain the
    primary listing for planning and report the conflicting time and
    page. Require two fresh, consistent checks for same-day use.
+   For a complete EventON sport category on a single venue’s site, set
+   `SinglePage` on `local-venue` with `AccompaniedTeamGames` and a public
+   `/event-type/<sport>/` URL. Verify the category applies only to home
+   games at that venue. This reader checks the policy link in each game
+   and never follows ticket links. It accepts only confirmed starts in the
+   venue’s time zone. It leaves hidden administrative end times out of
+   trip planning. A single conditional request covers the entire board.
    When changing adapter semantics independently of the registry, update
    the mapping version in [RefreshHandler](../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs).
    For a local publisher that embeds schema.org Event objects, start with

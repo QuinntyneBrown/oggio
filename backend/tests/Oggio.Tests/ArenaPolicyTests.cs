@@ -31,7 +31,7 @@ public class ArenaPolicyTests
     [InlineData("team", "Sold out", null)]
     public void OnlyUnrestrictedOnSaleTeamGamesIncludeChildren(string marker, string note, int? min)
     {
-        var sources = Registry.Load(true).Sources.Where(s => s.AccompaniedTeamGames != null).ToArray();
+        var sources = Registry.Load(true).Sources.Where(s => s.AccompaniedTeamGames != null && !s.SinglePage).ToArray();
         Assert.True(sources.Length >= 2);
         var html = $$"""
             <html><div class="eventItem {{marker}}">

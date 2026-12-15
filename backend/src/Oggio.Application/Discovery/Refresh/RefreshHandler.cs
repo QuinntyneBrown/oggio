@@ -86,7 +86,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
                 $"{linked.Details.Deferred} deferred, {linked.Details.Reused} reused, " +
                 $"{linked.Details.SkippedEmpty} empty pages skipped";
         }
-        else if (source.AccompaniedTeamGames != null && parser is ITeamSchedule board)
+        else if (source.AccompaniedTeamGames != null && !source.SinglePage && parser is ITeamSchedule board)
         {
             // A validator on the index cannot refresh the supplementary schedule.
             var root = await fetch.Read(source, null, token);

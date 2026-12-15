@@ -458,6 +458,19 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-venue",
+      "Url": "https://caacentre.com/event-type/hockey/",
+      "AccompaniedTeamGames": "https://caacentre.com/guest-information/",
+      "SinglePage": true,
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://caacentre.com/robots.txt",
+      "Venues": {
+        "CAA Centre": { "Latitude": 43.66737, "Longitude": -79.7084 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-venue",
       "Url": "https://www.destinationtoronto.com/events",
       "DetailPath": "/events/",
       "Series": {

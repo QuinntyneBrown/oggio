@@ -22,7 +22,7 @@ public static class LiveLineup
         bool Matches(Listing item) =>
             (item.ChildRequired ? children.Length > 0 : item.FitsAges(profile.Ages)) &&
             (profile.Interests.Length == 0 || profile.Interests.Any(interest => item.Interests.Contains(interest) ||
-                interest == "Live sports" && item.Category is "Live sports" or "Sports tour"));
+                interest == "Live sports" && IsSport(item.Category)));
         if (preferences != null && profile.Interests.Any(i =>
             catalog.SearchKeywords.ContainsKey(i) || catalog.SearchContexts.ContainsKey(i)))
             listings = SearchTopics.Include(listings, catalog);
@@ -44,7 +44,10 @@ public static class LiveLineup
             .OrderByDescending(x => preferences == null && Highlight(x.Event)).ToArray();
     }
 
+    private static bool IsSport(string? category) => category is "Live sports" or "Sports tour" ||
+        category?.StartsWith("Live sports · ", StringComparison.Ordinal) == true;
+
     public static bool Highlight(Listing item) =>
-        item.Category is "Live sports" or "Sports tour" or "Live music headliner" or "Live music tour" or "Arena concert" ||
+        IsSport(item.Category) || item.Category is "Live music headliner" or "Live music tour" or "Arena concert" ||
         item.Title.Split(' ').Contains("tour", StringComparer.OrdinalIgnoreCase);
 }

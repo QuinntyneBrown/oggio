@@ -26,6 +26,8 @@ public class LocalVenueTests(ITestOutputHelper output)
 
     private static readonly Dictionary<string, string> Examples = new()
     {
+        ["caacentre.com"] = EventTypeGameTests.Sample(Sources.Single(s => s.Url.Host == "caacentre.com"),
+            new(2026, 12, 20, 14, 0, 0, TimeSpan.FromHours(-5)), "Hockey"),
         ["www.scotiabankarena.com"] =
             Game("Friday / Dec 18, 2026", "7:30 PM", "Toronto Raptors vs Golden State Warriors") +
             Game("Saturday / Dec 19, 2026", "7:00 PM", "Toronto Maple Leafs vs Tampa Bay Lightning"),
@@ -55,8 +57,13 @@ public class LocalVenueTests(ITestOutputHelper output)
     };
 
     [Fact]
-    public Task SportsAndConcertIngest() =>
-        CalendarReplay.Run(Sources, Examples, "OGGIO_VENUE", (items, travel, catalog, now, run, runs) =>
+    public Task SportsAndConcertIngest()
+    {
+        // The archived six-response replay predates the one-page arena.
+        // Include the new synthetic game only when using synthetic pages.
+        var examples = Environment.GetEnvironmentVariable("OGGIO_VENUE_REPLAY") == null;
+        var inputs = examples ? Sources : Sources.Where(s => !s.SinglePage).ToArray();
+        return CalendarReplay.Run(inputs, Examples, "OGGIO_VENUE", (items, travel, catalog, now, run, runs) =>
         {
             var origin = Place.Find("Mississauga", catalog)!;
             var all = LiveLineup.Find(origin, items, travel, now, catalog);
@@ -81,11 +88,14 @@ public class LocalVenueTests(ITestOutputHelper output)
             Match(19, 20, "Jason Ross", "HISTORY");
             Match(19, 21, "TroyBoi", "The Phoenix Concert Theatre");
             Match(19, 22, "Ian Asher", "REBEL");
+            if (examples)
+                Assert.True(Match(20, 14, "Falcons VS Jays", "CAA Centre").UnknownEnd);
             Match(26, 19, "Hamilton Havoc vs. Toronto Sceptres", "TD Coliseum");
             Assert.Equal(19, Match(26, 22, "ØTTA", "CODA").MinAge);
             if (run == 1 || run % 50 == 0 || run == runs)
-                output.WriteLine($"Pass {run}: {items.Length} stored, {all.Length} in range, all 9 highlighted once.");
+                output.WriteLine($"Pass {run}: {items.Length} stored, {all.Length} in range, expected highlights present.");
         });
+    }
 
     [Theory]
     [InlineData("www.scotiabankarena.com", "onsalenow", "soldout", 0)]
