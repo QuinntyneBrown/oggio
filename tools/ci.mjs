@@ -65,8 +65,10 @@ async function audit() {
   if (findings.length) throw Error(`${findings.length} high or critical NuGet ${findings.length === 1 ? 'advisory' : 'advisories'}`);
   let npmReport;
   try {
+    // On Windows npm is a script, which only a shell can start.
     npmReport = execFileSync('npm', ['audit', '--audit-level=high', '--json'],
-      { cwd: web, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] });
+      { cwd: web, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'],
+        shell: process.platform === 'win32' });
   } catch (error) {
     // npm exits 1 for findings and for an unavailable audit. Only the JSON report
     // distinguishes them: an error document has no vulnerabilities section and
