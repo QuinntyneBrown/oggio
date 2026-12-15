@@ -21,9 +21,7 @@ public sealed partial class TorontoAdapter : IPagedCalendar
             "second" => DaysPerRequest,
             _ => throw new InvalidDataException("Unexpected recreation window.")
         };
-        var dates = Enumerable.Range(offset, DaysPerRequest).Select(first.AddDays).ToArray();
-        var filter = JsonSerializer.Serialize(new Dictionary<string, DateOnly[]> { ["First Date"] = dates });
-        return new(source.Url.AbsoluteUri + "&filters=" + Uri.EscapeDataString(filter));
+        return CityData.Dates(source.Url, "First Date", first.AddDays(offset), DaysPerRequest);
     }
 
     public string? NextCursor(string content, int page = 1) => page == 1 ? "second" : null;

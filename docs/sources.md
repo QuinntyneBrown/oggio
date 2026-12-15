@@ -577,8 +577,12 @@ the index. Keep publisher examples in tests only.
 registered URL so multiple feeds at one host can be distinguished without
 logging their query strings. Routine refreshes print warnings automatically.
 
-The Toronto library feed includes a recurrence flag and a record update
-time. A change to the requested columns requires a new download because
+Request Toronto library schedules in one rolling window by local date.
+The central 30 days supply the listings. Seven comparison days on each
+side inform the holiday check below, including at a month or year boundary.
+Request only the fields needed for scheduling, eligibility and checks.
+The feed includes a recurrence flag and a record update time.
+A change to the requested columns requires a new download because
 the query URL changes. `LastUpdatedOn` describes the individual record.
 It can predate the latest HTTP response by weeks. When a record is at
 least 48 hours old, or claims a future update, it gets no verification or

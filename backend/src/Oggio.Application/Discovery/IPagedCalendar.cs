@@ -6,6 +6,7 @@ public interface IPagedCalendar : IEventAdapter
 {
     Uri Page(Source source, DateOnly first, string? cursor);
     string? NextCursor(string content, int page = 1);
+    IEnumerable<Listing> ParsePage(Source source, DateOnly first, string content) => Parse(source, content);
 }
 
 public interface IWeeklyCalendar : IEventAdapter

@@ -29,7 +29,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             "local-venue" when source.DetailPath != null => 9,
             "local-venue" => 6,
             "local-drop-in" when source.Programmes?.Any(p => p.Category == "library") == true => 3,
-            "toronto-drop-in" or "local-drop-in" or "local-centre" => 2,
+            "toronto-drop-in" or "toronto-library" or "local-drop-in" or "local-centre" => 2,
             "local-imis" => 4,
             "shared-events" or "library-ical" or "local-program" => 3,
             "613cal" or "artsdata" or "local-schema" or "jsonld" => 2,
@@ -145,7 +145,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             var download = await fetch.Read(source with { Url = url }, null, token);
             if (download?.Body is not { } body || (remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                 throw new InvalidDataException("Incomplete calendar window.");
-            items.AddRange(adapter.Parse(source, body));
+            items.AddRange(adapter.ParsePage(source, first, body));
             cursor = adapter.NextCursor(body, visited.Count);
         } while (cursor != null);
         if (adapter is IFacilityCalendar facilities && source.Facilities is { Approved: true } guide &&

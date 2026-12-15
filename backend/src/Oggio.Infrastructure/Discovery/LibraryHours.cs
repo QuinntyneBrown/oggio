@@ -8,6 +8,7 @@ internal static class LibraryHours
     internal sealed record Session(CityData.Row Row, string Branch, DateTime Start, DateTime End, bool? Recurring);
     private const int MinimumBranches = 16;
     private const int Contrast = 5;
+    public const int ComparisonDays = 7;
 
     public static HashSet<DateTime> Uncertain(string? province, Session[] sessions)
     {
@@ -55,7 +56,7 @@ internal static class LibraryHours
     private static bool HasComparison(DateOnly date, int count, Dictionary<DateOnly, int> breadth)
     {
         var minimum = Math.Max(MinimumBranches, count * Contrast);
-        var busy = Enumerable.Range(-7, 15).Where(offset => offset != 0 &&
+        var busy = Enumerable.Range(-ComparisonDays, 2 * ComparisonDays + 1).Where(offset => offset != 0 &&
             breadth.GetValueOrDefault(date.AddDays(offset)) >= minimum).ToArray();
         return busy.Length >= 3 && busy.Any(offset => offset > 0);
     }

@@ -29,6 +29,51 @@ public sealed class LibraryHoursTests
         .Parse(enabled ? Calendar : Calendar with { HolidayProvince = null },
             JsonSerializer.Serialize(new { success = true, result = new { records, total = records.Length } })).ToArray();
 
+    [Theory]
+    [InlineData(2032, 2, 27)]
+    [InlineData(2038, 12, 31)]
+    [InlineData(2039, 3, 6)]
+    [InlineData(2040, 10, 30)]
+    public void SelectsLocalDaysIncludingComparisonDatesButOnlyPublishesThePlanningWindow(int year, int month, int day)
+    {
+        var first = new DateOnly(year, month, day);
+        var adapter = new LibraryAdapter();
+        var source = Calendar with { Url = new("https://calendar.example/data?resource_id=feed&limit=16000") };
+        string[] Days(Source selected)
+        {
+            var uri = adapter.Page(selected, first, null);
+            Assert.Equal(source.Url.GetLeftPart(UriPartial.Path), uri.GetLeftPart(UriPartial.Path));
+            Assert.StartsWith(source.Url.Query + "&filters=", uri.Query);
+            using var query = JsonDocument.Parse(Uri.UnescapeDataString(uri.Query.Split("&filters=")[1]));
+            return query.RootElement.GetProperty("StartDateLocal").EnumerateArray().Select(x => x.GetString()!).ToArray();
+        }
+        var dates = Enumerable.Range(-7, 44).Select(first.AddDays).ToArray();
+        var text = dates.Select(d => d.ToString("O")).ToArray();
+        Assert.Equal(text, Days(source));
+        Assert.Equal(text[7..37], Days(source with { HolidayProvince = null }));
+        var records = dates.SelectMany(d => Day(d, 1, start: 19)).ToArray();
+        var json = JsonSerializer.Serialize(new { success = true, result = new { records, total = records.Length } });
+        var retained = adapter.ParsePage(source, first, json).ToArray();
+        Assert.Equal(text[7..37], retained.Select(x =>
+            TimeZoneInfo.ConvertTimeBySystemTimeZoneId(x.Start, source.Zone).ToString("yyyy-MM-dd")));
+        Assert.Null(adapter.NextCursor(json));
+        Assert.Throws<InvalidDataException>(() => adapter.Page(source, first, "next"));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(29)]
+    public void UsesComparisonDaysAcrossBothWindowEdges(int offset)
+    {
+        var holiday = new DateOnly(2033, 7, 1);
+        object[] records = [.. Day(holiday, 2, true), .. Day(holiday.AddDays(-7), 30, full: true),
+            .. Day(holiday.AddDays(-3), 30, full: true), .. Day(holiday.AddDays(7), 30, full: true)];
+        var json = JsonSerializer.Serialize(new { success = true, result = new { records, total = records.Length } });
+        var rows = new LibraryAdapter().ParsePage(Calendar, holiday.AddDays(-offset), json).ToArray();
+        Assert.Equal(2, rows.Length);
+        Assert.All(rows, row => Assert.True(row.HoursUncertain));
+    }
+
     // A Friday public holiday with a quiet Saturday. Closed bookings still
     // indicate a branch with scheduled activity on each comparison day.
     [Fact]

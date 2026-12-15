@@ -6,9 +6,31 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class LibraryAdapter : IEventAdapter
+public sealed partial class LibraryAdapter : IPagedCalendar
 {
     public string Format => "toronto-library";
+    private const int Days = 30;
+
+    // Ask for the week on both sides so that a holiday at a window edge
+    // has exactly the same comparison days as in the full calendar.
+    public Uri Page(Source source, DateOnly first, string? cursor)
+    {
+        if (cursor != null) throw new InvalidDataException("Unexpected library cursor.");
+        var margin = source.HolidayProvince == null ? 0 : LibraryHours.ComparisonDays;
+        return CityData.Dates(source.Url, "StartDateLocal", first.AddDays(-margin), Days + 2 * margin);
+    }
+
+    public string? NextCursor(string content, int page = 1) => null;
+
+    public IEnumerable<Listing> ParsePage(Source source, DateOnly first, string content)
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(source.Zone);
+        foreach (var listing in Parse(source, content))
+        {
+            var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(listing.Start, zone).DateTime);
+            if (day.DayNumber - first.DayNumber is >= 0 and < Days) yield return listing;
+        }
+    }
 
     public IEnumerable<Listing> Parse(Source source, string content)
     {
