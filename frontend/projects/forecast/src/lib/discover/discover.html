@@ -224,17 +224,16 @@
 @if (external()?.sources?.includes('OttRec')) {
   <p class="ottawa-credit">
     Drop-ins via
-    <a href="https://ottrec.ca/" target="_blank" rel="noopener noreferrer">OttRec</a>. Check
-    reservations and closures before leaving. Compiled data © Patrick Gaskin.
-    <a href="https://github.com/ottrec/scraper" target="_blank" rel="noopener noreferrer"
-      >https://github.com/ottrec/scraper</a
+    <og-link href="https://ottrec.ca/" [external]="true">OttRec</og-link>. Check reservations and
+    closures before leaving. Compiled data © Patrick Gaskin.
+    <og-link href="https://github.com/ottrec/scraper" [external]="true"
+      >https://github.com/ottrec/scraper</og-link
     >
     Facility information and schedules © City of Ottawa.
-    <a
+    <og-link
       href="https://ottawa.ca/en/recreation-and-parks/facilities/place-listing"
-      target="_blank"
-      rel="noopener noreferrer"
-      >https://ottawa.ca/en/recreation-and-parks/facilities/place-listing</a
+      [external]="true"
+      >https://ottawa.ca/en/recreation-and-parks/facilities/place-listing</og-link
     >
     Address data © Patrick Gaskin.
   </p>

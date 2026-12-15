@@ -1,8 +1,10 @@
 // Traces to L2-040, L2-041 and L2-042.
+import type { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { OutingsClient, type DiscoveryEvent, type DiscoveryWindow } from '@oggio/api';
+import type { PublicCollection } from '../web-calendars/calendar-client';
 import { Discover } from './discover';
 
 const entry: DiscoveryEvent = {
@@ -186,6 +188,42 @@ it('reorders the same outings by price or occasion without another request', asy
   button('Clear filters').click();
   await view.whenStable();
   expect(select.value).toBe('variety');
+  http.verify();
+  view.destroy();
+});
+
+it('tells screen reader users that the OttRec credit links open in a new tab', async () => {
+  const { view, host, http, request } = start();
+  request().flush(calendar);
+  await view.whenStable();
+  const credited = {
+    area: 'Ottawa',
+    sources: ['OttRec'],
+    failed: [],
+    limited: [],
+    events: [],
+    days: 7,
+    first: '2026-12-23',
+    timeZone: 'America/Toronto',
+    asOf: calendar.asOf,
+    received: Date.now(),
+    travel: 'walk',
+    travelLimit: 15,
+  } satisfies PublicCollection;
+  (
+    view.componentInstance as unknown as { external: WritableSignal<PublicCollection> }
+  ).external.set(credited);
+  await view.whenStable();
+  const links = Array.from(host.querySelectorAll<HTMLAnchorElement>('.ottawa-credit a'));
+  expect(links.map((a) => a.textContent.replace(/\s+/g, ' ').trim())).toEqual([
+    'OttRec (opens in a new tab)',
+    'https://github.com/ottrec/scraper (opens in a new tab)',
+    'https://ottawa.ca/en/recreation-and-parks/facilities/place-listing (opens in a new tab)',
+  ]);
+  for (const a of links) {
+    expect(a.target).toBe('_blank');
+    expect(a.rel).toBe('noopener noreferrer');
+  }
   http.verify();
   view.destroy();
 });
