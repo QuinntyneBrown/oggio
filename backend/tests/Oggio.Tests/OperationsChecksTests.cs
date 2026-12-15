@@ -2,6 +2,7 @@
 // Traces to: L2-096, L2-101, L2-103, L2-105
 // Description: Verify the SQL grants, database-independent health, opt-in telemetry and hosting guards against the checked-in files and the local API.
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
@@ -62,17 +63,14 @@ public class OperationsChecksTests
     [Fact]
     public async Task TelemetryIsRegisteredWhenTheConnectionStringIsSet()
     {
-        const string name = "APPLICATIONINSIGHTS_CONNECTION_STRING";
-        var before = Environment.GetEnvironmentVariable(name);
+        // Set it for this host alone. An environment variable reaches every host that another test starts
+        // meanwhile, and each then waits on an endpoint that never answers.
         // An unroutable local endpoint with a dummy key: nothing leaves the machine and no credential is used.
-        Environment.SetEnvironmentVariable(name, "InstrumentationKey=00000000-0000-0000-0000-000000000000;IngestionEndpoint=http://127.0.0.1:9/");
-        try
-        {
-            await using var factory = new FamilyHost();
-            _ = factory.CreateClient();
-            Assert.NotNull(factory.Services.GetService<TracerProvider>());
-        }
-        finally { Environment.SetEnvironmentVariable(name, before); }
+        await using var factory = new FamilyHost().WithWebHostBuilder(builder => builder.UseSetting(
+            "APPLICATIONINSIGHTS_CONNECTION_STRING",
+            "InstrumentationKey=00000000-0000-0000-0000-000000000000;IngestionEndpoint=http://127.0.0.1:9/"));
+        _ = factory.CreateClient();
+        Assert.NotNull(factory.Services.GetService<TracerProvider>());
     }
 
     [Fact]
