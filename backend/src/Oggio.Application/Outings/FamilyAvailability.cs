@@ -45,6 +45,9 @@ public record FamilyTrip(int TravelMinutes, DateTimeOffset LeaveBy, DateTimeOffs
 public record FamilyAvailability(TravelRule[] Rules, int ArriveEarlyMinutes = 0,
     int TravelBufferPercent = 0, LocalDates? Coverage = null, string? Attribution = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RequireScheduleCheck { get; init; }
+
     private static readonly JsonSerializerOptions Settings = new(JsonSerializerDefaults.Web)
     {
         AllowDuplicateProperties = false, RespectRequiredConstructorParameters = true,
@@ -84,11 +87,12 @@ public record FamilyAvailability(TravelRule[] Rules, int ArriveEarlyMinutes = 0,
         {
             var file = JsonSerializer.Deserialize<FamilyAvailability>(json, Settings);
             if (file is { TravelBufferPercent: >= 0 and <= 100, ArriveEarlyMinutes: >= 0 and <= 240,
-                Rules.Length: <= 128 } && (file.Rules.Length > 0 || file.TravelBufferPercent + file.ArriveEarlyMinutes > 0)
+                Rules.Length: <= 128 } && (file.RequireScheduleCheck || file.Rules.Length > 0 ||
+                file.TravelBufferPercent + file.ArriveEarlyMinutes > 0)
                 && file.Coverage?.Valid() != false && file.Rules.All(rule => rule?.Valid(known) == true)) return file;
         }
         catch (JsonException) { }
-        throw new ArgumentException("Invalid availability file. Check times, date ranges and household IDs.");
+        throw new ArgumentException("Invalid availability file. Check times, date ranges, household IDs and schedule settings.");
     }
 
     internal Func<RankedOuting, FamilyTrip?> Planner(FamilyQuery query, TimeZoneInfo zone,
@@ -101,6 +105,11 @@ public record FamilyAvailability(TravelRule[] Rules, int ArriveEarlyMinutes = 0,
         {
             var minutes = (int)Math.Ceiling(match.Minutes * (100 + TravelBufferPercent) / 100m);
             var item = match.Event;
+            // A repeated date and time cannot establish that seats remain.
+            // A current download alone also cannot clear a publisher warning.
+            if (RequireScheduleCheck && (item.VerifiedAt is not { } at || !Verification.Fresh(at, now) ||
+                item.NeedsAvailabilityCheck(now) || item.StartConflict != null ||
+                item.Facility?.Status is Notice.Alert or Notice.ClosureReported)) return null;
             var leave = item.Start.AddMinutes(-minutes - ArriveEarlyMinutes);
             if (minutes > query.Minutes || leave < now) return null;
             var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(item.Start, zone).Date);

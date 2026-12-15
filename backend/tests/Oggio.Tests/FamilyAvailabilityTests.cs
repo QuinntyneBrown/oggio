@@ -26,6 +26,35 @@ public class FamilyAvailabilityTests
             new StraightLine(Data), now ?? Start.AddDays(-1), Data, availability: plan)).Options;
 
     [Fact]
+    public void OptionalScheduleChecksOnlyNarrowTheBaseSearchAndKeepTripLimits()
+    {
+        var now = Start.AddDays(-1);
+        var plan = Read("""{"rules":[],"requireScheduleCheck":true}""");
+        Assert.True(Read(plan.Json()).RequireScheduleCheck);
+        var checkedEvent = Event with { VerifiedAt = now.AddMinutes(-1) };
+        var current = Assert.Single(Find(plan, checkedEvent));
+        Assert.NotNull(current.Trip);
+        Assert.Equal(checkedEvent.Url, current.Event.Url);
+        Assert.Single(Find(plan, checkedEvent with { PublisherUpdatedAt = now - Verification.MaxAge + TimeSpan.FromTicks(1) }));
+        Assert.Single(Find(plan, checkedEvent with { VerifiedAt = now - Verification.MaxAge + TimeSpan.FromTicks(1) }));
+        Assert.Empty(Find(plan with { Rules = [new(HomeBy: new(10, 0))] }, checkedEvent));
+        foreach (var option in new[]
+        {
+            Event, checkedEvent with { VerifiedAt = now - Verification.MaxAge },
+            checkedEvent with { VerifiedAt = now.AddTicks(1) },
+            checkedEvent with { PublisherUpdatedAt = now - Verification.MaxAge },
+            checkedEvent with { PublisherUpdatedAt = now.AddTicks(1) },
+            checkedEvent with { StartConflict = new("https://example.org/schedule", Start.AddMinutes(30)) },
+            checkedEvent with { Facility = new("https://example.org/updates", true, Notice.ClosureReported, now) },
+            checkedEvent with { Facility = new("https://example.org/updates", false, Notice.Alert, now) }
+        })
+        {
+            Assert.Single(Find(null, option));
+            Assert.Empty(Find(plan, option));
+        }
+    }
+
+    [Fact]
     public void IncludesExactLocalBoundariesAndRoundsExtraTravelUpInBothDirections()
     {
         var plan = Read("""
@@ -111,6 +140,10 @@ public class FamilyAvailabilityTests
     [InlineData("null")]
     [InlineData("{}")]
     [InlineData("""{"rules":[]}""")]
+    [InlineData("""{"rules":[],"requireScheduleCheck":false}""")]
+    [InlineData("""{"rules":[],"requireScheduleCheck":"true"}""")]
+    [InlineData("""{"rules":[],"requireScheduleCheck":1}""")]
+    [InlineData("""{"rules":[],"requireScheduleCheck":true,"requireScheduleCheck":true}""")]
     [InlineData("""{"rules":[null]}""")]
     [InlineData("""{"rules":[{}]}""")]
     [InlineData("""{"rules":[{"readyAt":"9:10"}]}""")]

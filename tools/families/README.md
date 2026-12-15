@@ -72,6 +72,16 @@ Limits use the household's zone on the event date, with inclusive 24-hour `HH:mm
 
 The travel buffer accepts 0–100 percent and early arrival accepts 0–240 minutes. Either can be used with an empty `rules` array. Times and IDs stay local. The search checks only listed constraints. Confirm routes, school calendars, traffic and session lengths before setting out.
 
+### Recently checked schedules
+
+Use the following availability file for a shorter list when the family needs to commit to a trip. The same flag works alongside departure and return limits.
+
+```json
+{ "rules": [], "requireScheduleCheck": true }
+```
+
+This local filter keeps only sessions with a repeated schedule check in the past 48 hours. It also excludes conflicting starts, older or future-dated publisher records and reported facility alerts or closures. A publisher without individual record timestamps still needs a recent schedule check. Newly discovered events can take until the next scheduled refresh to qualify. The filter leaves the stored calendar and the order of remaining results unchanged. It does not verify registration or ticket inventory.
+
 ### School holidays
 
 For local, non-commercial planning, generate a reusable rule with a weekday departure time you choose. For example, this command uses 3:15 p.m.

@@ -97,7 +97,7 @@ internal static class FamilyReport
         {
             asOf = now, days, all, listings = listings.Length,
             availability = availability == null ? null : new { availability.Coverage, availability.Attribution,
-                availability.TravelBufferPercent, availability.ArriveEarlyMinutes },
+                availability.TravelBufferPercent, availability.ArriveEarlyMinutes, availability.RequireScheduleCheck },
             families = results.Select(row =>
             {
                 var zone = TimeZoneInfo.FindSystemTimeZoneById(row.Zone);
