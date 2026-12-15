@@ -66,7 +66,7 @@ Run the setup script afterwards to confirm permissions. Public calendars need no
 | How long do releases take? | The `release` commit status and the Deploy run summary |
 | Is SQL busy? | The database's DTU percentage in Azure Monitor |
 | Are calendars current? | The discovery job's execution logs |
-| Is the public cache fast enough? | `node tools/load.mjs https://<host>/toronto-v1.json` sends 50 requests a second for five minutes |
+| Is the public cache fast enough? | The **Load test** workflow sends 50 requests a second for five minutes. `node tools/load.mjs <calendar URL>` does the same from your computer, but a home connection can be the limit |
 
 Each replica keeps public calendars in memory and checks the database for changes at most every 30 seconds. Responses allow shared caches to keep them for up to 60 seconds. Never cache `/api/*`.
 
