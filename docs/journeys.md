@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**15 December 2026 · 52% of requirements implemented.** The [L2 register](specs/L2.md) marks 109 of 209 requirements implemented, 7 partial and 93 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned by 17 when the [family accounts](#family-accounts-with-google) were planned, by 13 when [My Account](#my-account-and-the-avatar) was planned by 15 when the [morning pick](#email-and-notifications) was planned and by 13 when [devices](#devices-and-remote-sign-out) were planned. Without those six, 109 of 119 are implemented (92%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+**15 December 2026 · 49% of requirements implemented.** The [L2 register](specs/L2.md) marks 109 of 223 requirements implemented, 7 partial and 107 gaps. The total rose by 15 when the [Oggio score](specs/L2.md#l2-120-score-scale-verdicts-and-mark) was planned, by 17 when the [Today carousels](#today-carousels) were planned by 17 when the [family accounts](#family-accounts-with-google) were planned, by 13 when [My Account](#my-account-and-the-avatar) was planned by 15 when the [morning pick](#email-and-notifications) was planned by 13 when [devices](#devices-and-remote-sign-out) were planned and by 14 when [data export and account deletion](#data-export-and-account-deletion) were planned. Without those seven, 109 of 119 are implemented (92%). Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
 
 | Area | Requirements | Implemented | Partial | Gaps |
 |---|---|---:|---:|---:|
@@ -13,8 +13,9 @@
 | [My Account and the avatar](#my-account-and-the-avatar), planned | `L2-169–L2-181` | 0/13 | 0 | 13 |
 | [Email and notifications](#email-and-notifications), planned | `L2-182–L2-196` | 0/15 | 0 | 15 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out), planned | `L2-197–L2-209` | 0/13 | 0 | 13 |
+| [Data export and account deletion](#data-export-and-account-deletion), planned | `L2-210–L2-223` | 0/14 | 0 | 14 |
 
-Apart from the score, the carousels, the accounts, My Account, the morning pick and devices, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
+Apart from the score, the carousels, the accounts, My Account, the morning pick, devices and data export and deletion, the three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability). [Admin navigation](specs/L2.md#l2-114-admin-navigation-and-appearance) became partial when it gained the Carousels destination.
 
 ## Welcome and event discovery
 
@@ -222,6 +223,30 @@ Each journey links its detailed design. Effort is an estimate in days from the d
 - A session now records a device name, a kind and a city at sign-in, a last-active time written every five minutes, and an end reason (`L2-198`, `L2-200`).
 - Two endpoints: `GET /api/account/sessions` and `POST /api/account/sessions/revoke-others`; the second ends sessions and deletes their push subscriptions in one transaction (`L2-201`, `L2-204`). A push subscription is stored with its session (`L2-188`).
 - The design system documents the [device row](design-system/components/device-row.html) and reuses the [dialog](design-system/components/dialog.html) and [settings section](design-system/components/settings-section.html).
+
+## Data export and account deletion
+
+**Planned · 0 of 14 requirements implemented.** A signed-in family can ask, in **Your data** on My Account, for everything Oggio holds about its account in one file that is emailed to it, and can delete the account, which erases the household with it. Deleting only the household stays on Household and keeps the account. A household with no account has neither the export nor the account deletion.
+
+Each journey links its detailed design. Effort is an estimate in days from the designs, for design-complete work: code, tests and browser checks. The seven journeys total 17.5 days.
+
+| Journey | What you will be able to do | Requirements | Completion | Effort (days) |
+|---|---|---|---:|---:|
+| [See your data options](detailed-designs/privacy/export-account-data/README.md) | Open **Your data** and read what the file holds, with **Download my data** apart from **Delete account** by a rule. | `L2-210` | 0% | 1 |
+| [Ask for your file](detailed-designs/privacy/export-account-data/README.md#description) | Choose **Download my data**, see **Requesting…**, then “Getting your file ready. We’ll email it to you within an hour.” See a status line if you open My Account again, and a message if a file is already on its way or you have asked three times today. | `L2-211`, `L2-213`, `L2-215` | 0% | 3.5 |
+| [Know what is in the file](detailed-designs/privacy/export-account-data/README.md#requirements) | Receive one JSON file with your account, household, plans, picks, settings and devices, and nothing secret or from another family. | `L2-212` | 0% | 2 |
+| [Get the file from your email](detailed-designs/privacy/export-account-data/README.md#description) | Open the link in the email, sign in if asked, press **Download my data** and read that the link has been used. An old, used or someone else’s link reads “This link has expired”. | `L2-214` | 0% | 3 |
+| [Close your account](detailed-designs/privacy/delete-an-account/README.md) | Choose **Delete account**, read “Delete your Oggio account?”, choose **Delete account** and see **Deleting…**, then Welcome. If it fails, read “Nothing was deleted.” and try again safely. | `L2-216`, `L2-217`, `L2-218` | 0% | 4.5 |
+| [Tell the two deletions apart](detailed-designs/privacy/delete-an-account/README.md#description) | Read on My Account and on Household which one erases what: deleting the household keeps the account, closing the account removes both. | `L2-219` | 0% | 1 |
+| [Trust the export and the deletion](detailed-designs/privacy/delete-an-account/README.md#requirements) | Know that only your own account is touched, that the actions are limited and logged without personal data, that backups lose the data within 35 days, that PRIVACY.md says so, and that the section works from a phone to a desktop by keyboard and screen reader. | `L2-220`, `L2-221`, `L2-222`, `L2-223` | 0% | 2.5 |
+
+### What supports data export and deletion
+
+- Two tables: an export record with a status, a token hash and an encrypted file, and a deletion ledger of internal ids kept for 35 days (`L2-213`, `L2-218`).
+- Three endpoints: `POST /api/account/export`, `POST /api/account/export/download` and `DELETE /api/account` with an idempotency key. The export status rides on `GET /api/account`.
+- A background job builds the file and sends the email through the transactional mail the morning email already uses (`L2-193`).
+- The design system documents the [data panel](design-system/components/data-panel.html) and reuses the [dialog](design-system/components/dialog.html), [toast](design-system/components/toast.html) and [settings section](design-system/components/settings-section.html).
+- [PRIVACY.md](../PRIVACY.md) gains a planned section on accounts, the export and the deletion (`L2-223`).
 
 ## Shared requirements
 
