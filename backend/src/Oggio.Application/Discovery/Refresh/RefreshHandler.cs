@@ -22,6 +22,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             "local-program" when source.Guide != null => 5,
             "local-program" when source.DetailPath != null => 4,
             "local-schema" when source.CategoryPath != null => 4,
+            "local-schema" when source.DetailPath == null && source.Venues.Values.Any(v => v.Street != null) => 5,
             "local-venue" when source.Series != null => 8,
             "local-venue" when source.AccompaniedTeamGames != null => 7,
             "local-venue" => 6,

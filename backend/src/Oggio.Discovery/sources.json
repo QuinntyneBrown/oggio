@@ -374,7 +374,8 @@
       "Terms": "https://oakvilledigest.ca/terms/",
       "Venues": {
         "Queen Elizabeth Park Community and Cultural Centre": { "Latitude": 43.406, "Longitude": -79.72 },
-        "Sixteen Mile Sports Complex": { "Latitude": 43.4659, "Longitude": -79.7493 },
+        "Sixteen Mile Sports Complex": { "Latitude": 43.4659, "Longitude": -79.7493, "Street": "3070 Neyagawa Blvd" },
+        "STEAMULATION Lab": { "Latitude": 43.505, "Longitude": -79.667, "Street": "2861 Sherwood Heights Dr #26" },
         "Oakville Centre for the Performing Arts": { "Latitude": 43.4444, "Longitude": -79.6711 }
       }
     },

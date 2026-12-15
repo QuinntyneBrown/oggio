@@ -58,9 +58,12 @@ public class SchemaAdapter : IEventAdapter
         }
     }
 
-    internal static IEnumerable<Listing> Events(Source source, IDocument html, bool requireAudience = false)
+    internal static IEnumerable<Listing> Events(Source source, IDocument html, bool requireAudience = false) =>
+        Events(source, Scheduled(html), requireAudience);
+
+    internal static IEnumerable<Listing> Events(Source source, IEnumerable<ScheduledEvent> events, bool requireAudience)
     {
-        foreach (var (item, name, location, price, lower, upper) in Scheduled(html))
+        foreach (var (item, name, location, price, lower, upper) in events)
         {
             var geo = location["geo"] as JsonObject;
             var min = lower;
