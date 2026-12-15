@@ -33,7 +33,8 @@ publisher will be online.
 6. Record requests while typing `free this weekend except swimming`,
    selecting **One per day**, each price and occasion order under **Sort by**,
    changing filters and pressing **Show more**. Listings marked “Check price”
-   must follow every priced one in both price orders.
+   must follow every paid one with a price and must never sit among the free
+   ones: free outings come last under **Highest price**.
    Search terms and filter changes must stay local. Test keyboard focus after
    showing more, closing search, an expired departure and a midnight change.
    Leave an idle tab open beyond its deadline. Expect a prompt for a fresh

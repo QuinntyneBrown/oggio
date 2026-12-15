@@ -135,11 +135,12 @@ it('keeps unknown prices and missing travel out of constrained searches', () => 
 
 // Acceptance Test
 // Traces to: L2-110
-// Description: Price orders list priced outings first, unknown prices last and ties by start.
-it('orders by price in either direction with unknown prices last', () => {
-  expect(search('', { sort: 'price-high' }).ids).toEqual([6, 2, 3, 0, 1, 5, 4, 7, 8]);
+// Description: Price orders put paid outings first when highest and free first when lowest;
+// an unknown price follows every paid outing and never counts as free; ties go by start.
+it('orders by price with unknown prices after paid ones and never among the free', () => {
+  expect(search('', { sort: 'price-high' }).ids).toEqual([6, 2, 3, 4, 7, 8, 0, 1, 5]);
   expect(search('', { sort: 'price-low' }).ids).toEqual([0, 1, 5, 3, 2, 6, 4, 7, 8]);
-  expect(search('tomorrow', { sort: 'price-high' }).ids).toEqual([3, 1, 4]);
+  expect(search('tomorrow', { sort: 'price-high' }).ids).toEqual([3, 4, 1]);
   // A daily request in the text only shapes the default order.
   const daily = search('one each day', { sort: 'price-low' });
   expect(daily.ids).toHaveLength(9);
