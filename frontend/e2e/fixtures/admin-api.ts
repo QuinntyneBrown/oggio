@@ -114,6 +114,13 @@ export class AdminServer {
 
   constructor(private readonly page: Page) {}
 
+  // A navigation ending in HTTP 204 leaves the sign-in page waiting for a provider.
+  async deferGoogle() {
+    await this.page.route('**/api/admin/google', (route) => route.fulfill({ status: 204 }), {
+      times: 1,
+    });
+  }
+
   async failNext(endpoint: string, status = 503, detail = '') {
     await this.page.route(
       '**/api/admin/' + endpoint,

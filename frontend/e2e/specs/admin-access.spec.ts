@@ -6,26 +6,26 @@ import { expect, test } from '../fixtures/admin';
 test('guards deep links, shows the public pick and waits for Google before loading events', async ({
   api,
   admin,
-  page,
+  signIn,
 }) => {
   api.session.me = null;
   await admin.open('/events/seashore/images');
-  await expect(page).toHaveURL(/:4783\/sign-in$/);
+  await signIn.expectPath('/sign-in');
   await expect(admin.title).toHaveText('Sign in to manage Oggio');
-  await expect(admin.button('Continue with Google')).toBeEnabled();
+  await expect(signIn.google).toBeEnabled();
   expect(api.requests).not.toContain('GET /api/admin/events');
-  await admin.fit(360);
-  await admin.checkAccessibility();
-  await admin.fit(1280);
-  await expect(admin.heading('Seashore safari')).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Family at the rock pools' })).toBeVisible();
-  await admin.checkAccessibility();
-  // The 204 keeps the original document visible while Google has not returned an account.
-  await page.route('**/api/admin/google', (route) => route.fulfill({ status: 204 }), { times: 1 });
-  await admin.button('Continue with Google').press('Enter');
-  await expect(admin.button('Waiting for Google…')).toBeDisabled();
-  await page.reload();
-  await admin.button('Continue with Google').click();
+  await signIn.fit(360);
+  await signIn.checkAccessibility();
+  await expect(signIn.preview).toBeHidden();
+  await signIn.fit(1280);
+  await expect(signIn.event).toHaveText('Seashore safari');
+  await expect(signIn.cover).toHaveAccessibleName('Family at the rock pools');
+  await signIn.checkAccessibility();
+  await api.deferGoogle();
+  await signIn.continueByKeyboard();
+  await expect(signIn.waiting).toBeDisabled();
+  await signIn.reload();
+  await signIn.continueWithGoogle();
   await expect(admin.title).toHaveText('Events');
   await expect(admin.text('Seashore safari')).toBeVisible();
 });
@@ -33,26 +33,26 @@ test('guards deep links, shows the public pick and waits for Google before loadi
 test('explains denied and failed sign-in, disabled Google access and retry on session failure', async ({
   api,
   admin,
-  page,
+  signIn,
 }) => {
   Object.assign(api.session, { me: null, deniedEmail: 'guest@example.org' });
-  await admin.open('/sign-in?state=denied');
+  await signIn.visit('denied');
   await expect(admin.title).toHaveText('This account isn’t an admin');
   await expect(admin.text('guest@example.org')).toBeVisible();
-  await expect(admin.button('Use another Google account')).toBeEnabled();
-  await admin.checkAccessibility();
-  await admin.open('/sign-in?state=error');
-  await expect(admin.alert).toContainText('Google sign-in didn’t finish');
+  await expect(signIn.switchAccount).toBeEnabled();
+  await signIn.checkAccessibility();
+  await signIn.visit('error');
+  await expect(signIn.alert).toContainText('Google sign-in didn’t finish');
   api.session.configured = false;
-  await admin.open('/sign-in');
-  await expect(admin.button('Continue with Google')).toBeDisabled();
-  await expect(page.getByText(/hasn’t been set up/)).toBeVisible();
+  await signIn.visit();
+  await expect(signIn.google).toBeDisabled();
+  await expect(signIn.unconfigured).toBeVisible();
   api.session.configured = true;
   await api.failNext('session');
-  await admin.open('/sign-in');
-  await expect(admin.alert).toContainText('Couldn’t check your account');
-  await admin.button('Try again').click();
-  await expect(admin.button('Continue with Google')).toBeEnabled();
+  await signIn.visit();
+  await expect(signIn.alert).toContainText('Couldn’t check your account');
+  await signIn.retry();
+  await expect(signIn.google).toBeEnabled();
 });
 
 test('expires a session during an authenticated request and removes the private view', async ({
