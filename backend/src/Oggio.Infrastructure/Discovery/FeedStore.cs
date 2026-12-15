@@ -61,14 +61,28 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         token.ThrowIfCancellationRequested();
         return db.Feeds.Find(id);
     }
-    public Task<FeedSnapshot?> Find(string url, CancellationToken token) =>
-        Task.FromResult(Row(Id(url), token) is { } row ? Decode(row) : null);
+    public Task<FeedSnapshot?> Find(string url, CancellationToken token)
+    {
+        if (Row(Id(url), token) is { } row) return Task.FromResult(Decode(row));
+        // The refresh job moves to a new release only after the site does. Until it saves this
+        // calendar at its new address, the one at the former address is the current one.
+        return Task.FromResult(index.Moved.TryGetValue(Id(url), out var moved) &&
+            Row(Id(moved.Former), token) is { } former ? Decode(former) is { } saved ? saved with { Source = url } : null : null);
+    }
     public async Task<DateTimeOffset?[]> Revisions(string[] urls, CancellationToken token)
     {
         var keys = urls.Select(Id).ToArray();
-        var found = await db.Feeds.AsNoTracking().Where(row => keys.Contains(row.Id))
-            .Select(row => new { row.Id, row.CheckedAt }).ToDictionaryAsync(row => row.Id, row => row.CheckedAt, token);
+        var wanted = keys.Concat(keys.Where(index.Moved.ContainsKey).Select(key => Id(index.Moved[key].Former))).ToArray();
+        var found = Current(await db.Feeds.AsNoTracking().Where(row => wanted.Contains(row.Id))
+            .Select(row => new { row.Id, row.CheckedAt }).ToDictionaryAsync(row => row.Id, row => row.CheckedAt, token));
         return keys.Select(key => found.GetValueOrDefault(key)).ToArray();
+    }
+    // List a calendar still saved at its former address under its current one.
+    private Dictionary<string, DateTimeOffset?> Current(Dictionary<string, DateTimeOffset?> revisions)
+    {
+        foreach (var (key, moved) in index.Moved)
+            if (!revisions.ContainsKey(key) && revisions.TryGetValue(Id(moved.Former), out var time)) revisions[key] = time;
+        return revisions;
     }
     public async Task Put(FeedSnapshot snapshot, CancellationToken token)
     {
@@ -89,13 +103,20 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
     public bool AwaitingCalendars => index.AwaitingCalendars;
     public async Task<Listing[]> Read(CancellationToken token) => (await ReadInventory(token)).Listings;
     public Task<CalendarInventory> ReadInventory(CancellationToken token) => index.ReadInventory(
-        cancellation => db.Feeds.AsNoTracking().Select(row => new { row.Id, row.CheckedAt })
-            .ToDictionaryAsync(row => row.Id, row => row.CheckedAt, cancellation),
+        async cancellation => Current(await db.Feeds.AsNoTracking().Select(row => new { row.Id, row.CheckedAt })
+            .ToDictionaryAsync(row => row.Id, row => row.CheckedAt, cancellation)),
         (keys, cancellation) =>
         {
             cancellation.ThrowIfCancellationRequested();
             // Decode each row as it arrives instead of holding all the JSON at once.
-            return Task.FromResult(db.Feeds.AsNoTracking().Where(row => keys.Contains(row.Id)).AsEnumerable()
-                .Select(Decode).OfType<FeedSnapshot>().ToArray());
+            var feeds = db.Feeds.AsNoTracking().Where(row => keys.Contains(row.Id)).AsEnumerable()
+                .Select(row => (row.Id, Feed: Decode(row))).ToList();
+            foreach (var key in keys.Where(key => index.Moved.ContainsKey(key) && feeds.All(row => row.Id != key)))
+            {
+                var (url, former) = index.Moved[key];
+                if (Row(Id(former), cancellation) is { } row && Decode(row) is { } saved)
+                    feeds.Add((key, saved with { Source = url }));
+            }
+            return Task.FromResult(feeds.Select(row => row.Feed).OfType<FeedSnapshot>().ToArray());
         }, token);
 }

@@ -11,6 +11,10 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
     private readonly SemaphoreSlim gate = new(1);
     private readonly Dictionary<string, string> approved = registry.Sources.Where(s => s.Approved)
         .Select(s => s.Url.AbsoluteUri).ToDictionary(FeedStore.Id, StringComparer.Ordinal);
+    // A source whose request changed, by its current key, with the address it was saved under before.
+    internal IReadOnlyDictionary<string, (string Url, string Former)> Moved { get; } = registry.Sources
+        .Where(s => s.Approved && s.Formerly != null)
+        .ToDictionary(s => FeedStore.Id(s.Url.AbsoluteUri), s => (s.Url.AbsoluteUri, s.Formerly!.AbsoluteUri), StringComparer.Ordinal);
     private Dictionary<string, FeedSnapshot> snapshots = [];
     private CalendarInventory calendar = new([], []);
     private DateTimeOffset expires;

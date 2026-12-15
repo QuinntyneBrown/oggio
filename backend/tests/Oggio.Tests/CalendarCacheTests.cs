@@ -54,21 +54,22 @@ public sealed class CalendarCacheTests(ITestOutputHelper output) : IAsyncLifetim
         .UseSqlite($"Data Source={file};Pooling=False").AddInterceptors(reads).Options);
 
     // Each call is a separate process with its own memory and the same database.
-    private WebApplicationFactory<Program> Replica() => new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+    private WebApplicationFactory<Program> Replica(Registry? registry = null) => new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
         .UseEnvironment("Testing").UseWebRoot(System.IO.Path.Combine(AppContext.BaseDirectory, "public"))
         .ConfigureServices(services =>
         {
             services.AddScoped(_ => Database());
             services.AddSingleton<TimeProvider>(clock);
-            services.AddSingleton(Registry);
+            services.AddSingleton(registry ?? Registry);
         }));
 
-    private async Task Save(string title, int sessions = 1)
+    private async Task Save(string title, int sessions = 1, Registry? registry = null)
     {
+        registry ??= Registry;
         await using var db = Database();
-        using var index = new PublicCalendarIndex(clock, Registry);
+        using var index = new PublicCalendarIndex(clock, registry);
         var store = new FeedStore(db, index);
-        foreach (var source in Registry.Sources)
+        foreach (var source in registry.Sources)
         {
             var library = source.Format == "toronto-library";
             var listings = Enumerable.Range(0, library ? 1 : sessions).Select(n =>
@@ -82,6 +83,72 @@ public sealed class CalendarCacheTests(ITestOutputHelper output) : IAsyncLifetim
             await store.Put(new(source.Url.AbsoluteUri, clock.GetUtcNow(), null, null, listings), default);
         }
         reads.Count = 0;
+    }
+
+    // A release asks the same publisher for more columns, so both addresses change.
+    private static readonly Registry Moved = new(Registry.Sources.Select(source => source with
+    {
+        Url = new(source.Url.AbsoluteUri + "&fields=more"), Formerly = source.Url
+    }).ToArray());
+
+    [Fact]
+    public async Task A_release_with_a_new_calendar_address_serves_the_saved_calendar_until_the_next_refresh()
+    {
+        await Save("Saved by the old release");
+        await using var old = Replica();
+        await using var next = Replica(Moved);
+        using var before = old.CreateClient();
+        using var after = next.CreateClient();
+        Assert.Contains("Saved by the old release", await after.GetStringAsync(Path));
+        await using (var db = Database())
+        {
+            using var index = new PublicCalendarIndex(clock, Moved);
+            var listings = await new FeedStore(db, index).Read(default);
+            Assert.Contains(listings, item => item.Title.StartsWith("Saved by the old release"));
+        }
+
+        clock.Advance(TimeSpan.FromMinutes(5));
+        await Save("Refreshed by the new release", registry: Moved);
+        Assert.Contains("Refreshed by the new release", await after.GetStringAsync(Path));
+        // A rollback still finds its own calendar.
+        Assert.Contains("Saved by the old release", await before.GetStringAsync(Path));
+        await using (var db = Database())
+        {
+            using var index = new PublicCalendarIndex(clock, Moved);
+            var listings = await new FeedStore(db, index).Read(default);
+            Assert.DoesNotContain(listings, item => item.Title.StartsWith("Saved by the old release"));
+        }
+    }
+
+    [Theory]
+    [InlineData("https://example.org/feed?v=1", true)]
+    [InlineData("https://example.org/other?v=1", false)]
+    [InlineData("https://elsewhere.org/feed?v=1", false)]
+    [InlineData("https://example.org/feed?v=2", false)]
+    [InlineData("https://example.org/feed?v=3", false)]
+    public void A_former_address_is_an_earlier_request_to_the_same_calendar(string former, bool allowed)
+    {
+        // One source moved from the former address to v=2. Another is at v=3.
+        var json = $$"""
+            { "Sources": [
+              { "Region": "Toronto", "Format": "rss", "Url": "https://example.org/feed?v=2", "Formerly": "{{former}}",
+                "Zone": "America/Toronto", "Approved": true, "Terms": "https://example.org/terms", "Venues": {} },
+              { "Region": "Toronto", "Format": "rss", "Url": "https://example.org/feed?v=3",
+                "Zone": "America/Toronto", "Approved": true, "Terms": "https://example.org/terms", "Venues": {} } ] }
+            """;
+        Registry Read() => Oggio.Application.Discovery.Registry.Read(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json)));
+        if (allowed) Assert.Equal(new Uri(former), Read().Sources[0].Formerly);
+        else Assert.Throws<InvalidDataException>(Read);
+    }
+
+    [Fact]
+    public async Task A_calendar_saved_at_the_former_address_still_expires()
+    {
+        await Save("Too old");
+        clock.Advance(Verification.MaxAge);
+        await using var next = Replica(Moved);
+        using var client = next.CreateClient();
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.GetAsync(Path)).StatusCode);
     }
 
     public async Task InitializeAsync()
