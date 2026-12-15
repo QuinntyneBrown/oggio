@@ -31,7 +31,10 @@ public sealed record Registry(Source[] Sources)
         if (registry is not { Sources.Length: > 0, SchoolCalendars: not null } || !registry.Sources.All(Valid) ||
             !registry.SchoolCalendars.All(ValidSchool) || registry.SchoolCalendars.Select(s => s.Region)
                 .Distinct(StringComparer.OrdinalIgnoreCase).Count() != registry.SchoolCalendars.Length ||
-            registry.Sources.DistinctBy(s => s.Url.AbsoluteUri).Count() != registry.Sources.Length)
+            registry.Sources.DistinctBy(s => s.Url.AbsoluteUri).Count() != registry.Sources.Length ||
+            // A former address belongs to one source and is no longer anyone's current address.
+            registry.Sources.SelectMany(s => s.Formerly == null ? [s.Url] : new[] { s.Url, s.Formerly })
+                .GroupBy(url => url.AbsoluteUri).Any(group => group.Count() > 1))
             throw new InvalidDataException("Invalid or duplicate calendar source.");
         return registry;
     }
@@ -45,6 +48,9 @@ public sealed record Registry(Source[] Sources)
 
     private static bool Valid(Source? source) =>
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
+        // Only the request may change. Another path or publisher is a different calendar.
+        (source.Formerly == null || source.Formerly.IsAbsoluteUri &&
+            source.Formerly.GetLeftPart(UriPartial.Path) == source.Url.GetLeftPart(UriPartial.Path)) &&
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
             "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" or "local-news" or

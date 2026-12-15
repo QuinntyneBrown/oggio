@@ -44,6 +44,10 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     public ServiceNotice? Notices { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? HolidayProvince { get; init; }
+    // The address this calendar was saved under before its request changed. The saved
+    // calendar stays in use until the first refresh from the new address.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Uri? Formerly { get; init; }
     public VenueBounds? NewVenues { get; init; }
 
     public const double CoordinateTolerance = 0.002;

@@ -506,6 +506,14 @@ on the linked event page. This data stays on the device.
 
 ## Refresh rules
 
+Saved calendars are stored by address, query included. When a source needs a
+different request, such as more columns, change `Url` and put the old address in
+`Formerly`. The release then uses the calendar already saved until the next
+refresh. Without it the new version starts with no calendar, the release check
+fails, and the refresh job that would fetch one is never installed. Remove
+`Formerly` after the new address has been refreshed in production. It must
+share the scheme, host and path of `Url`.
+
 Run `./ingest --estimate` to inspect the next local refresh offline. Add
 `--region "Greater Toronto"` to narrow the estimate. This reads an existing
 development SQLite calendar without running migrations. A missing database
