@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-045, L2-047
+// Description: Verify fifty calendars rank deterministically and preserve every eligible session.
 // L2-097. Run once in CI for correctness. Use OGGIO_PERF=1 on a quiet Release
 // test host for the 200-request latency gate, independent of outside publishers.
 using System.Diagnostics;

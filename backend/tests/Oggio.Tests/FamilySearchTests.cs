@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-044, L2-051
+// Description: Verify merged, verified and dated listings obey each child's price, day, clock and travel limits.
 // Synthetic fixtures deliberately cross local midnight and a daylight saving change.
 using Oggio.Application.Outings;
 using Oggio.Domain;

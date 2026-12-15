@@ -1,5 +1,6 @@
 // Acceptance Test
 // Traces to: L2-048
+// Description: Today and Ahead explain the same pick and the explanation changes with weekly plans.
 using System.Net.Http.Json;
 using System.Text.Json;
 using Oggio.Application.Commitments;

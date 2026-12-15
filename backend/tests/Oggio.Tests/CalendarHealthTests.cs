@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-058, L2-059
+// Description: Verify coverage tracking, retained old records and failures kept separate from calendar freshness.
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;

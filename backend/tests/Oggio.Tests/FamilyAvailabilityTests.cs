@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-024, L2-044
+// Description: Verify notice, travel buffers and household availability rules narrow the search at exact local boundaries.
 using System.Text;
 using Oggio.Application.Outings;
 using Oggio.Domain;

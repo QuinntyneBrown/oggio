@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-051
+// Description: Verify group selection, independent shortlists and competing restrictions during a family recheck.
 using System.Text.Json;
 using Oggio.Application.Discovery;
 using Oggio.Application.Outings;

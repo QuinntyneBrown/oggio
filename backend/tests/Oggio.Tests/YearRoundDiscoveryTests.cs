@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-045, L2-056
+// Description: Verify two years of changing calendars reach fresh household picks and adult lineups.
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;

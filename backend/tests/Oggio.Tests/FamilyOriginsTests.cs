@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-019, L2-021
+// Description: Verify whole areas match and keep their local time zone, and invalid points are rejected without being echoed.
 using System.Text;
 using Oggio.Application.Outings;
 using Oggio.Domain;

@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-094
+// Description: Verify captured log records name only the operation and never request content.
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;

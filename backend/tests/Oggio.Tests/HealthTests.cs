@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-101
+// Description: Verify the host reports Healthy.
 using Microsoft.AspNetCore.Mvc.Testing;
 namespace Oggio.Tests;
 

@@ -16,6 +16,8 @@ The check compares the union of referenced IDs to the Implemented set in the spe
 
 **Unit-only convention** — A spec that checks a parser or helper with no implemented L2 behaviour of its own opens with `// Unit Test: <what it checks>` instead of an acceptance header. The report counts it separately and it never claims coverage. A spec that asserts user-visible or API behaviour must carry the three acceptance lines with specific IDs. The eight Canadian city, library and file calendar readers under `frontend/projects/forecast/src/lib/web-calendars` are unit-only.
 
+**Helper convention** — An xUnit file with no `[Fact]` or `[Theory]` is a fixture or helper (`Clock`, `FakeListings`, `FamilyHost`, `WebStub`). The report counts it apart and it claims no coverage. A comment inside a test body or a helper method never creates a trace; only the three opening lines do.
+
 **Implementation references** — [trace.mjs](../../../../tools/trace.mjs) · [ci.yml](../../../../.github/workflows/ci.yml)
 
 ## Requirements

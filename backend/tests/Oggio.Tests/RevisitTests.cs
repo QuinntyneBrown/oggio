@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-007, L2-030
+// Description: Verify resubmitting after Back steps resumes the next answered question and that optional plans complete setup.
 using Oggio.Domain;
 namespace Oggio.Tests;
 

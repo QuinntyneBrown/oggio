@@ -7,7 +7,7 @@ import { analyse, parseHeader, parseSpec } from './trace.mjs';
 
 const spec = parseSpec(`## L2-001: One\n**Status:** Implemented (x)\n## L2-002: Two\n**Status:** Gap\n## L2-003: Three\n**Status:** Implemented\n`);
 const file = (suite, path, source) => ({ suite, path, source });
-const good = '// Acceptance Test\n// Traces to: L2-001, L2-002\n// Description: ok.\nbody';
+const good = '// Acceptance Test\n// Traces to: L2-001, L2-002\n// Description: ok.\n[Fact] body';
 
 test('the spec yields every ID and the implemented subset', () => {
   assert.deepEqual([...spec.all], ['L2-001', 'L2-002', 'L2-003']);
@@ -47,4 +47,11 @@ test('a unit-only file is counted apart and claims no coverage', () => {
   assert.equal(r.perSuite.Vitest.units, 1);
   assert.equal(r.perSuite.Vitest.files, 0);
   assert.deepEqual([...r.perSuite.xUnit.ids], ['L2-001', 'L2-002']);
+});
+
+test('an xUnit helper with no tests is neither reported nor counted as coverage', () => {
+  const r = analyse([file('xUnit', 'Clock.cs', 'class Clock {}'), file('xUnit', 'a.cs', good)], spec);
+  assert.deepEqual(r.offenders, []);
+  assert.equal(r.perSuite.xUnit.helpers, 1);
+  assert.equal(r.perSuite.xUnit.files, 1);
 });

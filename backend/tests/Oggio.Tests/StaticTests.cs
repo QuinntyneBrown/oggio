@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-090
+// Description: Verify static asset caching, page connection limits and deep link serving.
 using System.Net;
 namespace Oggio.Tests;
 

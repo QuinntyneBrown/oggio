@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-044, L2-057
+// Description: Verify family access comes only from a programme's own explicit invitation and never overrides restrictions.
 using Oggio.Application.Discovery;
 using Oggio.Infrastructure;
 using Oggio.Infrastructure.Discovery;

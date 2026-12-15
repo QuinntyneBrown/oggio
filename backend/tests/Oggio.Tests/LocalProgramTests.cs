@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-056, L2-057
+// Description: Verify the local program reader keeps only explicit, corroborated facts and rejects ambiguous, conflicting or restricted evidence.
 using Oggio.Application.Discovery;
 using Oggio.Application.Outings;
 using Oggio.Domain;

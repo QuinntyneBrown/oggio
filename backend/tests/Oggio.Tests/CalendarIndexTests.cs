@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-054, L2-056
+// Description: Verify the registry rejects broad or invalid scopes and follows only approved event paths once.
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 using Oggio.Infrastructure.Discovery;
