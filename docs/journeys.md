@@ -1,10 +1,69 @@
 # Oggio User Journeys
 
-Journeys are ordered by value to families. Completion is measured against the detailed requirements in [L2](specs/L2.md), which combine the Magic Patterns design with the decisions recorded there. Effort is the total estimate for each journey, in days, including work already done.
+**15 December 2026 · 84% of requirements implemented.** The [L2 register](specs/L2.md) marks 100 of 119 requirements implemented, 16 partial and 3 gaps. Each requirement counts once, even when several journeys use it. Only fully implemented requirements count towards the percentage.
+
+| Area | Requirements | Implemented | Partial | Gaps |
+|---|---|---:|---:|---:|
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 81/81 | 0 | 0 |
+| [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 |
+| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 12/31 | 16 | 3 |
+
+The Admin review below tracks two display issues that the L2 status labels miss. The three gaps recorded in L2 are [rate limiting](specs/L2.md#l2-092-rate-limiting), [web vitals](specs/L2.md#l2-099-web-vitals) and [acceptance test traceability](specs/L2.md#l2-106-acceptance-test-traceability).
+
+## Welcome and event discovery
+
+Welcome shows the same editorial pick to every visitor. **Find events** starts household setup. **Browse public events** opens public calendars without creating a household. After setup, **Today** and **Ahead** use the family's answers and plans.
+
+| Journey | What you can do | Requirements | Completion |
+|---|---|---|---:|
+| [See the featured event](test-plans/household-setup.md#start-leave-and-resume) | Check the photo, date, time, venue and price. If the published pick is unavailable, Welcome shows Charlie Brown Christmas. | `L2-001`, `L2-072`, `L2-117` | 100% |
+| [Browse public events](test-plans/discovery.md#public-calendars-and-saved-files) | Open `/explore`, choose an area and check one or all calendars. Public listings show their sources and skip household checks. | `L2-061`, `L2-072`, `L2-076`, `L2-102` | 100% |
+| [Check more calendars](discovery.md#choosing-a-calendar) | Switch from Ahead to public listings, stop a check early or request the next Togather page. Return to **My schedule** for household matches. | `L2-061`, `L2-072` | 100% |
+| [Open saved event files](discovery.md#saved-files) | Search a saved calendar, event page or JSON file on this device without uploading it. | `L2-072` | 100% |
+| [Preview the next four days](../frontend/e2e/specs/today.spec.ts) | On tablets and larger screens, check **Coming up** on Today and open the whole week in Ahead. | `L2-036` | 100% |
+| [Find outings that fit](test-plans/discovery.md#full-app) | Open a date or browse all eligible sessions over 7 or 30 days, including outings below the recommendation threshold. | `L2-040–L2-042`, `L2-044`, `L2-045` | 100% |
+| [Filter and plan locally](discovery.md#on-device-search) | Search by date, time, topic or cost. Limit household travel or choose **One per day** for a varied plan. | `L2-041`, `L2-072`, `L2-110` | 100% |
+| [Sort by price](specs/L2.md#l2-110-order-outings-by-price) | Compare prices in either direction. Listings with an unknown price stay separate from free events. | `L2-110` | 100% |
+| [Sort by occasion](specs/L2.md#l2-111-order-outings-from-memorable-to-casual) | Choose **Memorable** for rarer occasions or **Casual** for everyday activities. | `L2-111` | 100% |
+| [Reach every match](specs/L2.md#l2-112-scroll-through-every-outing) | Scroll or tab through the entire list in order without losing focus or loading another page. | `L2-112` | 100% |
+| [Ask on-device AI](test-plans/discovery.md#on-device-model) | Refine a search with an installed model. Results come from loaded listings, and ordinary search works without a model. | `L2-072` | 100% |
+
+The [discovery checks](test-plans/discovery.md) use simulated models. Search quality on a particular device still needs a run with its installed model.
+
+## Oggio Admin
+
+Editors and owners manage events and photos. Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen.
+
+**21 of 23 journey criteria met (91%).** This review counts the numbered criteria in L2-113 through L2-118. A criterion stays open if a required field disappears on a smaller screen. The two exceptions below were reproduced in Chromium.
+
+| Journey | What you can do | Requirement | Criteria met | Completion |
+|---|---|---|---:|---:|
+| [Sign in and sign out](admin.md#access) | Use an invited Google account, switch accounts after denial and sign in again after a session expires. | [L2-113](specs/L2.md#l2-113-admin-sign-in-and-sessions) | 4/4 | 100% |
+| [Navigate Admin](../frontend/e2e/specs/admin-access.spec.ts) | Move between Events, Home page and Admins, open a direct link and choose Light, Dark or Auto. | [L2-114](specs/L2.md#l2-114-admin-navigation-and-appearance) | 3/3 | 100% |
+| [Find an event](../frontend/e2e/specs/admin-events.spec.ts) | Search titles, venues and organisers. Filter drafts or events needing image work, then open the gallery. | [L2-115](specs/L2.md#l2-115-admin-event-list) | 2/3 | 67% |
+| [Manage event images](admin.md#updating-the-family-landing-page) | Upload photos, retry failed files, describe a cover, check both crops and undo a deletion within one minute. | [L2-116](specs/L2.md#l2-116-event-images) | 5/5 | 100% |
+| [Publish the Welcome pick](../frontend/e2e/live/admin.spec.ts) | Preview an eligible event on desktop and phone. Discard it or confirm **Put it live**, then check Welcome. | [L2-117](specs/L2.md#l2-117-publishing-the-home-page-pick) | 4/4 | 100% |
+| [Manage admin access](../frontend/e2e/specs/admin-accounts.spec.ts) | Review members. Owners can invite editors or owners, share a link, resend or cancel invitations and revoke access. | [L2-118](specs/L2.md#l2-118-admin-directory) | 3/4 | 75% |
+
+- **Events, criterion 1.** Below 992 px the [compact row](../frontend/projects/admin/src/app/events.html) shows **Draft** but hides **Published**. See the [layout rules](../frontend/projects/admin/src/app/events.scss).
+- **Admins, criterion 1.** Below 1040 px the [directory](../frontend/projects/admin/src/app/admins.html) hides the last sign-in or invitation time. See the [layout rules](../frontend/projects/admin/src/app/admins.scss).
+
+[L2-119](specs/L2.md#l2-119-separate-admin-application-and-host) covers the separate admin build, host and CI checks. The [local API tests](test-plans/admin.md#automated-browser-coverage) simulate Google sign-in and disable email. Verify DNS, HTTPS and Google OAuth separately during [production setup](deployment.md#admin-site).
+
+## Family journeys
+
+| Journey | What you can do | Requirements | Completion |
+|---|---|---|---:|
+| [Open a saved link](../frontend/e2e/specs/navigation.spec.ts) | Resume the next question if setup is incomplete. Once ready, move between Today, Ahead, Plans and Household. | `L2-011`, `L2-075`, `L2-076` | 100% |
+| [Choose an appearance](test-plans/appearance.md) | Choose Light or Dark on this device or follow its settings with Auto. Deleting the household restores Auto. | `L2-109` | 100% |
+
+The following 29 journeys follow the [video series](videos/README.md) in order. Effort is the original estimate in days, including completed work. Newer journeys have no recorded estimates.
+
+<!-- The video catalogue reads the plain L2 cells below in episode order. Keep its titles and requirement sets paired with the existing films. -->
 
 | Journey | Description | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [See today's picks](../README.md#reviewing-today) | Find one or two verified outings that suit your family today, in a lead card and a second pick. | L2-032–L2-034, L2-037, L2-044, L2-045, L2-047, L2-050, L2-051 | 100% | 12 |
+| [See today's picks](test-plans/see-todays-picks.md) | Find one or two verified outings that suit your family today, in a lead card and a second pick. | L2-032–L2-034, L2-037, L2-044, L2-045, L2-047, L2-050, L2-051 | 100% | 12 |
 | [Picks adjust](test-plans/picks-adjust.md) | Get outings that leave time for weekly plans, round-trip travel and a buffer around each plan. | L2-044, L2-049 | 100% | 3 |
 | [Go to the event](test-plans/go-to-the-event.md) | Open the original listing to confirm details before leaving. | L2-039, L2-061 | 100% | 0.5 |
 | [See why it fits](test-plans/see-why-it-fits.md) | See who each outing suits, how long the trip takes and which plan it follows. | L2-048 | 100% | 1.5 |
@@ -24,7 +83,7 @@ Journeys are ordered by value to families. Completion is measured against the de
 | [Remove a plan](test-plans/weekly-plans.md) | Confirm removing a weekly plan, with Undo. | L2-028 | 100% | 1.5 |
 | [Month ahead](test-plans/month-ahead.md) | Preview thirty days on a calendar and open any day. | L2-042 | 100% | 2 |
 | [Go back](test-plans/household-setup.md#start-leave-and-resume) | Revisit an earlier question and change your answer. | L2-007, L2-009 | 100% | 1.5 |
-| [Start](test-plans/household-setup.md#start-leave-and-resume) | Read what Oggio does and begin without creating an account. | L2-001 | 100% | 2.5 |
+| [Start](test-plans/household-setup.md#start-leave-and-resume) | Choose Find events on Welcome to start household setup without an account. | L2-001 | 100% | 2.5 |
 | [Start over](test-plans/household-setup.md#start-leave-and-resume) | Discard an unfinished setup and begin again. | L2-003 | 100% | 0.5 |
 | [Keep a draft](test-plans/household-setup.md#start-leave-and-resume) | Reload the current question without losing an unfinished answer. | L2-008 | 100% | 0.5 |
 | [Finish](test-plans/weekly-plans.md) | Complete setup and land on Today with a welcome message. | L2-030, L2-038 | 100% | 1 |
@@ -34,10 +93,22 @@ Journeys are ordered by value to families. Completion is measured against the de
 | [Faith](test-plans/household-setup.md#faith-location-and-travel) | Choose a faith from a list or skip it, and get picks that respect it. | L2-017, L2-018, L2-046 | 100% | 2 |
 | [Rephrase on this device](test-plans/rephrase-on-this-device.md) | Request different wording without sending family details off your device. | L2-073, L2-074 | 100% | 1.5 |
 
-Cross-cutting work is outside these journeys and has its own requirements:
-- brand and dark theme: L2-078–L2-081, L2-109
-- layouts by screen size: L2-082–L2-085
-- accessibility: L2-086–L2-089
-- security: L2-090–L2-096
-- performance: L2-097–L2-100
-- test traceability: L2-106
+### What supports the family journeys
+
+- [Calendar discovery](sources.md#refresh-rules) uses approved feeds, checks freshness, merges duplicates and tags interests. Only tests can inject fictional listings (`L2-052`, `L2-054–L2-060`).
+- [Listing details](sources.md) identify the source and show an unknown end time as “end unlisted”. Oggio reserves the rest of that day when planning (`L2-061–L2-063`).
+- [Household access](../backend/tests/Oggio.Tests/HouseholdTests.cs) uses a browser cookie. A conflicting save from a second tab preserves the first change (`L2-067–L2-069`).
+
+## Shared requirements
+
+**12 of 31 implemented (39%).** A family can complete a journey while checks across screens, devices and environments remain open.
+
+| Area | Requirements | Implemented | Partial | Gaps | Completion |
+|---|---|---:|---:|---:|---:|
+| Brand, themes and motion | `L2-078–L2-081` | 1/4 | 3 | 0 | 25% |
+| Layout and reflow | `L2-082–L2-085` | 1/4 | 3 | 0 | 25% |
+| [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 0/4 | 4 | 0 | 0% |
+| [Security](../SECURITY.md) | `L2-090–L2-096` | 1/7 | 5 | 1 | 14% |
+| [Performance](test-plans/discovery.md#static-build-and-workload-checks) | `L2-097–L2-100` | 2/4 | 1 | 1 | 50% |
+| [Operations and deployment](deployment.md) | `L2-101–L2-105` | 5/5 | 0 | 0 | 100% |
+| [Traceability, CI and coverage](specs/L2.md#l2-106-acceptance-test-traceability) | `L2-106–L2-108` | 2/3 | 0 | 1 | 67% |
