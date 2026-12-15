@@ -60,11 +60,15 @@
 .cal__dot--early {
   background: var(--color-fg-subtle);
 }
-.cal__day[aria-pressed='true'] :is(.cal__dot--verified, .cal__dot--likely, .cal__dot--early) {
+.cal__day[aria-pressed='true'] [class*='dot--'] {
   box-shadow: 0 0 0 1px var(--color-fg-on-accent);
 }
+// Days nearly touch, and a chosen one beside this would hide the ring, so it goes inside.
 .cal__day:focus-visible {
-  z-index: 1;
+  outline-offset: -4px;
+}
+.cal__day[aria-pressed='true']:focus-visible {
+  outline-color: currentColor;
 }
 .legend {
   display: flex;

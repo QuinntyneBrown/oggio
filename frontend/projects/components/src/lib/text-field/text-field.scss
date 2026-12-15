@@ -28,6 +28,7 @@
   border-color: var(--color-fg-muted);
 }
 .input:focus-visible,
+.input[type='time']:focus-within,
 .select:focus-visible,
 .textarea:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);

@@ -23,6 +23,7 @@
 .adm .app__main { padding-top: var(--space-6); max-width: var(--layout-landing-max); margin-inline: auto; width: 100%; }
 .adm .app__household { padding-top: var(--space-10); }
 .adm .bottom-nav a { font-size: var(--font-size-xs); }
+.adm .bottom-nav a:focus-visible { outline-offset: calc(-1 * var(--focus-ring-width)); }
 .adm .bottom-nav ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; }
 .adm .app__side { overflow: visible; }
 .adm-heading { flex-wrap: wrap; }
