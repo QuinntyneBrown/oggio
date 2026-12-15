@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Navigate the admin app
+Person(member, "Editor or owner")
+System_Boundary(og, "Oggio Admin") {
+  Container(web, "Admin web app", "Angular", "Shell, routes and screens")
+  ContainerDb(store, "Browser storage", "localStorage", "oggio.appearance\nfor this origin")
+  Container(api, "Oggio API", "ASP.NET Core", "Session and sign-out")
+}
+Rel(member, web, "Navigate", "HTTPS")
+Rel(web, store, "Remembers Light or Dark")
+Rel(web, api, "GET session, POST sign-out", "JSON/HTTPS")
+@enduml

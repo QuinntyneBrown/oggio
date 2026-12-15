@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Navigate the admin app
+Person(member, "Editor or owner")
+System(admin, "Oggio Admin", "Events, Home page and Admins\nat admin.oggio.ca")
+System(family, "Oggio", "Family app at oggio.ca.\nKeeps its own appearance.")
+Rel(member, admin, "Move between screens, choose\nan appearance, sign out")
+Rel(member, family, "Visits separately")
+@enduml

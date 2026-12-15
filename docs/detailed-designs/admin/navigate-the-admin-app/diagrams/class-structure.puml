@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Navigate the admin app
+class "Shell" as sh {
+  #session: Signal<Session | null>
+  #task: Action
+  #links: {path, label, icon}[]
+  #signOut(): Promise<void>
+}
+class "AppearanceSwitch" as sw {
+  +compact: InputSignal<boolean>
+}
+class "Appearance" as ap {
+  +value: Signal<AppearanceChoice>
+  +set(choice: AppearanceChoice): void
+}
+enum "AppearanceChoice" as ch {
+  light
+  dark
+  system
+}
+class "AdminApi" as api {
+  +session: WritableSignal<Session | null>
+  +signOut(): Promise<void>
+}
+class "Action" as ac {
+  +busy: WritableSignal<boolean>
+  +error: WritableSignal<string>
+  +run(save): Promise<void>
+}
+sh --> api
+sh *-- ac
+sh "1" *-- "2" sw : one visible
+sw --> ap
+ap --> ch
+@enduml
