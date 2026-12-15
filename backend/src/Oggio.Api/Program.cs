@@ -87,6 +87,7 @@ app.Use(async (context, next) =>
     catch (UnauthorizedAccessException) { await Results.Problem(statusCode: 401).ExecuteAsync(context); }
     catch (DbUpdateConcurrencyException) { await Results.Problem(statusCode: 409).ExecuteAsync(context); }
 });
+app.UseCrossSiteGuard();
 app.UseAdminHost();
 app.UseRouting();
 app.UseAuthentication();
