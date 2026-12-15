@@ -296,6 +296,19 @@
     {
       "Region": "Greater Toronto",
       "Format": "local-accordion",
+      "Url": "https://www.evergreen.ca/evergreen-brick-works/explore/",
+      "DetailPath": "/evergreen-brick-work/events/",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.evergreen.ca/privacy-accessibility-policies/",
+      "Credit": "Evergreen · Personal or community use · No resale · evergreen.ca/privacy-accessibility-policies/",
+      "Venues": {
+        "Evergreen Brick Works": { "Latitude": 43.684667, "Longitude": -79.36528, "Street": "550 Bayview Ave" }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
+      "Format": "local-accordion",
       "Url": "https://www.ontarioparks.ca/events",
       "Zone": "America/Toronto",
       "Approved": true,

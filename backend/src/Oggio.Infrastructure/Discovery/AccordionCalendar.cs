@@ -34,6 +34,12 @@ public sealed partial class AccordionCalendar(Catalog catalog) : IEventAdapter
 
     public IEnumerable<Listing> Parse(Source source, string content)
     {
+        if (source.DetailPath != null)
+        {
+            using var programme = CalendarIndex.Canonical(content, source.Url);
+            foreach (var activity in TimedActivities(source, programme)) yield return activity;
+            yield break;
+        }
         if (!content.Contains("</html>", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Incomplete event calendar.");
         using var page = new HtmlParser().ParseDocument(content);
