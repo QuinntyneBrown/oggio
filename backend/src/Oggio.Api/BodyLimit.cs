@@ -1,0 +1,63 @@
+using System.Text.RegularExpressions;
+
+namespace Oggio.Api;
+
+/// <summary>
+/// L2-093: an API request body is at most 16 KiB, declared or streamed. The one exception is the
+/// Admin event photo upload (L2-116), a multipart POST that keeps its own limit of one photo and
+/// its form overhead; its 8 MiB file and image rules are checked by <see cref="Admin.PhotoUpload"/>.
+/// Nothing is raised for any other request.
+/// </summary>
+internal static partial class BodyLimit
+{
+    public const int Bytes = 16 * 1024;
+
+    [GeneratedRegex("^/api/admin/events/[^/]+/images/?$", RegexOptions.IgnoreCase)]
+    private static partial Regex PhotoRoute();
+
+    internal static bool IsPhotoUpload(HttpRequest request) =>
+        HttpMethods.IsPost(request.Method) && PhotoRoute().IsMatch(request.Path.Value ?? "") &&
+        request.ContentType?.StartsWith("multipart/form-data", StringComparison.OrdinalIgnoreCase) == true;
+
+    public static void UseBodyLimit(this WebApplication app) =>
+        app.Use(async (context, next) =>
+        {
+            var request = context.Request;
+            if (!request.Path.StartsWithSegments("/api") || IsPhotoUpload(request)) { await next(); return; }
+            if (request.ContentLength > Bytes) { await TooLarge(context); return; }
+            // A body with no length (chunked) is counted as it is read, before anything is saved.
+            request.Body = new Counted(request.Body);
+            try { await next(); }
+            catch (TooLargeException) when (!context.Response.HasStarted) { await TooLarge(context); }
+        });
+
+    private static Task TooLarge(HttpContext context) =>
+        Results.Problem(statusCode: StatusCodes.Status413PayloadTooLarge, detail: "The request is too large.").ExecuteAsync(context);
+
+    private sealed class TooLargeException : IOException;
+
+    private sealed class Counted(Stream inner) : Stream
+    {
+        private long read;
+        private int Count(int n)
+        {
+            read += n;
+            if (read > Bytes) throw new TooLargeException();
+            return n;
+        }
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken token = default) =>
+            Count(await inner.ReadAsync(buffer, token));
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken token) =>
+            ReadAsync(buffer.AsMemory(offset, count), token).AsTask();
+        public override int Read(byte[] buffer, int offset, int count) => Count(inner.Read(buffer, offset, count));
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+}
