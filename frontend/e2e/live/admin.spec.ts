@@ -121,6 +121,7 @@ test('publishes an uploaded cover to Welcome and updates its description across 
   await expect(images.photo(alt)).toContainText('Cover');
   await shell.navigate('Home page');
   await home.select(title);
+  await expect(home.previewTitle).toHaveText(title);
   const preview = await home.details();
   await home.review(title);
   await expect(home.confirmation).toContainText('Charlie Brown Christmas');

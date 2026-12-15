@@ -2,6 +2,8 @@
 // Traces to: L2-078, L2-109
 // Description: Brand colours and bundled typefaces match the specification on family screens.
 import { expect, test } from '../fixtures/app';
+import { test as pages } from '../fixtures/pages';
+import { openToday } from '../fixtures/today';
 
 const palette = {
   cream: '#f8f6ff',
@@ -68,6 +70,16 @@ for (const width of [390, 1280]) {
     await expect(setup.answer).toBeVisible();
     expect(await setup.typeProblems()).toEqual([]);
   });
+
+  pages(
+    `sets both picks and their headings in the bundled typefaces at ${width}px`,
+    async ({ page, today }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openToday(page, 'default');
+      await expect(today.heading('Also good today')).toBeVisible();
+      expect(await today.typeProblems()).toEqual([]);
+    },
+  );
 
   test.describe('completed household', () => {
     test.use({ complete: true });
