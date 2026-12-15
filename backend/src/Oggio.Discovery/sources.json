@@ -408,6 +408,17 @@
     },
     {
       "Region": "Greater Toronto",
+      "Format": "local-news",
+      "Url": "https://www.voicelinking.org/newslist?format=rss",
+      "Zone": "America/Toronto",
+      "Approved": true,
+      "Terms": "https://www.voicelinking.org/",
+      "Venues": {
+        "Queen Elizabeth Park Community Centre": { "Name": "Queen Elizabeth Park Community and Cultural Centre", "Latitude": 43.40537, "Longitude": -79.718716 }
+      }
+    },
+    {
+      "Region": "Greater Toronto",
       "Format": "local-roundup",
       "Url": "https://liveportcredit.com/feed/",
       "Zone": "America/Toronto",

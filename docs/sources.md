@@ -159,6 +159,7 @@ publisher terms before any other use.
 | [Experience Brampton](https://experiencebrampton.ca/events/) · [city terms](https://www.brampton.ca/EN/Online-Services/Pages/TermsofUse.aspx) | Compare the monthly calendar with each linked event. Require the same title, start time and a known venue for a family programme. Check admission and duration separately with the organiser. |
 | [Sauga Arts HUB](https://www.saugaartshub.com/events/month/) · [content policy](https://www.saugaartshub.com/content-policy/) | Read the published month grid and structured events. Confirm the title, dates, times, address, venue, age guidance and cost against the linked page. Check the organiser’s listing for tickets and age recommendations. |
 | [Live Port Credit](https://liveportcredit.com/feed/) | Read the community RSS feed once. Use dated, family-friendly entries with explicit hours, a recognised address and clear admission information. Individual vendors may charge separately. |
+| [Voice Linking Association](https://www.voicelinking.org/newslist) · [RSS](https://www.voicelinking.org/newslist?format=rss) · [access rules](https://www.voicelinking.org/robots.txt) | Personal planning only. Read the public feed once, with no requests for articles, images or registration pages. Keep the link to the organiser. Confirm registration and availability. The [municipal centre directory](https://www.oakville.ca/parks-recreation-culture/facilities-rentals/facility-locations/community-centres/) names the site. The [pool location](https://www.places2swim.com/locations/queen-elizabeth-park-pool-in-oakville-ontario-canada/c76ca2fe-8079-4022-b774-c93a7ca82641) approximates the building, so check the correct entrance. |
 | [TaDa Treats](https://www.tadatreats.ca/workshops) | Match upcoming workshop cards to the full date, venue, time, age band and per-child fee. Confirm adult attendance and availability at booking. |
 | [Tinker Trail](https://tinkertrail.ca/) · [venue](https://tinkertrail.ca/schedule/) · [map](https://mapcarta.com/N6556403973) | Read one featured programme page and at most two linked ticket pages. Require a single class with a mapped venue, explicit ages and per-child cost. Verify the full date, local hours, currency, offer window and positive inventory on the event page. Check remaining tickets and caregiver rules before leaving. No poster downloads, checkout or term passes. |
 | [Riverdale Farm](https://riverdalefarmtoronto.ca/) | Check the family audience, address, free access, year-round hours including holidays and explicit daily activity start. Skip exceptions and leave the end time unknown. |
@@ -855,6 +856,16 @@ calendars verify the pipeline, while live reports measure publisher supply.
    A `local-timetable` board can publish several performances on the
    same date. Match the first start and programme heading across pages,
    then keep the age, admission and category evidence for each time.
+
+   Use `local-news` for a reviewed news index with a full-text RSS 2.0
+   alternate at `?format=rss`. Review the channel URL and map venue names.
+   Each article must have its own link under the channel, a single full
+   date and time range in one paragraph, then a known venue on the next
+   line. A room name may follow the venue. Require both free admission
+   and a clear all-ages invitation. Ignore publication times and skip
+   conflicting schedules, restricted events, excerpts without the
+   required facts and duplicate article links. An event can fall out of
+   the feed. Check coverage again when the publisher changes its layout.
 
    For an embedded `local-weekly` timetable, review the centre, full
    street address and the exact embedded URL for the family programme.

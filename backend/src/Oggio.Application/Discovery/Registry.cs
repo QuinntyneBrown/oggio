@@ -47,7 +47,7 @@ public sealed record Registry(Source[] Sources)
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
-            "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" or
+            "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" or "local-news" or
             "local-classes" or "local-daily" or "local-month" or "local-centre" or "local-accordion" or "local-season" &&
         (!source.SinglePage || source.DetailPath == null && Public(source.Url) &&
             (source.Format == "local-schema" || source.Format == "local-venue" && source.AccompaniedTeamGames != null &&
@@ -69,6 +69,11 @@ public sealed record Registry(Source[] Sources)
                 !source.Venues.ContainsKey(a.Key) && a.Value != null && source.Venues.ContainsKey(a.Value))) &&
         (source.Format != "local-daily" || Public(source.Url) && source.Url.Query.Length == 0 &&
             source.Venues.Count == 1 && source.Venues.Single() is { Key.Length: > 0 and <= 120, Value.Street: not null }) &&
+        (source.Format != "local-news" || Public(source.Url) && source.Url.Query == "?format=rss" &&
+            source.Url.AbsolutePath.Trim('/').Length > 1 && source.Venues.Count > 0 &&
+            source.Venues.All(v => v.Key.Length is >= 3 and <= 120 && v.Key == v.Key.Trim() &&
+                v.Key.Any(char.IsLetter) && !v.Key.Any(char.IsControl) &&
+                (v.Value?.Name == null || !string.IsNullOrWhiteSpace(v.Value.Name)))) &&
         (source.Format != "local-roundup" || Public(source.Url) && source.Url.Query.Length == 0 &&
             source.Url.AbsolutePath.Length > 1 && source.Venues.Count > 0 &&
             source.Venues.All(v => v.Key is { Length: > 0 and <= 240 } && v.Key.Any(char.IsAsciiDigit) &&

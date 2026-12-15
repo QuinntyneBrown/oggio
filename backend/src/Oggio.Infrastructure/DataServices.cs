@@ -42,6 +42,7 @@ public static class DataServices
         services.AddSingleton<IEventAdapter, LocalSchemaAdapter>();
         services.AddSingleton<IEventAdapter, FeedAdapter>();
         services.AddSingleton<IEventAdapter, RoundupAdapter>();
+        services.AddSingleton<IEventAdapter, NewsAdapter>();
         services.AddSingleton<IEventAdapter, TorontoAdapter>();
         services.AddSingleton<IEventAdapter, LibraryAdapter>();
         services.AddSingleton<IEventAdapter, OttawaCalendarAdapter>();
