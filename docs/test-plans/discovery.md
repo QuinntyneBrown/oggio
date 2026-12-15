@@ -46,6 +46,21 @@ publisher will be online.
    **Find outings** should offer the public calendars with no automatic request.
    On finishing, `./stop` should leave other checkouts running.
 
+## Search on small screens and under zoom
+
+Covers L2-080, L2-085 and L2-086 for outing search in Ahead. Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light, Auto-dark and Dark. The second size is a 1280 × 800 window at 200%.
+
+| Area | States |
+|---|---|
+| Results | Loading, failed, 40 results with long titles and venues |
+| Filters | Open, closed with the applied filters and order shown, no matches |
+| On-device search | Unavailable on this device |
+| Keyboard | Every link of all 40 results in order |
+
+[search-reflow.spec.ts](../../frontend/e2e/specs/search-reflow.spec.ts) checks each state. The page does not scroll sideways and no text is cut off. Every option of every filter and sort order fits its box once chosen. Every control takes focus and then shows in full, and focus is never hidden on the way through the results. Axe finds no violations.
+
+**Real zoom:** on 15 December 2026 open filters, no matches, unavailable on-device search and the last result were opened in a visible Chromium 160 window 1280 px wide, with the browser's zoom set to 200%. The page measured 633 px wide. Every search control was fully in view when focused, in light and dark. Tab reached all 40 results with focus always in view, in light. A script drove the browser. The light screens were then checked by eye from pictures.
+
 ## Public calendars and saved files
 
 - Check **Ottawa & Gatineau**, **Greater Toronto**, a Québec area and an

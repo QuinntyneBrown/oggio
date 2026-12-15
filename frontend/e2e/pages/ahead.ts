@@ -1,8 +1,10 @@
 import { AppScreen } from './app-screen';
+import { OutingSearch } from './outing-search';
 
 /** Ahead: the seven-day list and the thirty-day calendar with its confidence help. */
 export class AheadPage extends AppScreen {
   readonly path = '/ahead';
+  readonly search = new OutingSearch(this.page);
 
   get periods() {
     return this.page.getByRole('tablist', { name: 'Forecast period' });
