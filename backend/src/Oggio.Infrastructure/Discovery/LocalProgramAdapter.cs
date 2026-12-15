@@ -154,12 +154,17 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
         var title = Text(page.QuerySelector("h1.event-title"));
         var venue = Text(page.QuerySelector("[aria-label='Event location'] a"));
         if (title.Length == 0) throw new InvalidDataException("Missing event title.");
-        var audience = Text(page.QuerySelector("[aria-label='Event age groups'] .small"));
-        if (!source.Venues.ContainsKey(venue) || Attendance.Unavailable(title) || Attendance.AdultOnly(title) ||
-            audience is not ("Family" or "All Ages" or "All ages")) yield break;
+        if (!source.Venues.ContainsKey(venue) || Attendance.Unavailable(title) || Attendance.AdultOnly(title)) yield break;
+        var agePanels = page.QuerySelectorAll("[aria-label='Event age groups']");
+        var audience = agePanels is [var panel] && panel.QuerySelectorAll(".small") is [var group]
+            ? Text(group) : "";
+        var recurring = page.QuerySelector(".recurring-events-schedule") != null;
+        var family = recurring && agePanels.Length == 0 ? SupervisedDropIn(page, title, venue) : null;
+        if (family != null) audience = "Family · adult supervision required";
+        else if (audience is not ("Family" or "All Ages" or "All ages")) yield break;
         var tags = Text(page.QuerySelector("[aria-label='Event categories'] .small")).Split(',', StringSplitOptions.TrimEntries);
         var (free, donation, quote) = TicketPrices.Visible(page);
-        var recurring = page.QuerySelector(".recurring-events-schedule") != null;
+        if (family != null && page.QuerySelector(".price,.price-free") == null) free = family.Free;
         var descriptions = recurring ? SharedActivities(page) :
             page.QuerySelectorAll(".event-content > p, .event-content > ul > li").Select(Text);
         var topics = activities?.InFields(tags.Concat(descriptions)) ?? [];
@@ -187,14 +192,18 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
         }
         foreach (var row in page.QuerySelectorAll(".recurring-events-schedule > li"))
         {
-            var date = row.QuerySelector("a, .font-weight-bold");
-            var time = Text(row.QuerySelector(".event-time")).Replace(".", "").Split(" to ");
+            const string hidden = "[hidden],[aria-hidden=true],template,del,s,strike";
+            if (row.Closest(hidden) != null || row.QuerySelector(hidden) != null ||
+                row.QuerySelectorAll("a, .font-weight-bold") is not [var date] ||
+                row.QuerySelectorAll(".event-time") is not [var interval]) continue;
+            var time = Text(interval).Replace(".", "").Split(" to ");
             if (Attendance.UnavailableIn(row) || time.Length != 2 ||
                 !DateOnly.TryParseExact(Text(date), "dddd MMMM d, yyyy", Culture, DateTimeStyles.None, out var day)) continue;
-            var url = date?.GetAttribute("href") ?? source.Url.AbsoluteUri;
+            var url = date.GetAttribute("href") ?? source.Url.AbsoluteUri;
             if (!Uri.TryCreate(source.Url, url, out var link) || link.GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path))
                 continue;
-            if (Session(source, title, venue, day, time[0], time[1], link.AbsoluteUri, free ? 0 : null) is { } item)
+            if (Session(source, title, venue, day, time[0], time[1], link.AbsoluteUri, free ? 0 : null) is { } item &&
+                (family == null || CalendarIndex.SessionStart(link, source.Zone) == item.Start))
                 yield return Label(item);
         }
     }

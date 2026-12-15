@@ -224,6 +224,14 @@ lists for search topics. A heading with a separate date or a date in its
 first paragraph introduces a special programme. Omit that section and
 its subheadings when assigning topics to regular opening hours.
 
+When the City of Mississauga omits the audience panel on a repeating
+drop-in, the reader can use the programme's own description. It must
+explicitly invite children and caregivers and require adult supervision.
+Each visible session must match the date and time in its link. A separate
+statement of free admission or free family activities in the introduction
+can establish the price when there is no price field or conflicting cost.
+A title alone cannot establish age eligibility or admission.
+
 For City of Mississauga programmes the importer also checks the
 [MississaugaIQ City Hall feed](https://mississaugaiq.ca/feeds/town-hall.xml)
 ([privacy](https://mississaugaiq.ca/privacy/)). At most one recent notice

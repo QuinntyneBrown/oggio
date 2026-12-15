@@ -19,7 +19,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         // Reparse after changing a venue, policy, or adapter contract.
         var version = source.Format switch
         {
-            "local-program" when source.Guide != null => 6,
+            "local-program" when source.Guide != null => 7,
             "local-program" when source.DetailPath != null => 4,
             "local-schema" when source.CategoryPath != null => 4,
             "local-schema" when source.DetailPath == null && source.Venues.Values.Any(v => v.Street != null) => 5,
@@ -28,8 +28,10 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             "local-venue" when source.AccompaniedTeamGames != null => 7,
             "local-venue" when source.DetailPath != null => 9,
             "local-venue" => 6,
-            "toronto-drop-in" or "local-drop-in" => 2,
-            "shared-events" or "library-ical" or "local-imis" or "local-program" => 3,
+            "local-drop-in" when source.Programmes?.Any(p => p.Category == "library") == true => 3,
+            "toronto-drop-in" or "local-drop-in" or "local-centre" => 2,
+            "local-imis" => 4,
+            "shared-events" or "library-ical" or "local-program" => 3,
             "613cal" or "artsdata" or "local-schema" or "jsonld" => 2,
             _ => 1
         };
