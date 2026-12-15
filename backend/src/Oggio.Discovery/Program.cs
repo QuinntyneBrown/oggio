@@ -139,6 +139,22 @@ if (reach >= 0)
     args = [..args[..reach], ..args[(reach + 2)..]];
 }
 
+var meeting = Array.FindIndex(args, a => a.StartsWith("--origin", StringComparison.OrdinalIgnoreCase));
+string? originsFile = null;
+if (meeting >= 0)
+{
+    if (familyFile == null || args[meeting] != "--origins" || meeting + 1 >= args.Length ||
+        string.IsNullOrWhiteSpace(args[meeting + 1]) || args[meeting + 1].StartsWith("--") ||
+        args.Skip(meeting + 2).Any(a => a.StartsWith("--origin", StringComparison.OrdinalIgnoreCase)))
+    {
+        Console.Error.WriteLine("Use --origins once with a JSON path and --for-families on a calendar command.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    originsFile = args[meeting + 1];
+    args = [..args[..meeting], ..args[(meeting + 2)..]];
+}
+
 // A scheduled cloud execution always runs once. Local watch passes get fresh HTTP policy and DI scopes.
 var ahead = Array.FindIndex(args, a => a.StartsWith("--in-minutes", StringComparison.OrdinalIgnoreCase));
 var minutesAhead = 0;
@@ -190,12 +206,13 @@ do
             throw new InvalidOperationException("Family calendar selection requires local development with SQLite.");
         try
         {
-            var queries = FamilyQuery.Read(File.ReadLines(familyFile), LocalData.Load());
+            using var origins = originsFile == null ? null : File.OpenRead(originsFile);
+            var queries = FamilyQuery.Read(File.ReadLines(familyFile), LocalData.Load(), origins);
             sources = CalendarReach.Select(sources, queries);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            Console.Error.WriteLine(error is ArgumentException ? error.Message : "Cannot read the family file.");
+            Console.Error.WriteLine(error is ArgumentException ? error.Message : "Cannot read the family or origins file.");
             Environment.ExitCode = 2;
             return;
         }

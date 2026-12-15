@@ -16,6 +16,19 @@ test('malformed travel filters never silently select every calendar', () => {
   }
 });
 
+test('meeting points require exactly one path and a local family selection', () => {
+  const launcher = fileURLToPath(new URL('../ingest.mjs', import.meta.url));
+  for (const args of [['--origins', 'place.json'], ['--estimate', '--origins', 'place.json'],
+    ['--for-families', 'sample.tsv', '--origins'], ['--families', 'sample.tsv', '--origins', '--all'],
+    ['--families', 'sample.tsv', '--origins', '1.json', '--origins', '2.json'],
+    ['--for-families', 'sample.tsv', '--origins', '1.json', '--origins', '2.json']]) {
+    const result = spawnSync(process.execPath, [launcher, ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Use --origins once/);
+    assert.equal(result.stdout, '');
+  }
+});
+
 test('one hundred distinct synthetic families share an origin and have actionable preferences', () => {
   const [headers, ...lines] = readFileSync(new URL('households.tsv', import.meta.url), 'utf8')
     .trimEnd().split(/\r?\n/).map(row => row.split('\t'));

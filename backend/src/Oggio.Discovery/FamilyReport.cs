@@ -40,6 +40,7 @@ internal static class FamilyReport
     {
         var all = false;
         string? availabilityPath = null;
+        string? originsPath = null;
         var days = 14;
         static bool IsPath(string value) => !string.IsNullOrWhiteSpace(value) && !value.StartsWith("--", StringComparison.Ordinal);
         if (args is not [var file, ..] || !IsPath(file)) return Usage();
@@ -52,12 +53,13 @@ internal static class FamilyReport
             else if (key == "--days" && ++i < args.Length && int.TryParse(args[i], NumberStyles.None,
                 CultureInfo.InvariantCulture, out days) && days is >= 1 and <= 30) continue;
             else if (key == "--availability" && ++i < args.Length && IsPath(args[i])) availabilityPath = args[i];
+            else if (key == "--origins" && ++i < args.Length && IsPath(args[i])) originsPath = args[i];
             else return Usage();
         }
 
         static int Usage()
         {
-            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>].");
+            Console.Error.WriteLine("Use --families <file.tsv> [--days 1-30] [--all] [--availability <file.json>] [--origins <file.json>].");
             return 2;
         }
 
@@ -66,7 +68,8 @@ internal static class FamilyReport
         FamilyAvailability? availability = null;
         try
         {
-            queries = FamilyQuery.Read(File.ReadLines(file), catalog);
+            using var origins = originsPath == null ? null : File.OpenRead(originsPath);
+            queries = FamilyQuery.Read(File.ReadLines(file), catalog, origins);
             if (availabilityPath != null)
             {
                 using var json = File.OpenRead(availabilityPath);
@@ -75,7 +78,7 @@ internal static class FamilyReport
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            Console.Error.WriteLine(error is ArgumentException ? error.Message : "Cannot read the family or availability file.");
+            Console.Error.WriteLine(error is ArgumentException ? error.Message : "Cannot read the family, origins or availability file.");
             return 2;
         }
 
@@ -96,6 +99,7 @@ internal static class FamilyReport
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             asOf = now, days, all, listings = listings.Length,
+            localOrigins = queries.Count(q => q.LocalOrigin),
             availability = availability == null ? null : new { availability.Coverage, availability.Attribution,
                 availability.TravelBufferPercent, availability.ArriveEarlyMinutes, availability.RequireScheduleCheck },
             families = results.Select(row =>

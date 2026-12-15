@@ -28,6 +28,24 @@ Use the same local TSV for the estimate, refresh and search. Compare the first c
 
 The selector limits the sources checked in this run. It leaves the shared cache intact. `--families` searches every fresh calendar there. If a different family will use that cache, include them in the TSV or run the full refresh. A location or travel limit change has no effect until the next command.
 
+### Use a public meeting point
+
+The built-in postal lookup uses at most the first three characters of a Canadian code. Especially for walkers, the centre of that area can be several kilometres away. To use a closer public landmark, keep a JSON array of meeting points in an ignored local file such as `.oggio/origins.json`. This example applies to rows with Ottawa in the home column.
+
+```json
+[{"home":"Ottawa","latitude":45.424,"longitude":-75.699}]
+```
+
+Each home must appear in the TSV. Spaces and letter case are ignored. A full postal code matches only that code. Other homes keep their usual estimates. Use one point per home, within 50 km of the supported area to catch misplaced coordinates. The search rounds coordinates to three decimal places and keeps the area's time zone. Use public places and keep the file private.
+
+```sh
+./ingest --estimate --for-families .oggio/group.tsv --origins .oggio/origins.json
+./ingest --traffic --for-families .oggio/group.tsv --origins .oggio/origins.json
+./ingest --families .oggio/group.tsv --origins .oggio/origins.json --all > .oggio/group.json
+```
+
+Supply the same file for the estimate, refresh and search. The search returns the number of families using a meeting point in `localOrigins`. The points stay out of the shared catalogue, publisher requests and results. The usual travel estimate still uses straight-line distance with a detour allowance. Check crossings, entrances and construction for trips close to a time limit.
+
 ## Input
 
 Use one row per family, UTF-8 text, tabs between columns and no embedded tabs or newlines. Keep the header in the supplied order. A malformed row stops the batch with its line number.
