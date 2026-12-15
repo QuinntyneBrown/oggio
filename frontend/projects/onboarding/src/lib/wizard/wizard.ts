@@ -285,7 +285,8 @@ export class Wizard {
     } catch (e) {
       const detail = e instanceof HttpErrorResponse && e.error?.detail;
       this.error.set(detail || 'Couldn’t save. Please try again.');
-      this.blameless.set(!detail);
+      // Too many saves is not about the answer, so keep it out of the field and say so beside the button.
+      this.blameless.set(!detail || (e instanceof HttpErrorResponse && e.status === 429));
       this.returnFocus(used);
     } finally {
       if (route === this.route()) this.pending.set(undefined);
