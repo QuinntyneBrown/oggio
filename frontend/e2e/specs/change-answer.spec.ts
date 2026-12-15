@@ -339,30 +339,30 @@ test('saves, abandons and removes a preference by keyboard, including after relo
   const question = setup.question('Does your family follow a faith?');
   await household.row('Faith Catholic').press('Enter');
   await expect(question).toBeFocused();
-  await expect(setup.option('Catholic')).toHaveAttribute('aria-pressed', 'true');
-  await setup.option('Catholic').press('Space');
+  await expect(setup.radio('Catholic')).toBeChecked();
+  await setup.radio('Catholic').press('Space');
   await expect(setup.continue).toBeDisabled();
-  await setup.option('Jewish').press('Space');
-  await expect(setup.option('Catholic')).toHaveAttribute('aria-pressed', 'false');
-  await expect(setup.option('Jewish')).toHaveAttribute('aria-pressed', 'true');
+  await setup.radio('Jewish').press('Space');
+  await expect(setup.radio('Catholic')).not.toBeChecked();
+  await expect(setup.radio('Jewish')).toBeChecked();
   expect(await setup.accessibilityIssues()).toEqual([]);
   await setup.continue.press('Enter');
   await expect(household.headline).toBeFocused();
   await expect(household.row('Faith Jewish')).toBeVisible();
   await page.reload();
   await household.row('Faith Jewish').press('Enter');
-  await setup.option('Christian').press('Space');
+  await setup.radio('Christian').press('Space');
   await setup.back.press('Enter');
   await expect(household.headline).toBeFocused();
   await page.reload();
   await household.row('Faith Jewish').press('Enter');
-  await expect(setup.option('Jewish')).toHaveAttribute('aria-pressed', 'true');
+  await expect(setup.radio('Jewish')).toBeChecked();
   await setup.skip.press('Enter');
   await expect(household.row('Faith Not shared')).toBeVisible();
   await page.reload();
   await household.row('Faith Not shared').press('Enter');
   await expect(setup.continue).toBeDisabled();
-  await expect(setup.pressed).toHaveCount(0);
+  for (const radio of await setup.radios.all()) await expect(radio).not.toBeChecked();
   expect(changes).toEqual([
     ['faith', ['Jewish']],
     ['faith', []],
@@ -376,12 +376,12 @@ test('abandons the edit with browser Back but restores it on a reload of the sam
 }) => {
   const changes = await editHousehold(page);
   await household.row('Faith Catholic').click();
-  await setup.toggle('Hindu');
+  await setup.radio('Hindu').check();
   await page.reload();
-  await expect(setup.option('Hindu')).toHaveAttribute('aria-pressed', 'true');
+  await expect(setup.radio('Hindu')).toBeChecked();
   await page.goBack();
   await household.row('Faith Catholic').click();
-  await expect(setup.option('Catholic')).toHaveAttribute('aria-pressed', 'true');
+  await expect(setup.radio('Catholic')).toBeChecked();
   expect(changes).toEqual([]);
 });
 

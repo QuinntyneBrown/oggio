@@ -68,7 +68,7 @@
           />
         } @else if (current.options) {
           <og-chip-group
-            [buttons]="current.kind === 'interests' || current.optional"
+            [buttons]="current.kind === 'interests'"
             [hideLabel]="true"
             [describedBy]="fieldError() ? 'choice-error' : null"
             [single]="current.kind !== 'interests'"
@@ -80,7 +80,7 @@
             [disabled]="busy()"
           />
           @if (more()) {
-            <og-button variant="secondary" [disabled]="busy()" (activated)="expanded.set(true)"
+            <og-button variant="secondary" [disabled]="busy()" (activated)="showMore()"
               >More…</og-button
             >
           }

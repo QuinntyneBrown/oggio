@@ -442,7 +442,7 @@ def group(chips, label="What Luca enjoys"):
 
 INTERESTS = toggle("Animals") + toggle("Nature walks") + toggle("Live music", True) + toggle("Cooking", True)
 MORE = '<button class="chip chip--more" type="button" aria-expanded="false">More…</button>'
-CARS = block('<fieldset><legend>Cars in the household</legend><div class="chip-grid">'
+CARS = block('<fieldset role="radiogroup"><legend>Cars in the household</legend><div class="chip-grid">'
              + "".join(chip_radio(l, "checked" if l == "One" else "", cls=" chip--lg") for l in ("None", "One", "Two or more")) + '</div></fieldset>')
 
 chip_group = {
@@ -476,7 +476,7 @@ chip_group = {
     "theming": "Chosen chips take <code>--color-accent</code> fill with <code>--color-fg-on-accent</code> text, which flips in dark theme.",
     "themes": group(INTERESTS + MORE),
     "tokens": ["--color-accent", "--color-fg-on-accent", "--color-bg-surface", "--color-border-default", "--control-height-md"],
-    "a11y": a11y("A labelled <code>role=\"group\"</code> of toggle buttons, or a <code>fieldset</code> of radios.",
+    "a11y": a11y("A labelled <code>role=\"group\"</code> of toggle buttons, or a <code>fieldset role=\"radiogroup\"</code> of radios. More… moves focus to the first chip it adds.",
                  "Each chip's text is its name; the check is <code>aria-hidden</code>. More… sets <code>aria-expanded</code>.",
                  [ON_SURFACE, ("Chosen label", "--color-fg-on-accent", "--color-accent", 4.5), ("More… on page", "--color-fg-accent", "--color-bg-canvas", 4.5), RING_PAGE],
                  keys=[("<kbd>Tab</kbd>", "Moves between toggle chips; enters a radio group once."), ("<kbd>Space</kbd>, <kbd>Enter</kbd>", "Toggles a chip button."),
@@ -490,7 +490,7 @@ chip_group = {
         (group(INTERESTS + MORE), "Show a starter set and offer More….",
          group(MORE + toggle("Animals"), "What Luca enjoys"), "More… belongs after the chips it extends."),
     ],
-    "code": '<fieldset><legend>Cars in the household</legend>\n  <div class="chip-grid">\n    <label class="chip chip--lg"><input type="radio" name="cars" value="One" checked>…One</label>\n  </div>\n</fieldset>',
+    "code": '<fieldset role="radiogroup"><legend>Cars in the household</legend>\n  <div class="chip-grid">\n    <label class="chip chip--lg"><input type="radio" name="cars" value="One" checked>…One</label>\n  </div>\n</fieldset>',
     "classes": [(".chip-group", "Wrapping row."), (".chip-grid / --4", "Equal columns."), (".chip--lg", "Large option."), (".chip--more", "Reveal control.")],
     "sources": ["pages/setup-partner-interests/default", "pages/setup-child-interests/default", "pages/setup-cars/default", "pages/setup-faith/default"],
 }

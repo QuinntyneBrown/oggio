@@ -11,7 +11,8 @@ export class AdminHomePage extends AdminPage {
   readonly date = this.preview.locator('.date');
   readonly live = this.heading('Live now');
   readonly staged = this.heading('Preview · not live yet');
-  readonly choices = this.main.getByRole('list', { name: 'Home page event' }).getByRole('listitem');
+  readonly events = this.main.getByRole('radiogroup', { name: 'Home page event' });
+  readonly choices = this.events.getByRole('listitem');
   readonly liveChoice = this.choices.filter({ has: this.text('Live') });
   readonly clearSearch = this.button('Clear search');
   readonly more = this.button('Show more events');

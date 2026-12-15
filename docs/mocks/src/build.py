@@ -780,7 +780,7 @@ FAITH_L = "It helps us suggest festivals and community events, and steer clear o
 
 def faith_body(picked="Catholic", disabled=False):
     chips = "".join(chip_input("faith", f, f == picked, disabled=disabled) for f in FAITHS)
-    return f'''        <fieldset><legend class="visually-hidden">Faith</legend><div class="chip-group">{chips}</div></fieldset>
+    return f'''        <fieldset role="radiogroup"><legend class="visually-hidden">Faith</legend><div class="chip-group">{chips}</div></fieldset>
         <p class="hint" style="margin-top: var(--space-6);">{icon("shield")}We never share this, and you can change or remove it any time from Household.</p>'''
 
 
@@ -1403,8 +1403,8 @@ def plan_form(title="", who="Maya", day="Saturday", start="10:00", end="11:00", 
     inv = ' aria-invalid="true" aria-describedby="plan-error"' if invalid else ""
     return f'''<form id="plan" class="stack stack--lg" novalidate>
       {field("plan-title", "What is it?", title, placeholder="Swimming lesson, church, soccer…", attrs=' autocomplete="off" maxlength="60"' + af, readonly=disabled)}
-      <fieldset><legend>Who goes</legend><div class="chip-group">{who_chips}</div></fieldset>
-      <fieldset><legend>Every</legend><div class="weekday-grid">{day_chips}</div></fieldset>
+      <fieldset role="radiogroup"><legend>Who goes</legend><div class="chip-group">{who_chips}</div></fieldset>
+      <fieldset role="radiogroup"><legend>Every</legend><div class="weekday-grid">{day_chips}</div></fieldset>
       <div class="time-grid">{field("plan-start", "From", start, typ="time", readonly=disabled, attrs=inv)}{field("plan-end", "Until", end, typ="time", readonly=disabled, attrs=inv)}</div>
       {field("plan-place", 'Where <span class="optional">(optional)</span>', place, placeholder="So we can allow for travel", attrs=' maxlength="80"', readonly=disabled)}
     </form>'''

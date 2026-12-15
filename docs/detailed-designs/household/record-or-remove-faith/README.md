@@ -30,7 +30,7 @@ The proposed `Wizard` choice replaces free text with nine named chips. Activatin
 1. Given the `faith` question, when it renders, then it shows "Does your family follow a faith?" and the lead "It helps us suggest festivals and community events, and steer clear of clashes with services. Entirely optional." It offers single-select chips "Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh", "Buddhist", "Something else", "No faith", and shows the note "We never share this, and you can change or remove it any time from Household."
 2. Given no chip is selected, when it renders, then "Continue" is disabled and "Skip this question" is offered.
 3. Given "Skip this question" is activated, when saved, then an empty array is stored and the next question shows.
-4. Given the selected chip is activated again, when it toggles, then no faith is selected.
+4. Given the selected chip is activated again by pointer or Space, when it clears, then no faith is selected.
 5. Given a value outside the list, when submitted, then the API returns 400 "Choose an option."
 
 </details>

@@ -363,10 +363,10 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         mark = flag("Preview · not live yet") if event != live else flag("Live now", "adm-success")
         modes = ""
         for name, symbol, small in [("Desktop", "monitor", False), ("Phone", "phone", True)]:
-            attrs = f' aria-pressed="{str(small == phone).lower()}" aria-label="{name}" title="{name}"'
+            attrs = f' role="radio" aria-checked="{str(small == phone).lower()}" aria-label="{name}" title="{name}"'
             modes += button(i(symbol), path("home-page", target(small)), "adm-mode", attrs)
         return (f'<section><div class="adm-pair"><h2>{mark}</h2>'
-                f'<div class="adm-toggle" role="group" aria-label="Preview size">{modes}</div></div>'
+                f'<div class="adm-toggle" role="radiogroup" aria-label="Preview size">{modes}</div></div>'
                 f'{preview(event, phone)}</section>')
 
     def home_row(e, pick, live, phone):
@@ -379,7 +379,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                     f'<b class="adm-crop" title="{title}">{title}</b><small class="adm-crop" title="{desc}">{desc}</small></span>'
                     f'{status}<span class="adm-radio">{i("check") if pick == e else ""}</span>')
         fix = f'<a href="{images_link(e)}">Fix in Events</a>' if e.blocked else ""
-        return "<li>" + button(contents, route, "adm-choice", f' aria-pressed="{str(e == pick).lower()}"') + fix + "</li>"
+        return "<li>" + button(contents, route, "adm-choice", f' role="radio" aria-checked="{str(e == pick).lower()}"') + fix + "</li>"
 
     def home(state="default", pick=LIVE, live=LIVE, phone=False):
         head = summary("Home page", "The one event every visitor sees first, before they tell us about their family.",
@@ -397,7 +397,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             catalog = [CONCERT, *EVENTS] if live == CONCERT else EVENTS
             shown = catalog[:5] if state == "paged" else catalog
             rows = "".join(home_row(e, pick, live, phone) for e in shown if query in e.title.lower())
-            choices = (f'<ul class="adm-choices">{rows}</ul>' if rows else
+            choices = (f'<div role="radiogroup" aria-label="Home page event"><ul class="adm-choices">{rows}</ul></div>' if rows else
                        empty("No events match “skating”", "Try a different event title.",
                              button("Clear search", path("home-page")), "search"))
             if state == "paged":

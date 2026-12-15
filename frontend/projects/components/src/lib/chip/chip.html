@@ -29,7 +29,9 @@
       [value]="value()"
       [checked]="selected()"
       [disabled]="disabled()"
-      (change)="toggle()" /><ng-container [ngTemplateOutlet]="content"
+      (change)="toggle()"
+      (click)="clear()"
+      (keydown.space)="clear($any($event))" /><ng-container [ngTemplateOutlet]="content"
   /></label>
 }
 <ng-template #content

@@ -111,7 +111,7 @@ export class SetupPage extends Screen {
   get back() {
     return this.button('Back');
   }
-  /** A toggle button of a many-answer question, such as interests or faith. */
+  /** A toggle button of a many-answer question, such as interests. */
   option(name: string) {
     return this.button(name);
   }
@@ -123,6 +123,14 @@ export class SetupPage extends Screen {
   }
   get more() {
     return this.button('More…');
+  }
+  /** The one-answer question as a whole, named by what it asks. */
+  choices(name: string) {
+    return this.content.getByRole('radiogroup', { name, exact: true });
+  }
+  /** The many-answer question as a whole. */
+  interests(name: string) {
+    return this.content.getByRole('group', { name, exact: true });
   }
   /** The question's own radios, not the Appearance switch beside the steps. */
   get radios() {
