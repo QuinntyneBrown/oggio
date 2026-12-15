@@ -16,7 +16,7 @@
       [attr.aria-describedby]="invalidName() ? 'plan-error' : null"
     />
   </label>
-  <fieldset>
+  <fieldset role="radiogroup">
     <legend>Who goes</legend>
     <div class="people">
       @for (name of people(); track name) {
@@ -30,7 +30,7 @@
       }
     </div>
   </fieldset>
-  <fieldset>
+  <fieldset role="radiogroup">
     <legend>Every</legend>
     <div class="weekdays">
       @for (day of days; track day) {

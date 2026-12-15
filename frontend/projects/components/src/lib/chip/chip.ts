@@ -19,10 +19,19 @@ export class Chip {
   readonly label = input('');
   readonly large = input(false);
   readonly disabled = input(false);
-  readonly exclusive = input(false);
+  /** Choosing a chosen radio again clears it. Native radios cannot be cleared. */
+  readonly clearable = input(false);
   toggle() {
-    if (this.mode() !== 'more')
-      this.selected.set(this.exclusive() || this.mode() === 'radio' || !this.selected());
+    if (this.mode() !== 'more') this.selected.set(this.mode() === 'radio' || !this.selected());
+    this.toggled.emit();
+  }
+  /** A click on an unchosen radio arrives here before its change event, so it is left alone. */
+  protected clear(key?: KeyboardEvent) {
+    if (!this.clearable()) return;
+    // Browsers differ on whether Space clicks a chosen radio, so the key is handled here.
+    if (key && (key.repeat || this.selected())) key.preventDefault();
+    if (key?.repeat || !this.selected()) return;
+    this.selected.set(false);
     this.toggled.emit();
   }
 }

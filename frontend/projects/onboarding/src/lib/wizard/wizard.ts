@@ -167,6 +167,18 @@ export class Wizard {
     if (this.found()) this.data.set({ text, values: [] });
     sessionStorage.setItem(this.draftKey(), JSON.stringify([text]));
   }
+  /** "More…" goes once it is used, so focus moves to the first choice it added. */
+  protected showMore() {
+    const added = this.options().length;
+    this.expanded.set(true);
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelectorAll<HTMLElement>('og-chip-group button')
+          [added]?.focus(),
+      { injector: this.injector },
+    );
+  }
   protected select(values: string[]) {
     this.error.set('');
     this.data.set({ text: values[0] ?? '', values });

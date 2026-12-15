@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-085, L2-115, L2-117
+// Traces to: L2-085, L2-088, L2-115, L2-117
 // Description: Search, filter and select an eligible event for the home page.
 import { expect, test } from '../fixtures/admin';
 import { includeConcert, homeWrites } from '../fixtures/admin-events';
@@ -161,6 +161,7 @@ test('previews the original concert in desktop and phone crops with its full lis
   includeConcert(api);
   api.data.defaultId = 'original';
   await home.open();
+  await expect(home.events).toBeVisible();
   await expect(home.liveChoice).toContainText('Charlie Brown Christmas');
   await expect(home.choice('Charlie Brown Christmas')).toBeChecked();
   await expect(home.text('3 ready')).toBeVisible();

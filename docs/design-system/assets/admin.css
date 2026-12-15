@@ -267,7 +267,7 @@
 .adm-home .search, .adm-choices, .adm-preview { margin-top: var(--space-3); }
 .adm-toggle { display: flex; border-radius: var(--radius-full); border: var(--admin-line); padding: var(--space-1); background: var(--color-bg-subtle); }
 .adm-mode { display: grid; place-items: center; border-radius: var(--radius-full); color: var(--color-fg-muted); width: var(--space-10); min-height: var(--space-8); }
-.adm-mode[aria-pressed="true"] { background: var(--color-bg-surface); box-shadow: var(--shadow-1); color: var(--color-fg-default); }
+.adm-mode[aria-checked="true"] { background: var(--color-bg-surface); box-shadow: var(--shadow-1); color: var(--color-fg-default); }
 .adm-preview { border: var(--admin-line); background: var(--color-bg-subtle); border-radius: var(--radius-xl); padding: var(--space-3); }
 .adm-preview__card { border-radius: var(--radius-lg); background: var(--color-bg-canvas); padding: var(--space-3) var(--space-4) var(--space-4); box-shadow: var(--shadow-2); }
 .adm-preview--phone .adm-preview__card { max-width: var(--admin-phone); margin-inline: auto; border-radius: var(--radius-2xl); }
@@ -292,12 +292,12 @@
 .adm-preview--phone .adm-meta p { font-size: var(--font-size-compact); }
 .adm-choice { display: flex; gap: var(--space-2); align-items: center; width: 100%; padding: var(--space-3); border-radius: var(--radius-lg); }
 .adm-choice:hover:not(:disabled) { background: var(--color-bg-subtle); }
-.adm-choice[aria-pressed="true"] { box-shadow: var(--admin-ring); background: var(--color-bg-surface); }
+.adm-choice[aria-checked="true"] { box-shadow: var(--admin-ring); background: var(--color-bg-surface); }
 .adm-choice .adm-thumb { width: var(--space-16); height: var(--space-12); border-radius: var(--radius-sm); }
 .adm-choice:disabled .adm-thumb { opacity: .5; }
 .adm-radio { flex: none; width: var(--space-5); height: var(--space-5); border: var(--border-width-thick) solid var(--color-border-strong);
   border-radius: var(--radius-full); display: grid; place-items: center; }
-.adm-choice[aria-pressed="true"] .adm-radio { border-color: transparent; color: var(--color-fg-on-brand-accent); background: var(--color-brand-accent); }
+.adm-choice[aria-checked="true"] .adm-radio { border-color: transparent; color: var(--color-fg-on-brand-accent); background: var(--color-brand-accent); }
 .adm-choices li + li { margin-top: var(--space-1); }
 .adm-choices a { display: inline-block; margin-left: calc(var(--space-20) + var(--space-1)); font: var(--text-overline); color: var(--color-fg-accent); min-height: var(--target-min); }
 .adm-pending { position: sticky; bottom: var(--layout-bottom-nav-height); background: var(--color-bg-surface); border-top: var(--admin-line);

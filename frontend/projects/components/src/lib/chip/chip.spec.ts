@@ -11,3 +11,20 @@ it('communicates the selected interest and requests a toggle on activation', asy
   button.click();
   expect(toggle).toHaveBeenCalledOnce();
 });
+it.each([
+  ['clears a clearable radio when it is chosen again', true, 1],
+  ['leaves any other chosen radio alone', false, 0],
+])('%s', async (_, clearable, times) => {
+  const f = TestBed.createComponent(Chip);
+  f.componentRef.setInput('mode', 'radio');
+  f.componentRef.setInput('selected', true);
+  f.componentRef.setInput('clearable', clearable);
+  await f.whenStable();
+  const toggled = vi.fn();
+  f.componentInstance.toggled.subscribe(toggled);
+  const radio: HTMLInputElement = f.nativeElement.querySelector('input');
+  radio.click();
+  await f.whenStable();
+  expect(radio.checked).toBe(!clearable);
+  expect(toggled).toHaveBeenCalledTimes(times);
+});

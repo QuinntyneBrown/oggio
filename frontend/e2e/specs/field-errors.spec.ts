@@ -100,7 +100,9 @@ pages.describe('refused answers', () => {
           key === 'home' ? setup.radio(name).check() : setup.toggle(name);
         await pick(choose);
         await setup.continue.press('Enter');
-        const answers = setup.content.getByRole('group', { name: group });
+        const answers = setup.content.getByRole(key === 'home' ? 'radiogroup' : 'group', {
+          name: group,
+        });
         await expect(setup.alert).toHaveText('Choose an option.');
         await expect(answers).toHaveAccessibleDescription('Choose an option.');
         await pick(key === 'home' ? 'Me and a partner' : 'Animals');

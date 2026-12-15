@@ -154,9 +154,11 @@ test('explains both roles and resets cancelled or dismissed invitation drafts', 
   await expect(accounts.send).toBeDisabled();
   await accounts.enterEmail(newcomer);
   await accounts.leaveEmail();
+  await expect(accounts.role).toBeVisible();
   await expect(accounts.editor).toBeFocused();
   await accounts.chooseOwnerByKeyboard();
   await expect(accounts.owner).toBeChecked();
+  await expect(accounts.editor).not.toBeChecked();
   await accounts.escapeDialog();
   await expect(accounts.invitation).toBeHidden();
   await expect(accounts.invite).toBeFocused();
