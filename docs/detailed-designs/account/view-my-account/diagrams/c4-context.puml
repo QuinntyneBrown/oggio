@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — View My Account
+Person(family, "Signed-in family member", "Wants to see who is signed in")
+System(og, "Oggio", "Picks outings for a household")
+System_Ext(google, "Google", "Gave the name, email and photo at sign-in")
+Rel(family, og, "Opens My Account")
+Rel(og, google, "Fetched the profile at sign-in; the browser loads the photo from", "HTTPS")
+@enduml

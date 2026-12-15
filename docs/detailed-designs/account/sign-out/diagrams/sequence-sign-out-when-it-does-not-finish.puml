@@ -1,0 +1,32 @@
+@startuml
+title UML sequence behaviour — Sign out when it does not finish
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AccountPage" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AuthController" as c
+end box
+u -> p : Sign out
+p -> c : POST /api/auth/sign-out
+alt No answer in 10 seconds or a network failure
+  p --> u : Stay on My Account; alert "Couldn’t sign you out. Please try again."; button ready (L2-171)
+  u -> p : Sign out again
+  p -> c : POST /api/auth/sign-out
+else Session already ended
+  c --> p : 204 and the cookie is cleared again (L2-172)
+  p --> u : Go to / as for any sign-out
+else Cross-site request
+  c --> p : 403 and nothing changes
+end
+@enduml

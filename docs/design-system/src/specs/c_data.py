@@ -251,8 +251,8 @@ AVATAR = {
     "slug": "avatar", "name": "Avatar", "group": "Data display",
     "lead": "A round initial, picture or icon that stands for a person.",
     "native": "<code>&lt;span&gt;</code>, or an <code>&lt;img&gt;</code> inside it",
-    "overview": "<p>Use it beside a name to make people easy to find. Oggio has no accounts or photo uploads, so initials are the normal form. "
-                "It is not a control.</p>",
+    "overview": "<p>Use it beside a name to make people easy to find. Oggio has no photo uploads, so initials are the normal form. "
+                "It is not a control. The signed-in family member has their own <a href=\"account-avatar.html\">account avatar</a>, which can show Google’s photo.</p>",
     "anatomy": {
         "figure": av("M", "avatar--lg", "Maya"), "callouts": [(44, 28), (56, 68)],
         "parts": [("Circle", "<code>--color-accent-subtle</code> fill; clips images."), ("Content", "One initial, an image or an icon.")],

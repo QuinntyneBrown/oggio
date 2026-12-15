@@ -534,6 +534,7 @@
       "title": "Today",
       "states": [
         "default",
+        "signed-in",
         "one",
         "picks-only",
         "carousels-loading",
@@ -578,7 +579,9 @@
         "L2-085",
         "L2-086",
         "L2-089",
-        "L2-109"
+        "L2-109",
+        "L2-173",
+        "L2-174"
       ],
       "not_applicable": {}
     },
@@ -615,7 +618,9 @@
         "L2-085",
         "L2-086",
         "L2-089",
-        "L2-109"
+        "L2-109",
+        "L2-173",
+        "L2-174"
       ],
       "not_applicable": {}
     },
@@ -625,6 +630,7 @@
       "title": "Ahead",
       "states": [
         "default",
+        "signed-in",
         "month",
         "outings",
         "outings-scrolled",
@@ -654,7 +660,9 @@
         "L2-085",
         "L2-086",
         "L2-089",
-        "L2-109"
+        "L2-109",
+        "L2-173",
+        "L2-174"
       ],
       "not_applicable": {}
     },
@@ -664,6 +672,7 @@
       "title": "Plans",
       "states": [
         "default",
+        "signed-in",
         "loading",
         "empty",
         "error",
@@ -687,7 +696,9 @@
         "L2-085",
         "L2-086",
         "L2-089",
-        "L2-109"
+        "L2-109",
+        "L2-173",
+        "L2-174"
       ],
       "not_applicable": {}
     },
@@ -697,6 +708,7 @@
       "title": "Household",
       "states": [
         "default",
+        "signed-in",
         "loading",
         "error",
         "edge"
@@ -718,7 +730,9 @@
         "L2-085",
         "L2-086",
         "L2-089",
-        "L2-109"
+        "L2-109",
+        "L2-173",
+        "L2-174"
       ],
       "not_applicable": {
         "empty": "A finished household always has at least you; before that the setup gate applies (L2-011)."
@@ -1743,6 +1757,49 @@
       "not_applicable": {
         "empty": "Google is the only way in. There is no collection.",
         "no-account": "Signing up with an email that has no account just creates one (L2-153)."
+      }
+    },
+    {
+      "id": "account",
+      "kind": "page",
+      "title": "My Account",
+      "states": [
+        "default",
+        "with-photo",
+        "loading",
+        "error",
+        "signing-out",
+        "sign-out-failed"
+      ],
+      "route": "/account",
+      "opens_from": "today",
+      "requirements": [
+        "L2-169",
+        "L2-170",
+        "L2-171",
+        "L2-172",
+        "L2-173",
+        "L2-174",
+        "L2-175",
+        "L2-176",
+        "L2-177",
+        "L2-178",
+        "L2-179",
+        "L2-180",
+        "L2-181",
+        "L2-076",
+        "L2-078",
+        "L2-079",
+        "L2-080",
+        "L2-082",
+        "L2-083",
+        "L2-085",
+        "L2-086",
+        "L2-089",
+        "L2-109"
+      ],
+      "not_applicable": {
+        "empty": "A signed-in account always has a name and an email, so there is nothing to be empty."
       }
     }
   ]

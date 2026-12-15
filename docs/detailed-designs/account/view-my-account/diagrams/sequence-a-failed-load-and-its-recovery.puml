@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — A failed load and its recovery
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AccountPage" as p
+  participant "AccountStore" as s
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AccountController" as c
+end box
+u -> p : Open /account
+p -> s : load()
+s -> c : GET /api/account
+alt 5xx, timeout or offline
+  c --> s : Failure
+  s --> p : error
+  p --> u : "Couldn’t load your account." with Try again and Sign out (L2-177)
+  u -> p : Try again
+  p -> s : load()
+  s -> c : GET /api/account
+  c --> s : 200
+  p --> u : The page
+else 401, the session ended
+  c --> s : 401
+  s --> p : anonymous
+  p --> u : Go to /sign-in?return=%2Faccount once (L2-175)
+end
+@enduml

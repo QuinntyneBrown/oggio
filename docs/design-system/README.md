@@ -69,8 +69,11 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Skeleton](components/skeleton.html) | Feedback | — | — | pages/today/loading, pages/plans/loading, pages/household/loading |
 | [Spinner](components/spinner.html) | Feedback | — | — | core set |
 | [Toast](components/toast.html) | Feedback | Action, Dismiss | Default, Hover, Focus | notifications/plan-toast/success, notifications/plan-toast/with-action, notifications/plan-toast/stacked |
+| [Account avatar](components/account-avatar.html) | Oggio | — | — | pages/account/default, pages/account/with-photo, pages/account/loading |
+| [Account entry](components/account-entry.html) | Oggio | Phone link | Default, Hover, Focus | pages/account/default, pages/today/signed-in, pages/today/default |
+| [Account header](components/account-header.html) | Oggio | — | — | pages/account/default, pages/account/loading |
 | [Add button](components/add-button.html) | Oggio | Add | Default, Hover, Focus, Disabled | core set |
-| [App shell](components/app-shell.html) | Oggio | — | — | pages/today/default, pages/household/default, pages/plans/default |
+| [App shell](components/app-shell.html) | Oggio | — | — | pages/today/default, pages/today/signed-in, pages/household/default |
 | [Auth page](components/auth-page.html) | Oggio | — | — | pages/sign-up/default, pages/sign-up/signing-in, pages/sign-in/cancelled |
 | [Brand mark](components/brand-mark.html) | Oggio | — | — | pages/welcome/default, pages/today/default, pages/today/empty |
 | [Chip group](components/chip-group.html) | Oggio | Toggle, Large radio | Default, Hover, Focus, Selected, Disabled | pages/setup-partner-interests/default, pages/setup-child-interests/default, pages/setup-cars/default |
@@ -91,6 +94,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Plan row](components/plan-row.html) | Oggio | Change | Default, Hover, Focus, Disabled | pages/plans/default, pages/plans/limit, pages/setup-plans/default |
 | [Row link](components/row-link.html) | Oggio | Row | Default, Hover, Focus | pages/household/default, pages/household/edge |
 | [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
+| [Settings section](components/settings-section.html) | Oggio | — | — | pages/account/default, pages/account/loading |
 | [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located, pages/welcome/deleted |
 | [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/resume, pages/welcome/deleted |
 | [Admin banner](components/admin-banner.html) | Oggio Admin | — | — | pages/admin-carousels/default, pages/admin-carousels/ai-unavailable, pages/admin-carousel/thin |

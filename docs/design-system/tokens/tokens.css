@@ -354,6 +354,9 @@
   --size-meter-mid: 0.5625rem;     /* middle confidence bar */
   --size-switch-width: 2.75rem;
   --size-progress: 0.375rem;       /* onboarding progress bar */
+  --size-avatar-top: 2.125rem;     /* 34px account avatar in the phone top bar */
+  --size-avatar-rail: 2.25rem;     /* 36px account avatar in the sidebar entry */
+  --size-avatar-profile: 4.5rem;   /* 72px account avatar on My Account */
   --icon-size-xs: 0.875rem;
   --target-comfortable: 2.75rem;
   --focus-ring-width: 2px;

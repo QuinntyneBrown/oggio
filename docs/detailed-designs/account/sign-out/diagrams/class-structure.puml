@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Sign out
+class AccountPage {
+  #signOut: "ready" | "busy" | "failed"
+  +signOut(): Promise<void>
+}
+class AuthApi {
+  +signOut(): Promise<void>
+}
+class ClientAccountCleaner {
+  +clear(): Promise<void>
+}
+class AuthController {
+  +SignOut(): IActionResult
+}
+class SessionService {
+  +Revoke(sessionHash): Task<void>
+  +ClearCookie(response): void
+}
+class Session {
+  +TokenHash: byte[]
+  +AccountId: Guid
+  +ExpiresAt: DateTimeOffset
+  +EndedAt: DateTimeOffset?
+}
+AccountPage --> AuthApi
+AccountPage --> ClientAccountCleaner
+AuthApi ..> AuthController : POST
+AuthController --> SessionService
+SessionService --> Session : sets EndedAt
+@enduml

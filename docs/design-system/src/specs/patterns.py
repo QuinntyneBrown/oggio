@@ -318,9 +318,10 @@ NAVIGATION = {
     "name": "Navigation and page structure",
     "lead": "Four destinations, a rail on wide screens and tabs on phones. Setup is a straight line with Back.",
     "overview": "<p>The app has four places: <b>Today</b>, <b>Ahead</b>, <b>Plans</b> and <b>Household</b>. Setup sits outside that shell and "
-                "moves one question at a time. There are no breadcrumbs, sub-tabs or pagination in the mocks.</p>",
+                "moves one question at a time. A family that has signed in also has an avatar entry to My Account, which is not a tab. There are no breadcrumbs, sub-tabs or pagination in the mocks.</p>",
     "when": table(["Need", "Use"], [
         ["Move between the four places", f"{link('sidebar-navigation', 'Side rail')} from 48rem, {link('bottom-navigation', 'bottom tabs')} below"],
+        ["Reach My Account (signed in only)", f"{link('account-entry', 'Account entry')}: avatar in the top bar, or at the foot of the rail. It is not a tab."],
         ["Switch the range of one view", f"{link('segmented-control', 'Segmented control')} of links"],
         ["Edit one household answer", f"A {link('row-link', 'row link')} to that setup question"],
         ["Step through setup", f"{link('onboarding-shell', 'Onboarding shell')}: Back, progress, {link('stepper', 'step list')}"],

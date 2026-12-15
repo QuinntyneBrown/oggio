@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Sign out
+Person(family, "Family member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Sign out button, cache clearing and the move to Welcome")
+  Container(api, "Oggio API", "ASP.NET Core", "POST /api/auth/sign-out")
+  ContainerDb(db, "Oggio database", "SQL", "Sessions: hashed value, ended time")
+}
+Rel(family, web, "Activates Sign out", "HTTPS")
+Rel(web, api, "POST /api/auth/sign-out", "HTTPS")
+Rel(api, db, "Marks the session ended", "EF Core")
+@enduml

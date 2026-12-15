@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — View My Account
+Container_Boundary(web, "Family web app") {
+  Component(page, "AccountPage", "Angular component", "Header, sections and the loading and error states")
+  Component(store, "AccountStore", "Angular signal store", "Holds the account in memory for the session")
+  Component(api_c, "AccountApi", "Angular service", "get()")
+  Component(av, "AccountAvatar", "Angular component", "Photo or first letter")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AccountController", "ASP.NET Core controller", "GET /api/account")
+  Component(auth, "SessionAuthentication", "Middleware", "Resolves the session cookie to an account or 401")
+  Component(repo, "AccountRepository", "C#", "Reads the account row")
+  ComponentDb(db, "Oggio database", "SQL", "Account, Session")
+}
+Rel(page, store, "Reads")
+Rel(store, api_c, "Loads once per page load")
+Rel(page, av, "Renders")
+Rel(api_c, ctrl, "GET /api/account", "HTTPS")
+Rel(ctrl, auth, "Requires a session")
+Rel(ctrl, repo, "Loads the account")
+Rel(repo, db, "Reads", "EF Core")
+Rel(auth, db, "Checks the session hash", "EF Core")
+@enduml
