@@ -1,8 +1,23 @@
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+
+test('family commands still run through a linked tools directory', t => {
+  const folder = mkdtempSync(join(tmpdir(), 'family-cli-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const link = join(folder, 'tools');
+  symlinkSync(fileURLToPath(new URL('..', import.meta.url)), link, 'junction');
+  for (const command of ['browse', 'compare', 'report']) {
+    const result = spawnSync(process.execPath, [join(link, 'families', command + '.mjs')], { encoding: 'utf8' });
+    assert.equal(result.status, 2, command);
+    assert.match(result.stderr, /Usage: node tools\/families\//);
+    assert.equal(result.stdout, '');
+  }
+});
 
 test('a recheck plan stays local and malformed calendar groups never trigger a refresh', () => {
   const launcher = fileURLToPath(new URL('../ingest.mjs', import.meta.url));

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { command } from './command.mjs';
 import { compare, instant, shortlistIndices } from './compare.mjs';
 
 const profileKeys = 'id family home adults ages mode minutes days earliest latest admission interests goal';
@@ -317,13 +317,7 @@ export function loadStudy(file) {
   return study(read(file), name => read(resolve(dirname(file), name)));
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  try {
-    const [file, ...extra] = process.argv.slice(2);
-    if (!file || extra.length) throw Error('Usage: node tools/families/report.mjs study.json > report.html');
-    process.stdout.write(report(loadStudy(file)));
-  } catch (error) {
-    console.error(error.message);
-    process.exitCode = 2;
-  }
-}
+command(import.meta, ([file, ...extra]) => {
+  if (!file || extra.length) throw Error('Usage: node tools/families/report.mjs study.json > report.html');
+  process.stdout.write(report(loadStudy(file)));
+});

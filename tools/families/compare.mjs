@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { command } from './command.mjs';
 
 function normalized(value) {
   if (typeof value !== 'string' || !value.trim()) throw Error('Missing title or venue');
@@ -222,14 +222,8 @@ export function compare(search, references) {
   };
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  try {
-    const [file, ...references] = process.argv.slice(2);
-    if (!file || !references.length) throw Error('Usage: node tools/families/compare.mjs search.json reference.json [...]');
-    const read = path => JSON.parse(readFileSync(path, 'utf8'));
-    console.log(JSON.stringify(compare(read(file), references.map(read)), null, 2));
-  } catch (error) {
-    console.error(error.message);
-    process.exitCode = 2;
-  }
-}
+command(import.meta, ([file, ...references]) => {
+  if (!file || !references.length) throw Error('Usage: node tools/families/compare.mjs search.json reference.json [...]');
+  const read = path => JSON.parse(readFileSync(path, 'utf8'));
+  console.log(JSON.stringify(compare(read(file), references.map(read)), null, 2));
+});

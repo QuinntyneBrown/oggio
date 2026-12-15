@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { command } from './command.mjs';
 import { byId, instant, session } from './compare.mjs';
 import { browsePage, citations, event, page } from './report.mjs';
 
@@ -71,18 +71,13 @@ export function browse(search, tsv, credits) {
       attribution: text(map.attribution), notice: text(map.notice), terms: page(map.terms) } };
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  try {
-    const { positionals, values } = parseArgs({ allowPositionals: true,
-      options: { profiles: { type: 'string' }, credits: { type: 'string' } } });
-    if (positionals.length !== 1)
-      throw Error('Usage: node tools/families/browse.mjs search.json [--profiles families.tsv] [--credits credits.json] > outings.html');
-    const read = path => readFileSync(path, 'utf8');
-    const data = browse(JSON.parse(read(positionals[0])), values.profiles && read(values.profiles),
-      values.credits && JSON.parse(read(values.credits)));
-    process.stdout.write(browsePage(data));
-  } catch (error) {
-    console.error(error.message);
-    process.exitCode = 2;
-  }
-}
+command(import.meta, args => {
+  const { positionals, values } = parseArgs({ args, allowPositionals: true,
+    options: { profiles: { type: 'string' }, credits: { type: 'string' } } });
+  if (positionals.length !== 1)
+    throw Error('Usage: node tools/families/browse.mjs search.json [--profiles families.tsv] [--credits credits.json] > outings.html');
+  const read = path => readFileSync(path, 'utf8');
+  const data = browse(JSON.parse(read(positionals[0])), values.profiles && read(values.profiles),
+    values.credits && JSON.parse(read(values.credits)));
+  process.stdout.write(browsePage(data));
+});
