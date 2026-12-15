@@ -3,11 +3,13 @@ import { CanActivateFn, Router, Routes } from '@angular/router';
 import { FAMILY } from '@oggio/api';
 import { Today } from '@oggio/today';
 import { Welcome } from './welcome/welcome';
+import { backendForToday, startToday } from './today-head-start';
 
 const resume: CanActivateFn = async (route) => {
   const router = inject(Router);
   const api = inject(FAMILY);
   const welcome = route.routeConfig?.path === '';
+  if (route.routeConfig?.path === 'today') startToday(backendForToday());
   if (welcome && router.currentNavigation()?.extras.info === 'deleted') return true;
   try {
     const state = await api.restore();
