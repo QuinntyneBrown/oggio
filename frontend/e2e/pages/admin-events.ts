@@ -1,8 +1,10 @@
 import { AdminPage } from './admin';
+import { PublishDialog } from './admin-publish';
 
 type Filter = 'All' | 'Needs images' | 'Drafts';
 
 export class AdminEventsPage extends AdminPage {
+  readonly publish = new PublishDialog(this.confirmation);
   readonly rows = this.main.getByRole('tabpanel').getByRole('listitem');
   readonly searchBox = this.main.getByRole('searchbox', { name: 'Search events' });
   readonly more = this.button('Show more events');
@@ -59,5 +61,12 @@ export class AdminEventsPage extends AdminPage {
   }
   menuKey(key: 'ArrowUp' | 'ArrowDown' | 'Enter' | 'Home' | 'End' | 'Escape') {
     return this.page.keyboard.press(key);
+  }
+  async review(title: string) {
+    await this.actions(title).click();
+    await this.feature.click();
+  }
+  viewLive() {
+    return this.button('View').click();
   }
 }

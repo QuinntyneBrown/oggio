@@ -1,7 +1,7 @@
 // Acceptance Test
 // Traces to: L2-115, L2-117
 // Description: Search, filter and select an eligible event for the home page.
-import { expect, test, includeConcert } from '../fixtures/admin-events';
+import { expect, test, includeConcert, homeWrites } from '../fixtures/admin-events';
 
 test('shows the original concert, upcoming listings, image health and publication state', async ({
   events,
@@ -141,75 +141,6 @@ test('guards ineligible picks and opens the gallery with the keyboard menu', asy
   expect(api.requests).not.toContain('PUT /api/admin/home');
 });
 
-test('publishes from the event menu only after confirmation and follows View to the live preview', async ({
-  api,
-  admin,
-  page,
-}) => {
-  await admin.open('/events');
-  await admin.button('Actions for Family print workshop').click();
-  await page.getByRole('menuitem', { name: 'Put on the home page' }).click();
-  await expect(admin.confirmation).toContainText('Seashore safari');
-  await admin.checkAccessibility();
-  await page.keyboard.press('Escape');
-  await expect(admin.confirmation).toBeHidden();
-  expect(api.data.defaultId).toBe('seashore');
-  await admin.button('Actions for Family print workshop').click();
-  await page.getByRole('menuitem', { name: 'Put on the home page' }).click();
-  const release = await api.hold('home');
-  try {
-    await admin.button('Put it live').click();
-    await expect(admin.button('Put it live')).toBeDisabled();
-    await expect(admin.button('Cancel')).toBeDisabled();
-  } finally {
-    release();
-  }
-  await expect(admin.status).toContainText('Home page updated');
-  await admin.button('View').click();
-  await expect(admin.heading('Family print workshop')).toBeVisible();
-  await expect(admin.heading('Live now')).toBeVisible();
-  expect(api.requests.filter((item) => item === 'PUT /api/admin/home')).toHaveLength(1);
-});
-
-test('previews phone and desktop, discards, retries a failed publication and persists the selection', async ({
-  api,
-  admin,
-  page,
-}) => {
-  await admin.open('/home-page');
-  await expect(admin.heading('Seashore safari')).toBeVisible();
-  await expect(admin.link('Open oggio.ca')).toHaveAttribute('href', 'https://oggio.ca/');
-  for (const width of [360, 768, 1280]) await admin.fit(width);
-  await admin.checkAccessibility();
-  await admin.radio('Desktop').press('ArrowRight');
-  await expect(admin.radio('Phone')).toBeChecked();
-  await admin.radio('Phone').press('ArrowLeft');
-  await expect(admin.radio('Desktop')).toBeChecked();
-  const next = page.getByRole('radio', { name: /Family print workshop/ });
-  await next.check();
-  await expect(admin.heading('Family print workshop')).toBeVisible();
-  await expect(admin.heading('Preview · not live yet')).toBeVisible();
-  await admin.button('Discard').click();
-  await expect(admin.heading('Seashore safari')).toBeVisible();
-  expect(api.requests).not.toContain('PUT /api/admin/home');
-  await next.check();
-  await admin.button('Put it live').click();
-  await admin.button('Cancel').click();
-  await expect(admin.confirmation).toBeHidden();
-  await expect(next).toBeChecked();
-  await admin.button('Put it live').click();
-  const confirm = admin.confirmation.getByRole('button', { name: 'Put it live' });
-  await api.failNext('home', 409, 'This event changed. Check it and try again.');
-  await confirm.click();
-  await expect(admin.alert).toContainText('This event changed');
-  expect(api.data.defaultId).toBe('seashore');
-  await confirm.click();
-  await expect(admin.status).toContainText('Visitors see Family print workshop now');
-  await page.reload();
-  await expect(next).toBeChecked();
-  await expect(admin.heading('Live now')).toBeVisible();
-});
-
 test('previews the original concert in desktop and phone crops with its full listing', async ({
   home,
   api,
@@ -340,4 +271,108 @@ test('keeps a staged pick across search and pagination and discards it without p
   await home.search('');
   await expect(home.choice('Seashore safari')).toBeChecked();
   expect(api.requests).not.toContain('PUT /api/admin/home');
+});
+
+for (const entry of ['Events', 'Home page'] as const) {
+  test(
+    entry + ' confirms both picks and allows cancellation by keyboard, button and close',
+    async ({ events, home, api }) => {
+      const screen = entry === 'Events' ? events : home;
+      const dialog = screen.publish;
+      const title = 'Family print workshop';
+      await screen.open();
+      await screen.review(title);
+      await expect(dialog.root).toHaveAccessibleName('Put this event on the home page?');
+      await expect(dialog.root).toContainText(title);
+      await expect(dialog.root).toContainText('replacing Seashore safari');
+      await expect(dialog.photo).toHaveAccessibleName('Children printing with paint');
+      await expect(dialog.photo).toHaveAttribute('src', '/api/admin/photos/p1');
+      await screen.checkAccessibility();
+      await dialog.escape();
+      await expect(dialog.root).toBeHidden();
+      await screen.review(title);
+      await dialog.cancel();
+      await expect(dialog.root).toBeHidden();
+      await screen.review(title);
+      await dialog.close();
+      await expect(dialog.root).toBeHidden();
+      if (entry === 'Events') {
+        await expect(events.homeMarker('Seashore safari')).toBeVisible();
+      } else {
+        await expect(home.choice(title)).toBeChecked();
+        await expect(home.staged).toBeVisible();
+        await expect(home.liveChoice).toContainText('Seashore safari');
+      }
+      expect(api.data.defaultId).toBe('seashore');
+      expect(homeWrites(api)).toEqual([]);
+    },
+  );
+
+  test(
+    entry + ' preserves a failed change, retries once and marks the new pick live',
+    async ({ events, home, api }) => {
+      const screen = entry === 'Events' ? events : home;
+      const title = 'Family print workshop';
+      const dialog = screen.publish;
+      api.session.me = api.members[1];
+      if (entry === 'Home page') await home.fit(1280);
+      await screen.open();
+      await screen.review(title);
+      const conflict = entry === 'Home page';
+      await api.failNext(
+        'home',
+        conflict ? 409 : 503,
+        'This event changed. Check it and try again.',
+      );
+      await dialog.accept();
+      await expect(dialog.error).toContainText(
+        conflict ? 'This event changed' : 'Couldn’t save your changes',
+      );
+      await expect(dialog.root).toContainText(title);
+      expect(api.data.defaultId).toBe('seashore');
+      const release = await api.hold('home');
+      try {
+        await dialog.accept();
+        await expect(dialog.submitButton).toBeDisabled();
+        await expect(dialog.cancelButton).toBeDisabled();
+        await expect(dialog.closeButton).toBeDisabled();
+        await expect(dialog.error).toBeHidden();
+        await dialog.escape();
+        await expect(dialog.root).toBeVisible();
+      } finally {
+        release();
+      }
+      await expect(dialog.root).toBeHidden();
+      await expect(screen.status).toContainText('Home page updated');
+      expect(api.data.defaultId).toBe('print');
+      expect(homeWrites(api)).toHaveLength(1);
+      if (entry === 'Events') {
+        await expect(events.homeMarker(title)).toBeVisible();
+        await expect(events.homeMarker('Seashore safari')).toHaveCount(0);
+        await events.viewLive();
+        await home.expectPath('/home-page');
+      } else {
+        await expect(home.status).toContainText('Visitors see Family print workshop now');
+        await home.dismissNotice();
+        await expect(home.status).toBeHidden();
+        await expect(home.publishButton).toBeHidden();
+      }
+      await expect(home.previewTitle).toHaveText(title);
+      await expect(home.live).toBeVisible();
+      await home.reload();
+      await expect(home.choice(title)).toBeChecked();
+      await expect(home.liveChoice).toContainText(title);
+    },
+  );
+}
+
+test('ends the editing session if publication access expires', async ({ home, api }) => {
+  await home.open();
+  await home.review('Family print workshop');
+  api.session.me = null;
+  await home.publish.accept();
+  await home.expectPath('/sign-in?state=expired');
+  await expect(home.status).toContainText('Your session ended');
+  await expect(home.publish.root).toHaveCount(0);
+  expect(api.data.defaultId).toBe('seashore');
 });

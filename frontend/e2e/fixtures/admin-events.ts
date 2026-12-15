@@ -1,7 +1,6 @@
 import { test as base } from './admin';
 import type { AdminServer } from './admin-api';
 import { AdminEventsPage } from '../pages/admin-events';
-
 import { AdminHomePage } from '../pages/admin-home';
 
 export const test = base.extend<{ events: AdminEventsPage; home: AdminHomePage }>({
@@ -31,4 +30,7 @@ export function includeConcert(api: AdminServer) {
     coverId: image.id,
     images: [image],
   });
+}
+export function homeWrites(api: AdminServer) {
+  return api.requests.filter((request) => request === 'PUT /api/admin/home');
 }

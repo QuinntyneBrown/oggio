@@ -1,6 +1,8 @@
 import { AdminPage } from './admin';
+import { PublishDialog } from './admin-publish';
 
 export class AdminHomePage extends AdminPage {
+  readonly publish = new PublishDialog(this.confirmation);
   readonly familyLink = this.link('Open oggio.ca');
   readonly preview = this.main.getByRole('region', { name: 'Preview' });
   readonly previewTitle = this.preview.getByRole('heading', { level: 3 });
@@ -50,5 +52,12 @@ export class AdminHomePage extends AdminPage {
   }
   retry() {
     return this.button('Try again').click();
+  }
+  async review(title: string) {
+    await this.select(title);
+    await this.publishButton.click();
+  }
+  dismissNotice() {
+    return this.button('Dismiss').click();
   }
 }
