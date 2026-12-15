@@ -1,8 +1,11 @@
 /* ==========================================================================
    Oggio design tokens — the source of truth for colour, size and time.
 
-   Extracted from docs/mocks (Magic Patterns "Oggio": cream, paper, card, line,
-   ink, sun, leaf, danger; Fredoka for the brand, DM Sans for text).
+   Colours follow the Docebo palette (www.docebo.com/brand-center): navy
+   #002B80 is ink, violet #7E2EE9 is the brand "sun", lavender #DCB7FF, hot pink
+   #FF5DD8, cobalt, light blue, neon green, lime and stone colour the art.
+   Primitive names (cream, paper, ink, sun, leaf) are kept from the original
+   extraction so semantic and component tokens did not move.
 
    Three tiers:
      1. Primitives  (--palette-*, --font-*)   raw values, never used by components.
@@ -19,25 +22,25 @@
 :root, [data-theme="light"] {
   /* ---------- Primitives: colour (from the design) --------------------- */
   --palette-white: #ffffff;
-  --palette-cream: #fbf4e8;      /* canvas */
-  --palette-paper: #f3e9d7;      /* sunken wells, nav rail */
-  --palette-paper-deep: #e9dcc4; /* pressed paper */
-  --palette-card: #fffdf8;       /* cards, inputs */
-  --palette-line: #e6dac4;       /* dividers */
-  --palette-ink: #1e2b3c;        /* text, primary actions */
-  --palette-ink-hover: #2b3b51;
-  --palette-ink-active: #34465f;
-  --palette-ink-soft: #5b6676;   /* secondary text (5.5:1 on cream) */
-  --palette-ink-subtle: #66707f; /* metadata (4.7:1 on cream) */
-  --palette-ink-edge: #7a8391;   /* control edges (3.7:1 on cream) */
-  --palette-ink-faint: #8a93a0;  /* decorative only */
-  --palette-sun: #f0603a;        /* brand dot, progress, current step */
-  --palette-sun-deep: #c9441f;   /* spec value (L2-078); 4.4:1 on cream, so not used for small text */
-  --palette-sun-text: #b63c1a;   /* accent text and focus ring (5.3:1 cream, 4.7:1 sun-wash) */
-  --palette-sun-wash: #fde3d9;
-  --palette-leaf: #2f7a55;       /* verified marks, meter bars */
-  --palette-leaf-text: #26694a;  /* success text (6.0:1 cream, 5.4:1 leaf-wash) */
-  --palette-leaf-wash: #ddeee2;
+  --palette-cream: #f8f6ff;      /* canvas */
+  --palette-paper: #efe9fb;      /* sunken wells, nav rail */
+  --palette-paper-deep: #e2d8f6; /* pressed paper */
+  --palette-card: #ffffff;       /* cards, inputs */
+  --palette-line: #e1dbef;       /* dividers */
+  --palette-ink: #002b80;        /* text, primary actions */
+  --palette-ink-hover: #00399f;
+  --palette-ink-active: #0047bd;
+  --palette-ink-soft: #4a5478;   /* secondary text (6.9:1 on cream) */
+  --palette-ink-subtle: #5a6488; /* metadata (5.4:1 on cream) */
+  --palette-ink-edge: #7880a3;   /* control edges (3.6:1 on cream) */
+  --palette-ink-faint: #9aa0bb;  /* decorative only */
+  --palette-sun: #7e2ee9;        /* brand dot, progress, current step */
+  --palette-sun-deep: #6620c9;   /* deep violet (7.5:1 on cream) */
+  --palette-sun-text: #6a20cf;   /* accent text and focus ring (7.2:1 cream, 6.3:1 sun-wash) */
+  --palette-sun-wash: #efe3ff;
+  --palette-leaf: #1f7a4d;       /* verified marks, meter bars */
+  --palette-leaf-text: #18683f;  /* success text (6.3:1 cream, 6.0:1 leaf-wash) */
+  --palette-leaf-wash: #dcf7e4;
   --palette-amber: #8a5300;
   --palette-amber-wash: #fbecd0;
   --palette-amber-edge: #e2b86a;
@@ -47,35 +50,35 @@
   --palette-danger-edge: #eba49d;
 
   /* Dark primitives: the same family at night. */
-  --palette-night-950: #10151c;
-  --palette-night-900: #141a23;
-  --palette-night-850: #1c2430;
-  --palette-night-800: #232d3b;
-  --palette-night-700: #2e3a4b;
-  --palette-night-600: #3a4759;
-  --palette-night-line: #2f3a4a;
-  --palette-night-edge: #7d8898;
-  --palette-night-fg: #f6eedf;
-  --palette-night-muted: #bcc3cd;
-  --palette-night-subtle: #9aa3af;
-  --palette-sun-light: #ff8f6b;
-  --palette-leaf-light: #74cf9e;
-  --palette-leaf-night: #12301f;
+  --palette-night-950: #000b26;
+  --palette-night-900: #001033;
+  --palette-night-850: #041947;
+  --palette-night-800: #0a225c;
+  --palette-night-700: #142e70;
+  --palette-night-600: #243d84;
+  --palette-night-line: #1b2e68;
+  --palette-night-edge: #7f8cc0;
+  --palette-night-fg: #f4f1ff;
+  --palette-night-muted: #c4c9e6;
+  --palette-night-subtle: #a0a8d2;
+  --palette-sun-light: #dcb7ff;
+  --palette-leaf-light: #54fa77;
+  --palette-leaf-night: #06301a;
   --palette-amber-light: #f2c46b;
   --palette-amber-night: #33240a;
   --palette-danger-light: #ff9e95;
   --palette-danger-night: #3a1512;
 
   /* Illustration colours (the landscape art from the Angular app). */
-  --palette-illo-sun: #ffbc39;
-  --palette-illo-orange: #ec8c29;
-  --palette-illo-bark: #343522;
-  --palette-illo-blush: #ff865b;
-  --palette-illo-cloud: #bfe3e0;
-  --palette-illo-pine: #21715a;
-  --palette-illo-meadow: #71aa72;
-  --palette-illo-trail: #ffdf96;
-  --palette-illo-lime: #bdd482;
+  --palette-illo-sun: #ff5dd8;
+  --palette-illo-orange: #b627c6;
+  --palette-illo-bark: #002b80;
+  --palette-illo-blush: #dcb7ff;
+  --palette-illo-cloud: #a4dfff;
+  --palette-illo-pine: #7e2ee9;
+  --palette-illo-meadow: #54fa77;
+  --palette-illo-trail: #e6dacb;
+  --palette-illo-lime: #e3ffab;
 
   /* ---------- Primitives: typography ----------------------------------- */
   --font-family-brand: "Fredoka", ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
@@ -124,11 +127,11 @@
   --color-bg-subtle: var(--palette-paper);
   --color-bg-subtle-hover: var(--palette-paper-deep);
   --color-bg-inverse: var(--palette-ink);
-  --color-bg-backdrop: rgb(30 43 60 / 0.45);
-  --color-bg-rail: rgb(243 233 215 / 0.5);        /* tablet and desktop side rail */
-  --color-bg-rail-hover: rgb(255 253 248 / 0.6);  /* hovered rail link */
-  --color-bg-row-hover: rgb(243 233 215 / 0.6);   /* hovered answer row */
-  --color-bg-bar: rgb(251 244 232 / 0.95);        /* bottom tab bar */
+  --color-bg-backdrop: rgb(0 16 51 / 0.5);
+  --color-bg-rail: rgb(239 233 251 / 0.5);        /* tablet and desktop side rail */
+  --color-bg-rail-hover: rgb(255 255 255 / 0.6);  /* hovered rail link */
+  --color-bg-row-hover: rgb(239 233 251 / 0.6);   /* hovered answer row */
+  --color-bg-bar: rgb(248 246 255 / 0.95);        /* bottom tab bar */
 
   --color-fg-default: var(--palette-ink);
   --color-fg-muted: var(--palette-ink-soft);
@@ -152,7 +155,7 @@
 
   --color-brand-sun: var(--palette-sun);             /* decorative: the dot, progress, current step */
   --color-brand-ring: var(--palette-ink);            /* the ring of the mark */
-  --color-fg-on-brand: var(--palette-ink);           /* text on the sun (4.8:1) */
+  --color-fg-on-brand: var(--palette-white);         /* text on violet (6.1:1) */
 
   --color-focus-ring: var(--palette-sun-text);
   --color-focus-ring-offset: var(--palette-cream);
@@ -296,7 +299,7 @@
   --border-width-accent: 4px;      /* alert and error-summary edge */
 
   /* ---------- Semantic: elevation -------------------------------------- */
-  --shadow-color: 30 43 60;
+  --shadow-color: 0 43 128;
   --shadow-1: 0 1px 2px rgb(var(--shadow-color) / 0.12);
   --shadow-2: 0 2px 6px rgb(var(--shadow-color) / 0.1), 0 1px 2px rgb(var(--shadow-color) / 0.06);
   --shadow-3: 0 8px 24px rgb(var(--shadow-color) / 0.18);
@@ -387,10 +390,10 @@
   --color-bg-subtle-hover: var(--palette-night-700);
   --color-bg-inverse: var(--palette-cream);
   --color-bg-backdrop: rgb(0 0 0 / 0.6);
-  --color-bg-rail: rgb(35 45 59 / 0.5);
-  --color-bg-rail-hover: rgb(28 36 48 / 0.6);
-  --color-bg-row-hover: rgb(35 45 59 / 0.6);
-  --color-bg-bar: rgb(20 26 35 / 0.95);
+  --color-bg-rail: rgb(10 34 92 / 0.5);
+  --color-bg-rail-hover: rgb(4 25 71 / 0.6);
+  --color-bg-row-hover: rgb(10 34 92 / 0.6);
+  --color-bg-bar: rgb(0 16 51 / 0.95);
 
   --color-fg-default: var(--palette-night-fg);
   --color-fg-muted: var(--palette-night-muted);
@@ -414,7 +417,7 @@
 
   --color-brand-sun: var(--palette-sun);
   --color-brand-ring: var(--palette-cream);
-  --color-fg-on-brand: var(--palette-ink);
+  --color-fg-on-brand: var(--palette-white);
 
   --color-focus-ring: var(--palette-sun-light);
   --color-focus-ring-offset: var(--palette-night-900);
@@ -476,10 +479,10 @@
     --color-bg-subtle-hover: var(--palette-night-700);
     --color-bg-inverse: var(--palette-cream);
     --color-bg-backdrop: rgb(0 0 0 / 0.6);
-    --color-bg-rail: rgb(35 45 59 / 0.5);
-    --color-bg-rail-hover: rgb(28 36 48 / 0.6);
-    --color-bg-row-hover: rgb(35 45 59 / 0.6);
-    --color-bg-bar: rgb(20 26 35 / 0.95);
+    --color-bg-rail: rgb(10 34 92 / 0.5);
+    --color-bg-rail-hover: rgb(4 25 71 / 0.6);
+    --color-bg-row-hover: rgb(10 34 92 / 0.6);
+    --color-bg-bar: rgb(0 16 51 / 0.95);
 
     --color-fg-default: var(--palette-night-fg);
     --color-fg-muted: var(--palette-night-muted);
@@ -503,7 +506,7 @@
 
     --color-brand-sun: var(--palette-sun);
     --color-brand-ring: var(--palette-cream);
-    --color-fg-on-brand: var(--palette-ink);
+    --color-fg-on-brand: var(--palette-white);
 
     --color-focus-ring: var(--palette-sun-light);
     --color-focus-ring-offset: var(--palette-night-900);
