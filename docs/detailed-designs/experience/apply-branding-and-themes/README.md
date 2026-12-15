@@ -147,7 +147,7 @@ Two kinds of line share the pale border colour in the light theme and part ways 
 <details>
 <summary>L2-109: Appearance switch · Implemented</summary>
 
-1. Given any app tab from MD, when rendered, then the sidebar holds an icon-only switch under the household line. Given a setup question from LG, then the side panel holds it under the wordmark. Given Household at any width, then an "Appearance" section above "Your data" holds a switch with words, full width on XS, with the text "Auto follows this device’s setting."
+1. Given any app tab from MD, when rendered, then the page footer holds an icon-only switch beside the household line (L2-239; it was in the sidebar). Given a setup question from LG, then the side panel holds it under the wordmark. Given Household at any width, then an "Appearance" section above "Your data" holds a switch with words, full width on XS, with the text "Auto follows this device’s setting."
 2. Given Light or Dark is chosen, when any screen renders, then every brand token resolves to that theme and `color-scheme` matches it, whatever the device preference.
 3. Given Auto, which is the default, when the device preference changes, then the screen follows it without a reload.
 4. Given a choice of Light or Dark, when the page is reloaded, then the choice is read from `localStorage['oggio.appearance']` and applied before first paint. Auto stores nothing. Blocked storage leaves Auto in place without an error.

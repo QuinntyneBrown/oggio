@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Add an outing to today's plans
+Container_Boundary(cF, "Oggio web app") {
+  Component(ab, "AddToPlansButton", "Angular", "five states")
+  Component(tc, "TodayPlansClient", "Angular", "add and remove calls")
+  Component(nt, "Notices", "Angular", "toasts and Undo")
+}
+Container_Boundary(cA, "Oggio API") {
+  Component(ctl, "TodayPlansController", "ASP.NET Core MVC", "POST and DELETE")
+  Component(h, "AddTodayPlanHandler", ".NET", "checks and stores")
+  Component(rk, "Ranking", ".NET", "plan-overlap rule")
+  Component(st, "TodayPlanStore", ".NET", "plans by household and date")
+}
+Rel(ab, tc, "Add or remove")
+Rel(tc, ctl, "HTTP")
+Rel(ctl, h, "Dispatch")
+Rel(h, rk, "Check the window")
+Rel(h, st, "Read and write")
+Rel(ab, nt, "Announce the result")
+@enduml

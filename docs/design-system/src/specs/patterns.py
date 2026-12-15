@@ -320,26 +320,26 @@ NAVIGATION = {
     "overview": "<p>The app has four places: <b>Today</b>, <b>Ahead</b>, <b>Plans</b> and <b>Household</b>. Setup sits outside that shell and "
                 "moves one group at a time. A family that has signed in also has an avatar entry to My Account, which is not a tab. There are no breadcrumbs, sub-tabs or pagination in the mocks.</p>",
     "when": table(["Need", "Use"], [
-        ["Move between the four places", f"{link('sidebar-navigation', 'Side rail')} from 48rem, {link('bottom-navigation', 'bottom tabs')} below"],
-        ["Reach My Account (signed in only)", f"{link('account-entry', 'Account entry')}: avatar in the top bar, or at the foot of the rail. It is not a tab."],
+        ["Move between the four places", f"{link('top-navigation', 'Top navigation')} from 48rem, {link('bottom-navigation', 'bottom tabs')} below"],
+        ["Reach My Account (signed in only)", f"{link('account-entry', 'Account entry')}: avatar at the end of the top navigation. It is not a tab."],
         ["Switch the range of one view", f"{link('segmented-control', 'Segmented control')} of links"],
         ["Edit one household answer", f"A {link('row-link', 'row link')} to that setup question"],
         ["Step through setup", f"{link('onboarding-shell', 'Onboarding shell')}: Back, progress, {link('stepper', 'step list')}"],
         ["A short task over a page", f"{link('dialog', 'Dialog')}, not a new page"],
     ]),
     "structure": "<p>Skip link, navigation, then one main region: page title, optional subtitle and page action, content.</p>"
-                 + contain('<div class="app"><div class="app__side"><div class="app__brand">' + wordmark("lg") + "</div>"
+                 + contain('<div class="app adm"><div class="app__side"><div class="app__brand">' + wordmark("lg") + "</div>"
                            f'<nav class="side-nav" aria-label="Example rail">{SIDE_NAV}</nav>'
                            '<p class="app__household">Maya’s household · Ottawa</p></div>'
                            '<div class="app__body"><div class="app__main"><div class="page"><div class="page-head"><div>'
                            '<p class="page-title">Every week</p><p class="page-sub">Picks always leave room for these.</p></div>'
                            + btn('Add<span class="visually-hidden"> a weekly plan</span>', "btn--primary")
-                           + f"</div>{ROWS}</div></div></div></div>", "28rem", "The shell from 48rem")
+                           + f"</div>{ROWS}</div></div></div></div>", "28rem", "The Oggio Admin shell from 48rem; the family app uses the top navigation instead")
                  + "<h3>Oggio Admin</h3><p>Admin uses the same shell with three destinations: <b>Events</b>, <b>Home page</b> and <b>Admins</b>. "
                    "Image details keep Events current. An account button replaces the household line.</p>"
                  + table(["Part", "Below 48rem", "From 48rem"], [
-                     ["Destinations", "Bottom tabs", "Side rail"],
-                     ["Account button", "Avatar in the top bar", "Avatar, name and email at the foot of the rail"],
+                     ["Destinations", "Bottom tabs", "Top navigation (family app), side rail (Admin)"],
+                     ["Account button", "Avatar in the header", "Avatar at the end of the top navigation (family app); avatar, name and email at the foot of the rail (Admin)"],
                      ["Account panel", "Email, appearance and Sign out", "Email and Sign out"],
                      [f"{link('appearance-switch', 'Appearance')}", "In the account panel", "In the rail, above the account button"],
                  ]),

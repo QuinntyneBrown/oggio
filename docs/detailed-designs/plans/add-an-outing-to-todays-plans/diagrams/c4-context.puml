@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Add an outing to today's plans
+Person(person, "Household member")
+System(og, "Oggio", "Adds an outing to today as a one-off plan\nthat blocks its time until midnight.")
+Rel(person, og, "Add or remove an outing")
+@enduml

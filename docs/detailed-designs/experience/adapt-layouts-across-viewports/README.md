@@ -12,9 +12,9 @@ CSS media queries choose the layout. `ViewportRules` in the diagrams stands for 
 |---|---|---|
 | XS | 0 | One column, bottom tabs, pinned full-width question action |
 | SM | 576 px | Home choices pair up |
-| MD | 768 px | Sidebar replaces the tabs. Question buttons sit side by side and Back shows its word. |
-| LG | 992 px | Setup gains a section panel. Today splits into eight and four columns. |
-| XL | 1200 px | The sidebar widens to 256 px |
+| MD | 768 px | The top navigation replaces the tabs. Question buttons sit side by side and Back shows its word. |
+| LG | 992 px | Setup gains a section panel. Each pick card puts its image at the left. |
+| XL | 1200 px | The content stays within its maximum width |
 
 Flexible tracks, wrapping labels and safe-area offsets keep controls available at 320 px and 200% zoom.
 

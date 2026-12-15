@@ -23,6 +23,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 
 | Component | Group | Variants | States | Source mocks |
 |---|---|---|---|---|
+| [Add to plans button](components/add-to-plans-button.html) | Actions | — | — | pages/today/default, pages/today/adding, pages/today/added |
 | [Button](components/button.html) | Actions | Primary, Accent, Secondary, Ghost, Link, Danger, Quiet danger, Icon | Default, Hover, Focus, Active, Disabled, Loading | pages/welcome/default, pages/setup-about/submitting, pages/household/default |
 | [Google button](components/google-button.html) | Actions | Google button | Default, Hover, Focus, Disabled | pages/sign-in/default, pages/sign-in/signing-in, pages/sign-up/default |
 | [Link](components/link.html) | Actions | Inline, With icon | Default, Hover, Focus, Active, Visited | pages/today/default |
@@ -49,6 +50,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Stepper](components/stepper.html) | Navigation | Vertical, Horizontal | Upcoming, Current, Complete | pages/setup-about/default, pages/setup-children/default |
 | [Tabs](components/tabs.html) | Navigation | Tab | Default, Hover, Focus, Active, Selected, Disabled | core set |
 | [Top bar](components/top-bar.html) | Navigation | Nav link, Menu button, Brand | Default, Hover, Focus, Active, Current / expanded | pages/today/default, pages/plans/default, pages/household/default |
+| [Top navigation](components/top-navigation.html) | Navigation | Pill | Rest, Hover, Current | pages/today/default, pages/today/signed-in, pages/plans/default |
 | [Accordion](components/accordion.html) | Containers | Closed, Expanded | Default, Hover, Focus, Active | core set |
 | [Card](components/card.html) | Containers | Interactive, Selected | Default, Hover | core set |
 | [Container, grid and stack](components/container-grid-stack.html) | Containers | — | — | dialogs/plan-editor/default |
@@ -99,6 +101,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Person fields](components/person-fields.html) | Oggio | — | — | pages/setup-partner/default, pages/setup-children/default, pages/household-edit/partner |
 | [Pick card](components/pick-card.html) | Oggio | — | — | pages/today/default, pages/today/sample, pages/today/edge |
 | [Pick summary](components/pick-summary.html) | Oggio | — | — | pages/today/default, pages/welcome/default |
+| [Pick swiper](components/pick-swiper.html) | Oggio | — | — | pages/today/default, pages/today/second, pages/today/one |
 | [Plan fields](components/plan-fields.html) | Oggio | — | — | pages/setup-plans/adding, dialogs/plan-editor/default |
 | [Plan pane](components/plan-pane.html) | Oggio | — | — | pages/setup-plans/adding, pages/setup-plans/editing, pages/setup-plans/invalid |
 | [Plan row](components/plan-row.html) | Oggio | Change | Default, Hover, Focus, Disabled | pages/plans/default, pages/plans/limit, pages/setup-plans/default |

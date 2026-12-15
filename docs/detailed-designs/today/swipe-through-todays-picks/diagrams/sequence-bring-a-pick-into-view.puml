@@ -1,0 +1,35 @@
+@startuml
+title UML sequence behaviour — Bring a pick into view
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as u
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Today" as td
+  participant "PickSwiper" as ps
+  participant "PickCard" as pc
+end box
+u -> td : Open Today
+td -> ps : L2-236 Render up to two cards
+ps --> u : First card, second peeking
+alt touch or trackpad
+u -> ps : Swipe
+ps --> u : Snap to the leading edge of a card
+else keyboard
+u -> pc : Tab to a control of the second card
+pc -> ps : Focus brings the card into view
+ps --> u : Card at the margin, no animation if reduced motion
+end
+@enduml

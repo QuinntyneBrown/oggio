@@ -29,7 +29,7 @@ The grid uses the `.event-grid` class: 2 columns below SM, 3 from SM, 4 from LG 
 
 `TodayReturn.leave(slug)` runs when "All {n}" or "See all {n}" is activated. It stores `window.scrollY`, the slug and the current `CarouselDay`. The application router uses `scrollPositionRestoration: 'top'`, so `Today` restores the position itself. On a return, `TodayCarousels` renders the stored response at once, `TodayReturn.restore()` scrolls to the stored offset after the first render and focuses the link with the id `all-{slug}`. The restore runs once and clears the stored slug. A return to a carousel that no longer qualifies moves focus to the section heading.
 
-Bottom navigation and the sidebar mark Today as current for every URL under `/today`.
+Bottom navigation and the top navigation mark Today as current for every URL under `/today`.
 
 **Proposed design elements** — `CarouselPage`, `OutingsClient.carousel`, `TodayReturn`, route `today/carousels/:slug`.
 

@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Add an outing
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as u
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "AddToPlansButton" as ab
+  participant "TodayPlansClient" as tc
+  participant "Notices" as nt
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "TodayPlansController" as ctl
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "AddTodayPlanHandler" as h
+  participant "Ranking" as rk
+  participant "TodayPlanStore" as st
+end box
+u -> ab : Press Add to today's plans
+ab -> ab : L2-240 Adding
+ab -> tc : add(eventId)
+tc -> ctl : POST /api/today/plans
+ctl -> h : Dispatch
+h -> rk : L2-044 Window overlaps a weekly or today plan?
+alt no overlap
+h -> st : L2-241 Store the plan
+h --> ctl : 201
+ctl --> tc : TodayPlan
+tc --> ab : Added
+ab -> nt : Added, with Undo
+nt --> u : Toast
+else overlap
+h --> ctl : 409 clashesWith
+ctl --> tc : 409
+tc --> ab : Clash
+ab -> nt : That clashes with the plan
+else failure
+ctl --> tc : 5xx or network error
+tc --> ab : Failed, Try again
+end
+@enduml

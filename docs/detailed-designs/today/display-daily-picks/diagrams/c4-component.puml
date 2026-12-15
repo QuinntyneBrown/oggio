@@ -5,7 +5,7 @@ title Component — Display daily picks
 Container_Boundary(cF, "Oggio web app") {
   Component(ntd, "Today", "Angular", "daily selection")
   Component(noc, "OutingsClient", "Angular", "reactive outing queries")
-  Component(nec, "EventCard", "Angular", "outing details")
+  Component(nps, "PickSwiper", "Angular", "snapping row of PickCard")
   Component(nnt, "Notices", "Angular", "transient announcements")
   Component(nr, "Router", "Angular", "route transitions")
 }
@@ -18,7 +18,7 @@ Rel(ntd, noc, "Request day")
 Rel(noc, napi, "GET /api/today")
 Rel(napi, ntoday, "Dispatch query")
 Rel(ntoday, nsc, "Build one day")
-Rel(ntd, nec, "Render lead details")
+Rel(ntd, nps, "Render up to two pick cards")
 Rel(ntd, nnt, "Consume pending welcome or\nupdate")
 Rel(ntd, nr, "Open /ahead")
 @enduml
