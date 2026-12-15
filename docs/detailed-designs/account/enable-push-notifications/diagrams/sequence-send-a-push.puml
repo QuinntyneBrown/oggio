@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Send a push
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+box "Backend — Push job" #D1FADF
+  participant "PickChangeDetector" as d
+  participant "WebPushSender" as s
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+participant "Push service" as ps
+box "Frontend — Service worker" #E0F2FE
+  participant "PushHandler" as h
+  participant "ClickHandler" as k
+end box
+actor "Family member" as u
+d -> db : Subscriptions of accounts whose pick is ready or changed, fewer than 2 pushes today (L2-191)
+d -> s : title, body = pick title and start, tag oggio-today
+s -> ps : Encrypted payload, VAPID, TTL 4 h ready or 1 h changed (L2-196)
+alt 404 or 410
+  ps --> s : gone
+  s -> db : Delete the subscription (L2-188)
+else delivered
+  ps -> h : push event
+  h --> u : Notification (always shown, no silent push)
+  u -> k : Taps it
+  k --> u : Opens or focuses Today
+end
+@enduml

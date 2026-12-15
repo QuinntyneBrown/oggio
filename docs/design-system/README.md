@@ -82,6 +82,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Danger link](components/danger-link.html) | Oggio | Remove | Default, Hover, Focus, Disabled | core set |
 | [Day list](components/day-list.html) | Oggio | — | — | pages/ahead/default |
 | [Day panel](components/day-panel.html) | Oggio | — | — | pages/ahead/month |
+| [Email preview](components/email-preview.html) | Oggio | — | — | notifications/morning-email/default, notifications/sunday-email/default |
 | [Event card](components/event-card.html) | Oggio | Event card | Default, Hover, Focus | pages/today/default, pages/today/edge, pages/today-carousel/default |
 | [Event carousel](components/event-carousel.html) | Oggio | Scroll button, Event card | Default, Hover, Focus, Disabled | pages/today/default, pages/today/carousels-loading, pages/today-carousel/default |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
@@ -92,6 +93,8 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Pick card](components/pick-card.html) | Oggio | — | — | pages/today/default, pages/today/sample, pages/today/edge |
 | [Pick summary](components/pick-summary.html) | Oggio | — | — | pages/today/default, pages/welcome/default |
 | [Plan row](components/plan-row.html) | Oggio | Change | Default, Hover, Focus, Disabled | pages/plans/default, pages/plans/limit, pages/setup-plans/default |
+| [Preference row](components/pref-row.html) | Oggio | Preference row | Default | pages/account/default, pages/account/email-off, pages/account/push-asking |
+| [Push notification preview](components/push-notification.html) | Oggio | — | — | notifications/push-notification/default, notifications/push-notification/changed |
 | [Row link](components/row-link.html) | Oggio | Row | Default, Hover, Focus | pages/household/default, pages/household/edge |
 | [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
 | [Settings section](components/settings-section.html) | Oggio | — | — | pages/account/default, pages/account/loading |

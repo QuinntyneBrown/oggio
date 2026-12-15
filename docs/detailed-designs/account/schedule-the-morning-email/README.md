@@ -1,0 +1,94 @@
+# Schedule the morning email
+
+## Overview
+
+A signed-in family can ask Oggio to email today's pick each morning. The choice lives in the "Your morning pick" section of My Account: a switch, a time select with five choices, and a "Saved." message after every change. This feature covers that section as a whole (its three rows share one way of saving), the preferences endpoints, the morning email itself and the unsubscribe link every email carries. Notifications and the Sunday look-ahead have their own features.
+
+**preference** — one of three account settings: the morning email, its time, and the Sunday look-ahead
+**consent** — the time a switch was turned on, stored with the preference, because Canada's anti-spam law asks for express consent
+**local time** — the time in the household's own IANA zone, for example `America/Toronto`
+**send log** — one row per account, kind and local date, so that a retry never sends twice
+**one-click unsubscribe** — a `POST` to the link in the `List-Unsubscribe` header, as RFC 8058 defines
+
+The page that holds the section is in [View My Account](../view-my-account/README.md). The email and push previews in the mocks are derived from Today and Ahead copy; the Magic Patterns design does not draw them.
+
+## Description
+
+No preferences or email code exists yet. This section describes the components that the design introduces. Names are proposals.
+
+`MorningPickSection` renders the three rows from `GET /api/account/preferences` (skeleton rows until it answers) and sends each change on its own through `PreferencesApi.patch()`. A row shows its new value at once, its switch goes busy and disabled, and a "Saved." message is announced politely only after a 204. On failure, timeout or 5xx the row returns to its previous value and "Couldn’t save that. It’s back the way it was." is announced through `role="alert"` (L2-187). A 401 sends the visitor to sign-in once.
+
+`PreferencesController` takes the account from the session, never from the request, validates `emailPick`, `emailTime` (06:30, 07:00, 07:30, 08:00 or 09:00) and `weeklyLookAhead`, applies them in one transaction and answers 204. A body with an unknown field, a wrong type or more than 1 KB is refused. Turning a switch on stores `ConsentAt` (L2-188, L2-193). `OriginCheck` refuses cross-site writes. A new account has every switch off.
+
+`MorningEmailJob` runs every few minutes. `DueEmailFinder` selects accounts whose switch is on, whose local time has reached `EmailTime` and that have no send log row for the local date. `PickService` works out today's picks exactly as Today does; this job is the one place picks are worked out without a request from the family's page. With no pick nothing is sent. `MorningEmailBuilder` writes the subject (the lead pick's title, with no name and no reason), a preheader, an HTML part and a plain-text part with the same content, the footer reason and the `List-Unsubscribe` and `List-Unsubscribe-Post` headers. `MailSender` inserts the send log row (unique on account, kind and date) and hands the message to the mail provider with tracking switched off. A temporary failure is retried for up to 30 minutes; after that the day is skipped (L2-189).
+
+`UnsubscribeController` serves `GET /unsubscribe?t=…`, which only shows a confirm page, and `POST`, which a mail app sends for one-click and the confirm button sends too. `UnsubscribeToken` is an HMAC-SHA-256 value naming the account, the kind and a 90-day expiry; it holds no email. An invalid or expired token shows "This link has expired" and says nothing about whether an account exists (L2-192).
+
+| Outcome | Result |
+|---|---|
+| Change saved | 204, "Saved." |
+| Validation failure | 400 ProblemDetails, row reverts, failure message |
+| 401 | Sign-in, once |
+| 429 | Treated as a failure |
+| No pick today | No email |
+| Bounce or spam complaint | The email switches are turned off |
+
+**Acceptance tests** — `<TO SUPPLY>`. Each test shall name the L2s it covers.
+
+**Mocks** — [Default](../../../mocks/pages/account/default.html) · [Email off](../../../mocks/pages/account/email-off.html) · [Saving](../../../mocks/pages/account/saving.html) · [Saved](../../../mocks/notifications/account-toast/success.html) · [Couldn’t save](../../../mocks/notifications/account-toast/danger.html) · [Morning email, derived](../../../mocks/notifications/morning-email/default.html) · [Unsubscribe, derived](../../../mocks/pages/unsubscribe/default.html) · [Unsubscribed](../../../mocks/pages/unsubscribe/done.html) · [Link expired](../../../mocks/pages/unsubscribe/error.html)
+
+**Design system** — [Preference row](../../../design-system/components/pref-row.html) · [Settings section](../../../design-system/components/settings-section.html) · [Switch](../../../design-system/components/switch.html) · [Email preview](../../../design-system/components/email-preview.html)
+
+## Requirements
+
+| L2 ID | Refines (L1) | Requirement |
+|---|---|---|
+| [`L2-182`](../../../specs/L2.md#l2-182-your-morning-pick-section) | `L1-028` | The My Account page shall show "Your morning pick" as three rows, each with a label, a hint and a switch, and nothing for an anonymous household. |
+| [`L2-183`](../../../specs/L2.md#l2-183-email-me-todays-pick) | `L1-028` | The email switch shall show its time and address when on and what happens instead when off, send only to the Google email and record consent. |
+| [`L2-184`](../../../specs/L2.md#l2-184-email-time-and-time-zone) | `L1-028` | The email time shall be one of five choices in the household's own time zone and the email shall leave within 5 minutes after it. |
+| [`L2-187`](../../../specs/L2.md#l2-187-saving-a-preference) | `L1-028` | Every change shall save at once, say "Saved." only after the server answers, and revert with a message on failure. |
+| [`L2-188`](../../../specs/L2.md#l2-188-preferences-and-push-endpoints) | `L1-028` | The preferences and push-subscription endpoints shall be account-scoped, validated, same-origin and free of personal data in logs. |
+| [`L2-189`](../../../specs/L2.md#l2-189-the-morning-email) | `L1-028`, `L1-008` | The morning email shall carry today's picks as Today shows them, once per local date, never on a day with no pick, with no tracking. |
+| [`L2-192`](../../../specs/L2.md#l2-192-unsubscribing-from-an-email) | `L1-028` | Every email shall offer one-click and link unsubscribe by a signed 90-day token, and a GET shall change nothing. |
+| [`L2-193`](../../../specs/L2.md#l2-193-consent-and-privacy-of-emails-and-push) | `L1-028`, `L1-015` | Nothing shall be sent until a switch is turned on, and what is sent shall go only to the family, the mail provider and the push service. |
+| [`L2-194`](../../../specs/L2.md#l2-194-sending-safeguards) | `L1-028`, `L1-021` | Writes and sends shall be rate limited, idempotent per day or week, authenticated at the domain and stopped on bounces. |
+| [`L2-195`](../../../specs/L2.md#l2-195-your-morning-pick-layout-and-accessibility) | `L1-028`, `L1-020` | The section shall lay out from XS to XL and be accessible by keyboard and screen reader with 44 px targets. |
+| [`L2-196`](../../../specs/L2.md#l2-196-your-morning-pick-performance) | `L1-028`, `L1-022` | The section shall add at most 3 KB, make one preferences call and the jobs shall send on time. |
+
+## Diagrams
+
+### System context
+
+The family changes a setting; Oggio hands one email a day to a mail provider that delivers it.
+
+![System context](diagrams/c4-context.png)
+
+### Containers
+
+The web app and the API handle the setting; a separate job sends.
+
+![Containers](diagrams/c4-container.png)
+
+### Components
+
+The send path and the unsubscribe path share the token and the database but no code with the page.
+
+![Components](diagrams/c4-component.png)
+
+### Class structure
+
+The send log is what makes a send happen once per local date.
+
+![Class structure](diagrams/class-structure.png)
+
+### Behaviour — Change a preference
+
+The row shows the new value first and says "Saved." only after the server has.
+
+![Behaviour — Change a preference](diagrams/sequence-change-a-preference.png)
+
+### Behaviour — Send the morning email and unsubscribe
+
+A day with no pick sends nothing; a one-click unsubscribe needs no session.
+
+![Behaviour — Send the morning email and unsubscribe](diagrams/sequence-send-and-unsubscribe.png)

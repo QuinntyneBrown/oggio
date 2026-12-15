@@ -1,0 +1,48 @@
+@startuml
+title UML sequence behaviour — Turn on notifications on this device
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "PushRow" as r
+  participant "PushPermission" as p
+  participant "PushApi" as a
+end box
+participant "Browser" as b
+box "Backend — Oggio API" #D1FADF
+  participant "PushSubscriptionController" as c
+end box
+u -> r : Turn on (L2-185)
+alt browser has no Push or Notification support
+  r --> u : Switch off and disabled, "This browser can't show notifications."
+else permission already denied
+  r --> u : Disabled, "Blocked in this browser. Allow notifications for Oggio in your browser's site settings."
+else can ask
+  r --> u : Busy, "Waiting for your browser…"
+  r -> p : subscribe()
+  p -> b : Notification.requestPermission()
+  b --> u : Browser prompt
+  alt allowed
+    u --> b : Allow
+    p -> b : pushManager.subscribe(VAPID public key)
+    p --> r : subscription
+    r -> a : put(subscription)
+    a -> c : PUT /api/account/push-subscription (L2-188)
+    c --> a : 204
+    r --> u : On, "Saved." (L2-187)
+  else dismissed
+    u --> b : Closes the prompt
+    r --> u : Back to off, "Your browser will ask first"
+  else denied
+    r --> u : Disabled, blocked hint and one message
+  end
+end
+@enduml

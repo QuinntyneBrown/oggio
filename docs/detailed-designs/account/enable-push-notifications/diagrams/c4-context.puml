@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Enable push notifications
+Person(family, "Signed-in family member", "Allows notifications on one device")
+System(og, "Oggio", "Sends a push when today's pick is ready or changes")
+System_Ext(browser, "Browser", "Asks permission, holds the subscription, shows the notification")
+System_Ext(push, "Push service", "Carries an encrypted payload to the device")
+Rel(family, browser, "Answers the permission prompt")
+Rel(family, og, "Turns the switch on in My Account")
+Rel(og, push, "Sends Web Push with VAPID", "HTTPS")
+Rel(push, browser, "Delivers")
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+title UML sequence behaviour — Turn on the Sunday look-ahead
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "MorningPickSection" as s
+  participant "PreferencesApi" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "PreferencesController" as c
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+u -> s : Turn on Sunday look-ahead (L2-186)
+s --> u : Switch on, busy
+s -> a : patch({ weeklyLookAhead: true })
+a -> c : PATCH /api/account/preferences (L2-188)
+c -> db : weeklyLookAhead = true, consent time stored (L2-193)
+c --> a : 204
+s --> u : "Saved." The first email is the next Sunday that has not reached 18:00
+@enduml
