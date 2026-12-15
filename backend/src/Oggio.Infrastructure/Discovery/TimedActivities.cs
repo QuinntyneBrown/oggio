@@ -47,6 +47,12 @@ public sealed partial class AccordionCalendar
                       families && ChildArea().IsMatch(room))) continue;
 
                 // The public entry fee and the activity fee are separate.
+                if (more.QuerySelector("b,strong") != null)
+                {
+                    foreach (var set in Performers(body, subject, more, date, source, slot, venue, room, free, admission))
+                        yield return set;
+                    continue;
+                }
                 if (Qualification().IsMatch(evidence) ||
                     Facts.Make(source, title, venue, null, slot.Start, slot.End, price: free ? 0 : null) is not { } item) continue;
                 var fields = new[] { title, description };
