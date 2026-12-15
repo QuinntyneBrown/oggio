@@ -9,12 +9,18 @@ namespace Oggio.Infrastructure.Discovery;
 public sealed class CalendarProtocol(HttpMessageHandler primary,
     Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> tls13) : DelegatingHandler(primary)
 {
+    // Queries built by a paged adapter can contain a whole set of venue
+    // identifiers. RefreshHandler pins the endpoint to the registered path.
+    // Keep the normal public-link limit for the origin and path, and put a
+    // separate ceiling on the encoded request including its query string.
+    private const int MaxRequestLength = 8192;
     private readonly ConcurrentDictionary<string, bool> upgraded = new(StringComparer.OrdinalIgnoreCase);
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
     {
         if (request.Method != HttpMethod.Get || request.Content != null || request.RequestUri is not { } uri ||
-            !Facts.PublicLink(uri.AbsoluteUri) || uri.Fragment.Length != 0)
+            !uri.IsAbsoluteUri || uri.AbsoluteUri.Length > MaxRequestLength ||
+            !Facts.PublicLink(uri.GetLeftPart(UriPartial.Path)) || uri.Fragment.Length != 0)
             throw new HttpRequestException("Expected a public calendar request.");
         if (!upgraded.ContainsKey(uri.IdnHost))
         {

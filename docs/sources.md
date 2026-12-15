@@ -395,6 +395,11 @@ or how many pages can be requested. Each response has a 30 second and
 response cannot replace a good snapshot. Each pass has 440 seconds for
 refresh work. The hosted job allows 480 seconds including startup and shutdown.
 
+The local macOS launcher accepts up to 8,192 characters in a calendar
+request, including encoded filters such as a full venue list. The
+endpoint through the path and all public event links retain their
+2,048-character limit. A paged query must use its registered endpoint.
+
 For the local macOS launcher, a rejected TLS protocol version during
 the connection handshake can trigger a verified TLS 1.3 connection
 using the Node runtime already running the CLI. It sends the same
