@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-116
+// Traces to: L2-088, L2-116
 // Description: Choose, validate and upload event photos.
 import { resolve } from 'node:path';
 import { photos } from '../fixtures/admin-api';
@@ -211,4 +211,78 @@ test('retries a rejected file without resubmitting its successful sibling', asyn
   await expect(images.notice).toContainText('2 images added.');
   await expect(images.photos).toHaveCount(2);
   expect(api.uploadedFileNames).toEqual([accepted.name, retry.name]);
+});
+
+test('announces each result once and retries only the rejected photo with the keyboard', async ({
+  images,
+  api,
+  picture,
+}) => {
+  const { upload } = images;
+  await images.visit('lanterns');
+  await images.startUpload();
+  const rejected = await picture('park.jpg');
+  const accepted = await picture('green.png');
+  await upload.choose([
+    rejected,
+    accepted,
+    { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('notes') },
+  ]);
+  await expect(upload.results).toHaveText(['notes.txt: Choose a JPG or PNG.']);
+  await expect(upload.retryButton('notes.txt')).toHaveCount(0);
+  await expect(upload.add).toHaveText('Add 2 images');
+  await api.failNext('events/lanterns/images');
+  await upload.submit();
+  const failed = 'park.jpg: Couldn’t save your changes. Please try again.';
+  await expect(upload.results).toHaveText([
+    'notes.txt: Choose a JPG or PNG.',
+    failed,
+    'green.png added.',
+  ]);
+  await expect(upload.added(accepted.name)).toBeVisible();
+  await expect(upload.retryButton(accepted.name)).toHaveCount(0);
+  for (const width of [320, 1280]) {
+    await images.fit(width);
+    await expect(upload.retryButton(rejected.name)).toBeInViewport();
+    await images.checkAccessibility();
+  }
+
+  await api.failNext('events/lanterns/images', 422, 'The uploaded photo could not be processed.');
+  await upload.retryByKeyboard(rejected.name);
+  await expect(upload.error(rejected.name)).toHaveText(
+    'The uploaded photo could not be processed.',
+  );
+  await expect(upload.results).toHaveCount(4);
+  await expect(upload.results.last()).toHaveText(
+    'park.jpg: The uploaded photo could not be processed.',
+  );
+  await expect(upload.retryButton(rejected.name)).toBeFocused();
+
+  await upload.retryByKeyboard(rejected.name);
+  await expect(upload.added(rejected.name)).toBeVisible();
+  await expect(upload.results).toHaveCount(5);
+  await expect(upload.results.last()).toHaveText('park.jpg added.');
+  await expect(upload.retryButton(rejected.name)).toHaveCount(0);
+  await expect(upload.list).toBeFocused();
+  await upload.done();
+  await expect(images.notice).toContainText('2 images added.');
+  await expect(images.photos).toHaveCount(2);
+  expect(api.uploadedFileNames).toEqual([accepted.name, rejected.name]);
+  await images.startUpload();
+  await expect(upload.results).toHaveCount(0);
+});
+
+test('closes after a retry completes the batch', async ({ images, api, picture }) => {
+  const { upload } = images;
+  await images.visit('lanterns');
+  await images.startUpload();
+  const photo = await picture('park.jpg');
+  await upload.choose(photo);
+  await api.failNext('events/lanterns/images');
+  await upload.submit();
+  await expect(upload.error(photo.name)).toContainText('Couldn’t save');
+  await upload.retryByKeyboard(photo.name);
+  await expect(upload.dialog).toBeHidden();
+  await expect(images.notice).toContainText('1 image added.');
+  await expect(images.photos).toHaveCount(1);
 });

@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Check chosen files
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Upload" as p
+  participant "fileError" as f
+  participant "Browser decoder" as b
+end box
+u -> p : Choose or drop files
+loop each file
+p -> f : Size and type
+alt over 8 MiB, empty, or not JPEG or PNG
+f --> p : Reason
+p --> u : L2-116 Show and announce the file name and reason
+else acceptable
+p -> b : Load a local preview
+alt cannot decode
+b --> p : Error
+p --> u : L2-116 Couldn’t open this image
+else under 1600 px wide, not landscape, or over 24 megapixels
+p --> u : L2-116 Show and announce the reason
+else ready
+p --> u : Count the photo in the Add button
+end
+end
+end
+@enduml

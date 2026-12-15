@@ -171,7 +171,9 @@ public class AdminApiTests
         using var browser = site.Browser();
         await site.SignIn(browser, Owner);
         const string gallery = Events + "/charlie-brown-christmas/images";
-        foreach (var bytes in new byte[][] { "<svg>"u8.ToArray(), Picture(800, 400), Picture(1600, 1700), Picture(1600, 900)[..150] })
+        foreach (var bytes in new byte[][] { "<svg>"u8.ToArray(), Picture(800, 400), Picture(1599, 900), Picture(1600, 1600),
+            Picture(1600, 1700), Picture(6001, 4000), Picture(1600, 900)[..150], Picture(1600, 900, SKEncodedImageFormat.Webp),
+            [.. Picture(1600, 900), .. new byte[8 * 1024 * 1024]] })
         {
             using var form = Form(bytes);
             var response = await browser.PostAsync(gallery, form);
@@ -179,6 +181,23 @@ public class AdminApiTests
         }
         var all = (await browser.GetFromJsonAsync<EventList>(Events))!;
         Assert.Single(all.Events.Single(item => item.Id == all.DefaultId).Images);
+    }
+
+    [Fact]
+    public async Task UploadRemovesMetadataEmbeddedInsideAPhoto()
+    {
+        await using var site = new Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, Owner);
+        // A JPEG comment segment sits between the start marker and the image data.
+        var secret = "43.6532,-79.3832 private location"u8.ToArray();
+        var picture = Picture(1600, 900, SKEncodedImageFormat.Jpeg);
+        using var form = Form([.. picture[..2], 0xFF, 0xFE, 0, (byte)(secret.Length + 2), .. secret, .. picture[2..]]);
+        var response = await browser.PostAsync(Events + "/charlie-brown-christmas/images", form);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var photo = (await response.Content.ReadFromJsonAsync<AdminEvent>())!.Images.Last();
+        var stored = await browser.GetByteArrayAsync(photo.Src);
+        Assert.Equal(-1, stored.AsSpan().IndexOf(secret));
     }
 
     private static async Task<AdminEvent> Upload(HttpClient client, string gallery, SKEncodedImageFormat format = SKEncodedImageFormat.Png)
