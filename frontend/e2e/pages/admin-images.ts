@@ -62,6 +62,14 @@ export class AdminImagesPage extends AdminPage {
   undoDeletion() {
     return this.undo.click();
   }
+  trackUndoWindow() {
+    return this.page.clock.install();
+  }
+  async advanceSeconds(seconds: number) {
+    // The shared toast pauses its timer while the pointer is over it.
+    await this.title.hover();
+    return this.page.clock.fastForward(seconds * 1000);
+  }
 
   visit(eventId: string) {
     return this.open('/events/' + encodeURIComponent(eventId) + '/images');

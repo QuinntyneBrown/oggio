@@ -90,7 +90,12 @@ export class Images {
       if (operation === 'delete') {
         this.deleting.set(false);
         this.selected.set(null);
-        this.feedback().show('Image deleted.', 'Undo', () => void this.restore(id, image.id));
+        this.feedback().show(
+          'Image deleted.',
+          'Undo',
+          () => void this.restore(id, image.id),
+          60_000,
+        );
       } else {
         if (!this.wide()) this.selected.set(null);
         this.feedback().show(operation === 'alt' ? 'Alt text saved.' : 'New cover set.');

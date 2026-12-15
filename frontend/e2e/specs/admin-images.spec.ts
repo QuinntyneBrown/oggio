@@ -271,6 +271,20 @@ test('allows a non-live gallery to lose its last photo and restores it with Undo
   await expect(images.empty).toBeHidden();
 });
 
+test('offers Undo throughout the one-minute deletion window', async ({ images }) => {
+  await images.trackUndoWindow();
+  await images.visit('print');
+  await images.choose('Children printing with paint');
+  await images.requestDeletion();
+  await images.deleteImage();
+  await expect(images.undo).toBeVisible();
+  await images.advanceSeconds(55);
+  await expect(images.undo).toBeEnabled();
+  await images.advanceSeconds(6);
+  await expect(images.undo).toBeHidden();
+  await expect(images.empty).toBeVisible();
+});
+
 test('does not replace a live cover with an undescribed alternative', async ({ images, api }) => {
   const current = api.data.events[0];
   current.images[1].alt = '';
