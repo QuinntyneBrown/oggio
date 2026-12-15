@@ -105,6 +105,10 @@ Limits use the household's zone on the event date, with inclusive 24-hour `HH:mm
 
 The travel buffer accepts 0–100 percent and early arrival accepts 0–240 minutes. Either can be used with an empty `rules` array. Times and IDs stay local. The search checks only listed constraints. Confirm routes, school calendars, traffic and session lengths before setting out.
 
+### Advance notice
+
+To leave a full day to decide, add `"minimumNoticeMinutes": 1440` to the availability file. This setting accepts 0–43,200 minutes and also works with an empty `rules` array. The default is zero. The clock runs from the search time until the family must leave, including travel and early arrival in that calculation. An advertised registration deadline must still be open when the notice period ends. This uses elapsed minutes across daylight saving changes. It keeps the original search dates and the order of the remaining trips. Rerun the local search with different settings without refreshing the calendars.
+
 ### Recently checked schedules
 
 Use the following availability file for a shorter list when the family needs to commit to a trip. The same flag works alongside departure and return limits.

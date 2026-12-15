@@ -129,7 +129,8 @@ internal static class FamilyReport
                 notice = "Estimates allow short gaps to a public path. Confirm entrances, construction and conditions. A missing path time means the route was not verified."
             },
             availability = availability == null ? null : new { availability.Coverage, availability.Attribution,
-                availability.TravelBufferPercent, availability.ArriveEarlyMinutes, availability.RequireScheduleCheck },
+                availability.TravelBufferPercent, availability.ArriveEarlyMinutes, availability.MinimumNoticeMinutes,
+                availability.RequireScheduleCheck },
             families = results.Select((row, index) =>
             {
                 var query = queries[index];

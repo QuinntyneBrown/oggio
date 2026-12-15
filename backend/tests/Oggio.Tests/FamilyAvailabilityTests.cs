@@ -26,6 +26,38 @@ public class FamilyAvailabilityTests
             new StraightLine(Data), now ?? Start.AddDays(-1), Data, availability: plan)).Options;
 
     [Fact]
+    public void MeasuresNoticeAtDepartureAndBeforeTheRegistrationDeadline()
+    {
+        var plan = Read("""{"rules":[],"minimumNoticeMinutes":1440}""");
+        Assert.Equal(1440, Read(plan.Json()).MinimumNoticeMinutes);
+        var first = Start.AddMinutes(-4);
+        var now = first.AddDays(-1);
+        var option = Assert.Single(Find(plan, now: now));
+        Assert.Equal(first, option.Trip!.LeaveBy);
+        Assert.Empty(Find(plan, now: now.AddTicks(1)));
+        Assert.Empty(Find(plan with { ArriveEarlyMinutes = 1 }, now: now));
+        Assert.Empty(Find(plan with { TravelBufferPercent = 1 }, now: now));
+        Assert.Empty(Find(plan, Event with { RegisterBy = first }, now: now));
+        Assert.Single(Find(plan, Event with { RegisterBy = first.AddSeconds(1) }, now: now));
+        Assert.Single(Find(null, Event with { RegisterBy = first }, now: now));
+        Assert.DoesNotContain("minimumNoticeMinutes", new FamilyAvailability([], 15).Json());
+    }
+
+    [Theory]
+    [InlineData(3, 12, -4, 1)]
+    [InlineData(11, 5, -5, -1)]
+    public void UsesElapsedNoticeThroughClockChanges(int month, int day, int offset, int shift)
+    {
+        var plan = Read("""{"rules":[],"minimumNoticeMinutes":1440}""");
+        var departure = new DateTimeOffset(2028, month, day, 10, 0, 0, TimeSpan.FromHours(offset));
+        var at = departure.AddMinutes(4);
+        var listing = Event with { Start = at, End = at.AddHours(1) };
+        var yesterday = new DateTimeOffset(2028, month, day - 1, 10, 0, 0, TimeSpan.FromHours(offset - shift));
+        Assert.Equal(shift < 0, Find(plan, listing, now: yesterday).Length == 1);
+        Assert.Single(Find(plan, listing, now: departure.AddHours(-24)));
+    }
+
+    [Fact]
     public void OptionalScheduleChecksOnlyNarrowTheBaseSearchAndKeepTripLimits()
     {
         var now = Start.AddDays(-1);
@@ -162,6 +194,10 @@ public class FamilyAvailabilityTests
     [InlineData("""{"rules":[],"travelBufferPercent":101}""")]
     [InlineData("""{"rules":[],"travelBufferPercent":50,"travelBufferPercent":80}""")]
     [InlineData("""{"rules":[],"arriveEarlyMinutes":-1}""")]
+    [InlineData("""{"rules":[],"minimumNoticeMinutes":-1}""")]
+    [InlineData("""{"rules":[],"minimumNoticeMinutes":43201}""")]
+    [InlineData("""{"rules":[],"minimumNoticeMinutes":1.5}""")]
+    [InlineData("""{"rules":[],"minimumNoticeMinutes":"60"}""")]
     public void FailsClosedOnAmbiguousOrInvalidPlans(string text) =>
         Assert.Throws<ArgumentException>(() => Read(text));
 }

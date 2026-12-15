@@ -48,6 +48,9 @@ public record FamilyAvailability(TravelRule[] Rules, int ArriveEarlyMinutes = 0,
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RequireScheduleCheck { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int MinimumNoticeMinutes { get; init; }
+
     private static readonly JsonSerializerOptions Settings = new(JsonSerializerDefaults.Web)
     {
         AllowDuplicateProperties = false, RespectRequiredConstructorParameters = true,
@@ -87,8 +90,9 @@ public record FamilyAvailability(TravelRule[] Rules, int ArriveEarlyMinutes = 0,
         {
             var file = JsonSerializer.Deserialize<FamilyAvailability>(json, Settings);
             if (file is { TravelBufferPercent: >= 0 and <= 100, ArriveEarlyMinutes: >= 0 and <= 240,
+                MinimumNoticeMinutes: >= 0 and <= 43_200,
                 Rules.Length: <= 128 } && (file.RequireScheduleCheck || file.Rules.Length > 0 ||
-                file.TravelBufferPercent + file.ArriveEarlyMinutes > 0)
+                file.TravelBufferPercent + file.ArriveEarlyMinutes + file.MinimumNoticeMinutes > 0)
                 && file.Coverage?.Valid() != false && file.Rules.All(rule => rule?.Valid(known) == true)) return file;
         }
         catch (JsonException) { }
@@ -101,6 +105,9 @@ public record FamilyAvailability(TravelRule[] Rules, int ArriveEarlyMinutes = 0,
         if (Coverage != null && (!Coverage.Contains(first) || !Coverage.Contains(last)))
             throw new ArgumentException("The availability file does not cover the entire search window.");
         var relevant = Rules.Where(rule => rule.Applies(query)).ToArray();
+        // Measure elapsed time once, including across a change in local
+        // clocks. The family must still be able to register at this point.
+        var ready = now.AddMinutes(MinimumNoticeMinutes);
         return match =>
         {
             var minutes = (int)Math.Ceiling(match.Minutes * (100 + TravelBufferPercent) / 100m);
@@ -111,7 +118,7 @@ public record FamilyAvailability(TravelRule[] Rules, int ArriveEarlyMinutes = 0,
                 item.NeedsAvailabilityCheck(now) || item.StartConflict != null ||
                 item.Facility?.Status is Notice.Alert or Notice.ClosureReported or Notice.SiteNotice)) return null;
             var leave = item.Start.AddMinutes(-minutes - ArriveEarlyMinutes);
-            if (minutes > query.Minutes || leave < now) return null;
+            if (minutes > query.Minutes || leave < ready || item.RegistrationClosed(ready)) return null;
             var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(item.Start, zone).Date);
             var trip = new FamilyTrip(minutes, TimeZoneInfo.ConvertTime(leave, zone),
                 item.UnknownEnd ? null : TimeZoneInfo.ConvertTime(item.End.AddMinutes(minutes), zone));
