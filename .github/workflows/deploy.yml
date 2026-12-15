@@ -10,6 +10,10 @@ on:
         description: Try failed releases again
         type: boolean
         default: false
+      rehearse:
+        description: Rehearse a rollback with the live image
+        type: boolean
+        default: false
 permissions:
   contents: read
 # One release at a time. A replaced waiting run loses nothing, because each run ships
@@ -46,3 +50,4 @@ jobs:
           AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
           OGGIO_SUFFIX: ${{ vars.OGGIO_SUFFIX }}
           RETRY: ${{ inputs.retry }}
+          REHEARSE: ${{ inputs.rehearse }}

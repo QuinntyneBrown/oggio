@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
-import { queue, release } from './release.mjs';
+import { queue, rehearse, release } from './release.mjs';
 
 const need = (name) => process.env[name] || (() => { throw Error('Missing ' + name); })();
 const repository = need('GITHUB_REPOSITORY');
@@ -138,6 +138,11 @@ const report = (commit, state, description) => github('statuses/' + commit, {
 });
 
 let failed = false;
+// Then release as usual, in case this run replaced a waiting one.
+if (process.env.REHEARSE === 'true') {
+  await rehearse(azure);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- Rollback rehearsal passed\n');
+}
 const live = await azure.live();
 const commits = git('rev-list', '--first-parent', '--reverse', `${live.commit}..origin/main`).split('\n').filter(Boolean);
 const { ready, waiting } = await queue(commits, status);

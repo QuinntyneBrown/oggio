@@ -48,6 +48,35 @@ export async function release({ commit, image }, azure, log = console.log) {
   await azure.tidy([revision.name, before.revision]).catch((error) => log('Could not retire old revisions: ' + error.message));
 }
 
+// Prove recovery without a bad image. Release the live image again, then report its final check as failed.
+export async function rehearse(azure, log = console.log) {
+  const before = await azure.live();
+  let moved = false;
+  const failing = {
+    ...azure,
+    async route(name) {
+      await azure.route(name);
+      moved = name !== before.revision;
+    },
+    get: (url, limit) =>
+      moved && url.startsWith(before.origin + '/')
+        ? Promise.resolve({ status: 500, body: 'Rehearsed failure' })
+        : azure.get(url, limit),
+  };
+  let failure;
+  try {
+    await release({ commit: before.commit, image: before.discoveryImage }, failing, log);
+  } catch (error) {
+    failure = error;
+  }
+  if (!failure?.message.endsWith('health status 500')) throw failure ?? Error('The rehearsed release did not fail');
+  const after = await azure.live();
+  if (after.revision !== before.revision || after.discoveryImage !== before.discoveryImage)
+    throw Error('The rehearsal did not restore the previous release: ' + failure?.message);
+  await check(after.origin, false, azure);
+  log(`Restored ${after.revision} and the calendar job's image. The site is healthy.`);
+}
+
 const path = '/toronto-v1.json';
 // An unreachable live app has no calendar to protect, and must not block its own fix.
 const calendar = (origin, azure) => azure.get(origin + path).then(({ status }) => status === 200, () => false);
