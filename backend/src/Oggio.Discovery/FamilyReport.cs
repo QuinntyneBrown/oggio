@@ -137,6 +137,8 @@ internal static class FamilyReport
                 var options = all ? row.Options : row.Shortlist();
                 bool HasRoute(Listing e) => !query.Walk || walks == null || walks.Estimate(query.Origin, e).PathMinutes != null;
                 var backup = backupMinutes is { } delay ? FamilyBackup.Find(row, now, delay, HasRoute) : null;
+                var earlier = backup == null && backupMinutes is { } change
+                    ? FamilyBackup.FindEarlier(row, now, change, HasRoute) : null;
                 object Describe(FamilyOption o) => new
                 {
                     o.Event.Title, o.Event.Venue, o.Event.PublisherVenue, start = TimeZoneInfo.ConvertTime(o.Event.Start, zone),
@@ -160,6 +162,10 @@ internal static class FamilyReport
                     backup = backup == null ? null : new
                     {
                         backup.Rank, backup.DecisionAt, backup.LeaveBy, option = Describe(backup.Option)
+                    },
+                    earlierChoice = earlier == null ? null : new
+                    {
+                        earlier.Rank, earlier.LeaveBy, earlier.FallbackLeaveBy, option = Describe(earlier.Option)
                     }
                 };
             })

@@ -47,18 +47,29 @@ function suggestions(options) {
   return shortlistIndices(options).map(i => event(options[i]));
 }
 
-function backup(row, delay) {
-  if (delay == null && row.backup == null) return;
+function backup(row, delay, asOf) {
+  const earlier = row.earlierChoice;
+  if (delay == null && row.backup == null && earlier == null) return;
   const invalid = () => { throw Error('Invalid backup for ' + row.id); };
   if (!Number.isSafeInteger(delay) || delay < 0 || delay > 240) invalid();
-  if (row.backup == null) return { delay };
+  if (row.backup == null && earlier == null) return { delay };
+  if (row.backup != null && earlier != null) invalid();
   // A supplemental choice must refer to the same ranked search. Never
   // import a second event or link from a copied backup object.
-  const { rank, decisionAt, leaveBy, option } = row.backup;
+  const { rank, option } = row.backup ?? earlier;
   const selected = row.options[rank - 1];
   if (!Number.isSafeInteger(rank) || rank < 2 || !selected ||
       ['title', 'venue', 'start', 'end', 'url'].some(k => selected[k] !== option?.[k])) invalid();
   const departure = o => o.trip?.leaveBy ? Date.parse(o.trip.leaveBy) : Date.parse(o.start) - 60000 * o.minutes;
+  if (earlier != null) {
+    const { leaveBy, fallbackLeaveBy } = earlier;
+    if (typeof leaveBy !== 'string' || typeof fallbackLeaveBy !== 'string' ||
+        Date.parse(leaveBy) !== departure(selected) || Date.parse(fallbackLeaveBy) !== departure(row.options[0]) ||
+        Date.parse(leaveBy) < Date.parse(asOf) + 86400000 ||
+        Date.parse(fallbackLeaveBy) - Date.parse(leaveBy) < delay * 60000) invalid();
+    return { delay, earlier: { rank, leaveBy, fallbackLeaveBy, event: event(selected) } };
+  }
+  const { decisionAt, leaveBy } = row.backup;
   if (typeof decisionAt !== 'string' || typeof leaveBy !== 'string' ||
       Date.parse(decisionAt) !== departure(row.options[0]) || Date.parse(leaveBy) !== departure(selected) ||
       Date.parse(leaveBy) - Date.parse(decisionAt) < delay * 60000) invalid();
@@ -241,7 +252,7 @@ export function study(manifest, read = value => value) {
       });
       return { id, panel, ...fields(family, 'judgement seconds checked'),
         ...fields(actual, 'from through zone eligible'), picks, extra: extras.get(id),
-        suggestions: suggestions(actual.options), backup: backup(actual, search.backupMinutes) };
+        suggestions: suggestions(actual.options), backup: backup(actual, search.backupMinutes, search.asOf) };
     });
     fixed ??= refs;
     const score = summarized(result, refs);

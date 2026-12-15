@@ -109,6 +109,7 @@ function include(i) {
   const events = row.picks.map(x => x.event).concat(row.suggestions);
   if (row.extra?.event) events.push(row.extra.event);
   if (row.backup?.event) events.push(row.backup.event);
+  if (row.backup?.earlier) events.push(row.backup.earlier.event);
   const terms = fold([p.id, p.family, p.goal, p.home, p.interests,
     ...events.flatMap(e => [e.title, e.venue, e.source, e.provider])].join(' '));
   return fold(query.value.trim()).split(/\s+/).every(term => terms.includes(term));
@@ -300,6 +301,12 @@ function detail() {
       line('Leave by ' + time(backup.leaveBy, tz) + ' on ' + day(backup.leaveBy, tz) +
         '. Check school commitments, registration and space first.'),
       outing('Alternative at rank ' + backup.rank, backup.event, p, row)) :
+      backup.earlier ? disclosure('Go earlier and keep the first suggestion in reserve',
+        line('There’s no backup at the original departure time. To keep both options open, try this outing first.'),
+        line('Leave by ' + time(backup.earlier.leaveBy, tz) + ' on ' + day(backup.earlier.leaveBy, tz) +
+          '. If plans change, the original outing is still ahead on ' + day(backup.earlier.fallbackLeaveBy, tz) +
+          '. Confirm availability before leaving.'),
+        outing('Earlier option at rank ' + backup.earlier.rank, backup.earlier.event, p, row)) :
       line(row.suggestions.length ? 'No other venue passed the departure checks. Plan ahead.' :
         'No departure to check in this search.')),
     disclosure('Research record', line(row.seconds != null && deadline(Math.floor(row.seconds)) + ' observed',
@@ -411,11 +418,14 @@ function results() {
   }
   if (r.rows[0]?.backup) {
     const alternatives = r.rows.filter(row => row.backup?.event);
+    const earlier = r.rows.filter(row => row.backup?.earlier);
     evidence.append(element('h3', '', 'Changes at departure'),
       line(alternatives.length + ' of ' + plural(r.rows.length, 'family', 'families') + ' had a different venue with at least ' +
         plural(r.rows[0].backup.delay, 'minute') + ' to change plans from home.'),
       line('This check uses the first automatic suggestion and a recently rechecked schedule. ' +
         'It does not confirm space or change the ranking or exact score.'));
+    if (earlier.length) evidence.append(line(plural(earlier.length, 'other family', 'other families') +
+      ' could keep the first suggestion in reserve by planning a different outing on an earlier day.'));
   }
   byId('analysis').replaceChildren(...[evidence, fees, retries, research].filter(Boolean));
 }

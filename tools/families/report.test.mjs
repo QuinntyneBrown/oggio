@@ -109,6 +109,27 @@ test('keeps programme hours separate from missing or different session ends', ()
   assert.throws(() => view({ ...row, programmeWindow: { start: second.start, end: first.end } }), /programme hours/);
 });
 
+test('keeps a plan for an earlier day out of the departure backup count and match score', () => {
+  const primary = { ...second, venue: 'Farm', end: '2038-05-12T19:00:00-04:00' };
+  const result = search(primary, first);
+  const run = () => study({ rounds: [{ search: result, references: [panel(first)] }] }).rounds[0];
+  const before = run();
+  const [row] = result.families;
+  result.backupMinutes = 15;
+  row.earlierChoice = { rank: 2, leaveBy: '2038-05-11T17:48:00-04:00', fallbackLeaveBy: '2038-05-12T17:48:00-04:00',
+    option: { ...first, note: 'hidden' }, private: 'hidden' };
+  const after = run();
+  assert.deepEqual(after.score, before.score);
+  assert.equal(after.rows[0].backup.event, undefined);
+  assert.deepEqual(after.rows[0].backup.earlier.event, after.rows[0].suggestions[1]);
+  assert.doesNotMatch(JSON.stringify(after), /hidden/);
+  row.backup = row.earlierChoice;
+  assert.throws(run, /Invalid backup/);
+  delete row.backup;
+  row.earlierChoice.fallbackLeaveBy = row.earlierChoice.leaveBy;
+  assert.throws(run, /Invalid backup/);
+});
+
 test('shows a change of plan from its actual rank without changing the score or copying arbitrary fields', () => {
   const alternative = { ...second, venue: 'Farm', end: '2038-05-12T19:00:00-04:00' };
   const result = search(first, alternative);

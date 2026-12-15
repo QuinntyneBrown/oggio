@@ -57,6 +57,43 @@ public class FamilyBackupTests
     }
 
     [Fact]
+    public void AnEarlierOutingCanKeepTheFavouriteInReserveWithoutChangingRanks()
+    {
+        var earlier = Trip(Other with { Start = Other.Start.AddDays(2), End = Other.End.AddDays(2) })
+            with { Minutes = 24 };
+        var main = Trip(Main with { Start = Main.Start.AddDays(4), End = Main.End.AddDays(4) });
+        var plan = Plans(main, earlier);
+        Assert.Null(FamilyBackup.Find(plan, Now, 15));
+        var choice = FamilyBackup.FindEarlier(plan, Now, 15);
+        Assert.NotNull(choice);
+        Assert.Equal(2, choice.Rank);
+        Assert.Same(earlier, choice.Option);
+        Assert.Same(main, plan.Options[0]);
+        Assert.Equal(earlier.Event.Start.AddMinutes(-24), choice.LeaveBy);
+        Assert.Equal(main.Event.Start.AddMinutes(-20), choice.FallbackLeaveBy);
+        Assert.Null(FamilyBackup.FindEarlier(plan, Now, 15, x => x == main.Event));
+        Assert.Null(FamilyBackup.FindEarlier(plan, Now, 15, x => x == earlier.Event));
+        foreach (var bad in new[]
+        {
+            earlier with { Minutes = 25 }, earlier with { Interests = ["Movies"] },
+            earlier with { Event = earlier.Event with { UnknownEnd = true } },
+            earlier with { Event = earlier.Event with { Venue = Main.Venue } },
+            earlier with { Event = earlier.Event with { Price = null } },
+            earlier with { Event = earlier.Event with { MinAge = 7 } },
+            earlier with { Event = earlier.Event with { VerifiedAt = null } },
+            earlier with { Trip = new(24, Now.AddDays(1).AddTicks(-1), null) },
+            earlier with { Trip = new(25, choice.LeaveBy, null) },
+            earlier with { Trip = new(24, choice.FallbackLeaveBy.AddHours(-1), null) }
+        })
+            Assert.Null(FamilyBackup.FindEarlier(Plans(main, bad), Now, 15));
+        var limited = main with { Event = main.Event with { RegisterBy = choice.LeaveBy.AddMinutes(15) } };
+        Assert.Null(FamilyBackup.FindEarlier(Plans(limited, earlier), Now, 15));
+        Assert.NotNull(FamilyBackup.FindEarlier(Plans(limited, earlier), Now, 14));
+        Assert.Null(FamilyBackup.FindEarlier(Plans(main with { Event = main.Event with { VerifiedAt = null } }, earlier), Now, 15));
+        Assert.Throws<ArgumentOutOfRangeException>(() => FamilyBackup.FindEarlier(plan, Now, -1));
+    }
+
+    [Fact]
     public void LeaveTimesIncludeTravelPaddingAndArrivalTimeAcrossTheRepeatedHour()
     {
         var decision = new DateTimeOffset(2031, 11, 2, 5, 50, 0, TimeSpan.Zero);
