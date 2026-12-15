@@ -30,4 +30,24 @@ Use an isolated environment or the Playwright fixtures for publishing, invitatio
 | --- | --- | --- |
 | ![Events and bottom navigation](admin-phone.jpg) | ![Image editor with the alt-text warning](admin-photo.jpg) | ![Invitation with editor and owner choices](admin-invite.jpg) |
 
-Run `./ci build` then `./ci e2e admin` from the repository root with dependencies and Chromium installed. The [API tests](../../backend/tests/Oggio.Tests/AdminApiTests.cs) simulate Google’s external responses. Verify live Google access separately after the registrar, certificate and OAuth client are configured.
+## Automated browser coverage
+
+The [admin page objects](../../frontend/e2e/fixtures/admin-pages.ts) own navigation, locators, keyboard actions and dialogs. Both suites use these objects. Keep new interactions in the page objects and network or data setup in the fixtures. ESLint rejects common direct Playwright calls in admin specs.
+
+| Requirement | Browser checks |
+| --- | --- |
+| L2-113, L2-114 | [Sign-in and navigation](../../frontend/e2e/specs/admin-access.spec.ts) exercise protected routes, loading, denial, account switching, disabled or unavailable sign-in, expiry, history, focus, responsive navigation, appearance and sign-out. |
+| L2-115, L2-117 | [Events and Home page](../../frontend/e2e/specs/admin-events.spec.ts) cover searches, filters, paging, retries, eligibility, menus, both previews, discarded changes, confirmation from either entry point and publication failures. |
+| L2-116 | [Gallery](../../frontend/e2e/specs/admin-images.spec.ts) covers image selection, crops, alt text, cover changes, deletion and the one-minute Undo window. [Uploads](../../frontend/e2e/specs/admin-upload.spec.ts) exercise the file chooser, drag and drop, invalid files, progress and retrying failed items in a batch. |
+| L2-118 | [Accounts](../../frontend/e2e/specs/admin-accounts.spec.ts) cover access by role, pending and active members, validation, keyboard submission, delivery, link copying, cancellation and removal. |
+| L2-113 through L2-119 | [Local API journeys](../../frontend/e2e/live/admin.spec.ts) run both Angular builds with the ASP.NET API and a fresh SQLite database. They cover cookie persistence and sign-out, granting and cancelling access, and the full path from uploading a photo to seeing it and subsequent edits on Welcome. |
+
+From the repository root with dependencies, Chromium and the .NET SDK installed, run
+
+```sh
+./ci build
+./ci e2e admin
+./ci e2e -c e2e/admin-local.config.ts
+```
+
+The first browser run uses an isolated API fixture for deterministic loading, errors and role changes. The second sends requests to the local server with the appropriate host header. It simulates Google consent and external responses, disables email and never contacts production. The [API tests](../../backend/tests/Oggio.Tests/AdminApiTests.cs) cover server rules such as verified identity, revocation and private photo access. [Host tests](../../backend/tests/Oggio.Tests/AdminHostTests.cs) verify the two sites remain separate. Check live Google access after DNS, the certificate and OAuth registration are in place.

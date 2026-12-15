@@ -74,3 +74,5 @@ dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~Ad
 
 The tests use temporary SQLite databases and simulate Google's external HTTP
 responses. They do not contact Google, send email or change the live site.
+
+See the [Playwright coverage and run commands](test-plans/admin.md#automated-browser-coverage) for the admin screens and local API journeys.
