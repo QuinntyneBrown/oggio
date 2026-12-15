@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Show the weekend carousel
+Person(member, "Household member")
+Person(team, "Oggio team")
+System(og, "Oggio", "Lists many events on the coming\nSaturday and Sunday.")
+Rel(member, og, "Sees 'Coming up this weekend'", "Today")
+Rel(team, og, "Places the 'This weekend' rule", "Oggio Admin")
+@enduml

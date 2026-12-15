@@ -15,6 +15,8 @@ enum CarouselSignal {
   ChildrenTogether
   Faith
   GoodFits
+  SomethingYouSaved
+  ANightOut
 }
 class "PersonalCarousels" as p <<static>> {
   +Expand(definition, family, eligible): FilledCarousel[]
@@ -24,7 +26,7 @@ class "PersonalCarousels" as p <<static>> {
   -MaxPerHousehold = 3
 }
 class "CarouselTemplate" as t <<static>> {
-  +Placeholders: string[]
+  +Placeholders: string[] (seven)
   +Fill(template, values): string
   +Unknown(template): string[]
 }

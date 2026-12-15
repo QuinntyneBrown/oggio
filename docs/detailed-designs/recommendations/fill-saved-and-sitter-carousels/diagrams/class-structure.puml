@@ -1,0 +1,48 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Fill the saved-event and sitter carousels
+enum CarouselSignal {
+  PersonInterest
+  ChildrenTogether
+  Faith
+  GoodFits
+  SomethingYouSaved
+  ANightOut
+}
+class "SavedEvent" as se <<record>> {
+  +HouseholdId: Guid
+  +ListingKey: string
+  +SavedAt: DateTimeOffset
+}
+class "SitterBooking" as sb <<record>> {
+  +HouseholdId: Guid
+  +Date: DateOnly
+  +RecordedAt: DateTimeOffset
+}
+class "SavedEvents" as s <<static>> {
+  +Pick(saved, catalogue, eligible, now): (Listing, RankedOuting[])?
+  -MaxSaved = 50
+  -TriedMostRecent = 5
+}
+class "SitterDates" as d <<static>> {
+  +Latest(bookings, today): SitterBooking?
+  +When(booking, today): string
+  +Evening(eligible): RankedOuting[]
+  -WindowDays = 14
+}
+class "PersonalCarousels" as p <<static>>
+p --> CarouselSignal
+p ..> s
+p ..> d
+s ..> se : reads
+d ..> sb : reads
+@enduml

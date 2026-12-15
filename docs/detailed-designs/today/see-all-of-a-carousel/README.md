@@ -49,13 +49,13 @@ Bottom navigation and the top navigation mark Today as current for every URL und
 <details>
 <summary>L2-138: See all of a carousel · Gap in the spec baseline</summary>
 
-1. Given "All {n}" or "See all {n}", when activated, then `/today/carousels/{slug}` opens with Today still the active tab, a "Today" back link, the carousel's title as the page heading, its note, and "{n} events today".
+1. Given "All {n}" or "See all {n}", when activated, then `/today/carousels/{slug}` opens with Today still the active tab, a "Today" back link, the carousel's title as the page heading, its note, and "{n} events today" ("{n} events this weekend" for the weekend carousel, L2-246).
 2. Given the page, when it renders, then every qualifying event of the carousel shows as a card (L2-137) in the carousel's order, in a grid of 2 columns below SM, 3 from SM, 4 from LG and 5 from XL.
 3. Given the request is pending, when the page renders, then placeholder cards in the same grid show and the region is labelled "Finding events".
 4. Given the request fails, when the page renders, then "We couldn’t load these events." and "Try again" show, and retrying does not reload the page.
 5. Given the carousel no longer exists, is paused, or has fewer than 3 qualifying events left, when the page opens, then it shows "Nothing left here today." and a "Back to Today" link, with no invented events.
 6. Given the back link or the browser's Back, when used, then Today returns to the scroll position it was left at and focus goes to the carousel's "All {n}" link.
-7. Given a personal carousel, when its page is opened in a browser without the household's cookie, then the route guard applies (L2-076) and no events are returned (L2-142).
+7. Given a personal carousel, including the saved-event and sitter carousels, when its page is opened in a browser without the household's cookie, then the route guard applies (L2-076) and no events are returned (L2-142). Its heading is the filled title, so the page title and the browser history entry carry it too (L2-142 criterion 7).
 
 </details>
 
