@@ -114,6 +114,8 @@ The environment flag enables 200 requests per path and the L2-097 latency
 limits for Today and Forecast. It also reports the time to serve a compressed
 30-day discovery response with 25,000 matching events. No publisher is involved.
 
+`WriteLatencyTests` uses the same data (50 feeds of 500 listings, in memory) for step writes. It warms the database with 30 writes that are not timed, then times 200 `PUT /api/steps/name` writes, each of which must return 200 and the name it saved. It then reads the stored answer from the database and from `GET /api/household`. With `OGGIO_PERF=1` it requires a p95 of at most 200 ms (a 3.3 ms p95 was measured on 15 December 2026). The household write limit would stop 230 writes in a minute, so this test, and only this test, registers a larger allowance. A separate test fails if the production allowance moves from 60.
+
 ```sh
 OGGIO_PERF=1 dotnet test backend/tests/Oggio.Tests -c Release \
   --filter 'FullyQualifiedName~DiscoveryScaleTests' \
