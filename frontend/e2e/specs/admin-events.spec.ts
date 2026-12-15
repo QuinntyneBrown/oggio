@@ -210,19 +210,134 @@ test('previews phone and desktop, discards, retries a failed publication and per
   await expect(admin.heading('Live now')).toBeVisible();
 });
 
-test('searches the home picker and follows a disabled candidate to its image editor', async ({
-  admin,
-  page,
+test('previews the original concert in desktop and phone crops with its full listing', async ({
+  home,
+  api,
 }) => {
-  await admin.open('/home-page');
-  await expect(page.getByRole('radio', { name: /Storytime/ })).toBeDisabled();
-  await expect(page.getByRole('radio', { name: /Feeding time/ })).toBeDisabled();
-  const find = page.getByRole('searchbox', { name: 'Find an event' });
-  await find.fill('missing event');
-  await expect(admin.status).toContainText('No events found');
-  await admin.button('Clear search').click();
-  await find.fill('Arts Club');
-  await expect(page.getByRole('radio', { name: /Lantern parade/ })).toBeDisabled();
-  await admin.link('Fix in Events for Lantern parade').click();
-  await expect(admin.title).toHaveText('Lantern parade');
+  includeConcert(api);
+  api.data.defaultId = 'original';
+  await home.open();
+  await expect(home.liveChoice).toContainText('Charlie Brown Christmas');
+  await expect(home.choice('Charlie Brown Christmas')).toBeChecked();
+  await expect(home.text('3 ready')).toBeVisible();
+  await expect(home.live).toBeVisible();
+  await expect(home.familyLink).toHaveAttribute('href', 'https://oggio.ca/');
+  await expect(home.familyLink).toHaveAttribute('target', '_blank');
+  await expect(home.familyLink).toHaveAttribute('rel', /noopener/);
+  for (const width of [320, 390, 768, 1280]) await home.fit(width);
+  await home.checkAccessibility();
+  for (const size of ['Desktop', 'Phone'] as const) {
+    if (size === 'Phone') await home.switchPreview(size);
+    await expect(home.radio(size)).toBeChecked();
+    await expect(home.crop).toHaveCSS('aspect-ratio', size === 'Phone' ? '4 / 3' : '21 / 9');
+    await expect(home.photo).toHaveAccessibleName('Jazz trio at Hugh’s Room Live');
+    await expect(home.photo).toHaveCSS('object-fit', 'cover');
+    await expect(home.previewTitle).toHaveText('Charlie Brown Christmas');
+    await expect(home.date).toHaveText(/Sat\s*19/i);
+    for (const detail of [
+      'Today’s pick',
+      '2:00 PM – 3:30 PM',
+      'Hugh’s Room Live, Toronto',
+      'From $16.37',
+      'Find events',
+    ]) {
+      await expect(home.preview).toContainText(detail);
+    }
+  }
+  await home.switchPreview('Desktop');
+  await expect(home.radio('Desktop')).toBeChecked();
+  await expect(home.publishButton).toBeHidden();
+  expect(api.requests).not.toContain('PUT /api/admin/home');
+});
+
+test('retries the home picker after a failed load and distinguishes an empty catalogue', async ({
+  home,
+  api,
+}) => {
+  api.data.events = [];
+  await api.failNext('events');
+  const release = await api.hold('events');
+  try {
+    await home.open();
+    await expect(home.status).toContainText('Loading events');
+    await expect(home.publishButton).toBeHidden();
+  } finally {
+    release();
+  }
+  await expect(home.alert).toContainText('Couldn’t load events');
+  await home.retry();
+  await expect(home.preview).toContainText('Choose an event to see its preview');
+  await expect(home.status).toContainText('No events found');
+  await expect(home.text('0 ready')).toBeVisible();
+  await expect(home.clearSearch).toBeHidden();
+  await expect(home.publishButton).toBeHidden();
+});
+
+test('shows readiness reasons and links an ineligible candidate to its own gallery', async ({
+  home,
+  events,
+  api,
+}) => {
+  api.data.events.push({
+    ...api.data.events[1],
+    id: 'unset',
+    title: 'Family open studio',
+    coverId: null,
+  });
+  await events.open();
+  await expect(events.row('Family open studio')).toContainText('No cover');
+  await home.open();
+  await expect(home.text('2 ready')).toBeVisible();
+  for (const [title, reason, id] of [
+    ['Storytime', 'Draft — publish it first', 'story'],
+    ['Feeding time', 'Cover needs alt text', 'farm'],
+    ['Lantern parade', 'Needs a cover image', 'lanterns'],
+    ['Family open studio', 'Needs a cover image', 'unset'],
+  ]) {
+    await expect(home.choice(title)).toBeDisabled();
+    await expect(home.choice(title)).toHaveAccessibleName(title + ' ' + reason);
+    await expect(home.fixLink(title)).toHaveAttribute('href', '/events/' + id + '/images');
+  }
+  await home.search('Arts Club');
+  await expect(home.choices).toHaveCount(1);
+  await home.fix('Lantern parade');
+  await home.expectPath('/events/lanterns/images');
+  await expect(home.title).toHaveText('Lantern parade');
+  expect(api.requests).not.toContain('PUT /api/admin/home');
+});
+
+test('keeps a staged pick across search and pagination and discards it without publishing', async ({
+  home,
+  api,
+}) => {
+  const source = api.data.events[1];
+  for (let i = 1; i <= 16; i++) {
+    api.data.events.push({ ...source, id: 'class-' + i, title: 'Studio class ' + i });
+  }
+  await home.open();
+  await expect(home.choices).toHaveCount(20);
+  await home.loadMore();
+  await expect(home.choices).toHaveCount(21);
+  await expect(home.more).toBeHidden();
+  await home.select('Studio class 16');
+  await expect(home.previewTitle).toHaveText('Studio class 16');
+  await expect(home.staged).toBeVisible();
+  await expect(home.replacing).toContainText('Replacing Seashore safari');
+  await expect(home.liveChoice).toContainText('Seashore safari');
+  await home.search('nonexistent listing');
+  await expect(home.status).toContainText('No events found');
+  await expect(home.previewTitle).toHaveText('Studio class 16');
+  await home.clear();
+  await expect(home.choices).toHaveCount(20);
+  for (const query of ['studio CLASS 16', ' Hove Museum ', 'brighton museums']) {
+    await home.search(query);
+    await expect(home.choice('Studio class 16')).toBeChecked();
+  }
+  await home.discard();
+  await expect(home.live).toBeVisible();
+  await expect(home.previewTitle).toHaveText('Seashore safari');
+  await expect(home.publishButton).toBeHidden();
+  await home.search('');
+  await expect(home.choice('Seashore safari')).toBeChecked();
+  expect(api.requests).not.toContain('PUT /api/admin/home');
 });

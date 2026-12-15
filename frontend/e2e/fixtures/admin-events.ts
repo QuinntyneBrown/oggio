@@ -2,7 +2,10 @@ import { test as base } from './admin';
 import type { AdminServer } from './admin-api';
 import { AdminEventsPage } from '../pages/admin-events';
 
-export const test = base.extend<{ events: AdminEventsPage }>({
+import { AdminHomePage } from '../pages/admin-home';
+
+export const test = base.extend<{ events: AdminEventsPage; home: AdminHomePage }>({
+  home: async ({ page }, use) => use(new AdminHomePage(page)),
   events: async ({ page }, use) => use(new AdminEventsPage(page)),
 });
 export { expect } from './admin';
