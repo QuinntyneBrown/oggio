@@ -6,7 +6,16 @@ import {
   type NavigationItem,
   type ShellAccount,
 } from '@oggio/components';
-import { Component, computed, DOCUMENT, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  DOCUMENT,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterOutlet } from '@angular/router';
@@ -38,8 +47,11 @@ export class App {
   protected readonly tabs = computed(
     () =>
       (this.api.state()?.next === null || !!this.api.state()?.returnToHousehold) &&
-      // L2-169: My Account sits in the shell and is not a tab, so none is current there.
-      (this.path() === '/account' || this.items().some((item) => item.current)),
+      this.appPage(),
+  );
+  /** L2-169: My Account sits in the shell and is not a tab, so none is current there. */
+  private readonly appPage = computed(
+    () => this.path() === '/account' || this.items().some((item) => item.current),
   );
   private readonly destinations: readonly NavigationItem[] = [
     { label: 'Today', href: '/today', icon: 'home' },
@@ -86,6 +98,15 @@ export class App {
   protected readonly memberLoading = computed(
     () => this.accounts.account() === undefined && !this.unknown(),
   );
+  /**
+   * L2-174: when a session ends, the avatar goes and nothing else moves. Its place stays empty
+   * until the family leaves the shell.
+   */
+  protected readonly keepsPlace = linkedSignal<{ shell: boolean; member: boolean }, boolean>({
+    // The route, not the tabs: a changed session re-reads the household, which hides them briefly.
+    source: () => ({ shell: this.appPage(), member: !!this.member() }),
+    computation: ({ shell, member }, previous) => shell && (member || !!previous?.value),
+  });
   protected readonly householdLabel = computed(() => {
     const state = this.api.state();
     const name = state?.steps.find((step) => step.key === 'name')?.values?.[0];
