@@ -91,7 +91,7 @@ for (const width of [320, 480, 767, 768, 1199, 1200]) {
     await expect(editor.where).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(editor.every).toBeFocused();
-    await page.keyboard.press('End');
+    await page.keyboard.type('su');
     await expect(editor.every).toHaveValue('Sunday');
     expect(await plans.accessibilityIssues()).toEqual([]);
   });

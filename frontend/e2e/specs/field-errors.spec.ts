@@ -41,9 +41,9 @@ test('a blank first name is announced, described and cleared by typing', async (
 
 // The API refuses each kind of answer, so these leave out the fixture that rejects any error.
 pages.describe('refused answers', () => {
-  for (const [key, name, answer] of [
-    ['partner', 'How old is Luca?', '38'],
-    ['location', 'City or postal code', 'Nowhere'],
+  for (const [key, name, answer, correction] of [
+    ['partner', 'How old is Luca?', '38', '39'],
+    ['location', 'City or postal code', 'Nowhere', 'Toronto'],
   ] as const) {
     pages(`${key} describes the refusal, takes focus and clears`, async ({ setup, page }) => {
       const detail = 'Check your answer.';
@@ -58,8 +58,9 @@ pages.describe('refused answers', () => {
       await expect(setup.alert.first()).toHaveText('Some answers need another look.');
       await expect(setup.alert.first()).toBeFocused();
       expect(await setup.accessibilityIssues()).toEqual([]);
-      await field.press('End');
-      await field.press('Backspace');
+      await field.press('ControlOrMeta+a');
+      await field.pressSequentially(correction);
+      await expect(field).toHaveValue(correction);
       await expect(setup.alert).toHaveCount(0);
       await expect(field).toHaveAccessibleDescription('');
       await expect(field).not.toHaveAttribute('aria-invalid');

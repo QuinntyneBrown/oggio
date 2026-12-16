@@ -74,7 +74,7 @@ public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCata
     {
         var term = q?.Trim() ?? "";
         bool Matches(string value) => value.Contains(term, StringComparison.OrdinalIgnoreCase);
-        return [.. (await catalogue.Upcoming(token))
+        return [.. (await catalogue.Upcoming(token, checkSample: true))
             .Where(e => Matches(e.Card.Title) || Matches(e.Card.Venue) || Matches(e.Organiser))
             .Select(e => e.Card)];
     }
@@ -87,7 +87,7 @@ public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCata
         if (draft.Kind is not ("editorial" or "automatic" or "personal") ||
             draft.EventIds.Length > 30 || draft.EventIds.Any(string.IsNullOrWhiteSpace))
             throw new ArgumentException("Check the carousel kind and chosen events.");
-        var events = await catalogue.Upcoming(token);
+        var events = await catalogue.Upcoming(token, checkSample: draft.Kind == "editorial");
         return CarouselPreview.Build(draft, events, clock.GetUtcNow(), catalog, travel);
     }
 }

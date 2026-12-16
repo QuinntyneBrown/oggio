@@ -67,7 +67,7 @@ export class CarouselConfirm {
         : `${row.eventCount} hand-picked ${chosen}`;
     return (
       `${row.title} joins Today at position ${position} of ${total}, with ${fill}. ` +
-      'Families see it on their next visit, on days when 3 of its events suit them.'
+      'Families see it when at least 3 events qualify for their household.'
     );
   });
 }

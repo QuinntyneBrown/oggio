@@ -197,7 +197,12 @@ export class AdminCarouselsPage extends AdminPage {
   tick(name: string) {
     return this.event(name).click();
   }
-  apply(count: number) {
-    return this.button(count === 1 ? 'Add 1 event' : 'Add ' + count + ' events').click();
+  async apply(count: number) {
+    await expect(
+      this.picker
+        .getByRole('region', { name: 'Selection' })
+        .getByRole('button', { name: /^Remove / }),
+    ).toHaveCount(count);
+    await this.button('Use these events').click();
   }
 }

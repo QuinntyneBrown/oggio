@@ -44,7 +44,8 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
     private async Task<CarouselList> List(CarouselBook book, CancellationToken token)
     {
         var items = book.Carousels;
-        var events = await Available(items.Any(item => item.Draft.EventIds.Length > 0), token);
+        var events = items.Any(item => item.Draft.EventIds.Length > 0)
+            ? (await catalogue.Upcoming(token, checkSample: true)).ToDictionary(e => e.Card.Id, e => e.Card) : [];
         var topUps = (await suggestions.Read(token)).TopUps;
         var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
@@ -58,7 +59,8 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             var waiting = draft.TopUp == "off" ? 0
                 : topUps.GetValueOrDefault(item.Id)?.Waiting.Count(e => events.ContainsKey(e.Id)) ?? 0;
             return new(item.Id, draft.Title, draft.Kind, draft.Size, item.Status, draft.Rule, draft.Signal, count,
-                issue, waiting);
+                issue, waiting, draft.Kind == "editorial" ? SampleCheck.Summary(draft,
+                    draft.EventIds.Where(events.ContainsKey).Select(id => events[id]), clock.GetUtcNow()) : null);
         }
         return new([.. items.Select(Row)], book.Version);
     }

@@ -230,10 +230,47 @@ export class AdminServer {
     return route.fulfill({ json: this.carouselList() }).then(() => true);
   }
 
+  sample = false;
+  departed = false;
+  private skatingId?: string;
+
+  // The later event comes first in the catalogue to catch incorrect ordering.
+  swimAndSkate() {
+    this.sample = true;
+    const [skate, swim] = this.data.events;
+    this.skatingId = skate.id;
+    Object.assign(skate, {
+      title: 'Family skating',
+      time: '5:30 PM',
+      venue: 'Maple Arena, Toronto',
+    });
+    Object.assign(swim, { title: 'Family swim', time: '5:00 PM', venue: 'Birch Pool, Toronto' });
+  }
+
   private card(event: AdminEvent): PickedEvent {
+    const skate = event.id === this.skatingId;
+    const swim = event === this.data.events[1];
     return {
       id: event.id,
       title: event.title,
+      facts: this.sample
+        ? {
+            organiser: event.organiser,
+            date: event.isoDate,
+            startTime: skate ? '17:30' : this.skatingId && swim ? '17:00' : '16:30',
+            city: 'Toronto',
+            distance: 4,
+            driveMinutes: 20,
+            minAge: 1,
+            maxAge: 12,
+            activity: [skate ? 'Skating' : 'Swimming'],
+            category: 'Sport',
+            price: 0,
+            verified: true,
+            reason: !this.departed && (swim || skate) ? null : 'Leave by 4:10 PM.',
+            checkedAt: '2026-06-13 16:15',
+          }
+        : undefined,
       day: event.day + ' ' + event.date,
       time: event.time,
       cost: event.cost,
@@ -391,6 +428,14 @@ export class AdminServer {
       return json({
         title: draft.title,
         note: draft.note,
+        sample: this.sample
+          ? {
+              count: chosen.filter((e) => !e.facts?.reason).length,
+              total: chosen.length,
+              checkedAt: '2026-06-13 16:15',
+              outsideDates: false,
+            }
+          : undefined,
         coverage: draft.kind === 'personal' ? 'Sample family' : 'Upcoming events',
         events: draft.kind === 'editorial' ? chosen : events.map(pick),
       });

@@ -411,7 +411,7 @@ event_pick_list = {
     "native": "<code>&lt;ol&gt;</code> of rows with icon buttons",
     "overview": "<p>Use in the carousel editor for a hand-picked carousel. The order of the list is the order on Today. A top-up panel sits above "
                 "it when the AI has found events that could fit: each waits with its reason until the admin adds or skips it. The Add events sheet "
-                'uses the same row with a checkbox. Icon buttons follow <a href="button.html">Button</a>.</p>',
+                'uses a numbered checkbox and a persistent tray. Choose event uses one radio choice and marks the live pick. Icon buttons follow <a href="button.html">Button</a>.</p>',
     "anatomy": {
         "figure": adm(PICKS_THIN),
         "callouts": [(5, 50), (17, 38), (17, 62), (74, 50), (90, 50)],
@@ -421,6 +421,14 @@ event_pick_list = {
     },
     "variants": [
         {"html": adm(PICKS), "caption": "Five events. The first cannot move up and the last cannot move down.", "code": PICKS_CODE},
+        {"title": "Shared picker", "html": adm(part("dialogs/admin-carousel-events/selected", "picker-results")),
+         "caption": "Collapse filters below 992 px. Removing a chip changes matches without losing selections. Announce the count and explain exclusions beside the event."},
+        {"title": "Query suggestions", "html": adm(part("dialogs/admin-carousel-events/invalid", "picker-tools", 1)),
+         "caption": "Field and value buttons insert text. Explain errors inline. Keep the last result until Apply validates the draft, including proposals from Ask."},
+        {"title": "Selection tray", "html": adm(part("dialogs/admin-carousel-events/selected", "dialog__footer")),
+         "caption": "Keep thumbnails and the total in view. Clear resets pending events. Cancel returns focus to the opener. Home allows a single preview."},
+        {"title": "Home readiness", "html": adm(part("dialogs/admin-home-events/default", "adm-checklist")),
+         "caption": "Mark the live pick. Unavailable choices explain the missing cover or description and link to Events."},
         {"title": "Top-up waiting", "html": adm(TOPUP), "caption": "Events the AI found overnight. Nothing reaches families until Add."},
         {"title": "Started from a suggestion", "html": adm(PICKS_AI),
          "caption": "Events the AI chose keep their mark until the carousel is saved."},

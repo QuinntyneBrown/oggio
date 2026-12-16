@@ -1,0 +1,40 @@
+@startuml
+title Stage a selection
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor Editor as editor
+box "Frontend — Oggio Admin" #E0F2FE
+ participant Destination as host
+ participant EventPicker as picker
+ participant Parser as parser
+ participant Chrome as model
+end box
+box "Backend — Oggio.Api" #D1FADF
+ participant Controller as api
+ participant SampleCheck as rules
+end box
+hide unlinked
+editor -> picker : Open
+picker -> api : Read upcoming events
+api --> picker : Published cards
+editor -> picker : Choose
+alt carousel
+ picker -> picker : Check duplicates and limit (L2-145)
+ picker -> host : Append in order
+else home
+ picker -> host : Preview one ready event (L2-117)
+end
+@enduml

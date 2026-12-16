@@ -154,3 +154,8 @@
     });
   });
 })();
+
+// Keep the result count in view on small screens.
+document.querySelectorAll('.picker-results details').forEach(function (details) {
+  details.open = matchMedia('(min-width: 62rem)').matches;
+});

@@ -10,6 +10,8 @@ A change takes effect on each household's next request for Today. Oggio Admin ha
 
 ## Description
 
+The [shared picker and sample check](../choose-events/README.md) define how searches and selections reach the preview. Publication stays a separate action.
+
 The admin router gains the route `carousels`, titled "Carousels · Oggio Admin", inside the guarded shell. `Shell` lists "Carousels" between "Events" and "Home page" in the sidebar and in the bottom navigation, which then holds four tabs (L2-114).
 
 `Carousels` is the page component. `CarouselBook` is its state class, modelled on the existing `EventList`: a `resource` over `AdminApi.carousels()`, a `filter` signal and computed rows. The filter values are All, Live, Drafts and Suggested, each with its count. The Suggested filter belongs to the AI design (L2-147).
@@ -38,7 +40,7 @@ Each write appends one `CarouselChange` row (L2-150 criterion 4). The history li
 
 `PublishCarousel` and `DeleteCarousel` are dialogs built on the shared `Dialog` component. The publish dialog names the carousel, its position and how it is filled. The delete dialog states what goes: "Out in the sunshine and its 5 chosen events come off Today. The events themselves stay."
 
-`Feedback` shows the result messages: "{title} is live. Families see it on their next visit.", "{title} is paused." with Undo, "Carousel deleted." with Undo and the reorder announcement "Out in the sunshine, now 4 of 9". After a move, focus stays on the moved row's menu button.
+`Feedback` shows the result messages: "{title} is live. Families see it when at least 3 events qualify for their household.", "{title} is paused." with Undo, "Carousel deleted." with Undo and the reorder announcement "Out in the sunshine, now 4 of 9". After a move, focus stays on the moved row's menu button.
 
 `GET api/admin/carousels` reads one row and has a p95 budget of 300 ms with 30 carousels (L2-151 criterion 5).
 
@@ -65,7 +67,7 @@ Each write appends one `CarouselChange` row (L2-150 criterion 4). The history li
 
 1. Given a signed-in admin, when the navigation renders, then "Carousels" sits between "Events" and "Home page" and opens `/carousels` (L2-114).
 2. Given `/carousels`, when it renders, then the heading shows "{n} live · {n} drafts", and the carousels are listed in the order families see them. Each row shows its position, title, kind ("Hand-picked", "Automatic" or "Personal"), how it is filled ("5 events", "Rule: Free", "Signal: A person’s interest"), its size and its status ("Live", "Draft" or "Paused") at every width from 320 px.
-3. Given a hand-picked carousel with fewer than 3 events, when listed, then "Needs 3 events" shows on its row. Given a carousel outside its dates, then "Starts {date}" or "Ended {date}" shows. Given AI top-ups wait for a decision (L2-148), then "{n} to review" shows.
+3. Given a hand-picked carousel with fewer than 3 events, when listed, then "Needs 3 events" shows on its row. Every hand-picked row shows the L2-249 sample check. Given a carousel outside its dates, then "Starts {date}" or "Ended {date}" shows. Given AI top-ups wait for a decision (L2-148), then "{n} to review" shows.
 4. Given the filters, when they render, then "All", "Live", "Drafts" and "Suggested" show counts, and choosing one lists only those.
 5. Given a row or its "Edit" action, when activated, then `/carousels/{id}` opens (L2-144). Given "New carousel", then `/carousels/new` opens.
 6. Given the list is loading, fails or is empty, when it renders, then it shows a skeleton of the rows, a retry, or "No carousels yet" with "New carousel" and "Suggest carousels".
@@ -76,7 +78,7 @@ Each write appends one `CarouselChange` row (L2-150 criterion 4). The history li
 <details>
 <summary>L2-146: Publish, pause, reorder and delete carousels · Gap in the spec baseline</summary>
 
-1. Given a draft, when "Publish" is activated, then a confirmation names the carousel, its position and how it is filled, with "Put it live". Cancelling changes nothing. On success the status is "Live" and "{title} is live. Families see it on their next visit." shows.
+1. Given a draft, when "Publish" is activated, then a confirmation names the carousel, its position and how it is filled, with "Put it live" and "Families see it when at least 3 events qualify for their household." Cancelling changes nothing. On success the status is "Live" and "{title} is live. Families see it when at least 3 events qualify for their household." shows.
 2. Given 20 carousels are live, when another is published, then it is refused with "20 carousels are live. Pause one first."
 3. Given a live carousel, when "Pause" is activated, then it leaves Today on each household's next request without a confirmation, its status is "Paused", and "{title} is paused." offers "Undo".
 4. Given a live carousel is edited and saved, when the save succeeds, then families see the change on their next request, with no second step.

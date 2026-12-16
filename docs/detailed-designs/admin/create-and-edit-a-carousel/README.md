@@ -10,6 +10,8 @@ A preview headed "As families see it" shows the carousel at its chosen size with
 
 ## Description
 
+The [shared picker and sample check](../choose-events/README.md) define how searches and selections reach the preview. Publication stays a separate action.
+
 The admin router gains `carousels/new` and `carousels/:id`, both loading `CarouselEditor`. A `canDeactivate` guard, `keepChanges`, opens the discard confirmation when the form is dirty (L2-144 criterion 8).
 
 `CarouselEditor` holds a `CarouselDraft` in signals and compares it with the loaded copy to derive `dirty`. It composes five parts.
@@ -24,7 +26,7 @@ The admin router gains `carousels/new` and `carousels/:id`, both loading `Carous
 
 `validateCarousel(draft)` returns one message per field. The rules are: the trimmed title holds 1 to 40 characters; the note holds at most 80; Show until is not before Show from; a personal title contains every placeholder its signal requires; no unknown placeholder appears. On a failed check nothing is sent, each field shows its message, an error summary links to the first field and receives focus (L2-088).
 
-`AddEvents` is a sheet built on `Dialog`; below MD it renders as a bottom sheet (L2-082). It lists upcoming published events, soonest first, from `GET api/admin/carousels/events?q=`. A search field filters by event, venue and organiser. An event already in the carousel shows "Added" and a disabled checkbox. The action reads "Add {n} events". Ticking past the limit of 30 is refused with "A carousel holds up to 30 events." A successful add closes the sheet, appends the events in the order ticked, marks the form dirty and moves focus to the first added event. Escape or Cancel adds nothing and returns focus to "Add events" (L2-087).
+`EventPicker` is a sheet built on `Dialog`; below MD it renders as a bottom sheet (L2-082). It lists upcoming published events, soonest first, from `GET api/admin/carousels/events?q=`. A search field filters by event, venue and organiser. An event already in the carousel shows "Added" and a disabled checkbox. The action reads "Use these events". Ticking past the limit of 30 is refused with "A carousel holds up to 30 events." A successful add closes the sheet, appends the events in the order ticked, marks the form dirty and moves focus to the first added event. Escape or Cancel adds nothing and returns focus to "Add events" (L2-087).
 
 `CarouselPreview` posts the unsaved draft to `POST api/admin/carousels/preview` with a debounce of 400 ms. A hand-picked preview shows every chosen event. An automatic preview shows the events that match over the next 7 days and their number. A personal preview uses `CarouselPreviewFamily.Sample` and carries the label "Sample family". When nothing matches, the preview says so.
 
@@ -47,7 +49,7 @@ A save of a live carousel changes what families receive on their next request (L
 
 Titles, notes and reasons render through Angular interpolation as text on every screen (L2-093).
 
-**Proposed design elements** — `CarouselEditor`, `CarouselDraft`, `KindPicker`, `EventPicks`, `AddEvents`, `CarouselPreview`, `validateCarousel`, `keepChanges`, `CarouselValidator`, `Slugs`.
+**Proposed design elements** — `CarouselEditor`, `CarouselDraft`, `KindPicker`, `EventPicks`, `EventPicker`, `CarouselPreview`, `validateCarousel`, `keepChanges`, `CarouselValidator`, `Slugs`.
 
 | Mock | States |
 |---|---|
@@ -72,7 +74,7 @@ Titles, notes and reasons render through Angular interpolation as text on every 
 3. Given an automatic carousel, when edited, then one rule is chosen from the list of L2-141 and its plain-language meaning shows under the choice.
 4. Given a personal carousel, when edited, then one signal is chosen from the list of L2-142, the placeholders it allows are listed, the title must contain every placeholder the signal requires (`{saved}` for "Something you saved"; for "A night out" the note must contain `{when}`), and an unknown placeholder is an error.
 5. Given a hand-picked carousel, when edited, then its events are listed in order with photo, title, day, venue and Oggio score, each with "Move up", "Move down" and "Remove", and "Add events" opens L2-145. It holds at most 30 events. Past events drop off the list by themselves.
-6. Given any carousel, when the form renders, then "As families see it" shows the carousel at its chosen size with real cards and says what it covers. A hand-picked preview shows every chosen event. An automatic preview shows the events that match over the next 7 days and their number. A personal preview is labelled "Sample family" and uses a fixed made-up household (L2-142) that has a made-up saved event and a made-up sitter date, so those two signals can be previewed without any real record; when nothing matches it, the preview says so.
+6. Given any carousel, when the form renders, then "As families see it" shows the carousel at its chosen size with real cards and says what it covers. A hand-picked preview shows every chosen event alongside the separate L2-249 check. An automatic preview shows the events that match over the next 7 days and their number. A personal preview is labelled "Sample family" and uses a fixed made-up household (L2-142) that has a made-up saved event and a made-up sitter date, so those two signals can be previewed without any real record; when nothing matches it, the preview says so.
 7. Given a missing title, a title that is too long, dates out of order or a missing placeholder, when "Save draft", "Save changes" or "Publish" is activated, then nothing is saved, each field shows its error, a summary links to the first, and focus moves to the summary (L2-088).
 8. Given unsaved changes, when the admin tries to leave the page, then a confirmation asks whether to discard them. A failed save keeps every value and offers Retry.
 9. Given two admins edit the same carousel, when the second saves an out-of-date copy, then nothing is overwritten: "Tom Okafor changed this carousel 2 minutes ago." shows with "Reload" and the second admin's values stay on screen until they choose.
@@ -85,9 +87,9 @@ Titles, notes and reasons render through Angular interpolation as text on every 
 <details>
 <summary>L2-145: Choose events for a hand-picked carousel · Gap in the spec baseline</summary>
 
-1. Given "Add events", when it opens, then a sheet lists upcoming published events with photo, title, day, venue and score, soonest first, with a search over event, venue and organiser. Below MD it is a bottom sheet (L2-082).
+1. Given "Add events", when it opens, then the shared L2-248 sheet lists upcoming published events with photo, title, day, venue and score, soonest first, with a search over event, venue and organiser. Below MD it is a bottom sheet (L2-082).
 2. Given the list, when it renders, then events already in the carousel are marked "Added" and cannot be chosen again, and drafts are absent.
-3. Given events are ticked, when the action renders, then it reads "Add {n} events" (or "Add 1 event") and is disabled at none. Ticking past the limit of 30 is refused with "A carousel holds up to 30 events."
+3. Given events are ticked, when the action renders, then it reads "Use these events" with a selection count and is disabled at none. Ticking past the limit of 30 is refused with "A carousel holds up to 30 events."
 4. Given the action is activated, when it succeeds, then the sheet closes, the events join the end of the list in the order ticked, focus goes to the first added event, and the change is unsaved until the admin saves the carousel.
 5. Given a search with no match, when it renders, then "No events match “{term}”" shows with "Clear search".
 6. Given the list fails to load, when it renders, then the sheet stays open with a retry, and the events ticked so far stay ticked.
