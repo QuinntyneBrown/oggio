@@ -38,13 +38,13 @@ c -> o : Complete(code, state)
 o -> db : Consume the attempt once
 o -> g : Exchange the code with the verifier
 g --> o : ID token
-o -> o : Verify signature, audience, expiry, nonce, email_verified
-o --> c : GoogleIdentity (subject, email, name)
+o -> o : Verify signature, issuer, audience, expiry, nonce, email_verified
+o --> c : GoogleIdentity (subject, verified email, name, optional photo address)
 c -> a : FindOrCreate(identity)
 alt no account for the subject
   a -> db : Insert Account (L2-153)
 else account exists
-  a -> db : Update name, email, last sign-in
+  a -> db : Update name, email, photo address and last sign-in
 end
 a --> c : Account
 c -> h : Attach(account, household from ""__Host-oggio"") (L2-160)
