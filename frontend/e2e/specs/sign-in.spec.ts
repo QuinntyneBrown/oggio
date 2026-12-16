@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-152, L2-153, L2-154, L2-155, L2-156, L2-157, L2-158, L2-163, L2-164, L2-167
+// Traces to: L2-152, L2-153, L2-154, L2-155, L2-156, L2-157, L2-158, L2-163, L2-164, L2-166, L2-167
 // Description: The sign-up and sign-in pages: their words, the wait for Google, each way an attempt can end, the no-account choice and the return address.
 import { expect, test } from '../fixtures/pages';
 import { SignInPage } from '../pages/sign-in';
@@ -210,4 +210,109 @@ test('the pick Welcome features shows beside the page only on a wide screen', as
   await expect(screen.aside).toHaveAttribute('aria-hidden', 'true');
   await expect(screen.aside.getByRole('link')).toHaveCount(0);
   expect(await screen.accessibilityIssues()).toEqual([]);
+});
+
+test('the page is one centred column on a phone and shares the screen from 992 px', async ({
+  page,
+}) => {
+  const screen = new SignInPage(page);
+  await screen.serve();
+  const column = page.locator('.auth__content');
+  const box = async () => (await column.boundingBox())!;
+  await page.setViewportSize({ width: 360, height: 780 });
+  await screen.open('sign-up');
+  // XS: 20 px at each side, and the Google button as wide as the column and 48 px high.
+  const button = (await screen.google.boundingBox())!;
+  expect([button.x, button.width, button.height]).toEqual([20, 320, 48]);
+  await expect(screen.aside).toHaveCount(0);
+  // The column is centred in the space under the header.
+  const header = (await page.locator('.auth__header').boundingBox())!;
+  const first = (await screen.title.boundingBox())!;
+  const last = (await screen.link('Sign in').boundingBox())!;
+  expect(first.y - (header.y + header.height)).toBeGreaterThan(40);
+  expect(last.y + last.height).toBeLessThan(780 - 40);
+  // SM and MD: the column stays 420 px wide and centred.
+  for (const width of [600, 800]) {
+    await page.setViewportSize({ width, height: 900 });
+    const { x, width: wide } = await box();
+    expect([width, wide, x]).toEqual([width, 420, (width - 420) / 2]);
+  }
+  // LG: the pick takes 46% of the page beside the column, and at most 720 px from XL.
+  for (const [width, aside] of [
+    [1000, 460],
+    [1280, 588.8],
+    [1700, 720],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    const pick = (await screen.aside.boundingBox())!;
+    expect([width, Math.round(pick.width * 10) / 10]).toEqual([width, aside]);
+    expect(Math.round(pick.x + pick.width)).toBe(width);
+    const { x, width: wide } = await box();
+    expect(wide).toBe(420);
+    expect(Math.round(x + wide / 2)).toBe(Math.round((width - pick.width) / 2));
+  }
+  await expect(page.locator('.auth__photo')).toHaveCSS('border-radius', '28px');
+});
+
+test('on a short screen the content scrolls under the header', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve({ pendingEmail: 'maya.rossi@gmail.com' });
+  await page.setViewportSize({ width: 360, height: 420 });
+  await screen.open('sign-in', '?state=no-account');
+  await expect(screen.accept).toBeVisible();
+  const header = page.locator('.auth__header');
+  const top = (await header.boundingBox())!.y;
+  await screen.google.scrollIntoViewIfNeeded();
+  await expect(screen.google).toBeInViewport({ ratio: 0.99 });
+  // The page itself never scrolls, so the header and Back stay where they were.
+  expect((await header.boundingBox())!.y).toBe(top);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await expect(screen.back).toBeInViewport({ ratio: 1 });
+});
+
+test('every control is a 44 px target, reached in page order', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await screen.open('sign-up');
+  const controls = {
+    'Back to oggio.app': screen.home,
+    Back: screen.back,
+    'Sign up with Google': screen.google,
+    'Sign in': screen.link('Sign in'),
+  };
+  for (const [name, control] of Object.entries(controls)) {
+    const target = (await control.boundingBox())!;
+    expect(Math.min(target.width, target.height), name).toBeGreaterThanOrEqual(44);
+  }
+  for (const name of ['Skip to content', ...Object.keys(controls)]) {
+    await page.keyboard.press('Tab');
+    await expect(page.locator(':focus')).toHaveAccessibleName(name);
+  }
+  // Space starts one attempt, as Enter does.
+  await screen.google.focus();
+  await page.keyboard.press('Space');
+  await expect(page).toHaveURL(/state=cancelled/);
+  expect(screen.starts).toHaveLength(1);
+});
+
+test('with reduced motion a still mark stands in for the spinner', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve({ start: () => new Promise<void>(() => {}) });
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    const still = reducedMotion === 'reduce';
+    await page.emulateMedia({ reducedMotion });
+    await screen.open('sign-in');
+    await screen.google.click();
+    await expect(screen.google).toHaveAttribute('aria-busy', 'true');
+    await expect(screen.google.locator('.auth__spinner')).toBeVisible({ visible: !still });
+    await expect(screen.google.locator('.auth__dots')).toBeVisible({ visible: still });
+    // Neither is read out: the button's name is its words.
+    await expect(screen.google).toHaveAccessibleName('Waiting for Google…');
+    // The spinner turns, and with reduced motion nothing on the button moves.
+    const turning = await screen.google.evaluate((button) =>
+      button.getAnimations({ subtree: true }).filter((motion) => motion.playState === 'running'),
+    );
+    expect(turning).toHaveLength(still ? 0 : 1);
+  }
 });

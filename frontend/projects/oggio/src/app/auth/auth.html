@@ -21,7 +21,7 @@
           }}
         </p>
         @if (noAccount()) {
-          <span class="auth__icon"><og-icon name="user" /></span>
+          <span class="auth__icon"><og-icon name="user-x" /></span>
           <h1 ogPageHeading class="auth__title">No Oggio account for that email yet</h1>
           <p class="auth__lead">
             <strong>{{ email() }}</strong> hasn’t signed up. Start a new household with it, or try
@@ -106,9 +106,8 @@
     (activated)="signIn(another)"
   >
     @if (busy() === 'google') {
-      <og-icon name="loader" class="auth__spinner" /><span class="auth__dots" aria-hidden="true"
-        >…</span
-      >Waiting for Google…
+      <span class="auth__spinner"><og-icon name="loader" /></span
+      ><span class="auth__dots" aria-hidden="true">…</span>Waiting for Google…
     } @else {
       <svg class="auth__g" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
         <path

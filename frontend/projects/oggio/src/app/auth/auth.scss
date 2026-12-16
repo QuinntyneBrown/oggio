@@ -3,7 +3,6 @@
   position: relative;
   display: flex;
   height: 100dvh;
-  overflow: hidden;
   background: var(--color-bg-canvas);
   color: var(--color-fg-default);
 }
@@ -95,7 +94,9 @@
   width: var(--icon-size-md);
   height: var(--icon-size-md);
 }
+// The icon draws no box of its own, so the span around it is what turns.
 .auth__spinner {
+  display: inline-flex;
   color: var(--color-fg-muted);
   animation: spin var(--duration-spin) linear infinite;
 }
