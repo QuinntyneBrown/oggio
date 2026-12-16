@@ -70,9 +70,8 @@ public static class CliHost
         }
         using (target.Connection)
         {
-            if (!importing) return ExportEvents.Run(target, given["--output"], report, error, environment);
-            error.WriteLine($"og {command.Name} is not available in this version yet.");
-            return ExitCodes.Failed;
+            return importing ? ImportEvents.Run(target, given["--input"], preview, report, error, environment)
+                : ExportEvents.Run(target, given["--output"], report, error, environment);
         }
     }
 

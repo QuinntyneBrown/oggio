@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 241 of 263 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **17 partial requirements**. The remaining **5 planned requirements** cover [CLI event transfers](#cli-event-transfers). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 241 of 263 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. The remaining **5 planned requirements** cover [CLI event transfers](#cli-event-transfers). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -19,7 +19,7 @@
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 8/8 | 0 | 0 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
-| [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 4/12 | 3 | 0 | 0 |
+| [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 4/12 | 5 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -408,7 +408,7 @@ Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/s
 
 ## CLI event transfers
 
-**4 of 12 implemented (33%).** Three are partial and five are planned under [L1-029](specs/L1.md#l1-029-event-transfers).
+**4 of 12 implemented (33%).** Five are partial and three are planned under [L1-029](specs/L1.md#l1-029-event-transfers).
 
 Operators use [`og`](detailed-designs/cli/README.md) to copy events from local SQLite to production Azure SQL, bring production events back to a workstation or reimport a file into its original environment. Choose exactly one target (`--local` or `--production`) for each database operation. Validation works offline.
 

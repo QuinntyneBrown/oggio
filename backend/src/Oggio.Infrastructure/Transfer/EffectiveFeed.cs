@@ -12,18 +12,29 @@ public static class EffectiveFeed
     /// <summary>Null when a stored snapshot or import cannot be read.</summary>
     public static ImportedBlock[]? Blocks(FeedRow row)
     {
-        ImportedBlock[] imported;
-        try { imported = row.Imported == null ? [] : JsonSerializer.Deserialize<ImportedBlock[]>(row.Imported)!; }
-        catch (JsonException) { return null; }
-        if (imported.Any(block => block?.Listings == null || block.Listings.Any(item => item == null))) return null;
+        if (Imported(row) is not { } imported) return null;
         // A first failed fetch leaves this marker. It holds no listings.
         if (row.Data == "null") return imported;
-        if (FeedStore.Decode(row) is not { } snapshot) return null;
+        if (Publisher(row) is not { } publisher) return null;
         var replaced = imported.SelectMany(block => block.Listings).Select(Verification.Key).ToHashSet();
-        var publisher = new ImportedBlock(snapshot.Source, snapshot.CheckedAt, snapshot.GeneratedAt,
-            snapshot.Listings.Where(item => !replaced.Contains(Verification.Key(item))).Select(item => Evidence(snapshot, item)).ToArray());
-        return [publisher, .. imported];
+        return [publisher with { Listings = publisher.Listings.Where(item => !replaced.Contains(Verification.Key(item))).ToArray() }, .. imported];
     }
+
+    /// <summary>The imported blocks, or null when they cannot be read.</summary>
+    public static ImportedBlock[]? Imported(FeedRow row)
+    {
+        if (row.Imported == null) return [];
+        try
+        {
+            var blocks = JsonSerializer.Deserialize<ImportedBlock[]>(row.Imported)!;
+            return blocks.Any(block => block?.Listings == null || block.Listings.Any(item => item == null)) ? null : blocks;
+        }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>The publisher's snapshot with its page evidence, or null when it cannot be read.</summary>
+    public static ImportedBlock? Publisher(FeedRow row) => FeedStore.Decode(row) is not { } snapshot ? null
+        : new(snapshot.Source, snapshot.CheckedAt, snapshot.GeneratedAt, snapshot.Listings.Select(item => Evidence(snapshot, item)).ToArray());
 
     // A linked calendar's page attempt and audience expiry travel with the listing they describe.
     private static Listing Evidence(FeedSnapshot snapshot, Listing item)
