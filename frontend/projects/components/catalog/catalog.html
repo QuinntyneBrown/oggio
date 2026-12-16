@@ -13,7 +13,7 @@
     /></og-onboarding-shell>
   }
   @case ('#app') {
-    <og-app-shell [items]="nav"
+    <og-app-shell [items]="nav" [account]="{ name: 'Maya Rossi', photo: null }"
       ><h1>Today</h1>
       <og-pick-card [pick]="pick"
     /></og-app-shell>
@@ -109,8 +109,9 @@
           <aside ogPanel aria-label="About picks">Picks firm up as the day gets closer.</aside>
           <og-divider />
           <div class="cluster">
-            <og-brand-mark /><og-avatar name="Ada Jones" /><og-badge tone="success">New</og-badge
-            ><og-icon name="calendar" />
+            <og-brand-mark /><og-avatar name="Ada Jones" /><og-account-avatar
+              name="Maya Rossi"
+            /><og-badge tone="success">New</og-badge><og-icon name="calendar" />
           </div>
           <og-description-list [items]="[{ term: 'Name', description: 'Ada' }]" />
           <og-list [items]="[{ title: 'Settings', href: '#main' }]" />

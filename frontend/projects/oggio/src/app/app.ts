@@ -1,9 +1,9 @@
 import { Privacy } from './privacy/privacy';
-import { Header, AppShell, type NavigationItem } from '@oggio/components';
-import { Component, computed, inject } from '@angular/core';
+import { Header, AppShell, type NavigationItem, type ShellAccount } from '@oggio/components';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterOutlet } from '@angular/router';
-import { product, FAMILY, OutingsClient } from '@oggio/api';
+import { product, ACCOUNTS, FAMILY, OutingsClient } from '@oggio/api';
 import { keepTypingInView } from './keep-typing-in-view';
 
 @Component({
@@ -46,6 +46,22 @@ export class App {
       current: this.path() === item.href || (this.editing() && item.href === '/household'),
     })),
   );
+  private readonly accounts = inject(ACCOUNTS);
+  /** The last read of who is signed in failed, so there is no entry to show or to wait for. */
+  private readonly unknown = signal(false);
+  /** L2-173: the signed-in member behind the avatar. A household with no account has none. */
+  protected readonly member = computed<ShellAccount | null>(() => {
+    const account = this.accounts.account();
+    if (!account) return null;
+    return {
+      name: account.name.trim() || account.email.split('@')[0],
+      photo: account.pictureUrl,
+    };
+  });
+  /** L2-174: a circle keeps the avatar's place while the account is read. */
+  protected readonly memberLoading = computed(
+    () => this.accounts.account() === undefined && !this.unknown(),
+  );
   protected readonly householdLabel = computed(() => {
     const state = this.api.state();
     const name = state?.steps.find((step) => step.key === 'name')?.values?.[0];
@@ -55,5 +71,14 @@ export class App {
   constructor() {
     inject(Title).setTitle(product);
     keepTypingInView();
+    // L2-180: one read per page load, and none for a browser that never signed in. Asking again
+    // after each navigation costs nothing, and picks up a sign-in that happened without a reload.
+    effect(() => {
+      this.navigation();
+      untracked(() => {
+        this.unknown.set(false);
+        this.accounts.identify().catch(() => this.unknown.set(true));
+      });
+    });
   }
 }

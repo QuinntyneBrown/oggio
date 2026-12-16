@@ -18,20 +18,7 @@
     } @else {
       @if (me) {
         <header class="account-header">
-          <span class="account-avatar" aria-hidden="true"
-            >{{ initial() }}
-            @if (photo(); as src) {
-              <img
-                [src]="src"
-                alt=""
-                width="72"
-                height="72"
-                referrerpolicy="no-referrer"
-                decoding="async"
-                (error)="photoFailed.set(true)"
-              />
-            }
-          </span>
+          <og-account-avatar size="profile" [name]="name()" [photo]="me.pictureUrl" />
           <div class="account-header__text">
             <h1 ogPageHeading class="account-header__name">{{ name() }}</h1>
             <p class="account-header__email">{{ me.email }}</p>
@@ -42,7 +29,7 @@
         <p class="sr-only" role="status">Loading your account…</p>
         @if (slow()) {
           <div class="account-header" aria-hidden="true">
-            <span class="account-avatar account-avatar--skeleton"></span>
+            <og-account-avatar size="profile" [loading]="true" />
             <div class="account-header__text account-header__text--wide">
               <og-skeleton shape="title" width="60%" />
               <og-skeleton width="45%" />
