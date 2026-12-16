@@ -1,0 +1,25 @@
+// Acceptance Test
+// Traces to: L2-168
+// Description: Measure warm family callbacks that exchanged a code with Google. Output only aggregate timings in ms.
+// Run in the Oggio workspace over the measurement window. The first 30 measured callbacks on each
+// server are its warm-up and stay out of the percentiles.
+let warmUp = 30;
+let provider = AppDependencies
+    | where (Target == "oauth2.googleapis.com" and Name == "POST /token")
+         or (Target == "www.googleapis.com" and Name == "GET /oauth2/v3/certs")
+    | summarize exchanges=countif(Name == "POST /token"), keys=countif(Name == "GET /oauth2/v3/certs"),
+                failed=countif(ResultCode != "200" or ItemCount != 1), google=sum(DurationMs)
+        by OperationId, ParentId;
+AppRequests
+| where Name == "GET auth/google/callback"
+| join kind=leftouter provider on OperationId, $left.Id == $right.ParentId
+| extend measured = coalesce(ResultCode == "302" and ItemCount == 1 and exchanges == 1 and failed == 0
+                             and google > 0 and DurationMs >= google, false)
+// Number each server's measured callbacks in the order they arrived.
+| order by AppRoleInstance asc, measured desc, TimeGenerated asc
+| extend turn = row_number(1, prev(AppRoleInstance) != AppRoleInstance)
+| extend warm = measured and turn > warmUp
+| extend totalMs=iff(warm, DurationMs, real(null)), ownMs=iff(warm, DurationMs - google, real(null))
+| summarize callbacks=count(), withExchange=countif(measured), servers=dcountif(AppRoleInstance, warm),
+            warm=countif(warm), withKeys=countif(warm and keys > 0),
+            callbackP95=percentile(totalMs, 95), oggioP95=percentile(ownMs, 95)

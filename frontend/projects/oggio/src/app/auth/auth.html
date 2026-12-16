@@ -111,12 +111,20 @@
   @if (wide()) {
     <aside class="auth__aside" aria-hidden="true">
       <div class="auth__photo">
-        <img [ngSrc]="pick().image" fill sizes="46vw" alt="" />
-        <div class="auth__pick">
-          <p class="auth__pick-label">Today’s pick near {{ place() }}</p>
-          <p class="auth__pick-title">{{ pick().title }}</p>
-          <p class="auth__pick-meta">{{ pick().when }} · {{ venue() }} · {{ pick().cost }}</p>
-        </div>
+        @if (pick(); as event) {
+          <img
+            [ngSrc]="event.image"
+            fill
+            sizes="calc(min(46vw, 45rem) - 2rem)"
+            ngSrcset="448w, 576w, 688w, 896w, 1024w, 1376w"
+            alt=""
+          />
+          <div class="auth__pick">
+            <p class="auth__pick-label">Today’s pick near {{ place() }}</p>
+            <p class="auth__pick-title">{{ event.title }}</p>
+            <p class="auth__pick-meta">{{ event.when }} · {{ venue() }} · {{ event.cost }}</p>
+          </div>
+        }
       </div>
     </aside>
   }

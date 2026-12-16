@@ -10,9 +10,10 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Api.Accounts;
+using Xunit.Abstractions;
 namespace Oggio.Tests;
 
-public sealed class AccountSignInTests
+public sealed class AccountSignInTests(ITestOutputHelper output)
 {
     private static readonly GooglePerson Maya = new("google-subject-1", "maya.rossi@gmail.com");
 
@@ -558,7 +559,8 @@ public sealed class AccountSignInTests
         // L2-168.4 bounds the whole provider trip within the page's 15-second limit.
         var deadline = google.Patience;
         Assert.Equal(TimeSpan.FromSeconds(10), deadline);
-        google.Patience = TimeSpan.FromMilliseconds(200);
+        var measure = Environment.GetEnvironmentVariable("OGGIO_PERF") == "1";
+        if (!measure) google.Patience = TimeSpan.FromMilliseconds(200);
         var sent = await AccountSite.Start(browser, "sign-up");
         site.Google.Answer(Maya, sent["nonce"]);
         site.Google.Silent = !waitingForKeys;
@@ -569,7 +571,10 @@ public sealed class AccountSignInTests
         var waited = System.Diagnostics.Stopwatch.StartNew();
         using var response = await browser.GetAsync("/auth/google/callback?code=one-time-code&state=" + sent["state"]);
         Assert.Equal("/sign-up?state=error", response.Headers.Location?.OriginalString);
-        Assert.InRange(waited.Elapsed, TimeSpan.FromMilliseconds(150), TimeSpan.FromSeconds(8));
+        waited.Stop();
+        output.WriteLine($"Callback with silent {(waitingForKeys ? "keys" : "exchange")}: {waited.Elapsed.TotalMilliseconds:F1} ms");
+        if (measure) Assert.InRange(waited.Elapsed, TimeSpan.FromSeconds(9.9), TimeSpan.FromSeconds(11));
+        else Assert.InRange(waited.Elapsed, TimeSpan.FromMilliseconds(150), TimeSpan.FromSeconds(8));
         Assert.Equal(waitingForKeys ? 2 : 1, site.Google.Calls);
         Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/account")).StatusCode);
         await using var db = site.Database();
