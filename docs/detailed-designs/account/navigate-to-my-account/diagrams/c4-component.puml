@@ -3,18 +3,22 @@
 LAYOUT_WITH_LEGEND()
 title Components — Navigate to My Account
 Container_Boundary(web, "Family web app") {
-  Component(shell, "AppShell", "Angular component", "Four tabs, sidebar foot, phone top bar")
-  Component(entry, "AccountEntry", "Angular component", "Avatar link below MD, avatar, name and household line from MD")
-  Component(guard, "AccountGuard", "Angular route guard", "Sends visitors with no session to sign-in")
-  Component(store, "AccountStore", "Angular signal store", "Holds the account and the signed-in or anonymous status")
-  Component(router, "Router", "Angular", "Moves focus to the h1")
+  Component(app, "App", "Angular component", "Supplies the signed-in member to the shell")
+  Component(shell, "AppShell", "Angular component", "Four tabs after setup")
+  Component(entry, "AccountEntry", "Angular component", "Avatar link to My Account")
+  Component(guard, "signedIn", "Angular route guard", "Sends visitors with no session to sign-in")
+  Component(client, "AccountsClient", "Angular service", "Shares the account in memory")
+  Component(page, "AccountPage", "Lazy Angular component", "Focuses the heading on return from Google")
 }
 Container_Boundary(api, "Oggio API") {
-  Component(ctrl, "AccountController", "ASP.NET Core controller", "GET /api/account")
+  Component(ctrl, "AccountController", "ASP.NET Core controller", "Returns only the session owner’s profile")
 }
-Rel(shell, entry, "Shows when signed in")
-Rel(entry, store, "Reads name and photo")
-Rel(guard, store, "Needs a session")
-Rel(store, ctrl, "GET /api/account", "HTTPS")
-Rel(router, guard, "Runs on /account")
+Rel(app, shell, "Passes the signed-in member")
+Rel(shell, entry, "Renders after setup")
+Rel(entry, guard, "Opens /account")
+Rel(guard, page, "Allows access")
+Rel(guard, client, "Checks identity")
+Rel(app, client, "Reads the account")
+Rel(page, client, "Shares the result")
+Rel(client, ctrl, "GET /api/account with a hint", "HTTPS")
 @enduml

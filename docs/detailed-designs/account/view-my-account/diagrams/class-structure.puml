@@ -10,40 +10,56 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — View My Account
-class AccountPage {
-  #state: "default" | "loading" | "error"
-  +retry(): void
+package "Family web app" {
+  class AccountPage {
+    #name: Signal<string>
+    #since: Signal<string>
+    #read(again, restored): Promise<void>
+    #pause(): void
+    #visibility(): void
+    #signOut(): Promise<void>
+  }
+  class AccountsClient {
+    +account: Signal<Account | null | undefined>
+    +identify(again): Promise<Account | null>
+    +invalidate(): void
+  }
+  class Account <<interface>> {
+    +name: string
+    +email: string
+    +pictureUrl: string | null
+    +createdAt: string
+  }
+  class AccountAvatar {
+    +size: "top" | "rail" | "profile"
+    +photo: InputSignal<string | null>
+    #initial: Signal<string>
+  }
 }
-class AccountStore {
-  +account: Signal<AccountView | null>
-  +status: Signal<"idle" | "loading" | "ready" | "error" | "anonymous">
-  +load(): Promise<void>
-  +clear(): void
+package "Oggio API" {
+  class AccountController {
+    +Get(token): Task<IActionResult>
+  }
+  class AccountSession {
+    {static} +Current(context): SignedIn?
+  }
+  class AccountStore {
+    +Find(id, token): Task<AccountRow?>
+  }
+  class AccountRow {
+    +Id: Guid
+    +Subject: string
+    +Email: string
+    +Name: string
+    +PictureUrl: string?
+    +CreatedAt: DateTimeOffset
+  }
 }
-class AccountView <<record>> {
-  +name: string
-  +email: string
-  +pictureUrl: string | null
-  +createdAt: string
-}
-class AccountAvatar {
-  +size: "top" | "rail" | "profile"
-  +photoFailed: boolean
-}
-class AccountController {
-  +Get(): ActionResult<AccountDto>
-}
-class Account {
-  +Id: Guid
-  +GoogleSubject: string
-  +Email: string
-  +Name: string
-  +PictureUrl: string?
-  +CreatedAt: DateTimeOffset
-}
-AccountPage --> AccountStore
+AccountPage --> AccountsClient
 AccountPage --> AccountAvatar
-AccountStore --> AccountView
-AccountStore ..> AccountController : GET /api/account
-AccountController ..> Account : maps to AccountDto
+AccountsClient --> Account
+AccountsClient ..> AccountController : GET /api/account
+AccountController --> AccountSession : checks session
+AccountController --> AccountStore : selects owner
+AccountStore --> AccountRow : reads
 @enduml

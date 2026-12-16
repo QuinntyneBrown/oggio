@@ -13,26 +13,45 @@ skinparam rectangle {
 actor "Family member" as u
 box "Frontend — Family web app" #E0F2FE
   participant "AccountPage" as p
-  participant "AccountStore" as s
+  participant "AccountsClient" as s
 end box
 box "Backend — Oggio API" #D1FADF
   participant "AccountController" as c
 end box
-u -> p : Open /account
-p -> s : load()
-s -> c : GET /api/account
-alt 5xx, timeout or offline
+alt Leave My Account open in a hidden tab
+  u -> p : Hide tab
+  p -> s : invalidate()
+  u -> p : Restore tab
+else Another window signs out while My Account is visible
+  s -> p : sessionChanges from BroadcastChannel (null)
+  p -> s : invalidate()
+end
+note over p,s : Clear the old name, email and photo.\nIgnore earlier responses, including a late 401.
+p -> s : identify()
+alt Account hint removed
+  s --> p : No request or profile
+  p --> u : Go to sign-in once
+else Account hint still present
+ s -> c : GET /api/account
+ alt Signed in
+  c --> s : 200
+  s --> p : Current profile
+  p --> u : Updated name, email and avatars
+ else 5xx, timeout or offline
   c --> s : Failure
   s --> p : error
   p --> u : "Couldn’t load your account." with Try again and Sign out (L2-177)
   u -> p : Try again
-  p -> s : load()
+  p -> s : identify(true)
   s -> c : GET /api/account
   c --> s : 200
-  p --> u : The page
-else 401, the session ended
+  s --> p : Current profile
+  p --> u : My Account
+ else 401, the session ended
   c --> s : 401
-  s --> p : anonymous
+  s -> s : Forget the account and hint
+  s --> p : No profile
   p --> u : Go to /sign-in?return=%2Faccount once (L2-175)
+ end
 end
 @enduml

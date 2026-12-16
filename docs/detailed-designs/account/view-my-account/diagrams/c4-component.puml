@@ -3,23 +3,21 @@
 LAYOUT_WITH_LEGEND()
 title Components — View My Account
 Container_Boundary(web, "Family web app") {
-  Component(page, "AccountPage", "Angular component", "Header, sections and the loading and error states")
-  Component(store, "AccountStore", "Angular signal store", "Holds the account in memory for the session")
-  Component(api_c, "AccountApi", "Angular service", "get()")
-  Component(av, "AccountAvatar", "Angular component", "Photo or first letter")
+  Component(page, "AccountPage", "Angular component", "Shows the profile, retry and sign-out actions")
+  Component(client, "AccountsClient", "Angular service", "Shares the current account in memory")
+  Component(av, "AccountAvatar", "Angular component", "Initial or Google photo within three seconds")
 }
 Container_Boundary(api, "Oggio API") {
-  Component(ctrl, "AccountController", "ASP.NET Core controller", "GET /api/account")
-  Component(auth, "SessionAuthentication", "Middleware", "Resolves the session cookie to an account or 401")
-  Component(repo, "AccountRepository", "C#", "Reads the account row")
-  ComponentDb(db, "Oggio database", "SQL", "Account, Session")
+  Component(ctrl, "AccountController", "ASP.NET Core controller", "Returns four fields or a 401")
+  Component(auth, "AccountSession", "ASP.NET Core middleware", "Resolves the session cookie")
+  Component(repo, "AccountStore", "C#", "Finds the session and account")
+  ComponentDb(db, "Oggio database", "SQL", "Accounts and sessions")
 }
-Rel(page, store, "Reads")
-Rel(store, api_c, "Loads once per page load")
+Rel(page, client, "Uses identify()")
 Rel(page, av, "Renders")
-Rel(api_c, ctrl, "GET /api/account", "HTTPS")
-Rel(ctrl, auth, "Requires a session")
-Rel(ctrl, repo, "Loads the account")
+Rel(client, auth, "GET /api/account", "HTTPS")
+Rel(auth, repo, "Resumes session by cookie hash")
+Rel(auth, ctrl, "Supplies request context")
+Rel(ctrl, repo, "Loads the session owner")
 Rel(repo, db, "Reads", "EF Core")
-Rel(auth, db, "Checks the session hash", "EF Core")
 @enduml
