@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.Caching.Memory;
 using Oggio.Infrastructure;
 using SkiaSharp;
 
@@ -9,6 +10,26 @@ internal static class PhotoUpload
     public const int MaximumBytes = 8 * 1024 * 1024;
     // Keep simultaneous decodes from exhausting the small API container.
     private static readonly SemaphoreSlim Decoder = new(1);
+
+    public static async Task<byte[]> Preview(IMemoryCache cache, Guid id, Func<Stream> open, int width, CancellationToken token)
+    {
+        var key = ("home-photo", id, width);
+        if (cache.Get<byte[]>(key) is { } cached) return cached;
+        await Decoder.WaitAsync(token);
+        try
+        {
+            // Concurrent requests for this size share the first completed decode.
+            if (cache.Get<byte[]>(key) is { } ready) return ready;
+            using var stream = open();
+            using var photo = SKBitmap.Decode(stream);
+            width = Math.Min(width, photo.Width);
+            var height = Math.Max(1, (int)Math.Round((double)photo.Height * width / photo.Width));
+            using var preview = photo.Resize(new SKImageInfo(width, height), new SKSamplingOptions(SKFilterMode.Linear));
+            using var encoded = preview.Encode(SKEncodedImageFormat.Webp, 85);
+            return cache.Set(key, encoded.ToArray(), TimeSpan.FromMinutes(10));
+        }
+        finally { Decoder.Release(); }
+    }
 
     public static async Task<(AdminPhoto Photo, EventImage Details)> Read(IFormFile? file, string member,
         DateTimeOffset now, CancellationToken token)

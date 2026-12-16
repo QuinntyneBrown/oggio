@@ -48,6 +48,9 @@ function serve(port, app) {
     const standalone = url.pathname.startsWith('/static-calendars/');
     const root = 'dist/' + (standalone ? 'calendars' : app) + '/browser/';
     const path = standalone ? url.pathname.slice('/static-calendars'.length) : url.pathname;
+    if (path === '/api/home-pick/photo/original' && app === 'oggio') {
+      return res.writeHead(302, { Location: '/images/charlie-brown-christmas.jpg' }).end();
+    }
     const ext = extname(path);
     const directory = path.match(/^\/(media\/|images\/)/)?.[1] ?? '';
     const auth = !standalone && app === 'oggio' && ['/sign-in', '/sign-up'].includes(path);

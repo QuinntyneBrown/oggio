@@ -77,7 +77,7 @@ test('the sign-up aside uses the same published pick and photo as Welcome', asyn
     alt: 'A choir on stage',
   };
   await page.route('**/api/home-pick', (route) => route.fulfill({ json: pick }));
-  await page.route('**/api/home-pick/photo/test', (route) =>
+  await page.route('**/api/home-pick/photo/test*', (route) =>
     route.fulfill({ path: '../docs/mocks/assets/admin/p1.jpg' }),
   );
   await page.setViewportSize({ width: 991, height: 800 });
