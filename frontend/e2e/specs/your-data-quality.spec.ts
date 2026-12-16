@@ -1,7 +1,7 @@
 // Acceptance Test
 // Traces to: L2-220, L2-221, L2-222
 // Description: Your data and its dialog line up, stand still under reduced motion, keep nothing personal in storage and cost an anonymous family nothing.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { maya, signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
 
@@ -116,4 +116,30 @@ test('a family with no account makes none of these calls', async ({ page }) => {
     await page.waitForLoadState('networkidle');
   }
   expect(calls).toEqual([]);
+});
+
+// L2-222 criteria 2 and 4: busy within 100 ms of the press, measured in the page.
+test('both actions show they are busy within 100 ms', async ({ page }) => {
+  await account(page);
+  await page.route('**/api/account/export', () => {});
+  await page.goto('/account');
+  const busyAfter = (button: Locator) =>
+    button.evaluate(
+      (node) =>
+        new Promise<number>((resolve) => {
+          const host = node.getRootNode() as Document;
+          const pressed = performance.now();
+          const look = () =>
+            host.querySelector('[aria-busy="true"]')
+              ? resolve(performance.now() - pressed)
+              : requestAnimationFrame(look);
+          (node as HTMLButtonElement).click();
+          look();
+        }),
+    );
+  expect(await busyAfter(download(page))).toBeLessThan(100);
+  await page.reload();
+  await close(page).click();
+  const confirm = page.getByRole('alertdialog').getByRole('button', { name: 'Delete account' });
+  expect(await busyAfter(confirm)).toBeLessThan(100);
 });
