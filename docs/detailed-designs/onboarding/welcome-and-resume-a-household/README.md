@@ -6,11 +6,11 @@ Oggio ties a household to one browser. Welcome lets a visitor choose when to beg
 
 ## Description
 
-The proposed `Welcome` screen reads the existing journey through `GET /api/household`. The current `FamilyClient.open()` posts eagerly, so a separate read operation on `Family` distinguishes absence (401) from an outage. The browser keeps the cookie HttpOnly.
+The [route guard](../../../../frontend/projects/oggio/src/app/app.routes.ts) calls `FamilyClient.restore()` to look for a household with `GET /api/household`. A missing cookie or household (401) opens Welcome. An outage opens recovery. [Welcome](../../../../frontend/projects/oggio/src/app/welcome/welcome.ts) starts a new household on request. The cookie remains HttpOnly.
 
-A pending read reserves the layout. An incomplete journey supplies the saved name when present and the group matching `next`, so “Carry on” opens that group with its saved answers filled in. “Find events” and “Start over” open `about`. A complete journey redirects to `/today`. The sample illustration joins the action column from 768 px.
+An unfinished household supplies the saved name when present. Welcome quotes the heading for `next` above the pick. For About you the line uses “First, who’s this for?” as specified in L2-002.6. The setup heading keeps the straight apostrophe specified in L2-005. “Carry on” opens the group with any saved answers and current tab edits. A signed-in visitor goes straight to the next group. A finished household opens `/today`.
 
-**Proposed design elements** — `Welcome`.
+“Find events” opens `about`. “Start over” creates a new household after a successful deletion. A failed deletion leaves the earlier answers available. The [responsive checks](../../../../frontend/e2e/specs/space-welcome.spec.ts) cover the top actions at 576 px and the action beside the pick at 768 px. The [seven resume cases](../../../../frontend/e2e/specs/resume.spec.ts) use the same Welcome layout as the Faith mock.
 
 | Mock | States |
 |---|---|
@@ -40,7 +40,7 @@ A browser without a household cookie opens on the Welcome landing screen featuri
 </details>
 
 <details>
-<summary>L2-002: Resume state · Partial in the spec baseline</summary>
+<summary>L2-002: Resume state · Implemented</summary>
 
 A visitor whose household exists but whose setup is unfinished sees where they stopped above the featured pick. The line names the heading of the next group.
 
@@ -75,18 +75,18 @@ The feature spans the Angular application and the HTTP API.
 
 ### Class structure
 
-The existing journey supplies both the greeting and the next question.
+The saved name and next group supply the greeting and progress line.
 
 ![Class structure — Welcome and resume a household](diagrams/class-structure.png)
 
 ### Behaviour — Inspect a returning session
 
-The saved question determines the destination of Carry on.
+The saved group determines where “Carry on” leads.
 
 ![Behaviour — Inspect a returning session — Welcome and resume a household](diagrams/sequence-inspect-a-returning-session.png)
 
 ### Behaviour — Start a new household
 
-Get started creates the browser session exactly once while the action is busy.
+“Find events” creates one browser session even if the visitor activates it twice while waiting.
 
 ![Behaviour — Start a new household — Welcome and resume a household](diagrams/sequence-start-a-new-household.png)

@@ -17,6 +17,7 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
+  participant "Route guard" as ng
   participant "Welcome" as nw
   participant "FamilyClient" as nf
 end box
@@ -26,17 +27,29 @@ end box
 box "Backend — Oggio Application and Domain" #ECFDF3
   participant "GetHouseholdHandler" as ngh
 end box
-n0 -> nw : Open /
-nw -> nf : Read current journey
+n0 -> ng : Open /
+ng -> nf : Restore household
 nf -> nhe : GET /api/household
 alt missing cookie or row
 nhe --> nf : 401
-nf --> nw : L2-001 First visit
+nf --> ng : No household
+ng -> nw : L2-001 First visit
+nw --> n0 : Find events
 else existing
 nhe -> ngh : Load saved answers
 ngh --> nhe : Journey
 nhe --> nf : 200
-nf --> nw : L2-002 Saved question or completed setup
+nf --> ng : Household with next
+alt setup complete
+ng --> n0 : L2-002 Today
+else signed in
+ng --> n0 : L2-159 Resume group
+else unfinished visitor
+ng -> nw : Show saved progress
+nw -> nw : Match next to group heading
+nw --> n0 : L2-002 Greeting, heading and pick
+n0 -> nw : Carry on
+nw --> n0 : Saved group with this tab's draft
 end
-nw --> n0 : Welcome or Today
+end
 @enduml

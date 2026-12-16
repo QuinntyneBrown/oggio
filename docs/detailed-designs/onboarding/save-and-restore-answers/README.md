@@ -6,9 +6,9 @@ A draft is an unsent answer in the current tab. A saved answer belongs to the ho
 
 ## Description
 
-A draft is the unsent state of one group in the current tab. A saved answer is the whole group, owned by the household, and survives tab closure.
+`Wizard` and `SetupGroup` read the saved household and apply the matching `draft.<groupKey>` in session storage. Reloading a tab restores the draft. A new visit after closing the tab restores the server answers. Input, toggling a chip and opening a card never submit a setup answer.
 
-`Wizard` restores `draft.<groupKey>` as a JSON object before saved values. Text changes, stepper presses and chip toggles update session storage. A busy signal suppresses duplicate submissions and makes every control of the group read-only. Navigation invalidates pending location callbacks.
+`Wizard` stores short lists of strings for About you, Faith and Location. Navigation invalidates pending location callbacks. [HouseholdFields](../../../../frontend/projects/oggio/src/app/household/fields/household-fields.ts) uses [group drafts](../../../../frontend/projects/oggio/src/app/household/fields/setup-draft.ts) for a partner, children and driving. A person draft retains age as typed and the selected interests. Each child carries its saved position or zero for a new child. The open card is stored separately, including the all-closed state. The saved household supplies original interests and identity. Driving stores the car choice and minutes together. An unreadable entry falls back to saved fields.
 
 `FamilyClient.save` sends one JSON object to `PUT /api/steps/{key}` (L2-230). `EditGroupHandler` loads the household, validates every answer of the group against its rules and saves all of it or none. A rejection returns a ProblemDetails `errors` map keyed by field (`partner.age`, `children[1].name`), which the group shows under each field (L2-224). Only success clears the draft and advances the route. A network failure announces "Couldn’t save. Please try again." and keeps what was typed.
 
@@ -16,7 +16,7 @@ A successful save returns only `{"next":"faith"}` or another applicable key, inc
 
 [GroupBody](../../../../backend/src/Oggio.Api/Controllers/GroupBody.cs) checks the object shape. [Onboarding.SaveGroup](../../../../backend/src/Oggio.Domain/HouseholdEdit.cs) checks the path and all fields before a single versioned save. Individual keys and excluded groups return 400 with "Return to your current question." Declared and streamed bodies above 16 KiB and lists above ten children fail before a write.
 
-`Onboarding.SetupView` reads an earlier household without rewriting it. It groups name and home, the partner fields, ordered child cards and cars with a travel limit. It preserves skipped faith, empty interests, zero ages, old travel bands and partial answers. The first incomplete group includes the values already known. A completed household reaches Today. Draft restoration across all groups is tracked in [#307](https://github.com/QuinntyneBrown/oggio/issues/307).
+`Onboarding.SetupView` reads an earlier household without rewriting it. It groups name and home, the partner fields, ordered child cards and cars with a travel limit. It preserves skipped faith, empty interests, zero ages, old travel bands and partial answers. The first incomplete group includes the values already known. A completed household reaches Today. A successful Household edit clears the superseded draft and the drafts of people removed by that edit. Unrelated work survives. The [two-tab checks](../../../../frontend/e2e/live/resume.spec.ts) and [reload checks](../../../../frontend/e2e/specs/setup-drafts.spec.ts) cover the same filled, partial and empty form states as the setup mocks.
 
 | Mock | States |
 |---|---|
@@ -36,7 +36,7 @@ A successful save returns only `{"next":"faith"}` or another applicable key, inc
 | [`L2-230`](../../../specs/L2.md#l2-230-group-answer-contract) | `L1-002` | Seven object bodies, one atomic write, one next key and read compatibility for earlier households. |
 
 <details>
-<summary>L2-006: Save each answer and resume · Partial in the spec baseline</summary>
+<summary>L2-006: Save each answer and resume · Implemented</summary>
 
 1. Given a valid group, when the visitor activates "Continue", then `PUT /api/steps/{key}` is sent with a JSON object holding the group's answers (L2-230) and the response's `next` group is shown.
 2. Given groups saved up to `location`, when the visitor closes the tab and reopens Oggio in the same browser, then setup resumes at `location`.
@@ -47,7 +47,7 @@ A successful save returns only `{"next":"faith"}` or another applicable key, inc
 </details>
 
 <details>
-<summary>L2-008: Drafts · Partial in the spec baseline</summary>
+<summary>L2-008: Drafts · Implemented</summary>
 
 1. Given the visitor typed "Ma" into the first name without continuing, when the page reloads, then the field contains "Ma".
 2. Given the group saves successfully, when the response arrives, then its `draft.<key>` entry is removed from sessionStorage.

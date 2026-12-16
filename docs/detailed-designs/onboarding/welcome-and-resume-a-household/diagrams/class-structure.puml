@@ -10,12 +10,13 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Welcome and resume a household
-class "Welcome" as nw <<proposed>> {
-  +journey: Household?
-  +start(): Promise<void>
+class "Welcome" as nw {
+  +resume: Signal<heading and question or undefined>
+  +start(over: boolean): Promise<void>
 }
 class "FamilyClient" as nf {
   +state: Signal<Household or undefined>
+  +restore(): Promise<Household or undefined>
   +open(): Promise<Household>
   +save(key: string, answer: GroupAnswer, returnToHousehold: boolean): Promise<Household>
   +erase(): Promise<void>
@@ -32,7 +33,7 @@ class "GetHouseholdHandler" as ngh {
 class "OpenHouseholdHandler" as noh {
   +Handle(request: OpenHousehold, token: CancellationToken): Task<Session>
 }
-nw ..> nf : Read current journey
+nw ..> nf : Read state and open household
 nf ..> nhe : GET /api/household
 nhe ..> ngh : Load saved answers
 nhe ..> noh : Open or create

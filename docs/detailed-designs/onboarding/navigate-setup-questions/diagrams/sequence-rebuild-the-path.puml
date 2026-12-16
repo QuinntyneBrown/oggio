@@ -17,7 +17,7 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "Wizard" as nz
+  participant "Wizard or SetupGroup" as nz
   participant "FamilyClient" as nf
 end box
 box "Backend — Oggio.Api" #D1FADF
@@ -30,12 +30,12 @@ end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   participant "Households" as ndb
 end box
-n0 -> nz : Change household composition
-nz -> nf : Save about
-nf -> nhe : PUT /api/steps/about
+n0 -> nz : Change household composition or remove a child
+nz -> nf : Save about or children
+nf -> nhe : PUT /api/steps/{group}
 nhe -> nsh : Dispatch EditGroup
 nsh -> non : L2-005 Expand applicable groups
-non -> non : L2-007 Prune obsolete answers
+non -> non : L2-007 Remove omitted people and keep sibling order
 non --> nsh : Revised household
 nsh -> ndb : Save revised row
 ndb --> nsh : Committed
@@ -44,5 +44,6 @@ nhe --> nf : 200 with next only
 nf -> nhe : GET /api/household
 nhe --> nf : Committed fields and next
 nf --> nz : Next reachable group
-nz --> n0 : Updated path
+nz -> nz : Clear saved and removed drafts
+nz --> n0 : Updated path with previous answers
 @enduml

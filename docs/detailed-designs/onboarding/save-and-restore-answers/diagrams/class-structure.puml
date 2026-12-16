@@ -12,12 +12,20 @@ skinparam class {
 title Class structure — Save and restore answers
 class "Wizard" as nz {
   +busy: Signal<boolean>
-  +select(value: string): void
+  +select(values: string[]): void
   +save(): Promise<void>
   +back(): void
   +locate(): void
 }
+class "SetupGroup" as ng {
+  +save(): Promise<void>
+}
+class "HouseholdFields" as ne {
+  +expanded: WritableSignal<number>
+  +answer(): GroupAnswer
+}
 class "sessionStorage" as nss {
+  +setItem(key: string, value: string): void
   +length: number
   +getItem(key: string): string?
   +removeItem(key: string): void
@@ -65,6 +73,10 @@ Journey "1" *-- "1..*" Step
 interface IHouseholds
 ndb ..|> IHouseholds
 nz ..> nss : Store draft values
+ng ..> ne : Read edited group
+ne ..> nss : Restore and remember fields
+ng ..> nss : Clear saved draft
+ng ..> nf : Save group
 nz ..> nf : Save group
 nf ..> nhe : PUT group
 nhe ..> nsh : Dispatch EditGroup

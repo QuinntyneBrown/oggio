@@ -18,6 +18,18 @@ Compare the [first visit on a phone](welcome-phone.jpg) and [Maya's return in da
 | L2-010, L2-077 | Break the connection during a save and retry. Repeat when starting a household. | A failed save keeps the answer in place. A failed start opens the recovery screen. **Try again** returns to Welcome. |
 | L2-037 | After setup, [retry a failed Today request](see-todays-picks.md). | **Try again** reloads the picks in place and preserves the saved household. |
 
+### Resume and edit a saved household
+
+Use one browser profile and a fresh tab opened from the address bar for the second visit. The [live checks](../../frontend/e2e/live/resume.spec.ts) use a real local household. [Welcome](../../frontend/e2e/specs/resume.spec.ts), [the action layout](../../frontend/e2e/specs/space-welcome.spec.ts) and [draft recovery](../../frontend/e2e/specs/setup-drafts.spec.ts) use fictional households.
+
+| Criteria | Action | Expected result |
+|---|---|---|
+| L2-002.1–6 | Open Welcome before saving a name and again as Maya at each of the seven groups. Check 320, 576, 768 and 1280 px. | The line above the pick quotes the next [group heading](../specs/L2.md#l2-002-resume-state). The greeting includes a saved name only. At 576 px the ghost and accent actions appear at the top. At 768 px the primary action beside the pick replaces the full-width sticky actions. Carry on opens the right group. A finished household opens Today. |
+| L2-006.1–5, L2-008.1–2,5 | Type Ma, reload, finish About you and choose Catholic. Type Ottawa and reload. Close the tab, reopen Oggio and try a Weekly plans link. | Ma survives the first reload. Each Continue sends one object and clears its draft after success. Ottawa survives only the same-tab reload. The fresh tab and early link lead to Where do you live? Faith still shows Catholic. |
+| L2-008.2–4 | Edit a [partner](setup-drafts/partner-320.png), two [children](setup-drafts/children-1280.png) and [travel settings](setup-drafts/driving-320.png). Reload after each change, including halfway through typing an age. | The same text, selected interests, open card, car count and 55 minutes return. No PUT occurs until Continue. Saving the partner in Household clears the superseded partner draft and preserves the other two. |
+| L2-007.1–4 | Revisit About you after completion, change the name and continue. Remove a partner, remove either child in a separate case, then switch to a composition without children. | The following group retains its answers. [The saved row](../../backend/tests/Oggio.Tests/SetupGroupTests.cs) retains each remaining person in order, with age and interests. Only the removed people and their drafts disappear. |
+| L2-007.5 | Leave Location for Faith during a device lookup, then during a place preview. Deliver each [late response](../../frontend/projects/onboarding/src/lib/wizard/wizard.spec.ts). | Faith stays open. Neither callback changes an answer, changes the typed draft or submits a group. |
+
 ### Small screens and zoom
 
 Covers L2-080, L2-085 and L2-086. Each cell passed on 15 December 2026.

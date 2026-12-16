@@ -26,12 +26,12 @@ end box
 box "Backend — Oggio Application and Domain" #ECFDF3
   participant "OpenHouseholdHandler" as noh
 end box
-n0 -> nw : Get started
+n0 -> nw : Find events
 nw -> nf : Open household
 nf -> nhe : L2-001 POST /api/household
 nhe -> noh : Open or create
 noh --> nhe : Session
 nhe --> nf : Cookie and journey
-nf --> nw : First step
-nw --> n0 : Name question
+nf --> nw : First group
+nw --> n0 : About you
 @enduml

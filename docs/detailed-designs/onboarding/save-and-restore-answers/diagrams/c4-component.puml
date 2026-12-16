@@ -3,7 +3,9 @@
 LAYOUT_WITH_LEGEND()
 title Component — Save and restore answers
 Container_Boundary(cF, "Oggio web app") {
-  Component(nz, "Wizard", "Angular", "active setup question")
+  Component(nz, "Wizard", "Angular", "About you, Faith and Location")
+  Component(ng, "SetupGroup", "Angular", "Partner, Children and Driving")
+  Component(ne, "HouseholdFields", "Angular", "Fields and open child card")
   Component(nf, "FamilyClient", "Angular", "browser household state")
 }
 Container_Boundary(cB, "Browser runtime") {
@@ -20,6 +22,10 @@ Container_Boundary(cS, "Oggio database") {
 }
 Rel(nz, nss, "Store draft values")
 Rel(nz, nf, "Save group")
+Rel(ng, ne, "Render saved fields")
+Rel(ne, nss, "Restore and remember this group")
+Rel(ng, nf, "Save group")
+Rel(ng, nss, "Clear saved draft")
 Rel(nf, nhe, "PUT group")
 Rel(nhe, nsh, "Dispatch EditGroup")
 Rel(nsh, non, "Validate against SetupView")
