@@ -10,7 +10,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Icon, Menu, PageHeading, Tabs, type MenuItem } from '@oggio/components';
+import { Button, Icon, Menu, PageHeading, Tabs, type MenuItem } from '@oggio/components';
+import { Action } from './admin-api';
 import { CarouselActions } from './carousel-actions';
 import { CarouselConfirm } from './carousel-confirm';
 import { CarouselsApi, kinds, rules, signals, type CarouselRow } from './carousels-api';
@@ -18,7 +19,17 @@ import { Feedback } from './feedback';
 import { LoadState } from './load-state';
 
 @Component({
-  imports: [CarouselConfirm, Feedback, Icon, LoadState, Menu, PageHeading, RouterLink, Tabs],
+  imports: [
+    Button,
+    CarouselConfirm,
+    Feedback,
+    Icon,
+    LoadState,
+    Menu,
+    PageHeading,
+    RouterLink,
+    Tabs,
+  ],
   selector: 'og-carousels',
   styleUrl: './carousels.scss',
   templateUrl: './carousels.html',
@@ -31,6 +42,24 @@ export class Carousels {
   private readonly feedback = viewChild.required(Feedback);
   private dragged = '';
   protected readonly source = resource({ loader: () => this.api.list() });
+  // Suggestions load beside the carousels. Their failure never blocks the page.
+  protected readonly suggested = resource({ loader: () => this.api.suggestions() });
+  protected readonly waiting = computed(() =>
+    this.suggested.hasValue() ? this.suggested.value().suggestions : [],
+  );
+  protected readonly asking = new Action();
+  protected readonly reading = computed(() => {
+    const count = this.suggested.hasValue() ? this.suggested.value().upcoming : 0;
+    return count === 1 ? 'Reading 1 upcoming event…' : `Reading ${count} upcoming events…`;
+  });
+  /** The model is switched off by configuration. */
+  protected readonly off = computed(
+    () => this.suggested.hasValue() && !this.suggested.value().available,
+  );
+  /** The last request found the model unreachable, slow, over budget or asked too soon. */
+  protected readonly failed = signal(false);
+  /** One request a minute for each admin. */
+  protected readonly resting = signal(false);
   protected readonly filter = signal(0);
   protected readonly kinds = kinds;
   protected readonly statuses = { draft: 'Draft', live: 'Live', paused: 'Paused' };
@@ -50,8 +79,8 @@ export class Carousels {
       { label: 'All', rows: all },
       { label: 'Live', rows: all.filter((row) => row.status === 'live') },
       { label: 'Drafts', rows: all.filter((row) => row.status === 'draft') },
-      { label: 'Suggested', rows: [] },
-    ].map((item) => ({ ...item, count: item.rows.length }));
+      { label: 'Suggested', rows: [], count: this.waiting().length },
+    ].map((item) => ({ count: item.rows.length, ...item }));
   });
   protected readonly actions = new CarouselActions(
     () => this.feedback(),
@@ -62,6 +91,46 @@ export class Carousels {
     // The editor deletes and comes back here, where Undo can put the row back in view.
     const deleted = this.router.currentNavigation()?.extras.info as { deleted?: string };
     if (deleted?.deleted) afterNextRender(() => this.actions.offerRestore(deleted.deleted!));
+  }
+
+  protected suggest() {
+    if (this.asking.busy() || this.resting()) return;
+    this.resting.set(true);
+    setTimeout(() => this.resting.set(false), 60_000);
+    return this.asking.run(async () => {
+      try {
+        const { added, list } = await this.api.suggest();
+        this.suggested.set(list);
+        this.failed.set(false);
+        this.feedback().show(
+          added === 0
+            ? 'Nothing new to suggest.'
+            : added === 1
+              ? '1 new suggestion.'
+              : added + ' new suggestions.',
+        );
+      } catch {
+        // Unreachable, slow, over budget or asked too soon: the banner says so and nothing else changes.
+        this.failed.set(true);
+      }
+    });
+  }
+
+  protected async dismiss(id: string) {
+    try {
+      this.suggested.set(await this.api.dismiss(id));
+      this.feedback().show('Suggestion dismissed.', 'Undo', async () => {
+        try {
+          this.suggested.set(await this.api.dismiss(id, true));
+        } catch {
+          this.suggested.reload();
+          this.feedback().error('Couldn’t bring the suggestion back.');
+        }
+      });
+    } catch {
+      this.suggested.reload();
+      this.feedback().error('Couldn’t dismiss the suggestion.');
+    }
   }
 
   protected choose(id: string, item: MenuItem) {

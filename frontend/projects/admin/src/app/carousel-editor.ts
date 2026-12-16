@@ -77,6 +77,8 @@ const choices = (items: Record<string, string>) =>
 })
 export class CarouselEditor {
   readonly id = input<string>();
+  /** The AI suggestion under review, from the query of /carousels/new. */
+  readonly suggestion = input<string>();
   private readonly api = inject(CarouselsApi);
   private readonly session = inject(AdminApi).session;
   private readonly router = inject(Router);
@@ -109,31 +111,44 @@ export class CarouselEditor {
     params: () => (this.invalidId() ? undefined : this.id()),
     loader: ({ params }) => this.api.get(params),
   });
+  private readonly proposal = resource({
+    params: () => (this.id() ? undefined : this.suggestion()),
+    loader: ({ params }) => this.api.suggestion(params),
+  });
+  /** The suggestion this draft starts from, with the model's reasons. */
+  protected readonly origin = computed(() =>
+    this.proposal.hasValue() ? this.proposal.value() : undefined,
+  );
+  protected readonly loading = computed(() => this.source.isLoading() || this.proposal.isLoading());
+  protected readonly failure = computed(() => this.source.error() ?? this.proposal.error());
   protected readonly missing = computed(() => {
-    const error = this.source.error();
+    const error = this.failure();
     return this.invalidId() || (error instanceof HttpErrorResponse && error.status === 404);
   });
   protected readonly detail = computed(() =>
     this.source.hasValue() ? this.source.value() : undefined,
   );
   private readonly initial = computed(() => {
-    const draft = this.detail()?.draft;
+    const saved = this.detail()?.draft;
+    const draft = saved ?? this.origin();
     return {
-      kind: draft?.kind ?? 'editorial',
+      kind: saved?.kind ?? 'editorial',
       title: draft?.title ?? '',
       note: draft?.note ?? '',
       size: draft?.size ?? 'standard',
-      showFrom: draft?.showFrom ?? '',
-      showUntil: draft?.showUntil ?? '',
-      rule: draft?.rule ?? 'thisMorning',
-      signal: draft?.signal ?? 'personInterest',
+      showFrom: saved?.showFrom ?? '',
+      showUntil: saved?.showUntil ?? '',
+      rule: saved?.rule ?? 'thisMorning',
+      signal: saved?.signal ?? 'personInterest',
     };
   });
   protected readonly values = linkedSignal(this.initial);
   protected readonly fields = form(this.values);
-  protected readonly picks = linkedSignal(() => this.detail()?.events ?? []);
+  /** The events on screen before any edit: the saved carousel's, or the suggestion's. */
+  private readonly given = computed(() => this.detail()?.events ?? this.origin()?.events ?? []);
+  protected readonly picks = linkedSignal(() => this.given());
   protected readonly dirty = computed(() => {
-    const saved = this.detail()?.events ?? [];
+    const saved = this.given();
     const picked = this.picks();
     return (
       JSON.stringify(this.initial()) !== JSON.stringify(this.values()) ||
@@ -171,7 +186,10 @@ export class CarouselEditor {
   );
   protected readonly confirmLeave = signal<((answer: boolean) => void) | null>(null);
   protected readonly preview = resource({
-    params: () => (this.id() && !this.detail() ? undefined : this.draft()),
+    params: () =>
+      (this.id() && !this.detail()) || (this.suggestion() && !this.origin())
+        ? undefined
+        : this.draft(),
     loader: async ({ params, abortSignal }) => {
       await new Promise((ready) => setTimeout(ready, 400));
       abortSignal.throwIfAborted();
@@ -263,7 +281,7 @@ export class CarouselEditor {
     if (asked.action === 'delete') {
       const done = await this.actions.confirm();
       if (!done) return;
-      this.picks.set(this.detail()?.events ?? []);
+      this.picks.set(this.given());
       this.values.set(this.initial());
       await this.router.navigate(['/carousels'], { info: { deleted: done.id } });
       return;
@@ -278,7 +296,7 @@ export class CarouselEditor {
       const done = await this.actions.confirm();
       if (!this.id()) {
         // The draft now exists, so say on its own page how publishing went.
-        this.picks.set([]);
+        this.picks.set(this.given());
         this.values.set(this.initial());
         await this.router.navigate(['/carousels', saved.id], {
           replaceUrl: true,
@@ -290,7 +308,12 @@ export class CarouselEditor {
   private async write() {
     const id = this.id();
     try {
-      return id ? await this.api.update(id, this.draft()) : await this.api.create(this.draft());
+      if (id) return await this.api.update(id, this.draft());
+      const origin = this.origin();
+      // A reviewed suggestion becomes an ordinary draft that remembers where it started.
+      return origin
+        ? await this.api.accept(origin.id, this.draft())
+        : await this.api.create(this.draft());
     } catch (error) {
       this.stale.set(error instanceof HttpErrorResponse && error.status === 409);
       throw error;
@@ -306,6 +329,7 @@ export class CarouselEditor {
     this.task.error.set('');
     this.stale.set(false);
     this.source.reload();
+    this.proposal.reload();
   }
   canLeave(): boolean | Promise<boolean> {
     if (!this.dirty()) return true;

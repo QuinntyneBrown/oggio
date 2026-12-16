@@ -172,6 +172,12 @@ namespace Oggio.Infrastructure.Migrations
                             Id = "carousels",
                             Data = "{}",
                             Version = new Guid("00000000-0000-0000-0000-000000000000")
+                        },
+                        new
+                        {
+                            Id = "carousel-suggestions",
+                            Data = "{}",
+                            Version = new Guid("00000000-0000-0000-0000-000000000000")
                         });
                 });
 

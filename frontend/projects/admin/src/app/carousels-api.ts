@@ -82,7 +82,29 @@ export interface CarouselPreview {
   events: PickedEvent[];
 }
 
+/** A draft carousel the AI proposed. It reaches families only once an admin saves and publishes it. */
+export interface SuggestedCarousel {
+  id: string;
+  title: string;
+  note: string;
+  size: CarouselDraft['size'];
+  /** One sentence saying why. */
+  reason: string;
+  events: PickedEvent[];
+  /** Why each event belongs, by event ID. */
+  reasons: Record<string, string>;
+}
+
+export interface SuggestionList {
+  suggestions: SuggestedCarousel[];
+  /** False when the model is switched off. */
+  available: boolean;
+  /** The events a request for suggestions reads. */
+  upcoming: number;
+}
+
 const root = '/api/admin/carousels';
+const suggestions = root + '/suggestions';
 const headers = { 'X-Oggio-Admin': '1' };
 
 @Service()
@@ -124,6 +146,29 @@ export class CarouselsApi {
   }
   private path(id: string) {
     return root + '/' + encodeURIComponent(id);
+  }
+  suggestions() {
+    return firstValueFrom(this.http.get<SuggestionList>(suggestions));
+  }
+  suggestion(id: string) {
+    return firstValueFrom(
+      this.http.get<SuggestedCarousel>(suggestions + '/' + encodeURIComponent(id)),
+    );
+  }
+  /** Ask the model now. The server allows one request a minute for each admin. */
+  suggest() {
+    return firstValueFrom(
+      this.http.post<{ added: number; list: SuggestionList }>(suggestions, null, { headers }),
+    );
+  }
+  dismiss(id: string, undo = false) {
+    const path = `${suggestions}/${encodeURIComponent(id)}/${undo ? 'restore' : 'dismiss'}`;
+    return firstValueFrom(this.http.post<SuggestionList>(path, null, { headers }));
+  }
+  /** Save a reviewed suggestion as an ordinary draft. */
+  accept(id: string, draft: CarouselDraft) {
+    const path = `${suggestions}/${encodeURIComponent(id)}/accept`;
+    return firstValueFrom(this.http.post<CarouselDetail>(path, draft, { headers }));
   }
   events(q: string) {
     return firstValueFrom(this.http.get<PickedEvent[]>(root + '/events', { params: { q } }));

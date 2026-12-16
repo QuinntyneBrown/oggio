@@ -29,7 +29,11 @@ BEGIN
   GRANT SELECT, INSERT, UPDATE ON dbo.EventScores TO [oggio-job]
 END
 IF OBJECT_ID('dbo.AdminDocuments') IS NOT NULL
+BEGIN
   GRANT SELECT, UPDATE ON dbo.AdminDocuments TO [oggio-api]
+  -- The nightly step reads the carousels and stores suggestions and the month's model calls.
+  GRANT SELECT, INSERT, UPDATE ON dbo.AdminDocuments TO [oggio-job]
+END
 IF OBJECT_ID('dbo.AdminPhotos') IS NOT NULL
   GRANT SELECT, INSERT, DELETE ON dbo.AdminPhotos TO [oggio-api]
 IF OBJECT_ID('dbo.DataProtectionKeys') IS NOT NULL

@@ -1,31 +1,35 @@
 <a routerLink="/carousels" class="text-action"><og-icon name="arrow-left" />Carousels</a>
 @if (missing()) {
   <div class="empty">
-    <h1 ogPageHeading>Carousel unavailable</h1>
-    <p>This carousel no longer exists.</p>
+    @if (suggestion() && !id()) {
+      <h1 ogPageHeading>Suggestion unavailable</h1>
+      <p>This suggestion is no longer waiting.</p>
+    } @else {
+      <h1 ogPageHeading>Carousel unavailable</h1>
+      <p>This carousel no longer exists.</p>
+    }
     <a routerLink="/carousels" class="text-action">Back to Carousels</a>
   </div>
 } @else {
-  @if (source.error()) {
+  @if (failure()) {
     <h1 ogPageHeading>Carousel unavailable</h1>
   }
-  <og-load-state
-    label="the carousel"
-    [loading]="source.isLoading()"
-    [error]="source.error()"
-    (retry)="source.reload()"
-  >
-    @if (!id() || detail()) {
+  <og-load-state label="the carousel" [loading]="loading()" [error]="failure()" (retry)="reload()">
+    @if (detail() || origin() || (!id() && !suggestion())) {
       @let data = values();
       <div class="page-heading">
         <div>
-          <span
-            class="chip"
-            [class.live]="status() === 'live'"
-            [class.neutral]="status() !== 'live'"
-            >{{ statuses[status()] }}</span
-          >
-          <h1 ogPageHeading>{{ detail()?.draft?.title ?? 'New carousel' }}</h1>
+          @if (origin()) {
+            <span class="chip">Suggested by AI</span>
+          } @else {
+            <span
+              class="chip"
+              [class.live]="status() === 'live'"
+              [class.neutral]="status() !== 'live'"
+              >{{ statuses[status()] }}</span
+            >
+          }
+          <h1 ogPageHeading>{{ detail()?.draft?.title ?? origin()?.title ?? 'New carousel' }}</h1>
           @if (id()) {
             <p>{{ kinds[data.kind] }} · {{ dirty() ? 'Unsaved changes' : 'All changes saved' }}</p>
           } @else {
@@ -61,8 +65,14 @@
               }
             </section>
           }
+          @if (origin(); as suggested) {
+            <p class="why">
+              <strong>Why AI suggests this:</strong> {{ suggested.reason }} Change anything. It
+              reaches families only when you publish.
+            </p>
+          }
           <fieldset class="stack" [disabled]="task.busy()">
-            @if (!id()) {
+            @if (!id() && !suggestion()) {
               <og-radio-group label="Kind" [formField]="fields.kind" [options]="kindOptions" />
               <p class="small muted">The kind can’t be changed after the first save.</p>
             }
@@ -120,7 +130,12 @@
                 <ol aria-label="Selected events">
                   @for (item of picks(); track item.id; let i = $index) {
                     <li #row tabindex="-1">
-                      <og-carousel-event [event]="item" />
+                      <div class="pick">
+                        <og-carousel-event [event]="item" />
+                        @if (origin()?.reasons?.[item.id]; as reason) {
+                          <p class="small muted reason">{{ reason }}</p>
+                        }
+                      </div>
                       <div class="controls">
                         <button
                           type="button"
@@ -259,8 +274,8 @@
             }
           </section>
           @if (detail()?.history?.length) {
-            <section class="stack">
-              <h2>History</h2>
+            <section class="stack" aria-labelledby="history-title">
+              <h2 id="history-title">History</h2>
               <ul class="stack">
                 @for (entry of detail()?.history; track $index) {
                   <li>

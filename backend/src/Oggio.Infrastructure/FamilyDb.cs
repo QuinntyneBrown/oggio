@@ -82,6 +82,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         document.Property(x => x.Version).IsConcurrencyToken();
         document.HasData(new AdminDocument { Id = "directory", Data = "[]" },
             new AdminDocument { Id = "catalogue", Data = "{}" },
-            new AdminDocument { Id = "carousels", Data = "{}" });
+            new AdminDocument { Id = "carousels", Data = "{}" },
+            new AdminDocument { Id = Carousels.SuggestionStore.Id, Data = "{}" });
     }
 }

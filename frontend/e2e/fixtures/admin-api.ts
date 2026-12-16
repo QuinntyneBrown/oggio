@@ -4,6 +4,7 @@ import type {
   CarouselDraft,
   CarouselDetail,
   PickedEvent,
+  SuggestedCarousel,
 } from '../../projects/admin/src/app/carousels-api';
 import type {
   Admin,
@@ -120,6 +121,13 @@ export class AdminServer {
   /** The order and statuses version the carousel list was last read at. */
   listVersion = 0;
   private removed?: { item: CarouselDetail; index: number };
+  /** Carousels the AI proposed. None reaches the list of carousels until an admin saves it. */
+  readonly suggestions: SuggestedCarousel[] = [];
+  /** What the next Suggest carousels requests add, oldest first. With none left nothing is new. */
+  readonly proposals: SuggestedCarousel[][] = [];
+  /** False when the model is switched off by configuration. */
+  aiAvailable = true;
+  private dismissed?: { item: SuggestedCarousel; index: number };
   readonly scores = new Map<string, ScorePage>();
   readonly decisions: { decision: string; number?: number; reason?: string }[] = [];
   /** What the next re-scores answer, oldest first. With none left the score does not change. */
@@ -218,11 +226,8 @@ export class AdminServer {
     return route.fulfill({ json: this.carouselList() }).then(() => true);
   }
 
-  private carousels(route: Route, id: string | undefined, action: string | undefined) {
-    const request = route.request();
-    const json = (value: unknown) => route.fulfill({ json: value });
-    const events = this.data.events.filter((event) => event.published);
-    const pick = (event: AdminEvent): PickedEvent => ({
+  private card(event: AdminEvent): PickedEvent {
+    return {
       id: event.id,
       title: event.title,
       day: event.day + ' ' + event.date,
@@ -231,7 +236,84 @@ export class AdminServer {
       venue: event.venue,
       score: null,
       photo: event.images.find((image) => image.id === event.coverId)?.src ?? null,
-    });
+    };
+  }
+
+  /** A waiting suggestion made of published fixture events. */
+  suggestion(title: string, eventIds: string[], note = '', size: 'standard' | 'wide' = 'standard') {
+    const events = eventIds.map((id) => this.data.events.find((event) => event.id === id)!);
+    return {
+      id: crypto.randomUUID(),
+      title,
+      note,
+      size,
+      reason: `${events.length} events share this theme over the next two weekends.`,
+      events: events.map((event) => this.card(event)),
+      reasons: Object.fromEntries(events.map((event) => [event.id, event.title + ' fits.'])),
+    } satisfies SuggestedCarousel;
+  }
+
+  private suggestionList() {
+    return { suggestions: this.suggestions, available: this.aiAvailable, upcoming: 9 };
+  }
+
+  private suggested(route: Route, id: string | undefined, action: string | undefined) {
+    const request = route.request();
+    const json = (value: unknown) => route.fulfill({ json: value });
+    const index = this.suggestions.findIndex((item) => item.id === id);
+    if (request.method() === 'GET') {
+      if (!id) return json(this.suggestionList());
+      return index < 0 ? route.fulfill({ status: 404 }) : json(this.suggestions[index]);
+    }
+    if (!id) {
+      if (!this.aiAvailable) return route.fulfill({ status: 503 });
+      const added = this.proposals.shift() ?? [];
+      this.suggestions.push(...added);
+      return json({ added: added.length, list: this.suggestionList() });
+    }
+    if (action === 'restore') {
+      this.suggestions.splice(this.dismissed!.index, 0, this.dismissed!.item);
+      return json(this.suggestionList());
+    }
+    if (index < 0) return route.fulfill({ status: 404 });
+    const [item] = this.suggestions.splice(index, 1);
+    if (action === 'dismiss') {
+      this.dismissed = { item, index };
+      return json(this.suggestionList());
+    }
+    // Accept: the edited draft becomes an ordinary carousel.
+    const draft: CarouselDraft = request.postDataJSON();
+    const published = this.data.events.filter((event) => event.published);
+    const detail = {
+      id: crypto.randomUUID(),
+      slug: 'local',
+      status: 'draft' as const,
+      draft: { ...draft, version: 1 },
+      events: draft.eventIds.map((key) => this.card(published.find((e) => e.id === key)!)),
+      history: [
+        {
+          summary: 'Started from an AI suggestion',
+          actor: this.session.me!.name,
+          at: new Date().toISOString(),
+        },
+      ],
+    };
+    this.drafts.push(detail);
+    this.listVersion++;
+    return route.fulfill({ status: 201, json: detail });
+  }
+
+  private carousels(
+    route: Route,
+    id: string | undefined,
+    action: string | undefined,
+    verb?: string,
+  ) {
+    const request = route.request();
+    const json = (value: unknown) => route.fulfill({ json: value });
+    if (id === 'suggestions') return this.suggested(route, action, verb);
+    const events = this.data.events.filter((event) => event.published);
+    const pick = (event: AdminEvent) => this.card(event);
     const existing = this.drafts.find((item) => item.id === id);
     if (request.method() === 'GET') {
       if (id === 'events') {
@@ -332,7 +414,7 @@ export class AdminServer {
     if (!this.session.me) return route.fulfill({ status: 401 });
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
-    if (resource === 'carousels') return this.carousels(route, id, action);
+    if (resource === 'carousels') return this.carousels(route, id, action, imageId);
     if (method === 'POST' && resource === 'sign-out') {
       this.session.me = null;
       return route.fulfill({ status: 204 });
