@@ -48,9 +48,16 @@ public record Household(Dictionary<string, string[]> Answers, Place? Home = null
     public bool HasMember(string name) => Answers.Any(pair =>
         (pair.Key == "name" || pair.Key.EndsWith("-name", StringComparison.Ordinal)) && pair.Value.Contains(name));
 
+    /// <summary>L2-212: when each weekly plan was added. Kept beside the plans, so no plan response changes.</summary>
+    public Dictionary<Guid, DateTimeOffset> PlansAdded { get; init; } = [];
+
     public Household WithPlans(Commitment[] plans)
     {
-        var changed = this with { Plans = plans };
+        var changed = this with
+        {
+            Plans = plans,
+            PlansAdded = PlansAdded.Where(x => plans.Any(p => p.Id == x.Key)).ToDictionary(),
+        };
         if (Today?.PlanBuffers is not { Count: > 0 } buffers) return changed;
         // A plan's saved travel time only belongs to its original location.
         var kept = plans.Where(p => buffers.ContainsKey(p.Id) && Plans.Any(old => old.Id == p.Id && old.Where == p.Where))

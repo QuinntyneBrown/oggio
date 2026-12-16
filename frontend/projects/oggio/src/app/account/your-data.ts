@@ -50,10 +50,12 @@ export class YourData {
 
   protected readonly requesting = signal(false);
   protected readonly message = signal<Message | undefined>(undefined);
-  /** 12-hour, in this device's time zone. */
+  /** 12-hour, in the household's zone: the server sends its offset with the time (L2-215). */
   protected readonly time = computed(() => {
     const at = this.state()?.requestedAt;
-    return at ? formatDate(at, 'h:mm a', this.locale) : '';
+    // Without one, such as a plain "Z", the time reads in this device's zone.
+    const offset = at?.match(/[+-]\d\d:\d\d$/)?.[0].replace(':', '');
+    return at ? formatDate(at, 'h:mm a', this.locale, offset) : '';
   });
 
   protected async request() {
