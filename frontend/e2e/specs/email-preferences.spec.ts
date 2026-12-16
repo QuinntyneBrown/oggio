@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-187
+// Traces to: L2-187, L2-195
 // Description: Each email choice in My Account saves at once, says "Saved." only after the server answers and goes back with a message when it cannot.
 import type { Page, Route } from '@playwright/test';
 import { maya, signedIn } from '../fixtures/account';
@@ -58,6 +58,7 @@ test.beforeEach(async ({ account, page }) => {
 test('a switch keeps its new position, waits alone and says Saved only after the answer', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   let release!: () => void;
   const held = new Promise<void>((resolve) => (release = resolve));
   const server = await preferences(page, {}, async (route) => {
@@ -73,6 +74,11 @@ test('a switch keeps its new position, waits alone and says Saved only after the
   await expect(email(page)).toBeChecked();
   await expect(email(page)).toBeDisabled();
   await expect(email(page)).toHaveAttribute('aria-busy', 'true');
+  const progress = page.getByText('Busy', { exact: true });
+  await expect(progress).toHaveAttribute('aria-live', 'polite');
+  await expect(email(page)).toHaveCSS('transition-duration', '0s');
+  await expect(page.locator('.morning__hint .waiting:visible')).toHaveText('…');
+  await expect(page.locator('.morning__hint .waiting:visible')).toHaveCSS('animation-name', 'none');
   await expect(saved(page)).toHaveCount(0);
   // The other row saves on its own meanwhile.
   await week(page).check();
@@ -81,6 +87,7 @@ test('a switch keeps its new position, waits alone and says Saved only after the
   await expect(saved(page)).toHaveCount(2);
   await expect(email(page)).toBeEnabled();
   await expect(email(page)).not.toHaveAttribute('aria-busy', 'true');
+  await expect(progress).toHaveCount(0);
   await expect(email(page)).toHaveAccessibleDescription(`Every morning at 07:00, to ${maya.email}`);
   expect(server.changes).toEqual([{ emailPick: true }, { weeklyLookAhead: true }]);
 });

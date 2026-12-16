@@ -7,11 +7,19 @@
           <li class="morning__row">
             <span class="morning__text">
               <span class="morning__label" id="pref-email-label">Email me today’s pick</span>
-              <span class="morning__hint" id="pref-email-hint">{{
-                mine.emailPick
-                  ? 'Every morning at ' + mine.emailTime + ', to ' + email()
-                  : 'Off — you’ll see picks when you open Oggio'
-              }}</span>
+              <span class="morning__hint" id="pref-email-hint">
+                <span
+                  class="waiting"
+                  aria-hidden="true"
+                  [hidden]="!(saving().emailPick || saving().emailTime)"
+                  >…</span
+                >
+                {{
+                  mine.emailPick
+                    ? 'Every morning at ' + mine.emailTime + ', to ' + email()
+                    : 'Off — you’ll see picks when you open Oggio'
+                }}</span
+              >
             </span>
             @if (mine.emailPick) {
               <span class="morning__time">
@@ -41,7 +49,15 @@
           <li class="morning__row">
             <span class="morning__text">
               <span class="morning__label" id="pref-push-label">Notifications on this device</span>
-              <span class="morning__hint" id="pref-push-hint">{{ pushHint() }}</span>
+              <span class="morning__hint" id="pref-push-hint">
+                <span
+                  class="waiting"
+                  aria-hidden="true"
+                  [hidden]="!(push() === 'saving' || push() === 'asking')"
+                  >…</span
+                >
+                {{ pushHint() }}</span
+              >
             </span>
             <span class="morning__switch">
               <og-switch
@@ -59,8 +75,11 @@
           <li class="morning__row">
             <span class="morning__text">
               <span class="morning__label" id="pref-week-label">Sunday look-ahead</span>
-              <span class="morning__hint" id="pref-week-hint"
-                >The week’s best bets, Sunday at 18:00</span
+              <span class="morning__hint" id="pref-week-hint">
+                <span class="waiting" aria-hidden="true" [hidden]="!saving().weeklyLookAhead"
+                  >…</span
+                >
+                The week’s best bets, Sunday at 18:00</span
               >
             </span>
             <span class="morning__switch">
@@ -91,18 +110,4 @@
     }
   </section>
 }
-@if (messages().length) {
-  <div class="morning__messages">
-    @for (message of messages(); track message) {
-      <og-toast
-        [inline]="true"
-        [tone]="message.tone"
-        [duration]="4500"
-        [dismissible]="message.tone !== 'success'"
-        [action]="message.tone === 'success' ? 'OK' : ''"
-        (openChange)="dismiss(message)"
-        >{{ message.text }}</og-toast
-      >
-    }
-  </div>
-}
+<og-account-messages />

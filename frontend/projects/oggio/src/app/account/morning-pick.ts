@@ -8,6 +8,7 @@ import {
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -18,19 +19,16 @@ import {
   pushSupported,
   subscribePush,
 } from '@oggio/api';
-import { Select, Switch, Toast, Skeleton } from '@oggio/components';
+import { Select, Switch, Skeleton } from '@oggio/components';
+
+import { AccountMessages } from './account-messages';
 
 type Choice = 'emailPick' | 'emailTime' | 'weeklyLookAhead';
 /** What this browser says about notifications (L2-185). */
 type Push = 'on' | 'off' | 'asking' | 'saving' | 'denied' | 'unsupported';
-interface Message {
-  tone: 'success' | 'danger' | 'warning';
-  text: string;
-}
-
 /** L2-187: each choice saves on its own, at once. There is no Save button. */
 @Component({
-  imports: [Select, Switch, Toast, Skeleton],
+  imports: [Select, Switch, AccountMessages, Skeleton],
   selector: 'og-morning-pick',
   host: { class: 'og-ui' },
   styleUrl: './morning-pick.scss',
@@ -71,7 +69,7 @@ export class MorningPick {
     emailTime: false,
     weeklyLookAhead: false,
   });
-  protected readonly messages = signal<readonly Message[]>([]);
+  private readonly messages = viewChild(AccountMessages);
   protected readonly times = ['06:30', '07:00', '07:30', '08:00', '09:00'].map((value) => ({
     value,
     label: value,
@@ -129,7 +127,7 @@ export class MorningPick {
         const permission = await view.Notification.requestPermission();
         this.asked.set(permission !== 'default');
         if (permission === 'denied') {
-          this.say('warning', 'Notifications are blocked for Oggio in this browser.');
+          this.messages()?.say('warning', 'Notifications are blocked for Oggio in this browser.');
           return this.push.set('denied');
         }
         if (permission !== 'granted') return this.push.set('off');
@@ -145,13 +143,13 @@ export class MorningPick {
         }
       }
       this.push.set(on ? 'on' : 'off');
-      this.say('success');
+      this.messages()?.say('success');
     } catch (e) {
       await created?.unsubscribe().catch(() => undefined);
       if (this.lifetime.destroyed) return;
       if (e instanceof HttpErrorResponse && e.status === 401) return this.toSignIn();
       this.push.set(on ? 'off' : 'on');
-      this.say('danger');
+      this.messages()?.say('danger');
     } finally {
       refocus();
     }
@@ -165,20 +163,16 @@ export class MorningPick {
     this.mark(choice, true);
     try {
       await this.accounts.savePreferences({ [choice]: value });
-      this.say('success');
+      this.messages()?.say('success');
     } catch (e) {
       if (this.lifetime.destroyed) return;
       if (e instanceof HttpErrorResponse && e.status === 401) return this.toSignIn();
       this.show(choice, before[choice]);
-      this.say('danger');
+      this.messages()?.say('danger');
     } finally {
       this.mark(choice, false);
       refocus();
     }
-  }
-
-  protected dismiss(item: Message) {
-    this.messages.update((all) => all.filter((message) => message !== item));
   }
 
   /** Saving disables the control, which drops its focus. It gets it back with the answer (L2-195). */
@@ -197,14 +191,6 @@ export class MorningPick {
 
   private mark(choice: Choice, on: boolean) {
     this.saving.update((all) => ({ ...all, [choice]: on }));
-  }
-
-  private say(
-    tone: Message['tone'],
-    text = tone === 'success' ? 'Saved.' : 'Couldn’t save that. It’s back the way it was.',
-  ) {
-    if (this.lifetime.destroyed) return;
-    this.messages.update((all) => [...all, { tone, text }]);
   }
 
   /** L2-175: a session that ended sends the visitor to sign in once. */

@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 233 of 251 requirements implemented (93%).** The [L2 register](specs/L2.md) lists **0 gaps** and **18 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 234 of 251 requirements implemented (93%).** The [L2 register](specs/L2.md) lists **0 gaps** and **17 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -11,7 +11,7 @@
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 17/17 | 0 | 0 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 17/17 | 0 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 11/13 | 2 | 0 | 0 |
-| [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 9/15 | 6 | 0 | 0 |
+| [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 10/15 | 5 | 0 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 12/13 | 1 | 0 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 6/14 | 8 | 0 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
@@ -258,7 +258,7 @@ The six journeys total **12.5 estimated days** for code, tests and browser check
 
 ## Email and notifications
 
-**9 of 15 implemented (60%).** [Your morning pick](mocks/README.md#your-morning-pick) lets signed-in families choose daily email, notifications on this device and a Sunday preview independently. All start off. The [preference and unsubscribe checks](test-plans/email-preferences/README.md) cover saving, confirmation and one-click cancellation for each email. Email choices stay hidden unless delivery is enabled with a configured relay, sender and usable signing key.
+**10 of 15 implemented (67%).** [Your morning pick](mocks/README.md#your-morning-pick) lets signed-in families choose daily email, notifications on this device and a Sunday preview independently. All start off. The [preference and unsubscribe checks](test-plans/email-preferences/README.md) cover saving, confirmation and one-click cancellation for each email. Email choices stay hidden unless delivery is enabled with a configured relay, sender and usable signing key.
 
 The six journeys total **17 estimated days** for code, tests and browser checks.
 
@@ -269,7 +269,7 @@ The six journeys total **17 estimated days** for code, tests and browser checks.
 | [Get a nudge on this device](detailed-designs/account/enable-push-notifications/README.md) | Turn on **Notifications on this device**, answer the browser’s question, and get “Today’s pick is ready” and, if it changes, “Today’s pick changed”. If the browser blocks or can’t do it, read why. [Two Chrome profiles](test-plans/push-notifications/README.md) verified independent subscriptions. The production sender is pending. | `L2-185`, `L2-191` | 50% | 3.5 |
 | [Get the week on Sunday](detailed-designs/account/send-the-sunday-look-ahead/README.md) | Turn on **Sunday look-ahead** and receive [Ahead’s seven days](test-plans/sunday-email/README.md) at 18:00 local time if the week has a pick. The morning email stays independent. | `L2-186`, `L2-190` | 100% | 2 |
 | [Stop an email](detailed-designs/account/schedule-the-morning-email/README.md#description) | Use **Unsubscribe** in the mail app or the link in the footer, confirm, and read “You’re unsubscribed”. An expired link sends you to sign in. | `L2-192` | 100% | 1.5 |
-| [Trust the messages](detailed-designs/account/schedule-the-morning-email/README.md#requirements) | Nothing is sent until you turn it on, only to you, with no tracking, within limits that stop a flood, on a section that works from a phone to a desktop by keyboard and screen reader. | `L2-193`, `L2-194`, `L2-195`, `L2-196` | 25% | 2 |
+| [Trust the messages](detailed-designs/account/schedule-the-morning-email/README.md#requirements) | Nothing is sent until you turn it on, only to you, with no tracking, within limits that stop a flood, on a section that works from a phone to a desktop by keyboard and screen reader. | `L2-193`, `L2-194`, `L2-195`, `L2-196` | 50% | 2 |
 
 ### What supports email and notifications
 
