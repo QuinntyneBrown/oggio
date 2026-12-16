@@ -1,0 +1,83 @@
+@let age = person().age;
+@let nameKey = prefix() + '.name';
+@let interestKey = prefix() + '.interests';
+@let picked = person().interests.length;
+<div class="details">
+  <og-form-field
+    #first
+    label="First name"
+    [attr.data-key]="nameKey"
+    [error]="errors()[nameKey]?.[0] || ''"
+  >
+    <input
+      class="name"
+      type="text"
+      [id]="first.controlId"
+      enterkeyhint="next"
+      [formField]="fields.name"
+      (input)="edited.emit(nameKey)"
+      [placeholder]="partner() ? 'e.g. Luca' : 'e.g. Leo'"
+      [attr.aria-invalid]="first.error() ? true : null"
+      [attr.aria-describedby]="first.description()"
+    />
+  </og-form-field>
+  <og-form-field
+    #ageField
+    [label]="ageLabel()"
+    [attr.data-key]="prefix() + '.age'"
+    [error]="ageError()"
+  >
+    <div class="stepper">
+      <button
+        type="button"
+        aria-label="One year younger"
+        [disabled]="!age || +age <= min()"
+        (click)="step(-1)"
+      >
+        −
+      </button>
+      <input
+        #years
+        type="text"
+        [id]="ageField.controlId"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        maxlength="3"
+        placeholder="–"
+        [attr.aria-invalid]="ageError() ? true : null"
+        [attr.aria-describedby]="ageField.description()"
+        [value]="age === '0' ? '' : age"
+        (input)="typeAge(years.value)"
+        (blur)="ageBlurred.set(true)"
+      />
+      <button
+        type="button"
+        aria-label="One year older"
+        [disabled]="+age >= max()"
+        (click)="step(1)"
+      >
+        +
+      </button>
+      <span class="sr-only" aria-live="polite">{{ spokenAge() }}</span>
+    </div>
+  </og-form-field>
+</div>
+<div class="interests" [attr.data-key]="interestKey">
+  <div class="count">
+    <span>{{ interestLabel() }}</span><span aria-live="polite">{{
+      picked ? picked + ' picked' : 'Pick any'
+    }}</span>
+  </div>
+  <og-chip-group
+    [buttons]="true"
+    [label]="interestLabel()"
+    [options]="choices()"
+    [value]="person().interests"
+    [attr.aria-invalid]="errors()[interestKey] ? true : null"
+    [describedBy]="errors()[interestKey] ? 'interests-error' : null"
+    (valueChange)="choose($event)"
+  />
+  @if (errors()[interestKey]?.[0]; as error) {
+    <og-inline-message id="interests-error" tone="danger">{{ error }}</og-inline-message>
+  }
+</div>

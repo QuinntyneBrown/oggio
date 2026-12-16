@@ -1,0 +1,100 @@
+<fieldset
+  data-key="cars"
+  role="radiogroup"
+  [attr.aria-invalid]="errors()['cars'] ? true : null"
+  [attr.aria-describedby]="errors()['cars'] ? 'cars-error' : null"
+>
+  <legend>Cars in the household</legend>
+  <div class="cars">
+    @for (option of options; track option.title; let i = $index) {
+      <label>
+        <input
+          type="radio"
+          name="cars"
+          [value]="i"
+          [attr.aria-label]="option.title"
+          [checked]="cars() === i"
+          (change)="cars.set(i)"
+        />
+        <span class="icons" aria-hidden="true">
+          @if (i === 0) {
+            <svg
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="5.5" cy="16" r="4" />
+              <circle cx="18.5" cy="16" r="4" />
+              <path d="m5.5 16 4-7h6L11 16l-3-10H6m4 0H8m-2.5 10H11m7.5 0-4-11H18" />
+            </svg>
+          } @else {
+            <og-icon name="car" />
+            @if (i === 2) {
+              <og-icon name="car" />
+            }
+          }
+        </span>
+        <span
+          >{{ option.title }}<small>{{ option.hint }}</small></span
+        >
+      </label>
+    }
+  </div>
+  @if (errors()['cars']?.[0]; as error) {
+    <og-inline-message id="cars-error" tone="danger">{{ error }}</og-inline-message>
+  }
+</fieldset>
+<div class="travel">
+  <div data-key="minutes">
+    <div class="limit">
+      <label for="travel-limit">Furthest you'll {{ cars() ? 'drive' : 'travel' }}</label>
+      <output for="travel-limit">{{ minutes() }} min</output>
+    </div>
+    <input
+      #range
+      id="travel-limit"
+      type="range"
+      min="5"
+      max="60"
+      step="5"
+      [value]="minutes()"
+      (input)="minutes.set(range.valueAsNumber)"
+      [attr.aria-valuetext]="minutes() + ' minutes'"
+      [attr.aria-invalid]="errors()['minutes'] ? true : null"
+      [attr.aria-describedby]="errors()['minutes'] ? 'minutes-error' : 'travel-hint'"
+    />
+    <div class="ticks" aria-hidden="true">
+      @for (tick of ticks; track tick) {
+        <span [style.left.%]="((tick - 5) * 100) / 55" [class.active]="minutes() === tick">{{
+          tick === 60 ? '1 hr' : tick + ' min'
+        }}</span>
+      }
+    </div>
+    @if (errors()['minutes']?.[0]; as error) {
+      <og-inline-message id="minutes-error" tone="danger">{{ error }}</og-inline-message>
+    }
+    <p id="travel-hint">
+      @if (minutes() > 60) {
+        Your saved limit stays until you move the slider.
+      }
+      @if (cars()) {
+        About {{ km() }} km each way. We also leave time to get back for your regular plans.
+      } @else {
+        We'll stick to places you can walk to or reach by bus within {{ minutes() }} minutes.
+      }
+    </p>
+  </div>
+  <figure [attr.aria-label]="'Reach: about ' + km() + ' km'">
+    <svg [attr.viewBox]="minutes() > 60 ? '-80 -80 320 320' : '0 0 160 160'" aria-hidden="true">
+      <circle class="reach" cx="80" cy="80" [attr.r]="radius()" />
+      <circle cx="80" cy="80" r="74" fill="none" stroke="currentColor" stroke-dasharray="4 4" />
+      <circle cx="80" cy="80" r="4" fill="currentColor" />
+    </svg>
+    <figcaption>Home · ~{{ km() }} km reach</figcaption>
+  </figure>
+</div>
