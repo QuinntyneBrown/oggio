@@ -3,9 +3,10 @@
 Last updated 16 December 2026.
 
 Oggio helps families find local outings. These terms are the agreement
-between you and the operator of the Oggio site you are using (“we”). They
-apply whenever you use the service, with or without an account. If you do
-not agree with them, please do not use Oggio.
+between you and the operator of the Oggio site you are using (“we”). The
+operator of oggio.ca is Quinntyne Brown. The terms apply whenever you use
+the service, with or without an account. If you do not agree with them,
+please do not use Oggio.
 
 ## Using Oggio
 

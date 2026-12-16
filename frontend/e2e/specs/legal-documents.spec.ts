@@ -37,6 +37,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(document.bullets).toHaveCount(5);
       await expect(document.steps).toHaveCount(0);
       await expect(document.main).toContainText(/Last updated \d{1,2} [A-Z][a-z]+ \d{4}\./);
+      // A family can read who it is agreeing with on this site. The file may wrap mid-sentence.
+      await expect(document.main).toContainText(/The\s+operator\s+of\s+oggio\.ca\s+is\s+[^.]+\./);
       await expect(document.main).not.toContainText('**');
       // A full stop sits against the link it follows.
       await expect(document.main).toContainText('follow the private reporting instructions.');
