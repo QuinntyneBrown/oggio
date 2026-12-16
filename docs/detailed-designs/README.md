@@ -2,7 +2,7 @@
 
 Oggio recommends up to two local outings for a household. The browser collects answers and weekly plans. A separate job checks public calendars. The API combines the two inputs at request time.
 
-The 107 feature designs cover 28 high-level requirements, 252 detailed requirements and 468 mock states across 61 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
+The 113 feature designs cover 29 high-level requirements, 264 detailed requirements and 468 mock states across 61 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
 
 [High-level requirements](../specs/L1.md) · [Detailed requirements](../specs/L2.md) · [Mock gallery](../mocks/index.html) · [Requirements matrix](#requirements-matrix) · [Mock coverage](#mock-coverage)
 
@@ -44,6 +44,7 @@ The C4 views move from actors and external services to runtime containers and co
 | Performance | [Measure API response times](performance/measure-api-response-times/README.md) · [Enforce bundle budgets](performance/enforce-bundle-budgets/README.md) · [Measure mobile web vitals](performance/measure-mobile-web-vitals/README.md) · [Measure discovery duration](performance/measure-discovery-duration/README.md) |
 | Operations | [Report service health](operations/report-service-health/README.md) · [Return safe API errors](operations/return-safe-api-errors/README.md) · [Export service telemetry](operations/export-service-telemetry/README.md) · [Select storage and apply migrations](operations/select-storage-and-apply-migrations/README.md) · [Host Oggio within the SQL allowance](operations/host-oggio-within-the-sql-allowance/README.md) |
 | Quality | [Trace acceptance tests](quality/trace-acceptance-tests/README.md) · [Run continuous integration](quality/run-continuous-integration/README.md) · [Report test coverage](quality/report-test-coverage/README.md) |
+| [Event transfers (CLI)](cli/README.md) | [Install and update og](cli/install-og/README.md) · [Export all events](cli/export-events/README.md) · [Write and validate an event file](cli/validate-event-files/README.md) · [Preview an import](cli/preview-an-import/README.md) · [Import events](cli/import-events/README.md) · [Show imported events in the catalogue](cli/show-imported-events/README.md) |
 
 ## Requirements matrix
 
@@ -301,6 +302,18 @@ The C4 views move from actors and external services to runtime containers and co
 | [L1-028](../specs/L1.md#L1-028-optional-family-accounts) | [`L2-221`](../specs/L2.md#l2-221-your-data-layout-and-accessibility) Your data layout and accessibility | Gap | [Export account data](privacy/export-account-data/README.md#requirements) · [Delete an account](privacy/delete-an-account/README.md#requirements) |
 | [L1-028](../specs/L1.md#L1-028-optional-family-accounts) | [`L2-222`](../specs/L2.md#l2-222-export-and-deletion-performance) Export and deletion performance | Gap | [Export account data](privacy/export-account-data/README.md#requirements) · [Delete an account](privacy/delete-an-account/README.md#requirements) |
 | [L1-028](../specs/L1.md#L1-028-optional-family-accounts) | [`L2-223`](../specs/L2.md#l2-223-the-privacy-notice-covers-accounts) The privacy notice covers accounts | Gap | [Export account data](privacy/export-account-data/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-253`](../specs/L2.md#l2-253-installable-command) Installable command | Planned | [Install and update og](cli/install-og/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-254`](../specs/L2.md#l2-254-installation-and-updates) Installation and updates | Planned | [Install and update og](cli/install-og/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-255`](../specs/L2.md#l2-255-export-all-stored-events) Export all stored events | Planned | [Export all events](cli/export-events/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-256`](../specs/L2.md#l2-256-portable-json-and-local-authoring) Portable JSON and local authoring | Planned | [Write and validate an event file](cli/validate-event-files/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-257`](../specs/L2.md#l2-257-import-into-either-environment) Import into either environment | Planned | [Import events](cli/import-events/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-258`](../specs/L2.md#l2-258-validate-before-writing) Validate before writing | Planned | [Write and validate an event file](cli/validate-event-files/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-259`](../specs/L2.md#l2-259-duplicate-and-conflict-handling) Duplicate and conflict handling | Planned | [Preview an import](cli/preview-an-import/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-260`](../specs/L2.md#l2-260-preview-and-results) Preview and results | Planned | [Preview an import](cli/preview-an-import/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-261`](../specs/L2.md#l2-261-production-access-and-publication-rules) Production access and publication rules | Planned | [Preview an import](cli/preview-an-import/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-262`](../specs/L2.md#l2-262-atomicity-and-concurrent-changes) Atomicity and concurrent changes | Planned | [Import events](cli/import-events/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-263`](../specs/L2.md#l2-263-operational-reporting-and-resource-limits) Operational reporting and resource limits | Planned | [Import events](cli/import-events/README.md#requirements) |
+| [L1-029](../specs/L1.md#l1-029-event-transfers) | [`L2-264`](../specs/L2.md#l2-264-discovery-and-catalogue-integration) Discovery and catalogue integration | Planned | [Show imported events in the catalogue](cli/show-imported-events/README.md#requirements) |
 
 ## Mock coverage
 

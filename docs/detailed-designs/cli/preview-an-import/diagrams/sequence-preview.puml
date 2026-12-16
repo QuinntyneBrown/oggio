@@ -1,0 +1,52 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Preview without writing
+
+actor Operator as op
+box "Frontend — Oggio terminal" #E0F2FE
+participant "og" as cli
+end box
+box "Backend — Oggio.Cli" #ECFDF3
+participant ImportPlanner as plan
+participant SourcePolicy as policy
+end box
+box "Backend — Destination" #FFF4E5
+database "Read-only view" as db
+end box
+op -> cli : import --dry-run
+cli -> cli : Check flags and validate file (L2-260)
+cli -> db : Authenticate and open read view (L2-261)
+alt Access denied
+ db --> cli : Denied
+ cli --> op : Exit 3
+else Authorized
+ db --> cli : Target and source directory
+ cli -> plan : Compare staged events
+ loop Each input source
+  plan -> policy : Resolve URL, aliases and approval (L2-261)
+  policy --> plan : Canonical source or exclusion
+  alt Eligible
+   plan -> db : Read effective listings and revision
+   db --> plan : Snapshot or absence
+   plan -> plan : Compare by occurrence (L2-259)
+  else Excluded
+   plan -> plan : Count rejected records
+  end
+ end
+ plan --> cli : Proposed results
+ cli --> op : Counts with zero committed (L2-260)
+end
+@enduml

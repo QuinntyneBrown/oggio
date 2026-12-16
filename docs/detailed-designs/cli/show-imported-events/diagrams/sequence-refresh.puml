@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Refresh the publisher calendar
+
+actor Operator as op
+box "Frontend — Oggio terminal" #E0F2FE
+participant "og" as cli
+end box
+box "Backend — Oggio.Discovery" #ECFDF3
+participant RefreshHandler as job
+end box
+box "Backend — Calendar storage and network" #FFF4E5
+database "Feeds" as store
+participant "Calendar publisher" as pub
+end box
+op -> cli : Confirm import
+cli -> store : TransferCommitter writes blocks (L2-257)
+store --> cli : Revision changed, publisher check unchanged
+cli --> op : Counts
+job -> store : FeedStore.Find reads publisher state
+store --> job : Publisher evidence and revision
+job -> job : Check due time (L2-264)
+job -> pub : Fetch scheduled source
+alt Complete response and unchanged revision
+ pub --> job : Publisher snapshot omits imported event
+ job -> store : FeedStore.Put retires imports atomically
+ store --> job : New revision (L2-264)
+else Fetch fails
+ pub --> job : Failure
+ job -> job : Leave snapshots and expiry unchanged
+else Concurrent import
+ pub --> job : Complete response
+ job -> store : Compare original revision
+ store --> job : Reject stale write
+end
+@enduml

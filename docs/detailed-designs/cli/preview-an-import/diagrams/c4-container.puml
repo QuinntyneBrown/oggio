@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Preview an import
+
+Person(op, "Operator")
+System_Boundary(sys, "Oggio") {
+ Container(cli, "og events import --dry-run", ".NET 10", "Plans changes")
+ ContainerDb(db, "Selected database", "SQLite or Azure SQL", "Feed rows and source directory")
+ Container(policy, "Release and calendar administration", "Deployment and Oggio API", "Maintain approved sources")
+}
+Container_Ext(file, "Transfer file", "JSON", "Proposed facts")
+Rel(op, cli, "Requests comparison")
+Rel(cli, file, "Validates")
+Rel(cli, db, "Reads consistent view")
+Rel(policy, db, "Revises source policy")
+@enduml

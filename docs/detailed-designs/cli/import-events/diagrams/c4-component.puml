@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Import events
+
+Container_Boundary(cli, "Oggio.Cli") {
+ Component(cmd, "ImportEvents", "C#", "Controls the operation")
+ Component(reader, "TransferReaderV1", "System.Text.Json", "Validates and stages")
+ Component(plan, "ImportPlanner", "Application", "Classifies all copies")
+ Component(commit, "TransferCommitter", "Infrastructure", "Rechecks and applies")
+ Component(report, "TransferReport", "C#", "Separates attempted and committed counts")
+}
+ContainerDb(db, "Selected database", "SQLite or Azure SQL", "Revisioned rows")
+Rel(cmd, reader, "Validates")
+Rel(cmd, plan, "Compares staged file")
+Rel(plan, db, "Reads revisions")
+Rel(cmd, commit, "Passes eligible plan")
+Rel(commit, db, "Commits once")
+Rel(cmd, report, "Reports outcome")
+@enduml

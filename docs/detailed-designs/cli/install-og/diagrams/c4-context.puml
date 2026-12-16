@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Install and update og
+
+Person(op, "Operator", "Maintains a workstation")
+System(og, "Oggio CLI", "Provides the og command")
+System_Ext(sdk, ".NET SDK", "Builds and installs global tools")
+Rel(op, og, "Installs or updates")
+Rel(og, sdk, "Invokes from the installer")
+@enduml

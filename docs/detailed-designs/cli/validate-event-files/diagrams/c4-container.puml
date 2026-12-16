@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Write and validate an event file
+
+Person(op, "Operator")
+Container_Ext(file, "events.json", "UTF-8", "Local input")
+System_Boundary(sys, "Oggio tools") {
+ Container(cli, "og events validate", ".NET 10", "Checks every record")
+ Container(report, "Terminal", "Standard streams", "Paths and counts")
+}
+Rel(op, cli, "Supplies input path")
+Rel(cli, file, "Reads sequentially")
+Rel(cli, report, "Writes safe result")
+@enduml

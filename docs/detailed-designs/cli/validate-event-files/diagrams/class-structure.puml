@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Write and validate an event file
+
+class TransferReaderV1 {
+ +Read(input: Stream, now: DateTimeOffset): ValidationResult
+}
+class FeedBlock {
+ +string Source
+ +string? Format
+ +DateTimeOffset CheckedAt
+}
+class Listing {
+ +string Title
+ +DateTimeOffset Start
+ +DateTimeOffset End
+ +DateTimeOffset? VerifiedAt
+}
+class ListingRules {
+ +Check(item: Listing, feed: FeedBlock): Issue[]
+}
+class Issue {
+ +string Path
+ +string Code
+}
+class ValidationResult {
+ +long ReadCount
+ +long ErrorCount
+ +IsValid(): bool
+}
+TransferReaderV1 --> ListingRules : invokes
+FeedBlock "1" *-- "*" Listing
+ListingRules ..> Listing : checks
+ListingRules ..> Issue : yields
+TransferReaderV1 ..> ValidationResult : returns
+ValidationResult o-- Issue : example
+@enduml

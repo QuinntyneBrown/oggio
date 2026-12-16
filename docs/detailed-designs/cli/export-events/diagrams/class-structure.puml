@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Export all events
+
+class ExportEvents {
+ +Run(target: Target, path: string): TransferResult
+}
+class TransferReader {
+ +Read(target: Target): IAsyncEnumerable<FeedBlock>
+}
+class FeedBlock {
+ +string Source
+ +string? Format
+ +DateTimeOffset CheckedAt
+ +DateTimeOffset? GeneratedAt
+ +Listing[] Listings
+}
+class TransferWriter {
+ +Write(feed: FeedBlock): void
+ +Finish(): long
+}
+class OutputFile {
+ +string Path
+ +OpenTemporary(): Stream
+ +Publish(): void
+ +Dispose(): void
+}
+ExportEvents --> TransferReader : reads
+ExportEvents --> TransferWriter : streams
+TransferReader ..> FeedBlock : yields
+TransferWriter ..> FeedBlock : encodes
+ExportEvents *-- OutputFile : owns
+TransferWriter --> OutputFile : writes
+@enduml
