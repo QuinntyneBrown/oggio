@@ -6,6 +6,6 @@ Person(family, "Signed-in family member", "Turns the look-ahead on and reads it 
 System(og, "Oggio", "Emails the week's best bets, Sunday at 18:00")
 System_Ext(mail, "Mail provider", "Delivers the email")
 Rel(family, og, "Turns on Sunday look-ahead")
-Rel(og, mail, "One email a week", "HTTPS API")
+Rel(og, mail, "One email a week", "SMTP")
 Rel(mail, family, "Delivers to the Google email", "SMTP")
 @enduml

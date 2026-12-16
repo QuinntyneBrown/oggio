@@ -11,11 +11,15 @@ The switch is saved like the other two, as [Schedule the morning email](../sched
 
 ## Description
 
-No look-ahead code exists yet. This section describes the components that the design introduces. Names are proposals.
+The morning and Sunday schedules share the send job and SMTP transport. Each has its own consent timestamp, cancellation link and send log key.
 
 The row "Sunday look-ahead" always reads "The week’s best bets, Sunday at 18:00" and saves `weeklyLookAhead` through the shared preferences endpoint. Turning it on stores consent; the first email is the next Sunday that has not reached 18:00 (L2-186).
 
-`WeeklyMailJob` runs every few minutes. `DueLookAheadFinder` selects accounts with the switch on whose local time is Sunday 18:00 or later and that have no send log row for the week. `AheadService.NextSevenDays` returns Ahead's own result for the household, Monday to Sunday; nothing is invented. When no day has a pick the job sends nothing. `LookAheadEmailBuilder` writes the subject "Your week ahead: {n} good days", seven rows (day and date, top pick title and place, confidence label or "A day at home"), the button "See the week" to Ahead, the footer "You get this because you turned on Oggio’s Sunday look-ahead." and the same unsubscribe headers as the morning email. `MailSender` is keyed by account, kind and week, so a retry or a restart sends at most one a week (L2-190, L2-194).
+Every minute, `MorningEmailJob` checks for a Sunday due at 18:00 in the household zone. Consent must precede that instant. An identical preference save preserves the existing timestamp. The job asks `GetForecast` for 30 days, skips the current Sunday and takes the next seven days, Monday through Sunday. An entirely quiet week sends nothing.
+
+`SundayEmail` counts days with picks for the subject. It writes “Your week ahead: 1 good day” for one and “Your week ahead: {n} good days” for more. Both bodies list the top title, venue and confidence or “A day at home”. Neither contains a family greeting, a reason or a time of day. “See the week” opens Ahead. The footer names Sunday consent, and both unsubscribe headers target only the Sunday choice.
+
+The job claims the unique account, Sunday kind and local Sunday date before calling `SmtpMailSender`. A temporary refusal can retry for up to 30 minutes. The job suppresses repeats after an accepted or uncertain handoff. It checks the current consent again before sending (L2-186, L2-190, L2-194).
 
 The email shares the safeguards of the morning email: only the Google address, no tracking pixel, no remote image, 16 px text, 44 px buttons, and a plain-text twin.
 
@@ -26,7 +30,7 @@ The email shares the safeguards of the morning email: only the Google address, n
 | Switch turned off, or unsubscribed | No further email |
 | Daylight saving change | Still 18:00 local |
 
-**Acceptance tests** — `<TO SUPPLY>`. Each test shall name the L2s it covers.
+**Acceptance tests** — [Sunday delivery and the received message](../../../test-plans/sunday-email/README.md).
 
 **Mocks** — [Sunday look-ahead on](../../../mocks/pages/account/default.html) · [Saved](../../../mocks/notifications/account-toast/success.html) · [Look-ahead email, derived](../../../mocks/notifications/sunday-email/default.html) · [Unsubscribe from the look-ahead, derived](../../../mocks/pages/unsubscribe/sunday.html)
 
@@ -49,7 +53,7 @@ One email a week leaves Oggio for the family's mail app.
 
 ### Containers
 
-A weekly job sits beside the API and shares the database with it.
+The API hosts one job for both email schedules.
 
 ![Containers](diagrams/c4-container.png)
 

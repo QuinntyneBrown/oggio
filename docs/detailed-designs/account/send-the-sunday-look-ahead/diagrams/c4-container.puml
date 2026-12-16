@@ -14,5 +14,5 @@ Rel(family, web, "Switches on")
 Rel(web, api, "PATCH weeklyLookAhead", "HTTPS")
 Rel(api, db, "Stores", "EF Core")
 Rel(job, db, "Finds due accounts", "EF Core")
-Rel(job, mail, "Sends", "HTTPS API")
+Rel(job, mail, "Sends", "SMTP")
 @enduml
