@@ -205,13 +205,7 @@
         [disabled]="incomplete()"
         [skip]="current.optional ? 'Skip this question' : ''"
         (skipped)="save([])"
-      >
-        @if (!singleEdit()) {
-          <og-inline-message hint icon="lock"
-            >Private to your family. No sign-in.</og-inline-message
-          >
-        }
-      </og-footer>
+      />
     </og-onboarding-shell>
   </form>
 }
