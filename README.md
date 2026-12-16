@@ -190,7 +190,7 @@ for details about storage, deletion, calendar connections and on-device AI.
 
 ### Testing household setup
 
-After `./ci`, run the [setup walkthrough](docs/test-plans/household-setup.md)
+After `./ci full`, run the [setup walkthrough](docs/test-plans/household-setup.md)
 against the built Angular app and local API with a fresh SQLite database.
 
 ```sh

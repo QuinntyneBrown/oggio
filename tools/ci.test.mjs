@@ -2,12 +2,12 @@
 // Traces to: L2-095, L2-107
 // Description: Select the affected checks, always run the dependency audit and fail on advisories or unusable reports.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { npmAuditPassed, nugetFindings } from './audit.mjs';
-import { affected, alwaysRun, fingerprint, inputs } from './checks.mjs';
+import { affected, alwaysRun, core, fingerprint, inputs, slots } from './checks.mjs';
 
 // The audit and the trace check run on every revision, so most cases leave them out of the comparison.
 const names = (...files) => affected(files).names.filter((name) => !alwaysRun.includes(name));
@@ -49,6 +49,20 @@ test('runs the audit on every revision, even when no lockfile changed', () => {
     assert.ok(affected(files).names.includes('audit'), files.join() || 'no files');
   // A new advisory can be published for a lockfile that has not changed.
   assert.deepEqual(affected(['docs/sources.md']).names, ['audit', 'trace']);
+});
+
+test('runs one heavy check at a time on a small computer, and more on a large one', () => {
+  const gb = 2 ** 30;
+  assert.equal(slots(2, 4 * gb), 1);
+  assert.equal(slots(4, 8 * gb), 1);
+  assert.equal(slots(12, 16 * gb), 2);
+  assert.equal(slots(18, 24 * gb), 3);
+  // Windows reports slightly less than the installed memory.
+  assert.equal(slots(8, 7.8 * gb), 1);
+});
+
+test('the core journeys name real specs', () => {
+  for (const file of core) assert.ok(existsSync(join(import.meta.dirname, '..', file)), file);
 });
 
 test('runs the trace check for spec-only and test-only changes', () => {

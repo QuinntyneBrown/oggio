@@ -1,6 +1,6 @@
 # Event discovery acceptance checks
 
-Run `./ci` from the repository root. The automated checks use isolated test
+Run `./ci full` from the repository root. The automated checks use isolated test
 data and make no requests to real calendar providers. The manual checks below
 use current public listings. Don't assume a fixed count or that any one
 publisher will be online.
