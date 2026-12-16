@@ -1,0 +1,201 @@
+main {
+  padding: var(--space-8) var(--layout-margin)
+    calc(var(--layout-bottom-nav-height) + var(--space-12) + env(safe-area-inset-bottom));
+}
+.page {
+  max-width: var(--layout-content-wide);
+  margin-inline: auto;
+}
+.account__failure {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+.account__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+// L2-169: the 72 px avatar, the name as the page heading and the email under it.
+.account-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.account-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-avatar-profile);
+  height: var(--size-avatar-profile);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-subtle);
+  color: var(--color-fg-accent);
+  font: var(--font-weight-semibold) var(--font-size-2xl) / 1 var(--font-family-brand);
+  text-transform: uppercase;
+}
+// The letter stays underneath until Google's photo has loaded (L2-181).
+.account-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.account-avatar--skeleton {
+  background: var(--color-bg-subtle);
+}
+.account-header__text {
+  min-width: 0;
+}
+.account-header__text--wide {
+  flex: 1;
+}
+.account-header__name {
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+.account-header__email {
+  margin-top: var(--space-0-5);
+  font: var(--text-body-compact);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+.account__grid {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+.settings__title {
+  font: var(--text-h4);
+  font-size: var(--font-size-xl);
+}
+.settings__list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  border-block: var(--border-width-hairline) solid var(--color-border-default);
+}
+.settings__note,
+.settings__text {
+  margin-top: var(--space-3);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.settings__text {
+  margin-top: var(--space-1);
+  font: var(--text-body-compact);
+}
+// Below SM the row stacks, so "Manage on Google" sits under the text.
+.setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) 0;
+}
+.setting-row__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border-default);
+}
+.setting-row__text {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  min-width: 0;
+}
+.setting-row__label {
+  font-weight: var(--font-weight-semibold);
+}
+.setting-row__hint {
+  margin-top: var(--space-0-5);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+.settings__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: var(--target-comfortable);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
+  color: var(--color-fg-accent);
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.settings__action:hover {
+  background: var(--color-accent-subtle);
+}
+.settings__action og-icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+.account__side og-alert {
+  display: block;
+  margin-top: var(--space-4);
+}
+// The button is full width on a phone and its own width from SM.
+.account__sign-out {
+  display: grid;
+  margin-top: var(--space-4);
+}
+@media (width < 36rem) {
+  .settings__action {
+    margin-left: calc(-1 * var(--space-3));
+  }
+}
+@media (min-width: 36rem) {
+  .account__sign-out {
+    display: block;
+  }
+}
+@media (min-width: 48rem) {
+  main {
+    padding-block: var(--space-10) var(--space-12);
+  }
+  .account-header {
+    gap: var(--space-6);
+  }
+  .account-header__name {
+    font-size: var(--font-size-4xl);
+  }
+  .account-header__email {
+    font-size: var(--font-size-lg);
+  }
+  .account__grid {
+    gap: var(--space-10);
+    margin-top: var(--space-10);
+  }
+  .setting-row {
+    padding-block: var(--space-4);
+  }
+}
+// From LG the sections take eight of twelve columns and Sign out the other four (L2-178).
+@media (min-width: 62rem) {
+  .account__grid {
+    grid-template-columns: 2fr 1fr;
+    gap: 0 var(--layout-gutter);
+    align-items: start;
+  }
+}
+@media (min-width: 75rem) {
+  main {
+    padding-top: var(--space-12);
+  }
+  .account-header__name {
+    font-size: var(--font-size-5xl);
+  }
+}

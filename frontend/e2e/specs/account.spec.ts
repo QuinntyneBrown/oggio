@@ -1,0 +1,242 @@
+// Acceptance Test
+// Traces to: L2-159, L2-169, L2-170, L2-171, L2-172, L2-175, L2-177, L2-181
+// Description: My Account opens only for a signed-in browser, shows who is signed in with Google, signs out to Welcome with one message, and explains a failed read or sign-out.
+import { maya, signedIn } from '../fixtures/account';
+import { expect, test } from '../fixtures/app';
+import { household } from '../fixtures/household';
+
+test.use({ complete: true });
+
+test('a browser that is not signed in is sent to sign in before anything is asked', async ({
+  account,
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/account')) asked.push(request.url());
+  });
+  for (const path of ['/account', '/account/devices']) {
+    await page.goto(path);
+    await expect(page).toHaveURL('/sign-in?return=%2Faccount');
+    await expect(account.title).toHaveText('Welcome back');
+  }
+  expect(asked).toEqual([]);
+});
+
+test('My Account shows who is signed in with Google and where to change it', async ({
+  account,
+  page,
+}) => {
+  await signedIn(page);
+  await account.open();
+  await expect(page).toHaveTitle('My account · Oggio');
+  await expect(page.getByRole('heading')).toHaveText(['Maya Rossi', 'Sign-in', 'Sign out']);
+  await expect(account.email).toHaveText('maya.rossi@gmail.com');
+  await expect(account.avatar).toHaveText('M');
+  await expect(account.avatar).toHaveAttribute('aria-hidden', 'true');
+  await expect(account.google).toContainText('Google');
+  await expect(account.google).toContainText('maya.rossi@gmail.com · since June 2');
+  await expect(account.manage).toHaveAttribute('href', 'https://myaccount.google.com');
+  await expect(account.manage).toHaveAttribute('target', '_blank');
+  await expect(account.manage).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(account.section('Sign-in')).toContainText(
+    'Oggio has no password of its own. Your name and photo come from Google — change them there.',
+  );
+  await expect(account.section('Sign out')).toContainText(
+    'Your household stays saved. Sign back in with Google any time.',
+  );
+  // Nothing here changes the name, the email, the photo or a password.
+  await expect(account.main.locator('input, select, textarea')).toHaveCount(0);
+  // The page sits in the shell: the four tabs show and none of them is current.
+  await expect(account.nav.tabs).toHaveText(['Today', 'Ahead', 'Plans', 'Household']);
+  await expect(account.nav.root.locator('[aria-current]')).toHaveCount(0);
+  expect(await account.accessibilityIssues()).toEqual([]);
+  // A path under My Account is My Account.
+  await page.goto('/account/anything');
+  await expect(page).toHaveURL('/account');
+  await expect(account.title).toHaveText('Maya Rossi');
+});
+
+test('an older account shows its year, and an account with no name shows its email name', async ({
+  account,
+  page,
+}) => {
+  await signedIn(page, { ...maya, name: '', createdAt: '2025-06-02T12:00:00Z' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await account.open();
+  await expect(account.title).toHaveText('maya.rossi');
+  await expect(account.avatar).toHaveText('m');
+  await expect(account.google).toContainText('maya.rossi@gmail.com · since June 2, 2025');
+  // On a phone the Sign out button is as wide as the page.
+  const button = (await account.signOut.boundingBox())!;
+  expect(Math.round(button.width)).toBe(390 - 2 * 20);
+  expect(await account.accessibilityIssues()).toEqual([]);
+});
+
+test('the Google photo covers the initial, and the initial stays when it cannot load', async ({
+  account,
+  page,
+}) => {
+  const pixel = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  let photo = { contentType: 'image/png', body: pixel };
+  await page.route('https://lh3.googleusercontent.com/**', (route) => route.fulfill(photo));
+  await signedIn(page, { ...maya, pictureUrl: 'https://lh3.googleusercontent.com/a/maya=s96-c' });
+  await account.open();
+  const image = account.avatar.locator('img');
+  await expect(image).toHaveJSProperty('complete', true);
+  await expect(image).toHaveAttribute('alt', '');
+  await expect(image).toHaveAttribute('referrerpolicy', 'no-referrer');
+  await expect(image).toHaveAttribute('decoding', 'async');
+  expect(await image.evaluate((img: HTMLImageElement) => [img.width, img.height])).toEqual([
+    72, 72,
+  ]);
+  // The letter is underneath, so nothing shifts while the photo loads.
+  await expect(account.avatar).toHaveText('M');
+  photo = { contentType: 'image/png', body: Buffer.from('not a picture') };
+  await page.reload();
+  await expect(account.avatar).toHaveText('M');
+  await expect(image).toHaveCount(0);
+});
+
+test('Sign out waits, then lands on Welcome with one message', async ({
+  account,
+  welcome,
+  page,
+}) => {
+  await signedIn(page);
+  const posts: string[] = [];
+  let finish!: () => void;
+  await page.route('**/api/auth/sign-out', async (route) => {
+    posts.push(route.request().method() + ' ' + (route.request().postData() ?? ''));
+    await new Promise<void>((resolve) => (finish = resolve));
+    await route.fulfill({ status: 204 });
+  });
+  await account.open();
+  await expect(account.signOut).toHaveAccessibleName('Sign out');
+  await account.signOut.click();
+  await expect(account.signOut).toHaveAccessibleName('Signing out…');
+  await expect(account.signOut).toBeDisabled();
+  await expect(account.signOut).toHaveAttribute('aria-busy', 'true');
+  await expect(account.status).toHaveText(['Signing out']);
+  // The rest of the page stays usable while it waits.
+  await expect(account.manage).toBeVisible();
+  finish();
+  await expect(page).toHaveURL('/');
+  await expect(welcome.signedOut).toBeVisible();
+  await expect(welcome.findEvents).toBeVisible();
+  // A POST with no body, sent once.
+  expect(posts).toEqual(['POST ']);
+  expect(await welcome.accessibilityIssues()).toEqual([]);
+  await welcome.button('Dismiss').click();
+  await expect(welcome.signedOut).toHaveCount(0);
+  // Back meets the guard, never a kept copy of My Account.
+  await page.goBack();
+  await expect(page).toHaveURL('/sign-in?return=%2Faccount');
+  // The message shows once. The household still opens on this browser.
+  await page.goto('/');
+  await expect(page).toHaveURL('/today');
+  await expect(welcome.signedOut).toHaveCount(0);
+});
+
+test('on a phone the signed-out message sits above the footer and goes after six seconds', async ({
+  account,
+  welcome,
+  page,
+}) => {
+  await signedIn(page);
+  await page.route('**/api/auth/sign-out', (route) => route.fulfill({ status: 204 }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await account.open();
+  await page.clock.install({ time: new Date('2026-07-11T12:00:00Z') });
+  await account.signOut.click();
+  await expect(welcome.signedOut).toBeVisible();
+  await expect
+    .poll(async () => {
+      const toast = (await welcome.signedOut.boundingBox())!;
+      return toast.y + toast.height;
+    })
+    .toBeLessThanOrEqual((await welcome.footer.boundingBox())!.y);
+  await page.clock.fastForward(5_900);
+  await expect(welcome.signedOut).toBeVisible();
+  await page.clock.fastForward(200);
+  await expect(welcome.signedOut).toHaveCount(0);
+});
+
+test.describe('when a call fails', () => {
+  test.use({ mocked: false });
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/household', (route) => route.fulfill({ json: household(true) }));
+  });
+
+  test('a failed sign-out says so once and leaves the visitor signed in', async ({
+    account,
+    page,
+  }) => {
+    await signedIn(page);
+    let status = 503;
+    await page.route('**/api/auth/sign-out', (route) => route.fulfill({ status, json: {} }));
+    await account.open();
+    await account.signOut.click();
+    await expect(account.alert).toHaveText('Couldn’t sign you out. Please try again.');
+    await expect(page).toHaveURL('/account');
+    await expect(account.signOut).toBeEnabled();
+    await expect(account.signOut).toHaveAccessibleName('Sign out');
+    await expect(account.title).toHaveText('Maya Rossi');
+    // A session that had already ended is signed out all the same.
+    status = 401;
+    await page.route('**/api/home-pick', (route) => route.fulfill({ status: 204 }));
+    await account.signOut.click();
+    await expect(page).toHaveURL('/');
+  });
+
+  test('a failed read offers another try and Sign out, and shows no stale account', async ({
+    account,
+    page,
+  }) => {
+    let fails = true;
+    let release = () => {};
+    await signedIn(page, maya, async (route) => {
+      if (fails) return route.fulfill({ status: 500, json: {} });
+      await new Promise<void>((resolve) => (release = resolve));
+      return route.fulfill({ json: maya });
+    });
+    await account.open();
+    await expect(account.title).toHaveText('My account');
+    await expect(account.alert).toContainText('Couldn’t load your account.');
+    await expect(account.alert).toContainText(
+      'Nothing has changed. Try again, or sign out if that’s what you came to do.',
+    );
+    await expect(account.main).not.toContainText('maya.rossi@gmail.com');
+    await expect(account.signOut).toBeVisible();
+    expect(await account.accessibilityIssues()).toEqual([]);
+    // Trying again shows the skeleton while the read is slow, then the account.
+    fails = false;
+    await account.tryAgain.click();
+    await expect(account.status).toHaveText(['Loading your account…']);
+    await expect(account.main.locator('og-skeleton').first()).toBeVisible();
+    await expect(account.alert).toHaveCount(0);
+    release();
+    await expect(account.title).toHaveText('Maya Rossi');
+    await expect(account.main.locator('og-skeleton')).toHaveCount(0);
+  });
+
+  test('a session that has ended goes to sign in once', async ({ account, page }) => {
+    await page.route('**/api/auth/state', (route) =>
+      route.fulfill({ json: { configured: true, pendingEmail: null } }),
+    );
+    await page.route('**/api/home-pick', (route) => route.fulfill({ status: 204 }));
+    const reads: number[] = [];
+    await signedIn(page, maya, (route) => {
+      reads.push(401);
+      return route.fulfill({ status: 401, json: {} });
+    });
+    await account.open();
+    await expect(page).toHaveURL('/sign-in?return=%2Faccount');
+    await expect(account.title).toHaveText('Welcome back');
+    expect(reads).toEqual([401]);
+  });
+});

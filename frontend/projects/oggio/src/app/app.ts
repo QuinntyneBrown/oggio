@@ -31,7 +31,8 @@ export class App {
   protected readonly tabs = computed(
     () =>
       (this.api.state()?.next === null || !!this.api.state()?.returnToHousehold) &&
-      this.items().some((item) => item.current),
+      // L2-169: My Account sits in the shell and is not a tab, so none is current there.
+      (this.path() === '/account' || this.items().some((item) => item.current)),
   );
   private readonly destinations: readonly NavigationItem[] = [
     { label: 'Today', href: '/today', icon: 'home' },

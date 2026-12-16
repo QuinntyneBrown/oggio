@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-090
+// Traces to: L2-090, L2-181
 // Description: Check the content security policies of the published app, the Explore entry point and the static build agree with each other and with the calendar providers the browser may call.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -28,7 +28,7 @@ const staticPolicy = directives(html.match(/http-equiv="Content-Security-Policy"
 const literals = (text) => [...text.matchAll(/"([^"\n]*)"/g)].map((m) => m[1]);
 const body = policyCs.slice(policyCs.indexOf('headers.ContentSecurityPolicy ='), policyCs.indexOf('else if'));
 const shared = literals(body.slice(0, body.indexOf('(admin ?'))).join('');
-const familyOnly = body.match(/:\s*"(img-src 'self' data:; connect-src 'self' )"\s*\+\s*Calendars/)[1];
+const familyOnly = body.match(/:\s*"(img-src [^;"]+; connect-src 'self' )"\s*\+\s*Calendars/)[1];
 const family = directives(shared + familyOnly + calendars.replace(/"\s*\+\s*"/g, ''));
 
 test('the family site policy never allows inline or evaluated script, other frames or other bases', () => {
@@ -39,7 +39,10 @@ test('the family site policy never allows inline or evaluated script, other fram
   assert.deepEqual(family['frame-ancestors'], ["'none'"]);
   assert.deepEqual(family['base-uri'], ["'self'"]);
   assert.deepEqual(family['form-action'], ["'self'"]);
-  for (const sources of Object.values(family)) for (const s of sources) assert.doesNotMatch(s, /\*|unsafe-eval/);
+  // The only wildcard is the host of a signed-in member's Google photo, and only for images (L2-181).
+  const photos = 'https://*.googleusercontent.com';
+  for (const [name, sources] of Object.entries(family))
+    for (const s of sources) if (name !== 'img-src' || s !== photos) assert.doesNotMatch(s, /\*|unsafe-eval/);
   // The one exception: Angular components set inline styles, and styles cannot run code.
   assert.deepEqual(family['style-src'], ["'self'", "'unsafe-inline'"]);
   assert.ok(!family['script-src'].includes("'unsafe-inline'"));
@@ -49,9 +52,9 @@ test('the page may connect only to itself and the explicitly listed calendar pro
   assert.equal(apiOrigins.length, 7);
   assert.deepEqual(family['connect-src'].slice(0, 1), ["'self'"]);
   assert.deepEqual(listed(family['connect-src'].join(' ')), apiOrigins);
-  // Fonts are bundled, images are the page's own or inline, so neither reaches another origin.
+  // Fonts are bundled. Images are the page's own or inline, or a signed-in member's Google photo (L2-181).
   assert.equal(family['font-src'], undefined);
-  assert.deepEqual(family['img-src'], ["'self'", 'data:']);
+  assert.deepEqual(family['img-src'], ["'self'", 'data:', 'https://*.googleusercontent.com']);
 });
 
 test('the static Explore build allows the same providers, no form posts and no other base', () => {

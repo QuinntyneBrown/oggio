@@ -46,7 +46,9 @@ public class StaticTests
             Assert.Contains("worker-src 'self';", policy);
             Assert.Contains("connect-src 'self' https://query.artsdata.ca", policy);
             Assert.Contains("https://data.ottrec.ca", policy);
-            Assert.DoesNotContain("*", policy);
+            // The only wildcard is the host of a signed-in member's Google photo (L2-181).
+            Assert.Contains("img-src 'self' data: https://*.googleusercontent.com;", policy);
+            Assert.DoesNotContain("*", policy.Replace("https://*.googleusercontent.com", ""));
             Assert.Equal("no-referrer", Assert.Single(shell.Headers.GetValues("Referrer-Policy")));
             Assert.Equal("nosniff", Assert.Single(shell.Headers.GetValues("X-Content-Type-Options")));
             Assert.Contains("camera=()", Assert.Single(shell.Headers.GetValues("Permissions-Policy")));

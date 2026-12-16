@@ -1,7 +1,7 @@
 // Acceptance Test
 // Traces to: L2-159, L2-152, L2-163, L2-174
 // Description: Welcome offers Sign in on a first visit, beside Find events from 576 px and under it on a phone, never while resuming. A signed-in family skips Welcome and the sign-in pages.
-import type { Page } from '@playwright/test';
+import { signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
 import { resumeSetup } from '../fixtures/household';
 
@@ -64,24 +64,6 @@ test('Sign in is not offered while a household is being resumed', async ({ welco
     await expect(welcome.button('Start over').first()).toBeAttached();
   }
 });
-
-/** A browser the server has signed in: the hint it sets with the session, and who it belongs to. */
-async function signedIn(page: Page) {
-  // The hint holds no secret. It only says that asking who is signed in is worthwhile.
-  await page.addInitScript(() => {
-    document.cookie = '__Host-oggio-account=1; Path=/; Secure; SameSite=Lax';
-  });
-  await page.route('**/api/account', (route) =>
-    route.fulfill({
-      json: {
-        name: 'Maya Rossi',
-        email: 'maya.rossi@gmail.com',
-        pictureUrl: null,
-        createdAt: '2026-06-02T12:00:00Z',
-      },
-    }),
-  );
-}
 
 test('a signed-in family skips Welcome and the sign-in pages for its question', async ({
   welcome,

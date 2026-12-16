@@ -95,4 +95,6 @@
 </ng-template>
 @if (deleted) {
   <og-toast tone="success">Everything's deleted. Your household is gone from Oggio.</og-toast>
+} @else if (signedOut) {
+  <og-toast [duration]="6000">You’re signed out. Your household is saved for next time.</og-toast>
 }

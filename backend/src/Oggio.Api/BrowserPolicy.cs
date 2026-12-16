@@ -20,11 +20,12 @@ internal static class BrowserPolicy
         if (context.Response.ContentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) == true)
         {
             // Angular uses inline styles for components and a same-origin base for routing.
+            // The family site's one image from elsewhere is a signed-in member's Google photo (L2-181).
             headers.ContentSecurityPolicy =
                 "default-src 'self'; script-src 'self'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; " +
                 "base-uri 'self'; form-action 'self'; style-src 'self' 'unsafe-inline'; " +
                 (admin ? "img-src 'self' data: blob:; connect-src 'self'" :
-                    "img-src 'self' data:; connect-src 'self' " + Calendars);
+                    "img-src 'self' data: https://*.googleusercontent.com; connect-src 'self' " + Calendars);
         }
         else if (context.Request.Path.Value?.StartsWith("/worker-", StringComparison.Ordinal) == true)
         {
