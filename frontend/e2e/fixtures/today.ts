@@ -137,6 +137,10 @@ export async function openToday(page: Page, state: TodayState) {
       ),
     }),
   );
+  // The shipped mocks show a day with no rows under the picks.
+  await page.route('**/api/today/carousels', (route) =>
+    route.fulfill({ json: { carousels: [], total: 0 } }),
+  );
   await page.route('**/api/today', (route) => {
     if (state === 'loading') return;
     if (state === 'error') return route.fulfill({ status: 503 });

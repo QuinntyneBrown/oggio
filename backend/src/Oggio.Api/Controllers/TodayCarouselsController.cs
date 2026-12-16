@@ -7,7 +7,7 @@ using Oggio.Domain;
 namespace Oggio.Api.Controllers;
 
 public sealed record CarouselCard(string Id, string Title, string Venue, DateTimeOffset Start, int Minutes,
-    string Mode, decimal? Price, string? ImagePath, string Url, int? Score);
+    string Mode, decimal? Price, string? ImagePath, string Url, int? Score, string? Provider);
 public sealed record TodayCarousel(string Slug, string Title, string Note, string Size, int Count,
     CarouselCard[] Events);
 public sealed record TodayCarousels(TodayCarousel[] Carousels, int Total);
@@ -53,7 +53,7 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
                 return new CarouselCard(key, item.Title, item.Venue, TimeZoneInfo.ConvertTime(item.Start, zone),
                     minutes, mode, item.Price,
                     item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true ? item.ImagePath : null,
-                    item.Url, found.GetValueOrDefault(key)?.Number);
+                    item.Url, found.GetValueOrDefault(key)?.Number, item.Provider);
             })]))], rows.SelectMany(x => x.chosen).Distinct().Count());
     }
 }

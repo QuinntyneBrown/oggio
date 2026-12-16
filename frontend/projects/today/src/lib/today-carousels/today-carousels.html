@@ -1,0 +1,38 @@
+@if (source.error()) {
+  <section aria-labelledby="browse-title">
+    <h2 id="browse-title">Everything else on today</h2>
+    <p role="alert">We couldn’t load the rest of today.</p>
+    <og-button variant="secondary" (activated)="source.reload()">Try again</og-button>
+  </section>
+} @else if (!source.hasValue()) {
+  <section aria-labelledby="browse-title">
+    <h2 id="browse-title">Everything else on today</h2>
+    <div class="rows" role="group" aria-busy="true" aria-label="Finding more for today">
+      @for (size of ['wide', 'standard', 'standard']; track $index) {
+        <div class="placeholder" [class.wide]="size === 'wide'">
+          <og-skeleton shape="title" />
+          <div class="cards">
+            @for (card of [1, 2, 3, 4]; track card) {
+              <og-skeleton shape="rect" />
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+} @else if (rows().length) {
+  <section aria-labelledby="browse-title">
+    <h2 id="browse-title">Everything else on today</h2>
+    <p class="summary">{{ summary() }}</p>
+    <div class="rows">
+      @for (row of rows(); track row.slug) {
+        <og-event-carousel [carousel]="row" [today]="day().date" />
+      }
+    </div>
+    <p class="end">That’s today. <a ogDestination="/ahead">See the week ahead</a></p>
+    @for (item of licences(); track item.url) {
+      <og-listing-source [pick]="item" mode="licence" />
+    }
+  </section>
+}
+<og-announcement [message]="summary()" />

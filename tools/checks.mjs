@@ -50,9 +50,10 @@ export function journeys(names, files) {
   ];
 }
 
-// How many heavy checks may run together. Each can use several processors and gigabytes.
+// How many heavy checks may run together: one for every two processors and 8 GB of memory.
+// Computers report slightly less memory than they have, so round it.
 export const slots = (processors, bytes) =>
-  Math.max(1, Math.min(Math.floor(processors / 4), Math.floor(bytes / 2 ** 33)));
+  Math.max(1, Math.min(Math.floor(processors / 2), Math.round(bytes / 2 ** 33)));
 export const inputs = {
   backend: ['backend/', 'global.json', '.editorconfig'],
   audit: [

@@ -39,6 +39,10 @@ it('keeps the template until requested and falls back if local wording fails', a
       },
     ],
   });
+  // The rows under the picks are asked for once the picks are up.
+  await vi.waitFor(() =>
+    http.expectOne('/api/today/carousels').flush({ carousels: [], total: 0 }),
+  );
   await f.whenStable();
   http.expectNone('/api/forecast?days=7');
   const host: HTMLElement = f.nativeElement;

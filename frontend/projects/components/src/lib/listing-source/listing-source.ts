@@ -18,8 +18,8 @@ function sourceLink(url: string) {
   };
 }
 
-export function licenceSources(picks: OutingPick[]) {
-  const distinct = new Map<string, OutingPick>();
+export function licenceSources<T extends { url: string; provider?: string | null }>(picks: T[]) {
+  const distinct = new Map<string, T>();
   for (const pick of picks) {
     const link = sourceLink(pick.url);
     const key = pick.provider || (link?.ottawa ? 'Ottawa' : link?.toronto ? 'Toronto' : '');

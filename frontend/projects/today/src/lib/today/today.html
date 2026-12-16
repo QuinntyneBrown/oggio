@@ -37,6 +37,9 @@
       @for (item of licences(); track item) {
         <og-listing-source [pick]="item" mode="licence" />
       }
+      @defer (on immediate) {
+        <og-today-carousels [day]="result" />
+      }
     } @else {
       <div class="quiet">
         <og-empty-state

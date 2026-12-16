@@ -1,0 +1,16 @@
+<main>
+  <a ogDestination="/today">Today</a>
+  @if (row(); as carousel) {
+    <h1 ogPageHeading>{{ carousel.title }}</h1>
+    @if (carousel.note) {
+      <p>{{ carousel.note }}</p>
+    }
+    @if (date()) {
+      <ul>
+        @for (item of carousel.events; track item.id) {
+          <li><og-carousel-card [event]="item" [today]="date()" /></li>
+        }
+      </ul>
+    }
+  }
+</main>
