@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 225 of 251 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **26 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 226 of 251 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **25 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -13,7 +13,7 @@
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 11/13 | 2 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 5/15 | 10 | 0 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 10/13 | 3 | 0 | 0 |
-| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 5/14 | 9 | 0 | 0 |
+| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 6/14 | 8 | 0 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 7/8 | 1 | 0 | 0 |
@@ -301,7 +301,7 @@ The six journeys total **14.5 estimated days** for code, tests and browser check
 
 ## Data export and account deletion
 
-**5 of 14 implemented (36%).** In [Your data](mocks/README.md#your-data-and-closing-the-account), request an emailed [download link](mocks/pages/export-download/default.html) that works once within seven days for the signed-in owner. [Closing the account](mocks/dialogs/account-delete/default.html) also erases the household. Deleting only the household keeps the account.
+**6 of 14 implemented (43%).** In [Your data](mocks/README.md#your-data-and-closing-the-account), request an emailed [download link](mocks/pages/export-download/default.html) that works once within seven days for the signed-in owner. [Closing the account](mocks/dialogs/account-delete/default.html) also erases the household. Deleting only the household keeps the account.
 
 The seven journeys total **17.5 estimated days** for code, tests and browser checks.
 
@@ -313,7 +313,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 | [Get the file from your email](detailed-designs/privacy/export-account-data/README.md#description) | Open the link in the email, sign in if asked, press **Download my data** and read that the link has been used. An old, used or someone else’s link reads “This link has expired”. | `L2-214` | 0% | 3 |
 | [Close your account](detailed-designs/privacy/delete-an-account/README.md) | Choose **Delete account**, read “Delete your Oggio account?”, choose **Delete account** and see **Deleting…**, then Welcome. If it fails, read “Nothing was deleted.” and try again safely. | `L2-216`, `L2-217`, `L2-218` | 67% | 4.5 |
 | [Tell the two deletions apart](detailed-designs/privacy/delete-an-account/README.md#description) | Read on My Account and on Household which one erases what: deleting the household keeps the account, closing the account removes both. | `L2-219` | 100% | 1 |
-| [Trust the export and the deletion](detailed-designs/privacy/delete-an-account/README.md#requirements) | Know that only your own account is touched, that the actions are limited and logged without personal data, that backups lose the data within 35 days, that PRIVACY.md says so, and that the section works from a phone to a desktop by keyboard and screen reader. | `L2-220`, `L2-221`, `L2-222`, `L2-223` | 0% | 2.5 |
+| [Trust the export and the deletion](detailed-designs/privacy/delete-an-account/README.md#requirements) | Know that only your own account is touched, that the actions are limited and logged without personal data, that backups lose the data within 35 days, that PRIVACY.md says so, and that the section works from a phone to a desktop by keyboard and screen reader. | `L2-220`, `L2-221`, `L2-222`, `L2-223` | 25% | 2.5 |
 
 ### What supports data export and deletion
 
