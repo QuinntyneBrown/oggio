@@ -17,17 +17,17 @@ public static class Ranking
         Recommend(family, Eligible(family, date, now, events, buffers, faith), []);
 
     public static RankedOuting[] Eligible(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events,
-        IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith) =>
-        Evaluate(family, date, now, events, buffers, faith, false);
+        IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith, bool childrenStayHome = false) =>
+        Evaluate(family, date, now, events, buffers, faith, false, childrenStayHome);
 
     // Only the occurrences already selected before an edit qualify. Leave their order and the
     // original age decision intact, but never show a withdrawn, expired or conflicting event.
     public static RankedOuting[] RecheckSelection(Household family, DateOnly date, DateTimeOffset now,
         IEnumerable<Candidate> selected, IReadOnlyDictionary<Guid, int> buffers) =>
-        Evaluate(family, date, now, selected, buffers, null, true);
+        Evaluate(family, date, now, selected, buffers, null, true, false);
 
     private static RankedOuting[] Evaluate(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events,
-        IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith, bool selected)
+        IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith, bool selected, bool childrenStayHome)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(family.Home!.Zone);
         DateTime Local(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone).DateTime;
@@ -38,6 +38,7 @@ public static class Ranking
         var interests = family.Answers.Where(a => a.Key.EndsWith("-interests", StringComparison.Ordinal))
             .SelectMany(a => a.Value.Distinct().Select(interest =>
                 (Name: family.Answer(a.Key.Replace("-interests", "-name")), Interest: interest))).ToArray();
+        var planned = family.TodayPlansOn(date);
         var scored = new List<RankedOuting>();
         foreach (var (item, minutes) in events)
         {
@@ -47,8 +48,10 @@ public static class Ranking
             var leave = item.Start.AddMinutes(-minutes);
             if (item.HoursUncertain || item.RegistrationClosed(now) ||
                 DateOnly.FromDateTime(start) != date || leave < now || item.End <= item.Start ||
-                date == today && !verified || minutes > limit || !selected && !item.FitsAges(ages) ||
-                Conflicts(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes))) continue;
+                date == today && !verified || minutes > limit ||
+                !selected && !childrenStayHome && !item.FitsAges(ages) ||
+                Conflicts(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes)) ||
+                TodayClash(planned, item, leave, item.End.AddMinutes(minutes)) != null) continue;
 
             var matches = 0;
             (string? Name, string? Interest) first = default;
@@ -82,13 +85,15 @@ public static class Ranking
         Pick Project(RankedOuting match)
         {
             var item = match.Event;
+            var id = TodayPlan.EventIdOf(item);
             var (reason, afterPlan) = ReasonText.For((match.MatchName, match.MatchInterest), match.Minutes, mode, item.Start, zone, family.Plans);
             var when = item.UnknownEnd ? $"{Time(item.Start)} · end unlisted" : $"{Time(item.Start)} – {Time(item.End)}";
             var price = item.Price switch { 0 => "Free", null => "Check price", _ => FormattableString.Invariant($"${item.Price:0.##}") };
             return new(item.Title, when, item.Venue, match.Minutes, mode, price, item.Url, reason,
                 match.VerifiedToday, match.Confidence,
                 item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true ? item.ImagePath : null, afterPlan,
-                item.Audience, item.Provider);
+                item.Audience, item.Provider, id,
+                family.TodayPlans.FirstOrDefault(plan => plan.EventId == id)?.Id);
         }
 
         return [.. selected.Select(Project)];
@@ -126,6 +131,14 @@ public static class Ranking
         if (title.StartsWith("Shinny:", StringComparison.OrdinalIgnoreCase)) return "Shinny";
         if (title.StartsWith("Open Gym with ", StringComparison.OrdinalIgnoreCase)) return "Open Gym";
         return title;
+    }
+
+    // The planned outing never clashes with its own plan.
+    public static TodayPlan? TodayClash(TodayPlan[] planned, Listing item, DateTimeOffset leave, DateTimeOffset back)
+    {
+        if (planned.Length == 0) return null;
+        var id = TodayPlan.EventIdOf(item);
+        return planned.FirstOrDefault(plan => plan.EventId != id && plan.Overlaps(leave, back));
     }
 
     private static bool Conflicts(Commitment[] plans, IReadOnlyDictionary<Guid, int>? buffers,

@@ -9,7 +9,8 @@ public sealed class GetDiscoveryHandler(IHouseholds homes, IListings listings, I
     public async Task<DiscoveryWindow> Handle(GetDiscovery request, CancellationToken token)
     {
         if (request.Days is not (7 or 30)) throw new ArgumentException("Choose 7 or 30 days.");
-        var family = await homes.Require(request.Id, token);
+        // Ahead and its search look past today's one-off plans (L2-241).
+        var family = await homes.Require(request.Id, token) with { TodayPlans = [] };
         var zone = TimeZoneInfo.FindSystemTimeZoneById(family.ReadyHome().Zone);
         DateTimeOffset Local(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone);
         var events = await listings.Read(token);
