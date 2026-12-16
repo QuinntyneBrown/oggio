@@ -25,7 +25,7 @@ end box
 n0 -> nz : Type or toggle
 nz -> nss : L2-008 Store draft values
 n0 -> nz : Reload
-nz -> nss : Read question draft
+nz -> nss : Read group draft
 nss --> nz : Draft or absent
 nz --> n0 : Draft or saved values
 @enduml

@@ -18,23 +18,27 @@ skinparam package {
 actor "Household member" as n0
 box "Backend — Oggio.Api" #D1FADF
   participant "Program" as napi
-  participant "RequestLimits" as nlim
+  participant "BodyLimit" as nlim
+  participant "GroupBody" as nst
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
   participant "RequestPipeline" as npipe
-  participant "SaveStep" as nst
 end box
-n0 -> napi : PUT step
+n0 -> napi : PUT group
 napi -> nlim : L2-093 Enforce byte limit
 alt oversized
 nlim --> napi : Too large
-napi --> n0 : 413
+napi --> n0 : 400 for a group, otherwise 413
 else valid body size
 nlim --> napi : Continue
-napi -> npipe : Dispatch bound command
-npipe -> nst : Check count and length
-nst --> npipe : Valid flag
-npipe --> napi : Result or argument error
+napi -> nst : Check group shape, count and length
+alt valid shape
+nst --> napi : Group answer
+napi -> npipe : Dispatch EditGroup
+npipe --> napi : Result or field errors
+else invalid shape
+nst --> napi : Refuse before dispatch
+end
 napi --> n0 : Success or 400
 end
 @enduml

@@ -49,7 +49,9 @@ nsh -> store : Save the revised household
 nsh -> non : View
 non --> nsh : Journey
 nsh --> nhe : Saved journey
-nhe --> nf : 200 with journey
+nhe --> nf : 200 with next only
+nf -> nhe : GET /api/household
+nhe --> nf : Committed fields and next
 nf --> nz : Updated household
 alt Additional details required
 nz -> nz : Open the next group and repeat on save

@@ -36,16 +36,16 @@ Auto-dark follows a dark device. Dark is chosen on a light device. Deleting a ho
 
 **Real zoom:** on 15 December 2026, all four states were opened in a visible Chromium 160 window 1280 px wide with the browser's zoom set to 200%. The page measured 633 px wide. **Find events**, **Carry on**, **Start over**, **Try again** and **Browse public events** were each fully in view when focused, in light and dark. A script set the zoom and moved the focus. The light screens were then checked by eye from pictures of the window. To repeat it, open each state in a 1280 px window, press Ctrl and + until the browser shows 200%, then press Tab through the page.
 
-The next two tables record checks of the earlier single-question screens and Household edits. See [About you, partner and children](#about-you-partner-and-children) for the current setup forms.
+The two tables below cover grouped setup and Household edits. The manual zoom notes record the earlier screens. See [About you, partner and children](#about-you-partner-and-children) for the current forms.
 
 #### Name, age and location questions
 
-Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light, Auto-dark and Dark.
+Run at 320 × 640 and 640 × 400 px in Light, Auto-dark and Dark.
 
 | Question | States |
 |---|---|
 | Name | Empty, blank answer refused, 39-character name after a failed save from the field and from Continue |
-| Partner's and child's age | Empty, refused by the server, corrected |
+| Partner's and child's age | Empty, out of range on blur, corrected |
 | City or postal code | Empty, unsupported place |
 | Device location | Waiting, denied, no answer, not found, then found on another try |
 | Name, age and location changed from Household | Saved answer |
@@ -56,19 +56,30 @@ Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light,
 
 #### Choice and travel questions
 
-Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light, Auto-dark and Dark.
+Run at 320 × 640 and 640 × 400 px in Light, Auto-dark and Dark.
 
 | Question | States |
 |---|---|
-| Home, another child, cars | On arrival, chosen, refused by the server |
+| Home and cars | On arrival, chosen, refused by the server |
 | Faith | Empty with Continue disabled, chosen, refused, skipped |
-| Partner's and child's interests | First nine, all fifteen after **More…**, refused |
+| Partner's and child's interests | All fifteen visible on arrival, selected and refused |
 | Travel | Driving, longest limit refused, walking at the shortest limit |
 | Interests, cars, travel, faith and home changed from Household | Saved answer, and the warning before people are removed |
 
-[setup-choice-reflow.spec.ts](../../frontend/e2e/specs/setup-choice-reflow.spec.ts) makes the checks above for every answer, **More…**, the slider, Back, Skip and Continue. Continue is skipped while it is disabled. After a refusal the reason must be in view with Continue, which has focus. The travel limit must be in view with the slider.
+[setup-choice-reflow.spec.ts](../../frontend/e2e/specs/setup-choice-reflow.spec.ts) checks every choice, the slider, Back, Skip and Continue. Continue is skipped while it is disabled. After a refusal the reason and the focused summary or action must be in view. The travel limit must be in view with the slider.
 
 **Real zoom:** on 15 December 2026, home, all fifteen interests, faith, cars and travel were opened in the same way at the browser's 200% zoom, 633 px wide. Every control was fully in view when focused, in light and dark. A script drove the browser. Home, interests, faith and travel were then checked by eye from pictures in the light theme.
+
+## Group order and older households
+
+Start at **Find events** with each home choice. Compare [a five-group phone journey](setup-groups/solo-320.png) and [a seven-group desktop journey](setup-groups/family-1280.png). To capture them, set `GROUP_REVIEW=1` and run `npm run e2e -- setup-links` in `frontend`.
+
+| Criteria | Check | Expected result |
+|---|---|---|
+| L2-005.1–4 | [Live setup](../../frontend/e2e/live/household.spec.ts) and [progress and links](../../frontend/e2e/specs/setup-links.spec.ts) | About you goes straight to Faith for one person. A partner or children add their own screens in that order. Faith is 2/5, 3/6 or 4/7. The desktop list has the same groups. |
+| L2-005.5, L2-230.1–2 | Inspect every PUT and reopen the household in [SetupGroupTests](../../backend/tests/Oggio.Tests/SetupGroupTests.cs). Check the [client](../../frontend/projects/api/src/lib/family-client.spec.ts) and [Household editor](../../frontend/e2e/live/change-an-answer.spec.ts). | One object per group. The response contains only `next`. The client reads the saved household after the write. Sending `{}` to commitments returns `{"next":null}` and opens Today. |
+| L2-005.6, L2-230.4–6 | Load earlier name, partner, sibling, walking and driving answers. Open each old address, an excluded group and an unreached group. Repeat on Welcome and on sign-in. Try writing each retired key. | Earlier answers survive the read. A partial group opens with its known fields. Obsolete addresses lead to the current group or Today. A refused key returns 400 with “Return to your current question.” A [saved Household bookmark](../../frontend/e2e/specs/change-answer.spec.ts) for an applicable group opens its editor and keeps Household selected. |
+| L2-230.3,7 | Change a valid name alongside an invalid field. Send an eleventh child, then oversized [declared and streamed bodies](../../backend/tests/Oggio.Tests/BodyLimitTests.cs) and [invalid objects](../../backend/tests/Oggio.Tests/StepShapeTests.cs). | Invalid fields return 400, “Some answers need another look.” and the field keys. Oversized groups return 400. Compare the complete stored answers before and after each refusal. |
 
 ## About you, partner and children
 

@@ -79,50 +79,36 @@ for (const [width, height] of sizes) {
 }
 
 for (const [width, height] of sizes) {
-  test(`a child's name edited from Household at ${width}×${height}`, async ({ setup, page }) => {
+  test(`a child's name edited from Household at ${width}×${height}`, async ({
+    household,
+    page,
+  }) => {
     await page.setViewportSize({ width, height });
-    await editHousehold(page);
-    await page.goto('/setup/child1-name?from=household');
-    await expect(setup.question('What’s your child’s first name?')).toBeVisible();
-    // The app shell stays, with Household selected, and setup's panel and progress go (L2-065).
-    const nav = page.getByRole('navigation', { name: 'Primary' }).filter({ visible: true });
-    await expect(nav.getByRole('link', { name: 'Household' })).toHaveAttribute(
-      'aria-current',
-      'page',
+    const writes = await editHousehold(page);
+    const edit = household.edit;
+    await household.row('Children Leo, 8 · Ada, 5').press('Enter');
+    await expect(edit.title).toHaveAccessibleName(
+      width < 768 ? 'Children' : 'Your householdChildren',
     );
+    await expect(household.nav.tab('Household')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.onboard__aside')).toHaveCount(0);
     await expect(page.getByRole('progressbar')).toHaveCount(0);
-    const others = page.getByRole('navigation', { name: 'Other answers' });
-    await expect(others.getByRole('link')).toHaveCount(14);
-    await expect(others.getByRole('link').first()).toHaveAccessibleName('How old is Leo? 8');
-    await expect(page.getByRole('navigation', { name: 'Edit' })).toContainText('Children');
-    const [question, side] = [
-      await page.locator('.onboard__content').boundingBox(),
-      await others.boundingBox(),
-    ];
-    if (width >= 992) expect(side!.x).toBeGreaterThanOrEqual(question!.x + question!.width);
-    else expect(side!.y).toBeGreaterThanOrEqual(question!.y + question!.height - 1);
-    await expectSpaceRules(page, {
-      content: page.locator(width >= 992 ? '.onboard__panes' : '.onboard__content'),
-      action: page.locator('.onboard__bar button[type=submit]'),
-      shell: width >= 768 ? page.locator('.app__side') : undefined,
-      footer: page.locator('.onboard__footer'),
-    });
+    await expect(edit.others.getByRole('link')).toHaveCount(5);
+    await edit.child('Leo').click();
+    await expect(edit.name).toHaveValue('Leo');
+    await expect(edit.age).toHaveAccessibleName('How old is Leo?');
+    const field = (await edit.name.boundingBox())!;
+    const side = (await edit.others.boundingBox())!;
+    if (width >= 992) expect(side.x).toBeGreaterThanOrEqual(field.x + field.width);
+    else expect(side.y).toBeGreaterThanOrEqual(field.y + field.height - 1);
+    await edit.others.getByRole('link').last().scrollIntoViewIfNeeded();
+    await expect(edit.save).toBeInViewport({ ratio: 1 });
     if (width < 768) {
-      // The sticky footer clears the bottom tabs.
-      const [footer, tabs] = [
-        await page.locator('.onboard__footer').boundingBox(),
-        await nav.boundingBox(),
-      ];
-      expect(footer!.y + footer!.height).toBeLessThanOrEqual(tabs!.y + 1);
-      // The bar's background reaches the tabs even if they use less than the reserved height.
-      const bar = await page.locator('og-footer').boundingBox();
-      expect(bar!.y + bar!.height).toBeGreaterThanOrEqual(tabs!.y);
+      const save = (await edit.save.boundingBox())!;
+      expect(save.y + save.height).toBeLessThanOrEqual((await household.tabBar()).top);
     }
     if (width === 390) await expectNoSidewaysScroll(page);
-    await others.getByRole('link').last().scrollIntoViewIfNeeded();
-    await expect(setup.back).toBeInViewport();
-    await expect(setup.continue).toBeInViewport();
+    expect(writes).toEqual([]);
   });
 }
 

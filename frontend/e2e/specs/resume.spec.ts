@@ -55,14 +55,14 @@ test('redirects unreachable questions and resumes on faith with walking defaults
   await welcome.resume();
   await setup.skipQuestion();
   await setup.enter('Toronto');
-  await setup.chooseRadio('None');
+  await setup.radio('None').check();
   await expect(setup.slider("Furthest you'll travel")).toHaveValue('25');
   await expect(
-    setup.text("We'll stick to places you can walk to within 25 minutes."),
+    setup.text("We'll stick to places you can walk to or reach by bus within 25 minutes."),
   ).toBeVisible();
-  await expect(setup.progress).toHaveAttribute('aria-valuenow', '75');
+  await expect(setup.progress).toHaveAttribute('aria-valuenow', String(400 / 6));
   await setup.next();
-  await expect(setup.progress).toHaveAttribute('aria-valuenow', '87.5');
+  await expect(setup.progress).toHaveAttribute('aria-valuenow', String(500 / 6));
   await setup.previous.click();
   await expect(setup.slider()).toHaveValue('25');
 });

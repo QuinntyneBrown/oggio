@@ -96,7 +96,7 @@ for (const width of [390, 1280]) {
         await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
         expect([path, await today.typeProblems()]).toEqual([path, []]);
       }
-      await setup.open('home');
+      await setup.open('about');
       await setup.radios.first().check();
       await expect(setup.radios.first()).toBeChecked();
       expect(await setup.typeProblems()).toEqual([]);

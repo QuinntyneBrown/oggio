@@ -1,6 +1,6 @@
 // Acceptance Test
-// Traces to: L2-064, L2-065, L2-066, L2-085, L2-086
-// Description: Review every applicable answer and keep saved links to earlier individual questions working.
+// Traces to: L2-005, L2-064, L2-065, L2-066, L2-085, L2-086, L2-229, L2-230
+// Description: Review each saved group, keep changes private and route older links to the saved destination.
 import { expect, test } from '../fixtures/app';
 import { editHousehold, household as saved } from '../fixtures/household';
 import { expectMock, visualOptions } from '../fixtures/visual';
@@ -106,341 +106,103 @@ test('shows unbroken names and the effective limit even for a legacy household',
   const text = household.row('You ' + name).getByText(name);
   expect(await text.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  // These legacy saved links remain available alongside the grouped editor.
-  await setup.edit('cars');
-  await setup.related('Travel limit 120 min').click();
-  const slider = setup.slider();
-  await expect(slider).toHaveValue('60');
-  await expect(slider).toHaveAccessibleDescription(
-    /Your saved limit is 120 minutes.*to 60 minutes/,
+  await travel.press('Enter');
+  await expect(household.edit.distance).toHaveValue('60');
+  await expect(household.edit.distance).toHaveAttribute('aria-valuetext', '120 minutes');
+  await expect(household.edit.distance).toHaveAccessibleDescription(
+    /Your saved limit stays until you move the slider/,
   );
-  await slider.press('ArrowLeft');
-  await expect(slider).toHaveAccessibleDescription(/Continue changes it to 55 minutes/);
-  await setup.back.click();
+  await household.edit.distance.press('ArrowLeft');
+  await expect(household.edit.distance).toHaveAttribute('aria-valuetext', '55 minutes');
+  await household.edit.up.click();
   await expect(travel).toBeVisible();
+  await setup.open('travel');
+  await expect(page).toHaveURL('/today');
 });
 
-test('requires a first name and updates the You row on the first successful save', async ({
-  page,
-  household,
-  setup,
-}) => {
-  const changes = await editHousehold(page);
-  await setup.edit('name');
-  await setup.enter('  ');
-  await expect(setup.alert).toContainText('Add your first name so we know what to call you.');
-  expect(changes).toEqual([]);
-  await setup.enter('Nora');
-  await expect(household.row('You Nora')).toBeVisible();
-  await page.reload();
-  await expect(household.row('You Nora')).toBeVisible();
-  await setup.edit('partner-name');
-  await setup.answer.clear();
-  await expect(setup.continue).toBeDisabled();
-  await setup.back.click();
-  await expect(household.row(ottawa[1])).toBeVisible();
-  expect(changes).toEqual([['name', ['Nora']]]);
-});
+const savedRows = [
+  ['about', 'You', ottawa[0]],
+  ['partner', 'Partner', ottawa[1]],
+  ['children', 'Children', ottawa[2]],
+  ['location', 'Where you live', ottawa[3]],
+  ['driving', 'Getting about', ottawa[4]],
+  ['faith', 'Faith', ottawa[5]],
+] as const;
 
-test('reaches both people and their individual questions without replaying setup', async ({
-  page,
-  household,
-  setup,
-}) => {
-  const changes = await editHousehold(page);
-  await setup.edit('partner-name');
-  await expect(setup.answer).toHaveValue('Luca');
-  await setup.related('How old is Luca? 38').click();
-  await expect(setup.answer).toHaveValue('38');
-  await setup.enter('39');
-  await setup.edit('partner-name');
-  await setup.related('What does Luca love? Live music, Cooking, Cycling').click();
-  await expect(setup.option('Live music')).toHaveAttribute('aria-pressed', 'true');
-  await setup.choose('Cooking');
-  await expect(household.row('Partner Luca, 39 · Live music, Cycling')).toBeVisible();
-
-  await setup.edit('child1-name');
-  await expect(setup.answer).toHaveValue('Leo');
-  await expect(setup.related('What does Leo love? Swimming')).toBeVisible();
-  await expect(setup.related('Add another child after Leo? Yes')).toBeVisible();
-  await expect(setup.related('Child 2’s first name Ada')).toBeVisible();
-  await expect(setup.related('What does Ada love? Science')).toBeVisible();
-  await expect(setup.related('Add another child after Ada? No')).toBeVisible();
-  await setup.related('How old is Ada? 5').click();
-  await expect(setup.answer).toHaveValue('5');
-  await setup.enter('6');
-  await expect(household.row('Children Leo, 8 · Ada, 6')).toBeVisible();
-  expect(changes).toEqual([
-    ['partner-age', ['39']],
-    ['partner-interests', ['Live music', 'Cycling']],
-    ['child2-age', ['6']],
-  ]);
-});
-
-test('switches between saved answers without saving drafts or exposing coordinates', async ({
-  page,
-  household,
-  setup,
-}) => {
-  const changes = await editHousehold(page);
-  await setup.edit('child1-name');
-  await setup.answer.fill('Unsaved');
-  const others = page.getByRole('navigation', { name: 'Other answers' });
-  await expect(others.getByRole('link', { name: /^Children / })).toHaveCount(0);
-  await expect(others).not.toContainText('45.42');
-  await setup.related('Where you live Ottawa').press('Enter');
-  await expect(setup.place).toHaveAttribute('placeholder', 'Saved location');
-  await page.setViewportSize({ width: 992, height: 768 });
-  const field = await setup.place.boundingBox();
-  const locate = await setup.useMyLocation.boundingBox();
-  expect(locate!.y).toBeGreaterThan(field!.y + field!.height);
-  await expect(others.getByRole('link', { name: /^Where you live / })).toHaveCount(0);
-  await setup.related('Children Leo, Ada').press('Enter');
-  await expect(setup.answer).toHaveValue('Leo');
-  await setup.related('Travel limit 25 min').press('Enter');
-  await expect(setup.slider()).toHaveValue('25');
-  await setup.back.click();
-  await expect(household.headline).toBeFocused();
-  expect(changes).toEqual([]);
-});
-
-test('omits absent people and skipped answers and keeps a saved point private', async ({
-  page,
-  setup,
-}) => {
-  const state = saved(true);
-  state.placeName = null;
-  await editHousehold(page, state);
-  await setup.edit('name');
-  const others = page.getByRole('navigation', { name: 'Other answers' });
-  await expect(others.getByRole('link')).toHaveCount(4);
-  await expect(setup.related('Where you live Saved location')).toBeVisible();
-  await expect(others).not.toContainText('43.65');
-  await expect(others).not.toContainText('America/Toronto');
-  await expect(others).not.toContainText(/Partner|Children|Faith/);
-});
-
-test('warns before removing people and discards only their drafts after saving', async ({
-  page,
-  household,
-  setup,
-}) => {
-  const state = saved();
-  const changes = await editHousehold(page, state, () => {
-    state.steps = state.steps.filter((step) => !step.key.startsWith('partner-'));
-  });
-  await page.evaluate(() => {
-    sessionStorage.setItem('draft.partner-name', '["Lou"]');
-    sessionStorage.setItem('draft.child2-age', '["6"]');
-  });
-  const drafts = () =>
-    page.evaluate(() =>
-      Object.keys(sessionStorage)
-        .filter((key) => key.startsWith('draft.'))
-        .sort(),
-    );
-  const warning = setup.removalWarning;
-  await setup.edit('child1-name');
-  await setup.related('Add another child after Leo? Yes').click();
-  await setup.radio('No').check();
-  await expect(warning).toContainText('the children listed after Leo');
-  await setup.back.click();
-  await expect(household.row(ottawa[2])).toBeVisible();
-  expect(await drafts()).toEqual(['draft.child2-age', 'draft.partner-name']);
-  expect(changes).toEqual([]);
-
-  await setup.edit('partner-name');
-  await setup.related("Who's at home? Me, a partner and kids").click();
-  const choose = (name: string) => setup.radio(name).check();
-  await choose('Just me');
-  await expect(warning).toContainText('your partner and children');
-  await choose('Me and a partner');
-  await expect(warning).toContainText('for your children.');
-  await choose('Me, a partner and kids');
-  await expect(warning).toHaveCount(0);
-  await choose('Me and my kids');
-  await expect(warning).toContainText('for your partner.');
-  expect(await setup.accessibilityIssues()).toEqual([]);
-  await setup.next();
-  await expect(household.headline).toBeFocused();
-  await expect(household.row(ottawa[1])).toHaveCount(0);
-  await expect(household.row(ottawa[2])).toBeVisible();
-  expect(await drafts()).toEqual(['draft.child2-age']);
-  expect(changes).toEqual([['home', ['Me and my kids']]]);
-});
-
-test('changes car availability and the travel limit independently', async ({
-  page,
-  household,
-  setup,
-}) => {
-  const changes = await editHousehold(page);
-  await setup.edit('cars');
-  await expect(setup.radio('One')).toBeChecked();
-  await setup.chooseRadio('Two or more');
-  await setup.edit('cars');
-  await setup.related('Travel limit 25 min').press('Enter');
-  const slider = setup.slider("Furthest you'll drive");
-  await slider.press('ArrowLeft');
-  await expect(slider).toHaveAttribute('aria-valuetext', '20 minutes');
-  await setup.next();
-  await expect(household.row('Getting about Two or more cars · up to 20 min')).toBeVisible();
-  expect(changes).toEqual([
-    ['cars', ['Two or more']],
-    ['travel', ['20']],
-  ]);
-});
-
-test('keeps a saved point after clearing a reloaded draft and allows a move', async ({
-  page,
-  household,
-  setup,
-}) => {
-  const state = saved();
-  const location = state.steps.find((step) => step.key === 'location')!;
-  const ottawaPoint = location.values;
-  const changes = await editHousehold(page, state, () => {
-    if (location.values?.[0] === 'M5V 3L9') {
-      state.placeName = 'Toronto';
-      location.values = ['43.65', '-79.38', 'America/Toronto'];
-    }
-  });
-  await setup.edit('location');
-  const city = setup.place;
-  await expect(city).toHaveAttribute('placeholder', 'Saved location');
-  await expect(city).toHaveAttribute('autocomplete', 'postal-code');
-  await expect(city).toHaveValue('');
-  await expect(setup.continue).toBeEnabled();
-  expect(await setup.accessibilityIssues()).toEqual([]);
-  await city.fill('Toronto');
-  await page.reload();
-  await expect(city).toHaveValue('Toronto');
-  await city.clear();
-  await setup.next();
-  await setup.edit('location');
-  await setup.enter('M5V 3L9');
-  await expect(household.row('Where you live Toronto')).toBeVisible();
-  await page.reload();
-  await setup.edit('location');
-  await expect(city).toHaveValue('');
-  await expect(city).toHaveAttribute('placeholder', 'Saved location');
-  expect(changes).toEqual([
-    ['location', ottawaPoint],
-    ['location', ['M5V 3L9']],
-  ]);
-});
-
-test('saves, abandons and removes a preference by keyboard, including after reload', async ({
-  household,
-  setup,
-  page,
-}) => {
-  const changes = await editHousehold(page);
-  const question = setup.question('Does your family follow a faith?');
-  await setup.edit('faith');
-  await expect(question).toBeFocused();
-  await expect(setup.radio('Catholic')).toBeChecked();
-  await setup.radio('Catholic').press('Space');
-  await expect(setup.continue).toBeDisabled();
-  await setup.radio('Jewish').press('Space');
-  await expect(setup.radio('Catholic')).not.toBeChecked();
-  await expect(setup.radio('Jewish')).toBeChecked();
-  expect(await setup.accessibilityIssues()).toEqual([]);
-  await setup.continue.press('Enter');
-  await expect(household.headline).toBeFocused();
-  await expect(household.row('Faith Jewish')).toBeVisible();
-  await page.reload();
-  await setup.edit('faith');
-  await setup.radio('Christian').press('Space');
-  await setup.back.press('Enter');
-  await expect(household.headline).toBeFocused();
-  await page.reload();
-  await setup.edit('faith');
-  await expect(setup.radio('Jewish')).toBeChecked();
-  await setup.skip.press('Enter');
-  await expect(household.row('Faith Not shared')).toBeVisible();
-  await page.reload();
-  await setup.edit('faith');
-  await expect(setup.continue).toBeDisabled();
-  for (const radio of await setup.radios.all()) await expect(radio).not.toBeChecked();
-  expect(changes).toEqual([
-    ['faith', ['Jewish']],
-    ['faith', []],
-  ]);
-});
-
-test('abandons the edit with browser Back but restores it on a reload of the same question', async ({
-  setup,
-  page,
-}) => {
-  const changes = await editHousehold(page);
-  // Use the legacy links within the app so Back leaves the question through the router.
-  await setup.edit('name');
-  await setup.related('Faith Catholic').click();
-  await setup.radio('Hindu').check();
-  await page.reload();
-  await expect(setup.radio('Hindu')).toBeChecked();
-  await page.goBack();
-  await setup.related('Faith Catholic').click();
-  await expect(setup.radio('Catholic')).toBeChecked();
-  expect(changes).toEqual([]);
-});
-
-test('collects new child details in order, gates picks and resumes back to Household', async ({
-  household,
-  setup,
-  today,
-  page,
-}) => {
-  await page.setViewportSize({ width: 320, height: 680 });
-  const state = saved(true);
-  const child = saved().steps.filter((step) => step.key.startsWith('child1-'));
-  const later = state.steps.slice(2);
-  const changes = await editHousehold(page, state, () => {
-    const next = child.shift();
-    state.next = next?.key ?? null;
-    state.returnToHousehold = !!next;
-    if (next?.kind === 'name') state.steps = state.steps.slice(0, 2);
-    if (next) state.steps.push({ ...next, values: null });
-    else state.steps.push(...later);
-  });
-  await setup.edit('name');
-  await setup.related("Who's at home? Just me").click();
-  await expect(setup.question("Who's at home?")).toBeFocused();
-  await expect(setup.radios).toHaveCount(4);
-  // A single edit stays in the app shell, without setup's progress (L2-065 criterion 4).
-  await expect(setup.back).toBeVisible();
-  await expect(setup.progress).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Household' })).toHaveAttribute(
-    'aria-current',
-    'page',
+for (const [group, label, row] of savedRows) {
+  test(
+    'reopens the saved ' + label + ' group with no setup questions or exposed coordinates',
+    async ({ household, page }) => {
+      const changes = await editHousehold(page);
+      await household.row(row).press('Enter');
+      const edit = household.edit;
+      await expect(page).toHaveURL('/household/edit/' + group);
+      await expect(edit.title).toHaveAccessibleName(label);
+      await expect(edit.others.getByRole('link')).toHaveCount(5);
+      await expect(edit.others).not.toContainText(/45\.42|-75\.7|America\/Toronto/);
+      if (group === 'about') {
+        await expect(edit.yourName).toHaveValue('Maya');
+        await edit.yourName.fill('Ava');
+        await edit.radio('Just me').check();
+        await expect(edit.main).toContainText('your partner and children');
+      } else if (group === 'partner') {
+        await expect(edit.age).toHaveValue('38');
+        await edit.age.fill('39');
+      } else if (group === 'children') {
+        await edit.child('Leo').click();
+        await expect(edit.name).toHaveValue('Leo');
+        await edit.name.fill('Ben');
+      } else if (group === 'location') {
+        await expect(edit.city).toHaveAttribute('placeholder', 'Saved location');
+        await expect(edit.city).toHaveValue('');
+        await edit.city.fill('Toronto');
+      } else if (group === 'driving') {
+        await expect(edit.distance).toHaveValue('25');
+        await edit.radio('None').check();
+        await edit.distance.press('ArrowRight');
+      } else {
+        await expect(edit.radio('Catholic')).toBeChecked();
+        await edit.radio('Catholic').press('Space');
+        await expect(edit.radio('Catholic')).not.toBeChecked();
+      }
+      await expect(edit.save).toBeEnabled();
+      await page.goBack();
+      await expect(household.row(row)).toBeVisible();
+      expect(changes).toEqual([]);
+      await page.reload();
+      await expect(household.row(row)).toBeVisible();
+    },
   );
-  expect(await setup.accessibilityIssues()).toEqual([]);
-  const solo = setup.radio('Just me');
-  await expect(solo).toBeChecked();
-  await solo.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
-  await expect(setup.radio('Me and my kids')).toBeChecked();
-  await setup.next();
-  await expect(setup.question('What’s your child’s first name?')).toBeFocused();
-  await setup.enter('Leo');
-  await expect(setup.question('How old is Leo?')).toBeFocused();
-  await today.open();
-  await expect(page).toHaveURL('/setup/child1-age');
-  await expect(today.nav.root).toHaveCount(0);
-  await setup.enter('8');
-  await expect(setup.question('What does Leo love?')).toBeFocused();
-  await setup.choose('Swimming');
-  await expect(setup.question('Add another child?')).toBeFocused();
-  await setup.chooseRadio('No');
-  await expect(household.headline).toBeFocused();
-  await expect(household.row('Children Leo, 8')).toBeVisible();
-  await expect(household.row('Where you live Toronto')).toBeVisible();
-  expect(changes).toEqual([
-    ['home', ['Me and my kids']],
-    ['child1-name', ['Leo']],
-    ['child1-age', ['8']],
-    ['child1-interests', ['Swimming']],
-    ['child1-more', ['No']],
-  ]);
-});
+}
+
+for (const key of ['name', 'home', 'partner-name', 'child1-name', 'child2-age', 'cars', 'travel']) {
+  test(
+    'a bookmarked ' + key + ' edit cannot reopen a retired form',
+    async ({ setup, page, today }) => {
+      const changes = await editHousehold(page);
+      await setup.edit(key);
+      await expect(page).toHaveURL(today.path);
+      await expect(setup.current).toHaveCount(0);
+      expect(changes).toEqual([]);
+    },
+  );
+}
+
+for (const key of ['about', 'partner', 'children', 'faith', 'location', 'driving']) {
+  test(
+    'a saved ' + key + ' edit link keeps Household selected and its actions in view',
+    async ({ household, setup, page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const changes = await editHousehold(page);
+      await setup.edit(key);
+      await expect(page).toHaveURL('/household/edit/' + key);
+      await expect(household.nav.tab('Household')).toHaveAttribute('aria-current', 'page');
+      await expect(household.edit.save).toBeInViewport({ ratio: 1 });
+      const save = (await household.edit.save.boundingBox())!;
+      expect(save.y + save.height).toBeLessThanOrEqual((await household.tabBar()).top);
+      await household.edit.up.press('Enter');
+      await expect(page).toHaveURL('/household');
+      expect(changes).toEqual([]);
+    },
+  );
+}

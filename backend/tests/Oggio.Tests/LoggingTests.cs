@@ -46,19 +46,19 @@ public class LoggingTests
         // Success: open the session and answer the name, household and child-age questions with
         // synthetic private values, then send coordinates through the location preview.
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsync("/api/household", null)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/steps/name", new[] { "Namefromlogprobe" })).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/steps/home", new[] { "Me and my kids" })).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/steps/child1-name", new[] { "Teenageprobe" })).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/steps/child1-age", new[] { "14" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/steps/about",
+            new { name = "Namefromlogprobe", home = "kids" })).StatusCode);
+        var child = new { name = "Teenageprobe", age = 14, interests = Array.Empty<string>() };
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/steps/children", new { children = new[] { child } })).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/location", new[] { "43.65", "-79.38", "America/Toronto" })).StatusCode);
         using var anonymous = factory.Browser();
         anonymous.DefaultRequestHeaders.Add("Cookie", $"{BrowserSession.Cookie}={"unknown0unknown0unknown0unknown0unknown0unknown0unknown0aaaa"}");
-        var missing = await anonymous.PutAsJsonAsync("/api/steps/name", new[] { "Ageprobe" });
+        var missing = await anonymous.PutAsJsonAsync("/api/steps/about", new { name = "Ageprobe", home = "solo" });
         Assert.Equal(HttpStatusCode.Unauthorized, missing.StatusCode);
 
-        // Validation failure: the pipeline rejects the over-long answer before the handler.
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync("/api/steps/child1-interests",
-            Enumerable.Repeat("x", 51).ToArray())).StatusCode);
+        // The group shape check rejects too many interests before the handler.
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync("/api/steps/children",
+            new { children = new[] { child with { interests = Enumerable.Repeat("x", 51).ToArray() } } })).StatusCode);
 
         var plan = new PlanInput("Planprobe", day, "18:00", "19:00", "Everyone", null);
         Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/commitments", plan)).StatusCode);
@@ -70,7 +70,7 @@ public class LoggingTests
             "records with exceptions: " + string.Join("; ", capture.Records.Where(x => x.Exception is not null).Select(x => x.Exception)));
         Assert.True(capture.Records.All(x => x.Fields.Keys.Order().SequenceEqual(["Operation"])),
             "records with other fields: " + string.Join("; ", capture.Records.Where(x => !x.Fields.Keys.Order().SequenceEqual(["Operation"])).Select(x => x.Operation + "[" + string.Join(",", x.Fields.Keys) + "]")));
-        Assert.Contains(capture.Records, x => x.Operation == "SaveStep");
+        Assert.Contains(capture.Records, x => x.Operation == "EditGroup");
         foreach (var value in PrivateValues)
             Assert.DoesNotContain(capture.Records, x => x.Text.Contains(value, StringComparison.OrdinalIgnoreCase));
 

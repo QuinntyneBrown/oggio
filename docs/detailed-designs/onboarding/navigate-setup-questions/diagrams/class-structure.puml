@@ -20,29 +20,30 @@ class "Wizard" as nz {
 class "FamilyClient" as nf {
   +state: Signal<Household or undefined>
   +open(): Promise<Household>
-  +save(key: string, answer: object): Promise<Household>
+  +save(key: string, answer: GroupAnswer, returnToHousehold: boolean): Promise<Household>
   +erase(): Promise<void>
 }
 class "HouseholdController" as nhe <<ApiController>> {
   +Open(token: CancellationToken): Task<ActionResult<Journey>>
   +Get(token: CancellationToken): Task<ActionResult<Journey>>
-  +SaveStep(key: string, answer: object, token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +SaveGroup(key: string, answer: JsonElement, token: CancellationToken, returnToHousehold: bool): Task<IActionResult>
   +Delete(token: CancellationToken): Task<IActionResult>
 }
-class "SaveStepHandler" as nsh {
-  +Handle(request: SaveStep, token: CancellationToken): Task<Journey>
+class "EditGroupHandler" as nsh {
+  +Handle(request: EditGroup, token: CancellationToken): Task<Journey>
 }
 class "Onboarding" as non {
-  +View(family: Household, data: Catalog): Journey
-  +Save(family: Household, key: string, answer: object, data: Catalog): Household
+  +SetupView(family: Household, data: Catalog): Journey
+  +SaveGroup(current: Household, group: HouseholdEdit, data: Catalog): Household
 }
 class "Households" as ndb {
   +Find(id: string, token: CancellationToken): Task<Household?>
   +Save(id: string, household: Household, token: CancellationToken): Task
   +Delete(id: string, token: CancellationToken): Task
 }
-class "StepLayout" as nsl {
-  +percent: InputSignal<number>
+class "OnboardingShell" as nsl {
+  +current: InputSignal<number>
+  +steps: InputSignal<string[]>
   +previous: OutputEmitterRef<void>
 }
 class "Router" as nr {
@@ -69,7 +70,7 @@ interface IHouseholds
 ndb ..|> IHouseholds
 nz ..> nf : Save about
 nf ..> nhe : PUT /api/steps/about
-nhe ..> nsh : Dispatch SaveStep
+nhe ..> nsh : Dispatch EditGroup
 nsh ..> non : Expand applicable\ngroups
 nsh ..> IHouseholds : Save revised row
 nsl ..> nz : Emit previous

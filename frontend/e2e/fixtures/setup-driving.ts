@@ -23,9 +23,9 @@ export async function drivingSetup(page: Page, cars?: string, minutes?: number) 
   await page.route('**/api/steps/*', (route) => {
     const request = route.request();
     writes.push({ path: new URL(request.url()).pathname, body: request.postDataJSON() });
-    return route.fulfill({
-      json: { ...state, next: 'commitments', steps: [...steps, setup.at(-1)] },
-    });
+    state.next = 'commitments';
+    if (!steps.some((s) => s.key === 'commitments')) steps.push({ ...setup.at(-1)!, values: null });
+    return route.fulfill({ json: { next: state.next } });
   });
   return writes;
 }

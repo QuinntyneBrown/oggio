@@ -8,11 +8,11 @@ A journey is an ordered set of questions that apply to one household. The visito
 
 Setup is at most seven groups, one screen each: `about`, `partner`, `children`, `faith`, `location`, `driving` and `commitments`. A group is a set of related questions saved as one answer ([fill in a grouped form](../fill-in-a-grouped-form/README.md)). This replaces the earlier one-question-per-screen path of 16 or more keys, a decision reversed in the specification (L1-002).
 
-`Onboarding.Path` builds the order on the server from the `home` answer inside `about`. "Just me" leaves five groups, a partner adds `partner`, and kids add `children`. `Onboarding.Save` prunes the groups that no longer apply and sets `ResumeKey` to the next group. The client discards drafts for removed groups. Old keys such as `name` and `child1-age` redirect to the group that now holds them (L2-230).
+`Onboarding.Path` builds the order on the server from the `home` answer inside `about`. "Just me" leaves five groups, a partner adds `partner`, and kids add `children`. `Onboarding.SaveGroup` prunes the groups that no longer apply and sets `ResumeKey` to the next group. Old keys such as `name` and `child1-age` redirect to the current unanswered group or Today. A saved group can still be revisited at its own address.
 
-`StepLayout` uses the visible group index and count. Below 992 px a progress bar and "n/m" show; from 992 px the aside lists the groups with "n of m" at its foot. Back moves to the previous visible group or, from `about`, to Welcome.
+`OnboardingShell` uses the visible group index and count. Below 992 px a progress bar and "n/m" show; from 992 px the aside lists the groups with "n of m" at its foot. Back moves to the previous visible group or, from `about`, to Welcome.
 
-**Shipped today:** the Angular wizard still asks the one-question path; the table in L2-005 is the target.
+[Onboarding.SetupView](../../../../backend/src/Oggio.Domain/Onboarding.cs) supplies the same next group for opening, restoring and signing in. [setupRoute](../../../../frontend/projects/api/src/lib/household.ts) maps that group to the setup screen, returns to an unfinished Household edit when required, or opens Today. The [link checks](../../../../frontend/e2e/specs/setup-links.spec.ts) verify all four paths, progress and bookmarked addresses.
 
 | Mock | States |
 |---|---|
@@ -20,7 +20,7 @@ Setup is at most seven groups, one screen each: `about`, `partner`, `children`, 
 | Setup · Children | [default](../../../mocks/pages/setup-children/default.html) · [empty](../../../mocks/pages/setup-children/empty.html) · [limit](../../../mocks/pages/setup-children/limit.html) · [invalid](../../../mocks/pages/setup-children/invalid.html) · [loading](../../../mocks/pages/setup-children/loading.html) · [error](../../../mocks/pages/setup-children/error.html) · [submitting](../../../mocks/pages/setup-children/submitting.html) |
 | Setup · Partner | [default](../../../mocks/pages/setup-partner/default.html) |
 
-**Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs) · [step-layout.ts](../../../../frontend/projects/components/src/lib/step-layout/step-layout.ts)
+**Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [EditGroupHandler.cs](../../../../backend/src/Oggio.Application/Households/EditGroup/EditGroupHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs) · [onboarding-shell.ts](../../../../frontend/projects/components/src/lib/onboarding-shell/onboarding-shell.ts)
 
 ## Requirements
 
@@ -31,7 +31,7 @@ Setup is at most seven groups, one screen each: `about`, `partner`, `children`, 
 | [`L2-009`](../../../specs/L2.md#l2-009-progress-and-back) | `L1-002` | Given any group below LG, when it renders, then a progress bar shows (index + 1) ÷ (visible groups + 1), at least 6%, never 100%, with the accessible name "Question {n} of {m}" and its value exposed to assistive technology, and the text "{n}/{m}" follows it. |
 
 <details>
-<summary>L2-005: Question path · Gap in the spec baseline</summary>
+<summary>L2-005: Question path · Implemented</summary>
 
 Setup is at most seven groups, one screen each. A group asks the questions that belong together and saves them as one answer (L2-230). Partner and Children show only when "Who's at home?" includes them. The design is the Magic Patterns design "Landing" (see the Decisions appendix).
 
@@ -94,7 +94,7 @@ The feature spans the Angular application, the HTTP API and relational storage. 
 
 ### Components
 
-`Onboarding` recalculates the path after an edit. `StepLayout` uses the returned order for Back.
+`Onboarding` recalculates the path after an edit. `OnboardingShell` uses the returned order for Back.
 
 ![Components — Navigate setup questions](diagrams/c4-component.png)
 

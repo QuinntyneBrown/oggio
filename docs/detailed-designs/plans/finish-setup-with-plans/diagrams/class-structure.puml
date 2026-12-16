@@ -19,21 +19,21 @@ class "Plans" as npl {
 class "FamilyClient" as nf {
   +state: Signal<Household or undefined>
   +open(): Promise<Household>
-  +save(key: string, values: string[]): Promise<Household>
+  +save(key: string, answer: GroupAnswer, returnToHousehold: boolean): Promise<Household>
   +erase(): Promise<void>
 }
 class "HouseholdController" as nhe <<ApiController>> {
   +Open(token: CancellationToken): Task<ActionResult<Journey>>
   +Get(token: CancellationToken): Task<ActionResult<Journey>>
-  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +SaveGroup(key: string, answer: JsonElement, token: CancellationToken, returnToHousehold: bool): Task<IActionResult>
   +Delete(token: CancellationToken): Task<IActionResult>
 }
-class "SaveStepHandler" as nsh {
-  +Handle(request: SaveStep, token: CancellationToken): Task<Journey>
+class "EditGroupHandler" as nsh {
+  +Handle(request: EditGroup, token: CancellationToken): Task<Journey>
 }
 class "Onboarding" as non {
-  +View(family: Household, data: Catalog): Journey
-  +Save(family: Household, key: string, values: string[], data: Catalog): Household
+  +SetupView(family: Household, data: Catalog): Journey
+  +SaveGroup(current: Household, group: HouseholdEdit, data: Catalog): Household
 }
 class "Households" as ndb {
   +Find(id: string, token: CancellationToken): Task<Household?>
@@ -67,7 +67,7 @@ non ..> Journey : View
 Journey "1" *-- "1..*" Step
 interface IHouseholds
 ndb ..|> IHouseholds
-npl ..> nf : Save commitments with\nempty array
+npl ..> nf : Save commitments with\nempty object
 nf ..> nhe : PUT\n/api/steps/commitments
 nhe ..> nsh : Dispatch
 nsh ..> non : Finish journey

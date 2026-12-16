@@ -11,7 +11,7 @@ Container_Boundary(cB, "Browser runtime") {
 }
 Container_Boundary(cA, "Oggio API") {
   Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
-  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(nsh, "EditGroupHandler", ".NET", "answer transaction")
   Component(non, "Onboarding", ".NET", "question order and validation")
   Component(ndb, "Households", ".NET", "household JSON persistence")
 }
@@ -19,10 +19,10 @@ Container_Boundary(cS, "Oggio database") {
   ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
 }
 Rel(nz, nss, "Store draft values")
-Rel(nz, nf, "Save values")
-Rel(nf, nhe, "PUT step")
-Rel(nhe, nsh, "Dispatch SaveStep")
-Rel(nsh, non, "Validate against View")
+Rel(nz, nf, "Save group")
+Rel(nf, nhe, "PUT group")
+Rel(nhe, nsh, "Dispatch EditGroup")
+Rel(nsh, non, "Validate against SetupView")
 Rel(nsh, ndb, "Persist answers")
 Rel(ndb, nfam, "Access household JSON")
 @enduml

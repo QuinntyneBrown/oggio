@@ -16,7 +16,7 @@ public class SetupDrivingTests
     {
         using var response = await browser.PutAsJsonAsync("/api/steps/" + key, body);
         response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<Journey>())!;
+        return await response.ReadSaved(browser);
     }
 
     private static async Task<HttpClient> Open(AccountSite site)
@@ -25,8 +25,8 @@ public class SetupDrivingTests
         using var creation = await browser.PostAsync("/api/household", null);
         creation.EnsureSuccessStatusCode();
         await Save(browser, "about", new { name = "Maya", home = "solo" });
-        await Save(browser, "faith", Array.Empty<string>());
-        var next = await Save(browser, "location", new[] { "Ottawa" });
+        await Save(browser, "faith", new { faith = (string?)null });
+        var next = await Save(browser, "location", new { place = "Ottawa" });
         Assert.Equal("driving", next.Next);
         return browser;
     }
@@ -58,7 +58,7 @@ public class SetupDrivingTests
         Assert.Equal(label, read.Steps.Single(step => step.Key == "cars").Values!.Single());
         Assert.Equal(minutes.ToString(), read.Steps.Single(step => step.Key == "travel").Values!.Single());
 
-        Assert.Null((await Save(browser, "commitments", Array.Empty<string>())).Next);
+        Assert.Null((await Save(browser, "commitments", new { })).Next);
         var edit = await Save(browser, "driving?returnToHousehold=true", new { cars = 0, minutes = 45 });
         Assert.Null(edit.Next);
         var restored = await browser.GetFromJsonAsync<Journey>("/api/household");
