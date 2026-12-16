@@ -149,6 +149,7 @@ class Catalog {
     'link',
     'danger',
     'danger-quiet',
+    'google',
     'tile',
   ] as const;
   reload(screen: string) {

@@ -1,5 +1,12 @@
 <!-- The public pages bring their own wordmark. -->
-@if (!tabs() && path() !== '/' && path() !== '/unavailable' && path() !== '/explore') {
+@if (
+  !tabs() &&
+  path() !== '/' &&
+  path() !== '/unavailable' &&
+  path() !== '/explore' &&
+  path() !== '/sign-in' &&
+  path() !== '/sign-up'
+) {
   <og-header [class.setup]="path()?.startsWith('/setup/')"><og-privacy /></og-header>
 }
 <og-app-shell
