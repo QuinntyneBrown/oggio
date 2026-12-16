@@ -22,11 +22,13 @@ reporting a bug.
 | Server database, if you sign in | For each signed-in browser, we keep a hash of its token, a device name such as “Safari on iPhone”, the approximate city at sign-in if known, and the times it signed in and was last used. The session holds no IP address or raw browser identification string. It ends after 30 idle days or 90 days in all. |
 | Server database | **Save event** on Today keeps the listing ID and when you saved it. Your household can keep 50 events. Saving another replaces the oldest save. Opening a listing or making a plan never saves it. |
 | Server database | **Record date** on Plans keeps a date you used a sitter and when you entered it. We keep up to 20 dates. Each expires after 60 days in your home time zone. A cleanup job runs every four hours. We collect no sitter details. |
+| Server database, if you turn on email or notifications | Your switches, the email time, and the push address of each device that allowed notifications. Email and push are off until you turn them on. |
 
 Both choices are optional. Oggio uses them only to suggest events on Today.
 They stay with your household with or without an account. We keep them out of
 Admin, logs and browser storage. The planned **Download my data** file includes
-both. Deleting your household erases both immediately.
+both. Deleting your household or your
+account erases both immediately.
 
 When you type your home city or postal code, the API uses a
 [local place catalog](backend/src/Oggio.Infrastructure/catalog.json) to look
@@ -168,12 +170,11 @@ notification content is sent to a language model or written to logs.
 
 ### Planned for accounts
 
-The download is planned: it appears in My Account only where the
-operator has set it up.
+Planned: the download appears in My Account only where the operator has set
+it up.
 
 | Where | Data and purpose |
 | --- | --- |
-| Server database, notifications | Your switches, the email time, and the push address of each device that allowed notifications. Email and push are off until you turn them on. |
 | Server database, export | While you wait for a file you asked for: the request, an encrypted copy of the file and a hash of its link. Deleted when the link is used, after 7 days, or with the account. |
 
 The mail provider will receive your Google email and the text of each email.
