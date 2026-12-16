@@ -58,7 +58,8 @@ public sealed class ExportLoadTests
             await db.SaveChangesAsync();
         }
         var job = site.Services.GetRequiredService<ExportJob>();
-        var allowance = site.Services.GetRequiredService<MailAllowance>();
+        using var mailScope = site.Services.CreateScope();
+        var allowance = mailScope.ServiceProvider.GetRequiredService<MailAllowance>();
 
         await job.Run(default);
         await job.Run(default);
@@ -66,7 +67,7 @@ public sealed class ExportLoadTests
         // Running again in the same minute sends no more, and most of the minute is still free.
         Assert.Equal(20, sink.Sent);
         var free = 0;
-        while (allowance.TryTake()) free++;
+        while (await allowance.TryTake()) free++;
         Assert.Equal(80, free);
         for (var minute = 1; minute <= 5; minute++)
         {

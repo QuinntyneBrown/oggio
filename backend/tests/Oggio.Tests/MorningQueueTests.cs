@@ -22,8 +22,9 @@ public sealed class MorningQueueTests(ITestOutputHelper output)
         await family.Listings("Family swim");
         var instant = At(18, 7, 0);
         family.Site.Clock.Set(instant);
-        var allowance = family.Site.Services.GetRequiredService<MailAllowance>();
-        while (allowance.TryTake()) { }
+        using var mailScope = family.Site.Services.CreateScope();
+        var allowance = mailScope.ServiceProvider.GetRequiredService<MailAllowance>();
+        while (await allowance.TryTake()) { }
         await family.RunAt(instant);
         await using var db = family.Site.Database();
         Assert.Equal("queued", (await db.EmailSends.AsNoTracking().SingleAsync()).State);

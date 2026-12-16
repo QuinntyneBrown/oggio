@@ -129,7 +129,7 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
             state = EmailSendState.Queued;
         }
 
-        if (!services.GetRequiredService<MailAllowance>().TryTake()) return;
+        if (!await services.GetRequiredService<MailAllowance>().TryTake(token)) return;
         if (await log.Where(x => x.State == state)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.State, EmailSendState.Sending), token) == 0)
             return;

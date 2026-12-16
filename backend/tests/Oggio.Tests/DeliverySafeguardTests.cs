@@ -63,18 +63,53 @@ public class DeliverySafeguardTests
     }
 
     [Fact]
+    public async Task TwoIndependentWorkersShareTheSameMinuteEvenAfterRestart()
+    {
+        await using var family = new Morning();
+        var services = family.Site.Services;
+        using var first = services.CreateScope();
+        using var second = services.CreateScope();
+        var one = ActivatorUtilities.CreateInstance<MailAllowance>(first.ServiceProvider);
+        var two = ActivatorUtilities.CreateInstance<MailAllowance>(second.ServiceProvider);
+        for (var i = 0; i < 20; i++) Assert.True(await one.TryTakeForExport());
+        Assert.False(await two.TryTakeForExport());
+        for (var i = 0; i < 80; i++) Assert.True(await (i % 2 == 0 ? one : two).TryTake());
+        using var fresh = services.CreateScope();
+        var restarted = ActivatorUtilities.CreateInstance<MailAllowance>(fresh.ServiceProvider);
+        family.Site.Clock.Advance(TimeSpan.FromSeconds(59));
+        Assert.False(await restarted.TryTake());
+        family.Site.Clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.True(await restarted.TryTakeForExport());
+    }
+
+    [Fact]
+    public async Task ConcurrentMailWorkersCannotSpendTheSameSlot()
+    {
+        await using var family = new Morning();
+        var services = family.Site.Services;
+        var workers = Enumerable.Range(0, 4).Select(_ => Task.Run(async () =>
+        {
+            using var scope = services.CreateScope();
+            var allowance = scope.ServiceProvider.GetRequiredService<MailAllowance>();
+            var taken = 0;
+            for (var i = 0; i < 30; i++)
+                if (await allowance.TryTake()) taken++;
+            return taken;
+        }));
+        Assert.Equal(100, (await Task.WhenAll(workers)).Sum());
+    }
+
+    [Fact]
     public async Task NoMoreThanAHundredEmailsLeaveInAMinute()
     {
-        var allowance = new MailAllowance(TimeProvider.System);
-        for (var i = 0; i < 100; i++) Assert.True(allowance.TryTake());
-        Assert.False(allowance.TryTake());
-
         await using var family = new Morning();
         await family.Start();
         await family.Listings("Family swim");
         family.Site.Clock.Set(At(18, 7, 0));
-        var shared = family.Site.Services.GetRequiredService<MailAllowance>();
-        while (shared.TryTake()) { }
+        using var mailScope = family.Site.Services.CreateScope();
+        var shared = mailScope.ServiceProvider.GetRequiredService<MailAllowance>();
+        for (var i = 0; i < 100; i++) Assert.True(await shared.TryTake());
+        Assert.False(await shared.TryTake());
         await family.RunAt(At(18, 7, 0));
         Assert.Empty(family.Outbox.Sent);
         await family.RunAt(At(18, 7, 1));

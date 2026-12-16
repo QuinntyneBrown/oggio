@@ -386,6 +386,19 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("HouseholdKeys");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.MailSlotRow", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("UsedAtTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MailSlots");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.PendingIdentityRow", b =>
                 {
                     b.Property<string>("Id")
