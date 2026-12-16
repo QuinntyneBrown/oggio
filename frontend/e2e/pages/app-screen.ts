@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { Screen } from './screen';
 
-/** The tab bar on phones that becomes a sidebar from 768 px. */
+/** The tab bar on phones that becomes the header's pills from 768 px. */
 export class PrimaryNav {
   constructor(readonly page: Page) {}
 
@@ -14,9 +14,13 @@ export class PrimaryNav {
   tab(name: 'Today' | 'Ahead' | 'Plans' | 'Household') {
     return this.root.getByRole('link', { name, exact: true });
   }
-  /** The sidebar that holds the tabs from 768 px. */
+  /** The removed sidebar. No app page should have one. */
   get rail() {
     return this.page.getByRole('complementary');
+  }
+  /** The household line and appearance switch below the page, from 768 px. */
+  get footer() {
+    return this.page.getByRole('contentinfo');
   }
   get brand() {
     return this.page.getByRole('link', { name: /^Oggio(, Today)?$/ });

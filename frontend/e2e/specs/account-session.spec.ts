@@ -316,19 +316,19 @@ test('a late household on restored My Account never replaces the newer household
   });
   await page.setViewportSize({ width: 1280, height: 850 });
   await account.open();
-  await expect(account.nav.rail).toContainText('Maya’s household');
+  await expect(account.nav.footer).toContainText('Maya’s household');
   await account.visibility('hidden');
   await account.visibility('visible');
   await expect.poll(() => reads).toBe(2);
   await account.visibility('hidden');
   await account.visibility('visible');
-  await expect(account.nav.rail).toContainText('Anastasia-Marguerite’s household');
+  await expect(account.nav.footer).toContainText('Anastasia-Marguerite’s household');
   const late = page.waitForResponse('**/api/household');
   blocked.resolve();
   await (await late).finished();
   await account.nav.tab('Household').click();
   await expect(page).toHaveURL('/household');
-  await expect(account.nav.rail).toContainText('Anastasia-Marguerite’s household');
+  await expect(account.nav.footer).toContainText('Anastasia-Marguerite’s household');
   await expect(account.main).not.toContainText('Maya');
 });
 
@@ -351,7 +351,7 @@ test('sign-out elsewhere retires a household still loading on the first visit to
   await expect.poll(() => reads).toBe(1);
   await signOutElsewhere(context);
   blocked.resolve();
-  await expect(plans.nav.rail).toContainText('Anastasia-Marguerite’s household');
+  await expect(plans.nav.footer).toContainText('Anastasia-Marguerite’s household');
   await expect(plans.accountEntry).toHaveCount(0);
   expect(reads).toBe(2);
 });

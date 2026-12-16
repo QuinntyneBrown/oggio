@@ -27,10 +27,11 @@ html:has(.onboard--embedded) {
   }
 }
 
-// On phones the top bar stays in view and would cover a control scrolled up to the edge.
-@media (width < 48rem) {
-  html:has(.app__top) {
-    scroll-padding-top: 5.5rem;
+// From 768 px the appearance switch in the footer ends these pages, so it must scroll clear of a
+// message, by touch as well as by keyboard.
+@media (width >= 48rem) {
+  .app:has(:is(og-plans, og-household) og-toast) .page-footer {
+    padding-bottom: var(--focus-clearance);
   }
 }
 

@@ -139,13 +139,13 @@ page("layout", "Layout", "One readable column, three shells and four breakpoints
       table(["Width", "Layout"], [
           ["390 (XS)", "Top wordmark, bottom tabs, one column with a 20px gutter."],
           ["768 (MD)", "Top navigation and an 8-column content grid (the sidebar remains in Oggio Admin)."],
-          ["1024 (LG)", "Sidebar 224px and a 12-column content grid: main <code>--layout-region-main</code> (8) plus side <code>--layout-region-side</code> (4), as in L2-084 c2."],
+          ["1024 (LG)", "Top navigation and a 12-column content grid: main <code>--layout-region-main</code> (8) plus side <code>--layout-region-side</code> (4), as in L2-084 c2."],
           ["1440 (XL)", "Top navigation; the same 8/4 regions."]])
       + ul("List pages (Household, Plans, Ahead) put the list in the main region and a supporting panel in the side region: your data, the plan form, the day panel.",
            "Pages with nothing for a side column span all 12 columns; they do not centre a narrow column in the pane.",
            "Empty and unavailable states centre their message in the content region, both ways.")),
      ("edit-pattern", "Editing from Household",
-      "<p>Changing an answer from Household keeps the app shell (sidebar or bottom tabs). The edit page puts the question in the main region with a back arrow and "
+      "<p>Changing an answer from Household keeps the app shell (header or bottom tabs). The edit page puts the question in the main region with a back arrow and "
       "“Your household &gt; {answer}” as its heading, and lists “Your other answers” in the side region. Below LG the other answers follow the form. Cancel and "
       "“Save changes” sit in the footer under the same button rules as the question shell.</p>"),
      ("space-rules", "Space rules",
