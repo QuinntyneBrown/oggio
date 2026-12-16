@@ -17,6 +17,8 @@ const tools = join(scratch, 'tools');
 const og = join(tools, process.platform === 'win32' ? 'og.exe' : 'og');
 // A private package cache keeps an earlier build with the same version out of this one.
 const env = { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1' };
+if (process.platform === 'darwin' && !env.DOTNET_ROOT)
+  env.DOTNET_ROOT = execFileSync('/bin/bash', ['tools/og-runtime.sh'], { cwd: root, encoding: 'utf8' }).trim();
 const dotnet = (args, extra = {}) => execFileSync('dotnet', args, { cwd: root, encoding: 'utf8', env: { ...env, ...extra } });
 const installed = (...args) => execFileSync(og, args, { cwd: scratch, encoding: 'utf8', env });
 
