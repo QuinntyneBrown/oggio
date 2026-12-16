@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Api.Accounts;
 
@@ -10,9 +9,6 @@ public sealed class ExportController(ExportStore exports, ExportSeal seal,
     ILogger<ExportController> logger) : ControllerBase
 {
     public sealed record Link(string? Token);
-
-    // The log names an account only by a hash that means nothing outside this server.
-    private static readonly byte[] Salt = RandomNumberGenerator.GetBytes(32);
 
     /// <summary>L2-214 criterion 3: what the page says about a file. Asking uses nothing.</summary>
     [HttpPost("api/account/export/details")]
@@ -33,7 +29,7 @@ public sealed class ExportController(ExportStore exports, ExportSeal seal,
         if (AccountSession.Current(HttpContext) is not { } caller) return Problem(statusCode: 401);
         if (await exports.Find(caller.Account, link.Token, token) is not { } found || !await exports.Claim(found, token))
             return Problem(statusCode: 404);
-        var actor = Convert.ToHexString(HMACSHA256.HashData(Salt, caller.Account.ToByteArray()))[..16];
+        var actor = ExportAudit.Actor(caller.Account);
         var sent = false;
         try
         {
@@ -67,6 +63,8 @@ public sealed class ExportController(ExportStore exports, ExportSeal seal,
             return Problem(statusCode: StatusCodes.Status413PayloadTooLarge, detail: "This request takes nothing.");
 
         var asked = await exports.Request(caller.Account, token);
+        logger.LogInformation("Export request: account {Account}, {Size} bytes, {Result}.",
+            ExportAudit.Actor(caller.Account), 0, asked.Wait != null ? "limited" : asked.Already ? "existing" : "queued");
         if (asked.Wait is { } wait)
         {
             Response.Headers.RetryAfter = ((int)Math.Ceiling(wait.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);

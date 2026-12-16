@@ -1,6 +1,7 @@
 // Acceptance Test
-// Traces to: L2-176, L2-212, L2-213, L2-214
+// Traces to: L2-176, L2-211, L2-212, L2-213, L2-214
 // Description: A family asks for its data once, a job builds an encrypted file of its own account and emails a single link.
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -15,7 +16,7 @@ using Oggio.Api.Email;
 
 namespace Oggio.Tests;
 
-public sealed class ExportTests
+public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private const string Path = "/api/account/export";
     private static readonly GooglePerson Maya = new("export-maya", "maya@example.test");
@@ -33,10 +34,10 @@ public sealed class ExportTests
         }
     }
 
-    private static (AccountSite Site, Inbox Inbox) Site(bool enabled = true)
+    private static (AccountSite Site, Inbox Inbox) Site(bool enabled = true, LoggingTests.Capture? log = null)
     {
         var inbox = new Inbox();
-        var site = new AccountSite
+        var site = new AccountSite(log: log)
         {
             Settings = new()
             {
@@ -95,6 +96,97 @@ public sealed class ExportTests
         Assert.ThrowsAny<CryptographicException>(() => site.Services.GetRequiredService<IDataProtectionProvider>()
             .CreateProtector("Oggio.Export").Unprotect(row.File!));
         return (row.FileName!, Encoding.UTF8.GetString(bytes));
+    }
+
+    // Manual release check. Use an empty, isolated Mailpit as described in the export test plan.
+    [Fact]
+    public async Task TimedExportsReachOnlyTheirOwnersThroughLoopbackSmtp()
+    {
+        if (Environment.GetEnvironmentVariable("OGGIO_EXPORT_INBOX") != "1") return;
+        const int total = 20;
+        using var inbox = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false })
+        {
+            BaseAddress = new Uri("http://127.0.0.1:18955"),
+        };
+        async Task<JsonElement> Messages() => await inbox.GetFromJsonAsync<JsonElement>("/api/v1/messages?limit=50");
+        Assert.Equal(0, (await Messages()).GetProperty("total").GetInt32());
+
+        await using var site = new AccountSite
+        {
+            Settings = new()
+            {
+                ["Email:Delivery"] = "true", ["Export:Enabled"] = "true",
+                ["Email:UnsubscribeKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+                ["Email:Smtp:Host"] = "127.0.0.1", ["Email:Smtp:Port"] = "18956",
+                ["Email:Smtp:From"] = "test@example.test", ["Email:Smtp:Username"] = "",
+            },
+        };
+        var owners = new Dictionary<string, HttpClient>();
+        for (var i = 0; i < total; i++)
+        {
+            // Respect the per-minute sign-in limit before starting the stopwatch.
+            if (i == 10) site.Clock.Advance(TimeSpan.FromMinutes(2));
+            var address = $"export-{i}@example.test";
+            owners.Add(address, await Family(site, new GooglePerson($"person-{i}", address)));
+        }
+
+        var job = site.Services.GetRequiredService<ExportJob>();
+        await job.StartAsync(CancellationToken.None);
+        try
+        {
+            var requests = new Dictionary<string, long>();
+            foreach (var (address, owner) in owners)
+            {
+                requests[address] = Stopwatch.GetTimestamp();
+                await Ask(owner, HttpStatusCode.Accepted);
+            }
+            var elapsed = new Dictionary<string, double>();
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(100));
+            JsonElement batch;
+            do
+            {
+                await Task.Delay(250, limit.Token);
+                batch = await Messages();
+                foreach (var mail in batch.GetProperty("messages").EnumerateArray())
+                {
+                    var address = Assert.Single(mail.GetProperty("To").EnumerateArray()).GetProperty("Address").GetString()!;
+                    elapsed.TryAdd(address, Stopwatch.GetElapsedTime(requests[address]).TotalSeconds);
+                }
+            } while (elapsed.Count < total);
+            Assert.Equal(total, batch.GetProperty("total").GetInt32());
+            var times = elapsed.Values.Order().ToArray();
+            output.WriteLine($"Request to SMTP inbox, {total} owners: p95 {times[18]:F2} s, maximum {times[^1]:F2} s");
+            Assert.True(times[18] < 600 && times[^1] < 3600);
+
+            var checkedOwners = 0;
+            foreach (var item in batch.GetProperty("messages").EnumerateArray())
+            {
+                // All clients share one address. Start a fresh window after 20 download attempts.
+                if (checkedOwners++ == 10) site.Clock.Advance(TimeSpan.FromMinutes(2));
+                var id = item.GetProperty("ID").GetString();
+                var mail = await inbox.GetFromJsonAsync<JsonElement>("/api/v1/message/" + id);
+                var address = Assert.Single(mail.GetProperty("To").EnumerateArray()).GetProperty("Address").GetString()!;
+                Assert.Equal("account@oggio.ca", mail.GetProperty("From").GetProperty("Address").GetString());
+                Assert.Equal("Your Oggio data is ready", mail.GetProperty("Subject").GetString());
+                var match = Regex.Match(mail.GetProperty("Text").GetString()!, @"https://oggio\.ca/account/export#t=([A-Za-z0-9_-]{43})\b");
+                Assert.True(match.Success);
+                Assert.True(mail.GetProperty("HTML").GetString()!.Contains(match.Value, StringComparison.Ordinal));
+                var token = match.Groups[1].Value;
+                using var download = await Download(owners[address], token);
+                Assert.Equal(HttpStatusCode.OK, download.StatusCode);
+                await using var json = new System.IO.Compression.GZipStream(await download.Content.ReadAsStreamAsync(),
+                    System.IO.Compression.CompressionMode.Decompress);
+                using var file = await JsonDocument.ParseAsync(json);
+                Assert.Equal(address, file.RootElement.GetProperty("account").GetProperty("email").GetString());
+                using var replay = await Download(owners[address], token);
+                Assert.Equal(HttpStatusCode.NotFound, replay.StatusCode);
+            }
+        }
+        finally
+        {
+            await job.StopAsync(CancellationToken.None);
+            foreach (var owner in owners.Values) owner.Dispose();
+        }
     }
 
     [Fact]
@@ -324,6 +416,39 @@ public sealed class ExportTests
         var request = new HttpRequestMessage(HttpMethod.Post, Path + "/download") { Content = JsonContent.Create(new { token }) };
         request.Headers.AcceptEncoding.ParseAdd("gzip");
         return browser.SendAsync(request);
+    }
+
+    [Fact]
+    public async Task ExportAuditTiesTheRequestToTheDeliveryWithoutLoggingPrivateData()
+    {
+        using var log = new LoggingTests.Capture();
+        var (site, inbox) = Site(log: log);
+        await using var __ = site;
+        using var maya = await Family(site, Maya);
+        log.Records.Clear();
+        var token = await Emailed(site, inbox, maya);
+        using var response = await Download(maya, token);
+        response.EnsureSuccessStatusCode();
+
+        var records = log.Records.Where(r => r.Text.StartsWith("Export ", StringComparison.Ordinal)).ToList();
+        Assert.Equal(3, records.Count);
+        var actor = Assert.IsType<string>(records[0].Fields["Account"]);
+        Assert.Matches("^[0-9A-F]{16}$", actor);
+        Assert.All(records, r =>
+        {
+            Assert.Equal(actor, r.Fields["Account"]);
+            Assert.Equal(["Account", "Result", "Size"], r.Fields.Keys.Order());
+            Assert.Null(r.Exception);
+        });
+        Assert.Equal("queued", records[0].Fields["Result"]);
+        Assert.Equal(0, records[0].Fields["Size"]);
+        Assert.Equal("sent", records[1].Fields["Result"]);
+        Assert.True(Assert.IsType<int>(records[1].Fields["Size"]) > 0);
+        Assert.Equal(records[1].Fields["Size"], records[2].Fields["Size"]);
+        Assert.Equal("sent", records[2].Fields["Result"]);
+        var captured = JsonSerializer.Serialize(log.Records);
+        foreach (var secret in new[] { "Maya", "maya@example.test", "export-maya", "sitterBookings", token })
+            Assert.DoesNotContain(secret, captured);
     }
 
     [Fact]

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-096, L2-101, L2-103, L2-105, L2-171, L2-188
+// Traces to: L2-096, L2-101, L2-103, L2-105, L2-171, L2-188, L2-213
 // Description: Verify the SQL grants, database-independent health, opt-in telemetry and hosting guards against the checked-in files and the local API.
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
@@ -38,6 +38,13 @@ public class OperationsChecksTests
     {
         Assert.Equal(["DELETE", "INSERT", "SELECT", "UPDATE"], Grants("oggio-api", "PushSubscriptions").Order());
         Assert.Empty(Grants("oggio-job", "PushSubscriptions"));
+    }
+
+    [Fact]
+    public void OnlyTheApiCanReadAndReserveTheExistingMailSlots()
+    {
+        Assert.Equal(["SELECT", "UPDATE"], Grants("oggio-api", "MailSlots").Order());
+        Assert.Empty(Grants("oggio-job", "MailSlots"));
     }
 
     [Fact]

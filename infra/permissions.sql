@@ -50,6 +50,9 @@ IF OBJECT_ID('dbo.PushSubscriptions') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.PushSubscriptions TO [oggio-api]
 IF OBJECT_ID('dbo.EmailSends') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.EmailSends TO [oggio-api]
+-- The migration supplies all 100 slots. The API only reserves them.
+IF OBJECT_ID('dbo.MailSlots') IS NOT NULL
+  GRANT SELECT, UPDATE ON dbo.MailSlots TO [oggio-api]
 IF OBJECT_ID('dbo.PushSends') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.PushSends TO [oggio-api]
 IF OBJECT_ID('dbo.AuthAttempts') IS NOT NULL

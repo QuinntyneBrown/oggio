@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 235 of 251 requirements implemented (94%).** The [L2 register](specs/L2.md) lists **0 gaps** and **16 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 237 of 251 requirements implemented (94%).** The [L2 register](specs/L2.md) lists **0 gaps** and **14 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -13,7 +13,7 @@
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 11/13 | 2 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 10/15 | 5 | 0 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 13/13 | 0 | 0 | 0 |
-| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 6/14 | 8 | 0 | 0 |
+| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 8/14 | 6 | 0 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 8/8 | 0 | 0 | 0 |
@@ -301,14 +301,14 @@ The six journeys total **14.5 estimated days** for code, tests and browser check
 
 ## Data export and account deletion
 
-**6 of 14 implemented (43%).** In [Your data](mocks/README.md#your-data-and-closing-the-account), request an emailed [download link](mocks/pages/export-download/default.html) that works once within seven days for the signed-in owner. [Closing the account](mocks/dialogs/account-delete/default.html) also erases the household. Deleting only the household keeps the account.
+**8 of 14 implemented (57%).** In [Your data](mocks/README.md#your-data-and-closing-the-account), request an emailed [download link](mocks/pages/export-download/default.html) that works once within seven days for the signed-in owner. [Closing the account](mocks/dialogs/account-delete/default.html) also erases the household. Deleting only the household keeps the account.
 
 The seven journeys total **17.5 estimated days** for code, tests and browser checks.
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
 | [See your data options](detailed-designs/privacy/export-account-data/README.md) | Open **Your data** and read what the file holds, with **Download my data** apart from **Delete account** by a rule. | `L2-210` | 0% | 1 |
-| [Ask for your file](detailed-designs/privacy/export-account-data/README.md#description) | Choose **Download my data**, see **Requesting…**, then “Getting your file ready. We’ll email it to you within an hour.” See a status line if you open My Account again, and a message if a file is already on its way or you have asked three times today. | `L2-211`, `L2-213`, `L2-215` | 33% | 3.5 |
+| [Ask for your file](detailed-designs/privacy/export-account-data/README.md#description) | Choose **Download my data**, see **Requesting…**, then “Getting your file ready. We’ll email it to you within an hour.” See a status line if you open My Account again, and a message if a file is already on its way or you have asked three times today. | `L2-211`, `L2-213`, `L2-215` | 100% | 3.5 |
 | [Know what is in the file](detailed-designs/privacy/export-account-data/README.md#requirements) | Receive one JSON file with your account, household, plans, saved events, sitter dates, picks, settings and devices, and nothing secret or from another family. | `L2-212` | 100% | 2 |
 | [Get the file from your email](detailed-designs/privacy/export-account-data/README.md#description) | Open the link in the email, sign in if asked, press **Download my data** and read that the link has been used. An old, used or someone else’s link reads “This link has expired”. | `L2-214` | 0% | 3 |
 | [Close your account](detailed-designs/privacy/delete-an-account/README.md) | Choose **Delete account**, read “Delete your Oggio account?”, choose **Delete account** and see **Deleting…**, then Welcome. If it fails, read “Nothing was deleted.” and try again safely. | `L2-216`, `L2-217`, `L2-218` | 67% | 4.5 |

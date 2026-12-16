@@ -18,9 +18,6 @@ public sealed class ExportJob(IServiceScopeFactory scopes, TimeProvider clock, I
     /// <summary>The wait after the first and the second attempt: all three are within 45 minutes.</summary>
     private static readonly TimeSpan[] Waits = [TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(15)];
     private static readonly TimeSpan Kept = TimeSpan.FromDays(30);
-    // L2-213 criterion 8: the log names an account only by a hash that means nothing outside this server.
-    private static readonly byte[] Salt = RandomNumberGenerator.GetBytes(32);
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1), clock);
@@ -95,7 +92,7 @@ public sealed class ExportJob(IServiceScopeFactory scopes, TimeProvider clock, I
         var claimed = await db.Exports.Where(x => x.Id == id && x.Status == ExportStatus.Pending && x.Attempts == tried)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.Attempts, tried + 1).SetProperty(x => x.NextAttemptAt, next), token);
         if (claimed != 1) return;
-        var actor = Convert.ToHexString(HMACSHA256.HashData(Salt, account.ToByteArray()))[..16];
+        var actor = ExportAudit.Actor(account);
         try
         {
             var (name, content) = await services.GetRequiredService<ExportBuilder>().Build(account, requestedAt, token);
@@ -114,12 +111,12 @@ public sealed class ExportJob(IServiceScopeFactory scopes, TimeProvider clock, I
                 .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, ExportStatus.Ready).SetProperty(x => x.ReadyAt, ready)
                     .SetProperty(x => x.NextAttemptAt, (DateTimeOffset?)null),
                     CancellationToken.None);
-            logger.LogInformation("Export sent: account {Account}, {Size} bytes.", actor, content.Length);
+            logger.LogInformation("Export delivery: account {Account}, {Size} bytes, {Result}.", actor, content.Length, "sent");
         }
         catch (Exception ex) when (!token.IsCancellationRequested)
         {
-            logger.LogWarning("An export attempt failed: account {Account}, attempt {Attempt} ({Kind}).",
-                actor, tried + 1, ex.GetType().Name);
+            logger.LogWarning("Export delivery: account {Account}, {Size} bytes, {Result} ({Kind}).",
+                actor, 0, tried + 1 >= Attempts ? "failed" : "retry", ex.GetType().Name);
             if (tried + 1 >= Attempts) await Fail(db, id, token);
         }
     }

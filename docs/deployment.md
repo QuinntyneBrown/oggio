@@ -106,6 +106,8 @@ A sign-out logs `ended` or `none` with a hash of the session that is salted when
 
 ### Family emails
 
+After the [mail slot migration](../backend/src/Oggio.Infrastructure/Migrations/20261216203107_MailSlots.cs), reapply [SQL permissions](../infra/permissions.sql) on existing installations with `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. Both the picks and export workers need the API identity to read and update the existing slots. Verify [isolated export delivery](test-plans/export-download/inbox.md) before enabling sends.
+
 The morning email and the Sunday look-ahead stay off, and their section of My Account hidden, until all of these are set on the API container. Choose a relay first: it must sign with DKIM, add no open or click tracking, rewrite no links and keep no copy beyond 30 days (L2-193, L2-194).
 
 | Setting | Value |
