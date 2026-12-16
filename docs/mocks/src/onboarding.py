@@ -166,11 +166,11 @@ def register(g):
 
     # ---- Getting about (L2-022, L2-023, L2-228) ---------------------------------------------------------------------
     DRIVE_T = "How do you get about?"
-    DRIVE_L = "So we never pick something you can’t reach, or that has you driving all afternoon."
+    DRIVE_L = "So we never pick something you can't reach, or that has you driving all afternoon."
     screen("setup-driving", "page", "Setup · Getting about", ["default", "walk", "two", "loading", "error", "submitting"],
            route="/setup/driving", opens_from="setup-location",
            reqs="L2-005 L2-022 L2-023 L2-024 L2-228 " + R_SETUP, na={"empty": NO_COLLECTION, "invalid": "The cards and the slider only offer valid values, so the browser cannot send an invalid one."})
-    CARS = [(0, "None", "Walk, bike or bus", "bike"), (1, "One", "One driver at a time", "car"), (2, "Two or more", "Can split up", "car-front")]
+    CARS = [(0, "None", "Walk, bike or bus", "bike"), (1, "One", "One driver at a time", "car"), (2, "Two or more", "Can split up", "car")]
     TICKS = (5, 15, 30, 45, 60)
 
     def reach_km(cars, minutes):
@@ -180,11 +180,11 @@ def register(g):
     def driving_body(cars=1, minutes=25, disabled=False):
         cards = "".join(
             f'<label class="choice-card choice-card--solid"><input type="radio" name="cars" value="{v}"{" checked" if v == cars else ""}{" disabled" if disabled else ""}>'
-            f'<span class="choice-card__icon">{icon(ic)}</span><span class="choice-card__text"><span class="choice-card__label">{label}</span><span class="choice-card__desc">{desc}</span></span></label>'
+            f'<span class="choice-card__icon">{icon(ic) * (2 if v == 2 else 1)}</span><span class="choice-card__text"><span class="choice-card__label">{label}</span><span class="choice-card__desc">{desc}</span></span></label>'
             for v, label, desc, ic in CARS)
-        label = "Furthest you’ll travel" if cars == 0 else "Furthest you’ll drive"
+        label = "Furthest you'll travel" if cars == 0 else "Furthest you'll drive"
         km = reach_km(cars, minutes)
-        helper = (f"We’ll stick to places you can walk to or reach by bus within {minutes} minutes." if cars == 0 else
+        helper = (f"We'll stick to places you can walk to or reach by bus within {minutes} minutes." if cars == 0 else
                   f"About {km} km each way. We also leave time to get back for your regular plans.")
         scale = "".join(f'<span style="--at: {(t - 5) / 55:.4f}"{" aria-current=" + chr(34) + "true" + chr(34) if t == minutes else ""}>{"1 hr" if t == 60 else f"{t} min"}</span>' for t in TICKS)
         r = max(10, minutes / 60 * 74)

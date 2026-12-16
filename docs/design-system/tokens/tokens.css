@@ -325,6 +325,7 @@
   /* ---------- Semantic: motion ----------------------------------------- */
   --duration-instant: 0ms;
   --duration-fast: 150ms;      /* hover, colour, press */
+  --duration-reach: 200ms;    /* travel radius */
   --duration-base: 220ms;      /* toasts, menus, panels */
   --duration-slow: 260ms;      /* sheets and dialogs */
   --duration-deliberate: 300ms;/* progress bar width */
@@ -597,6 +598,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0.01ms;
+    --duration-reach: 0ms;
     --duration-base: 0.01ms;
     --duration-slow: 0.01ms;
     --duration-deliberate: 0.01ms;

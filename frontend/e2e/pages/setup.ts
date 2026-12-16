@@ -223,6 +223,55 @@ export class SetupPage extends Screen {
   slider(name?: string) {
     return this.page.getByRole('slider', name ? { name } : {});
   }
+  get reachFigure() {
+    return this.content.getByRole('figure');
+  }
+  carCards() {
+    return this.content.locator('.cars label').evaluateAll((cards) =>
+      cards.map((card) => {
+        const box = card.getBoundingClientRect();
+        const hint = card.querySelector('small')!;
+        const style = getComputedStyle(card);
+        const paint = new OffscreenCanvas(1, 1).getContext('2d')!;
+        paint.fillStyle = style.getPropertyValue('--color-bg-inverse').trim();
+        const ink = paint.fillStyle;
+        paint.fillStyle = style.backgroundColor;
+        return {
+          top: box.top,
+          height: box.height,
+          description: hint.textContent?.trim(),
+          visible: hint.getBoundingClientRect().height > 0,
+          ink: ink === paint.fillStyle,
+          wheels: card.querySelectorAll('.icons > svg circle').length,
+          cars: card.querySelectorAll('og-icon[name="car"] svg').length,
+        };
+      }),
+    );
+  }
+  reachDrawing() {
+    return this.reachFigure.evaluate((figure) => {
+      const svg = figure.querySelector('svg')!;
+      const [fill, outline, centre] = svg.querySelectorAll('circle');
+      const range = figure.parentElement!.querySelector('input')!.getBoundingClientRect();
+      return {
+        toRight: figure.getBoundingClientRect().left >= range.right,
+        hidden: svg.getAttribute('aria-hidden'),
+        size: svg.getBoundingClientRect().width,
+        weight: getComputedStyle(figure.querySelector('strong') ?? figure).fontWeight,
+        centre: [...svg.querySelectorAll('circle')].every(
+          (circle) => circle.cx.baseVal.value === 80 && circle.cy.baseVal.value === 80,
+        ),
+        dot: centre.r.baseVal.value,
+        filled: [fill, centre].every((circle) => getComputedStyle(circle).fill !== 'none'),
+        outer: outline.r.baseVal.value,
+        dashed: getComputedStyle(outline).strokeDasharray !== 'none',
+        radius: Number(fill.getAttribute('r')),
+        displayed: parseFloat(getComputedStyle(fill).r),
+        duration: getComputedStyle(fill).transitionDuration,
+        property: getComputedStyle(fill).transitionProperty,
+      };
+    });
+  }
   get travelValue() {
     return this.content.locator('output[for="travel-limit"]');
   }
@@ -235,6 +284,7 @@ export class SetupPage extends Screen {
       const value = element.querySelector('output')!;
       const hint = element.querySelector('p')!;
       const track = element.querySelector('input')!.getBoundingClientRect();
+      const scale = element.querySelector('.ticks')!.getBoundingClientRect();
       const marks = [...element.querySelectorAll('.ticks span')];
       const boxes = marks.map((mark) => mark.getBoundingClientRect());
       return {
@@ -243,10 +293,10 @@ export class SetupPage extends Screen {
           parseFloat(getComputedStyle(value).fontSize) >
           parseFloat(getComputedStyle(label).fontSize),
         positions: marks.map(
-          (mark) => Math.round((parseFloat(getComputedStyle(mark).left) / track.width) * 55) + 5,
+          (mark) => Math.round((parseFloat(getComputedStyle(mark).left) / scale.width) * 55) + 5,
         ),
         clear: boxes.every(
-          (box, i) => box.top >= track.bottom && (!i || box.left >= boxes[i - 1].right),
+          (box, i) => box.top >= track.bottom && (!i || box.left >= boxes[i - 1].right + 4),
         ),
         quiet:
           hint.getBoundingClientRect().top >= track.bottom &&

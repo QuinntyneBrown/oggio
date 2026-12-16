@@ -29,3 +29,13 @@ export async function drivingSetup(page: Page, cars?: string, minutes?: number) 
   });
   return writes;
 }
+
+export async function travelProof(page: Page, state: string) {
+  if (!process.env['TRAVEL_REVIEW']) return;
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({
+    path: '../.cache/travel-' + state + '.png',
+    fullPage: true,
+    animations: 'disabled',
+  });
+}

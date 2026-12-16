@@ -123,4 +123,39 @@ public class SetupDrivingTests
             Assert.Equal(Math.Max(1, (int)Math.Round(reach, MidpointRounding.AwayFromZero)), row[walk ? "walking" : "driving"]);
         }
     }
+
+    [Theory]
+    [InlineData("None", null, 20)]
+    [InlineData("One", "15 minutes", 15)]
+    [InlineData("Two or more", "30 minutes", 30)]
+    [InlineData("One", "60 minutes", 60)]
+    [InlineData("Two or more", "90+ minutes", 120)]
+    public async Task AnOlderLimitSurvivesRevisitingTheCarsQuestion(string cars, string? band, int minutes)
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Open(site);
+        var original = await Stored(site);
+        original.Answers["cars"] = [cars];
+        if (band != null) original.Answers["drive"] = [band];
+        await using (var db = site.Database())
+        {
+            var row = await db.Families.SingleAsync();
+            row.Data = JsonSerializer.Serialize(original with { ResumeKey = "cars" });
+            await db.SaveChangesAsync();
+        }
+        var read = await browser.GetFromJsonAsync<Journey>("/api/household");
+        Assert.Equal("driving", read!.Next);
+        Assert.Equal(cars, read.Steps.Single(step => step.Key == "cars").Values!.Single());
+        Assert.Equal(minutes, read.TravelLimit);
+        Assert.Null((await Stored(site)).Answer("travel"));
+
+        var count = cars == "None" ? 0 : cars == "One" ? 1 : 2;
+        await Save(browser, "driving", new { cars = count, minutes });
+        var saved = await Stored(site);
+        Assert.Equal(minutes, saved.TravelLimit());
+        Assert.Equal(cars, saved.Answer("cars"));
+        Assert.Null(saved.Answer("drive"));
+        await Save(browser, "driving", new { cars = count, minutes = 35 });
+        Assert.Equal(35, (await Stored(site)).TravelLimit());
+    }
 }
