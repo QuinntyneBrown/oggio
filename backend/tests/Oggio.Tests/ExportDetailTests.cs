@@ -36,7 +36,7 @@ public sealed class ExportDetailTests
             ("about", new { name = "Maya", home = "kids" }),
             ("children", new { children = new[] { new { name = "Ari", age = 7, interests = new[] { "Swimming" } } } }),
             ("faith", new { faith = (string?)null }),
-            ("location", new { place = "Vancouver" }), ("driving", new { cars = 1, minutes = 30 }),
+            ("location", new { place = "Halifax" }), ("driving", new { cars = 1, minutes = 30 }),
         })
         {
             using var saved = await browser.PutAsJsonAsync("/api/steps/" + key, answer);
@@ -76,8 +76,8 @@ public sealed class ExportDetailTests
         var asked = await (await maya.PostAsync("/api/account/export", null)).Content.ReadFromJsonAsync<JsonElement>();
         var read = await maya.GetFromJsonAsync<JsonElement>("/api/account");
 
-        // 14:00 UTC is 06:00 in Vancouver in December.
+        // 14:00 UTC is 10:00 in Halifax in December, and not the default zone.
         foreach (var at in new[] { asked, read.GetProperty("export") })
-            Assert.Equal("2026-12-18T06:00:00-08:00", at.GetProperty("requestedAt").GetString());
+            Assert.Equal("2026-12-18T10:00:00-04:00", at.GetProperty("requestedAt").GetString());
     }
 }
