@@ -10,6 +10,9 @@ function font(family: string, slug: string, weights: string) {
   return `@font-face {font-family:"${family}";font-weight:${weights};src:url(data:font/woff2;base64,${readFileSync(file, 'base64')}) format("woff2")}`;
 }
 const fonts = font('Fredoka', 'fredoka', '300 700') + font('DM Sans', 'dm-sans', '100 1000');
+// The screens as they ship. docs/mocks moves ahead to the next design, so it cannot judge the app
+// until that design is built. See references/README.md.
+const shipped = resolve('e2e/references/mocks');
 const mocks = resolve('../docs/mocks');
 
 async function capture(page: Page) {
@@ -36,15 +39,10 @@ export async function expectMock(
   info: TestInfo,
   review?: { directory: string; id: string },
 ) {
-  const url = pathToFileURL(resolve(mocks, file));
+  const url = pathToFileURL(resolve(shipped, file));
   url.searchParams.set('chrome', '0');
   await reference.goto(url.toString());
   await reference.addStyleTag({ content: fonts });
-  // Today's carousels are designed but not built (L2-135 is a gap). Everything else must match.
-  // Remove this line with the first carousel.
-  await reference
-    .locator('main .browse')
-    .evaluateAll((parts) => parts.forEach((part) => part.remove()));
   const [expected, actual] = await Promise.all([capture(reference), capture(page)]);
   if (review) {
     const dir = resolve(mocks, '.cache', review.directory);

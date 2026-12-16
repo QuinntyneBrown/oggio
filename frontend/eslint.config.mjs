@@ -1,6 +1,8 @@
 import ts from 'typescript-eslint';
 const libraries = ['api', 'components', 'today', 'onboarding', 'forecast', 'commitments'];
 export default [
+  // Copies of shipped mocks, kept exactly as they were.
+  { ignores: ['e2e/references/**'] },
   ...ts.configs.recommended,
   ...['oggio', 'admin', ...libraries].map((project) => {
     const allowed =
