@@ -29,6 +29,16 @@ og-alert {
   width: var(--icon-size-sm);
   height: var(--icon-size-sm);
 }
+.data__rule {
+  margin: var(--space-6) 0 0;
+  border: 0;
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+.data__close {
+  margin-top: var(--space-4);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
 .data__spinner {
   display: inline-flex;
   animation: spin var(--duration-spin) linear infinite;

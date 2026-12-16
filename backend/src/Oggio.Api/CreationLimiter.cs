@@ -83,7 +83,7 @@ public sealed class DeliveryLimits(TimeProvider clock)
 {
     private sealed class Window(TimeProvider clock, int allowed) : SlidingWindow(clock, allowed, TimeSpan.FromSeconds(60));
     private readonly Window choices = new(clock, 30), subscriptions = new(clock, 10), links = new(clock, 20);
-    private readonly Window exports = new(clock, 10);
+    private readonly Window exports = new(clock, 10), closings = new(clock, 10);
     // L2-207: listing and ending devices.
     private readonly Window lists = new(clock, 60), endings = new(clock, 10), endingAddresses = new(clock, 30);
 
@@ -101,6 +101,7 @@ public sealed class DeliveryLimits(TimeProvider clock)
                     ? (limits.choices, account)
                 : request.Path.StartsWithSegments("/api/account/push-subscription") ? (limits.subscriptions, account)
                 : request.Path.StartsWithSegments("/api/account/export") ? (limits.exports, account)
+                : request.Path == "/api/account" && HttpMethods.IsDelete(request.Method) ? (limits.closings, account)
                 : request.Path.StartsWithSegments("/api/account/sessions")
                     ? (HttpMethods.IsGet(request.Method) ? limits.lists : limits.endings, account)
                 : ((Window?)null, null);

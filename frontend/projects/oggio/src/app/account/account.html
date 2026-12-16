@@ -116,8 +116,8 @@
               <ng-container [ngTemplateOutlet]="leave" [ngTemplateOutletContext]="{ size: 'lg' }" />
             </div>
           </section>
-          @if (me?.export; as data) {
-            <og-your-data [email]="me!.email" [state]="data" />
+          @if (me) {
+            <og-your-data [email]="me.email" [state]="me.export" />
           }
         </div>
       </div>

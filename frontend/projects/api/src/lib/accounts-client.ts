@@ -185,6 +185,18 @@ export class AccountsClient implements Accounts {
     return answer.sessions;
   }
 
+  async deleteAccount(key: string) {
+    await firstValueFrom(
+      this.http
+        .delete<void>('/api/account', { headers: { 'Idempotency-Key': key } })
+        .pipe(timeout(10_000)),
+    );
+    const cleanup = this.forget();
+    // Other windows of this browser are signed out too. No account detail is sent.
+    this.channel?.postMessage(null);
+    await cleanup;
+  }
+
   async requestExport() {
     const answer = await firstValueFrom(
       this.http

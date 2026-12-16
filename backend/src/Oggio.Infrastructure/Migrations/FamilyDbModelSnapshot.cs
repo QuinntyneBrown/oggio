@@ -239,6 +239,20 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("AuthAttempts");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.DeletionKeyRow", b =>
+                {
+                    b.Property<string>("KeyHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("DeletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("KeyHash");
+
+                    b.ToTable("DeletionKeys");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.EmailSendRow", b =>
                 {
                     b.Property<Guid>("AccountId")

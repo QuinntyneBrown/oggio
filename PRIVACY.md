@@ -134,9 +134,8 @@ this browser keeps access to your household and its picks. Your name and
 photo come from Google. Change them there, and Oggio shows the new ones the
 next time you sign in.
 
-To remove your account now, ask the operator of your Oggio instance to
-delete your profile and end its sessions. If you also want to erase the
-household, use **Delete everything** before losing access to it.
+To remove your account, choose **Delete account** in My Account, described
+below.
 
 My Account lists the browsers where you are signed in, with the city at
 sign-in when known and when each was last used. You can sign
@@ -169,8 +168,8 @@ notification content is sent to a language model or written to logs.
 
 ### Planned for accounts
 
-The following features are planned. You cannot yet request a
-download or delete the account yourself in My Account.
+The download is planned: it appears in My Account only where the
+operator has set it up.
 
 | Where | Data and purpose |
 | --- | --- |
@@ -190,13 +189,14 @@ answers, plans, saved events, sitter dates, the picks Oggio stored, email and no
 settings and your signed-in devices. It holds no cookie, token, hash, push
 address or address of any device, and nothing about another family.
 
-### Delete your account (planned)
+### Delete your account
 
 In **My Account → Your data**, choose **Delete account** and confirm. This
 erases the account, its sessions and devices, notification settings, any
 pending export, and the household with its answers and plans, at once and
 permanently. There is no undo and no grace period. You are signed out
 everywhere. Your Google account is not touched. Encrypted backups keep a copy
-for up to 35 days and are never used except to restore the service, which
-deletes the account again before it opens. **Household → Delete everything**
+for up to 35 days and are used only to restore the service. An account deleted
+after a backup was taken would return with it, so ask the operator to delete it
+again if the service was restored. **Household → Delete everything**
 is different: it erases only the household and keeps the account.
