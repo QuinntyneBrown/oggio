@@ -81,8 +81,7 @@ small {
   color: var(--muted);
   margin-top: 0.25rem;
 }
-button,
-.add {
+button {
   font: var(--button);
   min-height: 2.6rem;
   padding: 0.55rem 0.9rem;
@@ -98,11 +97,6 @@ button:hover {
 }
 button:disabled {
   color: var(--muted);
-}
-.add {
-  background: var(--color-brand-accent);
-  color: var(--color-fg-on-brand-accent);
-  text-decoration: none;
 }
 [aria-pressed='true'] {
   background: var(--ink);
@@ -181,7 +175,9 @@ code {
   header.line > .line {
     justify-content: start;
   }
-  header.line > .line button:first-child {
+  // The button's host has no box of its own, so give it one to reorder.
+  header.line > .line og-button:first-child {
+    display: block;
     order: 3;
   }
   .source a {

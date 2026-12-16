@@ -16,4 +16,6 @@ export class Link {
   /** Styles the link as the page's main button: a large, full-width primary pill. */
   readonly primary = input(false);
   readonly external = input(false);
+  /** Styles the link as a button of this variant, at the button's default size and as wide as its label. */
+  readonly variant = input<'primary' | 'secondary' | null>(null);
 }

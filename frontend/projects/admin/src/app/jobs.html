@@ -134,10 +134,12 @@
         <p class="muted">{{ d.environment }} · Updated {{ time(d.now) }}</p>
       </div>
       <div class="line">
-        <button (click)="refresh()">↻ Refresh</button>
+        <og-button variant="secondary" (activated)="refresh()"
+          ><og-icon name="refresh" />Refresh</og-button
+        >
         @if (owner) {
-          <button (click)="review(null)">▷ Run all</button
-          ><a class="add" routerLink="/jobs/new">＋ Add source</a>
+          <og-button variant="secondary" (activated)="review(null)">▷ Run all</og-button>
+          <og-link href="/jobs/new" variant="primary"><og-icon name="plus" />Add source</og-link>
         }
       </div>
     </header>
