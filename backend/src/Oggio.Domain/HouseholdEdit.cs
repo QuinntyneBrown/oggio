@@ -21,11 +21,36 @@ public sealed class InvalidAnswers(Dictionary<string, string[]> errors) : Argume
 
 public static partial class Onboarding
 {
+    public static Household SaveGroup(Household current, HouseholdEdit group, Catalog data)
+    {
+        var family = WithHomeAnswer(current);
+        var (first, next) = group switch
+        {
+            HouseholdEdit.Partner => ("partner-name", family.Answer("home") == Family ? "child1-name" : "faith"),
+            _ => throw new ArgumentException("Return to your current question.")
+        };
+        if (family.ReturnToHousehold || !SetupView(family, data).Steps.Any(step => step.Key == first))
+            throw new ArgumentException("Return to your current question.");
+        return Apply(family, group, data) with { ResumeKey = next };
+    }
+
     public static Household Edit(Household current, HouseholdEdit group, Catalog data)
     {
         var family = WithHomeAnswer(current);
         if (!family.ReturnToHousehold && View(family, data).Next != null)
             throw new ArgumentException("Finish setup first.");
+        var changed = Apply(family, group, data);
+        var next = View(changed, data).Next switch
+        {
+            null => null,
+            string key when PersonGroup(key) is { } person => person,
+            _ => throw new ArgumentException("Finish setup first.")
+        };
+        return changed with { ResumeKey = next, ReturnToHousehold = next != null };
+    }
+
+    private static Household Apply(Household family, HouseholdEdit group, Catalog data)
+    {
         var answers = new Dictionary<string, string[]>(family.Answers);
         var home = family.Home;
         string?[]? previousChildren = null;
@@ -118,19 +143,7 @@ public static partial class Onboarding
         var allowed = Path(changed, data).Select(step => step.Key).ToHashSet();
         if (!answers.ContainsKey("travel")) allowed.Add("drive");
         foreach (var key in answers.Keys.Except(allowed).ToArray()) answers.Remove(key);
-        var next = View(changed, data).Next switch
-        {
-            null => null,
-            string key when key.StartsWith("partner-", StringComparison.Ordinal) => "partner",
-            string key when key.StartsWith("child", StringComparison.Ordinal) => "children",
-            _ => throw new ArgumentException("Finish setup first.")
-        };
-        return changed with
-        {
-            Plans = ReassignPlans(family, changed, previousChildren),
-            ResumeKey = next,
-            ReturnToHousehold = next != null
-        };
+        return changed with { Plans = ReassignPlans(family, changed, previousChildren) };
     }
 
     private static readonly string[] ChildIds = [.. Enumerable.Range(1, 10).Select(i => $"child{i}")];

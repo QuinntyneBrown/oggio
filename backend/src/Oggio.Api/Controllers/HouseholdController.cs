@@ -61,16 +61,16 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
         [FromQuery] bool returnToHousehold = false)
     {
         var id = HttpContext.Require();
-        if (returnToHousehold && answer.ValueKind == JsonValueKind.Object)
+        if ((returnToHousehold || key == "partner") && answer.ValueKind == JsonValueKind.Object)
         {
-            try { return Ok(await bus.Send(new EditGroup(id, GroupBody.Read(key, answer)), token)); }
+            try { return Ok(await bus.Send(new EditGroup(id, GroupBody.Read(key, answer), Setup: !returnToHousehold), token)); }
             catch (InvalidAnswers error)
             {
                 return Problem(statusCode: 400, detail: error.Message,
                     extensions: new Dictionary<string, object?> { ["errors"] = error.Errors });
             }
         }
-        // The existing setup screens still send single-question arrays after About.
+        // Older setup screens still submit one answer at a time.
         string[] values;
         if (key == "about" && GroupBody.Read(key, answer) is HouseholdEdit.About about)
             values = [about.Name ?? "", about.Home ?? ""];

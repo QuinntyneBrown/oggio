@@ -76,4 +76,70 @@ public class SetupPeopleTests
             await Reject(browser, "about", new { name = "Maya", home }, "Choose an option.");
         Assert.Empty((await Stored(site)).Answers);
     }
+
+    private static async Task Seed(AccountSite site, Household value)
+    {
+        await using var db = site.Database();
+        var row = await db.Families.SingleAsync();
+        row.Data = JsonSerializer.Serialize(value);
+        await db.SaveChangesAsync();
+    }
+
+    [Theory]
+    [InlineData("family", "children")]
+    [InlineData("partner", "faith")]
+    public async Task PartnerSavesAsOneAnswerWithOptionalInterests(string home, string next)
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Open(site);
+        await Save(browser, "about", new { name = "Maya", home });
+        const string path = "partner";
+        foreach (var name in new[] { "Maya Rose", "1234", new string('x', 41) })
+            await Reject(browser, path, new { name, age = 38, interests = new[] { "Books" } },
+                "Enter just a first name.", "partner.name");
+        foreach (var age in new object?[] { 17, 121, "abc", "", null })
+            await Reject(browser, path, new { name = "Luca", age, interests = Array.Empty<string>() },
+                "Enter an age from 18 to 120.", "partner.age");
+        await Reject(browser, path, new { name = "Luca", age = 38, interests = new[] { "Invented" } },
+            "Choose an option.", "partner.interests");
+        Assert.Equal(2, (await Stored(site)).Answers.Count);
+        var saved = await Save(browser, path, new { name = " Luca ", age = 18, interests = Array.Empty<string>() });
+        Assert.Equal(next, saved.Next);
+        var row = await Stored(site);
+        Assert.Equal("Luca", row.Answer("partner-name"));
+        Assert.Equal("18", row.Answer("partner-age"));
+        Assert.Empty(row.Answers["partner-interests"]);
+        string[] interests = ["Animals", "Nature walks", "Painting", "Dancing", "Live music", "Swimming",
+            "Dinosaurs", "Lego", "Football", "Cooking", "Cycling", "Theatre", "Science", "Books", "Markets"];
+        await Save(browser, path, new { name = "Luca", age = 120, interests });
+        var read = await browser.GetFromJsonAsync<Journey>("/api/household");
+        Assert.Equal(next, read!.Next);
+        Assert.Equal(["120"], read.Steps.Single(s => s.Key == "partner-age").Values!);
+        Assert.Equal(interests, read.Steps.Single(s => s.Key == "partner-interests").Values);
+        Assert.Equal(interests, read.Steps.Single(s => s.Key == "partner-interests").Options);
+        Assert.False(read.ReturnToHousehold);
+    }
+
+    [Fact]
+    public async Task OlderPartnerFieldsSurviveAnEarlyCursorAndARetiredChoiceCanBeRemoved()
+    {
+        await using var site = new AccountSite();
+        using var browser = await Open(site);
+        await Seed(site, new Household(new()
+        {
+            ["name"] = ["Maya"], ["partner"] = ["With a partner"], ["kids"] = ["No"],
+            ["partner-name"] = ["Luca"], ["partner-interests"] = ["Retired", "Books"]
+        }) { ResumeKey = "partner-name" });
+        var state = (await browser.GetFromJsonAsync<Journey>("/api/household"))!;
+        Assert.Equal("partner", state.Next);
+        Assert.Null(state.Steps.Single(s => s.Key == "partner-age").Values);
+        Assert.Equal(["Retired", "Books"], state.Steps.Single(s => s.Key == "partner-interests").Values!);
+        Assert.Equal("With a partner", (await Stored(site)).Answer("partner"));
+        await Save(browser, "partner", new { name = "Luca", age = 38, interests = new[] { "Retired" } });
+        Assert.Equal("Retired", (await Stored(site)).Answer("partner-interests"));
+        await Save(browser, "partner", new { name = "Luca", age = 38, interests = Array.Empty<string>() });
+        await Reject(browser, "partner", new { name = "Luca", age = 38, interests = new[] { "Retired" } },
+            "Choose an option.", "partner.interests");
+        Assert.Empty((await Stored(site)).Answers["partner-interests"]);
+    }
 }

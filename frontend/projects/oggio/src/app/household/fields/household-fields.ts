@@ -126,6 +126,14 @@ export class HouseholdFields implements OnInit {
     this.focusField('children[' + index + '].' + match[1]);
   }
 
+  readonly note = computed(() => {
+    const partner = this.values().partner;
+    const n = partner.interests.length;
+    return n && partner.name.trim()
+      ? n + (n === 1 ? ' interest' : ' interests') + ' picked for ' + partner.name.trim()
+      : '';
+  });
+
   readonly valid = computed(() => {
     if (this.loading() || this.locating() || Object.keys(this.errors()).length) return false;
     const data = this.values();

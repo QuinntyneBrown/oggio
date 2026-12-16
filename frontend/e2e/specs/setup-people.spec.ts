@@ -2,6 +2,8 @@
 // Traces to: L2-012, L2-013, L2-014, L2-015, L2-016, L2-227
 // Description: Tell Oggio who lives at home, then complete a whole partner or an ordered set of children.
 import { expect, test } from '../fixtures/app';
+import { interests } from '../fixtures/setup';
+import { peopleSetup, peopleProof } from '../fixtures/setup-people';
 
 const homes = ['Just me', 'Me and a partner', 'Me and my kids', 'Me, a partner and kids'];
 for (const width of [390, 576, 1280]) {
@@ -61,3 +63,108 @@ for (const width of [390, 576, 1280]) {
     expect(await setup.accessibilityIssues()).toEqual([]);
   });
 }
+
+for (const [width, colorScheme] of [
+  [320, 'light'],
+  [576, 'dark'],
+  [1280, 'light'],
+] as const) {
+  test.describe('Partner at ' + width, () => {
+    test.use({ viewport: { width, height: 844 }, colorScheme, reducedMotion: 'reduce' });
+    test('one name, a bounded age and optional interests', async ({ setup, page }) => {
+      const writes = await peopleSetup(page, 'partner');
+      await setup.open('partner');
+      await expect(setup.heading('Tell us about your partner')).toBeFocused();
+      await expect(
+        setup.text('Picks should be fun for both of you, not just the kids.'),
+      ).toBeVisible();
+      await expect(setup.personName).toHaveAttribute('placeholder', 'e.g. Luca');
+      await expect(setup.personName).toHaveAttribute('enterkeyhint', 'next');
+      await expect(setup.years).toHaveAccessibleName('How old is your partner?');
+      await expect(setup.years).toHaveAttribute('inputmode', 'numeric');
+      await expect(setup.years).toHaveAttribute('pattern', '[0-9]*');
+      await expect(setup.years).toHaveAttribute('maxlength', '3');
+      await expect(setup.years).toHaveAttribute('placeholder', '–');
+      await expect(setup.years).toHaveValue('');
+      await expect(setup.continue).toBeDisabled();
+      await expect(setup.interests('What they enjoy')).toBeVisible();
+      await expect(setup.interestCount).toHaveText('Pick any');
+      await expect(setup.options).toHaveText(interests);
+      await expect(setup.more).toHaveCount(0);
+      const box = await setup.personBox();
+      expect(box).toMatchObject({ height: 48, gap: 24, row: width >= 576, heading: 0 });
+      expect(box.nameWidth).toBeLessThanOrEqual(384);
+      expect(box.nameWidth).toBeGreaterThanOrEqual(
+        width < 576 ? Math.min(384, box.blockWidth) : 240,
+      );
+      expect(box.chipRows).toBeGreaterThan(1);
+      await setup.personName.fill('Luca');
+      await expect(setup.continue).toBeDisabled();
+      await expect(setup.years).toHaveAccessibleName('How old is Luca?');
+      await expect(setup.interests('What Luca enjoys')).toBeVisible();
+      await setup.older.press('Enter');
+      await expect(setup.years).toHaveValue('18');
+      await expect(setup.younger).toBeDisabled();
+      await setup.personName.fill('  ');
+      await expect(setup.continue).toBeDisabled();
+      await setup.personName.fill('Luca');
+      await setup.years.fill('119');
+      await setup.older.click();
+      await expect(setup.years).toHaveValue('120');
+      await expect(setup.older).toBeDisabled();
+      for (const age of ['0', '17', '121', 'abc', '']) {
+        await setup.years.fill(age);
+        await expect(setup.years).toHaveValue(age);
+        await setup.years.press('Tab');
+        await expect(setup.years).toHaveAccessibleDescription('Enter an age from 18 to 120.');
+        await expect(setup.alert).toContainText('Enter an age from 18 to 120.');
+        await expect(setup.continue).toBeDisabled();
+      }
+      await setup.years.pressSequentially('3');
+      await expect(setup.years).toHaveValue('3');
+      await expect(setup.alert).toHaveCount(0);
+      await setup.years.pressSequentially('8');
+      await expect(setup.years).toHaveValue('38');
+      await setup.option('Books').press('Space');
+      await expect(setup.interestCount).toHaveText('1 picked');
+      await setup.option('Books').press('Space');
+      await expect(setup.interestCount).toHaveText('Pick any');
+      expect(writes).toEqual([]);
+      expect(await setup.accessibilityIssues()).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await peopleProof(page, 'partner-' + width);
+      await setup.continue.press('Enter');
+      await setup.waitFor('faith');
+      expect(writes).toEqual([
+        { key: 'PUT /api/steps/partner', body: { name: 'Luca', age: 38, interests: [] } },
+      ]);
+    });
+  });
+}
+
+test('partner retains an old chip until removed and saves all fifteen choices in order', async ({
+  setup,
+  page,
+}) => {
+  const writes = await peopleSetup(page, 'partner', {
+    'partner-name': ['Luca'],
+    'partner-age': ['38'],
+    'partner-interests': ['Folk art'],
+  });
+  await setup.open('partner');
+  await expect(setup.personName).toHaveValue('Luca');
+  await expect(setup.years).toHaveValue('38');
+  await expect(setup.options).toHaveText([...interests, 'Folk art']);
+  await expect(setup.option('Folk art')).toHaveAttribute('aria-pressed', 'true');
+  await setup.toggle('Folk art');
+  for (const chip of interests) {
+    await setup.toggle(chip);
+    await expect(setup.option(chip)).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expect(setup.interestCount).toHaveText('15 picked');
+  await setup.next();
+  await setup.waitFor('faith');
+  expect(writes).toEqual([
+    { key: 'PUT /api/steps/partner', body: { name: 'Luca', age: 38, interests } },
+  ]);
+});

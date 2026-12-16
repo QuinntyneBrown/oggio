@@ -94,6 +94,43 @@ export class SetupPage extends Screen {
   get answer() {
     return this.page.getByRole('textbox');
   }
+  get personName() {
+    return this.page.getByRole('textbox', { name: 'First name', exact: true });
+  }
+  get years() {
+    return this.content.getByRole('textbox', { name: /^How old is / });
+  }
+  get younger() {
+    return this.button('One year younger');
+  }
+  get older() {
+    return this.button('One year older');
+  }
+  get interestCount() {
+    return this.content.locator('og-person-fields .count [aria-live="polite"]');
+  }
+  async personBox() {
+    return this.content.locator('og-person-fields').evaluate((form) => {
+      const rect = (selector: string) => form.querySelector(selector)!.getBoundingClientRect();
+      const name = rect('input.name');
+      const age = rect('.stepper');
+      const details = rect('.details');
+      return {
+        gap: rect('.interests').top - details.bottom,
+        nameWidth: name.width,
+        blockWidth: details.width,
+        row: Math.abs(name.y - age.y) < 1,
+        height: age.height,
+        heading: form.querySelectorAll('h1, h2, h3, h4').length,
+        chipRows: new Set(
+          Array.from(
+            form.querySelectorAll('button[aria-pressed]'),
+            (button) => button.getBoundingClientRect().top,
+          ),
+        ).size,
+      };
+    });
+  }
   get firstName() {
     return this.page.getByRole('textbox', { name: 'Your first name', exact: true });
   }

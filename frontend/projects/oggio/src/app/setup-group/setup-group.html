@@ -1,0 +1,28 @@
+<form novalidate (submit)="$event.preventDefault(); save()">
+  <og-onboarding-shell
+    [question]="copy.question"
+    [lead]="copy.lead"
+    [steps]="progress.sections"
+    [current]="progress.current"
+    [backDisabled]="saving()"
+    (previous)="back()"
+  >
+    @if (message(); as text) {
+      <p #summary role="alert" tabindex="-1">{{ text }}</p>
+    }
+    <og-household-fields
+      [group]="group"
+      [household]="household"
+      [loading]="saving()"
+      [(errors)]="errors"
+    />
+    <og-footer
+      [onboarding]="true"
+      [submit]="true"
+      [busy]="saving()"
+      [disabled]="!fields()?.valid()"
+    >
+      <span hint>{{ fields()?.note() }}</span>
+    </og-footer>
+  </og-onboarding-shell>
+</form>
