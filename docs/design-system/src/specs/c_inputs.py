@@ -720,7 +720,7 @@ COMPONENTS = [
              "code": '<div class="cal" role="group" aria-label="13 June to 12 July">\n  <span class="cal__dow" aria-hidden="true">M</span>\n'
                      '  <button class="cal__day" type="button" aria-pressed="false" aria-label="Saturday 13 June: Verified">13<span class="cal__dot cal__dot--verified" aria-hidden="true"></span></button>\n</div>'},
             {"title": "Native date", "html": field("Date", inp('type="date" value="2026-06-13"')),
-             "caption": "The baseline for a single date. Ranges and presets are not provided."},
+             "caption": "Use a labelled native field for one date. On Plans, Sitter date accepts today or any of the previous 59 days at home. Keep the value on failure and clear it after confirmation."},
             {"title": "Weekday", "html": WEEKDAYS, "caption": "Radios drawn as a seven column chip grid."},
             {"title": "Start and end time", "html": TIMES},
         ],

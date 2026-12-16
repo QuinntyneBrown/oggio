@@ -73,6 +73,7 @@ export class HouseholdFields implements OnInit {
   readonly shortcut = input('');
   readonly errors = model<Record<string, string[]>>({});
   readonly loading = input(false);
+  readonly setup = input(false);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private editedErrors?: Record<string, string[]>;
@@ -126,6 +127,23 @@ export class HouseholdFields implements OnInit {
     this.focusField('children[' + index + '].' + match[1]);
   }
 
+  readonly note = computed(() => {
+    if (this.group() === 'children') {
+      const names = this.values()
+        .children.filter((child) => child.name.trim())
+        .map(
+          (child) =>
+            child.name.trim() + (validAge(child.age, false) && +child.age ? ', ' + child.age : ''),
+        );
+      return names.length ? 'Added so far: ' + names.join(' · ') : '';
+    }
+    const partner = this.values().partner;
+    const n = partner.interests.length;
+    return n && partner.name.trim()
+      ? n + (n === 1 ? ' interest' : ' interests') + ' picked for ' + partner.name.trim()
+      : '';
+  });
+
   readonly valid = computed(() => {
     if (this.loading() || this.locating() || Object.keys(this.errors()).length) return false;
     const data = this.values();
@@ -138,7 +156,9 @@ export class HouseholdFields implements OnInit {
       case 'child-name':
         return (
           data.children.length > 0 &&
-          data.children.every((child) => !!child.name.trim() && validAge(child.age, false))
+          data.children.every(
+            (child) => !!child.name.trim() && (this.setup() || validAge(child.age, false)),
+          )
         );
       case 'location':
         return data.savedLocation || !!data.place.trim() || !!this.device.found();
@@ -147,6 +167,17 @@ export class HouseholdFields implements OnInit {
         return true;
     }
   });
+
+  checkAges() {
+    if (this.group() !== 'children') return true;
+    const index = this.values().children.findIndex((child) => !validAge(child.age, false));
+    if (index < 0) return true;
+    const key = 'children[' + index + '].age';
+    this.errors.set({ [key]: ['Enter an age from 0 to 17.'] });
+    this.expanded.set(index);
+    this.focusField(key);
+    return false;
+  }
 
   readonly answer = computed((): GroupAnswer => {
     const data = this.values();

@@ -14,9 +14,9 @@ public class HouseholdTests
 {
     [Theory]
     [InlineData("solo", "Just me", "faith")]
-    [InlineData("partner", "Me and a partner", "partner-name")]
-    [InlineData("kids", "Me and my kids", "child1-name")]
-    [InlineData("family", "Me, a partner and kids", "partner-name")]
+    [InlineData("partner", "Me and a partner", "partner")]
+    [InlineData("kids", "Me and my kids", "children")]
+    [InlineData("family", "Me, a partner and kids", "partner")]
     public async Task AboutSavesBothAnswersTogetherAndResumesOnTheRightPath(string home, string label, string next)
     {
         await using var host = new FamilyHost();

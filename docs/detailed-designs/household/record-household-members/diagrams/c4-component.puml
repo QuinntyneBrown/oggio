@@ -3,16 +3,16 @@
 LAYOUT_WITH_LEGEND()
 title Component — Record household members
 Container_Boundary(cF, "Oggio web app") {
-  Component(nz, "Wizard", "Angular", "active setup question")
+  Component(nz, "Wizard and SetupGroup", "Angular", "setup and shared person fields")
   Component(nf, "FamilyClient", "Angular", "browser household state")
 }
 Container_Boundary(cA, "Oggio API") {
   Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
-  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(nsh, "SaveStepHandler and EditGroupHandler", ".NET", "answer transaction")
   Component(non, "Onboarding", ".NET", "question order and validation")
 }
-Rel(nz, nf, "Save trimmed name")
-Rel(nf, nhe, "PUT name")
+Rel(nz, nf, "Save a group")
+Rel(nf, nhe, "PUT about, partner or children")
 Rel(nhe, nsh, "Dispatch")
-Rel(nsh, non, "Check age and person key")
+Rel(nsh, non, "Validate every person")
 @enduml

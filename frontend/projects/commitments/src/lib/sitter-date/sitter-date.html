@@ -1,0 +1,37 @@
+<section aria-labelledby="evenings">
+  <h2 id="evenings">Evenings for two</h2>
+  <p>Tell us when you used a sitter to get evening suggestions on Today. This is optional.</p>
+  <form autocomplete="off" novalidate (submit)="$event.preventDefault(); record()">
+    <og-form-field
+      label="Sitter date"
+      help="Choose today or one of the previous 59 days."
+      [error]="state() === 'invalid' ? 'Choose today or a date in the past 59 days.' : ''"
+    >
+      <og-date-picker
+        [(value)]="date"
+        [required]="field().required()"
+        [disabled]="field().disabled()"
+        [min]="first()"
+        [max]="today()"
+        (focusin)="refresh()"
+        (input)="state.set('idle')"
+      />
+    </og-form-field>
+    <div class="submit">
+      <og-button
+        variant="secondary"
+        [submit]="true"
+        [attr.aria-disabled]="state() === 'pending' || null"
+        [attr.aria-busy]="state() === 'pending' || null"
+      >
+        {{
+          state() === 'pending' ? 'Recording…' : state() === 'failed' ? 'Try again' : 'Record date'
+        }}
+      </og-button>
+    </div>
+  </form>
+  @if (state() === 'failed') {
+    <p role="alert">Couldn’t record this date.</p>
+  }
+  <p role="status">{{ state() === 'done' ? 'Date recorded.' : '' }}</p>
+</section>

@@ -1,0 +1,35 @@
+section {
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+  padding-top: var(--space-6);
+}
+h2 {
+  font: var(--text-h3);
+}
+p {
+  max-width: 58ch;
+  margin-top: var(--space-2);
+  color: var(--color-fg-muted);
+  font: var(--text-body-sm);
+}
+p[role='alert'] {
+  color: var(--color-danger-fg);
+}
+p[role='status'] {
+  color: var(--color-success-fg);
+}
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-top: var(--space-4);
+  gap: var(--space-4);
+}
+og-form-field {
+  flex: 0 1 20rem;
+  min-width: 0;
+}
+@media (min-width: 48rem) {
+  .submit {
+    margin-top: calc(var(--space-6) + var(--space-1));
+  }
+}

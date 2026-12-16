@@ -17,22 +17,22 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "Wizard" as nz
+  participant "SetupGroup" as nz
   participant "FamilyClient" as nf
 end box
 box "Backend — Oggio.Api" #D1FADF
   participant "HouseholdController" as nhe
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "SaveStepHandler" as nsh
+  participant "EditGroupHandler" as nsh
   participant "Onboarding" as non
 end box
 n0 -> nz : Submit person answer
-nz -> nf : Save step
-nf -> nhe : PUT step
+nz -> nf : Save person group
+nf -> nhe : PUT partner or children
 nhe -> nsh : Dispatch
-nsh -> non : L2-014 Check age and person key
-non -> non : L2-016 Bound child loop
+nsh -> non : L2-014 Validate every person
+non -> non : L2-016 Validate one to ten children
 alt invalid
 non --> nsh : Reject value
 nsh --> nhe : Validation error

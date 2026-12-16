@@ -10,31 +10,29 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Record household members
-class "Wizard" as nz {
+class "SetupGroup" as nz {
   +busy: Signal<boolean>
-  +select(value: string): void
   +save(): Promise<void>
   +back(): void
-  +locate(): void
 }
 class "FamilyClient" as nf {
   +state: Signal<Household or undefined>
   +open(): Promise<Household>
-  +save(key: string, values: string[]): Promise<Household>
+  +save(key: string, values: GroupAnswer): Promise<Household>
   +erase(): Promise<void>
 }
 class "HouseholdController" as nhe <<ApiController>> {
   +Open(token: CancellationToken): Task<ActionResult<Journey>>
   +Get(token: CancellationToken): Task<ActionResult<Journey>>
-  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +SaveStep(key: string, answer: JsonElement, token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
   +Delete(token: CancellationToken): Task<IActionResult>
 }
-class "SaveStepHandler" as nsh {
-  +Handle(request: SaveStep, token: CancellationToken): Task<Journey>
+class "EditGroupHandler" as nsh {
+  +Handle(request: EditGroup, token: CancellationToken): Task<Journey>
 }
 class "Onboarding" as non {
   +View(family: Household, data: Catalog): Journey
-  +Save(family: Household, key: string, values: string[], data: Catalog): Household
+  +SaveGroup(family: Household, answer: HouseholdEdit, data: Catalog): Household
 }
 class Journey {
   +Next: string?
@@ -47,8 +45,8 @@ class Step {
 }
 non ..> Journey : View
 Journey "1" *-- "1..*" Step
-nz ..> nf : Save trimmed name
-nf ..> nhe : PUT name
+nz ..> nf : Save a group
+nf ..> nhe : PUT about, partner or children
 nhe ..> nsh : Dispatch
-nsh ..> non : Check age and person key
+nsh ..> non : Validate every person
 @enduml

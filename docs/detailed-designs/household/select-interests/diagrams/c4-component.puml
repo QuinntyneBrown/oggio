@@ -3,20 +3,20 @@
 LAYOUT_WITH_LEGEND()
 title Component — Select interests
 Container_Boundary(cF, "Oggio web app") {
-  Component(nz, "Wizard", "Angular", "active setup question")
-  Component(nch, "Chip", "Angular", "selectable option")
+  Component(nz, "SetupGroup", "Angular", "setup and shared person fields")
+  Component(nch, "ChipGroup", "Angular", "selectable option")
   Component(nf, "FamilyClient", "Angular", "browser household state")
 }
 Container_Boundary(cA, "Oggio API") {
   Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
-  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(nsh, "EditGroupHandler", ".NET", "answer transaction")
   Component(non, "Onboarding", ".NET", "question order and validation")
   Component(ncat, "Catalog", ".NET", "local reference data")
 }
 Rel(nz, nch, "Set pressed states")
-Rel(nz, nf, "Save selected strings")
-Rel(nf, nhe, "PUT interests")
+Rel(nz, nf, "Save group with interests")
+Rel(nf, nhe, "PUT partner or children")
 Rel(nhe, nsh, "Dispatch")
-Rel(nsh, non, "Check nonempty selection")
+Rel(nsh, non, "Accept empty or recognised choices")
 Rel(non, ncat, "Read allowed interests")
 @enduml
