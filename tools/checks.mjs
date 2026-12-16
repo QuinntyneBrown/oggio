@@ -38,6 +38,8 @@ const spec = (name) => `frontend/e2e/specs/${name}.spec.ts`;
 export const core = {
   family: ['setup', 'navigation', 'today', 'home', 'plans-flow', 'sign-in-return'].map(spec),
   admin: ['admin-events'].map(spec),
+  // The app renders these two files as pages, and only this spec reads them.
+  legal: ['legal-documents'].map(spec),
 };
 // What the browser specs read. They answer API calls themselves, so the backend is not an input.
 export const browserInputs = [...bundle, 'frontend/e2e/'];
@@ -47,6 +49,7 @@ export function journeys(names, files) {
   return [
     ...(shared || names.includes('build') ? core.family : []),
     ...(shared || names.includes('build-admin') ? core.admin : []),
+    ...(files.some((file) => ['PRIVACY.md', 'TERMS.md'].includes(file)) ? core.legal : []),
   ];
 }
 

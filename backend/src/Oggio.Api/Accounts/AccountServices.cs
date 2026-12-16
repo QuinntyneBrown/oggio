@@ -23,6 +23,7 @@ internal static class AccountServices
         services.AddSingleton<UnsubscribeTokens>();
         services.AddSingleton<Email.MorningEmailJob>();
         services.AddSingleton<Email.MailAllowance>();
+        services.AddSingleton<Email.IMailSender, Email.SmtpMailSender>();
         services.AddSingleton<Push.PushJob>();
         services.AddHttpClient(Push.PushJob.Client, client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
