@@ -135,10 +135,14 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.UseStaticFiles(); // Also support a web root supplied after publish.
 app.MapFallback("/api/{**path}", () => TypedResults.Problem(statusCode: 404));
-app.MapFallbackToFile("index.html", new StaticFileOptions
+var shell = new StaticFileOptions
 {
     OnPrepareResponse = file => file.Context.Response.Headers.CacheControl = "no-cache"
-});
+};
+// Only these two entry routes need the sign-in module on the first paint (L2-168).
+app.MapFallbackToFile("/sign-in", "auth.html", shell);
+app.MapFallbackToFile("/sign-up", "auth.html", shell);
+app.MapFallbackToFile("index.html", shell);
 app.MapHealthChecks("/health");
 app.MapControllers();
 app.Run();

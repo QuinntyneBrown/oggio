@@ -50,7 +50,8 @@ function serve(port, app) {
     const path = standalone ? url.pathname.slice('/static-calendars'.length) : url.pathname;
     const ext = extname(path);
     const directory = path.match(/^\/(media\/|images\/)/)?.[1] ?? '';
-    const file = ext ? directory + basename(path) : 'index.html';
+    const auth = !standalone && app === 'oggio' && ['/sign-in', '/sign-up'].includes(path);
+    const file = ext ? directory + basename(path) : auth ? 'auth.html' : 'index.html';
     try {
       const data = await readFile(root + file);
       res.setHeader(
