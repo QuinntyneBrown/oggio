@@ -1,114 +1,106 @@
-@if (choices(); as mine) {
-  @if (offered(); as delivery) {
-    @if (delivery.email || delivery.pushKey) {
-      <section aria-labelledby="account-morning">
-        <h2 class="morning__title" id="account-morning">Your morning pick</h2>
-        <ul class="morning__list">
-          @if (delivery.email) {
-            <li class="morning__row">
-              <span class="morning__text">
-                <span class="morning__label" id="pref-email-label">Email me today’s pick</span>
-                <span class="morning__hint" id="pref-email-hint">{{
-                  mine.emailPick
-                    ? 'Every morning at ' + mine.emailTime + ', to ' + email()
-                    : 'Off — you’ll see picks when you open Oggio'
-                }}</span>
-              </span>
-              @if (mine.emailPick) {
-                <span class="morning__time">
-                  <og-select
-                    label="Email time"
-                    [options]="times"
-                    [value]="mine.emailTime"
-                    [disabled]="saving().has('emailTime')"
-                    [busy]="saving().has('emailTime')"
-                    (valueChange)="save('emailTime', $event)"
-                  />
-                </span>
-              }
-              <span class="morning__switch">
-                <og-switch
-                  labelledby="pref-email-label"
-                  describedby="pref-email-hint"
-                  [checked]="mine.emailPick"
-                  [disabled]="saving().has('emailPick')"
-                  [busy]="saving().has('emailPick')"
-                  (checkedChange)="save('emailPick', $event)"
-                />
-              </span>
-            </li>
-          }
-          @if (delivery.pushKey) {
-            <li class="morning__row">
-              <span class="morning__text">
-                <span class="morning__label" id="pref-push-label"
-                  >Notifications on this device</span
-                >
-                <span class="morning__hint" id="pref-push-hint">{{ pushHint() }}</span>
-              </span>
-              <span class="morning__switch">
-                <og-switch
-                  labelledby="pref-push-label"
-                  describedby="pref-push-hint"
-                  [checked]="push() === 'on' || push() === 'asking'"
-                  [disabled]="push() !== 'on' && push() !== 'off'"
-                  [busy]="push() === 'asking' || push() === 'saving'"
-                  (checkedChange)="setPush($event)"
-                />
-              </span>
-            </li>
-          }
-          @if (delivery.email) {
-            <li class="morning__row">
-              <span class="morning__text">
-                <span class="morning__label" id="pref-week-label">Sunday look-ahead</span>
-                <span class="morning__hint" id="pref-week-hint"
-                  >The week’s best bets, Sunday at 18:00</span
-                >
-              </span>
-              <span class="morning__switch">
-                <og-switch
-                  labelledby="pref-week-label"
-                  describedby="pref-week-hint"
-                  [checked]="mine.weeklyLookAhead"
-                  [disabled]="saving().has('weeklyLookAhead')"
-                  [busy]="saving().has('weeklyLookAhead')"
-                  (checkedChange)="save('weeklyLookAhead', $event)"
-                />
-              </span>
-            </li>
-          }
-        </ul>
-      </section>
-    }
-  }
-}
-@if (slow()) {
+@if (choices() || slow()) {
   <section aria-labelledby="account-morning">
     <h2 class="morning__title" id="account-morning">Your morning pick</h2>
-    <p class="sr-only" role="status">Loading your settings…</p>
-    <ul class="morning__list" aria-hidden="true">
-      @for (row of [0, 1, 2]; track row) {
-        <li class="morning__row">
-          <span class="morning__text">
-            <span class="morning__label"><og-skeleton width="40%" /></span>
-            <span class="morning__hint"><og-skeleton width="65%" /></span>
-          </span>
-        </li>
-      }
-    </ul>
+    @if (choices(); as mine) {
+      <ul class="morning__list">
+        @if (mine.email) {
+          <li class="morning__row">
+            <span class="morning__text">
+              <span class="morning__label" id="pref-email-label">Email me today’s pick</span>
+              <span class="morning__hint" id="pref-email-hint">{{
+                mine.emailPick
+                  ? 'Every morning at ' + mine.emailTime + ', to ' + email()
+                  : 'Off — you’ll see picks when you open Oggio'
+              }}</span>
+            </span>
+            @if (mine.emailPick) {
+              <span class="morning__time">
+                <og-select
+                  label="Email time"
+                  [options]="times"
+                  [value]="mine.emailTime"
+                  [disabled]="saving().emailTime"
+                  [busy]="saving().emailTime"
+                  (valueChange)="save('emailTime', $event)"
+                />
+              </span>
+            }
+            <span class="morning__switch">
+              <og-switch
+                labelledby="pref-email-label"
+                describedby="pref-email-hint"
+                [checked]="mine.emailPick"
+                [disabled]="saving().emailPick"
+                [busy]="saving().emailPick"
+                (checkedChange)="save('emailPick', $event)"
+              />
+            </span>
+          </li>
+        }
+        @if (mine.pushKey) {
+          <li class="morning__row">
+            <span class="morning__text">
+              <span class="morning__label" id="pref-push-label">Notifications on this device</span>
+              <span class="morning__hint" id="pref-push-hint">{{ pushHint() }}</span>
+            </span>
+            <span class="morning__switch">
+              <og-switch
+                labelledby="pref-push-label"
+                describedby="pref-push-hint"
+                [checked]="push() === 'on' || push() === 'asking'"
+                [disabled]="push() !== 'on' && push() !== 'off'"
+                [busy]="push() === 'asking' || push() === 'saving'"
+                (checkedChange)="setPush($event)"
+              />
+            </span>
+          </li>
+        }
+        @if (mine.email) {
+          <li class="morning__row">
+            <span class="morning__text">
+              <span class="morning__label" id="pref-week-label">Sunday look-ahead</span>
+              <span class="morning__hint" id="pref-week-hint"
+                >The week’s best bets, Sunday at 18:00</span
+              >
+            </span>
+            <span class="morning__switch">
+              <og-switch
+                labelledby="pref-week-label"
+                describedby="pref-week-hint"
+                [checked]="mine.weeklyLookAhead"
+                [disabled]="saving().weeklyLookAhead"
+                [busy]="saving().weeklyLookAhead"
+                (checkedChange)="save('weeklyLookAhead', $event)"
+              />
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="sr-only" role="status">Loading your settings…</p>
+      <ul class="morning__list" aria-hidden="true">
+        @for (row of [0, 1, 2]; track row) {
+          <li class="morning__row">
+            <span class="morning__text">
+              <span class="morning__label"><og-skeleton width="40%" /></span>
+              <span class="morning__hint"><og-skeleton width="65%" /></span>
+            </span>
+          </li>
+        }
+      </ul>
+    }
   </section>
 }
 @if (messages().length) {
   <div class="morning__messages">
-    @for (message of messages(); track message.id) {
+    @for (message of messages(); track message) {
       <og-toast
         [inline]="true"
         [tone]="message.tone"
         [duration]="4500"
         [dismissible]="message.tone !== 'success'"
         [action]="message.tone === 'success' ? 'OK' : ''"
-        (openChange)="dismiss(message.id)"
+        (openChange)="dismiss(message)"
         >{{ message.text }}</og-toast
       >
     }
