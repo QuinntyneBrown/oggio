@@ -109,7 +109,8 @@ public sealed class ExportJob(IServiceScopeFactory scopes, TimeProvider clock, I
             await services.GetRequiredService<IMailSender>().Send(mail, token);
             DateTimeOffset? ready = clock.GetUtcNow();
             await db.Exports.Where(x => x.Id == id && x.Status == ExportStatus.Pending)
-                .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, ExportStatus.Ready).SetProperty(x => x.ReadyAt, ready),
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, ExportStatus.Ready).SetProperty(x => x.ReadyAt, ready)
+                    .SetProperty(x => x.NextAttemptAt, (DateTimeOffset?)null),
                     CancellationToken.None);
             logger.LogInformation("Export sent: account {Account}, {Size} bytes.", actor, content.Length);
         }

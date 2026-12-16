@@ -146,6 +146,12 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/auth').then((m) => m.AuthPage),
   },
   {
+    // L2-214: needs a session only to download. Its title never names the link.
+    path: 'account/export',
+    title: 'Download your data',
+    loadComponent: () => import('./export-download/export-download').then((m) => m.ExportDownload),
+  },
+  {
     path: 'account',
     title: 'My account · Oggio',
     canActivate: [signedIn],
@@ -224,8 +230,7 @@ export const routes: Routes = [
     path: 'today/carousels/:slug',
     title: 'Today · Oggio',
     canActivate: [resume],
-    loadComponent: () =>
-      import('./today-carousel/today-carousel').then((m) => m.TodayCarouselPage),
+    loadComponent: () => import('./today-carousel/today-carousel').then((m) => m.TodayCarouselPage),
   },
   { path: '**', redirectTo: 'today' },
 ];

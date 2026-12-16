@@ -118,7 +118,7 @@ The morning email and the Sunday look-ahead stay off, and their section of My Ac
 | `Email__UnsubscribeKey` | Key Vault reference to 32 random bytes as base64. Changing it breaks the links in emails already sent. |
 | `Email__SiteUrl` | Optional, default `https://oggio.ca` |
 
-The data export (L2-211 to L2-215) also needs `Export__Enabled` set to `true`. Leave it unset until the download page of L2-214 is released: the email links to it. The relay must be allowed to send from `account@oggio.ca`.
+The data export (L2-211 to L2-215) also needs `Export__Enabled` set to `true`. The relay must be allowed to send from `account@oggio.ca`, sign it for SPF, DKIM and DMARC, and add no tracking. Before leaving it on, ask for one export and download it from the email.
 
 ### What CI proves
 
