@@ -111,6 +111,10 @@ account and keeps every answer. When you sign in on another browser, your
 account's household opens there. A household that browser already held is
 left alone and is not merged.
 
+If you sign in with a Google account that has no Oggio account, Oggio makes
+none. It keeps what Google sent for up to ten minutes while you choose
+whether to sign up, and deletes it at once when you leave the page.
+
 To sign out, open **My Account → Sign out**. The session ends at once and the
 household stays on this browser, so its picks keep working. Your name and
 photo come from Google. Change them there, and Oggio shows the new ones the

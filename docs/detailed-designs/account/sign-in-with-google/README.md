@@ -33,7 +33,7 @@ The API side exists and is switched off until a Google client is configured: `Au
 
 `GoogleOidcClient` verifies `state`, exchanges the code with the PKCE verifier, and checks the ID token (L2-161). `AccountService.Find` looks up the Google subject. A known subject updates its name, email and last sign-in time, and `SessionService.Issue` sets `__Host-oggio-session` (HttpOnly, Secure, SameSite=Lax, Path=/, no Domain, 30 days). Only the SHA-256 of the value is stored (L2-162). The same call sets the account's `__Host-oggio` household cookie when the browser has none.
 
-An unknown subject stores a `PendingIdentity` on the server for 10 minutes and redirects to `/sign-in?state=no-account`. The page reads the email from the pending identity, never from the URL.
+An unknown subject stores a `PendingIdentity` on the server for 10 minutes and redirects to `/sign-in?state=no-account`. The page reads the email from the pending identity, never from the URL. Leaving the choice unmade sends `POST /api/auth/pending/discard` as a beacon, which deletes the identity at once (L2-157).
 
 When the browser already holds a different anonymous household, the account's household opens and the anonymous one stays in place and unused. Offering its deletion belongs to My Account and is `<TO SUPPLY>` in this design (L2-160, an assumption open to change).
 

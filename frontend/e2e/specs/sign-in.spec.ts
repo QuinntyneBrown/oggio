@@ -237,6 +237,34 @@ test('a sign-in with no account offers that email or another Google account', as
   await expect(page).toHaveURL(/\/explore$/);
   expect(accepted).toBe(1);
   expect(screen.starts).toHaveLength(1);
+  // Either choice is a choice: the page never asked to forget the identity on its way out.
+  expect(screen.discards).toBe(0);
+});
+
+test('leaving the no-account choice unmade forgets what Google sent', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve({ pendingEmail: 'maya.rossi@gmail.com' });
+  await page.route('**/api/household', (route) => route.fulfill({ status: 401, json: {} }));
+  // Back, in the page.
+  await screen.open('sign-in', '?state=no-account');
+  await expect(screen.accept).toBeVisible();
+  await screen.back.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => screen.discards).toBe(1);
+  // The browser's own Back, another address or a closed tab: the page is told as it leaves.
+  await screen.open('sign-in', '?state=no-account');
+  await expect(screen.accept).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
+  await expect.poll(() => screen.discards).toBe(2);
+  // Nothing is held any more, so the usual page shows.
+  await expect(screen.accept).toHaveCount(0);
+  await expect(screen.google).toHaveAccessibleName('Sign in with Google');
+  // The wordmark leaves too.
+  await screen.open('sign-in', '?state=no-account');
+  await expect(screen.accept).toBeVisible();
+  await screen.home.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => screen.discards).toBe(3);
 });
 
 test('finishing a sign-up never waits past fifteen seconds', async ({ page }) => {
