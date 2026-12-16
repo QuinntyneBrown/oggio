@@ -71,6 +71,9 @@ export class AdminEventsPage extends AdminPage {
   scoreBadge(title: string) {
     return this.row(title).locator('og-score-badge').filter({ visible: true });
   }
+  openScore(title: string) {
+    return this.scoreLink(title).click();
+  }
   scoreAction() {
     return this.page.getByRole('menuitem', { name: 'Score and override' }).click();
   }

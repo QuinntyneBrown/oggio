@@ -48,7 +48,7 @@ test('opens an event score from the row and from the menu', async ({ events, sco
   score(api, 'seashore');
   await events.open();
   await events.fit(1280);
-  await events.scoreLink('Seashore safari').click();
+  await events.openScore('Seashore safari');
   await events.expectPath('/events/seashore/score');
   await expect(scorePage.card).toContainText('91');
   await events.open();
@@ -66,13 +66,13 @@ test('switches between Images and Score with Events still the destination', asyn
   score(api, 'seashore');
   await images.open('/events/seashore/images');
   await expect(scorePage.imagesTab).toHaveAttribute('aria-current', 'page');
-  await scorePage.scoreTab.click();
+  await scorePage.showScore();
   await scorePage.expectPath('/events/seashore/score');
   await expect(scorePage.scoreTab).toHaveAttribute('aria-current', 'page');
   await expect(scorePage.imagesTab).not.toHaveAttribute('aria-current', 'page');
   await expect(scorePage.eventsTab).toHaveAttribute('aria-current', 'page');
   await expect(scorePage.title).toHaveText('Seashore safari');
-  await scorePage.imagesTab.click();
+  await scorePage.showImages();
   await scorePage.expectPath('/events/seashore/images');
 });
 
@@ -136,7 +136,7 @@ test('re-scores on request, announces each outcome and keeps the live score on f
   );
   await scorePage.open();
   const release = await api.hold('events/seashore/score/rescore');
-  await scorePage.rescore.click();
+  await scorePage.requestRescore();
   await expect(scorePage.text('Re-scoring — reading 23 sources…')).toHaveRole('status');
   await expect(scorePage.rescore).toBeDisabled();
   release();
@@ -144,21 +144,21 @@ test('re-scores on request, announces each outcome and keeps the live score on f
   await expect(scorePage.rescore).toBeEnabled();
   await expect(scorePage.rescore).toBeFocused();
 
-  await scorePage.rescore.click();
+  await scorePage.requestRescore();
   await expect(scorePage.text('Re-scored. The score is now 86.')).toBeVisible();
   await expect(scorePage.card).toContainText('86');
 
-  await scorePage.rescore.click();
+  await scorePage.requestRescore();
   await expect(
     scorePage.text('Re-scored. A change from 86 to 62 is waiting for review.'),
   ).toBeVisible();
   await expect(scorePage.card).toContainText('86');
 
   await api.failNext('events/seashore/score/rescore', 502);
-  await scorePage.rescore.click();
+  await scorePage.requestRescore();
   await expect(scorePage.text('Couldn’t re-score. The live score has not changed.')).toBeVisible();
   await expect(scorePage.card).toContainText('86');
-  await scorePage.retryToast.click();
+  await scorePage.retryRescore();
   await expect(scorePage.text('Re-scored. No change.')).toBeVisible();
 });
 
@@ -175,13 +175,13 @@ test('has loading, failed and unavailable states', async ({ scorePage, api }) =>
   await scorePage.open();
   await expect(scorePage.heading('Couldn’t load the score')).toBeVisible();
   await scorePage.checkAccessibility();
-  await scorePage.retry.click();
+  await scorePage.reloadScore();
   await expect(scorePage.card).toBeVisible();
 
   await scorePage.open('gone');
   await expect(scorePage.text('This event is no longer available')).toBeVisible();
   await scorePage.checkAccessibility();
-  await scorePage.back.click();
+  await scorePage.returnToEvents();
   await scorePage.expectPath('/events');
 });
 

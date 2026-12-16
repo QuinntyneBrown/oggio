@@ -17,6 +17,25 @@ export class AdminScorePage extends AdminPage {
   readonly back = this.link('Return to Events');
   readonly skeletons = this.main.locator('og-skeleton');
 
+  showScore() {
+    return this.scoreTab.click();
+  }
+  showImages() {
+    return this.imagesTab.click();
+  }
+  requestRescore() {
+    return this.rescore.click();
+  }
+  retryRescore() {
+    return this.retryToast.click();
+  }
+  reloadScore() {
+    return this.retry.click();
+  }
+  returnToEvents() {
+    return this.back.click();
+  }
+
   override open(id = 'seashore') {
     return super.open(`/events/${id}/score`);
   }
