@@ -125,7 +125,10 @@ test.describe(() => {
     page,
   }) => {
     const loaded = watchScripts(page);
+    // Today asks for its rows once the browser is idle. Let that go before watching requests.
+    const rows = page.waitForRequest('**/api/today/carousels');
     await openToday(page, 'default');
+    await rows;
     const alternative = today.alternative;
     const before = await alternative.ariaSnapshot();
     expect(await loaded()).toBe(false);
