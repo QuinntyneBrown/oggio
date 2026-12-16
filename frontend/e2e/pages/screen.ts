@@ -198,7 +198,7 @@ export abstract class Screen {
   /** The ring and dot of every Oggio logo in view. */
   logos() {
     return this.page
-      .getByRole('img', { name: 'Oggio', exact: true })
+      .getByRole('img', { name: /^Oggio(, Today)?$/ })
       .filter({ visible: true })
       .evaluateAll((marks) =>
         marks.map((mark) => ({

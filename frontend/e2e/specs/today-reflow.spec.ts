@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-032, L2-035, L2-037, L2-038, L2-080, L2-085, L2-086
+// Traces to: L2-032, L2-035, L2-037, L2-038, L2-080, L2-085, L2-086, L2-236, L2-237
 // Description: Today stays usable and accessible in every state at 320 px and 200% zoom in each theme.
 import { expect, test } from '../fixtures/pages';
 import {

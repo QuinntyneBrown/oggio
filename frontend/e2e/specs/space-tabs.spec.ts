@@ -172,20 +172,12 @@ for (const empty of [false, true]) {
           ? today.tomorrow
           : page.getByRole('link', { name: /See the listing/ }).first();
         await expect(action).toBeVisible();
-        if (width >= 992) {
-          // Every state keeps the 8/4 grid: Coming up sits beside the main column (#41).
-          const main = empty ? page.locator('section.quiet-day') : today.picks.first();
-          const [lead, side] = [
-            await main.boundingBox(),
-            await page.locator('.side-col').boundingBox(),
-          ];
-          expect(side!.x).toBeGreaterThan(lead!.x + lead!.width);
-          await expect(today.wholeWeek).toBeVisible();
-        }
+        await expect(today.preview).toHaveCount(0);
         await expectSpaceRules(page, {
           content: page.locator('main.today'),
-          action,
-          shell: width >= 768 ? page.locator('.app__side') : undefined,
+          action: empty
+            ? action
+            : page.getByRole('button', { name: /Add to today’s plans/ }).first(),
         });
         if (width === 390) await expectNoSidewaysScroll(page);
       });
@@ -193,23 +185,29 @@ for (const empty of [false, true]) {
   });
 }
 
-// LG (L2-084.2): the lead takes eight of twelve columns and the side column four.
 for (const state of ['default', 'one', 'empty'] as const) {
-  pages(`Today splits eight and four columns with the ${state} day`, async ({ today, page }) => {
+  pages(`Today uses the full page for the ${state} day`, async ({ today, page }) => {
     await page.setViewportSize({ width: 1024, height: 768 });
     await openToday(page, state);
-    await expect(today.preview).toBeVisible();
-    for (const width of [992, 1024, 1199, 1200, 1440, 1920]) {
+    await expect(today.preview).toHaveCount(0);
+    for (const width of [576, 768, 991, 992, 1024, 1199, 1200, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
-      const grid = await today.columns();
-      const gutter = 32;
-      const column = (grid.width - 11 * gutter) / 12;
-      expect(grid.sideBySide, `beside each other at ${width}px`).toBe(true);
-      expect(grid.gap, `gutter at ${width}px`).toBeCloseTo(gutter, 0);
-      expect(grid.lead, `lead at ${width}px`).toBeCloseTo(8 * column + 7 * gutter, 0);
-      expect(grid.side, `side at ${width}px`).toBeCloseTo(4 * column + 3 * gutter, 0);
+      const main = (await today.main.boundingBox())!;
+      expect(main.x).toBeCloseTo((width - main.width) / 2, 0);
+      if (state === 'empty') {
+        await expect(today.picks).toHaveCount(0);
+        await expect(today.tomorrow).toBeVisible();
+        continue;
+      }
+      const first = (await today.picks.first().boundingBox())!;
+      expect(first.x).toBeCloseTo(main.x, 0);
+      if (state === 'one') {
+        expect(first.width).toBeCloseTo(Math.min(main.width, width < 992 ? 576 : 768), 0);
+      } else {
+        const second = (await today.alternative.boundingBox())!;
+        expect(first.width).toBeCloseTo((main.width - 16) / 2, 0);
+        expect(second.x + second.width).toBeCloseTo(main.x + main.width, 0);
+      }
     }
-    await page.setViewportSize({ width: 991, height: 900 });
-    expect((await today.columns()).sideBySide).toBe(false);
   });
 }

@@ -83,14 +83,11 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
             ["travel"] = ["30"], ["name"] = ["Maya"], ["partner-name"] = ["Luca"],
             ["partner-interests"] = ["Live music"]
         };
-        if (signal != "aNightOut")
-        {
-            answers["child1-name"] = ["Leo"];
-            answers["child1-age"] = ["8"];
-            answers["child1-interests"] = ["Dinosaurs"];
-            answers["child2-name"] = ["Ada"];
-            answers["child2-age"] = ["5"];
-        }
+        answers["child1-name"] = ["Leo"];
+        answers["child1-age"] = ["8"];
+        answers["child1-interests"] = ["Dinosaurs"];
+        answers["child2-name"] = ["Ada"];
+        answers["child2-age"] = ["5"];
         var family = new Household(answers, home);
         var faith = catalog.Faiths["Christian"];
         var tags = new FaithPreference(faith.Keywords);
@@ -108,9 +105,8 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
             _ => false
         }).ToArray();
         var cards = available.ToDictionary(e => e.Event.Listing!, e => e.Event.Card);
-        return available.GroupBy(e => DateOnly.FromDateTime(e.LocalStart))
-            .SelectMany(day => Ranking.Eligible(family, day.Key, now,
-                day.Select(e => new Candidate(e.Event.Listing!, e.Minutes!.Value)), null, faith))
+        var candidates = available.Select(e => new Candidate(e.Event.Listing!, e.Minutes!.Value));
+        return Ranking.ForCarousel(family, now, candidates, null, faith, sitter: signal == "aNightOut")
             .Where(e => signal != "thisWeekend" || e.Confidence is "Likely" or "Verified")
             .OrderByDescending(e => e.Score).ThenBy(e => e.Event.Start).ThenBy(e => cards[e.Event].Id, StringComparer.Ordinal)
             .Select(e => cards[e.Event]).ToArray();

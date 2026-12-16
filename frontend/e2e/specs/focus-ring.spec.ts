@@ -50,7 +50,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
       pages('Today with two picks', async ({ today, page }) => {
         await openToday(page, 'default');
-        await expect(today.heading('Also good today')).toBeVisible();
+        await expect(today.heading('Dinosaur dig and Lego build')).toBeVisible();
         await expectClearFocus(page, 'Today', ['Rephrase on this device']);
       });
 

@@ -19,6 +19,9 @@ public record Household(Dictionary<string, string[]> Answers, Place? Home = null
     public Commitment[] Plans { get; init; } = [];
     // One-off plans made from picks. Each counts on its own date only and is dropped on a later save.
     public TodayPlan[] TodayPlans { get; init; } = [];
+    // Remember only a removed ID and its local date for repeat deletes on the same day.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<Guid, DateOnly>? RemovedTodayPlans { get; init; }
     public TodayPlan[] TodayPlansOn(DateOnly date) => [.. TodayPlans.Where(plan => plan.Date == date)];
     public Place ReadyHome() => Home is not null && ResumeKey is null
         ? Home

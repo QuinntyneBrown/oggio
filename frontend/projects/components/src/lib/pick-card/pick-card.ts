@@ -13,6 +13,7 @@ export class PickCard {
   readonly pick = input.required<Pick>();
   readonly reworded = input<string>();
   readonly summary = input(false);
+  readonly strip = input(false);
   readonly action = input('See the listing');
   protected id = uniqueId();
 }

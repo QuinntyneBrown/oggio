@@ -76,7 +76,7 @@ for (const width of [390, 1280]) {
     async ({ page, today }) => {
       await page.setViewportSize({ width, height: 900 });
       await openToday(page, 'default');
-      await expect(today.heading('Also good today')).toBeVisible();
+      await expect(today.heading('Dinosaur dig and Lego build')).toBeVisible();
       expect(await today.typeProblems()).toEqual([]);
     },
   );

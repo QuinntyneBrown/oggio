@@ -1,62 +1,45 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { animationFrameScheduler, auditTime, from, fromEvent, map } from 'rxjs';
-import { FAMILY, Notices, OutingsClient, type Pick } from '@oggio/api';
+import { from } from 'rxjs';
+import { FAMILY, Notices, OutingsClient } from '@oggio/api';
 import {
   PageHeading,
-  PickCard,
-  PickSummary,
   Button,
-  Icon,
-  ComingUp,
-  ContainerGridStack,
   Toast,
   EmptyState,
   NextCard,
-  TopBar,
-  confidenceLevel,
-  type DayPreview,
+  ListingSource,
+  licenceSources,
 } from '@oggio/components';
 import { TodayStatus } from '../today-status/today-status';
+import { TodayPick, type PickNotice } from '../today-pick/today-pick';
 import { REASONS } from '../reasons';
+
 @Component({
   selector: 'og-today',
   imports: [
     PageHeading,
-    PickCard,
-    PickSummary,
     Button,
-    Icon,
-    ComingUp,
-    ContainerGridStack,
     Toast,
     EmptyState,
     NextCard,
-    TopBar,
     TodayStatus,
+    TodayPick,
+    ListingSource,
   ],
   styleUrl: './today.scss',
   templateUrl: './today.html',
 })
 export class Today {
-  protected readonly schedule = inject(OutingsClient).today();
+  private readonly outings = inject(OutingsClient);
+  protected readonly schedule = this.outings.today();
   protected readonly day = this.schedule.resource;
-  private readonly desktop = window.matchMedia?.('(min-width: 48rem)');
-  private readonly wide =
-    this.desktop &&
-    toSignal(
-      // Transient breakpoint changes during layout must not clear and refetch the preview.
-      fromEvent(this.desktop, 'change').pipe(
-        auditTime(0, animationFrameScheduler),
-        map(() => this.desktop.matches),
-      ),
-      { initialValue: this.desktop.matches },
-    );
-  private readonly preview = inject(OutingsClient).forecast(() => {
-    if (!this.day.hasValue()) return undefined;
-    const lead = this.day.value().picks[0];
-    return !lead || this.wide?.() ? 7 : undefined;
-  }).resource;
+  protected readonly licences = computed(() =>
+    this.day.hasValue() ? licenceSources(this.day.value().picks) : [],
+  );
+  private readonly preview = this.outings.forecast(() =>
+    this.day.hasValue() && !this.day.value().picks.length ? 7 : undefined,
+  ).resource;
   private readonly week = computed(() => {
     if (!this.preview.hasValue() || !this.day.hasValue()) return [];
     const week = this.preview.value();
@@ -72,21 +55,6 @@ export class Today {
     const pick = week.find((day) => day?.date === tomorrow)?.picks?.[0];
     return pick?.title && pick.reason ? pick : undefined;
   });
-  protected readonly previewDays = computed<DayPreview[]>(() => {
-    const upcoming = this.week().slice(1, 5);
-    if (!upcoming.length) return [];
-    const formatter = new Intl.DateTimeFormat('en-GB', {
-      weekday: 'short',
-      day: 'numeric',
-      timeZone: 'UTC',
-    });
-    return upcoming.map((day) => ({
-      isoDate: day.date,
-      date: formatter.format(new Date(day.date)),
-      pick: day.picks[0]?.title,
-      confidence: confidenceLevel(day.confidence),
-    }));
-  });
   private readonly household = inject(FAMILY).state;
   protected readonly name = computed(() => this.answer('name'));
   protected readonly summary = computed(() => {
@@ -101,9 +69,11 @@ export class Today {
       ?.steps.filter((step) => /^child\d+-name$/.test(step.key))
       .flatMap((step) => step.values ?? []);
     const who = children?.length ? new Intl.ListFormat('en-CA').format(children) : 'your household';
-    const why = checkedCount
-      ? ` ${checkedCount === 1 ? 'It didn’t suit' : 'None suited'} ${who}${planLabel ? ' around ' + planLabel : ''}.`
-      : '';
+    const why = this.day.value().plansFilledDay
+      ? ' Your plans for today leave no room for more.'
+      : checkedCount
+        ? ` ${checkedCount === 1 ? 'It didn’t suit' : 'None suited'} ${who}${planLabel ? ' around ' + planLabel : ''}.`
+        : '';
     return `${checked}${why} A slow day at home is a fine plan${this.name() ? ', ' + this.name() : ''}.`;
   });
   protected readonly date = computed(() => {
@@ -124,19 +94,23 @@ export class Today {
   protected readonly canRephrase = toSignal(from(this.reasons.available()), {
     initialValue: false,
   });
-  protected readonly busy = signal(false);
-  protected readonly reworded = signal<string | undefined>(undefined);
-  protected readonly message = signal<'success' | 'info' | 'warning' | undefined>(
-    inject(Notices).take(),
-  );
+  protected readonly message = signal(inject(Notices).take());
+  protected readonly notifications = signal<PickNotice[]>([]);
 
-  protected async rephrase(item: Pick) {
-    if (this.busy()) return;
-    this.busy.set(true);
+  constructor() {
+    effect(() => this.outings.todayDate.set(this.date()));
+  }
+
+  protected announce(notice?: PickNotice) {
     this.message.set(undefined);
-    const reason = await this.reasons.explain(item).catch(() => item.reason);
-    this.reworded.set(reason !== item.reason ? reason : undefined);
-    if (!this.reworded()) this.message.set('warning');
-    this.busy.set(false);
+    this.notifications.set(notice ? [notice] : []);
+  }
+
+  protected reveal(row: HTMLElement, event: FocusEvent) {
+    const card = event.currentTarget;
+    if (!(card instanceof HTMLElement) || row.scrollWidth <= row.clientWidth) return;
+    const inset = parseFloat(getComputedStyle(row).paddingLeft);
+    const offset = card.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    row.scrollTo({ left: row.scrollLeft + offset - inset, behavior: 'instant' });
   }
 }

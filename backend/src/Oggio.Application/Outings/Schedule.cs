@@ -19,13 +19,19 @@ public static class Schedule
     {
         var home = family.ReadyHome();
         var walk = family.Answer("cars") == "None";
-        var buffers = family.Plans.ToDictionary(p => p.Id, p => travel.PlanBuffer(home, p.Where, walk));
+        var buffers = Buffers(family, travel);
         var day = Options(family, events, travel, now, 1, catalog, merged, buffers).Single();
         var picks = Ranking.Choose(day.Eligible, []);
         return new(day.Date, home.Zone, walk ? "walk" : "drive",
             family.TravelLimit(), day.CheckedCount, day.Eligible.Length,
             [.. picks.Select(p => new SelectedOccurrence(p.Event.Start, OccurrenceKey(p.Event), p.Minutes))], buffers);
     }
+
+    internal static TodaySelection? ActiveSelection(Household family, DateOnly date, DateTimeOffset now) =>
+        family.Today is { } saved && saved.Date == date && saved.Active(now) ? saved : null;
+
+    internal static int? RetainedMinutes(TodaySelection? saved, Listing item) =>
+        saved?.Events.FirstOrDefault(p => p.Start == item.Start && p.Key == OccurrenceKey(item))?.Minutes;
 
     private static OutingDay Retain(Household family, TodaySelection saved, Listing[] events, ITravel travel,
         DateTimeOffset now, bool awaitingCalendars)
@@ -44,11 +50,10 @@ public static class Schedule
             var item = events.FirstOrDefault(e => e.Start == pick.Start && OccurrenceKey(e) == pick.Key);
             if (item != null) chosen.Add(new(item, pick.Minutes));
         }
-        var buffers = family.Plans.ToDictionary(p => p.Id, p =>
-            saved.PlanBuffers?.TryGetValue(p.Id, out var minutes) == true
-                ? minutes : travel.PlanBuffer(family.ReadyHome(), p.Where, walk));
+        var buffers = Buffers(family, travel, saved);
         var available = Ranking.RecheckSelection(today, saved.Date, now, chosen, buffers);
-        var picks = Ranking.Describe(today, available);
+        // Preserve the pre-edit choice order within each group, with reservations first.
+        var picks = Ranking.Describe(today, [.. available.OrderByDescending(p => p.TodayPlanId.HasValue)]);
         return new(saved.Date, picks, saved.CheckedCount, saved.Limit, saved.Mode,
             PlanLabel(family, saved.Date), saved.OptionCount, RecheckAfter(saved.Zone, now, available, picks, awaitingCalendars),
             awaitingCalendars);
@@ -68,7 +73,7 @@ public static class Schedule
         var limit = family.TravelLimit();
         return Options(family, events, travel, now, days, catalog, merged).Select((day, index) =>
         {
-            var retained = index == 0 && family.Today is { } saved && saved.Date == day.Date && saved.Active(now)
+            var retained = index == 0 && ActiveSelection(family, day.Date, now) is { } saved
                 ? Retain(family, saved, events, travel, now, awaitingCalendars) : null;
             var picks = retained?.Picks ?? Ranking.Recommend(family, day.Eligible, recent);
             // Across a rolling week, lead with a qualifying activity not already featured.
@@ -98,6 +103,16 @@ public static class Schedule
         return Math.Clamp((int)(next - now).TotalSeconds + 1, 1, awaitingCalendars ? 20 : 7200);
     }
 
+    internal static Dictionary<Guid, int> Buffers(Household family, ITravel travel, TodaySelection? saved = null)
+    {
+        var home = family.ReadyHome();
+        var walk = saved == null ? family.Answer("cars") == "None" : saved.Mode == "walk";
+        int Buffer(Guid id, string where) =>
+            saved?.PlanBuffers?.TryGetValue(id, out var minutes) == true
+                ? minutes : travel.PlanBuffer(home, where, walk);
+        return family.Plans.ToDictionary(p => p.Id, p => Buffer(p.Id, p.Where));
+    }
+
     public static IEnumerable<(DateOnly Date, int CheckedCount, RankedOuting[] Eligible)> Options(
         Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog, bool merged = false,
         IReadOnlyDictionary<Guid, int>? buffers = null)
@@ -109,7 +124,7 @@ public static class Schedule
         var walk = family.Answer("cars") == "None";
         var limit = family.TravelLimit();
         var faith = catalog?.Faiths.GetValueOrDefault(family.Answer("faith") ?? "");
-        buffers ??= family.Plans.ToDictionary(plan => plan.Id, plan => travel.PlanBuffer(home, plan.Where, walk));
+        buffers ??= Buffers(family, travel);
         // Count nearby listings before applying age, plan and verification exclusions.
         // Rule out distant dates cheaply before converting to local time. The
         // actual date still uses the household zone, including daylight changes.

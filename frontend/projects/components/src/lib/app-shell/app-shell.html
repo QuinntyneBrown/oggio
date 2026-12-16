@@ -1,21 +1,36 @@
 @if (enabled()) {
   <og-skip-link [target]="mainId()" />
 }
-<div [class.app]="enabled()">
-  @if (enabled()) {
+<ng-template #household>
+  <ng-content select="[household]" />
+  <og-appearance-switch [compact]="true" />
+</ng-template>
+<div [class.app]="enabled()" [class.top-layout]="enabled() && topNavigation()">
+  @if (enabled() && topNavigation()) {
+    <header class="page-header">
+      <div class="top-inner">
+        <a class="home" [ogDestination]="home()">
+          <og-brand-mark [wordmark]="true" size="lg" label="Oggio, Today" />
+        </a>
+        <og-sidebar-navigation class="horizontal" [label]="label()" [items]="items()" />
+        <span class="local-date"
+          ><span>{{ date() }}</span></span
+        >
+      </div>
+    </header>
+  } @else if (enabled()) {
     <aside class="app__side">
       <a class="app__brand" [ogDestination]="home()"
         ><og-brand-mark [wordmark]="true" size="lg"
       /></a>
       <og-sidebar-navigation [label]="label()" [items]="items()" />
       <div class="app__household">
-        <ng-content select="[household]" />
-        <og-appearance-switch [compact]="true" />
+        <ng-container [ngTemplateOutlet]="household" />
       </div>
     </aside>
   }
   <div [class.app__body]="enabled()">
-    @if (enabled() && showTop()) {
+    @if (enabled() && showTop() && !topNavigation()) {
       <og-top-bar [home]="home()" [compact]="true"
         ><span class="app__date">{{ date() }}</span></og-top-bar
       >
@@ -32,6 +47,9 @@
     </div>
   </div>
   @if (enabled()) {
+    @if (topNavigation()) {
+      <footer class="page-footer"><ng-container [ngTemplateOutlet]="household" /></footer>
+    }
     <og-bottom-navigation [label]="label()" [items]="items()" />
   }
 </div>

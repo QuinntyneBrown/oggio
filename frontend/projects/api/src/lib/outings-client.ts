@@ -1,5 +1,6 @@
-import { computed, effect, Service } from '@angular/core';
-import { httpResource } from '@angular/common/http';
+import { computed, effect, inject, Service, signal } from '@angular/core';
+import { HttpClient, httpResource } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import type { Day } from './day';
 import { readDiscovery } from './discovery';
 import { outingRefresh } from './outing-refresh';
@@ -31,6 +32,17 @@ function recheck(read: () => Day | undefined, reload: () => void, paused: () => 
 
 @Service()
 export class OutingsClient {
+  private readonly http = inject(HttpClient);
+  readonly todayDate = signal('');
+
+  addTodayPlan(eventId: string) {
+    return firstValueFrom(this.http.post<{ id: string }>('/api/today/plans', { eventId }));
+  }
+
+  removeTodayPlan(id: string) {
+    return firstValueFrom(this.http.delete<void>('/api/today/plans/' + encodeURIComponent(id)));
+  }
+
   forecast(count: () => number | undefined, paused: () => boolean = () => false) {
     const resource = httpResource<Day[]>(() => {
       const days = count();

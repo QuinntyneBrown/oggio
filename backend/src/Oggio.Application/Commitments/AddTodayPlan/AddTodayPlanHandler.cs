@@ -20,6 +20,16 @@ public sealed class AddTodayPlanHandler(IHouseholds store, IListings listings, I
         var events = await listings.Read(token);
         var item = events.FirstOrDefault(e => e.End > now.AddDays(-1) && e.Start < now.AddDays(2) &&
             TodayPlan.EventIdOf(e) == request.EventId) ?? throw new KeyNotFoundException();
+        var saved = Schedule.ActiveSelection(family, today, now);
+        var end = item.UnknownEnd ? item.Start.AddMinutes(60) : item.End;
+        var minutes = Schedule.RetainedMinutes(saved, item)
+            ?? travel.Minutes(family.ReadyHome(), item, family.Answer("cars") == "None");
+        var leave = item.Start.AddMinutes(-minutes);
+        var back = end.AddMinutes(minutes);
+        if (leave < now || DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(item.Start, zone).DateTime) != today)
+            return new(TodayPlanOutcome.Gone);
+        if (Ranking.WeeklyClash(family.Plans, Schedule.Buffers(family, travel, saved), zone, leave, back) is { } weekly)
+            return new(TodayPlanOutcome.Clash, Weekly: weekly);
         Pick? Chosen(Household home) => Schedule.Build(home, events, travel, now, 1, catalog,
             merged: listings.IsMerged)[0].Picks.FirstOrDefault(pick => pick.Id == request.EventId);
         // The visitor may hold picks chosen before another plan was added. Those clash instead of expiring.
@@ -28,11 +38,11 @@ public sealed class AddTodayPlanHandler(IHouseholds store, IListings listings, I
         if (planned.Length >= TodayPlan.Limit)
             throw new ArgumentException($"You can add up to {TodayPlan.Limit} outings to today’s plans.");
 
-        var end = item.UnknownEnd ? item.Start.AddMinutes(60) : item.End;
-        var plan = new TodayPlan(Guid.NewGuid(), item.Title, item.Venue, today, item.Start, end,
-            request.EventId!, item.Url, pick.Minutes);
-        if (Ranking.TodayClash(planned, item, item.Start.AddMinutes(-pick.Minutes), end.AddMinutes(pick.Minutes)) is { } clash)
+        if (Ranking.TodayClash(planned, item, leave, back) is { } clash)
             return new(TodayPlanOutcome.Clash, clash);
+        var plan = new TodayPlan(Guid.NewGuid(), item.Title, item.Venue, today,
+            TimeZoneInfo.ConvertTime(item.Start, zone), TimeZoneInfo.ConvertTime(end, zone),
+            request.EventId!, item.Url, pick.Minutes);
         await store.Save(request.Id, family with { TodayPlans = [.. planned, plan] }, token);
         return new(TodayPlanOutcome.Created, plan);
     }

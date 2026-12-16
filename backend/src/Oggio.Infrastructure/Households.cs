@@ -23,4 +23,37 @@ public sealed class Households(FamilyDb db) : IHouseholds
 
     public async Task<bool> Delete(string id, CancellationToken token) =>
         await db.Families.Where(x => x.Id == id).ExecuteDeleteAsync(token) == 1;
+
+    public async Task<int> ExpirePlans(DateTimeOffset now, CancellationToken token)
+    {
+        var count = 0;
+        string? cursor = null;
+        while (true)
+        {
+            var batch = await db.Families.AsNoTracking()
+                .Where(row => (cursor == null || string.Compare(row.Id, cursor) > 0) &&
+                    (row.Data.Contains("\"TodayPlans\":[{") || row.Data.Contains("\"RemovedTodayPlans\":")))
+                .OrderBy(row => row.Id).Take(100).ToListAsync(token);
+            if (batch.Count == 0) return count;
+            foreach (var row in batch)
+            {
+                var family = JsonSerializer.Deserialize<Household>(row.Data);
+                if (family == null) continue;
+                var zone = TimeZoneInfo.FindSystemTimeZoneById(family.Home?.Zone ?? "UTC");
+                var date = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
+                var plans = family.TodayPlansOn(date);
+                var removed = family.RemovedTodayPlans?.Where(x => x.Value == date).ToDictionary();
+                if (plans.Length == family.TodayPlans.Length && removed?.Count == family.RemovedTodayPlans?.Count) continue;
+                var data = JsonSerializer.Serialize(family with
+                {
+                    TodayPlans = plans, RemovedTodayPlans = removed?.Count > 0 ? removed : null
+                });
+                var version = Guid.NewGuid();
+                // A concurrent household edit wins. A later sweep will retry it.
+                count += await db.Families.Where(x => x.Id == row.Id && x.Version == row.Version)
+                    .ExecuteUpdateAsync(set => set.SetProperty(x => x.Data, data).SetProperty(x => x.Version, version), token);
+            }
+            cursor = batch[^1].Id;
+        }
+    }
 }

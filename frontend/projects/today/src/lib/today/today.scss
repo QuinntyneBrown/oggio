@@ -1,39 +1,36 @@
 :host {
   display: block;
-  container-type: inline-size;
   max-width: calc(var(--layout-content-wide) + 2 * var(--layout-margin));
   margin-inline: auto;
-  padding: var(--space-5) var(--layout-margin)
+  padding: var(--space-8) var(--layout-margin)
     calc(var(--layout-bottom-nav-height) + var(--space-12) + env(safe-area-inset-bottom));
 }
-@media (max-width: 47.99rem) {
-  og-top-bar {
-    margin: calc(-1 * var(--space-5)) calc(-1 * var(--layout-margin)) calc(-1 * var(--space-3));
-    padding: var(--space-5) var(--layout-margin) var(--space-3);
-  }
-}
-.today-date {
-  color: var(--color-fg-muted);
-  font: var(--text-label);
-}
+
 .today {
   margin: 0;
-  padding: var(--space-8) 0 0;
+  padding: 0;
   max-width: none;
 }
 h1 {
   font: var(--text-h1);
+  letter-spacing: var(--letter-spacing-tight);
 }
 @media (min-width: 48rem) {
   :host {
     padding-block: var(--space-10) var(--space-12);
   }
-
-  .today {
-    padding: 0;
-  }
   h1 {
     font-size: var(--font-size-4xl);
+  }
+}
+@media (min-width: 62rem) {
+  h1 br {
+    display: none;
+  }
+}
+@media (width < 62rem) {
+  h1 .space {
+    display: none;
   }
 }
 @media (min-width: 75rem) {
@@ -41,15 +38,40 @@ h1 {
     padding-top: var(--space-12);
   }
 }
-.side-col {
+.picks {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-10);
-}
-h2 {
-  font: var(--text-label);
-  font-family: var(--font-family-brand);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-fg-muted);
-  letter-spacing: var(--letter-spacing-tight);
+  gap: var(--space-4);
+  margin: var(--space-6) calc(-1 * var(--layout-margin)) 0;
+  padding-inline: var(--layout-margin);
+  // Leave room for the bottom edge of the final control's keyboard ring.
+  padding-bottom: var(--space-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--layout-margin);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+  @media (width < 36rem) {
+    // Room for the final card to snap to the same leading inset as the first.
+    &:not(.single)::after {
+      content: '';
+      flex: 0 0 calc(14% - var(--space-4));
+    }
+  }
+  og-today-pick:nth-child(2) {
+    --art-start: var(--color-illo-sky-2);
+  }
+  &.single og-today-pick {
+    width: 100%;
+    @media (min-width: 36rem) {
+      max-width: 36rem;
+    }
+    @media (min-width: 62rem) {
+      max-width: 48rem;
+    }
+  }
 }

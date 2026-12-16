@@ -53,7 +53,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
       pages('Today in each state', async ({ today, page }) => {
         for (const [state, named] of [
-          ['default', ['Verified today', 'Also good today']],
+          ['default', ['Verified today', 'Dinosaur dig and Lego build', 'Add to today’s plans']],
           ['edge', ['Check price']],
           ['empty', ['Nothing worth going out for today.']],
           ['error', ['We couldn’t check today’s plans.']],

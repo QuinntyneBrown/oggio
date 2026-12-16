@@ -44,7 +44,7 @@ for (const width of [320, 390, 768, 1280]) {
 
     pages('Today and its message', async ({ today, page }) => {
       await openToday(page, 'default');
-      await expect(today.heading('Also good today')).toBeVisible();
+      await expect(today.heading('Dinosaur dig and Lego build')).toBeVisible();
       await expectFullTargets(today, 'Today', ['Rephrase on this device']);
       await openToday(page, 'success');
       await expect(today.status.first()).toBeVisible();

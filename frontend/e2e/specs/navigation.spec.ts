@@ -38,7 +38,10 @@ test('opens household privacy and preserves legacy links', async ({ today, house
   }
 });
 
-test('keeps one accessible tab bar and moves it to a sidebar at 768px', async ({ today, page }) => {
+test('keeps one accessible tab bar and moves it into the Today header at 768px', async ({
+  today,
+  page,
+}) => {
   const { nav } = today;
   await today.open();
   await expect(nav.tabs).toHaveText(['Today', 'Ahead', 'Plans', 'Household']);
@@ -49,14 +52,12 @@ test('keeps one accessible tab bar and moves it to a sidebar at 768px', async ({
   await expect(nav.skipLink).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(nav.content).toBeFocused();
-  for (const [width, rail] of [
-    [768, 224],
-    [1199, 224],
-    [1200, 256],
-  ]) {
+  for (const width of [768, 1199, 1200]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(nav.root).toHaveCSS('position', 'static');
-    await expect(nav.rail).toHaveCSS('width', rail + 'px');
+    await expect(nav.rail).toHaveCount(0);
+    await expect(page.getByRole('banner').getByRole('navigation')).toHaveCount(1);
+    await expect(nav.brand).toHaveAccessibleName('Oggio, Today');
     await expect(nav.brand).toBeVisible();
   }
 });

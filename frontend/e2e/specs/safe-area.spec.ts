@@ -47,7 +47,8 @@ for (const inset of [0, 34]) {
       await expect(screen.title).toBeVisible();
       await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
       const bar = await screen.tabBar();
-      expect(bar.labels).toEqual(['11px', '11px', '11px', '11px']);
+      // Today uses the new header and 13px tabs. The other pages still use the sidebar layout.
+      expect(bar.labels).toEqual(Array(4).fill(tab === 'today' ? '13px' : '11px'));
       expect(bar.bottom).toBe(height);
       expect(bar.linksEnd).toBeLessThanOrEqual(height - inset);
       await screen.scrollToEnd();

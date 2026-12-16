@@ -47,7 +47,9 @@ for (const layout of ['phone', 'desktop']) {
             second.getByRole('heading', { name: 'Dinosaur dig and Lego build' }),
           ).toBeVisible();
           for (const detail of [
-            '2:00 PM – 3:30 PM · 14 min drive · Free',
+            '2:00 PM – 3:30 PM',
+            '14 min drive',
+            'Free',
             'Leo loves dinosaurs',
             'Verified today',
           ])
@@ -57,11 +59,16 @@ for (const layout of ['phone', 'desktop']) {
           ).toBeVisible();
           const firstCard = (await lead.boundingBox())!,
             otherCard = (await second.boundingBox())!;
-          expect(
-            phone
-              ? otherCard.y >= firstCard.y + firstCard.height
-              : otherCard.x >= firstCard.x + firstCard.width,
-          ).toBeTruthy();
+          expect(otherCard.y).toBe(firstCard.y);
+          expect(otherCard.width).toBe(firstCard.width);
+          expect(otherCard.x - firstCard.x - firstCard.width).toBeCloseTo(16, 1);
+          expect(otherCard.x + otherCard.width > page.viewportSize()!.width).toBe(phone);
+          for (const card of [lead, second]) {
+            await expect(card.getByRole('button', { name: /Add to today’s plans:/ })).toBeVisible();
+          }
+          await expect(
+            page.getByRole('link', { name: 'Open Government Licence – City of Ottawa' }),
+          ).toHaveCount(1);
         } else await expect(second).toHaveCount(0);
         if (state === 'edge') {
           await expect(heading).toHaveText('One good thing today, Maya.');
@@ -79,17 +86,16 @@ for (const layout of ['phone', 'desktop']) {
         if (state === 'loading') {
           const region = today.loading;
           await expect(region).toHaveAttribute('aria-busy', 'true');
-          await expect(region.locator('og-skeleton[shape="art"]')).toBeVisible();
+          await expect(region.locator('og-skeleton[shape="art"]:visible')).toHaveCount(
+            phone ? 1 : 2,
+          );
         }
         if (state === 'error') {
           await expect(today.alert).toContainText('We couldn’t check today’s plans.');
           const navigations: string[] = [];
           page.on('framenavigated', (f) => navigations.push(f.url()));
           await page.route('**/api/today', (r) => r.fulfill({ json: day }));
-          await page.route('**/api/forecast?days=7', (r) => r.fulfill({ status: 503 }));
-          const forecast = phone ? undefined : page.waitForResponse('**/api/forecast?days=7');
           await today.tryAgain.click();
-          if (forecast) expect((await forecast).status()).toBe(503);
           await expect(page.getByRole('heading', { name: 'Splash morning' })).toBeVisible();
           await expect(today.alert).toHaveCount(0);
           expect(navigations).toEqual([]);

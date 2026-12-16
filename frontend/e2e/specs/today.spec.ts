@@ -12,7 +12,7 @@ test('sees the verified pick with a source and personal reason', async ({ today 
   await expect(today.heading('Splash morning')).toBeVisible();
   await expect(today.text('Verified today')).toBeVisible();
   await expect(today.page.getByText('Why it fits: Mia loves swimming.')).toBeVisible();
-  await expect(today.art).toHaveCSS('aspect-ratio', '16 / 8');
+  await expect(today.art).toHaveCSS('aspect-ratio', '4 / 3');
   await expect(today.listing('Splash morning')).toHaveAttribute('href', 'https://example.org/pool');
   expect(await today.accessibilityIssues()).toEqual([]);
 });
@@ -28,10 +28,7 @@ test.describe('quiet days', () => {
   });
 });
 
-test('places a compact second option below the lead on mobile and beside it on desktop', async ({
-  today,
-  page,
-}) => {
+test('places a full second card beside the first at every size', async ({ today, page }) => {
   const second = {
     ...day.picks[0],
     title: 'Forest walk',
@@ -49,28 +46,27 @@ test('places a compact second option below the lead on mobile and beside it on d
   const lead = today.pick('Splash morning');
   const alternative = today.alternative;
   await expect(alternative.getByRole('heading', { name: 'Forest walk' })).toBeVisible();
-  await expect(alternative.getByText('11:00 AM – 12:00 PM · 12 min walk · $6')).toBeVisible();
+  for (const detail of ['11:00 AM – 12:00 PM', '12 min walk', '$6'])
+    await expect(alternative.getByText(detail)).toBeVisible();
   const link = alternative.getByRole('link', { name: /See the listing for Forest walk/ });
   await expect(link).toHaveAttribute('href', second.url);
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(link).toHaveAttribute('target', '_blank');
-  await expect(lead.locator('og-pick-art')).toHaveCSS('aspect-ratio', '16 / 10');
-  expect((await alternative.boundingBox())!.y).toBeGreaterThan((await lead.boundingBox())!.y);
+  await expect(lead.locator('og-pick-art')).toHaveCSS('aspect-ratio', '4 / 3');
+  expect((await alternative.boundingBox())!.y).toBe((await lead.boundingBox())!.y);
   await page.setViewportSize({ width: 1024, height: 800 });
   expect((await alternative.boundingBox())!.x).toBeGreaterThan((await lead.boundingBox())!.x);
   expect(await today.accessibilityIssues()).toEqual([]);
 });
 
-test('shows four later dates only from tablet widths and opens Ahead', async ({ today, page }) => {
+test('keeps the forecast in Ahead on phones and tablets', async ({ today, page }) => {
   await page.setViewportSize({ width: 767, height: 850 });
   await today.open();
   await expect(today.heading('Splash morning')).toBeVisible();
   await expect(today.heading('Coming up')).not.toBeVisible();
   await page.setViewportSize({ width: 768, height: 850 });
-  const preview = today.preview;
-  await expect(preview.getByRole('listitem')).toHaveCount(4);
-  await expect(preview.locator('time')).toHaveText(['Sun 12', 'Mon 13', 'Tue 14', 'Wed 15']);
-  await today.wholeWeek.click();
+  await expect(today.preview).toHaveCount(0);
+  await today.nav.tab('Ahead').click();
   await expect(page).toHaveURL('/ahead');
 });
 
@@ -100,7 +96,7 @@ test.describe(() => {
     await expect(dismiss).not.toBeVisible();
   });
 
-  test('retries in place and keeps the daily pick when the preview fails', async ({
+  test('retries in place without requesting the forecast for a day with picks', async ({
     today,
     page,
   }) => {
@@ -108,13 +104,16 @@ test.describe(() => {
     const navigations: string[] = [];
     page.on('framenavigated', (frame) => navigations.push(frame.url()));
     await page.route('**/api/today', (route) => route.fulfill({ json: day }));
-    await page.route('**/api/forecast?days=7', (route) => route.fulfill({ status: 503 }));
-    const preview = page.waitForResponse('**/api/forecast?days=7');
+    const forecasts: string[] = [];
+    await page.route('**/api/forecast?days=7', (route) => {
+      forecasts.push(route.request().url());
+      return route.fulfill({ status: 503 });
+    });
     await today.tryAgain.click();
-    expect((await preview).status()).toBe(503);
     await expect(page.getByRole('heading', { name: 'Splash morning' })).toBeVisible();
     await expect(today.alert).not.toBeVisible();
     await expect(page.getByRole('heading', { name: 'Coming up' })).not.toBeVisible();
+    expect(forecasts).toEqual([]);
     expect(navigations).toEqual([]);
   });
 

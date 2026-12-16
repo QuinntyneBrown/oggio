@@ -65,3 +65,21 @@
 .side-nav a {
   text-align: left;
 }
+:host(.horizontal) .side-nav {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  a {
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-full);
+  }
+  a:hover {
+    background: color-mix(in srgb, var(--color-accent-subtle) 60%, transparent);
+  }
+  a[aria-current='page'] {
+    background: var(--color-accent-subtle);
+    box-shadow: none;
+  }
+}

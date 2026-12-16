@@ -11,4 +11,4 @@ public sealed record AddTodayPlan(string Id, string? EventId) : IRequest<TodayPl
 public enum TodayPlanOutcome { Created, Existing, Clash, Gone }
 
 // A clash carries the plan in the way. Gone means the outing is known but is no longer a pick today.
-public sealed record TodayPlanAnswer(TodayPlanOutcome Outcome, TodayPlan? Plan = null);
+public sealed record TodayPlanAnswer(TodayPlanOutcome Outcome, TodayPlan? Plan = null, Commitment? Weekly = null);

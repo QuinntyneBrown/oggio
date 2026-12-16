@@ -42,14 +42,14 @@ test.describe('completed household', () => {
     await expect(group(household.nav.rail)).toBeInViewport({ ratio: 1 });
   });
 
-  test('switches from the sidebar, remembers it and follows the device on Auto', async ({
+  test('switches from the Today footer, remembers it and follows the device on Auto', async ({
     today,
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.emulateMedia({ colorScheme: 'light' });
     await today.open();
-    const rail = today.nav.rail;
+    const rail = page.getByRole('contentinfo');
     await expect(radio(rail, 'Auto')).toBeChecked();
     await radio(rail, 'Dark').check();
     await expect(root(page)).toHaveCSS('color-scheme', 'dark');

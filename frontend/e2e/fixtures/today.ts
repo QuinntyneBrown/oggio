@@ -16,6 +16,8 @@ export const states = [
 export type TodayState = (typeof states)[number];
 
 const lead: Pick = {
+  id: 'story',
+  ages: 'Ages 3–8',
   title: 'Animal tales storytime',
   venue: 'Rockcliffe Park branch, Ottawa Public Library',
   when: '11:00 AM – 11:45 AM',
@@ -29,6 +31,8 @@ const lead: Pick = {
 };
 const other: Pick = {
   ...lead,
+  id: 'dig',
+  ages: 'Ages 5+',
   title: 'Dinosaur dig and Lego build',
   venue: 'Main branch, Ottawa Public Library',
   when: '2:00 PM – 3:30 PM',
@@ -37,6 +41,7 @@ const other: Pick = {
 };
 const edge: Pick = {
   ...lead,
+  ages: 'All ages',
   title: 'Saturday drop-in: build, paint and tell stories with the Ottawa Children’s Festival team',
   venue: 'St-Laurent branch, Ottawa Public Library — Community Room B, lower level',
   minutes: 24,
@@ -165,11 +170,8 @@ export async function openToday(page: Page, state: TodayState) {
     return expect(page.getByText("Checking this morning's listings…")).toBeVisible();
   if (state === 'error') return expect(page.getByRole('alert')).toBeVisible();
   if (state === 'empty') return expect(page.getByText('Tomorrow looks good')).toBeVisible();
-  const rephrase = page.getByRole('button', { name: 'Rephrase on this device' });
+  const rephrase = page.getByRole('button', { name: 'Rephrase on this device' }).first();
   await expect(rephrase).toBeVisible();
-  if ((page.viewportSize()?.width ?? 0) >= 768) {
-    await expect(page.getByText('Whole week →')).toBeVisible();
-  }
   if (state === 'rephrasing' || state === 'rephrased' || state === 'warning') {
     await rephrase.click();
     if (state === 'rephrasing') await expect(rephrase).toBeDisabled();

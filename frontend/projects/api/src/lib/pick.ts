@@ -1,4 +1,8 @@
 export interface Pick {
+  id?: string;
+  ages?: string;
+  todayPlanId?: string | null;
+  inTodaysPlans?: boolean;
   confidence: string;
   title: string;
   when: string;

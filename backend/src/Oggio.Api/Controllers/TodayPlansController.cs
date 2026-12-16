@@ -1,13 +1,16 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
+using System.Text.Json.Serialization;
 using Oggio.Application.Commitments;
 using Oggio.Domain;
 namespace Oggio.Api.Controllers;
 
 [ApiController]
 [Route("api/today/plans")]
-public sealed class TodayPlansController(IMediator bus) : ControllerBase
+public sealed class TodayPlansController(IMediator bus, IMemoryCache known) : ControllerBase
 {
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     public sealed record Input(string? EventId);
     public sealed record Plan(Guid Id, string Title, string Venue, DateOnly Date, DateTimeOffset Start,
         DateTimeOffset End, string EventId);
@@ -16,8 +19,18 @@ public sealed class TodayPlansController(IMediator bus) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Add(Input input, CancellationToken token)
     {
-        var answer = await bus.Send(new AddTodayPlan(HttpContext.Require(), input.EventId), token);
+        TodayPlanAnswer answer;
+        try
+        {
+            answer = await bus.Send(new AddTodayPlan(HttpContext.Require(), input.EventId), token);
+        }
+        catch (KeyNotFoundException) when (known.TryGetValue(("outing", input.EventId), out _))
+        {
+            return Problem(statusCode: 410);
+        }
         if (answer.Outcome == TodayPlanOutcome.Gone) return Problem(statusCode: 410);
+        if (answer.Weekly is { } weekly)
+            return Conflict(new { clashesWith = new { title = weekly.Name, weekly.Start, weekly.End } });
         var plan = answer.Plan!;
         if (answer.Outcome == TodayPlanOutcome.Clash)
             return Conflict(new { clashesWith = new Clash(plan.Title, plan.Start, plan.End) });

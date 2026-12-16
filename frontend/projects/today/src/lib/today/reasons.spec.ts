@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-036, L2-073, L2-074
+// Traces to: L2-073, L2-074
 // Description: Reasons keep the template until rephrasing is requested and fall back if local wording fails.
 import { provideRouter } from '@angular/router';
 import { FAMILY } from '@oggio/api';
@@ -25,26 +25,29 @@ it('keeps the template until requested and falls back if local wording fails', a
   });
   const f = TestBed.createComponent(Today);
   TestBed.tick();
-  TestBed.inject(HttpTestingController)
-    .expectOne('/api/today')
-    .flush({
-      date: '2026-07-11',
-      confidence: 'Verified',
-      picks: [
-        { title: 'Pool', url: 'https://example.org', reason: 'A short walk.', verifiedToday: true },
-      ],
-    });
-  await vi.waitFor(() =>
-    TestBed.inject(HttpTestingController)
-      .expectOne('/api/forecast?days=7')
-      .flush('', { status: 503, statusText: 'offline' }),
-  );
+  const http = TestBed.inject(HttpTestingController);
+  http.expectOne('/api/today').flush({
+    date: '2026-07-11',
+    confidence: 'Verified',
+    picks: [
+      {
+        id: 'pool',
+        title: 'Pool',
+        url: 'https://example.org',
+        reason: 'A short walk.',
+        verifiedToday: true,
+      },
+    ],
+  });
   await f.whenStable();
-  const host = f.nativeElement;
+  http.expectNone('/api/forecast?days=7');
+  const host: HTMLElement = f.nativeElement;
   expect(host.textContent).toContain('A short walk.');
   expect(explain).not.toHaveBeenCalled();
-  const button = host.querySelector('button');
-  expect(button?.textContent).toContain('Rephrase on this device');
+  const button = Array.from(host.querySelectorAll('button')).find((control) =>
+    control.textContent.includes('Rephrase on this device'),
+  );
+  assert.isDefined(button);
   button.click();
   await Promise.resolve();
   await f.whenStable();
