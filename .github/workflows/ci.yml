@@ -18,6 +18,9 @@ jobs:
       ref: ${{ github.sha }}
   # One push can add several commits. A merged pull request counts as its merge commit.
   commits:
+    permissions:
+      contents: read
+      actions: read
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -30,6 +33,7 @@ jobs:
           filter: blob:none
       - id: list
         env:
+          GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
         run: |
           if git merge-base --is-ancestor "$BEFORE" "$GITHUB_SHA" 2>/dev/null; then
@@ -37,13 +41,14 @@ jobs:
           else
             commits=$GITHUB_SHA
           fi
-          echo "list=$(jq -Rnc '[inputs]' <<< "$commits")" >> "$GITHUB_OUTPUT"
+          mapfile -t revisions <<< "$commits"
+          node tools/pr-checks.mjs "${revisions[@]}"
   main:
     needs: commits
     strategy:
       fail-fast: false
       matrix:
-        commit: ${{ fromJSON(needs.commits.outputs.list) }}
+        include: ${{ fromJSON(needs.commits.outputs.list) }}
     permissions:
       contents: read
       packages: write
@@ -51,6 +56,7 @@ jobs:
     uses: ./.github/workflows/commit.yml
     with:
       ref: ${{ matrix.commit }}
+      pr_checked: ${{ matrix.pr_checked }}
   # One stable name to require before merging. Skipped checks still pass.
   ci:
     needs: [verify, main]

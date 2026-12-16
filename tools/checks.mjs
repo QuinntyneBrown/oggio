@@ -76,6 +76,7 @@ export const inputs = {
     'tools/release.mjs',
     'tools/release.test.mjs',
     'tools/pipeline.test.mjs',
+    'tools/pr-checks.mjs',
     'tools/markup.test.mjs',
     'tools/latency.test.mjs',
     'tools/csp.test.mjs',

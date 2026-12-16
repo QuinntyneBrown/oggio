@@ -112,3 +112,49 @@ test('pull requests can smoke test the image but only main exports it', () => {
   assert.match(verify, /- if: inputs.image\n +run: docker save/);
   assert.match(verify, /- if: inputs.image\n +uses: actions\/upload-artifact/);
 });
+
+test('a verified merge keeps the release build and audit, without repeating PR tests', () => {
+  const ci = workflow('ci');
+  const verify = workflow('verify');
+  assert.match(ci, /pr_checked: \$\{\{ matrix\.pr_checked \}\}/);
+  assert.match(workflow('commit'), /pr_checked: \$\{\{ inputs\.pr_checked \}\}/);
+  for (const job of ['backend', 'frontend', 'e2e', 'trace']) {
+    const block = verify.split('\n  ' + job + ':\n')[1].split(/\n  \w+:/)[0];
+    assert.match(block, /if: .*?!inputs.pr_checked/, job);
+  }
+  for (const job of ['audit', 'build', 'image']) {
+    const block = verify.split('\n  ' + job + ':\n')[1].split(/\n  \w+:/)[0];
+    assert.doesNotMatch(block, /pr_checked/, job);
+  }
+});
+
+test('reuse needs the successful CI run for this head, base and exact file tree', async () => {
+  const { checked } = await import('./pr-checks.mjs');
+  const repository = 'example/project';
+  const base = 'a'.repeat(40), head = 'b'.repeat(40), tree = 'c'.repeat(40);
+  const merge = { parents: [base, head], tree };
+  const run = {
+    id: 123, event: 'pull_request', status: 'completed', conclusion: 'success',
+    head_sha: head, head_repository: { full_name: repository }, path: '.github/workflows/ci.yml',
+  };
+  const receipt = { name: `pr-main-${base}-${head}-${tree}`, expired: false };
+  const lookup = (changes = {}, artifact = receipt) => async (path) => {
+    if (path === 'actions/runs/123/artifacts') return { artifacts: [artifact] };
+    assert.ok(path.startsWith('actions/workflows/ci.yml/runs?'));
+    assert.ok(path.includes('head_sha=' + head));
+    return { workflow_runs: [{ ...run, ...changes }] };
+  };
+  assert.equal(await checked(merge, repository, lookup()), 123);
+  for (const changes of [
+    { event: 'push' }, { status: 'in_progress' }, { conclusion: 'failure' },
+    { conclusion: 'cancelled' }, { head_sha: base }, { path: 'other.yml' },
+    { head_repository: { full_name: 'fork/project' } },
+  ]) assert.equal(await checked(merge, repository, lookup(changes)), null);
+  for (const change of [{ tree: head }, { parents: [tree, head] }, { parents: [base] }, { parents: [] }])
+    assert.equal(await checked({ ...merge, ...change }, repository, lookup()), null);
+  for (const artifact of [{ ...receipt, expired: true }, { name: 'frontend-' + tree }])
+    assert.equal(await checked(merge, repository, lookup({}, artifact)), null);
+  const noReceipt = async (path) => path.endsWith('/artifacts') ? { artifacts: [] } : { workflow_runs: [run] };
+  assert.equal(await checked(merge, repository, noReceipt), null);
+  assert.equal(await checked(merge, repository, async () => ({ workflow_runs: [] })), null);
+});

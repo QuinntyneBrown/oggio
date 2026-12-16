@@ -2,6 +2,10 @@ name: Verify
 on:
   workflow_call:
     inputs:
+      pr_checked:
+        description: A successful pull request run verified these parents and this tree
+        type: boolean
+        default: false
       ref:
         description: The exact commit to check
         required: true
@@ -37,6 +41,7 @@ jobs:
         run: ./ci audit
   # L2-106: every acceptance file names real requirements and every implemented requirement has a test.
   trace:
+    if: ${{ !inputs.pr_checked }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -48,7 +53,21 @@ jobs:
         with:
           node-version: 24
       - run: ./ci trace
+      # Main reads the artifact name only, and only after the entire PR run succeeds.
+      - id: tree
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/tree.txt"
+          echo "sha=$(cat "$RUNNER_TEMP/tree.txt")" >> "$GITHUB_OUTPUT"
+      - if: steps.tree.outputs.sha != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: pr-main-${{ github.event.pull_request.base.sha }}-${{ github.event.pull_request.head.sha }}-${{ steps.tree.outputs.sha }}
+          path: ${{ runner.temp }}/tree.txt
+          retention-days: 7
+          overwrite: true
   backend:
+    if: ${{ !inputs.pr_checked }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -74,6 +93,7 @@ jobs:
       - if: steps.affected.outputs.backend == 'true'
         run: ./ci backend
   frontend:
+    if: ${{ !inputs.pr_checked }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -127,7 +147,7 @@ jobs:
           retention-days: 3
   e2e:
     needs: build
-    if: needs.build.outputs.e2e == 'true'
+    if: ${{ !inputs.pr_checked && needs.build.outputs.e2e == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
