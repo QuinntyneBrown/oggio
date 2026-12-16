@@ -57,7 +57,9 @@ sh -> sh : Preserve today's picks and save once
 sh -> on : View
 on --> sh : Journey
 sh --> hc : Saved journey
-hc --> fc : 200 with journey
+hc --> fc : 200 with next only
+fc -> hc : GET /api/household
+hc --> fc : Committed fields and next
 fc --> he : Saved
 he -> hp : Return with a save confirmation
 hp --> v : Saved. Tomorrow’s picks will follow your new answer.

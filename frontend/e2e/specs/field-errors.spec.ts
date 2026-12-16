@@ -8,8 +8,11 @@ import { household, resumeSetup } from '../fixtures/household';
 import { test as pages } from '../fixtures/pages';
 
 /** Refuse the next saved answer, as the API does for one it cannot use. */
-async function refuse(page: Page, detail: string) {
-  await page.route('**/api/steps/*', (route) => route.fulfill({ status: 400, json: { detail } }), {
+async function refuse(page: Page, detail: string, field?: string) {
+  const json = field
+    ? { detail: 'Some answers need another look.', errors: { [field]: [detail] } }
+    : { detail };
+  await page.route('**/api/steps/*', (route) => route.fulfill({ status: 400, json }), {
     times: 1,
   });
 }
@@ -18,7 +21,7 @@ test('a blank first name is announced, described and cleared by typing', async (
   setup,
   page,
 }) => {
-  await resumeSetup(page, 'name');
+  await resumeSetup(page, 'about');
   const field = setup.answer;
   await expect(field).toHaveAccessibleName('Your first name');
   await expect(field).toHaveAccessibleDescription('');
@@ -38,21 +41,23 @@ test('a blank first name is announced, described and cleared by typing', async (
 // The API refuses each kind of answer, so these leave out the fixture that rejects any error.
 pages.describe('refused answers', () => {
   for (const [key, name, answer] of [
-    ['partner-age', 'Age in years', '200'],
+    ['partner', 'How old is Luca?', '38'],
     ['location', 'City or postal code', 'Nowhere'],
   ] as const) {
     pages(`${key} describes the refusal, takes focus and clears`, async ({ setup, page }) => {
       const detail = 'Check your answer.';
       await resumeSetup(page, key);
-      await refuse(page, detail);
+      await refuse(page, detail, key === 'partner' ? 'partner.age' : 'location');
       const field = setup.page.getByRole('textbox', { name });
       await field.fill(answer);
       await setup.continue.press('Enter');
-      await expect(setup.alert).toHaveText(detail);
+      await expect(setup.alert.filter({ hasText: detail })).toHaveText(detail);
       await expect(field).toHaveAccessibleDescription(detail);
       await expect(field).toHaveAttribute('aria-invalid', 'true');
-      await expect(field).toBeFocused();
+      if (key === 'partner') await expect(setup.alert.first()).toBeFocused();
+      else await expect(field).toBeFocused();
       expect(await setup.accessibilityIssues()).toEqual([]);
+      await field.press('End');
       await field.press('Backspace');
       await expect(setup.alert).toHaveCount(0);
       await expect(field).toHaveAccessibleDescription('');
@@ -61,25 +66,27 @@ pages.describe('refused answers', () => {
   }
 
   pages('a failed connection is announced without blaming the answer', async ({ setup, page }) => {
-    await resumeSetup(page, 'partner-age');
+    await resumeSetup(page, 'partner');
     await page.route('**/api/steps/*', (route) => route.abort(), { times: 1 });
-    await setup.answer.fill('38');
+    await setup.years.fill('38');
     await setup.continue.press('Enter');
     await expect(setup.alert).toHaveText('Couldn’t save. Please try again.');
-    await expect(setup.answer).toHaveAccessibleDescription('');
-    await expect(setup.answer).not.toHaveAttribute('aria-invalid');
-    await expect(setup.answer).toHaveValue('38');
-    await expect(setup.continue).toBeFocused();
+    await expect(setup.years).toHaveAccessibleDescription('');
+    await expect(setup.years).not.toHaveAttribute('aria-invalid');
+    await expect(setup.years).toHaveValue('38');
+    await expect(setup.alert).toBeFocused();
     expect(await setup.accessibilityIssues()).toEqual([]);
   });
 
   pages('the travel slider keeps its help beside the error', async ({ setup, page }) => {
-    await resumeSetup(page, 'travel');
-    await refuse(page, 'Check your answer.');
+    await resumeSetup(page, 'driving');
+    await refuse(page, 'Check your answer.', 'minutes');
     const slider = setup.slider();
     await expect(slider).toHaveAccessibleDescription(/km each way/);
     await setup.continue.press('Enter');
-    await expect(setup.alert).toHaveText('Check your answer.');
+    await expect(setup.alert.filter({ hasText: 'Check your answer.' })).toHaveText(
+      'Check your answer.',
+    );
     await expect(slider).toHaveAccessibleDescription(/km each way.*Check your answer\./);
     await slider.press('ArrowLeft');
     await expect(setup.alert).toHaveCount(0);
@@ -88,24 +95,28 @@ pages.describe('refused answers', () => {
   });
 
   for (const [key, group, choose] of [
-    ['home', "Who's at home?", 'Just me'],
-    ['partner-interests', /love/, 'Painting'],
+    ['about', "Who's at home?", 'Just me'],
+    ['partner', /enjoys/, 'Painting'],
   ] as const) {
     pages(
       `${key} describes the whole group and clears on a new choice`,
       async ({ setup, page }) => {
         await resumeSetup(page, key);
-        await refuse(page, 'Choose an option.');
+        if (key === 'about') await setup.firstName.fill('Maya');
+        else await setup.years.fill('38');
+        await refuse(page, 'Choose an option.', key === 'about' ? 'home' : 'partner.interests');
         const pick = async (name: string) =>
-          key === 'home' ? setup.radio(name).check() : setup.toggle(name);
+          key === 'about' ? setup.radio(name).check() : setup.toggle(name);
         await pick(choose);
         await setup.continue.press('Enter');
-        const answers = setup.content.getByRole(key === 'home' ? 'radiogroup' : 'group', {
+        const answers = setup.content.getByRole(key === 'about' ? 'radiogroup' : 'group', {
           name: group,
         });
-        await expect(setup.alert).toHaveText('Choose an option.');
+        await expect(setup.alert.filter({ hasText: 'Choose an option.' })).toHaveText(
+          'Choose an option.',
+        );
         await expect(answers).toHaveAccessibleDescription('Choose an option.');
-        await pick(key === 'home' ? 'Me and a partner' : 'Animals');
+        await pick(key === 'about' ? 'Me and a partner' : 'Animals');
         await expect(setup.alert).toHaveCount(0);
         await expect(answers).toHaveAccessibleDescription('');
         expect(await setup.brokenDescriptions()).toEqual([]);
@@ -171,7 +182,7 @@ test.describe('labels', () => {
     await page.goto('/explore');
     await expect(ahead.button('Check calendars')).toBeVisible();
     expect(await ahead.unlabelledFields()).toEqual([]);
-    for (const key of ['name', 'home', 'partner-age', 'partner-interests', 'location', 'travel']) {
+    for (const key of ['about', 'partner', 'children', 'faith', 'location', 'driving']) {
       await page.unroute('**/api/household');
       await resumeSetup(page, key);
       await expect(setup.current).toBeVisible();

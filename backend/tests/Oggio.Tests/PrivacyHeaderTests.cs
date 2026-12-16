@@ -33,7 +33,7 @@ public class PrivacyHeaderTests
             Assert.True("max-age=31536000; includeSubDomains" == One(response, "Strict-Transport-Security"), where);
         }
         // A refused write carries them too.
-        using var refused = await client.PutAsync("/api/steps/name", new StringContent("[]"));
+        using var refused = await client.PutAsync("/api/steps/about", new StringContent("[]"));
         Assert.Equal("nosniff", One(refused, "X-Content-Type-Options"));
     }
 

@@ -8,7 +8,7 @@ Weekly plans form the final setup question. A household with no recurring commit
 
 `Plans` shares its editor and list with the Plans tab. Each plan saves independently. A pending edit disables Finish. An empty list changes the action label. From XL the form sits beside the saved plans as a pane, and choosing a row outlines it and fills the pane (L2-233); below XL the same fields open in the sheet. Both remove a plan at once, with no confirm and no Undo.
 
-`Plans.finish` submits an empty array for the commitments answer. This marks the question complete without replacing the plans array. Success clears `draft.plan`, queues the welcome message and routes to Today. Failure leaves the draft available.
+`Plans.finish` submits `{}` for the commitments answer and receives `{"next":null}`. This marks the question complete without replacing the plans array. Success clears `draft.plan`, queues the welcome message and routes to Today. Failure leaves the draft available.
 
 **Proposed design elements** — `Notices`.
 
@@ -18,7 +18,7 @@ Weekly plans form the final setup question. A household with no recurring commit
 | Add or change a plan | [default](../../../mocks/dialogs/plan-editor/default.html) |
 | Today message | [success](../../../mocks/notifications/today-toast/success.html) |
 
-**Implementation references** — [plans.ts](../../../../frontend/projects/commitments/src/lib/plans/plans.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
+**Implementation references** — [plans.ts](../../../../frontend/projects/commitments/src/lib/plans/plans.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [EditGroupHandler.cs](../../../../backend/src/Oggio.Application/Households/EditGroup/EditGroupHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
 
 ## Requirements
 

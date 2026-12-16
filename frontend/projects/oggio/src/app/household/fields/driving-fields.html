@@ -66,7 +66,7 @@
       (input)="minutes.set(range.valueAsNumber)"
       [attr.aria-valuetext]="minutes() + ' minutes'"
       [attr.aria-invalid]="errors()['minutes'] ? true : null"
-      [attr.aria-describedby]="errors()['minutes'] ? 'minutes-error' : 'travel-hint'"
+      [attr.aria-describedby]="errors()['minutes'] ? 'travel-hint minutes-error' : 'travel-hint'"
     />
     <div class="ticks" aria-hidden="true">
       @for (tick of ticks; track tick) {

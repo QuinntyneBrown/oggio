@@ -3,7 +3,6 @@ import {
   Component,
   computed,
   DestroyRef,
-  effect,
   ElementRef,
   inject,
   Injector,
@@ -13,7 +12,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FAMILY, setupProgress } from '@oggio/api';
+import { FAMILY, setupProgress, setupRoute } from '@oggio/api';
 import {
   Alert,
   Button,
@@ -22,16 +21,12 @@ import {
   FormField as Field,
   Icon,
   RadioGroup,
-  List,
-  RowLink,
   OnboardingShell,
-  Panel,
   TextField,
-  Slider,
   InlineMessage,
   Footer,
 } from '@oggio/components';
-import { relatedAnswers, removal } from './household-edit';
+import { removal } from './household-edit';
 
 const homes = [
   { value: 'solo', label: 'Just me', icon: 'user' },
@@ -56,16 +51,11 @@ function draftValues(key: string): string[] | undefined {
     Field,
     Icon,
     RadioGroup,
-    List,
-    RowLink,
     OnboardingShell,
-    Panel,
     TextField,
-    Slider,
     InlineMessage,
     Footer,
   ],
-  host: { '[class.wizard--tabs]': 'tabs()' },
   styleUrl: './wizard.scss',
   templateUrl: './wizard.html',
 })
@@ -77,51 +67,22 @@ export class Wizard {
   private readonly router = inject(Router);
   private readonly activated = inject(ActivatedRoute);
   private readonly route = toSignal(this.activated.paramMap, { requireSync: true });
-  private readonly query = toSignal(this.activated.queryParamMap, { requireSync: true });
-  protected readonly editing = computed(() => {
-    const state = this.api.state();
-    return (
-      state?.returnToHousehold || (state?.next === null && this.query().get('from') === 'household')
-    );
-  });
-  protected readonly singleEdit = computed(() => this.editing() && !this.api.state()?.next);
-  /** The app keeps its tabs under an answer opened from Household, and under the questions it leads to (#22). */
-  protected readonly tabs = computed(
-    () => !!this.editing() && this.query().get('from') === 'household',
-  );
   protected readonly steps = computed(() => this.api.state()?.steps ?? []);
   protected readonly about = computed(() => this.route().get('key') === 'about');
-  protected readonly index = computed(() =>
-    this.steps().findIndex((s) => s.key === (this.about() ? 'name' : this.route().get('key'))),
+  protected readonly step = computed(() =>
+    this.steps().find((s) => s.key === (this.about() ? 'name' : this.route().get('key'))),
   );
-  protected readonly step = computed(() => this.steps()[this.index()]);
   protected readonly progress = computed(() =>
     setupProgress(this.api.state(), this.step()?.key ?? ''),
   );
-  protected readonly related = computed(() => {
-    const state = this.api.state();
-    return state && this.singleEdit() && this.step() ? relatedAnswers(state, this.step().key) : [];
-  });
   private readonly homeStep = computed(() => this.steps().find((step) => step.key === 'home'));
   protected readonly homes = homes;
   protected readonly removal = computed(() =>
-    this.about()
-      ? removal(this.homeStep(), this.selectedHome()?.label ?? '', this.steps())
-      : removal(this.step(), this.data().text, this.steps()),
+    this.about() ? removal(this.homeStep(), this.selectedHome()?.label ?? '') : undefined,
   );
-  private readonly extra = computed(() =>
-    this.step()?.kind === 'interests' ? (this.step().options?.slice(9) ?? []) : [],
+  protected readonly options = computed(() =>
+    (this.step()?.options ?? []).map((value) => ({ label: value, value })),
   );
-  protected readonly expanded = linkedSignal(() =>
-    this.extra().some((value) => this.initial().values.includes(value)),
-  );
-  protected readonly more = computed(() => this.extra().length > 0 && !this.expanded());
-  protected readonly options = computed(() => {
-    const options = this.step()?.options ?? [];
-    return (this.more() ? options.slice(0, 9) : options).map((value) => ({ label: value, value }));
-  });
-  protected readonly minutes = computed(() => Number(this.data().text));
-  protected readonly previousLimit = computed(() => this.api.state()?.travelLimit ?? 0);
   protected readonly pending = linkedSignal({
     source: this.route,
     computation: (): 'location' | 'save' | undefined => undefined,
@@ -134,9 +95,7 @@ export class Wizard {
   /** The message, when it is about the answer. */
   protected readonly fieldError = computed(() => (this.blameless() ? '' : this.error()));
   protected readonly canLocate = !!navigator.geolocation;
-  private readonly draftKey = computed(
-    () => (this.editing() ? 'draft.edit.' : 'draft.') + this.route().get('key'),
-  );
+  private readonly draftKey = computed(() => 'draft.' + this.route().get('key'));
   private readonly initial = computed(() => {
     const step = this.step();
     const draft = draftValues(this.draftKey());
@@ -146,12 +105,9 @@ export class Wizard {
       const home = draft?.[1] ?? homes.find((option) => option.label === savedHome)?.value ?? '';
       return { text, values: [text, home] };
     }
-    const saved = draft ?? step?.values ?? [];
-    const values =
-      step?.kind === 'interests' ? saved.filter((value) => step.options?.includes(value)) : saved;
-    const fallback = step?.kind === 'travel' ? '25' : '';
+    const values = draft ?? step?.values ?? [];
     return {
-      text: step?.kind === 'location' && values.length >= 3 ? '' : (values[0] ?? fallback),
+      text: step?.kind === 'location' && values.length >= 3 ? '' : (values[0] ?? ''),
       values,
     };
   });
@@ -173,7 +129,6 @@ export class Wizard {
   protected readonly incomplete = computed(() => {
     const step = this.step();
     if (step?.key === 'faith') return !step.options?.includes(this.data().text);
-    if (step?.kind === 'name' && step.key !== 'name') return !this.data().text.trim();
     return (
       step?.kind === 'location' &&
       !this.savedLocation() &&
@@ -181,22 +136,7 @@ export class Wizard {
       !this.data().text.trim()
     );
   });
-  protected readonly walking = computed(
-    () => this.steps().find((step) => step.key === 'cars')?.values?.[0] === 'None',
-  );
-  // Invert StraightLine.Minutes before rounding the distance for display.
-  protected readonly driveKm = computed(() =>
-    Math.round(((Number(this.data().text) - 4) * 35) / (60 * 1.25)),
-  );
   protected readonly fields = form(this.data, (path) => disabled(path.text, this.busy));
-  constructor() {
-    // Keep reloadable drafts separate from setup and discard them on leaving the question.
-    effect((onCleanup) => {
-      if (!this.editing()) return;
-      const key = this.draftKey();
-      onCleanup(() => sessionStorage.removeItem(key));
-    });
-  }
   protected remember(text: string) {
     this.error.set('');
     if (this.found()) this.data.set({ text, values: [] });
@@ -210,43 +150,15 @@ export class Wizard {
     this.home.set(value);
     sessionStorage.setItem(this.draftKey(), JSON.stringify([this.data().text, value]));
   }
-  /** "More…" goes once it is used, so focus moves to the first choice it added. */
-  protected showMore() {
-    const added = this.options().length;
-    this.expanded.set(true);
-    afterNextRender(
-      () =>
-        this.host.nativeElement
-          .querySelectorAll<HTMLElement>('og-chip-group button')
-          [added]?.focus(),
-      { injector: this.injector },
-    );
-  }
   protected select(values: string[]) {
     this.error.set('');
     this.data.set({ text: values[0] ?? '', values });
     sessionStorage.setItem(this.draftKey(), JSON.stringify(values));
   }
-  protected travel(minutes: number) {
-    this.select([String(minutes)]);
-  }
   protected back() {
-    if (this.singleEdit()) {
-      void this.router.navigate(['/household'], { replaceUrl: true });
-      return;
-    }
-    const previous = this.steps()[this.index() - 1];
+    const previous = this.progress().previous;
     this.error.set('');
-    const key = previous?.key;
-    const target =
-      this.step().key !== 'faith'
-        ? key
-        : key?.startsWith('child')
-          ? 'children'
-          : key?.startsWith('partner-')
-            ? 'partner'
-            : key;
-    void this.router.navigate(target ? ['/setup', target] : ['/']);
+    void this.router.navigate(previous ? ['/setup', previous] : ['/']);
   }
   protected locate() {
     if (this.busy()) return;
@@ -302,9 +214,10 @@ export class Wizard {
       { timeout: 10000 },
     );
   }
-  protected async save(override?: string[]) {
-    if (this.busy() || (!override && this.incomplete())) return;
+  protected async save(skip = false) {
+    if (this.busy() || (!skip && this.incomplete())) return;
     const step = this.step();
+    if (!step) return;
     if (step.key === 'name' && !this.data().text.trim()) {
       this.error.set('Add your first name so we know what to call you.');
       this.returnFocus();
@@ -319,16 +232,16 @@ export class Wizard {
     this.pending.set('save');
     this.error.set('');
     const used = document.activeElement as HTMLElement | null;
-    const editing = this.editing();
     const removed = this.removal();
     const route = this.route();
     try {
-      const { text, values } = this.data();
-      const location = !text.trim() && (this.found()?.coordinates ?? this.savedLocation());
-      const answer = location || (step.kind === 'interests' ? values : [text]);
+      const { text } = this.data();
+      const point = !text.trim() && (this.found()?.coordinates ?? this.savedLocation());
       const state = home
         ? await this.api.save('about', { name: text, home: home.value })
-        : await this.api.save(step.key, override ?? answer, editing);
+        : step.key === 'faith'
+          ? await this.api.save('faith', { faith: skip ? null : text })
+          : await this.api.save('location', point ? { point } : { place: text });
       if (home) {
         sessionStorage.removeItem('draft.about');
         sessionStorage.removeItem('draft.home');
@@ -341,14 +254,13 @@ export class Wizard {
         }
       }
       if (this.lifetime.destroyed || route !== this.route()) return;
-      const destination = editing ? '/household' : '/today';
-      await this.router.navigate(state.next ? ['/setup', state.next] : [destination], {
-        replaceUrl: editing,
-        queryParams: editing && state.next ? { from: 'household' } : {},
-      });
+      await this.router.navigate(setupRoute(state));
     } catch (e) {
-      const detail = e instanceof HttpErrorResponse && e.error?.detail;
-      if (home && detail === 'Choose an option.') this.homeError.set(detail);
+      const detail =
+        e instanceof HttpErrorResponse && (e.error?.errors?.[step.key]?.[0] ?? e.error?.detail);
+      const homeIssue = e instanceof HttpErrorResponse && e.error?.errors?.home?.[0];
+      if (home && homeIssue) this.homeError.set(homeIssue);
+      else if (home && detail === 'Choose an option.') this.homeError.set(detail);
       else this.error.set(detail || 'Couldn’t save. Please try again.');
       // Too many saves is not about the answer, so keep it out of the field and say so beside the button.
       this.blameless.set(!detail || (e instanceof HttpErrorResponse && e.status === 429));
@@ -362,7 +274,7 @@ export class Wizard {
     afterNextRender(
       () => {
         const field = this.host.nativeElement.querySelector<HTMLElement>(
-          !used && this.homeError() && !this.fieldError()
+          this.homeError() && !this.fieldError()
             ? 'fieldset[aria-invalid="true"] input[type=radio]'
             : 'input[aria-invalid="true"]',
         );
@@ -370,7 +282,7 @@ export class Wizard {
         // A long question can put its message a screen away from the control that was used.
         this.host.nativeElement
           .querySelector('[role="alert"]')
-          ?.scrollIntoView({ block: 'nearest' });
+          ?.scrollIntoView?.({ block: 'nearest' });
       },
       { injector: this.injector },
     );

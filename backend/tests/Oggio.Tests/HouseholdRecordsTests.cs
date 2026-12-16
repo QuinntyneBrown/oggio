@@ -308,7 +308,7 @@ public class HouseholdRecordsTests
         foreach (var path in new[] { "household", "commitments", "today", "forecast?days=7", "discovery?days=7" })
             await Refused(replay.GetAsync("/api/" + path));
         await Refused(replay.PostAsJsonAsync("/api/location", new[] { "43.65", "-79.38", "America/Toronto" }));
-        await Refused(replay.PutAsJsonAsync("/api/steps/name", new[] { "Eva" }));
+        await Refused(replay.PutAsJsonAsync("/api/steps/about", new { name = "Eva", home = "solo" }));
         await Refused(replay.PostAsJsonAsync("/api/commitments", Weekly));
         await Refused(replay.PutAsJsonAsync($"/api/commitments/{plan.Id}", Weekly));
         await Refused(replay.DeleteAsync($"/api/commitments/{plan.Id}"));

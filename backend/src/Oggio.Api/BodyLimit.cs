@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Oggio.Api.Controllers;
 
 namespace Oggio.Api;
 
@@ -31,8 +32,15 @@ internal static partial class BodyLimit
             catch (TooLargeException) when (!context.Response.HasStarted) { await TooLarge(context); }
         });
 
-    private static Task TooLarge(HttpContext context) =>
-        Results.Problem(statusCode: StatusCodes.Status413PayloadTooLarge, detail: "The request is too large.").ExecuteAsync(context);
+    private static Task TooLarge(HttpContext context)
+    {
+        // Same cap, including streamed requests. Group answers use L2-230's 400 response.
+        var request = context.Request;
+        var group = HttpMethods.IsPut(request.Method) &&
+            request.Path.StartsWithSegments("/api/steps", out var rest) && GroupBody.IsGroup(rest.Value?.Trim('/') ?? "");
+        return Results.Problem(statusCode: group ? StatusCodes.Status400BadRequest : StatusCodes.Status413PayloadTooLarge,
+            detail: "The request is too large.").ExecuteAsync(context);
+    }
 
     private sealed class TooLargeException : IOException;
 
