@@ -13,7 +13,7 @@ Sign-in, the session, the return address and the failure states are in [Sign in 
 
 ## Description
 
-No account code exists yet. This section describes the components that the design introduces. Names are proposals.
+The API side exists and is switched off until a Google client is configured: `AuthController`, `GoogleSignIn` and `AccountStore` ([checks](../../../../backend/tests/Oggio.Tests/AccountSignInTests.cs)). The page does not exist yet, and its names are proposals. Where a name below differs from the code, the code is right.
 
 `AuthPage` (family web app) renders `/sign-up` and `/sign-in` from one layout, switching copy by mode. In sign-up mode it shows the heading "Get a pick for your family, every day", the "Sign up with Google" button, the line "We only take your name and email from Google. We never post or read your contacts.", the link to sign in and the terms line (L2-152, L2-153). Below LG it renders one column. From LG it adds the aside with the pick that Welcome features (L2-166).
 
