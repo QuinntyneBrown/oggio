@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
-import { OutingsClient, type Pick } from '@oggio/api';
+import { HouseholdRecordsClient, OutingsClient, type Pick } from '@oggio/api';
 import { Button, Icon, PickCard } from '@oggio/components';
 import { REASONS } from '../reasons';
 
@@ -27,6 +27,14 @@ export class TodayPick {
   readonly canRephrase = input(false);
   readonly notice = output<PickNotice | undefined>();
   private readonly outings = inject(OutingsClient);
+  private readonly records = inject(HouseholdRecordsClient);
+  protected readonly saveState = signal<'idle' | 'pending' | 'saved' | 'failed'>('idle');
+  protected readonly saveLabel = computed(
+    () =>
+      ({ idle: 'Save event', pending: 'Saving…', saved: 'Event saved', failed: 'Retry save' })[
+        this.saveState()
+      ],
+  );
   private readonly reasons = inject(REASONS);
   protected readonly reworded = signal<string | undefined>(undefined);
   protected readonly rephrasing = signal(false);
@@ -40,6 +48,18 @@ export class TodayPick {
     if (this.clash()) return 'Clashes with your plans';
     return this.planId() ? 'In today’s plans' : 'Add to today’s plans';
   });
+
+  protected async saveEvent() {
+    const listingId = this.pick().id;
+    if (!listingId || this.saveState() === 'pending' || this.saveState() === 'saved') return;
+    this.saveState.set('pending');
+    try {
+      await this.records.record({ listingId });
+      this.saveState.set('saved');
+    } catch {
+      this.saveState.set('failed');
+    }
+  }
 
   protected async toggle() {
     const { id: eventId, title } = this.pick();

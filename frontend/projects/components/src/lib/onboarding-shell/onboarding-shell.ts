@@ -35,6 +35,7 @@ export class OnboardingShell {
    * panel and progress give way to the question and a side column from LG.
    */
   readonly embedded = input(false);
+  readonly wide = input(false);
   readonly previous = output<void>();
   protected progress = computed(() =>
     Math.max(

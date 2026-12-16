@@ -64,8 +64,16 @@ html:has(og-welcome og-toast) {
     --message-room: var(--clear);
   }
 }
-// Room to scroll the last action clear of the notice.
-body:has(.bottom-nav) :is(og-today, og-plans, og-household):has(og-toast):has(:focus-visible) {
+// The last action must scroll clear of the notice, even on touch when no control has focus.
+@mixin notice-room {
   display: block;
   padding-bottom: calc(var(--focus-clearance) + env(safe-area-inset-bottom));
+}
+body:has(.bottom-nav) :is(og-today, og-plans, og-household):has(og-toast):has(:focus-visible) {
+  @include notice-room;
+}
+@media (width < 48rem) {
+  body:has(.bottom-nav) og-plans:has(og-toast) {
+    @include notice-room;
+  }
 }

@@ -40,6 +40,9 @@
         </og-button>
       </header>
       <ng-container [ngTemplateOutlet]="list" />
+      @if (loaded()) {
+        <og-sitter-date />
+      }
     </div>
   </main>
 }

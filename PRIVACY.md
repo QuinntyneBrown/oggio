@@ -20,6 +20,13 @@ reporting a bug.
 | Browser cookies, if you sign in | A random token keeps this browser signed in. A marker that holds no secret tells the page that it is worth asking who is signed in. While you are at Google, a ten-minute cookie ties the attempt to this browser. |
 | Server database, if you sign in | Your name, email, the address of your Google photo and Google's identifier for you, with the times you signed up and last signed in. They open the same household wherever you sign in. Oggio keeps no password and none of Google's tokens. |
 | Server database, if you sign in | One row for each signed-in browser: a hash of its token, a device name such as "Safari on iPhone", and the times it signed in and was last used. No address and no user-agent string are kept. A session ends after 30 idle days, or 90 days in all. |
+| Server database | **Save event** on Today keeps the listing ID and when you saved it. Your household can keep 50 events. Saving another replaces the oldest save. Opening a listing or making a plan never saves it. |
+| Server database | **Record date** on Plans keeps a date you used a sitter and when you entered it. We keep up to 20 dates. Each expires after 60 days in your home time zone. A cleanup job runs every four hours. We collect no sitter details. |
+
+Both choices are optional. Oggio uses them only to suggest events on Today.
+They stay with your household with or without an account. We keep them out of
+Admin, logs and browser storage. The planned **Download my data** file includes
+both. Deleting your household erases both immediately.
 
 When you type your home city or postal code, the API uses a
 [local place catalog](backend/src/Oggio.Infrastructure/catalog.json) to look
@@ -81,7 +88,7 @@ the operator of a hosted instance about access to logs, backups and retention.
 
 1. In the original browser profile, open **Household → Your data → Delete
    everything**. During setup, open **Privacy** instead.
-2. Confirm **Delete everything**. This removes the saved household and plans,
+2. Confirm **Delete everything**. This removes the household, plans, saved events and sitter dates,
    clears its cookie, removes drafts from the current tab and forgets the theme
    choice.
 3. Close any other Oggio tabs that might still display information or hold
@@ -136,7 +143,7 @@ In **My Account → Your data**, choose **Download my data**. Oggio emails a lin
 to your Google address within an hour. The link opens a page that downloads
 one JSON file only when you are signed in to Oggio as that account, works once
 and expires after 7 days. The file holds your name and email, your household's
-answers, your plans, the picks Oggio stored, your email and notification
+answers, plans, saved events, sitter dates, the picks Oggio stored, email and notification
 settings and your signed-in devices. It holds no cookie, token, hash, push
 address or address of any device, and nothing about another family.
 

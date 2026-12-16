@@ -27,6 +27,7 @@ import {
   Toast,
   weekdays,
 } from '@oggio/components';
+import { SitterDate } from '../sitter-date/sitter-date';
 
 @Component({
   selector: 'og-plans',
@@ -45,6 +46,7 @@ import {
     PlanForm,
     List,
     PlanRow,
+    SitterDate,
     Toast,
   ],
   styleUrl: './plans.scss',

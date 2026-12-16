@@ -145,11 +145,15 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
     }
 
     /// <summary>L2-160: after a household is deleted its account stays, with none, and no lent cookie opens it.</summary>
-    public async Task Forget(string household, CancellationToken token)
-    {
-        await db.Accounts.Where(x => x.HouseholdId == household).ExecuteUpdateAsync(set => set.SetProperty(x => x.HouseholdId, (string?)null), token);
-        await db.HouseholdKeys.Where(x => x.HouseholdId == household).ExecuteDeleteAsync(token);
-    }
+    public Task Forget(string household, Func<CancellationToken, Task> erase, CancellationToken token) =>
+        db.Database.CreateExecutionStrategy().ExecuteInTransactionAsync(async ct =>
+        {
+            // The request-scoped household repository shares this context and transaction.
+            await erase(ct);
+            await db.Accounts.Where(x => x.HouseholdId == household)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.HouseholdId, (string?)null), ct);
+            await db.HouseholdKeys.Where(x => x.HouseholdId == household).ExecuteDeleteAsync(ct);
+        }, async ct => !await db.Families.AnyAsync(x => x.Id == household, ct), token);
 
     /// <summary>Starts an attempt and clears the ones that ran out of time.</summary>
     public async Task Begin(string state, string browser, string nonce, string verifier, bool signUp, string? returnTo,

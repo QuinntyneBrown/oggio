@@ -6,13 +6,13 @@ A setup group asks the questions that belong together on one screen and saves th
 
 ## Description
 
-`Wizard` renders the active group from a catalog of seven: `about`, `partner`, `children`, `faith`, `location`, `driving` and `commitments`. Each group is a set of form fields drawn with the design-system parts: [choice card](../../../design-system/components/choice-card.html), [age stepper](../../../design-system/components/age-stepper.html), [person fields](../../../design-system/components/person-fields.html) and [child card](../../../design-system/components/child-card.html). The [onboarding shell](../../../design-system/components/onboarding-shell.html) supplies the heading, progress, Back and the sticky action bar.
+The setup pages share seven groups, `about`, `partner`, `children`, `faith`, `location`, `driving` and `commitments`. Each group is a set of form fields drawn with the design-system parts: [choice card](../../../design-system/components/choice-card.html), [age stepper](../../../design-system/components/age-stepper.html), [person fields](../../../design-system/components/person-fields.html) and [child card](../../../design-system/components/child-card.html). The [onboarding shell](../../../design-system/components/onboarding-shell.html) supplies the heading, progress, Back and the sticky action bar.
 
-`GroupValidator` runs the same rules in the browser and, through `Onboarding.Save`, on the server. Continue is disabled for the missing required answers of the group (a partner needs a name, every child needs a name) and enabled otherwise. Activating it with a value out of range shows each message under its field and sends nothing. A typed age is checked when its field loses focus, not while typing, so “38” can be typed. The server rejects the whole group with a ProblemDetails `errors` map keyed by field, and saves nothing (L2-230).
+`HouseholdFields` validates people in the browser and `Onboarding.SaveGroup` validates them again on the server. Continue is disabled for the missing required answers of the group (a partner needs a name, every child needs a name) and enabled otherwise. Activating it with a value out of range shows each message under its field and sends nothing. A typed age is checked when its field loses focus, not while typing, so “38” can be typed. The server rejects the whole group with a ProblemDetails `errors` map keyed by field, and saves nothing (L2-230).
 
 The layout follows the viewport (L2-226): one column below LG with a progress bar and “n/m”, an aside with the group list and “n of m” from LG, and from XL the children list beside the open child. Each group has one `h1` that takes focus on arrival, a live note in the action bar for counts such as “3 interests picked for Luca”, and controls that are read-only while saving (L2-231).
 
-**Shipped today:** the Angular wizard still asks one question per screen. Nothing here is implemented; the mocks are the target.
+`Wizard` handles About you. `SetupGroup` and the Household editor use the same person fields for partners and children. The [person design](../../household/record-household-members/README.md) describes the transition from older saved answers. The remaining groups and the full seven-group API are tracked separately.
 
 | Mock | States |
 |---|---|
@@ -21,7 +21,7 @@ The layout follows the viewport (L2-226): one column below LG with a progress ba
 | Setup · Children | [default](../../../mocks/pages/setup-children/default.html) · [empty](../../../mocks/pages/setup-children/empty.html) · [limit](../../../mocks/pages/setup-children/limit.html) · [invalid](../../../mocks/pages/setup-children/invalid.html) · [loading](../../../mocks/pages/setup-children/loading.html) · [error](../../../mocks/pages/setup-children/error.html) · [submitting](../../../mocks/pages/setup-children/submitting.html) |
 | Setup · Driving | [default](../../../mocks/pages/setup-driving/default.html) · [walk](../../../mocks/pages/setup-driving/walk.html) · [two](../../../mocks/pages/setup-driving/two.html) · [loading](../../../mocks/pages/setup-driving/loading.html) · [error](../../../mocks/pages/setup-driving/error.html) · [submitting](../../../mocks/pages/setup-driving/submitting.html) |
 
-**Proposed design elements** — Wizard, GroupValidator, StepLayout.
+**Design elements** — Wizard, SetupGroup, HouseholdFields, PersonFields and OnboardingShell.
 
 ## Requirements
 

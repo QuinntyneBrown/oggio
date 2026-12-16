@@ -33,10 +33,13 @@ class "HouseholdController" as nhe <<ApiController>> {
 class "DeleteHouseholdHandler" as ndh {
   +Handle(request: DeleteHousehold, token: CancellationToken): Task
 }
+class AccountStore {
+  +Forget(household, erase, token): Task
+}
 class "Households" as ndb {
   +Find(id: string, token: CancellationToken): Task<Household?>
   +Save(id: string, household: Household, token: CancellationToken): Task
-  +Delete(id: string, token: CancellationToken): Task
+  +Delete(id: string, token: CancellationToken): Task<bool>
 }
 class "FamilyRow" as nfam {
   +Id: string
@@ -53,6 +56,7 @@ ndb ..|> IHouseholds
 nhp ..> ndd : Show affected names
 ndd ..> nf : Lock dialog and erase
 nf ..> nhe : DELETE /api/household
+nhe ..> AccountStore : Optional transaction
 nhe ..> ndh : Dispatch
 ndh ..> IHouseholds : Delete by digest
 ndb --> nfam : Remove aggregate

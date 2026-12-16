@@ -36,6 +36,21 @@
       </p>
     }
   </div>
+  @if (item.id) {
+    @if (saveState() === 'failed') {
+      <p role="alert">Couldn’t save this event.</p>
+    }
+    <og-button
+      variant="ghost"
+      size="sm"
+      [label]="saveLabel() + ' for ' + item.title"
+      [attr.aria-disabled]="saveState() === 'pending' || saveState() === 'saved' || null"
+      [attr.aria-busy]="saveState() === 'pending' || null"
+      (activated)="saveEvent()"
+      >{{ saveLabel() }}</og-button
+    >
+    <span class="sr-only" role="status">{{ saveState() === 'saved' ? 'Event saved' : '' }}</span>
+  }
   @if (canRephrase()) {
     <p class="sr-only" role="status">{{ rephrasing() ? 'Rephrasing…' : '' }}</p>
     <og-button variant="ghost" size="sm" [loading]="rephrasing()" (activated)="rephrase()"

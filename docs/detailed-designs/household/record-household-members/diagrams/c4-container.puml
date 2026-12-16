@@ -4,9 +4,9 @@ LAYOUT_WITH_LEGEND()
 title Container — Record household members
 Person(person, "Visitor")
 System_Boundary(og, "Oggio") {
-  Container(cF, "Oggio web app", "Angular", "Wizard, FamilyClient")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nSaveStepHandler, Onboarding")
+  Container(cF, "Oggio web app", "Angular", "Wizard, SetupGroup, FamilyClient")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController, SaveStepHandler,\nEditGroupHandler, Onboarding")
 }
 Rel(person, cF, "Enter first name")
-Rel(cF, cA, "PUT name")
+Rel(cF, cA, "PUT about, partner or children")
 @enduml
