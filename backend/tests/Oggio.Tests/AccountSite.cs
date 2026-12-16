@@ -40,6 +40,21 @@ public sealed class AccountSite : WebApplicationFactory<Program>
     public FamilyDb Database() => new(new DbContextOptionsBuilder<FamilyDb>()
         .UseSqlite(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()).Options);
 
+    // SQLite can keep a writer open on Windows. Include committed pages still in the WAL.
+    public async Task<byte[]> StoredBytes()
+    {
+        using var bytes = new MemoryStream();
+        async Task Append(string file)
+        {
+            await using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            await stream.CopyToAsync(bytes);
+        }
+        await Append(path);
+        try { await Append(path + "-wal"); }
+        catch (FileNotFoundException) { /* SQLite already checkpointed and removed the log. */ }
+        return bytes.ToArray();
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
         builder.UseEnvironment(environment).UseWebRoot(Path.Combine(AppContext.BaseDirectory, "public"))
             .UseSetting("Accounts:Google:ClientId", configured ? ClientId : "")

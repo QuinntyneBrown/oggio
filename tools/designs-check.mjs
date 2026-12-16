@@ -6,18 +6,14 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
-export function check() {
+export function check(readme = read('docs/detailed-designs/README.md')) {
   const problems = [];
-  const readme = read('docs/detailed-designs/README.md');
   const l2 = read('docs/specs/L2.md');
   const manifest = JSON.parse(read('docs/mocks/manifest.json'));
 
   const l2Ids = [...l2.matchAll(/^## (L2-\d+):/gm)].map((m) => m[1]);
   const matrix = new Set([...readme.matchAll(/\| \[`(L2-\d+)`\]/g)].map((m) => m[1]));
-  const noDesign = new Set(); // L2 IDs the README states have no detailed design yet
-  const scoreNote = readme.match(/`L2-(\d+)` to `L2-(\d+)`/);
-  if (scoreNote) for (let n = +scoreNote[1]; n <= +scoreNote[2]; n++) noDesign.add(`L2-${n}`);
-  for (const id of l2Ids) if (!matrix.has(id) && !noDesign.has(id)) problems.push(`${id} is in L2 but missing from the requirements matrix`);
+  for (const id of l2Ids) if (!matrix.has(id)) problems.push(`${id} is in L2 but missing from the requirements matrix`);
   for (const id of matrix) if (!l2Ids.includes(id)) problems.push(`${id} is in the matrix but not in L2`);
 
   for (const m of readme.matchAll(/\]\(((?!https?:)[^)#]+)(#[^)]*)?\)/g)) {
@@ -31,16 +27,14 @@ export function check() {
       featureDirs.push(`${sub.name}/${f.name}/README.md`);
   for (const f of featureDirs) if (!readme.includes(`](${f}`)) problems.push(`feature design ${f} is not linked from the README`);
 
-  // The Oggio score mocks have requirements and no detailed design yet (see the README intro).
-  const scoreOnly = (s, st) => /score/.test(s.id) || (s.id === 'admin-events' && st === 'review');
   const coverage = readme.slice(readme.indexOf('## Mock coverage'));
   for (const s of manifest.screens) {
     const dir = { page: 'pages', dialog: 'dialogs', notification: 'notifications' }[s.kind];
     for (const st of s.states)
-      if (!scoreOnly(s, st) && !coverage.includes(`](../mocks/${dir}/${s.id}/${st}.html)`)) problems.push(`mock state ${s.id}/${st} is not in the mock coverage table`);
+      if (!coverage.includes(`](../mocks/${dir}/${s.id}/${st}.html)`)) problems.push(`mock state ${s.id}/${st} is not in the mock coverage table`);
   }
-  const designed = manifest.screens.filter((s) => !/score/.test(s.id));
-  const stateCount = designed.reduce((n, s) => n + s.states.filter((st) => !scoreOnly(s, st)).length, 0);
+  const designed = manifest.screens;
+  const stateCount = designed.reduce((n, s) => n + s.states.length, 0);
   const claim = readme.match(/(\d+) mock states across (\d+) screens/);
   if (!claim || +claim[1] !== stateCount || +claim[2] !== designed.length)
     problems.push(`README claims ${claim?.[1]} states across ${claim?.[2]} screens; manifest has ${stateCount} across ${designed.length}`);

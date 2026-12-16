@@ -34,6 +34,14 @@ public class OperationsChecksTests
     }
 
     [Fact]
+    public void DiscoveryWritesScoresWithoutDeleteOrHouseholdAccess()
+    {
+        Assert.Equal(["INSERT", "SELECT", "UPDATE"], Grants("oggio-job", "EventScores").Order());
+        Assert.Empty(Grants("oggio-job", "Families"));
+        Assert.Equal(["SELECT"], Grants("oggio-api", "EventScores"));
+    }
+
+    [Fact]
     public void JobIdentityCanWriteFeedsAndNeverTouchesFamilies()
     {
         Assert.Equal(["INSERT", "SELECT", "UPDATE"], Grants("oggio-job", "Feeds").Order());

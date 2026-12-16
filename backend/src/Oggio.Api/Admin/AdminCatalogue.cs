@@ -28,8 +28,7 @@ public sealed record AdminEvent(string Id, string Title, string Venue, string Da
     internal static AdminEvent From(Listing item)
     {
         // Keep the discovery identity stable across feed refreshes and ordering changes.
-        var (title, start, venue) = Verification.Key(item);
-        var id = BrowserSession.Hash($"{title}\n{start.UtcTicks}\n{venue}").ToLowerInvariant();
+        var id = Verification.EventId(item);
         var format = CultureInfo.InvariantCulture;
         var local = TimeZoneInfo.ConvertTime(item.Start, Zone);
         var clock = local.ToString("h:mm tt", format);

@@ -1,0 +1,40 @@
+@startuml
+title Family — read a live score
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor Family as family
+box "Frontend — Oggio" #E0F2FE
+  participant "Today or Ahead" as page
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant OutingsController as api
+end box
+box "Backend — Application and Domain" #ECFDF3
+  participant "Recommendation rules" as rules
+end box
+box "Backend — Infrastructure" #FFF4E5
+  database ScoreStore as db
+end box
+family -> page : Open outings
+page -> api : Load listings
+api -> db : Read stored scores in bulk (L2-134)
+db --> api : Live results
+api -> rules : Apply interest gate below 60 (L2-127)
+rules --> api : Eligible picks, household rank unchanged
+api --> page : Exclude private and pending fields (L2-133)
+page --> family : Show verdict or New (L2-120, L2-125)
+family -> page : Activate score
+page --> family : Open accessible breakdown (L2-126)
+@enduml

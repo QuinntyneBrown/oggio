@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+title Oggio score — calculation
+Container_Boundary(job, "Oggio.Discovery") {
+  Component(run, "ScoreRun", "C#", "Processes one event at a time")
+  Component(reader, "ScoreEvidence", "C#", "Approves, reduces and deduplicates facts")
+  Component(fetch, "PoliteFetcher", "C#", "Checks crawler policy")
+  Component(rater, "FactorRater", "C#", "Validates five rating and reason pairs")
+  Component(engine, "EventScore", "C#", "Applies integer weights")
+  Component(store, "ScoreStore", "EF Core", "Saves versioned results")
+}
+Rel(run, reader, "Loads evidence")
+Rel(reader, fetch, "Reads approved feeds")
+Rel(run, rater, "Obtains ratings")
+Rel(run, engine, "Computes total")
+Rel(run, store, "Retains last good result on failure")
+@enduml

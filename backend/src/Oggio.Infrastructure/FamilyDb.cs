@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Oggio.Infrastructure.Scores;
 namespace Oggio.Infrastructure;
 
 public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(options), IDataProtectionKeyContext
 {
     public DbSet<FamilyRow> Families => Set<FamilyRow>();
     public DbSet<FeedRow> Feeds => Set<FeedRow>();
+    public DbSet<ScoreRow> EventScores => Set<ScoreRow>();
     public DbSet<AdminDocument> AdminDocuments => Set<AdminDocument>();
     public DbSet<AdminPhoto> AdminPhotos => Set<AdminPhoto>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -48,6 +50,8 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         key.Property(x => x.HouseholdId).HasMaxLength(64);
         key.HasIndex(x => x.HouseholdId);
         model.Entity<FeedRow>().Property(x => x.Id).HasMaxLength(450);
+        model.Entity<ScoreRow>().Property(x => x.Id).HasMaxLength(64);
+        model.Entity<ScoreRow>().Property(x => x.Version).IsConcurrencyToken();
         var row = model.Entity<FamilyRow>();
         row.Property(x => x.Id).HasMaxLength(64);
         row.Property(x => x.Version).IsConcurrencyToken();

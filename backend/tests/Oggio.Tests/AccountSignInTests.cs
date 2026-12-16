@@ -79,7 +79,7 @@ public sealed class AccountSignInTests
         var account = await db.Accounts.SingleAsync();
         Assert.Equal((Maya.Subject, Maya.Email, Maya.Name, Maya.Picture), (account.Subject, account.Email, account.Name, account.PictureUrl));
         Assert.Equal(site.Clock.GetUtcNow(), account.CreatedAt);
-        var stored = await File.ReadAllBytesAsync(db.Database.GetDbConnection().DataSource);
+        var stored = await site.StoredBytes();
         foreach (var secret in new[] { "access-token-oggio-must-drop", "refresh-token-oggio-must-drop", "one-time-code" })
             Assert.Equal(-1, stored.AsSpan().IndexOf(Encoding.UTF8.GetBytes(secret)));
     }

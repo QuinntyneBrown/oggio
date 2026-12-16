@@ -12,6 +12,14 @@ public static class Verification
     public static (string, DateTimeOffset, string) Key(Listing item) =>
         (Normalize(item.Title), item.Start, Normalize(item.Venue));
 
+    // The public occurrence ID is shared by discovery, editorial decisions and event scores.
+    public static string EventId(Listing item)
+    {
+        var (title, start, venue) = Key(item);
+        var identity = FormattableString.Invariant($"{title}\n{start.UtcTicks}\n{venue}");
+        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity)));
+    }
+
     public static bool Due(FeedSnapshot? prior, DateTimeOffset now)
     {
         if (prior == null || prior.CheckedAt > now) return true;
