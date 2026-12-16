@@ -1,6 +1,7 @@
 @if (step(); as current) {
   <form (submit)="$event.preventDefault(); save()">
     <og-onboarding-shell
+      [summary]="summary()"
       [question]="current.question"
       [steps]="progress().sections"
       [current]="progress().current"
@@ -17,11 +18,24 @@
             It helps us suggest festivals and community events, and steer clear of clashes with
             services. Entirely optional.
           </p>
+        } @else if (current.kind === 'location') {
+          <p class="lead">
+            We only need a rough area to find what's near. A city or the start of your postal code
+            is plenty.
+          </p>
+        }
+        @if (refusal(); as problem) {
+          <og-alert tone="danger" [heading]="problem.heading" [focusOnOpen]="true">
+            @if (problem.note) {
+              <p>{{ problem.note }}</p>
+            }
+          </og-alert>
         }
         @if (current.key === 'faith') {
           <og-chip-group
             [hideLabel]="true"
-            [describedBy]="fieldError() ? 'choice-error' : null"
+            [invalid]="!!error()"
+            [describedBy]="error() ? 'choice-error' : null"
             [single]="true"
             [allowClear]="current.optional"
             [label]="current.question"
@@ -31,14 +45,11 @@
             [disabled]="busy()"
           />
         } @else if (current.kind === 'location') {
-          <p class="lead">
-            We only need a rough area to find what's near. A city or the start of your postal code
-            is plenty.
-          </p>
           <div class="place-pick">
-            <og-form-field label="City or postal code" [error]="fieldError()">
+            <og-form-field label="City or postal code" [error]="error()">
               <og-text-field
                 [formField]="fields.text"
+                (focusin)="showRefusal()"
                 [placeholder]="
                   savedLocation() && !found() ? 'Saved location' : 'e.g. Ottawa or K1M'
                 "
@@ -61,12 +72,10 @@
             <og-alert tone="success">Found you near {{ location.placeName }}</og-alert>
           }
         } @else {
-          @if (about() && error() && !fieldError()) {
-            <og-inline-message tone="danger">{{ error() }}</og-inline-message>
-          }
-          <og-form-field label="Your first name" [error]="fieldError()">
+          <og-form-field label="Your first name" [error]="error()">
             <og-text-field
               [formField]="fields.text"
+              (focusin)="showRefusal()"
               placeholder="e.g. Maya"
               autocomplete="given-name"
               (valueChange)="remember($event)"
@@ -97,7 +106,7 @@
             plans under Everyone.
           </og-alert>
         }
-        @if (error() && !about() && (!fieldError() || current.options)) {
+        @if (error() && current.key === 'faith') {
           <og-inline-message id="choice-error" tone="danger">{{ error() }}</og-inline-message>
         }
       </div>

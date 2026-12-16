@@ -1,17 +1,7 @@
-import {
-  afterNextRender,
-  Component,
-  computed,
-  DestroyRef,
-  ElementRef,
-  inject,
-  Injector,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FAMILY, setupProgress, setupRoute } from '@oggio/api';
+import { setupFailure } from '@oggio/onboarding';
 import { Footer, OnboardingShell } from '@oggio/components';
 import { HouseholdFields } from '../household/fields/household-fields';
 import { groups } from './groups';
@@ -27,8 +17,6 @@ export class SetupGroup {
   private readonly api = inject(FAMILY);
   private readonly router = inject(Router);
   private readonly lifetime = inject(DestroyRef);
-  private readonly injector = inject(Injector);
-  private readonly alert = viewChild<ElementRef<HTMLElement>>('summary');
   protected readonly household = this.api.state()!;
   protected readonly group: keyof typeof groups = inject(ActivatedRoute).snapshot.data['step'];
   protected readonly copy = groups[this.group];
@@ -36,13 +24,12 @@ export class SetupGroup {
   protected readonly fields = viewChild(HouseholdFields);
   protected readonly saving = signal(false);
   protected readonly errors = signal<Record<string, string[]>>({});
-  private readonly failure = signal('');
-  private readonly rejected = signal(false);
-  protected readonly message = computed(() =>
-    this.rejected() && Object.keys(this.errors()).length
-      ? 'Some answers need another look.'
-      : this.failure(),
-  );
+  private readonly failure = signal<ReturnType<typeof setupFailure> | undefined>(undefined);
+  protected readonly summary = computed(() => {
+    const failure = this.failure();
+    if (failure && (!failure.keyed || Object.keys(this.errors()).length)) return failure;
+    return undefined;
+  });
 
   protected back() {
     if (this.saving()) return;
@@ -52,8 +39,7 @@ export class SetupGroup {
   protected async save() {
     const fields = this.fields();
     if (this.saving() || !fields?.valid()) return;
-    this.rejected.set(false);
-    this.failure.set('');
+    this.failure.set(undefined);
     if (!fields.checkAges()) return;
     this.saving.set(true);
     try {
@@ -63,12 +49,9 @@ export class SetupGroup {
       await this.router.navigate(setupRoute(state));
     } catch (error) {
       if (this.lifetime.destroyed) return;
-      const problem = error instanceof HttpErrorResponse ? error.error : null;
-      if (problem?.errors && Object.keys(problem.errors).length) {
-        this.rejected.set(true);
-        this.errors.set(problem.errors);
-      } else this.failure.set(problem?.detail || 'Couldn’t save. Please try again.');
-      afterNextRender(() => this.alert()?.nativeElement.focus(), { injector: this.injector });
+      const failure = setupFailure(error);
+      this.errors.set(failure.fields);
+      this.failure.set(failure);
     } finally {
       this.saving.set(false);
     }

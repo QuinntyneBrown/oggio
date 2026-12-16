@@ -55,8 +55,8 @@ pages.describe('refused answers', () => {
       await expect(setup.alert.filter({ hasText: detail })).toHaveText(detail);
       await expect(field).toHaveAccessibleDescription(detail);
       await expect(field).toHaveAttribute('aria-invalid', 'true');
-      if (key === 'partner') await expect(setup.alert.first()).toBeFocused();
-      else await expect(field).toBeFocused();
+      await expect(setup.alert.first()).toHaveText('Some answers need another look.');
+      await expect(setup.alert.first()).toBeFocused();
       expect(await setup.accessibilityIssues()).toEqual([]);
       await field.press('End');
       await field.press('Backspace');
@@ -71,7 +71,8 @@ pages.describe('refused answers', () => {
     await page.route('**/api/steps/*', (route) => route.abort(), { times: 1 });
     await setup.years.fill('38');
     await setup.continue.press('Enter');
-    await expect(setup.alert).toHaveText('Couldn’t save. Please try again.');
+    await expect(setup.alert).toContainText('Couldn’t save. Please try again.');
+    await expect(setup.alert).toContainText('Your answer is still here.');
     await expect(setup.years).toHaveAccessibleDescription('');
     await expect(setup.years).not.toHaveAttribute('aria-invalid');
     await expect(setup.years).toHaveValue('38');

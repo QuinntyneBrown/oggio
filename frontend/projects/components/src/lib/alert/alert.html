@@ -1,5 +1,7 @@
 @if (open()) {
   <div
+    #message
+    [attr.tabindex]="focusOnOpen() ? -1 : null"
     class="alert"
     [class]="'alert--' + tone()"
     [attr.role]="tone() === 'danger' ? 'alert' : 'status'"

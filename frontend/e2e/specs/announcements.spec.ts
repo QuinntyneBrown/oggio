@@ -223,7 +223,7 @@ test('setup announces saving and then the failure', async ({ setup, page }) => {
   await setup.continue.press('Enter');
   await expectHeard(setup, ['status: Please wait…']);
   answered();
-  await expectHeard(setup, ['alert: Couldn’t save. Please try again.']);
+  await expectHeard(setup, ['alert: Couldn’t save. Please try again. Your answer is still here.']);
 });
 
 test('deleting a household announces progress and failure once each', async ({

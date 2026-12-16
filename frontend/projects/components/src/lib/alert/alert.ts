@@ -1,4 +1,12 @@
-import { Component, input, model, computed } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  model,
+  viewChild,
+} from '@angular/core';
 import { Icon } from '../icon/icon';
 
 @Component({
@@ -13,6 +21,14 @@ export class Alert {
   readonly open = model(true);
   readonly heading = input('');
   readonly dismissible = input(false);
+  /** Focus a new summary when submitting a form fails. */
+  readonly focusOnOpen = input(false);
+  private readonly message = viewChild<ElementRef<HTMLElement>>('message');
+  constructor() {
+    afterRenderEffect(() => {
+      if (this.focusOnOpen()) this.message()?.nativeElement.focus();
+    });
+  }
   protected icon = computed(
     () =>
       (

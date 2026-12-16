@@ -44,6 +44,12 @@
   flex-direction: column;
   min-height: var(--setup-height, 100dvh);
 }
+.summary {
+  display: block;
+  margin-bottom: var(--space-4);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
 .onboard__top,
 .onboard__content,
 .onboard__bar {

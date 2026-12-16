@@ -7,6 +7,7 @@ import {
   ElementRef,
   afterRenderEffect,
 } from '@angular/core';
+import { Alert } from '../alert/alert';
 import { BrandMark } from '../brand-mark/brand-mark';
 import { AppearanceSwitch } from '../appearance/appearance-switch';
 import { Stepper } from '../stepper/stepper';
@@ -16,7 +17,7 @@ import { Icon } from '../icon/icon';
   styleUrls: ['./onboarding-shell.scss', './onboarding-shell-embedded.scss'],
   selector: 'og-onboarding-shell',
   host: { class: 'og-ui' },
-  imports: [AppearanceSwitch, BrandMark, Stepper, Icon],
+  imports: [Alert, AppearanceSwitch, BrandMark, Stepper, Icon],
   templateUrl: './onboarding-shell.html',
 })
 export class OnboardingShell {
@@ -24,6 +25,7 @@ export class OnboardingShell {
   readonly current = input(0);
   readonly question = input.required<string>();
   readonly lead = input('');
+  readonly summary = input<{ heading: string; note?: string }>();
   readonly heading = input('Setting up your household');
   readonly number = input<number>();
   readonly total = input<number>();

@@ -3,7 +3,7 @@
 // Description: Check all seven groups before saving and recover each answer after a failed save.
 import type { Locator, Page } from '@playwright/test';
 import { answerLocation } from '../fixtures/geolocation';
-import { resumeSetup } from '../fixtures/household';
+import { household, resumeSetup } from '../fixtures/household';
 import { expect, test } from '../fixtures/pages';
 
 const nameIssue = 'Add your first name so we know what to call you.';
@@ -148,4 +148,187 @@ test('Faith can be skipped, location waits for the device, driving and an empty 
   await resumeSetup(page, 'commitments');
   await expect(setup.noPlans).toBeEnabled();
   expect(writes).toEqual([]);
+});
+
+const summary = 'Some answers need another look.';
+const badName = 'Enter just a first name.';
+const choice = 'Choose an option.';
+const offline = 'Couldn’t save. Please try again.';
+const retained = 'Your answer is still here.';
+
+async function rejectFields(page: Page, errors: Record<string, string[]>) {
+  await page.route(
+    '**/api/steps/*',
+    (route) =>
+      route.fulfill({
+        status: 400,
+        contentType: 'application/problem+json',
+        json: { detail: summary, errors },
+      }),
+    { times: 1 },
+  );
+}
+
+for (const width of [320, 1280]) {
+  test.describe('server feedback at ' + width, () => {
+    test.use({ viewport: { width, height: 900 }, colorScheme: width === 320 ? 'light' : 'dark' });
+
+    test('About you keeps two rejected answers and clears only the one that changes', async ({
+      setup,
+      page,
+    }) => {
+      await resumeSetup(page, 'about');
+      await rejectFields(page, { name: [badName], home: [choice] });
+      await setup.firstName.fill('Maya S');
+      await setup.chooseRadio('Me and my kids');
+      await expect(setup.alert).toHaveText([summary, badName, choice]);
+      await expect(setup.alert.first()).toBeFocused();
+      expect((await setup.alert.first().boundingBox())!.y).toBeLessThan(
+        (await setup.title.boundingBox())!.y,
+      );
+      await expect(setup.firstName).toHaveValue('Maya S');
+      await expect(setup.radio('Me and my kids')).toBeChecked();
+      await linked(setup.firstName, badName);
+      await linked(setup.choices("Who's at home?"), choice);
+      await setup.radio('Just me').check();
+      await expect(setup.alert).toHaveText([summary, badName]);
+      await expect(setup.choices("Who's at home?")).toHaveAccessibleDescription('');
+      await setup.firstName.fill('Maya');
+      await expect(setup.alert).toHaveCount(0);
+      expect(await setup.brokenDescriptions()).toEqual([]);
+      expect(await setup.accessibilityIssues()).toEqual([]);
+    });
+
+    test('the server opens the affected child and both siblings keep their own edits', async ({
+      setup,
+      page,
+    }) => {
+      const state = household();
+      await page.route('**/api/household', (route) => route.fulfill({ json: state }));
+      await rejectFields(page, {
+        'children[1].name': [badName],
+        'children[1].age': [childAge],
+        'children[0].name': [badName],
+      });
+      await setup.open('children');
+      await expect(setup.personName).toHaveValue('Ada');
+      await setup.personName.fill('Ada S');
+      await setup.years.fill('6');
+      await setup.childCards.first().press('Enter');
+      await expect(setup.personName).toHaveValue('Leo');
+      await setup.personName.fill('Leo S');
+      await setup.next();
+      await expect(setup.alert.first()).toBeFocused();
+      await expect(setup.alert).toHaveText([summary, badName, childAge]);
+      await expect(setup.childCards.last()).toHaveAttribute('aria-expanded', 'true');
+      await expect(setup.childCards.first()).toContainText('Check this child’s answers');
+      await expect(setup.personName).toHaveValue('Ada S');
+      await expect(setup.years).toHaveValue('6');
+      await linked(setup.personName, badName);
+      await linked(setup.years, childAge);
+      expect(await setup.accessibilityIssues()).toEqual([]);
+      await proof(page, 'child-' + width);
+      await setup.years.fill('7');
+      await expect(setup.alert).toHaveText([summary, badName]);
+      await setup.personName.fill('Ada');
+      await expect(setup.alert).toHaveText(summary);
+      await setup.childCards.first().press('Enter');
+      await expect(setup.personName).toHaveValue('Leo S');
+      await linked(setup.personName, badName);
+      await setup.personName.fill('Leo');
+      await expect(setup.alert).toHaveCount(0);
+      await expect(setup.continue).toBeEnabled();
+      await setup.previous.press('Enter');
+      await expect(setup.personName).toHaveValue('Luca');
+      await expect(setup.years).toHaveValue('38');
+    });
+
+    test('an outage and a later problem detail keep the answer available to retry', async ({
+      setup,
+      page,
+    }) => {
+      const writes: unknown[] = [];
+      const state = household();
+      await page.route('**/api/household', (route) => route.fulfill({ json: state }));
+      const detail = 'Too many changes. Try again in a moment.';
+      await page.route('**/api/steps/partner', (route) => {
+        writes.push(route.request().postDataJSON());
+        if (writes.length === 1) return route.abort();
+        if (writes.length === 2) return route.fulfill({ status: 429, json: { detail } });
+        state.next = 'children';
+        return route.fulfill({ json: { next: state.next } });
+      });
+      await setup.open('partner');
+      await setup.personName.fill('Sam');
+      await setup.years.fill('40');
+      await setup.next();
+      await expect(setup.alert).toContainText(offline);
+      await expect(setup.alert).toContainText(retained);
+      await expect(setup.alert).toBeFocused();
+      await expect(setup.alert).toBeInViewport({ ratio: 1 });
+      await expect(setup.personName).toHaveValue('Sam');
+      await expect(setup.years).toHaveValue('40');
+      await expect(setup.years).not.toHaveAttribute('aria-invalid');
+      expect(await setup.accessibilityIssues()).toEqual([]);
+      await proof(page, 'offline-' + width);
+      await setup.continue.press('Enter');
+      await expect(setup.alert).toHaveText(detail);
+      await expect(setup.alert).toBeFocused();
+      await setup.next();
+      await setup.waitFor('children');
+      const answer = { name: 'Sam', age: 40, interests: ['Live music', 'Cooking', 'Cycling'] };
+      expect(writes).toEqual([answer, answer, answer]);
+      expect(await page.evaluate(() => sessionStorage.getItem('draft.partner'))).toBeNull();
+    });
+  });
+}
+
+test('Faith clears its own server error on a new choice, Location retains text after a refusal', async ({
+  page,
+  setup,
+}) => {
+  await resumeSetup(page, 'faith');
+  await rejectFields(page, { faith: [choice] });
+  await setup.chooseRadio('Catholic');
+  const faith = setup.choices('Does your family follow a faith?');
+  await expect(setup.alert).toHaveText([summary, choice]);
+  await expect(setup.alert.first()).toBeFocused();
+  await linked(faith, choice);
+  await expect(setup.radio('Catholic')).toBeChecked();
+  await setup.radio('Hindu').check();
+  await expect(setup.alert).toHaveCount(0);
+  await expect(faith).toHaveAccessibleDescription('');
+  await resumeSetup(page, 'location');
+  const place = 'Try a supported city, postal code or device location.';
+  await rejectFields(page, { location: [place] });
+  await setup.enter('Springfield');
+  await expect(setup.alert.first()).toBeFocused();
+  await expect(setup.alert).toHaveText([summary, place]);
+  await linked(setup.place, place);
+  await expect(setup.place).toHaveValue('Springfield');
+  await setup.place.fill('Ottawa');
+  await expect(setup.alert).toHaveCount(0);
+});
+
+test('Driving links both errors and keeps the travel hint when the message clears', async ({
+  page,
+  setup,
+}) => {
+  await resumeSetup(page, 'driving');
+  await rejectFields(page, { cars: [choice], minutes: [choice] });
+  await setup.radio('Two or more').check();
+  await setup.slider().press('End');
+  await setup.next();
+  await expect(setup.alert).toHaveText([summary, choice, choice]);
+  await expect(setup.alert.first()).toBeFocused();
+  await linked(setup.choices('Cars in the household'), choice);
+  await expect(setup.slider()).toHaveAccessibleDescription(/km each way.*Choose an option/);
+  await expect(setup.slider()).toHaveValue('60');
+  await expect(setup.radio('Two or more')).toBeChecked();
+  await setup.slider().press('ArrowLeft');
+  await expect(setup.alert).toHaveText([summary, choice]);
+  await expect(setup.slider()).toHaveAccessibleDescription(/km each way/);
+  await setup.radio('One').check();
+  await expect(setup.alert).toHaveCount(0);
+  expect(await setup.brokenDescriptions()).toEqual([]);
 });
