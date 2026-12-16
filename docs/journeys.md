@@ -1,10 +1,10 @@
 # Oggio User Journeys
 
-**15 December 2026 · 128 of 247 requirements implemented (52%).** The [L2 register](specs/L2.md) lists **70 gaps** and **48 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
+**16 December 2026 · 128 of 246 requirements implemented (52%).** The [L2 register](specs/L2.md) lists **70 gaps** and **48 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 70/81 | 10 | 0 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 70/80 | 10 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 27/31 | 4 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |

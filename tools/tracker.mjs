@@ -9,10 +9,14 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Whole percent. Unfinished work never rounds up to 100. */
-export const percent = (done, total) => (done === total ? 100 : Math.min(99, Math.round((done / total) * 100)));
+export const percent = (done, total) => {
+  if (!total) return 0;
+  return done === total ? 100 : Math.min(99, Math.round((done / total) * 100));
+};
 
 /** The status words in use. Work that the design replaced or removed is retired, not missing. */
 const known = ['Implemented', 'Partial', 'Gap', 'Superseded', 'Removed'];
+const retiredStatus = (status) => status === 'Superseded' || status === 'Removed';
 
 /** Every L2 ID with the first word of its status. */
 export function statuses(spec) {
@@ -37,9 +41,10 @@ export function review(journeys, spec) {
   const register = statuses(spec);
   const count = (list) => {
     const of = (status) => list.filter((id) => register.get(id) === status).length;
+    const retired = list.filter((id) => retiredStatus(register.get(id))).length;
     return {
       done: of('Implemented'), partial: of('Partial'),
-      gaps: of('Gap'), retired: of('Superseded') + of('Removed'), total: list.length,
+      gaps: of('Gap'), retired, total: list.length - retired,
     };
   };
   const everyone = [...register.keys()];
@@ -74,9 +79,10 @@ export function review(journeys, spec) {
       const criteria = line.match(/\| (\d+)\/(\d+) \| \d+% \|/);
       if (named.length && !unknown.length) {
         const own = count(named);
+        if (!own.total) unfixable.push(`"${name}" has no active requirements. Move it to the history.`);
         const score = criteria ? percent(Number(criteria[1]), Number(criteria[2])) : percent(own.done, own.total);
         if (score === 100)
-          for (const id of named.filter((id) => register.get(id) !== 'Implemented'))
+          for (const id of named.filter((id) => !retiredStatus(register.get(id)) && register.get(id) !== 'Implemented'))
             unfixable.push(`"${name}" claims 100%, but ${id} is ${register.get(id)}.`);
         return row[1] + score + row[3];
       }

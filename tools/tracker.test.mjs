@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { percent, review } from './tracker.mjs';
 
 const spec = (...statuses) =>
-  statuses.map((status, i) => `## L2-00${i + 1}: Title\n**Status:** ${status}. Evidence.\n`).join('\n---\n');
+  statuses.map((status, i) => `## L2-${String(i + 1).padStart(3, '0')}: Title\n**Status:** ${status}. Evidence.\n`).join('\n---\n');
 const journeys = ({ head, family, planned, journey } = {}) => `# Journeys
 
 **1 July 2026 · ${head?.[0] ?? '2 of 4 requirements implemented (50%)'}.** It lists **${head?.[1] ?? 1} gaps** and **${head?.[2] ?? 1} partial requirements**. Each counts once.
@@ -75,8 +75,32 @@ test('a superseded or removed requirement is retired, not a gap', () => {
   const retired = spec('Implemented', 'Superseded by L2-004', 'Removed by the design', 'Gap');
   const { text, problems } = review(journeys(), retired);
   assert.match(text, /\*\*1 gaps\*\* and \*\*0 partial requirements\*\*/);
-  assert.match(text, /\| 1\/3 \| 0 \| 0 \| 2 \|/);
+  assert.match(text, /1 of 2 requirements implemented \(50%\)/);
+  assert.match(text, /\| 1\/1 \| 0 \| 0 \| 2 \|/);
+  assert.match(text, /1 of 1 implemented \(100%\)/);
+  assert.match(text, /\| Part .* 1\/1 \| 0 \| 0 \| 100% \|/);
+  assert.match(text, /L2-001, L2-002 \| 100%/);
   assert.ok(problems.every((problem) => problem.includes('out of date')));
+});
+
+test('all 246 active requirements can finish, but even one unfinished ID caps completion at 99%', () => {
+  const report = journeys().replaceAll('L2-004', 'L2-004–L2-247');
+  const complete = Array(247).fill('Implemented');
+  complete[35] = 'Removed';
+  const result = review(report, spec(...complete));
+  assert.match(result.text, /246 of 246 requirements implemented \(100%\)/);
+  assert.match(result.text, /243\/243 \| 0 \| 0 \| 1 \|/);
+  assert.deepEqual(review(result.text, spec(...complete)), { text: result.text, problems: [] });
+  complete[246] = 'Partial';
+  assert.match(review(report, spec(...complete)).text, /245 of 246 requirements implemented \(99%\)/);
+});
+
+test('retired-only history has no active progress and cannot stand in for a journey', () => {
+  const history = spec('Removed', 'Superseded', 'Removed', 'Removed');
+  const result = review(journeys(), history);
+  assert.match(result.text, /0 of 0 requirements implemented \(0%\)/);
+  assert.match(result.text, /0\/0 \| 0 \| 0 \| 3 \|/);
+  assert.ok(result.problems.some((problem) => problem.includes('no active requirements')));
 });
 
 test('each requirement belongs to exactly one area', () => {
