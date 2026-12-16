@@ -13,9 +13,10 @@ RUN npm run build && npm run build:admin
 
 # DB-IP City Lite. Download and verify the two read-only maps at build time.
 # No lookup sends an address outside the application.
-FROM node:24-alpine AS cities
+# Reuse the server SDK so a build with prebuilt client assets needs no Docker Hub pulls.
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS cities
 WORKDIR /cities
-RUN wget -q -O dbip.tgz https://registry.npmjs.org/@ip-location-db/dbip-city-mmdb/-/dbip-city-mmdb-2.3.2026060513.tgz && \
+RUN curl -fsSL --retry 3 -o dbip.tgz https://registry.npmjs.org/@ip-location-db/dbip-city-mmdb/-/dbip-city-mmdb-2.3.2026060513.tgz && \
     echo "9132063b8ee6030cc1652a05f9523b940076f7f44bfd254ca6e47fb2a3953475  dbip.tgz" | sha256sum -c - && \
     tar -xzf dbip.tgz --strip-components=1 package/dbip-city-ipv4.mmdb package/dbip-city-ipv6.mmdb package/DBIP-LICENSE && \
     rm dbip.tgz
