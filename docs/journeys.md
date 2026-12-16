@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 195 of 246 requirements implemented (79%).** The [L2 register](specs/L2.md) lists **20 gaps** and **31 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 198 of 246 requirements implemented (80%).** The [L2 register](specs/L2.md) lists **20 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -8,7 +8,7 @@
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 30/31 | 1 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
-| [Today carousels](#today-carousels) | `L2-135–L2-151` | 9/17 | 5 | 3 | 0 |
+| [Today carousels](#today-carousels) | `L2-135–L2-151` | 12/17 | 2 | 3 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 16/17 | 1 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 9/13 | 4 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 3/15 | 11 | 1 | 0 |
@@ -158,7 +158,7 @@ The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mo
 
 ## Today carousels
 
-**9 of 17 implemented (53%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows are planned. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
+**12 of 17 implemented (71%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows are planned. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
 
 The ten journeys total **39.5 estimated days** for code, tests and browser checks.
 
