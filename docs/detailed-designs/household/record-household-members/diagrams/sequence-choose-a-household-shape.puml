@@ -31,7 +31,9 @@ alt Either answer invalid
   nhe --> nf : 400, no changes
   nf --> nz : Show the message under the field
 else Accepted
-  nhe --> nf : 200, partner / children / faith
+  nhe --> nf : 200 with next only
+nf -> nhe : GET /api/household
+nhe --> nf : Committed fields and next
   nf --> nz : Applicable group
   nz --> n0 : Next heading
 end

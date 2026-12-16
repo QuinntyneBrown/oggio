@@ -97,12 +97,13 @@
     display: inline;
   }
 }
-.onboard__balance {
-  width: var(--space-10);
+.onboard__fraction {
+  font: var(--text-label);
+  color: var(--color-fg-muted);
   flex: none;
 }
 @media (min-width: 62rem) {
-  .onboard__balance {
+  .onboard__fraction {
     display: none;
   }
 }

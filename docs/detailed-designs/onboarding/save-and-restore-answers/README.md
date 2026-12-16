@@ -10,9 +10,13 @@ A draft is the unsent state of one group in the current tab. A saved answer is t
 
 `Wizard` restores `draft.<groupKey>` as a JSON object before saved values. Text changes, stepper presses and chip toggles update session storage. A busy signal suppresses duplicate submissions and makes every control of the group read-only. Navigation invalidates pending location callbacks.
 
-`FamilyClient.save` sends one JSON object to `PUT /api/steps/{key}` (L2-230). `SaveStepHandler` loads the household, validates every answer of the group against its rules and saves all of it or none. A rejection returns a ProblemDetails `errors` map keyed by field (`partner.age`, `children[1].name`), which the group shows under each field (L2-224). Only success clears the draft and advances the route. A network failure announces "Couldn’t save. Please try again." and keeps what was typed.
+`FamilyClient.save` sends one JSON object to `PUT /api/steps/{key}` (L2-230). `EditGroupHandler` loads the household, validates every answer of the group against its rules and saves all of it or none. A rejection returns a ProblemDetails `errors` map keyed by field (`partner.age`, `children[1].name`), which the group shows under each field (L2-224). Only success clears the draft and advances the route. A network failure announces "Couldn’t save. Please try again." and keeps what was typed.
 
-**Shipped today:** the client still sends a string array per question and saves each question separately.
+A successful save returns only `{"next":"faith"}` or another applicable key, including `null` after Weekly plans. The client reads `GET /api/household` before publishing the fields and route together. This also picks up a change made meanwhile in another tab. A Household edit uses the same wire contract and preserves the existing Today selection.
+
+[GroupBody](../../../../backend/src/Oggio.Api/Controllers/GroupBody.cs) checks the object shape. [Onboarding.SaveGroup](../../../../backend/src/Oggio.Domain/HouseholdEdit.cs) checks the path and all fields before a single versioned save. Individual keys and excluded groups return 400 with "Return to your current question." Declared and streamed bodies above 16 KiB and lists above ten children fail before a write.
+
+`Onboarding.SetupView` reads an earlier household without rewriting it. It groups name and home, the partner fields, ordered child cards and cars with a travel limit. It preserves skipped faith, empty interests, zero ages, old travel bands and partial answers. The first incomplete group includes the values already known. A completed household reaches Today. Draft restoration across all groups is tracked in [#307](https://github.com/QuinntyneBrown/oggio/issues/307).
 
 | Mock | States |
 |---|---|
@@ -20,7 +24,7 @@ A draft is the unsent state of one group in the current tab. A saved answer is t
 | Setup · Location | [submitting](../../../mocks/pages/setup-location/submitting.html) · [error](../../../mocks/pages/setup-location/error.html) |
 | Setup · Partner | [invalid](../../../mocks/pages/setup-partner/invalid.html) |
 
-**Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
+**Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [EditGroupHandler.cs](../../../../backend/src/Oggio.Application/Households/EditGroup/EditGroupHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
 
 ## Requirements
 
@@ -29,6 +33,7 @@ A draft is the unsent state of one group in the current tab. A saved answer is t
 | [`L2-006`](../../../specs/L2.md#l2-006-save-each-answer-and-resume) | `L1-002` | Given a valid group, when the visitor activates "Continue", then `PUT /api/steps/{key}` is sent with a JSON object holding the group's answers (L2-230) and the response's `next` group is shown. |
 | [`L2-008`](../../../specs/L2.md#l2-008-drafts) | `L1-002` | Given the visitor typed "Ma" into the first name without continuing, when the page reloads, then the field contains "Ma". |
 | [`L2-010`](../../../specs/L2.md#l2-010-save-errors-and-double-submits) | `L1-002` | Given a key that is not on the visible path, when `PUT /api/steps/{key}` is sent, then the API returns 400 with detail "Return to your current question." |
+| [`L2-230`](../../../specs/L2.md#l2-230-group-answer-contract) | `L1-002` | Seven object bodies, one atomic write, one next key and read compatibility for earlier households. |
 
 <details>
 <summary>L2-006: Save each answer and resume · Partial in the spec baseline</summary>
@@ -61,6 +66,21 @@ A draft is the unsent state of one group in the current tab. A saved answer is t
 4. Given a save is in flight, when "Continue" is activated again, then no second request is sent, the button reads "Saving…" and every control of the group is read-only.
 
 </details>
+
+<details>
+<summary>L2-230: Group answer contract · Implemented</summary>
+
+1. Given each key, when `PUT /api/steps/{key}` is called, then the body is a JSON object: `about` `{"name": "Maya", "home": "family"}` with `home` one of `solo`, `partner`, `kids`, `family`; `partner` `{"name", "age", "interests": []}`; `children` `{"children": [{"name", "age", "interests": []}]}` in order; `faith` `{"faith": "Catholic"}` or `{"faith": null}`; `location` `{"place": "Ottawa"}` or `{"point": [lat, lon, zone]}` as in L2-020; `driving` `{"cars": 0|1|2, "minutes": 25}`; `commitments` `{}`.
+2. Given a group is valid, when it is saved, then the response is `{"next": "<key>"|null}` and the stored household holds the group in one write.
+3. Given any field in a group is invalid, when the request is handled, then the API returns 400 ProblemDetails with `detail` "Some answers need another look." and `errors` keyed by field, stores nothing from the group and leaves earlier groups as they were.
+4. Given a household whose `home` excludes the partner or the children, when their key is sent, then the API returns 400 "Return to your current question."
+5. Given a household started under the one-question-per-screen flow, when it is read, then its saved answers are converted to groups without asking again: `about` is answered when name and home are, `partner` when name, age and interests are, `children` when every child has name, age and interests, `driving` when cars and the limit are. A group with only some of its questions answered is offered again with those answers filled in.
+6. Given the old keys, when `PUT /api/steps/{old key}` is called after the release, then the API returns 400 "Return to your current question."
+7. Given a request body larger than 16 KB or a group with more than 10 children, when it is sent, then the API returns 400 and stores nothing (L2-093).
+
+</details>
+
+[SQLite contract tests](../../../../backend/tests/Oggio.Tests/SetupGroupTests.cs) · [Body limits](../../../../backend/tests/Oggio.Tests/BodyLimitTests.cs) · [Live journeys](../../../../frontend/e2e/live/household.spec.ts)
 
 ## Diagrams
 

@@ -5,7 +5,10 @@ import { expect, test } from '../fixtures/pages';
 
 const you = '<i>Ada</i>';
 const child = '<b>Mia</b>';
-const plan = { name: '<img src=x onerror=window.__hit=1>', where: '<script>window.__hit=1</script> & "Pool"' };
+const plan = {
+  name: '<img src=x onerror=window.__hit=1>',
+  where: '<script>window.__hit=1</script> & "Pool"',
+};
 
 test('shows saved text as text on every page and keeps it exactly through reload and edit', async ({
   page,
@@ -21,30 +24,34 @@ test('shows saved text as text on every page and keeps it exactly through reload
   // The API setup is the same one the wizard saves, so the pages below start from a finished household.
   const api = page.request;
   expect((await api.post('/api/household')).ok()).toBe(true);
-  const answers: Record<string, string[]> = {
-    name: [you],
-    home: ['Me and my kids'],
-    'child1-name': [child],
-    'child1-age': ['6'],
-    'child1-interests': ['Swimming'],
-    'child1-more': ['No'],
-    faith: [],
-    location: ['Toronto'],
-    cars: ['One'],
-    travel: ['30'],
-    commitments: [],
+  const answers = {
+    about: { name: you, home: 'kids' },
+    children: { children: [{ name: child, age: 6, interests: ['Swimming'] }] },
+    faith: { faith: null },
+    location: { place: 'Toronto' },
+    driving: { cars: 1, minutes: 30 },
+    commitments: {},
   };
   for (const [key, values] of Object.entries(answers)) {
     const saved = await api.put('/api/steps/' + key, { data: values });
     expect(saved.status(), key).toBe(200);
   }
   const created = await api.post('/api/commitments', {
-    data: { name: plan.name, day: 'Saturday', start: '12:08', end: '13:00', who: child, where: plan.where },
+    data: {
+      name: plan.name,
+      day: 'Saturday',
+      start: '12:08',
+      end: '13:00',
+      who: child,
+      where: plan.where,
+    },
   });
   expect(created.status()).toBe(201);
 
   const inert = async () => {
-    expect(await page.evaluate(() => (window as unknown as { __hit?: number }).__hit)).toBeUndefined();
+    expect(
+      await page.evaluate(() => (window as unknown as { __hit?: number }).__hit),
+    ).toBeUndefined();
     expect(hit).toEqual([]);
     // Text is shown, so none of it became an element.
     await expect(page.locator('main i, main b, main img[src="x"], main script')).toHaveCount(0);
@@ -52,7 +59,11 @@ test('shows saved text as text on every page and keeps it exactly through reload
 
   await page.goto(household.path);
   await expect(household.row(`You ${you}`)).toBeVisible();
-  await expect(household.row(`Children ${child}, 6 · Swimming`).or(page.getByText(child, { exact: false }).first())).toBeVisible();
+  await expect(
+    household
+      .row(`Children ${child}, 6 · Swimming`)
+      .or(page.getByText(child, { exact: false }).first()),
+  ).toBeVisible();
   await inert();
 
   await page.goto('/plans');
@@ -77,6 +88,9 @@ test('shows saved text as text on every page and keeps it exactly through reload
   await inert();
 
   // Rejected values stay rejected: the first name takes letters and no spaces.
-  expect((await api.put('/api/steps/name', { data: ['Ada Rose'] })).status()).toBe(400);
-  expect((await api.put('/api/steps/name', { data: ['<>'] })).status()).toBe(400);
+  for (const name of ['Ada Rose', '<>']) {
+    const invalid = await api.put('/api/steps/about', { data: { name, home: 'kids' } });
+    expect(invalid.status()).toBe(400);
+    expect((await invalid.json()).errors.name).toEqual(['Enter just a first name.']);
+  }
 });

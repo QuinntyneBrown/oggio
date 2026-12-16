@@ -5,7 +5,7 @@ title Container — Record household members
 Person(person, "Visitor")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "Wizard, SetupGroup, FamilyClient")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController, SaveStepHandler,\nEditGroupHandler, Onboarding")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController, EditGroupHandler, Onboarding")
 }
 Rel(person, cF, "Enter first name")
 Rel(cF, cA, "PUT about, partner or children")

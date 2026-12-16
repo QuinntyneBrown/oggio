@@ -20,12 +20,10 @@ class "RequestLimits" as nlim <<proposed>> {
 class "RequestPipeline" as npipe <<IPipelineBehavior>> {
   +Handle(message: T, next: RequestHandlerDelegate<R>, token: CancellationToken): Task<R>
 }
-class "SaveStep" as nst {
-  +Key: string
-  +Values: string[]
-  +Valid: bool
+class "GroupBody" as nst {
+  +Read(key: string, answer: JsonElement, editing: bool): HouseholdEdit
 }
 napi ..> nlim : Acquire creation or\nhousehold allowance
 napi ..> npipe : Dispatch bound command
-npipe ..> nst : Check count and length
+napi ..> nst : Check count and length
 @enduml

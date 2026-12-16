@@ -22,7 +22,7 @@ class "HouseholdFields" as gv {
   +answer: Signal<GroupAnswer>
 }
 class "FamilyClient" as fc {
-  +save(key: string, answer: object): Promise<Household>
+  +save(key: string, answer: GroupAnswer, returnToHousehold: boolean): Promise<Household>
 }
 class "Onboarding" as on {
   +SaveGroup(family: Household, answer: HouseholdEdit, data: Catalog): Household

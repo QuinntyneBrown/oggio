@@ -6,9 +6,9 @@ Container_Boundary(cA, "Oggio API") {
   Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
   Component(nlim, "RequestLimits", "ASP.NET Core", "quota and request size checks")
   Component(npipe, "RequestPipeline", "MediatR 12", "pipeline behavior: validation and logging")
-  Component(nst, "SaveStep", ".NET", "answer validation")
+  Component(nst, "GroupBody", ".NET", "answer validation")
 }
 Rel(napi, nlim, "Acquire creation or\nhousehold allowance")
 Rel(napi, npipe, "Dispatch bound command")
-Rel(npipe, nst, "Check count and length")
+Rel(napi, nst, "Check count and length")
 @enduml
