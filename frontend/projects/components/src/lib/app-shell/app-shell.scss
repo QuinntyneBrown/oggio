@@ -100,6 +100,16 @@
   color: var(--color-fg-muted);
 }
 .local-date {
+  font-size: var(--font-size-compact);
+  white-space: nowrap;
+}
+.local-date:empty {
+  display: none;
+}
+.top-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin-left: auto;
 }
 .horizontal,
@@ -129,25 +139,16 @@
     padding-bottom: var(--focus-clearance);
   }
 }
-// With the standard tablet header, keep the tabs together and let a long date
-// wrap. A container query lets enlarged text return to the wrapping layout.
+// With the standard tablet header, keep the tabs beside the wordmark. The date stays on one line:
+// where it doesn't fit, it moves below with the avatar, and the keyboard order still reads across.
 @container (min-width: 48rem) {
   .top-inner {
-    flex-wrap: nowrap;
+    column-gap: var(--space-4);
   }
   .home {
     min-width: 4.25rem;
   }
   .horizontal {
-    min-width: max-content;
-  }
-  .local-date {
-    min-width: 0;
-    span {
-      display: block;
-      width: max-content;
-      // Allow for different font rounding at the breakpoint.
-      max-width: calc(100% + var(--space-1));
-    }
+    flex: 1 0 auto;
   }
 }
