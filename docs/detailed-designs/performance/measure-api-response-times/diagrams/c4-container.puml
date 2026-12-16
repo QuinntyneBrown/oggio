@@ -4,9 +4,12 @@ LAYOUT_WITH_LEGEND()
 title Container — Measure API response times
 Person(person, "Test engineer")
 System_Boundary(og, "Oggio") {
-  Container(cC, "CI runner", "GitHub Actions", "ApiBenchmark")
+  Container(cC, "CI runner", "GitHub Actions", "latency.mjs")
+  ContainerDb(sql, "Disposable database", "SQL Server 2022", "Synthetic listings and families")
   Container(cA, "Oggio API", "ASP.NET Core", "FamilyDb, Program")
 }
 Rel(person, cC, "Start benchmark")
-Rel(cC, cA, "Seed isolated dataset")
+Rel(cC, sql, "Seed 50 × 500 listings")
+Rel(cC, cA, "Warm and sample over HTTP")
+Rel(cA, sql, "Read and write")
 @enduml

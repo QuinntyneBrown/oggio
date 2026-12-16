@@ -3,6 +3,6 @@
 LAYOUT_WITH_LEGEND()
 title Context — Measure API response times
 Person(person, "Test engineer")
-System(og, "Oggio", "The 95th percentile describes the server\nduration reached by 95 percent of a\nworkload.")
+System(og, "Oggio", "Measure four warm API paths on a disposable SQL host")
 Rel(person, og, "Run a warm workload")
 @enduml

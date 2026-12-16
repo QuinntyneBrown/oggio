@@ -17,7 +17,7 @@ skinparam package {
 }
 actor "Test engineer" as n0
 box "Backend — Oggio build and verification" #ECFDF3
-  participant "ApiBenchmark" as nbench
+  participant "latency.mjs" as nbench
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   participant "FamilyDb" as nef
@@ -26,14 +26,15 @@ box "Backend — Oggio.Api" #D1FADF
   participant "Program" as napi
 end box
 n0 -> nbench : Start benchmark
-nbench -> nef : Seed isolated dataset
+nbench -> nef : Seed 50 × 500 listings
 nef --> nbench : Ready
-nbench -> napi : Warm endpoint
+nbench -> napi : Warm each path twice per family
 napi --> nbench : Success
 loop 200 measured requests
 nbench -> napi : L2-097 Invoke selected endpoint
-napi --> nbench : Status and elapsed time
+napi --> nbench : HTTP response and server completion event
 end
 nbench -> nbench : Sort durations and check p95
+nbench -> napi : Verify saved state in Chromium
 nbench --> n0 : Per-operation evidence
 @enduml

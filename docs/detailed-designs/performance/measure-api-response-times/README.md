@@ -6,11 +6,11 @@ The 95th percentile describes the server duration reached by 95 percent of a wor
 
 ## Description
 
-The proposed `ApiBenchmark` seeds an isolated database with 50 distinct feeds of 500 listings each and a completed household. It warms the data path and measures 200 server requests per operation. It keeps test traffic outside production.
+A GitHub-hosted Linux runner starts SQL Server 2022 on loopback with a fresh password. [The seeder](../../../../tools/latency-seed.cs) migrates a new database and writes 50 synthetic calendars of 500 listings. The published Release API uses this database and the matching source registry. No deployed URL, existing database, real family or production secret is an input. The SQLite run stays available for local checks.
 
-The harness records elapsed time through response serialization and checks each response for success. The 190th sorted observation sets the nearest-rank p95. The limits are 300 ms for Today, 800 ms for 30 days and 200 ms for each write family.
+[The driver](../../../../tools/latency.mjs) creates ten households and a weekly plan for each through HTTP. It sends two warm-ups and twenty measured requests per household per operation, serially, with production rate limits. ASP.NET Core reports the elapsed milliseconds of each completed request through its JSON console provider. Only the benchmark process enables these events. The driver keeps durations from successful matching requests, discards warm-ups and excludes verification reads. Missing measurements, unexpected replies or failed persistence checks invalidate the run. The 190th sorted value of each distribution decides its own budget. Record the revision, host, counts and p95 in the [discovery plan](../../../test-plans/discovery.md#api-latency-on-an-isolated-host).
 
-**Proposed design elements** — `ApiBenchmark`.
+After timing, Chromium reopens one measured household on the same host and checks its picks, month and final saved values. Browser time stays out of the samples. This changes no interface or loading thresholds. The [Today](../../../mocks/pages/today/loading.html) and [Ahead](../../../mocks/pages/ahead/month.html) views retain their skeleton and retry states. [About](../../../mocks/pages/setup-about/submitting.html) and [Plans](../../../mocks/pages/plans/default.html) keep their save and recovery behaviour. The [skeleton](../../../design-system/components/skeleton.html), [alert](../../../design-system/components/alert.html), [plan pane](../../../design-system/components/plan-pane.html) and [toast](../../../design-system/components/toast.html) stay unchanged.
 
 **Implementation references** — [FamilyDb.cs](../../../../backend/src/Oggio.Infrastructure/FamilyDb.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs)
 
@@ -18,14 +18,14 @@ The harness records elapsed time through response serialization and checks each 
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-097`](../../../specs/L2.md#l2-097-api-response-time) | `L1-022` | Given 50 feeds with 500 listings each and a warm database, when `GET /api/today` is called 200 times, then the server-side p95 is at most 300 ms. |
+| [`L2-097`](../../../specs/L2.md#l2-097-api-response-time) | `L1-022` | Check each warm path separately against its budget. |
 
 <details>
-<summary>L2-097: API response time · Gap in the spec baseline</summary>
+<summary>L2-097: API response time</summary>
 
-1. Given 50 feeds with 500 listings each and a warm database, when `GET /api/today` is called 200 times, then the server-side p95 is at most 300 ms.
-2. Given the same data, when `GET /api/forecast?days=30` is called 200 times, then the p95 is at most 800 ms.
-3. Given step and plan writes, when measured the same way, then the p95 is at most 200 ms.
+1. Given 50 synthetic feeds with 500 listings each on an isolated hosted SQL database, when the warm API serves 200 successful `GET /api/today` requests, then server-side p95 is at most 300 ms.
+2. Given the same warm workload, when 200 successful `GET /api/forecast?days=30` requests return 30 days each, then server-side p95 is at most 800 ms.
+3. Given the same warm workload, when 200 successful `PUT /api/steps/about` and 200 successful `PUT /api/commitments/{id}` requests persist their changes, then server-side p95 for each path is at most 200 ms.
 
 </details>
 
@@ -45,7 +45,7 @@ The feature spans the build and test tools and the HTTP API.
 
 ### Components
 
-`ApiBenchmark` prepares the database once and samples the server path for each operation.
+The latency driver prepares the database once and samples the server path for each operation.
 
 ![Components — Measure API response times](diagrams/c4-component.png)
 

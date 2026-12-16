@@ -1,0 +1,62 @@
+name: Hosted SQL latency
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/hosted-latency.yml
+      - tools/latency*
+      - frontend/e2e/latency*
+      - frontend/e2e/latency/**
+      - frontend/e2e/fixtures/latency.ts
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: node --test tools/latency.test.mjs
+      - run: ./ci install
+      - run: ./ci browsers
+      - run: npm run build --prefix frontend
+      - name: Run against a disposable SQL Server on this runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          export OGGIO_LATENCY_PASSWORD="Ci-$(openssl rand -hex 16)"
+          echo "::add-mask::$OGGIO_LATENCY_PASSWORD"
+          docker run -d --name isolated -p 127.0.0.1:1433:1433 -e ACCEPT_EULA=Y \
+            -e "MSSQL_SA_PASSWORD=$OGGIO_LATENCY_PASSWORD" mcr.microsoft.com/mssql/server:2022-latest
+          trap 'docker rm -f isolated' EXIT
+          sql() {
+            docker exec -e "SQLCMDPASSWORD=$OGGIO_LATENCY_PASSWORD" isolated \
+              /opt/mssql-tools18/bin/sqlcmd -S localhost -C -U sa -l 2 -b -Q "SELECT @@VERSION"
+          }
+          for attempt in {1..45}; do
+            if sql >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          { git rev-parse HEAD; uname -srmo; dotnet --version; node --version; sql; } | tee environment.txt
+          node tools/latency.mjs --sql --browser --save durations.json | tee result.txt
+          tail -n 7 result.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hosted-latency
+          path: |
+            environment.txt
+            durations.json
+            result.txt
