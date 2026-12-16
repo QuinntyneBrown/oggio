@@ -10,8 +10,7 @@ const app = [
   '.editorconfig',
   'docs/design-system/tokens/tokens.css',
 ];
-const bundle = [
-  ...app,
+const legal = [
   'PRIVACY.md',
   'TERMS.md',
   'LICENSE',
@@ -21,13 +20,35 @@ const bundle = [
   'docs/videos/assets/fredoka-LICENSE.txt',
   'tools/browser-notices.mjs',
 ];
+// Admin imports only the api and components libraries, and copies files from the family app's public
+// folder. The family app imports every library and nothing from Admin.
+const family = [...app, '!frontend/projects/admin/'];
+const admin = [
+  ...app,
+  ...['commitments', 'forecast', 'oggio', 'onboarding', 'today'].map((name) => `!frontend/projects/${name}/`),
+  'frontend/projects/oggio/public/',
+];
+const bundle = [...app, ...legal];
 // The advisory databases change without any file here changing (L2-095). Acceptance traceability
 // reads specs and tests from every suite, so it runs on spec-only and test-only changes too (L2-106).
 // Both are cheap, run on every revision and never reuse a saved result.
 export const alwaysRun = ['audit', 'trace'];
 // The main journeys through both apps. ./ci runs these, and ./ci full and GitHub run every spec.
-export const core = ['setup', 'navigation', 'today', 'home', 'plans-flow', 'sign-in-return', 'admin-events']
-  .map((name) => `frontend/e2e/specs/${name}.spec.ts`);
+const spec = (name) => `frontend/e2e/specs/${name}.spec.ts`;
+export const core = {
+  family: ['setup', 'navigation', 'today', 'home', 'plans-flow', 'sign-in-return'].map(spec),
+  admin: ['admin-events'].map(spec),
+};
+// What the browser specs read. They answer API calls themselves, so the backend is not an input.
+export const browserInputs = [...bundle, 'frontend/e2e/'];
+/** The core specs for the apps these checks rebuild, or all of them when shared test code changed. */
+export function journeys(names, files) {
+  const shared = files.some((file) => file.startsWith('frontend/e2e/') && !file.startsWith('frontend/e2e/specs/') && !file.startsWith('frontend/e2e/live/') && !file.endsWith('.md'));
+  return [
+    ...(shared || names.includes('build') ? core.family : []),
+    ...(shared || names.includes('build-admin') ? core.admin : []),
+  ];
+}
 
 // How many heavy checks may run together. Each can use several processors and gigabytes.
 export const slots = (processors, bytes) =>
@@ -56,9 +77,11 @@ export const inputs = {
     'backend/src/Oggio.Discovery/calendar-https.mjs',
   ],
   lint: ['frontend/', '.editorconfig'],
-  unit: app,
-  build: bundle,
-  calendars: bundle,
+  unit: family,
+  'unit-admin': admin,
+  build: [...family, ...legal],
+  'build-admin': [...admin, ...legal],
+  calendars: [...family, ...legal],
   e2e: [
     ...bundle, 'frontend/e2e/',
     'docs/design-system/tokens/contrast-pairs.json',
@@ -153,9 +176,9 @@ export function affected(files) {
 }
 
 // Include each path so that a rename or deletion also changes the key.
-export function fingerprint(root, files, name, context) {
+export function fingerprint(root, files, name, context, patterns = inputs[name]) {
   const hash = createHash('sha256').update(JSON.stringify([name, context]));
-  for (const file of files.filter((f) => matches(f, [...inputs[name], ...shared])).sort()) {
+  for (const file of files.filter((f) => matches(f, [...patterns, ...shared])).sort()) {
     let data;
     try {
       data = readFileSync(join(root, file));
