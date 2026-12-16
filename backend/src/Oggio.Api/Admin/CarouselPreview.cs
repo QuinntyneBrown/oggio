@@ -35,14 +35,12 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
             return new(Fill(title), Fill(note), "Sample family · " + coverage, cards);
         }
 
-        if (draft.Rule == "newOnOggio")
-            return new(title, note, "0 matches. The catalogue doesn’t yet record when an event was first seen.", []);
         if (draft.Rule == "familyFavourites" && !week.Any(e => e.Event.Card.Score.HasValue))
             return new(title, note, "0 matches. No Oggio scores are available for the next 7 days.", []);
 
         var matches = draft.Rule == "thisWeekend"
             ? ForSample(week, "thisWeekend", now, origin, catalog)
-            : Automatic(week, draft.Rule);
+            : Automatic(week, draft.Rule, now);
         var count = matches.Length == 1 ? "1 event" : $"{matches.Length} events";
         var distance = draft.Rule is "free" or "closeToHome" ? " Travel is from central Toronto." : "";
         return new(title, note, $"{count} in the next 7 days.{distance}", matches);
@@ -50,7 +48,7 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
 
     private sealed record Option(CarouselEvent Event, DateTime LocalStart, int? Minutes);
 
-    private static PickedEvent[] Automatic(Option[] week, string? rule)
+    private static PickedEvent[] Automatic(Option[] week, string? rule, DateTimeOffset now)
     {
         var matches = week.Where(e => rule switch
         {
@@ -60,12 +58,14 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
             "free" => e.Event.Listing?.Price == 0,
             "closeToHome" => e.Minutes <= 15,
             "familyFavourites" => e.Event.Card.Score >= 85,
+            "newOnOggio" => e.Event.Listing?.FirstSeen > now.AddHours(-24),
             _ => false
         });
         return matches.OrderBy(e => rule switch
         {
-            "free" or "closeToHome" => e.Minutes,
+            "free" or "closeToHome" => (double?)e.Minutes,
             "familyFavourites" => -e.Event.Card.Score,
+            "newOnOggio" => -(double)e.Event.Listing!.FirstSeen!.Value.ToUnixTimeSeconds(),
             _ => 0
         }).ThenBy(e => e.Event.Start).ThenBy(e => e.Event.Card.Id, StringComparer.Ordinal)
             .Select(e => e.Event.Card).ToArray();

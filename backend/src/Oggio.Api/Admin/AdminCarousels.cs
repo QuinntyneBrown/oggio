@@ -7,14 +7,23 @@ using Oggio.Infrastructure;
 namespace Oggio.Api;
 
 internal sealed class StaleCarouselException(string message) : Exception(message);
+internal sealed class GoneCarouselException() : Exception("This carousel can no longer be restored.");
 
 public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue,
     AdminDirectory directory, TimeProvider clock)
 {
-    private sealed record StoredCarousel(Guid Id, string Slug, CarouselDraft Draft, List<CarouselChange> History);
+    private const int LiveLimit = 20;
+    private static readonly TimeSpan Restorable = TimeSpan.FromMinutes(1);
+
+    internal sealed record StoredCarousel(Guid Id, string Slug, CarouselDraft Draft, List<CarouselChange> History,
+        string Status = "draft");
+    private sealed record Removed(StoredCarousel Item, int Index, string By, DateTimeOffset Until);
     private sealed class CarouselBook
     {
         public List<StoredCarousel> Carousels { get; init; } = [];
+        public List<Removed> Deleted { get; init; } = [];
+        public int Version { get; set; }
+        public CarouselChange? Last { get; set; }
 
         public StoredCarousel Find(Guid id) =>
             Carousels.FirstOrDefault(item => item.Id == id) ?? throw new KeyNotFoundException();
@@ -24,9 +33,16 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         db.AdminDocuments.SingleAsync(doc => doc.Id == "carousels", token);
     private static CarouselBook Book(AdminDocument row) => JsonSerializer.Deserialize<CarouselBook>(row.Data)!;
 
-    internal async Task<CarouselList> List(CancellationToken token)
+    // The household read path: published definitions alone, in the team's order.
+    internal async Task<StoredCarousel[]> Live(DateOnly today, CancellationToken token) =>
+        [.. Book(await Load(token)).Carousels.Where(item => item.Status == "live" &&
+            !(item.Draft.ShowFrom > today) && !(item.Draft.ShowUntil < today))];
+
+    internal async Task<CarouselList> List(CancellationToken token) => await List(Book(await Load(token)), token);
+
+    private async Task<CarouselList> List(CarouselBook book, CancellationToken token)
     {
-        var items = Book(await Load(token)).Carousels;
+        var items = book.Carousels;
         var events = await Available(items.Any(item => item.Draft.EventIds.Length > 0), token);
         var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
@@ -37,9 +53,9 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             var issue = draft.Kind == "editorial" && count < 3 ? "Needs 3 events" :
                 draft.ShowFrom > today ? "Starts " + draft.ShowFrom.Value.ToString("d MMM", CultureInfo.InvariantCulture) :
                 draft.ShowUntil < today ? "Ended " + draft.ShowUntil.Value.ToString("d MMM", CultureInfo.InvariantCulture) : null;
-            return new(item.Id, draft.Title, draft.Kind, draft.Size, "draft", draft.Rule, draft.Signal, count, issue);
+            return new(item.Id, draft.Title, draft.Kind, draft.Size, item.Status, draft.Rule, draft.Signal, count, issue);
         }
-        return new([.. items.Select(Row)]);
+        return new([.. items.Select(Row)], book.Version);
     }
 
     private async Task<Dictionary<string, PickedEvent>> Available(bool needed, CancellationToken token) =>
@@ -47,7 +63,8 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
 
     internal async Task<CarouselDetail> Read(Guid id, CancellationToken token)
     {
-        var item = Book(await Load(token)).Find(id);
+        var book = Book(await Load(token));
+        var item = book.Find(id);
         return Detail(item, await Available(item.Draft.EventIds.Length > 0, token));
     }
 
@@ -55,7 +72,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
     {
         var ids = item.Draft.EventIds.Where(events.ContainsKey).ToArray();
         return new(item.Id, item.Slug, item.Draft with { EventIds = ids }, [.. ids.Select(id => events[id])],
-            [.. item.History.AsEnumerable().Reverse()]);
+            [.. item.History.AsEnumerable().Reverse()], item.Status);
     }
 
     internal async Task<CarouselDetail> Save(Guid? id, CarouselDraft draft, CancellationToken token)
@@ -97,6 +114,8 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             }
             // Capture the actor's name at save time. Removing their account cannot rewrite history.
             item.History.Add(new(summary, directory.Me.Name, clock.GetUtcNow()));
+            book.Version++;
+            book.Last = item.History[^1];
             row.Data = JsonSerializer.Serialize(book);
             row.Version = Guid.NewGuid();
             try
@@ -112,8 +131,94 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         }
     }
 
-    private static StaleCarouselException Stale(CarouselChange last, DateTimeOffset now)
+    internal Task<CarouselList> Publish(Guid id, int version, string summary, CancellationToken token) =>
+        Change(version, (book, now) =>
+        {
+            var item = book.Find(id);
+            if (item.Status == "live") return;
+            if (book.Carousels.Count(other => other.Status == "live") >= LiveLimit)
+                throw new StaleCarouselException($"{LiveLimit} carousels are live. Pause one first.");
+            Set(book, item, item with { Status = "live" }, summary, now);
+        }, token);
+
+    internal Task<CarouselList> Pause(Guid id, int version, CancellationToken token) =>
+        Change(version, (book, now) =>
+        {
+            var item = book.Find(id);
+            if (item.Status == "live") Set(book, item, item with { Status = "paused" }, "Paused", now);
+        }, token);
+
+    internal Task<CarouselList> Order(Guid[] ids, int version, CancellationToken token) =>
+        Change(version, (book, now) =>
+        {
+            if (ids.Length != book.Carousels.Count || ids.Distinct().Count() != ids.Length)
+                throw new ArgumentException("List every carousel once.");
+            var before = book.Carousels.ToList();
+            var after = ids.Select(book.Find).ToList();
+            // The row that travelled furthest is the one the admin moved.
+            var moved = after.Select((item, i) => (item, i, far: Math.Abs(before.IndexOf(item) - i)))
+                .MaxBy(x => x.far);
+            book.Carousels.Clear();
+            book.Carousels.AddRange(after);
+            if (moved.far > 0)
+                Set(book, moved.item, moved.item, $"Moved to position {moved.i + 1}", now);
+        }, token);
+
+    internal Task<CarouselList> Delete(Guid id, int version, CancellationToken token) =>
+        Change(version, (book, now) =>
+        {
+            var item = book.Find(id);
+            var index = book.Carousels.IndexOf(item);
+            item.History.Add(new("Deleted", directory.Me.Name, now));
+            book.Last = item.History[^1];
+            book.Carousels.RemoveAt(index);
+            book.Deleted.Add(new(item, index, directory.Me.Id, now + Restorable));
+        }, token);
+
+    // Undo belongs to the admin who deleted, for one minute. It needs no version: it only puts a row back.
+    internal Task<CarouselList> Restore(Guid id, CancellationToken token) =>
+        Change(null, (book, now) =>
+        {
+            var removed = book.Deleted.FirstOrDefault(x => x.Item.Id == id && x.By == directory.Me.Id && x.Until > now)
+                ?? throw new GoneCarouselException();
+            book.Deleted.Remove(removed);
+            book.Carousels.Insert(Math.Min(removed.Index, book.Carousels.Count), removed.Item);
+            var status = removed.Item.Status == "live" &&
+                book.Carousels.Count(other => other.Status == "live") > LiveLimit ? "paused" : removed.Item.Status;
+            Set(book, removed.Item, removed.Item with { Status = status }, "Restored", now);
+        }, token);
+
+    private void Set(CarouselBook book, StoredCarousel item, StoredCarousel next, string summary, DateTimeOffset now)
     {
+        next.History.Add(new(summary, directory.Me.Name, now));
+        book.Last = next.History[^1];
+        book.Carousels[book.Carousels.IndexOf(item)] = next;
+    }
+
+    private async Task<CarouselList> Change(int? version, Action<CarouselBook, DateTimeOffset> change,
+        CancellationToken token)
+    {
+        var row = await Load(token);
+        var book = Book(row);
+        var now = clock.GetUtcNow();
+        if (version is int seen && seen != book.Version) throw Stale(book.Last, now);
+        change(book, now);
+        book.Deleted.RemoveAll(x => x.Until <= now);
+        book.Version++;
+        row.Data = JsonSerializer.Serialize(book);
+        row.Version = Guid.NewGuid();
+        try { await db.SaveChangesAsync(token); }
+        catch (DbUpdateConcurrencyException)
+        {
+            await db.Entry(row).ReloadAsync(token);
+            throw Stale(Book(row).Last, now);
+        }
+        return await List(book, token);
+    }
+
+    private static StaleCarouselException Stale(CarouselChange? last, DateTimeOffset now)
+    {
+        if (last == null) return new("The carousels changed. Here is the latest.");
         var minutes = (int)(now - last.At).TotalMinutes;
         var when = minutes switch
         {

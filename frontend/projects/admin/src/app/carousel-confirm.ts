@@ -1,0 +1,73 @@
+import { Component, computed, input, output } from '@angular/core';
+import { Alert, Button, Dialog } from '@oggio/components';
+import { rules, signals, type CarouselRow } from './carousels-api';
+
+/** What the admin is about to publish or delete, as the list holds it now. */
+export interface Question {
+  action: 'publish' | 'delete';
+  row: Pick<CarouselRow, 'kind' | 'title' | 'rule' | 'signal' | 'eventCount'>;
+  position: number;
+  total: number;
+}
+
+@Component({
+  imports: [Alert, Button, Dialog],
+  selector: 'og-carousel-confirm',
+  template: `
+    <og-dialog
+      [heading]="heading()"
+      [confirmation]="true"
+      [busy]="busy()"
+      [open]="!!question()"
+      (openChange)="cancelled.emit()"
+    >
+      <p>{{ body() }}</p>
+      @if (error()) {
+        <og-alert tone="danger">{{ error() }}</og-alert>
+      }
+      <og-button actions variant="ghost" [disabled]="busy()" (activated)="cancelled.emit()">{{
+        deleting() ? 'Keep it' : 'Cancel'
+      }}</og-button>
+      <og-button
+        actions
+        [variant]="deleting() ? 'danger' : 'primary'"
+        [loading]="busy()"
+        (activated)="confirmed.emit()"
+        >{{ error() ? 'Retry' : deleting() ? 'Delete carousel' : 'Put it live' }}</og-button
+      >
+    </og-dialog>
+  `,
+})
+export class CarouselConfirm {
+  readonly question = input<Question | null>(null);
+  readonly busy = input(false);
+  readonly error = input('');
+  readonly confirmed = output<void>();
+  readonly cancelled = output<void>();
+  protected readonly deleting = computed(() => this.question()?.action === 'delete');
+  protected readonly heading = computed(() => {
+    const title = this.question()?.row.title ?? '';
+    return this.deleting() ? `Delete “${title}”?` : `Put “${title}” live?`;
+  });
+  protected readonly body = computed(() => {
+    const question = this.question();
+    if (!question) return '';
+    const { row, position, total } = question;
+    const chosen = row.eventCount === 1 ? 'event' : 'events';
+    if (question.action === 'delete')
+      return (
+        (row.kind === 'editorial' && row.eventCount
+          ? `${row.title} and its ${row.eventCount} chosen ${chosen} come off Today.`
+          : `${row.title} comes off Today.`) + ' The events themselves stay.'
+      );
+    const fill = row.rule
+      ? `the rule “${rules[row.rule]}”`
+      : row.signal
+        ? `the signal “${signals[row.signal]}”`
+        : `${row.eventCount} hand-picked ${chosen}`;
+    return (
+      `${row.title} joins Today at position ${position} of ${total}, with ${fill}. ` +
+      'Families see it on their next visit, on days when 3 of its events suit them.'
+    );
+  });
+}

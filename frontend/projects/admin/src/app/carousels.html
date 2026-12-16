@@ -24,7 +24,20 @@
       </div>
       <ol>
         @for (row of selection.rows; track row.id) {
-          <li [value]="row.position">
+          <li
+            [value]="row.position"
+            [attr.data-id]="row.id"
+            (dragover)="$event.preventDefault()"
+            (drop)="drop($event, row.id)"
+          >
+            <!-- Pointer users may drag. The menu's Move up and Move down are the keyboard path. -->
+            <span
+              class="handle"
+              aria-hidden="true"
+              draggable="true"
+              (dragstart)="drag($event, row.id)"
+              >⠿</span
+            >
             <a [routerLink]="['/carousels', row.id]">
               <span class="number"><span class="sr-only">Position </span>{{ row.position }}</span>
               <strong>{{ row.title }}</strong>
@@ -45,8 +58,13 @@
                   <span class="dot"></span>{{ statuses[row.status] }}
                 </span>
               </span>
-              <og-icon name="pencil" />
             </a>
+            <og-menu
+              [compact]="true"
+              [items]="row.actions"
+              [label]="'Actions for ' + row.title"
+              (chosen)="choose(row.id, row.actions[$event])"
+            />
           </li>
         }
       </ol>
@@ -73,3 +91,11 @@
     }
   </og-load-state>
 </og-tabs>
+<og-carousel-confirm
+  [question]="actions.question()"
+  [busy]="actions.busy()"
+  [error]="actions.failure()"
+  (confirmed)="confirm()"
+  (cancelled)="actions.cancel()"
+/>
+<og-feedback />

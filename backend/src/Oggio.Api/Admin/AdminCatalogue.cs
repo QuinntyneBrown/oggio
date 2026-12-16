@@ -58,7 +58,7 @@ internal sealed class Catalogue
     public List<DeletedImage> Deleted { get; init; } = [];
 }
 
-public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider clock)
+public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider clock, IScores scores)
 {
     private AdminDocument row = null!;
     private Catalogue state = null!;
@@ -92,7 +92,11 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         if (AdminEvent.OriginalStart >= now) Add(WithImages(AdminEvent.Original), AdminEvent.OriginalStart, null);
         foreach (var listing in await listings.Read(token))
             if (listing.Start >= now) Add(WithImages(AdminEvent.From(listing)), listing.Start, listing);
-        return [.. events.Values.OrderBy(e => e.Start).ThenBy(e => e.Card.Id, StringComparer.Ordinal)];
+        var found = await scores.Read(events.Keys, token);
+        return [.. events.Values
+            .Select(e => found.GetValueOrDefault(e.Card.Id)?.Number is int number
+                ? e with { Card = e.Card with { Score = number } } : e)
+            .OrderBy(e => e.Start).ThenBy(e => e.Card.Id, StringComparer.Ordinal)];
     }
 
     private async Task<Dictionary<string, AdminEvent>> Events(CancellationToken token)

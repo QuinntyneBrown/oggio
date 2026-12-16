@@ -73,7 +73,8 @@ public sealed record PickedEvent(string Id, string Title, string Day, string Ven
 internal sealed record CarouselEvent(PickedEvent Card, Listing? Listing, string Organiser, DateTimeOffset Start);
 public sealed record CarouselChange(string Summary, string Actor, DateTimeOffset At);
 public sealed record CarouselDetail(Guid Id, string Slug, CarouselDraft Draft, PickedEvent[] Events,
-    CarouselChange[] History);
+    CarouselChange[] History, string Status);
 public sealed record CarouselRow(Guid Id, string Title, string Kind, string Size, string Status, string? Rule,
     string? Signal, int EventCount, string? Issue);
-public sealed record CarouselList(CarouselRow[] Rows);
+// Version names the order and statuses an admin saw. An action on anything older is refused.
+public sealed record CarouselList(CarouselRow[] Rows, int Version);

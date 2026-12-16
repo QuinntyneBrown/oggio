@@ -332,6 +332,7 @@ public class AdminApiTests
                     var now = Clock.GetUtcNow();
                     var swim = new Listing("Swimming", now.AddHours(3), now.AddHours(4), "Pool", 43.65, -79.38,
                         "https://example.org", 0, 0, 120, ["Swimming"], now);
+                    services.AddFastTestDatabase();
                     services.AddSingleton<TimeProvider>(Clock);
                     services.AddSingleton<Application.IListings>(new FakeListings(swim,
                         swim with { Title = "Music", VerifiedAt = null }));

@@ -37,8 +37,10 @@ public static class Verification
             foreach (var item in prior.Listings.Where(x => x.StartConflict == null && !x.HoursUncertain))
                 old[(Key(item), item.End)] = scheduledRecheck ? now : item.VerifiedAt;
         var matcher = revalidated ? null : new InterestMatcher(catalog.Interests, catalog.Keywords);
+        var seen = prior?.Listings.DistinctBy(Key).ToDictionary(Key, x => x.FirstSeen);
         return listings.Where(x => x.End > now).DistinctBy(Key).Select(item => item with
         {
+            FirstSeen = seen == null ? null : seen.TryGetValue(Key(item), out var first) ? first : now,
             VerifiedAt = item.StartConflict == null && !item.HoursUncertain && !item.NeedsAvailabilityCheck(now)
                 ? old.GetValueOrDefault((Key(item), item.End)) : null,
             Tags = [],
@@ -64,6 +66,8 @@ public static class Verification
             return best with
             {
                 Sources = same.Select(x => x.Host).Distinct().Count(),
+                // A second publisher listing an event must not make it look new again.
+                FirstSeen = group.All(x => x.Item.FirstSeen != null) ? group.Min(x => x.Item.FirstSeen) : null,
                 RegisterBy = same.Min(x => x.Item.RegisterBy)
             };
         }).Where(x => !x.RegistrationClosed(now)).ToArray();

@@ -111,3 +111,20 @@ An edit to a family screen also rebuilt Admin, ran its unit tests and opened it 
 | Shared component | 83 s |
 
 Each edit was timed once. The Admin run also includes a first family build. A [check](../tools/ci.test.mjs) fails if Admin, `api` or `components` starts importing another library, because the split would then miss changes. GitHub still runs both apps' unit tests and builds whenever either changes.
+
+## 9. Stop the test databases waiting for the disk
+
+On GitHub's Windows runner the backend tests took 44–48 s, and 27 s with the temporary folder on its other disk. SQLite waits for the disk after every commit, and hundreds of tests each write their own file.
+
+The account, admin, session and calendar cache hosts now open their [test databases](../backend/tests/Oggio.Tests/TestDatabase.cs) with `synchronous = OFF`. Only a power cut could lose that data, and each file lasts for one test. The app's own databases are unchanged.
+
+| xUnit on the Windows runner | Time |
+| --- | --- |
+| Before | 44–48 s |
+| After | 34 s |
+| 200 timed Google returns, before | 18 s |
+| 200 timed Google returns, after | 5 s |
+
+That runner has real-time virus scanning turned off. A computer that scans each file may gain more or less.
+
+This work also found the cause of an occasional backend failure. `AccountSite.StoredBytes` reads the database file directly, and the read fails while SQLite holds a brief lock. With three suites running at once it failed in 4 of 91 runs. It now tries again for up to two seconds, and did not fail in the next 54. Three of those 54 runs failed in other tests, all within seconds of the Mac waking from hibernation.

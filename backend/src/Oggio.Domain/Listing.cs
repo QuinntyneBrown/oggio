@@ -5,6 +5,10 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     DateTimeOffset? VerifiedAt, int Sources = 1, bool UnknownEnd = false, string? ImagePath = null,
     string? Category = null, string? Audience = null, bool ChildRequired = false, string? Provider = null)
 {
+    // When a later read first found this occurrence. A source's first read leaves it empty (L2-141).
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? FirstSeen { get; init; }
+
     // Temporary publisher labels. Only matched catalog interests survive verification.
     [System.Text.Json.Serialization.JsonIgnore]
     public string[] Tags { get; init; } = [];
