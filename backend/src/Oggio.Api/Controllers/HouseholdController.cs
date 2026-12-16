@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Oggio.Api.Accounts;
 using Oggio.Application.Households;
 using Oggio.Domain;
 using System.Security.Cryptography;
@@ -16,7 +17,13 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
         var raw = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var session = await bus.Send(new OpenHousehold(BrowserSession.Current(HttpContext), BrowserSession.Hash(raw),
             () => limiter.TrySpend(CreationLimiter.Address(HttpContext))), token);
-        if (session.Created) Response.Cookies.Append(BrowserSession.Cookie, raw, BrowserSession.Options);
+        if (session.Created)
+        {
+            Response.Cookies.Append(BrowserSession.Cookie, raw, BrowserSession.Options);
+            // L2-160: a signed-in family's new household opens wherever the account signs in.
+            if (AccountSession.Current(HttpContext) is { } signedIn)
+                await HttpContext.RequestServices.GetRequiredService<AccountStore>().Attach(signedIn.Account, BrowserSession.Hash(raw), token);
+        }
         return Ok(session.State);
     }
 
@@ -54,7 +61,11 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
     [HttpDelete("household")]
     public async Task<IActionResult> Delete(CancellationToken token)
     {
-        await bus.Send(new DeleteHousehold(HttpContext.Require()), token);
+        var id = HttpContext.Require();
+        await bus.Send(new DeleteHousehold(id), token);
+        // The account tables are read only once accounts are switched on.
+        if (HttpContext.RequestServices.GetRequiredService<GoogleSignIn>().Configured)
+            await HttpContext.RequestServices.GetRequiredService<AccountStore>().Forget(id, token);
         Response.Cookies.Delete(BrowserSession.Cookie, new CookieOptions { Secure = true, Path = "/" });
         return NoContent();
     }

@@ -1,0 +1,146 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
+using Oggio.Infrastructure;
+namespace Oggio.Tests;
+
+/// <summary>
+/// The family site with a real database and optional accounts switched on. Only Google's answers
+/// are fixtures: the state, the cookies, the PKCE exchange and the ID token checks are the real ones.
+/// </summary>
+public sealed class AccountSite : WebApplicationFactory<Program>
+{
+    public const string ClientId = "oggio-client";
+    public const string Origin = "https://localhost";
+    private readonly string path = Path.Combine(Path.GetTempPath(), $"oggio-account-{Guid.NewGuid():N}.db");
+    private readonly string environment;
+    private readonly bool configured;
+    public Clock Clock { get; } = new(new DateTimeOffset(2026, 12, 18, 14, 0, 0, TimeSpan.Zero));
+    public GoogleFake Google { get; }
+
+    public AccountSite(bool configured = true, string environment = "Testing")
+    {
+        this.configured = configured;
+        this.environment = environment;
+        Google = new(Clock);
+        using var db = Database();
+        db.Database.Migrate();
+    }
+
+    public FamilyDb Database() => new(new DbContextOptionsBuilder<FamilyDb>()
+        .UseSqlite(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()).Options);
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+        builder.UseEnvironment(environment).UseWebRoot(Path.Combine(AppContext.BaseDirectory, "public"))
+            .UseSetting("Accounts:Google:ClientId", configured ? ClientId : "")
+            .UseSetting("Accounts:Google:ClientSecret", configured ? "test-secret" : "")
+            .UseSetting("ConnectionStrings:Sql", "").UseSetting("LocalDatabase", path)
+            .ConfigureServices(services =>
+            {
+                services.AddSingleton<TimeProvider>(Clock);
+                services.AddHttpClient("google-sign-in").ConfigurePrimaryHttpMessageHandler(() => Google);
+            });
+
+    /// <summary>A browser with its own cookies. It never follows a redirect, so each step can be read.</summary>
+    public HttpClient Browser(string origin = Origin, string? agent = null)
+    {
+        var client = CreateClient(new() { BaseAddress = new Uri(origin), AllowAutoRedirect = false });
+        if (agent != null) client.DefaultRequestHeaders.UserAgent.ParseAdd(agent);
+        return client;
+    }
+
+    /// <summary>Starts an attempt and returns the query Oggio sent the browser to Google with.</summary>
+    public static async Task<Dictionary<string, string>> Start(HttpClient browser, string mode = "sign-in", string? returnTo = null,
+        bool another = false)
+    {
+        using var response = await browser.PostAsJsonAsync("/api/auth/google/start", new { mode, returnTo, another });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var url = new Uri((await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("url").GetString()!);
+        Assert.Equal("https://accounts.google.com/o/oauth2/v2/auth", url.GetLeftPart(UriPartial.Path));
+        return QueryHelpers.ParseQuery(url.Query).ToDictionary(pair => pair.Key, pair => pair.Value.ToString());
+    }
+
+    /// <summary>One whole round trip as this person. Returns where Oggio sends the browser afterwards.</summary>
+    public async Task<string> SignIn(HttpClient browser, GooglePerson person, string mode = "sign-in", string? returnTo = null)
+    {
+        var sent = await Start(browser, mode, returnTo);
+        Google.Answer(person, sent["nonce"]);
+        using var response = await browser.GetAsync("/auth/google/callback?code=one-time-code&state=" + sent["state"]);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        return response.Headers.Location!.OriginalString;
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        SqliteConnection.ClearAllPools();
+        foreach (var file in new[] { path, path + "-wal", path + "-shm" })
+            try { File.Delete(file); } catch (IOException) { /* a temp file the OS will clear */ }
+    }
+}
+
+public sealed record GooglePerson(string Subject, string Email, string Name = "Maya Rossi", bool Verified = true,
+    string? Picture = "https://lh3.googleusercontent.com/a/photo=s96-c");
+
+/// <summary>Stands in for Google's token and key endpoints, and signs ID tokens with its own key.</summary>
+public sealed class GoogleFake(Clock clock) : HttpMessageHandler
+{
+    private readonly RsaSecurityKey key = new(RSA.Create(2048)) { KeyId = "test-key" };
+    private GooglePerson? person;
+    private string? nonce;
+    /// <summary>Every form Oggio posted to the token endpoint.</summary>
+    public List<Dictionary<string, string>> Exchanges { get; } = [];
+    public int Calls { get; private set; }
+    public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
+    public string Issuer { get; set; } = "https://accounts.google.com";
+    public string Audience { get; set; } = AccountSite.ClientId;
+    /// <summary>How long ago Google issued the token. Each one is good for an hour.</summary>
+    public TimeSpan Age { get; set; } = TimeSpan.Zero;
+    /// <summary>Signs with a key Google never published.</summary>
+    public bool Forged { get; set; }
+    /// <summary>Never answers, as an unreachable Google would.</summary>
+    public bool Silent { get; set; }
+
+    public void Answer(GooglePerson who, string forNonce) => (person, nonce) = (who, forNonce);
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+    {
+        Calls++;
+        if (Silent) await Task.Delay(Timeout.Infinite, token);
+        if (request.Method == HttpMethod.Get)
+        {
+            var published = JsonWebKeyConverter.ConvertFromRSASecurityKey(key);
+            return Json(new { keys = new[] { new { kty = published.Kty, kid = published.Kid, n = published.N, e = published.E, alg = "RS256", use = "sig" } } });
+        }
+        var form = QueryHelpers.ParseQuery(await request.Content!.ReadAsStringAsync(token));
+        Exchanges.Add(form.ToDictionary(pair => pair.Key, pair => pair.Value.ToString()));
+        if (Status != HttpStatusCode.OK || person == null) return new HttpResponseMessage(Status == HttpStatusCode.OK ? HttpStatusCode.BadRequest : Status);
+        var now = clock.GetUtcNow().UtcDateTime - Age;
+        var claims = new Dictionary<string, object>
+        {
+            ["sub"] = person.Subject, ["email"] = person.Email, ["email_verified"] = person.Verified,
+            ["name"] = person.Name, ["nonce"] = nonce!,
+        };
+        if (person.Picture != null) claims["picture"] = person.Picture;
+        var signer = Forged ? new RsaSecurityKey(RSA.Create(2048)) { KeyId = "test-key" } : key;
+        var identity = new JsonWebTokenHandler { SetDefaultTimesOnTokenCreation = false }.CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = Issuer, Audience = Audience, Claims = claims, IssuedAt = now, NotBefore = now, Expires = now.AddHours(1),
+            SigningCredentials = new SigningCredentials(signer, SecurityAlgorithms.RsaSha256),
+        });
+        return Json(new { id_token = identity, access_token = "access-token-oggio-must-drop", refresh_token = "refresh-token-oggio-must-drop", token_type = "Bearer", expires_in = 3600 });
+    }
+
+    private static HttpResponseMessage Json(object body) =>
+        new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json") };
+}
