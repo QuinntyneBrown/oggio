@@ -73,14 +73,15 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
         }
     }
 
-    private static bool Wants(AccountRow? account, string kind) =>
-        account != null && (kind == Kind ? account.EmailPick : account.WeeklyLookAhead);
+    private static DateTimeOffset? Consent(AccountRow account, string kind) => kind == Kind
+        ? account.EmailPick ? account.EmailPickConsentAt : null
+        : account.WeeklyLookAhead ? account.WeeklyLookAheadConsentAt : null;
 
     private async Task Send(IServiceProvider services, Guid id, string kind, CancellationToken token)
     {
         var db = services.GetRequiredService<FamilyDb>();
         var account = await db.Accounts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, token);
-        if (!Wants(account, kind) || account!.HouseholdId is not { } householdId) return;
+        if (account?.HouseholdId is not { } householdId || Consent(account, kind) is not { } consented) return;
         var household = await services.GetRequiredService<IHouseholds>().Find(householdId, token);
         if (household == null) return;
         var zone = TimeZoneInfo.FindSystemTimeZoneById(household.Home?.Zone ?? "America/Toronto");
@@ -90,9 +91,8 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
         var time = kind == Kind
             ? TimeOnly.ParseExact(account.EmailTime, "HH:mm", CultureInfo.InvariantCulture) : LookAhead;
         var due = SendAt(date, time, zone);
-        // Turning it on never sends for a time that had already passed (L2-183, L2-186).
-        var consented = kind == Kind ? account.EmailPickConsentAt : account.WeeklyLookAheadConsentAt;
-        if (now < due || consented > due) return;
+        // The first eligible instant must be strictly after consent (L2-183, L2-186).
+        if (now < due || consented >= due) return;
         var late = now > due + Patience;
 
         var day = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -130,12 +130,12 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
         var outcome = EmailSendState.Skipped;
         try
         {
-            if (Wants(account, kind))
+            if (account?.HouseholdId == householdId && Consent(account, kind) == consented)
             {
                 var site = config["Email:SiteUrl"] ?? "https://oggio.ca";
                 var link = $"{site}/unsubscribe?t={services.GetRequiredService<UnsubscribeTokens>().Issue(id, kind)}";
-                var name = household.Answer("name") ?? account!.Name.Split(' ')[0];
-                await services.GetRequiredService<IMailSender>().Send(mail(account!.Email, name, site, link), token);
+                var name = household.Answer("name") ?? account.Name.Split(' ')[0];
+                await services.GetRequiredService<IMailSender>().Send(mail(account.Email, name, site, link), token);
                 outcome = EmailSendState.Sent;
             }
         }
