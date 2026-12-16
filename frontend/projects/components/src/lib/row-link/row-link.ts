@@ -1,5 +1,5 @@
 import { Destination } from '../destination';
-import { Component, input } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 import { Icon } from '../icon/icon';
 
 @Component({
@@ -13,4 +13,5 @@ export class RowLink {
   readonly label = input.required<string>();
   readonly value = input('');
   readonly href = input.required<string>();
+  readonly columns = input(false, { transform: booleanAttribute });
 }

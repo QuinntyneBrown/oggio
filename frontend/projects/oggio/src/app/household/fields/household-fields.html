@@ -1,0 +1,196 @@
+@let data = values();
+@let issues = errors();
+<fieldset class="group" [disabled]="loading()">
+  @switch (group()) {
+    @case ('about') {
+      <og-form-field
+        label="Your first name"
+        data-key="name"
+        [narrow]="true"
+        [error]="
+          issues['name']?.[0] ||
+          (nameBlurred() && !data.name.trim()
+            ? 'Add your first name so we know what to call you.'
+            : '')
+        "
+      >
+        <og-text-field
+          [formField]="fields.name"
+          autocomplete="given-name"
+          placeholder="e.g. Maya"
+          (valueChange)="clear('name')"
+          (touch)="nameBlurred.set(true)"
+        />
+      </og-form-field>
+      <div data-key="home">
+        <og-radio-group
+          label="Who's at home?"
+          [cards]="true"
+          [options]="homes"
+          [value]="data.home"
+          [invalid]="!!issues['home']"
+          [describedBy]="issues['home'] ? 'home-error' : null"
+          (valueChange)="update({ home: $event }); clear('home')"
+        />
+        @if (issues['home']?.[0]; as error) {
+          <og-inline-message id="home-error" tone="danger">{{ error }}</og-inline-message>
+        }
+      </div>
+      @if (warning()) {
+        <og-alert tone="warning">{{ warning() }}</og-alert>
+      }
+    }
+    @case ('partner') {
+      <og-person-fields
+        prefix="partner"
+        [person]="data.partner"
+        (personChange)="update({ partner: $event })"
+        [errors]="issues"
+        (edited)="clear($event)"
+      />
+    }
+    @case ('child-name') {
+      @let child = data.children[childIndex() - 1];
+      @let key = 'children[' + (childIndex() - 1) + '].name';
+      <og-form-field
+        label="First name"
+        [attr.data-key]="key"
+        [narrow]="true"
+        [error]="
+          issues[key]?.[0] ||
+          (nameBlurred() && !child.name.trim() ? 'Add a name so we know what to call them.' : '')
+        "
+      >
+        <og-text-field
+          [value]="child.name"
+          placeholder="e.g. Leo"
+          (valueChange)="rename(child, $event)"
+          (touch)="nameBlurred.set(true)"
+        />
+      </og-form-field>
+    }
+    @case ('children') {
+      <div class="children" data-key="children" [style.--count]="data.children.length">
+        @for (child of data.children; track $index; let i = $index) {
+          @let open = expanded() === i;
+          @let name = child.name.trim();
+          <button
+            type="button"
+            class="summary"
+            [attr.aria-expanded]="open"
+            [attr.aria-controls]="'child-' + i"
+            (click)="expanded.set(open ? -1 : i)"
+          >
+            <og-avatar [name]="name || '?'" aria-hidden="true" />
+            <span class="details">
+              <strong
+                >{{ name || 'New child' }}{{ name && +child.age ? ', ' + child.age : '' }}</strong
+              >
+              <span>{{ child.interests.join(', ') || 'No interests yet' }}</span>
+              @if (!open && childHasError(i)) {
+                <span class="review">Check this child’s answers</span>
+              }
+            </span>
+            <og-icon name="chevron-down" />
+          </button>
+          <div class="card" [hidden]="!open" [id]="'child-' + i">
+            @if (open) {
+              <og-person-fields
+                [prefix]="'children[' + i + ']'"
+                [person]="child"
+                (personChange)="editChild(i, $event)"
+                [errors]="issues"
+                (edited)="clear($event)"
+              />
+              <div class="actions">
+                @if (child.savedIndex) {
+                  <a
+                    [routerLink]="['/household/edit/children', child.savedIndex, 'name']"
+                    [attr.inert]="loading() ? '' : null"
+                  >
+                    <og-icon name="pencil" />Edit {{ child.savedName }}’s name
+                  </a>
+                }
+                @if (data.children.length > 1) {
+                  <og-button variant="danger-quiet" (activated)="removeChild(i)"
+                    >Remove {{ name || 'this child' }}</og-button
+                  >
+                }
+              </div>
+            }
+          </div>
+        }
+        <div class="add">
+          <og-add-button [disabled]="data.children.length >= 10" (activated)="addChild()"
+            >Add another child</og-add-button
+          >
+          @if (data.children.length >= 10) {
+            <p>You can add up to 10 children.</p>
+          }
+          @if (issues['children']?.[0]; as error) {
+            <og-inline-message tone="danger">{{ error }}</og-inline-message>
+          }
+        </div>
+        @if (expanded() === -1) {
+          <p class="empty">Pick a child to change their answers.</p>
+        }
+      </div>
+    }
+    @case ('faith') {
+      <div data-key="faith">
+        <og-chip-group
+          label="Does your family follow a faith?"
+          [single]="true"
+          [allowClear]="true"
+          [options]="faiths"
+          [attr.aria-invalid]="issues['faith'] ? true : null"
+          [describedBy]="issues['faith'] ? 'faith-error' : null"
+          [value]="data.faith"
+          (valueChange)="update({ faith: $event }); clear('faith')"
+        />
+        @if (issues['faith']?.[0]; as error) {
+          <og-inline-message id="faith-error" tone="danger">{{ error }}</og-inline-message>
+        }
+      </div>
+      <og-inline-message icon="shield"
+        >We never share this, and you can change or remove it any time from
+        Household.</og-inline-message
+      >
+    }
+    @case ('driving') {
+      <og-driving-fields
+        [cars]="data.cars"
+        [minutes]="data.minutes"
+        [errors]="issues"
+        (carsChange)="update({ cars: $event }); clear('cars')"
+        (minutesChange)="update({ minutes: $event }); clear('minutes')"
+      />
+    }
+    @case ('location') {
+      <og-form-field
+        label="City or postal code"
+        data-key="location"
+        [error]="issues['location']?.[0] || device.error()"
+      >
+        <og-text-field
+          [formField]="fields.place"
+          autocomplete="postal-code"
+          [placeholder]="data.savedLocation ? 'Saved location' : 'e.g. Ottawa or K1P'"
+          (valueChange)="clear('location'); device.clear()"
+        />
+      </og-form-field>
+      @if (device.supported) {
+        <og-button variant="tile" [block]="true" [disabled]="locating()" (activated)="locate()">
+          @if (locating()) {
+            <og-icon name="loader" class="spin" />Finding you…
+          } @else {
+            <og-icon name="locate" />Use my location
+          }
+        </og-button>
+      }
+      @if (device.found(); as found) {
+        <og-alert tone="success">Found you near {{ found.name }}</og-alert>
+      }
+    }
+  }
+</fieldset>

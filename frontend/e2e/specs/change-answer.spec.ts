@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-064, L2-065, L2-066, L2-085, L2-086
-// Description: Review every applicable answer, edit the saved questions and return to Household.
+// Description: Review every applicable answer and keep saved links to earlier individual questions working.
 import { expect, test } from '../fixtures/app';
 import { editHousehold, household as saved } from '../fixtures/household';
 import { expectMock, visualOptions } from '../fixtures/visual';
@@ -11,15 +11,15 @@ const ottawa = [
   'You Maya',
   'Partner Luca, 38 · Live music, Cooking, Cycling',
   'Children Leo, 8 · Ada, 5',
-  'Faith Catholic',
   'Where you live Ottawa',
   'Getting about One car · up to 25 min',
+  'Faith Catholic',
 ];
 const toronto = [
   'You Anastasia-Marguerite',
-  'Faith Not shared',
   'Where you live Toronto',
   'Getting about No car · up to 20 min',
+  'Faith Not shared',
 ];
 
 for (const solo of [false, true]) {
@@ -106,7 +106,8 @@ test('shows unbroken names and the effective limit even for a legacy household',
   const text = household.row('You ' + name).getByText(name);
   expect(await text.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await travel.click();
+  // These legacy saved links remain available alongside the grouped editor.
+  await setup.edit('cars');
   await setup.related('Travel limit 120 min').click();
   const slider = setup.slider();
   await expect(slider).toHaveValue('60');
@@ -125,7 +126,7 @@ test('requires a first name and updates the You row on the first successful save
   setup,
 }) => {
   const changes = await editHousehold(page);
-  await household.row('You Maya').click();
+  await setup.edit('name');
   await setup.enter('  ');
   await expect(setup.alert).toContainText('Add your first name so we know what to call you.');
   expect(changes).toEqual([]);
@@ -133,7 +134,7 @@ test('requires a first name and updates the You row on the first successful save
   await expect(household.row('You Nora')).toBeVisible();
   await page.reload();
   await expect(household.row('You Nora')).toBeVisible();
-  await household.row(ottawa[1]).click();
+  await setup.edit('partner-name');
   await setup.answer.clear();
   await expect(setup.continue).toBeDisabled();
   await setup.back.click();
@@ -147,18 +148,18 @@ test('reaches both people and their individual questions without replaying setup
   setup,
 }) => {
   const changes = await editHousehold(page);
-  await household.row(ottawa[1]).click();
+  await setup.edit('partner-name');
   await expect(setup.answer).toHaveValue('Luca');
   await setup.related('How old is Luca? 38').click();
   await expect(setup.answer).toHaveValue('38');
   await setup.enter('39');
-  await household.row('Partner Luca, 39 · Live music, Cooking, Cycling').click();
+  await setup.edit('partner-name');
   await setup.related('What does Luca love? Live music, Cooking, Cycling').click();
   await expect(setup.option('Live music')).toHaveAttribute('aria-pressed', 'true');
   await setup.choose('Cooking');
   await expect(household.row('Partner Luca, 39 · Live music, Cycling')).toBeVisible();
 
-  await household.row(ottawa[2]).click();
+  await setup.edit('child1-name');
   await expect(setup.answer).toHaveValue('Leo');
   await expect(setup.related('What does Leo love? Swimming')).toBeVisible();
   await expect(setup.related('Add another child after Leo? Yes')).toBeVisible();
@@ -182,7 +183,7 @@ test('switches between saved answers without saving drafts or exposing coordinat
   setup,
 }) => {
   const changes = await editHousehold(page);
-  await household.row(ottawa[2]).click();
+  await setup.edit('child1-name');
   await setup.answer.fill('Unsaved');
   const others = page.getByRole('navigation', { name: 'Other answers' });
   await expect(others.getByRole('link', { name: /^Children / })).toHaveCount(0);
@@ -205,13 +206,12 @@ test('switches between saved answers without saving drafts or exposing coordinat
 
 test('omits absent people and skipped answers and keeps a saved point private', async ({
   page,
-  household,
   setup,
 }) => {
   const state = saved(true);
   state.placeName = null;
   await editHousehold(page, state);
-  await household.row(toronto[0]).click();
+  await setup.edit('name');
   const others = page.getByRole('navigation', { name: 'Other answers' });
   await expect(others.getByRole('link')).toHaveCount(4);
   await expect(setup.related('Where you live Saved location')).toBeVisible();
@@ -240,7 +240,7 @@ test('warns before removing people and discards only their drafts after saving',
         .sort(),
     );
   const warning = setup.removalWarning;
-  await household.row(ottawa[2]).click();
+  await setup.edit('child1-name');
   await setup.related('Add another child after Leo? Yes').click();
   await setup.radio('No').check();
   await expect(warning).toContainText('the children listed after Leo');
@@ -249,7 +249,7 @@ test('warns before removing people and discards only their drafts after saving',
   expect(await drafts()).toEqual(['draft.child2-age', 'draft.partner-name']);
   expect(changes).toEqual([]);
 
-  await household.row(ottawa[1]).click();
+  await setup.edit('partner-name');
   await setup.related("Who's at home? Me, a partner and kids").click();
   const choose = (name: string) => setup.radio(name).check();
   await choose('Just me');
@@ -275,10 +275,10 @@ test('changes car availability and the travel limit independently', async ({
   setup,
 }) => {
   const changes = await editHousehold(page);
-  await household.row(ottawa[5]).press('Enter');
+  await setup.edit('cars');
   await expect(setup.radio('One')).toBeChecked();
   await setup.chooseRadio('Two or more');
-  await household.row('Getting about Two or more cars · up to 25 min').press('Enter');
+  await setup.edit('cars');
   await setup.related('Travel limit 25 min').press('Enter');
   const slider = setup.slider("Furthest you'll drive");
   await slider.press('ArrowLeft');
@@ -305,7 +305,7 @@ test('keeps a saved point after clearing a reloaded draft and allows a move', as
       location.values = ['43.65', '-79.38', 'America/Toronto'];
     }
   });
-  await household.row(ottawa[4]).press('Enter');
+  await setup.edit('location');
   const city = setup.place;
   await expect(city).toHaveAttribute('placeholder', 'Saved location');
   await expect(city).toHaveAttribute('autocomplete', 'postal-code');
@@ -317,11 +317,11 @@ test('keeps a saved point after clearing a reloaded draft and allows a move', as
   await expect(city).toHaveValue('Toronto');
   await city.clear();
   await setup.next();
-  await household.row(ottawa[4]).click();
+  await setup.edit('location');
   await setup.enter('M5V 3L9');
   await expect(household.row('Where you live Toronto')).toBeVisible();
   await page.reload();
-  await household.row('Where you live Toronto').click();
+  await setup.edit('location');
   await expect(city).toHaveValue('');
   await expect(city).toHaveAttribute('placeholder', 'Saved location');
   expect(changes).toEqual([
@@ -337,7 +337,7 @@ test('saves, abandons and removes a preference by keyboard, including after relo
 }) => {
   const changes = await editHousehold(page);
   const question = setup.question('Does your family follow a faith?');
-  await household.row('Faith Catholic').press('Enter');
+  await setup.edit('faith');
   await expect(question).toBeFocused();
   await expect(setup.radio('Catholic')).toBeChecked();
   await setup.radio('Catholic').press('Space');
@@ -350,17 +350,17 @@ test('saves, abandons and removes a preference by keyboard, including after relo
   await expect(household.headline).toBeFocused();
   await expect(household.row('Faith Jewish')).toBeVisible();
   await page.reload();
-  await household.row('Faith Jewish').press('Enter');
+  await setup.edit('faith');
   await setup.radio('Christian').press('Space');
   await setup.back.press('Enter');
   await expect(household.headline).toBeFocused();
   await page.reload();
-  await household.row('Faith Jewish').press('Enter');
+  await setup.edit('faith');
   await expect(setup.radio('Jewish')).toBeChecked();
   await setup.skip.press('Enter');
   await expect(household.row('Faith Not shared')).toBeVisible();
   await page.reload();
-  await household.row('Faith Not shared').press('Enter');
+  await setup.edit('faith');
   await expect(setup.continue).toBeDisabled();
   for (const radio of await setup.radios.all()) await expect(radio).not.toBeChecked();
   expect(changes).toEqual([
@@ -370,17 +370,18 @@ test('saves, abandons and removes a preference by keyboard, including after relo
 });
 
 test('abandons the edit with browser Back but restores it on a reload of the same question', async ({
-  household,
   setup,
   page,
 }) => {
   const changes = await editHousehold(page);
-  await household.row('Faith Catholic').click();
+  // Use the legacy links within the app so Back leaves the question through the router.
+  await setup.edit('name');
+  await setup.related('Faith Catholic').click();
   await setup.radio('Hindu').check();
   await page.reload();
   await expect(setup.radio('Hindu')).toBeChecked();
   await page.goBack();
-  await household.row('Faith Catholic').click();
+  await setup.related('Faith Catholic').click();
   await expect(setup.radio('Catholic')).toBeChecked();
   expect(changes).toEqual([]);
 });
@@ -403,7 +404,7 @@ test('collects new child details in order, gates picks and resumes back to House
     if (next) state.steps.push({ ...next, values: null });
     else state.steps.push(...later);
   });
-  await household.row(toronto[0]).click();
+  await setup.edit('name');
   await setup.related("Who's at home? Just me").click();
   await expect(setup.question("Who's at home?")).toBeFocused();
   await expect(setup.radios).toHaveCount(4);

@@ -18,19 +18,49 @@ title UML sequence behaviour — Save one group
 actor "Visitor" as v
 box "Frontend — Oggio Angular" #E0F2FE
   participant "Household" as hp
-  participant "HouseholdEdit" as he
+  participant "Edit" as he
+  participant "HouseholdFields" as hf
   participant "FamilyClient" as fc
 end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "HouseholdController" as hc
+end box
 box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "EditGroupHandler" as sh
   participant "Onboarding" as on
 end box
 v -> hp : Open the Children row
-hp -> he : L2-065 Show the group, filled in
+hp -> he : Open /household/edit/children
+he -> hf : Show all saved children
+v -> hf : Edit a child's details
+alt Cancel
+v -> he : Cancel
+he -> hp : Discard the draft and return
+else Save enabled
 v -> he : Save changes
-he -> fc : Save group
-fc -> on : PUT /api/steps/children?returnToHousehold=true
-on --> fc : Journey
+he -> hf : Read the full group
+hf --> he : Children in display order
+he -> fc : Save the children group
+fc -> hc : PUT /api/steps/children?returnToHousehold=true
+hc -> sh : Dispatch EditGroup
+sh -> on : Validate every child before saving
+alt Invalid answer
+on --> sh : InvalidAnswers
+sh --> hc : Field errors
+hc --> fc : 400 with errors by field
+fc --> he : Keep the draft
+he -> hf : Expand the affected child
+he --> v : Focus the error summary
+else Valid group and complete household
+on --> sh : Revised household
+sh -> sh : Preserve today's picks and save once
+sh -> on : View
+on --> sh : Journey
+sh --> hc : Saved journey
+hc --> fc : 200 with journey
 fc --> he : Saved
-he --> hp : Return
+he -> hp : Return with a save confirmation
 hp --> v : Saved. Tomorrow’s picks will follow your new answer.
+end
+end
 @enduml

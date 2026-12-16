@@ -52,3 +52,22 @@ it('signals a household edit without sending the answer in the URL', async () =>
   expect(await api.open()).toEqual(edited);
   http.verify();
 });
+
+it('publishes all the changes together only when a household group has been saved', async () => {
+  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  const api = TestBed.inject(FamilyClient);
+  const http = TestBed.inject(HttpTestingController);
+  const open = api.open();
+  const before = { next: null, steps: [], travelLimit: 25 };
+  http.expectOne('/api/household').flush(before);
+  await open;
+  const driving = { cars: 0, minutes: 15 };
+  const save = api.save('driving', driving, true);
+  const request = http.expectOne('/api/steps/driving?returnToHousehold=true');
+  expect(request.request.body).toEqual(driving);
+  expect(api.state()).toEqual(before);
+  request.flush({ ...before, travelLimit: 15 });
+  await save;
+  expect(api.state()?.travelLimit).toBe(15);
+  http.verify();
+});

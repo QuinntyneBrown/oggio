@@ -1,9 +1,65 @@
 using Oggio.Domain;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Oggio.Application.Outings;
 
 public static class Schedule
 {
+    private static string OccurrenceKey(Listing item)
+    {
+        var (title, _, venue) = Verification.Key(item);
+        // The original age decision stays valid only while the publisher's restrictions match.
+        var key = FormattableString.Invariant($"{title}\n{venue}\n{item.MinAge}/{item.MaxAge}/{item.ChildRequired}/{item.BirthToMonths}");
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
+    }
+
+    internal static TodaySelection Selection(Household family, Listing[] events, ITravel travel,
+        DateTimeOffset now, Catalog catalog, bool merged)
+    {
+        var home = family.ReadyHome();
+        var walk = family.Answer("cars") == "None";
+        var buffers = family.Plans.ToDictionary(p => p.Id, p => travel.PlanBuffer(home, p.Where, walk));
+        var day = Options(family, events, travel, now, 1, catalog, merged, buffers).Single();
+        var picks = Ranking.Choose(day.Eligible, []);
+        return new(day.Date, home.Zone, walk ? "walk" : "drive",
+            family.TravelLimit(), day.CheckedCount, day.Eligible.Length,
+            [.. picks.Select(p => new SelectedOccurrence(p.Event.Start, OccurrenceKey(p.Event), p.Minutes))], buffers);
+    }
+
+    private static OutingDay Retain(Household family, TodaySelection saved, Listing[] events, ITravel travel,
+        DateTimeOffset now, bool awaitingCalendars)
+    {
+        var walk = saved.Mode == "walk";
+        var home = family.ReadyHome() with { Zone = saved.Zone };
+        var answers = new Dictionary<string, string[]>(family.Answers)
+        {
+            ["cars"] = [walk ? "None" : "One"],
+            ["travel"] = [saved.Limit.ToString(System.Globalization.CultureInfo.InvariantCulture)]
+        };
+        var today = family with { Home = home, Answers = answers };
+        var chosen = new List<Candidate>();
+        foreach (var pick in saved.Events)
+        {
+            var item = events.FirstOrDefault(e => e.Start == pick.Start && OccurrenceKey(e) == pick.Key);
+            if (item != null) chosen.Add(new(item, pick.Minutes));
+        }
+        var buffers = family.Plans.ToDictionary(p => p.Id, p =>
+            saved.PlanBuffers?.TryGetValue(p.Id, out var minutes) == true
+                ? minutes : travel.PlanBuffer(family.ReadyHome(), p.Where, walk));
+        var available = Ranking.RecheckSelection(today, saved.Date, now, chosen, buffers);
+        var picks = Ranking.Describe(today, available);
+        return new(saved.Date, picks, saved.CheckedCount, saved.Limit, saved.Mode,
+            PlanLabel(family, saved.Date), saved.OptionCount, RecheckAfter(saved.Zone, now, available, picks, awaitingCalendars),
+            awaitingCalendars);
+    }
+
+    private static string? PlanLabel(Household family, DateOnly date)
+    {
+        var plan = family.Plans.Where(p => p.Day == date.DayOfWeek.ToString()).MinBy(p => p.Start, StringComparer.Ordinal);
+        return plan == null ? null : ReasonText.PlanLabel(plan);
+    }
+
     public static OutingDay[] Build(Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog = null,
         bool awaitingCalendars = false, bool merged = false)
     {
@@ -12,13 +68,14 @@ public static class Schedule
         var limit = family.TravelLimit();
         return Options(family, events, travel, now, days, catalog, merged).Select((day, index) =>
         {
-            var picks = Ranking.Recommend(family, day.Eligible, recent);
+            var retained = index == 0 && family.Today is { } saved && saved.Date == day.Date && saved.Active(now)
+                ? Retain(family, saved, events, travel, now, awaitingCalendars) : null;
+            var picks = retained?.Picks ?? Ranking.Recommend(family, day.Eligible, recent);
             // Across a rolling week, lead with a qualifying activity not already featured.
             recent.Enqueue(picks.FirstOrDefault()?.Title ?? "");
             if (recent.Count > 6) recent.Dequeue();
-            var plan = family.Plans.Where(p => p.Day == day.Date.DayOfWeek.ToString()).MinBy(p => p.Start, StringComparer.Ordinal);
-            return new OutingDay(day.Date, picks, day.CheckedCount, limit, mode,
-                plan == null ? null : ReasonText.PlanLabel(plan), day.Eligible.Length,
+            return retained ?? new OutingDay(day.Date, picks, day.CheckedCount, limit, mode,
+                PlanLabel(family, day.Date), day.Eligible.Length,
                 index == 0 ? RecheckAfter(family.ReadyHome().Zone, now, day.Eligible, picks, awaitingCalendars) : null,
                 index == 0 && awaitingCalendars);
         }).ToArray();
@@ -42,7 +99,8 @@ public static class Schedule
     }
 
     public static IEnumerable<(DateOnly Date, int CheckedCount, RankedOuting[] Eligible)> Options(
-        Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog, bool merged = false)
+        Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog, bool merged = false,
+        IReadOnlyDictionary<Guid, int>? buffers = null)
     {
         var home = family.ReadyHome();
         var zone = TimeZoneInfo.FindSystemTimeZoneById(home.Zone);
@@ -51,7 +109,7 @@ public static class Schedule
         var walk = family.Answer("cars") == "None";
         var limit = family.TravelLimit();
         var faith = catalog?.Faiths.GetValueOrDefault(family.Answer("faith") ?? "");
-        var buffers = family.Plans.ToDictionary(plan => plan.Id, plan => travel.PlanBuffer(home, plan.Where, walk));
+        buffers ??= family.Plans.ToDictionary(plan => plan.Id, plan => travel.PlanBuffer(home, plan.Where, walk));
         // Count nearby listings before applying age, plan and verification exclusions.
         // Rule out distant dates cheaply before converting to local time. The
         // actual date still uses the household zone, including daylight changes.

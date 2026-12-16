@@ -4,8 +4,8 @@ import { PrivacyDialog } from './privacy';
 import { Screen } from './screen';
 
 /**
- * Every setup question, one route each at /setup/{key}. Household reopens the same
- * questions to change a saved answer, with Back in place of the previous-question arrow.
+ * Every setup question, one route each at /setup/{key}. Old Household links open individual
+ * questions with Back in place of the previous-question arrow.
  */
 export class SetupPage extends Screen {
   readonly plans: PlanEditor;
@@ -20,7 +20,7 @@ export class SetupPage extends Screen {
   open(key: string) {
     return this.page.goto('/setup/' + key);
   }
-  /** The same question opened from its Household row. */
+  /** A saved link to an individual question from the earlier Household screen. */
   edit(key: string) {
     return this.page.goto('/setup/' + key + '?from=household');
   }

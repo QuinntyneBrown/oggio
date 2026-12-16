@@ -17,31 +17,45 @@ skinparam package {
 }
 actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "HouseholdPage" as nhp
-  participant "Wizard" as nz
+  participant "Household" as nhp
+  participant "Edit" as nz
+  participant "HouseholdFields" as fields
   participant "FamilyClient" as nf
 end box
 box "Backend — Oggio.Api" #D1FADF
   participant "HouseholdController" as nhe
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "SaveStepHandler" as nsh
+  participant "EditGroupHandler" as nsh
   participant "Onboarding" as non
+  participant "IHouseholds" as store
 end box
-n0 -> nhp : Change a row
-nhp -> nz : Open step in edit mode
-nz -> nf : L2-065 Save with return context
-nf -> nhe : PUT step
-nhe -> nsh : Dispatch
-nsh -> non : Prune and find missing answers
-non --> nsh : Revised household
+n0 -> nhp : Open You
+nhp -> nz : Open /household/edit/about
+nz -> fields : Fill in the saved name and home
+n0 -> fields : Change who's at home
+n0 -> nz : Save changes
+nz -> fields : Read the validated group
+fields --> nz : Name and home
+nz -> nf : L2-065 Save about with returnToHousehold
+nf -> nhe : PUT /api/steps/about?returnToHousehold=true
+nhe -> nsh : Dispatch EditGroup
+nsh -> store : Load the saved household
+store --> nsh : Current household
+nsh -> non : Validate and update membership
+non --> nsh : Revised answers, plans and next group
+nsh -> nsh : Keep today's picks
+nsh -> store : Save the revised household
+nsh -> non : View
+non --> nsh : Journey
 nsh --> nhe : Saved journey
-nhe --> nf : 200
-nf --> nz : Next key or null
-alt missing answers
-nz --> n0 : Required questions
-else complete
-nz -> nhp : Refresh rows
-nhp --> n0 : Updated household
+nhe --> nf : 200 with journey
+nf --> nz : Updated household
+alt Additional details required
+nz -> nz : Open the next group and repeat on save
+nz --> n0 : Partner first, then Children if needed
+else Household complete
+nz -> nhp : Return with a save confirmation
+nhp --> n0 : Updated rows and success message
 end
 @enduml

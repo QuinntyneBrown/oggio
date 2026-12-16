@@ -4,20 +4,22 @@ LAYOUT_WITH_LEGEND()
 title Component — Edit one group from Household
 Container_Boundary(cF, "Oggio web app") {
   Component(hp, "Household", "Angular", "group rows and toast")
-  Component(he, "HouseholdEdit", "Angular", "one group in the app shell")
-  Component(fc, "FamilyClient", "Angular", "saves one group")
+  Component(he, "Edit", "Angular", "one group and links to other answers")
+  Component(hf, "HouseholdFields", "Angular", "draft values and field errors")
+  Component(fc, "FamilyClient", "Angular", "saved household state")
 }
 Container_Boundary(cA, "Oggio API") {
-  Component(hc, "HouseholdController", "ASP.NET Core MVC", "step actions")
-  Component(sh, "SaveStepHandler", ".NET", "group transaction")
+  Component(hc, "HouseholdController", "ASP.NET Core MVC", "group requests and validation responses")
+  Component(sh, "EditGroupHandler", ".NET", "saves one household and preserves today's picks")
   Component(on, "Onboarding", ".NET", "group rules and order")
 }
 Person(person, "Visitor")
 Rel(person, hp, "Open a row")
 Rel(hp, he, "Route to edit")
 Rel(person, he, "Save changes or Cancel")
+Rel(he, hf, "Read the validated group")
 Rel(he, fc, "Save group")
-Rel(fc, hc, "PUT /api/steps/key")
-Rel(hc, sh, "Dispatch SaveStep")
-Rel(sh, on, "Validate and save the group")
+Rel(fc, hc, "PUT /api/steps/{key}")
+Rel(hc, sh, "Dispatch EditGroup")
+Rel(sh, on, "Validate and apply changes")
 @enduml

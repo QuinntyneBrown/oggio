@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072
+// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-229, L2-230
 // Description: Collect, change and remove a household through the browser, API and SQLite.
 import { expect, test } from '../fixtures/pages';
 
@@ -79,15 +79,20 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   await expect(household.row('Partner Luca, 38 · Live music, Cooking')).toBeVisible();
   await expect(household.row('Children Leo, 8 · Ada, 0')).toBeVisible();
   await expect(household.row('Getting about One car · up to 30 min')).toBeVisible();
+  const edit = household.edit;
   await household.row('Faith Catholic').click();
-  await setup.skipQuestion();
+  await edit.radio('Catholic').click();
+  await edit.save.click();
   await expect(household.row('Faith Not shared')).toBeVisible();
+  await household.ok.click();
   await household.row('Where you live Toronto').click();
-  await expect(setup.answer).toHaveAttribute('placeholder', 'Saved location');
-  await setup.enter('M5V 3L9');
+  await expect(edit.city).toHaveAttribute('placeholder', 'Saved location');
+  await edit.city.fill('M5V 3L9');
+  await edit.save.click();
+  await household.ok.click();
   await household.row('You Maya').click();
-  await setup.related("Who's at home? Me, a partner and kids").click();
-  await setup.chooseRadio('Me and my kids');
+  await edit.radio('Me and my kids').check();
+  await edit.save.click();
   await expect(page).toHaveURL(household.path);
   await page.reload();
   await expect(household.row('Children Leo, 8 · Ada, 0')).toBeVisible();

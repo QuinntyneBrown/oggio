@@ -48,6 +48,11 @@ test('a pull request runs the checks and publishes nothing; only a passing main 
   assert.match(commit, /if: needs\.verify\.result == 'success'\n {8}[^\n]*\n?[\s\S]*docker push/);
 });
 
+test('household journeys exercise the real API locally and in browser CI', () => {
+  assert.ok(read('tools/ci.mjs').includes('e2e/live.config.ts'));
+  assert.match(workflow('verify'), /\.\/ci e2e -c e2e\/live\.config\.ts/);
+});
+
 test('any failing check fails the run through the single required check', () => {
   const ci = workflow('ci');
   assert.match(ci, /needs: \[verify, main\]\n {4}if: always\(\)/);

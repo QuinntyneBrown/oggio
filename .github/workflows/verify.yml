@@ -153,8 +153,8 @@ jobs:
       - run: ./ci install
       - run: ./ci browsers
       - run: ./ci e2e --shard=${{ matrix.shard }}/4
-      # One fresh database and test provider for the cross-site admin journeys.
-      - if: matrix.shard == 1
+      # The cross-site Admin tests and family journeys each use a fresh SQLite store.
+      - if: matrix.shard == 1 || matrix.shard == 4
         uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -162,6 +162,10 @@ jobs:
           cache-dependency-path: backend/**/packages.lock.json
       - if: matrix.shard == 1
         run: ./ci e2e -c e2e/admin-local.config.ts
+      - if: matrix.shard == 4
+        run: |
+          dotnet build backend/src/Oggio.Api -c Release -p:RestoreLockedMode=true
+          ./ci e2e -c e2e/live.config.ts
   image:
     needs: build
     if: inputs.image

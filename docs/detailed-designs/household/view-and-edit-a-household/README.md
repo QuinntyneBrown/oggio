@@ -2,19 +2,19 @@
 
 ## Overview
 
-Household brings saved people, preferences and privacy controls into one view. Each row opens the question that owns its value.
+Household brings saved people, preferences and privacy controls into one view. Each row opens the saved answers for that section.
 
 ## Description
 
 The [Household component](../../../../frontend/projects/oggio/src/app/household/household.ts) reads `FamilyClient.state` and renders one link per applicable group. It shows the nearest catalog place and effective travel limit. Long names wrap. The data section separates deletion from the answer links.
 
-Household lists three groups: People (you, partner, children), Place and travel, and Faith. Each row opens `/household/edit/{key}`, where one group is edited with the same form as in setup, inside the app shell ([edit one group from Household](../edit-one-group-from-household/README.md)). Edit drafts live under `draft.edit.<key>` in the current tab. Cancel discards the unsaved edit.
+Household lists People, Place & travel and Faith. Each row opens `/household/edit/{key}` inside the app shell. The [group editor](../edit-one-group-from-household/README.md) keeps changes in memory until Save changes succeeds. Cancel, Back or switching to another section discards them.
 
-`PUT /api/steps/{key}?returnToHousehold=true` sends the group object in the body. `Onboarding.Save` removes obsolete answers and finds the first missing group. A skipped optional answer counts as complete. The household stores the return destination while another group remains. Both Today and Ahead wait for completion. A saved edit returns to Household with “Saved. Tomorrow’s picks will follow your new answer.”
+`PUT /api/steps/{key}?returnToHousehold=true` sends the group object in the request body. `Onboarding.Edit` removes answers that no longer apply and finds the first missing group. The server remembers unfinished member details, so Today and Ahead can direct the visitor back after a reload. Once the answers are complete, Household shows “Saved. Tomorrow’s picks will follow your new answer.”
 
-**Shipped today:** the links open `/setup/{key}?from=household` and relate answers by question.
+Old links to `/setup/{key}?from=household` still open a single question. New links use the group editor.
 
-See the [five acceptance checks](../../../test-plans/change-an-answer.md) for examples.
+See the [acceptance checks](../../../test-plans/change-an-answer.md) for examples.
 
 | Mock | States |
 |---|---|
@@ -24,7 +24,7 @@ See the [five acceptance checks](../../../test-plans/change-an-answer.md) for ex
 | Edit answer | [default](../../../mocks/pages/household-edit/default.html) · [about](../../../mocks/pages/household-edit/about.html) · [partner](../../../mocks/pages/household-edit/partner.html) · [child-name](../../../mocks/pages/household-edit/child-name.html) · [faith](../../../mocks/pages/household-edit/faith.html) · [location](../../../mocks/pages/household-edit/location.html) · [driving](../../../mocks/pages/household-edit/driving.html) · [invalid](../../../mocks/pages/household-edit/invalid.html) · [loading](../../../mocks/pages/household-edit/loading.html) · [error](../../../mocks/pages/household-edit/error.html) · [saving](../../../mocks/pages/household-edit/saving.html) |
 | Delete household | [default](../../../mocks/dialogs/delete-household/default.html) |
 
-**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs)
+**Implementation references** — [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [edit.ts](../../../../frontend/projects/oggio/src/app/household/edit.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [EditGroupHandler.cs](../../../../backend/src/Oggio.Application/Households/EditGroup/EditGroupHandler.cs) · [HouseholdEdit.cs](../../../../backend/src/Oggio.Domain/HouseholdEdit.cs)
 
 ## Requirements
 
@@ -85,7 +85,7 @@ The feature spans the Angular application and the HTTP API.
 
 ### Components
 
-`Household` opens `Wizard` with a return destination. `Onboarding` identifies newly required steps.
+`Household` opens `Edit` with the saved answers. `Onboarding` identifies newly required groups.
 
 ![Components — View and edit a household](diagrams/c4-component.png)
 

@@ -1,0 +1,83 @@
+<main>
+  <form novalidate (submit)="save($event)" [attr.aria-busy]="saving()">
+    <div class="page">
+      <a class="up" routerLink="/household" [replaceUrl]="true">
+        <og-icon name="arrow-left" />Your household
+      </a>
+      <header>
+        <a
+          class="back"
+          routerLink="/household"
+          [replaceUrl]="true"
+          aria-label="Back to your household"
+        >
+          <og-icon name="arrow-left" />
+        </a>
+        <h1 ogPageHeading>
+          <span class="crumb">
+            <a routerLink="/household" [replaceUrl]="true">Your household</a>
+            <span aria-hidden="true">›</span> </span
+          >{{ heading() }}
+        </h1>
+      </header>
+      <p class="lead">{{ lead() }}</p>
+      <div class="layout">
+        <section [attr.aria-label]="'Edit ' + heading()">
+          @if (message()) {
+            <div #summary tabindex="-1" class="error">
+              <og-alert tone="danger">{{ message() }}</og-alert>
+            </div>
+          }
+          <og-household-fields
+            [group]="group"
+            [household]="household"
+            [childIndex]="childIndex()"
+            [shortcut]="shortcut"
+            [loading]="saving()"
+            [(errors)]="errors"
+          />
+        </section>
+        <nav class="side" aria-labelledby="other-answers">
+          <div class="related">
+            <h2 id="other-answers">{{ otherHeading() }}</h2>
+            <og-list>
+              @for (row of others(); track row.label) {
+                <li>
+                  <og-row-link [href]="row.href" [label]="row.label" [value]="row.value" />
+                </li>
+              }
+            </og-list>
+          </div>
+          <p class="note">
+            <og-icon name="calendar" />
+            <span
+              ><strong>Changes apply from tomorrow’s picks.</strong> Today’s stay as they are.</span
+            >
+          </p>
+        </nav>
+      </div>
+    </div>
+    <footer>
+      <div class="actions">
+        <og-button
+          size="lg"
+          [block]="true"
+          [submit]="true"
+          [disabled]="disabled()"
+          [loading]="saving()"
+        >
+          {{ saving() ? 'Saving…' : group === 'child-name' ? 'Save' : 'Save changes' }}
+        </og-button>
+        <og-button
+          class="cancel"
+          size="lg"
+          variant="secondary"
+          [disabled]="saving()"
+          (activated)="cancel()"
+        >
+          Cancel
+        </og-button>
+      </div>
+    </footer>
+  </form>
+</main>

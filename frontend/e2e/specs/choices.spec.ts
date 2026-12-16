@@ -43,7 +43,7 @@ test('choosing the chosen faith again clears it by key or pointer, and Skip stil
   page,
 }) => {
   const changes = await editHousehold(page);
-  await screen.row('Faith Catholic').press('Enter');
+  await setup.edit('faith');
   const catholic = setup.radio('Catholic');
   await expect(catholic).toBeChecked();
   await catholic.press('Space');
@@ -98,8 +98,8 @@ test('interests toggle one by one, More… moves to what it adds, and answers re
   await expect(setup.option('Animals')).toHaveAttribute('aria-pressed', 'true');
   await setup.continue.press('Enter');
   await expect(screen.headline).toBeFocused();
-  // Reopen the answer as a person would, from its Household row.
-  await page.getByRole('link', { name: /^Partner Luca/ }).press('Enter');
+  // Reopen the earlier saved question link and check its related answers.
+  await setup.edit('partner-name');
   await page.getByRole('link', { name: /^What does Luca love/ }).press('Enter');
   await expect(setup.pressed).toHaveText([chosen[0], chosen[2]]);
 });

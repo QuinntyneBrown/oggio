@@ -17,7 +17,17 @@ public static class Ranking
         Recommend(family, Eligible(family, date, now, events, buffers, faith), []);
 
     public static RankedOuting[] Eligible(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events,
-        IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith)
+        IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith) =>
+        Evaluate(family, date, now, events, buffers, faith, false);
+
+    // Only the occurrences already selected before an edit qualify. Leave their order and the
+    // original age decision intact, but never show a withdrawn, expired or conflicting event.
+    public static RankedOuting[] RecheckSelection(Household family, DateOnly date, DateTimeOffset now,
+        IEnumerable<Candidate> selected, IReadOnlyDictionary<Guid, int> buffers) =>
+        Evaluate(family, date, now, selected, buffers, null, true);
+
+    private static RankedOuting[] Evaluate(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events,
+        IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith, bool selected)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(family.Home!.Zone);
         DateTime Local(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone).DateTime;
@@ -37,7 +47,7 @@ public static class Ranking
             var leave = item.Start.AddMinutes(-minutes);
             if (item.HoursUncertain || item.RegistrationClosed(now) ||
                 DateOnly.FromDateTime(start) != date || leave < now || item.End <= item.Start ||
-                date == today && !verified || minutes > limit || !item.FitsAges(ages) ||
+                date == today && !verified || minutes > limit || !selected && !item.FitsAges(ages) ||
                 Conflicts(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes))) continue;
 
             var matches = 0;
@@ -55,12 +65,16 @@ public static class Ranking
                 Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources);
             scored.Add(new(item, minutes, score, verified, label, first.Name, first.Interest));
         }
+        if (selected) return [.. scored];
         return scored.OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start)
             .ThenBy(x => x.Event.Title, StringComparer.Ordinal).ThenBy(x => x.Event.Venue, StringComparer.Ordinal)
             .ThenBy(x => x.Event.Url, StringComparer.Ordinal).ToArray();
     }
 
-    public static Pick[] Recommend(Household family, RankedOuting[] eligible, IReadOnlyCollection<string> recent)
+    public static Pick[] Recommend(Household family, RankedOuting[] eligible, IReadOnlyCollection<string> recent) =>
+        Describe(family, Choose(eligible, recent));
+
+    public static Pick[] Describe(Household family, RankedOuting[] selected)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(family.Home!.Zone);
         var mode = family.Answer("cars") == "None" ? "walk" : "drive";
@@ -77,6 +91,11 @@ public static class Ranking
                 item.Audience, item.Provider);
         }
 
+        return [.. selected.Select(Project)];
+    }
+
+    public static RankedOuting[] Choose(RankedOuting[] eligible, IReadOnlyCollection<string> recent)
+    {
         // Search can show every schedule fit. Recommendations still need the original minimum score.
         var ranked = eligible.TakeWhile(x => x.Score >= 35).ToArray();
         if (ranked.Length == 0) return [];
@@ -97,7 +116,7 @@ public static class Ranking
         var key = Activity(lead.Event.Title);
         var second = ranked.FirstOrDefault(x => !key.Equals(Activity(x.Event.Title), StringComparison.OrdinalIgnoreCase))
             ?? ranked.FirstOrDefault(x => x != lead);
-        return second == null ? [Project(lead)] : [Project(lead), Project(second)];
+        return second == null ? [lead] : [lead, second];
     }
 
     private static string Activity(string title)

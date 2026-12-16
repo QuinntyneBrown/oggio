@@ -1,50 +1,53 @@
 # Change an answer
 
-Open **Household** after setup. The [walkthrough](../videos/07-change-an-answer/script.md) uses [Maya’s family in Ottawa](../mocks/pages/household/default.html) and [one person in Toronto](../mocks/pages/household/edge.html). Use a test household for changes that remove people.
+Open **Household** after setup. Use the [Ottawa family](../mocks/pages/household/default.html) and [Toronto solo household](../mocks/pages/household/edge.html) as examples. Use fictional names and a local database for saves and removals.
 
-## Check the journey
+See the built screens with sample data in [Household](your-household.jpg), [Children](edit-children.jpg) and [Faith on a phone in Dark](edit-faith-phone.jpg).
 
-| Criterion | Action | Expected result |
+## Review the answers
+
+| [L2-064](../specs/L2.md#l2-064-household-screen-rows) | Action | Expected result |
 |---|---|---|
-| [L2-064](../specs/L2.md#l2-064-household-screen-rows) 1 | Open the Ottawa household. Compare it with the Toronto example. | **Your household** and “Change an answer and tomorrow's picks follow.” appear above the saved answers. Ottawa shows Maya, Luca’s age and three interests, Leo and Ada with their ages, Catholic, Ottawa and one car with a 25-minute limit. Toronto omits Partner and Children and shows Not shared, Toronto and No car with a 20-minute limit. |
-| L2-064 2 | Tab from the heading through the summary. Repeat at 320 pixels. | Each full-width link has one focus stop and announces its label and value together. Long names wrap. The separate **Your data** action opens a confirmation. Cancel restores focus. |
-| [L2-065](../specs/L2.md#l2-065-edit-from-household) 1 | Change **Faith** from Catholic to Jewish and continue. Reopen it, choose another value and go back. Reload, reopen and skip. | Each trip ends in Household. Jewish survives Back and reload. Skipping changes the row to **Not shared** and clears the selection on the next visit. |
-| L2-065 2 | From **You → Who's at home?**, change **Just me** to **Me and my kids**. Enter a name and open `/today` before giving an age. | The age question resumes. Complete age, interests and **Add another child?**. Yes repeats the questions. No returns to Household with the saved children and the earlier location and travel answers. |
-| L2-065 3 | With the clock and listings fixed, shorten the limit from 25 to 20 minutes. Restore 25 and add a five-year-old to a household considering an activity for ages 8–12. | On the next Today request the 25-minute trip drops out at 20 minutes. The age restriction also removes it. Changing the child’s age to eight makes it eligible again. |
+| 1, 5 | Compare the two examples. | **Your household** and “Change an answer and tomorrow's picks follow.” appear above People, Place & travel and Faith, in that order. Maya sees Luca’s age and interests and both children’s ages. The solo household omits Partner and Children and shows Not shared. |
+| 2 | Tab through the answers at 320 px, then widen to 576 px. | One full-width link and chevron per row. Each accessible name contains the label and value. Long names wrap. From 576 px the label takes 9 rem beside the value. |
+| 3 | Compare 991 and 992 px. | Appearance and Your data follow the answers on the smaller screen and sit beside them from 992 px. Cancel the deletion dialog to return focus to its button. |
+| 4 | Save a change, activate OK, then reload. | A success status politely announces “Saved. Tomorrow’s picks will follow your new answer.” The row updates and the message stays dismissed. |
 
-## Check related answers
+## Edit one group
 
-- Open [Leo’s name on a landscape tablet](../assets/household-edit.png). Change the name without continuing, follow **Where you live** and return through **Children**. Leo’s saved name should be intact. The location shortcut shows Ottawa or **Saved location** and keeps coordinates and postal codes out of the list.
-- **Partner** and **Children** open the first name question. Use **Other answers** to reach each age, interest list and additional child. Removing someone warns before saving. Back keeps the previous answers. Saving clears only the people who left and retains their weekly plans under Everyone, unless another member still uses that name.
-- **Where you live** shows **Saved location**. Continue keeps the existing point. An unsupported city leaves the edit open. Entering `M5V 3L9` replaces the point with Toronto. Reopen the question and check that the postal code is gone.
-- **Getting about** changes the car count. **Travel limit** changes minutes independently. A household with the old 90+ minute driving band sees its effective 120-minute limit and an explanation before replacing it with a slider value.
+| [L2-065](../specs/L2.md#l2-065-edit-from-household) | Action | Expected result |
+|---|---|---|
+| 1, 8 | Open each of You, Partner, Children, Faith, Where you live and Getting about. | Each opens its prefilled group under `/household/edit/`. Household remains selected. The section title replaces setup progress. |
+| 2 | Change a name and choose **Save changes**. Try an invalid name, a rejected group and a failed write. | A single PUT saves the group. Validation keeps the typed values, opens an affected child’s card and announces the errors. A failed save can be retried. Successful edits return to the refreshed summary. |
+| 3 | Change an answer and use Cancel, the back arrow, Your household, browser Back or a different section under Your other answers. | No request or confirmation. Reopening shows the last saved answer. |
+| 4 | Change Just me to Me, a partner and kids. Reload while entering the partner, save the partner, then open Today before saving the child. | The partner form resumes first. Today redirects to Children until the missing group is saved. Previous travel and location answers remain. Changing back clears departed people and keeps their plans under Everyone unless the name still belongs to someone. |
+| 5 | With fixed listings and clock, shorten the travel limit or add a child too young for an outing. Compare Today and Ahead before and after local midnight. | Today’s selected outings stay for the day while valid. Tomorrow uses the changed household. A removed, closed or expired listing is never kept alive by the edit. |
+| 6 | Choose a different faith. Reopen the edit and press the selected chip again. | **Save changes** works with no selection and clears the stored answer. Household shows Not shared. The edit has no Skip action. |
+| 7 | Open Where you live, save without typing, then try Springfield and finally M5V 3L9. | The field shows Saved location. Keeping the location preserves the point. The rejected city leaves the form open. Toronto replaces the old area. The original text and coordinates stay out of the summary and shortcuts. |
 
-## Run the checks
+## Layout and shortcuts
 
-Run `./ci` at the repository root for the full suite. After installing dependencies and Chromium, use the following commands for a focused run.
+[Edit layout](../specs/L2.md#l2-229-editing-one-group-from-household-layout) covers all six groups and the single-name edit.
+
+- At 320 px, Your household sits above the heading. Check that focused links clear the save bar and bottom tabs. At 768 px the heading includes the breadcrumb, the circular back control and Cancel. At 992 px Your other answers sits beside the fields.
+- On the Children form, expand a saved card and use **Edit Leo’s name**. Save a new first name without changing age, interests or siblings. Try the Age and Interests shortcuts on the second child. With one child, **Add another child** opens an empty card and focuses its name field.
+- Check age boundaries, adding up to ten children, removing a card, and abandoning an edit. Confirm the remaining cards keep their answers.
+- Change car availability and the travel limit together. Check the reach estimate and the legacy 120-minute limit. The travel mode follows the choice of cars.
+
+## Automated checks
+
+The [grouped Playwright cases](../../frontend/e2e/specs/change-an-answer.spec.ts) cover edits and navigation. [Visual and keyboard comparisons](../../frontend/e2e/specs/change-answer.spec.ts) also protect existing saved links. [Reflow checks](../../frontend/e2e/specs/household-reflow.spec.ts) run in Light, Dark and Auto with a dark device at 320 × 640 and 640 × 400. The real zoom run uses the browser’s own 200% setting.
+
+The [live browser journey](../../frontend/e2e/live/change-an-answer.spec.ts) uses the ASP.NET API and a temporary SQLite database. [HTTP tests](../../backend/tests/Oggio.Tests/HouseholdGroupTests.cs) hold the clock and listings fixed across edits and local midnight. [Form tests](../../frontend/projects/oggio/src/app/household/fields/household-fields.spec.ts) cover late device replies, child validation and preserving saved answers.
+
+Run `./ci` at the repository root. To repeat focused browser checks with dependencies and Chromium installed, use the commands below. Real zoom needs a desktop display.
 
 ~~~sh
-dotnet test backend/tests/Oggio.Tests -c Release --filter FullyQualifiedName~ChangeAnswerTests
+dotnet build backend/src/Oggio.Api -c Release
 cd frontend
-npm test
 npm run build
-npm run e2e -- change-answer.spec.ts
+npm run e2e -- change-an-answer.spec.ts change-answer.spec.ts household-reflow.spec.ts space-tabs.spec.ts
+npm run e2e -- -c e2e/live.config.ts
+npm run e2e:zoom -- household-reflow
+npm run test:catalog
 ~~~
-
-The [HTTP tests](../../backend/tests/Oggio.Tests/ChangeAnswerTests.cs) use a fixed clock and controlled listings to verify storage, setup restrictions and the next Today and Ahead responses. The [Angular tests](../../frontend/projects/onboarding/src/lib/wizard/wizard.spec.ts) exercise delayed location replies, failed saves and retries. The [browser tests](../../frontend/e2e/specs/change-answer.spec.ts) use [saved household fixtures](../../frontend/e2e/fixtures/household.ts), compare the two example screens with their HTML mocks and check keyboard navigation, focus and accessibility.
-
-## Small screens and zoom
-
-[household-reflow.spec.ts](../../frontend/e2e/specs/household-reflow.spec.ts) opens each state at 320 px wide (640 px tall) and at 640 × 400, which stands in for 200% zoom of a 1280 px window, in Light, Auto-dark and explicit Dark. That is 18 cells (2 sizes × 3 appearances × 3 tests), and all pass.
-
-| State | Must show in full |
-|---|---|
-| Household with saved answers, for a family and for one person with a long name | Every answer row, Delete everything |
-| An edit with its error | Back, the answer field, the error |
-| Delete confirmation | Delete everything, Cancel |
-| Failed deletion | The error, Delete everything, Cancel |
-| Pending deletion | The Deleting… button, with no sideways scroll |
-
-The page does not scroll sideways, no text is cut off, actions take focus and show in full, and axe finds no violations. No layout change was needed.
-
-**Real zoom:** these checks also pass at the browser's own 200% zoom, [run by a script](small-screens.md#real-browser-zoom). A person has not yet gone through them by hand.

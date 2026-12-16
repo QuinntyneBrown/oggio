@@ -14,6 +14,7 @@ sign-in. Use fictional details when trying the app or reporting a bug.
 | Current tab | Draft answers in session storage let you reload an unfinished setup question. |
 | This device | If you choose Light or Dark, local storage keeps that theme choice. It holds no household details. |
 | Server database | Submitted names, ages, interests, optional faith preference, travel settings, approximate home location, time zone and weekly plans help select outings. The record also tracks where to resume setup. |
+| Server database | When you edit Household, Oggio uses a record of today’s picks until the day changes. It holds listing identifiers, times, travel mode and minutes, the previous travel limit, date, time zone, result counts and travel time reserved for existing plans by plan ID. A later edit replaces the expired record. Deleting the household clears it. |
 
 When you type your home city or postal code, the API uses a
 [local place catalog](backend/src/Oggio.Infrastructure/catalog.json) to look

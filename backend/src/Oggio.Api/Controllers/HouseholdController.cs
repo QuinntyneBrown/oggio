@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Oggio.Application.Households;
 using Oggio.Domain;
 using System.Security.Cryptography;
+using System.Text.Json;
 namespace Oggio.Api.Controllers;
 
 [ApiController]
@@ -27,16 +28,28 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
     public async Task<IActionResult> Preview([FromBody] string[] values, CancellationToken token) =>
         Ok(new { placeName = await bus.Send(new PreviewLocation(HttpContext.Require(), values), token) });
 
-    public sealed record AboutAnswer(string? Name, string? Home);
-
-    [HttpPut("steps/about")]
-    public async Task<ActionResult<Journey>> SaveAbout([FromBody] AboutAnswer answer, CancellationToken token) =>
-        Ok(await bus.Send(new SaveStep(HttpContext.Require(), "about", [answer.Name ?? "", answer.Home ?? ""]), token));
-
     [HttpPut("steps/{key}")]
-    public async Task<ActionResult<Journey>> SaveStep(string key, [FromBody] string[] values, CancellationToken token,
-        [FromQuery] bool returnToHousehold = false) =>
-        Ok(await bus.Send(new SaveStep(HttpContext.Require(), key, values, returnToHousehold), token));
+    public async Task<ActionResult<Journey>> SaveStep(string key, [FromBody] JsonElement answer, CancellationToken token,
+        [FromQuery] bool returnToHousehold = false)
+    {
+        var id = HttpContext.Require();
+        if (returnToHousehold && answer.ValueKind == JsonValueKind.Object)
+        {
+            try { return Ok(await bus.Send(new EditGroup(id, GroupBody.Read(key, answer)), token)); }
+            catch (InvalidAnswers error)
+            {
+                return Problem(statusCode: 400, detail: error.Message,
+                    extensions: new Dictionary<string, object?> { ["errors"] = error.Errors });
+            }
+        }
+        // The existing setup screens still send single-question arrays after About.
+        string[] values;
+        if (key == "about" && GroupBody.Read(key, answer) is HouseholdEdit.About about)
+            values = [about.Name ?? "", about.Home ?? ""];
+        else if (GroupBody.Strings(answer) is { } items) values = items;
+        else throw new ArgumentException("Check your answer.");
+        return Ok(await bus.Send(new SaveStep(id, key, values, returnToHousehold), token));
+    }
 
     [HttpDelete("household")]
     public async Task<IActionResult> Delete(CancellationToken token)

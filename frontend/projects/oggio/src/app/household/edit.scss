@@ -1,0 +1,175 @@
+form {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--layout-topbar-height));
+}
+.page {
+  width: 100%;
+  max-width: calc(var(--layout-content-wide) + 2 * var(--layout-margin));
+  margin-inline: auto;
+  padding: var(--space-4) var(--layout-margin) var(--space-10);
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.up,
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height-md);
+  border-radius: var(--radius-full);
+  color: var(--color-fg-muted);
+  text-decoration: none;
+}
+.up {
+  gap: var(--space-1-5);
+  padding: 0 var(--space-2);
+  margin-left: calc(-1 * var(--space-2));
+  font: var(--text-button);
+}
+.back {
+  width: var(--control-height-md);
+  flex: none;
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-default);
+}
+.back,
+.crumb,
+.cancel {
+  display: none;
+}
+.back:hover,
+.up:hover {
+  background: var(--color-bg-subtle);
+}
+.crumb a {
+  color: var(--color-fg-muted);
+  text-decoration: none;
+}
+.crumb a:hover {
+  text-decoration: underline;
+}
+.crumb span {
+  margin-inline: var(--space-3);
+  color: var(--color-fg-muted);
+}
+.lead {
+  margin-top: var(--space-2);
+  font: var(--text-body-lg);
+  color: var(--color-fg-muted);
+}
+.layout {
+  margin-top: var(--space-8);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8) var(--layout-gutter);
+  align-items: start;
+}
+.related {
+  background: var(--color-bg-subtle);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+}
+h2 {
+  font: var(--text-h3);
+  margin-bottom: var(--space-2);
+}
+.note {
+  margin-top: var(--space-5);
+  padding-inline: var(--space-1);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-fg-muted);
+  font: var(--text-body-compact);
+}
+strong {
+  color: var(--color-fg-default);
+}
+.error {
+  margin-bottom: var(--space-5);
+  scroll-margin-top: var(--space-5);
+}
+footer {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  background: var(--color-bg-canvas);
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+  padding-bottom: calc(var(--layout-bottom-nav-height) + env(safe-area-inset-bottom));
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--layout-margin);
+}
+og-button:first-child {
+  display: block;
+  width: 100%;
+}
+@media (min-width: 48rem) {
+  form {
+    min-height: 100dvh;
+  }
+  .page {
+    padding: var(--space-10);
+  }
+  .up {
+    display: none;
+  }
+  .crumb {
+    display: inline;
+  }
+  .back {
+    display: flex;
+  }
+  h1 {
+    font-size: var(--font-size-4xl);
+  }
+  .lead {
+    margin-top: var(--space-3);
+    padding-left: calc(var(--control-height-md) + var(--space-4));
+  }
+  footer {
+    padding-bottom: 0;
+  }
+  .actions {
+    padding-inline: var(--space-10);
+  }
+  .cancel {
+    display: block;
+  }
+  og-button:first-child {
+    width: auto;
+    min-width: var(--layout-action-min);
+  }
+}
+@media (min-width: 62rem) {
+  .layout {
+    grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr));
+  }
+  section {
+    grid-column: span var(--layout-region-main);
+    min-width: 0;
+  }
+  .side {
+    grid-column: span var(--layout-region-side);
+    min-width: 0;
+  }
+  .actions {
+    padding-block: var(--space-6);
+  }
+}
+// Keep the focused field clear of the action bar when the keyboard is open.
+@media (height < 27rem) and (pointer: coarse) {
+  form:has(input[type='text']:focus) footer {
+    position: static;
+  }
+}

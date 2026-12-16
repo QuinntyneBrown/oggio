@@ -1,7 +1,19 @@
 namespace Oggio.Domain;
 
+// A group edit keeps today's selected occurrences and travel settings until local midnight.
+// No names, coordinates, faith, event descriptions or personalised reasons are copied.
+public sealed record SelectedOccurrence(DateTimeOffset Start, string Key, int Minutes);
+public sealed record TodaySelection(DateOnly Date, string Zone, string Mode, int Limit, int CheckedCount,
+    int OptionCount, SelectedOccurrence[] Events, Dictionary<Guid, int>? PlanBuffers = null)
+{
+    public bool Active(DateTimeOffset now) =>
+        Date == DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById(Zone)).DateTime);
+}
+
 public record Household(Dictionary<string, string[]> Answers, Place? Home = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public TodaySelection? Today { get; init; }
     public string? ResumeKey { get; init; }
     public bool ReturnToHousehold { get; init; }
     public Commitment[] Plans { get; init; } = [];
@@ -13,6 +25,16 @@ public record Household(Dictionary<string, string[]> Answers, Place? Home = null
 
     public bool HasMember(string name) => Answers.Any(pair =>
         (pair.Key == "name" || pair.Key.EndsWith("-name", StringComparison.Ordinal)) && pair.Value.Contains(name));
+
+    public Household WithPlans(Commitment[] plans)
+    {
+        var changed = this with { Plans = plans };
+        if (Today?.PlanBuffers is not { Count: > 0 } buffers) return changed;
+        // A plan's saved travel time only belongs to its original location.
+        var kept = plans.Where(p => buffers.ContainsKey(p.Id) && Plans.Any(old => old.Id == p.Id && old.Where == p.Where))
+            .ToDictionary(p => p.Id, p => buffers[p.Id]);
+        return changed with { Today = Today with { PlanBuffers = kept } };
+    }
 
     public int TravelLimit()
     {

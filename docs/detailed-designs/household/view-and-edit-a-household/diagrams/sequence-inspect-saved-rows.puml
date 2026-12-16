@@ -17,12 +17,17 @@ skinparam package {
 }
 actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "HouseholdPage" as nhp
+  participant "Household" as nhp
   participant "FamilyClient" as nf
+  participant "householdAnswers" as format
 end box
 n0 -> nhp : Open Household
-nhp -> nf : Read journey
-nf --> nhp : Saved steps
-nhp -> nhp : L2-064 Format applicable rows
-nhp --> n0 : L2-066 Rows and data controls
+nhp -> nf : Read current state
+nf --> nhp : Saved steps, place name and travel limit
+nhp -> format : L2-064 Build rows for applicable answers
+format --> nhp : People, Place & travel, Faith
+nhp --> n0 : Grouped links, Appearance and Your data
+opt Returning from a completed save
+nhp --> n0 : Announce the success message once
+end
 @enduml

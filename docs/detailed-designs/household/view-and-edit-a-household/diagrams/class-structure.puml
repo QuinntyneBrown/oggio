@@ -10,39 +10,41 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — View and edit a household
-class "HouseholdPage" as nhp <<proposed>> {
-  +rows: HouseholdRow[]
-  +edit(key: string): void
+class "Household" as nhp <<Angular>> {
+  #groups
+  #saved: WritableSignal<boolean>
 }
 class "FamilyClient" as nf {
-  +state: Signal<Household or undefined>
-  +open(): Promise<Household>
-  +save(key: string, values: string[]): Promise<Household>
+  +state: Signal<Household | undefined>
+  +restore(): Promise<Household | undefined>
+  +save(key, values, returnToHousehold): Promise<Household>
   +erase(): Promise<void>
 }
-class "Wizard" as nz {
-  +busy: Signal<boolean>
-  +select(value: string): void
-  +save(): Promise<void>
-  +back(): void
-  +locate(): void
+class "Edit" as nz <<Angular>> {
+  #group: EditGroup
+  #save(event: Event): Promise<void>
+  #cancel(): void
+}
+class HouseholdFields {
+  +valid: Signal<boolean>
+  +answer: Signal<GroupAnswer>
 }
 class "HouseholdController" as nhe <<ApiController>> {
-  +Open(token: CancellationToken): Task<ActionResult<Journey>>
-  +Get(token: CancellationToken): Task<ActionResult<Journey>>
-  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
-  +Delete(token: CancellationToken): Task<IActionResult>
+  +Get(token): Task<ActionResult<Journey>>
+  +SaveStep(key, answer, token, returnToHousehold): Task<ActionResult<Journey>>
+  +Delete(token): Task<IActionResult>
 }
-class "SaveStepHandler" as nsh {
-  +Handle(request: SaveStep, token: CancellationToken): Task<Journey>
+class "EditGroupHandler" as nsh {
+  +Handle(request: EditGroup, token: CancellationToken): Task<Journey>
 }
 class "Onboarding" as non {
-  +View(family: Household, data: Catalog): Journey
-  +Save(family: Household, key: string, values: string[], data: Catalog): Household
+  +{static} Edit(current: Household, group: HouseholdEdit, data: Catalog): Household
+  +{static} View(family: Household, data: Catalog): Journey
 }
 class Journey {
   +Next: string?
   +Steps: List<Step>
+  +ReturnToHousehold: bool
 }
 class Step {
   +Key: string
@@ -51,11 +53,11 @@ class Step {
 }
 non ..> Journey : View
 Journey "1" *-- "1..*" Step
-nhp ..> nf : Read journey
-nhp ..> nz : Open step in edit mode
-nz ..> nf : Save with return context
-nf ..> nhe : PUT step
-nhe ..> nsh : Dispatch
-nsh ..> non : Prune and find missing\nanswers
-nz ..> nhp : Refresh rows
+nhp ..> nf : Read saved answers
+nhp ..> nz : Open a group
+nz *-- HouseholdFields
+nz ..> nf : Save a group
+nf ..> nhe : HTTP
+nhe ..> nsh : Dispatch EditGroup
+nsh ..> non : Apply changes and find missing groups
 @enduml

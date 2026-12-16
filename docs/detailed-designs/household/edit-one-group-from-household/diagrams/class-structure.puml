@@ -10,19 +10,32 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Edit one group from Household
-class "Household" as hp {
-  +groups: Signal<HouseholdGroup[]>
-  +toast: Signal<string?>
+class "Household" as hp <<Angular>> {
+  #groups
+  #saved: WritableSignal<boolean>
 }
-class "HouseholdEdit" as he {
-  +key: InputSignal<GroupKey>
-  +dirty: Signal<boolean>
-  +save(): Promise<void>
-  +cancel(): void
+class "Edit" as he <<Angular>> {
+  #group: EditGroup
+  #others: Signal<AnswerLink[]>
+  #saving: WritableSignal<boolean>
+  #disabled: Signal<boolean>
+  #save(event: Event): Promise<void>
+  #cancel(): void
+}
+class "HouseholdFields" as hf <<Angular>> {
+  +group: InputSignal<EditGroup>
+  +household: InputSignal<Household>
+  +childIndex: InputSignal<number>
+  +valid: Signal<boolean>
+  +answer: Signal<GroupAnswer>
+  +errors: ModelSignal<Record<string, string[]>>
 }
 class "FamilyClient" as fc {
-  +save(key: string, answer: object, returnToHousehold: boolean): Promise<Household>
+  +state: Signal<Household | undefined>
+  +save(key, values: string[] | GroupAnswer, returnToHousehold): Promise<Household>
 }
-hp ..> he : Route
-he ..> fc : Save group
+hp ..> he : Open a row
+hp ..> fc : Read saved answers
+he *-- hf : Prefill and check fields
+he ..> fc : Save the full group
 @enduml
