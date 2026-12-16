@@ -25,6 +25,9 @@ const messages: Record<Problem, string> = {
   unconfigured: 'Google sign-in isn’t available yet. You can keep using Oggio without an account.',
 };
 
+/** An attempt lasts ten minutes on the server (L2-161). An older trip to Google is forgotten. */
+const attempt = 600_000;
+
 /** L2-152: sign-up and sign-in share one page and differ in their words. Accounts stay optional. */
 @Component({
   imports: [
@@ -83,6 +86,8 @@ export class AuthPage {
   constructor() {
     this.large?.addEventListener('change', (e) => this.wide.set(e.matches));
     void this.read();
+    // L2-155: Back from Google with no answer loads this page again. That is a cancelled try.
+    if (this.leftForGoogle() && !this.problem()) this.problem.set('cancelled');
     // L2-156: back from Google with a message, the button has the focus it had on leaving.
     if (this.problem()) this.refocus();
   }
@@ -93,7 +98,10 @@ export class AuthPage {
     this.busy.set('google');
     this.problem.set(null);
     try {
-      location.assign(await this.accounts.start(this.mode(), this.returnTo(), another));
+      const google = await this.accounts.start(this.mode(), this.returnTo(), another);
+      // L2-155: this entry of the history remembers the trip, so Back from Google can say so.
+      history.replaceState({ ...history.state, leftForGoogle: Date.now() }, '');
+      location.assign(google);
     } catch (e) {
       this.fail(e);
     }
@@ -123,12 +131,21 @@ export class AuthPage {
     else void this.router.navigateByUrl('/');
   }
 
-  /** L2-155: coming back with the browser's Back button while Google was open is a cancelled try. */
+  /** L2-155: a page the browser kept while Google was open comes back still waiting. */
   protected returned(event: PageTransitionEvent) {
     if (!event.persisted || this.busy() !== 'google') return;
+    this.leftForGoogle();
     this.busy.set(null);
     this.problem.set('cancelled');
     this.refocus();
+  }
+
+  /** Whether this entry of the history left for Google while an attempt could still be open. Asked once. */
+  private leftForGoogle() {
+    const { leftForGoogle, ...rest } = (history.state ?? {}) as { leftForGoogle?: number };
+    if (!leftForGoogle) return false;
+    history.replaceState(rest, '');
+    return Date.now() - leftForGoogle < attempt;
   }
 
   private async read() {
