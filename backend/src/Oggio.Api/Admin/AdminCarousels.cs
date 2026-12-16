@@ -63,22 +63,27 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         draft = draft.Normalized();
         draft.Validate();
         if (id == null && draft.Version != 0) throw new ArgumentException("Create a new draft without a version.");
-        var events = await Available(draft.EventIds.Length > 0, token);
-        if (draft.EventIds.Any(key => string.IsNullOrWhiteSpace(key) || !events.ContainsKey(key)))
-            throw new ArgumentException("Choose only upcoming published events.");
-
+        Dictionary<string, PickedEvent>? events = null;
         var row = await Load(token);
         for (var attempt = 0; ; attempt++)
         {
             var book = Book(row);
-            var now = clock.GetUtcNow();
+            var previous = id is Guid key ? book.Find(key) : null;
+            if (previous != null && previous.Draft.Version != draft.Version)
+                throw Stale(previous.History[^1], clock.GetUtcNow());
+            // Recheck the draft on each retry without fetching the catalogue again.
+            if (events == null)
+            {
+                events = await Available(draft.EventIds.Length > 0, token);
+                if (draft.EventIds.Any(eventId => string.IsNullOrWhiteSpace(eventId) || !events.ContainsKey(eventId)))
+                    throw new ArgumentException("Choose only upcoming published events.");
+            }
+
             var updated = draft with { Version = draft.Version + 1 };
             StoredCarousel item;
             string summary;
-            if (id is Guid key)
+            if (previous != null)
             {
-                var previous = book.Find(key);
-                if (previous.Draft.Version != draft.Version) throw Stale(previous.History[^1], now);
                 if (previous.Draft.Kind != draft.Kind) throw new ArgumentException("The kind cannot be changed.");
                 summary = Changes(previous.Draft, draft);
                 item = previous with { Draft = updated };
@@ -91,7 +96,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
                 book.Carousels.Add(item);
             }
             // Capture the actor's name at save time. Removing their account cannot rewrite history.
-            item.History.Add(new(summary, directory.Me.Name, now));
+            item.History.Add(new(summary, directory.Me.Name, clock.GetUtcNow()));
             row.Data = JsonSerializer.Serialize(book);
             row.Version = Guid.NewGuid();
             try

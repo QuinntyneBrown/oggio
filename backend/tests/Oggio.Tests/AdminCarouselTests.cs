@@ -111,6 +111,36 @@ public class AdminCarouselTests
     }
 
     [Fact]
+    public async Task StaleDraftReportsTheNewerEditEvenWhenAChosenEventHasExpired()
+    {
+        await using var site = new AdminApiTests.Site();
+        using var owner = site.Browser();
+        await site.SignIn(owner, Owner);
+        var events = await owner.GetFromJsonAsync<EventList>("/api/admin/events");
+        var swimming = Assert.Single(events!.Events, e => e.Title == "Swimming");
+        var original = Original with { EventIds = [swimming.Id] };
+        var created = await owner.PostAsJsonAsync(Path, original);
+        var url = Path + "/" + (await created.Content.ReadFromJsonAsync<CarouselDetail>())!.Id;
+
+        site.Clock.Advance(TimeSpan.FromHours(4));
+        var update = original with { Version = 1, Title = "Latest edit", EventIds = [] };
+        Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync(url, update)).StatusCode);
+        site.Clock.Advance(TimeSpan.FromMinutes(2));
+        var stale = await owner.PutAsJsonAsync(url, original with { Version = 1 });
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        Assert.Equal("Test Editor changed this carousel 2 minutes ago.",
+            (await stale.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("detail").GetString());
+
+        var invalid = await owner.PutAsJsonAsync(url, original with { Version = 2 });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        var saved = await owner.GetFromJsonAsync<CarouselDetail>(url);
+        Assert.Equal("Latest edit", saved!.Draft.Title);
+        Assert.Equal(2, saved.Draft.Version);
+        Assert.Empty(saved.Draft.EventIds);
+        Assert.Equal(2, saved.History.Length);
+    }
+
+    [Fact]
     public async Task ConcurrentWritersCannotOverwriteADraftOrLoseAnUnrelatedChange()
     {
         await using var site = new AdminApiTests.Site();
