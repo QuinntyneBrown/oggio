@@ -8,6 +8,8 @@ The **home pick** is the event on Welcome. A **preview** shows a candidate insid
 
 ## Description
 
+The [shared picker and sample check](../choose-events/README.md) define how searches and selections reach the preview. Publication stays a separate action.
+
 `HomePage` (`home-page.ts`, `home-page.html`) shows the live event, a search box and the list of events. The heading says "Live now" or "Preview · not live yet". The preview uses the fields that Welcome shows: title, day, date, time, venue, price and cover. A switch changes the crop between desktop (21:9) and phone (4:3).
 
 An ineligible event is disabled in the list and states its reason:
@@ -49,6 +51,11 @@ The response carries no uploader, admin account, image identifier list or event 
 |---|---|---|
 | [`L2-117`](../../../specs/L2.md#l2-117-publishing-the-home-page-pick) | `L1-025` | Only a published event with a described cover shall go live. The preview shall match Welcome. Discard, cancellation and failure shall keep the previous pick. Public reads shall expose only the selected listing and cover. |
 | [`L2-001`](../../../specs/L2.md#l2-001-first-visit-welcome) | `L1-001` | Welcome shall show the selected event and fall back to the original concert. |
+
+1. `/home-page` shows the live event, Choose event (L2-248) and ready count. Preview desktop and phone crops with the same date, time, location and price as Welcome. "Open oggio.ca" opens the family site.
+2. Only published events with a described cover may be chosen. Explain ineligibility and link to the event. Changing the preview does not publish it. Discard restores the live pick.
+3. Both Events and Home page confirm the replacement photo, title and displaced event before "Put it live". Cancelling changes nothing. Failure offers retry and keeps the previous pick on Welcome. Success identifies the live pick.
+4. Persist one selection independent of calendar refresh, event expiry, sign-out and restart. Public reads expose only the selected listing and cover. Private images, Google identities and editorial metadata remain restricted. Without a selection, retain the original concert (L2-001).
 
 ## Diagrams
 
