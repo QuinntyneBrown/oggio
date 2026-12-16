@@ -8,6 +8,7 @@ const pages = new Set([
   '/plans',
   '/household',
   '/account',
+  '/account/export',
   '/explore',
   '/terms',
   '/privacy',

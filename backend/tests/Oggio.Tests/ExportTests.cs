@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-176, L2-212, L2-213
+// Traces to: L2-176, L2-212, L2-213, L2-214
 // Description: A family asks for its data once, a job builds an encrypted file of its own account and emails a single link.
 using System.Net;
 using System.Net.Http.Json;
@@ -308,5 +308,93 @@ public sealed class ExportTests
         site.Clock.Set(start.AddDays(45));
         await Work(site);
         Assert.Equal(0, await db.Exports.CountAsync());
+    }
+
+    private static async Task<string> Emailed(AccountSite site, Inbox inbox, HttpClient browser)
+    {
+        await Ask(browser, HttpStatusCode.Accepted);
+        await Work(site);
+        return Regex.Match(inbox.Sent[^1].Text, "#t=([A-Za-z0-9_-]{43})").Groups[1].Value;
+    }
+
+    private static Task<HttpResponseMessage> Download(HttpClient browser, string token) =>
+        browser.PostAsJsonAsync(Path + "/download", new { token });
+
+    [Fact]
+    public async Task TheOwnerDownloadsTheFileOnceAndItIsThenDeleted()
+    {
+        var (site, inbox) = Site();
+        await using var __ = site;
+        using var maya = await Family(site, Maya);
+        var token = await Emailed(site, inbox, maya);
+
+        // Looking at the page costs nothing, however often a scanner or the family does it.
+        for (var i = 0; i < 2; i++)
+        {
+            using var details = await maya.PostAsJsonAsync(Path + "/details", new { token });
+            Assert.True((await details.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("size").GetInt32() > 0);
+        }
+        using var file = await Download(maya, token);
+
+        Assert.Equal(HttpStatusCode.OK, file.StatusCode);
+        Assert.Equal("application/json", file.Content.Headers.ContentType!.MediaType);
+        Assert.Equal("attachment", file.Content.Headers.ContentDisposition!.DispositionType);
+        Assert.Equal("oggio-data-2026-12-18.json", file.Content.Headers.ContentDisposition.FileName!.Trim('"'));
+        Assert.True(file.Headers.CacheControl!.NoStore);
+        Assert.Equal("nosniff", Assert.Single(file.Headers.GetValues("X-Content-Type-Options")));
+        Assert.Equal("no-referrer", Assert.Single(file.Headers.GetValues("Referrer-Policy")));
+        Assert.StartsWith("{", await file.Content.ReadAsStringAsync());
+        using var again = await Download(maya, token);
+        Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
+        await using var db = site.Database();
+        var row = await db.Exports.SingleAsync();
+        Assert.Equal("used", row.Status);
+        Assert.Null(row.File);
+        Assert.Null(row.TokenHash);
+    }
+
+    [Fact]
+    public async Task AnotherAccountsAnUnknownAndAnExpiredLinkAreRefusedAlike()
+    {
+        var (site, inbox) = Site();
+        await using var __ = site;
+        using var maya = await Family(site, Maya);
+        using var omar = await Family(site, Omar);
+        using var stranger = site.Browser();
+        var token = await Emailed(site, inbox, maya);
+
+        var refused = new List<(HttpStatusCode, string)>();
+        async Task Refused(HttpClient browser, string link)
+        {
+            using var answer = await Download(browser, link);
+            var body = await answer.Content.ReadFromJsonAsync<JsonElement>();
+            refused.Add((answer.StatusCode, body.GetProperty("title").GetString()!));
+        }
+        await Refused(omar, token);
+        await Refused(maya, new string('a', 43));
+        await Refused(maya, "");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Download(stranger, token)).StatusCode);
+        // Neither attempt used it up.
+        using (var details = await maya.PostAsJsonAsync(Path + "/details", new { token }))
+            Assert.Equal(HttpStatusCode.OK, details.StatusCode);
+        site.Clock.Set(site.Clock.GetUtcNow().AddDays(7));
+        await site.SignIn(maya, Maya);
+        await Refused(maya, token);
+
+        Assert.All(refused, answer => Assert.Equal((HttpStatusCode.NotFound, "Not Found"), answer));
+    }
+
+    [Fact]
+    public async Task TwoPressesAtOnceGiveOneFile()
+    {
+        var (site, inbox) = Site();
+        await using var __ = site;
+        using var maya = await Family(site, Maya);
+        var token = await Emailed(site, inbox, maya);
+
+        var answers = await Task.WhenAll(Download(maya, token), Download(maya, token));
+
+        Assert.Single(answers, answer => answer.StatusCode == HttpStatusCode.OK);
+        Assert.Single(answers, answer => answer.StatusCode == HttpStatusCode.NotFound);
     }
 }

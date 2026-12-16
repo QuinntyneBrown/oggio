@@ -209,6 +209,29 @@ export class AccountsClient implements Accounts {
     return !!answer.alreadyPending;
   }
 
+  async exportSize(link: string) {
+    const answer = await firstValueFrom(
+      this.http
+        .post<{ size: number }>('/api/account/export/details', { token: link })
+        .pipe(timeout(10_000)),
+    );
+    return answer.size;
+  }
+
+  async downloadExport(link: string) {
+    const answer = await firstValueFrom(
+      this.http
+        .post(
+          '/api/account/export/download',
+          { token: link },
+          { observe: 'response', responseType: 'blob' },
+        )
+        .pipe(timeout(60_000)),
+    );
+    const named = /filename="?([^";]+)/.exec(answer.headers.get('content-disposition') ?? '');
+    return { file: answer.body!, name: named?.[1] ?? 'oggio-data.json' };
+  }
+
   async savePush(subscription: PushSubscriptionJSON) {
     const { endpoint, keys } = subscription;
     await firstValueFrom(
