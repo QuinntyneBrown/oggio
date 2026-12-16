@@ -4,9 +4,11 @@ LAYOUT_WITH_LEGEND()
 title Container — View and edit a household
 Person(person, "Household member")
 System_Boundary(og, "Oggio") {
-  Container(cF, "Oggio web app", "Angular", "HouseholdPage, FamilyClient,\nWizard")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nSaveStepHandler, Onboarding")
+  Container(cF, "Oggio web app", "Angular", "Shows grouped answers and opens one group for editing.")
+  Container(cA, "Oggio API", "ASP.NET Core", "Returns the saved household and validates group changes.")
+  ContainerDb(db, "Oggio database", "SQL Server or SQLite", "Stores answers and today's picks for this household.")
 }
 Rel(person, cF, "Open Household")
-Rel(cF, cA, "PUT step")
+Rel(cF, cA, "Read household\nSave a group")
+Rel(cA, db, "Read and save the household")
 @enduml

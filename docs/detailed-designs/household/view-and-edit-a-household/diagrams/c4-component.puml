@@ -3,20 +3,21 @@
 LAYOUT_WITH_LEGEND()
 title Component — View and edit a household
 Container_Boundary(cF, "Oggio web app") {
-  Component(nhp, "HouseholdPage", "Angular", "profile summary")
-  Component(nf, "FamilyClient", "Angular", "browser household state")
-  Component(nz, "Wizard", "Angular", "active setup question")
+  Component(nhp, "Household", "Angular", "Groups saved answers and confirms a completed edit.")
+  Component(nf, "FamilyClient", "Angular", "Holds the latest saved household.")
+  Component(nz, "Edit", "Angular", "Opens a group and routes to any missing answers.")
+  Component(fields, "HouseholdFields", "Angular", "Checks the draft and prepares a group answer.")
 }
 Container_Boundary(cA, "Oggio API") {
-  Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
-  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
-  Component(non, "Onboarding", ".NET", "question order and validation")
+  Component(nhe, "HouseholdController", "ASP.NET Core MVC", "Reads and dispatches a group edit.")
+  Component(nsh, "EditGroupHandler", ".NET", "Preserves today's picks and saves the household.")
+  Component(non, "Onboarding", ".NET", "Validates the group and identifies missing answers.")
 }
-Rel(nhp, nf, "Read journey")
-Rel(nhp, nz, "Open step in edit mode")
-Rel(nz, nf, "Save with return context")
-Rel(nf, nhe, "PUT step")
-Rel(nhe, nsh, "Dispatch")
-Rel(nsh, non, "Prune and find missing\nanswers")
-Rel(nz, nhp, "Refresh rows")
+Rel(nhp, nf, "Read saved answers")
+Rel(nhp, nz, "Open a row")
+Rel(nz, fields, "Fill in saved values")
+Rel(nz, nf, "Save a group")
+Rel(nf, nhe, "PUT /api/steps/{key}")
+Rel(nhe, nsh, "Dispatch EditGroup")
+Rel(nsh, non, "Edit and View")
 @enduml
