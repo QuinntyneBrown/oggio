@@ -35,37 +35,38 @@ change and the corresponding lockfile update together.
 
 ## Run the checks
 
-While you work, run the fast checks. On Windows, use `.\ci.cmd` in PowerShell
-in place of `./ci`.
-
-```sh
-./ci fast
-```
-
-This compares your files with `origin/main`, runs the affected build, lint,
-type and unit checks in parallel and reuses unchanged results. To compare with
-another commit, add it to the command, as in `./ci fast HEAD`. It runs only the
-browser specs you edited. A change to the check scripts or an unrecognised file
-runs the full suite. When you add a build input, list it in
-[`tools/checks.mjs`](tools/checks.mjs).
-
-Before you open a pull request, run the full local suite with [the same script](ci) used by
-[GitHub Actions](.github/workflows/ci.yml).
+Before you open a pull request, run the essential checks. On Windows, use
+`.\ci.cmd` in PowerShell in place of `./ci`.
 
 ```sh
 ./ci
 ```
 
-Use `./ci --clean` to delete installed packages, build output and saved results
-first.
+This compares your files with `origin/main` and runs only the checks they
+affect: the backend build and xUnit, ESLint and TypeScript, Vitest, the two app
+builds, traceability and the [core browser journeys](tools/checks.mjs). It also
+runs any browser spec you edited. Unchanged results are reused, and a computer
+with fewer processors or less memory runs fewer checks at once. To compare with
+another commit, use `./ci fast HEAD`. `./ci fast` leaves out the core journeys
+and adds the dependency audit and the calendar build.
 
-This installs locked dependencies and Chromium, builds both projects, runs
-xUnit and Vitest with coverage, checks ESLint and TypeScript, then runs
-Playwright against the production Angular build. Stages that do not depend on
-each other run together, so their output can interleave. Look for the `✓` and
-`✗` lines. The [performance log](docs/ci-performance.md) explains the order.
-Playwright serves the apps on ports `4782` to `4788` and uses local fixtures.
-The API and Angular development servers are unnecessary for these checks.
+[GitHub Actions](.github/workflows/ci.yml) runs the complete browser suite, the
+dependency audit, coverage and the live API journeys. To run the complete suite
+on your own computer, use
+
+```sh
+./ci full
+```
+
+It needs a fast computer. Stages that do not depend on each other run together,
+so their output can interleave. Look for the `✓` and `✗` lines. Playwright
+serves the apps on ports `4782` to `4788` and uses local fixtures. The API and
+Angular development servers are unnecessary for these checks.
+
+Use `./ci --clean` to delete installed packages, build output and saved results
+first. When you add a build input, list it in
+[`tools/checks.mjs`](tools/checks.mjs). The
+[performance log](docs/ci-performance.md) records the timings.
 
 For a focused run, use the relevant stages in the order shown.
 
@@ -84,7 +85,7 @@ Markdown, follow its links and try the instructions you changed.
 
 ### Reviewing Today
 
-After `./ci`, run the expanded visual and accessibility checks.
+After `./ci build`, run the expanded visual and accessibility checks.
 
 ```sh
 cd frontend

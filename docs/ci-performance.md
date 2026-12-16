@@ -46,7 +46,7 @@ Clean local runs failed three times on a busy 16 GB workstation. Browser tests, 
 
 The browser suite had grown from 67 tests to 1,245, and the full run still did most of its work in turn. Measured on 16 December 2026 on an 18-core, 24 GB Mac with packages, Chromium and .NET output already in place.
 
-| Full `./ci` | Time |
+| Full run, now `./ci full` | Time |
 | --- | --- |
 | Before | about 215 s: 176 s up to the end of the Chromium suite, then 25 s of family journeys and 14 s of Admin journeys, timed separately |
 | After | 89 s |
@@ -63,3 +63,21 @@ No check was removed, and a failed check no longer hides the live journeys' resu
 Eight Chromium tests fail on macOS with or without this change, in `choices`, `field-errors` and `plan-editor`. They press Home, End or arrow keys in form fields and pass on GitHub's Linux runners. A full run on a Mac therefore still ends in a failure.
 
 The 20-minute runs reported on another computer have not been measured with this change.
+
+## 6. Keep the default run to the essentials
+
+A slower computer gains little from overlap, so `./ci` and `ci.cmd` now do less. They run the affected checks, reuse saved results and finish with 45 core browser tests in place of the complete suite. GitHub still runs every check before a merge, and `./ci full` runs the complete suite locally.
+
+| Run | 18-core Mac | Simulated small computer |
+| --- | --- | --- |
+| Every essential check, with no saved results | 41 s | 195 s |
+| After one frontend edit | not timed | 78 s |
+| Nothing changed | 0.3 s | not timed |
+
+The small computer is the same Mac told that it has four processors and 8 GB, with every process at background priority. It is a guide, not a measurement of real hardware. Packages and Chromium were already installed.
+
+- **Left to GitHub and `./ci full`:** the other browser specs, the live API journeys, coverage and the calendar build. The dependency audit runs locally only when a package file changes.
+- **Heavy checks take turns.** One runs at a time for every four processors and 8 GB of memory. Vitest uses at most half the processors.
+- **Unknown files no longer start the complete suite.** They run every essential check.
+
+A fault that only the other browser specs can find now appears on the pull request and not on your computer. On the small computer the backend takes 106 of the 195 seconds.

@@ -4,7 +4,7 @@ Use this walkthrough to check all three [L2-035 criteria](../specs/L2.md#l2-035-
 
 ## Run the checks
 
-From the repository root, use the [local prerequisites](../../README.md#local-use) and run `./ci`. The API tests use a fixed clock, controlled listings and the production travel calculation. The browser tests use the compiled app with intercepted HTTP responses.
+From the repository root, use the [local prerequisites](../../README.md#local-use) and run `./ci full`. The API tests use a fixed clock, controlled listings and the production travel calculation. The browser tests use the compiled app with intercepted HTTP responses.
 
 To inspect the journey after the build, run these commands from `frontend`. Add `--debug` to the first command to step through the interactions.
 
