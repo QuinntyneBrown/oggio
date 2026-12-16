@@ -19,6 +19,9 @@ public interface ICarouselModel
     // The model's reply as text, or null when it gave none. CarouselAdvisor alone reads it.
     Task<string?> Propose(IReadOnlyList<CarouselFacts> facts, IReadOnlyList<string> existingTitles,
         CancellationToken token);
+
+    // Events that fit a carousel's title and note, best first, as text.
+    Task<string?> Match(string title, string note, IReadOnlyList<CarouselFacts> facts, CancellationToken token);
 }
 
 public sealed class NoCarouselModel : ICarouselModel
@@ -26,6 +29,8 @@ public sealed class NoCarouselModel : ICarouselModel
     public bool Available => false;
     public Task<string?> Propose(IReadOnlyList<CarouselFacts> facts, IReadOnlyList<string> existingTitles,
         CancellationToken token) => Task.FromResult<string?>(null);
+    public Task<string?> Match(string title, string note, IReadOnlyList<CarouselFacts> facts, CancellationToken token) =>
+        Task.FromResult<string?>(null);
 }
 
 // The monthly allowance of model calls, shared with scoring (L2-134). Scoring keeps priority.

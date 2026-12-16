@@ -17,6 +17,10 @@ public sealed class SuggestionBook
 {
     public List<Suggestion> Suggestions { get; init; } = [];
     public List<Dismissal> Dismissed { get; init; } = [];
+    public Dictionary<Guid, CarouselTopUp> TopUps { get; init; } = [];
+
+    public CarouselTopUp TopUp(Guid carousel) =>
+        TopUps.TryGetValue(carousel, out var state) ? state : TopUps[carousel] = new();
 }
 
 // Suggestions are kept apart from the carousels, so the nightly run and an admin's edit never collide.

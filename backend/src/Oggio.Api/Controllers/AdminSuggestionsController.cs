@@ -5,6 +5,33 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Oggio.Api.Controllers;
 
+[ApiController, Authorize, AdminWrites, Route("api/admin/carousels/event-suggestions")]
+public sealed class AdminEventSuggestionsController(AdminSuggestions suggestions, SuggestionLimits limits)
+    : ControllerBase
+{
+    public record Wording(string? Title, string? Note, string[]? Exclude);
+
+    // Its own request too. The sheet's full list and search never wait on it.
+    [HttpPost]
+    public async Task<ActionResult<CarouselMatch[]>> Match(Wording request, CancellationToken token)
+    {
+        if (limits.Enter(User.FindFirstValue(ClaimTypes.NameIdentifier)!, "events", 5) is { } wait)
+        {
+            Response.Headers.RetryAfter =
+                Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+            return Problem(statusCode: 429, detail: "Couldn’t get suggestions. You can still pick events below.");
+        }
+        try
+        {
+            return await suggestions.Match(request.Title ?? "", request.Note ?? "", request.Exclude ?? [], token);
+        }
+        catch (SuggestionsUnavailableException)
+        {
+            return Problem(statusCode: 503, detail: "Couldn’t get suggestions. You can still pick events below.");
+        }
+    }
+}
+
 [ApiController, Authorize, AdminWrites, Route("api/admin/carousels/suggestions")]
 public sealed class AdminSuggestionsController(AdminSuggestions suggestions, SuggestionLimits limits)
     : ControllerBase

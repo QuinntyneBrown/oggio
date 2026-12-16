@@ -5,10 +5,15 @@ namespace Oggio.Api;
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record CarouselDraft(string Kind, string Size, string Title, string Note,
-    DateOnly? ShowFrom, DateOnly? ShowUntil, string? Rule, string? Signal, string[] EventIds, int Version)
+    DateOnly? ShowFrom, DateOnly? ShowUntil, string? Rule, string? Signal, string[] EventIds, int Version, string? TopUp = null)
 {
     internal CarouselDraft Normalized() =>
-        this with { Title = Title?.Trim() ?? "", Note = Note ?? "", EventIds = EventIds ?? [] };
+        this with
+        {
+            Title = Title?.Trim() ?? "", Note = Note ?? "", EventIds = EventIds ?? [],
+            // Hand-picked rows ask for approval unless the admin says otherwise (L2-148).
+            TopUp = Kind == "editorial" ? TopUp ?? "approve" : TopUp
+        };
 
     internal void Validate()
     {
@@ -19,6 +24,8 @@ public sealed record CarouselDraft(string Kind, string Size, string Title, strin
         if (Kind != "editorial" && EventIds.Length > 0 ||
             Kind != "automatic" && Rule != null || Kind != "personal" && Signal != null)
             throw new ArgumentException("Use only the fields for the chosen kind.");
+        if (Kind == "editorial" ? TopUp is not ("off" or "approve" or "automatic") : TopUp != null)
+            throw new ArgumentException("Choose how to top up this carousel.");
 
         switch (Kind)
         {
@@ -72,9 +79,14 @@ public sealed record PickedEvent(string Id, string Title, string Day, string Ven
     string Time, string Cost);
 internal sealed record CarouselEvent(PickedEvent Card, Listing? Listing, string Organiser, DateTimeOffset Start);
 public sealed record CarouselChange(string Summary, string Actor, DateTimeOffset At);
+public sealed record CarouselMatch(PickedEvent Event, string Reason);
 public sealed record CarouselDetail(Guid Id, string Slug, CarouselDraft Draft, PickedEvent[] Events,
-    CarouselChange[] History, string Status);
+    CarouselChange[] History, string Status)
+{
+    public CarouselMatch[] Waiting { get; init; } = [];
+    public IReadOnlyDictionary<string, string> AddedByAi { get; init; } = new Dictionary<string, string>();
+}
 public sealed record CarouselRow(Guid Id, string Title, string Kind, string Size, string Status, string? Rule,
-    string? Signal, int EventCount, string? Issue);
+    string? Signal, int EventCount, string? Issue, int ToReview = 0);
 // Version names the order and statuses an admin saw. An action on anything older is refused.
 public sealed record CarouselList(CarouselRow[] Rows, int Version);
