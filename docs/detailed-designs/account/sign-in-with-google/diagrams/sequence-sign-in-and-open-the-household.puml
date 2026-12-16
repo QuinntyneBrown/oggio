@@ -25,18 +25,19 @@ box "Backend — Oggio Infrastructure" #FFF4E5
 end box
 participant "Google" as g
 u -> w : Sign in (L2-159)
-w -> p : Open /sign-in?return=/
+w -> p : Open /sign-in?return=%2F
 p -> p : L2-152 Show Welcome back and the Google button
 u -> p : Sign in with Google
-p -> p : L2-155 Waiting for Google…
+p -> p : Keep focus, announce Waiting for Google once (L2-155)
 p -> c : POST /api/auth/google/start (L2-161)
 c -> c : ReturnAddress.Sanitize(returnTo) (L2-163)
-c -> a : Begin a browser-bound attempt
+c -> a : Keep the validated return address with the attempt
 c -> o : Build address with state, nonce and PKCE challenge
 c --> p : Google address and attempt cookie
 p -> g : Authorization request
 g --> c : Callback with code and state
-c -> a : Take the attempt once, using the state and cookie (L2-161)
+c -> a : Take the attempt matching the state and cookie (L2-161)
+a -> db : Delete the matching row once before exchange
 c -> o : Redeem code with PKCE verifier
 o -> g : Exchange code and fetch keys as needed (10 seconds total)
 g --> o : ID token and keys
@@ -47,7 +48,7 @@ a -> db : Match the exact subject and check email ownership
 alt identity conflict
   a --> c : AccountMatch with Conflict = true
   c -> c : Log only the failed check (identity)
-  c --> p : Redirect /sign-in?state=error
+  c --> p : Redirect to error with validated return address
   p --> u : L2-158 Google sign-in didn’t finish. Please try again.
 else known subject
   a -> db : Update name, email, photo address and last sign-in
@@ -59,7 +60,8 @@ else known subject
     c -> a : Attach it to this account
   end
   note over p,c : Set a household cookie only if none opens a household.\nPreserve a separate anonymous household for sign-out (L2-160).
-  c -> a : Issue session (L2-162)
+  c -> c : Read device name and approximate city locally (L2-162)
+  c -> a : Replace the previous session and store only the hash of the fresh token
   c --> a : OpenedAccount
   a -> db : Commit the profile, household link and session
   a --> c : AccountMatch with Opened
@@ -68,7 +70,9 @@ else known subject
 else unknown subject and unused email
   a --> c : AccountMatch with Opened = null, Conflict = false
   c -> a : Hold the identity for 10 minutes
-  c --> p : Redirect /sign-in?state=no-account
+  c --> p : Redirect to no-account with fresh cookie and validated return address
+  p -> c : GET /api/auth/state
+  c --> p : Email, remaining time and version for the current choice
   p --> u : L2-157 No Oggio account for that email yet
 end
 @enduml

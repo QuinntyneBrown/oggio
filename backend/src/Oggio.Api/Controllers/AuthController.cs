@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Oggio.Api.Accounts;
 using Oggio.Application;
 using Oggio.Application.Households;
@@ -15,11 +16,19 @@ namespace Oggio.Api.Controllers;
 [ApiController]
 public sealed class AuthController(AccountStore accounts, GoogleSignIn google, IWebHostEnvironment environment,
     SignInStarts starts, SignInReturns returns, SignOuts signOuts, CreationLimiter households, IMediator bus,
-    ILogger<AuthController> logger) : ControllerBase
+    DeviceCity cities, ILogger<AuthController> logger) : ControllerBase
 {
     private const string TooMany = "Too many tries. Wait a minute, then try again.";
 
-    public sealed record Start(string? Mode, string? ReturnTo, bool Another = false);
+    public sealed record Start(string? Mode, string? ReturnTo, bool Another = false, string? PendingVersion = null);
+    public sealed record PendingChoice(string? PendingVersion);
+
+    // L2-157: tabs share the cookie. Bind an action to the choice the tab displayed without
+    // exposing the cookie or its stored hash. The version alone cannot select an identity.
+    private static string Version(string id) => BrowserSession.Hash("oggio:pending:v1:" + id);
+
+    private string? PendingBrowser(string? version) =>
+        google.Configured && AccountCookies.Read(HttpContext, AccountCookies.Attempt) is { } id && version == Version(id) ? id : null;
 
     /// <summary>What the sign-in page needs before Google is involved. It names no account.</summary>
     [HttpGet("api/auth/state")]
@@ -27,7 +36,11 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
     {
         var held = google.Configured && AccountCookies.Read(HttpContext, AccountCookies.Attempt) is { } browser
             ? await accounts.Held(browser, token) : null;
-        return Ok(new { configured = google.Configured, pendingEmail = held?.Email });
+        return Ok(new
+        {
+            configured = google.Configured, pendingEmail = held?.Identity.Email, pendingExpiresInMs = held?.RemainingMs,
+            pendingVersion = held is { } choice ? Version(choice.Identity.Id) : null,
+        });
     }
 
     /// <summary>L2-161: starts one attempt and answers with Google's address for it.</summary>
@@ -38,7 +51,12 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
         if (!google.Configured) return Problem(statusCode: 503, detail: "Google sign-in isn’t available yet.");
         if (starts.TrySpend(CreationLimiter.Address(HttpContext)) is { } wait) return SignInLimited(wait);
         // L2-157: choosing another Google account drops the identity that was being held.
-        if (AccountCookies.Read(HttpContext, AccountCookies.Attempt) is { } earlier) await accounts.Drop(earlier, token);
+        if (start.Another)
+        {
+            if (PendingBrowser(start.PendingVersion) is not { } current || await accounts.Drop(current, token, requireLive: true) != 1)
+                return ChoiceGone();
+        }
+        else if (AccountCookies.Read(HttpContext, AccountCookies.Attempt) is { } earlier) await accounts.Drop(earlier, token);
         var (browser, state, nonce, verifier) = (AccountCookies.New(), GoogleSignIn.Random(), GoogleSignIn.Random(), GoogleSignIn.Random());
         await accounts.Begin(BrowserSession.Hash(state), BrowserSession.Hash(browser), nonce, verifier,
             start.Mode == "sign-up", ReturnAddress.Sanitize(start.ReturnTo), token);
@@ -55,39 +73,50 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
     {
         Response.Headers.CacheControl = "no-store";
         if (returns.TrySpend(CreationLimiter.Address(HttpContext)) is { } wait) return SignInLimited(wait);
-        try { return await Finish(state, code, error, token); }
-        catch (RateLimitedException ex) { return SignInLimited(ex.RetryAfter); }
+        string? target = null;
+        try
+        {
+            // L2-164: without the cookie of the attempt, Google is never called.
+            if (!google.Configured || AccountCookies.Read(HttpContext, AccountCookies.Attempt) is not { } browser ||
+                state is not { Length: > 0 and <= 128 } ||
+                await accounts.Take(BrowserSession.Hash(state), browser, token) is not { } attempt)
+                return Stopped("attempt", "/sign-in");
+            target = ReturnAddress.Sanitize(attempt.ReturnTo);
+            return await Finish(attempt, target, code, error, token);
+        }
+        catch (RateLimitedException ex) { return SignInLimited(ex.RetryAfter, target); }
         catch (Exception) when (!token.IsCancellationRequested)
         {
             // A failed sign-in must not replace an existing household or log the callback details.
             Response.Headers.Remove("Set-Cookie");
             logger.SignInStopped("server");
-            return WantsPage() ? Redirect("/sign-in?state=failing")
+            return WantsPage() ? Redirect(ReturnAddress.Carry("/sign-in?state=failing", target))
                 : Problem(statusCode: 500, detail: "Couldn’t sign you in right now. Please try again in a moment.");
         }
     }
 
-    private async Task<IActionResult> Finish(string? state, string? code, string? error, CancellationToken token)
+    private async Task<IActionResult> Finish(AuthAttemptRow attempt, string? target, string? code, string? error, CancellationToken token)
     {
-        // L2-164: without the cookie of the attempt, Google is never called.
-        if (!google.Configured || AccountCookies.Read(HttpContext, AccountCookies.Attempt) is not { } browser ||
-            state is not { Length: > 0 and <= 128 } ||
-            await accounts.Take(BrowserSession.Hash(state), browser, token) is not { } attempt)
-            return Stopped("attempt", "/sign-in");
         var page = attempt.SignUp ? "/sign-up" : "/sign-in";
         // L2-156: closing the window or choosing Cancel at Google comes back as access_denied.
-        if (error == "access_denied") return Redirect(page + "?state=cancelled");
-        if (error != null || code is not { Length: > 0 and <= 2048 }) return Stopped("answer", page);
+        if (error == "access_denied")
+        {
+            Response.Cookies.Append(AccountCookies.Attempt, "", AccountCookies.Expired);
+            return Redirect(ReturnAddress.Carry(page + "?state=cancelled", target));
+        }
+        if (error != null || code is not { Length: > 0 and <= 2048 }) return Stopped("answer", page, target);
         var person = await google.Redeem(code, attempt.Verifier, AccountServices.Callback(Request, environment), attempt.Nonce, token);
-        if (person == null) return Stopped("exchange", page);
+        if (person == null) return Stopped("exchange", page, target);
         var match = await accounts.Match(person, attempt.SignUp,
-            (account, created, ct) => Open(account, created, attempt.ReturnTo, ct), token);
-        if (match.Conflict) return Stopped("identity", page);
+            (account, created, ct) => Open(account, created, target, ct), token);
+        if (match.Conflict) return Stopped("identity", page, target);
         if (match.Opened is not { } opened)
         {
-            // L2-157: no account is made by signing in. The identity waits for the visitor's choice.
-            await accounts.Hold(browser, person, attempt.ReturnTo, token);
-            return Redirect("/sign-in?state=no-account");
+            // L2-157: time spent at Google does not shorten the ten minutes for this choice.
+            var choice = AccountCookies.New();
+            await accounts.Hold(BrowserSession.Hash(choice), person, target, token);
+            Response.Cookies.Append(AccountCookies.Attempt, choice, AccountCookies.AttemptOptions);
+            return Redirect(ReturnAddress.Carry("/sign-in?state=no-account", target));
         }
         SetCookies(opened);
         return Redirect(opened.Next);
@@ -95,24 +124,24 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
 
     /// <summary>L2-157: "Sign up with {email}" makes the account from the identity Google already gave.</summary>
     [HttpPost("api/auth/pending/accept")]
-    public async Task<IActionResult> Accept(CancellationToken token)
+    public async Task<IActionResult> Accept([FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] PendingChoice? choice,
+        CancellationToken token)
     {
-        if (!google.Configured || AccountCookies.Read(HttpContext, AccountCookies.Attempt) is not { } browser ||
-            await accounts.Held(browser, token) is not { } held)
-        {
-            logger.SignInStopped("held");
-            return Problem(statusCode: 410, detail: "Google sign-in didn’t finish. Please try again.");
-        }
+        if (PendingBrowser(choice?.PendingVersion) is not { } browser ||
+            await accounts.Held(browser, token) is not { Identity: var held })
+            return ChoiceGone();
         var person = new GoogleIdentity(held.Subject, held.Email, held.Name, held.PictureUrl);
         var match = await accounts.Match(person, true,
-            (account, created, ct) => Open(account, created, held.ReturnTo, ct), token, pending: browser);
-        if (match.Opened is not { } opened)
-        {
-            logger.SignInStopped("identity");
-            return Problem(statusCode: 410, detail: "Google sign-in didn’t finish. Please try again.");
-        }
+            (account, created, ct) => Open(account, created, ReturnAddress.Sanitize(held.ReturnTo), ct), token, pending: browser);
+        if (match.Opened is not { } opened) return ChoiceGone("identity");
         SetCookies(opened);
         return Ok(new { opened.Next });
+    }
+
+    private ObjectResult ChoiceGone(string check = "held")
+    {
+        logger.SignInStopped(check);
+        return Problem(statusCode: 410, detail: "Google sign-in didn’t finish. Please try again.");
     }
 
     private void SetCookies(OpenedAccount opened)
@@ -129,9 +158,10 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
     /// it leaves, and a new attempt may already have replaced the cookie.
     /// </summary>
     [HttpPost("api/auth/pending/discard")]
-    public async Task<IActionResult> Discard(CancellationToken token)
+    public async Task<IActionResult> Discard([FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] PendingChoice? choice,
+        CancellationToken token)
     {
-        if (google.Configured && AccountCookies.Read(HttpContext, AccountCookies.Attempt) is { } browser)
+        if (PendingBrowser(choice?.PendingVersion) is { } browser)
             await accounts.Drop(browser, token);
         return NoContent();
     }
@@ -185,10 +215,14 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
         }
         if (account.HouseholdId != household) await accounts.Attach(account, household, token);
         var raw = await accounts.Issue(account.Id, DeviceName.From(Request.Headers.UserAgent),
-            AccountCookies.Read(HttpContext, AccountCookies.Session), token);
+            cities.From(CreationLimiter.Address(HttpContext)), AccountCookies.Read(HttpContext, AccountCookies.Session), token);
         // L2-154: an unfinished household resumes at its question, unless the visitor asked for a page that needs no setup.
-        var next = journey.Next is { } question && (returnTo == null || ReturnAddress.NeedsSetup(returnTo))
-            ? "/setup/" + question : returnTo ?? "/today";
+        var next = returnTo ?? "/today";
+        if (journey.Next is { } question && ReturnAddress.NeedsSetup(next))
+        {
+            var editing = journey.ReturnToHousehold && question is "partner" or "children";
+            next = ReturnAddress.Carry((editing ? "/household/edit/" : "/setup/") + question, returnTo);
+        }
         return new OpenedAccount(next, raw, cookie);
     }
 
@@ -203,21 +237,21 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
     /// L2-158: the visitor reads one message whatever stopped the sign-in. The log names the check:
     /// no attempt of this browser, Google's own answer, or the exchange and its checks.
     /// </summary>
-    private RedirectResult Stopped(string check, string page)
+    private RedirectResult Stopped(string check, string page, string? target = null)
     {
         logger.SignInStopped(check);
-        return Redirect(page + "?state=error");
+        return Redirect(ReturnAddress.Carry(page + "?state=error", target));
     }
 
     private bool WantsPage() => Request.GetTypedHeaders().Accept?.Any(type =>
         type.Quality != 0 && type.MediaType.Equals("text/html", StringComparison.OrdinalIgnoreCase)) == true;
 
-    private ObjectResult SignInLimited(TimeSpan wait)
+    private ObjectResult SignInLimited(TimeSpan wait, string? target = null)
     {
         logger.SignInStopped("limit");
         // A 302 would lose the 429. A browser can still show the alert on the sign-in page.
         if (HttpMethods.IsGet(Request.Method) && WantsPage())
-            Response.Headers["Refresh"] = "0; url=/sign-in?state=limited";
+            Response.Headers["Refresh"] = "0; url=" + ReturnAddress.Carry("/sign-in?state=limited", target);
         return Limited(wait);
     }
 

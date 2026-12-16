@@ -146,7 +146,14 @@ test('signing up from the no-account choice shows the avatar with no reload', as
 }) => {
   const reads = accountReads(page);
   await page.route('**/api/auth/state', (route) =>
-    route.fulfill({ json: { configured: true, pendingEmail: maya.email } }),
+    route.fulfill({
+      json: {
+        configured: true,
+        pendingEmail: maya.email,
+        pendingExpiresInMs: 60_000,
+        pendingVersion: 'B'.repeat(64),
+      },
+    }),
   );
   await page.route('**/api/account', (route) => route.fulfill({ json: maya }));
   await page.route('**/api/auth/pending/accept', async (route) => {

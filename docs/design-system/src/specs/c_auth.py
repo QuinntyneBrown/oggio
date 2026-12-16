@@ -22,13 +22,13 @@ G_DEFAULT = part("pages/sign-in/default", "btn--google")
 G_BUSY = part("pages/sign-in/signing-in", "btn--google")
 G_OFF = part("pages/sign-up/unconfigured", "btn--google")
 G_STATE = G_DEFAULT.replace('<button class="btn btn--google btn--lg"', '<button class="btn btn--google btn--lg" {s}', 1)
-G_BUSY_STATE = G_BUSY.replace('aria-busy="true" disabled', "{s}", 1)
+G_BUSY_STATE = G_BUSY.replace('aria-busy="true" aria-disabled="true"', "{s}", 1)
 G_CODE = """<button class="btn btn--google btn--lg" type="button">
   <svg class="google-g" aria-hidden="true" viewBox="0 0 48 48">…</svg>Sign in with Google
 </button>
 
 <!-- busy: the G becomes a spinner, the label says what is happening -->
-<button class="btn btn--google btn--lg" type="button" aria-busy="true" disabled>
+<button class="btn btn--google btn--lg" type="button" aria-busy="true" aria-disabled="true">
   <svg class="icon spin" aria-hidden="true">…</svg>Waiting for Google…
 </button>
 <p class="visually-hidden" role="status">Waiting for Google</p>"""
@@ -61,7 +61,7 @@ google_button = {
     "states": {"note": "Pointer and focus states are forced with <code>data-state</code>; pages get them from the pseudo-classes, <code>disabled</code> and <code>aria-busy</code>.",
                "columns": [("Default", ""), ("Hover", 'data-state="hover"'), ("Focus", 'data-state="focus"'), ("Disabled", "disabled")],
                "rows": [("Google button", G_STATE)],
-               "extra": "<ul><li><b>Busy</b> keeps the width and the label and swaps the G for a spinner. It is disabled, shows a progress cursor, and is not dimmed, because the label is still the message.</li></ul>"},
+               "extra": "<ul><li><b>Busy</b> keeps the width and the label and swaps the G for a spinner. It shows a progress cursor and stays legible. Keep focus and ignore clicks, Enter and Space until the request ends.</li></ul>"},
     "responsive": ["The button fills its column at every width, so it is a full-width thumb target on phones.",
                    "The label never wraps at 320px: “Use another Google account” fits in 280px.",
                    "From LG it keeps the 420px column of the auth page; it never stretches over the aside."],
@@ -71,7 +71,7 @@ google_button = {
         "keys": BUTTON_KEYS,
         "focus": RING,
         "labelling": "The label is the name. The G and the spinner are <code>aria-hidden</code>. While busy it sets <code>aria-busy=\"true\"</code> and a "
-                     "visually hidden <code>role=\"status\"</code> line says “Waiting for Google” once. Focus stays on the button.",
+                     "visually hidden <code>role=\"status\"</code> line announces “Waiting for Google” or “Signing you in” once per state. Focus stays on the button.",
         "contrast": [("Label on the button", "--color-fg-default", "--color-bg-surface", 4.5),
                      ("Outline on page", "--color-border-control", "--color-bg-canvas", 3),
                      ("Spinner on the button", "--color-fg-muted", "--color-bg-surface", 3),
@@ -91,7 +91,7 @@ google_button = {
     ],
     "code": G_CODE,
     "classes": [(".btn--google", "A white pill with the G, full width."), (".google-g", "Google’s four-colour G, 20px."),
-                ('aria-busy="true"', "Busy: spinner in place of the G; use with <code>disabled</code>."), ("data-state", "Documentation only.")],
+                ('aria-busy="true"', "Replace the G with the spinner. Set <code>aria-disabled</code> and ignore activation to retain keyboard focus."), ("data-state", "Documentation only.")],
     "sources": ["pages/sign-in/default", "pages/sign-in/signing-in", "pages/sign-up/default", "pages/sign-in/no-account", "pages/sign-up/unconfigured"],
     "drift": "the Oggio Admin sign-in has its own Google button with a different outline and an image file for the G; the family button inlines the G so no extra request is made.",
 }
@@ -144,11 +144,11 @@ auth_page = {
     },
     "variants": [
         {"title": "Sign up", "html": frame(UP), "caption": "Copy, the privacy line and the terms line are specific to sign-up.", "code": AUTH_CODE},
-        {"title": "Waiting for Google", "html": frame(IN_BUSY, "30rem"), "caption": "The button is busy and disabled; the switch link stays usable."},
+        {"title": "Waiting for Google", "html": frame(IN_BUSY, "30rem"), "caption": "The busy button keeps focus and ignores repeat activation. The mode link stays usable."},
         {"title": "Window closed", "html": frame(IN_CANCEL, "34rem"),
          "caption": "An alert with <code>role=\"alert\"</code> under the button; the button is ready again."},
         {"title": "No account for that email", "html": frame(IN_NONE, "34rem"),
-         "caption": "Sign-in only: an icon, a new heading, “Sign up with {email}” and “Use another Google account” replace the usual content."},
+         "caption": "Sign-in offers “Sign up with {email}” or “Use another Google account”. When the choice expires, the usual sign-in page replaces the email and both actions."},
     ],
     "sizes": {"note": "The content column is 420px at every width from XS up. From LG the aside takes 46% of the page, at most 720px.",
               "html": frame(UP, "34rem")},

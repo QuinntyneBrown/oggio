@@ -14,6 +14,7 @@ import {
   FAMILY,
   Notices,
   PlansClient,
+  setupDestination,
   setupFailure,
   setupProgress,
   setupRoute,
@@ -235,15 +236,19 @@ export class Plans {
   }
 
   protected back() {
-    void this.router.navigate(['/setup', this.progress().previous]);
+    void this.router.navigateByUrl(
+      setupDestination(this.router, ['/setup', this.progress().previous]),
+    );
   }
 
   protected finish() {
     void this.request(async () => {
       const state = await this.family.save('commitments', {});
-      if (!state.next) this.notices.pending = 'success';
+      const next = setupDestination(this.router, setupRoute(state));
+      if (!state.next && this.router.serializeUrl(next) === '/today')
+        this.notices.pending = 'success';
       sessionStorage.removeItem('draft.plan');
-      await this.router.navigate(setupRoute(state));
+      await this.router.navigateByUrl(next);
     }, 'finish');
   }
 }

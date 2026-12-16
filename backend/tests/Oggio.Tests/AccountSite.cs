@@ -30,6 +30,7 @@ public sealed class AccountSite : WebApplicationFactory<Program>
     private readonly LoggingTests.Capture? log;
     public Clock Clock { get; } = new(new DateTimeOffset(2026, 12, 18, 14, 0, 0, TimeSpan.Zero));
     public GoogleFake Google { get; }
+    public string WebRoot { get; init; } = Path.Combine(AppContext.BaseDirectory, "public");
 
     /// <param name="log">Receives every record the site's own code writes, for a test that reads the log.</param>
     public AccountSite(bool configured = true, string environment = "Testing", LoggingTests.Capture? log = null)
@@ -61,7 +62,7 @@ public sealed class AccountSite : WebApplicationFactory<Program>
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseEnvironment(environment).UseWebRoot(Path.Combine(AppContext.BaseDirectory, "public"))
+        builder.UseEnvironment(environment).UseWebRoot(WebRoot)
             .UseSetting("Accounts:Google:ClientId", configured ? ClientId : "")
             .UseSetting("Accounts:Google:ClientSecret", configured ? "test-secret" : "")
             .UseSetting("ConnectionStrings:Sql", "").UseSetting("LocalDatabase", path)
@@ -85,11 +86,20 @@ public sealed class AccountSite : WebApplicationFactory<Program>
         return client;
     }
 
+    public static async Task<string> PendingVersion(HttpClient browser)
+    {
+        var state = await browser.GetFromJsonAsync<JsonElement>("/api/auth/state");
+        var version = state.GetProperty("pendingVersion").GetString()!;
+        Assert.Matches("^[0-9A-F]{64}$", version);
+        return version;
+    }
+
     /// <summary>Starts an attempt and returns the query Oggio sent the browser to Google with.</summary>
     public static async Task<Dictionary<string, string>> Start(HttpClient browser, string mode = "sign-in", string? returnTo = null,
         bool another = false)
     {
-        using var response = await browser.PostAsJsonAsync("/api/auth/google/start", new { mode, returnTo, another });
+        var pendingVersion = another ? await PendingVersion(browser) : null;
+        using var response = await browser.PostAsJsonAsync("/api/auth/google/start", new { mode, returnTo, another, pendingVersion });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var url = new Uri((await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("url").GetString()!);
         Assert.Equal("https://accounts.google.com/o/oauth2/v2/auth", url.GetLeftPart(UriPartial.Path));
@@ -146,6 +156,8 @@ public sealed class GoogleFake(Clock clock) : HttpMessageHandler
     public string? TokenResponse { get; set; }
     public string? KeyResponse { get; set; }
     public string? LastIdToken { get; private set; }
+    // The browser fixture supplies its own fictional provider. HTTP tests use Answer directly.
+    public Func<string, (GooglePerson Person, string Nonce)>? BrowserAnswer { get; set; }
 
     public void Answer(GooglePerson who, string forNonce) => (person, nonce) = (who, forNonce);
 
@@ -165,6 +177,7 @@ public sealed class GoogleFake(Clock clock) : HttpMessageHandler
         Exchanges.Add(form.ToDictionary(pair => pair.Key, pair => pair.Value.ToString()));
         if (spent) return new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = JsonContent.Create(new { error = "invalid_grant" }) };
         if (TokenResponse != null) return Raw(TokenResponse);
+        if (BrowserAnswer != null) (person, nonce) = BrowserAnswer(form["code"].ToString());
         if (Status != HttpStatusCode.OK || person == null) return new HttpResponseMessage(Status == HttpStatusCode.OK ? HttpStatusCode.BadRequest : Status);
         var now = clock.GetUtcNow().UtcDateTime - Age;
         var claims = new Dictionary<string, object>

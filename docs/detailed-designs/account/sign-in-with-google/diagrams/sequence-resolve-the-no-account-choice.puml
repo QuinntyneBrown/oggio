@@ -1,0 +1,73 @@
+@startuml
+title UML sequence behaviour — Resolve the no-account choice
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 230
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AuthPage" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AuthController" as c
+  participant "AccountStore" as a
+  participant "ExpirePendingIdentities" as cleanup
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+c -> a : Hold the verified profile for 10 minutes (L2-157)
+c --> p : Redirect to no-account with a fresh HttpOnly cookie
+p -> c : GET /api/auth/state
+c -> a : Read the unexpired choice bound to this cookie
+c --> p : pendingEmail, pendingExpiresInMs and pendingVersion, or all null
+alt no choice left
+  p --> u : Offer normal sign-in
+else choice available
+  p -> p : Keep the displayed choice’s version in page memory\nNever copy it to the URL or browser storage
+  p --> u : Show the verified email and both choices
+  note over p,c : Another tab may replace the shared cookie.\nEach action carries the version from the original page.
+  alt Sign up with this email
+    u -> p : Accept
+    p -> p : Announce Signing you in once (L2-155)
+    p -> c : POST /api/auth/pending/accept with pendingVersion
+    c -> c : Compare the version to the current HttpOnly cookie
+    alt version and pending identity valid
+      c -> a : Consume once and recheck subject and email
+      c --> p : New session and next page (L2-153, L2-163)
+      p --> u : Continue without another trip to Google
+    else missing or stale version, expired choice or identity conflict
+      c --> p : 410 ProblemDetails
+      p --> u : Show generic error and offer retry
+    end
+  else Use another Google account
+    u -> p : Choose another account
+    p -> c : POST /api/auth/google/start with another = true and pendingVersion
+    alt matching choice
+      c -> a : Drop this choice
+      c --> p : Address for Google’s account chooser
+    else missing or stale version
+      c --> p : 410 without replacing the cookie
+      p --> u : Clear the old email and show the generic failure
+    end
+  else leave without choosing
+    opt original state response supplied a version
+      p -> c : POST /api/auth/pending/discard by beacon with pendingVersion
+      opt version matches the cookie
+        c -> a : Delete only that choice
+      end
+      c --> p : 204 even if another tab replaced the choice
+    end
+  else deadline reached
+    p --> u : Hide the email and refocus the sign-in button
+    note over c,a : The API rejects expired choices even before cleanup.
+    cleanup -> db : Clear expired identities, including after a lost beacon
+  end
+end
+@enduml

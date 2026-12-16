@@ -4,13 +4,15 @@ LAYOUT_WITH_LEGEND()
 title Containers — Sign in with Google
 Person(family, "Family member")
 System_Boundary(og, "Oggio") {
-  Container(web, "Family web app", "Angular", "Welcome, sign-in page and route guard")
+  Container(web, "Family web app", "Angular", "Welcome, sign-in, setup and route guards")
   Container(api, "Oggio API", "ASP.NET Core", "Authorization code flow, session cookie,\nreturn address check and rate limits")
-  ContainerDb(db, "Oggio database", "SQL", "Accounts, sessions, attempts and households")
+  ContainerDb(cities, "DB-IP City Lite", "Local MMDB files", "Approximate place at sign-in")
+  ContainerDb(db, "Oggio database", "SQL", "Accounts, sessions, attempts, pending identities and households")
 }
 System_Ext(google, "Google", "Authorization and token endpoints")
 Rel(family, web, "Opens Welcome or /sign-in", "HTTPS")
 Rel(web, api, "Starts sign-in and reads the session", "JSON/HTTPS")
 Rel(api, google, "Redirects to and exchanges the code with", "OAuth 2.0")
 Rel(api, db, "Reads and writes", "EF Core")
+Rel(api, cities, "Looks up the city once per session", "In-process read")
 @enduml

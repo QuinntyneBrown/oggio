@@ -15,6 +15,10 @@ export interface SignInState {
   configured: boolean;
   /** The email Google verified for a sign-in that found no account (L2-157). */
   pendingEmail: string | null;
+  /** Remaining lifetime of that choice, measured by the server (L2-157). */
+  pendingExpiresInMs: number | null;
+  /** Opaque version of this tab's choice. Never persisted or added to a URL. */
+  pendingVersion: string | null;
 }
 
 export type SignInMode = 'sign-up' | 'sign-in';
@@ -29,18 +33,18 @@ export interface Accounts {
    */
   identify(again?: boolean): Promise<Account | null>;
   signInState(): Promise<SignInState>;
-  /** Starts one attempt and returns Google's address for it (L2-161). It fails after 15 seconds. */
-  start(mode: SignInMode, returnTo?: string | null, another?: boolean): Promise<string>;
+  /** Start one attempt. A version asks Google to choose another account for that choice only. */
+  start(mode: SignInMode, returnTo?: string | null, pendingVersion?: string): Promise<string>;
   /**
    * L2-157: makes the account from the identity Google already gave. Returns where to go next.
    * It fails after 15 seconds without an answer (L2-155).
    */
-  accept(): Promise<string>;
+  accept(pendingVersion: string): Promise<string>;
   /**
    * L2-157: forgets the identity Google gave for a sign-in that found no account. It is sent as
    * the visitor leaves, so it outlives the page and waits for no answer.
    */
-  discard(): void;
+  discard(pendingVersion: string): void;
   /** L2-171: ends this browser's session. It fails after ten seconds without an answer. */
   signOut(): Promise<void>;
 }

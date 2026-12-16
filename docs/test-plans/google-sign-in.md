@@ -2,7 +2,9 @@
 
 Use the [local family API fixture](../../backend/tests/Oggio.Tests/AccountSite.cs) with its test database, clock and fictional Google identities. The real controller handles each request. The fixture answers token and signing-key requests locally. The [browser page object](../../frontend/e2e/pages/sign-in.ts) controls page responses and navigation. No live account or Google secret is required.
 
-From the repository root, run the API checks with `dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~AccountSignInTests|FullyQualifiedName~AccountCallbackResponseTests|FullyQualifiedName~AccountSessionTests|FullyQualifiedName~AccountHouseholdTests|FullyQualifiedName~AdminHostTests"`. From `frontend`, run `npm run e2e -- sign-in.spec.ts legal-documents.spec.ts account.spec.ts account-reflow.spec.ts focus-ring.spec.ts contrast.spec.ts` against the family build.
+From the repository root, run the API checks with `dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~AccountSignInTests|FullyQualifiedName~AccountCallbackResponseTests|FullyQualifiedName~AccountSessionTests|FullyQualifiedName~AccountCityTests|FullyQualifiedName~AccountReturnTests|FullyQualifiedName~AccountHouseholdTests|FullyQualifiedName~AdminHostTests"`. From `frontend`, run `npm test` for the account client and return-address validator. Run `npm run e2e -- sign-in.spec.ts sign-in-return.spec.ts legal-documents.spec.ts account.spec.ts account-reflow.spec.ts focus-ring.spec.ts contrast.spec.ts` against the family build.
+
+For the two-browser checks, build the API in Release mode and the family web app. From `frontend` run `npx playwright test -c e2e/live.config.ts family-sign-in`. The [live configuration](../../frontend/e2e/live.config.ts) starts the regular API on port 4784 and a separate [FamilyBrowser](../../frontend/e2e/live/FamilyBrowser.cs) test host on port 4786. The latter runs `AccountSite` on Kestrel with isolated SQLite data. [Playwright](../../frontend/e2e/fixtures/family-sign-in.ts) intercepts the Google navigation. The real callback still checks the state, nonce and signed identity. Only the test host accepts fictional provider codes.
 
 ## Verify optional sign-up
 
@@ -24,6 +26,61 @@ Use the [sign-up page](../../frontend/e2e/specs/sign-in.spec.ts), [Welcome](../.
 | L2-165.5 | Choose **Find events** from Welcome in a fresh browser. | Setup starts anonymously without contacting Google, creating an account or setting account, attempt or session cookies. |
 
 The [terms](../../TERMS.md) and [privacy policy](../../PRIVACY.md) describe the current service. The household-only deletion checks above do not demonstrate account deletion, export or remote sign-out. Those are [separate journeys](../journeys.md#data-export-and-account-deletion).
+
+## Verify sign-in and return
+
+Use [AccountSignInTests](../../backend/tests/Oggio.Tests/AccountSignInTests.cs), [AccountReturnTests](../../backend/tests/Oggio.Tests/AccountReturnTests.cs), [AccountSessionTests](../../backend/tests/Oggio.Tests/AccountSessionTests.cs), the [client validator](../../frontend/projects/api/src/lib/return-address.spec.ts) and the [browser return cases](../../frontend/e2e/specs/sign-in-return.spec.ts). The API tests exercise redirects and stored attempts. The browser return tests exercise page navigation with controlled responses. The [family sign-in fixture](../../frontend/e2e/live/family-sign-in.spec.ts) uses two browser contexts, the family API and local SQLite. It checks that one browser can finish another’s setup and that accepting a new identity keeps the requested route. Google is simulated.
+
+| Criteria | Case | Expected result |
+|---|---|---|
+| L2-154.1 | Open the [sign-in page](../../frontend/e2e/specs/sign-in.spec.ts) with and without an existing household. | “Sign in with Google” is the primary action. The sign-up disclosure and legal line are absent. |
+| L2-154.2–4, .6 | Run `SigningInOpensTheAccountAndTakesTheNameGoogleReportsNow` and `ABrowserWithNoHouseholdReceivesACookieThatStillOpensItAfterSigningOut`. Change the name and email for the same subject. | One account retains its household, refreshes its profile and opens the requested page or Today. On an unfinished household it resumes the saved question. A new browser gets its own household cookie. |
+| L2-163.1 | In `RetryAndTheNoAccountChoiceCarryOnlyTheDestinationFromTheAttempt`, cancel in both modes, replay, fail an exchange and accept a pending identity. Supply a different destination at callback and acceptance. | Only the destination saved on the valid attempt survives. The redirect encodes the query and fragment. Replay returns a generic failure without a destination. A retry or another Google choice keeps the original request. |
+| L2-163.2–3 | Run `OnlyKnownPathsWithWellFormedQueriesAndFragmentsCanBeSavedOrFollowed` and the browser’s mode-link checks. Try 256 and 257 characters, unknown routes, invalid group or child keys, external URLs, auth loops, path traversal, backslashes, controls and malformed escapes. | A recognised path at 256 characters works. An invalid address disappears from the mode link and stored attempt. A complete household opens Today. |
+| L2-154.3, L2-163.4 | In `AnotherBrowserResumesTheActualQuestionOrHouseholdEditWithTheDestinationIntact` resume on a second browser. In “setup keeps a return through reload, previous answers and the last group”, use Back, reload and finish setup. Try an old setup link and a pending partner edit. | A saved group or pending edit opens first. The last save opens the requested page, including `/plans?view=week#sunday`. `PublicPagesCanOpenBeforeSetup` also checks that My Account, Explore, the policies and the unavailable page can open immediately. |
+
+## Verify waiting and cancellation
+
+The [320 px light screenshot](google-sign-in/sign-in-waiting-320.png) shows the waiting label, spinner and focus ring with the mode link still available.
+
+Use the [sign-in browser cases](../../frontend/e2e/specs/sign-in.spec.ts), [account client](../../frontend/projects/api/src/lib/accounts-client.spec.ts) and [Google API tests](../../backend/tests/Oggio.Tests/AccountSignInTests.cs). Compare [waiting](../mocks/pages/sign-in/signing-in.html), [finishing](../mocks/pages/sign-in/loading.html) and [cancelled](../mocks/pages/sign-in/cancelled.html).
+
+| Criteria | Case | Expected result |
+|---|---|---|
+| L2-155.1–2, .4 | In “the button waits for Google once, then a closed window returns to a ready page”, delay the start and repeat Enter, Space and a click. Then switch modes during a second wait. | A spinner replaces the G. The disabled, focused button has `aria-busy="true"`, a progress cursor and “Waiting for Google…”. One polite status says “Waiting for Google”. Only one start is sent. The mode link works and the previous response cannot navigate away. |
+| L2-155.3 | Run “finishing a sign-up never waits past fifteen seconds” and the client’s start and finish timeout case. | The focused busy button says “Signing you in…”. A single status says “Signing you in”. At 15 seconds the normal button and a generic error replace the wait. |
+| L2-155.5, L2-156.1–2 | Use browser Back with a reloaded or cached page. In `ClosingTheGoogleWindowReturnsToAReadyPageAndStoresNothing`, return `access_denied` from a different browser first, then from the correct browser. | The button is ready and focused. One danger alert with an icon reads “The Google window closed before you finished. Try again when you’re ready.” Only the original browser can cancel. The API deletes the attempt row, expires the cookie and leaves no pending identity, account or session. |
+| L2-156.3–4 | Retry after cancellation, then switch modes on a cancelled page. | The alert clears. Retry enters the waiting state. The other mode opens with the validated destination and no message. |
+
+## Verify the no-account choice
+
+The [1280 px dark screenshot](google-sign-in/sign-in-no-account-1280.png) shows the two choices for a fictional email beside the featured pick.
+
+Use [AccountSignInTests](../../backend/tests/Oggio.Tests/AccountSignInTests.cs), the [account client](../../frontend/projects/api/src/lib/accounts-client.spec.ts), the [browser](../../frontend/e2e/specs/sign-in.spec.ts) and the [no-account mock](../mocks/pages/sign-in/no-account.html). Advance the API clock for server expiry and the Playwright clock for page expiry.
+
+| Criteria | Case | Expected result |
+|---|---|---|
+| L2-154.5, L2-157.1–2, .6 | Sign in with a new subject and unused verified email. Check a second browser, the sign-up page and a page with no pending email. | Sign-in creates no account. Only the first browser sees the user-x icon, “No Oggio account for that email yet”, the bold email and the two choices. They replace the usual heading, Google action, mode link and legal copy. |
+| L2-157.3 | Run `SigningInWithNoAccountMakesNoneAndOffersTheChoice`. Accept “Sign up with {email}” twice. | The server consumes one identity and opens the new account without another Google request. The second acceptance returns HTTP 410. |
+| L2-157.4 | Choose “Use another Google account” and inspect the next start and authorization URL. | The request carries `another: true` and the current `pendingVersion`. The matching identity disappears and the page waits for Google’s account chooser. |
+| L2-157.3, .5 | Run `ReloadingTheChoiceReadsTheTimeLeftWithoutExtendingIt`. Read the state again after 599,750 ms. In the browser start with 30,000 ms remaining and leave the page open. | The API reports 250 ms left. At expiry `pendingEmail`, `pendingExpiresInMs` and `pendingVersion` are all null and acceptance returns 410. The page clears the email and actions, focuses “Sign in with Google” and retains the validated destination. |
+| L2-157.3–5 | Run `OnlyTheChoiceShownInThisTabCanBeAcceptedOrDiscarded` and `AnUnboundActionCannotChangeTheChoiceInAnotherTab`. In the [browser cases](../../frontend/e2e/specs/sign-in.spec.ts), use a missing version and try an older version after another tab replaces the choice. | Only a valid version with the matching cookie can accept, request the chooser or discard. A stale acceptance or chooser request returns 410, clears the old email and shows the generic failure. A stale discard returns 204 without changing the current choice. The version stays out of the URL, DOM, readable cookies, history and both web storage areas. |
+| L2-157.3, .5 | In the [live tab tests](../../frontend/e2e/live/family-sign-in.spec.ts), use two tabs in one browser context with different fictional identities. Try acceptance, the Google chooser and discard from the older tab in turn. Reload the newer tab after each case. | The older action creates no session. `/api/account` still returns 401. The newer tab retains its own email, accepts once and opens that same account without another provider trip. |
+| L2-157.5 | Use Back before the state response arrives, the wordmark and `pagehide`. Restore a cached page and run `TheServerDiscardsAnAbandonedChoiceEvenWithoutAnotherRequest`. | A discard beacon carries JSON `{ "pendingVersion": "…" }` from the original state response. No version means no beacon. A lost response cannot keep the profile alive. The server clears the expired choice without another visit. Restoring the page does not revive the old email. |
+
+## Verify the session
+
+Use [AccountSessionTests](../../backend/tests/Oggio.Tests/AccountSessionTests.cs) and [AccountCityTests](../../backend/tests/Oggio.Tests/AccountCityTests.cs). The city tests use local fixtures with fictional addresses. No public address lookup is required.
+
+| Criteria | Case | Expected result |
+|---|---|---|
+| L2-162.1 | Run `TheSessionCookieIsHostOnlyHttpOnlySecureAndOnlyItsHashIsStored` and advance the clock across the renewal and expiry boundaries. | The `__Host-oggio-session` cookie carries a random 256-bit value and has HttpOnly, Secure, SameSite=Lax, Path=/, no Domain and a 30-day Max-Age. The database holds only the value’s SHA-256. The session ends after 30 idle days or 90 days overall. |
+| L2-162.1 | Run `OnlyTheCityAtSignInIsStoredEvenAfterTheDeviceMoves`, `LocalOrUnknownAddressesHaveNoCity` and `ALocalCheckoutWithoutTheDataStillAllowsSignIn`. | The session records a browser and system name. Renewal keeps the original city. A new sign-in can record another city. A private or unknown address or absent database yields no city. Raw address, postal code and raw browser details stay out of the session. |
+| L2-162.2, .4 | In `SigningInAgainReplacesTheSessionSoItsValueIsNeverReused`, sign in again with the same and a different subject. Try replaced, signed-out, expired and unknown sessions. | Each sign-in gives a fresh value. The old or invalid session gets 401 from `/api/account`. A household cookie still works. |
+| L2-162.3 | In the [two-browser sign-in case](../../frontend/e2e/live/family-sign-in.spec.ts), inspect the final URL, DOM, readable cookies, both web storage areas and browser console. Check server logs with `SignOutsAndStoppedSignInsAreLoggedWithoutNamingAnyone`. | No Google code, token, subject or session secret remains. The account marker is a non-secret hint. The callback exchanges the code on the server before redirecting. |
+| L2-162.5–6 | Run `SignOutAndSignInStartArePostsFromTheAppsOwnPages` and `EveryAccountAnswerIsNeverStored`. Check a foreign Origin and cross-site Fetch Metadata. | Sign-in starts only by POST. Cross-site POST, PUT and DELETE requests get 403. The callback and auth endpoints return `Cache-Control: no-store`. |
+
+The [privacy page](../../PRIVACY.md#optional-family-accounts) describes the local city lookup. [Device management](../detailed-designs/account/list-signed-in-devices/README.md) is a separate planned feature.
 
 ## Verify the callback
 

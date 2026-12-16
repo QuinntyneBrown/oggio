@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
-import { ACCOUNTS, FAMILY, setupGroupKey, setupRoute } from '@oggio/api';
+import { ACCOUNTS, FAMILY, setupDestination, setupGroupKey, setupRoute } from '@oggio/api';
 import { Today } from '@oggio/today';
 import { Welcome } from './welcome/welcome';
 import { backendForToday, startToday } from './today-head-start';
@@ -20,11 +20,11 @@ const resume: CanActivateFn = async (route) => {
     if (!state) return welcome || router.createUrlTree(['/']);
     const pendingEdit =
       state.returnToHousehold && (state.next === 'partner' || state.next === 'children');
+    const resumeSetup = () => setupDestination(router, setupRoute(state), route);
     const group = route.data['group'];
-    if (pendingEdit && !group && route.routeConfig?.path !== 'household')
-      return router.createUrlTree(setupRoute(state));
+    if (pendingEdit && !group && route.routeConfig?.path !== 'household') return resumeSetup();
     if (group) {
-      if (state.next && !pendingEdit) return router.createUrlTree(setupRoute(state));
+      if (state.next && !pendingEdit) return resumeSetup();
       const home = state.steps.find((step) => step.key === 'home')?.values?.[0] ?? '';
       const child = route.paramMap.get('child');
       if (
@@ -46,7 +46,7 @@ const resume: CanActivateFn = async (route) => {
       // L2-159: a signed-in family goes straight to its question. Others see Welcome back.
       // Accounts are optional, so a failed check reads as not signed in.
       const signedIn = await accounts?.identify().then(Boolean, () => false);
-      return signedIn ? router.createUrlTree(setupRoute(state)) : true;
+      return signedIn ? resumeSetup() : true;
     }
     const key = route.data['step'] ?? route.paramMap.get('key');
     // Old field links resolve to the saved group even if the field is in the current view.
@@ -60,7 +60,7 @@ const resume: CanActivateFn = async (route) => {
         return router.createUrlTree(['/household/edit', key]);
       return true;
     }
-    if (key || state.next) return router.createUrlTree(setupRoute(state));
+    if (key || state.next) return resumeSetup();
     return true;
   } catch {
     return router.createUrlTree(['/unavailable']);
