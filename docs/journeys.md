@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**15 December 2026 · 105 of 247 requirements implemented (43%).** The [L2 register](specs/L2.md) lists **75 gaps** and **66 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
+**15 December 2026 · 105 of 247 requirements implemented (43%).** The [L2 register](specs/L2.md) lists **73 gaps** and **68 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
 
 | Area | Requirements | Implemented | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -13,7 +13,7 @@
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 2/13 | 11 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 0 | 15 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
-| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 0 | 14 | 0 |
+| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 1/8 | 1 | 6 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 0/4 | 1 | 3 | 0 |
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 2/8 | 5 | 1 | 0 |
@@ -296,7 +296,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 - Three endpoints: `POST /api/account/export`, `POST /api/account/export/download` and `DELETE /api/account` with an idempotency key. The export status rides on `GET /api/account`.
 - A background job builds the file and sends the email through the planned transactional email service (`L2-193`).
 - The design system documents the [data panel](design-system/components/data-panel.html) and reuses the [dialog](design-system/components/dialog.html), [toast](design-system/components/toast.html) and [settings section](design-system/components/settings-section.html).
-- [PRIVACY.md](../PRIVACY.md) gains a planned section on accounts, the export and the deletion (`L2-223`).
+- [PRIVACY.md](../PRIVACY.md) describes sign-in as it works today, and keeps email, notifications, the export and account deletion as planned (`L2-223`).
 
 ## Grouped onboarding
 

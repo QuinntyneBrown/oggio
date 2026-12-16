@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-159, L2-169, L2-170, L2-171, L2-172, L2-175, L2-177, L2-181
+// Traces to: L2-159, L2-169, L2-170, L2-171, L2-172, L2-175, L2-177, L2-181, L2-219
 // Description: My Account opens only for a signed-in browser, shows who is signed in with Google, signs out to Welcome with one message, and explains a failed read or sign-out.
 import { maya, signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
@@ -163,6 +163,25 @@ test('on a phone the signed-out message sits above the footer and goes after six
   await expect(welcome.signedOut).toBeVisible();
   await page.clock.fastForward(200);
   await expect(welcome.signedOut).toHaveCount(0);
+});
+
+test('Household says where the household is kept, with an account and without', async ({
+  household: screen,
+  page,
+}) => {
+  const data = page.getByRole('region', { name: 'Your data' });
+  await screen.open();
+  await expect(data).toContainText(
+    "There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.",
+  );
+  await signedIn(page);
+  await page.reload();
+  await expect(data).toContainText(
+    'Your household is saved to your Oggio account, so it opens wherever you sign in.',
+  );
+  await expect(data).not.toContainText("There's no account");
+  // Delete everything is the same button for both.
+  await expect(screen.privacy.deleteEverything).toBeVisible();
 });
 
 test.describe('when a call fails', () => {

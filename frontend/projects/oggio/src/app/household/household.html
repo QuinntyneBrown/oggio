@@ -26,8 +26,12 @@
         <section ogPanel from="lg" class="data-section" aria-labelledby="data">
           <h2 id="data">Your data</h2>
           <p>
-            There's no account. Your answers are tied to this browser and used only to choose picks.
-            Anyone using this browser can see them.
+            @if (signedIn()) {
+              Your household is saved to your Oggio account, so it opens wherever you sign in.
+            } @else {
+              There's no account. Your answers are tied to this browser and used only to choose
+              picks. Anyone using this browser can see them.
+            }
           </p>
           <og-privacy [household]="true" />
         </section>
