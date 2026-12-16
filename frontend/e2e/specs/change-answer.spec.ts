@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-064, L2-065, L2-066, L2-085, L2-086
+// Traces to: L2-005, L2-064, L2-065, L2-066, L2-085, L2-086, L2-229, L2-230
 // Description: Review each saved group, keep changes private and route older links to the saved destination.
 import { expect, test } from '../fixtures/app';
 import { editHousehold, household as saved } from '../fixtures/household';
@@ -183,6 +183,25 @@ for (const key of ['name', 'home', 'partner-name', 'child1-name', 'child2-age', 
       await setup.edit(key);
       await expect(page).toHaveURL(today.path);
       await expect(setup.current).toHaveCount(0);
+      expect(changes).toEqual([]);
+    },
+  );
+}
+
+for (const key of ['about', 'partner', 'children', 'faith', 'location', 'driving']) {
+  test(
+    'a saved ' + key + ' edit link keeps Household selected and its actions in view',
+    async ({ household, setup, page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const changes = await editHousehold(page);
+      await setup.edit(key);
+      await expect(page).toHaveURL('/household/edit/' + key);
+      await expect(household.nav.tab('Household')).toHaveAttribute('aria-current', 'page');
+      await expect(household.edit.save).toBeInViewport({ ratio: 1 });
+      const save = (await household.edit.save.boundingBox())!;
+      expect(save.y + save.height).toBeLessThanOrEqual((await household.tabBar()).top);
+      await household.edit.up.press('Enter');
+      await expect(page).toHaveURL('/household');
       expect(changes).toEqual([]);
     },
   );

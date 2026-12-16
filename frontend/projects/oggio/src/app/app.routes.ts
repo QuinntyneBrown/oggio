@@ -50,8 +50,16 @@ const resume: CanActivateFn = async (route) => {
     }
     const key = route.data['step'] ?? route.paramMap.get('key');
     // Old field links resolve to the saved group even if the field is in the current view.
-    if (key && key === setupGroupKey(key) && state.steps.some((s) => setupGroupKey(s.key) === key))
+    if (
+      key &&
+      key === setupGroupKey(key) &&
+      state.steps.some((s) => setupGroupKey(s.key) === key)
+    ) {
+      // A saved Household bookmark must use the editor, which keeps today's picks.
+      if (!state.next && key !== 'commitments' && route.queryParamMap.get('from') === 'household')
+        return router.createUrlTree(['/household/edit', key]);
       return true;
+    }
     if (key || state.next) return router.createUrlTree(setupRoute(state));
     return true;
   } catch {
