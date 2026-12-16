@@ -1,7 +1,8 @@
 // Acceptance Test
-// Traces to: L2-117, L2-145, L2-248, L2-249, L2-250, L2-251
+// Traces to: L2-117, L2-145, L2-248, L2-249, L2-250, L2-251, L2-252
 // Description: Stage ordered carousel choices or one ready Welcome preview without publishing.
 import { test, expect } from '../fixtures/admin';
+import { appearances } from '../fixtures/reflow';
 
 test('the numbered tray can clear pending choices without editing the carousel', async ({
   picker,
@@ -144,3 +145,104 @@ test('one personal saved search across destinations keeps the cover rule', async
   await picker.act('Delete Parades');
   await expect(picker.dialog).toContainText('No saved searches');
 });
+
+test('Ask proposes the same search on device and waits for approval', async ({
+  shell,
+  api,
+  picker,
+  carousels,
+}) => {
+  api.sample = true;
+  await picker.model(example);
+  await shell.open('/carousels/new');
+  await carousels.openPicker();
+  await carousels.tick('Lantern parade');
+  await expect(picker.action('Ask')).toBeVisible();
+  await picker.ask();
+  await expect(picker.query).toHaveValue(example);
+  await expect(picker.results).toHaveCount(4);
+  await expect(picker.tray).toContainText('1 of 30');
+  await picker.act('Apply query');
+  await expect(picker.results).toContainText(['Family print workshop']);
+  expect(picker.leaked).toEqual([]);
+});
+
+for (const response of ['unavailable', 'declined', 'publish everything', 'late']) {
+  test('Ask preserves manual search on ' + response, async ({ shell, api, picker, carousels }) => {
+    api.sample = true;
+    await picker.model(response);
+    await shell.open('/carousels/new');
+    await carousels.openPicker();
+    await picker.act('Query');
+    await picker.run(example);
+    await picker.ask();
+    if (response === 'late') await picker.act('Cancel request');
+    await expect(picker.dialog).toContainText('Filters and Query');
+    await picker.act('Filters');
+    await expect(picker.results).toHaveCount(1);
+    await picker.act('Query');
+    await expect(picker.query).toHaveValue(example);
+    expect(picker.leaked).toEqual([]);
+  });
+}
+
+for (const appearance of appearances.filter((theme) => theme.name !== 'Auto-dark')) {
+  test(
+    'picker keyboard, announcements and reflow in ' + appearance.name,
+    async ({ shell, carousels, picker, api, home }) => {
+      api.sample = true;
+      await shell.view({ width: 1280, height: 840 }, appearance);
+      await shell.open('/carousels/new');
+      await carousels.openPicker();
+      await carousels.tick('Family print workshop');
+      await picker.capture('events-' + appearance.name);
+      for (const width of [1280, 992, 768, 576, 360, 320]) {
+        await picker.fit(width);
+        await picker.noOverflow();
+      }
+      await picker.checkAccessibility();
+      await picker.keyboard('Query');
+      await picker.run('date = unknown');
+      await expect(picker.query).toBeFocused();
+      await expect(picker.dialog).toContainText('Use today');
+      await picker.checkAccessibility();
+      await picker.keyboard('Filters');
+      await carousels.escape();
+      await expect(carousels.add).toBeFocused();
+      await home.open();
+      await picker.start();
+      await expect(picker.option('Lantern parade')).toBeDisabled();
+      await picker.checkAccessibility();
+      await picker.fit(1280);
+      await picker.capture('home-' + appearance.name);
+      await carousels.escape();
+      await expect(home.button('Choose event')).toBeFocused();
+    },
+  );
+}
+
+if (process.env['PICKER_CHROME']) {
+  test.use({ channel: 'chrome' });
+  test.describe('installed Chrome', () => {
+    test('check live Prompt API availability and exercise Ask without a stub', async ({
+      shell,
+      carousels,
+      picker,
+    }) => {
+      await shell.open('/carousels/new');
+      await carousels.openPicker();
+      const state = await picker.availability();
+      console.log('Chrome Prompt API availability', state);
+      await picker.ask();
+      if (state === 'unavailable') {
+        await expect(picker.dialog).toContainText('Ask is unavailable on this device.');
+        await picker.act('Query');
+        await picker.run('title ~ "Lantern"');
+        await expect(picker.results).toHaveCount(1);
+      } else {
+        await expect(picker.query).toBeVisible({ timeout: 60000 });
+        await expect(picker.results).toHaveCount(4);
+      }
+    });
+  });
+}

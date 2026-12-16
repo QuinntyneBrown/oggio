@@ -2,7 +2,8 @@ import { computed, signal } from '@angular/core';
 import { compile, condition, fields, keys, operators, type Field, QueryError } from './event-query';
 
 export class EventSearch {
-  readonly mode = signal<'Filters' | 'Query'>('Filters');
+  readonly modes = ['Filters', 'Query', 'Ask'] as const;
+  readonly mode = signal<'Filters' | 'Query' | 'Ask'>('Filters');
   readonly quick = signal('');
   readonly draft = signal('');
   readonly applied = signal(compile(''));
@@ -122,7 +123,7 @@ export class EventSearch {
       ? this.compose([...terms, 'text ~ ' + JSON.stringify(quick)], order)
       : this.compose(terms, order);
   });
-  switch(mode: 'Filters' | 'Query') {
+  switch(mode: 'Filters' | 'Query' | 'Ask') {
     this.mode.set(mode);
     this.error.set(null);
     if (mode === 'Query' && this.quick().trim()) this.edit(this.current());

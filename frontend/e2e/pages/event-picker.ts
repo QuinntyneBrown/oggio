@@ -1,6 +1,74 @@
 import { AdminPage } from './admin';
 
 export class EventPickerPage extends AdminPage {
+  async availability() {
+    return this.page.evaluate(
+      async () =>
+        (await (
+          window as Window & { LanguageModel?: { availability(): Promise<string> } }
+        ).LanguageModel?.availability()) ?? 'unavailable',
+    );
+  }
+  async noOverflow() {
+    const clipped = await this.dialog
+      .locator('.dialog__body, .dialog__footer, .workbench, .results')
+      .evaluateAll((nodes) =>
+        nodes.filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.className),
+      );
+    if (clipped.length) throw new Error('Clipped: ' + clipped.join(', '));
+  }
+  keyboard(action: string) {
+    return this.action(action).press('Enter');
+  }
+  async capture(name: string) {
+    if (!process.env['PICKER_REVIEW']) return;
+    await this.page.screenshot({
+      path: process.env['PICKER_REVIEW'] + '/' + name + '.jpg',
+      type: 'jpeg',
+      quality: 86,
+      animations: 'disabled',
+    });
+  }
+  readonly leaked: string[] = [];
+  async model(response: string) {
+    this.page.on('request', (request) => {
+      if (
+        decodeURIComponent(request.url()).includes('skating') ||
+        request.postData()?.includes('skating')
+      )
+        this.leaked.push(request.url());
+    });
+    await this.page.addInitScript((text) => {
+      Object.defineProperty(window, 'LanguageModel', {
+        configurable: true,
+        value:
+          text === 'unavailable'
+            ? undefined
+            : {
+                availability: async () => 'available',
+                create: async () => {
+                  if (text === 'declined') throw new DOMException('Blocked', 'NotAllowedError');
+                  return {
+                    destroy: () => undefined,
+                    prompt: async () =>
+                      text === 'late'
+                        ? new Promise((resolve) => setTimeout(() => resolve('price = null'), 300))
+                        : text,
+                  };
+                },
+              },
+      });
+    }, response);
+  }
+  async ask() {
+    await this.act('Ask');
+    await this.dialog
+      .getByRole('textbox', { name: 'Ask on this device' })
+      .fill(
+        'Find free swimming or skating for the sample family today after 4 pm, within a 30-minute drive, earliest first.',
+      );
+    await this.act('Suggest query');
+  }
   readonly dialog = this.page.getByRole('dialog');
   readonly tray = this.dialog.getByRole('region', { name: 'Selection' });
   readonly query = this.dialog.getByRole('textbox', { name: 'Event query' });

@@ -1,3 +1,4 @@
+import { AskEvents } from './ask-events';
 import { SavedSearches } from './saved-searches';
 import { EventSearch } from './event-search';
 import {
@@ -23,6 +24,7 @@ import { eventsFound } from './catalogue';
 @Component({
   imports: [
     SavedSearches,
+    AskEvents,
     RouterLink,
     Alert,
     Announcement,
@@ -70,6 +72,10 @@ export class EventPicker {
     'title ASC',
   ];
   protected readonly wide = matchMedia('(min-width: 992px)').matches;
+  protected propose(text: string) {
+    this.search.switch('Query');
+    this.search.edit(text);
+  }
   protected applyQuery(editor: HTMLTextAreaElement) {
     if (!this.search.apply()) {
       const offset = this.search.error()?.offset ?? 0;

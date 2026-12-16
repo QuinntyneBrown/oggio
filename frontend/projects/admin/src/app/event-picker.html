@@ -2,11 +2,11 @@
 <og-dialog size="lg" [heading]="heading()" [(open)]="open">
   <div class="toolbar">
     <div class="modes" role="group" aria-label="Search with">
-      @for (mode of ['Filters', 'Query']; track mode) {
+      @for (mode of search.modes; track mode) {
         <button
           type="button"
           [attr.aria-pressed]="search.mode() === mode"
-          (click)="search.switch(mode === 'Query' ? 'Query' : 'Filters')"
+          (click)="search.switch(mode)"
         >
           {{ mode }}
         </button>
@@ -27,6 +27,9 @@
       <og-saved-searches [search]="search" />
     }
   </div>
+  @if (open() && search.mode() === 'Ask') {
+    <og-ask-events (proposed)="propose($event)" />
+  }
   @if (search.mode() === 'Query') {
     <div class="query">
       <label
