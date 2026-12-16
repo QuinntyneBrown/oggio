@@ -68,4 +68,15 @@ A preload of the featured image helped Welcome, but it also made `/today` downlo
 | With 15 carousels | 3.46 s | 0 | 883 ms |
 | With none, same machine | 3.19 s | 0.13 | 643 ms |
 
-The LCP budget of 2.5 s is **not met**. Welcome, Sign in and Sign up also missed the LCP or blocking-time budget in these runs, so the machine cannot settle the question. A run on the reference host is still needed (L2-151 criterion 2).
+Those runs loaded the rows at once. The rows' code and request began before the heading was painted, so they counted against the largest paint. Today now loads them when the browser is idle. On the same machine that cut LCP from 3.43 s to 2.96 s (five runs each).
+
+The development machine is too slow to judge the budget, so the change was measured once on a GitHub `ubuntu-latest` runner, five runs a page, with 15 carousels ([run 49857834076](https://github.com/QuinntyneBrown/oggio/actions/runs/49857834076)):
+
+| Page | LCP | CLS | TBT | Verdict |
+|---|---:|---:|---:|---|
+| Today | 2.41 s | 0 | 155 ms | Within budget |
+| Welcome | 2.40 s | 0 | 99 ms | Within budget |
+| Sign in | 2.60 s | 0 | 102 ms | LCP over (L2-168) |
+| Sign up | 2.60 s | 0 | 104 ms | LCP over (L2-168) |
+
+L2-151 criterion 2 is met. The account pages belong to L2-168.
