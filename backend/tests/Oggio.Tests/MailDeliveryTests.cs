@@ -223,6 +223,32 @@ public class MailDeliveryTests
     }
 
     [Theory]
+    [InlineData("")]
+    [InlineData("not base64")]
+    [InlineData("AQID")]
+    public async Task EmailIsNotOfferedUnlessBothKindsCanBeUnsubscribed(string key)
+    {
+        using var inbox = new Inbox();
+        await using var site = new AccountSite
+        {
+            Settings = new()
+            {
+                ["Email:Delivery"] = "true", ["Email:Smtp:Host"] = "127.0.0.1",
+                ["Email:Smtp:Port"] = inbox.Port.ToString(), ["Email:Smtp:From"] = "picks@oggio.example.test",
+                ["Email:UnsubscribeKey"] = key,
+            },
+        };
+        using var browser = site.Browser();
+        await site.SignIn(browser, new("delivery-maya", "maya.rossi@example.test"), "sign-up");
+        var delivery = await browser.GetFromJsonAsync<JsonElement>("/api/account/delivery");
+        Assert.False(delivery.GetProperty("email").GetBoolean());
+
+        using var mailApp = site.Browser();
+        Assert.Equal(HttpStatusCode.NotFound, (await mailApp.GetAsync("/api/unsubscribe?t=old")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await mailApp.PostAsync("/unsubscribe?t=old", null)).StatusCode);
+    }
+
+    [Theory]
     [InlineData(null, null, false)]
     [InlineData("127.0.0.1", null, false)]
     [InlineData("127.0.0.1", "not an address", false)]
@@ -231,7 +257,11 @@ public class MailDeliveryTests
     {
         await using var site = new AccountSite
         {
-            Settings = new() { ["Email:Delivery"] = "true", ["Email:Smtp:Host"] = host ?? "", ["Email:Smtp:From"] = from ?? "" },
+            Settings = new()
+            {
+                ["Email:Delivery"] = "true", ["Email:Smtp:Host"] = host ?? "", ["Email:Smtp:From"] = from ?? "",
+                ["Email:UnsubscribeKey"] = Convert.ToBase64String(new byte[32]),
+            },
         };
         using var browser = site.Browser();
         await site.SignIn(browser, new("delivery-maya", "maya.rossi@example.test"), "sign-up");
