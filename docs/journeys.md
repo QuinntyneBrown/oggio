@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 221 of 251 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **30 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 223 of 251 requirements implemented (89%).** The [L2 register](specs/L2.md) lists **0 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -11,7 +11,7 @@
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 17/17 | 0 | 0 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 17/17 | 0 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 11/13 | 2 | 0 | 0 |
-| [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 3/15 | 12 | 0 | 0 |
+| [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 5/15 | 10 | 0 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 10/13 | 3 | 0 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 3/14 | 11 | 0 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
@@ -258,13 +258,13 @@ The six journeys total **12.5 estimated days** for code, tests and browser check
 
 ## Email and notifications
 
-**3 of 15 implemented (20%).** [Your morning pick](mocks/README.md#your-morning-pick) lets signed-in families choose daily email, notifications on this device and a Sunday preview independently. All start off. The [preference and unsubscribe checks](test-plans/email-preferences/README.md) cover saving, confirmation and one-click cancellation for each email. Email choices stay hidden unless delivery is enabled with a configured relay, sender and usable signing key.
+**5 of 15 implemented (33%).** [Your morning pick](mocks/README.md#your-morning-pick) lets signed-in families choose daily email, notifications on this device and a Sunday preview independently. All start off. The [preference and unsubscribe checks](test-plans/email-preferences/README.md) cover saving, confirmation and one-click cancellation for each email. Email choices stay hidden unless delivery is enabled with a configured relay, sender and usable signing key.
 
 The six journeys total **17 estimated days** for code, tests and browser checks.
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [Get today’s pick by email](detailed-designs/account/schedule-the-morning-email/README.md) | Turn on **Email me today’s pick**, choose 06:30, 07:00, 07:30, 08:00 or 09:00, and receive one email at that time in your own time zone, only on a day with a pick, sent to your Google address. | `L2-183`, `L2-184`, `L2-189` | 0% | 5 |
+| [Get today’s pick by email](detailed-designs/account/schedule-the-morning-email/README.md) | Turn on **Email me today’s pick**, choose 06:30, 07:00, 07:30, 08:00 or 09:00, and receive one email at that time in your own time zone, only on a day with a pick, sent to your Google address. [SMTP delivery](test-plans/morning-email/README.md) is verified in a test inbox. A month of deployed timing is still open. | `L2-183`, `L2-184`, `L2-189` | 67% | 5 |
 | [Change a setting and see it saved](detailed-designs/account/schedule-the-morning-email/README.md#description) | Flip any switch or time and read “Saved.” once the server has it. If it fails, the setting goes back and you read “Couldn’t save that. It’s back the way it was.” | `L2-182`, `L2-187`, `L2-188` | 67% | 3 |
 | [Get a nudge on this device](detailed-designs/account/enable-push-notifications/README.md) | Turn on **Notifications on this device**, answer the browser’s question, and get “Today’s pick is ready” and, if it changes, “Today’s pick changed”. If the browser blocks or can’t do it, read why. | `L2-185`, `L2-191` | 0% | 3.5 |
 | [Get the week on Sunday](detailed-designs/account/send-the-sunday-look-ahead/README.md) | Turn on **Sunday look-ahead** and receive Ahead’s seven days with the best bet of each, Sunday at 18:00. | `L2-186`, `L2-190` | 0% | 2 |

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-187, L2-189, L2-192
+// Traces to: L2-183, L2-184, L2-187, L2-189, L2-192
 // Description: An email handed to an SMTP relay arrives with both parts and its own one-click unsubscribe link, and that link stops a queued email of that kind alone.
 using System.Net;
 using System.Net.Http.Json;
@@ -25,6 +25,9 @@ public class MailDeliveryTests
         public Queue<string> Refusals { get; } = new();
         public int Port => ((IPEndPoint)listener.LocalEndpoint).Port;
 
+        public Queue<string> Greetings { get; } = new();
+        public bool LoseAcknowledgement { get; init; }
+
         public Inbox()
         {
             listener.Start();
@@ -46,7 +49,7 @@ public class MailDeliveryTests
             var latin = Encoding.Latin1;
             using var reader = new StreamReader(client.GetStream(), latin);
             await using var writer = new StreamWriter(client.GetStream(), latin) { NewLine = "\r\n", AutoFlush = true };
-            await writer.WriteLineAsync("220 inbox.example.test");
+            await writer.WriteLineAsync(Greetings.TryDequeue(out var reply) ? reply : "220 inbox.example.test");
             string from = "", to = "";
             try
             {
@@ -63,6 +66,7 @@ public class MailDeliveryTests
                         while (await reader.ReadLineAsync(stop.Token) is { } row && row != ".")
                             message.Append(row.StartsWith("..", StringComparison.Ordinal) ? row[1..] : row).Append("\r\n");
                         lock (Delivered) Delivered.Add((from, to, message.ToString()));
+                        if (LoseAcknowledgement) return; // The message arrived, but the final reply never did.
                         await writer.WriteLineAsync("250 Kept");
                     }
                     else if (verb == "QUIT") { await writer.WriteLineAsync("221 Bye"); return; }
@@ -121,8 +125,8 @@ public class MailDeliveryTests
         }
     }
 
-    /// <summary>A family whose emails go through the real sender to the inbox, both switches on.</summary>
-    private static async Task<Morning> Family(Inbox inbox)
+    /// <summary>A family whose emails go through the real sender to the inbox.</summary>
+    private static async Task<Morning> Family(Inbox inbox, string time = "07:00", bool weekly = true)
     {
         var family = new Morning(new()
         {
@@ -130,8 +134,8 @@ public class MailDeliveryTests
             ["Email:Smtp:Port"] = inbox.Port.ToString(),
             ["Email:Smtp:From"] = "picks@oggio.example.test",
         }, services => services.AddSingleton<IMailSender, SmtpMailSender>());
-        await family.Start();
-        await family.Change(new { weeklyLookAhead = true });
+        await family.Start(time);
+        if (weekly) await family.Change(new { weeklyLookAhead = true });
         return family;
     }
 
@@ -175,6 +179,89 @@ public class MailDeliveryTests
             new FormUrlEncodedContent([new("List-Unsubscribe", "One-Click")]));
         Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
         Assert.Equal((kind != "morning", kind != "sunday"), await Choices(family.Browser));
+    }
+
+    /// <summary>
+    /// L2-184 criterion 5: run the sweep at second 41 throughout a simulated March, including the
+    /// spring clock change. Check one SMTP delivery per local date, excluding provider transit time.
+    /// </summary>
+    [Fact]
+    public async Task ForAMonthEveryEmailLeavesWithinFiveMinutesAfterItsTimeAndNeverBeforeIt()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+        using var inbox = new Inbox();
+        await using var morning = await Family(inbox, "07:30", weekly: false);
+        var late = new List<TimeSpan>();
+        for (var date = new DateOnly(2027, 3, 1); date.Month == 3; date = date.AddDays(1))
+        {
+            var due = MorningEmailJob.SendAt(date, new(7, 30), zone);
+            var title = $"Family swim on March {date.Day}";
+            await morning.Listed(title, due.AddHours(7), due.AddHours(-2));
+            var previous = inbox.Delivered.Count;
+            for (var sweep = due.AddMinutes(-10).AddSeconds(41); sweep < due.AddMinutes(40); sweep = sweep.AddMinutes(1))
+            {
+                var before = inbox.Delivered.Count;
+                await morning.RunAt(sweep);
+                if (inbox.Delivered.Count > before)
+                {
+                    late.Add(sweep - due);
+                    var letter = Letter.Read(inbox.Delivered[before].Message);
+                    Assert.Equal("Today: " + title, letter.Headers["Subject"]);
+                    Assert.Contains(title, letter.Text);
+                    Assert.Contains(title, letter.Html);
+                }
+            }
+            Assert.Equal(previous + 1, inbox.Delivered.Count);
+        }
+
+        Assert.Equal(31, inbox.Delivered.Count);
+        Assert.Equal(31, late.Count);
+        Assert.All(late, delay => Assert.InRange(delay, TimeSpan.Zero, TimeSpan.FromMinutes(5)));
+        Assert.Equal(TimeSpan.FromSeconds(41), late.Max());
+    }
+
+    [Fact]
+    public async Task AMessageAcceptedBeforeTheConnectionDropsIsNotSentAgain()
+    {
+        using var inbox = new Inbox { LoseAcknowledgement = true };
+        await using var family = await Family(inbox);
+        await family.Listings("Family swim");
+        await family.RunAt(At(18, 7, 0));
+        await family.RunAt(At(18, 7, 1));
+        await family.RunAt(At(18, 7, 30));
+        Assert.Single(inbox.Delivered);
+    }
+
+    [Fact]
+    public async Task ATemporaryRefusalCanRecoverAtThirtyMinutesButNotASecondLater()
+    {
+        using var inbox = new Inbox();
+        await using var family = await Family(inbox);
+        await family.Listings("Family swim");
+        inbox.Refusals.Enqueue("451 Busy");
+        await family.RunAt(At(18, 7, 0));
+        Assert.Empty(inbox.Delivered);
+        await family.RunAt(At(18, 7, 30));
+        Assert.Single(inbox.Delivered);
+
+        await family.Checked(19, "Family swim");
+        inbox.Refusals.Enqueue("451 Busy");
+        await family.RunAt(At(19, 7, 0));
+        await family.RunAt(At(19, 7, 30).AddSeconds(1));
+        Assert.Single(inbox.Delivered);
+    }
+
+    [Fact]
+    public async Task ATemporarilyUnavailableRelayIsSafeToRetry()
+    {
+        using var inbox = new Inbox();
+        inbox.Greetings.Enqueue("421 Service unavailable");
+        await using var family = await Family(inbox);
+        await family.Listings("Family swim");
+        await family.RunAt(At(18, 7, 0));
+        Assert.Empty(inbox.Delivered);
+        await family.RunAt(At(18, 7, 1));
+        Assert.Single(inbox.Delivered);
     }
 
     [Fact]

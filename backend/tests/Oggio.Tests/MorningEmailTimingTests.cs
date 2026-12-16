@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-183, L2-184, L2-189
-// Description: The morning email leaves at each of the five times in the household's own zone, follows a move, waits for a zone, labels what is not verified and stays inside five minutes for a month.
+// Description: The morning email leaves at each of the five times in the household's own zone, follows a move, waits for a zone, and labels what is not verified.
 using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
@@ -139,33 +139,6 @@ public class MorningEmailTimingTests
         Assert.Contains("min-height:44px", html);
         Assert.All(Regex.Matches(html, @"font-size:(\d+)px"), size => Assert.True(int.Parse(size.Groups[1].Value) >= 16));
         Assert.DoesNotMatch("<table|float:|position:", html);
-    }
-
-    /// <summary>
-    /// L2-184 criterion 5, measured on the job itself: the sweep the server runs each minute, started at an
-    /// awkward second, for a month that holds the spring change of clocks. It says nothing about a relay's own delay.
-    /// </summary>
-    [Fact]
-    public async Task ForAMonthEveryEmailLeavesWithinFiveMinutesAfterItsTimeAndNeverBeforeIt()
-    {
-        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
-        await using var morning = await new Morning().Start("07:30");
-        var late = new List<TimeSpan>();
-        for (var date = new DateOnly(2027, 3, 1); date.Month == 3; date = date.AddDays(1))
-        {
-            var due = MorningEmailJob.SendAt(date, new(7, 30), zone);
-            await morning.Listed("Family swim", due.AddHours(7), due.AddHours(-2));
-            for (var sweep = due.AddMinutes(-10).AddSeconds(41); sweep < due.AddMinutes(40); sweep = sweep.AddMinutes(1))
-            {
-                var before = morning.Outbox.Sent.Count;
-                await morning.RunAt(sweep);
-                if (morning.Outbox.Sent.Count > before) late.Add(sweep - due);
-            }
-        }
-
-        Assert.Equal(31, late.Count);
-        Assert.All(late, delay => Assert.InRange(delay, TimeSpan.Zero, TimeSpan.FromMinutes(5)));
-        Assert.Equal(TimeSpan.FromSeconds(41), late.Max());
     }
 
     /// <summary>Asked of the zone itself, because British Columbia's offset from Toronto depends on the zone data installed.</summary>
