@@ -9,7 +9,7 @@ internal static class ImportEvents
     {
         var counts = new ImportCounts();
         long read = 0;
-        var committed = (Added: 0L, Updated: 0L);
+        (long? Added, long? Updated) committed = (0, 0);
         int Finish(string outcome, int exit, string sentence) => report.Finish(outcome, exit, new
         {
             read, proposed = new { added = counts.Added, updated = counts.Updated }, unchanged = counts.Unchanged,
@@ -55,8 +55,22 @@ internal static class ImportEvents
                 return Finish("conflict", ExitCodes.Usage, summary + " Resolve the conflicts. Nothing was changed.");
             var (outcome, exit) = counts.Rejected > 0 ? ("completedWithExclusions", ExitCodes.Excluded) : ("completed", ExitCodes.Success);
             if (preview) return Finish(outcome, exit, summary + " Preview only. Nothing was changed.");
-            error.WriteLine("og events import is not available in this version yet.");
-            return Finish("failed", ExitCodes.Failed, "Nothing was changed.");
+
+            environment.Fault?.Invoke("import.compared");
+            TransferCommitter.Apply(staged, plan, target.Connection, target.Production, environment.Cancel, environment.Fault);
+            committed = (counts.Added, counts.Updated);
+            return Finish(outcome, exit, summary + " Committed.");
+        }
+        catch (ConcurrentChangeException)
+        {
+            error.WriteLine("A compared source changed while importing. Nothing was changed. Run the command again.");
+        }
+        catch (CommitUnknownException)
+        {
+            committed = (null, null);
+            error.WriteLine("The connection was lost while committing, so the outcome is unknown. Compare before trying again:");
+            error.WriteLine($"  og events import --{(target.Production ? "production" : "local")} --input {Quote(Path.GetFullPath(path))} --dry-run");
+            return Finish("unknown", ExitCodes.Failed, "The outcome is unknown.");
         }
         catch (OperationCanceledException)
         {
@@ -68,12 +82,18 @@ internal static class ImportEvents
         }
         catch (System.Data.Common.DbException failure)
         {
-            error.WriteLine(TargetResolver.Failure(failure).Message);
+            var known = TargetResolver.Failure(failure);
+            error.WriteLine(known.Message);
+            if (known.Exit == ExitCodes.Refused) return Finish("refused", known.Exit, "Nothing was changed.");
         }
         catch (IOException)
         {
-            error.WriteLine("Temporary storage failed.");
+            error.WriteLine("Storage failed.");
         }
         return Finish("failed", ExitCodes.Failed, "Nothing was changed.");
     }
+
+    // One argument for PowerShell on Windows and for a POSIX shell elsewhere.
+    private static string Quote(string value) =>
+        $"'{value.Replace("'", OperatingSystem.IsWindows() ? "''" : "'\\''")}'";
 }

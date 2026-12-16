@@ -79,7 +79,7 @@ Standalone validation discards accepted items as it reads. Import stages the sam
 | [`L2-258`](../../../specs/L2.md#l2-258-validate-before-writing) | `L1-029` | Given a file, when `og events validate --input events.json` runs, then it checks the entire document offline using the same structural and listing rules as import and reports errors by JSON path without echoing input values. |
 
 <details>
-<summary>L2-256: Portable JSON and local authoring · Partial</summary>
+<summary>L2-256: Portable JSON and local authoring · Implemented</summary>
 
 1. Given a version 1 export, when decoded as UTF-8 JSON, then the root contains `schemaVersion` equal to 1 and a `feeds` array. Each feed contains `Source`, `Format`, `CheckedAt`, optional `GeneratedAt` and `Listings` using Oggio's serialized listing facts. Timestamps use ISO 8601 with an explicit offset. Format records the source registry value or null for an unknown source.
 2. Given an operator without database access, when following the documented minimal JSON example and field reference, then they can create or edit a file locally and validate it offline. Omitted verification data defaults to unverified.
