@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 241 of 263 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. The remaining **5 planned requirements** cover [CLI event transfers](#cli-event-transfers). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 241 of 263 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. The remaining **3 planned requirements** cover [CLI event transfers](#cli-event-transfers). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
