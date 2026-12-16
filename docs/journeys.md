@@ -208,6 +208,7 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 - The log names the check that stopped a sign-in, and for a sign-out its result and a salted hash of the session. It never holds an email, a name, a code or a cookie ([checks](../backend/tests/Oggio.Tests/AccountSessionTests.cs)).
 - The design system documents the [Google button](design-system/components/google-button.html) and the [auth page](design-system/components/auth-page.html).
 - The sign-in pages and My Account hold at 320 px and 200% zoom in each theme, with a long name and a 60-character email ([checks](../frontend/e2e/specs/account-reflow.spec.ts)).
+- Every control on them shows its whole focus ring at 3:1 or more, and text and control edges keep their contrast, on a phone and a desktop in both themes ([rings](../frontend/e2e/specs/focus-ring.spec.ts), [contrast](../frontend/e2e/specs/contrast.spec.ts)). The Google button’s edge was too faint in the dark theme and now meets 3:1.
 - Since 16 December 2026 production has the Google client, the database grants and the two settings of the [deployment guide](deployment.md#family-accounts), so the API accepts sign-ins at `oggio.ca`. A sign-up, a sign-out and a sign-in were run there that day: the new account opened setup, My Account showed the name, email and photo from Google, and the household opened again each time.
 - Accounts change the [Storage decision](specs/L2.md#decisions) and amend [L1-015](specs/L1.md#l1-015-browser-household-optional-account-and-deletion) without ending anonymous households.
 
