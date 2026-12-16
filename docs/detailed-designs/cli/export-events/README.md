@@ -39,12 +39,12 @@ The [transfer summary](../import-events/README.md#description) reports the numbe
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-255`](../../../specs/L2.md#l2-255-export-all-stored-events) | `L1-029` | Given a readable database, when an operator runs `og events export --local --output events.json` or substitutes `--production`, then the file contains every stored listing from one consistent view of Feeds, grouped by source, including expired, unverified and overlapping listings before catalogue filtering. |
+| [`L2-255`](../../../specs/L2.md#l2-255-export-all-stored-events) | `L1-029` | Given a readable database, when an operator runs `og events export --local --output events.json` or substitutes `--production`, then the file contains every stored listing from one consistent view of Feeds, grouped by source, including expired, unverified and overlapping listings before catalogue filtering. A former address's publisher snapshot is superseded, and omitted, once the current address has its own. |
 
 <details>
 <summary>L2-255: Export all stored events · Implemented</summary>
 
-1. Given a readable database, when an operator runs `og events export --local --output events.json` or substitutes `--production`, then the file contains every stored listing from one consistent view of Feeds, grouped by source, including expired, unverified and overlapping listings before catalogue filtering.
+1. Given a readable database, when an operator runs `og events export --local --output events.json` or substitutes `--production`, then the file contains every stored listing from one consistent view of Feeds, grouped by source, including expired, unverified and overlapping listings before catalogue filtering. A former address's publisher snapshot is superseded, and omitted, once the current address has its own.
 2. Given zero listings, when exported, then the file is valid with zero events. Given an existing output path, unreadable snapshot or interrupted write, when export fails, then no partial output appears and existing files remain unchanged.
 3. Given household, score, photo, administrator and operational data in the database, when exported, then the file contains only the transfer fields in L2-256 and excludes those records, credentials, raw publisher responses and fetch state.
 

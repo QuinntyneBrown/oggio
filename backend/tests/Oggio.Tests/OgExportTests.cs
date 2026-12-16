@@ -61,6 +61,33 @@ public sealed class OgExportTests : IDisposable
     }
 
     [Fact]
+    public async Task L2_255_1_AnAddressAlreadyReplacedIsNotRevived()
+    {
+        const string current = "https://moved.example.org/c?v=2", former = "https://moved.example.org/c?v=1";
+        const string pending = "https://pending.example.org/c?v=2", waiting = "https://pending.example.org/c?v=1";
+        await Seed(db =>
+        {
+            db.Add(TransferSite.Approved(current, formerly: former));
+            db.Add(TransferSite.Approved(pending, formerly: waiting));
+            db.Add(TransferSite.Row(current, new(current, Now.AddHours(-1), null, null, [TransferSite.Listing("Kept")])));
+            db.Add(TransferSite.Row(former, new(former, Now.AddHours(-30), null, null,
+                    [TransferSite.Listing("Kept"), TransferSite.Listing("Retired by the publisher")]),
+                new ImportedBlock(former, Now.AddHours(-2), null, [TransferSite.Listing("Imported")])));
+            // Nothing has been fetched from this new address yet, so the former snapshot is still current.
+            db.Add(TransferSite.Row(waiting, new(waiting, Now.AddHours(-1), null, null, [TransferSite.Listing("Waiting")])));
+            return Task.CompletedTask;
+        });
+
+        var titles = Export(out _).SelectMany(Titles).Order();
+        Assert.Equal(["Imported", "Kept", "Waiting"], titles);
+        var preview = site.Og("events", "import", "--local", "--input", site.File("events.json"), "--dry-run", "--json");
+        using var summary = JsonDocument.Parse(preview.Out);
+        var counts = summary.RootElement.GetProperty("counts");
+        Assert.Equal(0, counts.GetProperty("proposed").GetProperty("added").GetInt64());
+        Assert.Equal(0, counts.GetProperty("older").GetInt64());
+    }
+
+    [Fact]
     public async Task L2_255_1_ImportedFactsReplaceTheirPublisherCopyAndKeepTheirOwnAge()
     {
         var newer = TransferSite.Listing("Changed", price: 5);

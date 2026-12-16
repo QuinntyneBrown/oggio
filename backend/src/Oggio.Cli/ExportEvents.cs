@@ -1,7 +1,8 @@
+using Oggio.Infrastructure.Discovery;
 using Oggio.Infrastructure.Transfer;
 namespace Oggio.Cli;
 
-/// <summary>Writes every stored listing of one database to a new file, or writes nothing.</summary>
+/// <summary>Writes every current listing of one database to a new file, or writes nothing.</summary>
 internal static class ExportEvents
 {
     public static int Run(Target target, string path, TransferReport report, TextWriter error, CliEnvironment environment)
@@ -13,12 +14,19 @@ internal static class ExportEvents
             using var writer = new TransferWriter(file.Stream);
             using (var transaction = TransferReader.Snapshot(target.Connection, target.Production))
             {
-                var formats = TransferReader.Directory(target.Connection, transaction, target.Production)
+                var directory = TransferReader.Directory(target.Connection, transaction, target.Production);
+                // Once a new address has its own snapshot, the former one is history. Exporting it would
+                // bring back events the publisher has since dropped.
+                var superseded = directory.Where(source => source.FormerUrl != null &&
+                        TransferReader.Row(target.Connection, transaction, target.Production, FeedStore.Id(source.Url)) is { Data: not "null" })
+                    .Select(source => FeedStore.Id(source.FormerUrl!)).ToHashSet(StringComparer.Ordinal);
+                var formats = directory
                     .SelectMany(source => new[] { (source.Url, source.Format), (Url: source.FormerUrl!, source.Format) })
                     .Where(pair => pair.Url != null).DistinctBy(pair => pair.Url).ToDictionary(pair => pair.Url, pair => pair.Format);
                 foreach (var row in TransferReader.Rows(target.Connection, transaction, target.Production))
                 {
                     environment.Cancel.ThrowIfCancellationRequested();
+                    if (superseded.Contains(row.Id)) row.Data = "null";
                     if (EffectiveFeed.Blocks(row) is not { } blocks)
                     {
                         error.WriteLine($"The snapshot of source row {TransferReport.Digest(row.Id)} is unreadable. Nothing was exported.");
