@@ -1,148 +1,275 @@
 <og-button #trigger size="sm" variant="secondary" (activated)="start()">{{ heading() }}</og-button>
 <og-dialog size="lg" [heading]="heading()" [(open)]="open">
-  <og-text-field
-    type="search"
-    icon="search"
-    label="Search events"
-    placeholder="Search events, venues, organisers"
-    [(value)]="query"
-    (keydown.enter)="$event.preventDefault()"
-  />
-  <og-announcement [message]="found()" />
-  @if (title().trim()) {
-    <section aria-labelledby="suggested-events">
-      <h3 id="suggested-events">Suggested for “{{ title().trim() }}”</h3>
-      @if (matches.isLoading()) {
-        <p class="small muted" role="status">Finding events that fit…</p>
-      } @else if (matches.error()) {
-        <p class="small" role="status">
-          Couldn’t get suggestions. You can still pick events below.
-        </p>
-        <og-button variant="link" (activated)="matches.reload()">Try again</og-button>
-      } @else if (matches.hasValue()) {
-        <ul>
-          @for (match of matches.value(); track match.event.id) {
-            @let added = existing().has(match.event.id);
-            <li>
-              <label>
-                <input
-                  #box
-                  type="checkbox"
-                  [disabled]="added"
-                  [checked]="added || selected().has(match.event.id)"
-                  (change)="tick(match.event, box)"
-                />
-                <span>
-                  <og-carousel-event [event]="match.event" />
-                  <span class="small muted">{{ match.reason }}</span>
-                  @if (added) {
-                    <span class="chip">Added</span>
-                  }
-                </span>
-              </label>
-            </li>
-          }
-        </ul>
-      }
-    </section>
-    <h3>All upcoming events</h3>
-  }
-  <og-load-state
-    [loading]="results.isLoading()"
-    [error]="results.error()"
-    (retry)="results.reload()"
-  >
-    @if (results.hasValue()) {
-      @if (!home() && visible()[0]?.facts; as facts) {
-        <small
-          >Fictional household · Toronto · {{ facts.checkedAt }} local · 30 min drive · ages 5 and 8
-          · lunch noon–1 PM</small
+  <div class="toolbar">
+    <div class="modes" role="group" aria-label="Search with">
+      @for (mode of ['Filters', 'Query']; track mode) {
+        <button
+          type="button"
+          [attr.aria-pressed]="search.mode() === mode"
+          (click)="search.switch(mode === 'Query' ? 'Query' : 'Filters')"
         >
+          {{ mode }}
+        </button>
       }
-      <p role="status">
-        {{ results.value().length }} events
-        @if (!home()) {
-          · {{ qualifying() }} qualify for the sample household
-        }
-        @if (home()) {
-          · {{ ready() }} ready
-        }
-      </p>
-      <ul>
-        @for (item of visible(); track item.id) {
-          @let added = existing().has(item.id);
-          @let row = byId().get(item.id);
-          <li>
-            <label>
-              <input
-                #box
-                [type]="home() ? 'radio' : 'checkbox'"
-                [attr.name]="home() ? 'preview-event' : null"
-                [disabled]="added || (home() && (!row || !!row.reason))"
-                [checked]="added || selected().has(item.id)"
-                (change)="tick(item, box)"
-              />
-              @if (!home() && selected().has(item.id)) {
-                <strong class="chip">{{ position(item.id) }}</strong>
-              }
-              <span>
-                <og-carousel-event [event]="item" />
-                @if (item.facts; as facts) {
-                  <span class="small details"
-                    >{{ item.time }} ·
-                    {{
-                      facts.driveMinutes === null
-                        ? 'Travel unknown'
-                        : facts.driveMinutes + ' min drive'
-                    }}
-                    ·
-                    {{
-                      facts.minAge === null
-                        ? 'Ages unknown'
-                        : 'Ages ' + facts.minAge + '–' + facts.maxAge
-                    }}
-                    · {{ item.cost }} {{ facts.price ? 'CAD' : '' }} ·
-                    {{ facts.category || facts.activity.join(', ') || 'Uncategorised' }}</span
-                  >
-                  @if (!home()) {
-                    <span class="small details">{{
-                      facts.reason || 'Qualifies for the sample household'
-                    }}</span>
-                  }
-                }
-                @if (added) {
-                  <span class="chip">Added</span>
-                }
-                @if (row?.live) {
-                  <span class="chip">Live</span>
-                }
-                @if (home() && (!row || row.reason)) {
-                  <span class="small">{{ row?.reason || 'No longer available' }}</span>
-                }
-              </span>
-            </label>
-            @if (row?.reason) {
-              <a class="text-action" [routerLink]="['/events', item.id, 'images']"
-                >Fix in Events <span class="sr-only">for {{ item.title }}</span></a
-              >
-            }
-          </li>
-        } @empty {
-          <li>
-            @if (query().trim()) {
-              <p>No events match “{{ query().trim() }}”</p>
-              <og-button variant="link" (activated)="query.set('')">Clear search</og-button>
-            } @else {
-              <p>No upcoming published events.</p>
-            }
-          </li>
-        }
-      </ul>
-      @if (visible().length < results.value().length) {
-        <og-button variant="secondary" (activated)="more()">Show more events</og-button>
-      }
+    </div>
+    @if (search.mode() === 'Filters') {
+      <og-text-field
+        type="search"
+        icon="search"
+        label="Search events"
+        placeholder="Search events, venues, organisers"
+        [(value)]="search.quick"
+        (keydown.enter)="$event.preventDefault()"
+      />
+      <og-announcement [message]="found()" />
     }
-  </og-load-state>
+  </div>
+  @if (search.mode() === 'Query') {
+    <div class="query">
+      <label
+        >Event query
+        <textarea
+          #editor
+          rows="3"
+          [value]="search.draft()"
+          (input)="search.edit(editor.value)"
+          [attr.aria-invalid]="!!search.error()"
+          aria-describedby="query-help"
+          placeholder="price = 0 AND eligible = true ORDER BY startTime ASC"
+        ></textarea>
+      </label>
+      <small id="query-help"
+        >Combine conditions with AND, OR, NOT and parentheses. Quote text and times. Use null for
+        unknown prices and scores.</small
+      >
+      <div class="tools" role="group" aria-label="Suggestions">
+        @for (value of search.suggestions(); track value) {
+          <button type="button" class="chip" (click)="search.suggest(value); editor.focus()">
+            {{ value }}
+          </button>
+        }
+        <og-button size="sm" (activated)="applyQuery(editor)">Apply query</og-button>
+      </div>
+      @if (search.error(); as error) {
+        <p role="alert">{{ error.message }}</p>
+      }
+    </div>
+  }
+  <div class="workbench" [class.filters]="search.mode() === 'Filters'">
+    @if (search.mode() === 'Filters') {
+      <aside>
+        <details [open]="wide">
+          <summary>Filter events</summary>
+          <label
+            >Filter field<select
+              #field
+              [value]="search.field()"
+              (change)="search.selectField(field.value)"
+            >
+              @for (key of search.keys; track key) {
+                <option [value]="key">{{ search.labels[key] }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Comparison<select #op [value]="search.op()" (change)="search.op.set(op.value)">
+              @for (key of search.operators(); track key) {
+                <option [value]="key">{{ key }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Filter value<input
+              #criterion
+              [placeholder]="search.hint()"
+              [value]="search.value()"
+              (input)="search.value.set(criterion.value)"
+              (keydown.enter)="$event.preventDefault(); search.add()"
+          /></label>
+          <small>{{ search.hint() }}</small>
+          <og-button size="sm" [disabled]="!search.value().trim()" (activated)="search.add()"
+            >Add filter</og-button
+          >
+          @if (search.error(); as error) {
+            <p role="alert">{{ error.message }}</p>
+          }
+          <p class="small">Combine filters to narrow the list. Use IN for several values.</p>
+        </details>
+      </aside>
+    }
+    <div class="results">
+      <div class="tools">
+        <label
+          >Sort<select #order [value]="search.applied().order" (change)="search.sort(order.value)">
+            <option value="startTime ASC">Soonest first</option>
+            <option value="startTime DESC">Latest first</option>
+            <option value="score DESC">Highest score</option>
+            <option value="price ASC">Lowest price</option>
+            <option value="driveMinutes ASC">Shortest drive</option>
+            <option value="title ASC">Title A–Z</option>
+            @if (!orders.includes(search.applied().order)) {
+              <option [value]="search.applied().order">{{ search.applied().order }}</option>
+            }
+          </select></label
+        >
+        @for (term of search.applied().terms; track $index) {
+          <button
+            class="chip"
+            type="button"
+            [attr.aria-label]="'Remove filter ' + term"
+            (click)="search.remove($index)"
+          >
+            {{ term }} ×
+          </button>
+        }
+        @if (search.applied().terms.length || search.quick()) {
+          <og-button variant="link" (activated)="search.clear()">Clear filters</og-button>
+        }
+      </div>
+      @if (title().trim() && !search.applied().terms.length && !search.quick()) {
+        <section aria-labelledby="suggested-events">
+          <h3 id="suggested-events">Suggested for “{{ title().trim() }}”</h3>
+          @if (matches.isLoading()) {
+            <p class="small muted" role="status">Finding events that fit…</p>
+          } @else if (matches.error()) {
+            <p class="small" role="status">
+              Couldn’t get suggestions. You can still pick events below.
+            </p>
+            <og-button variant="link" (activated)="matches.reload()">Try again</og-button>
+          } @else if (matches.hasValue()) {
+            <ul>
+              @for (match of matches.value(); track match.event.id) {
+                @let added = existing().has(match.event.id);
+                <li>
+                  <label>
+                    <input
+                      #box
+                      type="checkbox"
+                      [disabled]="added"
+                      [checked]="added || selected().has(match.event.id)"
+                      (change)="tick(match.event, box)"
+                    />
+                    <span>
+                      <og-carousel-event [event]="match.event" />
+                      <span class="small muted">{{ match.reason }}</span>
+                      @if (added) {
+                        <span class="chip">Added</span>
+                      }
+                    </span>
+                  </label>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+        <h3>All upcoming events</h3>
+      }
+      <og-load-state
+        [loading]="results.isLoading()"
+        [error]="results.error()"
+        (retry)="results.reload()"
+      >
+        @if (results.hasValue()) {
+          @if (!home() && visible()[0]?.facts; as facts) {
+            <small
+              >Fictional household · Toronto · {{ facts.checkedAt }} local · 30 min drive · ages 5
+              and 8 · lunch noon–1 PM</small
+            >
+          }
+          <p role="status">
+            {{ filtered().length }} events
+            @if (!home()) {
+              · {{ qualifying() }} qualify for the sample household
+            }
+            @if (home()) {
+              · {{ ready() }} ready
+            }
+          </p>
+          <ul aria-label="Event results">
+            @for (item of visible(); track item.id) {
+              @let added = existing().has(item.id);
+              @let row = byId().get(item.id);
+              <li>
+                <label>
+                  <input
+                    #box
+                    [type]="home() ? 'radio' : 'checkbox'"
+                    [attr.name]="home() ? 'preview-event' : null"
+                    [disabled]="added || (home() && (!row || !!row.reason))"
+                    [checked]="added || selected().has(item.id)"
+                    (change)="tick(item, box)"
+                  />
+                  @if (!home() && selected().has(item.id)) {
+                    <strong class="chip">{{ position(item.id) }}</strong>
+                  }
+                  <span>
+                    <og-carousel-event [event]="item" />
+                    @if (item.facts; as facts) {
+                      <span class="small details"
+                        >{{ item.time }} ·
+                        {{
+                          facts.driveMinutes === null
+                            ? 'Travel unknown'
+                            : facts.driveMinutes + ' min drive'
+                        }}
+                        ·
+                        {{
+                          facts.minAge === null
+                            ? 'Ages unknown'
+                            : 'Ages ' + facts.minAge + '–' + facts.maxAge
+                        }}
+                        · {{ item.cost }} {{ facts.price ? 'CAD' : '' }} ·
+                        {{ facts.category || facts.activity.join(', ') || 'Uncategorised' }}</span
+                      >
+                      @if (!home()) {
+                        <span class="small details">{{
+                          facts.reason || 'Qualifies for the sample household'
+                        }}</span>
+                      }
+                    }
+                    @if (added) {
+                      <span class="chip">Added</span>
+                    }
+                    @if (row?.live) {
+                      <span class="chip">Live</span>
+                    }
+                    @if (home() && (!row || row.reason)) {
+                      <span class="small">{{ row?.reason || 'No longer available' }}</span>
+                    }
+                  </span>
+                </label>
+                @if (row?.reason) {
+                  <a class="text-action" [routerLink]="['/events', item.id, 'images']"
+                    >Fix in Events <span class="sr-only">for {{ item.title }}</span></a
+                  >
+                }
+              </li>
+            } @empty {
+              <li>
+                @if (search.quick().trim()) {
+                  <p>No events match “{{ search.quick().trim() }}”</p>
+                  <og-button variant="link" (activated)="search.quick.set('')"
+                    >Clear search</og-button
+                  >
+                } @else {
+                  <p>
+                    {{
+                      search.applied().terms.length
+                        ? 'No matching events.'
+                        : 'No upcoming published events.'
+                    }}
+                  </p>
+                }
+              </li>
+            }
+          </ul>
+          @if (visible().length < filtered().length) {
+            <og-button variant="secondary" (activated)="more()">Show more events</og-button>
+          }
+        }
+      </og-load-state>
+    </div>
+  </div>
   <div actions class="actions">
     <section class="tray" aria-label="Selection">
       <strong role="status"

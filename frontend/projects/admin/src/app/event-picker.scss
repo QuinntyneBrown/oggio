@@ -1,4 +1,4 @@
-label {
+li label {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -7,16 +7,16 @@ label {
   border-radius: 0.5rem;
   cursor: pointer;
 }
-label:has(:disabled) {
+li label:has(:disabled) {
   cursor: default;
 }
-label:has(:focus-visible) {
+li label:has(:focus-visible) {
   outline: var(--ring) solid var(--focus);
 }
-label:has(:checked) {
+li label:has(:checked) {
   background: var(--soft);
 }
-input {
+li input {
   flex: none;
   width: 1.25rem;
   height: 1.25rem;
@@ -70,4 +70,117 @@ p {
 }
 .details {
   display: block;
+}
+
+.toolbar,
+.modes,
+.tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.toolbar og-text-field {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.modes,
+aside,
+.query {
+  background: var(--color-bg-subtle);
+  border-radius: 1rem;
+  padding: 0.75rem;
+}
+.modes {
+  border-radius: 2rem;
+  padding: 0.25rem;
+  gap: 0;
+}
+.modes button,
+button.chip {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 2rem;
+  font-weight: 600;
+}
+.modes button[aria-pressed='true'] {
+  background: var(--color-brand-accent);
+  color: var(--color-fg-on-brand-accent);
+}
+.tools {
+  margin-bottom: 0.75rem;
+}
+.tools label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tools button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.workbench,
+.query {
+  overflow-wrap: anywhere;
+}
+aside,
+details,
+summary {
+  min-width: 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details[open] summary {
+  margin-bottom: 0.75rem;
+}
+aside label,
+.query label,
+aside small {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+aside .small,
+.query .tools {
+  margin-top: 0.75rem;
+}
+aside input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+}
+textarea {
+  resize: vertical;
+  font-family: monospace;
+}
+.results li {
+  border: var(--admin-line);
+  border-radius: 1rem;
+  margin-block: 0.5rem;
+  padding-inline: 0.5rem;
+}
+.results li label {
+  border: 0;
+}
+@media (min-width: 62rem) {
+  .workbench.filters {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
 }

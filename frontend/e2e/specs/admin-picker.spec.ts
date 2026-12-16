@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-117, L2-145, L2-248, L2-249
+// Traces to: L2-117, L2-145, L2-248, L2-249, L2-250
 // Description: Stage ordered carousel choices or one ready Welcome preview without publishing.
 import { test, expect } from '../fixtures/admin';
 
@@ -65,4 +65,40 @@ test('the fictional household warning refreshes reasons without losing any selec
   await carousels.checkAccessibility();
   await carousels.openPicker();
   await expect(carousels.event('Lantern parade')).toBeDisabled();
+});
+
+const example =
+  'date = today AND startTime > "16:00" AND price = 0 AND activity IN ("Swimming", "Skating") AND driveMinutes <= 30 AND eligible = true ORDER BY startTime ASC';
+
+test('visual criteria and a validated query share results and preserve selections', async ({
+  shell,
+  carousels,
+  api,
+  picker,
+}) => {
+  api.sample = true;
+  await shell.open('/carousels/new');
+  await carousels.openPicker();
+  await carousels.tick('Lantern parade');
+  await expect(picker.action('Query')).toBeVisible();
+  await picker.filter('date', '=', 'today');
+  await picker.filter('startTime', '>', '16:00');
+  await picker.filter('price', '=', '0');
+  await picker.filter('activity', 'IN', 'Swimming, Skating');
+  await picker.filter('driveMinutes', '<=', '30');
+  await picker.filter('eligible', '=', 'true');
+  await expect(picker.results).toHaveCount(1);
+  await expect(picker.results).toContainText(['Family print workshop']);
+  await picker.act('Query');
+  await expect(picker.query).toHaveValue(example);
+  await picker.run('prize = 0');
+  await expect(picker.dialog).toContainText('Unknown field');
+  await expect(picker.results).toHaveCount(1);
+  await picker.run(example);
+  await picker.act('Filters');
+  await expect(picker.results).toContainText(['Family print workshop']);
+  await picker.act('Query');
+  await expect(picker.query).toHaveValue(example);
+  await picker.act('Clear filters');
+  await expect(carousels.event('Lantern parade')).toBeChecked();
 });

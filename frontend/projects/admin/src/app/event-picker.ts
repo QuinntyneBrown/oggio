@@ -1,3 +1,4 @@
+import { EventSearch } from './event-search';
 import {
   Component,
   computed,
@@ -34,12 +35,12 @@ export class EventPicker {
   );
   protected readonly qualifying = computed(() =>
     this.results.hasValue()
-      ? this.results.value().filter((item) => item.facts?.reason === null).length
+      ? this.filtered().filter((item) => item.facts?.reason === null).length
       : 0,
   );
   protected readonly ready = computed(() =>
     this.results.hasValue()
-      ? this.results.value().filter((item) => this.byId().get(item.id)?.reason === '').length
+      ? this.filtered().filter((item) => this.byId().get(item.id)?.reason === '').length
       : 0,
   );
   readonly title = input('');
@@ -48,7 +49,23 @@ export class EventPicker {
   private readonly api = inject(CarouselsApi);
   private readonly trigger = viewChild.required<Button>('trigger');
   protected readonly open = signal(false);
-  protected readonly query = signal('');
+  protected readonly search = new EventSearch();
+  protected readonly orders = [
+    'startTime ASC',
+    'startTime DESC',
+    'price ASC',
+    'score DESC',
+    'driveMinutes ASC',
+    'title ASC',
+  ];
+  protected readonly wide = matchMedia('(min-width: 992px)').matches;
+  protected applyQuery(editor: HTMLTextAreaElement) {
+    if (!this.search.apply()) {
+      const offset = this.search.error()?.offset ?? 0;
+      editor.focus();
+      editor.setSelectionRange(offset, offset + 1);
+    }
+  }
   protected readonly limit = signal(false);
   protected readonly existing = computed(() => new Set(this.chosen().map((item) => item.id)));
   // Preserve tick order even when a later search hides a chosen row or fails.
@@ -68,19 +85,28 @@ export class EventPicker {
       ),
   });
   protected readonly results = resource({
-    params: () => (this.open() ? this.query().trim() : undefined),
+    params: () => (this.open() ? this.search.quick().trim() : undefined),
     loader: ({ params }) => this.api.events(params),
   });
+  protected readonly filtered = computed(() =>
+    this.results.hasValue()
+      ? this.search
+          .applied()
+          .run(this.results.value(), (item) =>
+            this.home() ? this.byId().get(item.id)?.reason === '' : item.facts?.reason === null,
+          )
+      : [],
+  );
   // A catalogue holds thousands of events. Render one page, as the Events screen does.
   protected readonly shown = linkedSignal({
-    source: () => (this.results.hasValue() ? this.results.value() : []),
+    source: this.filtered,
     computation: () => 30,
   });
   protected readonly visible = computed(() =>
-    this.results.hasValue() ? this.results.value().slice(0, this.shown()) : [],
+    this.results.hasValue() ? this.filtered().slice(0, this.shown()) : [],
   );
   protected readonly found = computed(() =>
-    this.query() && this.results.hasValue() ? eventsFound(this.results.value().length) : '',
+    this.search.quick() && this.results.hasValue() ? eventsFound(this.filtered().length) : '',
   );
 
   focus() {
@@ -89,7 +115,8 @@ export class EventPicker {
   protected start() {
     this.pending.set([]);
     this.limit.set(false);
-    this.query.set('');
+    this.search.switch('Filters');
+    this.search.clear();
     this.open.set(true);
   }
   protected more() {
