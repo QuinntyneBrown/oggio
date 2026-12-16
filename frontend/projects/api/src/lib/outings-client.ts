@@ -1,6 +1,7 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import type { CarouselDay } from './carousels';
 import type { Day } from './day';
 import { readDiscovery } from './discovery';
 import type { TodayPlan } from './today-plan';
@@ -70,6 +71,17 @@ export class OutingsClient {
         parse: (value) => readDiscovery(value, count()),
       },
     );
+  }
+  /** The rows under today's picks. Ask only once the picks are on screen. */
+  carousels() {
+    return httpResource<CarouselDay>(() => '/api/today/carousels', {
+      parse: (response) => {
+        const day = response as CarouselDay;
+        if (!Array.isArray(day?.carousels) || !Number.isFinite(day.total))
+          throw new Error('Incomplete carousel response');
+        return day;
+      },
+    });
   }
   today() {
     const resource = httpResource<Day>(() => '/api/today', {

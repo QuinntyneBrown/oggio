@@ -21,3 +21,4 @@ export * from './lib/outing-refresh';
 export * from './lib/notices';
 export * from './lib/home-pick';
 export * from './lib/score';
+export * from './lib/carousels';

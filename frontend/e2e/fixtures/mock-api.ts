@@ -79,6 +79,8 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
         return route.fulfill({ json: empty ? { ...day, checkedCount: 0, picks: [] } : day });
       if (call === 'GET /api/commitments') return route.fulfill({ json: plans });
       if (call === 'GET /api/today/plans') return route.fulfill({ json: [] });
+      if (call === 'GET /api/today/carousels')
+        return route.fulfill({ json: { carousels: [], total: 0 } });
       if (call === 'POST /api/commitments') {
         const item: Commitment = {
           ...req.postDataJSON(),

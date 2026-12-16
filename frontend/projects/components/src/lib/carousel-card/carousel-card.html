@@ -1,0 +1,24 @@
+@let item = event();
+<a class="card" [attr.href]="url()" target="_blank" rel="noopener noreferrer">
+  <!-- The name is read in the order L2-137 gives, which is not the order the card draws. -->
+  <span class="sr-only">{{ name() }}</span>
+  <span class="visual" aria-hidden="true">
+    <span class="art">
+      @if (image(); as path) {
+        <img [src]="path" alt="" loading="lazy" decoding="async" (error)="image.set(null)" />
+      } @else {
+        <og-landscape />
+      }
+      @if (free()) {
+        <span class="label">Free</span>
+      }
+      <span class="label score">
+        <og-score-mark size="sm" [score]="item.score" />
+        <b>{{ item.score ?? 'New' }}</b>
+      </span>
+    </span>
+    <span class="meta">{{ line() }}</span>
+    <span class="title">{{ item.title }}</span>
+    <span class="where">{{ item.venue }}</span>
+  </span>
+</a>

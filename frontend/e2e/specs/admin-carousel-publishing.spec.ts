@@ -37,7 +37,7 @@ test('publishes after naming the row, then pauses it with Undo', async ({ shell,
 
 test('moves a row by menu or by drag, saying where it went', async ({ shell, carousels }) => {
   await drafts(shell, carousels, 'First', 'Second', 'Third');
-  await expect(await carousels.options('First')).toHaveText([
+  await expect(await carousels.rowOptions('First')).toHaveText([
     'Edit',
     'Move down',
     'Publish',

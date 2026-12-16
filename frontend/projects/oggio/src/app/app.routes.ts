@@ -218,5 +218,12 @@ export const routes: Routes = [
     // Returning households land here every day, so it ships in the main bundle like Welcome.
     component: Today,
   },
+  {
+    path: 'today/carousels/:slug',
+    title: 'Today · Oggio',
+    canActivate: [resume],
+    loadComponent: () =>
+      import('./today-carousel/today-carousel').then((m) => m.TodayCarouselPage),
+  },
   { path: '**', redirectTo: 'today' },
 ];
