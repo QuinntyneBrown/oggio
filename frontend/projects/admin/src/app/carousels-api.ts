@@ -60,9 +60,16 @@ export interface PickedEvent {
   cost: string;
 }
 
+export interface CarouselList {
+  rows: CarouselRow[];
+  /** The order and statuses these rows were read at. */
+  version: number;
+}
+
 export interface CarouselDetail {
   id: string;
   slug: string;
+  status: CarouselRow['status'];
   draft: CarouselDraft;
   events: PickedEvent[];
   history: { summary: string; actor: string; at: string }[];
@@ -82,7 +89,7 @@ const headers = { 'X-Oggio-Admin': '1' };
 export class CarouselsApi {
   private readonly http = inject(HttpClient);
   list() {
-    return firstValueFrom(this.http.get<{ rows: CarouselRow[] }>(root));
+    return firstValueFrom(this.http.get<CarouselList>(root));
   }
   get(id: string) {
     return firstValueFrom(this.http.get<CarouselDetail>(root + '/' + encodeURIComponent(id)));
@@ -94,6 +101,29 @@ export class CarouselsApi {
     return firstValueFrom(
       this.http.put<CarouselDetail>(root + '/' + encodeURIComponent(id), draft, { headers }),
     );
+  }
+  act(id: string, action: 'publish' | 'pause' | 'resume', version: number) {
+    return firstValueFrom(
+      this.http.post<CarouselList>(this.path(id) + '/' + action, { version }, { headers }),
+    );
+  }
+  order(ids: string[], version: number) {
+    return firstValueFrom(
+      this.http.put<CarouselList>(root + '/order', { ids, version }, { headers }),
+    );
+  }
+  remove(id: string, version: number) {
+    return firstValueFrom(
+      this.http.delete<CarouselList>(this.path(id), { headers, params: { version } }),
+    );
+  }
+  restore(id: string) {
+    return firstValueFrom(
+      this.http.post<CarouselList>(this.path(id) + '/restore', null, { headers }),
+    );
+  }
+  private path(id: string) {
+    return root + '/' + encodeURIComponent(id);
   }
   events(q: string) {
     return firstValueFrom(this.http.get<PickedEvent[]>(root + '/events', { params: { q } }));

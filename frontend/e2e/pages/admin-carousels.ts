@@ -14,6 +14,35 @@ export class AdminCarouselsPage extends AdminPage {
   readonly summary = this.main.getByRole('alert').filter({ hasText: /Check \d+ things?\./ });
   readonly search = this.picker.getByRole('searchbox');
 
+  readonly dialog = this.page.getByRole('alertdialog');
+  readonly stage = this.main.locator('.page-heading .chip');
+  readonly titles = this.main.getByRole('listitem').locator('strong');
+
+  menu(title: string) {
+    return this.button('Actions for ' + title);
+  }
+  async pick(title: string, action: string) {
+    await this.menu(title).click();
+    await this.page.getByRole('menuitem', { name: action, exact: true }).click();
+  }
+  options(title: string) {
+    return this.menu(title)
+      .click()
+      .then(() => this.page.getByRole('menuitem'));
+  }
+  confirm(action: string) {
+    return this.dialog.getByRole('button', { name: action, exact: true }).click();
+  }
+  toast(message: string) {
+    return this.text(message);
+  }
+  undo() {
+    return this.button('Undo').click();
+  }
+  drag(title: string, onto: string) {
+    const handle = (name: string) => this.rows.filter({ hasText: name }).locator('.handle');
+    return handle(title).dragTo(this.rows.filter({ hasText: onto }));
+  }
   act(action: string) {
     return this.button(action).click();
   }

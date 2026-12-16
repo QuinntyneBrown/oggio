@@ -65,15 +65,14 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
     {
         var book = Book(await Load(token));
         var item = book.Find(id);
-        return Detail(book, item, await Available(item.Draft.EventIds.Length > 0, token));
+        return Detail(item, await Available(item.Draft.EventIds.Length > 0, token));
     }
 
-    private static CarouselDetail Detail(CarouselBook book, StoredCarousel item,
-        Dictionary<string, PickedEvent> events)
+    private static CarouselDetail Detail(StoredCarousel item, Dictionary<string, PickedEvent> events)
     {
         var ids = item.Draft.EventIds.Where(events.ContainsKey).ToArray();
         return new(item.Id, item.Slug, item.Draft with { EventIds = ids }, [.. ids.Select(id => events[id])],
-            [.. item.History.AsEnumerable().Reverse()], item.Status, book.Carousels.IndexOf(item) + 1, book.Version);
+            [.. item.History.AsEnumerable().Reverse()], item.Status);
     }
 
     internal async Task<CarouselDetail> Save(Guid? id, CarouselDraft draft, CancellationToken token)
@@ -122,7 +121,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             try
             {
                 await db.SaveChangesAsync(token);
-                return Detail(book, item, events);
+                return Detail(item, events);
             }
             catch (DbUpdateConcurrencyException) when (attempt < 2)
             {

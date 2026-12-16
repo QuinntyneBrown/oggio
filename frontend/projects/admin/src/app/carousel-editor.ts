@@ -30,6 +30,8 @@ import {
 } from '@oggio/components';
 import { Action, AdminApi } from './admin-api';
 import { AddEvents } from './add-events';
+import { CarouselActions } from './carousel-actions';
+import { CarouselConfirm } from './carousel-confirm';
 import { CarouselEvent } from './carousel-event';
 import { ruleHints, signalHint, validateCarousel } from './carousel-editor-fields';
 import {
@@ -38,6 +40,7 @@ import {
   rules,
   signals,
   type CarouselDraft,
+  type CarouselList,
   type PickedEvent,
 } from './carousels-api';
 import { Feedback } from './feedback';
@@ -52,6 +55,7 @@ const choices = (items: Record<string, string>) =>
     Alert,
     BindField,
     Button,
+    CarouselConfirm,
     CarouselEvent,
     DatePicker,
     DatePipe,
@@ -159,6 +163,12 @@ export class CarouselEditor {
   protected readonly count = computed(() => Object.keys(this.errors()).length);
   protected readonly task = new Action();
   protected readonly stale = signal(false);
+  protected readonly statuses = { draft: 'Draft', live: 'Live', paused: 'Paused' };
+  protected readonly status = linkedSignal(() => this.detail()?.status ?? 'draft');
+  protected readonly actions = new CarouselActions(
+    () => this.feedback(),
+    (list) => void this.showStatus(list),
+  );
   protected readonly confirmLeave = signal<((answer: boolean) => void) | null>(null);
   protected readonly preview = resource({
     params: () => (this.id() && !this.detail() ? undefined : this.draft()),
@@ -177,37 +187,119 @@ export class CarouselEditor {
   );
 
   constructor() {
-    if (this.router.currentNavigation()?.extras.info === 'draft-created') {
+    const info = this.router.currentNavigation()?.extras.info as
+      'draft-created' | { published?: string; unpublished?: string } | undefined;
+    if (info === 'draft-created') {
       afterNextRender(() => this.feedback().show('Draft saved.'));
+    } else if (info?.published) {
+      const message = `${info.published} is live. Families see it on their next visit.`;
+      afterNextRender(() => this.feedback().show(message));
+    } else if (info?.unpublished) {
+      const message = `Draft saved. ${info.unpublished}`;
+      afterNextRender(() => this.feedback().error(message));
     }
   }
+  // Only the status follows the server, so edits still on screen stay there.
+  private async showStatus(list?: CarouselList) {
+    const rows = (list ?? (await this.api.list())).rows;
+    const row = rows.find((item) => item.id === this.id());
+    if (row) this.status.set(row.status);
+  }
   protected save() {
-    if (this.stale()) return;
-    this.attempted.set(true);
-    if (this.count()) {
-      afterNextRender(() => this.summary()?.nativeElement.focus(), { injector: this.injector });
-      return;
-    }
+    if (!this.valid()) return;
     const id = this.id();
     return this.task.run(async () => {
-      try {
-        const saved = id
-          ? await this.api.update(id, this.draft())
-          : await this.api.create(this.draft());
-        if (id) {
-          this.source.set(saved);
-          this.feedback().show('Changes saved.');
-        } else {
-          // Show the saved heading only on the reloadable URL, never on /new.
-          await this.router.navigate(['/carousels', saved.id], {
-            replaceUrl: true,
-            info: 'draft-created',
-          });
-        }
-      } catch (error) {
-        this.stale.set(error instanceof HttpErrorResponse && error.status === 409);
-        throw error;
+      const saved = await this.write();
+      if (id) {
+        this.source.set(saved);
+        this.feedback().show('Changes saved.');
+      } else {
+        // Show the saved heading only on the reloadable URL, never on /new.
+        await this.router.navigate(['/carousels', saved.id], {
+          replaceUrl: true,
+          info: 'draft-created',
+        });
       }
+    });
+  }
+  private valid() {
+    if (this.stale()) return false;
+    this.attempted.set(true);
+    if (!this.count()) return true;
+    afterNextRender(() => this.summary()?.nativeElement.focus(), { injector: this.injector });
+    return false;
+  }
+  /** Ask first. Nothing is saved until the admin says to put it live. */
+  protected publish() {
+    if (!this.valid()) return;
+    return this.ask('publish');
+  }
+  protected ask(action: 'publish' | 'delete') {
+    return this.task.run(async () => {
+      const list = await this.api.list();
+      const id = this.id();
+      const draft = this.draft();
+      const saved = list.rows.findIndex((row) => row.id === id);
+      const row = {
+        id: id ?? '',
+        kind: draft.kind,
+        title: draft.title,
+        size: draft.size,
+        rule: draft.rule,
+        signal: draft.signal,
+        status: this.status(),
+        eventCount: draft.eventIds.length,
+        issue: null,
+      };
+      const rows = [...list.rows];
+      if (saved < 0) rows.push(row);
+      else if (action === 'publish') rows[saved] = row;
+      this.actions.ask(action, row.id, { version: list.version, rows });
+    });
+  }
+  protected async confirm() {
+    const asked = this.actions.question();
+    if (!asked) return;
+    if (asked.action === 'delete') {
+      const done = await this.actions.confirm();
+      if (!done) return;
+      this.picks.set(this.detail()?.events ?? []);
+      this.values.set(this.initial());
+      await this.router.navigate(['/carousels'], { info: { deleted: done.id } });
+      return;
+    }
+    if (this.id() && !this.dirty()) return void (await this.actions.confirm());
+    // Publish what is on screen: save it, then ask the list for its new version.
+    this.actions.question.set(null);
+    await this.task.run(async () => {
+      const saved = await this.write();
+      this.actions.ask('publish', saved.id, await this.api.list());
+      if (this.id()) this.source.set(saved);
+      const done = await this.actions.confirm();
+      if (!this.id()) {
+        // The draft now exists, so say on its own page how publishing went.
+        this.picks.set([]);
+        this.values.set(this.initial());
+        await this.router.navigate(['/carousels', saved.id], {
+          replaceUrl: true,
+          info: done ? { published: saved.draft.title } : { unpublished: this.actions.failure() },
+        });
+      }
+    });
+  }
+  private async write() {
+    const id = this.id();
+    try {
+      return id ? await this.api.update(id, this.draft()) : await this.api.create(this.draft());
+    } catch (error) {
+      this.stale.set(error instanceof HttpErrorResponse && error.status === 409);
+      throw error;
+    }
+  }
+  protected pause() {
+    return this.task.run(async () => {
+      const list = await this.api.list();
+      await this.actions.pause(this.id()!, this.detail()!.draft.title, list.version);
     });
   }
   protected reload() {

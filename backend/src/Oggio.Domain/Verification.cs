@@ -66,6 +66,8 @@ public static class Verification
             return best with
             {
                 Sources = same.Select(x => x.Host).Distinct().Count(),
+                // A second publisher listing an event must not make it look new again.
+                FirstSeen = group.All(x => x.Item.FirstSeen != null) ? group.Min(x => x.Item.FirstSeen) : null,
                 RegisterBy = same.Min(x => x.Item.RegisterBy)
             };
         }).Where(x => !x.RegistrationClosed(now)).ToArray();
