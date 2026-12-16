@@ -410,7 +410,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                 choices += button("Show more events", path("home-page"), "btn btn--block")
             body = (f'<div class="adm-home">{home_view(pick, live, phone)}'
                     f'<section><div class="adm-pair"><h2>Choose the event</h2><small>{sum(not e.blocked for e in catalog)} ready</small></div>'
-                    f'{search("Find an event", path("home-page", "results"), query)}{choices}</section></div>')
+                    f'{button("Choose event", modal("home-events"))}{search("Find an event", path("home-page", "results"), query)}{choices}</section></div>')
             if live != pick:
                 target = modal("set-home", "default" if pick == DINO else pick.key)
                 foot = (f'<footer class="adm-pending"><p>Replacing <b>{live.title}</b></p><div>'

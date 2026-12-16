@@ -1,0 +1,11 @@
+@startuml
+title System context
+!include <C4/C4_Context>
+Person(editor,"Editor")
+Person(family,"Family")
+System(oggio,"Oggio","Discovery and publishing")
+System_Ext(model,"Chrome","On-device model")
+Rel(editor,oggio,"Curates events")
+Rel(oggio,model,"Requests a query locally")
+Rel(family,oggio,"Reads Today or Welcome")
+@enduml

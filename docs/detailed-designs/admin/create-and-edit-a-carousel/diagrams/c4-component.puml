@@ -6,7 +6,7 @@ Container_Boundary(admin, "Admin web app") {
   Component(ed, "CarouselEditor", "Angular", "Draft, dirty state,\nsave and publish")
   Component(kind, "KindPicker", "Angular", "Once, on new")
   Component(picks, "EventPicks", "Angular", "Ordered events")
-  Component(add, "AddEvents", "Angular", "Searchable sheet")
+  Component(add, "EventPicker", "Angular", "Searchable sheet")
   Component(prev, "CarouselPreview", "Angular", "As families see it")
   Component(val, "validateCarousel", "TypeScript", "Field messages")
   Component(guard, "keepChanges", "CanDeactivateFn", "Discard confirmation")

@@ -1,0 +1,22 @@
+@startuml
+title Search and selection
+class EventPicker {
+ +pending: PickedEvent[]
+ +start()
+ +add()
+}
+class PickedEvent {
+ +id: string
+ +score: number
+}
+class Search {
+ +text: string
+ +matches(event): boolean
+}
+class SampleCheck {
+ +Build()
+}
+EventPicker "1" o-- "0..30" PickedEvent
+EventPicker --> Search
+SampleCheck ..> PickedEvent : enriches
+@enduml

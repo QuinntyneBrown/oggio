@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-001, L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119, L2-143, L2-144, L2-145, L2-150
+// Traces to: L2-001, L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119, L2-143, L2-144, L2-145, L2-146, L2-150, L2-248, L2-249, L2-251
 // Description: Sign in, grant access, publish a photo and verify the public listing against SQLite.
 import { resolve } from 'node:path';
 import { expect, test } from '../fixtures/admin-pages';
@@ -70,6 +70,8 @@ for (const kind of ['Hand-picked', 'Automatic', 'Personal']) {
     signIn,
     shell,
     carousels,
+    picker,
+    home,
   }) => {
     await signIn.visit();
     await signIn.continueWithGoogle();
@@ -78,6 +80,11 @@ for (const kind of ['Hand-picked', 'Automatic', 'Personal']) {
     await carousels.choose(kind);
     if (kind === 'Hand-picked') {
       await carousels.openPicker();
+      await picker.act('Query');
+      await picker.run('title ~ "Swimming"');
+      await picker.act('Saved searches');
+      await picker.nameSearch('Pools');
+      await picker.act('Save search');
       await carousels.tick('Swimming');
       await carousels.apply(1);
       await expect(carousels.preview).toContainText('Swimming');
@@ -101,7 +108,23 @@ for (const kind of ['Hand-picked', 'Automatic', 'Personal']) {
     await shell.navigate('Carousels');
     await carousels.edit(title);
     await expect(carousels.note).toHaveValue('Near the pool');
-    if (kind === 'Hand-picked') await expect(carousels.preview).toContainText('Swimming');
+    if (kind === 'Hand-picked') {
+      await expect(carousels.preview).toContainText('Swimming');
+      await expect(carousels.main).toContainText('Fictional household');
+      await shell.navigate('Carousels');
+      await carousels.pick(title, 'Publish');
+      await expect(carousels.dialog).toContainText('at least 3 events');
+      await carousels.confirm('Put it live');
+      await expect(carousels.row(title)).toContainText('Live');
+      await expect(carousels.row(title)).toContainText('3 needed');
+      await shell.navigate('Home page');
+      await picker.start();
+      await picker.act('Saved searches');
+      await picker.act('Use Pools');
+      await expect(picker.option('Swimming')).toBeDisabled();
+      await picker.act('Cancel');
+      await expect(home.liveChoice).toContainText('Charlie Brown Christmas');
+    }
   });
 }
 
@@ -152,6 +175,7 @@ test('publishes an uploaded cover to Welcome and updates its description across 
   events,
   images,
   home,
+  picker,
   welcome,
   shell,
 }) => {
@@ -169,7 +193,9 @@ test('publishes an uploaded cover to Welcome and updates its description across 
   await images.saveAlt();
   await expect(images.photo(alt)).toContainText('Cover');
   await shell.navigate('Home page');
-  await home.select(title);
+  await picker.start();
+  await picker.choose(title);
+  await picker.act('Preview event');
   await expect(home.previewTitle).toHaveText(title);
   const preview = await home.details();
   await home.review(title);

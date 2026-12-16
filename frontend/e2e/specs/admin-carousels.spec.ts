@@ -202,7 +202,7 @@ test('limits hand-picked carousels to 30 events and cancels a pending addition',
   }));
   await shell.open('/carousels/new');
   await carousels.openPicker();
-  await expect(carousels.button('Add 0 events')).toBeDisabled();
+  await expect(carousels.button('Use these events')).toBeDisabled();
   // A catalogue holds thousands of events, so the picker lists them a page at a time.
   await expect(carousels.options).toHaveCount(30);
   await carousels.act('Show more events');

@@ -18,7 +18,7 @@ skinparam package {
 actor "Editor or owner" as a
 box "Frontend — Oggio Admin Angular" #E0F2FE
   participant "EventPicks" as p
-  participant "AddEvents" as s
+  participant "EventPicker" as s
   participant "AdminApi" as c
 end box
 box "Backend — Oggio.Api" #D1FADF
@@ -31,11 +31,11 @@ c -> api : GET /api/admin/carousels/events
 api --> s : L2-145 Upcoming published events, soonest first
 s --> a : List, chosen ones marked "Added"
 a -> s : Search "beach", tick 2 events
-s --> a : L2-145 Action reads "Add 2 events"
+s --> a : L2-145 Action reads "Use these events"
 alt total would pass 30
   s --> a : L2-145 "A carousel holds up to 30 events."
 else within the limit
-  a -> s : Add 2 events
+  a -> s : Use these events
   s --> p : added, in the order ticked
   p --> a : L2-145 Sheet closed, focus on the first added event, form unsaved
 end

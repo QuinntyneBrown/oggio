@@ -1,3 +1,4 @@
+import { EventPicker } from './event-picker';
 import {
   afterNextRender,
   Component,
@@ -21,6 +22,7 @@ import type { eventRow } from './models';
 @Component({
   selector: 'og-home-page',
   imports: [
+    EventPicker,
     Announcement,
     BrandMark,
     Button,
@@ -53,6 +55,10 @@ export class HomePage {
   );
   protected readonly limit = linkedSignal({ source: this.list.matches, computation: () => 20 });
   protected readonly visible = computed(() => this.list.matches().slice(0, this.limit()));
+  protected preview(id: string) {
+    const row = this.list.rows().find((item) => item.event.id === id);
+    if (row && !row.reason) this.picked.set(row);
+  }
   protected more() {
     this.limit.update((n) => n + 20);
   }

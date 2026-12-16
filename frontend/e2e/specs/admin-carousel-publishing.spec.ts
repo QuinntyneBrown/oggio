@@ -20,12 +20,17 @@ test('publishes after naming the row, then pauses it with Undo', async ({ shell,
   await carousels.pick('Rainy days', 'Publish');
   await expect(carousels.dialog).toContainText('Put “Rainy days” live?');
   await expect(carousels.dialog).toContainText('position 2 of 2, with 0 hand-picked events');
+  await expect(carousels.dialog).toContainText(
+    'Families see it when at least 3 events qualify for their household.',
+  );
   await carousels.confirm('Cancel');
   await expect(carousels.rows.nth(1)).toContainText('Draft');
   await carousels.pick('Rainy days', 'Publish');
   await carousels.confirm('Put it live');
   await expect(
-    carousels.toast('Rainy days is live. Families see it on their next visit.'),
+    carousels.toast(
+      'Rainy days is live. Families see it when at least 3 events qualify for their household.',
+    ),
   ).toBeVisible();
   await expect(carousels.rows.nth(1)).toContainText('Live');
   await carousels.pick('Rainy days', 'Pause');
@@ -111,7 +116,9 @@ test('publishes, pauses and deletes from the editor', async ({ shell, carousels 
   await carousels.confirm('Put it live');
   await carousels.expectSavedUrl();
   await expect(
-    carousels.toast('Park days is live. Families see it on their next visit.'),
+    carousels.toast(
+      'Park days is live. Families see it when at least 3 events qualify for their household.',
+    ),
   ).toBeVisible();
   await expect(carousels.stage).toHaveText('Live');
   await carousels.act('Pause');

@@ -1,0 +1,17 @@
+@startuml
+title Components
+!include <C4/C4_Component>
+Container_Boundary(web,"Admin") {
+ Component(home,"HomePage","Angular")
+ Component(editor,"CarouselEditor","Angular")
+ Component(p,"EventPicker","Angular")
+ Component(q,"Query parser","TypeScript")
+ Component(ask,"Ask","Prompt API")
+}
+Container(api,"API","SampleCheck")
+Rel(home,p,"One event")
+Rel(editor,p,"Up to 30")
+Rel(p,q,"Validates")
+Rel(p,ask,"Requests text")
+Rel(p,api,"Gets event facts")
+@enduml

@@ -125,8 +125,13 @@ test('plans ask who goes with named radios and which day with a native menu', as
   await expect(group).toHaveAccessibleName('Who goes');
   await expect(every).toBeVisible();
   await expect(days).toHaveCount(7);
-  await every.press('Home');
+  // Native menus handle navigation keys differently on macOS. Use type-ahead.
+  await every.press('m');
   await expect(every).toHaveValue('Monday');
-  await every.press('ArrowDown');
+  // Refocus to start a new search without waiting for the type-ahead timeout.
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(every).toBeFocused();
+  await page.keyboard.press('t');
   await expect(every).toHaveValue('Tuesday');
 });

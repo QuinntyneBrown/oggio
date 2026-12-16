@@ -1,0 +1,13 @@
+@startuml
+title Containers
+!include <C4/C4_Container>
+Person(user,"Admin")
+Container(app,"Admin","Angular")
+ContainerDb(local,"Searches","Browser storage")
+Container(api,"API","ASP.NET Core")
+ContainerDb(db,"Catalogue and publications","SQL")
+Rel(user,app,"Selects")
+Rel(app,local,"Stores query text")
+Rel(app,api,"Requests facts and saves choices","HTTPS")
+Rel(api,db,"Reads and writes")
+@enduml

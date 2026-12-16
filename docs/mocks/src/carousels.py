@@ -79,7 +79,7 @@ def register(k):
         key, _, _, kind, _, _, source, chosen, waiting, _ = c
         if kind == "hand":
             n = len(chosen)
-            return f'<b>{n}</b> {"event" if n == 1 else "events"}'
+            return f'<b>{n}</b> {"event" if n == 1 else "events"} · Sample household {min(n, 1)} qualify (3 needed)'
         return f'<b>{"Rule" if kind == "auto" else "Signal"}:</b> {source}'
 
     def issue(c):
@@ -238,7 +238,7 @@ def register(k):
                       f'{" disabled" if off else ""}>{i(symbol)}</button>')
         return f'''<li><span class="adm-thumb">{k.thumb(e)}</span>
   <span class="adm-summary"><span><b class="adm-crop" title="{name}">{name}</b>{mark}</span>
-    <small class="adm-crop">{e.day} · {escape(e.venue)}</small></span>
+    <small class="adm-crop">{e.day} · {escape(e.venue)}</small><small>{"Qualifies" if n == 1 else "Different day"}</small></span>
   {S.badge(S.shown(d), S.tier(d), small=True)}<span class="adm-tools">{tools}</span></li>'''
 
     def editor(state="default"):
@@ -301,6 +301,10 @@ def register(k):
             n = len(chosen)
             add = button(i("plus") + "Add events", modal("carousel-events"), "btn btn--sm")
             form += f'<div class="adm-pair adm-sectionhead"><h2 id="events-title">Events <span class="text-muted">{n} of {MAX_EVENTS}</span></h2>{add}</div>'
+            if n:
+                form += (f'<p class="adm-banner adm-banner--warn" role="status">Fictional Toronto household · ages 5 and 8 · 30 min drive · 8:40 AM. '
+                         f'1 of {n} events qualifies for this sample household. Add 2 more qualifying events to appear on Today. '
+                         f'{button("Refresh", path("carousel"), "adm-text")}</p>')
             if n < MIN_EVENTS:
                 short = MIN_EVENTS - n
                 lead = "Add events yourself, or let AI find ones that fit the title." if fresh else f"Families see a carousel from {MIN_EVENTS} events. Add {short} more."
@@ -386,53 +390,13 @@ def register(k):
             route="/carousels/:id", na={"empty": "A carousel with no events is the “new” and “thin” states."})
 
     # ---- Add events ---------------------------------------------------------------------------
-    def add_events(state):
-        busy = state == "busy"
-        ticked = ("printmaking", "cinema") if state in ("selected", "busy") else ()
-        inside = by_key["sunshine"][7]
-        back = path("carousel")
-        term = "skating" if state == "no-results" else ""
-        intro = ""
-        if state == "ai-failed":
-            ai = (f'<p class="adm-banner adm-banner--warn" role="status">{i("alert-triangle")}<span>Couldn’t get suggestions. You can still pick events below.</span>'
-                  f'{button("Try again", modal("carousel-events", "suggesting"), "adm-text")}</p>')
-        elif state == "suggesting":
-            ai = (f'<section class="adm-topup" aria-busy="true"><h3>{i("loader")}Finding events that fit “Out in the sunshine”…</h3>'
-                  '<div aria-hidden="true"><div class="skeleton skeleton--row"></div></div></section>')
-        elif state in ("no-results", "failed"):
-            ai = ""
-        else:
-            ai = (f'<section class="adm-topup" aria-labelledby="ai-title"><h3 id="ai-title">{i("sparkles")}Suggested for “Out in the sunshine”</h3>'
-                  f'<ul class="adm-checklist">{check(events["cinema"], "cinema" in ticked, False, busy, WHY["cinema"])}</ul></section>')
-        if state == "failed":
-            body = k.empty("Couldn’t load events", "The events you ticked are still ticked.", button("Try again", modal("carousel-events")), "wifi-off")
-        elif state == "no-results":
-            body = k.empty("No events match “skating”", "Try a venue or organiser name instead.",
-                           button("Clear search", modal("carousel-events"), "btn btn--ghost"), "search")
-        else:
-            rows = "".join(check(e, e.key in ticked, e.key in inside, busy) for e in published if e.key != "cinema" or state in ("ai-failed", "suggesting"))
-            body = f'<h3 class="section-label adm-listlabel">All upcoming events</h3><ul class="adm-checklist">{rows}</ul>'
-        n = len(ticked)
-        action = f"Add {n} events" if n != 1 else "Add 1 event"
-        controls = button("Cancel", "" if busy else back, "btn btn--ghost")
-        controls += button(action if n else "Add events", "" if busy or not n else path("carousel", "unsaved"), "btn btn--primary",
-                           ' aria-busy="true"' if busy else "")
-        find = k.search("Search events, venues, organisers", modal("carousel-events", "no-results"), term)
-        return k.dialog("Add events", intro + find + ai + body, controls, under=editor(), close_href=back, busy=busy)
-
-    def check(e, on, already, busy, why=""):
-        d = S.SCORES[e.key]
-        name = escape(e.title)
-        box = (f'<input type="checkbox" aria-label="{name}"{" checked" if on or already else ""}{" disabled" if already or busy else ""}>')
-        tail = flag("Added", "adm-muted") if already else S.badge(S.shown(d), S.tier(d), small=True)
-        reason = f'<small class="adm-ai">{i("cpu")}{why}</small>' if why else ""
-        return (f'<li><label>{box}<span class="adm-thumb">{k.thumb(e)}</span><span class="adm-summary"><span><b class="adm-crop">{name}</b></span>'
-                f'<small class="adm-crop">{e.day} · {escape(e.venue)}</small>{reason}</span>{tail}</label></li>')
-
-    k.group("carousel-events", "Add events to a carousel", "L2-114 L2-145 L2-148",
-            {st: add_events(st) for st in ("default", "selected", "suggesting", "ai-failed", "no-results", "busy", "failed")},
-            origin="carousel", kind="dialog",
-            na={"invalid": "Events are ticked from a list. The 30-event limit disables the remaining boxes instead of raising an error."})
+    import picker
+    for home in (False, True):
+        states = [st for st in picker.STATES if not home or st not in ("limit", "suggesting", "ai-failed")]
+        k.group("home-events" if home else "carousel-events", "Choose event" if home else "Add events to a carousel",
+                "L2-114 L2-248 L2-250 L2-251 L2-252 " + ("L2-117" if home else "L2-145 L2-148 L2-249"),
+                {st: picker.render(k, st, k.home() if home else editor(), home) for st in states},
+                origin="home-page" if home else "carousel", kind="dialog")
 
     # ---- Publish and delete -------------------------------------------------------------------
     no_input = {"invalid": "This confirmation has no editable fields."}
@@ -440,7 +404,7 @@ def register(k):
     def publish(state):
         return k.confirm("Put “By the sea” live?",
                          f'<p><b>By the sea</b> joins Today at position {len(CAROUSELS) + 1} of {len(CAROUSELS) + 1}, with 3 hand-picked events. '
-                         "Families see it on their next visit, on days when 3 of its events suit them.</p>",
+                         "Families see it when at least 3 events qualify for their household.</p>",
                          editor("suggested"), path("carousel", "suggested"), "Put it live", notice("carousel-notice", "success"), state)
 
     k.group("publish-carousel", "Publish a carousel", "L2-114 L2-146", {st: publish(st) for st in ("default", "busy", "failed")},
@@ -467,7 +431,7 @@ def register(k):
     sea_live = (*SUGGESTED[0][:5], "Live", *SUGGESTED[0][6:9], "")
     k.messages("carousel-notice", "Carousel feedback", "L2-143 L2-144 L2-146 L2-147 L2-148", "carousels", {
         "success": k.message(carousels(rows=[*CAROUSELS, sea_live], waiting=SUGGESTED[1:]),
-                             "By the sea is live. Families see it on their next visit."),
+                             "By the sea is live. Families see it when at least 3 events qualify for their household."),
         "saved": k.message(editor(), "Changes saved. Families see them on their next visit."),
         "moved": k.message(carousels(rows=swap(CAROUSELS, 3, 4)), "Out in the sunshine, now 4 of 12.", "info"),
         "paused": k.message(carousels(rows=with_status("sunshine", "Paused")), "Out in the sunshine is paused.", "info", "Undo", path("carousels")),

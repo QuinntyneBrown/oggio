@@ -1,0 +1,41 @@
+@startuml
+title Review a proposed query
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor Editor as editor
+box "Frontend — Oggio Admin" #E0F2FE
+ participant Destination as host
+ participant EventPicker as picker
+ participant Parser as parser
+ participant Chrome as model
+end box
+box "Backend — Oggio.Api" #D1FADF
+ participant Controller as api
+ participant SampleCheck as rules
+end box
+hide unlinked
+editor -> picker : Ask (L2-252)
+picker -> model : Grammar and words
+alt model available
+ model --> picker : Text
+ picker -> parser : Validate
+ picker --> editor : Editable proposal or correction
+ editor -> picker : Apply
+ picker -> parser : Validate again
+else unavailable
+ picker --> editor : Offer manual modes
+end
+@enduml

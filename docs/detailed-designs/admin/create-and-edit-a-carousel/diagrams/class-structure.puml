@@ -61,7 +61,7 @@ class "CarouselValidator" as v <<static>> {
 class "Slugs" as s <<static>> {
   +Make(title, taken): string
 }
-class "AddEvents" as add {
+class "EventPicker" as add {
   +taken: InputSignal<string[]>
   +added: Output<PickedEvent[]>
   #query: WritableSignal<string>

@@ -84,6 +84,7 @@
         <h2>Choose the event</h2>
         <span class="small muted">{{ ready() }} ready</span>
       </div>
+      <og-event-picker [homeRows]="list.rows()" (added)="preview($event[0].id)" />
       <og-text-field
         type="search"
         icon="search"

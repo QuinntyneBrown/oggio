@@ -119,6 +119,13 @@
               <span class="details">
                 <span class="size"
                   >{{ row.size === 'wide' ? 'Wide' : 'Standard' }}
+                  @if (row.sample; as sample) {
+                    <span class="issue"
+                      >Fictional Toronto household · {{ sample.checkedAt }} local · 30 min drive ·
+                      {{ sample.count }} of {{ sample.total }} qualify (3 needed)
+                      {{ sample.outsideDates ? '· Outside display dates' : '' }}</span
+                    >
+                  }
                   @if (row.issue) {
                     <span class="issue">{{ row.issue }}</span>
                   }

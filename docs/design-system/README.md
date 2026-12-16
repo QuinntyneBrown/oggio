@@ -134,6 +134,10 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Browsing more events](patterns/browsing.html) | Under today's picks, everything else that is on: carousels to scan sideways, and a page for all of one. |
 | [Content and tone](patterns/content.html) | Warm, plain and honest: short sentences, real reasons, no filler and no hype. |
 
+## Shared picker review · 16 December 2026
+
+[Event pick list](components/event-pick-list.html) now includes the filter sidebar, removable criteria, query suggestions, numbered choices, readiness and selection tray. The [source design in the mock guide](../mocks/README.md#shared-picker) uses a sun wash. Oggio uses its accent surface and existing contrast pairs. Wide dialogs use the content-wide token. The filter rail uses the sidebar width. No new token is needed. The example score cutoff is optional. Cover descriptions gate Welcome only.
+
 ## Tokens
 
 - `tokens/tokens.css` is the source of truth; `tokens/tokens.json` is the DTCG export; `tokens/contrast-pairs.json` lists the checked pairs.

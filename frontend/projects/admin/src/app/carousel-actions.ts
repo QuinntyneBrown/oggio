@@ -70,7 +70,9 @@ export class CarouselActions {
     this.question.set(null);
     this.changed(result);
     if (asked.action === 'publish')
-      this.feedback().show(`${asked.row.title} is live. Families see it on their next visit.`);
+      this.feedback().show(
+        `${asked.row.title} is live. Families see it when at least 3 events qualify for their household.`,
+      );
     return { action: asked.action, id: asked.id };
   }
 

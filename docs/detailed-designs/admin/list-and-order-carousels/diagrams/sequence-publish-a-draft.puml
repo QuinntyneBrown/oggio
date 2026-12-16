@@ -44,6 +44,6 @@ else under the limit
   svc --> api : CarouselList
   api --> c : 200
   d --> p : Close, focus the row
-  p -> f : L2-146 "Make something is live. Families see it on their next visit."
+  p -> f : L2-146 "Make something is live. Families see it when at least 3 events qualify for their household."
 end
 @enduml
