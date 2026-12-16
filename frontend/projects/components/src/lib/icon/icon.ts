@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 export type IconName =
   | 'search'
   | 'images'
+  | 'grid'
   | 'image-off'
   | 'more'
   | 'sign-out'

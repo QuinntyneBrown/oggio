@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-001, L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119
+// Traces to: L2-001, L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119, L2-143, L2-144, L2-145, L2-150
 // Description: Sign in, grant access, publish a photo and verify the public listing against SQLite.
 import { resolve } from 'node:path';
 import { expect, test } from '../fixtures/admin-pages';
@@ -33,13 +33,22 @@ test('keeps direct links, private data and sessions on their own site', async ({
   await welcome.open();
   await welcome.start();
   await expect.poll(() => setup.apiStatus('/api/household')).toBe(200);
-  for (const path of ['/events', '/events/unknown/images', '/home-page', '/admins']) {
+  for (const path of [
+    '/events',
+    '/events/unknown/images',
+    '/carousels',
+    '/carousels/new',
+    '/carousels/unknown',
+    '/home-page',
+    '/admins',
+  ]) {
     await shell.open(path);
     await signIn.expectPath('/sign-in');
     await expect(signIn.google).toBeEnabled();
     await expect(shell.navigation).toHaveCount(0);
   }
   expect(await signIn.apiStatus('/api/admin/events')).toBe(401);
+  expect(await signIn.apiStatus('/api/admin/carousels')).toBe(401);
 
   // An admin session gives no access from the family site.
   await signIn.continueWithGoogle();
@@ -51,10 +60,50 @@ test('keeps direct links, private data and sessions on their own site', async ({
   await expect(setup.title).toBeVisible();
   await expect(shell.navigation).toHaveCount(0);
   await expect(shell.badge).toHaveCount(0);
-  for (const path of ['session', 'events', 'admins']) {
+  for (const path of ['session', 'events', 'admins', 'carousels']) {
     expect(await welcome.apiStatus('/api/admin/' + path)).toBe(404);
   }
 });
+
+for (const kind of ['Hand-picked', 'Automatic', 'Personal']) {
+  test(`persists a draft across reload and navigation (${kind})`, async ({
+    signIn,
+    shell,
+    carousels,
+  }) => {
+    await signIn.visit();
+    await signIn.continueWithGoogle();
+    await shell.navigate('Carousels');
+    await carousels.start();
+    await carousels.choose(kind);
+    if (kind === 'Hand-picked') {
+      await carousels.openPicker();
+      await carousels.tick('Swimming');
+      await carousels.apply(1);
+      await expect(carousels.preview).toContainText('Swimming');
+    }
+    if (kind === 'Automatic') {
+      await carousels.setRule('Free');
+      await expect(carousels.preview).toContainText('Swimming');
+    }
+    if (kind === 'Personal') await carousels.setSignal('Good fits');
+    const title = kind + ' outings';
+    await carousels.rename(title);
+    await carousels.saveNew();
+    await expect(shell.title).toHaveText(title);
+    await carousels.expectSavedUrl();
+    await shell.reload();
+    await expect(shell.current).toHaveText('Carousels');
+    await expect(carousels.name).toHaveValue(title);
+    await carousels.annotate('Near the pool');
+    await carousels.save();
+    await expect(carousels.text('Changes saved.')).toBeVisible();
+    await shell.navigate('Carousels');
+    await carousels.edit(title);
+    await expect(carousels.note).toHaveValue('Near the pool');
+    if (kind === 'Hand-picked') await expect(carousels.preview).toContainText('Swimming');
+  });
+}
 
 test('persists and cancels a pending invitation without emailing anyone', async ({
   signIn,

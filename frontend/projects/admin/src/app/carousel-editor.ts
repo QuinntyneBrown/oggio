@@ -96,13 +96,18 @@ export class CarouselEditor {
   protected readonly signals = choices(signals);
   protected readonly ruleHints = ruleHints;
   protected readonly signalHint = signalHint;
+  // Other API paths under /carousels (such as /events) return a different resource.
+  private readonly invalidId = computed(() => {
+    const id = this.id();
+    return id !== undefined && !/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id);
+  });
   protected readonly source = resource({
-    params: () => this.id(),
+    params: () => (this.invalidId() ? undefined : this.id()),
     loader: ({ params }) => this.api.get(params),
   });
   protected readonly missing = computed(() => {
     const error = this.source.error();
-    return error instanceof HttpErrorResponse && error.status === 404;
+    return this.invalidId() || (error instanceof HttpErrorResponse && error.status === 404);
   });
   protected readonly detail = computed(() =>
     this.source.hasValue() ? this.source.value() : undefined,
@@ -164,10 +169,10 @@ export class CarouselEditor {
     },
   });
   protected readonly cards = computed(() =>
-    this.values().kind === 'editorial'
-      ? this.picks()
-      : this.preview.hasValue()
-        ? this.preview.value().events
+    this.preview.hasValue()
+      ? this.preview.value().events
+      : this.values().kind === 'editorial'
+        ? this.picks()
         : [],
   );
 
@@ -189,13 +194,16 @@ export class CarouselEditor {
         const saved = id
           ? await this.api.update(id, this.draft())
           : await this.api.create(this.draft());
-        this.source.set(saved);
-        if (id) this.feedback().show('Changes saved.');
-        else
+        if (id) {
+          this.source.set(saved);
+          this.feedback().show('Changes saved.');
+        } else {
+          // Show the saved heading only on the reloadable URL, never on /new.
           await this.router.navigate(['/carousels', saved.id], {
             replaceUrl: true,
             info: 'draft-created',
           });
+        }
       } catch (error) {
         this.stale.set(error instanceof HttpErrorResponse && error.status === 409);
         throw error;

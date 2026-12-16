@@ -3,6 +3,25 @@
 // Description: Sign in, navigate, change the theme and end an admin session.
 import { expect, test } from '../fixtures/admin';
 
+for (const width of [320, 390, 767, 768, 1024, 1280]) {
+  test(`navigates all four destinations by keyboard at ${width}px`, async ({ shell }) => {
+    await shell.open('/events');
+    await shell.fit(width);
+    const labels = ['Events', 'Carousels', 'Home page', 'Admins'] as const;
+    await expect(shell.destinations).toHaveText([...labels]);
+    for (const label of [...labels.slice(1), 'Events'] as const) {
+      await shell.navigateByKeyboard(label);
+      await expect(shell.title).toHaveText(label);
+      await expect(shell.title).toBeFocused();
+      await expect(shell.current).toHaveText(label);
+      await expect(shell.brand).toBeVisible();
+      await expect(shell.badge).toBeVisible();
+      await expect(shell.destination(label)).toBeInViewport({ ratio: 1 });
+      await shell.fit(width);
+    }
+  });
+}
+
 test('guards deep links, shows the public pick and waits for Google before loading events', async ({
   api,
   shell,
@@ -233,7 +252,7 @@ for (const width of [390, 1280]) {
       await expect(shell.text('Seashore safari')).toBeVisible();
       await expect(shell.document).toHaveAttribute('data-theme', 'dark');
       await shell.checkAccessibility();
-      for (const label of ['Home page', 'Admins', 'Events'] as const) {
+      for (const label of ['Carousels', 'Home page', 'Admins', 'Events'] as const) {
         await shell.navigate(label);
         await expect(shell.title).toHaveText(label);
         await expect(shell.destination(label)).toHaveAttribute('aria-current', 'page');

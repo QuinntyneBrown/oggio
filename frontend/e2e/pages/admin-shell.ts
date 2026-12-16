@@ -1,10 +1,12 @@
 import { AdminPage } from './admin';
 
-type Destination = 'Events' | 'Home page' | 'Admins';
+type Destination = 'Events' | 'Carousels' | 'Home page' | 'Admins';
 type Theme = 'Auto' | 'Light' | 'Dark';
 
 export class AdminShell extends AdminPage {
   readonly navigation = this.page.getByRole('navigation', { name: 'Admin' });
+  readonly destinations = this.navigation.getByRole('link');
+  readonly current = this.navigation.locator('[aria-current="page"]');
   readonly account = this.page.getByRole('button', { name: /^Account / });
   readonly accountPanel = this.page.locator('#account-panel');
   readonly email = this.accountPanel.locator('strong');
@@ -12,7 +14,9 @@ export class AdminShell extends AdminPage {
   readonly document = this.page.locator('html');
   readonly skip = this.link('Skip to content');
 
-  readonly brand = this.page.getByRole('img', { name: 'Oggio', exact: true });
+  readonly brand = this.page
+    .getByRole('complementary')
+    .getByRole('img', { name: 'Oggio', exact: true });
   readonly badge = this.text('Admin');
   readonly appearance = this.page.getByRole('radiogroup', { name: 'Appearance' });
   readonly accountAppearance = this.accountPanel.getByRole('radiogroup', { name: 'Appearance' });

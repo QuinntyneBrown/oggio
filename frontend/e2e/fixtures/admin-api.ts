@@ -1,6 +1,11 @@
 import { resolve } from 'node:path';
 import type { Page, Route } from '@playwright/test';
 import type {
+  CarouselDraft,
+  CarouselDetail,
+  PickedEvent,
+} from '../../projects/admin/src/app/carousels-api';
+import type {
   Admin,
   AdminEvent,
   Catalogue,
@@ -109,6 +114,7 @@ export class AdminServer {
   readonly session: Session = { me: this.members[0], configured: true, emailInvites: true };
   googleAccount = this.members[0];
   readonly data = catalogue();
+  readonly drafts: CarouselDetail[] = [];
   readonly requests: string[] = [];
   readonly errors: string[] = [];
   private readonly uploads = new Map<string, File>();
@@ -132,7 +138,7 @@ export class AdminServer {
   /** Admin data requested so far. Session, sign-in and sign-out calls carry none. */
   get privateRequests() {
     return this.requests.filter((request) =>
-      /\/api\/admin\/(events|admins|photos|home)\b/.test(request),
+      /\/api\/admin\/(events|admins|photos|home|carousels)\b/.test(request),
     );
   }
 
@@ -169,6 +175,72 @@ export class AdminServer {
       { times: 1 },
     );
     return release;
+  }
+
+  private carousels(route: Route, id: string | undefined) {
+    const request = route.request();
+    const json = (value: unknown) => route.fulfill({ json: value });
+    const events = this.data.events.filter((event) => event.published);
+    const pick = (event: AdminEvent): PickedEvent => ({
+      id: event.id,
+      title: event.title,
+      day: event.day + ' ' + event.date,
+      time: event.time,
+      cost: event.cost,
+      venue: event.venue,
+      score: null,
+      photo: event.images.find((image) => image.id === event.coverId)?.src ?? null,
+    });
+    const existing = this.drafts.find((item) => item.id === id);
+    if (request.method() === 'GET') {
+      if (id === 'events') {
+        const q = new URL(request.url()).searchParams.get('q')?.toLowerCase() ?? '';
+        return json(
+          events
+            .filter((e) =>
+              [e.title, e.venue, e.organiser].some((field) => field.toLowerCase().includes(q)),
+            )
+            .map(pick),
+        );
+      }
+      if (id) return existing ? json(existing) : route.fulfill({ status: 404 });
+      return json({
+        rows: this.drafts.map(({ id, draft }) => ({
+          id,
+          ...draft,
+          status: 'draft',
+          eventCount: draft.eventIds.length,
+          issue: draft.kind === 'editorial' && draft.eventIds.length < 3 ? 'Needs 3 events' : null,
+        })),
+      });
+    }
+    const draft: CarouselDraft = request.postDataJSON();
+    const chosen = draft.eventIds.map((key) => pick(events.find((e) => e.id === key)!));
+    if (id === 'preview')
+      return json({
+        title: draft.title,
+        note: draft.note,
+        coverage: draft.kind === 'personal' ? 'Sample family' : 'Upcoming events',
+        events: draft.kind === 'editorial' ? chosen : events.map(pick),
+      });
+    if (id && !existing) return route.fulfill({ status: 404 });
+    const detail = {
+      id: id ?? crypto.randomUUID(),
+      slug: 'local',
+      draft: { ...draft, version: draft.version + 1 },
+      events: chosen,
+      history: [
+        {
+          summary: existing ? 'Title changed' : 'Draft created',
+          actor: this.session.me!.name,
+          at: new Date().toISOString(),
+        },
+        ...(existing?.history ?? []),
+      ],
+    };
+    if (existing) Object.assign(existing, detail);
+    else this.drafts.push(detail);
+    return route.fulfill({ status: existing ? 200 : 201, json: detail });
   }
 
   async route(route: Route) {
@@ -223,6 +295,7 @@ export class AdminServer {
     if (!this.session.me) return route.fulfill({ status: 401 });
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
+    if (resource === 'carousels') return this.carousels(route, id);
     if (method === 'POST' && resource === 'sign-out') {
       this.session.me = null;
       return route.fulfill({ status: 204 });

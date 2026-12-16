@@ -13,6 +13,7 @@ import {
   RouterOutlet,
   withComponentInputBinding,
   withInMemoryScrolling,
+  withRouterConfig,
 } from '@angular/router';
 import { tap } from 'rxjs';
 import { routes } from './app/app.routes';
@@ -47,6 +48,7 @@ bootstrapApplication(AdminApp, {
     provideRouter(
       routes,
       withComponentInputBinding(),
+      withRouterConfig({ canceledNavigationResolution: 'computed' }),
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
     ),
     provideHttpClient(withXhr(), withInterceptors([expired])),
