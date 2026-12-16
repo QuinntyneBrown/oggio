@@ -223,6 +223,37 @@ export class SetupPage extends Screen {
   slider(name?: string) {
     return this.page.getByRole('slider', name ? { name } : {});
   }
+  get travelValue() {
+    return this.content.locator('output[for="travel-limit"]');
+  }
+  get travelTicks() {
+    return this.content.locator('.ticks span');
+  }
+  async travelLayout() {
+    return this.content.locator('[data-key="minutes"]').evaluate((element) => {
+      const label = element.querySelector('label')!;
+      const value = element.querySelector('output')!;
+      const hint = element.querySelector('p')!;
+      const track = element.querySelector('input')!.getBoundingClientRect();
+      const marks = [...element.querySelectorAll('.ticks span')];
+      const boxes = marks.map((mark) => mark.getBoundingClientRect());
+      return {
+        after: value.getBoundingClientRect().left > label.getBoundingClientRect().left,
+        large:
+          parseFloat(getComputedStyle(value).fontSize) >
+          parseFloat(getComputedStyle(label).fontSize),
+        positions: marks.map(
+          (mark) => Math.round((parseFloat(getComputedStyle(mark).left) / track.width) * 55) + 5,
+        ),
+        clear: boxes.every(
+          (box, i) => box.top >= track.bottom && (!i || box.left >= boxes[i - 1].right),
+        ),
+        quiet:
+          hint.getBoundingClientRect().top >= track.bottom &&
+          getComputedStyle(hint).backgroundColor !== 'rgba(0, 0, 0, 0)',
+      };
+    });
+  }
   get progress() {
     return this.page.getByRole('progressbar');
   }

@@ -1,5 +1,11 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { setup } from './setup';
+
+// The .NET suite checks each distance with StraightLine and fictional coordinates.
+export const reach = JSON.parse(
+  readFileSync('../backend/tests/Oggio.Tests/Fixtures/travel-reach.json', 'utf8'),
+) as { minutes: number; driving: number; walking: number }[];
 
 export async function drivingSetup(page: Page, cars?: string, minutes?: number) {
   const values: Record<string, string[] | null> = {
