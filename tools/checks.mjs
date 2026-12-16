@@ -60,6 +60,8 @@ export const slots = (processors, bytes) =>
 const imageInputs = ['Dockerfile', '.dockerignore'];
 export const inputs = {
   backend: ['backend/', 'global.json', '.editorconfig'],
+  // Packs og and installs it as a tool. GitHub runs it on Windows and macOS (L2-253).
+  tool: ['backend/src/Oggio.Cli/', 'global.json', 'tools/og-tool.test.mjs'],
   audit: [
     'tools/audit.mjs',
     'global.json',
