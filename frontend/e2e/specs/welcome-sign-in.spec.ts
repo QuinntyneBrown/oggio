@@ -106,10 +106,11 @@ test('a first visit offers a quiet Sign in beside Find events and returns to Wel
   page.on('request', (request) => {
     if (request.url().includes('/api/account')) account.push(request.url());
   });
-  await page.setViewportSize({ width: 600, height: 900 });
+  await page.setViewportSize({ width: 576, height: 900 });
   await welcome.open();
   const signIn = welcome.header.getByRole('button', { name: 'Sign in', exact: true });
   await expect(signIn).toBeVisible();
+  await expect(signIn).toHaveClass(/btn--ghost/);
   await expect(welcome.header.getByRole('button')).toHaveText(['Sign in', 'Find events']);
   // The footer copy is for phones only, and Welcome never offers Sign up.
   await expect(welcome.button('I have an account · Sign in')).toBeHidden();
@@ -118,6 +119,7 @@ test('a first visit offers a quiet Sign in beside Find events and returns to Wel
   await signIn.press('Enter');
   await expect(page).toHaveURL('/sign-in?return=%2F');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   // Back returns to the page the visitor came from, and nothing was created.
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL('/');
@@ -130,17 +132,20 @@ test('a phone offers "I have an account · Sign in" under Find events', async ({
   welcome,
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 575, height: 844 });
   await welcome.open();
   const signIn = welcome.footer.getByRole('button', { name: 'I have an account · Sign in' });
   await expect(signIn).toBeVisible();
+  await expect(signIn).toHaveClass(/btn--ghost/);
   await expect(welcome.footer.getByRole('button')).toHaveText([
     'Find events',
     'I have an account · Sign in',
   ]);
   await expect(welcome.header.getByRole('button', { name: 'Sign in', exact: true })).toBeHidden();
   const box = (await signIn.boundingBox())!;
-  expect(Math.round(box.width)).toBe(390 - 2 * 20);
+  await expect(welcome.footer).toHaveCSS('position', 'sticky');
+  expect(Math.round(box.width)).toBe(575 - 2 * 20);
+  await expect(page.getByRole('button', { name: /Sign up/ })).toHaveCount(0);
   expect(box.height).toBeGreaterThanOrEqual(44);
   expect(await welcome.accessibilityIssues()).toEqual([]);
   await signIn.click();
@@ -148,13 +153,14 @@ test('a phone offers "I have an account · Sign in" under Find events', async ({
 });
 
 test('Sign in is not offered while a household is being resumed', async ({ welcome, page }) => {
-  for (const width of [390, 800]) {
+  for (const width of [390, 575, 576, 800]) {
     await page.setViewportSize({ width, height: 844 });
     await resumeSetup(page, 'faith');
     await welcome.open();
     await expect(welcome.heading('Welcome back, Maya.')).toBeVisible();
     await expect(page.getByRole('button', { name: /Sign in/ })).toHaveCount(0);
-    await expect(welcome.button('Start over').first()).toBeAttached();
+    const actions = width < 576 ? welcome.footer : welcome.header;
+    await expect(actions.getByRole('button', { name: 'Start over' })).toBeVisible();
   }
 });
 
