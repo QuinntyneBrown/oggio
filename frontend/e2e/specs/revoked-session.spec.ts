@@ -7,7 +7,7 @@ import { expect, test } from '../fixtures/app';
 import { mockApi } from '../fixtures/mock-api';
 
 test.beforeEach(async ({ page, baseURL }) => {
-  await mockApi(page, baseURL!, { complete: true });
+  await mockApi(page, baseURL!, { complete: true, empty: false });
 });
 
 // The browser logs each refusal, so the mock's error list is not asserted.
