@@ -3,6 +3,7 @@
     <ProjectReference Include="../Oggio.Infrastructure/Oggio.Infrastructure.csproj" />
     <ProjectReference Include="../Oggio.Application/Oggio.Application.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="MaxMind.Db" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" />
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" GeneratePathProperty="true" />
