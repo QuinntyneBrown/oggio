@@ -14,7 +14,6 @@ for (const size of reflowSizes) {
       for (const solo of [false, true]) {
         test(`saved answers and an edit for ${solo ? 'one person' : 'a family'}`, async ({
           household,
-          setup,
           page,
         }) => {
           await editHousehold(page, saved(solo));
@@ -27,15 +26,17 @@ for (const size of reflowSizes) {
           expect(await household.accessibilityIssues()).toEqual([]);
 
           await household.rows.first().click();
-          await expect(setup.answer).toBeVisible();
-          await setup.answer.fill('  ');
-          await setup.answer.press('Enter');
-          await expect(setup.alert).toBeVisible();
-          await expectReflow(setup, 'Edit with an error', {
-            Back: setup.back,
-            'Answer field': setup.answer,
+          const edit = household.edit;
+          await edit.yourName.fill('  ');
+          await edit.yourName.blur();
+          await expect(edit.alert).toBeVisible();
+          await expect(edit.save).toBeDisabled();
+          await expectReflow(edit, 'Edit with an error', {
+            Back: edit.up,
+            'Answer field': edit.yourName,
+            'Other answers': edit.others.getByRole('link'),
           });
-          expect(await setup.accessibilityIssues()).toEqual([]);
+          expect(await edit.accessibilityIssues()).toEqual([]);
         });
       }
 

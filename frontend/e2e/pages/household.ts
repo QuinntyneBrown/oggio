@@ -1,15 +1,18 @@
 import type { Page } from '@playwright/test';
 import { AppScreen } from './app-screen';
 import { PrivacyDialog } from './privacy';
+import { Screen } from './screen';
 
 /** Household: one row per saved answer, and deleting everything. */
 export class HouseholdPage extends AppScreen {
   readonly path = '/household';
   readonly privacy: PrivacyDialog;
+  readonly edit: HouseholdEditor;
 
   constructor(page: Page) {
     super(page);
     this.privacy = new PrivacyDialog(page);
+    this.edit = new HouseholdEditor(page);
   }
 
   get headline() {
@@ -23,9 +26,55 @@ export class HouseholdPage extends AppScreen {
     return this.link(name);
   }
   get rows() {
-    return this.main.getByRole('link');
+    return this.answers.getByRole('link');
+  }
+  get answers() {
+    return this.page.getByRole('region', { name: 'Your answers', exact: true });
+  }
+  get saved() {
+    return this.status.filter({ hasText: 'Saved. Tomorrow’s picks will follow your new answer.' });
+  }
+  get ok() {
+    return this.button('OK');
   }
   get yourData() {
     return this.page.getByRole('region', { name: 'Your data' });
+  }
+}
+
+/** The form inside the finished app, separate from the first-time setup wizard. */
+class HouseholdEditor extends Screen {
+  get up() {
+    return this.link('Your household');
+  }
+  get back() {
+    return this.link('Back to your household');
+  }
+  get cancel() {
+    return this.button('Cancel');
+  }
+  get save() {
+    return this.button('Save changes');
+  }
+  get others() {
+    return this.page.getByRole('navigation', { name: 'Your other answers' });
+  }
+  get name() {
+    return this.page.getByRole('textbox', { name: 'First name', exact: true });
+  }
+  get yourName() {
+    return this.page.getByRole('textbox', { name: 'Your first name', exact: true });
+  }
+  get age() {
+    return this.page.getByRole('textbox', { name: /^How old/ });
+  }
+  get city() {
+    return this.page.getByRole('textbox', { name: 'City or postal code' });
+  }
+  get distance() {
+    return this.page.getByRole('slider');
+  }
+  child(name: string) {
+    return this.page.getByRole('button', { name: new RegExp('^' + name + ',') });
   }
 }

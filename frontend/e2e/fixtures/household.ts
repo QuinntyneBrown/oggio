@@ -56,6 +56,23 @@ export async function editHousehold(page: Page, state = household(), afterSave?:
   return saved;
 }
 
+/** Each successful group write returns a whole household. Reloads see the last saved version. */
+export async function editGroups(page: Page, state = household(), ...responses: Household[]) {
+  const writes: [string, unknown][] = [];
+  await page.route('**/api/household', (route) => route.fulfill({ json: state }));
+  await page.route('**/api/steps/*', (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    expect(request.method()).toBe('PUT');
+    expect(url.search).toBe('?returnToHousehold=true');
+    writes.push([url.pathname.split('/').at(-1)!, request.postDataJSON()]);
+    state = responses.shift() ?? state;
+    return route.fulfill({ json: state });
+  });
+  await page.goto('/household');
+  return writes;
+}
+
 /** A household partway through first-time setup, at `key`. Solo means one person at home. */
 export async function resumeSetup(page: Page, key: string, partner = 'Luca', solo = false) {
   const state = namePartner(household(solo), partner);

@@ -56,7 +56,7 @@ for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await household.open();
     await expect(household.headline).toBeVisible();
-    const rows = page.getByRole('list', { name: 'Your answers' });
+    const rows = household.answers;
     const data = household.yourData;
     const remove = household.privacy.deleteEverything;
     if (width >= 992) {
@@ -70,7 +70,7 @@ for (const [width, height] of sizes) {
     }
     await expectSpaceRules(page, {
       content: page.locator('og-household main'),
-      action: page.locator('.rows a').first(),
+      action: household.rows.first(),
       skip: width >= 992 ? remove : undefined,
       shell: width >= 768 ? page.locator('.app__side') : undefined,
     });
