@@ -54,7 +54,7 @@ test('the installed command reads a local database with its own SQLite library',
   assert.equal(readFileSync(output, 'utf8'), '{"schemaVersion":1,"feeds":[]}');
 });
 
-test('the installed tool exports, validates and previews 100,000 listings', (t) => {
+test('the installed tool exports, validates, previews and imports 100,000 listings within 512 MiB', (t) => {
   const origin = join(scratch, 'origin.db');
   const destination = join(scratch, 'preview.db');
   const output = join(scratch, 'family events.json');
@@ -84,19 +84,33 @@ test('the installed tool exports, validates and previews 100,000 listings', (t) 
     empty.close();
   }
 
-  function run(file, operation, ...flags) {
-    const args = ['events', operation, ...flags, '--json'];
+  // Each command runs in a fresh process. The peak excludes the process that built the fixture.
+  function measure(args, file) {
+    const options = { cwd: scratch, encoding: 'utf8', maxBuffer: 2 ** 26 };
+    const local = { ...env, LocalDatabase: file, LC_ALL: 'C' };
+    if (process.platform === 'win32') {
+      const script = join(root, 'tools/peak-memory.ps1');
+      const wrapped = spawnSync('pwsh', ['-NoProfile', '-File', script, '-Command', og], {
+        ...options, env: { ...local, OG_ARGUMENTS: JSON.stringify(args) },
+      });
+      if (wrapped.error) throw wrapped.error;
+      assert.equal(wrapped.status, 0, wrapped.stderr);
+      return JSON.parse(wrapped.stdout);
+    }
+    // macOS time reports the command's peak resident set in bytes.
     const mac = process.platform === 'darwin';
-    // macOS time reports the command's peak resident set in bytes, excluding the fixture builder.
-    const result = spawnSync(mac ? '/usr/bin/time' : og, mac ? ['-l', og, ...args] : args, {
-      cwd: scratch, env: { ...env, LocalDatabase: file, LC_ALL: 'C' }, encoding: 'utf8',
-    });
+    const result = spawnSync(mac ? '/usr/bin/time' : og, mac ? ['-l', og, ...args] : args, { ...options, env: local });
     if (result.error) throw result.error;
+    const peak = mac ? Number(result.stderr.match(/^\s*(\d+)\s+maximum resident set size$/m)?.[1]) : null;
+    return { status: result.status, stdout: result.stdout, stderr: result.stderr, peak };
+  }
+
+  function run(file, label, operation, ...flags) {
+    const result = measure(['events', operation, ...flags, '--json'], file);
     assert.equal(result.status, 0, result.stderr);
-    if (mac) {
-      const peak = Number(result.stderr.match(/^\s*(\d+)\s+maximum resident set size$/m)?.[1]);
-      t.diagnostic(`${operation === 'import' ? 'preview' : operation} peak RSS: ${(peak / 2 ** 20).toFixed(1)} MiB`);
-      assert.ok(peak > 0 && peak < 512 * 2 ** 20, result.stderr);
+    if (result.peak !== null) {
+      t.diagnostic(`${label} peak memory: ${(result.peak / 2 ** 20).toFixed(1)} MiB`);
+      assert.ok(result.peak > 0 && result.peak < 512 * 2 ** 20, `${label} peak was ${result.peak} bytes`);
     }
     const report = JSON.parse(result.stdout);
     assert.equal(report.operation, operation);
@@ -108,12 +122,15 @@ test('the installed tool exports, validates and previews 100,000 listings', (t) 
     return report.counts;
   }
 
-  assert.deepEqual(run(origin, 'export', '--local', '--output', output), { read: 100000, written: 100000 });
-  assert.deepEqual(run(destination, 'validate', '--input', output), { read: 100000, invalid: 0 });
-  const before = readFileSync(destination);
-  assert.deepEqual(run(destination, 'import', '--local', '--dry-run', '--input', output), {
-    read: 100000, proposed: { added: 100000, updated: 0 }, unchanged: 0, older: 0, conflicts: 0, rejected: 0,
-    committed: { added: 0, updated: 0 },
+  assert.deepEqual(run(origin, 'export', 'export', '--local', '--output', output), { read: 100000, written: 100000 });
+  assert.deepEqual(run(destination, 'validate', 'validate', '--input', output), { read: 100000, invalid: 0 });
+  const compared = (added, unchanged, committed) => ({
+    read: 100000, proposed: { added, updated: 0 }, unchanged, older: 0, conflicts: 0, rejected: 0,
+    committed: { added: committed, updated: 0 },
   });
+  const before = readFileSync(destination);
+  assert.deepEqual(run(destination, 'preview', 'import', '--local', '--dry-run', '--input', output), compared(100000, 0, 0));
   assert.deepEqual(readFileSync(destination), before);
+  assert.deepEqual(run(destination, 'import', 'import', '--local', '--input', output), compared(100000, 0, 100000));
+  assert.deepEqual(run(destination, 'repeat import', 'import', '--local', '--input', output), compared(0, 100000, 0));
 });

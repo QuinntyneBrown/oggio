@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 247 of 263 requirements implemented (94%).** The [L2 register](specs/L2.md) lists **0 gaps** and **14 partial requirements**. The remaining **2 planned requirements** cover [CLI event transfers](#cli-event-transfers). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 248 of 263 requirements implemented (94%).** The [L2 register](specs/L2.md) lists **0 gaps** and **14 partial requirements**. The remaining **1 planned requirement** covers [CLI event transfers](#cli-event-transfers). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -19,7 +19,7 @@
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 8/8 | 0 | 0 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
-| [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 9/12 | 1 | 0 | 0 |
+| [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 10/12 | 1 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -408,9 +408,9 @@ Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/s
 
 ## CLI event transfers
 
-**9 of 12 implemented (75%).** One is partial and two are planned under [L1-029](specs/L1.md#l1-029-event-transfers).
+**10 of 12 implemented (83%).** One is partial and one is planned under [L1-029](specs/L1.md#l1-029-event-transfers).
 
-Operators use [`og`](detailed-designs/cli/README.md) to copy events from local SQLite to production Azure SQL, bring production events back to a workstation or reimport a file into its original environment. Choose exactly one target (`--local` or `--production`) for each database operation. Validation works offline. Effort is the estimated days left for one intermediate developer to implement and test each journey, 14 days in total.
+Operators use [`og`](detailed-designs/cli/README.md) to copy events from local SQLite to production Azure SQL, bring production events back to a workstation or reimport a file into its original environment. Choose exactly one target (`--local` or `--production`) for each database operation. Validation works offline. Effort is the estimated days left for one intermediate developer to implement and test each journey, 12 days in total.
 
 | Journey | What operators can do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
@@ -423,5 +423,5 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 | [Resolve conflicting listings](detailed-designs/cli/preview-an-import/README.md) | Compare occurrences by normalized title, start instant and venue within each source. The newest check wins. If equally recent copies disagree, reconcile the file and preview again. Any unresolved conflict blocks the whole import. | `L2-259`, `L2-262` | 50% | 3 |
 | [Apply the transfer](detailed-designs/cli/import-events/README.md) | Check the target and database name. Run `og events import --local --input events.json` or use `--production --confirm` with separate write access. Import merges eligible listings and leaves events omitted from the file in place. | `L2-257`, `L2-261` | 100% | 0 |
 | [Recover and retry](detailed-designs/cli/import-events/README.md) | Cancellation, storage failure or a concurrent source change before commit rolls back the transfer. If the commit outcome is unknown, follow the suggested retry command. Each retry compares again and skips unchanged records. | `L2-259`, `L2-262` | 50% | 3 |
-| [Check results or automate a transfer](detailed-designs/cli/import-events/README.md) | Compare proposed and committed counts. Follow progress on standard error or capture one `--json` summary on standard output. Use exit codes to distinguish success, exclusions, invalid input or conflicts, access failures and operational failures. | `L2-260`, `L2-263` | 50% | 2 |
+| [Check results or automate a transfer](detailed-designs/cli/import-events/README.md) | Compare proposed and committed counts. Follow progress on standard error or capture one `--json` summary on standard output. Use exit codes to distinguish success, exclusions, invalid input or conflicts, access failures and operational failures. | `L2-260`, `L2-263` | 100% | 0 |
 | [Check what families see](detailed-designs/cli/show-imported-events/README.md) | After cache expiry, check attribution, verification, duplicates and freshness in discovery. Import preserves each listing’s age. A successful full refresh replaces that source’s listings. A failed refresh keeps them until normal expiry. | `L2-264` | 0% | 2 |
