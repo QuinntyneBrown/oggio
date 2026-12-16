@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Recover from failure or lost acknowledgement
+
+actor Operator as op
+box "Frontend — Oggio terminal" #E0F2FE
+participant "og" as cli
+end box
+box "Backend — Oggio.Cli" #ECFDF3
+participant TransferCommitter as writer
+participant ImportPlanner as plan
+end box
+box "Backend — Oggio storage" #FFF4E5
+database "Selected database" as db
+end box
+op -> cli : Request write
+cli -> writer : Apply sealed plan
+writer -> db : Begin and guard all keys
+alt Revision changed, cancelled or write failed
+ db --> writer : Change or failure before commit
+ writer -> db : Roll back transaction (L2-262)
+ db --> writer : Rolled back
+ writer --> cli : Zero committed
+ cli --> op : Report failure and exit 4
+else Commit requested and response lost
+ writer -> db : Commit
+ writer -> writer : Outcome unknown (L2-262)
+ writer --> cli : Null committed counts
+ cli --> op : Preview command and exit 4
+ op -> cli : Retry preview
+ cli -> plan : Recompare same file
+ plan -> db : Read current facts
+ db --> plan : Current state
+ plan --> cli : Already applied copies are unchanged (L2-259)
+ cli --> op : New proposed counts
+end
+@enduml

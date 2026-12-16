@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Export all events
+
+Container_Boundary(sys, "Oggio.Cli") {
+ Component(cmd, "ExportEvents", "C#", "Coordinates the export")
+ Component(reader, "TransferReader", "Data reader", "Streams stored rows")
+ Component(mapper, "EffectiveFeed", "Domain", "Selects facts by source")
+ Component(writer, "TransferWriter", "System.Text.Json", "Writes version 1")
+ Component(outFile, "OutputFile", "File system", "Publishes without replacement")
+}
+Rel(cmd, reader, "Opens read transaction")
+Rel(reader, mapper, "Combines stored facts")
+Rel(cmd, writer, "Supplies feed blocks")
+Rel(writer, outFile, "Writes temporary stream")
+Rel(cmd, outFile, "Publishes after success")
+@enduml

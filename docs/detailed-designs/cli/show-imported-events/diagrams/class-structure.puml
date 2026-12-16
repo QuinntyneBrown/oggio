@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Show imported events in the catalogue
+
+class FeedRow {
+ +string Id
+ +string Data
+ +DateTimeOffset? CheckedAt
+ +string? Imported
+ +Guid Revision
+}
+class CatalogueRevision {
+ +Guid? Current
+ +Guid? Former
+ +Guid Policy
+}
+class FeedSnapshot {
+ +string Source
+ +DateTimeOffset CheckedAt
+ +DateTimeOffset? GeneratedAt
+ +AsOf(): DateTimeOffset
+}
+class EffectiveFeed {
+ +Blocks(current: FeedRow, former: FeedRow?): FeedSnapshot[]
+}
+class PublicCalendarIndex {
+ +ReadInventory(): Task<CalendarInventory>
+ +Invalidate(): void
+}
+class Verification {
+ +Merge(feeds: FeedSnapshot[], now: DateTimeOffset): Listing[]
+}
+PublicCalendarIndex --> CatalogueRevision : compares
+PublicCalendarIndex --> EffectiveFeed : materializes
+EffectiveFeed ..> FeedRow : decodes
+EffectiveFeed ..> FeedSnapshot : yields
+PublicCalendarIndex --> Verification : merges
+Verification ..> FeedSnapshot : checks age
+@enduml

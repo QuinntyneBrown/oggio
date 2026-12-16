@@ -15,7 +15,7 @@ export const percent = (done, total) => {
 };
 
 /** The status words in use. Work that the design replaced or removed is retired, not missing. */
-const known = ['Implemented', 'Partial', 'Gap', 'Superseded', 'Removed'];
+const known = ['Implemented', 'Partial', 'Gap', 'Planned', 'Superseded', 'Removed'];
 const retiredStatus = (status) => status === 'Superseded' || status === 'Removed';
 
 /** Every L2 ID with the first word of its status. */

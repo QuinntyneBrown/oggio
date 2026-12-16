@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Resolve duplicates and ties
+
+actor Operator as op
+box "Frontend — Oggio terminal" #E0F2FE
+participant "og" as cli
+end box
+box "Backend — Oggio comparison" #ECFDF3
+participant ImportPlanner as plan
+participant Verification as key
+end box
+box "Backend — Local staging" #FFF4E5
+participant "Staged groups" as groups
+end box
+op -> cli : Compare validated observations
+cli -> plan : Compare(input, target)
+plan -> key : Key(item) for each copy
+key --> plan : Normalized title, instant and venue
+plan -> groups : Group by source and key
+groups --> plan : Copies in descending check order
+alt Newest facts disagree
+ plan -> key : EventId(item)
+ key --> plan : Occurrence ID
+ plan --> cli : Blocking conflict and positions (L2-259)
+ cli --> op : Reconcile input, exit 2
+else One winning fact set
+ plan -> plan : Choose representative and count copies
+ plan --> cli : Add, update or leave unchanged
+ cli --> op : Proposed summary (L2-260)
+end
+@enduml

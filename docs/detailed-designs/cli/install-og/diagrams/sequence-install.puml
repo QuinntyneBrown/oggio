@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Install or update the command
+
+actor Operator as op
+box "Frontend — Workstation shell" #E0F2FE
+participant "install-og script" as sh
+end box
+box "Backend — .NET tooling" #FFF4E5
+participant "SDK" as sdk
+participant "Global tools" as tools
+end box
+op -> sh : Run platform script
+sh -> sdk : Resolve SDK and list tools
+sdk --> sh : Version and command owners
+alt Missing SDK or collision
+ sh --> op : Explain correction, exit nonzero (L2-254)
+else Safe to install
+ sh -> sdk : Restore and pack Release
+ sdk --> sh : Local package and version
+ sh -> tools : Install, update or reinstall Oggio.Cli (L2-254)
+ tools --> sh : Command installed or step failed
+ alt Installed
+  sh -> tools : og --version (L2-253)
+  tools --> sh : Installed version
+  sh --> op : Report match or version error
+ else Failure
+  sh --> op : Identify failed step and retry
+ end
+end
+@enduml

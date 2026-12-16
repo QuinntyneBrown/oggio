@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Preview an import
+
+class ImportPlanner {
+ +Compare(input: StagedFile, target: Target): ImportPlan
+}
+class SourcePolicy {
+ +Resolve(url: Uri): SourceDecision
+}
+class SourceDecision {
+ +string CanonicalUrl
+ +bool Eligible
+ +Guid PolicyRevision
+}
+class ImportPlan {
+ +long Conflicts
+ +CanApply(): bool
+}
+class SourceChange {
+ +string SourceId
+ +Guid? ExpectedRevision
+ +long Adds
+ +long Updates
+}
+class Verification {
+ +Key(item: Listing): ValueTuple
+ +EventId(item: Listing): string
+}
+ImportPlanner --> SourcePolicy : checks
+SourcePolicy ..> SourceDecision : resolves
+ImportPlanner ..> Verification : groups by key
+ImportPlanner ..> ImportPlan : constructs
+ImportPlan "1" *-- "*" SourceChange
+SourceChange --> SourceDecision : guards
+@enduml

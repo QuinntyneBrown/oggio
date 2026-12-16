@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Preview an import
+
+Container_Boundary(cli, "Oggio.Cli") {
+ Component(cmd, "ImportEvents", "C#", "Checks flags and input")
+ Component(resolver, "TargetResolver", "Infrastructure", "Opens selected database")
+ Component(policy, "SourcePolicy", "Application", "Resolves aliases and grants")
+ Component(plan, "ImportPlanner", "Application", "Selects winners by source")
+ Component(key, "Verification.Key", "Domain", "Identifies an occurrence")
+ Component(report, "TransferReport", "C#", "Counts decisions")
+}
+Rel(cmd, resolver, "Verifies target")
+Rel(cmd, plan, "Supplies staged facts")
+Rel(plan, policy, "Checks source")
+Rel(plan, key, "Groups copies")
+Rel(plan, report, "Records outcomes")
+@enduml

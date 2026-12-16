@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Export a consistent snapshot
+
+actor Operator as op
+box "Frontend — Oggio terminal" #E0F2FE
+participant "og" as cli
+end box
+box "Backend — Oggio.Cli" #ECFDF3
+participant ExportEvents as cmd
+participant TransferWriter as writer
+end box
+box "Backend — Oggio storage" #FFF4E5
+database "Selected database" as db
+participant OutputFile as file
+end box
+op -> cli : Select target and path
+cli -> cmd : Run(target, path)
+cmd -> file : Create exclusive sibling
+file --> cmd : Temporary stream
+cmd -> db : Begin consistent read (L2-255)
+loop Each source
+ db --> cmd : Snapshot, imports and format
+ cmd -> writer : Write effective blocks (L2-256)
+ writer -> file : Append allowed facts
+ writer --> cmd : Listing count
+ cmd --> cli : Source progress on stderr
+end
+cmd -> db : End read
+cmd -> writer : Finish document
+writer --> cmd : Total
+cmd -> file : Flush, close and publish without overwrite
+file --> cmd : Published
+cmd --> cli : Export result (L2-263)
+cli --> op : Summary and exit 0
+@enduml

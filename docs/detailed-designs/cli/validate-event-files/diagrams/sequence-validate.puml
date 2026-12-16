@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Validate a local file
+
+actor Operator as op
+box "Frontend — Oggio terminal" #E0F2FE
+participant "og" as cli
+end box
+box "Backend — Oggio.Cli validation" #ECFDF3
+participant TransferReaderV1 as reader
+participant ListingRules as rules
+end box
+box "Backend — Local storage" #FFF4E5
+participant "events.json" as file
+end box
+op -> cli : events validate --input events.json
+cli -> reader : Read(input, now)
+loop Until end of document
+ reader -> file : Read UTF-8 buffer
+ file --> reader : Tokens
+ reader -> reader : Check version, names and types (L2-256)
+ reader -> rules : Check listing and evidence (L2-258)
+ rules --> reader : Valid or safe issue
+end
+reader --> cli : Complete result
+cli --> op : Counts and exit 0 on success
+@enduml

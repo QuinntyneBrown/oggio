@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Show imported events in the catalogue
+
+Person(family, "Family")
+System_Boundary(sys, "Oggio") {
+ Container(cli, "Oggio.Cli", ".NET tool", "Writes imported blocks")
+ Container(job, "Oggio.Discovery", ".NET job", "Refreshes publisher snapshots")
+ Container(api, "Oggio.Api", "ASP.NET Core", "Reads eligible occurrences")
+ ContainerDb(db, "Oggio database", "SQLite or Azure SQL", "Feeds and source policy")
+}
+System_Ext(pub, "Calendar publisher")
+Rel(family, api, "Requests outings")
+Rel(api, db, "Reads revisions and blocks")
+Rel(cli, db, "Commits imports")
+Rel(job, db, "Replaces complete snapshots")
+Rel(job, pub, "Fetches scheduled calendars")
+@enduml

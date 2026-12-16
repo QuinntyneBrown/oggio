@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Preview an import
+
+Person(op, "Operator", "Reviews changes and conflicts")
+System(og, "Oggio", "Compares an event file with a destination")
+System_Ext(entra, "Microsoft Entra", "Production identity")
+Rel(op, og, "Runs a dry run")
+Rel(og, entra, "Authenticates for production")
+@enduml

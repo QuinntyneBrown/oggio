@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Read imported occurrences
+
+actor Family as f
+box "Frontend — Oggio web application" #E0F2FE
+participant Today as page
+end box
+box "Backend — Oggio.Api" #D1FADF
+participant "OutingsController" as api
+end box
+box "Backend — Oggio catalogue" #ECFDF3
+participant PublicCalendarIndex as idx
+participant Verification as rules
+end box
+box "Backend — Oggio storage" #FFF4E5
+participant FeedStore as store
+end box
+f -> page : Request outings
+page -> api : Get today's picks
+api -> idx : Read inventory through application
+idx -> store : Check revisions and approvals at cache expiry
+store --> idx : Current, former and policy revisions
+alt Approval withdrawn
+ idx -> idx : Evict source (L2-264)
+else Revision changed
+ idx -> store : Load changed rows
+ store --> idx : Publisher snapshot and import blocks
+ idx -> idx : Select effective occurrences
+end
+idx -> rules : Merge blocks at original times (L2-264)
+rules --> idx : Fresh eligible facts
+idx --> api : Catalogue for ranking
+api --> page : Household picks
+page --> f : Display eligible outings
+@enduml

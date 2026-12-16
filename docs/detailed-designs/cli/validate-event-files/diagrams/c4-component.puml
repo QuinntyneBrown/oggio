@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Write and validate an event file
+
+Container_Boundary(cli, "Oggio.Cli") {
+ Component(handler, "ValidateEvents", "C#", "Captures one clock instant")
+ Component(reader, "TransferReaderV1", "Utf8JsonReader", "Tracks paths and duplicate keys")
+ Component(rules, "ListingRules", "Domain checks", "Checks facts and times")
+ Component(result, "TransferReport", "C#", "Counts errors and reports paths")
+}
+Rel(handler, reader, "Reads one document")
+Rel(reader, rules, "Checks listing in feed")
+Rel(reader, result, "Reports structural errors")
+Rel(rules, result, "Reports invalid facts")
+@enduml

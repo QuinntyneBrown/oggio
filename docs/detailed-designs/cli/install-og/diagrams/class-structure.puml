@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Install and update og
+
+class Installer <<script>> {
+ +string PackageId
+ +Run(): int
+ +CheckOwner(command: string): bool
+ +Pack(): ToolPackage
+ +Verify(expected: string): bool
+}
+class ToolPackage {
+ +string Version
+ +string CommandName
+ +string PackageId
+}
+class CliHost {
+ +Run(args: string[]): int
+ +Version(): string
+}
+class CommandDefinition {
+ +string Name
+ +string[] Options
+ +Help(): string
+}
+Installer ..> ToolPackage : packs and installs
+ToolPackage *-- CliHost : includes
+CliHost "1" *-- "*" CommandDefinition : parses
+@enduml

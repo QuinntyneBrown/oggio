@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Export all events
+
+Person(op, "Operator")
+System_Boundary(sys, "Oggio") {
+ Container(cli, "og events export", ".NET 10", "Reads one consistent view")
+ ContainerDb(local, "Local database", "SQLite", "Stored calendar events")
+ ContainerDb(prod, "Production database", "Azure SQL", "Stored calendar events")
+}
+Container_Ext(file, "Transfer file", "UTF-8 JSON", "Operator-selected path")
+Rel(op, cli, "Selects target and output")
+Rel(cli, local, "Reads if local")
+Rel(cli, prod, "Reads if production", "Encrypted SQL")
+Rel(cli, file, "Publishes once")
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Protect an existing file
+
+actor Operator as op
+box "Frontend — Oggio terminal" #E0F2FE
+participant "og" as cli
+end box
+box "Backend — Oggio.Cli" #ECFDF3
+participant ExportEvents as cmd
+end box
+box "Backend — Workstation and database" #FFF4E5
+database "Selected database" as db
+participant OutputFile as outFile
+end box
+op -> cli : Export
+cli -> cmd : Run(target, path)
+cmd -> outFile : Reserve temporary file
+alt Destination exists
+ outFile --> cmd : Refuse overwrite (L2-255)
+else Unreadable snapshot or cancellation
+ cmd -> db : Read rows
+ db --> cmd : Failure or cancellation
+ cmd -> db : Dispose transaction
+ cmd -> outFile : Discard temporary output
+else Destination appears during export
+ cmd -> outFile : Publish complete file
+ outFile --> cmd : Name collision
+ cmd -> outFile : Discard temporary output
+end
+cmd --> cli : No output published
+cli --> op : Safe error and exit 4
+@enduml

@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Write and validate an event file
+
+Person(op, "Operator", "Prepares an event file")
+System(og, "Oggio CLI", "Checks the portable event format offline")
+System_Ext(editor, "Text editor", "Creates or edits JSON")
+Rel(op, editor, "Writes the file")
+Rel(op, og, "Validates the saved file")
+@enduml
