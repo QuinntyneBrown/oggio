@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Oggio.Application;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
+using Oggio.Infrastructure.Transfer;
 namespace Oggio.Infrastructure.Discovery;
 
 public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedStore, IListings
@@ -49,9 +50,13 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         token.ThrowIfCancellationRequested();
         return db.Feeds.Find(id);
     }
+    // What each row's revision was when this scope read it, so a refresh cannot overwrite a later import.
+    private readonly Dictionary<string, Guid?> observed = [];
     public Task<FeedSnapshot?> Find(string url, CancellationToken token)
     {
-        if (Row(Id(url), token) is { } row) return Task.FromResult(Decode(row));
+        var found = Row(Id(url), token);
+        observed[Id(url)] = found?.Revision;
+        if (found is { } row && (row.Data != "null" || !index.Moved.ContainsKey(Id(url)))) return Task.FromResult(Decode(row));
         // The refresh job moves to a new release only after the site does. Until it saves this
         // calendar at its new address, the one at the former address is the current one.
         return Task.FromResult(index.Moved.TryGetValue(Id(url), out var moved) &&
@@ -77,6 +82,9 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         var data = JsonSerializer.Serialize(snapshot);
         var id = Id(snapshot.Source);
         var row = Row(id, token);
+        // An import changed this calendar while it was being fetched. The next pass reads it again.
+        if (observed.TryGetValue(id, out var seen) && row?.Revision != seen)
+            throw new DbUpdateConcurrencyException("The calendar changed during the refresh.");
         if (row == null)
         {
             row = new FeedRow { Id = id, Data = data };
@@ -86,26 +94,107 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         row.Revision = Guid.NewGuid();
         row.CheckedAt = snapshot.CheckedAt;
         row.Health = JsonSerializer.Serialize(FeedHealth.Success(snapshot, CalendarMonitor.Decode(row.Health)));
+        Retire(row, snapshot);
+        if (index.Moved.TryGetValue(id, out var moved) && Row(Id(moved.Former), token) is { Imported: not null } former)
+        {
+            Retire(former, snapshot);
+            former.Revision = Guid.NewGuid();
+        }
         await db.SaveChangesAsync(token);
+        observed[id] = row.Revision;
+    }
+    // A complete publisher response replaces what was imported. A partial one covers only the
+    // occurrences it observed at least as recently as they were imported.
+    private static void Retire(FeedRow row, FeedSnapshot snapshot)
+    {
+        if (row.Imported == null) return;
+        if (snapshot.Details is not { Failed: > 0 } and not { Deferred: > 0 } and not { MissingAudiences: > 0 })
+        {
+            row.Imported = null;
+            return;
+        }
+        if (EffectiveFeed.Imported(row) is not { } blocks) return;
+        var covered = snapshot.Listings.DistinctBy(Verification.Key).ToDictionary(Verification.Key, item =>
+            snapshot.Details!.Attempts.TryGetValue(snapshot.Details.Key(new Uri(item.Url)), out var at) ? at : snapshot.CheckedAt);
+        var kept = blocks.Select(block => block with
+        {
+            Listings = block.Listings.Where(item =>
+                !(covered.TryGetValue(Verification.Key(item), out var at) && at >= block.CheckedAt)).ToArray()
+        }).Where(block => block.Listings.Length > 0).ToArray();
+        row.Imported = kept.Length == 0 ? null : JsonSerializer.Serialize(kept);
     }
     public bool IsMerged => true; // PublicCalendarIndex uses Verification.Merge once per revision.
     public bool AwaitingCalendars => index.AwaitingCalendars;
     public async Task<Listing[]> Read(CancellationToken token) => (await ReadInventory(token)).Listings;
     public Task<CalendarInventory> ReadInventory(CancellationToken token) => index.ReadInventory(
-        async cancellation => Current(await db.Feeds.AsNoTracking().Select(row => new { row.Id, row.CheckedAt })
-            .ToDictionaryAsync(row => row.Id, row => row.CheckedAt, cancellation)),
+        CatalogueRevisions,
         (keys, cancellation) =>
         {
             cancellation.ThrowIfCancellationRequested();
+            var formers = keys.Where(index.Moved.ContainsKey).ToDictionary(key => key, key => Id(index.Moved[key].Former));
+            var wanted = keys.Concat(formers.Values).Distinct().ToArray();
+            var local = db.TransferSources.AsNoTracking().Where(LocalPublication).ToDictionary(s => s.Id, s => s.Url);
+            var feeds = new List<FeedSnapshot>();
+            var held = new Dictionary<string, FeedRow>();
+            var pair = formers.Keys.Concat(formers.Values).ToHashSet();
             // Decode each row as it arrives instead of holding all the JSON at once.
-            var feeds = db.Feeds.AsNoTracking().Where(row => keys.Contains(row.Id)).AsEnumerable()
-                .Select(row => (row.Id, Feed: Decode(row))).ToList();
-            foreach (var key in keys.Where(key => index.Moved.ContainsKey(key) && feeds.All(row => row.Id != key)))
-            {
-                var (url, former) = index.Moved[key];
-                if (Row(Id(former), cancellation) is { } row && Decode(row) is { } saved)
-                    feeds.Add((key, saved with { Source = url }));
-            }
-            return Task.FromResult(feeds.Select(row => row.Feed).OfType<FeedSnapshot>().ToArray());
-        }, token, cancellation => ManagedSources.Active(db, cancellation));
+            foreach (var row in db.Feeds.AsNoTracking().Where(row => wanted.Contains(row.Id)).AsEnumerable())
+                if (pair.Contains(row.Id)) held[row.Id] = row;
+                else if (row.Imported == null && !local.ContainsKey(row.Id))
+                {
+                    if (Decode(row) is { } saved) feeds.Add(saved);
+                }
+                else feeds.AddRange(Blocks(row.Id, local.GetValueOrDefault(row.Id), row, null, null));
+            foreach (var (key, formerId) in formers)
+                feeds.AddRange(Blocks(key, local.GetValueOrDefault(key), held.GetValueOrDefault(key),
+                    held.GetValueOrDefault(formerId), index.Moved[key].Url));
+            return Task.FromResult(feeds.ToArray());
+        }, token, cancellation => ManagedSources.Active(db, cancellation),
+        async cancellation => (await db.TransferSources.AsNoTracking().Where(LocalPublication)
+            .Select(s => new { s.Id, s.Url }).ToListAsync(cancellation)).Select(s => (s.Id, s.Url)).ToArray());
+
+    private static readonly System.Linq.Expressions.Expression<Func<TransferSourceRow, bool>> LocalPublication =
+        source => source.Active && source.Approved && source.Published && source.Format.StartsWith("local-");
+
+    private async Task<Dictionary<string, CatalogueRevision>> CatalogueRevisions(CancellationToken token)
+    {
+        var rows = await db.Feeds.AsNoTracking()
+            .Select(row => new { row.Id, row.CheckedAt, row.Revision, Imported = row.Imported != null })
+            .ToDictionaryAsync(row => row.Id, token);
+        // The check time is part of the token because a release still rolling out writes no new revision.
+        var found = rows.Values.ToDictionary(row => row.Id, row => new CatalogueRevision(
+            row.Imported ? null : row.CheckedAt, $"{row.CheckedAt:O}/{row.Revision:N}"));
+        foreach (var (key, moved) in index.Moved)
+        {
+            if (!found.TryGetValue(Id(moved.Former), out var former)) continue;
+            found[key] = found.TryGetValue(key, out var own)
+                ? new(own.At == null || former.At == null ? null : own.At, own.Token + former.Token) : former;
+        }
+        return found;
+    }
+
+    // One occurrence comes from one block: the newest imported copy, or the publisher's. Each block keeps
+    // its own observation time. A granted local calendar is read from its imports alone.
+    private IEnumerable<FeedSnapshot> Blocks(string key, string? granted, FeedRow? own, FeedRow? former, string? address)
+    {
+        var rows = new[] { own, former }.OfType<FeedRow>().ToArray();
+        var publisher = granted != null ? null : rows.Where(r => r.Data != "null").Select(Decode).FirstOrDefault(s => s != null);
+        if (publisher != null && address != null) publisher = publisher with { Source = address };
+        var imported = rows.SelectMany(r => EffectiveFeed.Imported(r) ?? []).OrderByDescending(b => b.CheckedAt).ToArray();
+        if (imported.Length == 0) return publisher == null ? [] : [publisher];
+        var source = address ?? granted ?? publisher?.Source ?? imported[0].Source;
+        if (Id(source) != key) return [];
+        var needsPage = index.RequiresPageEvidence(key);
+        var taken = new HashSet<(string, DateTimeOffset, string)>();
+        var blocks = new List<FeedSnapshot>();
+        foreach (var block in imported)
+        {
+            var listings = block.Listings.Where(item => taken.Add(Verification.Key(item)) &&
+                (!needsPage || item.DetailCheckedAt != null)).ToArray();
+            blocks.Add(new(source, block.CheckedAt, null, null, listings) { GeneratedAt = block.GeneratedAt });
+        }
+        if (publisher != null)
+            blocks.Add(publisher with { Listings = publisher.Listings.Where(item => !taken.Contains(Verification.Key(item))).ToArray() });
+        return blocks;
+    }
 }

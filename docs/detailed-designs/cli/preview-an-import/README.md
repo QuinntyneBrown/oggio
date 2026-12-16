@@ -58,7 +58,7 @@ For equivalent input winners the earliest file position represents the group. A 
 | [`L2-261`](../../../specs/L2.md#l2-261-production-access-and-publication-rules) | `L1-029` | Given production access, when connecting, then use the operator's Microsoft Entra identity over encrypted Azure SQL access. Require read access for export and preview and separate write authorization for import. Never require household access or accept credentials in command arguments. |
 
 <details>
-<summary>L2-259: Duplicate and conflict handling · Partial</summary>
+<summary>L2-259: Duplicate and conflict handling · Implemented</summary>
 
 1. Given listings within a file or already stored for the same source, when normalized title, UTC start and normalized venue match under L2-057, then treat them as one occurrence. Case, repeated whitespace and equivalent time offsets do not create new occurrences. Different starts remain separate.
 2. Given identical copies, when merged, then count redundant copies as unchanged. Given differing facts, when merged, then the newest source check wins and older copies are skipped. Equal newest check times with differing facts produce a blocking conflict identifying the source and occurrence. The operator must reconcile the file and retry.
