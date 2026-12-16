@@ -58,6 +58,30 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
         return Ok(await bus.Send(new SaveStep(id, key, values, returnToHousehold), token));
     }
 
+    [HttpPost("household/records")]
+    [RequestSizeLimit(1024)]
+    public async Task<IActionResult> Record([FromBody] JsonElement body, CancellationToken token)
+    {
+        var id = HttpContext.Require();
+        // Reject extra and duplicate fields, including names or contact details.
+        if (body.ValueKind != JsonValueKind.Object || body.EnumerateObject().ToArray() is not [var field]
+            || field.Value.ValueKind != JsonValueKind.String)
+            throw new ArgumentException("Check your answer.");
+        string? value;
+        try { value = field.Value.GetString(); }
+        catch (InvalidOperationException) { throw new ArgumentException("Check your answer."); }
+        var choice = field.Name switch
+        {
+            "listingId" when value is { Length: 64 } && value.All(char.IsAsciiHexDigitUpper)
+                => new RecordChoice(id, ListingId: value),
+            "date" when DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out var date) => new RecordChoice(id, Date: date),
+            _ => throw new ArgumentException("Check your answer.")
+        };
+        await bus.Send(choice, token);
+        return NoContent();
+    }
+
     [HttpDelete("household")]
     public async Task<IActionResult> Delete(CancellationToken token)
     {

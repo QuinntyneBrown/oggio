@@ -1,5 +1,8 @@
 namespace Oggio.Domain;
 
+public sealed record SavedEvent(string ListingId, DateTimeOffset SavedAt);
+public sealed record SitterBooking(DateOnly Date, DateTimeOffset RecordedAt);
+
 // A group edit keeps today's selected occurrences and travel settings until local midnight.
 // No names, coordinates, faith, event descriptions or personalised reasons are copied.
 public sealed record SelectedOccurrence(DateTimeOffset Start, string Key, int Minutes);
@@ -17,6 +20,9 @@ public record Household(Dictionary<string, string[]> Answers, Place? Home = null
     public string? ResumeKey { get; init; }
     public bool ReturnToHousehold { get; init; }
     public Commitment[] Plans { get; init; } = [];
+    // Explicit inputs only. These never belong to the browser's Journey or the Admin preview.
+    public SavedEvent[] Saved { get; init; } = [];
+    public SitterBooking[] SitterBookings { get; init; } = [];
     // One-off plans made from picks. Each counts on its own date only and is dropped on a later save.
     public TodayPlan[] TodayPlans { get; init; } = [];
     // Remember only a removed ID and its local date for repeat deletes on the same day.
