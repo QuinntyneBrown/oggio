@@ -378,7 +378,7 @@ In Admin, choose **Something you saved** or **A night out** for a personal carou
 
 **30 of 31 implemented (97%).** One requirement is partial: it needs hosted evidence.
 
-- Repeat the [local latency measurements](test-plans/discovery.md#api-latency-on-an-isolated-host) against hosted SQL. The [95th percentile targets](detailed-designs/performance/measure-api-response-times/README.md) are 300 ms for Today, 800 ms for the 30-day forecast and 200 ms for setup and plan writes (`L2-097`). This is [#177](https://github.com/QuinntyneBrown/oggio/issues/177).
+- Run the [isolated SQL Server check](test-plans/discovery.md#hosted-sql-acceptance) on a GitHub-hosted runner. The [95th percentile targets](detailed-designs/performance/measure-api-response-times/README.md) are 300 ms for Today, 800 ms for the 30-day forecast and 200 ms for setup and plan writes (`L2-097`). This is [#177](https://github.com/QuinntyneBrown/oggio/issues/177).
 
 Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/small-screens.md) in both themes (`L2-085`, `L2-086`). Each planned screen needs the same checks when it is built.
 

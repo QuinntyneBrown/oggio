@@ -1,10 +1,11 @@
-// Seeds an empty SQLite store with synthetic discovery data for the API latency run (L2-097): 50 feeds of
+// Seeds a fresh, isolated store with synthetic discovery data for the API latency run (L2-097): 50 feeds of
 // 500 listings, and a registry naming those 50 feeds. No real publisher, address or household is involved.
 // Usage: dotnet run tools/latency-seed.cs <database-path> <sources.json to write>
 #:property PublishAot=false
 #:project ../backend/src/Oggio.Infrastructure/Oggio.Infrastructure.csproj
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 using Oggio.Infrastructure;
@@ -18,7 +19,15 @@ var registry = new Registry(sources);
 await File.WriteAllTextAsync(sourcesFile, JsonSerializer.Serialize(registry));
 await using (var check = File.OpenRead(sourcesFile)) Registry.Read(check); // The API loads this file, so it must be valid.
 
-await using var db = new FamilyDb(new DbContextOptionsBuilder<FamilyDb>().UseSqlite($"Data Source={path};Pooling=False").Options);
+var services = new ServiceCollection();
+var sql = Environment.GetEnvironmentVariable("OGGIO_LATENCY_SQL");
+if (path == "--sql" && (sql is null || !System.Text.RegularExpressions.Regex.IsMatch(sql,
+    @"^Server=127\.0\.0\.1,1433;Database=Latency[a-f0-9]{32};User Id=sa;Password=Ci-[a-f0-9]{32};TrustServerCertificate=True\z")))
+    throw new ArgumentException("Expected a disposable loopback SQL Server database.");
+services.AddOggioData(path == "--sql" ? sql : null, path, registry);
+await using var provider = services.BuildServiceProvider();
+await using var scope = provider.CreateAsyncScope();
+var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
 await db.Database.MigrateAsync();
 using var index = new PublicCalendarIndex(TimeProvider.System, registry);
 var store = new FeedStore(db, index);
@@ -34,4 +43,9 @@ foreach (var source in sources)
     }).ToArray();
     await store.Put(new(source.Url.AbsoluteUri, now, null, null, listings), default);
 }
-Console.WriteLine("Seeded 50 feeds of 500 listings");
+db.ChangeTracker.Clear();
+if (await db.Feeds.CountAsync() != sources.Length) throw new InvalidOperationException("Unexpected feed count.");
+foreach (var source in sources)
+    if ((await store.Find(source.Url.AbsoluteUri, default))?.Listings.Length != 500)
+        throw new InvalidOperationException("Unexpected listing count.");
+Console.WriteLine($"Confirmed 50 feeds of 500 listings on {db.Database.ProviderName}");

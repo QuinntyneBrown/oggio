@@ -180,4 +180,12 @@ Earlier individual-question result, 15 December 2026, revision `a7e373be`. Envir
 | `PUT /api/steps/name` | 200 | 17.4 ms | 21.2 ms | 200 ms | Within budget |
 | `PUT /api/commitments/{id}` | 200 | 17.1 ms | 21.2 ms | 200 ms | Within budget |
 
-**Not measured: hosted SQL.** No authorised, isolated hosted environment was available, so there is no run against hosted SQL, and L2-097 stays Partial. Never point this command at production or at real households. When an isolated hosted environment exists, run the same samples against it and add its environment, revision, counts and p95 here.
+These historical client-side results cannot verify the hosted server budgets.
+
+### Hosted SQL acceptance
+
+Traces to: L2-097 (L1-022). Before adding hosted measurement, the [Playwright workload](../../frontend/e2e/latency/workload.spec.ts) failed on a fresh, unseeded store. Today showed a sample card instead of the measured household's swim session. The report also accepted a non-finite duration in position 200. The [report tests](../../tools/latency.test.mjs) require rejection even when the invalid value leaves the 190th sample inside budget.
+
+Run the [hosted workflow](../../.github/workflows/hosted-latency.yml) to build the family client, seed fresh SQL Server on a GitHub-hosted runner, publish the API and run `node tools/latency.mjs --sql --browser --save durations.json`. The server binds an ephemeral loopback port. Use only synthetic data, never production. The seeder rereads all 50 snapshots and checks 500 listings per feed. The driver measures ASP.NET Core request completion events, excluding setup, warm-ups and verification reads. Each measured path requires 200 finite durations, all with HTTP 200.
+
+After the writes, the driver completes the steps after About because that save resumes setup at Children. It leaves the measured name and plan untouched. Chromium confirmed the seeded picks, 30 dates, final name and edited plan on SQLite. All seven reporter tests passed. Replay saved timings with `node tools/latency.mjs --report durations.json`.
