@@ -55,6 +55,11 @@ export interface Motion {
 export abstract class Screen {
   constructor(readonly page: Page) {}
 
+  /** Reserve room at the bottom edge, as an iPhone does for its home bar. */
+  async setSafeArea(bottom: number) {
+    const session = await this.page.context().newCDPSession(this.page);
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom } });
+  }
   heading(name: string) {
     return this.page.getByRole('heading', { name, exact: true });
   }

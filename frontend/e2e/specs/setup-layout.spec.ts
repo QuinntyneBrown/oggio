@@ -134,3 +134,25 @@ test('Skip precedes Continue in the tab order on both layouts', async ({ page, s
     await expect(setup.continue).toBeFocused();
   }
 });
+
+for (const key of ['children', 'faith', 'commitments'] as const) {
+  test(key + ' keeps room for the phone safe area', async ({ page, setup }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await restoreGroup(setup, key);
+    for (const bottom of [0, 34, 0]) {
+      await setup.setSafeArea(bottom);
+      await expect
+        .poll(async () => {
+          const bar = await box(setup.footer);
+          return bar.y + bar.height;
+        })
+        .toBe(640 - bottom);
+      await setup.scrollTo('bottom');
+      const action = key === 'faith' ? setup.skip : setup.primary;
+      await action.focus();
+      await expect(action).toBeInViewport({ ratio: 1 });
+      const last = await box(action);
+      expect(last.y + last.height).toBeLessThanOrEqual(640 - bottom);
+    }
+  });
+}

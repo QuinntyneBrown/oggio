@@ -51,11 +51,6 @@ export abstract class AppScreen extends Screen {
     return this.page.locator('og-account-entry .account-avatar').filter({ visible: true });
   }
 
-  /** Reserve room at the bottom edge, as an iPhone does for its home bar. */
-  async setSafeArea(bottom: number) {
-    const session = await this.page.context().newCDPSession(this.page);
-    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom } });
-  }
   /** The open message, such as "Plan added". */
   get message() {
     return this.page.locator('.toast');
