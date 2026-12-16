@@ -92,7 +92,9 @@ public class DeliverySafeguardTests
         var mail = Assert.Single(family.Outbox.Sent);
         var words = mail.Subject + mail.Preheader + mail.Text;
         Assert.DoesNotContain("Rossi", words);
-        Assert.DoesNotMatch(new Regex(@"\b7\b(?!:)|years? old|age 7", RegexOptions.IgnoreCase), words);
+        Assert.DoesNotMatch(new Regex(@"\b7\b(?!:)|years? old|age 7", RegexOptions.IgnoreCase),
+            // A link's signature is random text, so it can hold a lone 7.
+            Regex.Replace(words, @"https?://\S+", ""));
         var own = Regex.Matches(mail.Text, @"https?://\S+").Select(m => new Uri(m.Value)).Where(u => u.Host == "oggio.ca").ToArray();
         Assert.Equal(["/today", "/unsubscribe"], own.Select(u => u.AbsolutePath));
         Assert.All(own, url =>

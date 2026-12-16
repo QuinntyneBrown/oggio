@@ -47,7 +47,7 @@ public sealed class ExportJob(IServiceScopeFactory scopes, TimeProvider clock, I
                      .OrderBy(x => x.RequestedAt))
         {
             if (export.Attempts >= Attempts) await Fail(db, export.Id, token);
-            else if (scope.ServiceProvider.GetRequiredService<MailAllowance>().TryTake())
+            else if (scope.ServiceProvider.GetRequiredService<MailAllowance>().TryTakeForExport())
                 await Attempt(export.Id, export.AccountId, export.RequestedAt, export.Attempts, token);
             else return;
         }
