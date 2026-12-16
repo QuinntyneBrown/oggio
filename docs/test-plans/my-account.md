@@ -50,6 +50,69 @@ The [session checks](../../frontend/e2e/specs/account-session.spec.ts) also cove
 - Delay a household read, restore a different household, then allow the earlier reply through. Confirm the new household name remains in the shell and on Household. Repeat with sign-out elsewhere during the first Plans read. The [household client checks](../../frontend/projects/api/src/lib/family-client.spec.ts) also cover late replies to open and save.
 - Switch tabs while a sign-out is pending and return a 503. Only the current profile should reappear with a retry message. If a concurrent profile read returned 401, check that the browser goes to sign-in once.
 
+## Signing out of this browser
+
+Compare the [focused busy button at 1280 px](my-account/busy-1280.png), [inline failure at 320 px](my-account/failed-320.png) and [Welcome message at 320 px](my-account/signed-out-320.png).
+
+The [sign-out design](../detailed-designs/account/sign-out/README.md) and [profile recovery design](../detailed-designs/account/view-my-account/README.md#behaviour--a-failed-load-and-its-recovery) trace to [optional family accounts](../specs/L1.md#l1-028-optional-family-accounts). The checks use two independent sessions for one fictional family and another family as a control.
+
+- From the repository root, run `dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~AccountSignOutTests|FullyQualifiedName~AccountSessionTests|FullyQualifiedName~AccountDetailsTests|FullyQualifiedName~PushSubscriptionsAreAnAdditiveSqlServerMigration|FullyQualifiedName~OnlyTheApiCanMaintainBrowserPushSubscriptions"` for the [sign-out API](../../backend/tests/Oggio.Tests/AccountSignOutTests.cs), [sessions and audit](../../backend/tests/Oggio.Tests/AccountSessionTests.cs) and [private profile responses](../../backend/tests/Oggio.Tests/AccountDetailsTests.cs).
+- From `frontend`, run `npm test` for the [client](../../frontend/projects/api/src/lib/accounts-client.spec.ts). Against the family build run `npm run e2e -- sign-out.spec.ts account.spec.ts account-session.spec.ts account-entry.spec.ts` for the [button and storage](../../frontend/e2e/specs/sign-out.spec.ts), [account page](../../frontend/e2e/specs/account.spec.ts), [session changes](../../frontend/e2e/specs/account-session.spec.ts) and [shell](../../frontend/e2e/specs/account-entry.spec.ts).
+- With the Release API and family app built, run `npx playwright test -c e2e/live.config.ts family-sign-out` from `frontend`. The [live case](../../frontend/e2e/live/family-sign-out.spec.ts) uses the family test host on port 4786. Fail only the profile request. Sign out by keyboard from the error view and check the real server’s response, browser storage, copied cookie, second session, household and Back navigation.
+
+| Criteria | Case | Expected result |
+|---|---|---|
+| L2-171.1 | Compare the [ready section](../mocks/pages/account/default.html) at 575 and 576 px. | “Sign out” is an `h2` above “Your household stays saved. Sign back in with Google any time.” The secondary button has a log-out icon. It fills the section below 576 px and uses its natural width from 576 px. |
+| L2-171.2 | Hold the request, activate with Enter or Space, repeat, then tab to Manage on Google and back. | One POST. The focused button shows the spinner and “Signing out…”, exposes busy and disabled states and ignores repeated activation. Other page actions remain reachable. A shell link waits for the result. Check that reduced motion replaces the spinner with static dots. |
+| L2-171.3 | Answer 204 or simulate an already-ended 401. Dismiss, wait six seconds or reload in separate runs. | Welcome shows “You’re signed out. Your household is saved for next time.” once. The avatar disappears. No later visit repeats the message. |
+| L2-171.4 | Fail the call or hold it past ten seconds. | At 9,999 ms the action is still busy. The browser check observes the timeout at 10,024 ms, and the client test checks the ten-second limit. On timeout or failure one alert reads “Couldn’t sign you out. Please try again.” The profile stays and the button is ready. If the session changed while waiting, only the current profile can return. |
+| L2-171.5 | Press Back after signing out. | The guard opens `/sign-in?return=%2Faccount` without exposing a cached name, email or photo. |
+| L2-171.6 | Compare the live household and `__Host-oggio` before and after sign-out. Also try a browser with its own separate household. | The cookie and answers survive. Welcome can resume the saved setup question. A separate anonymous household reopens on its own browser. |
+| L2-171.7 | Sign out with a second browser still signed in to the same account. | The signed-out session’s copied cookie gets 401. The second browser still reads its profile and household. |
+| L2-171.8 | Run the [shared-device cases](#shared-device-subscriptions). | Only this session’s subscriptions are removed before revocation. Cleanup failure cannot keep a session active. |
+
+## Session revocation and browser storage
+
+| Criteria | Case | Expected result |
+|---|---|---|
+| L2-172.1 | `OnlyAnEmptySameOriginPostCanSignOut` and `SignOutAndSignInStartArePostsFromTheAppsOwnPages` | The button sends an empty POST. GET cannot sign out. A foreign Origin or cross-site Sec-Fetch-Site returns 403. An unexpected body returns 413. The session and its subscriptions survive rejected requests. |
+| L2-172.2 | `SigningOutEndsTheSessionAtOnceAndClearsTheCookie` and `SigningOutWhenRenewalIsDueOnlyClearsTheAccountCookies` | The session hash is marked ended. The copied cookie fails immediately. The response expires the session and hint with their original attributes and Max-Age zero, even if renewal was due. |
+| L2-172.3 | Repeat the POST with a missing, unknown, expired or already revoked cookie. | The result remains 204 with an expired session cookie. No other session changes. |
+| L2-172.4 | Seed [account data](../../frontend/projects/api/src/lib/account-storage.ts), an account draft, household data, a plan draft and unrelated keys in mixed caches and session storage. | Both success paths clear the in-memory profile, its cached photo, account drafts and cached account and auth responses. The household, plan draft, `/api/accounting` and another origin’s `/api/account` remain. Block access to storage and verify that a completed sign-out still opens Welcome. |
+| L2-172.5 | `EveryAccountAnswerIsNeverStored`, plus the live sign-out response | Responses on `/api/account` and `/api/auth/*` include `Cache-Control: no-store`. |
+| L2-172.6 | `SignOutsAndStoppedSignInsAreLoggedWithoutNamingAnyone` | Check the timestamp, result and session hash salted at process start. With no session the value is “none”. No raw cookie, stored session hash, Google identifier, name or email appears. |
+| L2-172.7 | `TheThirtyFirstSignOutInAMinuteIsRefused` | Thirty requests from one client IP in a minute succeed. The next gets 429 and Retry-After. |
+
+### Shared-device subscriptions
+
+Use the [API fixture](../../backend/tests/Oggio.Tests/AccountSignOutTests.cs) with isolated SQLite data and fictional endpoints.
+
+- `SignOutDeletesThisBrowsersSubscriptionsBeforeRevokingOnlyItsSession` seeds two subscriptions on a shared browser, one on the same family’s phone and one on a different account. A database trigger checks removal before the session is marked ended. Only the phone and unrelated family retain their subscriptions.
+- `FailedPushCleanupStillRevokesAndAnOldCookieCanOnlyRetryCleanup` blocks deletion. The session must still end. A stale row cannot be used for delivery. Remove the fault and repeat with the copied cookie to verify cleanup without restoring access.
+- `FailedRevocationKeepsTheSessionAndRollsBackCleanup` blocks the session update. A 500 must leave the session usable, the cookie intact and its subscription present. `ReplacedExpiredAndDeletedSessionsLoseTheirSubscriptions` checks the other paths that end a session.
+- `RefreshMovesTheEndpointWithoutLettingTheOldSessionRemoveIt` moves a shared endpoint and its refreshed key to the new session. Signing out with the old cookie must leave the new owner’s subscription intact.
+- `OnlyCurrentSessionsCanStoreOrUsePushSubscriptions` rejects unknown and expired sessions and limits subscription reads to active sessions. `HouseholdDeletionForgetsOnlyThatHouseholdsSubscriptions` checks that removing one household leaves another’s subscriptions intact.
+- `AnAccountsEleventhEndpointRetiresItsOldest` checks the ten-endpoint cap. `MalformedSubscriptionsNeverReachStorage` rejects invalid endpoint and key inputs.
+
+Check the [additive migration](../../backend/tests/Oggio.Tests/MigrationTests.cs) with `PushSubscriptionsAreAnAdditiveSqlServerMigration`. The [permissions check](../../backend/tests/Oggio.Tests/OperationsChecksTests.cs) `OnlyTheApiCanMaintainBrowserPushSubscriptions` verifies API access and no grants for the discovery job.
+
+Browser permission, registration and delivery remain planned. When B12 connects real push, repeat the shared-browser case with [notifications enabled](../specs/L2.md#l2-185-notifications-on-this-device) on two devices. Verify the shared browser stops receiving picks after sign-out and the independent phone remains eligible. Check a second family using the shared browser cannot receive the original family’s picks.
+
+## Loading and retrying a profile
+
+At 320 px compare [loading on retry](my-account/loading-320.png) with the [two choices after a failed read](my-account/read-failed-320.png).
+
+A [direct visit](../../frontend/e2e/specs/sign-out.spec.ts) waits for the guard before rendering account controls (L2-175). Hold the first response for more than 200 ms. Only the generic “Loading…” indicator appears. A 200 opens the profile. A 401 goes to sign-in without a household read. The following checks exercise the mounted page with the [account cases](../../frontend/e2e/specs/account.spec.ts) and [sign-out cases](../../frontend/e2e/specs/sign-out.spec.ts).
+
+| Criteria | Case | Expected result |
+|---|---|---|
+| L2-177.1 | Hold a retry on the [loading page](../mocks/pages/account/loading.html). Compare section positions before and after release. | The header reserves the circle and two lines. The Google row reserves two more lines. The headings and Sign out remain available. The hidden status reads “Loading your account…”. Sections do not jump. |
+| L2-177.2 | Observe a fast retry on every animation frame. For the slow case, check at 190 ms and again at 225 ms. | No skeleton flashes on the fast read. During the delayed read the circle and lines are hidden at 190 ms and visible at 225 ms. |
+| L2-177.3 | Return a non-401 failure. | The `h1` stays “My account”. One alert says “Couldn’t load your account.” and “Nothing has changed. Try again, or sign out if that’s what you came to do.” It offers Try again and Sign out. |
+| L2-177.4 | Activate Try again by keyboard and release the delayed response. | One fresh read follows the failed one. The placeholders give way to the current profile. |
+| L2-177.5 | Run `AFailedProfileReadDoesNotPreventSignOut` and the live sign-out case from the [error view](../mocks/pages/account/error.html). | Sign out still sends one empty POST, clears account data and returns to Welcome. |
+| L2-177.6 | Abort the profile request as offline, then reconnect. | The same alert appears without a cached profile. Try again can recover. |
+
 ## Private account response
 
 Run the [profile cases](../../backend/tests/Oggio.Tests/AccountDetailsTests.cs) with the [session cases](../../backend/tests/Oggio.Tests/AccountSessionTests.cs). The live check also asserts the exact response and browser title.

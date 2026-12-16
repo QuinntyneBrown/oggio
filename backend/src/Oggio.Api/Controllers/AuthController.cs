@@ -172,6 +172,8 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
     public async Task<IActionResult> SignOut(CancellationToken token)
     {
         if (signOuts.TrySpend(CreationLimiter.Address(HttpContext)) is { } wait) return Limited(wait);
+        if (Request.ContentLength > 0 || Request.ContentLength == null && await Request.Body.ReadAsync(new byte[1], token) > 0)
+            return Problem(statusCode: StatusCodes.Status413PayloadTooLarge, detail: "The request is too large.");
         var session = google.Configured ? AccountCookies.Read(HttpContext, AccountCookies.Session) : null;
         var ended = session != null && await accounts.End(session, "signed-out", token);
         // L2-172: the time, a salted hash of the session and the result. Nothing names the person.

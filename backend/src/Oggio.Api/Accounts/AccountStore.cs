@@ -1,4 +1,5 @@
 using System.Data;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Oggio.Application.Households;
 using Oggio.Infrastructure;
@@ -18,10 +19,10 @@ public sealed record AccountMatch(OpenedAccount? Opened, string? Choice = null);
 public sealed record SignedIn(Guid Account, string Session, string? Household, bool Renewed);
 
 /// <summary>
-/// Accounts, their sessions and the short-lived state of a sign-in. Every secret is stored as its
-/// SHA-256, so a copy of the database opens nothing (L2-162).
+/// Accounts, their sessions and the short-lived state of a sign-in. Session cookies are stored
+/// as SHA-256 hashes, so a copy of the database grants no account access (L2-162).
 /// </summary>
-public sealed class AccountStore(FamilyDb db, TimeProvider clock)
+public sealed partial class AccountStore(FamilyDb db, TimeProvider clock)
 {
     /// <summary>L2-200: a session ends after 30 days without use, and 90 days after sign-in at the latest.</summary>
     public static readonly TimeSpan Idle = TimeSpan.FromDays(30);
@@ -34,6 +35,9 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
 
     private long Now => clock.GetUtcNow().ToUnixTimeSeconds();
 
+    private static bool Expired(AccountSessionRow session, DateTimeOffset now) =>
+        now - session.LastActiveAt >= Idle || now - session.SignedInAt >= Longest;
+
     /// <summary>Null for an unknown, ended or expired session: the browser is then signed out.</summary>
     public async Task<SignedIn?> Resume(string session, CancellationToken token)
     {
@@ -43,11 +47,9 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
                            select new { Session = row, account.HouseholdId }).SingleOrDefaultAsync(token);
         if (found == null || found.Session.EndedAt != null) return null;
         var now = clock.GetUtcNow();
-        if (now - found.Session.LastActiveAt >= Idle || now - found.Session.SignedInAt >= Longest)
+        if (Expired(found.Session, now))
         {
-            found.Session.EndedAt = now;
-            found.Session.EndReason = "expired";
-            await db.SaveChangesAsync(token);
+            await End(session, "expired", token);
             return null;
         }
         var renewed = now - found.Session.LastActiveAt >= Renewal;
@@ -70,6 +72,7 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
         var kept = live.Where(x => x.Id != replaces).OrderByDescending(x => x.LastActiveAt).Take(Devices - 1).ToHashSet();
         foreach (var old in live.Where(x => !kept.Contains(x)))
         {
+            await RemovePush(old.Id, token);
             old.EndedAt = now;
             old.EndReason = "replaced";
         }
@@ -81,13 +84,38 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
         return raw;
     }
 
-    /// <summary>Ends a session at once. Ending one that is unknown or already over changes nothing.</summary>
-    /// <summary>Ends a session that is still open. False when there was none to end.</summary>
+    /// <summary>L2-171: try cleanup even on a repeated sign-out. A failed cleanup must never keep a session live.</summary>
     public async Task<bool> End(string session, string reason, CancellationToken token)
     {
+        try
+        {
+            return await InTransaction(async ct =>
+            {
+                try { await RemovePush(session, ct); }
+                catch (DbException ex) { throw new PushCleanupFailed(ex); }
+                return await MarkEnded(session, reason, ct);
+            }, token);
+        }
+        catch (PushCleanupFailed) when (!token.IsCancellationRequested)
+        {
+            // The transaction has rolled back. A subscription left behind cannot be used
+            // once its session ends, even if this browser never retries the request.
+            return await MarkEnded(session, reason, token);
+        }
+    }
+
+    private sealed class PushCleanupFailed(Exception cause) : Exception("Push cleanup failed.", cause);
+
+    private async Task<bool> MarkEnded(string session, string reason, CancellationToken token)
+    {
+        var live = db.AccountSessions.Where(x => x.Id == session && x.EndedAt == null);
+        var row = await live.AsNoTracking().SingleOrDefaultAsync(token);
+        if (row == null) return false;
         var now = clock.GetUtcNow();
-        return await db.AccountSessions.Where(x => x.Id == session && x.EndedAt == null).ExecuteUpdateAsync(set =>
-            set.SetProperty(x => x.EndedAt, now).SetProperty(x => x.EndReason, reason), token) > 0;
+        var expired = Expired(row, now);
+        var ended = await live.ExecuteUpdateAsync(set => set.SetProperty(x => x.EndedAt, now)
+            .SetProperty(x => x.EndReason, expired ? "expired" : reason), token);
+        return ended == 1 && !expired;
     }
 
     public Task<AccountRow?> Find(Guid id, CancellationToken token) =>
@@ -196,6 +224,11 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
         {
             // The request-scoped household repository shares this context and transaction.
             await erase(ct);
+            var sessions = from s in db.AccountSessions
+                           join a in db.Accounts on s.AccountId equals a.Id
+                           where a.HouseholdId == household
+                           select s.Id;
+            await db.PushSubscriptions.Where(p => sessions.Contains(p.SessionId)).ExecuteDeleteAsync(ct);
             await db.Accounts.Where(x => x.HouseholdId == household)
                 .ExecuteUpdateAsync(set => set.SetProperty(x => x.HouseholdId, (string?)null), ct);
             await db.HouseholdKeys.Where(x => x.HouseholdId == household).ExecuteDeleteAsync(ct);

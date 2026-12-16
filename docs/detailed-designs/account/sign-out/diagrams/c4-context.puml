@@ -2,7 +2,7 @@
 !include <C4/C4_Context>
 LAYOUT_WITH_LEGEND()
 title Context — Sign out
-Person(family, "Signed-in family member", "Wants to end this browser's session")
-System(og, "Oggio", "Picks outings for a household")
-Rel(family, og, "Signs out of")
+Person(family, "Signed-in family member", "Uses a shared browser")
+System(og, "Oggio", "Keeps the household and other sessions available")
+Rel(family, og, "Ends only the current browser session")
 @enduml

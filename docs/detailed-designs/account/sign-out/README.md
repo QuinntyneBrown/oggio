@@ -2,7 +2,7 @@
 
 ## Overview
 
-A signed-in family needs to be able to end the session on the browser in front of them. Sign out revokes that session on the server, clears its cookie and the account values the page held, and returns the family to Welcome with a short message. The household is not touched: the browser's household cookie still opens it, so signing out never loses an answer. Signing out of other devices belongs to a later feature.
+Sign out ends the current browser session, removes its access to the account and returns the family to Welcome. The household cookie remains usable. If the browser has a separate anonymous household, it opens that household again. Other sessions stay signed in. Signing out of other devices belongs to a later feature.
 
 **session** — the server record behind `__Host-oggio-session`, stored as a SHA-256 hash with an expiry and an ended time
 **revoke** — mark a session ended so a copy of its cookie stops working at once
@@ -12,27 +12,30 @@ The page that carries the button is in [View My Account](../view-my-account/READ
 
 ## Description
 
-`POST /api/auth/sign-out` exists ([checks](../../../../backend/tests/Oggio.Tests/AccountSessionTests.cs)). The Sign out section exists on `AccountPage` at `/account`, and Welcome shows the message once ([checks](../../../../frontend/e2e/specs/account.spec.ts)). Where a name below differs from the code, the code is right.
+The [account page](../../../../frontend/projects/oggio/src/app/account/account.ts) offers Sign out in the normal section and beside Try again when the profile cannot load. The section reads “Your household stays saved. Sign back in with Google any time.” The secondary button has a log-out icon. It fills the section below 576 px and takes its natural width from 576 px.
 
-`AccountPage` shows the "Sign out" section: the line "Your household stays saved. Sign back in with Google any time." and a secondary button (L2-171). Activating it sets the button to "Signing out…", disabled and `aria-busy="true"`, keeps focus on it and announces "Signing out" once.
+Both buttons call the same action. The focused button shows “Signing out…” beside a spinner with `aria-busy="true"` and `aria-disabled="true"`. Repeated clicks and key presses are ignored. A hidden status announces “Signing out”. With reduced motion, static dots replace the spinner. Other page controls remain usable. `AccountPage.canLeave()` blocks shell navigation until the request finishes. After a refusal the visitor can use the tabs again.
 
-`AuthApi.signOut()` sends `POST /api/auth/sign-out` with no body and a 10-second timeout. It is never a link or a GET, so another site cannot sign a family out (L2-172). `OriginCheck` refuses a request whose `Origin` is not the app's, or whose `Sec-Fetch-Site` is `cross-site`, with 403, as L2-162 criterion 5 does for every `/api/auth/*` write.
+The [account client](../../../../frontend/projects/api/src/lib/accounts-client.ts) sends an empty `POST /api/auth/sign-out` with a ten-second timeout. [CrossSiteGuard](../../../../backend/src/Oggio.Api/CrossSiteGuard.cs) rejects a foreign Origin or a cross-site Sec-Fetch-Site before any write. [SignOuts](../../../../backend/src/Oggio.Api/Accounts/AccountServices.cs) allows 30 attempts per client IP in a rolling minute. The next receives 429 and `Retry-After`. A non-empty body returns 413. Account responses carry `Cache-Control: no-store`.
 
-`AuthController.SignOut` calls `SessionService.Revoke`, which sets `EndedAt` on the session found by the hash of the cookie, and clears `__Host-oggio-session` with `Max-Age=0` and the same attributes. A missing, expired or already ended session is not an error: the answer is still 204 and the cookie is cleared again, so signing out twice is harmless. Every account response carries `Cache-Control: no-store`. The log line holds a salted hash of the session and the result, never an email or name.
+[AuthController.SignOut](../../../../backend/src/Oggio.Api/Controllers/AuthController.cs) uses the hash of the presented session cookie. [AccountSession](../../../../backend/src/Oggio.Api/Accounts/AccountSession.cs) skips the normal session and household read for this POST. A missing profile or a renewal due on this request cannot block sign-out or issue a replacement cookie. [AccountStore.End](../../../../backend/src/Oggio.Api/Accounts/AccountStore.cs) revokes just that session. The server expires `__Host-oggio-session` and the readable `__Host-oggio-account` hint with `Max-Age=0` and their original attributes. It leaves `__Host-oggio` alone. An absent, unknown, expired or already ended session gets the same 204 response. A copied cookie no longer opens the account. [AccountLog](../../../../backend/src/Oggio.Api/Accounts/AccountLog.cs) records the time, result and a short hash salted for the server process, or “none” without a session. It omits the stored session hash, cookie value, Google subject, name and email.
 
-On 204, or on 401 for a session that had already ended, `ClientAccountCleaner.clear()` empties `AccountStore`, removes account entries from Cache Storage and `sessionStorage`, and the router goes to `/`, where Welcome shows "You’re signed out. Your household is saved for next time." once (L2-159). The back button then meets the route guard instead of a cached My Account (L2-171 criterion 5).
+**Shared devices.** The [subscription storage](../../../../backend/src/Oggio.Api/Accounts/PushSubscriptions.cs) in `AccountStore` associates each endpoint with its owning session. Each [subscription row](../../../../backend/src/Oggio.Infrastructure/AccountRow.cs) uses the SHA-256 hash of the endpoint as its key and the session hash as its foreign key. Sign out removes that session’s subscriptions before marking it ended in the same transaction. A failed session update rolls the removal back. If subscription removal itself fails, the server rolls back and retries revocation separately. Ended sessions are ineligible for delivery. A repeated sign-out can retry cleanup.
 
-On a network failure or a timeout the page stays, the button is ready again and an alert reads "Couldn’t sign you out. Please try again." The family is still signed in.
+`SavePush` validates the endpoint and keys. Refreshing an endpoint transfers ownership to the session that refreshed it. An account keeps at most ten endpoints. `ActivePush` selects subscriptions for live sessions of the requested account. No push service is contacted. Registration from the browser, the Notifications switch and delivery are separate work. The [test plan](../../../test-plans/my-account.md#shared-device-subscriptions) describes the later end-to-end check.
+
+**Browser cleanup.** A 204 or an already-ended 401 clears the in-memory profile and stale household view. [clearAccountData](../../../../frontend/projects/api/src/lib/account-storage.ts) removes `oggio.account`, `draft.account` and their dotted descendants from `sessionStorage`. In each cache it removes same-origin `/api/account` and `/api/auth` responses, their subpaths and the known profile photo. It preserves unrelated entries, including `/api/household`, `/api/accounting` and plan drafts. Account paths on other origins are untouched. If storage is unavailable, sign-out still completes. A [session change](../navigate-to-my-account/README.md#description) tells other open windows to discard stale profile data. Each tab clears its own session storage. No account detail travels in the message.
+
+The [router](../../../../frontend/projects/oggio/src/app/app.routes.ts) passes `signed-out` as transient navigation information to [Welcome](../../../../frontend/projects/oggio/src/app/welcome/welcome.ts). The message “You’re signed out. Your household is saved for next time.” appears once and leaves on dismiss, after six seconds or on reload. Back to My Account meets the guard and goes to `/sign-in?return=%2Faccount`. The household can still resume from Welcome.
 
 | Outcome | Result |
 |---|---|
-| 204 | Cleaned, Welcome with the signed-out message |
-| 401, session already ended | The same as 204 |
-| 403, cross-site | Nothing changes; the page shows the failure message |
-| Timeout or network error | Stay on My Account, failure message, button ready |
-| 429 | The failure message; `Retry-After` is honoured |
+| 204 or an already-ended 401 | Clear account data and go to Welcome. |
+| 403, 413 or 429 | Refuse the request without revoking a session. The page offers another attempt. |
+| Network failure, other server error or ten-second timeout | Stay on My Account and enable the button. One inline alert reads “Couldn’t sign you out. Please try again.” |
+| Session changed during a failed attempt | Check the current session before showing details. A concurrent profile 401 takes the visitor to sign-in once. |
 
-**Acceptance tests** — `<TO SUPPLY>`. Each test shall name the L2s it covers.
+The [My Account test plan](../../../test-plans/my-account.md#signing-out-of-this-browser) maps the button, API, audit, subscriptions and retained household to L2-171 and L2-172. The [live test](../../../../frontend/e2e/live/family-sign-out.spec.ts) signs out from a failed profile read with another browser still signed in.
 
 **Mocks** — [My Account](../../../mocks/pages/account/default.html) · [Signing out](../../../mocks/pages/account/signing-out.html) · [Sign-out failed](../../../mocks/pages/account/sign-out-failed.html) · [Couldn’t load, with Sign out](../../../mocks/pages/account/error.html) · [Welcome, signed out](../../../mocks/pages/welcome/signed-out.html)
 
@@ -42,33 +45,33 @@ On a network failure or a timeout the page stays, the button is ready again and 
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-171`](../../../specs/L2.md#l2-171-sign-out) | `L1-028` | The button shall go busy, then return the family to Welcome with the signed-out message, or stay with a clear failure message and a ready button. |
-| [`L2-172`](../../../specs/L2.md#l2-172-sign-out-security) | `L1-028` | Sign out shall be a same-origin POST that revokes the session on the server, clears the cookie, clears client account data, is idempotent, uncached and logged without personal data. |
+| [`L2-171`](../../../specs/L2.md#l2-171-sign-out) | [`L1-028`](../../../specs/L1.md#l1-028-optional-family-accounts) | Sign out shall end this browser’s session and retire its push subscriptions while preserving the household and other sessions. The button shall indicate progress and offer another attempt on failure. |
+| [`L2-172`](../../../specs/L2.md#l2-172-sign-out-security) | [`L1-028`](../../../specs/L1.md#l1-028-optional-family-accounts) | Sign out shall be a same-origin POST that revokes the session on the server, clears the cookie, clears client account data, is idempotent, uncached and logged without personal data. |
 | [`L2-159`](../../../specs/L2.md#l2-159-entry-points-on-welcome) | `L1-028` | Welcome shall show the signed-out message once after a sign-out. |
 
 ## Diagrams
 
 ### System context
 
-Sign out is entirely between the family and Oggio; Google is not called.
+Sign out calls Oggio only.
 
 ![System context — Sign out](diagrams/c4-context.png)
 
 ### Containers
 
-One POST to the API marks the session ended in the database.
+One POST retires this session’s subscriptions and marks the session ended in the database.
 
 ![Containers — Sign out](diagrams/c4-container.png)
 
 ### Components
 
-`OriginCheck` runs before the controller; the browser cleans its own copies only after the answer.
+`CrossSiteGuard` runs before the controller. The browser clears account data after a successful response.
 
 ![Components — Sign out](diagrams/c4-component.png)
 
 ### Class structure
 
-A `Session` is ended, not deleted, so a copied cookie is refused at once.
+`AccountSessionRow.EndedAt` prevents reuse of a copied cookie. The subscription references the owning session.
 
 ![Class structure — Sign out](diagrams/class-structure.png)
 
@@ -80,6 +83,6 @@ The cookie is cleared by the server and the account values by the browser.
 
 ### Behaviour — Sign out when it does not finish
 
-A failure keeps the family signed in. A session that had already ended is treated as success.
+A failed attempt leaves the action available. A repeated request for an ended session succeeds.
 
 ![Behaviour — Sign out when it does not finish — Sign out](diagrams/sequence-sign-out-when-it-does-not-finish.png)

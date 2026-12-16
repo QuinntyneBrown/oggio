@@ -1,5 +1,11 @@
 import { Privacy } from './privacy/privacy';
-import { Header, AppShell, type NavigationItem, type ShellAccount } from '@oggio/components';
+import {
+  Header,
+  AppShell,
+  Spinner,
+  type NavigationItem,
+  type ShellAccount,
+} from '@oggio/components';
 import { Component, computed, DOCUMENT, effect, inject, signal, untracked } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -9,7 +15,7 @@ import { keepTypingInView } from './keep-typing-in-view';
 import { googleArrival } from './auth/google-trip';
 
 @Component({
-  imports: [RouterOutlet, AppShell, Header, Privacy],
+  imports: [RouterOutlet, AppShell, Header, Privacy, Spinner],
   selector: 'og-root',
   host: {
     '(document:visibilitychange)': 'resumeShell()',
@@ -49,6 +55,7 @@ export class App {
   );
   private readonly accounts = inject(ACCOUNTS);
   private readonly document = inject(DOCUMENT);
+  protected readonly openingAccount = this.document.location.pathname.split('/')[1] === 'account';
   private refreshHousehold = false;
 
   /** Check the hint on return. A sibling session change also retires the previous household. */
