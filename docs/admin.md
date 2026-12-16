@@ -54,10 +54,13 @@ If you leave with unsaved changes, choose **Keep editing** or **Discard changes*
 If another admin saved first, copy any edits you want to keep before choosing
 **Reload**. That loads their version.
 
-Only admins see drafts. Publishing, pausing, reordering or deleting carousels
-and AI suggestions are unavailable. You can save **New on Oggio** and
-**Family favourites** rules. Their previews explain that the catalogue lacks
-first-seen dates and Oggio scores.
+Only admins see drafts. Choose **Publish**, then **Put it live**, to offer a
+carousel to families; up to 20 can be live. **Pause** takes it off at once and
+offers **Undo**. In the list, a row's actions move it up or down or delete it,
+and pointer users can drag its handle. A deleted carousel can be restored with
+**Undo** for one minute. Saved changes to a live carousel reach families on
+their next visit. Hand-picked carousels reach the family API now; automatic and
+personal ones do not yet, and AI suggestions are unavailable.
 
 ## Updating the family landing page
 

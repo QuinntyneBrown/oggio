@@ -29,6 +29,40 @@ public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCata
         catch (StaleCarouselException ex) { return Problem(statusCode: 409, detail: ex.Message); }
     }
 
+    public record Seen(int Version);
+    public record Ordered(Guid[] Ids, int Version);
+
+    [HttpPost("{id:guid}/publish")]
+    public Task<ActionResult<CarouselList>> Publish(Guid id, Seen request, CancellationToken token) =>
+        Change(() => carousels.Publish(id, request.Version, "Published", token));
+
+    [HttpPost("{id:guid}/resume")]
+    public Task<ActionResult<CarouselList>> Resume(Guid id, Seen request, CancellationToken token) =>
+        Change(() => carousels.Publish(id, request.Version, "Resumed", token));
+
+    [HttpPost("{id:guid}/pause")]
+    public Task<ActionResult<CarouselList>> Pause(Guid id, Seen request, CancellationToken token) =>
+        Change(() => carousels.Pause(id, request.Version, token));
+
+    [HttpPut("order")]
+    public Task<ActionResult<CarouselList>> Order(Ordered request, CancellationToken token) =>
+        Change(() => carousels.Order(request.Ids ?? [], request.Version, token));
+
+    [HttpDelete("{id:guid}")]
+    public Task<ActionResult<CarouselList>> Delete(Guid id, [FromQuery] int version, CancellationToken token) =>
+        Change(() => carousels.Delete(id, version, token));
+
+    [HttpPost("{id:guid}/restore")]
+    public Task<ActionResult<CarouselList>> Restore(Guid id, CancellationToken token) =>
+        Change(() => carousels.Restore(id, token));
+
+    private async Task<ActionResult<CarouselList>> Change(Func<Task<CarouselList>> write)
+    {
+        try { return await write(); }
+        catch (StaleCarouselException ex) { return Problem(statusCode: 409, detail: ex.Message); }
+        catch (GoneCarouselException ex) { return Problem(statusCode: 410, detail: ex.Message); }
+    }
+
     [HttpGet("events")]
     public async Task<PickedEvent[]> Events([FromQuery] string? q, CancellationToken token)
     {

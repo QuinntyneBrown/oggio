@@ -19,7 +19,12 @@
       @let data = values();
       <div class="page-heading">
         <div>
-          <span class="chip neutral">Draft</span>
+          <span
+            class="chip"
+            [class.live]="status() === 'live'"
+            [class.neutral]="status() !== 'live'"
+            >{{ statuses[status()] }}</span
+          >
           <h1 ogPageHeading>{{ detail()?.draft?.title ?? 'New carousel' }}</h1>
           @if (id()) {
             <p>{{ kinds[data.kind] }} · {{ dirty() ? 'Unsaved changes' : 'All changes saved' }}</p>
@@ -180,6 +185,18 @@
               [disabled]="stale() || (!!id() && !dirty())"
               >{{ id() ? 'Save changes' : 'Save draft' }}</og-button
             >
+            <div class="publishing">
+              @if (status() === 'live') {
+                <og-button variant="secondary" (activated)="pause()">Pause</og-button>
+              } @else {
+                <og-button variant="secondary" [disabled]="stale()" (activated)="publish()"
+                  >Publish</og-button
+                >
+              }
+              @if (id()) {
+                <og-button variant="link" (activated)="ask('delete')">Delete</og-button>
+              }
+            </div>
           </fieldset>
         </form>
         <div class="stack">
@@ -269,4 +286,11 @@
   <og-button actions variant="ghost" (activated)="decide(false)">Keep editing</og-button>
   <og-button actions variant="danger" (activated)="decide(true)">Discard changes</og-button>
 </og-dialog>
+<og-carousel-confirm
+  [question]="actions.question()"
+  [busy]="actions.busy()"
+  [error]="actions.failure()"
+  (confirmed)="confirm()"
+  (cancelled)="actions.cancel()"
+/>
 <og-feedback />

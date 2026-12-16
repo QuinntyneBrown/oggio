@@ -117,6 +117,9 @@ export class AdminServer {
   googleAccount = this.members[0];
   readonly data = catalogue();
   readonly drafts: CarouselDetail[] = [];
+  /** The order and statuses version the carousel list was last read at. */
+  listVersion = 0;
+  private removed?: { item: CarouselDetail; index: number };
   readonly scores = new Map<string, ScorePage>();
   readonly decisions: { decision: string; number?: number; reason?: string }[] = [];
   /** What the next re-scores answer, oldest first. With none left the score does not change. */
@@ -183,7 +186,39 @@ export class AdminServer {
     return release;
   }
 
-  private carousels(route: Route, id: string | undefined) {
+  private carouselList() {
+    return {
+      version: this.listVersion,
+      rows: this.drafts.map(({ id, draft, status }) => ({
+        id,
+        ...draft,
+        status,
+        eventCount: draft.eventIds.length,
+        issue: draft.kind === 'editorial' && draft.eventIds.length < 3 ? 'Needs 3 events' : null,
+      })),
+    };
+  }
+
+  /** Publish, pause, reorder, delete and restore. Returns false for any other request. */
+  private carouselAction(route: Route, id: string | undefined, action: string | undefined) {
+    const method = route.request().method();
+    const index = this.drafts.findIndex((item) => item.id === id);
+    if (action === 'publish' || action === 'resume')
+      (this.drafts[index] as { status: string }).status = 'live';
+    else if (action === 'pause') (this.drafts[index] as { status: string }).status = 'paused';
+    else if (action === 'restore') {
+      this.drafts.splice(this.removed!.index, 0, this.removed!.item);
+    } else if (method === 'DELETE') {
+      this.removed = { item: this.drafts.splice(index, 1)[0], index };
+    } else if (method === 'PUT' && id === 'order') {
+      const ids: string[] = route.request().postDataJSON().ids;
+      this.drafts.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    } else return false;
+    this.listVersion++;
+    return route.fulfill({ json: this.carouselList() }).then(() => true);
+  }
+
+  private carousels(route: Route, id: string | undefined, action: string | undefined) {
     const request = route.request();
     const json = (value: unknown) => route.fulfill({ json: value });
     const events = this.data.events.filter((event) => event.published);
@@ -210,16 +245,10 @@ export class AdminServer {
         );
       }
       if (id) return existing ? json(existing) : route.fulfill({ status: 404 });
-      return json({
-        rows: this.drafts.map(({ id, draft }) => ({
-          id,
-          ...draft,
-          status: 'draft',
-          eventCount: draft.eventIds.length,
-          issue: draft.kind === 'editorial' && draft.eventIds.length < 3 ? 'Needs 3 events' : null,
-        })),
-      });
+      return json(this.carouselList());
     }
+    const acted = this.carouselAction(route, id, action);
+    if (acted) return acted;
     const draft: CarouselDraft = request.postDataJSON();
     const chosen = draft.eventIds.map((key) => pick(events.find((e) => e.id === key)!));
     if (id === 'preview')
@@ -233,6 +262,7 @@ export class AdminServer {
     const detail = {
       id: id ?? crypto.randomUUID(),
       slug: 'local',
+      status: existing?.status ?? ('draft' as const),
       draft: { ...draft, version: draft.version + 1 },
       events: chosen,
       history: [
@@ -246,6 +276,7 @@ export class AdminServer {
     };
     if (existing) Object.assign(existing, detail);
     else this.drafts.push(detail);
+    this.listVersion++;
     return route.fulfill({ status: existing ? 200 : 201, json: detail });
   }
 
@@ -301,7 +332,7 @@ export class AdminServer {
     if (!this.session.me) return route.fulfill({ status: 401 });
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
-    if (resource === 'carousels') return this.carousels(route, id);
+    if (resource === 'carousels') return this.carousels(route, id, action);
     if (method === 'POST' && resource === 'sign-out') {
       this.session.me = null;
       return route.fulfill({ status: 204 });
