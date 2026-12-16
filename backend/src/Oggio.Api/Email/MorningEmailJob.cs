@@ -143,7 +143,7 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
         catch (Exception ex) when (!token.IsCancellationRequested)
         {
             outcome = EmailSendState.Failed;
-            logger.LogWarning("The provider refused an email ({Kind}).", ex.GetType().Name);
+            logger.LogWarning("Email delivery could not be confirmed ({Kind}).", ex.GetType().Name);
         }
         await log.ExecuteUpdateAsync(set => set.SetProperty(x => x.State, outcome), CancellationToken.None);
     }
