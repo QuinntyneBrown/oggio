@@ -18,6 +18,9 @@
   [items]="items()"
   [topNavigation]="path() === '/today'"
   [date]="path() === '/today' ? todayDate() : ''"
+  [account]="member()"
+  [accountLoading]="memberLoading()"
+  [accountCurrent]="path() === '/account'"
 >
   <span household>{{ householdLabel() }}</span>
   <router-outlet />

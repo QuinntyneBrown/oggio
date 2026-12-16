@@ -13,7 +13,7 @@ The page behind the entry is in [View My Account](../view-my-account/README.md).
 
 ## Description
 
-No account entry exists yet. This section describes the components that the design introduces. Names are proposals.
+The entry exists as `AccountEntry` in the app shell, with the `AccountAvatar` inside it, and the guard is in the app's routes ([entry](../../../../frontend/e2e/specs/account-entry.spec.ts), [guard](../../../../frontend/e2e/specs/account.spec.ts)). The other names in this section are proposals. Where a name below differs from the code, the code is right.
 
 `AppShell` keeps its four tabs unchanged (L2-075 criterion 4). When `AccountStore.status` is `ready`, it renders `AccountEntry` in two places that are never visible together: below MD an avatar of 34 px inside a 44 px link named "My account", after the date in the top bar; from MD the 36 px avatar with the name and "{name}'s household · {place}" as one link at the foot of the sidebar, below the appearance switch and outside the "Primary" `nav` (L2-173). Its accessible name starts "My account:" so the visible text is part of it.
 

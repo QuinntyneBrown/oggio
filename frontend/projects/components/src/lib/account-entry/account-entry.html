@@ -1,0 +1,11 @@
+@if (loading()) {
+  <span class="account-link"><og-account-avatar [loading]="true" [size]="size()" /></span>
+} @else {
+  <a
+    class="account-link"
+    [ogDestination]="href()"
+    aria-label="My account"
+    [attr.aria-current]="current() ? 'page' : null"
+    ><og-account-avatar [name]="name()" [photo]="photo()" [size]="size()"
+  /></a>
+}

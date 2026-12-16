@@ -42,6 +42,14 @@ export abstract class AppScreen extends Screen {
   open() {
     return this.page.goto(this.path);
   }
+  /** The avatar that leads to My Account. Only a signed-in family has one. */
+  get accountEntry() {
+    return this.page.getByRole('link', { name: 'My account', exact: true });
+  }
+  /** The circle of the entry as drawn: the avatar, or its placeholder while the account is read. */
+  get accountAvatar() {
+    return this.page.locator('og-account-entry .account-avatar').filter({ visible: true });
+  }
 
   /** Reserve room at the bottom edge, as an iPhone does for its home bar. */
   async setSafeArea(bottom: number) {

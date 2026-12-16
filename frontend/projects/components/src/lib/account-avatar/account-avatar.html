@@ -1,0 +1,19 @@
+<span
+  class="account-avatar"
+  [class]="'account-avatar--' + size()"
+  [class.account-avatar--skeleton]="loading()"
+  aria-hidden="true"
+  >{{ loading() ? '' : initial() }}
+  @if (photo() && !loading() && !failed()) {
+    <img
+      [src]="photo()"
+      alt=""
+      [attr.width]="side()"
+      [attr.height]="side()"
+      referrerpolicy="no-referrer"
+      decoding="async"
+      [attr.loading]="size() === 'profile' ? null : 'eager'"
+      (error)="failed.set(true)"
+    />
+  }
+</span>

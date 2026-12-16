@@ -218,3 +218,8 @@
     grid-template-columns: min(var(--layout-sidebar-width), 38vw) minmax(0, 1fr);
   }
 }
+// In the sidebar the avatar lines up with the text under it.
+.app__household og-account-entry {
+  display: block;
+  margin-left: calc((var(--size-avatar-rail) - var(--target-comfortable)) / 2);
+}

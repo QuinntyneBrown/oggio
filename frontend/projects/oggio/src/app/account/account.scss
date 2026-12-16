@@ -23,31 +23,6 @@ main {
   align-items: center;
   gap: var(--space-4);
 }
-.account-avatar {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--size-avatar-profile);
-  height: var(--size-avatar-profile);
-  overflow: hidden;
-  border-radius: var(--radius-full);
-  background: var(--color-accent-subtle);
-  color: var(--color-fg-accent);
-  font: var(--font-weight-semibold) var(--font-size-2xl) / 1 var(--font-family-brand);
-  text-transform: uppercase;
-}
-// The letter stays underneath until Google's photo has loaded (L2-181).
-.account-avatar img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.account-avatar--skeleton {
-  background: var(--color-bg-subtle);
-}
 .account-header__text {
   min-width: 0;
 }
