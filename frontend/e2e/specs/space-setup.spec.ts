@@ -53,6 +53,9 @@ async function reach(welcome: WelcomePage, setup: SetupPage, key: string) {
   await welcome.open();
   await welcome.start();
   for (const [step, answer] of path) {
+    // The form takes a frame to lock after Continue. Without this wait, the next answer
+    // can land in the text field of the question being left, and is then thrown away.
+    await setup.waitFor(step);
     if (step === key) return;
     await answer(setup);
   }
