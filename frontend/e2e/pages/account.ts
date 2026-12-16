@@ -4,6 +4,27 @@ import { AppScreen } from './app-screen';
 export class AccountPage extends AppScreen {
   readonly path = '/account';
 
+  get notifications() {
+    return this.page.getByRole('switch', { name: 'Notifications on this device' });
+  }
+  async pushState() {
+    return this.page.evaluate(async () => {
+      const worker = await navigator.serviceWorker.getRegistration();
+      return {
+        worker: !!worker,
+        subscribed: !!(await worker?.pushManager.getSubscription()),
+      };
+    });
+  }
+  async changeNotifications(method: 'PUT' | 'DELETE') {
+    const response = this.page.waitForResponse(
+      (r) => r.url().endsWith('/api/account/push-subscription') && r.request().method() === method,
+      { timeout: 45000 },
+    );
+    await this.notifications.press('Space');
+    return (await response).status();
+  }
+
   get email() {
     return this.main.locator('.account-header__email');
   }
@@ -29,7 +50,7 @@ export class AccountPage extends AppScreen {
   }
   /** Sign out, whatever it reads while it waits. */
   get signOut() {
-    return this.page.getByRole('button', { name: /^Sign(ing)? out/ });
+    return this.page.getByRole('button', { name: /^Sign(ing)? out…?$/ });
   }
   get tryAgain() {
     return this.button('Try again');

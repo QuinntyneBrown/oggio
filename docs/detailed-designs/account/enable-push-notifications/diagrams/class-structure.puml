@@ -10,41 +10,46 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Enable push notifications
-class PushRow {
+class MorningPickSection {
   #state: "off"|"asking"|"on"|"blocked"|"unsupported"
-  +toggle(on): Promise<void>
+  #setPush(on): Promise<void>
 }
-class PushPermission {
-  +supported(): boolean
+class "push-device.ts" as PushDevice {
+  +pushSupported(): boolean
   +permission(): "default"|"granted"|"denied"
-  +subscribe(vapidKey): Promise<PushSubscription>
-  +unsubscribe(): Promise<string?>
+  +subscribePush(view, vapidKey): Promise<PushSubscription>
+  +dropPushSubscription(view): Promise<void>
 }
-class PushApi {
-  +put(subscription): Promise<void>
-  +delete(endpoint): Promise<void>
+class AccountsClient {
+  +savePush(subscription): Promise<void>
+  +deletePush(endpoint): Promise<void>
 }
-class PushSubscriptionController {
-  +Put(body): IActionResult
+class PushController {
+  +Save(body): IActionResult
   +Delete(body): IActionResult
 }
-class PushSubscriptionRecord {
-  +AccountId: Guid
+class PushSubscriptionRow {
+  +SessionId: string
   +Endpoint: string
   +P256dh: string
   +Auth: string
   +CreatedAt: DateTimeOffset
 }
-class PickChangeDetector {
-  +Detect(now): IEnumerable<PushEvent>
+class PushJob {
+  +Run(token): Task
 }
-class WebPushSender {
-  +Send(subscription, title, body, ttl): Task<SendResult>
+class WebPush {
+  +Build(endpoint, keys, payload, ttl): HttpRequestMessage
 }
-PushRow --> PushPermission
-PushRow --> PushApi
-PushApi ..> PushSubscriptionController : PUT, DELETE
-PushSubscriptionController --> PushSubscriptionRecord
-PickChangeDetector --> PushSubscriptionRecord
-PickChangeDetector --> WebPushSender
+MorningPickSection --> PushDevice
+MorningPickSection --> AccountsClient
+AccountsClient ..> PushController : PUT, DELETE
+PushController --> PushSubscriptionRow
+PushJob --> PushSubscriptionRow
+PushJob --> WebPush
+class VapidKeys {
+  +From(config): VapidKeys?
+}
+PushJob --> VapidKeys
+WebPush --> VapidKeys
 @enduml

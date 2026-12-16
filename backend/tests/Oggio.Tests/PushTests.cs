@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-188, L2-191
+// Traces to: L2-185, L2-188, L2-191
 // Description: Push subscriptions belong to the signed-in account alone, and a push is encrypted for the one browser and holds nothing about the family.
 using System.Buffers.Text;
 using System.Net;
@@ -81,6 +81,37 @@ public class PushTests
         (await browser.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
         await site.SignIn(browser, person, "sign-up");
         return browser;
+    }
+
+    [Theory]
+    [InlineData("valid", true)]
+    [InlineData("bad-public", false)]
+    [InlineData("short-private", false)]
+    [InlineData("unrelated-pair", false)]
+    [InlineData("bad-subject", false)]
+    public async Task OnlyAMatchingSigningPairAndOperatorAddressOfferPush(string setup, bool offered)
+    {
+        using var signer = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using var other = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var pair = signer.ExportParameters(true);
+        var point = setup == "unrelated-pair" ? other.ExportParameters(false).Q : pair.Q;
+        var open = setup == "bad-public" ? "invalid" : Base64Url.EncodeToString((byte[])[4, .. point.X!, .. point.Y!]);
+        var secret = setup == "short-private" ? "YWJj" : Base64Url.EncodeToString(pair.D!);
+        await using var site = new AccountSite
+        {
+            Settings = new()
+            {
+                ["Push:PublicKey"] = open,
+                ["Push:PrivateKey"] = secret,
+                ["Push:Subject"] = setup == "bad-subject" ? "mailto:" : "mailto:operator@example.test",
+            },
+        };
+        using var browser = await Family(site, Maya);
+        var delivery = await browser.GetStringAsync("/api/account/delivery");
+        Assert.DoesNotContain(JsonSerializer.Serialize(secret), delivery);
+        Assert.DoesNotContain("operator@", delivery);
+        using var body = JsonDocument.Parse(delivery);
+        Assert.Equal(offered ? open : null, body.RootElement.GetProperty("pushKey").GetString());
     }
 
     [Fact]
