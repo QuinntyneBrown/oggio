@@ -16,6 +16,15 @@ export default defineConfig({
     viewport: { width: 390, height: 844 },
   },
   webServer: [
+    // Build the test host before the standalone API locks its Release assemblies on Windows.
+    {
+      command: 'dotnet run --file e2e/live/FamilyBrowser.cs -c Release',
+      cwd: process.cwd(),
+      url: 'http://127.0.0.1:4786/health',
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+      env: { Logging__LogLevel__Default: 'Error', APPLICATIONINSIGHTS_CONNECTION_STRING: '' },
+      timeout: 180000,
+    },
     {
       cwd: resolve('..'),
       command:
@@ -29,14 +38,6 @@ export default defineConfig({
         ConnectionStrings__Sql: '',
         LocalDatabase: resolve('dist', 'journeys-' + randomUUID() + '.db'),
       },
-    },
-    {
-      command: 'dotnet run --file e2e/live/FamilyBrowser.cs -c Release',
-      cwd: process.cwd(),
-      url: 'http://127.0.0.1:4786/health',
-      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
-      env: { Logging__LogLevel__Default: 'Error', APPLICATIONINSIGHTS_CONNECTION_STRING: '' },
-      timeout: 180000,
     },
   ],
 });
