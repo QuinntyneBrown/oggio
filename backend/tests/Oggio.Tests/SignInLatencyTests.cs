@@ -42,7 +42,7 @@ public class SignInLatencyTests(ITestOutputHelper output)
         using var reads = new Spans(Measured);
         await using var site = new AccountSite(log: reads.Log);
         using var browser = site.Browser();
-        await site.SignIn(browser, Owner, "sign-up");
+        Assert.Equal("/setup/about", await site.SignIn(browser, Owner, "sign-up"));
         async Task Return(bool measured)
         {
             site.Clock.Advance(TimeSpan.FromMinutes(1));
@@ -51,12 +51,12 @@ public class SignInLatencyTests(ITestOutputHelper output)
             if (measured) reads.Mark(browser);
             using var response = await browser.GetAsync($"/auth/google/callback?code=timed-{site.Google.Calls}&state={sent["state"]}");
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-            Assert.DoesNotContain("state=", response.Headers.Location!.OriginalString);
+            Assert.Equal("/setup/about", response.Headers.Location?.OriginalString);
             browser.DefaultRequestHeaders.Remove("traceparent");
         }
         for (var i = 0; i < WarmUp; i++) await Return(false);
         for (var i = 0; i < Measured; i++) await Return(true);
-        // The provider here answers in memory, so the whole span is Oggio's own work.
+        // This upper bound also includes the in-memory provider signing a fixture token.
         Judge("GET /auth/google/callback without provider time", await reads.Completed("auth/google/callback"), 150);
     }
 

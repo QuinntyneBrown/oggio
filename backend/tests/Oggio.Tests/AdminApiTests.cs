@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-104, L2-113, L2-115, L2-116, L2-117, L2-118, L2-119
+// Traces to: L2-104, L2-113, L2-115, L2-116, L2-117, L2-118, L2-119, L2-168
 // Description: Verify Google sign-in, invitations, access revocation, event photos and the family landing page selection.
 using System.Net;
 using System.Net.Http.Json;
@@ -146,6 +146,11 @@ public class AdminApiTests
             pick.EnumerateObject().Select(property => property.Name));
         var publicPhoto = "https://oggio.ca" + pick.GetProperty("image").GetString();
         Assert.Equal(uploaded, await visitor.GetByteArrayAsync(publicPhoto));
+        // The auth aside requests a width for its reserved slot. Welcome still gets the full photo.
+        var small = publicPhoto + "?width=448&height=800";
+        using var preview = SKBitmap.Decode(await visitor.GetByteArrayAsync(small));
+        Assert.Equal((448, 800), (preview.Width, preview.Height));
+        Assert.Equal(HttpStatusCode.BadRequest, (await visitor.GetAsync(publicPhoto + "?width=9999")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.GetAsync(photo.Src)).StatusCode);
         var other = (await Upload(owner, gallery, SKEncodedImageFormat.Jpeg)).Images.Last();
         var second = gallery + "/" + other.Id;
@@ -153,6 +158,7 @@ public class AdminApiTests
         Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync(second + "/alt", new { alt = "Pool deck" })).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync(second + "/cover", new { })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync(publicPhoto)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync(small)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await owner.DeleteAsync(second)).StatusCode);
         Assert.Equal(uploaded, await visitor.GetByteArrayAsync(publicPhoto));
         Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync(other.Src)).StatusCode);

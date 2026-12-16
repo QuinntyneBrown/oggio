@@ -32,6 +32,14 @@ The API side exists and is switched off until a Google client is configured: `Au
 | limited | Too many starts or callbacks | Ready, alert "Too many tries. Wait a minute, then try again." | [error layout](../../../mocks/pages/sign-in/error.html) |
 | unconfigured | No Google client is configured | Disabled, alert "Google sign-in isn’t available yet. You can keep using Oggio without an account." Back still works. | [unconfigured](../../../mocks/pages/sign-in/unconfigured.html) |
 
+### Cold visits and the featured pick
+
+On a direct visit to either route, the API serves `auth.html` with the same revalidation policy as `index.html`. The [build step](../../../../frontend/auth-entry.mjs) copies the Angular shell and adds a module preload for the fingerprinted `AuthPage` chunk. The router still runs the session guard before activating it. Welcome, Today and other routes keep the ordinary shell. Both entry documents use the same scripts, styles and content security policy.
+
+Below 992 px the page creates no aside or image. On a wider screen it reserves the aside immediately and waits for the featured pick before requesting a photo. The browser chooses a width based on pixel density and the smaller of 46% of the viewport and 720 px, less 32 px of padding. The [photo endpoint](../../../../backend/src/Oggio.Api/Controllers/HomePickController.cs) crops the centre to one of six widths and a height rounded to 200 px steps, limited by the source dimensions. It encodes the preview as WebP, checks publication before serving an uploaded photo and leaves the full-size URL available for Welcome. The aside is decorative and excluded from the accessibility tree.
+
+The [acceptance checks](../../../test-plans/google-sign-in.md#entry-accessibility-and-speed) distinguish local timings and the aggregate Google exchange measurement. The screen copy, design tokens, mocks, session model and sequence diagrams stay the same.
+
 ### Waiting, cancellation and retry
 
 `AuthPage` sets `keepFocus` on the Google and pending sign-up buttons. A spinner replaces the G and the cursor indicates progress. `aria-busy="true"` and `aria-disabled="true"` describe the wait. The handler ignores repeat activation by click, Enter or Space. A polite `role="status"` region announces “Waiting for Google” or “Signing you in” once per state. The mode link stays available. Switching mode clears the alert and ignores a late answer from the old page (L2-155).

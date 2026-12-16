@@ -15,7 +15,7 @@ Sign-in, the session, the return address and the failure states are in [Sign in 
 
 A family can start setup without signing in. Until a Google client is configured, the Google button is disabled and Back still works. Merely opening sign-up starts no Google request and creates no account.
 
-`AuthPage` (family web app) renders `/sign-up` and `/sign-in` from one layout, switching copy by mode. In sign-up mode it shows the heading "Get a pick for your family, every day", the "Sign up with Google" button, the line "We get your name, email, Google ID and photo link from Google. We never post or read your contacts.", the link to sign in and the terms line (L2-152, L2-153). Below LG it renders one column. From LG it adds the aside with the pick that Welcome features (L2-166).
+`AuthPage` (family web app) renders `/sign-up` and `/sign-in` from one layout, switching copy by mode. In sign-up mode it shows the heading "Get a pick for your family, every day", the "Sign up with Google" button, the line "We get your name, email, Google ID and photo link from Google. We never post or read your contacts.", the link to sign in and the terms line (L2-152, L2-153). Below LG it renders one column. From LG it adds the aside with the pick that Welcome features (L2-166). Both modes share the [cold entry document and responsive photo](../sign-in-with-google/README.md#cold-visits-and-the-featured-pick).
 
 The last line reads “By signing up you agree to Oggio’s terms and privacy policy.” The [terms](../../../../TERMS.md) at `/terms` and the [privacy policy](../../../../PRIVACY.md) at `/privacy` open in separate tabs. Each link’s accessible name adds “(opens in a new tab)”. The original sign-up page stays in place. Sign-in omits both this line and the lock note.
 

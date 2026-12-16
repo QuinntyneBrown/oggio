@@ -79,6 +79,63 @@ for (const size of reflowSizes) {
         expect(await screen.accessibilityIssues()).toEqual([]);
       });
 
+      for (const mode of ['sign-in', 'sign-up'] as const) {
+        pages(`${mode} errors have one announcement and keyboard recovery`, async ({ page }) => {
+          const screen = new SignInPage(page);
+          await screen.serve({ start: () => new Promise<void>(() => {}) });
+          const other = screen.link(mode === 'sign-in' ? 'Sign up' : 'Sign in');
+          for (const [state, message] of [
+            [
+              'cancelled',
+              'The Google window closed before you finished. Try again when you’re ready.',
+            ],
+            ['error', 'Google sign-in didn’t finish. Please try again.'],
+            ['failing', 'Couldn’t sign you in right now. Please try again in a moment.'],
+            ['limited', 'Too many tries. Wait a minute, then try again.'],
+            [
+              'unconfigured',
+              'Google sign-in isn’t available yet. You can keep using Oggio without an account.',
+            ],
+          ]) {
+            const off = state === 'unconfigured';
+            if (off) await screen.serve({ configured: false });
+            await screen.open(mode, off ? '' : '?state=' + state);
+            await expect(screen.alert).toHaveText([message]);
+            await expect(screen.alert.locator('og-icon svg')).toBeVisible();
+            expect(
+              await screen.alert.evaluate(
+                (el) =>
+                  !!el.parentElement!.closest(
+                    '[aria-live], [role="status"], [role="alert"], [role="log"]',
+                  ),
+              ),
+            ).toBe(false);
+            await expect(screen.google).toBeEnabled({ enabled: !off });
+            if (!off) await expect(screen.google).toBeFocused();
+            expect(await screen.alert.ariaSnapshot()).toContain(message);
+            expect(await screen.accessibilityIssues()).toEqual([]);
+            expect(await screen.colourScheme()).toBe(theme);
+            await expectReflow(
+              screen,
+              state,
+              off
+                ? { Back: screen.back, other }
+                : { Back: screen.back, Google: screen.google, other },
+            );
+            if (off) {
+              await other.press('Enter');
+              await expect(screen.title).toBeFocused();
+            } else {
+              await screen.google.press('Space');
+              await expect(screen.google).toBeFocused();
+              await expect(screen.google).toHaveAccessibleName('Waiting for Google…');
+              await expect(screen.alert).toHaveCount(0);
+              await expect(screen.status).toHaveText(['Waiting for Google']);
+            }
+          }
+        });
+      }
+
       pages('sign-in switched off', async ({ page }) => {
         const screen = new SignInPage(page);
         await screen.serve({ configured: false });

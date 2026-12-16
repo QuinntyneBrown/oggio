@@ -1,11 +1,28 @@
 // Acceptance Test
-// Traces to: L2-090, L2-181
+// Traces to: L2-090, L2-181, L2-168
 // Description: Verify static asset caching, page connection limits and deep link serving.
 using System.Net;
 namespace Oggio.Tests;
 
 public class StaticTests
 {
+    [Theory]
+    [InlineData("/sign-in?return=%2F", true)]
+    [InlineData("/sign-up", true)]
+    [InlineData("/", false)]
+    [InlineData("/today", false)]
+    public async Task OnlyAccountEntryPreloadsTheLazySignInPage(string path, bool preload)
+    {
+        await using var host = new FamilyHost();
+        using var client = host.Browser();
+        using var entry = await client.GetAsync(path);
+        entry.EnsureSuccessStatusCode();
+        Assert.True(entry.Headers.CacheControl?.NoCache);
+        var html = await entry.Content.ReadAsStringAsync();
+        Assert.Contains("og-root", html);
+        Assert.Equal(preload, html.Contains("modulepreload"));
+    }
+
     [Fact]
     public async Task CachesOnlySuccessfulFingerprintedAssetsAndRevalidatesTheAppShell()
     {

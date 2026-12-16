@@ -249,6 +249,24 @@ test('after sign-out Find events uses the separate household on this browser', a
   await expect(page).toHaveURL('/setup/faith');
 });
 
+test('reloading Welcome consumes the sign-out confirmation even before dismissal', async ({
+  account,
+  welcome,
+  page,
+}) => {
+  await signedIn(page);
+  await page.route('**/api/auth/sign-out', (route) => route.fulfill({ status: 204 }));
+  await account.open();
+  await account.signOut.press('Enter');
+  await expect(welcome.signedOut).toHaveText(
+    'You’re signed out. Your household is saved for next time.',
+  );
+  await page.route('**/api/household', (route) => route.fulfill({ status: 401 }));
+  await page.reload();
+  await expect(welcome.headline).toBeVisible();
+  await expect(welcome.signedOut).toHaveCount(0);
+});
+
 test('on a phone the signed-out message sits above the footer and goes after six seconds', async ({
   account,
   welcome,
