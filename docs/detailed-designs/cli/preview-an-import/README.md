@@ -75,7 +75,7 @@ For equivalent input winners the earliest file position represents the group. A 
 </details>
 
 <details>
-<summary>L2-261: Production access and publication rules · Planned</summary>
+<summary>L2-261: Production access and publication rules · Partial</summary>
 
 1. Given production access, when connecting, then use the operator's Microsoft Entra identity over encrypted Azure SQL access. Require read access for export and preview and separate write authorization for import. Never require household access or accept credentials in command arguments.
 2. Given missing authorization or a production write without `--confirm`, when attempted, then fail without writing. Show the selected target and database name before applying changes.

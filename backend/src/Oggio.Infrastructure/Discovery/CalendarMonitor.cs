@@ -28,6 +28,7 @@ public sealed class CalendarMonitor(FamilyDb db, TimeProvider clock)
             row = new FeedRow { Id = key, Data = "null" };
             db.Feeds.Add(row);
         }
+        row.Revision = Guid.NewGuid();
         row.Health = JsonSerializer.Serialize(FeedHealth.Failed(Decode(row.Health), clock.GetUtcNow(), reason));
         await db.SaveChangesAsync(token);
     }
