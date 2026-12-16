@@ -5,7 +5,7 @@ using Oggio.Domain;
 namespace Oggio.Api.Email;
 
 /// <summary>L2-189: today's picks as Today words them, in HTML and plain text with the same content.</summary>
-internal static class MorningEmail
+public static class MorningEmail
 {
     private const string Reason = "You get this because you turned on Oggio’s morning email.";
     private const string Closing = "Plans can change. Open Oggio for the latest.";
