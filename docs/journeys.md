@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 203 of 246 requirements implemented (83%).** The [L2 register](specs/L2.md) lists **15 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 204 of 246 requirements implemented (83%).** The [L2 register](specs/L2.md) lists **15 gaps** and **27 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -9,7 +9,7 @@
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 30/31 | 1 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 15/17 | 1 | 1 | 0 |
-| [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 16/17 | 1 | 0 | 0 |
+| [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 17/17 | 0 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 9/13 | 4 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 3/15 | 11 | 1 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 8/13 | 5 | 0 | 0 |
@@ -191,7 +191,7 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 
 ## Family accounts with Google
 
-**16 of 17 implemented (94%).** [Family accounts](specs/L1.md#l1-028-optional-family-accounts) are optional. [Sign up](mocks/pages/sign-up/default.html) to keep a household across browsers or [sign in](mocks/pages/sign-in/default.html) to reopen it. Families can still start setup anonymously with **Find events**.
+**17 of 17 implemented (100%).** [Family accounts](specs/L1.md#l1-028-optional-family-accounts) are optional. [Sign up](mocks/pages/sign-up/default.html) to keep a household across browsers or [sign in](mocks/pages/sign-in/default.html) to reopen it. Families can still start setup anonymously with **Find events**.
 
 A first visit to Welcome [offers **Sign in**](../frontend/e2e/specs/welcome-sign-in.spec.ts). A signed-in family skips Welcome and the [sign-in pages](../frontend/e2e/specs/sign-in.spec.ts). After signing out from [My Account](#my-account-and-the-avatar), Welcome says so once. The [household checks](../backend/tests/Oggio.Tests/AccountSessionTests.cs) cover what happens when a family signs in on a browser with existing answers (`L2-160`).
 
@@ -209,11 +209,11 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 | [Try again when Google doesn’t finish](detailed-designs/account/sign-in-with-google/README.md#description) | Cancel or use Back at Google, then retry without losing the page you asked for. If Google or Oggio is unavailable, read the alert and try again. After too many tries, wait a minute. Oggio keeps working without an account. | `L2-156`, `L2-158`, `L2-164` | 100% | 3 |
 | [Sign up from a sign-in with no account](detailed-designs/account/sign-in-with-google/README.md#description) | Sign in with an email that has no account and read “No Oggio account for that email yet.” Choose **Sign up with** that email, or **Use another Google account**. | `L2-157` | 100% | 2.5 |
 | [Find Sign in on Welcome](detailed-designs/account/sign-in-with-google/README.md#description) | See a quiet **Sign in** beside **Find events**, or **I have an account · Sign in** on a phone. After you sign out, read “You’re signed out. Your household is saved for next time.” | `L2-159` | 100% | 1.5 |
-| [Use sign-in with a keyboard and screen reader](detailed-designs/account/sign-in-with-google/README.md#requirements) | Reach every control by keyboard, hear waiting and failures announced once, and meet the speed budgets on a phone. | `L2-167`, `L2-168` | 50% | 2 |
+| [Use sign-in with a keyboard and screen reader](detailed-designs/account/sign-in-with-google/README.md#requirements) | Reach every control by keyboard, hear waiting and failures announced once, and meet the speed budgets on a phone. | `L2-167`, `L2-168` | 100% | 2 |
 
 ### What supports the account journeys
 
-- [Cold sign-in and sign-up](test-plans/web-vitals.md) meet the phone budget in the latest local run. The [warm callback measurement](test-plans/google-sign-in.md#provider-timing) still needs a representative series of successful Google returns.
+- [Cold sign-in and sign-up](test-plans/web-vitals.md) meet the phone budget in the latest local run. On 16 December 2026 production completed 321 sign-ins with Google. Warm p95 was 26 ms for a start and 217 ms for a return, of which 81 ms was Oggio’s own work ([measurement](test-plans/google-sign-in.md#release-measurement), `L2-168`).
 - The sign-in is an OpenID Connect authorization code flow with PKCE, `state` and `nonce`. It asks for no scope beyond `openid email profile`, stores no Google token, and sets a `__Host-oggio-session` cookie (`L2-161`, `L2-162`).
 - The [sign-in and return checks](test-plans/google-sign-in.md#verify-sign-in-and-return) cover the page you came from, including after setup. A [session](../PRIVACY.md#optional-family-accounts) records the browser and system, and the approximate city at sign-in if known. The device list is [planned separately](detailed-designs/account/list-signed-in-devices/README.md) (`L2-162`, `L2-163`).
 - The [callback and retry checks](test-plans/google-sign-in.md) cover one use per attempt and a fresh attempt on retry. Google has 10 seconds for the exchange and signing keys together. The page has a separate 15-second wait (`L2-158`).

@@ -121,7 +121,7 @@ Run the browser checks above against the family production build. For real 200% 
 | L2-167.5–6 | Page and breakpoint tests measure 44 px targets including the pending action. [Focus rings](../../frontend/e2e/specs/focus-ring.spec.ts) and [contrast](../../frontend/e2e/specs/contrast.spec.ts) measure every side at 3:1 and body text at 4.5:1 in each theme. |
 | L2-167.7–9 | Page and breakpoint tests check the decorative G, button names, Tab order through the legal links, one attempt for Enter or Space, and static dots without scaling under reduced motion. |
 | L2-168.1–2 | [Lighthouse](web-vitals.md) measures both cold routes. [Browser requests](../../frontend/e2e/specs/sign-in-performance.spec.ts) check the preload, gzip size, same-origin scripts, no photo at 991 px, one 448 px candidate at 992 px and an unchanged box after decode. The live browser checks the 688 px bundled variant. [API tests](../../backend/tests/Oggio.Tests/AdminApiTests.cs) check uploaded dimensions and withdrawal. |
-| L2-168.3–4 | [Server timings](../../backend/tests/Oggio.Tests/SignInLatencyTests.cs) verify 200 successful starts and returns after 30 warm-ups. [Stalled responses](../../backend/tests/Oggio.Tests/AccountSignInTests.cs) verify the error redirect, no session and successful retry. The page has a separate 15-second wait. |
+| L2-168.3–4 | [Server timings](../../backend/tests/Oggio.Tests/SignInLatencyTests.cs) verify 200 successful starts and returns after 30 warm-ups. The [release measurement](#release-measurement) repeats both in production with Google. [Stalled responses](../../backend/tests/Oggio.Tests/AccountSignInTests.cs) verify the error redirect, no session and successful retry. The page has a separate 15-second wait. |
 | L2-168.5 | The breakpoint tests record click to first frame with `aria-busy` in the Playwright report. Sign-in took 16.6 ms and sign-up 16.9 ms against 100 ms on 16 December 2026. |
 
 ### Provider timing
@@ -136,10 +136,24 @@ OGGIO_PERF=1 dotnet test backend/tests/Oggio.Tests -c Release \
 
 On 16 December 2026, local SQLite with a fictional identity measured 0.45 ms p95 for start and 2.10 ms for return, including signing the fixture token in memory. The stalled exchange took 10,029 ms and the stalled keys took 10,005 ms. Neither case contacted Google.
 
-Run the [aggregate query](google-sign-in/callback.kql) in the application’s Log Analytics workspace for the measured interval. It pairs each family request with its own token and key spans, subtracts their combined duration per request before computing the Oggio p95, and outputs only counts and milliseconds. A redirect alone cannot establish a successful sign-in.
+Run the [callback query](google-sign-in/callback.kql) and the [start query](google-sign-in/start.kql) in the application’s Log Analytics workspace for the measured interval. The callback query pairs each family request with its own token and key spans, subtracts their combined duration per request before computing the Oggio p95, and outputs only counts and milliseconds. Each query numbers a server’s requests in the order they arrived and leaves the first 30 out as warm-up, as the local test does. A redirect alone cannot establish a successful sign-in.
 
-For the 30 days ending 16 December 2026 at 16:25 UTC, production recorded five callbacks. Three had a successful Google token exchange and two of those also fetched keys. The observed p95 was **1,504.61 ms including Google** and **1,241.91 ms excluding provider HTTP time**. These observations predate this change and do not establish whether each server was warm. They exceed both limits and cannot establish a warm pass.
+#### Release measurement
 
-For a release measurement use an approved test identity and an isolated configured client. Record the revision and interval, warm up first, then complete 200 fresh returns within the normal rate limits. Check the expected signed-in destination and reconcile successful visits with the query counts. Include key refreshes. Require p95 at most 1,500 ms including Google and 150 ms for Oggio. Keep codes, cookies, profile fields, URLs and identifiers out of the report. Leave L2-168 partial until this passes.
+On 16 December 2026, between 17:23 and 18:30 UTC, production completed 321 fresh sign-ins with Google. They used the production client and an identity the owner approved. Each visit signed out, sent the page’s own start request and followed Google’s address in the browser, so Google returned a new code to the callback. Visits were seven seconds apart or more, inside the limits of 10 starts and 30 returns a minute. Every return landed signed in on the requested page and no request was limited. The queries counted 321 starts and 321 callbacks, each callback with one successful token exchange, so the visits and the telemetry agree. No request in the interval was sampled.
+
+| Measure | Warm requests | p95 | Limit |
+|---|---|---|---|
+| Start | 204 | 25.79 ms | 100 ms |
+| Return, counting Google | 224 | 216.51 ms | 1,500 ms |
+| Return, Oggio’s own work | 224 | 80.77 ms | 150 ms |
+
+Three revisions of `main` took the traffic in turn: `e31728d3`, `1b533a88` and `5c1258bf`. Four servers answered, one of them only while it warmed up. The sign-in code is the same in all three, apart from one more return address that needs no setup, and this change does not touch it. The slowest warm return took 1,251.8 ms. Oggio’s own work exceeded 150 ms in 3 of the 224.
+
+Each server fetched Google’s keys once, on its first return, in 52 to 101 ms. That return belongs to the warm-up, and the slowest of the four took 1,371.3 ms. No server ran for the hour after which the keys are fetched again, so no later refresh fell among the warm returns.
+
+To repeat the measurement, use an identity the owner approves and record the revisions and the interval. Complete at least 200 warm starts and returns within the normal rate limits. Check the signed-in destination of every return and reconcile the visits with the query counts. Require p95 at most 100 ms for start, 1,500 ms counting Google and 150 ms for Oggio. Keep codes, cookies, profile fields, URLs and identifiers out of the report.
+
+Before this series, production had recorded five callbacks in 30 days, three of them with a Google exchange. Those observations did not establish whether each server was warm, and the slowest took 1,504.61 ms, so they could not show a warm pass.
 
 [Admin host tests](../../backend/tests/Oggio.Tests/AdminHostTests.cs) and the [deployment checks](../deployment.md#family-accounts) cover the separate Admin route and production configuration.
