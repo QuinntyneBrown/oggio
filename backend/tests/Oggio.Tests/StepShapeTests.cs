@@ -22,7 +22,14 @@ public class StepShapeTests
         return (host, browser);
     }
 
-    private static async Task<string> Next(HttpClient browser) => (await browser.GetFromJsonAsync<Journey>("/api/household"))!.Next!;
+    private static async Task<string> FirstUnanswered(HttpClient browser)
+    {
+        var journey = (await browser.GetFromJsonAsync<Journey>("/api/household"))!;
+        Assert.Equal("children", journey.Next);
+        Assert.Equal(["Mia"], journey.Steps.Single(s => s.Key == "child1-name").Values!);
+        Assert.Equal(["6"], journey.Steps.Single(s => s.Key == "child1-age").Values!);
+        return journey.Steps.First(s => s.Values is null).Key;
+    }
 
     private static async Task AssertSafeProblem(HttpResponseMessage response)
     {
@@ -40,13 +47,13 @@ public class StepShapeTests
         var (host, browser) = await Family();
         await using var _ = host;
         using var __ = browser;
-        Assert.Equal("child1-interests", await Next(browser));
+        Assert.Equal("child1-interests", await FirstUnanswered(browser));
         // Question-specific validation is separate: the answers must also be known interests.
         await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", Enumerable.Repeat("Swimming", 51)));
         await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", Enumerable.Repeat("Swimming", 50).Append("Not an interest")));
-        Assert.Equal("child1-interests", await Next(browser));
+        Assert.Equal("child1-interests", await FirstUnanswered(browser));
         Assert.Equal(HttpStatusCode.OK, (await browser.PutAsJsonAsync("/api/steps/child1-interests", Enumerable.Repeat("Swimming", 50))).StatusCode);
-        Assert.NotEqual("child1-interests", await Next(browser));
+        Assert.Equal("child1-more", await FirstUnanswered(browser));
     }
 
     [Fact]
@@ -62,7 +69,7 @@ public class StepShapeTests
         Assert.Equal(HttpStatusCode.BadRequest, atLimit.StatusCode);
         Assert.Equal("Choose an option.", (await atLimit.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail);
         await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", new[] { "Swimming", new string('a', 101) }));
-        Assert.Equal("child1-interests", await Next(browser));
+        Assert.Equal("child1-interests", await FirstUnanswered(browser));
     }
 
     [Theory]
@@ -84,6 +91,6 @@ public class StepShapeTests
         using var __ = browser;
         using var request = new HttpRequestMessage(HttpMethod.Put, "/api/steps/child1-interests") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
         await AssertSafeProblem(await browser.SendAsync(request));
-        Assert.Equal("child1-interests", await Next(browser));
+        Assert.Equal("child1-interests", await FirstUnanswered(browser));
     }
 }

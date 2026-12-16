@@ -94,6 +94,25 @@ export class SetupPage extends Screen {
   get answer() {
     return this.page.getByRole('textbox');
   }
+  get firstName() {
+    return this.page.getByRole('textbox', { name: 'Your first name', exact: true });
+  }
+  homeCards() {
+    return this.content.locator('.option-card').evaluateAll((cards) =>
+      cards.map((card) => {
+        const box = card.getBoundingClientRect();
+        const icon = card.querySelector('.option-card__icon svg')!;
+        const tick = card.querySelector('.option-card__tick')!;
+        const check = tick.getBoundingClientRect();
+        return {
+          height: box.height,
+          icon: icon.getBoundingClientRect().height > 0 ? icon.innerHTML : '',
+          upperRight: check.left > box.left + box.width / 2 && check.top < box.top + box.height / 2,
+          tick: getComputedStyle(tick).color !== 'rgba(0, 0, 0, 0)',
+        };
+      }),
+    );
+  }
   get place() {
     return this.page.getByRole('textbox', { name: 'City or postal code' });
   }

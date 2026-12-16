@@ -17,8 +17,8 @@ skinparam package {
 title UML sequence behaviour — Validate and continue
 actor "Visitor" as v
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "Wizard" as wz
-  participant "GroupValidator" as gv
+  participant "SetupGroup" as wz
+  participant "HouseholdFields" as gv
   participant "FamilyClient" as fc
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
