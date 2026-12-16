@@ -57,6 +57,7 @@ export function journeys(names, files) {
 // Computers report slightly less memory than they have, so round it.
 export const slots = (processors, bytes) =>
   Math.max(1, Math.min(Math.floor(processors / 2), Math.round(bytes / 2 ** 33)));
+const imageInputs = ['Dockerfile', '.dockerignore'];
 export const inputs = {
   backend: ['backend/', 'global.json', '.editorconfig'],
   audit: [
@@ -87,7 +88,7 @@ export const inputs = {
   'build-admin': [...admin, ...legal],
   calendars: [...family, ...legal],
   e2e: [
-    ...bundle, 'frontend/e2e/',
+    ...bundle, 'frontend/e2e/', ...imageInputs,
     'docs/design-system/tokens/contrast-pairs.json',
     'global.json',
     'backend/Directory.Build.props',
@@ -130,8 +131,6 @@ const unchecked = [
   '.codex/',
   '.github/ISSUE_TEMPLATE/',
   '.gitignore',
-  '.dockerignore',
-  'Dockerfile',
   'azure.yaml',
   'skills-lock.json',
   'start',
@@ -168,15 +167,16 @@ export function matches(file, patterns) {
 
 // Returns the affected checks and any file that forced the full suite.
 export function affected(files) {
+  const image = files.some((file) => imageInputs.includes(file));
   const names = new Set();
   for (const file of files) {
     const hits = Object.keys(inputs).filter((name) => matches(file, inputs[name]));
     for (const name of hits) names.add(name);
     if (hits.length) continue;
     const known = file.endsWith('.md') || matches(file, unchecked);
-    if (matches(file, shared) || !known) return { names: Object.keys(inputs), full: file };
+    if (matches(file, shared) || !known) return { names: Object.keys(inputs), full: file, image };
   }
-  return { names: Object.keys(inputs).filter((name) => names.has(name) || alwaysRun.includes(name)), full: null };
+  return { names: Object.keys(inputs).filter((name) => names.has(name) || alwaysRun.includes(name)), full: null, image };
 }
 
 // Include each path so that a rename or deletion also changes the key.

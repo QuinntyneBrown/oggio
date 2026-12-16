@@ -104,3 +104,11 @@ test('a nightly job apart from the web application scores events, and releases m
   assert.ok(deploy.includes('score: `${group}/jobs/score-${suffix}`'));
   assert.match(deploy, /await setImage\(jobs\.score, next\)/);
 });
+
+test('pull requests can smoke test the image but only main exports it', () => {
+  const verify = workflow('verify');
+  assert.match(verify, /if: inputs.image \|\| needs.build.outputs.image == 'true'/);
+  assert.match(verify, /docker build --build-context client=client/);
+  assert.match(verify, /- if: inputs.image\n +run: docker save/);
+  assert.match(verify, /- if: inputs.image\n +uses: actions\/upload-artifact/);
+});

@@ -100,6 +100,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       e2e: ${{ steps.affected.outputs.e2e }}
+      image: ${{ steps.affected.outputs.image }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -168,7 +169,7 @@ jobs:
           ./ci e2e -c e2e/live.config.ts
   image:
     needs: build
-    if: inputs.image
+    if: inputs.image || needs.build.outputs.image == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -199,8 +200,10 @@ jobs:
               test -s "$file"
             done'
           docker run --rm oggio:test /job/Oggio.Discovery.dll --list | grep -q Toronto
-      - run: docker save oggio:test | zstd -3 -T0 -o image.tar.zst
-      - uses: actions/upload-artifact@v7
+      - if: inputs.image
+        run: docker save oggio:test | zstd -3 -T0 -o image.tar.zst
+      - if: inputs.image
+        uses: actions/upload-artifact@v7
         with:
           name: image-${{ inputs.ref }}
           path: image.tar.zst
