@@ -1,4 +1,9 @@
-import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
+import {
+  IMAGE_LOADER,
+  type ImageLoaderConfig,
+  NgOptimizedImage,
+  NgTemplateOutlet,
+} from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -13,7 +18,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ACCOUNTS, FAMILY, homePick, returnAddress, type SignInMode } from '@oggio/api';
+import { ACCOUNTS, FAMILY, readHomePick, returnAddress, type SignInMode } from '@oggio/api';
 import { Alert, BrandMark, Button, Icon, PageHeading, SkipLink } from '@oggio/components';
 import { attempt, backFromGoogle, leaveForGoogle } from './google-trip';
 
@@ -29,6 +34,18 @@ const messages: Record<Problem, string> = {
 
 /** L2-152: sign-up and sign-in share one page and differ in their words. Accounts stay optional. */
 @Component({
+  providers: [
+    {
+      provide: IMAGE_LOADER,
+      useValue: ({ src, width }: ImageLoaderConfig) => {
+        if (!width) return src;
+        const photo = src.startsWith('/images/') ? '/api/home-pick/photo/original' : src;
+        // The fixed frame is two rem shorter than the viewport. Round to a bounded cache size.
+        const height = Math.round(((innerHeight - 32) * devicePixelRatio) / 200) * 200;
+        return photo + '?width=' + width + '&height=' + Math.min(1600, Math.max(200, height));
+      },
+    },
+  ],
   imports: [
     Alert,
     BrandMark,
@@ -69,12 +86,13 @@ export class AuthPage {
   protected readonly returnTo = computed(() => returnAddress(this.query().get('return')));
   /** The other mode keeps the return address and drops any message (L2-152). */
   protected readonly other = computed(() => (this.returnTo() ? { return: this.returnTo() } : {}));
-  protected readonly pick = homePick();
+  // Wait for the published pick so a wide screen never downloads two different photos.
+  protected readonly pick = toSignal(readHomePick());
   /** From LG the page shows the pick Welcome features. Below that its photo is never requested. */
   private readonly large = globalThis.matchMedia?.('(min-width: 62rem)');
   protected readonly wide = signal(!!this.large?.matches);
-  protected readonly place = computed(() => this.pick().location.split(', ').at(-1));
-  protected readonly venue = computed(() => this.pick().location.split(', ')[0]);
+  protected readonly place = computed(() => this.pick()?.location.split(', ').at(-1));
+  protected readonly venue = computed(() => this.pick()?.location.split(', ')[0]);
 
   protected readonly configured = signal(true);
   /** The email Google verified for a sign-in with no account, while the visitor decides (L2-157). */

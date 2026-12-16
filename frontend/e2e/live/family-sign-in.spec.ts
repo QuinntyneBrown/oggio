@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-154, L2-155, L2-157, L2-162, L2-163
+// Traces to: L2-154, L2-155, L2-157, L2-162, L2-163, L2-168
 // Description: Two isolated browsers share a real account and household through Google returns, grouped setup and SQLite.
 import { expect, test } from '../fixtures/pages';
 import { familyHost, signInFamily } from '../fixtures/family-sign-in';
@@ -7,6 +7,24 @@ import { SetupPage } from '../pages/setup';
 import { SignInPage } from '../pages/sign-in';
 
 test.use({ baseURL: familyHost });
+
+test('a wide sign-in loads one sized version of the bundled photo', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await page.setViewportSize({ width: 1700, height: 900 });
+  const photos: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'image') photos.push(new URL(request.url()).pathname);
+  });
+  const response = page.waitForResponse('**/api/home-pick/photo/original?width=688&height=800');
+  await screen.open();
+  const preview = await response;
+  expect(preview.headers()['content-type']).toBe('image/webp');
+  expect((await preview.body()).length).toBeGreaterThan(0);
+  const image = screen.aside.locator('img');
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  expect((await image.boundingBox())?.width).toBe(688);
+  expect(photos).toEqual(['/api/home-pick/photo/original']);
+});
 
 test('the second browser resumes setup before its return and stores no readable session secret', async ({
   page,

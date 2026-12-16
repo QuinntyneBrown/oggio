@@ -1,0 +1,15 @@
+// Acceptance Test
+// Traces to: L2-168
+// Description: Measure warm sign-in starts on the server. Output only aggregate timings in ms.
+// Run in the Oggio workspace over the measurement window. The first 30 starts on each server are
+// its warm-up and stay out of the percentile.
+let warmUp = 30;
+AppRequests
+| where Name == "POST api/auth/google/start" and ResultCode == "200" and ItemCount == 1
+// Number each server's starts in the order they arrived.
+| order by AppRoleInstance asc, TimeGenerated asc
+| extend turn = row_number(1, prev(AppRoleInstance) != AppRoleInstance)
+| extend warm = turn > warmUp
+| extend startMs=iff(warm, DurationMs, real(null))
+| summarize starts=count(), servers=dcountif(AppRoleInstance, warm), warm=countif(warm),
+            startP95=percentile(startMs, 95)

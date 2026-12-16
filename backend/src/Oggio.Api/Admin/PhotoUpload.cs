@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.Caching.Memory;
 using Oggio.Infrastructure;
 using SkiaSharp;
 
@@ -9,6 +10,35 @@ internal static class PhotoUpload
     public const int MaximumBytes = 8 * 1024 * 1024;
     // Keep simultaneous decodes from exhausting the small API container.
     private static readonly SemaphoreSlim Decoder = new(1);
+
+    public static async Task<byte[]> Preview(IMemoryCache cache, Guid id, Func<Stream> open,
+        int width, int height, CancellationToken token)
+    {
+        var key = ("home-photo", id, width, height);
+        if (cache.Get<byte[]>(key) is { } cached) return cached;
+        await Decoder.WaitAsync(token);
+        try
+        {
+            // Concurrent requests for this size share the first completed decode.
+            if (cache.Get<byte[]>(key) is { } ready) return ready;
+            using var stream = open();
+            using var photo = SKBitmap.Decode(stream);
+            // Match object-fit: cover. Keep enough vertical detail for tall panes and never upscale.
+            width = Math.Min(width, photo.Width);
+            height = Math.Min(height, photo.Height);
+            var scale = Math.Min((float)photo.Width / width, (float)photo.Height / height);
+            var x = (photo.Width - width * scale) / 2;
+            var y = (photo.Height - height * scale) / 2;
+            using var preview = new SKBitmap(width, height);
+            using var image = SKImage.FromBitmap(photo);
+            using var canvas = new SKCanvas(preview);
+            canvas.DrawImage(image, new SKRect(x, y, photo.Width - x, photo.Height - y),
+                SKRect.Create(width, height), new SKSamplingOptions(SKFilterMode.Linear));
+            using var encoded = preview.Encode(SKEncodedImageFormat.Webp, 85);
+            return cache.Set(key, encoded.ToArray(), TimeSpan.FromMinutes(10));
+        }
+        finally { Decoder.Release(); }
+    }
 
     public static async Task<(AdminPhoto Photo, EventImage Details)> Read(IFormFile? file, string member,
         DateTimeOffset now, CancellationToken token)

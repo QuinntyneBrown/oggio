@@ -29,13 +29,14 @@ export const originalHomePick: HomePick = {
 };
 
 export function homePick() {
-  return toSignal(
-    inject(HttpClient)
-      .get<HomePick | null>('/api/home-pick', { credentials: 'omit' })
-      .pipe(
-        map((pick) => pick ?? originalHomePick),
-        catchError(() => of(originalHomePick)),
-      ),
-    { initialValue: originalHomePick },
-  );
+  return toSignal(readHomePick(), { initialValue: originalHomePick });
+}
+
+export function readHomePick() {
+  return inject(HttpClient)
+    .get<HomePick | null>('/api/home-pick', { credentials: 'omit' })
+    .pipe(
+      map((pick) => pick ?? originalHomePick),
+      catchError(() => of(originalHomePick)),
+    );
 }

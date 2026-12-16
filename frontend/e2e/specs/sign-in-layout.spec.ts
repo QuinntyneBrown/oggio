@@ -43,27 +43,30 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   });
 }
 
-test('the button shows it is busy within 100 ms of a press', async ({ page }) => {
-  const screen = new SignInPage(page);
-  await screen.serve({ start: () => new Promise<void>(() => {}) });
-  await screen.open('sign-in');
-  await expect(screen.google).toBeEnabled();
-  const waited = await screen.google.evaluate(
-    (button) =>
-      new Promise<number>((resolve) => {
-        let pressed = 0;
-        new MutationObserver((_, observer) => {
-          if (button.getAttribute('aria-busy') !== 'true') return;
-          observer.disconnect();
-          // The next frame is the first that can show the change.
-          requestAnimationFrame(() => resolve(performance.now() - pressed));
-        }).observe(button, { attributes: true });
-        pressed = performance.now();
-        (button as HTMLButtonElement).click();
-      }),
-  );
-  expect(waited).toBeLessThan(100);
-});
+for (const mode of ['sign-in', 'sign-up'] as const) {
+  test(`${mode} shows it is busy within 100 ms of a press`, async ({ page }, info) => {
+    const screen = new SignInPage(page);
+    await screen.serve({ start: () => new Promise<void>(() => {}) });
+    await screen.open(mode);
+    await expect(screen.google).toBeEnabled();
+    const waited = await screen.google.evaluate(
+      (button) =>
+        new Promise<number>((resolve) => {
+          let pressed = 0;
+          new MutationObserver((_, observer) => {
+            if (button.getAttribute('aria-busy') !== 'true') return;
+            observer.disconnect();
+            // The next frame is the first that can show the change.
+            requestAnimationFrame(() => resolve(performance.now() - pressed));
+          }).observe(button, { attributes: true });
+          pressed = performance.now();
+          (button as HTMLButtonElement).click();
+        }),
+    );
+    info.annotations.push({ type: 'busy', description: `${waited.toFixed(1)} ms` });
+    expect(waited).toBeLessThanOrEqual(100);
+  });
+}
 
 test('the Google G is decoration and the button is named by its words', async ({ page }) => {
   const screen = new SignInPage(page);

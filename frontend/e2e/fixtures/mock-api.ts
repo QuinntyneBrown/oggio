@@ -64,6 +64,7 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
       url = new URL(req.url());
     if (url.origin === baseURL) {
       const call = req.method() + ' ' + url.pathname;
+      if (call === 'GET /api/home-pick/photo/original') return route.continue();
       if (call === 'GET /api/home-pick') return route.fulfill({ status: 204 });
       // Accounts are optional. The sign-in page asks only whether Google sign-in is switched on.
       if (call === 'GET /api/auth/state')
