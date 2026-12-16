@@ -2,6 +2,7 @@
 // Traces to: L2-002, L2-003, L2-006, L2-007, L2-008, L2-009, L2-023
 // Description: Restore partial answers, return to the saved question or discard setup.
 import { expect, test } from '../fixtures/app';
+import { resumeSetup } from '../fixtures/household';
 
 test('keeps a draft, resumes the next step and restores earlier answers', async ({
   welcome,
@@ -17,7 +18,7 @@ test('keeps a draft, resumes the next step and restores earlier answers', async 
   await expect(setup.radio('Just me')).toBeChecked();
   await setup.previous.click();
   await expect(welcome.welcomeBack()).toBeVisible();
-  await expect(welcome.stoppedAt("First, who's this for?")).toBeVisible();
+  await expect(welcome.stoppedAt('First, who’s this for?')).toBeVisible();
   await welcome.resume();
   await expect(page).toHaveURL('/setup/about');
   await expect(setup.answer).toHaveValue('Ada');
@@ -87,4 +88,47 @@ test('starts over with a new household and removes only Oggio drafts', async ({
   await expect(setup.answer).toHaveValue('');
   await expect(setup.radio('Me and a partner')).not.toBeChecked();
   expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual(['keep']);
+});
+
+for (const [key, question] of [
+  ['about', 'First, who’s this for?'],
+  ['partner', 'Tell us about your partner'],
+  ['children', 'And the children?'],
+  ['faith', 'Does your family follow a faith?'],
+  ['location', 'Where do you live?'],
+  ['driving', 'How do you get about?'],
+  ['commitments', 'Anything you do every week?'],
+]) {
+  test('Welcome names the next group and resumes ' + key, async ({ page, welcome, setup }) => {
+    const writes: string[] = [];
+    page.on('request', (request) => {
+      if (['PUT', 'POST', 'DELETE'].includes(request.method())) writes.push(request.url());
+    });
+    await resumeSetup(page, key);
+    await welcome.open();
+    const heading = welcome.welcomeBack(key === 'about' ? undefined : 'Maya');
+    const line = welcome.stoppedAt(question);
+    await expect(heading).toBeVisible();
+    await expect(line).toHaveText('You stopped at "' + question + '"');
+    await expect(welcome.startOver).toBeVisible();
+    await expect(welcome.carryOn).toBeVisible();
+    const top = (await line.boundingBox())!;
+    expect(top.y + top.height).toBeLessThanOrEqual((await welcome.featured.boundingBox())!.y);
+    expect(await welcome.accessibilityIssues()).toEqual([]);
+    await welcome.carryOn.press('Enter');
+    await expect(page).toHaveURL('/setup/' + key);
+    await expect(
+      setup.question(key === 'about' ? "First, who's this for?" : question),
+    ).toBeVisible();
+    expect(writes).toEqual([]);
+  });
+}
+
+test.describe('finished setup', () => {
+  test.use({ complete: true });
+  test('Welcome opens Today without reopening a form', async ({ page, welcome, today }) => {
+    await welcome.open();
+    await expect(page).toHaveURL(today.path);
+    await expect(welcome.carryOn).toHaveCount(0);
+  });
 });

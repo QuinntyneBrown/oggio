@@ -18,12 +18,13 @@ skinparam package {
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
   participant "OnboardingShell" as nsl
-  participant "Wizard" as nz
+  participant "Wizard or SetupGroup" as nz
   participant "Router" as nr
 end box
 n0 -> nsl : Back
 nsl -> nz : L2-009 Emit previous
 nz -> nr : Navigate to prior group or root
+nz -> nz : L2-007 Ignore late location callbacks
 nr --> nz : Route activated
-nz --> n0 : Saved group or Welcome
+nz --> n0 : Prior group with draft or Welcome
 @enduml

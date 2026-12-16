@@ -1,10 +1,10 @@
 # Oggio User Journeys
 
-**16 December 2026 · 128 of 246 requirements implemented (52%).** The [L2 register](specs/L2.md) lists **70 gaps** and **48 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 132 of 246 requirements implemented (54%).** The [L2 register](specs/L2.md) lists **70 gaps** and **44 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 70/80 | 10 | 0 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 74/80 | 6 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 27/31 | 4 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
@@ -32,7 +32,7 @@ Completion counts only fully implemented requirements. A journey at 0% can alrea
 
 ## Welcome and event discovery
 
-**70 of 80 implemented (88%).** This total covers discovery and [family journeys](#family-journeys) together.
+**74 of 80 implemented (93%).** This total covers discovery and [family journeys](#family-journeys) together.
 
 Welcome shows the same editorial pick to every visitor. **Find events** starts household setup. **Browse public events** opens public calendars without creating a household. After setup, **Today** and **Ahead** use the family's answers and plans.
 
@@ -76,7 +76,7 @@ The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../fronten
 
 ## Family journeys
 
-**70 of 80 implemented (88%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
+**74 of 80 implemented (93%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
 
 | Journey | What you can do | Requirements | Completion |
 |---|---|---|---:|
@@ -98,7 +98,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 | [Change an answer](test-plans/change-an-answer.md) | Review every answer on the Household screen and change any of them. | L2-064, L2-065 | 100% | 3 |
 | [Add children](test-plans/household-setup.md#about-you-partner-and-children) | Add up to ten children in order. Age zero means under one. Interests are optional. | L2-014–L2-016 | 100% | 2.5 |
 | [Location](test-plans/household-setup.md#faith-location-and-travel) | Enter a city or postal code, or share approximate location, and see where Oggio found you. | L2-019–L2-021 | 100% | 3 |
-| [Leave and resume](test-plans/household-setup.md#start-leave-and-resume) | Return to the saved question. The new welcome-back screen will name the group to resume. | L2-002, L2-006, L2-008 | 0% | 2.5 |
+| [Leave and resume](test-plans/household-setup.md#start-leave-and-resume) | See the next group on Welcome and carry on with the answers already saved. | L2-002, L2-006, L2-008 | 100% | 2.5 |
 | [Regular plans](test-plans/weekly-plans.md) | Add weekly plans during setup or finish without any. | L2-030 | 0% | 1 |
 | [Travel limit](test-plans/household-setup.md#faith-location-and-travel) | Choose the number of cars and set a one-way limit of 5 to 60 minutes together. Changing car availability keeps the time. | L2-022–L2-024 | 100% | 2 |
 | [Add a plan](test-plans/weekly-plans.md) | Add a weekly plan after setup, including who goes and where. | L2-025–L2-027, L2-029, L2-031 | 60% | 2.5 |
@@ -108,10 +108,10 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 | [Add a partner](test-plans/household-setup.md#about-you-partner-and-children) | Enter your partner’s name and age together. Choose any interests, or leave them blank. | L2-005, L2-012, L2-014, L2-015 | 100% | 1 |
 | [Remove a plan](test-plans/weekly-plans.md) | Confirm removing a weekly plan, with Undo. | L2-028 | 100% | 1.5 |
 | [Month ahead](test-plans/month-ahead.md) | Preview thirty days on a calendar and open any day. | L2-042 | 100% | 2 |
-| [Go back](test-plans/household-setup.md#start-leave-and-resume) | Revisit an earlier answer and change it. In grouped setup, Back moves one group at a time. | L2-007, L2-009 | 0% | 1.5 |
+| [Go back](test-plans/household-setup.md#start-leave-and-resume) | Revisit a saved group. Removing someone keeps the other people’s answers in order. | L2-007, L2-009 | 50% | 1.5 |
 | [Start](test-plans/household-setup.md#start-leave-and-resume) | Choose Find events on Welcome to start household setup without an account. | L2-001 | 100% | 2.5 |
 | [Start over](test-plans/household-setup.md#start-leave-and-resume) | Discard an unfinished setup and begin again. | L2-003 | 100% | 0.5 |
-| [Keep a draft](test-plans/household-setup.md#start-leave-and-resume) | Reload without losing work. Drafts must preserve all fields in the current group. | L2-008 | 0% | 0.5 |
+| [Keep a draft](test-plans/household-setup.md#start-leave-and-resume) | Reload the same tab to recover an unfinished group, including the open child card and travel settings. | L2-008 | 100% | 0.5 |
 | [Finish](test-plans/weekly-plans.md) | Complete setup and land on Today with a welcome message. | L2-030, L2-038 | 50% | 1 |
 | [Try again](test-plans/household-setup.md#start-leave-and-resume) | Retry a failed request without starting over. | L2-010, L2-037, L2-077 | 67% | 1 |
 | [Review privacy](test-plans/household-setup.md#review-privacy-and-delete-everything) | Check what Oggio stores and who can see it. | L2-066, L2-072 | 100% | 0.5 |
@@ -316,7 +316,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Start, resume or restart](detailed-designs/onboarding/save-and-restore-answers/README.md) | **Find events** and **Start over** open About you. Resume at the saved group, including from an old question link. Keep completed answers, prefill incomplete groups and restore unsent edits after reload. | `L2-001–L2-003`, `L2-005–L2-010`, `L2-230` | 40% |
+| [Start, resume or restart](detailed-designs/onboarding/save-and-restore-answers/README.md) | **Find events** and **Start over** open About you. Resume at the saved group, including from an old question link. Keep completed answers, prefill incomplete groups and restore unsent edits after reload. | `L2-001–L2-003`, `L2-005–L2-010`, `L2-230` | 80% |
 | [Fill in a group](detailed-designs/onboarding/fill-in-a-grouped-form/README.md) | Save one complete group on **Continue**. Show [errors beside fields](mocks/pages/setup-children/invalid.html) and preserve earlier groups. Back revisits the previous group. Changing who lives at home removes answers that no longer apply. | `L2-012`, `L2-013`, `L2-224`, `L2-225`, `L2-230` | 60% |
 | [Use any screen size](detailed-designs/onboarding/fill-in-a-grouped-form/README.md#requirements) | Get a progress bar on phones, a side list from large screens and the children beside their fields from extra-large ones. | `L2-226` | 0% |
 | [Add a person](detailed-designs/household/record-household-members/README.md) | Enter a partner’s or child’s name, age and optional interests together. Use the age stepper and add up to ten [child cards](mocks/pages/setup-children/default.html). | `L2-014–L2-016`, `L2-227` | 100% |

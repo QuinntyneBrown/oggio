@@ -47,9 +47,11 @@ export class Welcome {
     const key = setupGroupKey(state?.next);
     const step = state?.steps.find((s) => setupGroupKey(s.key) === key);
     const question =
-      key === 'partner' || key === 'children' || key === 'driving'
-        ? groups[key].question
-        : step?.question;
+      key === 'about'
+        ? 'First, who’s this for?'
+        : key === 'partner' || key === 'children' || key === 'driving'
+          ? groups[key].question
+          : step?.question;
     if (!question) return undefined;
     const name = state?.steps.find((s) => s.key === 'name')?.values?.[0];
     return {

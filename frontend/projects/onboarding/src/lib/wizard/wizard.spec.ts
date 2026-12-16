@@ -306,3 +306,26 @@ it('keeps the answer and saves it once when a retry is allowed after too many sa
     { place: 'Toronto' },
   ]);
 });
+
+it.each(['{', '{"text":"old"}', '[null]', '[]'])(
+  'restores the saved location when a draft is unreadable (%s)',
+  async (raw) => {
+    sessionStorage.setItem('draft.location', raw);
+    sessionStorage.setItem('draft.faith', JSON.stringify(['Catholic']));
+    const { save, host } = await start({ ...next, values: ['Ottawa'] });
+    expect(host.querySelector<HTMLInputElement>('main input')!.value).toBe('Ottawa');
+    expect(sessionStorage.getItem('draft.location')).toBeNull();
+    expect(sessionStorage.getItem('draft.faith')).toBe('["Catholic"]');
+    expect(save).not.toHaveBeenCalled();
+  },
+);
+
+it('keeps a deliberately cleared faith empty after reloading a saved choice', async () => {
+  sessionStorage.setItem('draft.faith', '[]');
+  const { host, save } = await start({ ...first, values: ['Catholic'] });
+  expect(host.querySelector('main input[type=radio]:checked')).toBeNull();
+  expect(button(host, 'Continue').disabled).toBe(true);
+  expect(button(host, 'Skip this question').disabled).toBe(false);
+  expect(sessionStorage.getItem('draft.faith')).toBe('[]');
+  expect(save).not.toHaveBeenCalled();
+});

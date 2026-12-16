@@ -17,7 +17,7 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "Wizard" as nz
+  participant "Wizard or SetupGroup" as nz
   participant "FamilyClient" as nf
 end box
 box "Backend — Oggio.Api" #D1FADF
@@ -55,5 +55,5 @@ nhe --> nf : Committed fields and next
 nf --> nz : Next key
 nz -> nss : Clear this draft
 end
-nz --> n0 : Error or next question
+nz --> n0 : Error or next group
 @enduml

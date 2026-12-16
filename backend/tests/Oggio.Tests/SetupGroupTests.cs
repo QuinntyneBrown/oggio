@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-005, L2-230
+// Traces to: L2-005, L2-006, L2-007, L2-230
 // Description: Save applicable setup groups against SQLite, migrate old answers and refuse partial or out-of-order writes.
 using System.Net;
 using System.Net.Http.Json;
@@ -231,5 +231,54 @@ public class SetupGroupTests
             Assert.Equal("Return to your current question.", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("detail").GetString());
             Assert.Equal(before, JsonSerializer.Serialize(await Stored(site)));
         }
+    }
+
+    [Theory]
+    [InlineData("kids", "children", false, true)]
+    [InlineData("partner", "partner", true, false)]
+    [InlineData("solo", "faith", false, false)]
+    public async Task RevisitingAboutKeepsOnlyThePeopleStillAtHome(string home, string next, bool partner, bool children)
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Start(site);
+        var complete = Legacy();
+        await Seed(site, complete);
+        await Save(browser, "about", new { name = "Mia", home }, next);
+        var saved = await Stored(site);
+        Assert.Equal("Mia", saved.Answer("name"));
+        Assert.Equal(partner, saved.Answers.Keys.Any(key => key.StartsWith("partner-", StringComparison.Ordinal)));
+        Assert.Equal(children, saved.Answers.Keys.Any(key => key.StartsWith("child", StringComparison.Ordinal)));
+        foreach (var (key, value) in complete.Answers)
+        {
+            if (key is "name" or "partner" or "kids") continue;
+            if (!partner && key.StartsWith("partner-", StringComparison.Ordinal)) continue;
+            if (!children && key.StartsWith("child", StringComparison.Ordinal)) continue;
+            Assert.Equal(value, saved.Answers[key]);
+        }
+        Assert.Equal(complete.Home, saved.Home);
+        var reopened = await Read(browser);
+        Assert.Equal(next, reopened.Next);
+        Assert.Equal("Mia", reopened.Steps.Single(step => step.Key == "name").Values!.Single());
+    }
+
+    [Theory]
+    [InlineData(1, "Ada", "0", null)]
+    [InlineData(2, "Leo", "8", "Swimming")]
+    public async Task RemovingEitherCardLeavesOnlyItsSibling(int removed, string name, string age, string? interest)
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Start(site);
+        await Seed(site, Legacy());
+        string[] interests = interest is null ? [] : [interest];
+        var kept = new { name, age = int.Parse(age, System.Globalization.CultureInfo.InvariantCulture), interests, previousIndex = 3 - removed };
+        await Save(browser, "children", new { children = new[] { kept } }, "faith");
+        var saved = await Stored(site);
+        Assert.Equal(name, saved.Answer("child1-name"));
+        Assert.Equal(age, saved.Answer("child1-age"));
+        Assert.Equal(interests, saved.Answers["child1-interests"]);
+        Assert.Equal("No", saved.Answer("child1-more"));
+        Assert.DoesNotContain(saved.Answers.Keys, key => key.StartsWith("child2-", StringComparison.Ordinal));
+        Assert.Equal("Luca", saved.Answer("partner-name"));
+        Assert.Equal(120, saved.TravelLimit());
     }
 }

@@ -10,6 +10,10 @@ Setup is at most seven groups, one screen each: `about`, `partner`, `children`, 
 
 `Onboarding.Path` builds the order on the server from the `home` answer inside `about`. "Just me" leaves five groups, a partner adds `partner`, and kids add `children`. `Onboarding.SaveGroup` prunes the groups that no longer apply and sets `ResumeKey` to the next group. Old keys such as `name` and `child1-age` redirect to the current unanswered group or Today. A saved group can still be revisited at its own address.
 
+Changing the name keeps the next group's fields. Removing a partner or switching to a home without children clears the corresponding answers as part of the same save. A child removed from the middle of a list leaves the others in order. A retained child can be renamed in that edit. Its previous index identifies the saved answers. See the [stored rows](../../../../backend/tests/Oggio.Tests/SetupGroupTests.cs) and [live edits](../../../../frontend/e2e/live/resume.spec.ts).
+
+Back leaves the current draft in the tab. When a visitor leaves Location, [Wizard](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) ignores late device and preview replies. The [location checks](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.spec.ts) verify that neither reply writes an answer.
+
 `OnboardingShell` uses the visible group index and count. Below 992 px a progress bar and "n/m" show; from 992 px the aside lists the groups with "n of m" at its foot. Back moves to the previous visible group or, from `about`, to Welcome.
 
 [Onboarding.SetupView](../../../../backend/src/Oggio.Domain/Onboarding.cs) supplies the same next group for opening, restoring and signing in. [setupRoute](../../../../frontend/projects/api/src/lib/household.ts) maps that group to the setup screen, returns to an unfinished Household edit when required, or opens Today. The [link checks](../../../../frontend/e2e/specs/setup-links.spec.ts) verify all four paths, progress and bookmarked addresses.
@@ -57,7 +61,7 @@ The aside and the count name the groups as "About you", "Your partner", "Childre
 </details>
 
 <details>
-<summary>L2-007: Revisiting answers · Partial in the spec baseline</summary>
+<summary>L2-007: Revisiting answers · Implemented</summary>
 
 1. Given a completed setup, when the visitor opens `/setup/about`, changes the name and activates "Continue", then the next group on the path is shown pre-filled with its earlier answers.
 2. Given saved partner answers, when `home` changes to "Me and my kids", then the `partner` answer is deleted on the server.
