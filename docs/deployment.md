@@ -24,7 +24,7 @@ GitHub signs in with OIDC from the `production` environment, which accepts only 
 
 Run `./infra/admin-domain.ps1` to see the DNS targets for the production app that already serves `oggio.ca`. Add the two records at the domain registrar. The `admin` CNAME must point directly to the generated Container App hostname. Put the verification code in the `asuid.admin` TXT record. After both resolve, run `./infra/admin-domain.ps1 -Bind` to request and bind an [Azure managed certificate](https://learn.microsoft.com/en-us/azure/container-apps/custom-domains-managed-certificates). Keep the DNS records in place for renewal.
 
-The release runs the migration job automatically. For an existing installation, apply the new SQL grants after the first admin migration with `./infra/setup.ps1 -PermissionsOnly` as the SQL server's Entra administrator. This uses the recorded deployment identities and closes its temporary firewall rule on exit. Later runs of `setup.ps1` preserve the domain bindings and admin configuration.
+The release runs the migration job automatically. For an existing installation, apply the new SQL grants after the first admin migration with `./infra/setup.ps1 -PermissionsOnly` as the SQL server's Entra administrator. This uses the recorded deployment identities and closes its temporary firewall rule on exit. Later runs of `setup.ps1` preserve the domain bindings, the admin configuration and the [family account settings](#family-accounts).
 
 ### Google sign-in
 
@@ -47,6 +47,29 @@ az containerapp update -g rg-oggio-prod -n $appName --set-env-vars `
 To send invitations by email, add `Admin__Smtp__Host`, `Admin__Smtp__From` and optionally `Admin__Smtp__Port` (default 587), `Admin__Smtp__Username` and a Key Vault reference for `Admin__Smtp__Password`. Without a relay, an owner can share the sign-in link directly.
 
 Changing environment variables creates a revision. Production traffic stays pinned until a release switches it. The next deployment copies these settings. Verify that the admin sign-in page opens both at `/` and on a fresh visit to `/events`, that Google returns an invited account to the admin app, and that `https://oggio.ca/api/admin/google` returns 404.
+
+### Family accounts
+
+Family accounts are optional and stay off until a Google client is set. The same Google web client can serve both sites. Add the exact redirect URI `https://oggio.ca/auth/google/callback` to it, then set these on the API container. The secret can be the Key Vault reference the admin site already uses.
+
+| Setting | Value |
+| --- | --- |
+| `Accounts__Google__ClientId` | Google web client ID |
+| `Accounts__Google__ClientSecret` | Reference to `admin-google-secret` |
+
+```powershell
+az containerapp update -g rg-oggio-prod -n $appName --set-env-vars `
+  "Accounts__Google__ClientId=$googleClientId" `
+  "Accounts__Google__ClientSecret=secretref:admin-google-secret" -o none
+```
+
+Do this in order, because each step depends on the one before:
+
+1. Release the migration that adds the account tables. While accounts are off, the API never reads them.
+2. Apply the grants with `./infra/setup.ps1 -PermissionsOnly`.
+3. Set the two settings, then move traffic to the new revision, as for the admin settings.
+
+Verify that `https://oggio.ca/api/auth/state` answers `"configured":true`, that `/sign-in` leaves for Google and returns signed in, and that `https://admin.oggio.ca/api/auth/state` returns 404. Later runs of `setup.ps1` keep these settings.
 
 ### What CI proves
 
