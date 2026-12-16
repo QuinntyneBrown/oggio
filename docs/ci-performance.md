@@ -156,3 +156,13 @@ The limit is now one check for every two processors and 8 GB of memory, in place
 ## 11. Check the legal pages when their text changes
 
 An edit to `PRIVACY.md` broke the privacy page's browser spec on `main`. The essential checks had run the core journeys, but not the spec that reads that page. An edit to `PRIVACY.md` or `TERMS.md` now runs it too.
+
+## 12. Leave the scale tests to GitHub
+
+Ten backend tests repeat a request a hundred times or more, or rank 25,000 listings. They judge speed only with `OGGIO_PERF=1`, so in a normal run they mostly repeat work that other tests check once. On GitHub's Windows runner the ranking test alone took 20 s of a suite that ran for about 50 s.
+
+These tests now carry `[Trait("Category", "Scale")]`. `./ci` and `./ci fast` skip them. GitHub and `./ci full` still run them. On the simulated small computer xUnit took 41–49 s without them and 55–56 s with them.
+
+Tag a new test the same way when it exists to measure speed or volume.
+
+Changes to the garbage collector, tiered compilation and the number of xUnit threads made no difference beyond the normal variation between runs.

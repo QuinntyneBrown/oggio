@@ -24,6 +24,7 @@ namespace Oggio.Tests;
 
 public class DiscoveryScaleTests(ITestOutputHelper output)
 {
+    [Trait("Category", "Scale")]
     [Fact]
     public async Task RanksFiftyCalendarsAndPreservesAllEligibleSessions()
     {
