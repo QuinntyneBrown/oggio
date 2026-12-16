@@ -68,7 +68,7 @@ test('runs one heavy check at a time on a small computer, and more on a large on
 });
 
 test('the core journeys name real specs', () => {
-  for (const file of [...core.family, ...core.admin]) assert.ok(existsSync(join(import.meta.dirname, '..', file)), file);
+  for (const file of Object.values(core).flat()) assert.ok(existsSync(join(import.meta.dirname, '..', file)), file);
 });
 
 test('runs the core journeys only for the app that changed', () => {
@@ -79,6 +79,7 @@ test('runs the core journeys only for the app that changed', () => {
   assert.deepEqual(picked('frontend/projects/components/src/lib/chip/chip.ts'), both);
   assert.deepEqual(picked('frontend/e2e/fixtures/mock-api.ts'), both);
   assert.deepEqual(picked('tools/ci.mjs'), both);
+  for (const file of ['PRIVACY.md', 'TERMS.md']) assert.deepEqual(picked(file), [...both, ...core.legal], file);
   // The core specs answer API calls themselves, and an edited spec runs on its own.
   assert.deepEqual(picked('backend/src/Oggio.Api/Program.cs'), []);
   assert.deepEqual(picked('frontend/e2e/specs/choices.spec.ts'), []);
