@@ -155,18 +155,46 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         var items = new List<Listing>();
         var remaining = 12 * 1024 * 1024;
         string? cursor = null;
+        var bodies = new List<string>();
         do
         {
             var url = adapter.Page(source, first, cursor);
             if (!url.IsAbsoluteUri || url.GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path) ||
                 !visited.Add(url.AbsoluteUri) || visited.Count > CalendarPass.WindowLimit)
                 throw new InvalidDataException("Unexpected calendar page.");
-            var download = await fetch.Read(source with { Url = url }, null, token);
+            var page = source with { Url = url, Post = adapter.Form(source, first, cursor) };
+            var download = await fetch.Read(page, null, token);
             if (download?.Body is not { } body || (remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
                 throw new InvalidDataException("Incomplete calendar window.");
             items.AddRange(adapter.ParsePage(source, first, body));
+            bodies.Add(body);
             cursor = adapter.NextCursor(body, visited.Count);
         } while (cursor != null);
+        if (adapter is IPatternCalendar weekly)
+        {
+            // One request per weekly programme, on the list's own host, soonest
+            // session first. The pass budget allows only a few, so later
+            // programmes wait for a later pass. An unread or unexpected date
+            // page drops that programme only.
+            var soonest = bodies.SelectMany(body => weekly.Patterns(source, body, first).Select(link => (Body: body, link.Url, link.Next)))
+                .Where(link => link.Url.IsAbsoluteUri && link.Url.Scheme == "https" && link.Url.Host == source.Url.Host)
+                .OrderBy(link => link.Next).ThenBy(link => link.Url.AbsoluteUri, StringComparer.Ordinal)
+                .Where(link => visited.Add(link.Url.AbsoluteUri)).Take(CalendarPass.PatternLimit).ToArray();
+            foreach (var (body, url, _) in soonest)
+            {
+                try
+                {
+                    var dates = await fetch.Read(source with { Url = url }, null, token);
+                    if (dates?.Body is not { } content) continue;
+                    if ((remaining -= Encoding.UTF8.GetByteCount(content)) < 0) break;
+                    items.AddRange(weekly.Repeats(source, body, url, content, first).ToArray());
+                }
+                catch (Exception error) when (!token.IsCancellationRequested &&
+                    error is HttpRequestException or InvalidDataException or System.Text.Json.JsonException or OperationCanceledException)
+                {
+                }
+            }
+        }
         if (adapter is IFacilityCalendar facilities && source.Facilities is { Approved: true } guide &&
             items.Any(facilities.Applies))
         {
