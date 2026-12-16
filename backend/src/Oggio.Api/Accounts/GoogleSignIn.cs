@@ -21,6 +21,11 @@ public sealed class GoogleSignIn(IHttpClientFactory clients, IConfiguration conf
     private const string Certificates = "https://www.googleapis.com/oauth2/v3/certs";
     private static readonly string[] Issuers = ["https://accounts.google.com", "accounts.google.com"];
     private static readonly TimeSpan Skew = TimeSpan.FromMinutes(2);
+    /// <summary>
+    /// L2-158: how long Google has to answer, for the exchange and its keys together. Past it the
+    /// sign-in fails like any other, so the visitor is never left waiting on a slow Google.
+    /// </summary>
+    public TimeSpan Patience { get; set; } = TimeSpan.FromSeconds(15);
     private readonly SemaphoreSlim gate = new(1, 1);
     private IList<SecurityKey>? keys;
     private DateTimeOffset keysUntil;
@@ -54,6 +59,9 @@ public sealed class GoogleSignIn(IHttpClientFactory clients, IConfiguration conf
     /// </summary>
     public async Task<GoogleIdentity?> Redeem(string code, string verifier, string redirect, string nonce, CancellationToken token)
     {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+        deadline.CancelAfter(Patience);
+        var limit = deadline.Token;
         try
         {
             using var http = clients.CreateClient(Client);
@@ -62,11 +70,11 @@ public sealed class GoogleSignIn(IHttpClientFactory clients, IConfiguration conf
                 ["grant_type"] = "authorization_code", ["code"] = code, ["code_verifier"] = verifier,
                 ["client_id"] = ClientId!, ["client_secret"] = config["Accounts:Google:ClientSecret"]!,
                 ["redirect_uri"] = redirect,
-            }), token);
+            }), limit);
             if (!answer.IsSuccessStatusCode) return null;
-            using var body = JsonDocument.Parse(await answer.Content.ReadAsStringAsync(token));
+            using var body = JsonDocument.Parse(await answer.Content.ReadAsStringAsync(limit));
             if (!body.RootElement.TryGetProperty("id_token", out var value) || value.GetString() is not { } identity) return null;
-            var claims = await Check(http, identity, refresh: false, token) ?? await Check(http, identity, refresh: true, token);
+            var claims = await Check(http, identity, refresh: false, limit) ?? await Check(http, identity, refresh: true, limit);
             if (claims == null || Text(claims, "nonce") != nonce) return null;
             if (!(claims.TryGetValue("email_verified", out var verified) && verified is true or "true")) return null;
             if (Text(claims, "sub") is not { Length: > 0 and <= 255 } subject || Text(claims, "email") is not { Length: > 0 and <= 320 } email)
@@ -77,6 +85,7 @@ public sealed class GoogleSignIn(IHttpClientFactory clients, IConfiguration conf
         catch (Exception error) when (error is HttpRequestException or OperationCanceledException or JsonException or SecurityTokenException)
         {
             // L2-158: an unreachable or slow Google and a malformed answer all read as one failure.
+            // Only the visitor going away is passed on.
             if (token.IsCancellationRequested) throw;
             return null;
         }
