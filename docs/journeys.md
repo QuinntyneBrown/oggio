@@ -229,6 +229,7 @@ The six journeys total **12.5 estimated days** for code, tests and browser check
 ### What supports My Account
 
 - One endpoint, `GET /api/account`, returns the name, email, picture address and creation time of the session’s own account, uncached (`L2-176`).
+- My Account is measured at each breakpoint, by keyboard and for 44 px targets ([checks](../frontend/e2e/specs/account.spec.ts)).
 - The design system documents the [account avatar](design-system/components/account-avatar.html), [top navigation](detailed-designs/experience/navigate-with-the-top-bar/README.md), [account header](design-system/components/account-header.html) and [settings section](design-system/components/settings-section.html), and updates the [app shell](design-system/components/app-shell.html).
 - Signing out keeps the browser’s household cookie, so the household opens again on this browser (`L2-171`).
 
