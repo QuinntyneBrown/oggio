@@ -184,8 +184,9 @@ publisher terms before any other use.
 | [Second City Toronto](https://ca.tickets.secondcity.com/agb) | Public ticket calendar, single on-sale Kids performances at the Mainstage. Use the displayed minute. Record a published starting price as a lower bound and leave hidden end times unknown. |
 | [Royal Botanical Gardens](https://www.rbg.ca/events-experiences/) · [terms](https://www.rbg.ca/website-terms-policies/) | Follow featured experiences and read structured events at Hendrie Park. For the winter operating calendar, account for the January rollover and closures. |
 | [Downey’s Farm](https://downeysfarm.com/) | Check linked festival and farm event pages for structured schedules. Use explicit Santa dates and farm hours where published. Individual activities can require separate reservations. |
-| [Mississauga neighbourhood schedules](https://onkids.ca/mississauga/) · [personal use terms](https://onkids.ca/terms/) | Use small public boards for local, non-commercial planning only. Read the dated sessions for reviewed locations. The publication date must be fresh. Do not fetch the individual calendar downloads or crawl booking systems. Check the linked schedule and confirm exceptions with the operator. |
+| [Mississauga neighbourhood schedules](https://onkids.ca/mississauga/) · [personal use terms](https://onkids.ca/terms/) | Use small public boards for local, non-commercial planning only. Read the dated sessions for reviewed locations. The publication date must be fresh. Do not fetch the individual calendar downloads. These boards never request the booking system. Library programmes come from the city's catalogue instead. Check the linked schedule and confirm exceptions with the operator. |
 | [Mississauga recreation locations](https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/locations/) · [indoor facility types](https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. For private study, share one directory read across approved pool and skating boards. Match a reviewed programme, venue name, street and facility type. The directory can flag a general site notice. Check the linked location for affected dates and activities. |
+| [Active Mississauga](https://anc.ca.apm.activecommunities.com/activemississauga/activity/search) · [city terms](https://anc.ca.apm.activecommunities.com/activemississauga/publiccontents/termsofuse) · [vendor terms](http://www.activenetwork.com/information/terms-of-use.htm) | Read the city's public registration catalogue directly, without an account. Search only library drop-in programmes for the next 14 days at 16 mapped branches. Take single dates from the search. Take a weekly programme's dates only from its own date page, including breaks and exception dates. Each pass reads the 20 date pages with the soonest sessions. Skip full sessions, older adult programmes, unmapped branches and any date page with an unfamiliar layout. Never read fees, enrolment or participant data. A price is never assumed. Confirm closures with the branch. |
 | [City of Mississauga](https://www.mississauga.ca/arts-and-culture/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. Combine featured links with the current guide linked by [Visit Mississauga](https://www.visitmississauga.ca/). The city supplies the Family or All Ages designation, venue and either the session list or a matching structured performance. Check Adamson Estate, Benares Historic House, Bradley Museum, Meadowvale Theatre and Living Arts Centre. Local searches use recognised activity terms from the programme text. |
 
 For compact sports cards, compare the visible title, month and day, weekday,
@@ -367,9 +368,19 @@ subjects. The topic passes through the usual interest vocabulary. It never
 changes the title, ages, fee or verification status. No registration page
 is fetched.
 
-Check the municipal policies for [pool sessions](https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf)
-and [free youth recreation](https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/),
-the [library programme directory](https://anc.ca.apm.activecommunities.com/activemississauga/activity/search?activity_keyword=storytime&activity_select_param=2&locale=en-US&viewMode=list)
+The Active Mississauga catalogue has no public file or feed. The reader
+posts the same search the public page sends, at most 12 pages of 20, then
+makes one request per weekly programme. All requests share the 10 s host
+delay, so a pass checks only the 20 weekly programmes whose next session
+is soonest. Later ones wait for a later pass and stay unlisted until then.
+A typical pass makes about 25 requests in a little over four minutes. The
+host's `robots.txt` redirects to the vendor's marketing site. The fetcher
+treats that one host as having no policy and never follows the redirect.
+Branch coordinates are the catalogue's own, rounded. Review the vendor and
+city terms before widening the search beyond library drop-ins.
+
+Check the municipal policies for [pool sessions](https://www7.mississauga.ca/departments/rec/aquatics/docs/swim_descriptions.pdf),
+[free youth recreation](https://www.mississauga.ca/recreation-and-sports/sports-and-activities/free-youth-programs/sauga-at-play/)
 and the [family court programme](https://scoutmyspot.com/mississauga/drop-in/drop-in-basketball)
 when reviewing these rules. For a programme ending at 18 months,
 only age zero is entirely within the range when given whole years.
@@ -485,10 +496,11 @@ Compiled data © Patrick Gaskin. [github.com/ottrec/scraper](https://github.com/
 Facility information and schedules © City of Ottawa. [City facility listings](https://ottawa.ca/en/recreation-and-parks/facilities/place-listing).
 Address data © Patrick Gaskin.
 
-Some sites appear only as links. These include [Mississauga's library](https://www.mississauga.ca/library/programs/)
+Some sites appear only as links. These include [Mississauga's library pages](https://www.mississauga.ca/library/programs/)
 under the [city's terms](https://www.mississauga.ca/home/privacy-and-terms/)
 and [Mississauga Drop-In](https://mississaugadropin.com/) whose
 [policy](https://mississaugadropin.com/robots.txt) excludes API crawling.
+Library programme dates come from the Active Mississauga catalogue above.
 The Toronto Festivals & Events file is on a
 [disallowed download path](https://ckan0.cf.opendata.inter.prod-toronto.ca/robots.txt).
 The app has no automated access to Eventbrite, paywalls, private calendars or
