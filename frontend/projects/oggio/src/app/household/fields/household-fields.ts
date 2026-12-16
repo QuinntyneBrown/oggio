@@ -40,6 +40,7 @@ import {
 import { DeviceLocation } from './device-location';
 import { DrivingFields } from './driving-fields';
 import { PersonFields } from './person-fields';
+import { readSetupDraft, rememberSetup } from './setup-draft';
 
 export type EditGroup =
   'about' | 'partner' | 'children' | 'child-name' | 'faith' | 'location' | 'driving';
@@ -87,12 +88,17 @@ export class HouseholdFields implements OnInit {
     this.childIndex();
     return savedAnswers(this.household());
   });
-  protected readonly values = linkedSignal(this.initial);
+  private readonly draft = computed(() =>
+    this.setup() ? readSetupDraft(this.group(), this.initial()) : undefined,
+  );
+  protected readonly values = linkedSignal(() => this.draft()?.values ?? this.initial());
   protected readonly fields = form(this.values, (path) => {
     disabled(path.name, this.loading);
     disabled(path.place, () => this.loading() || this.locating());
   });
-  protected readonly expanded = linkedSignal(() => this.initial().children.length - 1);
+  protected readonly expanded = linkedSignal(
+    () => this.draft()?.expanded ?? this.initial().children.length - 1,
+  );
   protected readonly nameBlurred = linkedSignal(() => {
     this.initial();
     return false;
@@ -102,6 +108,15 @@ export class HouseholdFields implements OnInit {
   );
 
   constructor() {
+    effect(() => {
+      if (!this.setup()) return;
+      const initial = this.initial();
+      if (this.values() === initial && this.expanded() === initial.children.length - 1) {
+        sessionStorage.removeItem('draft.' + this.group());
+        return;
+      }
+      rememberSetup(this.group(), this.values(), this.expanded());
+    });
     effect(() => {
       // A new server response opens the first affected card. Correcting one
       // field must not move focus to a different child mid-keystroke.

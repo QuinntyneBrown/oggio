@@ -53,6 +53,7 @@ export class SetupGroup {
     this.failure.set('');
     try {
       const state = await this.api.save(this.group, fields.answer());
+      sessionStorage.removeItem('draft.' + this.group);
       if (this.lifetime.destroyed) return;
       await this.router.navigate(setupRoute(state));
     } catch (error) {
