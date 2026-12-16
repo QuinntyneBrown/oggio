@@ -155,7 +155,7 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
         var mediator = services.GetRequiredService<IMediator>();
         if (kind == Kind)
         {
-            var today = await mediator.Send(new GetToday(householdId), token);
+            var today = await mediator.Send(new GetToday(householdId, IgnoringTodayPlans: true), token);
             return today.Picks.Length == 0 ? null
                 : (to, name, site, link) => MorningEmail.Build(to, name, today.Picks, site, link);
         }
