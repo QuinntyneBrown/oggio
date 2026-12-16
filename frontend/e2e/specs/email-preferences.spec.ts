@@ -262,3 +262,16 @@ test('the hint follows a new time before the answer arrives', async ({ page }) =
   await time(page).selectOption('09:00');
   await expect(email(page)).toHaveAccessibleDescription(`Every morning at 09:00, to ${maya.email}`);
 });
+
+// L2-186 criterion 1: the hint never changes and there is no time to choose.
+for (const weeklyLookAhead of [false, true]) {
+  test(`the look-ahead hint reads the same when it is ${weeklyLookAhead ? 'on' : 'off'}`, async ({
+    page,
+  }) => {
+    await preferences(page, { weeklyLookAhead });
+    await page.goto('/account');
+    await expect(page.getByText('The week’s best bets, Sunday at 18:00')).toBeVisible();
+    const row = page.getByRole('listitem').filter({ hasText: 'Sunday at 18:00' });
+    await expect(row.getByRole('combobox')).toHaveCount(0);
+  });
+}
