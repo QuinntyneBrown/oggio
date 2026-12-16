@@ -84,8 +84,10 @@ const signedOut: CanActivateFn = async () => {
 const signedIn: CanActivateFn = async () => {
   const router = inject(Router);
   const family = inject(FAMILY);
+  const accounts = inject(ACCOUNTS);
+  accounts.prefetch();
   try {
-    if (!(await inject(ACCOUNTS).identify()))
+    if (!(await accounts.identify()))
       return router.createUrlTree(['/sign-in'], { queryParams: { return: '/account' } });
   } catch {
     // The page explains a failed read and still offers Sign out (L2-177).
