@@ -1,0 +1,96 @@
+// Acceptance Test
+// Traces to: L2-254
+// Description: Install, update and reinstall og with the root scripts, and stop safely when they cannot.
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, dirname, join, resolve } from 'node:path';
+import { after, test } from 'node:test';
+
+const root = resolve(import.meta.dirname, '..');
+const windows = process.platform === 'win32';
+const scratch = mkdtempSync(join(tmpdir(), 'og-install-'));
+after(() => rmSync(scratch, { recursive: true, force: true, maxRetries: 5 }));
+
+// Each test installs for a private user, so the real one keeps its tools.
+function user(name, path = []) {
+  const home = join(scratch, name);
+  mkdirSync(home, { recursive: true });
+  const tools = join(home, '.dotnet', 'tools');
+  const env = { ...process.env, DOTNET_CLI_HOME: home, DOTNET_CLI_TELEMETRY_OPTOUT: '1' };
+  const key = Object.keys(env).find((item) => item.toUpperCase() === 'PATH');
+  env[key] = [...path, tools, env[key]].join(delimiter);
+  const og = join(tools, windows ? 'og.exe' : 'og');
+  return { home, tools, og, env, key };
+}
+
+const find = (name) => execFileSync(windows ? 'where.exe' : 'which', [name], { encoding: 'utf8' }).split(/\r?\n/)[0];
+const shell = windows ? find('pwsh') : '/bin/bash';
+
+function install(env) {
+  const args = windows ? ['-NoProfile', '-File', join(root, 'install-og.ps1')] : [join(root, 'install-og.sh')];
+  const result = spawnSync(shell, args, { cwd: root, env, encoding: 'utf8' });
+  return { status: result.status, output: result.stdout + result.stderr };
+}
+const version = (who) => execFileSync(who.og, ['--version'], { encoding: 'utf8', env: who.env }).trim();
+const list = (who) => execFileSync('dotnet', ['tool', 'list', '--global'], { encoding: 'utf8', env: who.env });
+
+test('installs the checkout, then reinstalls the same version', () => {
+  const who = user('fresh');
+  for (const attempt of ['first', 'again']) {
+    const result = install(who.env);
+    assert.equal(result.status, 0, `${attempt}: ${result.output}`);
+    assert.match(version(who), /^\d+\.\d+\.\d+$/);
+  }
+  assert.equal(list(who).match(/oggio\.cli/gi).length, 1);
+});
+
+test('updates an earlier version', () => {
+  const who = user('older');
+  const feed = join(who.home, 'feed');
+  execFileSync('dotnet', ['pack', 'backend/src/Oggio.Cli', '-c', 'Release', '-o', feed, '-p:Version=0.9.0', '-p:RestoreLockedMode=true'], { cwd: root, env: who.env });
+  const config = join(who.home, 'nuget.config');
+  writeFileSync(config, `<configuration><packageSources><clear /><add key="old" value="${feed}" /></packageSources></configuration>`);
+  execFileSync('dotnet', ['tool', 'install', '--global', 'Oggio.Cli', '--version', '0.9.0', '--configfile', config], { cwd: root, env: { ...who.env, NUGET_PACKAGES: join(who.home, 'packages') } });
+  assert.equal(version(who), '0.9.0');
+
+  const result = install(who.env);
+  assert.equal(result.status, 0, result.output);
+  assert.equal(version(who), '1.0.0');
+});
+
+test('leaves another og command alone', () => {
+  const other = join(scratch, 'other-bin');
+  mkdirSync(other, { recursive: true });
+  const fake = join(other, windows ? 'og.cmd' : 'og');
+  writeFileSync(fake, windows ? '@echo other\r\n' : '#!/bin/sh\necho other\n');
+  if (!windows) chmodSync(fake, 0o755);
+  const who = user('collision', [other]);
+
+  const result = install(who.env);
+  assert.notEqual(result.status, 0);
+  assert.match(result.output, /Another og command/);
+  assert.ok(existsSync(fake));
+  assert.match(readFileSync(fake, 'utf8'), /echo other/);
+  assert.ok(!existsSync(who.og), 'nothing was installed');
+});
+
+test('names the missing SDK', () => {
+  const who = user('no-sdk');
+  const system = windows ? [dirname(shell), join(process.env.SystemRoot, 'System32')] : ['/usr/bin', '/bin'];
+  const result = install({ ...who.env, [who.key]: system.join(delimiter) });
+  assert.notEqual(result.status, 0);
+  assert.match(result.output, /\.NET SDK/);
+  assert.match(result.output, /run .*install-og/i);
+});
+
+test('keeps the installed command when the build fails', () => {
+  const who = user('broken');
+  assert.equal(install(who.env).status, 0);
+  // Without Directory.Build.props the project has no target framework, so the pack fails.
+  const result = install({ ...who.env, ImportDirectoryBuildProps: 'false' });
+  assert.notEqual(result.status, 0);
+  assert.match(result.output, /Packing failed/);
+  assert.equal(version(who), '1.0.0');
+});
