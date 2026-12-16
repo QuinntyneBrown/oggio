@@ -391,7 +391,7 @@ def register(g):
     {meta("Your week ahead: 5 good days", "Sunday 14 June, 6:00 PM")}
     <div class="email__body">
       {wordmark()}
-      <div><h2 class="email__title">Your week ahead, Maya.</h2><p class="email__lead">The best bet for each day, Monday to Sunday. Picks firm up as the day gets closer.</p></div>
+      <div><h2 class="email__title">Your week ahead.</h2><p class="email__lead">The best bet for each day, Monday to Sunday. Picks firm up as the day gets closer.</p></div>
       <ol class="email__days">{days}</ol>
       <div class="email__actions"><a class="btn btn--primary btn--lg" href="{P("ahead")}">See the week</a></div>
     </div>

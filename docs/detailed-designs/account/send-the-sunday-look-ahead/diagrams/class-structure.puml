@@ -10,36 +10,31 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Send the Sunday look-ahead
-class WeeklyMailJob {
-  +RunAsync(now): Task
+class MorningEmailJob {
+  +Run(token): Task
 }
-class DueLookAheadFinder {
-  +Find(now): IEnumerable<Account>
+class GetForecast {
+  +GetForecast(household, 30): OutingDay[]
 }
-class AheadService {
-  +NextSevenDays(household, from): DayPick[]
-}
-class DayPick {
+class OutingDay {
   +Date: DateOnly
-  +Title: string?
-  +Place: string?
+  +Picks: Pick[]
   +Confidence: string?
 }
-class LookAheadEmailBuilder {
-  +Build(account, days): Email
+class SundayEmail {
+  +Build(to, week, site, unsubscribe): Mail
 }
-class MailSender {
-  +Send(email, key): Task<bool>
+class SmtpMailSender {
+  +Send(mail, token): Task
 }
-class SendLog {
+class EmailSendRow {
   +AccountId: Guid
   +Kind: string
-  +Week: string
+  +LocalDate: string
 }
-WeeklyMailJob --> DueLookAheadFinder
-WeeklyMailJob --> AheadService
-WeeklyMailJob --> LookAheadEmailBuilder
-WeeklyMailJob --> MailSender
-AheadService --> DayPick
-MailSender --> SendLog : unique key
+MorningEmailJob --> GetForecast
+MorningEmailJob --> SundayEmail
+MorningEmailJob --> SmtpMailSender
+GetForecast --> OutingDay
+MorningEmailJob --> EmailSendRow : unique key
 @enduml
