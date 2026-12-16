@@ -1,6 +1,7 @@
 import { createServer, request } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, basename } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 // Only the local integration suite routes browser calls through Kestrel.
 // Preserve the challenge and cookies. Replace Google's consent screen with
@@ -67,6 +68,12 @@ function serve(port, app) {
           '.jpg': 'image/jpeg',
         }[ext] ?? 'text/html',
       );
+      // The published site sends its text files compressed, so load measurements must too.
+      const text = !['.woff2', '.jpg', '.png', '.webp'].includes(ext);
+      if (text && req.headers['accept-encoding']?.includes('gzip')) {
+        res.setHeader('Content-Encoding', 'gzip');
+        return res.end(gzipSync(data));
+      }
       res.end(data);
     } catch {
       res.writeHead(404).end();
