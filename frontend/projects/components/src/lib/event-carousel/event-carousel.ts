@@ -4,6 +4,7 @@ import {
   computed,
   ElementRef,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -24,6 +25,8 @@ import { uniqueId } from '../unique-id';
 export class EventCarousel {
   readonly carousel = input.required<TodayCarousel>();
   readonly today = input.required<string>();
+  /** Its own page is being opened. */
+  readonly opened = output<void>();
   protected readonly id = uniqueId();
   private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');
   protected readonly atStart = signal(true);

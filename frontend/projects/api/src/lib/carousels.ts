@@ -23,6 +23,13 @@ export interface TodayCarousel {
   events: CarouselEvent[];
 }
 
+/** One carousel on its own page. */
+export interface CarouselPage extends TodayCarousel {
+  /** The household's date. */
+  date: string;
+  weekend?: boolean;
+}
+
 export interface CarouselDay {
   carousels: TodayCarousel[];
   total: number;

@@ -1,4 +1,4 @@
-import type { CarouselDay, CarouselEvent, TodayCarousel } from '@oggio/api';
+import type { CarouselDay, CarouselEvent, CarouselPage, TodayCarousel } from '@oggio/api';
 
 /** Fictional rows. The mock day is Saturday 11 July 2026. */
 const event = (id: string, change: Partial<CarouselEvent> = {}): CarouselEvent => ({
@@ -58,4 +58,13 @@ export const manyRows: CarouselDay = {
   carousels: Array.from({ length: 15 }, (_, i) =>
     row('row-' + i, 'A carousel with quite a long title, number ' + i, 12, ten('m' + i + '-')),
   ),
+};
+
+/** The "Free today" row as its own page. */
+export const freeToday: CarouselPage = {
+  ...carouselDay.carousels[2],
+  note: 'Nothing to pay at the door',
+  count: 22,
+  events: Array.from({ length: 22 }, (_, i) => event('p' + i, { score: 60 + i })),
+  date: '2026-07-11',
 };

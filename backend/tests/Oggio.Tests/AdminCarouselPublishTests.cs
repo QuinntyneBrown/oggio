@@ -112,6 +112,35 @@ public class AdminCarouselPublishTests
     }
 
     [Fact]
+    public async Task OneCarouselHasItsOwnAddressWhileItQualifies()
+    {
+        await using var site = Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        using var home = await Household(site);
+        var id = await Create(browser, "On the water", Week);
+        var thin = await Create(browser, "Just two", Week[0], Week[1]);
+        Assert.Equal(HttpStatusCode.NotFound, (await home.GetAsync(Family + "/on-the-water")).StatusCode);
+        await Act(browser, id, "publish");
+        await Act(browser, thin, "publish");
+
+        var row = await home.GetFromJsonAsync<JsonElement>(Family + "/on-the-water");
+        Assert.Equal("On the water", row.GetProperty("title").GetString());
+        Assert.Equal("2026-12-18", row.GetProperty("date").GetString());
+        Assert.Equal(4, row.GetProperty("count").GetInt32());
+        // The chosen order, without today's two picks.
+        Assert.Equal(row.GetProperty("events").EnumerateArray().Select(e => e.GetProperty("title").GetString()!).Order(),
+            row.GetProperty("events").EnumerateArray().Select(e => e.GetProperty("title").GetString()!));
+        Assert.Equal(HttpStatusCode.NotFound, (await home.GetAsync(Family + "/just-two")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await home.GetAsync(Family + "/no-such-row")).StatusCode);
+        await Act(browser, id, "pause");
+        Assert.Equal(HttpStatusCode.NotFound, (await home.GetAsync(Family + "/on-the-water")).StatusCode);
+
+        using var stranger = site.CreateClient(new() { BaseAddress = new Uri("https://oggio.ca") });
+        Assert.Equal(HttpStatusCode.Unauthorized, (await stranger.GetAsync(Family + "/on-the-water")).StatusCode);
+    }
+
+    [Fact]
     public async Task RefusesATwentyFirstLiveRowAndAStaleList()
     {
         await using var site = Site();
