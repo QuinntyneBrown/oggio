@@ -5,6 +5,8 @@ title Components — Sign in with Google
 Container_Boundary(web, "Family web app") {
   Component(welcome, "Welcome", "Angular component", "Sign in button and signed-out message")
   Component(page, "AuthPage", "Angular component", "Modes and states from one layout")
+  Component(destination, "returnAddress", "TypeScript", "Validates app routes for sign-in and setup")
+  Component(setup, "setupDestination", "Angular routing", "Carries the destination through the remaining questions")
   Component(guard, "signedOut", "Route guard", "Skips the page for a live session")
   Component(client, "AccountsClient", "Angular service", "Starts sign-in and reads account state")
 }
@@ -14,15 +16,21 @@ Container_Boundary(api, "Oggio API") {
   Component(oidc, "GoogleSignIn", "C#", "PKCE, state, nonce and ID token checks")
   Component(ret, "ReturnAddress", "C#", "Accepts only same-site paths")
   Component(accounts, "AccountStore", "C#", "Checks subject and email, holds identities and issues sessions")
+  Component(city, "DeviceCity", "MaxMind.Db", "Reads a city from a local MMDB file")
+  Component(cleanup, "ExpirePendingIdentities", "Hosted service", "Clears expired choices")
   ComponentDb(db, "Oggio database", "SQL", "Accounts, attempts, pending identities, sessions and households")
 }
 Rel(welcome, page, "Opens /sign-in")
 Rel(guard, client, "identify()")
-Rel(page, client, "signInState() and start()")
+Rel(page, destination, "Checks return")
+Rel(setup, destination, "Checks return")
+Rel(page, client, "Starts sign-in and resolves the pending choice")
 Rel(client, ctrl, "JSON/HTTPS")
 Rel(ctrl, limit, "Applies L2-164")
 Rel(ctrl, oidc, "Begins and completes")
 Rel(ctrl, ret, "Checks the return address")
-Rel(ctrl, accounts, "Checks the identity and opens a session or holds the identity")
+Rel(ctrl, accounts, "Matches or holds the identity")
+Rel(ctrl, city, "Estimates the sign-in city")
+Rel(cleanup, db, "Deletes expired identities", "EF Core")
 Rel(accounts, db, "Reads and writes", "EF Core")
 @enduml

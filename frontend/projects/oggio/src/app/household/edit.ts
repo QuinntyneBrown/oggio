@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FAMILY, setupGroupKey, type Household } from '@oggio/api';
+import { FAMILY, setupDestination, setupGroupKey, type Household } from '@oggio/api';
 import { Alert, Button, Icon, List, PageHeading, RowLink } from '@oggio/components';
 import { childShortcuts, householdAnswers, sections, type Section } from './answers';
 import { HouseholdFields, type EditGroup } from './fields/household-fields';
@@ -109,14 +109,11 @@ export class Edit {
       const state = await this.api.save(key, fields.answer(), true);
       this.clearSavedDrafts(key, state);
       if (this.lifetime.destroyed) return;
-      if (state.next) {
-        await this.router.navigate(['/household/edit', state.next], { replaceUrl: true });
-      } else {
-        await this.router.navigateByUrl('/household', {
-          replaceUrl: true,
-          info: 'household-saved',
-        });
-      }
+      const target = state.next ? ['/household/edit', state.next] : ['/household'];
+      await this.router.navigateByUrl(setupDestination(this.router, target), {
+        replaceUrl: true,
+        info: state.next ? undefined : 'household-saved',
+      });
     } catch (error) {
       if (this.lifetime.destroyed) return;
       const problem = error instanceof HttpErrorResponse ? error.error : null;

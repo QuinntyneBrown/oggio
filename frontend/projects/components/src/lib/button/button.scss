@@ -107,3 +107,8 @@
 .btn--google:disabled:hover {
   background: var(--btn-bg);
 }
+// A focusable busy action no longer reacts to hover or press. Its own progress mark may turn.
+.btn[aria-disabled='true'][aria-busy='true'] {
+  background: var(--btn-bg);
+  transition: none;
+}

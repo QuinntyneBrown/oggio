@@ -71,6 +71,21 @@ Do this in order, because each step depends on the one before:
 
 Verify that `https://oggio.ca/api/auth/state` answers `"configured":true`, that `/sign-in` leaves for Google and returns signed in, and that `https://admin.oggio.ca/api/auth/state` returns 404. Later runs of `setup.ps1` keep these settings.
 
+The API image sets `Accounts__CityDatabase=/app/cities`. The [Docker build](../Dockerfile)
+checks the SHA-256 of a pinned [DB-IP City Lite](https://db-ip.com/db/download/ip-to-city-lite)
+archive before extracting the IPv4 and IPv6 maps and their licence. To refresh
+the data, update the archive version and checksum together, check both maps
+and rebuild the image. See the [data credits](../THIRD_PARTY_NOTICES.md#city-at-sign-in).
+
+At sign-in the server uses the last address supplied by the ingress, or the
+connection address when no forwarding header is present. Keep the API behind
+the ingress that appends this address. The in-process lookup stores only the
+approximate city on the new session. Never use it for access decisions.
+Without a map or a match, the session has no city. A local checkout can set
+`Accounts__CityDatabase` to a directory containing `dbip-city-ipv4.mmdb` and
+`dbip-city-ipv6.mmdb`. Keep the small synthetic files under
+`backend/tests/Oggio.Tests/cities` for tests only.
+
 Keep the family callback separate from `/api/admin/google/callback`. Preserve HTTP 429 and `Retry-After` at the proxy. A rate-limited browser callback uses `Refresh` to return to `/sign-in?state=limited`. API clients get ProblemDetails. Use the [local sign-in checks](test-plans/google-sign-in.md) for rate limits, replay and timeouts.
 
 When a sign-in stops, the log identifies the check that stopped it.

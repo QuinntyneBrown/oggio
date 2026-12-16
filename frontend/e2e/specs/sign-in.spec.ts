@@ -4,7 +4,7 @@
 import { household } from '../fixtures/household';
 import { expect, test } from '../fixtures/pages';
 import { LegalDocument } from '../pages/legal-document';
-import { SignInPage } from '../pages/sign-in';
+import { pendingVersion, SignInPage } from '../pages/sign-in';
 
 const cancelled = 'The Google window closed before you finished. Try again when you’re ready.';
 const failing = 'Couldn’t sign you in right now. Please try again in a moment.';
@@ -144,16 +144,46 @@ test('the button waits for Google once, then a closed window returns to a ready 
   await expect(screen.google.locator('.auth__g')).toHaveCount(0);
   await expect(screen.link('Sign up')).toHaveAttribute('href', '/sign-up?return=%2Faccount');
   await expect(screen.status.filter({ hasText: 'Waiting for Google' })).toHaveCount(1);
-  // A second try while it waits starts nothing.
+  // Focus stays on the busy control. Neither a repeated key nor a click can start it twice.
+  await expect(screen.google).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
   await screen.google.click({ force: true });
   expect(screen.starts).toEqual([{ mode: 'sign-in', returnTo: '/account', another: false }]);
   answer();
   // Google sends the browser back by redirect. Here it comes back as a closed window.
   await expect(page).toHaveURL(/state=cancelled/);
   await expect(screen.alert).toHaveText(cancelled);
+  await expect(screen.alert).toHaveClass(/alert--danger/);
+  await expect(screen.alert.locator('og-icon')).toBeVisible();
   await expect(screen.google).toBeEnabled();
   await expect(screen.google).toHaveAccessibleName('Sign in with Google');
   expect(await screen.accessibilityIssues()).toEqual([]);
+});
+
+test('switching modes while waiting ignores the first attempt’s late answer', async ({ page }) => {
+  const screen = new SignInPage(page);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await screen.serve({
+    start: async (route) => {
+      await held;
+      await route.fulfill({ json: { url: '/sign-in?state=cancelled' } });
+    },
+  });
+  await screen.open('sign-in', '?return=%2Fplans');
+  await screen.google.press('Enter');
+  await expect(screen.google).toHaveAttribute('aria-busy', 'true');
+  await screen.link('Sign up').press('Enter');
+  await expect(screen.google).toHaveAccessibleName('Sign up with Google');
+  const finished = page.waitForEvent('requestfinished', (request) =>
+    request.url().endsWith('/api/auth/google/start'),
+  );
+  release();
+  await finished;
+  expect(await screen.accessibilityIssues()).toEqual([]);
+  await expect(page).toHaveURL('/sign-up?return=%2Fplans');
+  await expect(screen.alert).toHaveCount(0);
 });
 
 test('Back from Google returns to a ready page that says the window closed', async ({ page }) => {
@@ -277,7 +307,9 @@ for (const [status, words] of [
     await expect(screen.google).toBeEnabled();
     await expect(screen.google).toBeFocused();
     await expect(screen.accept).toBeEnabled();
-    expect(screen.starts).toEqual([{ mode: 'sign-in', returnTo: null, another: true }]);
+    expect(screen.starts).toEqual([
+      { mode: 'sign-in', returnTo: null, another: true, pendingVersion },
+    ]);
   });
 }
 
@@ -332,6 +364,10 @@ test('a sign-in with no account offers that email or another Google account', as
     `${email} hasn’t signed up. Start a new household with it, or try the Google account you used before.`,
   );
   await expect(screen.lead.locator('strong')).toHaveText(email);
+  await expect(screen.main.locator('og-icon[name="user-x"]')).toBeVisible();
+  await expect(screen.privacyLine).toHaveCount(0);
+  await expect(screen.agreement).toHaveCount(0);
+  await expect(screen.switchPrompt).toHaveCount(0);
   await expect(screen.accept).toHaveText('Sign up with ' + email);
   await expect(screen.google).toHaveAccessibleName('Use another Google account');
   await expect(screen.link('Sign up')).toHaveCount(0);
@@ -339,7 +375,9 @@ test('a sign-in with no account offers that email or another Google account', as
   // Another account drops the identity and asks Google for its account chooser.
   await screen.google.click();
   await expect(page).toHaveURL(/state=cancelled/);
-  expect(screen.starts).toEqual([{ mode: 'sign-in', returnTo: null, another: true }]);
+  expect(screen.starts).toEqual([
+    { mode: 'sign-in', returnTo: null, another: true, pendingVersion },
+  ]);
   // "Sign up with {email}" needs no second trip to Google.
   await screen.open('sign-in', '?state=no-account');
   await screen.accept.click();
@@ -348,6 +386,137 @@ test('a sign-in with no account offers that email or another Google account', as
   expect(screen.starts).toHaveLength(1);
   // Either choice is a choice: the page never asked to forget the identity on its way out.
   expect(screen.discards).toBe(0);
+});
+
+test('the choice expires after the time Google’s verified email has left on the server', async ({
+  page,
+}) => {
+  const screen = new SignInPage(page);
+  const email = 'maya@example.com';
+  await screen.serve({ pendingEmail: email, pendingExpiresInMs: 30_000 });
+  await page.clock.install();
+  await screen.open('sign-in', '?state=no-account&return=%2Fplans');
+  await expect(screen.accept).toBeVisible();
+  await page.clock.fastForward(25_000);
+  await expect(screen.accept).toBeVisible();
+  await page.clock.fastForward(5_000);
+  await expect(screen.title).toHaveText('Welcome back');
+  await expect(screen.main).not.toContainText(email);
+  await expect(screen.google).toBeFocused();
+  await expect(screen.link('Sign up')).toHaveAttribute('href', '/sign-up?return=%2Fplans');
+  expect(screen.starts).toEqual([]);
+});
+
+test('Back before the pending reply only discards the original choice when the reply arrives', async ({
+  page,
+}) => {
+  const screen = new SignInPage(page);
+  await screen.serve();
+  await page.route('**/api/household', (route) => route.fulfill({ status: 401, json: {} }));
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/api/auth/state', async (route) => {
+    await held;
+    await route.fulfill({
+      json: {
+        configured: true,
+        pendingEmail: 'maya@example.com',
+        pendingExpiresInMs: 30_000,
+        pendingVersion,
+      },
+    });
+  });
+  await screen.open('sign-in', '?state=no-account');
+  await screen.back.press('Enter');
+  await expect(page).toHaveURL('/');
+  expect(screen.discards).toBe(0);
+  release();
+  await expect.poll(() => screen.discarded).toEqual([{ pendingVersion }]);
+});
+
+test('a pending email without a version never offers an unbound choice', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve({ pendingEmail: 'maya@example.com', version: null });
+  const read = page.waitForResponse('**/api/auth/state');
+  await screen.open('sign-in', '?state=no-account');
+  await (await read).finished();
+  expect(await screen.accessibilityIssues()).toEqual([]);
+  await expect(screen.title).toHaveText('Welcome back');
+  await expect(screen.main).not.toContainText('maya@example.com');
+  await screen.link('Sign up').press('Enter');
+  await expect(screen.google).toHaveAccessibleName('Sign up with Google');
+  expect(screen.discards).toBe(0);
+});
+
+for (const action of ['accept', 'replace', 'discard']) {
+  test('a stale tab cannot ' + action + ' a newer Google choice', async ({ page, context }) => {
+    const first = new SignInPage(page);
+    const second = new SignInPage(await context.newPage());
+    const latest = 'B'.repeat(64);
+    await first.serve({
+      pendingEmail: 'maya@example.com',
+      start: (route) => route.fulfill({ status: 410, json: {} }),
+    });
+    await first.open('sign-in', '?state=no-account');
+    await expect(first.accept).toHaveText('Sign up with maya@example.com');
+    await second.serve({ pendingEmail: 'robin@example.com', version: latest });
+    await second.open('sign-in', '?state=no-account');
+    await expect(second.accept).toHaveText('Sign up with robin@example.com');
+    const exposed = await page.evaluate(() =>
+      [
+        location.href,
+        document.documentElement.outerHTML,
+        document.cookie,
+        JSON.stringify(history.state),
+        JSON.stringify(localStorage),
+        JSON.stringify(sessionStorage),
+      ].join(' '),
+    );
+    expect(exposed).not.toContain(pendingVersion);
+    if (action === 'discard') {
+      await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
+      await expect.poll(() => first.discarded).toEqual([{ pendingVersion }]);
+    } else {
+      let accepted: unknown;
+      await page.route('**/api/auth/pending/accept', (route) => {
+        accepted = route.request().postDataJSON();
+        return route.fulfill({ status: 410, json: {} });
+      });
+      await (action === 'accept' ? first.accept : first.google).press('Enter');
+      if (action === 'accept') await expect.poll(() => accepted).toEqual({ pendingVersion });
+      else
+        await expect
+          .poll(() => first.starts)
+          .toEqual([{ mode: 'sign-in', returnTo: null, another: true, pendingVersion }]);
+      await expect(first.alert).toHaveText('Google sign-in didn’t finish. Please try again.');
+      await expect(first.google).toBeFocused();
+      await expect(first.main).not.toContainText(/maya|robin/i);
+    }
+    await expect(second.accept).toHaveText('Sign up with robin@example.com');
+    await second.page.close();
+  });
+}
+
+test('restoring a cached page never restores the expired email or its choice', async ({ page }) => {
+  const screen = new SignInPage(page);
+  const email = 'maya@example.com';
+  await screen.serve({ pendingEmail: email, pendingExpiresInMs: 30_000 });
+  await page.clock.install();
+  await screen.open('sign-in', '?state=no-account');
+  await expect(screen.accept).toBeVisible();
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })),
+  );
+  await expect.poll(() => screen.discards).toBe(1);
+  await page.clock.fastForward(31_000);
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
+  );
+  await expect(screen.title).toHaveText('Welcome back');
+  await expect(screen.main).not.toContainText(email);
+  await expect(screen.accept).toHaveCount(0);
+  await expect(screen.google).toBeEnabled();
+  expect(screen.discards).toBe(1);
 });
 
 test('leaving the no-account choice unmade forgets what Google sent', async ({ page }) => {
@@ -380,7 +549,11 @@ test('finishing a sign-up never waits past fifteen seconds', async ({ page }) =>
   const screen = new SignInPage(page);
   await screen.serve({ pendingEmail: 'maya.rossi@gmail.com' });
   // The server never answers.
-  await page.route('**/api/auth/pending/accept', () => new Promise<void>(() => {}));
+  let choices = 0;
+  await page.route('**/api/auth/pending/accept', () => {
+    choices++;
+    return new Promise<void>(() => {});
+  });
   await page.clock.install();
   await screen.open('sign-in', '?state=no-account');
   // The button's words change while it waits, so find it by its place.
@@ -388,8 +561,16 @@ test('finishing a sign-up never waits past fifteen seconds', async ({ page }) =>
   await screen.accept.click();
   await expect(signUp).toHaveAccessibleName('Signing you in…');
   await expect(signUp).toBeDisabled();
+  await expect(signUp).toHaveAttribute('aria-busy', 'true');
+  await expect(signUp).toHaveCSS('cursor', 'progress');
+  await expect(signUp).toBeFocused();
+  await expect(screen.status).toHaveText('Signing you in');
+  await expect(screen.google).toBeDisabled();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
   await page.clock.fastForward(14_000);
   await expect(screen.alert).toHaveCount(0);
+  expect(choices).toBe(1);
   await page.clock.fastForward(1_000);
   await expect(screen.alert).toHaveText('Google sign-in didn’t finish. Please try again.');
   // The usual page is back, with a ready button that has the focus.

@@ -86,19 +86,25 @@ public sealed class AccountSessionTests
         Assert.Equal(name, (await db.AccountSessions.SingleAsync()).Device);
     }
 
-    [Fact]
-    public async Task SigningInAgainReplacesTheSessionSoItsValueIsNeverReused()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SigningInAgainReplacesTheSessionSoItsValueIsNeverReused(bool switchAccount)
     {
         await using var site = new AccountSite();
         using var browser = site.Browser();
+        using var other = site.Browser();
+        var person = switchAccount ? new GooglePerson("another-subject", "rae@example.test") : Maya;
+        await site.SignIn(other, person, "sign-up");
         using var first = await site.Return(browser, Maya, "sign-up");
-        using var second = await site.Return(browser, Maya);
+        using var second = await site.Return(browser, person);
         var (old, current) = (Value(Cookie(first, "__Host-oggio-session")!), Value(Cookie(second, "__Host-oggio-session")!));
         Assert.NotEqual(old, current);
         using var copy = site.CreateClient(new() { BaseAddress = new Uri(AccountSite.Origin), HandleCookies = false });
         copy.DefaultRequestHeaders.Add("Cookie", "__Host-oggio-session=" + old);
         Assert.Equal(HttpStatusCode.Unauthorized, (await copy.GetAsync("/api/account")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/api/account")).StatusCode);
+        foreach (var device in new[] { browser, other })
+            Assert.Equal(person.Email, (await device.GetFromJsonAsync<JsonElement>("/api/account")).GetProperty("email").GetString());
         await using var db = site.Database();
         Assert.Equal("replaced", (await db.AccountSessions.SingleAsync(x => x.Id == Hash(old))).EndReason);
     }
@@ -358,14 +364,16 @@ public sealed class AccountSessionTests
         await using var site = new AccountSite();
         using var browser = site.Browser();
         await site.SignIn(browser, Maya, "sign-up");
-        // Neither is a link: a GET does nothing.
-        foreach (var path in new[] { "/api/auth/sign-out", "/api/auth/google/start", "/api/auth/pending/accept", "/api/auth/pending/discard" })
+        var paths = new[] { "/api/auth/sign-out", "/api/auth/google/start", "/api/auth/pending/accept", "/api/auth/pending/discard" };
+        // A GET does nothing. Every cross-site write is refused before routing.
+        foreach (var path in paths)
             Assert.Contains((await browser.GetAsync(path)).StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed });
         foreach (var (header, value) in new[] { ("Origin", "https://evil.example"), ("Sec-Fetch-Site", "cross-site") })
         {
-            foreach (var path in new[] { "/api/auth/sign-out", "/api/auth/google/start", "/api/auth/pending/accept", "/api/auth/pending/discard" })
+            foreach (var method in new[] { HttpMethod.Post, HttpMethod.Put, HttpMethod.Delete })
+            foreach (var path in paths)
             {
-                using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(new { mode = "sign-in" }) };
+                using var request = new HttpRequestMessage(method, path) { Content = JsonContent.Create(new { mode = "sign-in" }) };
                 request.Headers.Add(header, value);
                 using var response = await browser.SendAsync(request);
                 Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);

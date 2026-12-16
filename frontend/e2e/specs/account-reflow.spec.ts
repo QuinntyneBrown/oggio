@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-085, L2-086, L2-158, L2-164, L2-166, L2-167, L2-178, L2-179
+// Traces to: L2-085, L2-086, L2-155, L2-156, L2-157, L2-158, L2-164, L2-166, L2-167, L2-178, L2-179
 // Description: The sign-in pages and My Account stay usable and accessible at 320 px and 200% zoom in each theme.
 import { maya, signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
@@ -24,7 +24,7 @@ for (const size of reflowSizes) {
 
       pages('sign-up, and a sign-in that Google did not finish', async ({ page }) => {
         const screen = new SignInPage(page);
-        await screen.serve();
+        await screen.serve({ start: () => new Promise<void>(() => {}) });
         await screen.open('sign-up');
         await expect(screen.title).toHaveText('Get a pick for your family, every day');
         expect(await screen.colourScheme()).toBe(theme);
@@ -43,6 +43,12 @@ for (const size of reflowSizes) {
         await screen.open('sign-in', '?state=cancelled');
         await expect(screen.alert).toBeVisible();
         await expectReflow(screen, 'Cancelled', { ...actions, 'Sign up': screen.link('Sign up') });
+        expect(await screen.accessibilityIssues()).toEqual([]);
+        await screen.google.press('Enter');
+        await expect(screen.alert).toHaveCount(0);
+        await expect(screen.google).toHaveAccessibleName('Waiting for Google…');
+        await expect(screen.google).toBeFocused();
+        await expectReflow(screen, 'Waiting', { ...actions, 'Sign up': screen.link('Sign up') });
         expect(await screen.accessibilityIssues()).toEqual([]);
       });
 
@@ -64,6 +70,12 @@ for (const size of reflowSizes) {
         await screen.google.press('Enter');
         await expect(screen.alert).toHaveText('Too many tries. Wait a minute, then try again.');
         await expectReflow(screen, 'Limited', actions);
+        expect(await screen.accessibilityIssues()).toEqual([]);
+        await page.route('**/api/auth/pending/accept', () => new Promise<void>(() => {}));
+        await screen.accept.press('Space');
+        const finishing = screen.button('Signing you in…');
+        await expect(finishing).toBeFocused();
+        await expectReflow(screen, 'Finishing', { Back: screen.back, finishing });
         expect(await screen.accessibilityIssues()).toEqual([]);
       });
 

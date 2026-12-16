@@ -25,24 +25,27 @@ export class AccountsClient implements Accounts {
     return firstValueFrom(this.http.get<SignInState>('/api/auth/state'));
   }
 
-  async start(mode: SignInMode, returnTo?: string | null, another = false) {
-    const body = { mode, returnTo: returnTo ?? null, another };
+  async start(mode: SignInMode, returnTo?: string | null, pendingVersion?: string) {
+    const body = { mode, returnTo: returnTo ?? null, another: !!pendingVersion, pendingVersion };
     const attempt = this.http.post<{ url: string }>('/api/auth/google/start', body);
     return (await firstValueFrom(attempt.pipe(timeout(patience)))).url;
   }
 
-  async accept() {
+  async accept(pendingVersion: string) {
     const { next } = await firstValueFrom(
-      this.http.post<{ next: string }>('/api/auth/pending/accept', null).pipe(timeout(patience)),
+      this.http
+        .post<{ next: string }>('/api/auth/pending/accept', { pendingVersion })
+        .pipe(timeout(patience)),
     );
     // The server has just signed this browser in.
     this.reading = undefined;
     return next;
   }
 
-  discard() {
+  discard(pendingVersion: string) {
     // A beacon is delivered even when the page is on its way out.
-    this.document.defaultView?.navigator.sendBeacon('/api/auth/pending/discard');
+    const body = new Blob([JSON.stringify({ pendingVersion })], { type: 'application/json' });
+    this.document.defaultView?.navigator.sendBeacon('/api/auth/pending/discard', body);
   }
 
   async signOut() {

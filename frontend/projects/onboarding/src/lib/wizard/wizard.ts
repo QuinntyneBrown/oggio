@@ -11,7 +11,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FAMILY, setupFailure, setupProgress, setupRoute } from '@oggio/api';
+import { FAMILY, setupDestination, setupFailure, setupProgress, setupRoute } from '@oggio/api';
 import {
   Alert,
   Button,
@@ -184,7 +184,9 @@ export class Wizard {
   protected back() {
     const previous = this.progress().previous;
     this.error.set('');
-    void this.router.navigate(previous ? ['/setup', previous] : ['/']);
+    void this.router.navigateByUrl(
+      setupDestination(this.router, previous ? ['/setup', previous] : ['/']),
+    );
   }
   protected locate() {
     if (this.busy()) return;
@@ -282,7 +284,7 @@ export class Wizard {
         }
       }
       if (this.lifetime.destroyed || route !== this.route()) return;
-      await this.router.navigate(setupRoute(state));
+      await this.router.navigateByUrl(setupDestination(this.router, setupRoute(state)));
     } catch (error) {
       if (this.lifetime.destroyed || route !== this.route()) return;
       const failure = setupFailure(error);

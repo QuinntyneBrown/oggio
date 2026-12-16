@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FAMILY, setupFailure, setupProgress, setupRoute } from '@oggio/api';
+import { FAMILY, setupDestination, setupFailure, setupProgress, setupRoute } from '@oggio/api';
 import { Footer, OnboardingShell } from '@oggio/components';
 import { HouseholdFields } from '../household/fields/household-fields';
 import { groups } from './groups';
@@ -32,7 +32,9 @@ export class SetupGroup {
 
   protected back() {
     if (this.saving()) return;
-    void this.router.navigate(['/setup', this.progress.previous]);
+    void this.router.navigateByUrl(
+      setupDestination(this.router, ['/setup', this.progress.previous]),
+    );
   }
 
   protected async save() {
@@ -45,7 +47,7 @@ export class SetupGroup {
       const state = await this.api.save(this.group, fields.answer());
       sessionStorage.removeItem('draft.' + this.group);
       if (this.lifetime.destroyed) return;
-      await this.router.navigate(setupRoute(state));
+      await this.router.navigateByUrl(setupDestination(this.router, setupRoute(state)));
     } catch (error) {
       if (this.lifetime.destroyed) return;
       const failure = setupFailure(error);

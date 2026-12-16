@@ -9,5 +9,6 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup><EmbeddedResource Include="Fixtures/*" /></ItemGroup>
+  <ItemGroup><None Update="cities/*.mmdb" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" /></ItemGroup>
   <ItemGroup><None Update="public/*;admin/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" /></ItemGroup>
 </Project>

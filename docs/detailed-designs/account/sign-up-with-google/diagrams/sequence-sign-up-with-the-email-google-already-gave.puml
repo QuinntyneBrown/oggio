@@ -22,15 +22,17 @@ box "Backend — Oggio Infrastructure" #FFF4E5
   database "Oggio database" as db
 end box
 u -> p : Sign up with {email} (L2-157)
-p -> c : POST /api/auth/pending/accept
-c -> a : Held(browser, token)
-a -> db : Look up the verified identity for this browser (10 minutes)
-alt held identity expired or already used
-  a --> c : None
+p -> c : POST /api/auth/pending/accept with the displayed pendingVersion
+c -> c : Compare the version to the current HttpOnly cookie
+opt matching version
+  c -> a : Held(browser, token)
+  a -> db : Look up the unexpired identity for this browser
+  a --> c : Verified profile and return address, or none
+end
+alt missing or stale version, expired or used choice
   c --> p : 410 ProblemDetails
   p --> u : L2-158 Google sign-in didn’t finish. Please try again.
-else held identity present
-  a --> c : Verified identity and return address
+else held identity matches this tab
   c -> a : Match(person, true, open, token, pending: browser)
   a -> db : Consume the unexpired identity once and recheck subject and email
   alt identity conflict or pending identity no longer available

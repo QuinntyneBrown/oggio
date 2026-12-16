@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.WebUtilities;
+
 namespace Oggio.Api.Accounts;
 
 /// <summary>L2-164: at most ten sign-in starts per client address in any 60 seconds.</summary>
@@ -17,7 +19,9 @@ internal static class AccountServices
     public static void AddOggioAccounts(this IServiceCollection services)
     {
         services.AddScoped<AccountStore>();
+        services.AddSingleton<DeviceCity>();
         services.AddSingleton<GoogleSignIn>();
+        services.AddHostedService<ExpirePendingIdentities>();
         services.AddSingleton<SignInStarts>();
         services.AddSingleton<SignInReturns>();
         services.AddSingleton<SignOuts>();
@@ -35,21 +39,37 @@ internal static class AccountServices
 /// <summary>L2-163: where a visitor goes after signing in. Only a path of this app is accepted.</summary>
 internal static class ReturnAddress
 {
-    private static readonly string[] Routes = ["today", "ahead", "plans", "household", "account", "explore", "setup"];
-
     /// <summary>The address when it is safe to follow, otherwise null. Nothing is reported for a bad one.</summary>
     public static string? Sanitize(string? address)
     {
-        if (address is not { Length: > 0 and <= 256 } || address[0] != '/' || address.StartsWith("//", StringComparison.Ordinal)) return null;
-        if (address.Any(c => c == '\\' || char.IsControl(c))) return null;
+        if (address is not { Length: > 0 and <= 256 } || address.Any(char.IsWhiteSpace)) return null;
+        // Match the literal path before decoding. No encoded separators, dot segments or auth loops.
         var path = address.Split('?', '#')[0];
-        if (path == "/") return address;
-        var first = path.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-        return Routes.Contains(first) ? address : null;
+        if (!KnownPath(path)) return null;
+        for (var i = 0; i < address.Length; i++)
+            if (address[i] == '%' && !Uri.IsHexEncoding(address, i)) return null;
+        var decoded = System.Net.WebUtility.UrlDecode(address);
+        return decoded.Any(c => c is '\\' or '\uFFFD' || char.IsControl(c)) ? null : address;
     }
 
-    /// <summary>L2-174: My Account opens before setup is finished, so a family can always sign out.</summary>
-    public static bool NeedsSetup(string address) => !address.Split('?', '#')[0].StartsWith("/account", StringComparison.Ordinal);
+    private static bool KnownPath(string path) => path.Split('/') switch
+    {
+        ["", "" or "today" or "ahead" or "plans" or "forecast" or "commitments" or "household" or "account"
+            or "explore" or "terms" or "privacy" or "unavailable"] => true,
+        ["", "setup", var key] => key == "commitments" || Section(key),
+        ["", "household", "edit", var key] => Section(key),
+        ["", "household", "edit", "children", var number, "name"] => number is "10" or [>= '1' and <= '9'],
+        _ => false,
+    };
+
+    private static bool Section(string key) => key is "about" or "partner" or "children" or "faith" or "location" or "driving";
+
+    /// <summary>My Account and the public pages open even before setup is finished.</summary>
+    public static bool NeedsSetup(string address) =>
+        address.Split('?', '#')[0] is not ("/account" or "/explore" or "/terms" or "/privacy" or "/unavailable");
+
+    public static string Carry(string page, string? target) =>
+        target == null ? page : QueryHelpers.AddQueryString(page, "return", target);
 }
 
 /// <summary>
