@@ -13,7 +13,7 @@ title Class structure — Return safe API errors
 class "FamilyClient" as nf {
   +state: Signal<Household or undefined>
   +open(): Promise<Household>
-  +save(key: string, values: string[]): Promise<Household>
+  +save(key: string, answer: GroupAnswer, returnToHousehold: boolean): Promise<Household>
   +erase(): Promise<void>
 }
 class "Program" as napi {
@@ -28,7 +28,7 @@ class "ApiBehaviorOptions" as nabo {
 class "HouseholdController" as nhe <<ApiController>> {
   +Open(token: CancellationToken): Task<ActionResult<Journey>>
   +Get(token: CancellationToken): Task<ActionResult<Journey>>
-  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +SaveGroup(key: string, answer: JsonElement, token: CancellationToken, returnToHousehold: bool): Task<IActionResult>
   +Delete(token: CancellationToken): Task<IActionResult>
 }
 class "Document" as nbr {

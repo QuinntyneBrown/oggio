@@ -6,16 +6,16 @@ An optional faith answer informs community event ranking. Skipping records a com
 
 ## Description
 
-The `faith` group keeps its own screen. The proposed `Wizard` choice replaces free text with nine named chips. Activating the selected chip clears it. Continue requires a selection while Skip submits an empty array. The same operation removes a prior preference during Household editing.
+The `faith` group keeps its own screen. `Wizard` offers nine named choices. Activating the selected chip clears it. Continue requires a selection while Skip submits `{"faith":null}`. The server stores an empty selection. The same operation removes a prior preference during Household editing.
 
-`Onboarding.Save` accepts zero or one catalog value. The household row holds the answer. Discovery, external requests, diagnostic attributes and event links omit it.
+`Onboarding.SaveGroup` accepts zero or one catalog value. The household row holds the answer. Discovery, external requests, diagnostic attributes and event links omit it.
 
 | Mock | States |
 |---|---|
 | Setup · Faith | [default](../../../mocks/pages/setup-faith/default.html) · [empty](../../../mocks/pages/setup-faith/empty.html) · [loading](../../../mocks/pages/setup-faith/loading.html) · [error](../../../mocks/pages/setup-faith/error.html) · [submitting](../../../mocks/pages/setup-faith/submitting.html) |
 | Household | [default](../../../mocks/pages/household/default.html) |
 
-**Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
+**Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [EditGroupHandler.cs](../../../../backend/src/Oggio.Application/Households/EditGroup/EditGroupHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
 
 ## Requirements
 
@@ -60,7 +60,7 @@ The feature spans the Angular application, the HTTP API and relational storage. 
 
 ### Components
 
-`SaveStepHandler` persists a validated choice or an empty selection in the household document.
+`EditGroupHandler` persists a validated choice or an empty selection in the household document.
 
 ![Components — Record or remove faith](diagrams/c4-component.png)
 
