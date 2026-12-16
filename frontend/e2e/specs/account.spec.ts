@@ -16,7 +16,7 @@ test('a browser that is not signed in is sent to sign in before anything is aske
   page.on('request', (request) => {
     if (request.url().includes('/api/account')) asked.push(request.url());
   });
-  for (const path of ['/account', '/account/devices']) {
+  for (const path of ['/account', '/account/', '/account/devices']) {
     await page.goto(path);
     await expect(page).toHaveURL('/sign-in?return=%2Faccount');
     await expect(account.title).toHaveText('Welcome back');
@@ -77,9 +77,47 @@ test('My Account shows who is signed in with Google and where to change it', asy
   await expect(account.nav.root.locator('[aria-current]')).toHaveCount(0);
   expect(await account.accessibilityIssues()).toEqual([]);
   // A path under My Account is My Account.
-  await page.goto('/account/anything');
+  for (const path of ['/account/', '/account/anything']) {
+    await page.goto(path);
+    await expect(page).toHaveURL('/account');
+    await expect(account.title).toHaveText('Maya Rossi');
+  }
+});
+
+test('the Google row stacks below 576 px and Manage opens a private new tab by keyboard', async ({
+  account,
+  page,
+  context,
+}) => {
+  await signedIn(page);
+  await context.route('https://myaccount.google.com/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Google Account</title>' }),
+  );
+  await account.open();
+  await expect(account.googleTile).toHaveAttribute('aria-hidden', 'true');
+  const colours = await account.googleTile
+    .locator('path[fill]')
+    .evaluateAll((paths) => paths.map((path) => path.getAttribute('fill')));
+  expect(colours).toEqual(['#FFC107', '#FF3D00', '#4CAF50', '#1976D2']);
+  await expect(account.manage.locator('og-icon[name="arrow-up-right"]')).toBeVisible();
+  await page.setViewportSize({ width: 575, height: 800 });
+  const stacked = (await account.googleDetails.boundingBox())!;
+  expect((await account.manage.boundingBox())!.y).toBeGreaterThanOrEqual(
+    stacked.y + stacked.height,
+  );
+  await page.setViewportSize({ width: 576, height: 800 });
+  const inline = (await account.googleDetails.boundingBox())!;
+  const link = (await account.manage.boundingBox())!;
+  expect(link.x).toBeGreaterThanOrEqual(inline.x + inline.width);
+  expect(link.y).toBeLessThan(inline.y + inline.height);
+  const opened = page.waitForEvent('popup');
+  await account.manage.press('Enter');
+  const tab = await opened;
+  await expect(tab).toHaveURL('https://myaccount.google.com/');
+  expect(await tab.evaluate(() => window.opener === null && document.referrer === '')).toBe(true);
+  await tab.close();
   await expect(page).toHaveURL('/account');
-  await expect(account.title).toHaveText('Maya Rossi');
+  await expect(account.manage).toBeFocused();
 });
 
 test('an older account shows its year, and an account with no name shows its email name', async ({
@@ -120,6 +158,9 @@ test('the Google photo covers the initial, and the initial stays when it cannot 
   await expect(image).toHaveAttribute('referrerpolicy', 'no-referrer');
   expect(referrers).toEqual([null]);
   await expect(image).toHaveAttribute('decoding', 'async');
+  await expect(image).toHaveCSS('object-fit', 'cover');
+  await expect(image).toHaveAttribute('width', '72');
+  await expect(image).toHaveAttribute('height', '72');
   expect(await image.evaluate((img: HTMLImageElement) => [img.width, img.height])).toEqual([
     72, 72,
   ]);
@@ -331,6 +372,39 @@ test.describe('when a call fails', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.route('**/api/household', (route) => route.fulfill({ json: household(true) }));
+  });
+
+  test('a photo arriving after three seconds leaves both initials in place', async ({
+    account,
+    page,
+  }) => {
+    const pictureUrl = 'https://lh3.googleusercontent.com/a/robin';
+    await signedIn(page, { ...maya, name: 'robin', pictureUrl });
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(pictureUrl, async (route) => {
+      await held;
+      await route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"/>',
+      });
+    });
+    await page.clock.install();
+    await page.goto('/account', { waitUntil: 'domcontentloaded' });
+    const circles = [account.avatar, account.accountAvatar];
+    for (const circle of circles) {
+      await expect(circle.locator('img')).toHaveCount(1);
+      await expect(circle).toHaveText('r');
+      await expect(circle).toHaveCSS('text-transform', 'uppercase');
+    }
+    await page.clock.fastForward(3001);
+    for (const circle of circles) await expect(circle.locator('img')).toHaveCount(0);
+    release();
+    expect(await account.accessibilityIssues()).toEqual([]);
+    for (const circle of circles) {
+      await expect(circle).toHaveText('r');
+      await expect(circle.locator('img')).toHaveCount(0);
+    }
   });
 
   test('a failed sign-out says so once and leaves the visitor signed in', async ({

@@ -141,11 +141,17 @@ main {
   margin-top: var(--space-4);
 }
 @media (width < 36rem) {
+  .setting-row__text {
+    flex-basis: calc(100% - var(--space-10) - var(--space-4));
+  }
   .settings__action {
     margin-left: calc(-1 * var(--space-3));
   }
 }
 @media (min-width: 36rem) {
+  .setting-row {
+    flex-wrap: nowrap;
+  }
   .account__sign-out {
     display: block;
   }
