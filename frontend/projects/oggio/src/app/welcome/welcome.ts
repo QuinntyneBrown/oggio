@@ -52,6 +52,11 @@ export class Welcome {
   protected readonly action = computed(() => (this.resume() ? 'Carry on' : 'Find events'));
   protected readonly error = signal(false);
 
+  /** L2-159: an account is offered here and never required. Welcome is where sign-in returns to. */
+  protected signIn() {
+    void this.router.navigate(['/sign-in'], { queryParams: { return: '/' } });
+  }
+
   protected async start(over = false) {
     if (this.pending()) return;
     this.pending.set(true);

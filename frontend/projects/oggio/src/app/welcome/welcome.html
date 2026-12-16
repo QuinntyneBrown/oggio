@@ -9,6 +9,8 @@
         <og-button variant="ghost" size="sm" [disabled]="pending()" (activated)="start(true)"
           >Start over</og-button
         >
+      } @else {
+        <og-button variant="ghost" size="sm" (activated)="signIn()">Sign in</og-button>
       }
       <og-button variant="accent" size="sm" [disabled]="pending()" (activated)="start()">{{
         action()
@@ -72,6 +74,10 @@
     @if (saved) {
       <og-button variant="ghost" [block]="true" [disabled]="pending()" (activated)="start(true)"
         >Start over</og-button
+      >
+    } @else {
+      <og-button class="landing__account" variant="ghost" [block]="true" (activated)="signIn()"
+        >I have an account · Sign in</og-button
       >
     }
   </div>

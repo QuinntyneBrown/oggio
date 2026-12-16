@@ -47,6 +47,27 @@ test('sign-in shows no privacy line and links to sign-up', async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-up$/);
 });
 
+test('a browser that holds a household sees the same pages, which never read it', async ({
+  page,
+}) => {
+  const screen = new SignInPage(page);
+  await screen.serve();
+  const household: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/household')) household.push(request.url());
+  });
+  for (const [mode, title] of [
+    ['sign-up', 'Get a pick for your family, every day'],
+    ['sign-in', 'Welcome back'],
+  ] as const) {
+    await screen.open(mode);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.getByRole('main')).not.toContainText(/household/i);
+  }
+  // Nothing is said about a household until Google has answered (L2-160).
+  expect(household).toEqual([]);
+});
+
 test('the button waits for Google once, then a closed window returns to a ready page', async ({
   page,
 }) => {

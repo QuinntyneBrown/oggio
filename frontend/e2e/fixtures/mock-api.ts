@@ -49,6 +49,9 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
     if (url.origin === baseURL) {
       const call = req.method() + ' ' + url.pathname;
       if (call === 'GET /api/home-pick') return route.fulfill({ status: 204 });
+      // Accounts are optional. The sign-in page asks only whether Google sign-in is switched on.
+      if (call === 'GET /api/auth/state')
+        return route.fulfill({ json: { configured: true, pendingEmail: null } });
       if (call === 'GET /api/forecast' && ['?days=7', '?days=30'].includes(url.search)) {
         const days = Array.from({ length: Number(url.searchParams.get('days')) }, (_, i) => ({
           ...day,
