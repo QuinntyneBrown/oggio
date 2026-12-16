@@ -25,6 +25,9 @@ internal static class AccountServices
         services.AddSingleton<Email.MailAllowance>();
         services.AddSingleton<Email.IMailSender, Email.SmtpMailSender>();
         services.AddSingleton<Push.PushJob>();
+        services.AddScoped<ExportStore>();
+        services.AddScoped<ExportBuilder>();
+        services.AddSingleton<Email.ExportJob>();
         services.AddHttpClient(Push.PushJob.Client, client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.AddSingleton<DeviceCity>();

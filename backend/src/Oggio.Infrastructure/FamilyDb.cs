@@ -13,6 +13,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
     public DbSet<AccountRow> Accounts => Set<AccountRow>();
     public DbSet<AccountSessionRow> AccountSessions => Set<AccountSessionRow>();
+    public DbSet<ExportRow> Exports => Set<ExportRow>();
     public DbSet<EmailSendRow> EmailSends => Set<EmailSendRow>();
     public DbSet<PushSendRow> PushSends => Set<PushSendRow>();
     public DbSet<PushSubscriptionRow> PushSubscriptions => Set<PushSubscriptionRow>();
@@ -35,6 +36,13 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         pushed.Property(x => x.LocalDate).HasMaxLength(10);
         pushed.Property(x => x.PickKey).HasMaxLength(512);
         pushed.HasOne<AccountRow>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Cascade);
+        var export = model.Entity<ExportRow>();
+        export.Property(x => x.Status).HasMaxLength(8);
+        export.Property(x => x.TokenHash).HasMaxLength(64);
+        export.Property(x => x.FileName).HasMaxLength(40);
+        export.HasIndex(x => x.AccountId);
+        export.HasIndex(x => x.TokenHash);
+        export.HasOne<AccountRow>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Cascade);
         var send = model.Entity<EmailSendRow>();
         send.HasKey(x => new { x.AccountId, x.Kind, x.LocalDate });
         send.Property(x => x.Kind).HasMaxLength(16);

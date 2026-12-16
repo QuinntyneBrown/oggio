@@ -82,3 +82,20 @@ public sealed class HouseholdKeyRow
     public required string Id { get; set; }
     public required string HouseholdId { get; set; }
 }
+
+// L2-213: one request for the account's data. The file is stored encrypted and the link token only as its hash.
+public sealed class ExportRow
+{
+    public Guid Id { get; set; }
+    public Guid AccountId { get; set; }
+    public required string Status { get; set; }
+    public DateTimeOffset RequestedAt { get; set; }
+    public int Attempts { get; set; }
+    public DateTimeOffset? NextAttemptAt { get; set; }
+    public DateTimeOffset? ReadyAt { get; set; }
+    public DateTimeOffset? EndedAt { get; set; }
+    public string? TokenHash { get; set; }
+    public byte[]? File { get; set; }
+    public string? FileName { get; set; }
+    public int Size { get; set; }
+}

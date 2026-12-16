@@ -18,7 +18,7 @@ public sealed class SmtpMailSender(IConfiguration config) : IMailSender
 
     public async Task Send(Mail mail, CancellationToken token)
     {
-        using var message = new MailMessage(new MailAddress(smtp["From"]!, "Oggio"), new MailAddress(mail.To))
+        using var message = new MailMessage(new MailAddress(mail.From ?? smtp["From"]!, "Oggio"), new MailAddress(mail.To))
         {
             Subject = mail.Subject, SubjectEncoding = Encoding.UTF8, HeadersEncoding = Encoding.UTF8,
         };
