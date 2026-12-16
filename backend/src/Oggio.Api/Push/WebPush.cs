@@ -19,7 +19,7 @@ public sealed record VapidKeys(string PublicKey, string PrivateKey, string Subje
 public static class WebPush
 {
     public static HttpRequestMessage Build(string endpoint, string p256dh, string auth, byte[] payload, VapidKeys keys,
-        DateTimeOffset now)
+        DateTimeOffset now, TimeSpan life)
     {
         var browser = Base64Url.DecodeFromChars(p256dh);
         using var ours = ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
@@ -45,7 +45,9 @@ public static class WebPush
         content.Headers.ContentEncoding.Add("aes128gcm");
 
         var request = new HttpRequestMessage(HttpMethod.Post, endpoint) { Content = content };
-        request.Headers.Add("TTL", "43200");
+        // L2-196: the push service drops it after this, so a late push never shows a stale pick.
+        request.Headers.Add("TTL", ((int)life.TotalSeconds).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        request.Headers.Add("Urgency", "normal");
         request.Headers.TryAddWithoutValidation("Authorization",
             $"vapid t={Token(new Uri(endpoint), keys, now)}, k={keys.PublicKey}");
         return request;

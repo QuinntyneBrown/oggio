@@ -108,7 +108,7 @@ public class PushTests
         using var maya = await Family(site, Maya);
         for (var i = 0; i < 11; i++)
         {
-            site.Clock.Advance(TimeSpan.FromSeconds(1));
+            site.Clock.Advance(TimeSpan.FromSeconds(7));
             (await maya.PutAsJsonAsync(Path, new Device($"https://fcm.googleapis.com/fcm/send/device-{i}").Body)).EnsureSuccessStatusCode();
         }
         await using var db = site.Database();
@@ -175,7 +175,7 @@ public class PushTests
         var device = new Device();
         var request = WebPush.Build(device.Endpoint, Keys(device).P256dh, Keys(device).Auth,
             """{"title":"Today’s pick is ready"}"""u8.ToArray(),
-            new(publicKey, Base64Url.EncodeToString(keys.D!), "mailto:operator@example.test"), DateTimeOffset.UnixEpoch.AddDays(20000));
+            new(publicKey, Base64Url.EncodeToString(keys.D!), "mailto:operator@example.test"), DateTimeOffset.UnixEpoch.AddDays(20000), PushJob.ReadyFor);
 
         Assert.Equal("""{"title":"Today’s pick is ready"}""", device.Decrypt(await request.Content!.ReadAsByteArrayAsync()));
         Assert.Equal("aes128gcm", request.Content.Headers.ContentEncoding.Single());
@@ -239,7 +239,7 @@ public class PushTests
         async Task<double> Call(int i)
         {
             // Stay inside the real limits. The fixture clock does not affect the stopwatch.
-            if (i % 50 == 0) site.Clock.Advance(TimeSpan.FromMinutes(1));
+            if (i % 30 == 0) site.Clock.Advance(TimeSpan.FromMinutes(1));
             var started = System.Diagnostics.Stopwatch.GetTimestamp();
             using var response = method == "GET"
                 ? await maya.GetAsync("/api/account/preferences")
@@ -352,7 +352,7 @@ public class PushTests
         Assert.Single(service.Received);
     }
 
-    private static (string P256dh, string Auth) Keys(Device device)
+    internal static (string P256dh, string Auth) Keys(Device device)
     {
         var body = JsonSerializer.SerializeToElement(device.Body).GetProperty("keys");
         return (body.GetProperty("p256dh").GetString()!, body.GetProperty("auth").GetString()!);
