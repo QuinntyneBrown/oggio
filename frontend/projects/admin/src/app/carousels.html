@@ -1,0 +1,75 @@
+<div class="page-heading">
+  <div>
+    <h1 ogPageHeading>Carousels</h1>
+    @if (source.hasValue()) {
+      <p>
+        {{ filters()[1].count }} live · {{ filters()[2].count }}
+        {{ filters()[2].count === 1 ? 'draft' : 'drafts' }}
+      </p>
+    }
+  </div>
+  <a class="create inline" routerLink="/carousels/new"><og-icon name="plus" />New carousel</a>
+</div>
+<og-tabs [items]="filters()" [(selected)]="filter" label="Filter carousels">
+  <og-load-state
+    label="carousels"
+    [loading]="source.isLoading()"
+    [error]="source.error()"
+    (retry)="source.reload()"
+  >
+    @let selection = filters()[filter()];
+    @if (selection.count) {
+      <div class="columns" aria-hidden="true">
+        <span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span>
+      </div>
+      <ol>
+        @for (row of selection.rows; track row.id) {
+          <li [value]="row.position">
+            <a [routerLink]="['/carousels', row.id]">
+              <span class="number"><span class="sr-only">Position </span>{{ row.position }}</span>
+              <strong>{{ row.title }}</strong>
+              <span class="details">
+                <span class="size"
+                  >{{ row.size === 'wide' ? 'Wide' : 'Standard' }}
+                  @if (row.issue) {
+                    <span class="issue">{{ row.issue }}</span>
+                  }
+                </span>
+                <span class="kind">{{ kinds[row.kind] }}</span>
+                <span class="fill">{{ row.fill }}</span>
+                <span
+                  class="chip"
+                  [class.live]="row.status === 'live'"
+                  [class.neutral]="row.status !== 'live'"
+                >
+                  <span class="dot"></span>{{ statuses[row.status] }}
+                </span>
+              </span>
+              <og-icon name="pencil" />
+            </a>
+          </li>
+        }
+      </ol>
+    } @else {
+      <div class="empty">
+        <span class="symbol"><og-icon name="grid" /></span>
+        @switch (selection.label) {
+          @case ('Live') {
+            <h2>No live carousels</h2>
+          }
+          @case ('Drafts') {
+            <h2>No drafts</h2>
+          }
+          @case ('Suggested') {
+            <h2>No suggestions</h2>
+            <p>Carousel suggestions are unavailable.</p>
+          }
+          @default {
+            <h2>No carousels yet</h2>
+            <p>Choose New carousel to start a draft. Only admins can see drafts.</p>
+          }
+        }
+      </div>
+    }
+  </og-load-state>
+</og-tabs>

@@ -12,7 +12,8 @@ public class AdminHostTests
     {
         await using var host = new FamilyHost();
         using var browser = host.Browser();
-        foreach (var route in new[] { "/", "/index.html", "/sign-in", "/events", "/events/concert/images", "/home-page", "/admins" })
+        foreach (var route in new[] { "/", "/index.html", "/sign-in", "/events", "/events/concert/images",
+            "/carousels", "/carousels/new", "/carousels/unknown", "/home-page", "/admins" })
         {
             using var page = await browser.GetAsync("https://ADMIN.oggio.ca" + route);
             Assert.Contains("og-admin-root", await page.Content.ReadAsStringAsync());

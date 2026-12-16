@@ -1,6 +1,12 @@
 # Review Oggio Admin
 
-Use the [offline gallery](../mocks/index.html) or the [separate Angular app](../admin.md). The screenshots below show the production Angular build with fictional Magic Patterns data. Public examples use the original concert until an editor publishes a change.
+Use the [separate Angular app](../admin.md) to check behaviour. The [offline gallery](../mocks/index.html) includes planned controls for publishing carousels and AI suggestions. These examples use fictional data. The older event and account screenshots predate the fourth navigation link.
+
+| Carousels in the sidebar | A saved Hand-picked draft |
+| --- | --- |
+| ![The four destinations and five drafts](admin-carousels.jpg) | ![Draft details, preview and history](admin-draft.jpg) |
+
+The [phone view in Dark](admin-carousels-phone.jpg) shows the same four destinations in the bottom bar.
 
 | [Sign in](../mocks/pages/admin-sign-in/default.html) | [Home page](../mocks/pages/admin-home-page/default.html) |
 | --- | --- |
@@ -17,12 +23,16 @@ Use an isolated environment or the Playwright fixtures for publishing, invitatio
 | Requirement | Exercise | Expected result |
 | --- | --- | --- |
 | L2-113 | Open a protected URL without a session. Try an unlisted account, retry after a provider error, then sign in as the invited editor. | The initial and denied screens hide private content. Only the invited account reaches Events. Sign out and check a private deep link again. |
-| L2-114 | At 320, 390, 768, 1024 and 1280 px, tab through the header, switch themes, open Account, close with Escape, and follow all three navigation links. | No horizontal page scroll. Controls remain reachable and focus is visible. The active destination and saved theme survive reload. |
+| L2-114 | At 320, 390, 767, 768, 1024 and 1280 px, use the keyboard to open Events, Carousels, Home page and Admins. Change appearance, open Account and press Escape. | All four links fit in the bottom tabs below 768 px and the sidebar from 768 px. Only one is current. New pages focus the heading. Escape returns focus to Account. The saved theme survives reload. |
+| L2-114, L2-143 | Open image details and a saved carousel by direct link. Navigate to Admins, use Back and Forward, then reload. Repeat the direct links while signed out. | Events stays current on image details and Carousels on the editor. Signed-out visitors reach sign-in before any private request. |
 | L2-115 | Search by a title, venue and organiser. Combine the search with each tab. Open a row menu by keyboard and try to publish a draft. | Counts, badges and empty feedback agree with the catalogue. The disabled publication action explains the issue. Clearing restores the list. |
 | L2-116 | Compare a narrow and wide image editor. Upload both an unsuitable and a valid landscape photo. Save alt text, make a cover, delete a photo and undo. | Each file reports its actual result. The desktop panel and phone sheet show both crops. An undescribed cover and deleting the final described live cover are blocked. Undo restores the photo. |
 | L2-117 | Preview a replacement at both sizes, discard, then confirm it. Reopen the family welcome page. Test a failed publication and an unavailable pick endpoint. | Only a confirmed success changes the pick. The preview matches Welcome. The previous selection survives a failed write. The original concert is available offline. |
 | L2-118 | As an owner, try a duplicate, invite each role, cancel a pending invitation, and revoke an active account. Repeat as an editor. | Duplicate addresses are rejected. Pending invites offer delivery or a shareable link. Revocation blocks the next private request. Editors cannot manage access. |
 | L2-119 | Run the image checks in [the verification workflow](../../.github/workflows/verify.yml). | Host-based deep links select the correct app. The family host cannot serve the private API, and the admin host cannot reach a household. |
+| L2-143, L2-144 | As editor and owner, save and reopen Hand-picked, Automatic and Personal drafts. Try an empty title, reversed dates and missing placeholders. | Drafts keep their kind and appear in Drafts. The error summary takes focus. No invalid draft is saved. |
+| L2-144, L2-145 | Choose published events across searches, reorder and remove one. Preview Free and each personal signal. | Hand-picked events keep their order. Automatic previews cover seven days. Personal previews use a fictional family. New on Oggio and Family favourites explain missing first-seen dates and scores. |
+| L2-144, L2-150 | Leave a changed draft with Back or Sign out. Cancel, then test a failed save, a concurrent edit and an expired session. | Keep editing preserves the form. Retry resubmits it. A conflict keeps edits until Reload. Expiry closes the editor immediately. |
 
 ## Phone layouts
 
@@ -40,7 +50,8 @@ The [admin page objects](../../frontend/e2e/fixtures/admin-pages.ts) own navigat
 | L2-115, L2-117 | [Events and Home page](../../frontend/e2e/specs/admin-events.spec.ts) cover searches, filters, paging, retries, eligibility, menus, both previews, discarded changes, confirmation from either entry point and publication failures. |
 | L2-116 | [Gallery](../../frontend/e2e/specs/admin-images.spec.ts) covers image selection, crops, alt text, cover changes, deletion and the one-minute Undo window. [Uploads](../../frontend/e2e/specs/admin-upload.spec.ts) exercise the file chooser, drag and drop, invalid files, progress, one announcement per result and retrying only the failed photo in a batch. |
 | L2-118 | [Accounts](../../frontend/e2e/specs/admin-accounts.spec.ts) cover access by role, pending and active members, validation, keyboard submission, delivery, link copying, cancellation and removal. |
-| L2-113 through L2-119 | [Local API journeys](../../frontend/e2e/live/admin.spec.ts) run both Angular builds with the ASP.NET API and a fresh SQLite database. They cover direct links while signed out, API access from the wrong site, cookie persistence and sign-out, granting and cancelling access, and the full path from uploading a photo to seeing it and subsequent edits on Welcome. They compare each preview with Welcome, and check Discard, a failed change and the return to the original concert. |
+| L2-114, L2-143–L2-145, L2-150 | [Carousel checks](../../frontend/e2e/specs/admin-carousels.spec.ts) cover protected links, list filters, all three draft kinds, event selection, validation, retries, conflicts, unsaved changes, expiry and history. |
+| L2-113–L2-119, L2-143–L2-145 | [Local API journeys](../../frontend/e2e/live/admin.spec.ts) run both Angular builds with the ASP.NET API and a fresh SQLite database. They check signed-out links, host isolation, session persistence, sign-out, granting and cancelling access, and creating, editing and reopening all three kinds of carousel draft. They also follow an uploaded photo through publication and subsequent edits on Welcome, compare both previews, and check Discard, a failed change and the return to the original concert. |
 
 From the repository root with dependencies, Chromium and the .NET SDK installed, run
 
@@ -51,6 +62,8 @@ From the repository root with dependencies, Chromium and the .NET SDK installed,
 ```
 
 The first browser run uses an isolated API fixture for deterministic loading, errors and role changes. The second sends requests to the local server with the appropriate host header. It simulates Google consent and external responses, disables email and never contacts production. The [API tests](../../backend/tests/Oggio.Tests/AdminApiTests.cs) cover server rules such as verified identity, revocation and private photo access. [Host tests](../../backend/tests/Oggio.Tests/AdminHostTests.cs) verify the two sites remain separate. Check live Google access after DNS, the certificate and OAuth registration are in place.
+
+[Draft API tests](../../backend/tests/Oggio.Tests/AdminCarouselTests.cs) check storage, permissions, validation, history and conflicting edits. [Preview tests](../../backend/tests/Oggio.Tests/CarouselPreviewTests.cs) check event order, all eight rules, six signals, weekend boundaries and empty results. Run both with the [focused API checks](../admin.md#storage-and-boundaries).
 
 ## Small screens and zoom: sign-in and access
 

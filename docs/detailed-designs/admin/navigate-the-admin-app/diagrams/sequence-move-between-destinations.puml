@@ -22,11 +22,22 @@ r -> g : Check the session
 g --> r : Member
 r -> v : Image details
 r --> s : L2-114 Events has aria-current
+u -> s : Carousels
+s -> r : /carousels
+r -> v : Carousels, focus on the title
+r --> s : L2-114 Carousels has aria-current
+u -> v : Open a saved draft
+v -> r : /carousels/:id
+r -> v : Draft, focus on the title
+r --> s : Carousels stays current
 u -> s : Admins
 s -> r : /admins
 r -> v : Admins, focus on the title
 r --> s : L2-114 Admins has aria-current
 u -> r : Browser Back
-r -> v : Image details, focus on the title
-r --> s : L2-114 Events has aria-current
+r -> v : Draft, focus on the title
+r --> s : L2-114 Carousels has aria-current
+u -> r : Browser Forward
+r -> v : Admins, focus on the title
+r --> s : L2-114 Admins has aria-current
 @enduml

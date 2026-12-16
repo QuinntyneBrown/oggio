@@ -1,0 +1,272 @@
+<a routerLink="/carousels" class="text-action"><og-icon name="arrow-left" />Carousels</a>
+@if (missing()) {
+  <div class="empty">
+    <h1 ogPageHeading>Carousel unavailable</h1>
+    <p>This carousel no longer exists.</p>
+    <a routerLink="/carousels" class="text-action">Back to Carousels</a>
+  </div>
+} @else {
+  @if (source.error()) {
+    <h1 ogPageHeading>Carousel unavailable</h1>
+  }
+  <og-load-state
+    label="the carousel"
+    [loading]="source.isLoading()"
+    [error]="source.error()"
+    (retry)="source.reload()"
+  >
+    @if (!id() || detail()) {
+      @let data = values();
+      <div class="page-heading">
+        <div>
+          <span class="chip neutral">Draft</span>
+          <h1 ogPageHeading>{{ detail()?.draft?.title ?? 'New carousel' }}</h1>
+          @if (id()) {
+            <p>{{ kinds[data.kind] }} · {{ dirty() ? 'Unsaved changes' : 'All changes saved' }}</p>
+          } @else {
+            <p>Not saved yet</p>
+          }
+        </div>
+      </div>
+      <div class="layout">
+        <form novalidate (submit)="$event.preventDefault(); save()">
+          @if (count()) {
+            <section #summary tabindex="-1" class="errors" role="alert">
+              <h2>Check {{ count() }} {{ count() === 1 ? 'thing' : 'things' }}.</h2>
+              @if (errors().title) {
+                <a
+                  [href]="'#' + titleField.controlId"
+                  (click)="$event.preventDefault(); titleInput.focus()"
+                  >{{ errors().title }}</a
+                >
+              }
+              @if (errors().note) {
+                <a
+                  [href]="'#' + noteField.controlId"
+                  (click)="$event.preventDefault(); noteInput.focus()"
+                  >{{ errors().note }}</a
+                >
+              }
+              @if (errors().showUntil) {
+                <a
+                  [href]="'#' + untilField.controlId"
+                  (click)="$event.preventDefault(); untilInput.focus()"
+                  >{{ errors().showUntil }}</a
+                >
+              }
+            </section>
+          }
+          <fieldset class="stack" [disabled]="task.busy()">
+            @if (!id()) {
+              <og-radio-group label="Kind" [formField]="fields.kind" [options]="kindOptions" />
+              <p class="small muted">The kind can’t be changed after the first save.</p>
+            }
+            <og-form-field
+              #titleField
+              label="Title"
+              [error]="errors().title ?? ''"
+              [counter]="data.title.trim().length + ' / 40'"
+              help="Families read this above the carousel."
+            >
+              <og-text-field #titleInput [formField]="fields.title" />
+            </og-form-field>
+            <og-form-field
+              #noteField
+              label="Note"
+              [optional]="data.kind !== 'personal' || data.signal !== 'aNightOut'"
+              [error]="errors().note ?? ''"
+              [counter]="data.note.length + ' / 80'"
+            >
+              <og-text-field
+                #noteInput
+                [formField]="fields.note"
+                placeholder="A short line under the title"
+              />
+            </og-form-field>
+            <og-radio-group
+              label="Size"
+              [options]="sizes"
+              [cards]="true"
+              [formField]="fields.size"
+            />
+            @switch (data.kind) {
+              @case ('automatic') {
+                <og-form-field label="Rule" [help]="ruleHints[data.rule]">
+                  <og-select [options]="rules" [formField]="fields.rule" />
+                </og-form-field>
+              }
+              @case ('personal') {
+                <og-form-field label="Signal" [help]="signalHint(data.signal)">
+                  <og-select [options]="signals" [formField]="fields.signal" />
+                </og-form-field>
+              }
+              @case ('editorial') {
+                <div class="spread">
+                  <h2>
+                    Events <span class="small muted">{{ picks().length }} of 30</span>
+                  </h2>
+                  <og-add-events [chosen]="picks()" (added)="add($event)" />
+                </div>
+                @if (picks().length < 3) {
+                  <p class="small muted">
+                    Families see a carousel from 3 events. Add {{ 3 - picks().length }} more.
+                  </p>
+                }
+                <ol aria-label="Selected events">
+                  @for (item of picks(); track item.id; let i = $index) {
+                    <li #row tabindex="-1">
+                      <og-carousel-event [event]="item" />
+                      <div class="controls">
+                        <button
+                          type="button"
+                          class="text-action"
+                          [disabled]="$first"
+                          [attr.aria-label]="'Move up ' + item.title"
+                          (click)="change(i, -1)"
+                        >
+                          Move up
+                        </button>
+                        <button
+                          type="button"
+                          class="text-action"
+                          [disabled]="$last"
+                          [attr.aria-label]="'Move down ' + item.title"
+                          (click)="change(i, 1)"
+                        >
+                          Move down
+                        </button>
+                        <button
+                          type="button"
+                          class="text-action"
+                          [attr.aria-label]="'Remove ' + item.title"
+                          (click)="change(i, 0)"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </li>
+                  }
+                </ol>
+              }
+            }
+            <div class="dates">
+              <og-form-field label="Show from" [optional]="true">
+                <og-date-picker [formField]="fields.showFrom" />
+              </og-form-field>
+              <og-form-field
+                #untilField
+                label="Show until"
+                [optional]="true"
+                [error]="errors().showUntil ?? ''"
+              >
+                <og-date-picker #untilInput [formField]="fields.showUntil" />
+              </og-form-field>
+            </div>
+            @if (task.error()) {
+              <og-alert tone="danger">
+                {{ task.error() }}
+                @if (stale()) {
+                  <og-button actions variant="link" (activated)="reload()">Reload</og-button>
+                } @else {
+                  <og-button actions variant="link" (activated)="save()">Retry</og-button>
+                }
+              </og-alert>
+            }
+            <og-button
+              class="save"
+              [block]="true"
+              [submit]="true"
+              [loading]="task.busy()"
+              [disabled]="stale() || (!!id() && !dirty())"
+              >{{ id() ? 'Save changes' : 'Save draft' }}</og-button
+            >
+          </fieldset>
+        </form>
+        <div class="stack">
+          <section aria-labelledby="preview-title" class="stack preview">
+            <div class="spread">
+              <h2 id="preview-title">As families see it</h2>
+              @if (data.kind === 'personal') {
+                <span class="chip">Sample family</span>
+              }
+            </div>
+            @let result = preview.hasValue() ? preview.value() : undefined;
+            <h3>{{ result?.title || data.title.trim() || 'Untitled carousel' }}</h3>
+            @if (result?.note || data.note) {
+              <p class="muted">{{ result?.note ?? data.note }}</p>
+            }
+            @if (cards().length) {
+              <ul
+                class="cards"
+                [class.wide]="data.size === 'wide'"
+                aria-label="Preview events"
+                tabindex="0"
+              >
+                @for (item of cards(); track item.id) {
+                  <li>
+                    <span class="thumbnail">
+                      @if (item.photo) {
+                        <img [src]="item.photo" alt="" loading="lazy" />
+                      } @else {
+                        <og-icon name="image-off" />
+                      }
+                    </span>
+                    <p class="small muted">{{ item.day }} · {{ item.time }}</p>
+                    <strong>{{ item.title }}</strong>
+                    <p class="small">{{ item.venue }}</p>
+                    <p class="small muted">
+                      {{ item.cost }} ·
+                      {{ item.score === null ? 'New' : 'Oggio score ' + item.score }}
+                    </p>
+                  </li>
+                }
+              </ul>
+            }
+            @if (preview.error()) {
+              <og-alert tone="danger"
+                >Couldn’t load the preview.
+                <og-button actions variant="link" (activated)="preview.reload()"
+                  >Retry preview</og-button
+                >
+              </og-alert>
+            } @else if (result) {
+              <p class="small muted">{{ result.coverage }}</p>
+            } @else if (preview.isLoading()) {
+              <p class="small muted">Updating preview…</p>
+            } @else if (data.kind === 'editorial') {
+              <p class="small muted">
+                {{ picks().length ? 'All chosen events.' : 'Add events to see the carousel.' }}
+              </p>
+            } @else {
+              <p class="small muted">Complete the fields to see a preview.</p>
+            }
+          </section>
+          @if (detail()?.history?.length) {
+            <section class="stack">
+              <h2>History</h2>
+              <ul class="stack">
+                @for (entry of detail()?.history; track $index) {
+                  <li>
+                    {{ entry.actor }} {{ entry.summary }} ·
+                    <span class="small muted">{{ entry.at | date: 'medium' }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      </div>
+    }
+  </og-load-state>
+}
+<og-dialog
+  heading="Discard changes?"
+  [confirmation]="true"
+  [open]="!!confirmLeave()"
+  (openChange)="decide(false)"
+>
+  <p>Your unsaved changes will be lost.</p>
+  <og-button actions variant="ghost" (activated)="decide(false)">Keep editing</og-button>
+  <og-button actions variant="danger" (activated)="decide(true)">Discard changes</og-button>
+</og-dialog>
+<og-feedback />

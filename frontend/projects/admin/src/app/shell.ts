@@ -27,10 +27,13 @@ export class Shell {
   protected readonly task = new Action();
   protected readonly links = [
     { path: '/events', label: 'Events', icon: 'images' },
+    { path: '/carousels', label: 'Carousels', icon: 'grid' },
     { path: '/home-page', label: 'Home page', icon: 'home' },
     { path: '/admins', label: 'Admins', icon: 'users' },
   ] as const;
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  private readonly account = viewChild<ElementRef<HTMLButtonElement>>('account');
+  private readonly outlet = viewChild.required(RouterOutlet);
   /** Close the account panel when focus goes elsewhere, so it never covers what has focus. */
   protected leave(event: FocusEvent) {
     const panel = this.panel()?.nativeElement;
@@ -38,10 +41,20 @@ export class Shell {
     if (!panel?.matches(':popover-open') || panel.contains(next)) return;
     if (!next.matches('[popovertarget]')) panel.hidePopover();
   }
-  protected signOut() {
-    return this.task.run(async () => {
+  protected async signOut() {
+    await this.task.run(async () => {
+      // Sign-out clears the session before router guards run.
+      const view = this.outlet().component as { canLeave?: () => boolean | Promise<boolean> };
+      if (view.canLeave && !(await view.canLeave())) return;
       await this.api.signOut();
       await this.router.navigateByUrl('/sign-in?state=signed-out', { replaceUrl: true });
     });
+    // A discard dialog closes the popover. Keep a failed sign-out visible and reachable.
+    const panel = this.panel()?.nativeElement;
+    const account = this.account()?.nativeElement;
+    if (this.task.error() && panel && account && !panel.matches(':popover-open')) {
+      account.focus();
+      panel.showPopover({ source: account });
+    }
   }
 }

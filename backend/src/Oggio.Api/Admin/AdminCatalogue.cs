@@ -17,6 +17,7 @@ public sealed record AdminEvent(string Id, string Title, string Venue, string Da
     private static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
     internal EventImage? Cover => Images.FirstOrDefault(image => image.Id == CoverId && image.Alt.Length > 0);
 
+    internal static readonly DateTimeOffset OriginalStart = new(2026, 12, 19, 14, 0, 0, TimeSpan.FromHours(-5));
     internal static readonly AdminEvent Original = new("charlie-brown-christmas", "Charlie Brown Christmas",
         "Hugh’s Room Live, Toronto", "Sat", "19 Dec", "2026-12-19", "2:00 PM – 3:30 PM",
         "Hugh’s Room Live", "From $16.37", true, "original",
@@ -68,6 +69,30 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         state = JsonSerializer.Deserialize<Catalogue>(row.Data)!;
     }
 
+    private AdminEvent WithImages(AdminEvent current) =>
+        state.Edits.TryGetValue(current.Id, out var edited)
+            ? current with { CoverId = edited.CoverId, Images = edited.Images }
+            : current;
+
+    // The Home page can keep an expired pick. Only upcoming published events can be chosen for carousels.
+    internal async Task<CarouselEvent[]> Upcoming(CancellationToken token)
+    {
+        await Load(token);
+        var now = clock.GetUtcNow();
+        var events = new Dictionary<string, CarouselEvent>();
+        void Add(AdminEvent item, DateTimeOffset start, Listing? listing)
+        {
+            if (!item.Published) return;
+            var card = new PickedEvent(item.Id, item.Title, $"{item.Day} {item.Date}", item.Venue,
+                item.Cover?.Src, null, item.Time, item.Cost);
+            events[item.Id] = new(card, listing, item.Organiser, start);
+        }
+        if (AdminEvent.OriginalStart >= now) Add(WithImages(AdminEvent.Original), AdminEvent.OriginalStart, null);
+        foreach (var listing in await listings.Read(token))
+            if (listing.Start >= now) Add(WithImages(AdminEvent.From(listing)), listing.Start, listing);
+        return [.. events.Values.OrderBy(e => e.Start).ThenBy(e => e.Card.Id, StringComparer.Ordinal)];
+    }
+
     private async Task<Dictionary<string, AdminEvent>> Events(CancellationToken token)
     {
         if (inventory != null) return inventory;
@@ -78,9 +103,7 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         };
         foreach (var item in (await listings.Read(token)).Where(item => item.End > now).OrderBy(item => item.Start))
         {
-            var current = AdminEvent.From(item);
-            if (state.Edits.TryGetValue(current.Id, out var edited))
-                current = current with { CoverId = edited.CoverId, Images = edited.Images };
+            var current = WithImages(AdminEvent.From(item));
             all[current.Id] = current;
         }
         // Preserve edits after a listing leaves the feed. A previous event is

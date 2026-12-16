@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, type CanActivateFn, type Routes } from '@angular/router';
 import { AdminApi } from './admin-api';
+import { keepChanges } from './carousel-editor-guard';
 
 const requireAdmin: CanActivateFn = async () => {
   const api = inject(AdminApi),
@@ -34,6 +35,24 @@ export const routes: Routes = [
         path: 'events/:id/images',
         title: 'Event images · Oggio Admin',
         loadComponent: () => import('./images').then((m) => m.Images),
+      },
+      {
+        path: 'carousels',
+        title: 'Carousels · Oggio Admin',
+        loadComponent: () => import('./carousels').then((m) => m.Carousels),
+      },
+      {
+        path: 'carousels/new',
+        title: 'New carousel · Oggio Admin',
+        data: { id: undefined },
+        canDeactivate: [keepChanges],
+        loadComponent: () => import('./carousel-editor').then((m) => m.CarouselEditor),
+      },
+      {
+        path: 'carousels/:id',
+        title: 'Edit carousel · Oggio Admin',
+        canDeactivate: [keepChanges],
+        loadComponent: () => import('./carousel-editor').then((m) => m.CarouselEditor),
       },
       {
         path: 'home-page',

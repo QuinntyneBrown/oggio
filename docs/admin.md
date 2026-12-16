@@ -12,15 +12,52 @@ the verified email with a Google account identifier. A different identifier at
 that address cannot reuse the invitation. If access is denied, choose another
 account or ask an owner to check the address.
 
-Editors and owners can manage photos, choose the event on the family landing
-page and see who has access. Only owners can invite another person, resend or
-cancel an invitation, or remove someone. Owners must leave at least one active
+Editors and owners can manage photos, draft carousels, choose the event on the
+family landing page and see who has access. Only owners can invite another
+person, resend or cancel an invitation, or remove someone. Owners must leave at least one active
 owner and cannot remove themselves. An invitation stays pending until the
 person signs in. Without an email relay, share the sign-in link directly.
 
 The admin session lasts up to eight hours. Sign out on shared devices. Removing
 access invalidates the old membership on the next authenticated request,
 including when the same email receives a new invitation.
+
+## Finding your way around
+
+Open **Events**, **Carousels**, **Home page** or **Admins** from the bottom tabs
+on phones or the sidebar from 768 px. When you’re signed in, a saved link
+opens that screen directly. **Events** stays selected while you work on images and
+**Carousels** stays selected while you edit a draft.
+
+Choose **Light**, **Dark** or **Auto** in the sidebar or open your account on
+a phone. Auto follows the device. Admin remembers this choice separately from
+the family site. The account panel also shows your email and **Sign out**.
+Press Escape to close it and return to the account button.
+
+## Drafting a carousel
+
+Open **Carousels** and choose **New carousel**. Choose the kind before the
+first save. It stays fixed for that draft.
+
+| Kind | How to fill it |
+| --- | --- |
+| **Hand-picked** | Choose **Add events** and search upcoming published events by title, venue or organiser. Select up to 30. The preview follows your selection order. Use **Move up**, **Move down** or **Remove** to change it. |
+| **Automatic** | Pick a rule such as **Free**. The preview counts matching events over the next seven days. Travel estimates start in central Toronto. |
+| **Personal** | Choose a signal and follow the hints for the title and note. **Something you saved** needs `{saved}` in the title. **A night out** needs `{when}` in the note. The preview uses a fictional family, saved event and sitter booking. |
+
+Enter a title of up to 40 characters, choose **Standard** or **Wide** and
+check **As families see it**. You can add a note of up to 80 characters and
+start and end dates. Choose **Save draft**. To continue later, open **Drafts**,
+select the carousel and choose **Save changes** after editing.
+
+If you leave with unsaved changes, choose **Keep editing** or **Discard changes**.
+If another admin saved first, copy any edits you want to keep before choosing
+**Reload**. That loads their version.
+
+Only admins see drafts. Publishing, pausing, reordering or deleting carousels
+and AI suggestions are unavailable. You can save **New on Oggio** and
+**Family favourites** rules. Their previews explain that the catalogue lacks
+first-seen dates and Oggio scores.
 
 ## Updating the family landing page
 
@@ -47,7 +84,8 @@ including when the same email receives a new invitation.
 ## Storage and boundaries
 
 - The API stores membership, Google identifiers, invitation and last sign-in
-  times, editorial choices and photo metadata in versioned admin documents.
+  times, carousel drafts and their history, editorial choices and photo metadata
+  in versioned admin documents.
   Concurrent edits return a conflict. Refresh before retrying.
 - The browser receives a host-only, secure, HTTP-only admin cookie. Google
   tokens stay out of the stored ticket. A denied email is available to the
@@ -69,7 +107,7 @@ including when the same email receives a new invitation.
 Run the focused checks from the repository root with
 
 ```powershell
-dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~Admin|FullyQualifiedName~MigrationTests"
+dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~Admin|FullyQualifiedName~CarouselPreviewTests|FullyQualifiedName~MigrationTests"
 ```
 
 The tests use temporary SQLite databases and simulate Google's external HTTP

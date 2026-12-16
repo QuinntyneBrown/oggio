@@ -2,15 +2,15 @@
 
 ## Overview
 
-Oggio Admin has three destinations: **Events**, **Home page** and **Admins**. The **shell** is the frame around every signed-in screen. It holds the navigation, the account button and the appearance control.
+Editors and owners can open **Events**, **Carousels**, **Home page** and **Admins**, in that order. The **shell** surrounds every signed-in screen with the Oggio wordmark, Admin badge, navigation, account button and appearance control.
 
-A **destination** is a top-level screen. Event images belong to Events and keep that destination current. **Appearance** is the choice of Light, Dark or Auto. Auto follows the device. The **account panel** shows the signed-in email and the sign-out action.
+**Appearance** is the choice of Light, Dark or Auto. Auto follows the device. The **account panel** shows the signed-in email and the sign-out action.
 
 ## Description
 
-`Shell` (`shell.ts`, `shell.html`) renders once for the signed-in routes. `routerLinkActive` marks the current destination with `aria-current="page"`. The Events link also matches `/events/:id/images`, so it stays current on image details. Direct links, Back and Forward pass through the same routes. An unknown path opens Events.
+`Shell` renders once for the signed-in routes. `routerLinkActive` marks one link with `aria-current="page"`. Events stays current on `/events/:id/images`. Carousels stays current on the list at `/carousels`, the new draft at `/carousels/new` and the saved draft at `/carousels/:id`. Direct links, Back and Forward use the same routes. An unknown path opens Events. A missing draft offers a link back to Carousels.
 
-The layout changes at 48rem (768 px):
+The layout changes at 48rem (768 px).
 
 | Part | Below 768 px | 768 px and wider |
 |---|---|---|
@@ -25,19 +25,23 @@ The account panel is a native `popover`. The button opens it with the pointer, E
 
 `AppearanceSwitch` and `Appearance` come from the presentation library. `Appearance.set` writes `data-theme` on the document and stores `oggio.appearance`. A script in the page head applies the stored choice before the first paint. Auto removes both values and leaves the choice to CSS. Browser storage belongs to one origin, so `admin.oggio.ca` and `oggio.ca` keep separate choices.
 
+The [carousel editor](../../../../frontend/projects/admin/src/app/carousel-editor.ts) supports Hand-picked, Automatic and Personal drafts. The first save replaces the new-draft URL with the saved draft’s URL. Back then returns to the preceding screen. The [admin walkthrough](../../../admin.md#drafting-a-carousel) describes preview coverage and the limits of draft editing.
+
+The [route guard](../../../../frontend/projects/admin/src/app/carousel-editor-guard.ts) asks the editor before leaving unsaved changes. The shell runs the same check before voluntary sign-out. **Keep editing** cancels the action. **Discard changes** allows it. An expired session immediately closes the private screen.
+
 `signOut` runs through `Action`, which disables the button during the request. A failure keeps the member signed in and shows "Couldn’t sign out. Please try again." in the panel. [Sign in and recover](../sign-in-and-recover/README.md) covers the session that follows.
 
 **Implementation references** — [shell.ts](../../../../frontend/projects/admin/src/app/shell.ts) · [shell.html](../../../../frontend/projects/admin/src/app/shell.html) · [shell.scss](../../../../frontend/projects/admin/src/app/shell.scss) · [app.routes.ts](../../../../frontend/projects/admin/src/app/app.routes.ts) · [appearance.ts](../../../../frontend/projects/components/src/lib/appearance/appearance.ts) · [appearance-switch.ts](../../../../frontend/projects/components/src/lib/appearance/appearance-switch.ts)
 
-**Acceptance tests** — [admin-access.spec.ts](../../../../frontend/e2e/specs/admin-access.spec.ts)
+**Acceptance tests** — [Navigation and appearance](../../../../frontend/e2e/specs/admin-access.spec.ts) · [Carousel routes and drafts](../../../../frontend/e2e/specs/admin-carousels.spec.ts) · [Local API journeys](../../../../frontend/e2e/live/admin.spec.ts)
 
-**Mocks** — [Events](../../../mocks/pages/admin-events/default.html) · [Account panel](../../../mocks/pages/admin-events/account.html) · [Image details](../../../mocks/pages/admin-event-images/default.html)
+**Mocks** — [Events](../../../mocks/pages/admin-events/default.html) · [Account panel](../../../mocks/pages/admin-events/account.html) · [Image details](../../../mocks/pages/admin-event-images/default.html) · [Carousels](../../../mocks/pages/admin-carousels/default.html) · [New carousel](../../../mocks/pages/admin-carousel/new.html)
 
 ## Requirements
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-114`](../../../specs/L2.md#l2-114-admin-navigation-and-appearance) | `L1-025` | Every signed-in screen shall show the Oggio wordmark, Admin badge and current destination. The layout shall use bottom tabs below 768 px and a sidebar from 768 px. Appearance shall remain available in both and persist on the admin origin. |
+| [`L2-114`](../../../specs/L2.md#l2-114-admin-navigation-and-appearance) | `L1-025` | All four destinations shall work by direct link and browser history. Image details shall keep Events current and the draft editor shall keep Carousels current. Both layouts shall show the brand and account controls and remember appearance on the admin origin. |
 | [`L2-080`](../../../specs/L2.md#l2-080-dark-theme) | `L1-018` | The shell shall support the dark theme. |
 | [`L2-087`](../../../specs/L2.md#l2-087-focus-and-dialogs) | `L1-020` | Navigation shall move focus to the screen title. The account panel shall return focus to its button. |
 
@@ -69,7 +73,7 @@ Both switches read the same `Appearance` service, so a resize across 768 px keep
 
 ### Behaviour — Move between destinations
 
-Image details and browser history keep the matching destination current.
+Image details and saved drafts retain their parent destination through browser history.
 
 ![Behaviour — Move between destinations](diagrams/sequence-move-between-destinations.png)
 

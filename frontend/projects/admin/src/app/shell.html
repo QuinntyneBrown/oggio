@@ -11,6 +11,7 @@
     </nav>
     <og-appearance-switch [compact]="true" class="wide" />
     <button
+      #account
       class="account"
       [attr.aria-label]="'Account ' + me.initials + ' ' + me.name + ' ' + me.email"
       popovertarget="account-panel"

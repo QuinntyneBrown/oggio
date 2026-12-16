@@ -1,0 +1,108 @@
+.create {
+  justify-content: center;
+  background: var(--color-accent);
+  color: var(--color-fg-on-accent);
+  font: var(--button);
+  padding: 0.625rem 1.25rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+  border-radius: var(--pill);
+}
+.create:hover {
+  background: var(--color-accent-hover);
+}
+@media (width < 36rem) {
+  .create {
+    width: 100%;
+  }
+}
+ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+li {
+  border-bottom: var(--admin-line);
+}
+li a {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  padding: 1rem 0;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+li a:hover strong {
+  text-decoration: underline;
+}
+.number,
+li og-icon,
+.details,
+.columns {
+  color: var(--muted);
+}
+.details {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font: var(--caption);
+}
+.issue {
+  color: var(--warning);
+  font-weight: 600;
+  margin-left: 0.5rem;
+}
+li og-icon {
+  grid-area: 1 / 3 / 3;
+}
+.columns {
+  display: none;
+}
+@media (min-width: 62rem) {
+  .columns,
+  li a {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1.6fr) 6rem minmax(0, 1fr) 5rem 1.5rem;
+    gap: 0.25rem 1rem;
+    padding-inline: 0.5rem;
+  }
+  .columns {
+    padding-block: 0.75rem;
+    border-bottom: var(--admin-line);
+    font: var(--caption);
+    font-weight: 600;
+  }
+  .columns span:first-child {
+    grid-column: 1 / 3;
+  }
+  .details {
+    display: contents;
+  }
+  .number {
+    grid-area: 1 / 1 / 3;
+  }
+  .size {
+    grid-area: 2 / 2;
+  }
+  .kind,
+  .fill {
+    font: var(--secondary);
+    color: var(--ink);
+  }
+  .kind {
+    grid-area: 1 / 3 / 3;
+  }
+  .fill {
+    grid-area: 1 / 4 / 3;
+  }
+  .chip {
+    grid-area: 1 / 5 / 3;
+    justify-self: start;
+  }
+  li og-icon {
+    grid-area: 1 / 6 / 3;
+  }
+}
