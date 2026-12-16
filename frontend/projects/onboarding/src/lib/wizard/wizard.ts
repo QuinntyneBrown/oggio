@@ -188,6 +188,8 @@ export class Wizard {
   }
   protected locate() {
     if (this.busy()) return;
+    // The device lookup replaces any previous save attempt and reports its own result.
+    this.failure.set(undefined);
     if (!navigator.geolocation) {
       this.error.set('Enter a city or postal code instead.');
       return;

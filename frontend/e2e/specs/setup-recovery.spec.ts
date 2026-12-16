@@ -2,6 +2,7 @@
 // Traces to: L2-010, L2-012, L2-014, L2-088, L2-224, L2-230
 // Description: Check all seven groups before saving and recover each answer after a failed save.
 import type { Locator, Page } from '@playwright/test';
+import { hold } from '../fixtures/announcements';
 import { answerLocation } from '../fixtures/geolocation';
 import { household, resumeSetup } from '../fixtures/household';
 import { expect, test } from '../fixtures/pages';
@@ -331,4 +332,84 @@ test('Driving links both errors and keeps the travel hint when the message clear
   await setup.radio('One').check();
   await expect(setup.alert).toHaveCount(0);
   expect(await setup.brokenDescriptions()).toEqual([]);
+});
+
+test('a device retry announces only its own refusal after a rejected typed city', async ({
+  page,
+  setup,
+}) => {
+  await answerLocation(page, 'denied');
+  await resumeSetup(page, 'location');
+  await rejectFields(page, { location: ['Try a supported city, postal code or device location.'] });
+  await setup.enter('Springfield');
+  await expect(setup.alert.first()).toBeFocused();
+  await setup.place.fill('Ottawa');
+  await expect(setup.alert).toHaveCount(0);
+  await setup.useMyLocation.press('Enter');
+  const denied =
+    "Your browser didn't share a location. Type your city above instead — it works just as well.";
+  await expect(setup.alert).toHaveText([denied]);
+  await expect(setup.place).toBeFocused();
+  await expect(setup.place).toHaveValue('Ottawa');
+  await linked(setup.place, denied);
+});
+
+test('finding the device after a failed save replaces the outage alert with the preview', async ({
+  setup,
+  page,
+}) => {
+  await answerLocation(page, 'found');
+  await page.route('**/api/location', (route) => route.fulfill({ json: { placeName: 'Ottawa' } }));
+  await page.route('**/api/steps/location', (route) => route.abort());
+  await resumeSetup(page, 'location');
+  await setup.enter('Ottawa');
+  await expect(setup.alert).toHaveText(offline + ' ' + retained, { useInnerText: true });
+  await setup.useMyLocation.press('Enter');
+  await expect(setup.text('Found you near Ottawa')).toBeVisible();
+  await expect(setup.alert).toHaveCount(0);
+  await expect(setup.continue).toBeEnabled();
+});
+
+test('the group stays locked through the household read and remembers edits if that read fails', async ({
+  setup,
+  page,
+}) => {
+  const state = household();
+  state.next = 'partner';
+  let reads = 0;
+  const writes: unknown[] = [];
+  await page.route('**/api/household', (route) => {
+    reads++;
+    if (reads === 2) return route.abort();
+    return route.fulfill({ json: state });
+  });
+  await page.route('**/api/steps/partner', (route) => {
+    writes.push(route.request().postDataJSON());
+    state.next = 'children';
+    state.steps.find((step) => step.key === 'partner-name')!.values = ['Sam'];
+    return route.fulfill({ json: { next: state.next } });
+  });
+  await setup.open('partner');
+  await setup.personName.fill('Sam');
+  const release = await hold(page, '**/api/household');
+  try {
+    const acknowledgement = page.waitForResponse('**/api/steps/partner');
+    await setup.next();
+    await acknowledgement;
+    await expect(setup.primary).toHaveText('Saving…');
+    await setup.repeatSubmit();
+    await expect(setup.enabledControls).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(setup.alert).toHaveText(offline + ' ' + retained, { useInnerText: true });
+  await expect(setup.personName).toHaveValue('Sam');
+  expect(await page.evaluate(() => sessionStorage.getItem('draft.partner'))).toContain('Sam');
+  expect(writes).toHaveLength(1);
+  await setup.next();
+  await setup.waitFor('children');
+  expect(reads).toBe(3);
+  const expected = { name: 'Sam', age: 38, interests: ['Live music', 'Cooking', 'Cycling'] };
+  expect(writes).toEqual([expected, expected]);
+  expect(await page.evaluate(() => sessionStorage.getItem('draft.partner'))).toBeNull();
 });

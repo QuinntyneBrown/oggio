@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-227, L2-229, L2-230, L2-247
+// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-224, L2-227, L2-229, L2-230, L2-247
 // Description: Collect, change and remove a household through the browser, API and SQLite.
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/pages';
@@ -54,7 +54,11 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   await expect(setup.alert).toHaveText("Choose who's at home.");
   await setup.answer.fill('Maya Rose');
   await setup.chooseRadio('Me, a partner and kids');
-  await expect(setup.alert).toHaveText('Enter just a first name.');
+  const summary = 'Some answers need another look.';
+  await expect(setup.alert).toHaveText([summary, 'Enter just a first name.']);
+  await expect(setup.alert.first()).toBeFocused();
+  await expect(setup.firstName).toHaveAccessibleDescription('Enter just a first name.');
+  await expect(setup.firstName).toHaveValue('Maya Rose');
   await expect(setup.radio('Me, a partner and kids')).toBeChecked();
   await setup.enter(' Maya ');
   await expect(page).toHaveURL('/setup/partner');
@@ -84,12 +88,17 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   await welcome.resume();
   await setup.chooseRadio('Catholic');
   await setup.enter('Springfield');
-  await expect(setup.alert).toContainText('Try a supported city');
+  const unsupported = 'Try a supported city, postal code or device location.';
+  await expect(setup.alert).toHaveText([summary, unsupported]);
+  await expect(setup.alert.first()).toBeFocused();
+  await expect(setup.place).toHaveAccessibleDescription(unsupported);
+  await expect(setup.place).toHaveValue('Springfield');
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 43.65432, longitude: -79.38321 });
   const preview = page.waitForRequest('**/api/location');
   await setup.useMyLocation.click();
   await expect(setup.text('Found you near Toronto')).toBeVisible();
+  await expect(setup.alert).toHaveCount(0);
   await page.reload();
   await expect(setup.text('Found you near Toronto')).toBeVisible();
   expect((await preview).postDataJSON()).toEqual(['43.65', '-79.38', 'America/Toronto']);
