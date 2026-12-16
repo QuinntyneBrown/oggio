@@ -60,16 +60,16 @@ public static partial class Onboarding
         return new(editing ? family.ResumeKey : null, steps, path.Length, placeName, family.TravelLimit(), editing);
     }
 
-    // Group the saved person fields even when an earlier release left the cursor
+    // Group the saved fields even when an earlier release left the cursor
     // at the first unanswered field, or at a field the family was revisiting.
     public static Journey SetupView(Household family, Catalog data)
     {
         family = WithHomeAnswer(family);
         var view = View(family, data);
-        if (view.ReturnToHousehold || view.Next is not { } key || PersonGroup(key) is not { } group)
+        if (view.ReturnToHousehold || view.Next is not { } key || SetupGroup(key) is not { } group)
             return view;
-        var steps = view.Steps.TakeWhile(step => PersonGroup(step.Key) != group).ToList();
-        foreach (var step in Path(family, data).Where(step => PersonGroup(step.Key) == group))
+        var steps = view.Steps.TakeWhile(step => SetupGroup(step.Key) != group).ToList();
+        foreach (var step in Path(family, data).Where(step => SetupGroup(step.Key) == group))
         {
             steps.Add(step with
             {
@@ -77,8 +77,16 @@ public static partial class Onboarding
                 Percent = Math.Max(6, 100d * (steps.Count + 1) / (view.Total + 1))
             });
         }
-        return view with { Next = group, Steps = steps };
+        return view with
+        {
+            Next = group,
+            Steps = steps,
+            TravelLimit = group == "driving" && family.TravelLimit() is > 0 and var limit ? limit : view.TravelLimit
+        };
     }
+
+    private static string? SetupGroup(string key) =>
+        key is "cars" or "travel" ? "driving" : PersonGroup(key);
 
     private static string? PersonGroup(string key) =>
         key.StartsWith("partner-", StringComparison.Ordinal) ? "partner" :

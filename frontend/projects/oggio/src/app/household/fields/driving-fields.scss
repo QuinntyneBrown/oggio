@@ -100,6 +100,8 @@ input[type='range'] {
   cursor: pointer;
 }
 .ticks {
+  // The centre of the range thumb stops short of the track's ends.
+  margin-inline: var(--space-2);
   position: relative;
   height: 1.5rem;
   font: var(--text-caption);
@@ -111,10 +113,10 @@ input[type='range'] {
   translate: -50%;
 }
 .ticks span:first-child {
-  translate: 0;
+  translate: calc(-1 * var(--space-2));
 }
 .ticks span:last-child {
-  translate: -100%;
+  translate: calc(-100% + var(--space-2));
 }
 .active {
   font-weight: var(--font-weight-bold);
@@ -130,22 +132,54 @@ p {
 figure {
   display: none;
   margin: 0;
-  width: min(28%, 11rem);
+  flex: none;
+  width: 9rem;
   text-align: center;
   font: var(--text-caption);
   color: var(--color-fg-muted);
 }
+figure svg {
+  display: block;
+  width: 100%;
+}
+figcaption {
+  margin-top: var(--space-2);
+}
+strong {
+  color: var(--color-fg-default);
+  font-weight: var(--font-weight-semibold);
+}
 @media (min-width: 48rem) {
+  .travel {
+    gap: var(--space-8);
+  }
   figure {
     display: block;
   }
 }
+@media (min-width: 62rem) {
+  figure {
+    width: 10rem;
+  }
+}
+@media (min-width: 75rem) {
+  figure {
+    width: 11rem;
+  }
+}
+.dot {
+  fill: var(--color-brand-sun);
+}
+.ring {
+  stroke: var(--color-border-strong);
+}
 .reach {
   fill: var(--color-accent-subtle);
-  stroke: var(--color-fg-accent);
+  stroke: var(--color-brand-sun);
+  stroke-width: 1.5;
 }
 @media (prefers-reduced-motion: no-preference) {
   .reach {
-    transition: r 200ms;
+    transition: r var(--duration-reach) var(--ease-standard);
   }
 }

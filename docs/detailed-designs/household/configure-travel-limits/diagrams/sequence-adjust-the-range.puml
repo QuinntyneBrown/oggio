@@ -17,16 +17,16 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "Wizard" as nz
-  participant "FamilyClient" as nf
+  participant "SetupGroup" as nz
+  participant "DrivingFields" as fields
 end box
-box "Frontend — Browser services" #E0F2FE
-  participant "sessionStorage" as nss
-end box
-n0 -> nz : L2-022 Select car count
-nz -> nf : Save cars
-nf --> nz : Travel step
-n0 -> nz : Adjust slider
-nz -> nss : Save draft.travel
-nz --> n0 : L2-023 Announce minutes and update hint
+nz -> fields : Saved values or one car and 25 minutes
+n0 -> fields : L2-022 Select car count
+fields --> n0 : Set driving or walking label and keep minutes
+n0 -> fields : L2-023 Adjust by 5 minutes
+fields -> fields : Invert the travel model and round
+fields --> n0 : Announce minutes and update the hint
+opt At least 768 px wide
+  fields --> n0 : L2-228 Update radius, name and caption
+end
 @enduml

@@ -38,7 +38,9 @@ public class LocationTests
 
         var saved = await browser.PutAsJsonAsync("/api/steps/location", new[] { "43.65432", "-79.38321", "America/Toronto" });
         var journey = (await saved.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<Journey>())!;
-        Assert.Equal("cars", journey.Next);
+        Assert.Equal("driving", journey.Next);
+        Assert.Contains(journey.Steps, step => step.Key == "cars");
+        Assert.Contains(journey.Steps, step => step.Key == "travel");
         Assert.Equal(response.GetProperty("placeName").GetString(), journey.PlaceName);
         var after = host.Store.Families.Values.Single();
         Assert.Equal(coordinates, after.Home!.Coordinates());

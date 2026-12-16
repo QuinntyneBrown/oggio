@@ -47,7 +47,9 @@ export class Welcome {
     const step = state?.steps.find((s) => s.key === (state.next === 'home' ? 'name' : state.next));
     const key = state?.next;
     const question =
-      key === 'partner' || key === 'children' ? groups[key].question : step?.question;
+      key === 'partner' || key === 'children' || key === 'driving'
+        ? groups[key].question
+        : step?.question;
     if (!question) return undefined;
     const name = state?.steps.find((s) => s.key === 'name')?.values?.[0];
     return {

@@ -1505,7 +1505,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 /* Solid: the chosen card fills with ink, as on the travel screen. */
 .choice-card--solid { padding-inline: var(--space-4); }
 .choice-card--solid .choice-card__tick { display: none; }
-.choice-card--solid .choice-card__icon { display: grid; width: auto; height: auto; background: none; }
+.choice-card--solid .choice-card__icon { display: grid; grid-auto-flow: column; width: auto; height: auto; background: none; }
 @media (min-width: 36rem) { .choice-card--solid { padding: var(--space-4); gap: var(--space-3); } }
 .choice-card--solid:has(input:checked), .choice-card--solid[data-state="selected"] { background: var(--color-bg-inverse); border-color: var(--color-bg-inverse); color: var(--color-fg-inverse); box-shadow: none; }
 .choice-card--solid:has(input:checked) .choice-card__icon, .choice-card--solid:has(input:checked) .choice-card__desc, .choice-card--solid[data-state="selected"] .choice-card__icon, .choice-card--solid[data-state="selected"] .choice-card__desc { color: var(--color-fg-inverse); background: none; }
@@ -1568,7 +1568,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .reach { display: none; margin: 0; }
 .reach__svg { width: 9rem; height: 9rem; }
 .reach__ring { fill: none; stroke: var(--color-border-strong); stroke-dasharray: 3 5; }
-.reach__area { fill: var(--color-accent-subtle); stroke: var(--color-brand-sun); stroke-width: 1.5; transition: r var(--duration-base) var(--ease-standard); }
+.reach__area { fill: var(--color-accent-subtle); stroke: var(--color-brand-sun); stroke-width: 1.5; transition: r var(--duration-reach) var(--ease-standard); }
 .reach__dot { fill: var(--color-brand-sun); }
 .reach__caption { margin-top: var(--space-2); text-align: center; font: var(--text-caption); color: var(--color-fg-muted); }
 .reach__caption strong { color: var(--color-fg-default); font-weight: var(--font-weight-semibold); }
@@ -1581,7 +1581,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 /* Tick labels under a slider, each at its value on the track (L2-023). */
 .range-scale { position: relative; height: var(--space-4); margin-top: var(--space-1); font: var(--text-caption); color: var(--color-fg-subtle); }
 .range-scale span { position: absolute; top: 0; left: calc(var(--at) * 100%); translate: calc(var(--at) * -100%) 0; white-space: nowrap; }
-.range-scale [aria-current="true"] { color: var(--color-fg-default); font-weight: var(--font-weight-semibold); }
+.range-scale [aria-current="true"] { color: var(--color-fg-default); font-weight: var(--font-weight-bold); }
 
 /* == component: answers-group =============================================== */
 /* Household lists its answers under People, Place & travel and Faith (L2-064). */

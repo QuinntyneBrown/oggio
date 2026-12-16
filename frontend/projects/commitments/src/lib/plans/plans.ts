@@ -220,7 +220,8 @@ export class Plans {
 
   protected back() {
     const previous = this.family.state()?.steps.at(-2);
-    if (previous) void this.router.navigate(['/setup', previous.key]);
+    if (previous)
+      void this.router.navigate(['/setup', previous.key === 'travel' ? 'driving' : previous.key]);
   }
 
   protected finish() {

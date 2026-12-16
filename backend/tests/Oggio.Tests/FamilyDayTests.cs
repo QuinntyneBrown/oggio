@@ -14,32 +14,31 @@ public class FamilyDayTests
         await using var host = new FamilyHost();
         using var browser = host.Browser();
         var state = await (await browser.PostAsync("/api/household", null)).Content.ReadFromJsonAsync<Journey>();
-        var answers = new Dictionary<string, string[]>
+        var answers = new Dictionary<string, object>
         {
-            ["name"] = ["Ada"],
-            ["home"] = ["Me and my kids"],
-            ["child1-name"] = ["Mia"],
-            ["child1-age"] = ["6"],
-            ["child1-interests"] = ["Swimming"],
-            ["child1-more"] = ["Yes"],
-            ["child2-name"] = ["Leo"],
-            ["child2-age"] = ["4"],
-            ["child2-interests"] = ["Live music"],
-            ["child2-more"] = ["No"],
-            ["faith"] = [],
-            ["location"] = ["Toronto"],
-            ["cars"] = ["One"],
-            ["travel"] = ["30"],
-            ["commitments"] = []
+            ["name"] = new[] { "Ada" },
+            ["home"] = new[] { "Me and my kids" },
+            ["child1-name"] = new[] { "Mia" },
+            ["child1-age"] = new[] { "6" },
+            ["child1-interests"] = new[] { "Swimming" },
+            ["child1-more"] = new[] { "Yes" },
+            ["child2-name"] = new[] { "Leo" },
+            ["child2-age"] = new[] { "4" },
+            ["child2-interests"] = new[] { "Live music" },
+            ["child2-more"] = new[] { "No" },
+            ["faith"] = Array.Empty<string>(),
+            ["location"] = new[] { "Toronto" },
+            ["driving"] = new { cars = 1, minutes = 30 },
+            ["commitments"] = Array.Empty<string>()
         };
         foreach (var (key, values) in answers)
         {
             Assert.Equal(key, state!.Next);
-            if (key == "travel")
+            if (key == "driving")
             {
-                foreach (var invalid in new[] { "0", "3", "17", "65", "30 minutes" })
+                foreach (var invalid in new object[] { 0, 3, 17, 65, "30 minutes" })
                 {
-                    var rejected = await browser.PutAsJsonAsync("/api/steps/travel", new[] { invalid });
+                    var rejected = await browser.PutAsJsonAsync("/api/steps/driving", new { cars = 1, minutes = invalid });
                     Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
                     Assert.Contains("Choose an option.", await rejected.Content.ReadAsStringAsync());
                 }

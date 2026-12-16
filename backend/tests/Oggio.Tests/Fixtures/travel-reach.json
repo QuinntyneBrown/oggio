@@ -1,0 +1,14 @@
+[
+  {"minutes": 5, "driving": 1, "walking": 1},
+  {"minutes": 10, "driving": 3, "walking": 1},
+  {"minutes": 15, "driving": 5, "walking": 1},
+  {"minutes": 20, "driving": 7, "walking": 1},
+  {"minutes": 25, "driving": 10, "walking": 1},
+  {"minutes": 30, "driving": 12, "walking": 2},
+  {"minutes": 35, "driving": 14, "walking": 2},
+  {"minutes": 40, "driving": 17, "walking": 2},
+  {"minutes": 45, "driving": 19, "walking": 3},
+  {"minutes": 50, "driving": 21, "walking": 3},
+  {"minutes": 55, "driving": 24, "walking": 3},
+  {"minutes": 60, "driving": 26, "walking": 4}
+]

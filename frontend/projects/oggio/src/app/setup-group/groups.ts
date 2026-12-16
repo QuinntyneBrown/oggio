@@ -1,5 +1,10 @@
 // Welcome and setup use the same headings, including for an older saved answer.
 export const groups = {
+  driving: {
+    question: 'How do you get about?',
+    lead: "So we never pick something you can't reach, or that has you driving all afternoon.",
+    first: 'cars',
+  },
   partner: {
     question: 'Tell us about your partner',
     lead: 'Picks should be fun for both of you, not just the kids.',

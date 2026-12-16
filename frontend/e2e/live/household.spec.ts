@@ -66,8 +66,17 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   await expect(setup.text('Found you near Toronto')).toBeVisible();
   expect((await preview).postDataJSON()).toEqual(['43.65', '-79.38', 'America/Toronto']);
   await setup.next();
-  await setup.chooseRadio('One');
+  await expect(page).toHaveURL('/setup/driving');
+  await expect(setup.radio('One')).toBeChecked();
+  await expect(setup.slider()).toHaveValue('25');
   await setup.slider().press('ArrowRight');
+  await setup.next();
+  await expect(page).toHaveURL('/setup/commitments');
+  await page.reload();
+  await setup.previous.click();
+  await expect(page).toHaveURL('/setup/driving');
+  await expect(setup.radio('One')).toBeChecked();
+  await expect(setup.slider()).toHaveValue('30');
   await setup.next();
   await setup.addPlan.click();
   await setup.plans.addPlan({ name: 'Swimming', who: 'Leo', where: 'Toronto' });
@@ -186,7 +195,8 @@ test('adds ten children and revisits an earlier answer to remove later children'
   await expect(page).toHaveURL('/setup/faith');
   await setup.skipQuestion();
   await setup.enter('Montréal');
-  await setup.chooseRadio('None');
+  await expect(page).toHaveURL('/setup/driving');
+  await setup.radio('None').check();
   await expect(setup.slider()).toHaveValue('25');
   await setup.next();
   await setup.noPlans.click();

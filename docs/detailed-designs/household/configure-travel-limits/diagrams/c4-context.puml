@@ -4,5 +4,5 @@ LAYOUT_WITH_LEGEND()
 title Context — Configure travel limits
 Person(person, "Visitor")
 System(og, "Oggio", "A travel limit is the maximum one-way\njourney in minutes.")
-Rel(person, og, "Set maximum travel time")
+Rel(person, og, "Choose cars and maximum travel time")
 @enduml

@@ -92,9 +92,11 @@
   <figure [attr.aria-label]="'Reach: about ' + km() + ' km'">
     <svg [attr.viewBox]="minutes() > 60 ? '-80 -80 320 320' : '0 0 160 160'" aria-hidden="true">
       <circle class="reach" cx="80" cy="80" [attr.r]="radius()" />
-      <circle cx="80" cy="80" r="74" fill="none" stroke="currentColor" stroke-dasharray="4 4" />
-      <circle cx="80" cy="80" r="4" fill="currentColor" />
+      <circle class="ring" cx="80" cy="80" r="74" fill="none" stroke-dasharray="3 5" />
+      <circle class="dot" cx="80" cy="80" r="5" />
     </svg>
-    <figcaption>Home · ~{{ km() }} km reach</figcaption>
+    <figcaption>
+      Home · <strong>~{{ km() }} km</strong> reach
+    </figcaption>
   </figure>
 </div>
