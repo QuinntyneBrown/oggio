@@ -51,13 +51,13 @@ public static class CliHost
         var importing = command.Name == "events import";
         var preview = given.ContainsKey("--dry-run");
         if (preview && given.ContainsKey("--confirm")) return Usage(error, "Use --dry-run or --confirm, not both.");
+        var report = new TransferReport(importing ? "import" : "export", production ? "production" : "local",
+            given.ContainsKey("--json"), output, error, environment);
         if (importing && production && !preview && !given.ContainsKey("--confirm"))
         {
             error.WriteLine("A production import needs --confirm. Use --dry-run to see the changes first.");
-            return ExitCodes.Refused;
+            return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
         }
-        var report = new TransferReport(importing ? "import" : "export", production ? "production" : "local",
-            given.ContainsKey("--json"), output, error, environment);
         Target target;
         try
         {
@@ -70,8 +70,17 @@ public static class CliHost
         }
         using (target.Connection)
         {
-            return importing ? ImportEvents.Run(target, given["--input"], preview, report, error, environment)
-                : ExportEvents.Run(target, given["--output"], report, error, environment);
+            try
+            {
+                return importing ? ImportEvents.Run(target, given["--input"], preview, report, error, environment)
+                    : ExportEvents.Run(target, given["--output"], report, error, environment);
+            }
+            // A stack trace could quote stored or input values. A commit reports its own outcome before this.
+            catch (Exception)
+            {
+                error.WriteLine("og could not complete the command.");
+                return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
+            }
         }
     }
 

@@ -90,7 +90,7 @@ A blocking failure takes precedence over exclusions. Diagnostics omit credential
 </details>
 
 <details>
-<summary>L2-263: Operational reporting and resource limits · Planned</summary>
+<summary>L2-263: Operational reporting and resource limits · Implemented</summary>
 
 1. Given a transfer, when it runs, then send progress by source to standard error and support `--json` for one machine-readable summary on standard output containing operation, target, outcome, counts and elapsed milliseconds. Exclude secrets, connection strings, household data and event payloads from diagnostics.
 2. Given command completion, when the process exits, then return 0 for success including unchanged and older copies, 2 for usage, validation or conflict failures, 3 for authorization or confirmation failures, 4 for operational failures or unknown commit outcomes and 5 for completed transfers with excluded sources.
