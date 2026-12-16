@@ -166,10 +166,10 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [Browse everything else on today](detailed-designs/today/browse-todays-carousels/README.md) | Scroll past the picks to “Everything else on today”. See how many more events are within your travel limit, in carousels such as “This afternoon” and “Free today”. The picks stay usable while the carousels load, and a failure offers **Try again** without losing the picks. | `L2-135`, `L2-139`, `L2-140`, `L2-141`, `L2-151` | 40% | 8 |
+| [Browse everything else on today](detailed-designs/today/browse-todays-carousels/README.md) | Scroll past the picks to “Everything else on today”. See how many more events are within your travel limit, in carousels such as “This afternoon” and “Free today”. The picks stay usable while the carousels load, and a failure offers **Try again** without losing the picks. | `L2-135`, `L2-139`, `L2-140`, `L2-141`, `L2-151` | 80% | 8 |
 | [Scroll a carousel](detailed-designs/today/scroll-an-event-carousel/README.md) | Swipe a row of event cards, or use the back and forward buttons on a larger screen. Each card shows a photo, start time, travel time, price or **Free**, and the score when available. A card opens the original listing in a new tab. Nothing moves by itself. | `L2-136`, `L2-137` | 100% | 4 |
 | [See all of a carousel](detailed-designs/today/see-all-of-a-carousel/README.md) | Choose **All 34** or the last card to see every event of one carousel in a grid. Back restores the scroll position and focus to the count link. A carousel that has ended says “Nothing left here today.” | `L2-138` | 100% | 2 |
-| [Get carousels made for your family](detailed-designs/recommendations/fill-personal-carousels/README.md) | See carousels built from your own answers, such as “Because Leo loves swimming”, “For Leo and Ada together” or one for your faith. Oggio fills them when you open Today and stores none of them. The Oggio team never sees your names or which carousels you got. | `L2-142` | 0% | 3 |
+| [Get carousels made for your family](detailed-designs/recommendations/fill-personal-carousels/README.md) | See carousels built from your own answers, such as “Because Leo loves swimming”, “For Leo and Ada together” or one for your faith. Oggio fills them when you open Today and stores none of them. The Oggio team never sees your names or which carousels you got. | `L2-142` | 100% | 3 |
 
 ### In Oggio Admin
 
