@@ -175,7 +175,7 @@ test('Ask proposes the same search on device and waits for approval', async ({
   expect(picker.leaked).toEqual([]);
 });
 
-for (const response of ['unavailable', 'declined', 'publish everything', 'late']) {
+for (const response of ['unavailable', 'declined', 'malformed', 'publish everything', 'late']) {
   test('Ask preserves manual search on ' + response, async ({ shell, api, picker, carousels }) => {
     api.sample = true;
     await picker.model(response);

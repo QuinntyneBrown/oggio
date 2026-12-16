@@ -3,11 +3,18 @@ import { Button } from '@oggio/components';
 import { compile, keys, QueryError } from './event-query';
 
 interface LocalSession {
-  prompt(text: string, options: { signal: AbortSignal }): Promise<string>;
+  prompt(
+    text: string,
+    options: { signal: AbortSignal; responseConstraint: typeof querySchema },
+  ): Promise<string>;
   destroy(): void;
 }
 const english = [{ type: 'text', languages: ['en'] }] as const;
-const textSession = { expectedInputs: english, expectedOutputs: english };
+const textSession = {
+  expectedInputs: english,
+  expectedOutputs: english,
+  samplingMode: 'most-predictable',
+} as const;
 
 interface LocalModel {
   availability(options: typeof textSession): Promise<string>;
@@ -20,14 +27,27 @@ interface LocalModel {
   ): Promise<LocalSession>;
 }
 
+const querySchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['query'],
+  properties: { query: { type: 'string' } },
+};
+
 const grammar = [
-  'Translate the request into one event query. Return only the query, no Markdown or explanations.',
+  'Translate the user request into an event query. Keep every requested condition. Output JSON with one query string.',
   'Fields: ' + keys.join(', ') + '.',
   'Use =, !=, <, <=, >, >=, ~ for text contains, IN ("one", "two"), AND, OR, NOT, parentheses, optional ORDER BY field ASC or DESC.',
-  'Use double quotes for text, ISO dates and 24-hour HH:mm times. Today is the unquoted date today.',
-  'Price is numeric CAD, free means price = 0. Distance is km. Drive minutes, ages and score are numbers. Unknown is null.',
-  'Use verified and eligible with true or false. For the sample family use eligible = true. Activities are interests.',
-  'Example: date = today AND activity IN ("Art", "Music") AND startTime > "14:00" AND driveMinutes <= 20 ORDER BY startTime ASC',
+  'Use double quotes for text, ISO dates and 24-hour HH:mm times. Use unquoted today. Free means price = 0. Verified means verified = true. For the sample family or household means eligible = true.',
+  'Request: Free art or music for the sample household today after 2 pm within 20 minutes by car, latest first.',
+  JSON.stringify({
+    query:
+      'date = today AND startTime > "14:00" AND price = 0 AND activity IN ("Art", "Music") AND driveMinutes <= 20 AND eligible = true ORDER BY startTime DESC',
+  }),
+  'Request: verified events in Ottawa under $20.',
+  JSON.stringify({ query: 'verified = true AND city = "Ottawa" AND price < 20' }),
+  'Request: events for the sample family.',
+  JSON.stringify({ query: 'eligible = true' }),
 ].join('\n');
 
 @Component({
@@ -141,9 +161,23 @@ export class AskEvents {
       });
       signal.throwIfAborted();
       this.message.set('Drafting a query…');
-      const text = (await session.prompt(this.prompt().trim(), { signal })).trim();
+      const raw = await session.prompt('Request: ' + this.prompt().trim(), {
+        signal,
+        responseConstraint: querySchema,
+      });
       signal.throwIfAborted();
-      if (!text) throw new Error();
+      const response: unknown = JSON.parse(raw);
+      if (
+        !response ||
+        typeof response !== 'object' ||
+        !('query' in response) ||
+        typeof response.query !== 'string' ||
+        !response.query.trim() ||
+        Object.keys(response).length !== 1
+      ) {
+        throw new Error('Invalid event query response');
+      }
+      const text = response.query.trim();
       compile(text);
       this.proposed.emit(text);
     } catch (error) {

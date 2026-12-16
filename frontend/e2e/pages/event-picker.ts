@@ -55,10 +55,16 @@ export class EventPickerPage extends AdminPage {
                   if (text === 'declined') throw new DOMException('Blocked', 'NotAllowedError');
                   return {
                     destroy: () => undefined,
-                    prompt: async () =>
-                      text === 'late'
-                        ? new Promise((resolve) => setTimeout(() => resolve('price = null'), 300))
-                        : text,
+                    prompt: async (
+                      _prompt: string,
+                      { responseConstraint }: { responseConstraint: { required: string[] } },
+                    ) => {
+                      if (!responseConstraint?.required.includes('query'))
+                        throw new Error('Expected a query schema');
+                      if (text === 'late') await new Promise((resolve) => setTimeout(resolve, 300));
+                      if (text === 'malformed') return 'not JSON';
+                      return JSON.stringify({ query: text === 'late' ? 'price = null' : text });
+                    },
                   };
                 },
               },
