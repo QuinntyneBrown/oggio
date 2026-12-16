@@ -1,6 +1,7 @@
 import { DatePipe, NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { groups } from '../setup-group/groups';
 import { FAMILY, homePick, originalHomePick } from '@oggio/api';
 import {
   Alert,
@@ -44,11 +45,14 @@ export class Welcome {
   protected readonly resume = computed(() => {
     const state = this.api.state();
     const step = state?.steps.find((s) => s.key === (state.next === 'home' ? 'name' : state.next));
-    if (!step) return undefined;
+    const key = state?.next;
+    const question =
+      key === 'partner' || key === 'children' ? groups[key].question : step?.question;
+    if (!question) return undefined;
     const name = state?.steps.find((s) => s.key === 'name')?.values?.[0];
     return {
       heading: name ? 'Welcome back, ' + name + '.' : 'Welcome back.',
-      question: step.question,
+      question,
     };
   });
   protected readonly pending = signal(false);

@@ -23,15 +23,16 @@ end box
 box "Backend — Oggio.Api" #D1FADF
   participant "HouseholdController" as nhe
 end box
-n0 -> nz : Enter first name
-nz -> nf : L2-012 Save trimmed name
-nf -> nhe : PUT name
-nhe --> nf : Home question
-nf --> nz : Four options
-n0 -> nz : Choose household
-nz -> nf : L2-013 Save home
-nf -> nhe : PUT home
-nhe --> nf : Applicable questions
-nf --> nz : First person or faith
-nz --> n0 : Next question
+n0 -> nz : L2-012 Enter first name
+n0 -> nz : L2-013 Choose one household card
+nz -> nf : Save name and household together
+nf -> nhe : PUT /api/steps/about
+alt Either answer invalid
+  nhe --> nf : 400, no changes
+  nf --> nz : Show the message under the field
+else Accepted
+  nhe --> nf : 200, partner / children / faith
+  nf --> nz : Applicable group
+  nz --> n0 : Next heading
+end
 @enduml

@@ -7,6 +7,6 @@ public sealed class GetHouseholdHandler(IHouseholds store, Catalog data) : IRequ
 {
     public async Task<Journey> Handle(GetHousehold request, CancellationToken token)
     {
-        return Onboarding.View(await store.Require(request.Id, token), data);
+        return Onboarding.SetupView(await store.Require(request.Id, token), data);
     }
 }

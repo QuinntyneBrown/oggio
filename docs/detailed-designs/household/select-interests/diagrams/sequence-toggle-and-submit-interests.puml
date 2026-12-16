@@ -17,30 +17,30 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "Wizard" as nz
-  participant "Chip" as nch
+  participant "SetupGroup" as nz
+  participant "ChipGroup" as nch
   participant "FamilyClient" as nf
 end box
 box "Backend — Oggio.Api" #D1FADF
   participant "HouseholdController" as nhe
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "SaveStepHandler" as nsh
+  participant "EditGroupHandler" as nsh
   participant "Onboarding" as non
   participant "Catalog" as ncat
 end box
-n0 -> nz : Restore or expand options
+n0 -> nz : See all 15 choices and saved retired labels
 nz -> nch : L2-015 Set pressed states
 nch --> nz : Toggle selection
-nz -> nf : Save selected strings
-nf -> nhe : PUT interests
+nz -> nf : Save group with interests
+nf -> nhe : PUT partner or children
 nhe -> nsh : Dispatch
-nsh -> non : Check nonempty selection
+nsh -> non : Accept empty or recognised choices
 non -> ncat : Read allowed interests
 ncat --> non : Ordered labels
 non --> nsh : Validated result
 nsh --> nhe : Journey or rejection
 nhe --> nf : 200 or 400
 nf --> nz : Result
-nz --> n0 : Next question or inline error
+nz --> n0 : Next group or inline error
 @enduml

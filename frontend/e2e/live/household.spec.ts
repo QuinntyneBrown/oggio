@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-229, L2-230, L2-247
+// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-227, L2-229, L2-230, L2-247
 // Description: Collect, change and remove a household through the browser, API and SQLite.
 import { expect, test } from '../fixtures/pages';
 
@@ -29,27 +29,27 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   await expect(setup.alert).toHaveText('Enter just a first name.');
   await expect(setup.radio('Me, a partner and kids')).toBeChecked();
   await setup.enter(' Maya ');
-  await expect(page).toHaveURL('/setup/partner-name');
-  await setup.enter('Luca');
-  await expect(setup.question('How old is Luca?')).toBeVisible();
-  await setup.enter('38');
-  await expect(setup.question('What does Luca love?')).toBeVisible();
-  await setup.more.click();
+  await expect(page).toHaveURL('/setup/partner');
+  await setup.personName.fill('Luca');
+  await expect(setup.years).toHaveAccessibleName('How old is Luca?');
+  await setup.years.fill('38');
+  await expect(setup.interests('What Luca enjoys')).toBeVisible();
   await setup.toggle('Live music');
   await setup.choose('Cooking');
-  await setup.enter('Leo');
-  await expect(setup.question('How old is Leo?')).toBeVisible();
-  await setup.enter('8');
-  await expect(setup.question('What does Leo love?')).toBeVisible();
-  await setup.next();
-  await expect(setup.alert).toHaveText('Choose an option.');
-  await setup.choose('Swimming');
-  await setup.chooseRadio('Yes');
-  await setup.enter('Ada');
-  await expect(setup.question('How old is Ada?')).toBeVisible();
-  await setup.enter('0');
+  await expect(page).toHaveURL('/setup/children');
+  await setup.personName.fill('Leo');
+  await expect(setup.years).toHaveAccessibleName('How old is Leo?');
+  await setup.years.fill('8');
+  await expect(setup.interests('What Leo enjoys')).toBeVisible();
+  await expect(setup.continue).toBeEnabled();
+  await setup.toggle('Swimming');
+  await setup.addChild.click();
+  await expect(setup.childCards).toHaveCount(2);
+  await expect(setup.personName).toBeFocused();
+  await setup.personName.fill('Ada');
+  await expect(setup.years).toHaveAccessibleName('How old is Ada?');
+  await expect(setup.years).toHaveValue('');
   await setup.choose('Animals');
-  await setup.chooseRadio('No');
   await expect(page).toHaveURL('/setup/faith');
   await welcome.open();
   await expect(welcome.welcomeBack('Maya')).toBeVisible();
@@ -145,12 +145,15 @@ test('adds ten children and revisits an earlier answer to remove later children'
   await welcome.start();
   await setup.answer.fill('Sam');
   await setup.chooseRadio('Me and my kids');
+  await expect(page).toHaveURL('/setup/children');
   for (let i = 1; i <= 10; i++) {
-    await expect(page).toHaveURL('/setup/child' + i + '-name');
-    await setup.enter('Kid' + i);
-    await expect(setup.question('How old is Kid' + i + '?')).toBeVisible();
-    await setup.enter(String(i));
-    await expect(setup.question('What does Kid' + i + ' love?')).toBeVisible();
+    if (i > 1) await setup.addChild.click();
+    await expect(setup.childCards).toHaveCount(i);
+    await expect(setup.personName).toHaveValue('');
+    await setup.personName.fill('Kid' + i);
+    await expect(setup.years).toHaveAccessibleName('How old is Kid' + i + '?');
+    await setup.years.fill(String(i));
+    await expect(setup.interests('What Kid' + i + ' enjoys')).toBeVisible();
     if (i === 1) {
       await expect(setup.sections.filter({ hasText: 'Children' })).toHaveAttribute(
         'aria-current',
@@ -159,15 +162,25 @@ test('adds ten children and revisits an earlier answer to remove later children'
       await page.screenshot({ path: info.outputPath('interests.png') });
       expect(await setup.accessibilityIssues()).toEqual([]);
     }
-    await setup.choose('Swimming');
-    await expect(setup.question('Add another child?')).toBeVisible();
-    if (i === 10) await expect(setup.radios).toHaveCount(1);
-    await setup.chooseRadio(i < 10 ? 'Yes' : 'No');
+    await setup.toggle('Swimming');
   }
+  await expect(setup.addChild).toBeDisabled();
+  await expect(setup.text('You can add up to 10 children.')).toBeVisible();
+  await setup.next();
   await expect(page).toHaveURL('/setup/faith');
-  await setup.open('child1-more');
-  await expect(setup.radio('Yes')).toBeChecked();
-  await setup.chooseRadio('No');
+  await setup.previous.click();
+  await expect(page).toHaveURL('/setup/children');
+  await page.reload();
+  await expect(setup.childCards).toHaveCount(10);
+  await expect(setup.personName).toHaveValue('Kid10');
+  for (let i = 10; i > 1; i--) {
+    if (i < 10) await setup.childCards.last().click();
+    await setup.removeChild('Kid' + i).click();
+    await expect(setup.childCards).toHaveCount(i - 1);
+    await expect(setup.personName).toHaveValue('Kid1');
+  }
+  await expect(setup.option('Swimming')).toHaveAttribute('aria-pressed', 'true');
+  await setup.next();
   await expect(page).toHaveURL('/setup/faith');
   await setup.open('child2-name');
   await expect(page).toHaveURL('/setup/faith');
@@ -187,8 +200,39 @@ test('adds ten children and revisits an earlier answer to remove later children'
   await expect(setup.answer).toHaveValue('Sam');
   await expect(setup.radio('Me and my kids')).toBeChecked();
   await setup.enter('Avery');
-  await expect(page).toHaveURL('/setup/child1-name');
+  await expect(page).toHaveURL('/setup/children');
+  await expect(setup.personName).toHaveValue('Kid1');
+  await expect(setup.years).toHaveValue('1');
+  await expect(setup.option('Swimming')).toHaveAttribute('aria-pressed', 'true');
   await welcome.open();
   await welcome.startOver.click();
   await expect(setup.answer).toHaveValue('');
 });
+
+for (const home of ['Just me', 'Me and a partner']) {
+  test('setup with ' + home + ' never asks for children', async ({ setup, page, welcome }) => {
+    await welcome.open();
+    await welcome.start();
+    await setup.firstName.fill('Maya');
+    await setup.chooseRadio(home);
+    if (home === 'Me and a partner') {
+      await expect(page).toHaveURL('/setup/partner');
+      await welcome.open();
+      await expect(welcome.stoppedAt('Tell us about your partner')).toBeVisible();
+      await welcome.resume();
+      await setup.personName.fill('Luca');
+      await setup.older.click();
+      await setup.next();
+    }
+    await expect(page).toHaveURL('/setup/faith');
+    await setup.previous.click();
+    if (home === 'Me and a partner') {
+      await expect(setup.personName).toHaveValue('Luca');
+      await expect(setup.years).toHaveValue('18');
+      await expect(setup.pressed).toHaveCount(0);
+      await setup.previous.click();
+    }
+    await expect(setup.firstName).toHaveValue('Maya');
+    await expect(setup.radio(home)).toBeChecked();
+  });
+}

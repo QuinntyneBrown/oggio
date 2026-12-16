@@ -10,6 +10,12 @@ public sealed class EditGroupHandler(IHouseholds store, Catalog data, IListings 
     public async Task<Journey> Handle(EditGroup request, CancellationToken token)
     {
         var current = await store.Require(request.Id, token);
+        if (request.Setup)
+        {
+            var saved = Onboarding.SaveGroup(current, request.Answer, data);
+            await store.Save(request.Id, saved, token);
+            return Onboarding.SetupView(saved, data);
+        }
         var changed = Onboarding.Edit(current, request.Answer, data);
         var now = clock.GetUtcNow();
         if (current.Today?.Active(now) != true)

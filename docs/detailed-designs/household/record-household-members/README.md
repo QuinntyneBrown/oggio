@@ -6,13 +6,13 @@ Each person has a first name. A partner or child also has an age and interests. 
 
 ## Description
 
-Members are recorded in three groups: `about` (first name and who is at home), `partner` (name, age, interests) and `children` (up to ten children, each with name, age and interests). The `Wizard` renders the home choice as four [choice cards](../../../design-system/components/choice-card.html), the age as an [age stepper](../../../design-system/components/age-stepper.html) and each person as [person fields](../../../design-system/components/person-fields.html). Existing partner and kids flags give the equivalent choice for households completed before the change. A pair that disagrees returns to `about`.
+Members are recorded in three groups: `about` (first name and who is at home), `partner` (name, age, interests) and `children` (up to ten children, each with name, age and interests). `Wizard` presents four [choice cards](../../../design-system/components/choice-card.html). `SetupGroup` reuses the Household editor’s [person fields](../../../design-system/components/person-fields.html), including its [age stepper](../../../design-system/components/age-stepper.html). Existing partner and kids flags give the equivalent choice for households completed before the change. A pair that disagrees returns to `about`.
 
-`Onboarding.Save` trims names, checks for a letter and rejects embedded whitespace or more than 40 characters. A typed age is checked when its field loses focus and again on Continue: 18 to 120 for a partner, 0 to 17 for a child. A new child shows its age as "–" until one is set.
+The API trims names, checks for a letter and rejects embedded whitespace or more than 40 characters. `Onboarding.SaveGroup` validates the whole partner or children group against the same rules as a Household edit. A typed age is checked when its field loses focus and again on Continue: 18 to 120 for a partner, 0 to 17 for a child. A new child shows its age as "–" until one is set.
 
 Children are repeatable cards: below XL an accordion with the new child open, from XL a list beside the open child’s fields. “Add another child” is disabled at ten, and the server rejects an eleventh. Continue needs every child to be named. Removing a child removes the card at once and is saved with the group.
 
-**Shipped today:** the wizard still asks name, home, partner and each child’s name, age and interests on separate screens.
+For setup, `PUT /api/steps/about` saves both fields together. The next screen is `partner`, `children` or `faith`. The next screen after a partner is `children` if applicable, otherwise `faith`. An ordered `children` write replaces the old cards in a single transaction. Old individual answers remain readable. The current person group includes all its saved fields, even if an older cursor points to the middle of it. A setup save advances through setup. Editing from Household returns to Household.
 
 | Mock | States |
 |---|---|

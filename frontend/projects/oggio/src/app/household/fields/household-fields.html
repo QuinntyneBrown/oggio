@@ -103,7 +103,7 @@
                 (edited)="clear($event)"
               />
               <div class="actions">
-                @if (child.savedIndex) {
+                @if (child.savedIndex && !setup()) {
                   <a
                     [routerLink]="['/household/edit/children', child.savedIndex, 'name']"
                     [attr.inert]="loading() ? '' : null"
@@ -112,9 +112,9 @@
                   </a>
                 }
                 @if (data.children.length > 1) {
-                  <og-button variant="danger-quiet" (activated)="removeChild(i)"
-                    >Remove {{ name || 'this child' }}</og-button
-                  >
+                  <button class="remove" type="button" (click)="removeChild(i)">
+                    <og-icon name="trash" />Remove {{ name || 'this child' }}
+                  </button>
                 }
               </div>
             }
