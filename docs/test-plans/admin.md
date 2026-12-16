@@ -1,6 +1,12 @@
 # Review Oggio Admin
 
-Use the [separate Angular app](../admin.md) to check behaviour. The [offline gallery](../mocks/index.html) includes planned controls for publishing carousels and AI suggestions. The screenshots below predate the fourth navigation link and show fictional Magic Patterns data. Public examples use the original concert until an editor publishes a change.
+Use the [separate Angular app](../admin.md) to check behaviour. The [offline gallery](../mocks/index.html) includes planned controls for publishing carousels and AI suggestions. These examples use fictional data. The older event and account screenshots predate the fourth navigation link.
+
+| Carousels in the sidebar | A saved Hand-picked draft |
+| --- | --- |
+| ![The four destinations and five drafts](admin-carousels.jpg) | ![Draft details, preview and history](admin-draft.jpg) |
+
+The [phone view in Dark](admin-carousels-phone.jpg) shows the same four destinations in the bottom bar.
 
 | [Sign in](../mocks/pages/admin-sign-in/default.html) | [Home page](../mocks/pages/admin-home-page/default.html) |
 | --- | --- |
