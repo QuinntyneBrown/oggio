@@ -306,12 +306,14 @@ public class AdminApiTests
     {
         private readonly string path = Path.Combine(Path.GetTempPath(), $"oggio-admin-{Guid.NewGuid():N}.db");
         private readonly bool configured;
+        private readonly Action<IWebHostBuilder>? extend;
         public Clock Clock { get; } = new(new DateTimeOffset(2026, 12, 18, 21, 30, 0, TimeSpan.Zero));
         private readonly GoogleStub google = new();
 
-        public Site(bool configured = true)
+        public Site(bool configured = true, Action<IWebHostBuilder>? extend = null)
         {
             this.configured = configured;
+            this.extend = extend;
             using var db = new FamilyDb(new DbContextOptionsBuilder<FamilyDb>()
                 .UseSqlite(new SqliteConnectionStringBuilder { DataSource = path }.ToString()).Options);
             db.Database.Migrate();
@@ -336,6 +338,7 @@ public class AdminApiTests
                     services.AddSingleton<Application.IListings>(new FakeListings(swim,
                         swim with { Title = "Music", VerifiedAt = null }));
                 });
+            extend?.Invoke(builder);
         }
 
         public HttpClient Browser()

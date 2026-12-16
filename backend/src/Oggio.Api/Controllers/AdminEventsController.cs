@@ -1,16 +1,18 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Oggio.Infrastructure.Scores;
 
 namespace Oggio.Api.Controllers;
 
 [ApiController, Authorize, AdminWrites, Route("api/admin")]
-public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirectory directory, TimeProvider clock) : ControllerBase
+public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirectory directory,
+    ScoreStore scores, TimeProvider clock) : ControllerBase
 {
     [HttpGet("events")]
     public async Task<EventList> Events(CancellationToken token)
     {
         await catalogue.Load(token);
-        return await catalogue.List(token);
+        return await Scored(await catalogue.List(token), token);
     }
 
     public record SetHome(string? EventId);
@@ -19,7 +21,7 @@ public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirecto
     public async Task<EventList> Home(SetHome request, CancellationToken token)
     {
         await catalogue.Load(token);
-        return await catalogue.Publish(request.EventId ?? "", token);
+        return await Scored(await catalogue.Publish(request.EventId ?? "", token), token);
     }
 
     [HttpGet("photos/{id:guid}")]
@@ -72,6 +74,16 @@ public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirecto
     [HttpPost("events/{eventId}/images/{imageId}/restore")]
     public async Task<AdminEvent> Restore(string eventId, string imageId, CancellationToken token) =>
         await catalogue.Restore(await Event(eventId, token), imageId, directory.Me.Id, token);
+
+    private async Task<EventList> Scored(EventList list, CancellationToken token)
+    {
+        var all = await scores.ReadAll(token);
+        return list with
+        {
+            Scores = list.Events.Where(e => all.ContainsKey(e.Id))
+                .ToDictionary(e => e.Id, e => AdminScores.Listed(all[e.Id]))
+        };
+    }
 
     private async Task<AdminEvent> Event(string id, CancellationToken token)
     {

@@ -1,0 +1,123 @@
+<a class="text-action" routerLink="/events"><og-icon name="arrow-left" /> Events</a>
+@if (page(); as info) {
+  <div class="page-heading">
+    <div>
+      @if (!info.event.published) {
+        <span class="chip neutral">Draft</span>
+      }
+      <h1 #title ogPageHeading>{{ info.event.title }}</h1>
+      <p>
+        {{ info.event.day }} {{ info.event.date }} · {{ info.event.time }} · {{ info.event.venue }}
+      </p>
+    </div>
+  </div>
+  <og-event-tabs [event]="info.event.id" />
+  <div class="scoring">
+    <section class="card" aria-labelledby="live-title">
+      <h2 id="live-title">Live score</h2>
+      <p class="value">
+        <og-score-mark size="xl" [score]="info.number" />
+        <span
+          >@if (info.number !== null) {
+            <span class="sr-only">Oggio score </span>
+          }{{ info.number ?? 'New' }}</span
+        >
+      </p>
+      <p class="verdict">{{ verdict() }}</p>
+      <div class="source">
+        @if (busy()) {
+          <p role="status">Re-scoring — reading {{ info.sources }} sources…</p>
+        } @else if (info.overridden) {
+          @if (info.note; as note) {
+            <p class="set">Set by {{ note.name }}, {{ time(note.at) }}</p>
+            <blockquote>{{ note.reason }}</blockquote>
+          }
+          <p>
+            Engine says {{ info.engineNumber ?? 'New' }} · {{ info.sources }} sources
+            @if (info.scoredAt) {
+              · {{ time(info.scoredAt) }}
+            }
+          </p>
+        } @else if (info.sources < 5) {
+          <p>Only {{ info.sources }} sources — the engine scores from 5</p>
+        } @else {
+          <p>Engine score from {{ info.sources }} sources · {{ time(info.scoredAt!) }}</p>
+        }
+      </div>
+      @if (!info.overridden) {
+        <div class="actions">
+          <og-button #again [block]="true" [disabled]="busy()" (activated)="rescore()"
+            >Re-score now</og-button
+          >
+        </div>
+      }
+    </section>
+    <section>
+      <div class="pair">
+        <h2>Engine breakdown</h2>
+        <p class="muted small">Ratings and reasons by AI</p>
+      </div>
+      <ul class="factors">
+        @for (factor of info.factors; track factor.label) {
+          <li>
+            <p>
+              <strong>{{ factor.label }}</strong> <span class="muted">× {{ factor.weight }}%</span>
+            </p>
+            <p class="rating">
+              @if (factor.rating !== null) {
+                <b>{{ factor.rating }}</b>
+                <span class="muted small">+{{ factor.contribution!.toFixed(1) }}</span>
+              } @else {
+                <b><span aria-hidden="true">–</span><span class="sr-only">Not rated</span></b>
+              }
+            </p>
+            @if (factor.reason) {
+              <p class="muted small">{{ factor.reason }}</p>
+            }
+          </li>
+        }
+      </ul>
+      <p class="total">
+        <span>Engine score</span>
+        <b>{{ info.engineNumber ?? 'Not enough sources' }}</b>
+      </p>
+      <h2 class="history-title">History</h2>
+      @if (info.history.length) {
+        <ol class="history">
+          @for (item of info.history; track $index) {
+            <li>
+              <strong>{{ entry(item) }}</strong> · {{ time(item.at) }}
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="muted small">Not scored yet.</p>
+      }
+    </section>
+  </div>
+} @else if (missing()) {
+  <div class="empty">
+    <h1 ogPageHeading>Event unavailable</h1>
+    <h2>This event is no longer available</h2>
+    <p>Choose another event to review its score.</p>
+    <a class="text-action" routerLink="/events">Return to Events</a>
+  </div>
+} @else if (source.error() && !source.isLoading()) {
+  <div class="empty">
+    <h1 ogPageHeading>Couldn’t load the score</h1>
+    <p>Check your connection and try again.</p>
+    <og-button (activated)="retry()">Try again</og-button>
+  </div>
+} @else {
+  <h1 ogPageHeading class="sr-only">Event score</h1>
+  <p class="sr-only" role="status">Loading the score</p>
+  <div class="scoring" aria-hidden="true">
+    <og-skeleton shape="art" />
+    <div class="stack">
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <og-skeleton shape="row" />
+      }
+    </div>
+  </div>
+}
+<og-feedback (focusLost)="focusLost()" />

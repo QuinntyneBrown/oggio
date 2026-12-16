@@ -9,7 +9,9 @@ export class EventList {
   readonly query = signal('');
   readonly rows = computed(() => {
     const data = this.source.hasValue() ? this.source.value() : undefined;
-    return data?.events.map((event) => eventRow(event, data.defaultId)) ?? [];
+    return (
+      data?.events.map((event) => eventRow(event, data.defaultId, data.scores?.[event.id])) ?? []
+    );
   });
   readonly home = computed(() => this.rows().find((row) => row.live));
   readonly matches = computed(() => {

@@ -18,6 +18,7 @@ import { RouterLink } from '@angular/router';
 import { fromEvent, map } from 'rxjs';
 import { Alert, Button, Dialog, FormField, Icon, PageHeading, Textarea } from '@oggio/components';
 import { Action, AdminApi, failure } from './admin-api';
+import { EventTabs } from './event-tabs';
 import { EventList } from './catalogue';
 import { Feedback } from './feedback';
 import { LoadState } from './load-state';
@@ -30,6 +31,7 @@ import { Upload } from './upload';
     Alert,
     Button,
     Dialog,
+    EventTabs,
     FormField,
     Icon,
     PageHeading,

@@ -30,7 +30,7 @@ public sealed class ScoreRun(ScoreStore store, FactorRater rater, TimeProvider c
                 enough ? FactorRater.PromptVersion : null, clock.GetUtcNow());
             try
             {
-                await store.Save(id, prior == null ? new(engine) : prior with { Engine = engine }, token);
+                await store.Save(id, prior == null ? ScoreState.First(engine) : prior.Rescored(engine), token);
                 if (enough) scored++;
                 else pending++;
             }

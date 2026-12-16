@@ -1,10 +1,11 @@
 import { HttpClient, HttpErrorResponse, HttpEventType, HttpResponse } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
 import { filter, firstValueFrom, tap } from 'rxjs';
-import type { Admin, AdminEvent, Catalogue, Session } from './models';
+import type { Admin, AdminEvent, Catalogue, ScorePage, Session } from './models';
 
 const root = '/api/admin';
 const headers = { 'X-Oggio-Admin': '1' };
+const scorePath = (event: string) => root + '/events/' + encodeURIComponent(event) + '/score';
 const imagePath = (event: string, image: string) =>
   root + '/events/' + encodeURIComponent(event) + '/images/' + encodeURIComponent(image);
 
@@ -24,6 +25,18 @@ export class AdminApi {
   }
   events() {
     return firstValueFrom(this.http.get<Catalogue>(root + '/events'));
+  }
+  score(event: string) {
+    return firstValueFrom(this.http.get<ScorePage>(scorePath(event)));
+  }
+  rescore(event: string) {
+    return firstValueFrom(
+      this.http.post<{ outcome: 'unchanged' | 'scored' | 'held'; page: ScorePage }>(
+        scorePath(event) + '/rescore',
+        {},
+        { headers },
+      ),
+    );
   }
   publish(eventId: string) {
     return firstValueFrom(this.http.put<Catalogue>(root + '/home', { eventId }, { headers }));

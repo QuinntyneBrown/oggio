@@ -1,7 +1,7 @@
 import { AdminPage } from './admin';
 import { PublishDialog } from './admin-publish';
 
-type Filter = 'All' | 'Needs images' | 'Drafts';
+type Filter = 'All' | 'Needs images' | 'Score review' | 'Drafts';
 
 export class AdminEventsPage extends AdminPage {
   readonly publish = new PublishDialog(this.confirmation);
@@ -59,6 +59,16 @@ export class AdminEventsPage extends AdminPage {
   }
   loadMore() {
     return this.more.click();
+  }
+  scoreLink(title: string) {
+    return this.row(title).locator('a.score');
+  }
+  /** The wide column and compact summary both carry the score; only one is shown. */
+  scoreText(title: string, words: string | RegExp) {
+    return this.row(title).getByText(words).filter({ visible: true });
+  }
+  scoreAction() {
+    return this.page.getByRole('menuitem', { name: 'Score and override' }).click();
   }
   openGallery(title: string) {
     return this.row(title).getByRole('link').click();
