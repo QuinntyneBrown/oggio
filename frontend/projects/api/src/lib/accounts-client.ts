@@ -128,6 +128,15 @@ export class AccountsClient implements Accounts {
     return list.sessions;
   }
 
+  async revokeOthers() {
+    const answer = await firstValueFrom(
+      this.http
+        .post<{ sessions: DeviceSession[] }>('/api/account/sessions/revoke-others', null)
+        .pipe(timeout(10_000)),
+    );
+    return answer.sessions;
+  }
+
   async savePush(subscription: PushSubscriptionJSON) {
     const { endpoint, keys } = subscription;
     await firstValueFrom(

@@ -91,6 +91,8 @@ internal static class AccountSession
         if (AccountCookies.Read(context, AccountCookies.Session) is not { } session) return null;
         var store = context.RequestServices.GetRequiredService<AccountStore>();
         var signedIn = await store.Resume(session, context.RequestAborted);
+        if (signedIn == null && await store.EndedElsewhere(session, context.RequestAborted))
+            context.Response.Cookies.Append(AccountCookies.Session, "", AccountCookies.Expired);
         // L2-200: using a session renews its 30 days.
         if (signedIn?.Renewed == true) AccountCookies.Append(context.Response, context.Request.Cookies[AccountCookies.Session]!);
         return signedIn;

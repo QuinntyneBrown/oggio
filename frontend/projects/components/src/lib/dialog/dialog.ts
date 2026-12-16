@@ -21,6 +21,12 @@ export class Dialog {
   readonly open = model(false);
   readonly busy = input(false);
   readonly confirmation = input(false);
+  /** A confirmation normally waits for an answer. One that changes nothing on leaving may close. */
+  readonly backdropCloses = input(false);
+  /** The id of the line that describes what is being asked. */
+  readonly describedby = input('');
+  /** What is announced while the dialog is busy. */
+  readonly busyStatus = input('Please wait…');
   readonly stacked = input(false);
   readonly size = input<'sm' | 'md' | 'lg'>('md');
   readonly heading = input.required<string>();
@@ -44,7 +50,11 @@ export class Dialog {
       const d = this.dialog().nativeElement;
       this.shown = this.open();
       if (this.shown) {
-        if (!d.open) d.showModal();
+        if (!d.open) {
+          d.showModal();
+          // An action marked for it takes the first focus, such as Cancel before a risky one.
+          d.querySelector<HTMLElement>('[data-autofocus] button')?.focus();
+        }
       } else if (d.open) d.close();
     });
     afterRenderEffect((cleanup) => {
@@ -106,6 +116,7 @@ export class Dialog {
     }
   }
   protected backdrop(e: MouseEvent) {
-    if (e.target === e.currentTarget && !this.confirmation() && !this.busy()) this.open.set(false);
+    if (e.target !== e.currentTarget || this.busy()) return;
+    if (!this.confirmation() || this.backdropCloses()) this.open.set(false);
   }
 }

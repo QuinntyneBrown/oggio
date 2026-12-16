@@ -139,7 +139,8 @@ delete your profile and end its sessions. If you also want to erase the
 household, use **Delete everything** before losing access to it.
 
 My Account lists the browsers where you are signed in, with the city at
-sign-in when known and when each was last used. Your browser's name and
+sign-in when known and when each was last used. You can sign
+out all the other ones at once. Your browser's name and
 system are kept, never the full text it sends about itself.
 
 ### Emails and notifications
@@ -168,8 +169,8 @@ notification content is sent to a language model or written to logs.
 
 ### Planned for accounts
 
-The following features are planned. You cannot yet sign out other devices,
-request a download or delete the account yourself in My Account.
+The following features are planned. You cannot yet request a
+download or delete the account yourself in My Account.
 
 | Where | Data and purpose |
 | --- | --- |

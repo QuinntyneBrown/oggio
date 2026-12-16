@@ -83,6 +83,8 @@ public sealed class DeliveryLimits(TimeProvider clock)
 {
     private sealed class Window(TimeProvider clock, int allowed) : SlidingWindow(clock, allowed, TimeSpan.FromSeconds(60));
     private readonly Window choices = new(clock, 30), subscriptions = new(clock, 10), links = new(clock, 20);
+    // L2-207: listing and ending devices.
+    private readonly Window lists = new(clock, 60), endings = new(clock, 10), endingAddresses = new(clock, 30);
 
     public static void Use(WebApplication app) =>
         app.Use(async (context, next) =>
@@ -97,7 +99,15 @@ public sealed class DeliveryLimits(TimeProvider clock)
                 : request.Path.StartsWithSegments("/api/account/preferences") && HttpMethods.IsPatch(request.Method)
                     ? (limits.choices, account)
                 : request.Path.StartsWithSegments("/api/account/push-subscription") ? (limits.subscriptions, account)
+                : request.Path.StartsWithSegments("/api/account/sessions")
+                    ? (HttpMethods.IsGet(request.Method) ? limits.lists : limits.endings, account)
                 : ((Window?)null, null);
+            if (request.Path.StartsWithSegments("/api/account/sessions/revoke-others") &&
+                limits.endingAddresses.TrySpend(CreationLimiter.Address(context)) is { } pause)
+            {
+                await WriteLimiter.Refuse(context, pause, "Too many requests. Try again in a moment.");
+                return;
+            }
             if (window != null && key != null && window.TrySpend(key) is { } wait)
             {
                 await WriteLimiter.Refuse(context, wait, "Too many requests. Try again in a moment.");
