@@ -24,7 +24,7 @@ public sealed class SessionSecretTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await using (var db = Database()) await db.Database.MigrateAsync();
+        TestDatabase.Create(file);
         host = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseEnvironment("Testing")
             .UseWebRoot(Path.Combine(AppContext.BaseDirectory, "public")).UseSetting("LocalDatabase", file));
     }

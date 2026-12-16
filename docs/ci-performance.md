@@ -81,3 +81,20 @@ The small computer is the same Mac told that it has four processors and 8 GB, wi
 - **Unknown files no longer start the complete suite.** They run every essential check.
 
 A fault that only the other browser specs can find now appears on the pull request and not on your computer. On the small computer the backend takes 106 of the 195 seconds.
+
+## 7. Stop the test hosts watching their settings
+
+The backend tests were the longest essential check. Over a third of their processor time was spent in the operating system, mostly because every test host watched its settings files for changes.
+
+| Measurement | Before | After |
+| --- | --- | --- |
+| xUnit on the 18-core Mac | 24 s | 8–9 s |
+| xUnit on the simulated small computer | 88–95 s | 29–48 s |
+| Every essential check on the Mac | 41 s | 20 s |
+| Every essential check on the simulated small computer | 195 s | 133–141 s |
+
+- **No settings watchers.** The [test project](../backend/tests/Oggio.Tests/TestHosts.cs) turns them off before any host starts. This gave most of the gain.
+- **No profile-guided compilation.** The suite ends before that extra work pays off.
+- **One migrated database.** The migrations run once for each test process, and the [account, admin, session and calendar cache hosts](../backend/tests/Oggio.Tests/TestDatabase.cs) start from a copy. This saved about a fifth of what was left. The migration tests still apply the migrations themselves.
+
+The same 2,006 tests ran before and after. In one of 11 runs on the simulated small computer the backend check failed. The output was not kept, and ten more runs passed.

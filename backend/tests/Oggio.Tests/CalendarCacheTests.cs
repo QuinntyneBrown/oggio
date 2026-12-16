@@ -153,10 +153,10 @@ public sealed class CalendarCacheTests(ITestOutputHelper output) : IAsyncLifetim
         Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.GetAsync(Path)).StatusCode);
     }
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
-        await using var db = Database();
-        await db.Database.MigrateAsync();
+        TestDatabase.Create(file);
+        return Task.CompletedTask;
     }
     public Task DisposeAsync()
     {
