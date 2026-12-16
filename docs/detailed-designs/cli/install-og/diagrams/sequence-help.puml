@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Inspect the installed command
+
+actor Operator as op
+box "Frontend — Terminal" #E0F2FE
+participant "og" as cli
+end box
+box "Backend — Oggio.Cli" #ECFDF3
+participant CliHost as host
+participant CommandDefinition as def
+end box
+op -> cli : --help or --version
+cli -> host : Run(args)
+alt Help
+ host -> def : Help() (L2-253)
+ def --> host : Examples, flags and exit codes
+else Version
+ host -> host : Read package version (L2-253)
+end
+host --> cli : Text and exit 0
+cli --> op : Display result
+@enduml

@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Show imported events in the catalogue
+
+Container_Boundary(app, "Oggio catalogue") {
+ Component(index, "PublicCalendarIndex", "Infrastructure", "Caches revisioned source blocks")
+ Component(eff, "EffectiveFeed", "Domain", "Selects occurrences by source")
+ Component(merge, "Verification.Merge", "Domain", "Applies freshness and merges hosts")
+ Component(store, "FeedStore", "EF Core", "Separates read and refresh paths")
+}
+Container(job, "Oggio.Discovery", ".NET job", "RefreshHandler")
+ContainerDb(db, "Feeds", "SQL", "Publisher and import blocks")
+Rel(job, store, "Finds and replaces publisher data")
+Rel(store, db, "Checks revisions")
+Rel(store, index, "Supplies loaders and policy")
+Rel(index, eff, "Resolves source blocks")
+Rel(index, merge, "Combines eligible observations")
+@enduml

@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Import events
+
+Person(op, "Operator")
+Container_Ext(file, "Input file", "JSON", "Exported or hand-authored")
+System_Boundary(sys, "Oggio transfer") {
+ Container(cli, "og events import", ".NET 10", "Validates, plans and commits")
+ ContainerDb(stage, "Private staging file", "Temporary SQLite", "Holds validated input and plan")
+ ContainerDb(local, "Local database", "SQLite", "Local target")
+ ContainerDb(prod, "Production database", "Azure SQL", "Production target")
+}
+Rel(op, cli, "Selects one target")
+Rel(cli, file, "Reads once")
+Rel(cli, stage, "Groups and sorts")
+Rel(cli, local, "Applies local transaction")
+Rel(cli, prod, "Executes confirmed transaction", "Encrypted SQL")
+@enduml

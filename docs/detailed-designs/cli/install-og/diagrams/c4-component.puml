@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Install and update og
+
+Person(op, "Operator")
+Container_Boundary(cli, "Oggio.Cli") {
+ Component(host, "CliHost", "C#", "Selects the command")
+ Component(help, "Command definitions", "C#", "Flags, examples and exit codes")
+ Component(ver, "Package version", "Assembly metadata", "Version from pack")
+}
+Rel(op, host, "Runs og")
+Rel(host, help, "Parses or prints help")
+Rel(host, ver, "Reads version")
+@enduml

@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Install and update og
+
+Person(op, "Operator")
+System_Boundary(sys, "Oggio workstation tools") {
+ Container(script, "Installer", "PowerShell or shell", "Checks ownership and version")
+ Container(cli, "og", ".NET 10", "Runs as the current user")
+}
+System_Ext(sdk, ".NET SDK", "Owns the global tool directory")
+Rel(op, script, "Runs one script")
+Rel(script, sdk, "Packs and installs Oggio.Cli")
+Rel(script, cli, "Verifies version")
+Rel(sdk, cli, "Creates launcher")
+@enduml

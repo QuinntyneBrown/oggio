@@ -36,6 +36,11 @@ const journeys = ({ head, family, planned, journey } = {}) => `# Journeys
 `;
 const register = spec('Implemented', 'Implemented', 'Partial', 'Gap');
 
+test('planned requirements count as active work without increasing gaps or completion', () => {
+  const report = journeys({ head: [undefined, 0], planned: '0/1 | 0 | 0 | 0' });
+  assert.deepEqual(review(report, spec('Implemented', 'Implemented', 'Partial', 'Planned')).problems, []);
+});
+
 test('a current tracker has nothing to change or report', () => {
   const result = review(journeys(), register);
   assert.deepEqual(result.problems, []);

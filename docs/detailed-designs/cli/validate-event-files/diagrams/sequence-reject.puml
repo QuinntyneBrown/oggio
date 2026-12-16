@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Reject an invalid document
+
+actor Operator as op
+box "Frontend — Oggio terminal" #E0F2FE
+participant "og" as cli
+end box
+box "Backend — Oggio.Cli validation" #ECFDF3
+participant TransferReaderV1 as reader
+participant ListingRules as rules
+end box
+box "Backend — Local staging" #FFF4E5
+participant "Private staging file" as stage
+end box
+op -> cli : Import edited file
+cli -> reader : Validate before comparison
+reader -> stage : Stage accepted items
+alt Invalid syntax or duplicate key
+ reader -> reader : Record structural failure (L2-258)
+else Invalid last event
+ reader -> rules : Check timestamps
+ rules --> reader : End outside interval (L2-258)
+end
+reader -> stage : Discard entire run
+reader --> cli : Path and reason only
+cli --> op : Exit 2, no destination writes
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Import events
+
+class ImportEvents {
+ +Run(options: ImportOptions): int
+}
+class StagedFile {
+ +long Count
+ +Seal(): void
+ +Dispose(): void
+}
+class ImportPlan {
+ +Guid PolicyRevision
+ +CanApply(): bool
+}
+class TransferCommitter {
+ +Apply(plan: ImportPlan): CommitResult
+}
+class CommitResult {
+ +string Outcome
+ +long? Added
+ +long? Updated
+}
+class TransferReport {
+ +long ElapsedMs
+ +Write(result: CommitResult): int
+}
+ImportEvents *-- StagedFile : owns
+ImportEvents --> TransferCommitter : invokes
+ImportEvents --> TransferReport : reports
+TransferCommitter ..> ImportPlan : checks
+TransferCommitter ..> CommitResult : returns
+TransferReport ..> CommitResult : formats
+@enduml

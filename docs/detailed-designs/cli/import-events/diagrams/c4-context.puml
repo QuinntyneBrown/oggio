@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Import events
+
+Person(op, "Operator", "Authorizes a transfer")
+System(og, "Oggio", "Imports events into one database")
+System_Ext(idp, "Microsoft Entra", "Identifies the production operator")
+Rel(op, og, "Selects local or production import")
+Rel(og, idp, "Authenticates production access")
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title UML sequence behaviour — Apply all accepted changes
+
+actor Operator as op
+box "Frontend — Oggio terminal" #E0F2FE
+participant "og" as cli
+end box
+box "Backend — Oggio.Cli" #ECFDF3
+participant ImportEvents as cmd
+participant ImportPlanner as plan
+end box
+box "Backend — Oggio storage" #FFF4E5
+participant TransferCommitter as writer
+database "Selected database" as db
+end box
+op -> cli : Select one destination and input
+cli -> cmd : Check confirmation and stage valid file (L2-257)
+cmd -> plan : Compare and seal plan
+plan --> cmd : Decisions and expected revisions
+alt Conflict or invalid plan
+ cmd --> cli : No writes, exit 2
+else Eligible changes
+ cmd --> cli : Display target and database (L2-261)
+ cmd -> writer : Apply(plan)
+ writer -> db : Begin and check guarded keys (L2-262)
+ db --> writer : Revisions match
+ loop Each changed source
+  writer -> db : Store import blocks and new revision
+  db --> writer : One affected row
+ end
+ writer -> db : Commit
+ db --> writer : Acknowledged
+ writer --> cmd : Committed counts
+ cmd --> cli : Result and elapsed time (L2-263)
+end
+cli --> op : Summary and exit code
+@enduml
