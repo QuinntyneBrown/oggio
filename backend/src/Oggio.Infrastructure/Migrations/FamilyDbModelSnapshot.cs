@@ -233,6 +233,29 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("AuthAttempts");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.EmailSendRow", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LocalDate")
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("AccountId", "Kind", "LocalDate");
+
+                    b.ToTable("EmailSends");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.FamilyRow", b =>
                 {
                     b.Property<string>("Id")
@@ -381,6 +404,15 @@ namespace Oggio.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("EventScores");
+                });
+
+            modelBuilder.Entity("Oggio.Infrastructure.EmailSendRow", b =>
+                {
+                    b.HasOne("Oggio.Infrastructure.AccountRow", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Oggio.Infrastructure.PushSubscriptionRow", b =>

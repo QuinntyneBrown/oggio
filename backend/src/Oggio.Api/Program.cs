@@ -55,7 +55,11 @@ builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"],
     Oggio.Application.Discovery.Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql)),
     refreshingLocally: builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalCalendarRefresh"));
 builder.Services.AddOggioRequests();
-if (!builder.Environment.IsEnvironment("Testing")) builder.Services.AddHostedService<ExpireTodayPlans>();
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddHostedService<ExpireTodayPlans>();
+    builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.MorningEmailJob>());
+}
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
