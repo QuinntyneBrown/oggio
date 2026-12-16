@@ -30,9 +30,8 @@ async function render() {
     today: () => http.expectOne(todayUrl).flush([]),
     add: root.querySelector<HTMLButtonElement>('header button')!,
     async settle() {
-      // Await the HTTP promise and the request wrapper's catch/finally.
-      await Promise.resolve();
-      await Promise.resolve();
+      // Await both HTTP promises and the request wrapper's catch/finally.
+      await new Promise((done) => setTimeout(done));
       await fixture.whenStable();
     },
   };

@@ -38,6 +38,7 @@ test('Plans announces loading, saving, failure, removal and Undo once each', asy
   page,
 }) => {
   let saved = [swimming];
+  await page.route('**/api/today/plans', (route) => route.fulfill({ json: [] }));
   await page.route('**/api/commitments**', (route) => route.fulfill({ json: saved }));
   await page.route('**/api/commitments/swim', (route) => {
     if (route.request().method() === 'DELETE') {

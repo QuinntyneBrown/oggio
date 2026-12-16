@@ -141,6 +141,7 @@ pages.describe('refused answers', () => {
     let answer = { status: 400, json: { detail } };
     await page.route('**/api/household', (route) => route.fulfill({ json: state }));
     await page.route('**/api/commitments', (route) => route.fulfill({ json: [plan] }));
+    await page.route('**/api/today/plans', (route) => route.fulfill({ json: [] }));
     await page.route('**/api/commitments/swim', (route) => route.fulfill(answer));
     await plans.open();
     const { editor } = plans;
