@@ -78,6 +78,20 @@ export async function rehearse(azure, log = console.log) {
 }
 
 const path = '/toronto-v1.json';
+// The public lookup reads EventScores even for an unknown occurrence. It needs no
+// household, creates no data and works when no publisher has a current listing.
+const scorePath = '/api/scores/' + '0'.repeat(64);
+
+async function checkScore(origin, azure) {
+  const { status, body } = await azure.get(origin + scorePath, 15000);
+  if (status !== 200) throw Error('event score status ' + status);
+  let score;
+  try { score = JSON.parse(body); }
+  catch { throw Error('invalid event score response'); }
+  if (score?.number !== null || score.sources !== 0 || !Array.isArray(score.factors) || score.factors.length)
+    throw Error('invalid event score response');
+}
+
 // An unreachable live app has no calendar to protect, and must not block its own fix.
 const calendar = (origin, azure) => azure.get(origin + path).then(({ status }) => status === 200, () => false);
 
@@ -90,7 +104,10 @@ async function check(origin, required, azure) {
       const health = await azure.get(origin + '/health', 4000);
       if (health.status === 200 && health.body === 'Healthy') {
         const { status } = await azure.get(origin + path);
-        if (status === 200 || (status === 503 && !required)) return;
+        if (status === 200 || (status === 503 && !required)) {
+          await checkScore(origin, azure);
+          return;
+        }
         problem = 'calendar status ' + status;
       } else problem = 'health status ' + health.status;
     } catch (error) {
