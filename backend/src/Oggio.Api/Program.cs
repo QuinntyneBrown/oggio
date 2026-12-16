@@ -61,6 +61,7 @@ if (!builder.Environment.IsEnvironment("Testing"))
     builder.Services.AddHostedService<ExpireTodayPlans>();
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.MorningEmailJob>());
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Push.PushJob>());
+    builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.ExportJob>());
 }
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
@@ -102,7 +103,9 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path.StartsWithSegments("/api")) context.Response.Headers.CacheControl = "no-store";
+    // L2-214: the page an export link opens is never kept.
+    if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path == "/account/export")
+        context.Response.Headers.CacheControl = "no-store";
     else if (Program.AngularAsset().IsMatch(context.Request.Path.Value ?? ""))
         context.Response.OnStarting(() =>
         {
@@ -137,7 +140,8 @@ app.UseStaticFiles(); // Also support a web root supplied after publish.
 app.MapFallback("/api/{**path}", () => TypedResults.Problem(statusCode: 404));
 var shell = new StaticFileOptions
 {
-    OnPrepareResponse = file => file.Context.Response.Headers.CacheControl = "no-cache"
+    OnPrepareResponse = file => file.Context.Response.Headers.CacheControl =
+        file.Context.Request.Path == "/account/export" ? "no-store" : "no-cache"
 };
 // Only these two entry routes need the sign-in module on the first paint (L2-168).
 app.MapFallbackToFile("/sign-in", "auth.html", shell);

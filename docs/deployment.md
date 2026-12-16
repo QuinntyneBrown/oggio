@@ -118,6 +118,8 @@ The morning email and the Sunday look-ahead stay off, and their section of My Ac
 | `Email__UnsubscribeKey` | Key Vault reference to 32 random bytes as base64. Changing it breaks the links in emails already sent. |
 | `Email__SiteUrl` | Optional, default `https://oggio.ca` |
 
+The data export (L2-211 to L2-215) also needs `Export__Enabled` set to `true`. The relay must be allowed to send from `account@oggio.ca`, sign it for SPF, DKIM and DMARC, and add no tracking. Before leaving it on, ask for one export and download it from the email.
+
 ### What CI proves
 
 CI runs both builds against an isolated API. It sets the host name itself and replaces Google with a local responder, so a green run says nothing about the live domain.
@@ -135,8 +137,16 @@ CI runs both builds against an isolated API. It sets the host name itself and re
 
 1. [CI](../.github/workflows/commit.yml) checks each new commit on `main`, then publishes the tested image.
 2. [Deploy](../.github/workflows/deploy.yml) takes verified commits after the live one, oldest first. It waits for a commit whose checks are unfinished and skips a failed one.
-3. It applies any new migrations, creates a revision without traffic, and checks `/health` and a public calendar. It then moves the traffic, updates the discovery job and checks again.
+3. It applies any new migrations, creates a revision without traffic, and checks `/health`, the Toronto calendar and a public event score. It then moves traffic, updates the discovery job and checks again.
 4. If a check fails, it restores both workloads to the previous image. The commit's `release` status shows the reason. The schema is not rolled back.
+
+### When Today or Admin events returns HTTP 500
+
+The public calendar can still work when the API cannot read `dbo.EventScores`. The release checks an unknown occurrence through `/api/scores/` followed by 64 zeroes. This reads the table without a household or a write. Expect HTTP 200 with a null number, zero sources and an empty list of factors.
+
+If Azure Monitor reports a denied SQL permission, check the table against [the grants](../infra/permissions.sql). Migrations create tables before the identities have access. After a migration adds a table, run `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. Confirm the temporary firewall rule is gone, check the score response and reload Today with a completed household. Retry the release if it rolled back.
+
+### Rollback and retry
 
 To rehearse a rollback, run the Deploy workflow with **Rehearse a rollback with the live image**. It releases the live image again, moves traffic, reports the final check as failed and confirms that both workloads return to the previous release. Visitors get the same version throughout.
 

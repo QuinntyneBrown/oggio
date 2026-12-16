@@ -8,6 +8,13 @@ export interface Account {
   pictureUrl: string | null;
   /** ISO-8601 time of the first sign-up. */
   createdAt: string;
+  /** Present only while a file can be asked for (L2-213). */
+  export?: DataExport;
+}
+
+export interface DataExport {
+  status: 'none' | 'pending' | 'failed';
+  requestedAt: string | null;
 }
 
 /** What the sign-in page needs before Google is involved. */
@@ -82,6 +89,17 @@ export interface Accounts {
   discard(pendingVersion: string): void;
   /** L2-171: ends this browser's session. It fails after ten seconds without an answer. */
   signOut(): Promise<void>;
+  /**
+   * Closes the account and its household, then forgets it in this browser (L2-217). The same key
+   * makes a retry safe. It fails after ten seconds without an answer.
+   */
+  deleteAccount(key: string): Promise<void>;
+  /** Asks for the account's data. True when one was already on its way (L2-211). */
+  requestExport(): Promise<boolean>;
+  /** The size of the signed-in account's own file behind a link. Asking uses nothing (L2-214). */
+  exportSize(link: string): Promise<number>;
+  /** The file behind a link, which is then used up. */
+  downloadExport(link: string): Promise<{ file: Blob; name: string }>;
   preferences(): Promise<Preferences>;
   delivery(): Promise<Delivery>;
   /** Where the account is signed in, this browser first. */

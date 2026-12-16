@@ -205,4 +205,33 @@ public class AdminTopUpTests
         Assert.Empty(model.Matches);
         Assert.Empty(model.Calls);
     }
+
+    [Fact]
+    public async Task ANightlyStepThatFailsOrRunsOutOfTimeReturnsWithoutThrowing()
+    {
+        var (site, model) = Site();
+        await using var _ = site;
+        using var browser = await SignedIn(site);
+        var id = await Create(browser, "automatic", 0, 1, 2);
+        await using var scope = site.Services.CreateAsyncScope();
+        var topUps = scope.ServiceProvider.GetRequiredService<TopUpCarousels>();
+        var suggestions = scope.ServiceProvider.GetRequiredService<SuggestCarousels>();
+
+        model.Matched = _ => throw new InvalidOperationException("broken");
+        Assert.Null(await topUps.Nightly(default));
+        model.Reply = _ => throw new InvalidOperationException("broken");
+        Assert.Null(await suggestions.Nightly(default));
+
+        // The discovery window closes while the model is still thinking.
+        using var window = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
+        model.Matched = async token =>
+        {
+            await Task.Delay(Timeout.Infinite, token);
+            return null;
+        };
+        var run = topUps.Nightly(window.Token);
+        Assert.Same(run, await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(20))));
+        await run;
+        Assert.Equal(3, Chosen(await Detail(browser, id)).Length);
+    }
 }

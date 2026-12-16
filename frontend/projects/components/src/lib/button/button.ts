@@ -36,6 +36,8 @@ export class Button {
   readonly loading = input(false);
   /** Keep a busy action in the tab order when its status is announced in place. */
   readonly keepFocus = input(false);
+  /** Offered but not usable now: it stays in the tab order so its description is read. */
+  readonly inactive = input(false);
   readonly submit = input(false);
   readonly activated = output<void>();
 }

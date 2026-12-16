@@ -28,6 +28,8 @@ type Early = {
 export class AccountsClient implements Accounts {
   private readonly http = inject(HttpClient);
   private early: Early = {};
+  /** The profile holds an export state the server may since have changed. */
+  private stale = false;
   private readonly document = inject(DOCUMENT);
   private readonly channel = this.document.defaultView?.BroadcastChannel
     ? new BroadcastChannel('oggio-account')
@@ -140,6 +142,11 @@ export class AccountsClient implements Accounts {
   /** L2-196, L2-209: My Account's reads start with the account read, not after it. */
   prefetch() {
     if (!this.hinted()) return;
+    // L2-211: the next visit asks the server what became of the request.
+    if (this.stale) {
+      this.stale = false;
+      this.invalidate();
+    }
     const early = <T>(read: Promise<T>) => {
       void read.catch(() => undefined); // The page that asks for it reports a failure.
       return read;
@@ -176,6 +183,65 @@ export class AccountsClient implements Accounts {
         .pipe(timeout(10_000)),
     );
     return answer.sessions;
+  }
+
+  async deleteAccount(key: string) {
+    await firstValueFrom(
+      this.http
+        .delete<void>('/api/account', { headers: { 'Idempotency-Key': key } })
+        .pipe(timeout(10_000)),
+    );
+    const cleanup = this.forget();
+    // Other windows of this browser are signed out too. No account detail is sent.
+    this.channel?.postMessage(null);
+    await cleanup;
+  }
+
+  async requestExport() {
+    const answer = await firstValueFrom(
+      this.http
+        .post<{
+          status: string;
+          requestedAt: string;
+          alreadyPending?: boolean;
+        }>('/api/account/export', null)
+        .pipe(timeout(10_000)),
+    );
+    const account = this.current();
+    if (account) {
+      const sent = answer.status !== 'pending';
+      this.current.set({
+        ...account,
+        export: sent
+          ? { status: 'none', requestedAt: null }
+          : { status: 'pending', requestedAt: answer.requestedAt },
+      });
+      this.stale = true;
+    }
+    return !!answer.alreadyPending;
+  }
+
+  async exportSize(link: string) {
+    const answer = await firstValueFrom(
+      this.http
+        .post<{ size: number }>('/api/account/export/details', { token: link })
+        .pipe(timeout(10_000)),
+    );
+    return answer.size;
+  }
+
+  async downloadExport(link: string) {
+    const answer = await firstValueFrom(
+      this.http
+        .post(
+          '/api/account/export/download',
+          { token: link },
+          { observe: 'response', responseType: 'blob' },
+        )
+        .pipe(timeout(60_000)),
+    );
+    const named = /filename="?([^";]+)/.exec(answer.headers.get('content-disposition') ?? '');
+    return { file: answer.body!, name: named?.[1] ?? 'oggio-data.json' };
   }
 
   async savePush(subscription: PushSubscriptionJSON) {

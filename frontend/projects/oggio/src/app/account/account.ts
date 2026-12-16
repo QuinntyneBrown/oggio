@@ -19,6 +19,7 @@ import { AccountAvatar, Alert, Button, Icon, PageHeading, Skeleton } from '@oggi
 import { googleArrival } from '../auth/google-trip';
 import { Devices } from './devices';
 import { MorningPick } from './morning-pick';
+import { YourData } from './your-data';
 
 /** L2-169: the one place a signed-in family sees its account and signs out of it. */
 @Component({
@@ -32,6 +33,7 @@ import { MorningPick } from './morning-pick';
     NgTemplateOutlet,
     PageHeading,
     Skeleton,
+    YourData,
   ],
   host: {
     class: 'og-ui',

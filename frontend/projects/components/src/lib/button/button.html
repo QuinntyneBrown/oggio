@@ -10,10 +10,10 @@
   [attr.aria-label]="label() || null"
   [attr.aria-describedby]="describedBy() || null"
   [attr.aria-busy]="loading() || null"
-  [attr.aria-disabled]="(loading() && keepFocus()) || null"
+  [attr.aria-disabled]="(loading() && keepFocus()) || inactive() || null"
   [disabled]="disabled() || (loading() && !keepFocus())"
   [type]="submit() ? 'submit' : 'button'"
-  (click)="loading() ? $event.preventDefault() : activated.emit()"
+  (click)="loading() || inactive() ? $event.preventDefault() : activated.emit()"
 >
   <ng-content />
 </button>

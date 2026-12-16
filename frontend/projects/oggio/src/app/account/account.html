@@ -103,18 +103,23 @@
           }
           <og-devices />
         </div>
-        <section class="account__side" aria-labelledby="account-sign-out">
-          <h2 class="settings__title" id="account-sign-out">Sign out</h2>
-          <p class="settings__text">
-            Your household stays saved. Sign back in with Google any time.
-          </p>
-          @if (signOutFailed()) {
-            <og-alert tone="danger">Couldn’t sign you out. Please try again.</og-alert>
+        <div class="account__side">
+          <section aria-labelledby="account-sign-out">
+            <h2 class="settings__title" id="account-sign-out">Sign out</h2>
+            <p class="settings__text">
+              Your household stays saved. Sign back in with Google any time.
+            </p>
+            @if (signOutFailed()) {
+              <og-alert tone="danger">Couldn’t sign you out. Please try again.</og-alert>
+            }
+            <div class="account__sign-out">
+              <ng-container [ngTemplateOutlet]="leave" [ngTemplateOutletContext]="{ size: 'lg' }" />
+            </div>
+          </section>
+          @if (me) {
+            <og-your-data [email]="me.email" [state]="me.export" />
           }
-          <div class="account__sign-out">
-            <ng-container [ngTemplateOutlet]="leave" [ngTemplateOutletContext]="{ size: 'lg' }" />
-          </div>
-        </section>
+        </div>
       </div>
     }
     <p class="sr-only" role="status">{{ signingOut() ? 'Signing out' : '' }}</p>

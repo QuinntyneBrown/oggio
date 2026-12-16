@@ -22,6 +22,7 @@ export type IconName =
   | 'check'
   | 'x'
   | 'clock'
+  | 'download'
   | 'car'
   | 'walk'
   | 'ticket'

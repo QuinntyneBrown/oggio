@@ -25,6 +25,9 @@ internal static class AccountServices
         services.AddSingleton<Email.MailAllowance>();
         services.AddSingleton<Email.IMailSender, Email.SmtpMailSender>();
         services.AddSingleton<Push.PushJob>();
+        services.AddScoped<ExportStore>();
+        services.AddScoped<ExportBuilder>();
+        services.AddSingleton<Email.ExportJob>();
         services.AddHttpClient(Push.PushJob.Client, client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.AddSingleton<DeviceCity>();
@@ -64,6 +67,7 @@ internal static class ReturnAddress
     {
         ["", "" or "today" or "ahead" or "plans" or "forecast" or "commitments" or "household" or "account"
             or "explore" or "terms" or "privacy" or "unavailable"] => true,
+        ["", "account", "export"] => true,
         ["", "setup", var key] => key == "commitments" || Section(key),
         ["", "household", "edit", var key] => Section(key),
         ["", "household", "edit", "children", var number, "name"] => number is "10" or [>= '1' and <= '9'],
@@ -74,7 +78,7 @@ internal static class ReturnAddress
 
     /// <summary>My Account and the public pages open even before setup is finished.</summary>
     public static bool NeedsSetup(string address) =>
-        address.Split('?', '#')[0] is not ("/account" or "/explore" or "/terms" or "/privacy" or "/unavailable");
+        address.Split('?', '#')[0] is not ("/account" or "/account/export" or "/explore" or "/terms" or "/privacy" or "/unavailable");
 
     public static string Carry(string page, string? target) =>
         target == null ? page : QueryHelpers.AddQueryString(page, "return", target);

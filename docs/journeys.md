@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 204 of 246 requirements implemented (83%).** The [L2 register](specs/L2.md) lists **15 gaps** and **27 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 212 of 246 requirements implemented (86%).** The [L2 register](specs/L2.md) lists **5 gaps** and **29 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -8,15 +8,15 @@
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 30/31 | 1 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
-| [Today carousels](#today-carousels) | `L2-135–L2-151` | 15/17 | 1 | 1 | 0 |
+| [Today carousels](#today-carousels) | `L2-135–L2-151` | 17/17 | 0 | 0 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 17/17 | 0 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 9/13 | 4 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 3/15 | 11 | 1 | 0 |
-| [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 8/13 | 5 | 0 | 0 |
-| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
+| [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 9/13 | 4 | 0 | 0 |
+| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 3/14 | 8 | 3 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
-| [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 5/8 | 3 | 0 | 0 |
+| [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 7/8 | 1 | 0 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 0 | 1 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
@@ -158,7 +158,7 @@ The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mo
 
 ## Today carousels
 
-**15 of 17 implemented (88%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows are planned. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
+**17 of 17 implemented (100%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows fill themselves for each family. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
 
 The ten journeys total **39.5 estimated days** for code, tests and browser checks.
 
@@ -166,7 +166,7 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [Browse everything else on today](detailed-designs/today/browse-todays-carousels/README.md) | Scroll past the picks to “Everything else on today”. See how many more events are within your travel limit, in carousels such as “This afternoon” and “Free today”. The picks stay usable while the carousels load, and a failure offers **Try again** without losing the picks. | `L2-135`, `L2-139`, `L2-140`, `L2-141`, `L2-151` | 80% | 8 |
+| [Browse everything else on today](detailed-designs/today/browse-todays-carousels/README.md) | Scroll past the picks to “Everything else on today”. See how many more events are within your travel limit, in carousels such as “This afternoon” and “Free today”. The picks stay usable while the carousels load, and a failure offers **Try again** without losing the picks. | `L2-135`, `L2-139`, `L2-140`, `L2-141`, `L2-151` | 100% | 8 |
 | [Scroll a carousel](detailed-designs/today/scroll-an-event-carousel/README.md) | Swipe a row of event cards, or use the back and forward buttons on a larger screen. Each card shows a photo, start time, travel time, price or **Free**, and the score when available. A card opens the original listing in a new tab. Nothing moves by itself. | `L2-136`, `L2-137` | 100% | 4 |
 | [See all of a carousel](detailed-designs/today/see-all-of-a-carousel/README.md) | Choose **All 34** or the last card to see every event of one carousel in a grid. Back restores the scroll position and focus to the count link. A carousel that has ended says “Nothing left here today.” | `L2-138` | 100% | 2 |
 | [Get carousels made for your family](detailed-designs/recommendations/fill-personal-carousels/README.md) | See carousels built from your own answers, such as “Because Leo loves swimming”, “For Leo and Ada together” or one for your faith. Oggio fills them when you open Today and stores none of them. The Oggio team never sees your names or which carousels you got. | `L2-142` | 100% | 3 |
@@ -175,8 +175,8 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 
 | Journey | What the team will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [Review the carousel list](detailed-designs/admin/list-and-order-carousels/README.md) | Open **Carousels** between Events and Home page. Filter drafts, check the kind, fill, size and status, act on each row and spot “Needs 3 events”. Suggestions are planned. | `L2-143`, `L2-114` | 100% | 2.5 |
-| [Create and edit a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md) | Save and publish Hand-picked, Automatic or Personal carousels. Set the title, note, size and dates. Preview real listings with their scores, or a sample family. Saved changes to a live carousel reach families on their next visit. Check history, protect unsaved work and recover from a [conflicting edit](mocks/pages/admin-carousel/stale.html). | `L2-144`, `L2-150` | 50% | 6 |
+| [Review the carousel list](detailed-designs/admin/list-and-order-carousels/README.md) | Open **Carousels** between Events and Home page. Filter drafts, check the kind, fill, size and status, act on each row and spot “Needs 3 events” or events waiting for review. | `L2-143`, `L2-114` | 100% | 2.5 |
+| [Create and edit a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md) | Save and publish Hand-picked, Automatic or Personal carousels. Set the title, note, size and dates. Preview real listings with their scores, or a sample family. Saved changes to a live carousel reach families on their next visit. Check history, protect unsaved work and recover from a [conflicting edit](mocks/pages/admin-carousel/stale.html). | `L2-144`, `L2-150` | 100% | 6 |
 | [Choose events for a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md#description) | Open **Add events**, search upcoming published events and tick up to 30. Reorder them with Move up and Move down, or remove one. | `L2-145` | 100% | 2 |
 | [Publish, pause, reorder and delete](detailed-designs/admin/list-and-order-carousels/README.md#description) | Confirm **Put it live**, pause with **Undo**, move a carousel by its menu or drag handle, or delete it and undo within one minute. Families see each change on their next visit. | `L2-146` | 100% | 3 |
 | [Review AI-suggested carousels](detailed-designs/admin/suggest-carousels-with-ai/README.md) | Find up to five suggestions each morning, or choose **Suggest carousels**. Read why each was proposed, then review and publish it or dismiss it. Only published drafts reach Today. The model reads public event facts and carousel text. | `L2-147`, `L2-149` | 100% | 5 |
@@ -279,7 +279,7 @@ The six journeys total **17 estimated days** for code, tests and browser checks.
 
 ## Devices and remote sign-out
 
-**8 of 13 implemented (62%).** Review [Signed in on](mocks/README.md#signed-in-on) and [confirm remote sign-out](mocks/dialogs/account-sign-out-others/default.html). Other browsers lose account access and push notifications but keep local household access. The current session stays active.
+**9 of 13 implemented (69%).** Review [Signed in on](mocks/README.md#signed-in-on) and [confirm remote sign-out](mocks/dialogs/account-sign-out-others/default.html). Other browsers lose account access and push notifications but keep local household access. The current session stays active.
 
 The six journeys total **14.5 estimated days** for code, tests and browser checks.
 
@@ -290,7 +290,7 @@ The six journeys total **14.5 estimated days** for code, tests and browser check
 | [Sign out your other devices](detailed-designs/account/sign-out-other-devices/README.md) | Choose **Sign out of other devices**, read which devices will need to sign in again, and choose **Sign them out**. See **Signing out…**, then only this device and “Signed out of your other devices.” If it fails, read why and try again. | `L2-202`, `L2-203`, `L2-204` | 100% | 4 |
 | [Stop a lost device](detailed-designs/account/sign-out-other-devices/README.md#description) | After you sign a device out, its next request is refused. It goes to sign-in or loses its account entry, receives no push, and keeps its household. | `L2-205` | 0% | 1.5 |
 | [See the list while it loads or fails](detailed-designs/account/list-signed-in-devices/README.md#requirements) | See a skeleton row while the devices load, or “Couldn’t load your devices.” with **Try again** while the rest of My Account works. | `L2-206` | 100% | 1 |
-| [Trust the devices list](detailed-designs/account/sign-out-other-devices/README.md#requirements) | Know that only your own sessions are shown or ended, that no address is kept, that the action is limited and logged without personal data, and that the section works from a phone to a desktop by keyboard and screen reader. | `L2-207`, `L2-208`, `L2-209` | 33% | 2.5 |
+| [Trust the devices list](detailed-designs/account/sign-out-other-devices/README.md#requirements) | Know that only your own sessions are shown or ended, that no address is kept, that the action is limited and logged without personal data, and that the section works from a phone to a desktop by keyboard and screen reader. | `L2-207`, `L2-208`, `L2-209` | 67% | 2.5 |
 
 ### What supports devices
 
@@ -300,7 +300,7 @@ The six journeys total **14.5 estimated days** for code, tests and browser check
 
 ## Data export and account deletion
 
-**0 of 14 implemented (0%).** In [Your data](mocks/README.md#your-data-and-closing-the-account), request an emailed [download link](mocks/pages/export-download/default.html) that works once within seven days for the signed-in owner. [Closing the account](mocks/dialogs/account-delete/default.html) also erases the household. Deleting only the household keeps the account.
+**3 of 14 implemented (21%).** In [Your data](mocks/README.md#your-data-and-closing-the-account), request an emailed [download link](mocks/pages/export-download/default.html) that works once within seven days for the signed-in owner. [Closing the account](mocks/dialogs/account-delete/default.html) also erases the household. Deleting only the household keeps the account.
 
 The seven journeys total **17.5 estimated days** for code, tests and browser checks.
 
@@ -310,8 +310,8 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 | [Ask for your file](detailed-designs/privacy/export-account-data/README.md#description) | Choose **Download my data**, see **Requesting…**, then “Getting your file ready. We’ll email it to you within an hour.” See a status line if you open My Account again, and a message if a file is already on its way or you have asked three times today. | `L2-211`, `L2-213`, `L2-215` | 0% | 3.5 |
 | [Know what is in the file](detailed-designs/privacy/export-account-data/README.md#requirements) | Receive one JSON file with your account, household, plans, saved events, sitter dates, picks, settings and devices, and nothing secret or from another family. | `L2-212` | 0% | 2 |
 | [Get the file from your email](detailed-designs/privacy/export-account-data/README.md#description) | Open the link in the email, sign in if asked, press **Download my data** and read that the link has been used. An old, used or someone else’s link reads “This link has expired”. | `L2-214` | 0% | 3 |
-| [Close your account](detailed-designs/privacy/delete-an-account/README.md) | Choose **Delete account**, read “Delete your Oggio account?”, choose **Delete account** and see **Deleting…**, then Welcome. If it fails, read “Nothing was deleted.” and try again safely. | `L2-216`, `L2-217`, `L2-218` | 0% | 4.5 |
-| [Tell the two deletions apart](detailed-designs/privacy/delete-an-account/README.md#description) | Read on My Account and on Household which one erases what: deleting the household keeps the account, closing the account removes both. | `L2-219` | 0% | 1 |
+| [Close your account](detailed-designs/privacy/delete-an-account/README.md) | Choose **Delete account**, read “Delete your Oggio account?”, choose **Delete account** and see **Deleting…**, then Welcome. If it fails, read “Nothing was deleted.” and try again safely. | `L2-216`, `L2-217`, `L2-218` | 67% | 4.5 |
+| [Tell the two deletions apart](detailed-designs/privacy/delete-an-account/README.md#description) | Read on My Account and on Household which one erases what: deleting the household keeps the account, closing the account removes both. | `L2-219` | 100% | 1 |
 | [Trust the export and the deletion](detailed-designs/privacy/delete-an-account/README.md#requirements) | Know that only your own account is touched, that the actions are limited and logged without personal data, that backups lose the data within 35 days, that PRIVACY.md says so, and that the section works from a phone to a desktop by keyboard and screen reader. | `L2-220`, `L2-221`, `L2-222`, `L2-223` | 0% | 2.5 |
 
 ### What supports data export and deletion
@@ -349,13 +349,13 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Swipeable picks, top navigation and today's plans
 
-**5 of 8 implemented (63%).** [Today](../frontend/projects/today/src/lib/today/today.html) uses a [swipeable strip](design-system/components/pick-swiper.html) with the same full card for the [second pick (L2-034)](specs/L2.md#l2-034-second-pick). Today also shows the date, and [Plans lists today's one-off outings](../frontend/e2e/specs/today-plans.spec.ts). Every family page moves the tabs into the header from 768 px and puts the household line and appearance switch in the footer ([checks](../frontend/e2e/specs/header-tabs.spec.ts)). The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
+**7 of 8 implemented (88%).** [Today](../frontend/projects/today/src/lib/today/today.html) uses a [swipeable strip](design-system/components/pick-swiper.html) with the same full card for the [second pick (L2-034)](specs/L2.md#l2-034-second-pick). Today also shows the date, and [Plans lists today's one-off outings](../frontend/e2e/specs/today-plans.spec.ts). Every family page moves the tabs into the header from 768 px and puts the household line and appearance switch in the footer ([checks](../frontend/e2e/specs/header-tabs.spec.ts)). The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [Swipe through today's picks](detailed-designs/today/swipe-through-todays-picks/README.md) | Below 576 px, swipe or tab to the [second full card](mocks/pages/today/second.html). From 576 px see both side by side. Keep the reason, verification and original listing on each card. A single pick needs no scrolling. | `L2-032`, `L2-033`, `L2-236`, `L2-237` | 100% |
 | [Move between the tabs in the top bar](detailed-designs/experience/navigate-with-the-top-bar/README.md) | Keep four bottom tabs below 768 px and move them into the header from 768 px. Show the date on Today and the [signed-in avatar](mocks/pages/today/signed-in.html) at the right. Move appearance to the footer on larger screens. Admin keeps its sidebar. | `L2-075`, `L2-080`, `L2-082–L2-084`, `L2-238`, `L2-239` | 100% |
-| [Add an outing to today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Choose **Add to today’s plans** on a pick. [Undo an addition](mocks/pages/today/added.html), see [which plan clashes](mocks/pages/today/clash.html) or [retry a failure](mocks/pages/today/add-failed.html). On reload keep the planned pick and exclude overlaps, including travel and buffers, from other picks and carousels. | `L2-044`, `L2-240`, `L2-241`, `L2-243` | 25% |
+| [Add an outing to today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Choose **Add to today’s plans** on a pick. [Undo an addition](mocks/pages/today/added.html), see [which plan clashes](mocks/pages/today/clash.html) or [retry a failure](mocks/pages/today/add-failed.html). On reload keep the planned pick and exclude overlaps, including travel and buffers, from other picks and carousels. | `L2-044`, `L2-240`, `L2-241`, `L2-243` | 75% |
 | [See and remove today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Find up to five [Today only outings](mocks/pages/plans/today-plan.html) above weekly plans. Remove immediately and undo within eight seconds. One-off plans expire at local midnight and stay out of Ahead and the weekly limit. | `L2-242` | 100% |
 
 ## Saved-event, sitter and weekend carousels

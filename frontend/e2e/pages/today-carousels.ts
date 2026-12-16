@@ -92,4 +92,25 @@ export class TodayCarouselsPage extends TodayPage {
   async focusCard(title: string, index: number) {
     await this.cards(title).nth(index).focus();
   }
+
+  /** Add up layout shifts that no input caused, from the start of the page. */
+  watchLayoutShift() {
+    return this.page.addInitScript(() => {
+      const state = window as unknown as { shifted: number };
+      state.shifted = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as (PerformanceEntry & {
+          value: number;
+          hadRecentInput: boolean;
+        })[])
+          if (!entry.hadRecentInput) state.shifted += entry.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+  }
+  restartLayoutShift() {
+    return this.page.evaluate(() => ((window as unknown as { shifted: number }).shifted = 0));
+  }
+  layoutShift() {
+    return this.page.evaluate(() => (window as unknown as { shifted: number }).shifted);
+  }
 }

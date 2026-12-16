@@ -107,7 +107,8 @@ public sealed class ScoreStore(FamilyDb db) : IScores
     public async Task<IReadOnlyDictionary<string, PublicScore>> Read(IEnumerable<string> eventIds, CancellationToken token)
     {
         var ids = eventIds.Distinct().ToArray();
-        var rows = await db.EventScores.AsNoTracking().Where(r => ids.Contains(r.Id)).ToListAsync(token);
+        // One array parameter. A catalogue asks about thousands of events, and a parameter for each took 2 s.
+        var rows = await db.EventScores.AsNoTracking().Where(r => EF.Parameter(ids).Contains(r.Id)).ToListAsync(token);
         return rows.ToDictionary(r => r.Id, r =>
         {
             var state = JsonSerializer.Deserialize<ScoreState>(r.Data)!;

@@ -75,3 +75,25 @@ A preload of the featured image helped Welcome, but it also made `/today` downlo
 - Single Lighthouse runs vary by about ±130 ms, which is why the median decides.
 - Re-run the command after changes to the main bundle, fonts or the route guard. A regression of 100 ms is enough to fail Today.
 - The command is not in the pull request workflow. Lighthouse needs a browser and about four minutes, so it runs on request.
+
+## Today with 15 carousels, 16 December 2026
+
+`node tools/vitals.mjs` now seeds 15 live carousels and stops if Today does not show them. Median of three runs on a Windows development machine:
+
+| Today | LCP | CLS | TBT |
+|---|---:|---:|---:|
+| With 15 carousels | 3.46 s | 0 | 883 ms |
+| With none, same machine | 3.19 s | 0.13 | 643 ms |
+
+Those runs loaded the rows at once. The rows' code and request began before the heading was painted, so they counted against the largest paint. Today now loads them when the browser is idle. On the same machine that cut LCP from 3.43 s to 2.96 s (five runs each).
+
+The development machine is too slow to judge the budget, so the change was measured once on a GitHub `ubuntu-latest` runner, five runs a page, with 15 carousels ([run 49857834076](https://github.com/QuinntyneBrown/oggio/actions/runs/49857834076)):
+
+| Page | LCP | CLS | TBT | Verdict |
+|---|---:|---:|---:|---|
+| Today | 2.41 s | 0 | 155 ms | Within budget |
+| Welcome | 2.40 s | 0 | 99 ms | Within budget |
+| Sign in | 2.60 s | 0 | 102 ms | LCP over (L2-168) |
+| Sign up | 2.60 s | 0 | 104 ms | LCP over (L2-168) |
+
+L2-151 criterion 2 is met. The account pages belong to L2-168.

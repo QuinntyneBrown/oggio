@@ -1,0 +1,107 @@
+<section aria-labelledby="account-data">
+  <h2 class="data__title" id="account-data">Your data</h2>
+  <p class="data__text">
+    Everything you’ve told us, the plans you’ve added and the picks we’ve made, in one file.
+  </p>
+  @if (!state()) {
+    <!-- No file can be asked for, so none is offered. -->
+  } @else if (state()!.status === 'failed' && !requesting()) {
+    <og-alert tone="danger" heading="We couldn’t send your file.">
+      Nothing is lost. Try again, and we’ll send it to {{ email() }}.
+      <div actions>
+        <og-button variant="secondary" (activated)="request()">Try again</og-button>
+      </div>
+    </og-alert>
+  } @else {
+    <div class="data__action">
+      <og-button
+        class="busy-label"
+        variant="ghost"
+        [loading]="requesting()"
+        [keepFocus]="true"
+        [inactive]="state()!.status === 'pending'"
+        [describedBy]="state()!.status === 'pending' ? 'account-data-status' : ''"
+        (activated)="request()"
+      >
+        @if (requesting()) {
+          <span class="data__spinner" aria-hidden="true"><og-icon name="loader" /></span>Requesting…
+        } @else {
+          <og-icon name="download" />Download my data
+        }
+      </og-button>
+    </div>
+    @if (state()!.status === 'pending') {
+      <p class="data__status" id="account-data-status">
+        <og-icon name="clock" />
+        <span
+          >On its way to {{ email() }}. Requested at {{ time() }}; it can take up to an hour.</span
+        >
+      </p>
+    }
+  }
+  <hr class="data__rule" />
+  <p class="data__close">
+    Closing your account deletes it all. Only want to start your household again? Do that from
+    Household.
+  </p>
+  <div class="data__action">
+    <og-button variant="danger-quiet" (activated)="ask()"
+      ><og-icon name="trash" />Delete account</og-button
+    >
+  </div>
+</section>
+
+<og-dialog
+  heading="Delete your Oggio account?"
+  size="sm"
+  describedby="account-delete-question"
+  busyStatus="Deleting your account"
+  [confirmation]="true"
+  [backdropCloses]="true"
+  [busy]="deleting()"
+  [(open)]="asking"
+>
+  @if (refused()) {
+    <og-alert tone="danger" heading="Couldn’t delete your account. Please try again.">
+      Nothing was deleted.
+    </og-alert>
+  }
+  <p id="account-delete-question">
+    Your household, weekly plans and every pick go with it, and you’re signed out everywhere. Your
+    Google account isn’t touched. You can’t undo this.
+  </p>
+  <og-button
+    actions
+    data-autofocus
+    variant="secondary"
+    [disabled]="deleting()"
+    (activated)="asking.set(false)"
+    >Keep my account</og-button
+  >
+  <og-button
+    #confirm
+    actions
+    variant="danger"
+    [loading]="deleting()"
+    [keepFocus]="true"
+    (activated)="erase()"
+  >
+    {{ deleting() ? 'Deleting…' : 'Delete account' }}
+  </og-button>
+</og-dialog>
+
+@if (message(); as said) {
+  <div class="data__messages">
+    @for (one of [said]; track one.id) {
+      <og-toast
+        [inline]="true"
+        [tone]="one.tone"
+        [duration]="4500"
+        [dismissible]="one.tone === 'danger'"
+        [action]="one.tone === 'danger' ? '' : 'OK'"
+        (openChange)="message.set(undefined)"
+        >{{ one.text }}</og-toast
+      >
+    }
+  </div>
+}

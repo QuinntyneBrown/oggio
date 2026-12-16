@@ -13,17 +13,24 @@ internal static class Frame
             "@media (prefers-color-scheme:dark){body{background:#14131f;color:#f4f3fb}a{color:#b9c6ff}" +
             ".button{background:#b9c6ff;color:#14131f}.foot{color:#c4c2d6}}";
 
-    public static Mail Mail(string to, string subject, string preheader, string body, string text, string unsubscribe)
+    public static Mail Mail(string to, string subject, string preheader, string body, string text, string unsubscribe) =>
+        Plain(to, subject, preheader, body, text) with
+        {
+            Headers = new Dictionary<string, string>
+            {
+                ["List-Unsubscribe"] = $"<{unsubscribe}>",
+                ["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click",
+            },
+        };
+
+    /// <summary>A message with nothing to unsubscribe from.</summary>
+    public static Mail Plain(string to, string subject, string preheader, string body, string text)
     {
         var html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
             "<meta name=\"color-scheme\" content=\"light dark\"><style>" + Style +
             $"</style></head><body><div style=\"display:none\">{HtmlEncoder.Default.Encode(preheader)}</div><main>{body}</main></body></html>";
-        return new(to, OneLine(subject), OneLine(preheader), html, text, new Dictionary<string, string>
-        {
-            ["List-Unsubscribe"] = $"<{unsubscribe}>",
-            ["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click",
-        });
+        return new(to, OneLine(subject), OneLine(preheader), html, text, new Dictionary<string, string>());
     }
 
     // A listing's title must never add a header.
