@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 182 of 246 requirements implemented (74%).** The [L2 register](specs/L2.md) lists **34 gaps** and **30 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 184 of 246 requirements implemented (75%).** The [L2 register](specs/L2.md) lists **30 gaps** and **32 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
