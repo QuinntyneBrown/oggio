@@ -132,7 +132,7 @@ app_shell = {
     "name": "App shell",
     "group": "Oggio",
     "lead": "The frame around Today, Ahead, Plans and Household: a top navigation from MD, bottom tabs on phones.",
-    "native": "<code>&lt;aside&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>",
+    "native": "<code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>",
     "overview": "<p>Every app page sits in this shell. It holds four destinations and one content column. Onboarding and welcome do not use it. A family that has signed in also gets an <a href=\"account-entry.html\">account entry</a>: an avatar link at the end of the <a href=\"top-navigation.html\">top navigation</a>. It is a fifth destination but not a tab. A household with no account sees no avatar.</p>",
     "anatomy": {
         "figure": APP_WIDE,
@@ -153,11 +153,11 @@ app_shell = {
                    "The header, content and footer share one maximum width and are centred.",
                    "The main area pads its bottom by the tab bar height on phones so nothing hides behind it."],
     "theming": "The header sits on the canvas with a hairline under it from MD.",
-    "a11y": a11y("Landmarks: <code>aside</code>, <code>nav aria-label=\"Primary\"</code>, one <code>main</code>. A skip link precedes the shell.",
+    "a11y": a11y("Landmarks: <code>header</code>, <code>nav aria-label=\"Primary\"</code>, one <code>main</code>. A skip link precedes the shell.",
                  "Both navigations are named Primary; only one is displayed at a time, so only one is exposed. The wordmark link is <code>Oggio, Today</code>.",
                  [TEXT, MUTED, ("Muted text on canvas", "--color-fg-muted", "--color-bg-canvas", 4.5), RING_PAGE],
                  keys=LINK_KEYS, focus="DOM order: header, main, footer, bottom tabs.",
-                 touch="Rail links and tabs are at least <code>--target-comfortable</code> tall."),
+                 touch="Header pills and tabs are at least <code>--target-comfortable</code> tall."),
     "content": ["Destinations are one word: Today, Ahead, Plans, Household.", "The footer reads \"Maya’s household · Ottawa\" beside the appearance switch, from MD."],
     "dos": [
         (frame(f'<div class="app" style="display: block">{BOTTOM}</div>', "8rem"), "Keep the same four destinations in the same order everywhere.",

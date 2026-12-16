@@ -85,7 +85,7 @@ top_navigation = {
             (box(TOP, "60rem"), "Keep the same four tabs signed in or not.", box(TOP.replace("Household", "My account"), "60rem"), "My Account is the avatar, not a tab.")],
     "code": '<header class="app__top">…</header>',
     "classes": [(".app__top / __top-inner / __top-end", "The header."), (".top-nav", "The pills, from MD."), (".app__date", "The date."), (".app__foot", "Household line and appearance switch, from MD.")],
-    "sources": ["pages/today/default", "pages/today/signed-in", "pages/plans/default"], "drift": "none. The code's sidebar is replaced from MD; its household line and appearance switch move to the footer.",
+    "sources": ["pages/today/default", "pages/today/signed-in", "pages/plans/default"], "drift": "none.",
 }
 
 # -------------------------------------------------------- add-to-plans-button ----

@@ -35,11 +35,13 @@ for (const [stored, device, scheme] of [
 test.describe('completed household', () => {
   test.use({ complete: true });
 
-  test('keeps the sidebar switch in view on a landscape phone', async ({ household, page }) => {
+  test('reaches the footer switch on a landscape phone', async ({ household, page }) => {
     await page.setViewportSize({ width: 844, height: 390 });
     await editHousehold(page);
     await expect(household.headline).toBeVisible();
-    await expect(group(household.nav.rail)).toBeInViewport({ ratio: 1 });
+    const footer = group(page.getByRole('contentinfo'));
+    await footer.scrollIntoViewIfNeeded();
+    await expect(footer).toBeInViewport({ ratio: 1 });
   });
 
   test('switches from the Today footer, remembers it and follows the device on Auto', async ({
