@@ -152,3 +152,7 @@ The family edit was then repeated twice with each limit on how many heavy checks
 | 3 | 31–33 s |
 
 The limit is now one check for every two processors and 8 GB of memory, in place of every four processors. This computer gets two. A computer with 8 GB still runs one at a time.
+
+## 11. Check the legal pages when their text changes
+
+An edit to `PRIVACY.md` broke the privacy page's browser spec on `main`. The essential checks had run the core journeys, but not the spec that reads that page. An edit to `PRIVACY.md` or `TERMS.md` now runs it too.

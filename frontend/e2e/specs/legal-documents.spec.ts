@@ -57,7 +57,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(document.dataTables).toHaveCount(2);
       // Deleting a household is three steps in order.
       await expect(document.steps).toHaveCount(3);
-      await expect(document.bullets).toHaveCount(0);
+      // The three kinds of message are a plain list.
+      await expect(document.bullets).toHaveCount(3);
       await expect(document.main).toContainText('Google');
       await expect(document.main).toContainText('IP geolocation by DB-IP.com.');
       await expect(document.main).not.toContainText('**');
