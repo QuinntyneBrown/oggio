@@ -13,7 +13,7 @@ test('lists each live score, marks overrides and held changes, and filters to re
   score(api, 'story', { number: 44 });
   await events.open();
   await events.fit(1280);
-  await expect(events.text('Oggio score')).toBeVisible();
+  await expect(events.columns).toContainText('Oggio score');
   await expect(events.scoreLink('Seashore safari')).toHaveText(
     /Oggio score\s*71\s*, Worth the trip\s*Score review:\s*71 → 53/,
   );
@@ -36,9 +36,9 @@ test('lists each live score, marks overrides and held changes, and filters to re
     await events.fit(width);
     await expect(events.scoreLink('Seashore safari')).toBeHidden();
     await expect(events.scoreText('Seashore safari', 'Score review')).toBeVisible();
-    await expect(events.scoreText('Seashore safari', '71')).toBeVisible();
+    await expect(events.scoreBadge('Seashore safari')).toContainText('71');
     await expect(events.scoreText('Family print workshop', 'Overridden')).toBeVisible();
-    await expect(events.scoreText('Lantern parade', 'New')).toBeVisible();
+    await expect(events.scoreBadge('Lantern parade')).toContainText('New');
   }
   await events.fit(320);
   await events.checkAccessibility();
@@ -96,9 +96,7 @@ test('shows where the live number came from, its weighted breakdown and history'
   await scorePage.open();
   await expect(scorePage.card).toContainText('91');
   await expect(scorePage.card).toContainText('Family favourite');
-  await expect(scorePage.card).toContainText(
-    'Engine score from 23 sources · Tue 9 Jun, 04:10',
-  );
+  await expect(scorePage.card).toContainText('Engine score from 23 sources · Tue 9 Jun, 04:10');
   await expect(scorePage.text('Ratings and reasons by AI')).toBeVisible();
   await expect(scorePage.factors).toHaveCount(5);
   await expect(scorePage.factors.first()).toContainText(
@@ -158,9 +156,7 @@ test('re-scores on request, announces each outcome and keeps the live score on f
 
   await api.failNext('events/seashore/score/rescore', 502);
   await scorePage.rescore.click();
-  await expect(
-    scorePage.text('Couldn’t re-score. The live score has not changed.'),
-  ).toBeVisible();
+  await expect(scorePage.text('Couldn’t re-score. The live score has not changed.')).toBeVisible();
   await expect(scorePage.card).toContainText('86');
   await scorePage.retryToast.click();
   await expect(scorePage.text('Re-scored. No change.')).toBeVisible();

@@ -6,6 +6,7 @@ type Filter = 'All' | 'Needs images' | 'Score review' | 'Drafts';
 export class AdminEventsPage extends AdminPage {
   readonly publish = new PublishDialog(this.confirmation);
   readonly rows = this.main.getByRole('tabpanel').getByRole('listitem');
+  readonly columns = this.main.locator('.columns');
   readonly searchBox = this.main.getByRole('searchbox', { name: 'Search events' });
   readonly more = this.button('Show more events');
   readonly empty = this.heading('No events yet');
@@ -64,14 +65,17 @@ export class AdminEventsPage extends AdminPage {
     return this.row(title).locator('a.score');
   }
   /** The wide column and compact summary both carry the score; only one is shown. */
-  scoreText(title: string, words: string | RegExp) {
-    return this.row(title).getByText(words).filter({ visible: true });
+  scoreText(title: string, words: string) {
+    return this.row(title).getByText(words, { exact: true }).filter({ visible: true });
+  }
+  scoreBadge(title: string) {
+    return this.row(title).locator('og-score-badge').filter({ visible: true });
   }
   scoreAction() {
     return this.page.getByRole('menuitem', { name: 'Score and override' }).click();
   }
   openGallery(title: string) {
-    return this.row(title).getByRole('link').click();
+    return this.row(title).locator('a[href$="/images"]').click();
   }
   keyboardMenu(title: string, position: 'first' | 'last' = 'first') {
     return this.actions(title).press(position === 'first' ? 'ArrowDown' : 'ArrowUp');

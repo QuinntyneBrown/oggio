@@ -12,10 +12,10 @@ import { scoreVerdict } from './verdict';
     <b>
       @if (score() === null) {
         <span aria-hidden="true">New</span>
-        <span class="hidden">New: not enough to score yet</span>
+        <span class="sr-only">New: not enough to score yet</span>
       } @else {
-        <span class="hidden">Oggio score </span>{{ score()
-        }}<span class="hidden">, {{ verdict() }}</span>
+        <span class="sr-only">Oggio score </span>{{ score()
+        }}<span class="sr-only">, {{ verdict() }}</span>
       }
     </b>`,
 })

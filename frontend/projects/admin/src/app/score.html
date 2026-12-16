@@ -7,7 +7,7 @@
       }
       <h1 #title ogPageHeading>{{ info.event.title }}</h1>
       <p>
-        {{ info.event.day }} {{ info.event.date }} · {{ info.event.time }} · {{ info.event.venue }}
+        {{ info.event.day }} {{ info.event.date }} Â· {{ info.event.time }} Â· {{ info.event.venue }}
       </p>
     </div>
   </div>
@@ -26,22 +26,22 @@
       <p class="verdict">{{ verdict() }}</p>
       <div class="source">
         @if (busy()) {
-          <p role="status">Re-scoring — reading {{ info.sources }} sources…</p>
+          <p role="status">Re-scoring â€” reading {{ info.sources }} sourcesâ€¦</p>
         } @else if (info.overridden) {
           @if (info.note; as note) {
             <p class="set">Set by {{ note.name }}, {{ time(note.at) }}</p>
             <blockquote>{{ note.reason }}</blockquote>
           }
           <p>
-            Engine says {{ info.engineNumber ?? 'New' }} · {{ info.sources }} sources
+            Engine says {{ info.engineNumber ?? 'New' }} Â· {{ info.sources }} sources
             @if (info.scoredAt) {
-              · {{ time(info.scoredAt) }}
+              Â· {{ time(info.scoredAt) }}
             }
           </p>
         } @else if (info.sources < 5) {
-          <p>Only {{ info.sources }} sources — the engine scores from 5</p>
+          <p>Only {{ info.sources }} sources â€” the engine scores from 5</p>
         } @else {
-          <p>Engine score from {{ info.sources }} sources · {{ time(info.scoredAt!) }}</p>
+          <p>Engine score from {{ info.sources }} sources Â· {{ time(info.scoredAt!) }}</p>
         }
       </div>
       @if (!info.overridden) {
@@ -61,14 +61,14 @@
         @for (factor of info.factors; track factor.label) {
           <li>
             <p>
-              <strong>{{ factor.label }}</strong> <span class="muted">× {{ factor.weight }}%</span>
+              <strong>{{ factor.label }}</strong> <span class="muted">Ã— {{ factor.weight }}%</span>
             </p>
             <p class="rating">
               @if (factor.rating !== null) {
                 <b>{{ factor.rating }}</b>
                 <span class="muted small">+{{ factor.contribution!.toFixed(1) }}</span>
               } @else {
-                <b><span aria-hidden="true">–</span><span class="sr-only">Not rated</span></b>
+                <b><span aria-hidden="true">â€“</span><span class="sr-only">Not rated</span></b>
               }
             </p>
             @if (factor.reason) {
@@ -86,7 +86,7 @@
         <ol class="history">
           @for (item of info.history; track $index) {
             <li>
-              <strong>{{ entry(item) }}</strong> · {{ time(item.at) }}
+              <strong>{{ entry(item) }}</strong> Â· {{ time(item.at) }}
             </li>
           }
         </ol>
@@ -104,7 +104,7 @@
   </div>
 } @else if (source.error() && !source.isLoading()) {
   <div class="empty">
-    <h1 ogPageHeading>Couldn’t load the score</h1>
+    <h1 ogPageHeading>Couldnâ€™t load the score</h1>
     <p>Check your connection and try again.</p>
     <og-button (activated)="retry()">Try again</og-button>
   </div>

@@ -46,9 +46,7 @@ export class Score {
   });
   protected readonly busy = signal(false);
   protected readonly time = scoreTime;
-  protected readonly verdict = computed(
-    () => scoreVerdict(this.page()?.number ?? null).verdict,
-  );
+  protected readonly verdict = computed(() => scoreVerdict(this.page()?.number ?? null).verdict);
 
   protected retry() {
     this.source.reload();
@@ -66,7 +64,7 @@ export class Score {
       case 'override':
         return `${item.actor} set ${number}`;
       case 'revert':
-        return `${item.actor} went back to the engine’s ${number}`;
+        return `${item.actor} went back to the engineâ€™s ${number}`;
       case 'accepted':
         return `${item.actor} accepted ${number}`;
       default:
@@ -85,7 +83,7 @@ export class Score {
       this.feedback().show(outcomeMessage(outcome, page));
     } catch {
       if (id === this.id())
-        this.feedback().error('Couldn’t re-score. The live score has not changed.', 'Retry', () =>
+        this.feedback().error('Couldnâ€™t re-score. The live score has not changed.', 'Retry', () =>
           this.rescore(),
         );
     } finally {

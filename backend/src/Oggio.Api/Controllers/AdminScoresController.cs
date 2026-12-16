@@ -23,7 +23,7 @@ public sealed class AdminScoresController(AdminCatalogue catalogue, AdminScores 
             return Problem(statusCode: 429, detail: "Too many re-scores. Try again shortly.");
         }
         var result = await scores.Rescore(item, token);
-        return result == null ? Problem(statusCode: 502, detail: "Couldn’t re-score.") : result;
+        return result == null ? Problem(statusCode: 502, detail: "Couldnâ€™t re-score.") : result;
     }
 
     private async Task<AdminEvent> Event(string id, CancellationToken token)
