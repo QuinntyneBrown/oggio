@@ -79,9 +79,11 @@ test('setup keeps a return through reload, previous answers and the last group',
   await setup.next();
   await expect(page).toHaveURL('/setup/commitments' + query);
   await page.reload();
+  await expect(setup.noPlans).toBeEnabled();
   await setup.previous.press('Enter');
   await expect(page).toHaveURL('/setup/driving' + query);
   await setup.next();
+  await expect(setup.noPlans).toBeEnabled();
   await setup.noPlans.press('Enter');
   await expect(page).toHaveURL(destination);
   await expect(plans.headline).toBeVisible();
@@ -108,12 +110,21 @@ test('an edited return address cannot send the last group back to sign-in', asyn
 }) => {
   let saved = household(true);
   saved.next = 'commitments';
+  let release!: () => void;
+  const list = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/api/commitments', async (route) => {
+    await list;
+    await route.fulfill({ json: [] });
+  });
   await page.route('**/api/household', (route) => route.fulfill({ json: saved }));
   await page.route('**/api/steps/commitments', (route) => {
     saved = household(true);
     return route.fulfill({ json: { next: null } });
   });
   await setup.open('commitments?return=%2Fsign-in');
+  await expect(setup.noPlans).toBeDisabled();
+  release();
+  await expect(setup.noPlans).toBeEnabled();
   await setup.noPlans.press('Enter');
   await expect(page).toHaveURL('/today');
   await expect(today.nav.tab('Today')).toHaveAttribute('aria-current', 'page');
