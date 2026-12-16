@@ -58,7 +58,7 @@ For equivalent input winners the earliest file position represents the group. A 
 | [`L2-261`](../../../specs/L2.md#l2-261-production-access-and-publication-rules) | `L1-029` | Given production access, when connecting, then use the operator's Microsoft Entra identity over encrypted Azure SQL access. Require read access for export and preview and separate write authorization for import. Never require household access or accept credentials in command arguments. |
 
 <details>
-<summary>L2-259: Duplicate and conflict handling · Planned</summary>
+<summary>L2-259: Duplicate and conflict handling · Partial</summary>
 
 1. Given listings within a file or already stored for the same source, when normalized title, UTC start and normalized venue match under L2-057, then treat them as one occurrence. Case, repeated whitespace and equivalent time offsets do not create new occurrences. Different starts remain separate.
 2. Given identical copies, when merged, then count redundant copies as unchanged. Given differing facts, when merged, then the newest source check wins and older copies are skipped. Equal newest check times with differing facts produce a blocking conflict identifying the source and occurrence. The operator must reconcile the file and retry.
@@ -67,7 +67,7 @@ For equivalent input winners the earliest file position represents the group. A 
 </details>
 
 <details>
-<summary>L2-260: Preview and results · Planned</summary>
+<summary>L2-260: Preview and results · Partial</summary>
 
 1. Given either target, when `--dry-run` is added to import, then validate the file, check eligibility and compare against the destination without writing or requiring confirmation. Reject combining `--dry-run` and `--confirm`.
 2. Given unchanged inputs and destination, when preview and import run, then they report the same proposed counts for additions, updates, unchanged duplicates, older copies, conflicts and rejected listings. Identify reasons by source and input position and report actual committed counts separately.
@@ -75,7 +75,7 @@ For equivalent input winners the earliest file position represents the group. A 
 </details>
 
 <details>
-<summary>L2-261: Production access and publication rules · Planned</summary>
+<summary>L2-261: Production access and publication rules · Partial</summary>
 
 1. Given production access, when connecting, then use the operator's Microsoft Entra identity over encrypted Azure SQL access. Require read access for export and preview and separate write authorization for import. Never require household access or accept credentials in command arguments.
 2. Given missing authorization or a production write without `--confirm`, when attempted, then fail without writing. Show the selected target and database name before applying changes.

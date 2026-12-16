@@ -27,7 +27,7 @@ public static class CliHost
             output.Write(CommandDefinition.Help(command.Name));
             return ExitCodes.Success;
         }
-        var seen = new HashSet<string>();
+        var given = new Dictionary<string, string>();
         for (var at = 2; at < args.Length; at++)
         {
             var flag = args[at];
@@ -35,12 +35,44 @@ public static class CliHost
             // Unknown words may hold a secret, so the message never repeats them.
             if (!takesValue && !command.Switches.Contains(flag))
                 return Usage(error, $"og {command.Name} does not accept argument {at - 1}.");
-            if (!seen.Add(flag)) return Usage(error, $"Use {flag} once.");
-            if (takesValue && (++at >= args.Length || args[at].StartsWith("--", StringComparison.Ordinal)))
+            if (given.ContainsKey(flag)) return Usage(error, $"Use {flag} once.");
+            if (takesValue && (at + 1 >= args.Length || args[at + 1].StartsWith("--", StringComparison.Ordinal)))
                 return Usage(error, $"{flag} needs a value.");
+            given[flag] = takesValue ? args[++at] : "";
         }
-        error.WriteLine($"og {command.Name} is not available in this version yet.");
-        return ExitCodes.Failed;
+        if (command.Values.FirstOrDefault(flag => !given.ContainsKey(flag)) is { } needed)
+            return Usage(error, $"og {command.Name} needs {needed}.");
+        if (command.Name == "events validate")
+            return ValidateEvents.Run(given["--input"], given.ContainsKey("--json"), output, error, environment);
+
+        // Flags are settled before anything reads configuration or opens a database.
+        var production = given.ContainsKey("--production");
+        if (production == given.ContainsKey("--local")) return Usage(error, "Choose exactly one of --local or --production.");
+        var importing = command.Name == "events import";
+        var preview = given.ContainsKey("--dry-run");
+        if (preview && given.ContainsKey("--confirm")) return Usage(error, "Use --dry-run or --confirm, not both.");
+        if (importing && production && !preview && !given.ContainsKey("--confirm"))
+        {
+            error.WriteLine("A production import needs --confirm. Use --dry-run to see the changes first.");
+            return ExitCodes.Refused;
+        }
+        var report = new TransferReport(importing ? "import" : "export", production ? "production" : "local",
+            given.ContainsKey("--json"), output, error, environment);
+        Target target;
+        try
+        {
+            target = TargetResolver.Open(production, importing && !preview, environment, error);
+        }
+        catch (TargetException refused)
+        {
+            error.WriteLine(refused.Message);
+            return report.Finish(refused.Exit == ExitCodes.Refused ? "refused" : "failed", refused.Exit, new { }, "Nothing was changed.");
+        }
+        using (target.Connection)
+        {
+            return importing ? ImportEvents.Run(target, given["--input"], preview, report, error, environment)
+                : ExportEvents.Run(target, given["--output"], report, error, environment);
+        }
     }
 
     private static int Usage(TextWriter error, string message)

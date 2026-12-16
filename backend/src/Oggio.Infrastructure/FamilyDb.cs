@@ -7,6 +7,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
 {
     public DbSet<FamilyRow> Families => Set<FamilyRow>();
     public DbSet<FeedRow> Feeds => Set<FeedRow>();
+    public DbSet<TransferSourceRow> TransferSources => Set<TransferSourceRow>();
     public DbSet<ScoreRow> EventScores => Set<ScoreRow>();
     public DbSet<AdminDocument> AdminDocuments => Set<AdminDocument>();
     public DbSet<AdminPhoto> AdminPhotos => Set<AdminPhoto>();
@@ -86,6 +87,8 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         key.Property(x => x.HouseholdId).HasMaxLength(64);
         key.HasIndex(x => x.HouseholdId);
         model.Entity<FeedRow>().Property(x => x.Id).HasMaxLength(450);
+        model.Entity<TransferSourceRow>().Property(x => x.Id).HasMaxLength(450);
+        model.Entity<TransferSourceRow>().Property(x => x.Format).HasMaxLength(40);
         model.Entity<ScoreRow>().Property(x => x.Id).HasMaxLength(64);
         model.Entity<ScoreRow>().Property(x => x.Version).IsConcurrencyToken();
         var row = model.Entity<FamilyRow>();

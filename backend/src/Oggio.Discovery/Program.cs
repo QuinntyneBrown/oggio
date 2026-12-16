@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Oggio.Application;
 using Oggio.Infrastructure;
 using Oggio.Infrastructure.Discovery;
+using Oggio.Infrastructure.Transfer;
 using Oggio.Application.Discovery;
 using Oggio.Application.Outings;
 using Oggio.Domain;
@@ -134,6 +135,10 @@ if (args is ["--migrate"])
     var database = scope.ServiceProvider.GetRequiredService<FamilyDb>().Database;
     var pending = (await database.GetPendingMigrationsAsync()).ToArray();
     await database.MigrateAsync();
+    // Publication grants are reviewed in this file and take effect with the release.
+    var grants = System.Text.Json.JsonSerializer.Deserialize<string[]>(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "publication-grants.json")))!;
+    await TransferPolicy.Sync(scope.ServiceProvider.GetRequiredService<FamilyDb>(), Registry.Load(includeLocal: true), grants, default);
     Console.WriteLine("Applied {0} migrations.", pending.Length);
     return;
 }
@@ -313,7 +318,7 @@ do
         if (string.IsNullOrWhiteSpace(sql))
         {
             await using var scope = host.Services.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.MigrateAsync(token);
+            await TransferPolicy.InitializeLocal(scope.ServiceProvider.GetRequiredService<FamilyDb>(), token);
         }
         if (health)
         {

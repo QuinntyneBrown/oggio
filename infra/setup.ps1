@@ -64,7 +64,8 @@ $suffix = $serverName.Substring('oggio-'.Length)
 
 function Invoke-Permissions {
   $token = az account get-access-token --resource https://database.windows.net/ --query accessToken -o tsv
-  $text = (Get-Content "$PSScriptRoot/permissions.sql" -Raw).
+  $roles = Get-Content "$PSScriptRoot/transfer-roles.sql" -Raw
+  $text = ((Get-Content "$PSScriptRoot/permissions.sql" -Raw) + "`nGO`n" + $roles).
     Replace('$(ApiClientId)', $result.API_CLIENT_ID.value).Replace('$(JobClientId)', $result.JOB_CLIENT_ID.value).
     Replace('$(MigrateClientId)', $result.MIGRATE_CLIENT_ID.value)
   for ($try = 1; ; $try++) {

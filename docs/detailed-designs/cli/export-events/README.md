@@ -42,7 +42,7 @@ The [transfer summary](../import-events/README.md#description) reports the numbe
 | [`L2-255`](../../../specs/L2.md#l2-255-export-all-stored-events) | `L1-029` | Given a readable database, when an operator runs `og events export --local --output events.json` or substitutes `--production`, then the file contains every stored listing from one consistent view of Feeds, grouped by source, including expired, unverified and overlapping listings before catalogue filtering. |
 
 <details>
-<summary>L2-255: Export all stored events · Planned</summary>
+<summary>L2-255: Export all stored events · Implemented</summary>
 
 1. Given a readable database, when an operator runs `og events export --local --output events.json` or substitutes `--production`, then the file contains every stored listing from one consistent view of Feeds, grouped by source, including expired, unverified and overlapping listings before catalogue filtering.
 2. Given zero listings, when exported, then the file is valid with zero events. Given an existing output path, unreadable snapshot or interrupted write, when export fails, then no partial output appears and existing files remain unchanged.

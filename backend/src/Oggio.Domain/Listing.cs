@@ -76,6 +76,14 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SupervisionPolicy? Supervision { get; init; }
 
+    // When a linked calendar's page was last read, and when that reading's audience expires. An export
+    // carries them so a copy keeps the original evidence without the publisher's fetch state.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? DetailCheckedAt { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? AudienceUntil { get; init; }
+
     public bool FitsAges(int[] ages) => ages.Length == 0
         ? !ChildRequired
         : ages.All(age => age >= MinAge && age <= MaxAge);

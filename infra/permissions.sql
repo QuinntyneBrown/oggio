@@ -23,6 +23,12 @@ BEGIN
   GRANT SELECT ON dbo.Feeds TO [oggio-api]
   GRANT SELECT, INSERT, UPDATE ON dbo.Feeds TO [oggio-job]
 END
+IF OBJECT_ID('dbo.TransferSources') IS NOT NULL
+BEGIN
+  -- Managed calendar changes keep the directory in step. The release fills the rest.
+  GRANT SELECT, INSERT, UPDATE ON dbo.TransferSources TO [oggio-api]
+  GRANT SELECT ON dbo.TransferSources TO [oggio-job]
+END
 IF OBJECT_ID('dbo.EventScores') IS NOT NULL
 BEGIN
   GRANT SELECT ON dbo.EventScores TO [oggio-api]
