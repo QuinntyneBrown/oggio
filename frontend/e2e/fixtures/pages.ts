@@ -1,5 +1,6 @@
 import { test as base } from '@playwright/test';
 import { realZoom, zoomedWindow } from './real-zoom';
+import { AccountPage } from '../pages/account';
 import { AheadPage } from '../pages/ahead';
 import { HouseholdPage } from '../pages/household';
 import { PlansPage } from '../pages/plans';
@@ -18,6 +19,7 @@ export interface Pages {
   household: HouseholdPage;
   unavailable: UnavailablePage;
   calendars: PublicCalendars;
+  account: AccountPage;
 }
 
 /**
@@ -39,6 +41,7 @@ export const test = base.extend<Pages>({
   household: async ({ page }, use) => use(new HouseholdPage(page)),
   unavailable: async ({ page }, use) => use(new UnavailablePage(page)),
   calendars: async ({ page }, use) => use(new PublicCalendars(page)),
+  account: async ({ page }, use) => use(new AccountPage(page)),
 });
 
 export { expect } from '@playwright/test';

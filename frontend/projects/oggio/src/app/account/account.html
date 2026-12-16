@@ -1,0 +1,132 @@
+@let me = account();
+<main>
+  <div class="page">
+    @if (failed()) {
+      <h1 ogPageHeading class="account__title">My account</h1>
+      <div class="account__failure">
+        <og-alert tone="danger" heading="Couldn’t load your account.">
+          Nothing has changed. Try again, or sign out if that’s what you came to do.
+          <div actions class="account__choices">
+            <og-button (activated)="read(true)"><og-icon name="refresh" />Try again</og-button>
+            <ng-container [ngTemplateOutlet]="leave" [ngTemplateOutletContext]="{ size: 'md' }" />
+          </div>
+        </og-alert>
+        @if (signOutFailed()) {
+          <og-alert tone="danger">Couldn’t sign you out. Please try again.</og-alert>
+        }
+      </div>
+    } @else {
+      @if (me) {
+        <header class="account-header">
+          <span class="account-avatar" aria-hidden="true"
+            >{{ initial() }}
+            @if (photo(); as src) {
+              <img
+                [src]="src"
+                alt=""
+                width="72"
+                height="72"
+                referrerpolicy="no-referrer"
+                decoding="async"
+                (error)="photoFailed.set(true)"
+              />
+            }
+          </span>
+          <div class="account-header__text">
+            <h1 ogPageHeading class="account-header__name">{{ name() }}</h1>
+            <p class="account-header__email">{{ me.email }}</p>
+          </div>
+        </header>
+      } @else {
+        <h1 ogPageHeading class="sr-only">My account</h1>
+        <p class="sr-only" role="status">Loading your account…</p>
+        @if (slow()) {
+          <div class="account-header" aria-hidden="true">
+            <span class="account-avatar account-avatar--skeleton"></span>
+            <div class="account-header__text account-header__text--wide">
+              <og-skeleton shape="title" width="60%" />
+              <og-skeleton width="45%" />
+            </div>
+          </div>
+        }
+      }
+      <div class="account__grid">
+        <div class="account__sections">
+          <section aria-labelledby="account-sign-in">
+            <h2 class="settings__title" id="account-sign-in">Sign-in</h2>
+            <ul class="settings__list">
+              @if (me) {
+                <li class="setting-row">
+                  <span class="setting-row__icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" width="20" height="20">
+                      <path
+                        fill="#FFC107"
+                        d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
+                      />
+                      <path
+                        fill="#FF3D00"
+                        d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"
+                      />
+                      <path
+                        fill="#4CAF50"
+                        d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"
+                      />
+                      <path
+                        fill="#1976D2"
+                        d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"
+                      />
+                    </svg>
+                  </span>
+                  <span class="setting-row__text">
+                    <span class="setting-row__label">Google</span>
+                    <span class="setting-row__hint">{{ me.email }} · since {{ since() }}</span>
+                  </span>
+                  <a
+                    class="settings__action"
+                    href="https://myaccount.google.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Manage on Google<og-icon name="arrow-up-right" /><span class="sr-only">
+                      (opens in a new tab)</span
+                    ></a
+                  >
+                </li>
+              } @else if (slow()) {
+                <li class="setting-row" aria-hidden="true">
+                  <og-skeleton shape="circle" />
+                  <span class="setting-row__text">
+                    <og-skeleton width="30%" />
+                    <og-skeleton width="55%" />
+                  </span>
+                </li>
+              }
+            </ul>
+            <p class="settings__note">
+              Oggio has no password of its own. Your name and photo come from Google — change them
+              there.
+            </p>
+          </section>
+        </div>
+        <section class="account__side" aria-labelledby="account-sign-out">
+          <h2 class="settings__title" id="account-sign-out">Sign out</h2>
+          <p class="settings__text">
+            Your household stays saved. Sign back in with Google any time.
+          </p>
+          @if (signOutFailed()) {
+            <og-alert tone="danger">Couldn’t sign you out. Please try again.</og-alert>
+          }
+          <div class="account__sign-out">
+            <ng-container [ngTemplateOutlet]="leave" [ngTemplateOutletContext]="{ size: 'lg' }" />
+          </div>
+        </section>
+      </div>
+    }
+    <p class="sr-only" role="status">{{ signingOut() ? 'Signing out' : '' }}</p>
+  </div>
+</main>
+
+<ng-template #leave let-size="size">
+  <og-button variant="secondary" [size]="size" [loading]="signingOut()" (activated)="signOut()"
+    ><og-icon name="sign-out" />{{ signingOut() ? 'Signing out…' : 'Sign out' }}</og-button
+  >
+</ng-template>

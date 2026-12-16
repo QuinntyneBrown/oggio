@@ -37,7 +37,10 @@ export class Welcome {
   private readonly router = inject(Router);
   protected readonly pick = linkedSignal(homePick());
   protected readonly fallback = originalHomePick;
-  protected readonly deleted = this.router.currentNavigation()?.extras.info === 'deleted';
+  private readonly arrival = this.router.currentNavigation()?.extras.info;
+  protected readonly deleted = this.arrival === 'deleted';
+  /** L2-159: said once, straight after signing out. A reload shows Welcome without it. */
+  protected readonly signedOut = this.arrival === 'signed-out';
   protected readonly resume = computed(() => {
     const state = this.api.state();
     const step = state?.steps.find((s) => s.key === (state.next === 'home' ? 'name' : state.next));

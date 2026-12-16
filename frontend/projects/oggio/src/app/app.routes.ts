@@ -12,7 +12,9 @@ const resume: CanActivateFn = async (route) => {
   // Only Welcome asks who is signed in.
   const accounts = welcome ? inject(ACCOUNTS) : undefined;
   if (route.routeConfig?.path === 'today') startToday(backendForToday());
-  if (welcome && router.currentNavigation()?.extras.info === 'deleted') return true;
+  // Welcome confirms a deletion or a sign-out once, whatever the browser still holds (L2-004, L2-171).
+  const arrival = router.currentNavigation()?.extras.info;
+  if (welcome && (arrival === 'deleted' || arrival === 'signed-out')) return true;
   try {
     const state = await api.restore();
     if (!state) return welcome || router.createUrlTree(['/']);
@@ -73,6 +75,20 @@ const signedOut: CanActivateFn = async () => {
     return true;
   }
 };
+/** L2-175: My Account opens only for a signed-in browser. Others sign in first and come back. */
+const signedIn: CanActivateFn = async () => {
+  const router = inject(Router);
+  const family = inject(FAMILY);
+  try {
+    if (!(await inject(ACCOUNTS).identify()))
+      return router.createUrlTree(['/sign-in'], { queryParams: { return: '/account' } });
+  } catch {
+    // The page explains a failed read and still offers Sign out (L2-177).
+  }
+  // The shell shows its tabs around My Account once the household is finished (L2-169).
+  await family.restore().catch(() => undefined);
+  return true;
+};
 export const routes: Routes = [
   {
     path: '',
@@ -106,6 +122,14 @@ export const routes: Routes = [
     canActivate: [signedOut],
     loadComponent: () => import('./auth/auth').then((m) => m.AuthPage),
   },
+  {
+    path: 'account',
+    title: 'My account · Oggio',
+    canActivate: [signedIn],
+    loadComponent: () => import('./account/account').then((m) => m.AccountPage),
+  },
+  // L2-175: any path under /account is My Account.
+  { path: 'account', children: [{ path: '**', redirectTo: '/account' }] },
   {
     path: 'household',
     title: 'Household · Oggio',
