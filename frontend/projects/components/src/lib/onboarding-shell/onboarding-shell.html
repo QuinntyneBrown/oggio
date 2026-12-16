@@ -45,6 +45,13 @@
     </nav>
     <div class="onboard__panes">
       <main class="onboard__content">
+        @if (summary(); as problem) {
+          <og-alert class="summary" tone="danger" [heading]="problem.heading" [focusOnOpen]="true">
+            @if (problem.note) {
+              <p>{{ problem.note }}</p>
+            }
+          </og-alert>
+        }
         <h1 class="question" tabindex="-1" #title>{{ question() }}</h1>
         @if (lead()) {
           <p class="lead question-lead">{{ lead() }}</p>

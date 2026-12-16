@@ -11,14 +11,16 @@ skinparam class {
 }
 title Class structure — Fill in a grouped form
 class "SetupGroup" as wz {
-  +group: Signal<GroupKey>
-  +errors: Signal<Map<string,string>>
-  +busy: Signal<boolean>
+  +group: GroupKey
+  +errors: WritableSignal<Record<string, string[]>>
+  +saving: WritableSignal<boolean>
   +save(): Promise<void>
   +back(): void
 }
 class "HouseholdFields" as gv {
   +valid: Signal<boolean>
+  +checkAges(): boolean
+  +errors: ModelSignal<Record<string, string[]>>
   +answer: Signal<GroupAnswer>
 }
 class "FamilyClient" as fc {
@@ -29,10 +31,12 @@ class "Onboarding" as on {
 }
 class "OnboardingShell" as sl {
   +current: InputSignal<number>
+  +summary: InputSignal<Problem or undefined>
+  +backDisabled: InputSignal<boolean>
   +total: InputSignal<number>
 }
 wz ..> gv : Check
 wz ..> fc : Save group
 fc ..> on : PUT /api/steps/key
-sl ..> wz : Frame
+wz ..> sl : Show summary and lock Back
 @enduml

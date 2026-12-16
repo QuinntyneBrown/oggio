@@ -1,6 +1,7 @@
 <fieldset
   [disabled]="disabled()"
   [attr.role]="single() ? 'radiogroup' : null"
+  [attr.aria-invalid]="hasError() || null"
   [attr.aria-describedby]="describedBy() ?? description()"
 >
   <legend class="field__label" [class.sr-only]="buttons() || hideLabel()">{{ label() }}</legend>

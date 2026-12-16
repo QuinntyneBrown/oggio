@@ -4,6 +4,7 @@
     [current]="progress().current"
     [number]="progress().number"
     [total]="progress().total"
+    [summary]="failure()"
     [backDisabled]="busy()"
     (previous)="back()"
     question="Anything you do every week?"
@@ -15,6 +16,8 @@
     }
     <og-footer
       [onboarding]="true"
+      [busy]="pending() === 'finish'"
+      busyMessage="Finishing…"
       [primary]="items().length ? 'Finish' : 'No regular plans — finish'"
       [disabled]="busy() || !loaded()"
       (continued)="finish()"

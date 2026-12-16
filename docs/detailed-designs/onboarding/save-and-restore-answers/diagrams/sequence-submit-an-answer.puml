@@ -17,7 +17,7 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "Wizard or SetupGroup" as nz
+  participant "Wizard, SetupGroup or Plans" as nz
   participant "FamilyClient" as nf
 end box
 box "Backend — Oggio.Api" #D1FADF
@@ -33,17 +33,30 @@ end box
 box "Frontend — Browser services" #E0F2FE
   participant "sessionStorage" as nss
 end box
-n0 -> nz : Continue
-nz -> nz : L2-010 Check busy state
+n0 -> nz : Continue, Skip or Finish
+nz -> nz : Check fields and busy state
+nz --> n0 : L2-010 Lock controls, announce Saving… or Finishing…
+opt Repeated activation
+n0 -> nz : Submit again
+nz -> nz : Ignore while busy
+end
 nz -> nf : Save group
 nf -> nhe : L2-006 PUT group
 nhe -> nsh : Dispatch EditGroup
 nsh -> non : Validate against SetupView
-alt invalid
+alt key outside path
+non --> nsh : Rejected
+nsh --> nhe : Not on path
+nhe --> nf : 400 Return to your current question.
+nf --> nz : Keep edits and focus the alert
+else invalid
 non --> nsh : Invalid group
 nsh --> nhe : Rejected
 nhe --> nf : 400 ProblemDetails with field errors
-nf --> nz : Keep values
+nf --> nz : Keep edits, focus summary and link each message
+else connection fails
+nf --> nz : No response
+nz --> n0 : Couldn’t save. Please try again.\nYour answer is still here.
 else accepted
 non --> nsh : Updated household
 nsh -> ndb : Persist answers
@@ -55,5 +68,5 @@ nhe --> nf : Committed fields and next
 nf --> nz : Next key
 nz -> nss : Clear this draft
 end
-nz --> n0 : Error or next group
+nz --> n0 : Unlock controls for a retry or show the next group
 @enduml

@@ -33,7 +33,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(setup.answer).toBeVisible();
         await expectContrast(setup, 'Empty name', ['e.g. Maya', 'Your first name input']);
         await setup.enter('  ');
-        await expect(setup.alert).toBeVisible();
+        await expect(setup.alert).toHaveText([
+          'Add your first name so we know what to call you.',
+          "Choose who's at home.",
+        ]);
         await expectContrast(setup, 'Name error', ['Add your first name so we know what to c']);
         for (const [key, named] of [
           // The edges of choices are asked for in the dark theme only.

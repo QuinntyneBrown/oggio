@@ -42,7 +42,10 @@ for (const width of [390, 576, 1280]) {
     for (const value of ['', '   ']) {
       await setup.firstName.fill(value);
       await setup.next();
-      await expect(setup.alert).toContainText('Add your first name so we know what to call you.');
+      await expect(setup.alert).toHaveText([
+        'Add your first name so we know what to call you.',
+        "Choose who's at home.",
+      ]);
       await expect(setup.firstName).toBeFocused();
       await expect(setup.firstName).toHaveAccessibleDescription(
         'Add your first name so we know what to call you.',

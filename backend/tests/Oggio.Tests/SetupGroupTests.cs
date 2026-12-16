@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-005, L2-006, L2-007, L2-230
+// Traces to: L2-005, L2-006, L2-007, L2-010, L2-224, L2-230
 // Description: Save applicable setup groups against SQLite, migrate old answers and refuse partial or out-of-order writes.
 using System.Net;
 using System.Net.Http.Json;
@@ -280,5 +280,53 @@ public class SetupGroupTests
         Assert.DoesNotContain(saved.Answers.Keys, key => key.StartsWith("child2-", StringComparison.Ordinal));
         Assert.Equal("Luca", saved.Answer("partner-name"));
         Assert.Equal(120, saved.TravelLimit());
+    }
+
+    [Fact]
+    public async Task MultipleFieldErrorsUseTheirOwnCopyAndAValidRetryReplacesOnlyThatGroup()
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Start(site);
+        var old = Legacy();
+        await Seed(site, old);
+        async Task Reject(string key, object answer, params (string Field, string Message)[] expected)
+        {
+            using var response = await browser.PutAsJsonAsync("/api/steps/" + key, answer);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("Some answers need another look.", problem.GetProperty("detail").GetString());
+            var fields = problem.GetProperty("errors");
+            Assert.Equal(expected.Length, fields.EnumerateObject().Count());
+            foreach (var (field, message) in expected)
+                Assert.Equal(message, Assert.Single(fields.GetProperty(field).EnumerateArray()).GetString());
+            Assert.Equal(JsonSerializer.Serialize(old), JsonSerializer.Serialize(await Stored(site)));
+        }
+
+        await Reject("about", new { name = " ", home = "invalid" },
+            ("name", "Add your first name so we know what to call you."), ("home", "Choose an option."));
+        await Reject("partner", new { name = " ", age = 17, interests = new[] { "Unknown" } },
+            ("partner.name", "Add a name so we know what to call them."),
+            ("partner.age", "Enter an age from 18 to 120."), ("partner.interests", "Choose an option."));
+        var first = new { name = "Leo", age = 9, interests = new[] { "Science" } };
+        var second = new { name = "", age = 18, interests = new[] { "Swimming" } };
+        await Reject("children", new { children = new[] { first, second } },
+            ("children[1].name", "Add a name so we know what to call them."),
+            ("children[1].age", "Enter an age from 0 to 17."));
+        await Reject("location", new { place = "Springfield" },
+            ("location", "Try a supported city, postal code or device location."));
+        await Reject("faith", new { faith = "Invalid" }, ("faith", "Choose an option."));
+        await Reject("driving", new { cars = -1, minutes = 61 },
+            ("cars", "Choose an option."), ("minutes", "Choose an option."));
+
+        var fixedCard = new { name = "Ada", age = 1, interests = second.interests };
+        await Save(browser, "children", new { children = new[] { first, fixedCard } }, "faith");
+        var saved = await Stored(site);
+        Assert.Equal("Maya", saved.Answer("name"));
+        Assert.Equal("Luca", saved.Answer("partner-name"));
+        Assert.Equal("9", saved.Answer("child1-age"));
+        Assert.Equal("Science", saved.Answer("child1-interests"));
+        Assert.Equal("Ada", saved.Answer("child2-name"));
+        Assert.Equal("1", saved.Answer("child2-age"));
+        Assert.Equal("Swimming", saved.Answer("child2-interests"));
     }
 }

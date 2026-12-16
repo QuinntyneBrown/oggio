@@ -8,7 +8,7 @@
 <meta name="mock:screen" content="setup-plans">
 <meta name="mock:state" content="submitting">
 <meta name="mock:requirements" content="L2-005 L2-025 L2-028 L2-030 L2-225 L2-233 L2-235 L2-006 L2-008 L2-009 L2-010 L2-224 L2-225 L2-226 L2-231 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109">
-<meta name="description" content="Saving: Continue is busy, the answer is read-only and a second press sends nothing (L2-010).">
+<meta name="description" content="The group is read-only and a second press sends nothing (L2-010).">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
 <link rel="stylesheet" href="../../assets/mock.css">
@@ -29,7 +29,7 @@
   <div class="onboard__col">
     <header class="onboard__top">
       <div class="onboard__brand"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></div>
-      <a class="onboard__back" href="../../pages/setup-driving/default.html" aria-label="Back to the previous question"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg><span class="onboard__back-label" aria-hidden="true">Back</span></a>
+      <a class="onboard__back" role="link" aria-disabled="true" aria-label="Back to the previous question"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg><span class="onboard__back-label" aria-hidden="true">Back</span></a>
       <div class="onboard__progress" role="progressbar" aria-label="Question 7 of 7" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100" style="--value: 88%"><span></span></div>
       <span class="onboard__count" aria-hidden="true">7/7</span>
     </header>
@@ -77,7 +77,7 @@
         <div class="field"><label class="field__label" for="pane-start">From</label><input class="input" id="pane-start" name="pane-start" type="time" value="10:00" readonly></div><div class="field"><label class="field__label" for="pane-end">Until</label><input class="input" id="pane-end" name="pane-end" type="time" value="11:00" readonly></div>
       </div>
     </div></div>
-          <div class="plan-pane__actions"><button class="btn" type="button" aria-busy="true" disabled>Adding plan…</button></div>
+          <div class="plan-pane__actions"><button class="btn" type="button" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add plan</button></div>
         </section>
         </div>
       </form>
@@ -95,7 +95,7 @@
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">Setup · Weekly plans</span>
-  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="empty.html">empty</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li><li><a href="submitting.html" aria-current="page">submitting</a></li><li><a href="adding.html">adding</a></li><li><a href="editing.html">editing</a></li><li><a href="invalid.html">invalid</a></li><li><a href="saving.html">saving</a></li></ul>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="empty.html">empty</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li><li><a href="finish-error.html">finish-error</a></li><li><a href="submitting.html" aria-current="page">submitting</a></li><li><a href="adding.html">adding</a></li><li><a href="editing.html">editing</a></li><li><a href="invalid.html">invalid</a></li><li><a href="saving.html">saving</a></li></ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
 </nav>

@@ -5,12 +5,10 @@
     [lead]="copy.lead"
     [steps]="progress.sections"
     [current]="progress.current"
+    [summary]="summary()"
     [backDisabled]="saving()"
     (previous)="back()"
   >
-    @if (message(); as text) {
-      <p #summary role="alert" tabindex="-1">{{ text }}</p>
-    }
     <og-household-fields
       [setup]="true"
       [group]="group"

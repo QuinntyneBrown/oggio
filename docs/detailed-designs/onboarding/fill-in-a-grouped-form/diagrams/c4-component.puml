@@ -3,7 +3,9 @@
 LAYOUT_WITH_LEGEND()
 title Component — Fill in a grouped form
 Container_Boundary(cF, "Oggio web app") {
-  Component(wz, "SetupGroup", "Angular", "active group")
+  Component(wz, "SetupGroup", "Angular", "Partner, Children and Driving")
+  Component(wi, "Wizard", "Angular", "About you, Faith and Location")
+  Component(pl, "Plans", "Angular", "Finish Weekly plans")
   Component(gv, "HouseholdFields", "Angular", "field rules")
   Component(fc, "FamilyClient", "Angular", "saves one group")
   Component(sl, "OnboardingShell", "Angular", "shell, progress, Back")
@@ -15,9 +17,15 @@ Container_Boundary(cA, "Oggio API") {
 }
 Person(person, "Visitor")
 Rel(person, wz, "Fill in fields")
+Rel(person, wi, "Answer or skip")
+Rel(person, pl, "Finish")
+Rel(wi, fc, "Save group")
+Rel(pl, fc, "Send empty commitments")
+Rel(wi, sl, "Show keyed summary")
+Rel(pl, sl, "Show Finish failure")
 Rel(wz, gv, "Check on blur and Continue")
 Rel(wz, fc, "Save group")
-Rel(sl, wz, "Frame the group")
+Rel(wz, sl, "Show rejection summary")
 Rel(fc, hc, "PUT /api/steps/key")
 Rel(hc, sh, "Dispatch EditGroup")
 Rel(sh, on, "Validate and save the group")

@@ -5,6 +5,7 @@ export * from './lib/household-records-client';
 export * from './lib/family';
 export * from './lib/family-client';
 export * from './lib/family-api';
+export * from './lib/setup-failure';
 export * from './lib/accounts';
 export * from './lib/accounts-client';
 export * from './lib/commitment';

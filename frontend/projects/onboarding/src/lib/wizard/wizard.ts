@@ -8,11 +8,10 @@ import {
   Injector,
   linkedSignal,
 } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FAMILY, setupProgress, setupRoute } from '@oggio/api';
+import { FAMILY, setupFailure, setupProgress, setupRoute } from '@oggio/api';
 import {
   Alert,
   Button,
@@ -106,10 +105,14 @@ export class Wizard {
   protected readonly busy = computed(() => !!this.pending());
   protected readonly error = linkedSignal({ source: this.route, computation: () => '' });
   protected readonly homeError = linkedSignal({ source: this.route, computation: () => '' });
-  /** The save failed for a reason the answer cannot change, such as a lost connection. */
-  private readonly blameless = linkedSignal({ source: this.error, computation: () => false });
-  /** The message, when it is about the answer. */
-  protected readonly fieldError = computed(() => (this.blameless() ? '' : this.error()));
+  private readonly failure = linkedSignal({
+    source: this.route,
+    computation: (): ReturnType<typeof setupFailure> | undefined => undefined,
+  });
+  protected readonly summary = computed(() =>
+    this.failure()?.keyed && (this.error() || this.homeError()) ? this.failure() : undefined,
+  );
+  protected readonly refusal = computed(() => (this.failure()?.keyed ? undefined : this.failure()));
   protected readonly canLocate = !!navigator.geolocation;
   private readonly draftKey = computed(() => 'draft.' + this.route().get('key'));
   private readonly initial = computed(() => {
@@ -153,6 +156,13 @@ export class Wizard {
     );
   });
   protected readonly fields = form(this.data, (path) => disabled(path.text, this.busy));
+  /** Returning to the field at high zoom can leave the refusal just above the viewport. */
+  protected showRefusal() {
+    if (this.refusal())
+      this.host.nativeElement
+        .querySelector('[role="alert"]')
+        ?.scrollIntoView?.({ block: 'nearest' });
+  }
   protected remember(text: string) {
     this.error.set('');
     if (this.found()) this.data.set({ text, values: [] });
@@ -178,6 +188,8 @@ export class Wizard {
   }
   protected locate() {
     if (this.busy()) return;
+    // The device lookup replaces any previous save attempt and reports its own result.
+    this.failure.set(undefined);
     if (!navigator.geolocation) {
       this.error.set('Enter a city or postal code instead.');
       return;
@@ -234,20 +246,20 @@ export class Wizard {
     if (this.busy() || (!skip && this.incomplete())) return;
     const step = this.step();
     if (!step) return;
-    if (step.key === 'name' && !this.data().text.trim()) {
-      this.error.set('Add your first name so we know what to call you.');
-      this.returnFocus();
-      return;
-    }
+    this.failure.set(undefined);
     const home = this.about() ? this.selectedHome() : undefined;
-    if (this.about() && !home) {
-      this.homeError.set("Choose who's at home.");
-      this.returnFocus();
-      return;
+    if (this.about()) {
+      this.error.set(
+        this.data().text.trim() ? '' : 'Add your first name so we know what to call you.',
+      );
+      this.homeError.set(home ? '' : "Choose who's at home.");
+      if (this.error() || this.homeError()) {
+        this.returnFocus();
+        return;
+      }
     }
     this.pending.set('save');
     this.error.set('');
-    const used = document.activeElement as HTMLElement | null;
     const removed = this.removal();
     const route = this.route();
     try {
@@ -271,26 +283,22 @@ export class Wizard {
       }
       if (this.lifetime.destroyed || route !== this.route()) return;
       await this.router.navigate(setupRoute(state));
-    } catch (e) {
-      const detail =
-        e instanceof HttpErrorResponse && (e.error?.errors?.[step.key]?.[0] ?? e.error?.detail);
-      const homeIssue = e instanceof HttpErrorResponse && e.error?.errors?.home?.[0];
-      if (home && homeIssue) this.homeError.set(homeIssue);
-      else if (home && detail === 'Choose an option.') this.homeError.set(detail);
-      else this.error.set(detail || 'Couldn’t save. Please try again.');
-      // Too many saves is not about the answer, so keep it out of the field and say so beside the button.
-      this.blameless.set(!detail || (e instanceof HttpErrorResponse && e.status === 429));
-      this.returnFocus(used);
+    } catch (error) {
+      if (this.lifetime.destroyed || route !== this.route()) return;
+      const failure = setupFailure(error);
+      this.error.set(failure.fields[step.key]?.[0] ?? '');
+      this.homeError.set(failure.fields['home']?.[0] ?? '');
+      this.failure.set(failure);
     } finally {
       if (route === this.route()) this.pending.set(undefined);
     }
   }
-  /** Saving disables the form and drops focus. Go to the field to correct, or back to the button. */
+  /** Focus the first local error or return to the device button after a lookup. */
   private returnFocus(used?: HTMLElement | null) {
     afterNextRender(
       () => {
         const field = this.host.nativeElement.querySelector<HTMLElement>(
-          this.homeError() && !this.fieldError()
+          this.homeError() && !this.error()
             ? 'fieldset[aria-invalid="true"] input[type=radio]'
             : 'input[aria-invalid="true"]',
         );

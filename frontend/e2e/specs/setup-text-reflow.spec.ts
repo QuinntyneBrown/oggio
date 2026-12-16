@@ -28,7 +28,7 @@ async function expectUsable(setup: SetupPage, place: string, error?: string) {
   await expectReflow(setup, place, actions);
   if (error) {
     const field = (await setup.years.count()) ? setup.years : setup.answer;
-    await expect(setup.alert, place).toHaveText(error);
+    await expect(setup.alert, place).toHaveText(error, { useInnerText: true });
     await field.focus();
     await expect(field, place).toBeInViewport({ ratio: 1 });
     await expect(setup.alert, `${place}: the error is in view with its field`).toBeInViewport({
@@ -49,6 +49,7 @@ for (const size of reflowSizes) {
         await expect(setup.answer).toBeVisible();
         expect(await setup.colourScheme()).toBe(theme);
         await expectUsable(setup, 'Empty name');
+        await setup.radio('Just me').check();
         await setup.answer.fill('  ');
         await setup.answer.press('Enter');
         await expect(setup.alert).toBeVisible();
@@ -59,13 +60,17 @@ for (const size of reflowSizes) {
         await refuse(page);
         await setup.answer.press('Enter');
         await expect(setup.alert).toBeVisible();
-        await expectUsable(setup, 'Failed save', 'Couldn’t save. Please try again.');
+        await expectUsable(
+          setup,
+          'Failed save',
+          'Couldn’t save. Please try again. Your answer is still here.',
+        );
         await expect(setup.answer).toHaveValue('Bartholomew-Alexander Featherstonehaugh');
         // Continue can be a screen below the name, so a failure there scrolls its message into view.
         await refuse(page);
         await setup.continue.press('Enter');
         await expect(setup.alert, 'Failed save from Continue').toBeInViewport({ ratio: 1 });
-        await expect(setup.continue).toBeFocused();
+        await expect(setup.alert).toBeFocused();
       });
 
       for (const [key, value, detail] of [

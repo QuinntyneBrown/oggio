@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-088
+// Traces to: L2-010, L2-088
 // Description: Loading, failures and results are each announced once, with nothing stale.
 import type { Commitment } from '@oggio/api';
 import type { Page } from '@playwright/test';
@@ -221,9 +221,9 @@ test('setup announces saving and then the failure', async ({ setup, page }) => {
   await setup.personName.fill('Luca');
   await setup.years.fill('38');
   await setup.continue.press('Enter');
-  await expectHeard(setup, ['status: Please wait…']);
+  await expectHeard(setup, ['status: Saving…']);
   answered();
-  await expectHeard(setup, ['alert: Couldn’t save. Please try again.']);
+  await expectHeard(setup, ['alert: Couldn’t save. Please try again. Your answer is still here.']);
 });
 
 test('deleting a household announces progress and failure once each', async ({

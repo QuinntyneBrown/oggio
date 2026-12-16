@@ -15,8 +15,8 @@ export class Footer {
   readonly skip = input('');
   readonly disabled = input(false);
   readonly busy = input(false);
-  /** Announced while busy. */
-  readonly busyMessage = input('Please wait…');
+  /** Shown on the primary action and announced while saving the group. */
+  readonly busyMessage = input('Saving…');
   readonly continued = output<void>();
   readonly skipped = output<void>();
   /**

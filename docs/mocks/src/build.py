@@ -408,6 +408,7 @@ def onboard(key: str, back: str, title: str, lead: str, body: str, *, primary: s
             items.append(f'<li><span class="onboard__num">{i + 1}</span>{name}</li>')
     go = f' data-mock-href="{next_href}"' if next_href and not busy and not disabled else ""
     state = ' aria-busy="true" disabled' if busy else (" disabled" if disabled else "")
+    back_link = 'role="link" aria-disabled="true"' if busy else f'href="{back}"'
     pct = max(6, round((step + 1) / (total + 1) * 100))
     live_html = f'\n        <p class="onboard__live" role="status">{live}</p>' if live else ""
     return f'''<div class="onboard">
@@ -424,7 +425,7 @@ def onboard(key: str, back: str, title: str, lead: str, body: str, *, primary: s
   <div class="onboard__col">
     <header class="onboard__top">
       <div class="onboard__brand">{wordmark()}</div>
-      <a class="onboard__back" href="{back}" aria-label="Back to the previous question">{icon("arrow-left")}<span class="onboard__back-label" aria-hidden="true">Back</span></a>
+      <a class="onboard__back" {back_link} aria-label="Back to the previous question">{icon("arrow-left")}<span class="onboard__back-label" aria-hidden="true">Back</span></a>
       <div class="onboard__progress" role="progressbar" aria-label="Question {step + 1} of {total}" aria-valuenow="{pct}" aria-valuemin="0" aria-valuemax="100" style="--value: {pct}%"><span></span></div>
       <span class="onboard__count" aria-hidden="true">{step + 1}/{total}</span>
     </header>
@@ -470,9 +471,10 @@ def field(fid: str, label: str, value: str = "", *, typ: str = "text", help_text
             f'<input class="input" id="{fid}" name="{fid}" type="{typ}"{val}{ph}{db}{inv}{" readonly" if readonly else ""}{attrs}>{err_html}{help_html}</div>')
 
 
-def save_failed(msg: str = "Couldn’t save. Please try again.") -> str:
-    return (f'<div class="alert alert--danger form-summary" role="alert">{icon("alert-circle")}<div class="alert__body">'
-            f'<p class="alert__title">{msg}</p><p>Your answer is still here.</p></div></div>')
+def save_failed(msg: str = "Couldn’t save. Please try again.", *, note="Your answer is still here.", focus=False) -> str:
+    target = ' tabindex="-1" autofocus' if focus else ""
+    return (f'<div class="alert alert--danger form-summary" role="alert"{target}>{icon("alert-circle")}<div class="alert__body">'
+            f'<p class="alert__title">{msg}</p><p>{note}</p></div></div>')
 
 
 def server_error(msg: str) -> str:
@@ -494,10 +496,16 @@ def setup_states(sid, key, back, title, lead, render, *, next_href, extra=None, 
     add(sid, "loading", "The question frame while the household loads.",
         onboard(key, back, f'<span class="skeleton skeleton--title" aria-hidden="true"></span><span class="visually-hidden">Loading the question</span>',
                 '<span class="skeleton skeleton--text" aria-hidden="true"></span>', loading_body(), disabled=True, primary=primary))
-    add(sid, "error", "The network failed while saving: the message is announced and the answer is kept (L2-010).",
-        onboard(key, back, title, lead, render(), next_href=next_href, top=save_failed(), primary=primary, secondary=sec(), live=live))
-    add(sid, "submitting", "Saving: Continue is busy, the answer is read-only and a second press sends nothing (L2-010).",
-        onboard(key, back, title, lead, render(True), busy=True, primary="Saving…", secondary=sec(True), live=live))
+    problem = save_failed(focus=True)
+    beside_field = key in ("about", "location", "faith")
+    error_body = "        " + problem + "\n" + render() if beside_field else render()
+    error_page = onboard(key, back, title, lead, error_body, next_href=next_href,
+                         top="" if beside_field else problem, primary=primary, secondary=sec(), live=live)
+    add(sid, "finish-error" if key == "commitments" else "error", "The connection failed. The message receives focus and the answers stay available to retry (L2-010).",
+        "\n".join(line.rstrip() for line in error_page.splitlines()))
+    label = "Finishing…" if key == "commitments" else "Saving…"
+    add(sid, "submitting", "The group is read-only and a second press sends nothing (L2-010).",
+        onboard(key, back, title, lead, render(True), busy=True, primary=label, secondary=sec(True), live=live))
     if invalid:
         desc, body, top = invalid
         add(sid, "invalid", desc, onboard(key, back, title, lead, body, top=top, primary=primary, secondary=sec()),
@@ -731,7 +739,7 @@ setup_states("setup-location", "location", P("setup-faith"), LOC_T, LOC_L, lambd
              })
 
 # ---- commitments during setup (L2-030, L2-233) ------------------------------------------------
-screen("setup-plans", "page", "Setup · Weekly plans", ["default", "empty", "loading", "error", "submitting", "adding", "editing", "invalid", "saving"],
+screen("setup-plans", "page", "Setup · Weekly plans", ["default", "empty", "loading", "error", "finish-error", "submitting", "adding", "editing", "invalid", "saving"],
        route="/setup/commitments", reqs="L2-005 L2-025 L2-028 L2-030 L2-225 L2-233 L2-235 " + R_SETUP)
 
 PEOPLE = ["Maya", "Luca", "Leo", "Ada", "Everyone"]
@@ -762,7 +770,7 @@ def plan_pane(mode="add", draft=None, *, disabled=False, top=""):
     fields = plan_fields("pane", d.get("title", ""), d.get("who", "Maya"), d.get("dayname", "Saturday"), d.get("from", "10:00"), d.get("until", "11:00"),
                          d.get("place", ""), disabled=disabled, invalid=bool(top and "Enter an activity" in top))
     ready = bool(d.get("title", "").strip())
-    if disabled:
+    if disabled and ready:
         main = '<button class="btn" type="button" aria-busy="true" disabled>Adding plan…</button>'
     elif editing:
         main = '<button class="btn" type="button">Save changes</button>'
@@ -843,10 +851,10 @@ add("setup-plans", "invalid", "XL: Until is before From; the message sits above 
     note("Focus moves to the message (L2-025.3). Below XL the same message shows in dialogs/plan-editor/invalid.", "top: 5rem; right: 1rem;"))
 add("setup-plans", "saving", "XL: the plan is being added; the form is read-only and the button is busy. Finish waits.",
     onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body(PLANS, pane=plan_pane("add", _BALLET, disabled=True)), primary="Finish", disabled=True, live="3 plans saved"))
-# The common error copy for plans comes from the plans client.
-RENDER[("setup-plans", "error")] = (RENDER[("setup-plans", "error")][0], RENDER[("setup-plans", "error")][1].replace(
-    "Couldn’t save. Please try again.", "Couldn’t update your plans. Please try again.").replace("Your answer is still here.", "Plans already added are saved."))
-RENDER[("setup-plans", "submitting")] = (RENDER[("setup-plans", "submitting")][0], RENDER[("setup-plans", "submitting")][1].replace(">Saving…<", ">Finishing…<"))
+# A failed plan change and a failed Finish use different requests and recovery messages.
+add("setup-plans", "error", "A change to a weekly plan fails. Previously saved plans stay in the list.",
+    onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body(PLANS),
+            top=save_failed("Couldn’t update your plans. Please try again.", note="Plans already added are saved.", focus=True), **_COMMON))
 
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
 screen("today", "page", "Today", ["default", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",

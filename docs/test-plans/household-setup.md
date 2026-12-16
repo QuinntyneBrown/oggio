@@ -18,6 +18,19 @@ Compare the [first visit on a phone](welcome-phone.jpg) and [Maya's return in da
 | L2-010, L2-077 | Break the connection during a save and retry. Repeat when starting a household. | A failed save keeps the answer in place. A failed start opens the recovery screen. **Try again** returns to Welcome. |
 | L2-037 | After setup, [retry a failed Today request](see-todays-picks.md). | **Try again** reloads the picks in place and preserves the saved household. |
 
+### Correct and retry a group
+
+Use [the seven groups](../../frontend/e2e/specs/setup-recovery.spec.ts), [slow saves](../../frontend/e2e/specs/setup-saving.spec.ts), [zoom and keyboard checks](../../frontend/e2e/specs/setup-text-reflow.spec.ts) and [the SQLite household](../../backend/tests/Oggio.Tests/SetupGroupTests.cs). The examples use fictional people.
+
+| Criteria | Action | Expected result |
+|---|---|---|
+| L2-224.1–2, .6 | Open each group. Leave About you blank. Type 17 for the partner or 18 for a child. Move focus, collapse that child, then continue. Try Skip on Faith and wait for device location. | [About you](setup-recovery/about-320.png) shows both required messages on Continue and focuses the name. A typed age waits for blur. Continue reopens the first invalid child. Each error is an alert linked to the invalid control. Invalid attempts send no request. |
+| L2-010.1, L2-224.5–6 | Send an individual key, an excluded group and a later group to the API. Send invalid objects for all six groups with answers. Compare the stored household before and after each request. | HTTP 400. An off-path request returns “Return to your current question.” Field refusals give the exact messages keyed to the fields. All saved answers stay identical. A valid retry changes only the intended group. |
+| L2-010.2, L2-224.3–4 | Reject two answers on a closed child card and one on a sibling. Edit one field at a time. Repeat for About you, Faith, Location and Driving. | Focus goes to “Some answers need another look.” The [affected card opens](setup-recovery/child-1280.png). Other errors remain until their own fields change. The last correction clears the summary. Go Back and inspect the previous group. |
+| L2-010.2–3 | Disconnect while saving. Return a plain server detail on retry. Restore the connection and save again. Fail Finish after saving a weekly plan. | [One alert](setup-recovery/offline-320.png) says “Couldn’t save. Please try again.” and “Your answer is still here.” A plain detail is announced as supplied. Retried bodies are identical, the draft clears only on success and the saved plan remains. |
+| L2-010.2–4, L2-224.4 | Reject a typed city, correct it and deny a device lookup. Then allow a lookup after a failed save. Separately drop the household refresh after a successful PUT. | Only the current device result appears. The group stays locked until the read completes, keeps the draft on failure and clears it after a successful retry. |
+| L2-010.4 | Hold each group response, press Enter twice and submit the form again. Check every input, button and the request log. | The [busy button](setup-recovery/saving-children.png) reads “Saving…” on Continue, or “Finishing…” on Finish. Back, Skip and every field are disabled. One PUT leaves the browser. Rejection unlocks the group. |
+
 ### Resume and edit a saved household
 
 Use one browser profile and a fresh tab opened from the address bar for the second visit. The [live checks](../../frontend/e2e/live/resume.spec.ts) use a real local household. [Welcome](../../frontend/e2e/specs/resume.spec.ts), [the action layout](../../frontend/e2e/specs/space-welcome.spec.ts) and [draft recovery](../../frontend/e2e/specs/setup-drafts.spec.ts) use fictional households.

@@ -14,6 +14,7 @@ import {
   FAMILY,
   Notices,
   PlansClient,
+  setupFailure,
   setupProgress,
   setupRoute,
   type Commitment,
@@ -82,7 +83,9 @@ export class Plans {
   );
   protected readonly full = computed(() => this.items().length >= 30);
   protected readonly loaded = signal(false);
-  protected readonly busy = signal(false);
+  protected readonly pending = signal<'plan' | 'finish' | undefined>(undefined);
+  protected readonly busy = computed(() => !!this.pending());
+  protected readonly failure = signal<ReturnType<typeof setupFailure> | undefined>(undefined);
   protected readonly error = signal('');
   protected readonly editing = signal(false);
   protected readonly confirming = signal(false);
@@ -136,24 +139,30 @@ export class Plans {
     sessionStorage.removeItem('draft.plan');
   }
 
-  private async request(work: () => Promise<void>) {
+  private async request(work: () => Promise<void>, action: 'plan' | 'finish' = 'plan') {
     if (this.busy()) return;
-    this.busy.set(true);
+    this.pending.set(action);
+    this.failure.set(undefined);
     this.error.set('');
     try {
       await work();
     } catch (e) {
+      if (action === 'finish') {
+        this.failure.set(setupFailure(e));
+        return;
+      }
       this.error.set(
         e instanceof HttpErrorResponse && e.error?.detail
           ? e.error.detail
           : 'Couldn’t update your plans. Please try again.',
       );
     } finally {
-      this.busy.set(false);
+      this.pending.set(undefined);
     }
   }
 
   protected edit(plan = this.blank()) {
+    this.failure.set(undefined);
     this.notice.set(undefined);
     this.error.set('');
     this.draft.set(plan);
@@ -235,6 +244,6 @@ export class Plans {
       if (!state.next) this.notices.pending = 'success';
       sessionStorage.removeItem('draft.plan');
       await this.router.navigate(setupRoute(state));
-    });
+    }, 'finish');
   }
 }
