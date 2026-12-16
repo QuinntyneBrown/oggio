@@ -123,6 +123,15 @@ export class SetupPage extends Screen {
       scrollTo(0, end ? document.documentElement.scrollHeight : 0);
     }, edge === 'bottom');
   }
+  /**
+   * Wait for the app to draw its latest state. A radio is checked by the browser at once, but the
+   * chip that lost the choice learns of it only when the app next renders.
+   */
+  rendered() {
+    return this.page.evaluate(
+      () => new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done))),
+    );
+  }
   tab() {
     return this.page.keyboard.press('Tab');
   }

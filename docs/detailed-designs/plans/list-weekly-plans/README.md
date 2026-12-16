@@ -8,6 +8,8 @@ The Plans tab is a Monday-first agenda of weekly commitments. The time block ide
 
 `PlansClient.list` requests `GET /api/commitments`. `GetPlansHandler` returns the current household array. `Plans` orders a view by weekday index and then by zero-padded start time. A change action carries the title in its accessible name. From MD a decorative "Your week at a glance" strip shows each plan and its travel time under or beside the list (L2-232); the list stays the accessible source. The tab does not edit inline: Change opens the sheet.
 
+`OutingsClient.todayPlans` also requests `GET /api/today/plans`. `GetTodayPlansHandler` returns the plans dated today in the household's time zone, in start order. They show in a **Today** group above **Every week** (L2-242) and stay out of the strip and the 30-plan limit. The strip is the `og-week-glance` component.
+
 The proposed list reserves rows during loading. A failed request exposes retry. A successful empty array reveals the first-plan invitation. The location appears only when supplied.
 
 | Mock | States |

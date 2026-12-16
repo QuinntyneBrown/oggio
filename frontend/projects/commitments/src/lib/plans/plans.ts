@@ -8,6 +8,7 @@ import {
   Injector,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,12 +16,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   FAMILY,
   Notices,
+  OutingsClient,
   PlansClient,
   setupDestination,
   setupFailure,
   setupProgress,
   setupRoute,
   type Commitment,
+  type TodayPlan,
 } from '@oggio/api';
 import {
   AddButton,
@@ -35,7 +38,9 @@ import {
   PlanForm,
   List,
   PlanRow,
+  TodayPlanRow,
   Toast,
+  WeekGlance,
   weekdays,
 } from '@oggio/components';
 import { SitterDate } from '../sitter-date/sitter-date';
@@ -60,7 +65,9 @@ type RequestAction = 'load' | 'save' | 'remove' | 'finish';
     List,
     PlanRow,
     SitterDate,
+    TodayPlanRow,
     Toast,
+    WeekGlance,
   ],
   styleUrl: './plans.scss',
   templateUrl: './plans.html',
@@ -69,12 +76,14 @@ export class Plans {
   private readonly family = inject(FAMILY);
   private readonly notices = inject(Notices);
   private readonly api = inject(PlansClient);
+  private readonly outings = inject(OutingsClient);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private opener?: HTMLButtonElement;
   private readonly form = viewChild(PlanForm);
   private readonly addButton = viewChild<Button | AddButton>('addButton');
+  private readonly todayRows = viewChildren(TodayPlanRow);
   protected readonly setup = inject(ActivatedRoute).snapshot.data['step'] === 'commitments';
   protected readonly pane = signal(false);
   protected readonly progress = computed(() => setupProgress(this.family.state(), 'commitments'));
@@ -90,6 +99,8 @@ export class Plans {
       (a, b) => weekdays.indexOf(a.day) - weekdays.indexOf(b.day) || a.start.localeCompare(b.start),
     ),
   );
+  // Plans made for today are listed above the week and count towards neither its strip nor its limit.
+  protected readonly today = signal<TodayPlan[]>([]);
   protected readonly full = computed(() => this.items().length >= 30);
   protected readonly loaded = signal(false);
   protected readonly pending = signal<RequestAction | undefined>(undefined);
@@ -102,7 +113,16 @@ export class Plans {
   protected readonly original = computed(() =>
     this.plans().find((item) => item.id === this.draft().id),
   );
-  protected readonly notice = signal<{ text: string; removed?: Commitment } | undefined>(undefined);
+  protected readonly notice = signal<
+    | {
+        text: string;
+        tone?: 'info' | 'warning' | 'danger';
+        duration: number;
+        href?: string;
+        undo?: () => void;
+      }
+    | undefined
+  >(undefined);
 
   constructor() {
     if (this.setup && typeof matchMedia === 'function') {
@@ -132,7 +152,12 @@ export class Plans {
 
   protected load() {
     void this.request(async () => {
-      this.plans.set(await this.api.list());
+      const [plans, today] = await Promise.all([
+        this.api.list(),
+        this.setup ? [] : this.outings.todayPlans(),
+      ]);
+      this.plans.set(plans);
+      this.today.set(today);
       this.loaded.set(true);
       this.restoreDraft();
     }, 'load');
@@ -158,7 +183,11 @@ export class Plans {
     sessionStorage.removeItem('draft.plan');
   }
 
-  private async request(work: () => Promise<void>, action: RequestAction = 'save') {
+  private async request(
+    work: () => Promise<void>,
+    action: RequestAction = 'save',
+    fallback = "Couldn't update your plans. Please try again.",
+  ) {
     if (this.busy()) return;
     this.pending.set(action);
     this.failure.set(undefined);
@@ -176,7 +205,7 @@ export class Plans {
           typeof e.error?.detail === 'string' &&
           e.error.detail
           ? e.error.detail
-          : "Couldn't update your plans. Please try again.",
+          : fallback,
       );
     } finally {
       this.pending.set(undefined);
@@ -246,6 +275,8 @@ export class Plans {
         this.notices.pending = 'info';
         this.notice.set({
           text: `Plan ${plan.id ? 'changed' : 'added'}. Picks now work around ${saved.name}.`,
+          duration: 4500,
+          href: '/ahead',
         });
       }
     });
@@ -273,15 +304,79 @@ export class Plans {
         this.notices.pending = 'info';
         this.notice.set({
           text: `${plan.name} removed. Picks can use that time again.`,
-          removed: plan,
+          duration: 4500,
+          undo: () => this.save({ ...plan, id: '' }),
         });
       }
     }, 'remove');
   }
 
-  protected undo(plan: Commitment) {
+  protected undo() {
+    const undo = this.notice()?.undo;
     this.notice.set(undefined);
-    this.save({ ...plan, id: '' });
+    undo?.();
+  }
+
+  protected time(value: string) {
+    return value.slice(11, 16);
+  }
+
+  protected removeToday(plan: TodayPlan) {
+    const index = this.today().indexOf(plan);
+    this.notice.set(undefined);
+    void this.request(
+      async () => {
+        await this.outings.removeTodayPlan(plan.id);
+        this.today.update((all) => all.filter((item) => item.id !== plan.id));
+        this.notices.pending = 'info';
+        this.notice.set({
+          text: 'Removed from today’s plans.',
+          duration: 8000,
+          undo: () => this.restoreToday(plan),
+        });
+        // The row is gone, so focus moves to its neighbour or back to the way to add one.
+        afterNextRender(
+          () => {
+            const next = this.todayRows()[Math.min(index, this.todayRows().length - 1)];
+            if (next) next.focus();
+            else this.addButton()?.focus();
+          },
+          { injector: this.injector },
+        );
+      },
+      'remove',
+      'Couldn’t remove it from today’s plans. Please try again.',
+    );
+  }
+
+  private restoreToday(plan: TodayPlan) {
+    void this.request(
+      async () => {
+        try {
+          const saved = await this.outings.addTodayPlan(plan.eventId);
+          this.today.update((all) =>
+            [...all.filter((item) => item.id !== saved.id), saved].sort((a, b) =>
+              a.start.localeCompare(b.start),
+            ),
+          );
+          this.notices.pending = 'info';
+        } catch (e) {
+          const text = this.refusal(e);
+          if (!text) throw e;
+          this.notice.set({ text, tone: 'warning', duration: 0 });
+        }
+      },
+      'save',
+      'Couldn’t add it to today’s plans. Please try again.',
+    );
+  }
+
+  private refusal(e: unknown) {
+    if (!(e instanceof HttpErrorResponse)) return;
+    if (e.status === 410 || e.status === 404) return 'That one has started. Try another.';
+    const clash = e.status === 409 ? e.error?.clashesWith : undefined;
+    if (clash) return `That clashes with ${clash.title} at ${this.time(clash.start)}.`;
+    return;
   }
 
   protected back() {

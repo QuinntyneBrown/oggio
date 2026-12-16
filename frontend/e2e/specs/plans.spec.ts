@@ -9,7 +9,7 @@ test('adds a Saturday lesson', async ({ today, plans, page }) => {
   await plans.addPlan({ name: 'Swimming', where: 'Ottawa' });
   await expect(plans.text('Swimming')).toBeVisible();
   await expect(plans.text('Ottawa')).toBeVisible();
-  await expect(plans.text('Ada')).toBeVisible();
+  await expect(plans.main.getByRole('listitem').getByText('Ada', { exact: true })).toBeVisible();
   await expect(plans.editor.activity).not.toBeVisible();
   await expect(plans.text('Plan added. Picks now work around Swimming.')).toBeVisible();
   expect(await plans.accessibilityIssues()).toEqual([]);

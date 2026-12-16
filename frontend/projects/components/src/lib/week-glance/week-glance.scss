@@ -1,0 +1,74 @@
+.week-glance {
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-subtle);
+}
+@media (min-width: 75rem) {
+  .week-glance {
+    padding: var(--space-6);
+  }
+}
+.week-glance__title {
+  font: var(--text-h3);
+}
+.week-glance__lead {
+  margin-top: var(--space-1);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.week-glance__chart {
+  display: grid;
+  grid-template-columns: var(--space-10) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-5);
+}
+.week-glance__axis {
+  display: flex;
+  justify-content: space-between;
+  font: var(--text-caption);
+  color: var(--color-fg-muted);
+}
+.week-glance__day {
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-muted);
+}
+.week-glance__track {
+  position: relative;
+  height: var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border-default);
+  overflow: hidden;
+}
+.week-glance__buffer,
+.week-glance__block {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  border-radius: var(--radius-sm);
+}
+.week-glance__buffer {
+  left: calc(var(--from) * 1% - var(--pad) * 1%);
+  width: calc(var(--span) * 1% + var(--pad) * 2%);
+  background: var(--color-accent-subtle);
+}
+.week-glance__block {
+  left: calc(var(--from) * 1%);
+  width: calc(var(--span) * 1%);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--color-brand-accent);
+  color: var(--color-fg-on-brand-accent);
+  font: var(--text-overline);
+  text-transform: none;
+}
+.week-glance__block > span {
+  // The space sits inside the block, so a short plan keeps its true width.
+  padding-inline: var(--space-1-5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

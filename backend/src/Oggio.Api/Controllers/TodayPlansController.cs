@@ -16,6 +16,10 @@ public sealed class TodayPlansController(IMediator bus, IMemoryCache known) : Co
         DateTimeOffset End, string EventId);
     public sealed record Clash(string Title, DateTimeOffset Start, DateTimeOffset End);
 
+    [HttpGet]
+    public async Task<ActionResult<Plan[]>> List(CancellationToken token) =>
+        Ok((await bus.Send(new GetTodayPlans(HttpContext.Require()), token)).Select(Body));
+
     [HttpPost]
     public async Task<IActionResult> Add(Input input, CancellationToken token)
     {
@@ -34,9 +38,12 @@ public sealed class TodayPlansController(IMediator bus, IMemoryCache known) : Co
         var plan = answer.Plan!;
         if (answer.Outcome == TodayPlanOutcome.Clash)
             return Conflict(new { clashesWith = new Clash(plan.Title, plan.Start, plan.End) });
-        var body = new Plan(plan.Id, plan.Title, plan.Venue, plan.Date, plan.Start, plan.End, plan.EventId);
+        var body = Body(plan);
         return answer.Outcome == TodayPlanOutcome.Created ? Created($"/api/today/plans/{plan.Id}", body) : Ok(body);
     }
+
+    private static Plan Body(TodayPlan plan) =>
+        new(plan.Id, plan.Title, plan.Venue, plan.Date, plan.Start, plan.End, plan.EventId);
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Remove(Guid id, CancellationToken token)

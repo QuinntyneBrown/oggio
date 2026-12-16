@@ -9,6 +9,7 @@ import { FAMILY } from '@oggio/api';
 import { Plans } from './plans';
 
 const url = '/api/commitments';
+const todayUrl = '/api/today/plans';
 
 async function render() {
   TestBed.configureTestingModule({
@@ -26,18 +27,18 @@ async function render() {
   return {
     http,
     root,
+    today: () => http.expectOne(todayUrl).flush([]),
     add: root.querySelector<HTMLButtonElement>('header button')!,
     async settle() {
-      // Await the HTTP promise and the request wrapper's catch/finally.
-      await Promise.resolve();
-      await Promise.resolve();
+      // Await both HTTP promises and the request wrapper's catch/finally.
+      await new Promise((done) => setTimeout(done));
       await fixture.whenStable();
     },
   };
 }
 
 it('orders weekdays then times and disables only creation at the limit', async () => {
-  const { root, add, http, settle } = await render();
+  const { root, add, http, today, settle } = await render();
   expect(add.disabled).toBe(true);
   const plan = {
     name: 'Gym',
@@ -47,6 +48,7 @@ it('orders weekdays then times and disables only creation at the limit', async (
     who: 'Everyone',
     where: '',
   };
+  today();
   http
     .expectOne(url)
     .flush([
@@ -68,7 +70,8 @@ it('orders weekdays then times and disables only creation at the limit', async (
 });
 
 it('offers a retry after a failed list request instead of reporting an empty list', async () => {
-  const { root, add, http, settle } = await render();
+  const { root, add, http, today, settle } = await render();
+  today();
   http.expectOne(url).flush(null, { status: 503, statusText: 'Unavailable' });
   await settle();
   expect(root.textContent).toContain("Couldn't update your plans.");
@@ -78,6 +81,7 @@ it('offers a retry after a failed list request instead of reporting an empty lis
     (button) => button.textContent.trim() === 'Try again',
   );
   retry!.click();
+  today();
   http.expectOne(url).flush([]);
   await settle();
   expect(root.textContent).toContain('No regular plans');

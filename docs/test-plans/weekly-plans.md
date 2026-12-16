@@ -10,7 +10,7 @@ From the repository root, run
 dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~PlanTests|FullyQualifiedName~FamilyDayTests"
 cd frontend
 npm run build
-npm run e2e -- plans.spec plans-flow.spec setup.spec plan-editor.spec plan-sheet.spec setup-plans.spec plans-reflow.spec motion.spec
+npm run e2e -- plans-week.spec today-plans.spec plans.spec plans-flow.spec setup.spec plan-editor.spec plan-sheet.spec setup-plans.spec plans-reflow.spec motion.spec
 npm run e2e -- --config=e2e/live.config.ts household.spec.ts
 npm run test:catalog
 ```
@@ -30,6 +30,10 @@ npm run test:catalog
 | L2-234.7 | [Motion checks](../../frontend/e2e/specs/motion.spec.ts) compare normal and reduced motion on phone and desktop. The editor has no slide with reduced motion. |
 
 To capture the fictional household again, set `PLAN_EDITOR_REVIEW=1` for the editor, sheet and setup checks. The [320 px sheet](weekly-plans/weekly-edit-320.png) and [saved count](weekly-plans/weekly-saved-390.png) show the narrow layouts. Compare the pane in [light](weekly-plans/weekly-pane-light.png) and [dark](weekly-plans/weekly-pane-dark.png) at 1200 px.
+
+## The week and today's plans
+
+[Layout checks](../../frontend/e2e/specs/plans-week.spec.ts) cover the heading row, the seven day strips, travel shading, clipping and the 30-plan limit (L2-027, L2-232). [Today plan checks](../../frontend/e2e/specs/today-plans.spec.ts) add the **Today** group, removal without a confirmation, **Undo** and a started outing (L2-242). To try it, choose **Add to today’s plans** on a pick, open **Plans**, remove it and choose **Undo**.
 
 ## Try it in the app
 

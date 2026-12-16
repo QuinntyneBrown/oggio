@@ -1,10 +1,10 @@
 # Oggio User Journeys
 
-**16 December 2026 · 157 of 246 requirements implemented (64%).** The [L2 register](specs/L2.md) lists **65 gaps** and **24 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 160 of 246 requirements implemented (65%).** The [L2 register](specs/L2.md) lists **63 gaps** and **23 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 79/80 | 1 | 0 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 80/80 | 0 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 30/31 | 1 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
@@ -15,15 +15,14 @@
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
-| [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 3/4 | 0 | 1 | 0 |
-| [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 4/8 | 3 | 1 | 0 |
+| [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
+| [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 5/8 | 3 | 0 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 0/4 | 3 | 1 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
 ### What still needs to change
 
-- **Plans.** Add the [week view](#inline-plan-editor) and show today’s one-off outings above the weekly list.
 - **Today.** Extend [Today’s responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) to the other family pages. Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
 - **Scores and personalisation.** The [Oggio score](#oggio-score) needs scheduled runs, review tools and family displays. Families can save picks and record sitter dates. The [personal rows](#saved-event-sitter-and-weekend-carousels) still need to use those records. The weekend row can work independently.
 - **Accounts.** [Optional Google sign-in](#family-accounts-with-google) opens [My Account](#my-account-and-the-avatar). Add [messages](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [data controls](#data-export-and-account-deletion).
@@ -32,7 +31,7 @@ Completion counts only fully implemented requirements. A journey at 0% can alrea
 
 ## Welcome and event discovery
 
-**79 of 80 implemented (99%).** This total covers discovery and [family journeys](#family-journeys) together.
+**80 of 80 implemented (100%).** This total covers discovery and [family journeys](#family-journeys) together.
 
 Welcome shows the same editorial pick to every visitor. **Find events** starts household setup. **Browse public events** opens public calendars without creating a household. After setup, **Today** and **Ahead** use the family's answers and plans.
 
@@ -76,7 +75,7 @@ The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../fronten
 
 ## Family journeys
 
-**79 of 80 implemented (99%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
+**80 of 80 implemented (100%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
 
 | Journey | What you can do | Requirements | Completion |
 |---|---|---|---:|
@@ -101,7 +100,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 | [Leave and resume](test-plans/household-setup.md#start-leave-and-resume) | See the next group on Welcome and carry on with the answers already saved. | L2-002, L2-006, L2-008 | 100% | 2.5 |
 | [Regular plans](test-plans/weekly-plans.md) | Add a weekly plan, check how many have been saved, or finish with a free week. | L2-030 | 100% | 1 |
 | [Travel limit](test-plans/household-setup.md#faith-location-and-travel) | Choose the number of cars and set a one-way limit of 5 to 60 minutes together. Changing car availability keeps the time. | L2-022–L2-024 | 100% | 2 |
-| [Add a plan](test-plans/weekly-plans.md) | Choose Activity, Who goes, Where, a weekday and times in the Plans editor. | L2-025–L2-027, L2-029, L2-031 | 80% | 2.5 |
+| [Add a plan](test-plans/weekly-plans.md) | Choose Activity, Who goes, Where, a weekday and times in the Plans editor. | L2-025–L2-027, L2-029, L2-031 | 100% | 2.5 |
 | [Check confidence](test-plans/check-confidence.md) | See which days are verified, likely or an early look, and why. | L2-043, L2-050, L2-053 | 100% | 1.5 |
 | [Change a plan](test-plans/weekly-plans.md) | Change a weekly plan, correct a rejected time without retyping, and see picks follow. | L2-025, L2-026, L2-029 | 100% | 1 |
 | [Delete everything](test-plans/household-setup.md#review-privacy-and-delete-everything) | Erase answers, location, weekly and one-off plans, saved events, sitter dates and this tab’s drafts. Return to Welcome. An attached account stays open. | L2-004, L2-070, L2-071 | 100% | 2 |
@@ -338,25 +337,25 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Inline plan editor
 
-**3 of 4 implemented (75%).** The [plan sheet](specs/L2.md#l2-234-plan-sheet-and-removal-confirm) and [wide setup pane](design-system/components/plan-pane.html) share their fields and preserve drafts across layout changes. The week view remains open.
+**4 of 4 implemented (100%).** The [plan sheet](specs/L2.md#l2-234-plan-sheet-and-removal-confirm) and [wide setup pane](design-system/components/plan-pane.html) share their fields and preserve drafts across layout changes. From 768 px [Plans](../frontend/e2e/specs/plans-week.spec.ts) also draws the week at a glance.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Glance at the week](detailed-designs/plans/list-weekly-plans/README.md) | Open [Plans](mocks/pages/plans/default.html) and choose **Add a plan**. From 768 px, see weekly plans and travel time below the list, moving beside it at 992 px. | `L2-027`, `L2-232` | 0% |
+| [Glance at the week](detailed-designs/plans/list-weekly-plans/README.md) | Open [Plans](mocks/pages/plans/default.html) and choose **Add a plan**. From 768 px, see weekly plans and travel time below the list, moving beside it at 992 px. | `L2-027`, `L2-232` | 100% |
 | [Change a plan beside the list](detailed-designs/plans/finish-setup-with-plans/README.md) | From 1200 px, [edit beside the setup list](mocks/pages/setup-plans/editing.html). Resize to the sheet and back without losing the draft. Cancel a change or remove a plan immediately during setup. Finish with saved plans or skip plans entirely. | `L2-030`, `L2-233` | 100% |
 | [Use the plan sheet](detailed-designs/plans/create-and-edit-weekly-plans/README.md) | On Plans, open [Add a regular plan](mocks/dialogs/plan-editor/default.html) or **Change plan** in a bottom sheet below 768 px or a centred dialog from 768 px. Return to the draft with **Keep it** or confirm removal and choose **Undo**. | `L2-234` | 100% |
 | [Fill in a plan](detailed-designs/plans/create-and-edit-weekly-plans/README.md) | Use **Activity**, **Who goes**, **Where**, **Every**, **From** and **Until** in that order. Choose the weekday from a menu in both editors. | `L2-025`, `L2-235` | 100% |
 
 ## Swipeable picks, top navigation and today's plans
 
-**4 of 8 implemented (50%).** [Today](../frontend/projects/today/src/lib/today/today.html) uses a [swipeable strip](design-system/components/pick-swiper.html) with the same full card for the [second pick (L2-034)](specs/L2.md#l2-034-second-pick). Today also shows the date. Every family page moves the tabs into the header from 768 px and puts the household line and appearance switch in the footer ([checks](../frontend/e2e/specs/header-tabs.spec.ts)). The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
+**5 of 8 implemented (63%).** [Today](../frontend/projects/today/src/lib/today/today.html) uses a [swipeable strip](design-system/components/pick-swiper.html) with the same full card for the [second pick (L2-034)](specs/L2.md#l2-034-second-pick). Today also shows the date, and [Plans lists today's one-off outings](../frontend/e2e/specs/today-plans.spec.ts). Every family page moves the tabs into the header from 768 px and puts the household line and appearance switch in the footer ([checks](../frontend/e2e/specs/header-tabs.spec.ts)). The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [Swipe through today's picks](detailed-designs/today/swipe-through-todays-picks/README.md) | Below 576 px, swipe or tab to the [second full card](mocks/pages/today/second.html). From 576 px see both side by side. Keep the reason, verification and original listing on each card. A single pick needs no scrolling. | `L2-032`, `L2-033`, `L2-236`, `L2-237` | 100% |
 | [Move between the tabs in the top bar](detailed-designs/experience/navigate-with-the-top-bar/README.md) | Keep four bottom tabs below 768 px and move them into the header from 768 px. Show the date on Today and the [signed-in avatar](mocks/pages/today/signed-in.html) at the right. Move appearance to the footer on larger screens. Admin keeps its sidebar. | `L2-075`, `L2-080`, `L2-082–L2-084`, `L2-238`, `L2-239` | 100% |
 | [Add an outing to today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Choose **Add to today’s plans** on a pick. [Undo an addition](mocks/pages/today/added.html), see [which plan clashes](mocks/pages/today/clash.html) or [retry a failure](mocks/pages/today/add-failed.html). On reload keep the planned pick and exclude overlaps, including travel and buffers, from other picks and carousels. | `L2-044`, `L2-240`, `L2-241`, `L2-243` | 25% |
-| [See and remove today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Find up to five [Today only outings](mocks/pages/plans/today-plan.html) above weekly plans. Remove immediately and undo within eight seconds. One-off plans expire at local midnight and stay out of Ahead and the weekly limit. | `L2-242` | 0% |
+| [See and remove today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Find up to five [Today only outings](mocks/pages/plans/today-plan.html) above weekly plans. Remove immediately and undo within eight seconds. One-off plans expire at local midnight and stay out of Ahead and the weekly limit. | `L2-242` | 100% |
 
 ## Saved-event, sitter and weekend carousels
 

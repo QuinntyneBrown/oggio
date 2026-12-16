@@ -3,6 +3,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type { Day } from './day';
 import { readDiscovery } from './discovery';
+import type { TodayPlan } from './today-plan';
 import { outingRefresh } from './outing-refresh';
 
 function recheck(read: () => Day | undefined, reload: () => void, paused: () => boolean) {
@@ -35,8 +36,12 @@ export class OutingsClient {
   private readonly http = inject(HttpClient);
   readonly todayDate = signal('');
 
+  todayPlans() {
+    return firstValueFrom(this.http.get<TodayPlan[]>('/api/today/plans'));
+  }
+
   addTodayPlan(eventId: string) {
-    return firstValueFrom(this.http.post<{ id: string }>('/api/today/plans', { eventId }));
+    return firstValueFrom(this.http.post<TodayPlan>('/api/today/plans', { eventId }));
   }
 
   removeTodayPlan(id: string) {

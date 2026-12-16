@@ -144,6 +144,10 @@
           />
           <og-confidence-meter level="early" />
           <og-plan-row day="Tuesday" title="Swimming" start="16:00" end="17:00" />
+          <og-today-plan-row title="Storytime" start="11:00" end="11:45" venue="Library" />
+          <og-week-glance
+            [plans]="[{ day: 'Tuesday', start: '16:00', end: '17:00', name: 'Swimming', who: 'Leo' }]"
+          />
           <og-row-link label="Interests" value="Swimming" href="#main" /> </og-container-grid-stack
       ></og-container-grid-stack>
     </main>

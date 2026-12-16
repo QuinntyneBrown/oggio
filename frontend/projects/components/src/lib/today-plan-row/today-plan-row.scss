@@ -1,0 +1,12 @@
+.today-only {
+  display: inline-block;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  font: var(--text-caption);
+  color: var(--color-fg-muted);
+  vertical-align: middle;
+}
+.plan-row__title {
+  overflow-wrap: anywhere;
+}

@@ -128,12 +128,12 @@ for (const count of [0, 3]) {
         await expect(page.getByText('Plan ' + i, { exact: true })).toBeVisible();
       }
       await page.evaluate(() => scrollTo(0, 0));
-      if (count && width >= 1200) {
-        // From XL the plans sit in two columns across the wide page (#43).
-        const rows = page.locator('og-plans og-list li');
-        const [first, second] = [await rows.nth(0).boundingBox(), await rows.nth(1).boundingBox()];
-        expect(Math.abs(first!.y - second!.y)).toBeLessThan(2);
-        expect(second!.x).toBeGreaterThan(first!.x + first!.width);
+      if (width >= 992) {
+        // From LG the week sits beside the list, which stays the main column (L2-232).
+        const list = (await page.locator('og-plans .column').boundingBox())!;
+        const week = (await plans.week.boundingBox())!;
+        expect(week.x).toBeGreaterThanOrEqual(list.x + list.width);
+        expect(list.width).toBeGreaterThan(week.width);
       }
       await expectSpaceRules(page, {
         content: page.locator('og-plans main'),

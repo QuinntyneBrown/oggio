@@ -1,4 +1,4 @@
-import type { Commitment } from '@oggio/api';
+import type { Commitment, TodayPlan } from '@oggio/api';
 import type { Page } from '@playwright/test';
 import { day } from './day';
 import { setup as questions } from './setup';
@@ -12,6 +12,43 @@ export const swimming: Commitment = {
   end: '17:00',
   where: 'Pool',
 };
+
+export const storytime: TodayPlan = {
+  id: 'today-1',
+  title: 'Animal tales storytime',
+  venue: 'Rockcliffe Park branch',
+  date: '2026-07-11',
+  start: '2026-07-11T11:00:00-04:00',
+  end: '2026-07-11T11:45:00-04:00',
+  eventId: 'event-story',
+};
+
+/** Serves the plans made for today. Adding one again answers with `refusal` when it is set. */
+export async function mockTodayPlans(page: Page, saved: TodayPlan[]) {
+  const removed = new Map<string, TodayPlan>();
+  const state: { added: string[]; removed: string[]; refusal?: number } = {
+    added: [],
+    removed: [],
+  };
+  await page.route('**/api/today/plans', (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') return route.fulfill({ json: saved });
+    const { eventId } = request.postDataJSON() as { eventId: string };
+    state.added.push(eventId);
+    if (state.refusal) return route.fulfill({ status: state.refusal });
+    const plan = { ...removed.get(eventId)!, id: 'again' };
+    saved.push(plan);
+    return route.fulfill({ status: 201, json: plan });
+  });
+  await page.route('**/api/today/plans/*', (route) => {
+    const id = route.request().url().split('/').at(-1)!;
+    state.removed.push(id);
+    const index = saved.findIndex((plan) => plan.id === id);
+    if (index >= 0) removed.set(saved[index].eventId, saved.splice(index, 1)[0]);
+    return route.fulfill({ status: 204 });
+  });
+  return state;
+}
 
 /** Serves Maya's family with the given weekly plans, finished or on the last question. */
 export async function mockPlans(page: Page, saved: Commitment[], onboarding = false) {
@@ -41,6 +78,7 @@ export async function mockPlans(page: Page, saved: Commitment[], onboarding = fa
       })),
     }),
   );
+  await page.route('**/api/today/plans', (route) => route.fulfill({ json: [] }));
   let created = 0;
   await page.route('**/api/commitments', (route) => {
     if (route.request().method() === 'GET') return route.fulfill({ json: saved });

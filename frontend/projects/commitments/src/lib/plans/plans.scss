@@ -18,6 +18,14 @@ header {
 header > div {
   flex: 1 1 10rem;
 }
+.from-sm {
+  display: none;
+}
+@media (min-width: 40rem) {
+  .from-sm {
+    display: inline;
+  }
+}
 header p,
 #plan-limit {
   margin-top: var(--space-1);
@@ -37,11 +45,57 @@ header p,
     padding-top: var(--space-12);
   }
 }
-// From XL the Plans tab takes the wide page and og-list sets plans in two columns,
-// so it fills the pane instead of a narrow centred column (#43).
-@media (min-width: 75rem) {
+.layout {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+}
+.column {
+  min-width: 0;
+}
+.group-title {
+  margin-bottom: var(--space-3);
+  font: var(--text-label);
+  color: var(--color-fg-muted);
+}
+.group-title ~ .group-title,
+section + .group-title {
+  margin-top: var(--space-8);
+}
+.today-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: var(--border-width-hairline) solid var(--color-border-default);
+}
+.today-rows > li + li {
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+og-week-glance {
+  display: none;
+}
+@media (min-width: 48rem) {
+  og-week-glance {
+    display: block;
+  }
+}
+// From LG the week sits beside the list, eight columns and four.
+@media (min-width: 62rem) {
   .page {
     max-width: var(--layout-content-wide);
+  }
+  .layout {
+    grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr));
+    column-gap: var(--layout-gutter);
+    align-items: start;
+  }
+  .column {
+    grid-column: span 8;
+  }
+  og-week-glance {
+    grid-column: span 4;
+    position: sticky;
+    top: var(--space-8);
   }
 }
 

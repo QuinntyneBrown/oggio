@@ -56,8 +56,8 @@
     <div class="page">
       <header>
         <div>
-          <h1 ogPageHeading>Every week</h1>
-          <p>Picks always leave room for these.</p>
+          <h1 ogPageHeading>Plans</h1>
+          <p>What you do every week. Picks always leave room for these, travel included.</p>
         </div>
         <og-button
           #addButton
@@ -65,13 +65,43 @@
           [describedBy]="full() ? 'plan-limit' : ''"
           (activated)="edit()"
         >
-          <og-icon name="plus" />Add
+          <og-icon name="plus" /><span>Add<span class="from-sm"> a plan</span></span>
         </og-button>
       </header>
-      <ng-container [ngTemplateOutlet]="list" />
-      @if (loaded()) {
-        <og-sitter-date />
+      @if (full()) {
+        <p id="plan-limit">You can keep up to 30 weekly plans.</p>
       }
+      <div class="layout">
+        <div class="column">
+          @if (today().length) {
+            <section aria-labelledby="today-title">
+              <h2 class="group-title" id="today-title">Today</h2>
+              <ul class="today-rows" aria-labelledby="today-title">
+                @for (item of today(); track item.id) {
+                  <li>
+                    <og-today-plan-row
+                      [title]="item.title"
+                      [start]="time(item.start)"
+                      [end]="time(item.end)"
+                      [venue]="item.venue"
+                      [disabled]="busy()"
+                      (remove)="removeToday(item)"
+                    />
+                  </li>
+                }
+              </ul>
+            </section>
+            <h2 class="group-title">Every week</h2>
+          }
+          <ng-container [ngTemplateOutlet]="list" />
+          @if (loaded()) {
+            <og-sitter-date />
+          }
+        </div>
+        @if (loaded()) {
+          <og-week-glance [plans]="items()" />
+        }
+      </div>
     </div>
   </main>
 }
@@ -81,7 +111,7 @@
     <og-inline-message tone="pending">Loading your plans…</og-inline-message>
   } @else if (loaded()) {
     @if (items().length) {
-      <og-list [columns]="!setup">
+      <og-list>
         @for (item of items(); track item.id) {
           <li [attr.aria-current]="pane() && item.id === draft().id ? 'true' : null">
             <og-plan-row
@@ -113,7 +143,7 @@
         </og-button>
       </og-empty-state>
     }
-    @if (full()) {
+    @if (setup && full()) {
       <p id="plan-limit">You can keep up to 30 weekly plans.</p>
     }
   }
@@ -181,11 +211,12 @@
 
 @if (notice(); as message) {
   <og-toast
-    [duration]="4500"
-    [actionHref]="message.removed ? '' : '/ahead'"
+    [tone]="message.tone ?? 'info'"
+    [duration]="message.duration"
+    [actionHref]="message.href ?? ''"
     linkLabel="See week"
-    [action]="message.removed ? 'Undo' : ''"
-    (activated)="undo(message.removed!)"
+    [action]="message.undo ? 'Undo' : ''"
+    (activated)="undo()"
     (openChange)="notice.set(undefined)"
     >{{ message.text }}</og-toast
   >
