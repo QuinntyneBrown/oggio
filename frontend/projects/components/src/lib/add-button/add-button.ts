@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 import { Icon } from '../icon/icon';
 
 @Component({
@@ -11,4 +11,9 @@ import { Icon } from '../icon/icon';
 export class AddButton {
   readonly disabled = input(false);
   readonly activated = output<void>();
+  private readonly native = viewChild.required<ElementRef<HTMLButtonElement>>('native');
+
+  focus() {
+    this.native().nativeElement.focus();
+  }
 }

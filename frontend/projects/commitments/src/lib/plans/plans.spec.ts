@@ -71,7 +71,7 @@ it('offers a retry after a failed list request instead of reporting an empty lis
   const { root, add, http, settle } = await render();
   http.expectOne(url).flush(null, { status: 503, statusText: 'Unavailable' });
   await settle();
-  expect(root.textContent).toContain('Couldn’t update your plans.');
+  expect(root.textContent).toContain("Couldn't update your plans.");
   expect(root.textContent).not.toContain('No regular plans');
   expect(add.disabled).toBe(true);
   const retry = [...root.querySelectorAll('button')].find(

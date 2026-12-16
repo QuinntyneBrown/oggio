@@ -19,7 +19,7 @@ actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
   participant "Plans" as npl
   participant "PlansClient" as npc
-  participant "Notices" as nnt
+  participant "Toast" as nnt
 end box
 box "Backend — Oggio.Api" #D1FADF
   participant "PlansController" as npe
@@ -32,20 +32,21 @@ box "Backend — Oggio Infrastructure" #FFF4E5
   participant "Households" as ndb
 end box
 n0 -> npl : Change selected plan
+npl -> npl : L2-234 Lock fields and show Saving…
 npl -> npc : Save with ID
 npc -> npe : L2-026 PUT /api/commitments/{id}
 npe -> nsp : Load household plan
 alt missing
 nsp --> npe : Unknown ID
 npe --> npc : 404
-npc --> npl : Keep draft
+npc --> npl : Focus alert and keep draft
 else found
 nsp -> nco : L2-025 Validate replacement
 nsp -> ndb : Save replacement
 ndb --> nsp : Committed
 nsp --> npe : Saved plan
 npe --> npc : 200
-npc --> npl : Replace row
+npc --> npl : Replace row and restore focus
 npl -> nnt : L2-029 Publish change
 end
 npl --> n0 : Result

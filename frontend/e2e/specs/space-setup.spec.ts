@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-009, L2-082, L2-083, L2-084, L2-085, L2-225
+// Traces to: L2-009, L2-082, L2-083, L2-084, L2-085, L2-225, L2-233
 // Description: Every setup question uses the space rules of #23 at phone, tablet and desktop sizes.
 import { expect } from '@playwright/test';
 import { test } from '../fixtures/app';
@@ -89,7 +89,8 @@ for (const count of [0, 3]) {
       await reach(welcome, setup, 'commitments');
       await page.waitForURL('**/setup/commitments');
       for (let i = 1; i <= count; i++) {
-        await setup.addPlan.click();
+        if (width < 1200) await setup.addPlan.click();
+        else await expect(setup.plans.pane('Add a plan')).toBeVisible();
         await setup.plans.addPlan({ name: 'Plan ' + i });
         await page.getByText('Plan ' + i, { exact: true }).waitFor();
       }

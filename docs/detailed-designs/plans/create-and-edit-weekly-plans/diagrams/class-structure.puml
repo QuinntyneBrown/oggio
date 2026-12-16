@@ -12,12 +12,21 @@ skinparam class {
 title Class structure — Create and edit weekly plans
 class "PlanForm" as npf {
   +value: ModelSignal<Commitment>
+  +inline: InputSignal<boolean>
+  +busy: InputSignal<boolean>
+  +reset(plan: Commitment): void
+  +focusActivity(): void
   +submitted: OutputEmitterRef<void>
+  +cancelled: OutputEmitterRef<void>
+  +remove: OutputEmitterRef<void>
 }
 class "Plans" as npl {
   +items: Signal<Commitment[]>
-  +save(): void
-  +remove(id: string): void
+  +draft: Signal<Commitment>
+  +pane: Signal<boolean>
+  +edit(plan: Commitment): void
+  +save(plan: Commitment): void
+  +remove(): void
   +finish(): void
 }
 class "PlansClient" as npc {
@@ -40,8 +49,9 @@ class "Commitment" as nco {
   +Day: string
   +Start: string
   +End: string
-  +Who: string {proposed}
-  +Where: string? {proposed}
+  +Name: string
+  +Who: string
+  +Where: string
   +IsValid(): bool
 }
 class "Households" as ndb {
@@ -49,10 +59,10 @@ class "Households" as ndb {
   +Save(id: string, household: Household, token: CancellationToken): Task
   +Delete(id: string, token: CancellationToken): Task
 }
-class "Notices" as nnt <<proposed>> {
-  +pending: Notice[]
-  +publish(item: Notice): void
-  +consume(): Notice[]
+class "Toast" as nnt {
+  +duration: InputSignal<number>
+  +action: InputSignal<string>
+  +activated: OutputEmitterRef<void>
 }
 class "Router" as nr {
   +url: string
@@ -66,8 +76,8 @@ class "FamilyRow" as nfam {
 interface IHouseholds
 ndb ..|> IHouseholds
 npf ..> npl : Submit nonblank draft
-npl ..> npc : Save without ID
-npc ..> npe : POST /api/commitments
+npl ..> npc : Create or replace
+npc ..> npe : POST or PUT commitment
 npe ..> nsp : Dispatch SavePlan
 nsp --> nco : Check time and fields
 nsp ..> IHouseholds : Persist plan

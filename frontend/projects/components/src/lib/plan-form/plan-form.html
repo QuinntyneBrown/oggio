@@ -1,82 +1,110 @@
-<form
-  class="plan-form"
-  novalidate
-  [inert]="busy()"
-  (submit)="$event.preventDefault(); submitted.emit()"
->
-  <label
-    >What is it?
-    <input
-      class="input"
-      placeholder="Swimming lesson, church, soccer…"
-      autocomplete="off"
-      autofocus
-      [formField]="fields.name"
-      [attr.aria-invalid]="invalidName()"
-      [attr.aria-describedby]="invalidName() ? 'plan-error' : null"
-    />
-  </label>
-  <fieldset role="radiogroup">
-    <legend>Who goes</legend>
-    <div class="people">
-      @for (name of people(); track name) {
-        <label class="chip">
-          <input type="radio" [value]="name" [formField]="fields.who" />
-          @if (value().who === name) {
-            <og-icon name="check" />
-          }
-          {{ name }}
-        </label>
-      }
-    </div>
-  </fieldset>
-  <fieldset role="radiogroup">
-    <legend>Every</legend>
-    <div class="weekdays">
-      @for (day of days; track day) {
-        <label class="chip">
-          <input type="radio" [value]="day" [formField]="fields.day" [attr.aria-label]="day" />
-          {{ day.slice(0, 2) }}
-        </label>
-      }
-    </div>
-  </fieldset>
-  <div class="time-grid">
-    <label
-      >From<input
-        class="input"
-        type="time"
-        [formField]="fields.start"
-        [attr.aria-invalid]="invalidTime()"
-        [attr.aria-describedby]="invalidTime() ? 'plan-error' : null"
-    /></label>
-    <label
-      >Until<input
-        class="input"
-        type="time"
-        [formField]="fields.end"
-        [attr.aria-invalid]="invalidTime()"
-        [attr.aria-describedby]="invalidTime() ? 'plan-error' : null"
-    /></label>
-  </div>
-  <label
-    >Where
-    <input
-      class="input"
-      placeholder="So we can allow for travel"
-      autocomplete="off"
-      [formField]="fields.where"
-    />
-  </label>
+<form class="plan-form" novalidate (submit)="$event.preventDefault(); submitted.emit()">
   @if (error()) {
-    <og-inline-message id="plan-error" tone="danger">{{ error() }}</og-inline-message>
+    <og-alert id="plan-error" tone="danger" [focusOnOpen]="true">{{ error() }}</og-alert>
   }
-  <div class="actions">
-    <og-button [disabled]="busy() || !value().name.trim()" [submit]="true" [block]="true">
-      {{ busy() ? 'Saving…' : value().id ? 'Save changes' : 'Add plan' }}
+  <fieldset class="fields" [disabled]="busy()">
+    <label
+      >Activity
+      <input
+        class="input"
+        placeholder="Swimming lesson, church, soccer…"
+        autocomplete="off"
+        #activity
+        [attr.autofocus]="inline() ? null : ''"
+        [formField]="fields.name"
+        [attr.aria-invalid]="invalidName()"
+        [attr.aria-describedby]="invalidName() ? 'plan-error' : null"
+      />
+    </label>
+    <fieldset role="radiogroup">
+      <legend>Who goes</legend>
+      <div class="people">
+        @for (name of people(); track name) {
+          <label class="chip">
+            <input type="radio" [value]="name" [formField]="fields.who" />
+            @if (value().who === name) {
+              <og-icon name="check" />
+            }
+            {{ name }}
+          </label>
+        }
+      </div>
+    </fieldset>
+    <label
+      >Where
+      <input
+        class="input"
+        placeholder="So we can allow for travel"
+        autocomplete="off"
+        [formField]="fields.where"
+      />
+    </label>
+    <div class="time-grid">
+      <label
+        >Every
+        <span class="weekday">
+          <select class="input" [formField]="fields.day">
+            @for (day of days; track day) {
+              <option [value]="day">{{ day }}</option>
+            }
+          </select>
+          <span class="chevron"><og-icon name="chevron-down" /></span>
+        </span>
+      </label>
+      <label
+        >From<input
+          class="input"
+          type="time"
+          [formField]="fields.start"
+          [attr.aria-invalid]="invalidTime()"
+          [attr.aria-describedby]="invalidTime() ? 'plan-error' : null"
+      /></label>
+      <label
+        >Until<input
+          class="input"
+          type="time"
+          [formField]="fields.end"
+          [attr.aria-invalid]="invalidTime()"
+          [attr.aria-describedby]="invalidTime() ? 'plan-error' : null"
+      /></label>
+    </div>
+  </fieldset>
+  <div [class]="inline() ? 'pane-actions' : 'actions'">
+    <og-button
+      class="busy-label submit"
+      [variant]="inline() ? 'secondary' : 'primary'"
+      [describedBy]="atLimit() ? 'plan-limit' : ''"
+      [loading]="saving()"
+      [disabled]="busy() || atLimit() || !value().name.trim()"
+      [submit]="true"
+      [block]="!inline()"
+    >
+      @if (saving()) {
+        {{ value().id ? 'Saving…' : 'Adding plan…' }}
+      } @else {
+        @if (inline() && !value().id) {
+          <og-icon name="plus" />
+        }
+        {{ value().id ? 'Save changes' : 'Add plan' }}
+      }
     </og-button>
-    @if (value().id) {
+    @if (value().id && inline()) {
+      <og-button variant="ghost" [disabled]="busy()" (activated)="cancelled.emit()"
+        >Cancel</og-button
+      >
       <og-button
+        class="remove"
+        [label]="'Remove ' + savedName()"
+        [iconOnly]="true"
+        variant="danger-quiet"
+        [disabled]="busy()"
+        (activated)="remove.emit()"
+        ><og-icon name="trash"
+      /></og-button>
+    } @else if (value().id) {
+      <og-button
+        #removeButton
+        class="ghost remove"
         variant="danger-quiet"
         [disabled]="busy()"
         [block]="true"

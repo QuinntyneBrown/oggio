@@ -551,7 +551,7 @@ TOAST = {
         {"title": "Tones",
          "html": block('<div class="stack">' + toast("info", icon("repeat"), "Plan changed. Picks now work around Swimming.", "See week")
                        + toast("success", OK, "You’re all set, Maya. Here’s today.") + toast("warning", WARN, "Local wording is unavailable.")
-                       + toast("danger", BAD, "Couldn’t update your plans. Please try again.", "Try again") + "</div>"),
+                       + toast("danger", BAD, "Couldn't update your plans. Please try again.", "Try again") + "</div>"),
          "caption": "Tone changes the icon colour; the surface stays inverse. The mocks use no danger toast.",
          "code": '<div class="toast-region" role="status" aria-live="polite">\n  <div class="toast toast--success">\n    <svg class="icon" aria-hidden="true">…</svg>\n'
                  '    <div class="toast__body"><p class="toast__text">Plan added. Picks now work around Ballet.</p></div>\n'

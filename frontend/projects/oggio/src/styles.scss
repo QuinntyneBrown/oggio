@@ -35,7 +35,8 @@ html:has(.onboard--embedded) {
 }
 
 // Keep keyboard targets above the fixed tabs and any open Today notice.
-html:has(og-today, og-household, og-plans, og-forecast) {
+// Setup uses its own footer. Keep :has() at one element so the toast below can override it.
+html:has(og-today, og-household, og-plans > :where(main), og-forecast) {
   --focus-clearance: 5rem;
   scroll-padding-bottom: calc(var(--focus-clearance) + env(safe-area-inset-bottom));
   @media (min-width: 48rem) {

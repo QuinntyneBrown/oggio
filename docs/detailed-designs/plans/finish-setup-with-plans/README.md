@@ -6,11 +6,11 @@ Weekly plans form the final setup question. A household with no recurring commit
 
 ## Description
 
-`Plans` shares its editor and list with the Plans tab. Each plan saves independently. A pending edit disables Finish. An empty list changes the action label. From XL the form sits beside the saved plans as a pane, and choosing a row outlines it and fills the pane (L2-233); below XL the same fields open in the sheet. Both remove a plan at once, with no confirm and no Undo.
+On the commitments step, `Plans` keeps the draft as the viewport crosses 1200 px. The [same form](../../../../frontend/projects/components/src/lib/plan-form/plan-form.ts) opens in a dialog below that width and in a labelled section on wider screens. The pane lists the saved rows on the left and marks the row being changed with `aria-current`. Selecting another row binds its ID and values before the first keystroke. Cancel resets the form and clears the tab draft.
+
+Each plan saves independently. While a write is pending, Back, Finish, row changes and the form are disabled. After success the saved count updates, the form resets and Activity takes focus in the pane. Removal during setup takes effect immediately without a confirmation or Undo. Below 1200 px focus returns to Add a plan when the original row disappears. The [setup checks](../../../../frontend/e2e/specs/setup-plans.spec.ts) cover both paths and an empty week. The [live walkthrough](../../../../frontend/e2e/live/household.spec.ts) reopens the plan from Today through the Plans tab.
 
 `Plans.finish` submits `{}` for the commitments answer and receives `{"next":null}`. This marks the question complete without replacing the plans array. Success clears `draft.plan`, queues the welcome message and routes to Today. Failure leaves the draft available. While the group request is pending, the button reads “Finishing…” and the plan controls and Back are disabled. If the connection fails, the group alert reads “Couldn’t save. Please try again.” and “Your answer is still here.” The saved list stays visible. A failure on an individual plan uses the plan editor’s message (L2-025).
-
-**Proposed design elements** — `Notices`.
 
 | Mock | States |
 |---|---|
@@ -28,7 +28,7 @@ Weekly plans form the final setup question. A household with no recurring commit
 | [`L2-233`](../../../specs/L2.md#l2-233-plans-step-pane-beside-the-list-from-xl-sheet-below) | `L1-007` | Given XL, when the `commitments` group renders, then two columns show: "Saved so far" (the list of L2-027 rows) and a pane that is a card with a hairline, headed "Add a plan", with the fields of L2-235, a secondary "Add plan" button with a plus icon (disabled while Activity is blank) and no "Add a plan" tile. "Finish" in the footer remains the only primary button. |
 
 <details>
-<summary>L2-030: Plans during setup · Partial in the spec baseline</summary>
+<summary>L2-030: Plans during setup · Implemented</summary>
 
 1. Given the `commitments` group, when it renders, then it shows "Anything you do every week?", the lead "Lessons, clubs, church. We'll plan around them, with time to get there and back.", the list and "+ Add a plan".
 2. Given no plans, when it renders, then the list is replaced by a quiet panel with a calendar icon and "Nothing yet. Add one, or finish if your weeks are free.", and the main button reads "No regular plans — finish". With plans, it reads "Finish" and the footer note reads "{n} plan saved" or "{n} plans saved" (L2-225).
@@ -38,7 +38,7 @@ Weekly plans form the final setup question. A household with no recurring commit
 </details>
 
 <details>
-<summary>L2-233: Plans step: pane beside the list from XL, sheet below · Gap in the spec baseline</summary>
+<summary>L2-233: Plans step: pane beside the list from XL, sheet below · Implemented</summary>
 
 This is the one place the design edits a plan inline. It applies to the `commitments` group of onboarding only (the Plans tab: L2-232).
 

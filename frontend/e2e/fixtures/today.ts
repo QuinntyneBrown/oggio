@@ -159,7 +159,7 @@ export async function openToday(page: Page, state: TodayState) {
     } else {
       await page.goto('/plans');
       await page.getByRole('button', { name: 'Add', exact: true }).click();
-      await page.getByLabel('What is it?').fill('Ballet');
+      await page.getByLabel('Activity').fill('Ballet');
       await page.getByRole('button', { name: 'Add plan', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Ballet' })).toBeVisible();
       await page.getByRole('link', { name: 'Today', exact: true }).click();

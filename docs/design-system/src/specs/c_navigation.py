@@ -1,5 +1,6 @@
 """Navigation and container components."""
 from kit import icon, wordmark
+from mockparts import part
 
 X = icon("x")
 PLUS = icon("plus")
@@ -662,16 +663,13 @@ def panel(title, body, foot, size="", foot_cls="", n="{n}", close=""):
             f'<div class="dialog__body">{body}</div><div class="dialog__footer{foot_cls}">{foot}</div></div></div>')
 
 
-DESC = '<p class="dialog__desc">Leo’s Tue 16:00 slot will be free for picks again.</p>'
+DESC = '<p class="dialog__desc">Leo\'s Tue 16:00 slot will be free for picks again.</p>'
 KEEP = '<button class="btn" type="button">Keep it</button>'
 REMOVE = '<button class="btn btn--danger" type="button">Remove plan</button>'
 CONFIRM = panel("Remove Swimming?", DESC, KEEP + REMOVE, " dialog__panel--sm")
 SURE = panel("How sure are we?", '<p class="dialog__desc">Picks firm up as the day gets closer. Today’s are always checked that morning.</p>',
              '<button class="btn btn--primary btn--lg" type="button">Got it</button>', "", " dialog__footer--stack")
-FORM_BODY = ('<form class="stack stack--lg" novalidate><div class="field"><label class="field__label" for="what-{n}">What is it?</label>'
-             '<input class="input" id="what-{n}" type="text" placeholder="Swimming lesson, church, soccer…"></div>'
-             '<div class="field"><label class="field__label" for="where-{n}">Where <span class="optional">(optional)</span></label>'
-             '<input class="input" id="where-{n}" type="text" placeholder="So we can allow for travel"></div></form>')
+FORM_BODY = part("dialogs/plan-editor/default", "plan-fields").replace(" autofocus", "")
 FORM = panel("Add a regular plan", FORM_BODY, '<button class="btn btn--primary btn--lg" type="button" disabled>Add plan</button>', "", " dialog__footer--stack")
 DANGER_ICON = panel("Delete your household?",
                     '<span class="dialog__icon dialog__icon--danger">' + icon("alert-triangle") + '</span><p class="dialog__desc">This erases Maya, Luca, Leo and Ada, your weekly plans, your location and every pick we’ve made. You can’t undo it.</p>',
@@ -689,7 +687,7 @@ DIALOG_EXTRA = (
 DLG_CODE = ('<div class="backdrop"></div>\n<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc">\n'
             '  <div class="dialog__panel dialog__panel--sm">\n    <div class="dialog__header">\n      <h2 class="dialog__title" id="dlg-title">Remove Swimming?</h2>\n'
             '      <button class="btn btn--ghost btn--icon" type="button" aria-label="Close">…</button>\n    </div>\n'
-            '    <div class="dialog__body"><p class="dialog__desc" id="dlg-desc">Leo’s Tue 16:00 slot will be free for picks again.</p></div>\n'
+            '    <div class="dialog__body"><p class="dialog__desc" id="dlg-desc">Leo\'s Tue 16:00 slot will be free for picks again.</p></div>\n'
             '    <div class="dialog__footer"><button class="btn" type="button" autofocus>Keep it</button><button class="btn btn--danger" type="button">Remove plan</button></div>\n  </div>\n</div>')
 
 dialog = {
@@ -705,7 +703,7 @@ dialog = {
         {"title": "Default", "html": SURE},
         {"title": "Destructive", "html": CONFIRM, "code": DLG_CODE},
         {"title": "Destructive with icon", "html": DANGER_ICON, "caption": "<code>.dialog__icon</code> is available; the mocks leave it out."},
-        {"title": "Form and scrollable", "html": FORM, "caption": "The panel stops at 92dvh; the body scrolls and the footer stays."},
+        {"title": "Form and scrollable", "html": FORM, "caption": "The panel stops at 92dvh. The plan actions stack below 576px and share a row from 576px."},
         {"title": "Drawer", "html": contain('<div class="backdrop"></div><div class="drawer"><div class="drawer__header"><h2 class="drawer__title">Add a regular plan</h2><button class="btn btn--ghost btn--icon" type="button" aria-label="Close">' + X + '</button></div><div class="drawer__body"><p>Core set; no mock uses it.</p></div><div class="drawer__footer"><button class="btn btn--primary" type="button">Add plan</button></div></div>'),
          "caption": "Slides from the right, or left with <code>.drawer--left</code>. There is no bottom drawer class."},
     ],

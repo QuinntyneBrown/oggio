@@ -6,11 +6,9 @@ Removing a plan frees its weekly time slot. Undo recreates the plan while the re
 
 ## Description
 
-The current `Plans.remove` deletes immediately. The design adds confirmation on the Plans tab and keeps immediate removal during setup, including the Remove button of the pane beside the list from XL (L2-233). The dialog names the plan and the slot. Keep it exits before any request.
+On the Plans tab, `Plans.remove` closes the editor and opens a [confirmation dialog](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) naming the saved plan and slot. Keep it and Escape restore the unsaved fields and focus Remove this plan. Closing the editor returns focus to the original row. During setup the sheet and pane remove immediately without Undo.
 
-A successful DELETE removes the row and retains its fields in a transient notice for 4.5 s. Undo consumes the notice once and submits a new POST without the old ID. Failure refreshes the list before offering a retry.
-
-**Proposed design elements** — `DialogFrame`, `Notices`.
+After DELETE succeeds on the Plans tab, the row disappears and a `Toast` offers Undo for 4.5 seconds of inactivity. Undo posts the captured fields with a new ID. If that save fails, the editor shows the captured fields with an alert for retry. The [dialog checks](../../../../frontend/e2e/specs/plan-sheet.spec.ts) and [weekly flows](../../../../frontend/e2e/specs/plans-flow.spec.ts) verify cancellation, focus, removal and restoration.
 
 | Mock | States |
 |---|---|
@@ -38,7 +36,7 @@ A successful DELETE removes the row and retains its fields in a transient notice
 </details>
 
 <details>
-<summary>L2-234: Plan sheet and removal confirm · Partial in the spec baseline</summary>
+<summary>L2-234: Plan sheet and removal confirm · Implemented</summary>
 
 1. Given XS or SM, when the sheet opens, then it is a bottom sheet over a scrim; given MD or wider, it is a centred panel. It is a `dialog` with `aria-modal`, named by its title, and Escape or the scrim closes it without saving.
 2. Given the sheet for a new plan, when it renders, then its title is "Add a regular plan", Activity has focus and the footer holds the primary "Add plan" (disabled while Activity is blank). Given an existing plan, its title is "Change plan" and the footer holds "Save changes" and a ghost danger "Remove this plan" with a trash icon, at the start from SM.

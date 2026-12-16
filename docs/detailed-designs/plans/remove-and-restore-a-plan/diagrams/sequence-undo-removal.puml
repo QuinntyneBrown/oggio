@@ -17,7 +17,7 @@ skinparam package {
 }
 actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "Notices" as nnt
+  participant "Toast" as nnt
   participant "Plans" as npl
   participant "PlansClient" as npc
 end box
@@ -28,7 +28,12 @@ n0 -> nnt : Undo within 4.5 s
 nnt -> npl : L2-028 Restore captured fields
 npl -> npc : Save without old ID
 npc -> npe : POST /api/commitments
+alt save succeeds
 npe --> npc : 201 and new ID
 npc --> npl : Saved row
 npl --> n0 : Restored plan
+else unavailable
+npc --> npl : Save failed
+npl --> n0 : L2-234 Open the saved fields with a retry alert
+end
 @enduml

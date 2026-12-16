@@ -1054,12 +1054,25 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 
 /* == component: plan-fields ================================================== */
 /* The six answers of one plan, in one order in the sheet and in the pane (L2-235). */
-.plan-fields { display: flex; flex-direction: column; gap: var(--space-5); }
+.plan-fields { display: flex; flex-direction: column; gap: var(--space-4); container-type: inline-size; }
 .plan-fields__when { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
 @media (min-width: 40rem) { .plan-fields__when { gap: var(--space-3); } }
 .plan-fields__when .input, .plan-fields__when .select { padding-inline: var(--space-2); font-size: var(--font-size-sm); }
 .plan-fields__when .select { padding-right: var(--space-8); }
-.plan-pane .plan-fields__when .input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+@container (width < 28rem) {
+  .plan-fields__when .input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+}
+@container (width < 23rem) {
+  .plan-fields__when .input, .plan-fields__when .select { padding-inline: var(--space-1); font-size: var(--font-size-xs); }
+  .plan-fields__when .select { padding-right: var(--space-5); background-position: calc(100% - 10px) 50%, calc(100% - 5px) 50%; }
+}
+.dialog__panel:has(.plan-fields) .btn[aria-busy="true"], .plan-pane .btn[aria-busy="true"] { color: var(--btn-fg); opacity: 1; cursor: progress; }
+.dialog__panel:has(.plan-fields) .btn[aria-busy="true"]::after, .plan-pane .btn[aria-busy="true"]::after { content: none; }
+@media (min-width: 36rem) {
+  .dialog__panel:has(.plan-fields) .dialog__footer { display: grid; grid-template-columns: minmax(0, 1fr) 12.5rem; }
+  .dialog__panel:has(.plan-fields) .dialog__footer .btn--primary { grid-column: 2; grid-row: 1; }
+  .dialog__panel:has(.plan-fields) .dialog__footer .btn--ghost { grid-column: 1; grid-row: 1; padding-inline: var(--space-2); }
+}
 
 /* == component: plan-pane ==================================================== */
 /* The add or change form beside the saved plans in setup, from XL (L2-233). Below XL it is hidden and the same fields open as a sheet. */
@@ -1068,14 +1081,16 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .plan-pane { display: none; }
 .plan-pane__title { font: var(--text-h3); }
 .plan-pane__fields { margin-top: var(--space-4); }
-.plan-pane__actions { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-5); }
+.plan-pane__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.plan-pane .plan-fields { gap: var(--space-3); }
+.plan-pane .chip { padding-inline: var(--space-3); }
 .plan-pane__remove { margin-left: auto; color: var(--color-danger-fg); }
 @media (min-width: 75rem) {
   .onboard:has(.plan-panes) .onboard__top, .onboard:has(.plan-panes) .onboard__content, .onboard:has(.plan-panes) .onboard__bar { max-width: var(--layout-content-wide); }
   .plan-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: var(--space-8); align-items: start; }
   .plan-panes__saved-title { display: block; }
   .plan-panes .rows { margin-top: var(--space-3); }
-  .plan-pane { display: block; padding: var(--space-6); border-radius: var(--radius-xl); background: var(--color-bg-surface); box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border-default); }
+  .plan-pane { display: block; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-surface); box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border-default); }
   .plan-add-tile { display: none; }
 }
 @media (min-width: 62rem) { .answers-layout { display: grid; grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); gap: 0 var(--layout-gutter); align-items: start; } .answers-layout > .rows, .answers-layout > .answers-groups { grid-column: span var(--layout-region-main); } .answers-layout > .answers-side { grid-column: span var(--layout-region-side); position: sticky; top: var(--space-8); } .answers-side > .appearance-section { margin-top: var(--space-6); } .answers-side > .appearance-section > h2, .answers-side > .appearance-section > p { padding-inline: var(--space-5); } .answers-side > .data-section { margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); } }

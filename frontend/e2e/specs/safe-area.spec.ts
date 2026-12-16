@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-082, L2-085, L2-087
+// Traces to: L2-082, L2-085, L2-087, L2-234
 // Description: Phone tabs and messages stay clear of the home bar and of the action in focus.
 import type { Commitment } from '@oggio/api';
 import type { Page } from '@playwright/test';
@@ -58,17 +58,20 @@ for (const inset of [0, 34]) {
     });
   }
 
-  test(`a saved plan message clears the tabs and focus with a ${inset}px safe area`, async ({
-    plans,
-    page,
-  }) => {
-    await fillPlans(page);
-    await plans.setSafeArea(inset);
-    await plans.open();
-    await plans.addPlan({ name: 'Swim team' });
-    await expect(plans.message).toBeVisible();
-    await expectClear(plans, inset);
-  });
+  for (const width of [320, 360]) {
+    test(`a saved plan message clears the tabs and focus at ${width}px with a ${inset}px safe area`, async ({
+      plans,
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await fillPlans(page);
+      await plans.setSafeArea(inset);
+      await plans.open();
+      await plans.addPlan({ name: 'Swim team' });
+      await expect(plans.message).toBeVisible();
+      await expectClear(plans, inset);
+    });
+  }
 }
 
 /** The message sits 96px up, above the tabs, and no action is under it once it has focus. */
@@ -77,6 +80,12 @@ async function expectClear(screen: AppScreen, inset: number) {
   await screen.message.hover();
   const message = (await screen.message.boundingBox())!;
   expect(height - (message.y + message.height)).toBeCloseTo(96 + inset, 0);
+  const clearance = await screen.page.evaluate(() =>
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom),
+  );
+  expect(clearance, 'keyboard scroll clearance covers the message').toBeGreaterThanOrEqual(
+    height - message.y,
+  );
   const bar = await screen.tabBar();
   expect(message.y + message.height).toBeLessThanOrEqual(bar.top);
 
