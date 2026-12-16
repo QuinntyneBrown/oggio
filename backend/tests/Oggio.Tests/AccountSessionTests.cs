@@ -22,14 +22,6 @@ public sealed class AccountSessionTests
 
     private static string Value(string cookie) => cookie.Split(';')[0].Split('=', 2)[1];
 
-    /// <summary>Signs in and returns the response that carried the cookies.</summary>
-    private static async Task<HttpResponseMessage> Return(AccountSite site, HttpClient browser, GooglePerson person, string mode = "sign-in")
-    {
-        var sent = await AccountSite.Start(browser, mode);
-        site.Google.Answer(person, sent["nonce"]);
-        return await browser.GetAsync("/auth/google/callback?code=one-time-code&state=" + sent["state"]);
-    }
-
     private static async Task<string?> Name(HttpClient browser)
     {
         using var response = await browser.GetAsync("/api/household");
@@ -47,7 +39,7 @@ public sealed class AccountSessionTests
     {
         await using var site = new AccountSite();
         using var browser = site.Browser(agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36");
-        using var response = await Return(site, browser, Maya, "sign-up");
+        using var response = await site.Return(browser, Maya, "sign-up");
         var cookie = Cookie(response, "__Host-oggio-session")!;
         Assert.Matches("^__Host-oggio-session=[0-9A-F]{64};", cookie);
         var attributes = cookie.ToLowerInvariant().Split(';').Skip(1).Select(part => part.Trim()).ToArray();
@@ -99,8 +91,8 @@ public sealed class AccountSessionTests
     {
         await using var site = new AccountSite();
         using var browser = site.Browser();
-        using var first = await Return(site, browser, Maya, "sign-up");
-        using var second = await Return(site, browser, Maya);
+        using var first = await site.Return(browser, Maya, "sign-up");
+        using var second = await site.Return(browser, Maya);
         var (old, current) = (Value(Cookie(first, "__Host-oggio-session")!), Value(Cookie(second, "__Host-oggio-session")!));
         Assert.NotEqual(old, current);
         using var copy = site.CreateClient(new() { BaseAddress = new Uri(AccountSite.Origin), HandleCookies = false });
@@ -209,7 +201,7 @@ public sealed class AccountSessionTests
         using var opened = await browser.PostAsync("/api/household", null);
         var household = Hash(Value(Cookie(opened, "__Host-oggio")!));
         await Answer(browser, "Ada");
-        using var response = await Return(site, browser, Maya, "sign-up");
+        using var response = await site.Return(browser, Maya, "sign-up");
         // Setup resumes where it stopped, and no new household cookie is issued.
         Assert.Equal("/setup/faith", response.Headers.Location?.OriginalString);
         Assert.Null(Cookie(response, "__Host-oggio"));
@@ -230,7 +222,7 @@ public sealed class AccountSessionTests
         using var other = site.Browser();
         (await other.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
         await Answer(other, "Ben");
-        using var response = await Return(site, other, Maya);
+        using var response = await site.Return(other, Maya);
         Assert.Null(Cookie(response, "__Host-oggio"));
         Assert.Equal("Maya", await Name(other));
         // A write while signed in goes to the account's household.
@@ -251,7 +243,7 @@ public sealed class AccountSessionTests
         await site.SignIn(home, Maya, "sign-up");
         await Answer(home, "Maya");
         using var phone = site.Browser();
-        using var response = await Return(site, phone, Maya);
+        using var response = await site.Return(phone, Maya);
         var cookie = Cookie(response, "__Host-oggio")!;
         Assert.Matches("^__Host-oggio=[0-9a-f]{64};", cookie);
         var attributes = cookie.ToLowerInvariant().Split(';').Skip(1).Select(part => part.Trim()).ToArray();
@@ -328,7 +320,7 @@ public sealed class AccountSessionTests
     {
         await using var site = new AccountSite();
         using var browser = site.Browser();
-        using var signedIn = await Return(site, browser, Maya, "sign-up");
+        using var signedIn = await site.Return(browser, Maya, "sign-up");
         var session = Value(Cookie(signedIn, "__Host-oggio-session")!);
         using var other = site.Browser();
         await site.SignIn(other, Maya);
@@ -444,7 +436,7 @@ public sealed class AccountSessionTests
             log.Records.Where(x => x.Fields.ContainsKey("Check")).Select(x => x.Fields["Check"]));
 
         // L2-172: a sign-out, the same cookie again, and a browser that was never signed in.
-        using var signedIn = await Return(site, browser, Maya, "sign-up");
+        using var signedIn = await site.Return(browser, Maya, "sign-up");
         var session = Value(Cookie(signedIn, "__Host-oggio-session")!);
         using var copy = site.CreateClient(new() { BaseAddress = new Uri(AccountSite.Origin), HandleCookies = false });
         copy.DefaultRequestHeaders.Add("Cookie", "__Host-oggio-session=" + session);
@@ -471,5 +463,12 @@ public sealed class AccountSessionTests
         foreach (var record in log.Records)
             foreach (var secret in secrets)
                 Assert.DoesNotContain(secret, record.Text + " " + string.Join(" ", record.Fields.Values) + " " + record.Exception, StringComparison.OrdinalIgnoreCase);
+        Assert.NotEmpty(log.Spans);
+        foreach (var span in log.Spans)
+        {
+            var fields = span.TagObjects.Concat(span.Events.SelectMany(item => item.Tags));
+            var text = string.Join("\n", fields.Select(field => $"{field.Key}={field.Value}"));
+            foreach (var secret in secrets) Assert.DoesNotContain(secret, text, StringComparison.OrdinalIgnoreCase);
+        }
     }
 }

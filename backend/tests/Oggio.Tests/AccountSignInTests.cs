@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-153, L2-154, L2-156, L2-157, L2-158, L2-160, L2-161, L2-163, L2-164, L2-165, L2-181
+// Traces to: L2-153, L2-154, L2-156, L2-157, L2-158, L2-160, L2-161, L2-163, L2-164, L2-165, L2-168, L2-181
 // Description: Sign up and sign in with Google through the real code flow: the request sent to Google, the checks on its answer, the no-account choice, the return address, the rate limits and what is stored.
 using System.Net;
 using System.Net.Http.Json;
@@ -82,7 +82,8 @@ public sealed class AccountSignInTests
         Assert.Equal((Maya.Subject, Maya.Email, Maya.Name, Maya.Picture), (account.Subject, account.Email, account.Name, account.PictureUrl));
         Assert.Equal(site.Clock.GetUtcNow(), account.CreatedAt);
         var stored = await site.StoredBytes();
-        foreach (var secret in new[] { "access-token-oggio-must-drop", "refresh-token-oggio-must-drop", "one-time-code" })
+        Assert.NotNull(site.Google.LastIdToken);
+        foreach (var secret in new[] { "access-token-oggio-must-drop", "refresh-token-oggio-must-drop", "one-time-code", site.Google.LastIdToken })
             Assert.Equal(-1, stored.AsSpan().IndexOf(Encoding.UTF8.GetBytes(secret)));
     }
 
@@ -316,13 +317,40 @@ public sealed class AccountSignInTests
     }
 
     [Fact]
+    public async Task AFailedExchangeConsumesTheStateEvenWithTheOriginalCookie()
+    {
+        await using var site = new AccountSite();
+        using var browser = site.Browser();
+        var sent = await AccountSite.Start(browser, "sign-up");
+        var address = "/auth/google/callback?code=spent&state=" + sent["state"];
+        site.Google.Status = HttpStatusCode.BadRequest;
+        using var first = await browser.GetAsync(address);
+        Assert.Equal("/sign-up?state=error", first.Headers.Location?.OriginalString);
+        site.Google.Status = HttpStatusCode.OK;
+        site.Google.Answer(Maya, sent["nonce"]);
+        using var replay = await browser.GetAsync(address);
+        Assert.Equal("/sign-in?state=error", replay.Headers.Location?.OriginalString);
+        Assert.Single(site.Google.Exchanges);
+        var retry = await AccountSite.Start(browser, "sign-up");
+        Assert.NotEqual(sent["state"], retry["state"]);
+        Assert.NotEqual(sent["code_challenge"], retry["code_challenge"]);
+        site.Google.Answer(Maya, retry["nonce"]);
+        using var reusedCode = await browser.GetAsync("/auth/google/callback?code=spent&state=" + retry["state"]);
+        Assert.Equal("/sign-up?state=error", reusedCode.Headers.Location?.OriginalString);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/account")).StatusCode);
+        Assert.Equal("/setup/about", await site.SignIn(browser, Maya, "sign-up"));
+        await using var db = site.Database();
+        Assert.Equal(1, await db.AccountSessions.CountAsync());
+    }
+
+    [Fact]
     public async Task AnAttemptLastsTenMinutes()
     {
         await using var site = new AccountSite();
         using var browser = site.Browser();
         var sent = await AccountSite.Start(browser, "sign-up");
         site.Google.Answer(Maya, sent["nonce"]);
-        site.Clock.Advance(TimeSpan.FromMinutes(10) + TimeSpan.FromSeconds(1));
+        site.Clock.Advance(TimeSpan.FromMinutes(10));
         using var response = await browser.GetAsync("/auth/google/callback?code=one-time-code&state=" + sent["state"]);
         Assert.Equal("/sign-in?state=error", response.Headers.Location?.OriginalString);
         Assert.Equal(0, site.Google.Calls);
@@ -342,29 +370,55 @@ public sealed class AccountSignInTests
         Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/api/household")).StatusCode);
     }
 
-    [Fact]
-    public async Task AGoogleThatTakesTooLongFailsTheAttemptInsteadOfKeepingTheVisitorWaiting()
+    [Theory]
+    [InlineData("[]", null)]
+    [InlineData("{\"id_token\":123}", null)]
+    [InlineData(null, "not a key set")]
+    public async Task MalformedGoogleRepliesAllowAFreshAttempt(string? answer, string? keys)
+    {
+        await using var site = new AccountSite();
+        using var browser = site.Browser();
+        site.Google.TokenResponse = answer;
+        site.Google.KeyResponse = keys;
+        Assert.Equal("/sign-up?state=error", await site.SignIn(browser, Maya, "sign-up"));
+        await using var db = site.Database();
+        Assert.Empty(await db.Accounts.ToListAsync());
+        Assert.Empty(await db.AccountSessions.ToListAsync());
+        site.Google.TokenResponse = site.Google.KeyResponse = null;
+        Assert.Equal("/setup/about", await site.SignIn(browser, Maya, "sign-up"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AGoogleThatTakesTooLongFailsTheAttemptInsteadOfKeepingTheVisitorWaiting(bool waitingForKeys)
     {
         await using var site = new AccountSite();
         using var browser = site.Browser();
         var google = site.Services.GetRequiredService<GoogleSignIn>();
-        // L2-158: Google has 15 seconds for the exchange and its keys together.
-        Assert.Equal(TimeSpan.FromSeconds(15), google.Patience);
-        // The limit is shortened here, so the test waits a moment and not a quarter of a minute.
+        // L2-168.4 bounds the whole provider trip within the page's 15-second limit.
+        var deadline = google.Patience;
+        Assert.Equal(TimeSpan.FromSeconds(10), deadline);
         google.Patience = TimeSpan.FromMilliseconds(200);
         var sent = await AccountSite.Start(browser, "sign-up");
         site.Google.Answer(Maya, sent["nonce"]);
-        site.Google.Silent = true;
+        site.Google.Silent = !waitingForKeys;
+        site.Google.SilentKeys = waitingForKeys;
+        // Signing a fixture token can itself take longer than the shortened test deadline.
+        // Verification waits for keys before it can inspect this token.
+        if (waitingForKeys) site.Google.TokenResponse = "{\"id_token\":\"waiting-for-keys\"}";
         var waited = System.Diagnostics.Stopwatch.StartNew();
         using var response = await browser.GetAsync("/auth/google/callback?code=one-time-code&state=" + sent["state"]);
         Assert.Equal("/sign-up?state=error", response.Headers.Location?.OriginalString);
         Assert.InRange(waited.Elapsed, TimeSpan.FromMilliseconds(150), TimeSpan.FromSeconds(8));
-        Assert.Equal(1, site.Google.Calls);
+        Assert.Equal(waitingForKeys ? 2 : 1, site.Google.Calls);
         Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/account")).StatusCode);
         await using var db = site.Database();
         Assert.Equal(0, await db.Accounts.CountAsync());
         // The attempt is spent, and the next one is answered as usual.
-        site.Google.Silent = false;
+        google.Patience = deadline;
+        site.Google.TokenResponse = null;
+        site.Google.Silent = site.Google.SilentKeys = false;
         Assert.Equal("/setup/about", await site.SignIn(browser, Maya, "sign-up"));
     }
 
