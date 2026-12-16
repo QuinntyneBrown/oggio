@@ -62,7 +62,7 @@ public sealed class AccountSessionTests
         Assert.Null(session.EndedAt);
         // L2-198: the device is named by browser and system, and the raw string is not kept.
         Assert.Equal("Chrome on Mac", session.Device);
-        var stored = await File.ReadAllBytesAsync(db.Database.GetDbConnection().DataSource);
+        var stored = await site.StoredBytes();
         foreach (var secret in new[] { Value(cookie), "AppleWebKit" }) Assert.Equal(-1, stored.AsSpan().IndexOf(Encoding.UTF8.GetBytes(secret)));
     }
 
