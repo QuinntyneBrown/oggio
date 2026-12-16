@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Oggio.Infrastructure;
+using OpenTelemetry.Trace;
 namespace Oggio.Tests;
 
 /// <summary>
@@ -68,7 +69,12 @@ public sealed class AccountSite : WebApplicationFactory<Program>
             {
                 services.AddSingleton<TimeProvider>(Clock);
                 services.AddHttpClient("google-sign-in").ConfigurePrimaryHttpMessageHandler(() => Google);
-                if (log != null) services.AddSingleton<ILoggerProvider>(new LoggingTests.CaptureProvider(log));
+                if (log != null)
+                {
+                    services.AddSingleton<ILoggerProvider>(new LoggingTests.CaptureProvider(log));
+                    // Collect the same HTTP attributes as the deployed app, with no exporter.
+                    services.AddOpenTelemetry().WithTracing(tracing => tracing.AddAspNetCoreInstrumentation());
+                }
             });
 
     /// <summary>A browser with its own cookies. It never follows a redirect, so each step can be read.</summary>

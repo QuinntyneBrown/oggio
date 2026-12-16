@@ -1,6 +1,7 @@
 // Acceptance Test
 // Traces to: L2-158, L2-164, L2-094
 // Description: A throttled or failed Google return takes a browser back to sign-in and gives an API client a safe problem document.
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -10,6 +11,21 @@ namespace Oggio.Tests;
 public sealed class AccountCallbackResponseTests
 {
     private const string Callback = "/auth/google/callback?code=private-code&state=";
+
+    [Fact]
+    public async Task TheCallbackTraceNamesTheRouteWithoutItsQuery()
+    {
+        using var log = new LoggingTests.Capture();
+        await using var site = new AccountSite(log: log);
+        using var browser = site.Browser();
+        var trace = ActivityTraceId.CreateRandom();
+        browser.DefaultRequestHeaders.Add("traceparent", $"00-{trace}-{ActivitySpanId.CreateRandom()}-01");
+        using var response = await browser.GetAsync(Callback + "private-state");
+        Assert.Equal("/sign-in?state=error", response.Headers.Location?.OriginalString);
+        var request = Assert.Single(log.Spans, span => span.TraceId == trace);
+        Assert.Equal("/auth/google/callback", request.GetTagItem("url.path"));
+        Assert.Null(request.GetTagItem("url.query"));
+    }
 
     [Fact]
     public async Task AThrottledReturnKeepsThe429AndTakesTheBrowserBackToSignIn()
