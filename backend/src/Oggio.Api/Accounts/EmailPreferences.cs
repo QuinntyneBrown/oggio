@@ -7,10 +7,10 @@ using Oggio.Infrastructure;
 namespace Oggio.Api.Accounts;
 
 /// <summary>L2-187: the emails a signed-in family chose. Nothing can be turned on until email is delivered.</summary>
-public sealed class EmailPreferences(FamilyDb db, TimeProvider clock, IConfiguration config)
+public sealed class EmailPreferences(FamilyDb db, TimeProvider clock, IConfiguration config, IEnumerable<Email.IMailSender> mail)
 {
     public static readonly string[] Times = ["06:30", "07:00", "07:30", "08:00", "09:00"];
-    public bool Available => config.GetValue<bool>("Email:Delivery");
+    public bool Available => config.GetValue<bool>("Email:Delivery") && mail.Any();
 
     /// <summary>Saves only what the change names, so two rows saving at once keep both answers.</summary>
     public async Task Save(Guid account, bool? emailPick, string? emailTime, bool? weeklyLookAhead, CancellationToken token)

@@ -35,6 +35,9 @@ public sealed class AccountSite : WebApplicationFactory<Program>
     /// <summary>Further configuration, such as email delivery, read when the host starts.</summary>
     public Dictionary<string, string> Settings { get; init; } = [];
 
+    /// <summary>Further services, such as a stand-in mail provider.</summary>
+    public Action<IServiceCollection>? Configure { get; init; }
+
     /// <param name="log">Receives every record the site's own code writes, for a test that reads the log.</param>
     public AccountSite(bool configured = true, string environment = "Testing", LoggingTests.Capture? log = null)
     {
@@ -73,6 +76,7 @@ public sealed class AccountSite : WebApplicationFactory<Program>
             .ConfigureServices(services =>
             {
                 services.AddSingleton<TimeProvider>(Clock);
+                Configure?.Invoke(services);
                 services.AddHttpClient("google-sign-in").ConfigurePrimaryHttpMessageHandler(() => Google);
                 if (log != null)
                 {

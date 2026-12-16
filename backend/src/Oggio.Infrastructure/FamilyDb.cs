@@ -13,6 +13,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
     public DbSet<AccountRow> Accounts => Set<AccountRow>();
     public DbSet<AccountSessionRow> AccountSessions => Set<AccountSessionRow>();
+    public DbSet<EmailSendRow> EmailSends => Set<EmailSendRow>();
     public DbSet<PushSubscriptionRow> PushSubscriptions => Set<PushSubscriptionRow>();
     public DbSet<AuthAttemptRow> AuthAttempts => Set<AuthAttemptRow>();
     public DbSet<PendingIdentityRow> PendingIdentities => Set<PendingIdentityRow>();
@@ -28,6 +29,12 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         account.Property(x => x.EmailTime).HasMaxLength(5).HasDefaultValue("07:00");
         account.HasIndex(x => x.Subject).IsUnique();
         account.HasIndex(x => x.HouseholdId);
+        var send = model.Entity<EmailSendRow>();
+        send.HasKey(x => new { x.AccountId, x.Kind, x.LocalDate });
+        send.Property(x => x.Kind).HasMaxLength(16);
+        send.Property(x => x.LocalDate).HasMaxLength(10);
+        send.Property(x => x.State).HasMaxLength(8);
+        send.HasOne<AccountRow>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Cascade);
         var session = model.Entity<AccountSessionRow>();
         session.Property(x => x.Id).HasMaxLength(64);
         session.Property(x => x.Device).HasMaxLength(64);

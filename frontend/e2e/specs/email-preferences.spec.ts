@@ -226,3 +226,34 @@ for (const colorScheme of ['light', 'dark'] as const) {
     );
   });
 }
+
+// L2-183, L2-184: the email row's own hint and time.
+test('the time select shows before the switch only while the email is on', async ({ page }) => {
+  await preferences(page, { emailPick: true, emailTime: '07:30' });
+  await page.goto('/account');
+  await expect(email(page)).toHaveAccessibleDescription(`Every morning at 07:30, to ${maya.email}`);
+  await expect(time(page).locator('option')).toHaveText([
+    '06:30',
+    '07:00',
+    '07:30',
+    '08:00',
+    '09:00',
+  ]);
+  const select = (await time(page).boundingBox())!;
+  expect(select.height).toBeGreaterThanOrEqual(44);
+  expect(select.x + select.width).toBeLessThanOrEqual((await email(page).boundingBox())!.x);
+  await email(page).uncheck();
+  await expect(time(page)).toHaveCount(0);
+  await expect(email(page)).toHaveAccessibleDescription(
+    'Off — you’ll see picks when you open Oggio',
+  );
+  // Only Google's address is ever used, so there is nowhere to type another.
+  await expect(morning(page).getByRole('textbox')).toHaveCount(0);
+});
+
+test('the hint follows a new time before the answer arrives', async ({ page }) => {
+  await preferences(page, { emailPick: true }, () => new Promise<void>(() => {}));
+  await page.goto('/account');
+  await time(page).selectOption('09:00');
+  await expect(email(page)).toHaveAccessibleDescription(`Every morning at 09:00, to ${maya.email}`);
+});

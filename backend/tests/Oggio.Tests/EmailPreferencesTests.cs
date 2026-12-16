@@ -6,6 +6,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Api.Accounts;
+using Oggio.Api.Email;
 
 namespace Oggio.Tests;
 
@@ -15,8 +16,14 @@ public class EmailPreferencesTests
     private static readonly GooglePerson Maya = new("prefs-maya", "maya.rossi@example.test");
     private static readonly GooglePerson Omar = new("prefs-omar", "omar.haddad@example.test");
 
+    private sealed class NoMail : IMailSender
+    {
+        public Task Send(Mail mail, CancellationToken token) => Task.CompletedTask;
+    }
+
     private static AccountSite Site(bool delivery = true) => new()
     {
+        Configure = services => services.AddSingleton<IMailSender>(new NoMail()),
         Settings = new()
         {
             ["Email:Delivery"] = delivery ? "true" : "false",

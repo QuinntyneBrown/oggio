@@ -21,6 +21,7 @@ internal static class AccountServices
         services.AddScoped<AccountStore>();
         services.AddScoped<EmailPreferences>();
         services.AddSingleton<UnsubscribeTokens>();
+        services.AddSingleton<Email.MorningEmailJob>();
         services.AddSingleton<DeviceCity>();
         services.AddSingleton<GoogleSignIn>();
         services.AddHostedService<ExpirePendingIdentities>();
