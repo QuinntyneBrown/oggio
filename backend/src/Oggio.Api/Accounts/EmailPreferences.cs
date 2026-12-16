@@ -28,7 +28,8 @@ public sealed class EmailPreferences(FamilyDb db, TimeProvider clock, IConfigura
         var mine = db.Accounts.Where(x => x.Id == account);
         DateTimeOffset? now = clock.GetUtcNow();
         if (emailPick is { } email)
-            await mine.ExecuteUpdateAsync(set => set.SetProperty(x => x.EmailPick, email)
+            await mine.Where(x => x.EmailPick != email || x.EmailPickConsentAt == null)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.EmailPick, email)
                 .SetProperty(x => x.EmailPickConsentAt, email ? now : null), token);
         if (emailTime != null)
             await mine.ExecuteUpdateAsync(set => set.SetProperty(x => x.EmailTime, emailTime), token);

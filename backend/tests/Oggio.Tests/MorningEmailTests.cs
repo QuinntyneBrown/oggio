@@ -178,6 +178,47 @@ public class MorningEmailTests
     }
 
     [Fact]
+    public async Task ConsentAtTheDueInstantStartsTomorrow()
+    {
+        await using var morning = await new Morning().Start();
+        await morning.Listings("Family swim");
+        await morning.Change(new { emailPick = false });
+        morning.Site.Clock.Set(At(18, 7, 0));
+        await morning.Change(new { emailPick = true });
+        await morning.RunAt(At(18, 7, 1));
+        Assert.Empty(morning.Outbox.Sent);
+
+        await morning.Checked(19, "Family swim");
+        await morning.RunAt(At(19, 7, 0));
+        Assert.Single(morning.Outbox.Sent);
+    }
+
+    [Fact]
+    public async Task AnEnabledFlagWithoutRecordedConsentDoesNotSend()
+    {
+        await using var morning = await new Morning().Start();
+        await morning.Listings("Family swim");
+        await using (var db = morning.Site.Database())
+        {
+            db.Accounts.Single().EmailPickConsentAt = null;
+            await db.SaveChangesAsync();
+        }
+        await morning.RunAt(At(18, 7, 1));
+        Assert.Empty(morning.Outbox.Sent);
+    }
+
+    [Fact]
+    public async Task ReplayingTheSameChoiceDoesNotMoveConsentPastTheDueTime()
+    {
+        await using var morning = await new Morning().Start();
+        await morning.Listings("Family swim");
+        morning.Site.Clock.Set(At(18, 7, 1));
+        await morning.Change(new { emailPick = true });
+        await morning.RunAt(At(18, 7, 2));
+        Assert.Single(morning.Outbox.Sent);
+    }
+
+    [Fact]
     public async Task TurningItOffStopsTodaysEmail()
     {
         await using var morning = await new Morning().Start();

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Mail;
 using System.Net.Mime;
+using System.Net.Sockets;
 using System.Text;
 
 namespace Oggio.Api.Email;
@@ -36,9 +37,14 @@ public sealed class SmtpMailSender(IConfiguration config) : IMailSender
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(20));
         try { await client.SendMailAsync(message, timeout.Token); }
-        catch (OperationCanceledException) when (!token.IsCancellationRequested) { throw new TransientMailException(); }
-        // A relay that is busy or out of reach answers 4xx or not at all. A 5xx will not change.
-        catch (SmtpException ex) when ((int)ex.StatusCode is < 500) { throw new TransientMailException(); }
+        // Retry only a definite temporary rejection or a failure to connect. A timeout or lost
+        // final reply could mean the relay already accepted DATA. Retrying could deliver twice.
+        catch (SmtpException ex) when ((int)ex.StatusCode is >= 400 and < 500 ||
+            ex.GetBaseException() is SocketException { SocketErrorCode: SocketError.ConnectionRefused
+                or SocketError.HostNotFound or SocketError.TryAgain or SocketError.NetworkUnreachable or SocketError.HostUnreachable })
+        {
+            throw new TransientMailException();
+        }
     }
 
     private static AlternateView Part(string content, string type)
