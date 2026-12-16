@@ -5,16 +5,16 @@ title Container — Fill the saved-event and sitter carousels
 Person(member, "Household member")
 Person(team, "Oggio team")
 System_Boundary(og, "Oggio") {
-  Container(web, "Oggio web app", "Angular", "Today")
+  Container(web, "Oggio web app", "Angular", "Today and Plans")
   Container(admin, "Admin web app", "Angular", "Templates and sample preview")
   Container(api, "Oggio API", "ASP.NET Core", "Fills the two rows in memory")
   ContainerDb(db, "Oggio database", "SQL", "Household, saved events,\nsitter dates")
   Container(tel, "Telemetry", "OpenTelemetry", "Counts only")
 }
-Rel(member, web, "Opens Today", "HTTPS")
-Rel(web, api, "GET /api/today/carousels", "private, no-store")
+Rel(member, web, "Saves a pick or records a date", "HTTPS")
+Rel(web, api, "POST /api/household/records\nGET /api/today/carousels", "private, no-store")
 Rel(team, admin, "Edits a template", "HTTPS")
 Rel(admin, api, "Preview with the sample family", "JSON/HTTPS")
-Rel(api, db, "Reads the household's own records", "EF Core")
+Rel(api, db, "Reads and writes one household", "EF Core")
 Rel(api, tel, "No titles, no dates", "OTLP")
 @enduml

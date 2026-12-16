@@ -9,10 +9,12 @@ Container_Boundary(cF, "Oggio web app") {
 }
 Container_Boundary(cA, "Oggio API") {
   Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
+  Component(na, "AccountStore", "EF Core", "Transactional detach when enabled")
   Component(ndh, "DeleteHouseholdHandler", ".NET", "household removal")
   Component(ndb, "Households", ".NET", "household JSON persistence")
 }
 Container_Boundary(cS, "Oggio database") {
+  ComponentDb(nkeys, "Accounts and keys", "SQL Server or SQLite", "Optional household links")
   ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
 }
 Container_Boundary(cB, "Browser runtime") {
@@ -24,8 +26,10 @@ Rel(person, nf, "Confirm removal")
 Rel(nhp, ndd, "Show affected names")
 Rel(ndd, nf, "Lock dialog and erase")
 Rel(nf, nhe, "DELETE /api/household")
-Rel(nhe, ndh, "Dispatch")
+Rel(nhe, ndh, "Delete household")
+Rel(nhe, na, "Wrap deletion when enabled")
+Rel(na, nkeys, "Detach account, remove lent keys")
 Rel(ndh, ndb, "Delete by digest")
-Rel(ndb, nfam, "Remove aggregate")
+Rel(ndb, nfam, "Delete answers, plans, saves and dates")
 Rel(nf, nss, "Clear draft keys")
 @enduml

@@ -32,7 +32,8 @@ public sealed class Households(FamilyDb db) : IHouseholds
         {
             var batch = await db.Families.AsNoTracking()
                 .Where(row => (cursor == null || string.Compare(row.Id, cursor) > 0) &&
-                    (row.Data.Contains("\"TodayPlans\":[{") || row.Data.Contains("\"RemovedTodayPlans\":")))
+                    (row.Data.Contains("\"TodayPlans\":[{") || row.Data.Contains("\"RemovedTodayPlans\":") ||
+                     row.Data.Contains("\"SitterBookings\":[{")))
                 .OrderBy(row => row.Id).Take(100).ToListAsync(token);
             if (batch.Count == 0) return count;
             foreach (var row in batch)
@@ -43,10 +44,12 @@ public sealed class Households(FamilyDb db) : IHouseholds
                 var date = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
                 var plans = family.TodayPlansOn(date);
                 var removed = family.RemovedTodayPlans?.Where(x => x.Value == date).ToDictionary();
-                if (plans.Length == family.TodayPlans.Length && removed?.Count == family.RemovedTodayPlans?.Count) continue;
+                var bookings = family.ActiveBookings(date);
+                if (plans.Length == family.TodayPlans.Length && removed?.Count == family.RemovedTodayPlans?.Count &&
+                    bookings.Length == family.SitterBookings.Length) continue;
                 var data = JsonSerializer.Serialize(family with
                 {
-                    TodayPlans = plans, RemovedTodayPlans = removed?.Count > 0 ? removed : null
+                    TodayPlans = plans, RemovedTodayPlans = removed?.Count > 0 ? removed : null, SitterBookings = bookings
                 });
                 var version = Guid.NewGuid();
                 // A concurrent household edit wins. A later sweep will retry it.

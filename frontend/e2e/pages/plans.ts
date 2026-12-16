@@ -16,6 +16,12 @@ export class PlansPage extends AppScreen {
   get headline() {
     return this.heading('Every week');
   }
+  get sitterDate() {
+    return this.page.getByLabel('Sitter date', { exact: true });
+  }
+  get recordDate() {
+    return this.button('Record date');
+  }
   get empty() {
     return this.heading('No regular plans');
   }

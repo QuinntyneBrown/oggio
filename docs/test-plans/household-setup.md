@@ -92,7 +92,15 @@ Check [About you on desktop](about-you.jpg) and [on a phone in dark mode](about-
 | Requirement | Action | Expected result |
 |---|---|---|
 | L2-066, L2-072 | Read **Household → Your data** and inspect network requests. | The text explains browser access and the purpose of stored answers. Reading picks sends no family data to publishers. |
-| L2-004, L2-070, L2-071 | Cancel a deletion. Retry with a failed request, then complete it on a test household. | The confirmation lists the people affected. A pending deletion disables all actions including Escape. Failure preserves the household. Success removes the row, plans, location, cookie and drafts. Welcome displays the confirmation only until reload. |
+| L2-004, L2-070, L2-071 | Cancel a deletion. Retry with a failed request, then complete it on a test household. | The confirmation lists the people affected. A pending deletion disables all actions including Escape. Failure preserves the household. Success removes the row, location, weekly and one-off plans, saved events, sitter dates, cookie and drafts. Welcome displays the confirmation only until reload. |
+| L2-247.1–4, .7 | Choose **Save event** on a real Today pick and **Record date** on Plans. Simulate one failed request each. | Each choice is independent. Focus stays on the save action. The date survives a failed write and clears on success. Only the selected ID or date leaves the page. There is no browser list. |
+| L2-071.1 | In [HouseholdRecordsTests](../../backend/tests/Oggio.Tests/HouseholdRecordsTests.cs), inspect a migrated row before deletion and reopen the database after it. Force the account detach step to fail once. | Failure rolls back all writes and preserves the cookie. Retry returns 204 and expires the cookie. Only the untouched second household remains. A stale write loses the version check. |
+| L2-071.2 | Seed three different `draft.*` keys before confirming deletion in the [live journey](../../frontend/e2e/live/household.spec.ts). | No draft remains. The Welcome receipt disappears on reload. |
+| L2-071.3 | Replay the expired cookie against reads, start, step edits, location, both plan types, both record writes and deletion with accounts enabled and disabled. | All return 401. A later request without a cookie can start again. |
+
+The [keyboard and retry checks](../../frontend/e2e/specs/household-records.spec.ts) use fictional entries at 320 px in light mode and 1280 px in dark mode. Set `RECORD_REVIEW=1` to capture the receipts. Compare [Today on a phone](household-records/record-today-320.png), [Today on desktop](household-records/record-today-1280.png), [Plans on a phone](household-records/record-plans-320.png) and [Plans on desktop](household-records/record-plans-1280.png).
+
+For retention, write 51 distinct occurrences and 21 distinct dates, including duplicates at capacity. Only the 50 and 20 newest distinct writes remain. Advance to one tick before and then exactly to home midnight on day 60. The helper omits expired dates and the scheduled sweep removes them. Verify both personal rows are absent without evidence. [L2-247](../specs/L2.md#l2-247-saved-events-and-sitter-dates) still needs complete export, account deletion and restored-backup verification.
 
 ## Automated checks
 

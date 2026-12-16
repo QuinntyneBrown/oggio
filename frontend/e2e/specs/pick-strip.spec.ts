@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-032, L2-033, L2-034, L2-036, L2-236, L2-237, L2-239, L2-240, L2-243
+// Traces to: L2-032, L2-033, L2-034, L2-036, L2-236, L2-237, L2-239, L2-240, L2-243, L2-247
 // Description: Today gives both ranked outings the same space, keyboard access and plan controls.
 import { expect, test } from '../fixtures/pages';
 import { day } from '../fixtures/day';
@@ -81,14 +81,20 @@ test('tabbing scrolls each card into view and can return to the first', async ({
   await page.keyboard.press('Tab');
   await expect(today.listing('Splash morning')).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(today.saveEvent('Splash morning')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(add.last()).toBeFocused();
   await expect
     .poll(async () => (await today.pick('Outdoor games').boundingBox())!.x)
     .toBeCloseTo(20, 0);
   await page.keyboard.press('Tab');
   await expect(today.listing('Outdoor games')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(today.saveEvent('Outdoor games')).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(today.saveEvent('Splash morning')).toBeFocused();
   await expect
     .poll(async () => (await today.pick('Splash morning').boundingBox())!.x)
     .toBeCloseTo(20, 0);
@@ -139,8 +145,8 @@ test('a pending add stays focused, does not submit twice, and the other pick rem
     await route.fulfill({ status: 201, json: { id: 'plan-a' } });
   });
   await today.open();
-  const first = today.pick('Splash morning').getByRole('button');
-  const second = today.pick('Outdoor games').getByRole('button');
+  const first = today.planToggle('Splash morning');
+  const second = today.planToggle('Outdoor games');
   await first.press('Space');
   await expect(first).toHaveAttribute('aria-busy', 'true');
   await expect(first).toBeDisabled();
@@ -179,14 +185,14 @@ test('a clash explains the overlap and a started outing stays visible with retry
       : route.fulfill({ status: 410 }),
   );
   await today.open();
-  const first = today.pick('Splash morning').getByRole('button');
+  const first = today.planToggle('Splash morning');
   await first.click();
   await expect(first).toBeDisabled();
   await expect(first).toHaveText('Clashes with your plans');
   await expect(first).toHaveAccessibleDescription('It overlaps Lunch, 11:30 – 12:30.');
   await expect(today.status).toContainText('That clashes with Lunch at 11:30.');
   const other = today.pick('Outdoor games');
-  await other.getByRole('button').click();
+  await today.planToggle('Outdoor games').click();
   await expect(other.getByRole('alert')).toHaveText('That one has started. Try another.');
   await expect(other.getByRole('button', { name: /Try again/ })).toBeEnabled();
   await expect(today.picks).toHaveCount(2);
@@ -217,10 +223,7 @@ test('reloading restores the saved plan and removes a clashing alternative', asy
   await page.reload();
   await expect(today.picks).toHaveCount(1);
   await expect(today.heading('One good thing today, Ada.')).toBeVisible();
-  await expect(today.pick('Outdoor games').getByRole('button')).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(today.planToggle('Outdoor games')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('a full day explains the plan conflict and still reports how many outings were checked', async ({
