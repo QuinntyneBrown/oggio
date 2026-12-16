@@ -1,9 +1,9 @@
 // Acceptance Test
-// Traces to: L2-253, L2-255, L2-258, L2-259, L2-260, L2-263
+// Traces to: L2-253, L2-255, L2-257, L2-258, L2-259, L2-260, L2-263
 // Description: Pack og, install it as a .NET tool outside the checkout and run the installed command.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -54,10 +54,11 @@ test('the installed command reads a local database with its own SQLite library',
   assert.equal(readFileSync(output, 'utf8'), '{"schemaVersion":1,"feeds":[]}');
 });
 
-test('the installed tool exports, validates and previews 100,000 listings', (t) => {
+test('the installed tool exports, validates, previews, imports and replays 100,000 listings', (t) => {
   const origin = join(scratch, 'origin.db');
   const destination = join(scratch, 'preview.db');
   const output = join(scratch, 'family events.json');
+  const expected = new Map();
   const db = createDatabase(origin);
   const empty = createDatabase(destination);
   try {
@@ -75,6 +76,7 @@ test('the installed tool exports, validates and previews 100,000 listings', (t) 
         Latitude: 43.65, Longitude: -79.38, Url: `${Source}/${j}`, Price: 0, MinAge: 4, MaxAge: 120, Interests: [], VerifiedAt: null,
       }));
       assert.ok(Listings.every((listing) => Buffer.byteLength(JSON.stringify(listing)) <= 2048));
+      expected.set(Source, new Set(Listings.map((item) => item.Url)));
       feed.run(Source, JSON.stringify({ Source, CheckedAt, Tag: null, Modified: null, Listings }), CheckedAt, randomUUID());
     }
     db.exec('COMMIT');
@@ -93,12 +95,13 @@ test('the installed tool exports, validates and previews 100,000 listings', (t) 
     });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, result.stderr);
+    const report = JSON.parse(result.stdout);
     if (mac) {
       const peak = Number(result.stderr.match(/^\s*(\d+)\s+maximum resident set size$/m)?.[1]);
-      t.diagnostic(`${operation === 'import' ? 'preview' : operation} peak RSS: ${(peak / 2 ** 20).toFixed(1)} MiB`);
+      const step = flags.includes('--dry-run') ? 'preview' : report.counts.unchanged === 100000 ? 'replay' : operation;
+      t.diagnostic(`${step} peak RSS: ${(peak / 2 ** 20).toFixed(1)} MiB`);
       assert.ok(peak > 0 && peak < 512 * 2 ** 20, result.stderr);
     }
-    const report = JSON.parse(result.stdout);
     assert.equal(report.operation, operation);
     assert.equal(report.outcome, operation === 'validate' ? 'valid' : 'completed');
     if (operation !== 'validate') {
@@ -110,10 +113,35 @@ test('the installed tool exports, validates and previews 100,000 listings', (t) 
 
   assert.deepEqual(run(origin, 'export', '--local', '--output', output), { read: 100000, written: 100000 });
   assert.deepEqual(run(destination, 'validate', '--input', output), { read: 100000, invalid: 0 });
-  const before = readFileSync(destination);
-  assert.deepEqual(run(destination, 'import', '--local', '--dry-run', '--input', output), {
+  const digest = () => createHash('sha256').update(readFileSync(destination)).digest('hex');
+  const before = digest();
+  const preview = {
     read: 100000, proposed: { added: 100000, updated: 0 }, unchanged: 0, older: 0, conflicts: 0, rejected: 0,
     committed: { added: 0, updated: 0 },
+  };
+  const apply = (...flags) => run(destination, 'import', '--local', '--input', output, ...flags);
+  assert.deepEqual(apply('--dry-run'), preview);
+  assert.equal(digest(), before);
+  assert.deepEqual(apply(), { ...preview, committed: preview.proposed });
+
+  // Verify what SQLite actually stored independently of the command's summary.
+  const stored = new DatabaseSync(destination, { readOnly: true });
+  try {
+    const feeds = stored.prepare('SELECT Id, Imported FROM Feeds').iterate();
+    for (const { Id, Imported } of feeds) {
+      const listings = JSON.parse(Imported).flatMap((block) => block.Listings);
+      assert.equal(listings.length, 1000);
+      assert.deepEqual(new Set(listings.map((item) => item.Url)), expected.get(Id));
+      expected.delete(Id);
+    }
+    assert.equal(expected.size, 0);
+  } finally {
+    stored.close();
+  }
+
+  const committed = digest();
+  assert.deepEqual(apply(), {
+    ...preview, proposed: { added: 0, updated: 0 }, unchanged: 100000,
   });
-  assert.deepEqual(readFileSync(destination), before);
+  assert.equal(digest(), committed);
 });
