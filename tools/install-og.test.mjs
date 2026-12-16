@@ -13,6 +13,11 @@ const windows = process.platform === 'win32';
 const scratch = mkdtempSync(join(tmpdir(), 'og-install-'));
 after(() => rmSync(scratch, { recursive: true, force: true, maxRetries: 5 }));
 
+const find = (name) => execFileSync(windows ? 'where.exe' : 'which', [name], { encoding: 'utf8' }).split(/\r?\n/)[0];
+const installer = windows ? find('pwsh') : join(root, 'install-og.sh');
+const system = windows ? [dirname(installer), join(process.env.SystemRoot, 'System32')] : ['/usr/bin', '/bin'];
+const sdk = dirname(find('dotnet'));
+
 // Each test installs for a private user, so the real one keeps its tools.
 function user(name, path = []) {
   const home = join(scratch, name);
@@ -20,17 +25,15 @@ function user(name, path = []) {
   const tools = join(home, '.dotnet', 'tools');
   const env = { ...process.env, DOTNET_CLI_HOME: home, DOTNET_CLI_TELEMETRY_OPTOUT: '1' };
   const key = Object.keys(env).find((item) => item.toUpperCase() === 'PATH');
-  env[key] = [...path, tools, env[key]].join(delimiter);
+  // The developer may already have og on PATH. Only expose the test user's commands.
+  env[key] = [...path, tools, sdk, ...system].join(delimiter);
   const og = join(tools, windows ? 'og.exe' : 'og');
   return { home, tools, og, env, key };
 }
 
-const find = (name) => execFileSync(windows ? 'where.exe' : 'which', [name], { encoding: 'utf8' }).split(/\r?\n/)[0];
-const shell = windows ? find('pwsh') : join(root, 'install-og.sh');
-
 function install(env) {
   const args = windows ? ['-NoProfile', '-File', join(root, 'install-og.ps1')] : [];
-  const result = spawnSync(shell, args, { cwd: root, env, encoding: 'utf8' });
+  const result = spawnSync(installer, args, { cwd: root, env, encoding: 'utf8' });
   if (result.error) throw result.error;
   return { status: result.status, output: result.stdout + result.stderr };
 }
@@ -79,7 +82,6 @@ test('leaves another og command alone', () => {
 
 test('names the missing SDK', () => {
   const who = user('no-sdk');
-  const system = windows ? [dirname(shell), join(process.env.SystemRoot, 'System32')] : ['/usr/bin', '/bin'];
   const result = install({ ...who.env, [who.key]: system.join(delimiter) });
   assert.notEqual(result.status, 0);
   assert.match(result.output, /\.NET SDK/);
