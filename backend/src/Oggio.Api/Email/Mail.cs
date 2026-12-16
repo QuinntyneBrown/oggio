@@ -5,11 +5,13 @@ public sealed record Mail(string To, string Subject, string Preheader, string Ht
     IReadOnlyDictionary<string, string> Headers);
 
 /// <summary>
-/// The mail provider. No deployment registers one yet, so nothing can be turned on or sent.
-/// An implementation must leave links and content as they are: no tracking (L2-189).
+/// The mail provider. An implementation must leave links and content as they are: no tracking (L2-189).
 /// </summary>
 public interface IMailSender
 {
+    /// <summary>False while it has nowhere to send, so nothing can be turned on or sent.</summary>
+    bool Ready => true;
+
     Task Send(Mail mail, CancellationToken token);
 }
 

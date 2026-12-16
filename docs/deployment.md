@@ -104,6 +104,20 @@ When a sign-in stops, the log identifies the check that stopped it.
 
 A sign-out logs `ended` or `none` with a hash of the session that is salted when the container starts, so it cannot be matched to the database. No record holds an email, a name, a code or a cookie.
 
+### Family emails
+
+The morning email and the Sunday look-ahead stay off, and their section of My Account hidden, until all of these are set on the API container. Choose a relay first: it must sign with DKIM, add no open or click tracking, rewrite no links and keep no copy beyond 30 days (L2-193, L2-194).
+
+| Setting | Value |
+| --- | --- |
+| `Email__Delivery` | `true` |
+| `Email__Smtp__Host` | The relay's host. TLS is always used unless it is this machine. |
+| `Email__Smtp__From` | The monitored `picks@` address |
+| `Email__Smtp__Port` | Optional, default 587 |
+| `Email__Smtp__Username`, `Email__Smtp__Password` | Optional. The password is a Key Vault reference. |
+| `Email__UnsubscribeKey` | Key Vault reference to 32 random bytes as base64. Changing it breaks the links in emails already sent. |
+| `Email__SiteUrl` | Optional, default `https://oggio.ca` |
+
 ### What CI proves
 
 CI runs both builds against an isolated API. It sets the host name itself and replaces Google with a local responder, so a green run says nothing about the live domain.
