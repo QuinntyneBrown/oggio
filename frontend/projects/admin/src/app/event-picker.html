@@ -275,7 +275,7 @@
       <strong role="status"
         >{{ chosen().length + pending().length }} of {{ home() ? 1 : 30 }}</strong
       >
-      <div class="thumbs">
+      <div #thumbs class="thumbs">
         @for (item of pending(); track item.id) {
           <button
             type="button"

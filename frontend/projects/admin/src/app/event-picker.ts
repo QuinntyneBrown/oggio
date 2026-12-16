@@ -3,8 +3,10 @@ import { AskEvents } from './ask-events';
 import { SavedSearches } from './saved-searches';
 import { EventSearch } from './event-search';
 import {
+  afterRenderEffect,
   Component,
   computed,
+  type ElementRef,
   inject,
   input,
   linkedSignal,
@@ -97,6 +99,13 @@ export class EventPicker {
   protected readonly existing = computed(() => new Set(this.chosen().map((item) => item.id)));
   // Preserve tick order even when a later search hides a chosen row or fails.
   protected readonly pending = signal<PickedEvent[]>([]);
+  private readonly thumbs = viewChild<ElementRef<HTMLElement>>('thumbs');
+  // The strip scrolls once it is full. Keep the newest choice in view.
+  private readonly follow = afterRenderEffect(() => {
+    this.pending();
+    const strip = this.thumbs()?.nativeElement;
+    if (strip) strip.scrollLeft = strip.scrollWidth;
+  });
   protected readonly selected = computed(() => new Set(this.pending().map((item) => item.id)));
   /** Asked afresh each time the sheet opens, so it follows the title and note on screen. */
   protected readonly matches = resource({
