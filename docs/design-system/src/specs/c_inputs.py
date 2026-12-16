@@ -275,7 +275,7 @@ COMPONENTS = [
                            + inp('type="search" placeholder="Search plans"', "s") + "</div>")
                      + field("Cost", '<div class="input-group"><span class="addon" aria-hidden="true">$</span>'
                              + inp('type="text" inputmode="decimal" aria-describedby="f{n}-u"', "p") + '<span class="addon" id="f{n}-u">CAD</span></div>', suffix="p")
-                     + field("What is it?", inp('type="text" maxlength="60" value="Ballet" aria-describedby="f{n}-c"', "c"),
+                     + field("Activity", inp('type="text" maxlength="60" value="Ballet" aria-describedby="f{n}-c"', "c"),
                              '<span class="field__counter" id="f{n}-c">6 / 60</span>', suffix="c"),
              "caption": "<code>.search</code> places a leading icon; <code>.input-group</code> joins addons. The counter needs script."},
         ],
@@ -571,7 +571,7 @@ COMPONENTS = [
             {"title": "Error and counter",
              "html": field("Your first name", inp('type="text" aria-invalid="true" aria-describedby="f{n}-e"', "a"),
                            err("Add your first name so we know what to call you."), suffix="a")
-                     + field("What is it?", inp('type="text" value="Ballet" maxlength="60" aria-describedby="f{n}-c"', "b"),
+                     + field("Activity", inp('type="text" value="Ballet" maxlength="60" aria-describedby="f{n}-c"', "b"),
                              '<span class="field__counter" id="f{n}-c">6 / 60</span>', suffix="b")},
             {"title": "Label row and person grid",
              "html": block('<div role="group" aria-labelledby="f{n}-l"><div class="label-row"><span class="field__label" id="f{n}-l">What Leo enjoys</span>'
@@ -624,8 +624,8 @@ COMPONENTS = [
                               ("Fields", "Spaced with <code>.stack</code>."), ("Actions bar", "End aligned, primary last.")]},
         "variants": [
             {"title": "Single column",
-             "html": block('<form class="stack stack--lg" novalidate>' + field("What is it?", inp('type="text" placeholder="Swimming lesson, church, soccer…"', "a"), suffix="a")
-                           + field('Where <span class="optional">(optional)</span>', inp('type="text"', "b"), suffix="b") + ACTIONS + "</form>"),
+             "html": block('<form class="stack stack--lg" novalidate>' + field("Activity", inp('type="text" placeholder="Swimming lesson, church, soccer…"', "a"), suffix="a")
+                           + field("Where", inp('type="text" placeholder="So we can allow for travel"', "b"), suffix="b") + ACTIONS + "</form>"),
              "code": '<form class="stack stack--lg" novalidate>…<div class="form-actions">…</div></form>'},
             {"title": "Two column", "html": TIMES, "caption": "<code>.time-grid</code> pairs From and Until at every width."},
             {"title": "Inline",

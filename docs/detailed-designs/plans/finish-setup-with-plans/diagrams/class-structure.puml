@@ -12,9 +12,22 @@ skinparam class {
 title Class structure — Finish setup with plans
 class "Plans" as npl {
   +items: Signal<Commitment[]>
-  +save(): void
-  +remove(id: string): void
+  +draft: Signal<Commitment>
+  +pane: Signal<boolean>
+  +edit(plan: Commitment): void
+  +save(plan: Commitment): void
+  +remove(): void
   +finish(): void
+}
+class "PlanForm" as npf {
+  +value: ModelSignal<Commitment>
+  +inline: InputSignal<boolean>
+  +busy: InputSignal<boolean>
+  +reset(plan: Commitment): void
+  +focusActivity(): void
+  +submitted: OutputEmitterRef<void>
+  +cancelled: OutputEmitterRef<void>
+  +remove: OutputEmitterRef<void>
 }
 class "FamilyClient" as nf {
   +state: Signal<Household or undefined>
@@ -40,10 +53,9 @@ class "Households" as ndb {
   +Save(id: string, household: Household, token: CancellationToken): Task
   +Delete(id: string, token: CancellationToken): Task
 }
-class "Notices" as nnt <<proposed>> {
-  +pending: Notice[]
-  +publish(item: Notice): void
-  +consume(): Notice[]
+class "Notices" as nnt {
+  +pending: success or info
+  +take(): success or info or undefined
 }
 class "Router" as nr {
   +url: string
@@ -67,6 +79,8 @@ non ..> Journey : View
 Journey "1" *-- "1..*" Step
 interface IHouseholds
 ndb ..|> IHouseholds
+npl --> npf : Reset fields from the selected draft
+npf ..> npl : Save, cancel or remove
 npl ..> nf : Save commitments with\nempty object
 nf ..> nhe : PUT\n/api/steps/commitments
 nhe ..> nsh : Dispatch

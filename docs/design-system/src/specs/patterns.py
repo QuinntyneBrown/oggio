@@ -210,7 +210,7 @@ FEEDBACK = {
               + "<h3>Done</h3><p>Removing a plan offers Undo on the toast.</p>"
               + ex(toast("success", OK, "Swimming removed. Picks can use that time again.", "Undo"))
               + "<h3>Failed</h3>"
-              + ex(alert("Couldn’t update your plans. Please try again.", "Your plan is still here."))
+              + ex(alert("Couldn't update your plans. Please try again.", "Your plan is still here."))
               + "<h3>Degraded</h3><p>An optional feature gave up and the standard result stands.</p>"
               + ex(toast("warning", WARN, "Local wording is unavailable."))
               + "<h3>Confirmed in place</h3>"
@@ -418,7 +418,7 @@ DIALOGS = {
                         .replace('aria-label="Close"', 'aria-label="Close" disabled'), "20rem")
               + "<h3>Failed</h3><p>The dialog stays open with an alert above the text.</p>"
               + contain(dialog("failed", "Remove Swimming?", "Leo’s Tue 16:00 slot will be free for picks again.", KEEP,
-                               top=alert("Couldn’t update your plans. Please try again.", "Swimming is still saved.")), "24rem")
+                               top=alert("Couldn't update your plans. Please try again.", "Swimming is still saved.")), "24rem")
               + "<h3>Explainer</h3>"
               + contain(dialog("sure", "How sure are we?", "Picks firm up as the day gets closer.", btn("Got it", "btn--primary btn--lg"),
                                body='<ul class="explain">' + "".join(

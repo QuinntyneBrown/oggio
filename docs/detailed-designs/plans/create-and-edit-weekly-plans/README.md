@@ -6,13 +6,11 @@ A weekly plan reserves the same local weekday and time each week. A household me
 
 ## Description
 
-`Plans` opens `PlanForm` with a draft, in a sheet: a bottom sheet on phones and a centred panel from MD (L2-234). The design edits a plan in this sheet on the Plans tab at every width. Its fields run Activity, Who goes, Where, then Every (a select of full day names), From and Until (L2-235); the code still shows What is it? and a seven-button day picker until it changes. The design adds `who` and nullable `where` to the Angular commitment, `PlanInput` and stored `Commitment`. Older rows display Everyone and an empty place. The new editor defaults to the first household name and Saturday 10:00–11:00.
+The Plans tab opens `PlanForm` in a modal bottom sheet below 768 px and in a centred dialog at 768 px and above. During setup the same form sits beside the list from 1200 px. Activity and Who goes come first, followed by Where. Every is a native weekday menu. From and Until are native time fields on the same row. A new plan starts with the first household name and Saturday 10:00–11:00. Blank Activity keeps Add plan disabled.
 
-`PlansClient.save` selects POST for creation and PUT for an existing ID. `SavePlanHandler` checks membership, trimmed title, place length, weekday and increasing clock times before saving the entire household. At 30 plans, both the UI and API block additions. Edits remain available.
+`PlansClient.save` posts a new plan or puts a replacement at its ID. `SavePlanHandler` checks membership, trimmed activity, place length, weekday and increasing clock times before saving the household. At 30 plans, both the UI and API block additions. Edits remain available. While a request is pending the fields and dismissal controls are disabled. A failed save keeps the draft and focuses the alert above the fields. Invalid times point to that alert.
 
-The planned `Notices` queue announces confirmed changes politely. Each message offers See week, expires independently after 4.5 s of inactivity and sets a pending update for Today. The editor keeps its draft on failure.
-
-**Proposed design elements** — `Notices`.
+The sheet returns focus to its opener. If that row disappears, focus moves to Add. The Plans tab shows a `Toast` with See week for 4.5 seconds of inactivity and sets `Notices.pending` for Today. [Field checks](../../../../frontend/e2e/specs/plan-editor.spec.ts) cover both surfaces. [Sheet checks](../../../../frontend/e2e/specs/plan-sheet.spec.ts) cover button placement on each side of 576 px, modal behaviour and retry.
 
 | Mock | States |
 |---|---|
@@ -36,7 +34,7 @@ The planned `Notices` queue announces confirmed changes politely. Each message o
 | [`L2-235`](../../../specs/L2.md#l2-235-plan-fields) | `L1-007` | Given the plan form, when it renders, then the fields run in this order: "Activity" (placeholder "Swimming lesson, church, soccer…"), "Who goes" (chips), "Where" (placeholder "So we can allow for travel"), then "Every", "From" and "Until" on one row. |
 
 <details>
-<summary>L2-025: Plan fields and validation · Partial in the spec baseline</summary>
+<summary>L2-025: Plan fields and validation · Implemented</summary>
 
 A plan has: Activity (required), Who goes (one household first name or "Everyone"), Every (one weekday), From and Until (24-hour `HH:mm`), and Where (optional).
 
@@ -76,7 +74,7 @@ A plan has: Activity (required), Who goes (one household first name or "Everyone
 </details>
 
 <details>
-<summary>L2-234: Plan sheet and removal confirm · Partial in the spec baseline</summary>
+<summary>L2-234: Plan sheet and removal confirm · Implemented</summary>
 
 1. Given XS or SM, when the sheet opens, then it is a bottom sheet over a scrim; given MD or wider, it is a centred panel. It is a `dialog` with `aria-modal`, named by its title, and Escape or the scrim closes it without saving.
 2. Given the sheet for a new plan, when it renders, then its title is "Add a regular plan", Activity has focus and the footer holds the primary "Add plan" (disabled while Activity is blank). Given an existing plan, its title is "Change plan" and the footer holds "Save changes" and a ghost danger "Remove this plan" with a trash icon, at the start from SM.
@@ -89,7 +87,7 @@ A plan has: Activity (required), Who goes (one household first name or "Everyone
 </details>
 
 <details>
-<summary>L2-235: Plan fields · Gap in the spec baseline</summary>
+<summary>L2-235: Plan fields · Implemented</summary>
 
 1. Given the plan form, when it renders, then the fields run in this order: "Activity" (placeholder "Swimming lesson, church, soccer…"), "Who goes" (chips), "Where" (placeholder "So we can allow for travel"), then "Every", "From" and "Until" on one row.
 2. Given "Who goes", when it renders, then it is a radio group of chips, one for each household first name in household order, then "Everyone"; exactly one is selected.

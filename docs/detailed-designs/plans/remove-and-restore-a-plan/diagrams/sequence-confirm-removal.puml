@@ -18,9 +18,9 @@ skinparam package {
 actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
   participant "Plans" as npl
-  participant "DialogFrame" as ndlg
+  participant "Dialog" as ndlg
   participant "PlansClient" as npc
-  participant "Notices" as nnt
+  participant "Toast" as nnt
 end box
 box "Backend — Oggio.Api" #D1FADF
   participant "PlansController" as npe
@@ -32,9 +32,10 @@ box "Backend — Oggio Infrastructure" #FFF4E5
   participant "Households" as ndb
 end box
 n0 -> npl : Remove selected plan
-npl -> ndlg : L2-028 Confirm outside setup
+npl -> ndlg : L2-234 Close the sheet and confirm outside setup
 alt keep
-ndlg --> npl : Cancel
+ndlg --> npl : Keep it or Escape
+npl -> ndlg : Reopen the draft and focus Remove this plan
 else remove
 ndlg --> npl : Confirm
 npl -> npc : Remove by ID
@@ -45,7 +46,7 @@ ndb --> ndp : Committed
 ndp --> npe : Removed
 npe --> npc : 204
 npc --> npl : Drop row
-npl -> nnt : Offer Undo
+npl -> nnt : L2-028 Offer Undo for 4.5 s
 end
 npl --> n0 : Updated list
 @enduml

@@ -17,7 +17,7 @@ skinparam package {
 }
 actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "Notices" as nnt
+  participant "Toast" as nnt
   participant "Router" as nr
 end box
 n0 -> nnt : Inspect plan change

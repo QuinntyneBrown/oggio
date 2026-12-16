@@ -756,7 +756,7 @@ def plan_fields(pre, title="", who="Maya", day="Saturday", start="10:00", end="1
       <fieldset role="radiogroup"><legend>Who goes</legend><div class="chip-group">{who_chips}</div></fieldset>
       {field(f"{pre}-place", "Where", place, placeholder="So we can allow for travel", attrs=' maxlength="80"', readonly=disabled)}
       <div class="plan-fields__when">
-        <div class="field"><label class="field__label" for="{pre}-day">Every</label><select class="select" id="{pre}-day" name="day"{" disabled" if disabled else ""}{inv}>{day_opts}</select></div>
+        <div class="field"><label class="field__label" for="{pre}-day">Every</label><select class="select" id="{pre}-day" name="day"{" disabled" if disabled else ""}>{day_opts}</select></div>
         {field(f"{pre}-start", "From", start, typ="time", readonly=disabled, attrs=inv)}{field(f"{pre}-end", "Until", end, typ="time", readonly=disabled, attrs=inv)}
       </div>
     </div>'''
@@ -811,13 +811,13 @@ def plans_list(plans, disabled=False, style="", edit_href=None, selected=""):
     return f'<ul class="rows"{style}>{"".join(plan_row(p, eh, disabled, p["title"] == selected) for p in sorted_plans(plans))}</ul>'
 
 
-SP_T, SP_L = "Anything you do every week?", "Lessons, clubs, church. We’ll plan around them, with time to get there and back."
+SP_T, SP_L = "Anything you do every week?", "Lessons, clubs, church. We'll plan around them, with time to get there and back."
 SP_EDIT = P("setup-plans", "editing")
 
 
 def sp_body(plans, disabled=False, pane=None, selected=""):
     lst = (plans_list(plans, disabled, ' style="margin-top: 0;"', SP_EDIT, selected) if plans else
-           f'<div class="inline-empty">{icon("calendar-plus")}<p>Nothing yet. Add one, or finish if your weeks are free.</p></div>')
+           f'<div class="inline-empty">{icon("calendar")}<p>Nothing yet. Add one, or finish if your weeks are free.</p></div>')
     go = "" if disabled else f' data-mock-href="{D("plan-editor")}"'
     pane = pane if pane is not None else plan_pane("add", disabled=disabled)
     return f'''        <div class="plan-panes">
@@ -850,11 +850,11 @@ add("setup-plans", "invalid", "XL: Until is before From; the message sits above 
         '<p class="alert__title">Enter an activity, weekday and an end time after the start.</p></div></div>'))), **_COMMON),
     note("Focus moves to the message (L2-025.3). Below XL the same message shows in dialogs/plan-editor/invalid.", "top: 5rem; right: 1rem;"))
 add("setup-plans", "saving", "XL: the plan is being added; the form is read-only and the button is busy. Finish waits.",
-    onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body(PLANS, pane=plan_pane("add", _BALLET, disabled=True)), primary="Finish", disabled=True, live="3 plans saved"))
+    onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body(PLANS, disabled=True, pane=plan_pane("add", _BALLET, disabled=True)), primary="Finish", disabled=True, live="3 plans saved"))
 # A failed plan change and a failed Finish use different requests and recovery messages.
 add("setup-plans", "error", "A change to a weekly plan fails. Previously saved plans stay in the list.",
     onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body(PLANS),
-            top=save_failed("Couldn’t update your plans. Please try again.", note="Plans already added are saved.", focus=True), **_COMMON))
+            top=save_failed("Couldn't update your plans. Please try again.", note="Plans already added are saved.", focus=True), **_COMMON))
 
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
 screen("today", "page", "Today", ["default", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",
@@ -1582,7 +1582,7 @@ add("plans", "empty", "No plans yet: what they’re for and one way to add the f
         <button class="btn" type="button" data-mock-href="{D("plan-editor")}">{icon("plus")}Add a plan</button>
       </div>'''))
 add("plans", "error", "Loading failed: saved plans still shape picks; retry.", plans_page(
-    page_error("Couldn’t update your plans. Please try again.", "Your saved plans are safe and picks still work around them.",
+    page_error("Couldn't update your plans. Please try again.", "Your saved plans are safe and picks still work around them.",
                f'<button class="btn btn--primary" type="button" data-mock-href="{P("plans", "loading")}">{icon("refresh")}Try again</button>'), glance=False))
 add("plans", "limit", "Thirty plans: Add is disabled and says why.", plans_page(
     plans_list(PLANS + more_plans(27)), add_disabled=True, plans=PLANS + more_plans(27),
@@ -1731,12 +1731,12 @@ add("plan-editor", "failed", "The save didn’t reach the server: the message at
     "Add a regular plan", plan_form("Ballet", "Ada", "Saturday", "09:00", "10:00", "Studio Mouvement, New Edinburgh"),
     '<button class="btn btn--primary btn--lg" type="submit" form="plan">Add plan</button>',
     under=PLANS_DEFAULT, close_href=CLOSE_PLANS, stack=True,
-    top=failed("Couldn’t update your plans. Please try again.", "Your plan is still here.")))
+    top=failed("Couldn't update your plans. Please try again.", "Your plan is still here.")))
 
 # ---- Remove plan (L2-028) ------------------------------------------------------------------------
 screen("remove-plan", "dialog", "Remove plan", ["default", "busy", "failed"], opens_from="plans",
        reqs="L2-028 L2-234 " + R_DIALOG, na={"invalid": "A confirmation with no inputs."})
-RM_DESC = "Leo’s Tue 16:00 slot will be free for picks again."
+RM_DESC = "Leo's Tue 16:00 slot will be free for picks again."
 add("remove-plan", "default", "Confirm removing Swimming; Keep it is focused.", dialog(
     "Remove Swimming?", "",
     f'<button class="btn" type="button" autofocus data-mock-href="{CLOSE_PLANS}">Keep it</button>'
@@ -1750,7 +1750,7 @@ add("remove-plan", "failed", "Removing failed: Swimming is still saved.", dialog
     "Remove Swimming?", "",
     f'<button class="btn" type="button" data-mock-href="{CLOSE_PLANS}">Keep it</button><button class="btn btn--danger" type="button" autofocus>Remove plan</button>',
     under=PLANS_DEFAULT, close_href=CLOSE_PLANS, desc=RM_DESC, sm=True, alert=True,
-    top=failed("Couldn’t update your plans. Please try again.", "Swimming is still saved.")))
+    top=failed("Couldn't update your plans. Please try again.", "Swimming is still saved.")))
 
 # ---- Delete household (L2-070, L2-071) -------------------------------------------------------------
 screen("delete-household", "dialog", "Delete household", ["default", "busy", "failed"], opens_from="household",

@@ -33,7 +33,7 @@ plan_fields = {
                   "code": '<div class="plan-fields">\n  <div class="field">…Activity…</div>\n  <fieldset role="radiogroup"><legend>Who goes</legend><div class="chip-group">…</div></fieldset>\n  <div class="field">…Where…</div>\n  <div class="plan-fields__when">…Every, From, Until…</div>\n</div>'}],
     "sizes": {"na": "Every control is at least 48px high."},
     "states": {"na": "Each control follows the <a href=\"text-field.html\">input</a>, <a href=\"select.html\">select</a> and <a href=\"chip-group.html\">chip group</a> states; an invalid time is marked with <code>aria-invalid</code>."},
-    "responsive": ["The three-column row of Every, From and Until stays one row at every width; the controls shrink.", "In the pane the time inputs lose their clock button to save room."],
+    "responsive": ["The three-column row of Every, From and Until stays one row at every width; the controls shrink.", "Below 28rem of field space, time inputs hide the clock icon to leave room for the time."],
     "theming": "Controls use the input tokens, so both themes follow.",
     "a11y": {"role": "A group of labelled controls; Who goes is a <code>radiogroup</code> named by its legend.",
              "keys": [("Tab", "Moves through the fields in reading order."), ("Arrow keys", "Move between the Who goes chips."), ("Space", "Chooses the focused chip.")], "focus": RING,
@@ -46,7 +46,7 @@ plan_fields = {
     "code": '<div class="plan-fields">…</div>',
     "classes": [(".plan-fields", "The stack of fields."), (".plan-fields__when", "The row of Every, From and Until.")],
     "sources": ["pages/setup-plans/adding", "dialogs/plan-editor/default"],
-    "drift": "none. The design labels the first field Activity; the code said “What is it?”, so the code changes.",
+    "drift": "none. The pane and sheet share the same labelled controls.",
 }
 
 # ------------------------------------------------------------------ plan pane ----
@@ -62,7 +62,7 @@ PANE_CODE = """<section class="plan-pane" aria-labelledby="plan-pane-title">
 plan_pane = {
     "slug": "plan-pane", "name": "Plan pane", "group": "Oggio",
     "lead": "The add or change form that sits beside the saved plans in setup from XL.",
-    "native": "A <code>&lt;section&gt;</code> inside the step's form",
+    "native": "A <code>&lt;section&gt;</code> containing the plan editor",
     "overview": "<p>Only the weekly plans step uses it, and only from XL. It holds the <a href=\"plan-fields.html\">plan fields</a> and a secondary button, so Finish stays the one primary action. "
                 "Choosing a row's Change button fills the pane and outlines that row (see <a href=\"plan-row.html\">plan row</a>); Remove in the pane removes the plan at once, with no confirm and no Undo. "
                 "Below XL the pane is hidden and the same fields open in the <a href=\"dialog.html\">sheet</a>. The Plans tab never uses the pane.</p>",
@@ -76,7 +76,7 @@ plan_pane = {
     "states": {"na": "Add (blank), change, invalid and saving are shown above; the button is disabled while Activity is blank."},
     "responsive": ["Below XL it is not in the page: the list shows with an Add a plan tile that opens the sheet.", "From XL the step widens to the wide content width and the list and the pane sit side by side."],
     "theming": "A card on <code>--color-bg-surface</code> with a hairline ring.",
-    "a11y": {"role": "A <code>section</code> named by its heading; the fields are a group with the same name.",
+    "a11y": {"role": "A <code>section</code> named by its heading, with a group of labelled fields.",
              "keys": [("Tab", "Rows' Change buttons, then the fields, then Add plan or Save changes, Cancel and Remove, then Finish.")], "focus": RING,
              "labelling": "Remove is named “Remove {title}”. A message is an alert and takes focus.",
              "contrast": [("Heading", "--color-fg-default", "--color-bg-surface", 4.5), ("Remove icon", "--color-danger-fg", "--color-bg-surface", 4.5)],

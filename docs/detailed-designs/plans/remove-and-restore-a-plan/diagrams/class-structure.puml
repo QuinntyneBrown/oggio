@@ -12,14 +12,17 @@ skinparam class {
 title Class structure — Remove and restore a plan
 class "Plans" as npl {
   +items: Signal<Commitment[]>
-  +save(): void
-  +remove(id: string): void
+  +draft: Signal<Commitment>
+  +pane: Signal<boolean>
+  +edit(plan: Commitment): void
+  +save(plan: Commitment): void
+  +remove(): void
   +finish(): void
 }
-class "DialogFrame" as ndlg <<proposed>> {
-  +opener: HTMLElement
-  +open(): void
-  +close(): void
+class "Dialog" as ndlg {
+  +open: ModelSignal<boolean>
+  +confirmation: InputSignal<boolean>
+  +busy: InputSignal<boolean>
 }
 class "PlansClient" as npc {
   +url: string
@@ -41,10 +44,10 @@ class "Households" as ndb {
   +Save(id: string, household: Household, token: CancellationToken): Task
   +Delete(id: string, token: CancellationToken): Task
 }
-class "Notices" as nnt <<proposed>> {
-  +pending: Notice[]
-  +publish(item: Notice): void
-  +consume(): Notice[]
+class "Toast" as nnt {
+  +duration: InputSignal<number>
+  +action: InputSignal<string>
+  +activated: OutputEmitterRef<void>
 }
 class "FamilyRow" as nfam {
   +Id: string

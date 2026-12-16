@@ -4,9 +4,9 @@ LAYOUT_WITH_LEGEND()
 title Component — Remove and restore a plan
 Container_Boundary(cF, "Oggio web app") {
   Component(npl, "Plans", "Angular", "weekly agenda")
-  Component(ndlg, "DialogFrame", "Angular", "modal focus management")
+  Component(ndlg, "Dialog", "Angular", "modal focus management")
   Component(npc, "PlansClient", "Angular", "plan transport")
-  Component(nnt, "Notices", "Angular", "transient announcements")
+  Component(nnt, "Toast", "Angular", "plan change and action")
 }
 Container_Boundary(cA, "Oggio API") {
   Component(npe, "PlansController", "ASP.NET Core MVC", "weekly plan actions")

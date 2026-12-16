@@ -4,6 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Component — Finish setup with plans
 Container_Boundary(cF, "Oggio web app") {
   Component(npl, "Plans", "Angular", "weekly agenda")
+  Component(npf, "PlanForm", "Angular", "one draft in a pane or sheet")
   Component(nf, "FamilyClient", "Angular", "browser household state")
   Component(nnt, "Notices", "Angular", "transient announcements")
   Component(nr, "Router", "Angular", "route transitions")
@@ -17,6 +18,7 @@ Container_Boundary(cA, "Oggio API") {
 Container_Boundary(cS, "Oggio database") {
   ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
 }
+Rel(npl, npf, "Reset and focus the shared plan fields")
 Rel(npl, nf, "Save commitments with\nempty object")
 Rel(nf, nhe, "PUT /api/steps/commitments")
 Rel(nhe, nsh, "Dispatch")

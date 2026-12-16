@@ -9,8 +9,8 @@ skinparam maxMessageSize 240
 actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
   participant "Plans (setup)" as npl
-  participant "PlanPane" as npp
-  participant "PlanSheet" as nps
+  participant "PlanForm" as npp
+  participant "Dialog" as nps
   participant "PlansClient" as npc
 end box
 box "Backend — Oggio.Api" #D1FADF
@@ -18,27 +18,35 @@ box "Backend — Oggio.Api" #D1FADF
 end box
 n0 -> npl : L2-233 Choose Change Swimming
 alt XL or wider
-npl -> npp : Outline the row and fill the pane
+npl -> npp : Outline the row, bind its ID and focus Activity
 else below XL
-npl -> nps : Open the sheet with the plan
+npl -> nps : Open the sheet
+nps -> npp : Focus Activity
 end
-n0 -> npp : Edit Activity, Who goes, Every, From, Until
-n0 -> npp : Save changes
-npp -> npc : L2-025 Save with ID
+n0 -> npp : Activity, Who goes, Where, Every, From, Until
+npp -> npl : Keep the draft across resize and reload
+alt Cancel
+npl -> npp : Reset without writing
+else Remove
+npl -> npc : Remove saved ID
+npc -> npe : L2-028 DELETE /api/commitments/{id}
+npe --> npc : 204
+npc --> npl : Drop row without confirmation or Undo
+else Save changes
+npl -> npp : Lock the form and Finish
+npl -> npc : L2-025 Save with ID
 npc -> npe : L2-026 PUT /api/commitments/{id}
-alt refused
-npe --> npc : 400 message
-npc --> npp : L2-233 Show the alert and keep the draft
+alt invalid times
+npe --> npc : 400 with detail
+npc --> npl : Rejected
+npl -> npp : Focus alert, mark both times and keep the draft
 else saved
 npe --> npc : 200
-npc --> npl : Replace the row
-npl -> npp : Blank Add a plan
-else Remove chosen
-n0 -> npp : Remove Swimming
-npp -> npc : DELETE /api/commitments/{id}
-npc -> npe : L2-028 Remove at once, no confirm, no Undo
-npe --> npc : 204
-npc --> npl : Drop the row
+npc --> npl : Replace and sort the row
 end
-npl --> n0 : Footer note updates
+end
+opt Saved, cancelled or removed
+npl -> npp : Reset to defaults
+npl --> n0 : Update count, focus Activity or the sheet opener
+end
 @enduml
