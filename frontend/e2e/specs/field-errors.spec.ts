@@ -163,7 +163,7 @@ pages.describe('refused answers', () => {
     // A failed connection is nobody's fault, so no field is marked.
     answer = { status: 503, json: { detail: '' } };
     await editor.save.press('Enter');
-    await expect(plans.alert).toHaveText('Couldn’t update your plans. Please try again.');
+    await expect(plans.alert).toHaveText("Couldn't update your plans. Please try again.");
     for (const field of [editor.activity, editor.from, editor.until]) {
       await expect(field).toHaveAccessibleDescription('');
       await expect(field).not.toHaveAttribute('aria-invalid');

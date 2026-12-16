@@ -198,7 +198,7 @@ test('offers the saved fields for retry if restoring a removed plan fails', asyn
   await editor.removePlan('Swimming');
   await page.route('**/api/commitments', (route) => route.fulfill({ status: 503 }), { times: 1 });
   await plans.undo.click();
-  await expect(plans.alert).toContainText('Couldn’t update your plans.');
+  await expect(plans.alert).toContainText("Couldn't update your plans.");
   await expect(editor.activity).toHaveValue('Swimming');
   await editor.add.click();
   await expect(editor.plan('Swimming')).toBeVisible();

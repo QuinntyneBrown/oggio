@@ -1,5 +1,8 @@
 .plan-form {
   container-type: inline-size;
+}
+.plan-form,
+.fields {
   display: grid;
   gap: var(--space-4);
 }
@@ -128,9 +131,26 @@ legend {
   padding-top: var(--space-4);
   border-top: var(--border-width-hairline) solid var(--color-border-default);
 }
+@media (min-width: 36rem) {
+  .actions {
+    grid-template-columns: minmax(0, 1fr) 12.5rem;
+    align-items: start;
+  }
+  .actions og-button {
+    display: block;
+  }
+  .submit {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .remove {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
 @media (height < 50rem) {
-  .plan-form {
-    container-type: inline-size;
+  .plan-form,
+  .fields {
     gap: var(--space-3);
   }
   .actions {

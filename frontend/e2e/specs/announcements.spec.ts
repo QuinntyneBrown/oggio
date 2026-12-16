@@ -59,7 +59,7 @@ test('Plans announces loading, saving, failure, removal and Undo once each', asy
   await editor.save.press('Enter');
   await expectHeard(plans, ['status: Please wait…']);
   refused();
-  await expectHeard(plans, ['alert: Couldn’t update your plans. Please try again.']);
+  await expectHeard(plans, ["alert: Couldn't update your plans. Please try again."]);
 
   const accepted = await hold(page, '**/api/commitments/swim', 'PUT');
   await editor.save.press('Enter');

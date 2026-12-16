@@ -54,6 +54,15 @@ export class PlanEditor {
   get form() {
     return this.page.locator('og-plan-form');
   }
+  get panel() {
+    return this.page.locator('dialog[role="dialog"] .dialog__panel');
+  }
+  get trash() {
+    return this.remove.locator('og-icon[name="trash"] svg');
+  }
+  scrim() {
+    return this.page.mouse.click(4, 4);
+  }
   get days() {
     return this.every.getByRole('option');
   }

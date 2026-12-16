@@ -93,7 +93,7 @@
 </ng-template>
 
 <og-dialog
-  [open]="editing()"
+  [open]="editing() && !confirming()"
   (openChange)="close()"
   [busy]="busy()"
   [heading]="draft().id ? 'Change plan' : 'Add a regular plan'"
@@ -104,6 +104,7 @@
       (valueChange)="remember($event)"
       [names]="names"
       [busy]="busy()"
+      [saving]="pending() === 'save'"
       [error]="confirming() ? '' : error()"
       (submitted)="save()"
       (remove)="remove()"

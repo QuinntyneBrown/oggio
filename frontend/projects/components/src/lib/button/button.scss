@@ -48,6 +48,10 @@
   --btn-bg-hover: var(--color-danger-bg);
   --btn-bg-active: var(--color-danger-bg);
 }
+:host(.ghost) .btn--danger-quiet {
+  --btn-border: transparent;
+  padding-inline: var(--space-2);
+}
 .btn--sm {
   --btn-height: var(--control-height-md);
   padding-inline: var(--space-4);

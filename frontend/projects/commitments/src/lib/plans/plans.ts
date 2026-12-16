@@ -1,6 +1,7 @@
 import {
   afterNextRender,
   Component,
+  DOCUMENT,
   computed,
   inject,
   Injector,
@@ -37,6 +38,8 @@ import {
 } from '@oggio/components';
 import { SitterDate } from '../sitter-date/sitter-date';
 
+type RequestAction = 'load' | 'save' | 'remove' | 'finish';
+
 @Component({
   selector: 'og-plans',
   host: { class: 'og-ui' },
@@ -66,6 +69,9 @@ export class Plans {
   private readonly api = inject(PlansClient);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
+  private opener?: HTMLButtonElement;
+  private readonly form = viewChild(PlanForm);
   private readonly addButton = viewChild<Button>('addButton');
   protected readonly setup = inject(ActivatedRoute).snapshot.data['step'] === 'commitments';
   protected readonly progress = computed(() => setupProgress(this.family.state(), 'commitments'));
@@ -83,7 +89,7 @@ export class Plans {
   );
   protected readonly full = computed(() => this.items().length >= 30);
   protected readonly loaded = signal(false);
-  protected readonly pending = signal<'plan' | 'finish' | undefined>(undefined);
+  protected readonly pending = signal<RequestAction | undefined>(undefined);
   protected readonly busy = computed(() => !!this.pending());
   protected readonly failure = signal<ReturnType<typeof setupFailure> | undefined>(undefined);
   protected readonly error = signal('');
@@ -116,7 +122,7 @@ export class Plans {
       this.plans.set(await this.api.list());
       this.loaded.set(true);
       this.restoreDraft();
-    });
+    }, 'load');
   }
 
   private restoreDraft() {
@@ -139,7 +145,7 @@ export class Plans {
     sessionStorage.removeItem('draft.plan');
   }
 
-  private async request(work: () => Promise<void>, action: 'plan' | 'finish' = 'plan') {
+  private async request(work: () => Promise<void>, action: RequestAction = 'save') {
     if (this.busy()) return;
     this.pending.set(action);
     this.failure.set(undefined);
@@ -152,9 +158,12 @@ export class Plans {
         return;
       }
       this.error.set(
-        e instanceof HttpErrorResponse && e.error?.detail
+        e instanceof HttpErrorResponse &&
+          e.status === 400 &&
+          typeof e.error?.detail === 'string' &&
+          e.error.detail
           ? e.error.detail
-          : 'Couldn’t update your plans. Please try again.',
+          : "Couldn't update your plans. Please try again.",
       );
     } finally {
       this.pending.set(undefined);
@@ -162,6 +171,9 @@ export class Plans {
   }
 
   protected edit(plan = this.blank()) {
+    // After Keep it the sheet reopens from the confirmation, so remember the original button.
+    const active = this.document.activeElement;
+    this.opener = active instanceof HTMLButtonElement ? active : undefined;
     this.failure.set(undefined);
     this.notice.set(undefined);
     this.error.set('');
@@ -179,6 +191,15 @@ export class Plans {
     this.error.set('');
     this.confirming.set(false);
     this.editing.set(false);
+    const opener = this.opener;
+    this.opener = undefined;
+    afterNextRender(
+      () => {
+        if (opener?.isConnected && !opener.disabled) opener.focus();
+        else this.addButton()?.focus();
+      },
+      { injector: this.injector },
+    );
     sessionStorage.removeItem('draft.plan');
   }
 
@@ -203,6 +224,7 @@ export class Plans {
 
   protected cancelRemoval() {
     this.confirming.set(false);
+    afterNextRender(() => this.form()?.focusRemove(), { injector: this.injector });
     this.error.set('');
   }
 
@@ -224,9 +246,8 @@ export class Plans {
           text: `${plan.name} removed. Picks can use that time again.`,
           removed: plan,
         });
-        afterNextRender(() => this.addButton()?.focus(), { injector: this.injector });
       }
-    });
+    }, 'remove');
   }
 
   protected undo(plan: Commitment) {
