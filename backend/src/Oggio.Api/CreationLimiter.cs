@@ -78,6 +78,35 @@ public sealed class WriteLimiter(TimeProvider clock, int allowed = WriteLimiter.
     }
 }
 
+/// <summary>L2-194: an account's own choices and subscriptions, and guesses at unsubscribe links.</summary>
+public sealed class DeliveryLimits(TimeProvider clock)
+{
+    private sealed class Window(TimeProvider clock, int allowed) : SlidingWindow(clock, allowed, TimeSpan.FromSeconds(60));
+    private readonly Window choices = new(clock, 30), subscriptions = new(clock, 10), links = new(clock, 20);
+
+    public static void Use(WebApplication app) =>
+        app.Use(async (context, next) =>
+        {
+            var request = context.Request;
+            var limits = context.RequestServices.GetRequiredService<DeliveryLimits>();
+            var account = Accounts.AccountSession.Current(context)?.Account.ToString();
+            var (window, key) =
+                request.Path.StartsWithSegments("/unsubscribe") && HttpMethods.IsPost(request.Method) ||
+                request.Path.StartsWithSegments("/api/unsubscribe")
+                    ? (limits.links, CreationLimiter.Address(context))
+                : request.Path.StartsWithSegments("/api/account/preferences") && HttpMethods.IsPatch(request.Method)
+                    ? (limits.choices, account)
+                : request.Path.StartsWithSegments("/api/account/push-subscription") ? (limits.subscriptions, account)
+                : ((Window?)null, null);
+            if (window != null && key != null && window.TrySpend(key) is { } wait)
+            {
+                await WriteLimiter.Refuse(context, wait, "Too many requests. Try again in a moment.");
+                return;
+            }
+            await next();
+        });
+}
+
 /// <summary>
 /// At most 120 household reads in any 60 seconds, counted apart from writes. Only a read that carries a
 /// household cookie counts, so the public pages, Admin and other households are unaffected.

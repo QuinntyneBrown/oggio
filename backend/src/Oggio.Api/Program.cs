@@ -30,6 +30,7 @@ builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<CreationLimiter>();
 builder.Services.AddSingleton<WriteLimiter>();
 builder.Services.AddSingleton<ReadLimiter>();
+builder.Services.AddSingleton<DeliveryLimits>();
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
@@ -126,6 +127,7 @@ app.UseBodyLimit();
 app.UseAccountSession();
 WriteLimiter.Use(app);
 ReadLimiter.Use(app);
+DeliveryLimits.Use(app);
 app.UseAdminHost();
 app.UseRouting();
 app.UseAuthentication();

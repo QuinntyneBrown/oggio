@@ -138,23 +138,44 @@ To remove your account now, ask the operator of your Oggio instance to
 delete your profile and end its sessions. If you also want to erase the
 household, use **Delete everything** before losing access to it.
 
+My Account lists the browsers where you are signed in, with the city at
+sign-in when known and when each was last used. Your browser's name and
+system are kept, never the full text it sends about itself.
+
+### Emails and notifications
+
+These appear in My Account only where the operator has set up delivery.
+Both emails and notifications are off until you turn them on, and the time
+you turned each on is kept as your consent.
+
+- **Morning email:** each morning at the time you choose, if there is a pick:
+  the picks as Today words them, including a child's first name where the
+  reason uses it. It never holds a last name, age or birthday. If you want no
+  names in email, leave it off.
+- **Sunday look-ahead:** Sunday at 18:00: the best bet for each day of the
+  coming week and its place. It holds no names.
+- **Notifications:** your browser asks for permission first. One notification
+  when today's pick is ready and one more if it changes: its title and start
+  time, with no name. Your browser's push service carries it encrypted and
+  cannot read it.
+
+Every email has an unsubscribe link that works without signing in. Turning a
+switch off stops that message. Turning notifications off, or signing out,
+deletes that browser's subscription. Emails carry no tracking. No email or
+notification content is sent to a language model or written to logs.
+
 ### Planned for accounts
 
-The following features are planned. You cannot yet manage other devices,
+The following features are planned. You cannot yet sign out other devices,
 request a download or delete the account yourself in My Account.
-
-My Account will list the browsers where you are signed in, show the city
-at sign-in when known and let you sign the others out.
 
 | Where | Data and purpose |
 | --- | --- |
 | Server database, notifications | Your switches, the email time, and the push address of each device that allowed notifications. Email and push are off until you turn them on. |
 | Server database, export | While you wait for a file you asked for: the request, an encrypted copy of the file and a hash of its link. Deleted when the link is used, after 7 days, or with the account. |
 
-The mail provider will receive your Google email and the text of the morning
-email, the Sunday email and the export email. Your browser's push service
-will receive each notification. Neither receives your household answers beyond
-the words of the message. Emails carry no tracking.
+The mail provider will receive your Google email and the text of each email.
+It receives none of your household answers beyond the words of the message.
 
 ### Download your data (planned)
 

@@ -105,6 +105,7 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
             return;
         }
         if (household.Home == null || household.ResumeKey != null) return;
+        if (!services.GetRequiredService<MailAllowance>().TryTake()) return;
         var mail = await Compose(services, kind, householdId, household, token);
         if (state == null)
         {
