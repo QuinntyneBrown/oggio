@@ -87,9 +87,7 @@ public class LoggingTests
         }
     }
 
-    // The record keeps no rendered message or exception so a leaking template or stack text fails
-    // the empty-text and null-exception assertions above. Fields must hold only approved
-    // operational entries: today that is the Operation name alone.
+    // Inspect the rendered message as well as the structured fields and exception.
     public sealed record Record(string Text, string Operation, IReadOnlyDictionary<string, object?> Fields, string? Exception);
 
     public sealed class Capture : IDisposable
@@ -110,7 +108,7 @@ public class LoggingTests
         public void Dispose() => _listener.Dispose();
     }
 
-    private sealed class CaptureProvider(Capture capture) : ILoggerProvider, ILogger
+    internal sealed class CaptureProvider(Capture capture) : ILoggerProvider, ILogger
     {
         // Only Oggio's own categories are operational records; framework hosting noise is out of scope.
         public ILogger CreateLogger(string categoryName) =>
@@ -120,7 +118,8 @@ public class LoggingTests
         public void Log<TState>(LogLevel level, EventId id, TState state, Exception? exception, Func<TState, Exception?, string> format)
         {
             var fields = Fields(state);
-            capture.Records.Enqueue(new("", fields.TryGetValue("Operation", out var operation) ? operation as string ?? "" : "", fields, exception?.Message));
+            capture.Records.Enqueue(new(format(state, exception),
+                fields.TryGetValue("Operation", out var operation) ? operation as string ?? "" : "", fields, exception?.Message));
         }
         public void Dispose() { }
 

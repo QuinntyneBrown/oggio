@@ -1,7 +1,15 @@
 namespace Oggio.Domain;
 
-public sealed record SavedEvent(string ListingId, DateTimeOffset SavedAt);
-public sealed record SitterBooking(DateOnly Date, DateTimeOffset RecordedAt);
+public sealed record SavedEvent(string ListingId, DateTimeOffset SavedAt)
+{
+    public const int Limit = 50;
+}
+
+public sealed record SitterBooking(DateOnly Date, DateTimeOffset RecordedAt)
+{
+    public const int Limit = 20;
+    public const int RetentionDays = 60;
+}
 
 // A group edit keeps today's selected occurrences and travel settings until local midnight.
 // No names, coordinates, faith, event descriptions or personalised reasons are copied.
@@ -23,6 +31,8 @@ public record Household(Dictionary<string, string[]> Answers, Place? Home = null
     // Explicit inputs only. These never belong to the browser's Journey or the Admin preview.
     public SavedEvent[] Saved { get; init; } = [];
     public SitterBooking[] SitterBookings { get; init; } = [];
+    public SitterBooking[] ActiveBookings(DateOnly today) =>
+        [.. SitterBookings.Where(item => today.DayNumber - item.Date.DayNumber < SitterBooking.RetentionDays)];
     // One-off plans made from picks. Each counts on its own date only and is dropped on a later save.
     public TodayPlan[] TodayPlans { get; init; } = [];
     // Remember only a removed ID and its local date for repeat deletes on the same day.

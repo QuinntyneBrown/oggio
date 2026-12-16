@@ -137,4 +137,115 @@ public class HouseholdRecordsTests
         await Write(browser, choice);
         await Write(browser, new { date = Today.AddDays(-59) });
     }
+
+    [Fact]
+    public async Task FiftySavesAndTwentyDatesKeepTheNewestDistinctWritesEvenWhenTimestampsTie()
+    {
+        await using var site = new AccountSite();
+        await using var host = Host(site);
+        using var browser = Browser(host);
+        var (_, key) = await Ready(site, browser);
+        for (var i = 0; i < 50; i++)
+        {
+            if (i % 10 == 0) site.Clock.Advance(TimeSpan.FromMinutes(2));
+            await Write(browser, new { listingId = Id(i) });
+        }
+        site.Clock.Advance(TimeSpan.FromMinutes(2));
+        for (var i = 0; i < 20; i++) await Write(browser, new { date = Today.AddDays(-i) });
+        var full = await Stored(site, key);
+        Assert.Equal(50, full.GetProperty("Saved").GetArrayLength());
+        Assert.Equal(20, full.GetProperty("SitterBookings").GetArrayLength());
+        await Write(browser, new { listingId = Id(0) });
+        await Write(browser, new { date = Today });
+        await Write(browser, new { listingId = Id(50) });
+        await Write(browser, new { date = Today.AddDays(-20) });
+        var row = await Stored(site, key);
+        Assert.Equal(Enumerable.Range(1, 50).Reverse().Select(Id),
+            row.GetProperty("Saved").EnumerateArray().Select(item => item.GetProperty("ListingId").GetString()));
+        Assert.Equal(Enumerable.Range(1, 20).Reverse().Select(i => Today.AddDays(-i)),
+            row.GetProperty("SitterBookings").EnumerateArray().Select(item => item.GetProperty("Date").Deserialize<DateOnly>()));
+    }
+
+    [Fact]
+    public async Task TheSweepRemovesDaySixtyAtHomeMidnightAndKeepsYoungerBookingsAndSaves()
+    {
+        await using var site = new AccountSite();
+        await using var host = Host(site);
+        using var browser = Browser(host);
+        var (_, key) = await Ready(site, browser);
+        await Write(browser, new { listingId = Id(1) });
+        await Write(browser, new { date = Today.AddDays(-59) });
+        await Write(browser, new { date = Today.AddDays(-58) });
+        var midnight = new DateTimeOffset(2026, 12, 19, 5, 0, 0, TimeSpan.Zero);
+        var before = (await Stored(site, key)).Deserialize<Household>()!;
+        Assert.Equal(2, before.ActiveBookings(Today).Length);
+        Assert.Single(before.ActiveBookings(Today.AddDays(1)));
+        Assert.Empty(before.ActiveBookings(Today.AddDays(2)));
+        await using var db = site.Database();
+        var store = new Households(db);
+        Assert.Equal(0, await store.ExpirePlans(midnight.AddTicks(-1), default));
+        Assert.Equal(1, await store.ExpirePlans(midnight, default));
+        Assert.Equal(0, await store.ExpirePlans(midnight, default));
+        var after = await Stored(site, key);
+        Assert.Single(after.GetProperty("Saved").EnumerateArray());
+        var kept = Assert.Single(after.GetProperty("SitterBookings").EnumerateArray());
+        Assert.Equal(Today.AddDays(-58), kept.GetProperty("Date").Deserialize<DateOnly>());
+    }
+
+    [Fact]
+    public async Task AccountAttachmentAndSignOutNeverMoveAChoiceBetweenHouseholds()
+    {
+        await using var site = new AccountSite();
+        await using var host = Host(site);
+        using var home = Browser(host);
+        var (_, first) = await Ready(site, home);
+        await Write(home, new { listingId = Id(0) });
+        var person = new GooglePerson("maya-choices", "maya@example.org");
+        await site.SignIn(home, person, "sign-up");
+        using var other = Browser(host);
+        var (_, second) = await Ready(site, other);
+        await Write(other, new { listingId = Id(1) });
+        await site.SignIn(other, person);
+        await Write(other, new { date = Today.AddDays(-3) });
+        (await other.PostAsync("/api/auth/sign-out", null)).EnsureSuccessStatusCode();
+        await Write(other, new { date = Today.AddDays(-4) });
+        foreach (var (key, index) in new[] { (first, 0), (second, 1) })
+        {
+            var data = await Stored(site, key);
+            var save = Assert.Single(data.GetProperty("Saved").EnumerateArray());
+            var booking = Assert.Single(data.GetProperty("SitterBookings").EnumerateArray());
+            Assert.Equal(Id(index), save.GetProperty("ListingId").GetString());
+            Assert.Equal(Today.AddDays(-3 - index), booking.GetProperty("Date").Deserialize<DateOnly>());
+        }
+    }
+
+    [Fact]
+    public async Task LogsAndTracesDoNotRevealWhichKindOfChoiceOrItsValue()
+    {
+        using var capture = new LoggingTests.Capture();
+        await using var site = new AccountSite();
+        await using var host = Host(site).WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            services.AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider>(new LoggingTests.CaptureProvider(capture))));
+        using var browser = Browser(host);
+        await Ready(site, browser);
+        capture.Records.Clear();
+        capture.Spans.Clear();
+        await Write(browser, new { listingId = Id(4) });
+        await Write(browser, new { date = "2026-12-14" });
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await browser.PostAsJsonAsync(Endpoint, new { date = "2026-10-02" })).StatusCode);
+        Assert.Equal(3, capture.Records.Count(x => x.Operation == "RecordChoice"));
+        Assert.All(capture.Records, x =>
+        {
+            Assert.Null(x.Exception);
+            Assert.Equal(["Operation"], x.Fields.Keys);
+        });
+        Assert.True(capture.Spans.Count >= 3);
+        var tags = capture.Spans.SelectMany(span => span.TagObjects.Concat(span.Events.SelectMany(evt => evt.Tags)));
+        var text = string.Join("\n", tags.Select(tag => $"{tag.Key}={tag.Value}")
+            .Concat(capture.Spans.Select(span => span.DisplayName))
+            .Concat(capture.Records.Select(x => x.Text + x.Operation)));
+        foreach (var secret in new[] { "sitter", "booking", "2026-12-14", "2026-10-02", Id(4), "Paper festival" })
+            Assert.DoesNotContain(secret, text, StringComparison.OrdinalIgnoreCase);
+    }
 }
