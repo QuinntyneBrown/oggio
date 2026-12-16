@@ -365,7 +365,7 @@ public sealed class AccountSignInTests
         Assert.Equal(0, await db.Accounts.CountAsync());
         // The attempt is spent, and the next one is answered as usual.
         site.Google.Silent = false;
-        Assert.Equal("/setup/name", await site.SignIn(browser, Maya, "sign-up"));
+        Assert.Equal("/setup/about", await site.SignIn(browser, Maya, "sign-up"));
     }
 
     [Fact]
