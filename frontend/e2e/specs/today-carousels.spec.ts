@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-135, L2-136, L2-137, L2-139
+// Traces to: L2-135, L2-136, L2-137, L2-139, L2-244
 // Description: Browse the rows under today's picks: states, layout, cards, scrolling and keyboard.
 import type { Page } from '@playwright/test';
 import type { CarouselDay } from '@oggio/api';
@@ -53,6 +53,16 @@ test('follows the picks with a counted, ordered set of rows', async ({ page, row
   expect(await rows.accessibilityIssues()).toEqual([]);
   await rows.weekAhead.click();
   await expect(page).toHaveURL('/ahead');
+});
+
+test('cuts a long saved title to one line and still names it in full', async ({ page, rows }) => {
+  const title = 'Because you saved The Very Long Winter Lantern Festival and Family Parade';
+  const [first, , third] = carouselDay.carousels;
+  await serve(page, { ...carouselDay, carousels: [first, { ...third, title }] });
+  await page.setViewportSize({ width: 390, height: 800 });
+  await rows.open();
+  expect(await rows.titleIsCut(title)).toBe(true);
+  await expect(rows.all(title)).toHaveAccessibleName('All 22 in ' + title);
 });
 
 test('shows nothing when no row qualifies or there is nothing to do', async ({ page, rows }) => {
