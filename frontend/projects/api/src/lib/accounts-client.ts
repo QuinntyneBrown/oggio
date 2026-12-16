@@ -18,9 +18,16 @@ const hint = '__Host-oggio-account';
 /** L2-155: starting or finishing a sign-in never waits longer than this. */
 const patience = 15_000;
 
+type Early = {
+  sessions?: Promise<DeviceSession[]>;
+  preferences?: Promise<Preferences>;
+  delivery?: Promise<Delivery>;
+};
+
 @Service()
 export class AccountsClient implements Accounts {
   private readonly http = inject(HttpClient);
+  private early: Early = {};
   private readonly document = inject(DOCUMENT);
   private readonly channel = this.document.defaultView?.BroadcastChannel
     ? new BroadcastChannel('oggio-account')
@@ -56,6 +63,7 @@ export class AccountsClient implements Accounts {
   }
 
   invalidate() {
+    this.early = {};
     this.generation++;
     this.failed = false;
     this.reading = undefined;
@@ -112,16 +120,49 @@ export class AccountsClient implements Accounts {
   }
 
   preferences() {
+    return this.take('preferences') ?? this.readPreferences();
+  }
+
+  private readPreferences() {
     return firstValueFrom(
       this.http.get<Preferences>('/api/account/preferences').pipe(timeout(10_000)),
     );
   }
 
   delivery() {
+    return this.take('delivery') ?? this.readDelivery();
+  }
+
+  private readDelivery() {
     return firstValueFrom(this.http.get<Delivery>('/api/account/delivery').pipe(timeout(10_000)));
   }
 
-  async sessions() {
+  /** L2-196, L2-209: My Account's reads start with the account read, not after it. */
+  prefetch() {
+    if (!this.hinted()) return;
+    const early = <T>(read: Promise<T>) => {
+      void read.catch(() => undefined); // The page that asks for it reports a failure.
+      return read;
+    };
+    this.early = {
+      sessions: early(this.readSessions()),
+      preferences: early(this.readPreferences()),
+      delivery: early(this.readDelivery()),
+    };
+  }
+
+  /** An early read answers once; every later one asks the server again. */
+  private take<K extends keyof Early>(key: K): Early[K] | undefined {
+    const read = this.early[key];
+    delete this.early[key];
+    return read;
+  }
+
+  sessions() {
+    return this.take('sessions') ?? this.readSessions();
+  }
+
+  private async readSessions() {
     const list = await firstValueFrom(
       this.http.get<{ sessions: DeviceSession[] }>('/api/account/sessions').pipe(timeout(10_000)),
     );
