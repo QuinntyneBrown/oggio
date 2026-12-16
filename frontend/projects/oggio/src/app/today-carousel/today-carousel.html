@@ -1,6 +1,6 @@
 <main>
   @if (gone()) {
-    <h1 ogPageHeading>Nothing left here today.</h1>
+    <h1 ogPageHeading>Nothing left here {{ when() }}.</h1>
     <a class="back" ogDestination="/today">Back to Today</a>
   } @else {
     <a class="back" ogDestination="/today"><og-icon name="arrow-left" />Today</a>

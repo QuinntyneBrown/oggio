@@ -23,7 +23,9 @@
 } @else if (rows().length) {
   <section aria-labelledby="browse-title">
     <h2 id="browse-title" tabindex="-1">Everything else on today</h2>
-    <p class="summary">{{ summary() }}</p>
+    @if (summary(); as line) {
+      <p class="summary">{{ line }}</p>
+    }
     <div class="rows">
       @for (row of rows(); track row.slug) {
         <og-event-carousel

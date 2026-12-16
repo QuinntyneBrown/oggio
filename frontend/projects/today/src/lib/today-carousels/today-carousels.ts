@@ -40,8 +40,8 @@ export class TodayCarousels {
   );
   protected readonly rows = computed(() => this.value()?.carousels ?? []);
   protected readonly summary = computed(() => {
-    if (!this.rows().length) return '';
-    const total = this.value()!.total;
+    const total = this.value()?.total;
+    if (!total) return '';
     const { travelLimit, travelMode } = this.day();
     const range = travelLimit ? ` within a ${travelLimit}-minute ${travelMode}` : ' nearby';
     return `${total} more ${total === 1 ? 'event' : 'events'}${range}`;
