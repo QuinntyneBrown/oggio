@@ -62,6 +62,7 @@ export function review(journeys, spec) {
   };
   const everyone = [...register.keys()];
   const areas = [];
+  const sections = new Map();
   let section = '';
   let headline = false;
 
@@ -77,7 +78,10 @@ export function review(journeys, spec) {
       validate(name, list);
       const { done, partial, gaps, retired, total } = count(list);
       // The shared table breaks down one row of the register's table.
-      if (!area[5]) areas.push({ list, anchor: line.match(/\(#([\w-]+)\)/)?.[1] });
+      if (!area[5]) {
+        areas.push(list);
+        for (const [, anchor] of area[1].matchAll(/\(#([\w-]+)\)/g)) sections.set(anchor, list);
+      }
       return `${area[1]}${area[2]}${area[3]}${area[4]}${done}/${total} | ${partial} | ${gaps} | ${area[5] ? percent(done, total) + '%' : retired} |`;
     }
 
@@ -120,28 +124,28 @@ export function review(journeys, spec) {
       return line.replace(/\d+ of \d+ journey criteria met \(\d+%\)/,
         `${met} of ${possible} journey criteria met (${percent(met, possible)}%)`);
     }
-    const mine = areas.find((area) => area.anchor === section);
     if (!section && /\d+ of \d+ requirements implemented \(\d+%\)/.test(line)) {
       headline = /\*\*\d+ gaps\*\* and \*\*\d+ partial requirements\*\*/.test(line);
       return line
         .replace(/\d+ of \d+ requirements implemented \(\d+%\)/, `${done} of ${total} requirements implemented (${percent(done, total)}%)`)
         .replace(/\*\*\d+ gaps\*\* and \*\*\d+ partial requirements\*\*/, `**${gaps} gaps** and **${partial} partial requirements**`);
     }
-    if (!mine) return line;
-    const own = count(mine.list);
-    return line
-      .replace(/^\*\*\d+ of \d+ implemented \(\d+%\)\.\*\*/, `**${own.done} of ${own.total} implemented (${percent(own.done, own.total)}%).**`)
-      .replace(/^\*\*Planned · \d+ of \d+ /, `**Planned · ${own.done} of ${own.total} `);
+    const summary = /^\*\*(?:Planned · )?\d+ of \d+ (?:new )?(?:requirements )?(?:fully )?implemented(?: \(\d+%\))?\.\*\*/;
+    if (!sections.has(section) || !summary.test(line)) return line;
+    const own = count(sections.get(section));
+    sections.delete(section);
+    return line.replace(summary, `**${own.done} of ${own.total} implemented (${percent(own.done, own.total)}%).**`);
   });
 
   const before = journeys.split('\n');
   const problems = corrected.flatMap((line, i) =>
     line === before[i] ? [] : [`Line ${i + 1} is out of date. It should read: ${line.slice(0, 220)}`]);
   if (!headline) problems.push('The headline counts were not found.');
-  const listed = areas.flatMap((area) => area.list);
+  for (const anchor of sections.keys()) problems.push(`Missing completion summary for #${anchor}.`);
+  const listed = areas.flat();
   if (retired !== count(listed).retired) problems.push('Retired requirements are missing from the areas.');
   for (const id of everyone) {
-    const times = areas.filter((area) => area.list.includes(id)).length;
+    const times = areas.filter((list) => list.includes(id)).length;
     if (times !== 1) problems.push(`${id} is counted in ${times} areas.`);
   }
   for (const [id, status] of register)

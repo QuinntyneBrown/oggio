@@ -26,7 +26,7 @@ const journeys = ({ head, family, planned, journey } = {}) => `# Journeys
 
 ## New area
 
-**Planned · 0 of 1 new requirements fully implemented.** Later.
+**0 of 1 implemented (0%).** Later.
 
 ## Shared
 
@@ -143,4 +143,19 @@ test('rounding never turns unfinished work into 100%', () => {
   assert.equal(percent(199, 200), 99);
   assert.equal(percent(200, 200), 100);
   assert.equal(percent(1, 3), 33);
+});
+
+test('every section in an area shows its percentage, including all old Planned variants', () => {
+  for (const phrase of ['requirements implemented', 'new requirements implemented', 'new requirements fully implemented']) {
+    const source = journeys().replace('0 of 1 implemented (0%)', `Planned · 0 of 1 ${phrase}`);
+    const result = review(source, spec('Implemented', 'Implemented', 'Partial', 'Implemented'));
+    assert.match(result.text, /\*\*1 of 1 implemented \(100%\)\.\*\* Later\./);
+    assert.doesNotMatch(result.text, /Planned/);
+    assert.deepEqual(review(result.text, spec('Implemented', 'Implemented', 'Partial', 'Implemented')).problems, []);
+  }
+  const combined = journeys().replace('(#family-journeys)', '(#family-journeys) and [Discovery](#discovery)')
+    .concat('\n## Discovery\n\n**1 of 2 implemented (50%).** Combined area.\n');
+  assert.match(review(combined, register).text, /2 of 3 implemented \(67%\)\.\*\* Combined area/);
+  assert.match(review(combined.replace('**1 of 2 implemented (50%).**', ''), register).problems.join('\n'),
+    /missing.*discovery/i);
 });
