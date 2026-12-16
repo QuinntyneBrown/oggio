@@ -115,6 +115,9 @@
             <og-alert tone="success">Found you near {{ location.placeName }}</og-alert>
           }
         } @else {
+          @if (about() && error() && !fieldError()) {
+            <og-inline-message tone="danger">{{ error() }}</og-inline-message>
+          }
           <og-form-field
             [label]="
               current.key === 'name'
@@ -136,6 +139,21 @@
               (valueChange)="remember($event)"
             />
           </og-form-field>
+          @if (about()) {
+            <og-radio-group
+              label="Who's at home?"
+              [cards]="true"
+              [options]="homes"
+              [value]="home()"
+              [disabled]="busy()"
+              [invalid]="!!homeError()"
+              [describedBy]="homeError() ? 'home-error' : null"
+              (valueChange)="chooseHome($event)"
+            />
+            @if (homeError()) {
+              <og-inline-message id="home-error" tone="danger">{{ homeError() }}</og-inline-message>
+            }
+          }
         }
         @if (current.key === 'faith') {
           <og-inline-message icon="shield">
@@ -148,23 +166,10 @@
             plans under Everyone.
           </og-alert>
         }
-        @if (error() && (!fieldError() || current.options || current.kind === 'travel')) {
+        @if (
+          error() && !about() && (!fieldError() || current.options || current.kind === 'travel')
+        ) {
           <og-inline-message id="choice-error" tone="danger">{{ error() }}</og-inline-message>
-        }
-        @if (about()) {
-          <og-radio-group
-            label="Who's at home?"
-            [cards]="true"
-            [options]="homes"
-            [value]="home()"
-            [disabled]="busy()"
-            [invalid]="!!homeError()"
-            [describedBy]="homeError() ? 'home-error' : null"
-            (valueChange)="chooseHome($event)"
-          />
-          @if (homeError()) {
-            <og-inline-message id="home-error" tone="danger">{{ homeError() }}</og-inline-message>
-          }
         }
       </div>
       @if (related().length) {
