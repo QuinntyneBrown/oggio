@@ -11,6 +11,28 @@ using Oggio.Application.Outings;
 using Oggio.Domain;
 using MediatR;
 
+if (args.Contains("--replay-deletions"))
+{
+    if (args is not ["--replay-deletions"] ||
+        string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ConnectionStrings__Sql")))
+    {
+        Console.Error.WriteLine("Use --replay-deletions alone with ConnectionStrings__Sql set for oggio.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    try
+    {
+        var count = await DeletionRecovery.RestoreCopy(Environment.GetEnvironmentVariable("ConnectionStrings__Sql")!, default);
+        Console.WriteLine("Removed {0} accounts from oggio-restored.", count);
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine("Recovery failed ({0}). Keep the restored database offline.", ex.GetType().Name);
+        Environment.ExitCode = 1;
+    }
+    return;
+}
+
 if (args.Contains("--score-events"))
 {
     Environment.ExitCode = args is ["--score-events"] ? await ScoreCommand.Run() : 2;

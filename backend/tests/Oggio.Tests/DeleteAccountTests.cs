@@ -3,9 +3,12 @@
 // Description: Closing an account removes it, its household and everything recorded about it, in one go, and a retry is safe.
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Api.Email;
+using Oggio.Domain;
+using System.Text.Json;
 using Oggio.Infrastructure;
 
 namespace Oggio.Tests;
@@ -64,9 +67,131 @@ public sealed class DeleteAccountTests
     }
 
     [Fact]
+    public async Task AnOlderCopyReplaysSourceDeletionsAtomicallyAndCanBeCheckedAgain()
+    {
+        using var log = new LoggingTests.Capture();
+        await using var site = new AccountSite(log: log);
+        using var maya = await Family(site, Maya);
+        using var omar = await Family(site, Omar);
+        await using var source = site.Database();
+        var account = await source.Accounts.AsNoTracking().SingleAsync(x => x.Email == Maya.Email);
+        var id = account.Id;
+        var at = site.Clock.GetUtcNow();
+        var family = await source.Families.SingleAsync(x => x.Id == account.HouseholdId);
+        var home = JsonSerializer.Deserialize<Household>(family.Data)!;
+        var plan = new TodayPlan(Guid.NewGuid(), "Skating", "Park", DateOnly.FromDateTime(at.UtcDateTime),
+            at, at.AddHours(1), "skate", "https://example.test/skate", 5);
+        family.Data = JsonSerializer.Serialize(home with { TodayPlans = [plan] });
+        source.Exports.Add(new ExportRow
+        {
+            Id = Guid.NewGuid(), AccountId = id, RequestedAt = at, Status = "ready",
+            File = [1, 2], TokenHash = new string('A', 64),
+        });
+        await source.SaveChangesAsync();
+        await using var target = new FamilyDb(new DbContextOptionsBuilder<FamilyDb>().UseSqlite("Data Source=:memory:").Options);
+        await target.Database.OpenConnectionAsync();
+        await source.Database.OpenConnectionAsync();
+        ((SqliteConnection)source.Database.GetDbConnection()).BackupDatabase(
+            (SqliteConnection)target.Database.GetDbConnection());
+        await source.Database.CloseConnectionAsync();
+        var before = await Rows(target);
+        using var closed = await Delete(maya, Guid.NewGuid().ToString());
+        Assert.Equal(HttpStatusCode.NoContent, closed.StatusCode);
+        var audit = Assert.Single(log.Records, r => r.Text.StartsWith("Account deleted:", StringComparison.Ordinal));
+        Assert.Equal(1, audit.Fields["Plans"]);
+        Assert.DoesNotContain(plan.Title, audit.Text);
+        var remaining = await Rows(source);
+        Assert.Equal(2, before[0]);
+        Assert.Equal(1, remaining[0]);
+        Assert.Empty(await target.DeletionKeys.ToListAsync());
+        var restoredFamily = await target.Families.AsNoTracking().SingleAsync(x => x.Id == account.HouseholdId);
+        Assert.Equal(plan, Assert.Single(JsonSerializer.Deserialize<Household>(restoredFamily.Data)!.TodayPlans));
+
+        // A backup from before journalling began must not silently restore a missing account.
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            DeletionRecovery.Replay(source, target, at.AddDays(35), default));
+        Assert.Equal(before, await Rows(target));
+
+        // Failure after sessions and files were removed must undo the entire replay.
+        await target.Database.ExecuteSqlRawAsync(
+            "CREATE TRIGGER cut BEFORE DELETE ON Accounts BEGIN SELECT RAISE(ABORT, 'stop'); END;");
+        await Assert.ThrowsAsync<SqliteException>(() => DeletionRecovery.Replay(source, target, at, default));
+        Assert.Equal(before, await Rows(target));
+        await target.Database.ExecuteSqlRawAsync("DROP TRIGGER cut");
+        Assert.Equal(1, await DeletionRecovery.Replay(source, target, at.AddDays(1), default));
+        Assert.Equal(0, await DeletionRecovery.Replay(source, target, at.AddDays(2), default));
+        Assert.Equal(remaining, await Rows(target));
+        Assert.False(await target.Families.AnyAsync(x => x.Id == account.HouseholdId));
+        Assert.Equal(Omar.Email, (await target.Accounts.SingleAsync()).Email);
+        var copied = await target.DeletionKeys.SingleAsync();
+        Assert.Equal($"account:{id:N}", copied.KeyHash);
+        Assert.Equal(at, copied.DeletedAt);
+        Assert.Equal(remaining, await Rows(source));
+        Assert.Equal(2, await source.DeletionKeys.CountAsync());
+    }
+
+    private sealed class Handoff : IMailSender
+    {
+        public TaskCompletionSource<Mail> Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Done { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task Send(Mail mail, CancellationToken token)
+        {
+            Started.SetResult(mail);
+            return Done.Task.WaitAsync(token);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ClosingDuringAnExportCannotBringTheFileBack(bool sending)
+    {
+        var handoff = new Handoff();
+        await using var site = new AccountSite
+        {
+            Settings = new()
+            {
+                ["Email:Delivery"] = "true", ["Export:Enabled"] = "true",
+                ["Email:UnsubscribeKey"] = Convert.ToBase64String(Enumerable.Repeat((byte)9, 32).ToArray()),
+            },
+            Configure = services => services.AddSingleton<IMailSender>(handoff),
+        };
+        using var maya = await Family(site, Maya);
+        using var queued = await maya.PostAsync("/api/account/export", null);
+        Assert.Equal(HttpStatusCode.Accepted, queued.StatusCode);
+        var job = site.Services.GetRequiredService<ExportJob>();
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var work = sending ? job.Run(limit.Token) : Task.CompletedTask;
+        if (sending) await handoff.Started.Task.WaitAsync(limit.Token);
+        try
+        {
+            using var result = await Delete(maya, null);
+            Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
+        }
+        finally
+        {
+            handoff.Done.SetResult();
+            await work;
+        }
+        await job.Run(limit.Token);
+        await using var db = site.Database();
+        Assert.False(await db.Exports.AnyAsync());
+        Assert.Equal(sending, handoff.Started.Task.IsCompleted);
+        if (!sending) return;
+        var mail = await handoff.Started.Task;
+        var token = System.Text.RegularExpressions.Regex.Match(mail.Text, "#t=([A-Za-z0-9_-]{43})").Groups[1].Value;
+        Assert.NotEmpty(token);
+        using var again = await Family(site, Maya);
+        using var response = await again.PostAsJsonAsync("/api/account/export/download", new { token });
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task EverythingOfOneAccountGoesAndAnotherKeepsItsOwn()
     {
-        await using var site = new AccountSite();
+        using var log = new LoggingTests.Capture();
+        await using var site = new AccountSite(log: log);
         using var omar = await Family(site, Omar);
         using var mine = await Family(site, Maya);
         using var laptop = site.Browser();
@@ -97,6 +222,15 @@ public sealed class DeleteAccountTests
         Assert.Equal(1, await after.Families.CountAsync());
         Assert.Equal(Omar.Email, after.Accounts.Single().Email);
         Assert.True(others[0] == 2);
+        var audit = Assert.Single(log.Records, r => r.Text.StartsWith("Account deleted:", StringComparison.Ordinal));
+        Assert.Equal(["Household", "Plans", "Session", "Sessions", "Subscriptions"], audit.Fields.Keys.Order());
+        Assert.Matches("^[0-9A-F]{16}$", Assert.IsType<string>(audit.Fields["Session"]));
+        Assert.Equal(2, audit.Fields["Sessions"]);
+        Assert.Equal(1, audit.Fields["Subscriptions"]);
+        Assert.Equal(0, audit.Fields["Plans"]);
+        Assert.Equal(true, audit.Fields["Household"]);
+        Assert.DoesNotContain(Maya.Email, audit.Text);
+        Assert.DoesNotContain(Maya.Subject, audit.Text);
         Assert.Equal(HttpStatusCode.Unauthorized, (await laptop.GetAsync("/api/account")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await laptop.GetAsync("/api/household")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await omar.GetAsync("/api/household")).StatusCode);
