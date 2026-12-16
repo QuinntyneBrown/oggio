@@ -19,6 +19,7 @@ class DeviceRow {
   +name: string
   +kind: "computer"|"phone"
   +place: string?
+  +label: string
   +lastActiveAt: Date
   +current: boolean
 }
@@ -35,7 +36,6 @@ class SessionRecord {
   +TokenHash: byte[32]
   +AccountId: Guid
   +Name: string
-  +Kind: string
   +City: string?
   +SignedInAt: DateTimeOffset
   +LastActiveAt: DateTimeOffset
@@ -43,14 +43,17 @@ class SessionRecord {
   +EndedAt: DateTimeOffset?
   +EndedReason: string?
 }
-class DeviceLabeler {
-  +Label(userAgent): (name, kind)
-  +City(address): string?
+class DeviceName {
+  +From(userAgent): string
+}
+class DeviceCity {
+  +From(address): string?
 }
 DevicesSection --> SessionsApi
 DevicesSection --> DeviceRow
 DeviceRow --> RelativeTime
 SessionsApi ..> SessionsController : GET
 SessionsController --> SessionRecord
-SessionRecord ..> DeviceLabeler : set at sign-in
+SessionRecord ..> DeviceName : at sign-in
+SessionRecord ..> DeviceCity : at sign-in
 @enduml

@@ -80,7 +80,7 @@ Use [AccountSessionTests](../../backend/tests/Oggio.Tests/AccountSessionTests.cs
 | L2-162.3 | In the [two-browser sign-in case](../../frontend/e2e/live/family-sign-in.spec.ts), inspect the final URL, DOM, readable cookies, both web storage areas and browser console. Check server logs with `SignOutsAndStoppedSignInsAreLoggedWithoutNamingAnyone`. | No Google code, token, subject or session secret remains. The account marker is a non-secret hint. The callback exchanges the code on the server before redirecting. |
 | L2-162.5–6 | Run `SignOutAndSignInStartArePostsFromTheAppsOwnPages` and `EveryAccountAnswerIsNeverStored`. Check a foreign Origin and cross-site Fetch Metadata. | Sign-in starts only by POST. Cross-site POST, PUT and DELETE requests get 403. The callback and auth endpoints return `Cache-Control: no-store`. |
 
-The [privacy page](../../PRIVACY.md#optional-family-accounts) describes the local city lookup. [Device management](../detailed-designs/account/list-signed-in-devices/README.md) is a separate planned feature.
+The [privacy page](../../PRIVACY.md#optional-family-accounts) describes the local city lookup. [Device management](../detailed-designs/account/list-signed-in-devices/README.md) has [separate checks for the list and deployed maps](signed-in-devices/README.md).
 
 ## Verify the callback
 
