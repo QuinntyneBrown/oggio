@@ -25,9 +25,11 @@ public sealed record SampleCheck(int Count, int Total, string CheckedAt, bool Ou
     // Only Admin requests this projection. Run the same first-visit schedule on the full snapshot,
     // before restricting the picker to published cards or applying an editor's search.
     internal static CarouselEvent[] Build(CarouselEvent[] events, Listing[] listings, bool merged,
-        Catalog catalog, ITravel travel, DateTimeOffset now)
+        Catalog catalog, ITravel travel, DateTimeOffset now, Place? origin = null)
     {
         var home = catalog.Places["Toronto"];
+        // The distance and drive an editor reads can start elsewhere. The reason never does.
+        var from = origin ?? home;
         var local = Local(now);
         var family = new Household(new Dictionary<string, string[]>
         {
@@ -67,7 +69,8 @@ public sealed record SampleCheck(int Count, int Total, string CheckedAt, bool Ou
             }
             return new(e.Organiser, start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 start.ToString("HH:mm", CultureInfo.InvariantCulture), place.NearestCity(catalog) ?? "",
-                Math.Round(home.KilometresTo(place.Latitude, place.Longitude), 1), minutes, item?.MinAge, item?.MaxAge,
+                Math.Round(from.KilometresTo(place.Latitude, place.Longitude), 1),
+                item == null ? null : travel.Minutes(from, item, false), item?.MinAge, item?.MaxAge,
                 item?.Interests ?? [], item?.Category, item == null ? 16.37m : item.Price, verified, Reason(), stamp);
         }
         return [.. events.Select(e => e with { Card = e.Card with { Facts = Facts(e) } })];

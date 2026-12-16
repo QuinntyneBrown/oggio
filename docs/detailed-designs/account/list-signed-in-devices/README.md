@@ -13,7 +13,7 @@ The design draws three devices with Hove and Brighton as places; the mocks use O
 
 ## Description
 
-`SessionStore` creates a session at sign-in. `DeviceLabeler` reads the `User-Agent` once and keeps a browser family and a system, composed as "Chrome on Mac" or "Safari on iPhone", and looks the address up in an offline city database that runs in the process. It keeps the city and drops the address and the user-agent string. A name that cannot be worked out reads "Unknown device"; an unknown city is left out of the line, with no placeholder (L2-198). The name, kind and city are set once and do not change for the session.
+`AccountStore` creates a session at sign-in. `DeviceName.From` keeps only the browser family and system, for example "Chrome on Mac" or "Safari on iPhone". `DeviceCity.From` reads the IPv4 or IPv6 DB-IP City Lite file in the API image. It returns only the city. No request goes to a location service. A missing file leaves the city empty and does not prevent sign-in. A name that cannot be worked out reads "Unknown device"; an unknown city is left out of the line, with no placeholder (L2-198). The name, kind and city are set once and do not change for the session.
 
 `SessionStore.Touch` writes the last-active time at most once every five minutes per session and renews the cookie's 30 days, up to 90 days after sign-in. A session idle for 30 days expires and is not listed. An eleventh session ends the one least recently used with the reason "replaced", so the list never has more than ten rows. Ended rows are deleted after seven days (L2-200).
 
@@ -35,7 +35,7 @@ The design draws three devices with Hove and Brighton as places; the mocks use O
 | Only this device | One row with the tag and no action |
 | Error | An alert "Couldn’t load your devices." and Try again; the rest of the page stays usable |
 
-**Acceptance tests** — `<TO SUPPLY>`. Each test shall name the L2s it covers.
+See the [criterion map and deployed image check](../../../test-plans/signed-in-devices/README.md).
 
 **Mocks** — [Default](../../../mocks/pages/account/default.html) · [Only this device](../../../mocks/pages/account/devices-only-this.html) · [Many devices](../../../mocks/pages/account/devices-many.html) · [Loading](../../../mocks/pages/account/devices-loading.html) · [Error](../../../mocks/pages/account/devices-error.html)
 
@@ -76,7 +76,7 @@ Naming happens once, at sign-in. Reading only selects and orders.
 
 ### Class structure
 
-The session record holds a name, a kind, a city and times, and nothing that identifies a person.
+The session keeps a device name, optional city and times. The API derives the icon kind from the system. Each row has a full accessible name in the order name, city when known, time and “This device” when current. Equal names stay separate even when the display cuts them short.
 
 ![Class structure](diagrams/class-structure.png)
 

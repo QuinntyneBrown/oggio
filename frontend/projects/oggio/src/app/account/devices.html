@@ -10,7 +10,7 @@
   @if (rows(); as list) {
     <ul class="devices__list" aria-labelledby="account-devices">
       @for (device of list; track $index) {
-        <li class="device">
+        <li class="device" [attr.aria-label]="device.label">
           <span class="device__tile" aria-hidden="true">
             <og-icon [name]="device.kind === 'phone' ? 'smartphone' : 'laptop'" />
           </span>

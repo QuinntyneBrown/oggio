@@ -3,6 +3,7 @@
 // Description: Compile the editor's query once and order a fixed catalogue with explicit unknowns.
 import { describe, it, expect } from 'vitest';
 import { compile } from './event-query';
+import { EventSearch } from './event-search';
 import type { PickedEvent } from './carousels-api';
 
 const card: PickedEvent = {
@@ -80,6 +81,77 @@ describe('event query', () => {
       'x'.repeat(2001),
     ])
       expect(() => compile(q), q).toThrow(/column/);
+  });
+  it('orders by the highest price and the biggest occasion, with unknown prices last', () => {
+    const facts = card.facts!;
+    const concert = {
+      ...card,
+      id: 'concert',
+      title: 'Winter festival concert',
+      facts: { ...facts, activity: ['Music'], category: 'Music', price: 25 },
+    };
+    const swims = [1, 2, 3, 4].map((n) => ({
+      ...card,
+      id: 'swim' + n,
+      title: 'Leisure swim Pool ' + n,
+      facts: { ...facts, price: n },
+    }));
+    const list = [...swims, unknown, concert];
+    const ids = (q: string) =>
+      compile(q)
+        .run(list, () => true)
+        .map((e) => e.id);
+    expect(ids('ORDER BY price DESC')).toEqual([
+      'concert',
+      'swim4',
+      'swim3',
+      'swim2',
+      'swim1',
+      'u',
+    ]);
+    // A one-off ticketed concert leads. Sessions of one drop-in keep their order by start.
+    expect(ids('ORDER BY occasion DESC')).toEqual([
+      'concert',
+      'u',
+      'swim1',
+      'swim2',
+      'swim3',
+      'swim4',
+    ]);
+    expect(ids('occasion >= 5')).toEqual(['concert']);
+  });
+  it('reads where drives start and keeps it out of the criteria', () => {
+    const query = compile('driveMinutes <= 60 FROM "m5v2t6" ORDER BY driveMinutes ASC');
+    expect(query.origin).toBe('M5V 2T6');
+    expect(query.terms).toEqual(['driveMinutes <= 60']);
+    expect(compile('from "K1P"').origin).toBe('K1P');
+    expect(compile('price = 0').origin).toBeNull();
+    for (const q of [
+      'FROM Toronto',
+      'FROM "12345"',
+      'price = 0 FROM "M5V 2T',
+      'FROM "M5V" price = 0',
+    ])
+      expect(() => compile(q), q).toThrow(/column/);
+  });
+  it('builds a date range and an hour’s drive from a postal code as removable criteria', () => {
+    const search = new EventSearch();
+    search.toggle('driveMinutes <= 30');
+    search.range('2026-06-13', '2026-06-20');
+    expect(search.days()).toEqual({ from: '2026-06-13', to: '2026-06-20' });
+    search.range('', '2026-06-14');
+    expect(search.near('nowhere')).toBe(false);
+    expect(search.near('k1p 1j1')).toBe(true);
+    expect(search.current()).toBe(
+      'date <= "2026-06-14" AND driveMinutes <= 60 FROM "K1P 1J1" ORDER BY startTime ASC',
+    );
+    search.sort('price DESC');
+    expect(search.applied().origin).toBe('K1P 1J1');
+    search.leave();
+    expect(search.current()).toBe(
+      'date <= "2026-06-14" AND driveMinutes <= 60 ORDER BY price DESC',
+    );
+    expect(search.applied().run([card], () => true)).toEqual([card]);
   });
   it('orders 5,000 events in under 200 ms', () => {
     const query = compile(example);

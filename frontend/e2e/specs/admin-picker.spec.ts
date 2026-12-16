@@ -111,6 +111,41 @@ test('visual criteria and a validated query share results and preserve selection
   await expect(carousels.event('Lantern parade')).toBeChecked();
 });
 
+test('a date range and an hour’s drive from a postal code survive a new order and Query', async ({
+  shell,
+  carousels,
+  api,
+  picker,
+}) => {
+  api.swimAndSkate();
+  const day = api.data.events[0].isoDate;
+  await shell.open('/carousels/new');
+  await carousels.openPicker();
+  await picker.between(day, day);
+  await expect(picker.results).toHaveCount(4);
+  await picker.near('nowhere');
+  await expect(picker.dialog).toContainText('Enter a postal code');
+  await picker.near('k1p 1j1');
+  await expect(picker.results).toHaveCount(1);
+  await expect(picker.results).toContainText(['Family swim']);
+  await expect(picker.results).toContainText('45 min drive');
+  await picker.sort('Most memorable');
+  await picker.act('Query');
+  await expect(picker.query).toHaveValue(
+    `date >= "${day}" AND date <= "${day}" AND driveMinutes <= 60 FROM "K1P 1J1" ORDER BY occasion DESC`,
+  );
+  await picker.act('Filters');
+  await picker.sort('Highest price');
+  await expect(picker.results).toHaveCount(1);
+  await picker.act('Stop measuring drives from K1P 1J1');
+  await expect(picker.results).toHaveCount(4);
+  await expect(picker.results.first()).toContainText('20 min drive');
+  await picker.near('Z9Z 9Z9');
+  await expect(picker.dialog).toContainText('Couldn’t measure drives from Z9Z 9Z9');
+  await picker.act('Clear filters');
+  await expect(picker.results).toHaveCount(4);
+});
+
 test('one personal saved search across destinations keeps the cover rule', async ({
   api,
   shell,

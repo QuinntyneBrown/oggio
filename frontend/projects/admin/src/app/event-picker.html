@@ -81,6 +81,41 @@
               </button>
             }
           </div>
+          <fieldset>
+            <legend>Dates</legend>
+            <label
+              >From<input
+                #from
+                type="date"
+                [value]="search.days().from"
+                (change)="search.range(from.value, to.value)"
+            /></label>
+            <label
+              >To<input
+                #to
+                type="date"
+                [value]="search.days().to"
+                (change)="search.range(from.value, to.value)"
+            /></label>
+          </fieldset>
+          <label
+            >Within an hour’s drive of<input
+              #postal
+              autocomplete="postal-code"
+              placeholder="Postal code, such as M5V 2T6"
+              maxlength="7"
+              [value]="search.applied().origin ?? ''"
+              [attr.aria-invalid]="!!place()"
+              (input)="place.set('')"
+              (keydown.enter)="$event.preventDefault(); near(postal)"
+          /></label>
+          <og-button size="sm" variant="secondary" (activated)="near(postal)"
+            >Show within an hour</og-button
+          >
+          @if (place()) {
+            <p role="alert">{{ place() }}</p>
+          }
+          <hr />
           <label
             >Filter field<select
               #field
@@ -128,6 +163,8 @@
             <option value="startTime DESC">Latest first</option>
             <option value="score DESC">Highest score</option>
             <option value="price ASC">Lowest price</option>
+            <option value="price DESC">Highest price</option>
+            <option value="occasion DESC">Most memorable</option>
             <option value="driveMinutes ASC">Shortest drive</option>
             <option value="title ASC">Title A–Z</option>
             @if (!orders.includes(search.applied().order)) {
@@ -145,11 +182,26 @@
             {{ term }} ×
           </button>
         }
-        @if (search.applied().terms.length || search.quick()) {
+        @if (search.applied().origin; as origin) {
+          <button
+            class="chip"
+            type="button"
+            [attr.aria-label]="'Stop measuring drives from ' + origin"
+            (click)="search.leave()"
+          >
+            Drives from {{ origin }} ×
+          </button>
+        }
+        @if (search.applied().terms.length || search.quick() || search.applied().origin) {
           <og-button variant="link" (activated)="search.clear()">Clear filters</og-button>
         }
       </div>
-      @if (title().trim() && !search.applied().terms.length && !search.quick()) {
+      @if (
+        title().trim() &&
+        !search.applied().terms.length &&
+        !search.quick() &&
+        !search.applied().origin
+      ) {
         <section aria-labelledby="suggested-events">
           <h3 id="suggested-events">Suggested for “{{ title().trim() }}”</h3>
           @if (matches.isLoading()) {
@@ -187,6 +239,12 @@
         </section>
         <h3>All upcoming events</h3>
       }
+      @if (results.error() && !results.isLoading() && search.applied().origin; as origin) {
+        <p role="alert">
+          Couldn’t measure drives from {{ origin }}. Check the postal code, or remove it to measure
+          from central Toronto.
+        </p>
+      }
       <og-load-state
         [loading]="results.isLoading()"
         [error]="results.error()"
@@ -196,8 +254,11 @@
           @if (!home() && visible()[0]?.facts; as facts) {
             <small
               >Fictional household · Toronto · {{ facts.checkedAt }} local · 30 min drive · ages 5
-              and 8 · lunch noon–1 PM</small
-            >
+              and 8 · lunch noon–1 PM
+              @if (search.applied().origin; as origin) {
+                · drive times and distances from {{ origin }}
+              }
+            </small>
           }
           <p role="status">
             {{ filtered().length }} events
@@ -275,7 +336,7 @@
       <strong role="status"
         >{{ chosen().length + pending().length }} of {{ home() ? 1 : 30 }}</strong
       >
-      <div class="thumbs">
+      <div #thumbs class="thumbs">
         @for (item of pending(); track item.id) {
           <button
             type="button"

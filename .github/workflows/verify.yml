@@ -191,6 +191,13 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/admin/index.html)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/missing)" = 404
           test "$(docker inspect -f '{{.Config.User}}' oggio:test)" != ''
+          docker exec oggio sh -ec '
+            test "$Accounts__CityDatabase" = /app/cities
+            for family in ipv4 ipv6; do
+              file="$Accounts__CityDatabase/dbip-city-$family.mmdb"
+              test -r "$file"
+              test -s "$file"
+            done'
           docker run --rm oggio:test /job/Oggio.Discovery.dll --list | grep -q Toronto
       - run: docker save oggio:test | zstd -3 -T0 -o image.tar.zst
       - uses: actions/upload-artifact@v7

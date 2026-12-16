@@ -94,6 +94,23 @@ export class EventPickerPage extends AdminPage {
     await this.dialog.getByLabel('Filter value', { exact: true }).fill(value);
     await this.act('Add filter');
   }
+  private async aside(name: string) {
+    const field = this.dialog.getByLabel(name, { exact: true });
+    if (!(await field.isVisible()))
+      await this.dialog.getByText('Filter events', { exact: true }).click();
+    return field;
+  }
+  async between(from: string, to: string) {
+    await (await this.aside('From')).fill(from);
+    await (await this.aside('To')).fill(to);
+  }
+  async near(code: string) {
+    await (await this.aside('Within an hour’s drive of')).fill(code);
+    await this.act('Show within an hour');
+  }
+  sort(order: string) {
+    return this.dialog.getByRole('combobox', { name: 'Sort', exact: true }).selectOption(order);
+  }
   async run(query: string) {
     await this.query.fill(query);
     await this.act('Apply query');

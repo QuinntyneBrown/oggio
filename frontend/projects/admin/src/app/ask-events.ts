@@ -37,7 +37,7 @@ const querySchema = {
 const grammar = [
   'Translate the user request into an event query. Keep every requested condition. Output JSON with one query string.',
   'Fields: ' + keys.join(', ') + '.',
-  'Use =, !=, <, <=, >, >=, ~ for text contains, IN ("one", "two"), AND, OR, NOT, parentheses, optional ORDER BY field ASC or DESC.',
+  'Use =, !=, <, <=, >, >=, ~ for text contains, IN ("one", "two"), AND, OR, NOT, parentheses, optional FROM "postal code" to measure drives from it, optional ORDER BY field ASC or DESC.',
   'Use double quotes for text, ISO dates and 24-hour HH:mm times. Use unquoted today. Free means price = 0. Verified means verified = true. For the sample family or household means eligible = true.',
   'Request: Free art or music for the sample household today after 2 pm within 20 minutes by car, latest first.',
   JSON.stringify({

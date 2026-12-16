@@ -184,6 +184,13 @@ public class AdminCarouselTests
             var matches = await owner.GetFromJsonAsync<JsonElement>(Path + "/events?q=" + term);
             Assert.Equal(swimming, Assert.Single(matches.EnumerateArray()).GetProperty("id").GetString());
         }
+        // A postal code moves where the drive starts. The sample household's reason stays put.
+        int? Drive(JsonElement list) => list[0].GetProperty("facts").GetProperty("driveMinutes").GetInt32();
+        var reason = events[0].GetProperty("facts").GetProperty("reason").GetString();
+        var ottawa = await owner.GetFromJsonAsync<JsonElement>(Path + "/events?from=K1P%201J1");
+        Assert.True(Drive(ottawa) > Drive(events) + 120);
+        Assert.Equal(reason, ottawa[0].GetProperty("facts").GetProperty("reason").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.GetAsync(Path + "/events?from=Z9Z%209Z9")).StatusCode);
         var response = await owner.PostAsJsonAsync(Path, Original with { EventIds = [Concert, swimming] });
         var detail = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal([Concert, swimming], detail.GetProperty("events").EnumerateArray().Select(e => e.GetProperty("id").GetString()));

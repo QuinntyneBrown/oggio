@@ -4,6 +4,10 @@ import { AppScreen } from './app-screen';
 export class AccountPage extends AppScreen {
   readonly path = '/account';
 
+  get signedInDevices() {
+    return this.page.getByRole('list', { name: 'Signed in on' }).getByRole('listitem');
+  }
+
   get notifications() {
     return this.page.getByRole('switch', { name: 'Notifications on this device' });
   }

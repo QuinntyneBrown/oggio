@@ -3,8 +3,10 @@ import { AskEvents } from './ask-events';
 import { SavedSearches } from './saved-searches';
 import { EventSearch } from './event-search';
 import {
+  afterRenderEffect,
   Component,
   computed,
+  type ElementRef,
   inject,
   input,
   linkedSignal,
@@ -70,6 +72,8 @@ export class EventPicker {
     'startTime ASC',
     'startTime DESC',
     'price ASC',
+    'price DESC',
+    'occasion DESC',
     'score DESC',
     'driveMinutes ASC',
     'title ASC',
@@ -93,10 +97,24 @@ export class EventPicker {
       editor.setSelectionRange(offset, offset + 1);
     }
   }
+  /** What is wrong with the postal code, in words. */
+  protected readonly place = signal('');
+  protected near(input: HTMLInputElement) {
+    const ok = this.search.near(input.value);
+    this.place.set(ok ? '' : 'Enter a postal code, such as M5V 2T6.');
+    if (!ok) input.focus();
+  }
   protected readonly limit = signal(false);
   protected readonly existing = computed(() => new Set(this.chosen().map((item) => item.id)));
   // Preserve tick order even when a later search hides a chosen row or fails.
   protected readonly pending = signal<PickedEvent[]>([]);
+  private readonly thumbs = viewChild<ElementRef<HTMLElement>>('thumbs');
+  // The strip scrolls once it is full. Keep the newest choice in view.
+  private readonly follow = afterRenderEffect(() => {
+    this.pending();
+    const strip = this.thumbs()?.nativeElement;
+    if (strip) strip.scrollLeft = strip.scrollWidth;
+  });
   protected readonly selected = computed(() => new Set(this.pending().map((item) => item.id)));
   /** Asked afresh each time the sheet opens, so it follows the title and note on screen. */
   protected readonly matches = resource({
@@ -112,8 +130,11 @@ export class EventPicker {
       ),
   });
   protected readonly results = resource({
-    params: () => (this.open() ? this.search.quick().trim() : undefined),
-    loader: ({ params }) => this.api.events(params),
+    params: () =>
+      this.open()
+        ? { q: this.search.quick().trim(), from: this.search.applied().origin }
+        : undefined,
+    loader: ({ params }) => this.api.events(params.q, params.from),
   });
   protected readonly filtered = computed(() =>
     this.results.hasValue()
@@ -142,6 +163,7 @@ export class EventPicker {
   protected start() {
     this.pending.set([]);
     this.limit.set(false);
+    this.place.set('');
     this.search.switch('Filters');
     this.search.clear();
     this.open.set(true);

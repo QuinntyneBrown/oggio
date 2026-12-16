@@ -17,6 +17,7 @@ import { lastActive } from './last-active';
 
 interface Row extends DeviceSession {
   when: string;
+  label: string;
 }
 
 /** L2-197 and L2-206: where this account is signed in, read on each visit and never polled. */
@@ -90,7 +91,15 @@ export class Devices {
   }
 
   private show(sessions: DeviceSession[]) {
-    this.rows.set(sessions.map((s) => ({ ...s, when: lastActive(s.lastActiveAt, s.current) })));
+    this.rows.set(
+      sessions.map((session) => {
+        const when = lastActive(session.lastActiveAt, session.current);
+        const label = [session.name, session.place, when, session.current && 'This device']
+          .filter(Boolean)
+          .join(', ');
+        return { ...session, when, label };
+      }),
+    );
   }
 
   private async toSignIn() {
@@ -113,7 +122,7 @@ export class Devices {
       if (attempt !== this.attempt || this.lifetime.destroyed) return;
       // This browser is always in its own list; without it the answer cannot be trusted.
       if (!sessions.some((session) => session.current)) return this.failed.set(true);
-      this.rows.set(sessions.map((s) => ({ ...s, when: lastActive(s.lastActiveAt, s.current) })));
+      this.show(sessions);
     } catch (e) {
       if (attempt !== this.attempt || this.lifetime.destroyed) return;
       if (e instanceof HttpErrorResponse && e.status === 401) return this.toSignIn();
