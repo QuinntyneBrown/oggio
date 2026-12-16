@@ -1,7 +1,7 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import type { CarouselDay } from './carousels';
+import type { CarouselDay, CarouselPage } from './carousels';
 import type { Day } from './day';
 import { readDiscovery } from './discovery';
 import type { TodayPlan } from './today-plan';
@@ -80,6 +80,16 @@ export class OutingsClient {
         if (!Array.isArray(day?.carousels) || !Number.isFinite(day.total))
           throw new Error('Incomplete carousel response');
         return day;
+      },
+    });
+  }
+  carousel(slug: () => string) {
+    return httpResource<CarouselPage>(() => '/api/today/carousels/' + encodeURIComponent(slug()), {
+      parse: (response) => {
+        const page = response as CarouselPage;
+        if (!Array.isArray(page?.events) || !page.title || !page.date)
+          throw new Error('Incomplete carousel response');
+        return page;
       },
     });
   }

@@ -4,7 +4,7 @@
     <p role="alert">We couldn’t load the rest of today.</p>
     <og-button variant="secondary" (activated)="source.reload()">Try again</og-button>
   </section>
-} @else if (!source.hasValue()) {
+} @else if (!value()) {
   <section aria-labelledby="browse-title">
     <h2 id="browse-title">Everything else on today</h2>
     <div class="rows" role="group" aria-busy="true" aria-label="Finding more for today">
@@ -22,11 +22,16 @@
   </section>
 } @else if (rows().length) {
   <section aria-labelledby="browse-title">
-    <h2 id="browse-title">Everything else on today</h2>
+    <h2 id="browse-title" tabindex="-1">Everything else on today</h2>
     <p class="summary">{{ summary() }}</p>
     <div class="rows">
       @for (row of rows(); track row.slug) {
-        <og-event-carousel [carousel]="row" [today]="day().date" />
+        <og-event-carousel
+          [attr.data-slug]="row.slug"
+          [carousel]="row"
+          [today]="day().date"
+          (opened)="leave(row.slug)"
+        />
       }
     </div>
     <p class="end">That’s today. <a ogDestination="/ahead">See the week ahead</a></p>

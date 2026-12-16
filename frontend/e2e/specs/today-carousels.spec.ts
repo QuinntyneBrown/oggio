@@ -3,7 +3,7 @@
 // Description: Browse the rows under today's picks: states, layout, cards, scrolling and keyboard.
 import type { Page } from '@playwright/test';
 import type { CarouselDay } from '@oggio/api';
-import { carouselDay, manyRows } from '../fixtures/carousels';
+import { carouselDay, freeToday, manyRows } from '../fixtures/carousels';
 import { day } from '../fixtures/day';
 import { expect, test as app } from '../fixtures/app';
 import { TodayCarouselsPage } from '../pages/today-carousels';
@@ -24,6 +24,9 @@ const today = { ...day, travelLimit: 25, travelMode: 'drive' };
 /** Answer today's picks and rows. `rows` may be a status to fail the rows with. */
 async function serve(page: Page, rows: CarouselDay | number = carouselDay, picks = today) {
   await page.route('**/api/today', (route) => route.fulfill({ json: picks }));
+  await page.route('**/api/today/carousels/free-today', (route) =>
+    route.fulfill({ json: freeToday }),
+  );
   // A listing image that cannot be drawn.
   await page.route('**/images/missing.jpg', (route) =>
     route.fulfill({ contentType: 'image/jpeg', body: 'not an image' }),

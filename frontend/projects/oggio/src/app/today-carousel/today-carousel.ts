@@ -1,28 +1,60 @@
-import { Component, computed, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { OutingsClient } from '@oggio/api';
-import { CarouselCard, Destination, PageHeading } from '@oggio/components';
+import {
+  Button,
+  CarouselCard,
+  Destination,
+  Icon,
+  licenceSources,
+  ListingSource,
+  PageHeading,
+  Skeleton,
+} from '@oggio/components';
+import type { Pick } from '@oggio/api';
 
-/** One carousel's own page. */
+/** Every event of one carousel. */
 @Component({
   selector: 'og-today-carousel',
-  imports: [CarouselCard, Destination, PageHeading],
+  imports: [Button, CarouselCard, Destination, Icon, ListingSource, PageHeading, Skeleton],
   styleUrl: './today-carousel.scss',
   templateUrl: './today-carousel.html',
 })
 export class TodayCarouselPage {
   private readonly slug = toSignal(
-    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('slug'))),
+    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('slug') ?? '')),
+    { requireSync: true },
   );
-  private readonly outings = inject(OutingsClient);
-  private readonly rows = this.outings.carousels();
-  private readonly day = this.outings.today().resource;
+  protected readonly source = inject(OutingsClient).carousel(this.slug);
+  protected readonly gone = computed(() => {
+    const error = this.source.error();
+    return error instanceof HttpErrorResponse && error.status === 404;
+  });
   protected readonly row = computed(() =>
-    this.rows.hasValue()
-      ? this.rows.value().carousels.find((item) => item.slug === this.slug())
-      : undefined,
+    this.source.hasValue() ? this.source.value() : undefined,
   );
-  protected readonly date = computed(() => (this.day.hasValue() ? this.day.value().date : ''));
+  protected readonly count = computed(() => {
+    const row = this.row();
+    if (!row) return '';
+    const events = row.count === 1 ? 'event' : 'events';
+    return `${row.count} ${events} ${row.weekend ? 'this weekend' : 'today'}`;
+  });
+  protected readonly licences = computed(() =>
+    licenceSources(this.row()?.events ?? []).map(
+      (item) => ({ ...item, verifiedToday: false }) as unknown as Pick,
+    ),
+  );
+
+  constructor() {
+    const title = inject(Title);
+    // The tab and the history entry carry the carousel's own title.
+    effect(() => {
+      const row = this.row();
+      if (row) title.setTitle(row.title + ' · Oggio');
+    });
+  }
 }

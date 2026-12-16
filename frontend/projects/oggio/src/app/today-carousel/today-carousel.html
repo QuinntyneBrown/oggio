@@ -1,16 +1,34 @@
 <main>
-  <a ogDestination="/today">Today</a>
-  @if (row(); as carousel) {
-    <h1 ogPageHeading>{{ carousel.title }}</h1>
-    @if (carousel.note) {
-      <p>{{ carousel.note }}</p>
-    }
-    @if (date()) {
+  @if (gone()) {
+    <h1 ogPageHeading>Nothing left here today.</h1>
+    <a class="back" ogDestination="/today">Back to Today</a>
+  } @else {
+    <a class="back" ogDestination="/today"><og-icon name="arrow-left" />Today</a>
+    @if (source.error()) {
+      <p role="alert">We couldn’t load these events.</p>
+      <og-button variant="secondary" (activated)="source.reload()">Try again</og-button>
+    } @else if (row(); as carousel) {
+      <h1 ogPageHeading>{{ carousel.title }}</h1>
+      @if (carousel.note) {
+        <p class="note">{{ carousel.note }}</p>
+      }
+      <p class="count">{{ count() }}</p>
       <ul>
         @for (item of carousel.events; track item.id) {
-          <li><og-carousel-card [event]="item" [today]="date()" /></li>
+          <li><og-carousel-card [event]="item" [today]="carousel.date" /></li>
         }
       </ul>
+      @for (item of licences(); track item.url) {
+        <og-listing-source [pick]="item" mode="licence" />
+      }
+    } @else {
+      <section aria-label="Finding events" aria-busy="true">
+        <ul>
+          @for (card of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track card) {
+            <li class="placeholder"><og-skeleton shape="rect" /></li>
+          }
+        </ul>
+      </section>
     }
   }
 </main>

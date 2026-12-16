@@ -5,11 +5,18 @@
   padding: var(--space-8) var(--layout-margin)
     calc(var(--layout-bottom-nav-height) + var(--space-12) + env(safe-area-inset-bottom));
 }
-a {
+.back {
   display: inline-flex;
+  gap: var(--space-1);
   align-items: center;
   min-height: var(--target-comfortable);
   font-weight: var(--font-weight-semibold);
+}
+.note,
+.count {
+  margin: var(--space-1) 0 0;
+  color: var(--color-fg-muted);
+  font: var(--text-body-sm);
 }
 ul {
   display: grid;
@@ -28,4 +35,20 @@ ul {
   ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+li {
+  min-width: 0;
+}
+.placeholder og-skeleton {
+  display: block;
+  aspect-ratio: var(--carousel-ratio);
+}
+@media (min-width: 75rem) {
+  ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+og-listing-source {
+  display: block;
+  margin-top: var(--space-4);
 }

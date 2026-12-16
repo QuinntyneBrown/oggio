@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, input, untracked } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  untracked,
+} from '@angular/core';
 import { OutingsClient, type Day, type Pick } from '@oggio/api';
 import {
   Announcement,
@@ -9,6 +19,7 @@ import {
   ListingSource,
   Skeleton,
 } from '@oggio/components';
+import { TodayReturn } from '../today-return';
 
 /** Everything else on today: the rows under the picks, loaded after them. */
 @Component({
@@ -20,12 +31,17 @@ import {
 export class TodayCarousels {
   readonly day = input.required<Day>();
   protected readonly source = inject(OutingsClient).carousels();
-  protected readonly rows = computed(() =>
-    this.source.hasValue() ? this.source.value().carousels : [],
+  private readonly place = inject(TodayReturn);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** Set on the way back from a carousel's page: its rows show at once, where they were. */
+  private readonly left = this.place.take();
+  protected readonly value = computed(() =>
+    this.source.hasValue() ? this.source.value() : this.left?.day,
   );
+  protected readonly rows = computed(() => this.value()?.carousels ?? []);
   protected readonly summary = computed(() => {
     if (!this.rows().length) return '';
-    const total = this.source.value()!.total;
+    const total = this.value()!.total;
     const { travelLimit, travelMode } = this.day();
     const range = travelLimit ? ` within a ${travelLimit}-minute ${travelMode}` : ' nearby';
     return `${total} more ${total === 1 ? 'event' : 'events'}${range}`;
@@ -37,7 +53,35 @@ export class TodayCarousels {
     ),
   );
 
+  protected leave(slug: string) {
+    this.place.leave(slug, this.value()!);
+  }
+
   constructor() {
+    const injector = inject(Injector);
+    if (this.left) {
+      const { slug, scroll } = this.left;
+      afterNextRender(
+        async () => {
+          // The router scrolls to the top a moment after it arrives. Go back down after that.
+          await this.place.settled;
+          window.scrollTo({ top: scroll, behavior: 'instant' });
+          // Today's heading takes focus as the page renders. The link takes it back after that.
+          requestAnimationFrame(() => this.focus(slug));
+          // A row that no longer qualifies leaves once the fresh rows arrive.
+          const watch = effect(
+            () => {
+              if (!this.source.hasValue()) return;
+              watch.destroy();
+              if (!this.rows().some((row) => row.slug === slug))
+                afterNextRender(() => this.focus(slug), { injector });
+            },
+            { injector },
+          );
+        },
+        { injector },
+      );
+    }
     let first = true;
     // Fresh picks can change what else qualifies. The rows stay up while it is read again.
     effect(() => {
@@ -45,5 +89,10 @@ export class TodayCarousels {
       if (!first) untracked(() => this.source.reload());
       first = false;
     });
+  }
+
+  private focus(slug: string) {
+    const link = this.host.querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"] .all`);
+    (link ?? this.host.querySelector<HTMLElement>('h2'))?.focus({ preventScroll: true });
   }
 }
