@@ -90,8 +90,10 @@ public sealed class ExportTests
         await using var db = site.Database();
         var row = await (from export in db.Exports join account in db.Accounts on export.AccountId equals account.Id
                          where account.Email == email select export).SingleAsync();
-        var bytes = site.Services.GetRequiredService<IDataProtectionProvider>()
-            .CreateProtector(ExportJob.Purpose).Unprotect(row.File!);
+        var bytes = site.Services.GetRequiredService<ExportSeal>().Open(row.File!);
+        // L2-220: the keys in the database are not enough to open it.
+        Assert.ThrowsAny<CryptographicException>(() => site.Services.GetRequiredService<IDataProtectionProvider>()
+            .CreateProtector("Oggio.Export").Unprotect(row.File!));
         return (row.FileName!, Encoding.UTF8.GetString(bytes));
     }
 
@@ -317,8 +319,12 @@ public sealed class ExportTests
         return Regex.Match(inbox.Sent[^1].Text, "#t=([A-Za-z0-9_-]{43})").Groups[1].Value;
     }
 
-    private static Task<HttpResponseMessage> Download(HttpClient browser, string token) =>
-        browser.PostAsJsonAsync(Path + "/download", new { token });
+    private static Task<HttpResponseMessage> Download(HttpClient browser, string token)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, Path + "/download") { Content = JsonContent.Create(new { token }) };
+        request.Headers.AcceptEncoding.ParseAdd("gzip");
+        return browser.SendAsync(request);
+    }
 
     [Fact]
     public async Task TheOwnerDownloadsTheFileOnceAndItIsThenDeleted()
@@ -341,9 +347,12 @@ public sealed class ExportTests
         Assert.Equal("attachment", file.Content.Headers.ContentDisposition!.DispositionType);
         Assert.Equal("oggio-data-2026-12-18.json", file.Content.Headers.ContentDisposition.FileName!.Trim('"'));
         Assert.True(file.Headers.CacheControl!.NoStore);
+        Assert.Contains(file.Content.Headers.ContentEncoding, x => x is "gzip" or "br");
         Assert.Equal("nosniff", Assert.Single(file.Headers.GetValues("X-Content-Type-Options")));
         Assert.Equal("no-referrer", Assert.Single(file.Headers.GetValues("Referrer-Policy")));
-        Assert.StartsWith("{", await file.Content.ReadAsStringAsync());
+        await using var unzipped = new System.IO.Compression.GZipStream(await file.Content.ReadAsStreamAsync(),
+            System.IO.Compression.CompressionMode.Decompress);
+        Assert.StartsWith("{", await new StreamReader(unzipped).ReadToEndAsync());
         using var again = await Download(maya, token);
         Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
         await using var db = site.Database();
