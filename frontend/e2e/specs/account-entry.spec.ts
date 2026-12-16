@@ -67,7 +67,7 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('the avatar is 34 px in the top bar and 36 px in the sidebar, with the Google photo', async ({
+test('the avatar is 34 px in the header at every width, with the Google photo', async ({
   household: screen,
   today,
   page,
@@ -101,7 +101,7 @@ test('the avatar is 34 px in the top bar and 36 px in the sidebar, with the Goog
   await page.setViewportSize({ width: 1280, height: 900 });
   expect(await size()).toEqual([34, 34]);
   await screen.open();
-  expect(await size()).toEqual([36, 36]);
+  expect(await size()).toEqual([34, 34]);
 });
 
 test('the avatar follows the wordmark on a phone and the tabs on a wide screen', async ({

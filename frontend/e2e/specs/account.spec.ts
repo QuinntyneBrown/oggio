@@ -335,7 +335,7 @@ test('every control is a 44 px target, reached in page order', async ({ account,
     expect(Math.min(target.width, target.height), name).toBeGreaterThanOrEqual(44);
   }
   // The shell first, then the page in reading order, then the bottom bar.
-  for (const name of ['Skip to content', 'Oggio', ...Object.keys(controls), 'Today']) {
+  for (const name of ['Skip to content', 'Oggio, Today', ...Object.keys(controls), 'Today']) {
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toHaveAccessibleName(name);
   }

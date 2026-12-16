@@ -8,9 +8,9 @@ The earlier decision that top navigation stayed a separate decision is reversed.
 
 ## Description
 
-`AppShell` renders `TopNavigation` and `BottomNavigation` from one list of entries: Today, Ahead, Plans and Household. The header's `nav` is hidden below MD and the bottom `nav` is hidden from MD, so only one `nav` named Primary is exposed. The current entry carries `aria-current="page"`: from MD it is the lilac pill with a heavier icon stroke.
+`AppShell` renders its header (with `SidebarNavigation` laid out as pills) and `BottomNavigation` from one list of entries: Today, Ahead, Plans and Household. The header's `nav` is hidden below MD and the bottom `nav` is hidden from MD, so only one `nav` named Primary is exposed. The current entry carries `aria-current="page"`: from MD it is the lilac pill with a heavier icon stroke.
 
-The right slot is filled by the page for the date and by `AccountEntry` for the avatar when `AccountStore.status` is `ready`. A footer from MD holds the household line and the appearance switch that the sidebar held. The header scrolls away with the page; a sticky header is open to change. Incomplete setup shows the wordmark alone.
+The right slot is filled by the page for the date and by `AccountEntry` for the avatar of a signed-in family. A footer from MD holds the household line and the appearance switch that the sidebar held. The header scrolls away with the page; a sticky header is open to change. Incomplete setup shows the wordmark alone.
 
 | Mock | States |
 |---|---|
@@ -32,7 +32,7 @@ The right slot is filled by the page for the date and by `AccountEntry` for the 
 | [`L2-239`](../../../specs/L2.md#l2-239-top-navigation-right-slot-and-footer) | `L1-017` | Given Today, when it renders at any width, then the right slot shows the local date as "Tuesday 15 December" (soft text colour, 15 px, one line), as the design draws it. Given any other app page, the right slot shows nothing but the avatar when signed in (the date is Today's own context). |
 
 <details>
-<summary>L2-238: Top navigation · Gap in the spec baseline</summary>
+<summary>L2-238: Top navigation</summary>
 
 1. Given MD or wider, when any app page renders, then a header runs across the page above the content: the wordmark ("oggi" and its sun ring) at the left at 30 px, a `nav` named "Primary" centred with the four tabs as pills, and a right slot (L2-239). A hairline under the header runs full width. The content is at most 1280 px wide and centred; the header lines up with it. There is no sidebar.
 2. Given a tab, when it renders, then it is an 18 px icon and its label in a pill with 16 px side padding and a 40 px minimum height. The current tab has `aria-current="page"`, the lilac surface (`--color-bg-accent-soft`), the strong text colour and a heavier icon stroke; the others use the soft text colour and take a 60% tint of the lilac on hover. Nothing else marks the current tab: it is never colour alone, because the stroke and `aria-current` also change.

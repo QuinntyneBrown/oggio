@@ -1,26 +1,8 @@
 @if (enabled()) {
   <og-skip-link [target]="mainId()" />
 }
-<ng-template #household>
-  <ng-content select="[household]" />
-  <og-appearance-switch [compact]="true" />
-</ng-template>
-<!-- The avatar leads to the account page. It is never a tab. -->
-<ng-template #entry let-size="size">
-  @if (account() || accountLoading() || accountMissing()) {
-    <og-account-entry
-      [name]="account()?.name ?? ''"
-      [photo]="account()?.photo ?? null"
-      [loading]="!account()"
-      [missing]="!account() && accountMissing()"
-      [href]="accountHref()"
-      [current]="accountCurrent()"
-      [size]="size"
-    />
-  }
-</ng-template>
-<div [class.app]="enabled()" [class.top-layout]="enabled() && topNavigation()">
-  @if (enabled() && topNavigation()) {
+<div [class.app]="enabled()">
+  @if (enabled()) {
     <header class="page-header">
       <div class="top-inner">
         <a class="home" [ogDestination]="home()">
@@ -30,28 +12,22 @@
         <span class="local-date"
           ><span>{{ date() }}</span></span
         >
-        <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ size: 'top' }" />
+        <!-- The avatar leads to the account page. It is never a tab. -->
+        @if (account() || accountLoading() || accountMissing()) {
+          <og-account-entry
+            [name]="account()?.name ?? ''"
+            [photo]="account()?.photo ?? null"
+            [loading]="!account()"
+            [missing]="!account() && accountMissing()"
+            [href]="accountHref()"
+            [current]="accountCurrent()"
+            size="top"
+          />
+        }
       </div>
     </header>
-  } @else if (enabled()) {
-    <aside class="app__side">
-      <a class="app__brand" [ogDestination]="home()"
-        ><og-brand-mark [wordmark]="true" size="lg"
-      /></a>
-      <og-sidebar-navigation [label]="label()" [items]="items()" />
-      <div class="app__household">
-        <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ size: 'rail' }" />
-        <ng-container [ngTemplateOutlet]="household" />
-      </div>
-    </aside>
   }
   <div [class.app__body]="enabled()">
-    @if (enabled() && showTop() && !topNavigation()) {
-      <og-top-bar [home]="home()" [compact]="true"
-        ><span class="app__date">{{ date() }}</span
-        ><ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ size: 'top' }"
-      /></og-top-bar>
-    }
     <div class="banner-slot"><ng-content select="[banner]" /></div>
     <div
       [class.og-outlet]="routed()"
@@ -64,9 +40,10 @@
     </div>
   </div>
   @if (enabled()) {
-    @if (topNavigation()) {
-      <footer class="page-footer"><ng-container [ngTemplateOutlet]="household" /></footer>
-    }
+    <footer class="page-footer">
+      <ng-content select="[household]" />
+      <og-appearance-switch [compact]="true" />
+    </footer>
     <og-bottom-navigation [label]="label()" [items]="items()" />
   }
 </div>

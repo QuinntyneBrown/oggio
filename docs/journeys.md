@@ -1,12 +1,12 @@
 # Oggio User Journeys
 
-**16 December 2026 · 146 of 246 requirements implemented (59%).** The [L2 register](specs/L2.md) lists **67 gaps** and **33 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 151 of 246 requirements implemented (61%).** The [L2 register](specs/L2.md) lists **67 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 77/80 | 3 | 0 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 78/80 | 2 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
-| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 27/31 | 4 | 0 | 0 |
+| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 30/31 | 1 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 14/17 | 3 | 0 | 0 |
@@ -16,7 +16,7 @@
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 5/8 | 1 | 2 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 3/4 | 0 | 1 | 0 |
-| [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 2/8 | 5 | 1 | 0 |
+| [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 3/8 | 4 | 1 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 0/4 | 3 | 1 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
@@ -32,7 +32,7 @@ Completion counts only fully implemented requirements. A journey at 0% can alrea
 
 ## Welcome and event discovery
 
-**77 of 80 implemented (96%).** This total covers discovery and [family journeys](#family-journeys) together.
+**78 of 80 implemented (98%).** This total covers discovery and [family journeys](#family-journeys) together.
 
 Welcome shows the same editorial pick to every visitor. **Find events** starts household setup. **Browse public events** opens public calendars without creating a household. After setup, **Today** and **Ahead** use the family's answers and plans.
 
@@ -76,11 +76,11 @@ The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../fronten
 
 ## Family journeys
 
-**77 of 80 implemented (96%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
+**78 of 80 implemented (98%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
 
 | Journey | What you can do | Requirements | Completion |
 |---|---|---|---:|
-| [Open a saved link](../frontend/e2e/specs/navigation.spec.ts) | Resume the next question if setup is incomplete. Once ready, move between Today, Ahead, Plans and Household. | `L2-011`, `L2-075`, `L2-076` | 67% |
+| [Open a saved link](../frontend/e2e/specs/navigation.spec.ts) | Resume the next question if setup is incomplete. Once ready, move between Today, Ahead, Plans and Household. | `L2-011`, `L2-075`, `L2-076` | 100% |
 | [Choose an appearance](test-plans/appearance.md) | Choose Light or Dark on this device or follow its settings with Auto. Deleting the household restores Auto. | `L2-109` | 100% |
 
 The following 29 journeys match the [video series](videos/README.md) in episode order. The videos and [setup tests](test-plans/household-setup.md) show the shipped flow. The percentages reflect the revised requirements for grouped answers, plans and Today. Effort includes work already completed.
@@ -348,12 +348,12 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Swipeable picks, top navigation and today's plans
 
-**2 of 8 implemented (25%).** [Today](../frontend/projects/today/src/lib/today/today.html) uses a [swipeable strip](design-system/components/pick-swiper.html) with the same full card for the [second pick (L2-034)](specs/L2.md#l2-034-second-pick). Today also shows the date and moves the tabs into the header from 768 px. Other family pages still need this navigation. The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
+**3 of 8 implemented (38%).** [Today](../frontend/projects/today/src/lib/today/today.html) uses a [swipeable strip](design-system/components/pick-swiper.html) with the same full card for the [second pick (L2-034)](specs/L2.md#l2-034-second-pick). Today also shows the date. Every family page moves the tabs into the header from 768 px and puts the household line and appearance switch in the footer ([checks](../frontend/e2e/specs/header-tabs.spec.ts)). The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [Swipe through today's picks](detailed-designs/today/swipe-through-todays-picks/README.md) | Below 576 px, swipe or tab to the [second full card](mocks/pages/today/second.html). From 576 px see both side by side. Keep the reason, verification and original listing on each card. A single pick needs no scrolling. | `L2-032`, `L2-033`, `L2-236`, `L2-237` | 100% |
-| [Move between the tabs in the top bar](detailed-designs/experience/navigate-with-the-top-bar/README.md) | Keep four bottom tabs below 768 px and move them into the header from 768 px. Show the date on Today and the [signed-in avatar](mocks/pages/today/signed-in.html) at the right. Move appearance to the footer on larger screens. Admin keeps its sidebar. | `L2-075`, `L2-080`, `L2-082–L2-084`, `L2-238`, `L2-239` | 14% |
+| [Move between the tabs in the top bar](detailed-designs/experience/navigate-with-the-top-bar/README.md) | Keep four bottom tabs below 768 px and move them into the header from 768 px. Show the date on Today and the [signed-in avatar](mocks/pages/today/signed-in.html) at the right. Move appearance to the footer on larger screens. Admin keeps its sidebar. | `L2-075`, `L2-080`, `L2-082–L2-084`, `L2-238`, `L2-239` | 86% |
 | [Add an outing to today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Choose **Add to today’s plans** on a pick. [Undo an addition](mocks/pages/today/added.html), see [which plan clashes](mocks/pages/today/clash.html) or [retry a failure](mocks/pages/today/add-failed.html). On reload keep the planned pick and exclude overlaps, including travel and buffers, from other picks and carousels. | `L2-044`, `L2-240`, `L2-241`, `L2-243` | 25% |
 | [See and remove today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Find up to five [Today only outings](mocks/pages/plans/today-plan.html) above weekly plans. Remove immediately and undo within eight seconds. One-off plans expire at local midnight and stay out of Ahead and the weekly limit. | `L2-242` | 0% |
 
@@ -374,7 +374,7 @@ In Admin, choose **Something you saved** or **A night out** for a personal carou
 
 ## Shared requirements
 
-**27 of 31 implemented (87%).** Four requirements are partial. Three cover the [appearance control and responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) across the family pages (`L2-080`, `L2-082`, `L2-083`). The fourth needs hosted evidence.
+**30 of 31 implemented (97%).** One requirement is partial: it needs hosted evidence.
 
 - Repeat the [local latency measurements](test-plans/discovery.md#api-latency-on-an-isolated-host) against hosted SQL. The [95th percentile targets](detailed-designs/performance/measure-api-response-times/README.md) are 300 ms for Today, 800 ms for the 30-day forecast and 200 ms for setup and plan writes (`L2-097`). This is [#177](https://github.com/QuinntyneBrown/oggio/issues/177).
 
@@ -386,8 +386,8 @@ Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/s
 
 | Area | Requirements | Implemented | Partial | Gaps | Completion |
 |---|---|---:|---:|---:|---:|
-| Brand, themes and motion | `L2-078–L2-081` | 3/4 | 1 | 0 | 75% |
-| Layout and reflow | `L2-082–L2-085` | 2/4 | 2 | 0 | 50% |
+| Brand, themes and motion | `L2-078–L2-081` | 4/4 | 0 | 0 | 100% |
+| Layout and reflow | `L2-082–L2-085` | 4/4 | 0 | 0 | 100% |
 | [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 4/4 | 0 | 0 | 100% |
 | [Security](../SECURITY.md) | `L2-090–L2-096` | 7/7 | 0 | 0 | 100% |
 | [Performance](test-plans/discovery.md#static-build-and-workload-checks) | `L2-097–L2-100` | 3/4 | 1 | 0 | 75% |
