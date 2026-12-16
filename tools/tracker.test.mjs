@@ -117,6 +117,24 @@ test('a missing headline is a problem, not a silent pass', () => {
   assert.ok(problems.includes('The headline counts were not found.'));
 });
 
+test('a journey with no requirement cannot claim completion', () => {
+  const { problems } = review(journeys({ journey: 'TBD | 100%' }), register);
+  assert.match(problems.join('\n'), /One.*no requirement/i);
+});
+
+test('the shared breakdown accounts for each requirement in its area exactly once', () => {
+  const row = '| Part | `L2-004` | 0/1 | 0 | 1 | 0% |';
+  const source = journeys().replace('## Shared\n', '').replace(/^\| Part .+$/m, row);
+  assert.deepEqual(review(source, register).problems, []);
+  for (const [replacement, issue] of [
+    ['', /L2-004.*0 rows/],
+    [row + '\n' + row, /L2-004.*2 rows/],
+    [row.replace('L2-004', 'L2-001'), /L2-001.*outside/],
+  ]) {
+    assert.match(review(source.replace(row, replacement), register).problems.join('\n'), issue);
+  }
+});
+
 test('duplicate headings, repeated IDs in one cell and unknown IDs cannot inflate the report', () => {
   const problems = (text, source = register) => review(text, source).problems.join('\n');
   assert.match(problems(journeys(), register + '\n' + spec('Implemented')), /duplicate.*L2-001/i);

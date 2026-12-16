@@ -63,12 +63,15 @@ export function review(journeys, spec) {
   const everyone = [...register.keys()];
   const areas = [];
   const sections = new Map();
+  const breakdowns = new Map();
   let section = '';
   let headline = false;
 
   const lines = journeys.split('\n').map((line) => {
     if (line.startsWith('## ')) section = slug(line.slice(3));
     const name = line.match(/^\| \[?([^\]|]+)/)?.[1].trim();
+    if (line.startsWith('| Area | Requirements |') && line.endsWith('| Completion |') && sections.has(section))
+      breakdowns.set(section, []);
 
     // Area rows: requirements in backticks, then implemented, partial and gaps.
     // The register's table ends with retired requirements, the shared table with a percentage.
@@ -81,7 +84,7 @@ export function review(journeys, spec) {
       if (!area[5]) {
         areas.push(list);
         for (const [, anchor] of area[1].matchAll(/\(#([\w-]+)\)/g)) sections.set(anchor, list);
-      }
+      } else breakdowns.get(section)?.push(list);
       return `${area[1]}${area[2]}${area[3]}${area[4]}${done}/${total} | ${partial} | ${gaps} | ${area[5] ? percent(done, total) + '%' : retired} |`;
     }
 
@@ -91,6 +94,7 @@ export function review(journeys, spec) {
     if (row) {
       const cells = line.split(' | ').slice(1);
       const named = ids(cells.filter((cell) => /^[\s`[]*L2-\d/.test(cell)).join(' '));
+      if (!named.length) unfixable.push(`"${name}" has no requirement IDs.`);
       validate(name, named);
       const criteria = line.match(/\| (\d+)\/(\d+) \| \d+% \|/);
       if (named.length && named.every((id) => register.has(id))) {
@@ -119,6 +123,15 @@ export function review(journeys, spec) {
   });
 
   const { done, partial, gaps, retired, total } = count(everyone);
+  for (const [anchor, rows] of breakdowns) {
+    const expected = sections.get(anchor);
+    for (const id of expected) {
+      const times = rows.filter((list) => list.includes(id)).length;
+      if (times !== 1) unfixable.push(`${id} is counted in ${times} rows of #${anchor}.`);
+    }
+    for (const id of rows.flat())
+      if (!expected.includes(id)) unfixable.push(`${id} falls outside #${anchor}.`);
+  }
   section = '';
   const corrected = lines.map((line) => {
     if (line.startsWith('## ')) section = slug(line.slice(3));
