@@ -56,17 +56,24 @@ public static class CliHost
             error.WriteLine("A production import needs --confirm. Use --dry-run to see the changes first.");
             return ExitCodes.Refused;
         }
+        var report = new TransferReport(importing ? "import" : "export", production ? "production" : "local",
+            given.ContainsKey("--json"), output, error, environment);
+        Target target;
         try
         {
-            using var connection = TargetResolver.Open(production, importing && !preview, environment, error).Connection;
+            target = TargetResolver.Open(production, importing && !preview, environment, error);
         }
         catch (TargetException refused)
         {
             error.WriteLine(refused.Message);
-            return refused.Exit;
+            return report.Finish(refused.Exit == ExitCodes.Refused ? "refused" : "failed", refused.Exit, new { }, "Nothing was changed.");
         }
-        error.WriteLine($"og {command.Name} is not available in this version yet.");
-        return ExitCodes.Failed;
+        using (target.Connection)
+        {
+            if (!importing) return ExportEvents.Run(target, given["--output"], report, error, environment);
+            error.WriteLine($"og {command.Name} is not available in this version yet.");
+            return ExitCodes.Failed;
+        }
     }
 
     private static int Usage(TextWriter error, string message)

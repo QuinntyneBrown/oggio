@@ -1,11 +1,12 @@
 // Acceptance Test
-// Traces to: L2-253
+// Traces to: L2-253, L2-255
 // Description: Pack og, install it as a .NET tool outside the checkout and run the installed command.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { after, before, test } from 'node:test';
 
 const root = resolve(import.meta.dirname, '..');
@@ -33,4 +34,15 @@ test('the installed command prints the package version', () => {
 
 test('the installed command explains itself without a database', () => {
   assert.match(installed('--help'), /og events import --production --input events\.json --dry-run/);
+});
+
+test('the installed command reads a local database with its own SQLite library', () => {
+  const file = join(scratch, 'oggio.db');
+  const database = new DatabaseSync(file);
+  database.exec(`CREATE TABLE Feeds (Id TEXT PRIMARY KEY, Data TEXT, CheckedAt TEXT, Imported TEXT, Revision TEXT);
+    CREATE TABLE TransferSources (Id TEXT, Url TEXT, FormerUrl TEXT, Format TEXT, Active INTEGER, Approved INTEGER, Published INTEGER, Revision TEXT);`);
+  database.close();
+  const output = join(scratch, 'events.json');
+  execFileSync(og, ['events', 'export', '--local', '--output', output], { cwd: scratch, encoding: 'utf8', env: { ...env, LocalDatabase: file } });
+  assert.equal(readFileSync(output, 'utf8'), '{"schemaVersion":1,"feeds":[]}');
 });
