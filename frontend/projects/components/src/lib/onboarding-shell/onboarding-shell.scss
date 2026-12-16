@@ -182,17 +182,13 @@
   transition: width var(--duration-deliberate) var(--ease-standard);
 }
 .onboard__count {
-  display: none;
-  margin-left: auto;
+  margin-top: var(--space-3);
   font: var(--text-label);
   color: var(--color-fg-muted);
 }
 @media (min-width: 62rem) {
   .onboard__progress {
     display: none;
-  }
-  .onboard__count {
-    display: inline;
   }
 }
 .onboard__back {

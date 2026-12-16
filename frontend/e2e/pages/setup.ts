@@ -60,9 +60,24 @@ export class SetupPage extends Screen {
   get currentSection() {
     return this.aside.locator('[aria-current="step"]');
   }
-  /** "5 of 7" beside the question from LG. */
+  get fraction() {
+    return this.page.locator('.onboard__fraction');
+  }
+  scrollOffset() {
+    return this.content.evaluate(
+      (el) => window.scrollY + el.scrollTop + (el.parentElement?.scrollTop ?? 0),
+    );
+  }
+  progressPercent() {
+    return this.progress.evaluate(
+      (el) =>
+        (el.firstElementChild!.getBoundingClientRect().width / el.getBoundingClientRect().width) *
+        100,
+    );
+  }
+  /** The count at the foot of the large setup panel. */
   get count() {
-    return this.page.locator('.onboard__count');
+    return this.aside.locator('.onboard__count');
   }
   /** The choices of a one-answer question, grouped into the rows they are drawn in. */
   choiceRows() {

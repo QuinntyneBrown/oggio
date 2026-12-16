@@ -245,8 +245,8 @@ for (const solo of [false, true]) {
     await expect(setup.question('Where do you live?')).toBeVisible();
     await expect(setup.sectionList).toHaveText(
       sections.map((name, i) => {
-        const mark = i < at ? 'Completed' : String(i + 1);
-        return new RegExp('^\\s*' + mark + '\\s+' + name + '\\s*$');
+        const label = i < at ? name + '\\s*\\(done\\)' : i + 1 + '\\s*' + name;
+        return new RegExp('^\\s*' + label + '\\s*$');
       }),
     );
     await expect(setup.currentSection).toHaveText(/Where you live/);

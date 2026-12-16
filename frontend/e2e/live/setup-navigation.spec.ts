@@ -1,0 +1,86 @@
+// Acceptance Test
+// Traces to: L2-009, L2-225, L2-231
+// Description: Walk forward and back on every household path against the real API and saved answers.
+import { expect, test } from '../fixtures/pages';
+import { expectProgress, paths, type Group } from '../fixtures/setup-navigation';
+
+test.use({ reducedMotion: 'reduce' });
+
+for (const { home, people } of paths) {
+  test(`Continue and Back keep the visible groups and answers for ${home}`, async ({
+    welcome,
+    setup,
+    page,
+  }) => {
+    const writes: string[] = [];
+    page.on('request', (r) => {
+      const path = new URL(r.url()).pathname;
+      if (path.startsWith('/api/steps/') && r.method() === 'PUT')
+        writes.push(path.split('/').at(-1)!);
+    });
+    await welcome.open();
+    await welcome.start();
+    await expectProgress(setup, 'about', []);
+    await setup.firstName.fill('Maya');
+    await setup.chooseRadio(home);
+    for (const group of people) {
+      await expectProgress(setup, group, people);
+      await setup.personName.fill(group === 'partner' ? 'Luca' : 'Leo');
+      await setup.years.fill(group === 'partner' ? '38' : '8');
+      await setup.choose('Swimming');
+    }
+    await expectProgress(setup, 'faith', people);
+    await setup.chooseRadio('Catholic');
+    await expectProgress(setup, 'location', people);
+    await setup.enter('Toronto');
+    await expectProgress(setup, 'driving', people);
+    await setup.slider().press('ArrowRight');
+    await setup.chooseRadio('One');
+    await expectProgress(setup, 'commitments', people);
+    await expect(setup.noPlans).toBeEnabled();
+    const saved: Group[] = ['about', ...people, 'faith', 'location', 'driving'];
+    expect(writes).toEqual(saved);
+    for (const group of [...saved].reverse()) {
+      await setup.previous.press('Enter');
+      await expectProgress(setup, group, people);
+      if (group === 'driving') {
+        await expect(setup.radio('One')).toBeChecked();
+        await expect(setup.slider()).toHaveValue('30');
+      } else if (group === 'location') {
+        await expect(setup.place).toHaveAttribute('placeholder', 'Saved location');
+      } else if (group === 'faith') {
+        await expect(setup.radio('Catholic')).toBeChecked();
+      } else if (group === 'about') {
+        await expect(setup.firstName).toHaveValue('Maya');
+        await expect(setup.radio(home)).toBeChecked();
+      } else {
+        await expect(setup.personName).toHaveValue(group === 'partner' ? 'Luca' : 'Leo');
+        await expect(setup.years).toHaveValue(group === 'partner' ? '38' : '8');
+        await expect(setup.option('Swimming')).toHaveAttribute('aria-pressed', 'true');
+      }
+    }
+    await setup.previous.press('Enter');
+    await expect(welcome.welcomeBack('Maya')).toBeVisible();
+    expect(writes).toEqual(saved);
+  });
+}
+
+test('the next panel follows a change of household in either direction', async ({
+  welcome,
+  setup,
+  page,
+}) => {
+  await welcome.open();
+  await welcome.start();
+  await setup.firstName.fill('Maya');
+  await setup.chooseRadio('Just me');
+  await expectProgress(setup, 'faith', []);
+  await setup.previous.click();
+  await expect(page).toHaveURL('/setup/about');
+  await setup.chooseRadio('Me, a partner and kids');
+  await expectProgress(setup, 'partner', ['partner', 'children']);
+  await setup.previous.click();
+  await expect(page).toHaveURL('/setup/about');
+  await setup.chooseRadio('Me and my kids');
+  await expectProgress(setup, 'children', ['children']);
+});

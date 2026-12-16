@@ -14,10 +14,13 @@
           }
         </span>
       }
-      @if ($index < current()) {
+      @if (!vertical() && $index < current()) {
         <span class="sr-only">Completed </span>
       }
       {{ step }}
+      @if (vertical() && $index < current()) {
+        <span class="sr-only"> (done)</span>
+      }
     </li>
   }
 </ol>
