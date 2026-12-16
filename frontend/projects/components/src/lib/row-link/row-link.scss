@@ -16,6 +16,7 @@
 .row-link__text {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .row-link__label {
   display: block;
@@ -26,4 +27,15 @@
   display: block;
   margin-top: var(--space-0-5);
   font-weight: var(--font-weight-semibold);
+}
+@media (min-width: 36rem) {
+  .row-link--columns .row-link__text {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-6);
+  }
+  .row-link--columns .row-link__value {
+    margin-top: 0;
+  }
 }

@@ -24,8 +24,26 @@ main {
     padding-top: var(--space-12);
   }
 }
-.rows {
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7, var(--space-8));
   margin-top: var(--space-6);
+}
+.groups h2 {
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-muted);
+}
+.rows {
+  margin-top: var(--space-2);
+}
+@media (width < 48rem) {
+  og-toast {
+    --toast-bottom: calc(
+      var(--layout-bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-4)
+    );
+  }
 }
 .appearance-section,
 .data-section {
@@ -59,7 +77,7 @@ main {
     gap: 0 var(--layout-gutter);
     align-items: start;
   }
-  .answers-layout > .rows {
+  .answers-layout > .groups {
     grid-column: span var(--layout-region-main);
   }
   .answers-layout > .answers-side {

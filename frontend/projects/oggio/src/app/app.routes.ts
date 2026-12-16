@@ -14,9 +14,32 @@ const resume: CanActivateFn = async (route) => {
   try {
     const state = await api.restore();
     if (!state) return welcome || router.createUrlTree(['/']);
+    const pendingEdit =
+      state.returnToHousehold && (state.next === 'partner' || state.next === 'children');
+    const group = route.data['group'];
+    if (pendingEdit && !group && route.routeConfig?.path !== 'household')
+      return router.createUrlTree(['/household/edit', state.next]);
+    if (group) {
+      if (state.next && !pendingEdit) return router.createUrlTree(['/setup', state.next]);
+      const home = state.steps.find((step) => step.key === 'home')?.values?.[0] ?? '';
+      const child = route.paramMap.get('child');
+      if (
+        (group === 'partner' && !home.includes('partner')) ||
+        (group === 'children' && !home.includes('kids')) ||
+        (group === 'child-name' &&
+          (!child ||
+            !/^(?:[1-9]|10)$/.test(child) ||
+            !state.steps.some(
+              (step) => step.key === 'child' + child + '-name' && step.values?.[0],
+            )))
+      )
+        return router.createUrlTree(['/household']);
+      return true;
+    }
+    if (pendingEdit) return true;
     if (welcome) return !!state.next || router.createUrlTree(['/today']);
     const key = route.data['step'] ?? route.paramMap.get('key');
-    // Setup combines the two stored answers. Household still edits them independently.
+    // Older saved links to individual questions still open the original form.
     if (key === 'about' && state.steps.some((s) => s.key === 'name')) return true;
     if ((key === 'name' || key === 'home') && route.queryParamMap.get('from') !== 'household')
       return router.createUrlTree(['/setup/about']);
@@ -51,6 +74,11 @@ export const routes: Routes = [
     title: 'Household · Oggio',
     canActivate: [resume],
     loadComponent: () => import('./household/household').then((m) => m.Household),
+  },
+  {
+    path: 'household/edit',
+    canActivateChild: [resume],
+    loadChildren: () => import('./household/edit.routes').then((m) => m.editRoutes),
   },
   { path: 'forecast', pathMatch: 'full', redirectTo: 'ahead' },
   { path: 'commitments', pathMatch: 'full', redirectTo: 'plans' },

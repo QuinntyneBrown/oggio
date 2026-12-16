@@ -2,7 +2,7 @@ import { Service, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type { Household } from './household';
-import type { AboutAnswer, Family } from './family';
+import type { Family, GroupAnswer } from './family';
 @Service()
 export class FamilyClient implements Family {
   private readonly http = inject(HttpClient);
@@ -31,7 +31,7 @@ export class FamilyClient implements Family {
     this.current.set(family);
     return family;
   }
-  async save(key: string, values: string[] | AboutAnswer, returnToHousehold = false) {
+  async save(key: string, values: string[] | GroupAnswer, returnToHousehold = false) {
     const family = await firstValueFrom(
       this.http.put<Household>('/api/steps/' + encodeURIComponent(key), values, {
         params: returnToHousehold ? { returnToHousehold } : {},

@@ -22,12 +22,15 @@ export class App {
   /** An answer opened from Household keeps the app shell, with Household selected (#22). */
   private readonly editing = computed(
     () =>
-      !!this.path()?.startsWith('/setup/') &&
-      this.path() !== '/setup/commitments' &&
-      this.navigation()?.finalUrl?.queryParamMap.get('from') === 'household',
+      !!this.path()?.startsWith('/household/edit/') ||
+      (!!this.path()?.startsWith('/setup/') &&
+        this.path() !== '/setup/commitments' &&
+        this.navigation()?.finalUrl?.queryParamMap.get('from') === 'household'),
   );
   protected readonly tabs = computed(
-    () => this.api.state()?.next === null && this.items().some((item) => item.current),
+    () =>
+      (this.api.state()?.next === null || !!this.api.state()?.returnToHousehold) &&
+      this.items().some((item) => item.current),
   );
   private readonly destinations: readonly NavigationItem[] = [
     { label: 'Today', href: '/today', icon: 'home' },

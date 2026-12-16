@@ -3,17 +3,20 @@
     <h1 ogPageHeading>Your household</h1>
     <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
     <div class="answers-layout">
-      <og-list class="rows" label="Your answers">
-        @for (row of rows(); track row.key) {
-          <li>
-            <og-row-link
-              [href]="'/setup/' + row.key + '?from=household'"
-              [label]="row.label"
-              [value]="row.value"
-            />
-          </li>
+      <section class="groups" aria-label="Your answers">
+        @for (group of groups(); track group.title) {
+          <div>
+            <h2>{{ group.title }}</h2>
+            <og-list class="rows" [label]="group.title">
+              @for (row of group.rows; track row.href) {
+                <li>
+                  <og-row-link [href]="row.href" [label]="row.label" [value]="row.value" columns />
+                </li>
+              }
+            </og-list>
+          </div>
         }
-      </og-list>
+      </section>
       <div class="answers-side">
         <section class="appearance-section" aria-labelledby="appearance">
           <h2 id="appearance">Appearance</h2>
@@ -32,3 +35,8 @@
     </div>
   </div>
 </main>
+@if (saved()) {
+  <og-toast tone="success" action="OK" [dismissible]="false" [duration]="8000" [(open)]="saved">
+    Saved. Tomorrow’s picks will follow your new answer.
+  </og-toast>
+}

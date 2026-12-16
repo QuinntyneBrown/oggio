@@ -1,7 +1,7 @@
 // Acceptance Test
 // Traces to: L2-064, L2-065, L2-066, L2-080, L2-085, L2-086
 // Description: Household answers, editing, privacy and deletion stay usable and accessible at 320 px and 200% zoom in each theme.
-import { editHousehold, household as saved } from '../fixtures/household';
+import { editGroups, editHousehold, household as saved } from '../fixtures/household';
 import { expect, test } from '../fixtures/pages';
 import { appearances, expectReflow, reflowSizes, setView } from '../fixtures/reflow';
 
@@ -39,6 +39,40 @@ for (const size of reflowSizes) {
           expect(await edit.accessibilityIssues()).toEqual([]);
         });
       }
+
+      test('grouped edits keep the save action and focused controls in view', async ({
+        household,
+        page,
+      }) => {
+        const writes = await editGroups(page);
+        const edit = household.edit;
+        await household.row('Children Leo, 8 · Ada, 5').click();
+        await expect(edit.save).toBeInViewport({ ratio: 1 });
+        await expectReflow(edit, 'Children', {
+          Name: edit.name,
+          Age: edit.age,
+          Interests: edit.button('Science'),
+          Remove: edit.button('Remove Ada'),
+          Add: edit.button('Add another child'),
+          Save: edit.save,
+        });
+        expect(await edit.accessibilityIssues()).toEqual([]);
+        await edit.link('Getting about One car · up to 25 min').click();
+        await expectReflow(edit, 'Getting about', { Limit: edit.distance, Save: edit.save });
+        expect(await edit.accessibilityIssues()).toEqual([]);
+        await edit.link('Where you live Ottawa').click();
+        await expectReflow(edit, 'Where you live', {
+          City: edit.city,
+          Device: edit.button('Use my location'),
+          Save: edit.save,
+        });
+        expect(await edit.accessibilityIssues()).toEqual([]);
+        await edit.link('Faith Catholic').click();
+        await expect(edit.radio('Catholic')).toBeChecked();
+        await expectReflow(edit, 'Faith', { Save: edit.save });
+        expect(await edit.accessibilityIssues()).toEqual([]);
+        expect(writes).toEqual([]);
+      });
 
       test('delete confirmation, a failed deletion and a pending deletion', async ({
         household,
