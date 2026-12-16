@@ -117,7 +117,7 @@ event_card = {
                  touch="The card is far larger than 44 by 44px. Cards in a carousel are 12px apart."),
     "content": ["Line: <code>1:30 PM · 12 min</code>, <code>4:00 PM · 9 min · $6</code>, <code>10:30 AM · 18 min · Check price</code>.",
                 "An event on another day leads with the short weekday: <code>Sat 9:00 AM · 17 min · $35</code>. The accessible name says “Saturday”.",
-                "There is no save or heart control on the card: the design draws none (L2-247). It is added here when one is specified.",
+                "Keep the carousel card a single link. Save event belongs on a Today pick (L2-247).",
                 "Travel is the household's own: driving minutes, or walking minutes for a household on foot.",
                 "Use the listing's title as it is. Do not shorten it by hand; the card cuts it at two lines.",
                 "Nothing on the card says whether the event was hand-picked, automatic or suggested by AI."],

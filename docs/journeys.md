@@ -1,10 +1,10 @@
 # Oggio User Journeys
 
-**15 December 2026 · 105 of 247 requirements implemented (43%).** The [L2 register](specs/L2.md) lists **75 gaps** and **66 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
+**15 December 2026 · 112 of 247 requirements implemented (45%).** The [L2 register](specs/L2.md) lists **74 gaps** and **60 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
 
 | Area | Requirements | Implemented | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 61/81 | 19 | 0 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 67/81 | 13 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 27/31 | 4 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
@@ -14,7 +14,7 @@
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 0 | 15 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 0 | 14 | 0 |
-| [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 1/8 | 1 | 6 | 0 |
+| [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 2/8 | 1 | 5 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 0/4 | 1 | 3 | 0 |
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 2/8 | 5 | 1 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 0/4 | 3 | 1 | 0 |
@@ -25,7 +25,7 @@ The counts and percentages come from the register. `./ci` fails when they differ
 
 - **Setup and plans.** Move existing answers and drafts to [five to seven groups](#grouped-onboarding). Use the [inline editor](#inline-plan-editor) during setup on wide screens. Keep the sheet on the Plans tab.
 - **Today.** [Replace the compact second pick and remove Coming up](#swipeable-picks-top-navigation-and-todays-plans). Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
-- **Scores and personalisation.** The [Oggio score](#oggio-score) needs scheduled runs, review tools and family displays. The [saved-event and sitter rows](#saved-event-sitter-and-weekend-carousels) need a way for families to create the records they use. The weekend row can work independently.
+- **Scores and personalisation.** The [Oggio score](#oggio-score) needs scheduled runs, review tools and family displays. Families can save picks and record sitter dates. The [personal rows](#saved-event-sitter-and-weekend-carousels) still need to use those records. The weekend row can work independently.
 - **Accounts.** Keep setup available without signing in. [Optional Google sign-in](#family-accounts-with-google) gives access to [My Account](#my-account-and-the-avatar), [messages](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [data controls](#data-export-and-account-deletion).
 
 Completion counts only fully implemented requirements. A journey at 0% can already have working parts. The [Admin review](#oggio-admin) also tracks individual acceptance criteria. Estimates cover only the journeys with an effort column.
@@ -89,7 +89,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 | [Nothing today](test-plans/nothing-today.md) | Know when nothing nearby fits, with the real number checked and tomorrow's pick. | L2-035 | 100% | 1.5 |
 | [Week ahead](test-plans/week-ahead.md) | Plan the next seven days with a confidence meter and plan tags. | L2-040, L2-041, L2-043 | 100% | 3 |
 | [Change an answer](test-plans/change-an-answer.md) | Review every answer on the Household screen and change any of them. | L2-064, L2-065 | 100% | 3 |
-| [Add children](test-plans/household-setup.md#about-you-partner-and-children) | Enter each child’s name, age and interests. Grouped setup brings up to ten children together on one screen. | L2-014–L2-016 | 0% | 2.5 |
+| [Add children](test-plans/household-setup.md#about-you-partner-and-children) | Add up to ten children in order. Age zero means under one. Interests are optional. | L2-014–L2-016 | 100% | 2.5 |
 | [Location](test-plans/household-setup.md#faith-location-and-travel) | Enter a city or postal code, or share approximate location, and see where Oggio found you. | L2-019–L2-021 | 100% | 3 |
 | [Leave and resume](test-plans/household-setup.md#start-leave-and-resume) | Return to the saved question. The new welcome-back screen will name the group to resume. | L2-002, L2-006, L2-008 | 0% | 2.5 |
 | [Regular plans](test-plans/weekly-plans.md) | Add weekly plans during setup or finish without any. | L2-030 | 0% | 1 |
@@ -97,8 +97,8 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 | [Add a plan](test-plans/weekly-plans.md) | Add a weekly plan after setup, including who goes and where. | L2-025–L2-027, L2-029, L2-031 | 60% | 2.5 |
 | [Check confidence](test-plans/check-confidence.md) | See which days are verified, likely or an early look, and why. | L2-043, L2-050, L2-053 | 100% | 1.5 |
 | [Change a plan](test-plans/weekly-plans.md) | Update a weekly plan’s details and see picks follow. | L2-025, L2-026, L2-029 | 67% | 1 |
-| [Delete everything](test-plans/household-setup.md#review-privacy-and-delete-everything) | Erase the household’s answers, location, plans and drafts. Deletion must also clear saved events and sitter dates once stored. An attached account stays open. | L2-004, L2-070, L2-071 | 67% | 2 |
-| [Add a partner](test-plans/household-setup.md#about-you-partner-and-children) | Enter your partner’s name, age and interests together on the new Partner screen. | L2-005, L2-012, L2-014, L2-015 | 0% | 1 |
+| [Delete everything](test-plans/household-setup.md#review-privacy-and-delete-everything) | Erase answers, location, weekly and one-off plans, saved events, sitter dates and this tab’s drafts. Return to Welcome. An attached account stays open. | L2-004, L2-070, L2-071 | 100% | 2 |
+| [Add a partner](test-plans/household-setup.md#about-you-partner-and-children) | Enter your partner’s name and age together. Choose any interests, or leave them blank. | L2-005, L2-012, L2-014, L2-015 | 75% | 1 |
 | [Remove a plan](test-plans/weekly-plans.md) | Confirm removing a weekly plan, with Undo. | L2-028 | 100% | 1.5 |
 | [Month ahead](test-plans/month-ahead.md) | Preview thirty days on a calendar and open any day. | L2-042 | 100% | 2 |
 | [Go back](test-plans/household-setup.md#start-leave-and-resume) | Revisit an earlier answer and change it. In grouped setup, Back moves one group at a time. | L2-007, L2-009 | 0% | 1.5 |
@@ -108,7 +108,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 | [Finish](test-plans/weekly-plans.md) | Complete setup and land on Today with a welcome message. | L2-030, L2-038 | 50% | 1 |
 | [Try again](test-plans/household-setup.md#start-leave-and-resume) | Retry a failed request without starting over. | L2-010, L2-037, L2-077 | 67% | 1 |
 | [Review privacy](test-plans/household-setup.md#review-privacy-and-delete-everything) | Check what Oggio stores and who can see it. | L2-066, L2-072 | 100% | 0.5 |
-| [About you](test-plans/household-setup.md#about-you-partner-and-children) | Enter your first name and who’s at home. The new About you group combines both questions. | L2-012, L2-013 | 0% | 1 |
+| [About you](test-plans/household-setup.md#about-you-partner-and-children) | Enter your first name and choose who’s at home. Only the people you select need details. | L2-012, L2-013 | 100% | 1 |
 | [Faith](test-plans/household-setup.md#faith-location-and-travel) | Choose a faith from a list or skip it, and get picks that respect it. | L2-017, L2-018, L2-046 | 100% | 2 |
 | [Rephrase on this device](test-plans/rephrase-on-this-device.md) | Request different wording without sending family details off your device. | L2-073, L2-074 | 100% | 1.5 |
 
@@ -300,14 +300,14 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Grouped onboarding
 
-**Planned · 1 of 8 new requirements implemented.** Replace the single-question [setup path](specs/L2.md#l2-005-question-path) with [grouped onboarding](mocks/README.md#grouped-onboarding). Start with [About you](mocks/pages/setup-about/default.html), include Partner and Children only when applicable, then ask about faith, location, travel and weekly plans. The [onboarding shell](design-system/components/onboarding-shell.html) tracks the five to seven groups that apply.
+**Planned · 2 of 8 new requirements implemented.** The [setup path](specs/L2.md#l2-005-question-path) starts with [About you](mocks/pages/setup-about/default.html). [Grouped onboarding](mocks/README.md#grouped-onboarding) includes Partner and Children only when applicable. Faith, location, travel and weekly plans follow. The [onboarding shell](design-system/components/onboarding-shell.html) tracks the five to seven groups that apply.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [Start, resume or restart](detailed-designs/onboarding/save-and-restore-answers/README.md) | **Find events** and **Start over** open About you. Resume at the saved group, including from an old question link. Keep completed answers, prefill incomplete groups and restore unsent edits after reload. | `L2-001–L2-003`, `L2-005–L2-010`, `L2-230` | 20% |
-| [Fill in a group](detailed-designs/onboarding/fill-in-a-grouped-form/README.md) | Save one complete group on **Continue**. Show [errors beside fields](mocks/pages/setup-children/invalid.html) and preserve earlier groups. Back revisits the previous group. Changing who lives at home removes answers that no longer apply. | `L2-012`, `L2-013`, `L2-224`, `L2-225`, `L2-230` | 0% |
+| [Fill in a group](detailed-designs/onboarding/fill-in-a-grouped-form/README.md) | Save one complete group on **Continue**. Show [errors beside fields](mocks/pages/setup-children/invalid.html) and preserve earlier groups. Back revisits the previous group. Changing who lives at home removes answers that no longer apply. | `L2-012`, `L2-013`, `L2-224`, `L2-225`, `L2-230` | 40% |
 | [Use any screen size](detailed-designs/onboarding/fill-in-a-grouped-form/README.md#requirements) | Get a progress bar on phones, a side list from large screens and the children beside their fields from extra-large ones. | `L2-226` | 0% |
-| [Add a person](detailed-designs/household/record-household-members/README.md) | Enter a partner’s or child’s name, age and optional interests together. Use the age stepper and add up to ten [child cards](mocks/pages/setup-children/default.html). | `L2-014–L2-016`, `L2-227` | 0% |
+| [Add a person](detailed-designs/household/record-household-members/README.md) | Enter a partner’s or child’s name, age and optional interests together. Use the age stepper and add up to ten [child cards](mocks/pages/setup-children/default.html). | `L2-014–L2-016`, `L2-227` | 100% |
 | [See your reach](detailed-designs/household/configure-travel-limits/README.md) | Choose cars and travel time together. From 768 px the [reach figure](mocks/pages/setup-driving/default.html) updates the distance as the slider moves or you switch to walking. | `L2-022`, `L2-023`, `L2-228` | 0% |
 | [Edit one group](detailed-designs/household/edit-one-group-from-household/README.md) | Open a prefilled group from People, Place and travel or Faith. Cancel without saving or [save changes](mocks/pages/household/saved.html). New answers affect tomorrow’s picks. Today’s picks stay. | `L2-064`, `L2-065`, `L2-229` | 100% |
 | [Use setup with a keyboard or screen reader](detailed-designs/onboarding/fill-in-a-grouped-form/README.md#requirements) | Hear each group announced, tab through its fields and hear counts as they change. | `L2-231` | 0% |
@@ -338,14 +338,14 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 **Planned · 0 of 4 requirements implemented.** The [updated Today mock](mocks/pages/today/default.html) adds two personal signals and one automatic rule to the [carousel design](#today-carousels). Each row needs at least three qualifying events.
 
-**Open decision.** [L2-247](specs/L2.md#l2-247-saved-events-and-sitter-dates) defines storage and privacy. A screen and API for saving events or recording sitter dates remain unspecified. Until those records exist, [omit both personal rows](mocks/pages/today/no-saved.html). The weekend rule works independently.
+**Household inputs.** [Save event](mocks/pages/today/saved.html) on a pick and [Record date](mocks/pages/plans/sitter-recorded.html) on Plans are optional. Both [stay private and are erased with the household](test-plans/household-setup.md#review-privacy-and-delete-everything). Matching rows, export and restore checks remain open. With no matching records, [omit both personal rows](mocks/pages/today/no-saved.html). The weekend rule works independently.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [See events like one you saved](detailed-designs/recommendations/fill-saved-and-sitter-carousels/README.md) | Try the five most recent saves, newest first. Use the first current listing with at least three [similar events](mocks/pages/today-carousel/saved.html) sharing an interest tag. Exclude the saved listing itself and today’s picks. | `L2-244`, `L2-247` | 0% |
 | [Get an evening for two](detailed-designs/recommendations/fill-saved-and-sitter-carousels/README.md) | For a household with a partner, children and a sitter date in the previous 14 days, show [Just the two of you](mocks/pages/today-carousel/two-of-you.html). Include adult events with a minimum age of at least 16 starting from 17:00. Keep travel and plan checks, skipping the child requirements. | `L2-245`, `L2-247` | 0% |
 | [Look at the weekend](detailed-designs/recommendations/show-the-weekend-carousel/README.md) | Browse [Saturday and Sunday](mocks/pages/today-carousel/weekend-both.html) on weekdays, Sunday only on Saturday and no row on Sunday. Check each day’s plans and show only Likely or Verified events. Exclude these from today’s count. Ahead keeps its daily forecast. | `L2-246` | 0% |
-| [Keep saved events and sitter dates with the household](detailed-designs/recommendations/fill-saved-and-sitter-carousels/README.md) | Keep up to 50 saves and 20 sitter dates per household, with or without an account. Remove sitter dates after 60 days. Keep both records out of Admin and logs, include them in exports and erase them with the household or account. | `L2-071`, `L2-212`, `L2-218`, `L2-247` | 0% |
+| [Keep saved events and sitter dates with the household](detailed-designs/recommendations/fill-saved-and-sitter-carousels/README.md) | Keep up to 50 saves and 20 sitter dates per household, with or without an account. Remove sitter dates after 60 days. Keep both records out of Admin and logs, include them in exports and erase them with the household or account. | `L2-071`, `L2-212`, `L2-218`, `L2-247` | 25% |
 
 In Admin, choose **Something you saved** or **A night out** for a personal carousel, or **This weekend** for an automatic one. Previews use a fictional household. Compare [Today without enough weekend events](mocks/pages/today/no-weekend.html).
 

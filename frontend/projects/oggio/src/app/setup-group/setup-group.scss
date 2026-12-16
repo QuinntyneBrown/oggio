@@ -1,0 +1,10 @@
+[role='alert'] {
+  margin-bottom: var(--space-4);
+  color: var(--color-danger-fg);
+  font: var(--text-label);
+}
+[hint] {
+  color: var(--color-fg-muted);
+  font: var(--text-body-sm);
+  overflow-wrap: anywhere;
+}

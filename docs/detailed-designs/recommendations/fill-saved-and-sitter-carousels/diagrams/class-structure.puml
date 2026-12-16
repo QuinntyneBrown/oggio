@@ -19,15 +19,18 @@ enum CarouselSignal {
   ANightOut
 }
 class "SavedEvent" as se <<record>> {
-  +HouseholdId: Guid
-  +ListingKey: string
+  +ListingId: string
   +SavedAt: DateTimeOffset
 }
 class "SitterBooking" as sb <<record>> {
-  +HouseholdId: Guid
   +Date: DateOnly
   +RecordedAt: DateTimeOffset
 }
+class Household {
+  +ActiveBookings(today): SitterBooking[]
+}
+Household "1" *-- "0..50" se : Saved
+Household "1" *-- "0..20" sb : SitterBookings
 class "SavedEvents" as s <<static>> {
   +Pick(saved, catalogue, eligible, now): (Listing, RankedOuting[])?
   -MaxSaved = 50

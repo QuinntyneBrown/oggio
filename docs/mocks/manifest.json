@@ -200,7 +200,10 @@
         "rephrased",
         "edge",
         "no-saved",
-        "no-weekend"
+        "no-weekend",
+        "saving",
+        "saved",
+        "save-failed"
       ],
       "route": "/today",
       "requirements": [
@@ -355,7 +358,11 @@
         "loading",
         "empty",
         "error",
-        "limit"
+        "limit",
+        "sitter-invalid",
+        "sitter-recording",
+        "sitter-recorded",
+        "sitter-failed"
       ],
       "route": "/plans",
       "requirements": [
@@ -368,6 +375,7 @@
         "L2-232",
         "L2-235",
         "L2-242",
+        "L2-247",
         "L2-075",
         "L2-076",
         "L2-238",

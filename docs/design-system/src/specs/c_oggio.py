@@ -645,7 +645,7 @@ pick_card = {
     "group": "Oggio",
     "lead": "One of today's picks: picture, facts, why it fits, an add button and the listing.",
     "native": "<code>&lt;article&gt;</code>",
-    "overview": "<p>Use it for each of today\'s picks, inside the <a href=\"pick-swiper.html\">pick swiper</a>. It answers what, where, what it costs, why this family and how sure, and ends with the <a href=\"add-to-plans-button.html\">add button</a> and a quiet listing link. "
+    "overview": "<p>Use it for each of today\'s picks, inside the <a href=\"pick-swiper.html\">pick swiper</a>. It answers what, where, what it costs, why this family and how sure, and ends with the <a href=\"add-to-plans-button.html\">add button</a>, a listing link and the separate Save event button. Saving for suggestions never reserves time. "
                 "<b>Today design adopted:</b> the 4:3 rounded picture, the ages line and the add button are new; the card is the same for both picks, and the compact <a href=\"pick-summary.html\">pick summary</a> is no longer used on Today. The markup below is the earlier lead pick; the strip above is current (<code>.pick-card</code>).</p>",
     "anatomy": {
         "figure": PICK,
@@ -692,7 +692,7 @@ pick_card = {
                 (".today-grid / .side-col", "Today layout.")],
     "sources": ["pages/today/default", "pages/today/sample", "pages/today/edge"],
 }
-pick_card["variants"].insert(0, {"title": "In the strip (current)", "html": f'<div class="ds-block ds-force" style="max-width: 26rem">{part("pages/today/default", "pick-card", 0)}</div>', "caption": "The 4:3 picture, details, reason, ages, add button and listing link."})
+pick_card["variants"].insert(0, {"title": "In the strip (current)", "html": f'<div class="ds-block ds-force" style="max-width: 26rem">{part("pages/today/default", "pick-card", 0)}</div>', "caption": "The 4:3 picture, details, reason, ages, add button, listing link and Save event. The quiet save button keeps focus through Saving…, Event saved and Retry save. Include the event title in its accessible name."})
 
 
 # ------------------------------------------------------------ pick summary ----

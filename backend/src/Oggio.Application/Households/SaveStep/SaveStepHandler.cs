@@ -10,6 +10,6 @@ public sealed class SaveStepHandler(IHouseholds store, Catalog data) : IRequestH
         var current = await store.Require(request.Id, token);
         var changed = Onboarding.Save(current, request.Key, request.Values, data, request.ReturnToHousehold);
         await store.Save(request.Id, changed, token);
-        return Onboarding.View(changed, data);
+        return request.Key == "about" ? Onboarding.SetupView(changed, data) : Onboarding.View(changed, data);
     }
 }

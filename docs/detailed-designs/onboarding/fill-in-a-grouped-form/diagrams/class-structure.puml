@@ -10,25 +10,26 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Fill in a grouped form
-class "Wizard" as wz {
+class "SetupGroup" as wz {
   +group: Signal<GroupKey>
   +errors: Signal<Map<string,string>>
   +busy: Signal<boolean>
-  +next(): Promise<void>
+  +save(): Promise<void>
   +back(): void
 }
-class "GroupValidator" as gv {
-  +check(group: GroupKey, answer: object): Map<string,string>
+class "HouseholdFields" as gv {
+  +valid: Signal<boolean>
+  +answer: Signal<GroupAnswer>
 }
 class "FamilyClient" as fc {
   +save(key: string, answer: object): Promise<Household>
 }
 class "Onboarding" as on {
-  +Save(family: Household, key: string, answer: object, data: Catalog): Household
+  +SaveGroup(family: Household, answer: HouseholdEdit, data: Catalog): Household
 }
-class "StepLayout" as sl {
-  +index: InputSignal<number>
-  +count: InputSignal<number>
+class "OnboardingShell" as sl {
+  +current: InputSignal<number>
+  +total: InputSignal<number>
 }
 wz ..> gv : Check
 wz ..> fc : Save group

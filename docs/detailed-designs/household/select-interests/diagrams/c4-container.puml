@@ -4,9 +4,9 @@ LAYOUT_WITH_LEGEND()
 title Container — Select interests
 Person(person, "Visitor")
 System_Boundary(og, "Oggio") {
-  Container(cF, "Oggio web app", "Angular", "Wizard, Chip, FamilyClient")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nSaveStepHandler, Onboarding,\nCatalog")
+  Container(cF, "Oggio web app", "Angular", "SetupGroup, ChipGroup, FamilyClient")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nEditGroupHandler, Onboarding,\nCatalog")
 }
-Rel(person, cF, "Restore or expand options")
-Rel(cF, cA, "PUT interests")
+Rel(person, cF, "See all 15 choices and saved retired labels")
+Rel(cF, cA, "PUT partner or children")
 @enduml
