@@ -1,8 +1,10 @@
 // Acceptance Test
-// Traces to: L2-220, L2-222
+// Traces to: L2-218, L2-220, L2-222
 // Description: Export and deletion refuse other sites, are never stored, are limited per account and address, and send the file compressed.
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using Oggio.Domain;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Api.Email;
 
@@ -112,7 +114,21 @@ public sealed class DataSafeguardTests
         Assert.NotEqual(HttpStatusCode.TooManyRequests, elsewhere.StatusCode);
     }
 
-    // L2-222 criteria 2 and 4, against a local server.
+    /// <summary>L2-218 criterion 10: ten children and thirty weekly plans.</summary>
+    private static async Task FillToTheCaps(AccountSite site, string email)
+    {
+        await using var db = site.Database();
+        var key = db.Accounts.Single(x => x.Email == email).HouseholdId;
+        var row = db.Families.Single(x => x.Id == key);
+        var answers = Enumerable.Range(1, 10).ToDictionary(n => $"child{n}-age", _ => new[] { "7" });
+        row.Data = JsonSerializer.Serialize(new Household(answers)
+        {
+            Plans = [.. Enumerable.Range(0, 30).Select(_ => new Commitment(Guid.NewGuid(), "Swim", "Monday", "17:00", "18:00"))],
+        });
+        await db.SaveChangesAsync();
+    }
+
+    // L2-218 criterion 10 and L2-222 criteria 2 and 4, against a local server.
     [Fact]
     public async Task QueuingAnExportAndClosingAnAccountMeetTheirBudgets()
     {
@@ -124,6 +140,7 @@ public sealed class DataSafeguardTests
             site.Clock.Advance(TimeSpan.FromSeconds(7));
             using var family = await Family(site, i);
             (await family.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
+            await FillToTheCaps(site, $"guard{i}@example.test");
             var watch = System.Diagnostics.Stopwatch.StartNew();
             (await family.PostAsync(Export, null)).EnsureSuccessStatusCode();
             asks.Add(watch.Elapsed.TotalMilliseconds);
