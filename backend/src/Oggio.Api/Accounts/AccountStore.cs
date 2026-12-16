@@ -11,8 +11,8 @@ public sealed record GoogleIdentity(string Subject, string Email, string Name, s
 /// <summary>Do not send any of the new cookies until the whole sign-in has committed.</summary>
 public sealed record OpenedAccount(string Next, string Session, string? HouseholdCookie);
 
-/// <summary>An unknown subject can be offered sign-up only when its address is unclaimed.</summary>
-public sealed record AccountMatch(OpenedAccount? Opened, bool Conflict = false);
+/// <summary>A successful match opens an account or issues a choice cookie. A conflict does neither.</summary>
+public sealed record AccountMatch(OpenedAccount? Opened, string? Choice = null);
 
 /// <summary>A browser's live session. <c>Renewed</c> asks for the cookie's 30 days to start again.</summary>
 public sealed record SignedIn(Guid Account, string Session, string? Household, bool Renewed);
@@ -98,25 +98,31 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
     /// save it in one transaction so a reassigned email cannot open or duplicate another account.
     /// </summary>
     public Task<AccountMatch> Match(GoogleIdentity person, bool signUp,
-        Func<AccountRow, bool, CancellationToken, Task<OpenedAccount>> open, CancellationToken token, string? pending = null) =>
+        Func<AccountRow, bool, CancellationToken, Task<OpenedAccount>> open, CancellationToken token,
+        string? pending = null, string? returnTo = null) =>
         InTransaction(async ct =>
         {
             if (pending != null && await Drop(pending, ct, requireLive: true) != 1)
-                return new AccountMatch(null, Conflict: true);
+                return new AccountMatch(null);
             var account = await db.Accounts.SingleOrDefaultAsync(x => x.Subject == person.Subject, ct);
             // The database may compare strings without regard to case. Subjects must match exactly.
-            if (account != null && account.Subject != person.Subject) return new AccountMatch(null, Conflict: true);
+            if (account != null && account.Subject != person.Subject) return new AccountMatch(null);
             if (account?.Email != person.Email)
             {
                 var address = person.Email.ToUpperInvariant();
                 if (await db.Accounts.AnyAsync(x => x.Email.ToUpper() == address && x.Subject != person.Subject, ct))
-                    return new AccountMatch(null, Conflict: true);
+                    return new AccountMatch(null);
             }
             var created = account == null;
             var now = clock.GetUtcNow();
             if (account == null)
             {
-                if (!signUp) return new AccountMatch(null);
+                if (!signUp) return new AccountMatch(null, await Hold(person, returnTo, ct));
+                // L2-181: once this subject has an account, no other browser's pending choice
+                // may keep a second copy of their profile or restore it after erasure.
+                // Recheck the subject in memory for databases with a case-insensitive collation.
+                var prior = await db.PendingIdentities.Where(x => x.Subject == person.Subject).ToListAsync(ct);
+                db.PendingIdentities.RemoveRange(prior.Where(x => x.Subject == person.Subject));
                 account = new AccountRow
                 {
                     Id = Guid.NewGuid(), Subject = person.Subject, Email = person.Email, Name = person.Name, CreatedAt = now
@@ -221,14 +227,16 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
     }
 
     /// <summary>L2-157: keeps a verified identity with no account for ten minutes, on the server only.</summary>
-    public async Task Hold(string browser, GoogleIdentity person, string? returnTo, CancellationToken token)
+    private async Task<string> Hold(GoogleIdentity person, string? returnTo, CancellationToken token)
     {
+        var choice = AccountCookies.New();
         db.PendingIdentities.Add(new PendingIdentityRow
         {
-            Id = browser, Subject = person.Subject, Email = person.Email, Name = person.Name,
+            Id = BrowserSession.Hash(choice), Subject = person.Subject, Email = person.Email, Name = person.Name,
             PictureUrl = person.Picture, ReturnTo = returnTo, Expires = Now + (long)Attempt.TotalSeconds,
         });
         await db.SaveChangesAsync(token);
+        return choice;
     }
 
     public async Task<(PendingIdentityRow Identity, long RemainingMs)?> Held(string browser, CancellationToken token)

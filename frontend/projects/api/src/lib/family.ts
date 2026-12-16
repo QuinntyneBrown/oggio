@@ -23,6 +23,8 @@ export type GroupAnswer =
 
 export interface Family {
   readonly state: Signal<Household | undefined>;
+  /** A session change must also replace an unfinished first read. */
+  readonly restoring: boolean;
   /** Drop the cached answer when the browser's active household may have changed. */
   invalidate(): void;
   restore(): Promise<Household | undefined>;

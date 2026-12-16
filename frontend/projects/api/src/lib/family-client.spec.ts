@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-001, L2-002, L2-005, L2-065, L2-230
+// Traces to: L2-001, L2-002, L2-005, L2-065, L2-175, L2-230
 // Description: Publish confirmed household changes and distinguish edits from ordinary setup.
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -41,6 +41,53 @@ it('resumes and then follows the saved server step', async () => {
   await save;
   expect(api.state()?.next).toBe('faith');
 });
+
+for (const status of [200, 401]) {
+  it('ignores a late household ' + status + ' from an earlier session', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const api = TestBed.inject(FamilyClient);
+    const http = TestBed.inject(HttpTestingController);
+    const previous = api.restore();
+    const stale = http.expectOne('/api/household');
+    api.invalidate();
+    const newSession = api.restore();
+    const next = { next: null, steps: [], placeName: 'Ottawa' };
+    http.expectOne('/api/household').flush(next);
+    await newSession;
+    if (status === 200) stale.flush({ ...next, placeName: 'Toronto' });
+    else stale.flush(null, { status, statusText: 'Unauthorized' });
+    expect(await previous).toEqual(next);
+    expect(api.state()).toEqual(next);
+    http.verify();
+  });
+}
+
+for (const operation of ['open', 'save']) {
+  it('never publishes an old ' + operation + ' result into the new household', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const api = TestBed.inject(FamilyClient);
+    const http = TestBed.inject(HttpTestingController);
+    const previous = operation === 'save' ? api.save('faith', { faith: null }) : api.open();
+    if (operation === 'save') {
+      http.expectOne('/api/steps/faith').flush({ next: 'location' });
+      await Promise.resolve();
+    }
+    const stale = http.expectOne('/api/household');
+    api.invalidate();
+    const newSession = api.restore();
+    const next = { next: null, steps: [], placeName: 'Ottawa' };
+    http.expectOne('/api/household').flush(next);
+    await newSession;
+    stale.flush({ ...next, placeName: 'Toronto' });
+    await expect(previous).rejects.toThrow();
+    expect(api.state()).toEqual(next);
+    http.verify();
+  });
+}
 it('signals a household edit without sending the answer in the URL', async () => {
   TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
   const api = TestBed.inject(FamilyClient);

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-155, L2-157, L2-161, L2-171, L2-172, L2-174, L2-176, L2-180
+// Traces to: L2-155, L2-157, L2-161, L2-171, L2-172, L2-174, L2-175, L2-176, L2-180
 // Description: Ask who is signed in at most once and never for an anonymous browser, start and finish a Google sign-in, and forget the account on sign-out.
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -58,10 +58,44 @@ it('reads who is signed in once per page load', async () => {
   http.expectOne({ method: 'GET', url: '/api/account' }).flush(maya);
   expect(await first).toEqual(maya);
   expect(await second).toEqual(maya);
+  api.clearFailedRead();
   expect(await api.identify()).toEqual(maya);
   expect(api.account()).toEqual(maya);
   http.verify();
 });
+
+it('forgets the cached profile without a request when another tab removes the hint', async () => {
+  const { api, http, page } = setup(signedIn);
+  const first = api.identify();
+  http.expectOne('/api/account').flush(maya);
+  await first;
+  page.cookie = '';
+  expect(await api.identify()).toBeNull();
+  expect(api.account()).toBeNull();
+  http.verify();
+});
+
+for (const status of [200, 401]) {
+  it(
+    'ignores a late ' + status + ' from the previous session after another account opens',
+    async () => {
+      const { api, http, page } = setup(signedIn);
+      const previous = api.identify();
+      const pending = http.expectOne('/api/account');
+      api.invalidate();
+      const robin = { ...maya, name: 'Robin Chen', email: 'robin@example.com' };
+      const fresh = api.identify();
+      http.expectOne('/api/account').flush(robin);
+      await fresh;
+      if (status === 200) pending.flush(maya);
+      else pending.flush(null, { status, statusText: 'Unauthorized' });
+      await previous;
+      expect(api.account()).toEqual(robin);
+      expect(page.written).toEqual([]);
+      http.verify();
+    },
+  );
+}
 
 it('treats an ended session as an anonymous browser and stops asking', async () => {
   const { api, http, page } = setup(signedIn);
@@ -80,9 +114,25 @@ it('reports a failed read and reads again when asked', async () => {
   http.expectOne('/api/account').flush(null, { status: 503, statusText: 'Unavailable' });
   await expect(failed).rejects.toMatchObject({ status: 503 });
   expect(api.account()).toBeUndefined();
+  await expect(api.identify()).rejects.toMatchObject({ status: 503 });
+  http.verify();
   const again = api.identify(true);
   http.expectOne('/api/account').flush(maya);
   expect(await again).toEqual(maya);
+});
+
+it('shares a temporary failure on one page and allows one fresh read on the next', async () => {
+  const { api, http } = setup(signedIn);
+  const read = api.identify();
+  http.expectOne('/api/account').flush(null, { status: 500, statusText: 'Server error' });
+  await expect(read).rejects.toMatchObject({ status: 500 });
+  expect(api.identify()).toBe(read);
+  api.clearFailedRead();
+  const next = api.identify();
+  expect(api.identify()).toBe(next);
+  http.expectOne('/api/account').flush(maya);
+  expect(await next).toEqual(maya);
+  http.verify();
 });
 
 it('starts an attempt with the mode and return address, and returns the address at Google', async () => {

@@ -36,7 +36,7 @@
               <a class="settings__action" href="https://myaccount.google.com" target="_blank" rel="noopener noreferrer">Manage on Google<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
             </li></ul>
             <p class="settings__note">Oggio has no password of its own. Your name and photo come from Google — change them there.</p>
-          </section></div><span class="ds-callout" style="left: 5%; top: 12%;" aria-hidden="true">1</span><span class="ds-callout" style="left: 5%; top: 45%;" aria-hidden="true">2</span><span class="ds-callout" style="left: 12%; top: 62%;" aria-hidden="true">3</span><span class="ds-callout" style="left: 80%; top: 60%;" aria-hidden="true">4</span><span class="ds-callout" style="left: 5%; top: 88%;" aria-hidden="true">5</span></figure><ol class="ds-anatomy__list"><li><div><b>Heading</b><small>An <code>h2</code> naming the section.</small></div></li><li><div><b>Icon</b><small>Optional 40px round tile; Google’s G sits on a white tile.</small></div></li><li><div><b>Label and hint</b><small>The label is semibold; the hint is muted and wraps.</small></div></li><li><div><b>End control</b><small>A link, switch, select or tag.</small></div></li><li><div><b>Note</b><small>Optional muted line under the list.</small></div></li></ol></div>
+          </section></div><span class="ds-callout" style="left: 5%; top: 12%;" aria-hidden="true">1</span><span class="ds-callout" style="left: 5%; top: 45%;" aria-hidden="true">2</span><span class="ds-callout" style="left: 12%; top: 62%;" aria-hidden="true">3</span><span class="ds-callout" style="left: 80%; top: 60%;" aria-hidden="true">4</span><span class="ds-callout" style="left: 5%; top: 88%;" aria-hidden="true">5</span></figure><ol class="ds-anatomy__list"><li><div><b>Heading</b><small>An <code>h2</code> naming the section.</small></div></li><li><div><b>Icon</b><small>Optional 40px round tile. The four-colour G is decorative. The text names Google.</small></div></li><li><div><b>Label and hint</b><small>The label is semibold; the hint is muted and wraps.</small></div></li><li><div><b>End control</b><small>A link, switch, select or tag.</small></div></li><li><div><b>Note</b><small>Optional muted line under the list.</small></div></li></ol></div>
 </section>
 <section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
 <h3>With an icon and a link</h3><div class="ds-example"><div class="ds-example__canvas ds-example__canvas--canvas"><div class="ds-block ds-force"><section class="settings" aria-labelledby="acc-signin-1275">
@@ -47,13 +47,16 @@
               <a class="settings__action" href="https://myaccount.google.com" target="_blank" rel="noopener noreferrer">Manage on Google<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
             </li></ul>
             <p class="settings__note">Oggio has no password of its own. Your name and photo come from Google — change them there.</p>
-          </section></div></div><div class="ds-example__caption"><span>A fact about the account, a link to change it elsewhere, and a note.</span></div><details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;section class=&quot;settings&quot; aria-labelledby=&quot;s1&quot;&gt;
+          </section></div></div><div class="ds-example__caption"><span>Google supplies the name and photo. The date shows when the account was created, including the year for an older account.</span></div><details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;section class=&quot;settings&quot; aria-labelledby=&quot;s1&quot;&gt;
   &lt;div class=&quot;settings__head&quot;&gt;&lt;h2 class=&quot;settings__title&quot; id=&quot;s1&quot;&gt;Sign-in&lt;/h2&gt;&lt;!-- optional action --&gt;&lt;/div&gt;
   &lt;ul class=&quot;settings__list&quot;&gt;
-    &lt;li class=&quot;setting-row&quot;&gt;
-      &lt;span class=&quot;setting-row__icon&quot;&gt;…&lt;/span&gt;
+    &lt;li class=&quot;setting-row setting-row--stack&quot;&gt;
+      &lt;span class=&quot;setting-row__icon setting-row__icon--card&quot; aria-hidden=&quot;true&quot;&gt;…&lt;/span&gt;
       &lt;span class=&quot;setting-row__text&quot;&gt;&lt;span class=&quot;setting-row__label&quot;&gt;Google&lt;/span&gt;&lt;span class=&quot;setting-row__hint&quot;&gt;maya.rossi@gmail.com · since June 2&lt;/span&gt;&lt;/span&gt;
-      &lt;a class=&quot;settings__action&quot; href=&quot;…&quot;&gt;Manage on Google …&lt;/a&gt;
+      &lt;a class=&quot;settings__action&quot; href=&quot;https://myaccount.google.com&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;
+        Manage on Google&lt;span class=&quot;icon&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;
+        &lt;span class=&quot;visually-hidden&quot;&gt; (opens in a new tab)&lt;/span&gt;
+      &lt;/a&gt;
     &lt;/li&gt;
   &lt;/ul&gt;
   &lt;p class=&quot;settings__note&quot;&gt;Oggio has no password of its own.&lt;/p&gt;
@@ -72,7 +75,7 @@
 <section class="ds-section" id="sizes" data-na="One size. Rows are at least 44px tall with 12px of padding above and below (16px from MD)."><h2><a href="#sizes">Sizes</a></h2><p class="ds-na">One size. Rows are at least 44px tall with 12px of padding above and below (16px from MD).</p></section>
 <section class="ds-section" id="states" data-na="A row has no state of its own; its control does. See the switch, select and button pages."><h2><a href="#states">States</a></h2><p class="ds-na">A row has no state of its own; its control does. See the switch, select and button pages.</p></section>
 <section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behaviour</a></h2>
-<ul><li>Rows stay on one line at every width. A row with a link or a select that would not fit stacks that control below the text on XS.</li><li>The list fills its column; from LG the page puts three sections in the 8-column main region.</li></ul>
+<ul><li>“Manage on Google” sits below the text under 576px and at the end of the row from 576px. The time select also stacks on XS.</li><li>The list fills its column; from LG the page puts three sections in the 8-column main region.</li></ul>
 </section>
 <section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
 <p>Rules use <code>--color-border-default</code>; icon tiles use <code>--color-bg-subtle</code>; the tag uses the success tokens.</p><div class="ds-themes"><div data-theme="light"><div class="ds-example__canvas"><div class="ds-block ds-force"><section class="settings" aria-labelledby="acc-signin-1279">
@@ -131,10 +134,13 @@
 <pre><code>&lt;section class=&quot;settings&quot; aria-labelledby=&quot;s1&quot;&gt;
   &lt;div class=&quot;settings__head&quot;&gt;&lt;h2 class=&quot;settings__title&quot; id=&quot;s1&quot;&gt;Sign-in&lt;/h2&gt;&lt;!-- optional action --&gt;&lt;/div&gt;
   &lt;ul class=&quot;settings__list&quot;&gt;
-    &lt;li class=&quot;setting-row&quot;&gt;
-      &lt;span class=&quot;setting-row__icon&quot;&gt;…&lt;/span&gt;
+    &lt;li class=&quot;setting-row setting-row--stack&quot;&gt;
+      &lt;span class=&quot;setting-row__icon setting-row__icon--card&quot; aria-hidden=&quot;true&quot;&gt;…&lt;/span&gt;
       &lt;span class=&quot;setting-row__text&quot;&gt;&lt;span class=&quot;setting-row__label&quot;&gt;Google&lt;/span&gt;&lt;span class=&quot;setting-row__hint&quot;&gt;maya.rossi@gmail.com · since June 2&lt;/span&gt;&lt;/span&gt;
-      &lt;a class=&quot;settings__action&quot; href=&quot;…&quot;&gt;Manage on Google …&lt;/a&gt;
+      &lt;a class=&quot;settings__action&quot; href=&quot;https://myaccount.google.com&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;
+        Manage on Google&lt;span class=&quot;icon&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;
+        &lt;span class=&quot;visually-hidden&quot;&gt; (opens in a new tab)&lt;/span&gt;
+      &lt;/a&gt;
     &lt;/li&gt;
   &lt;/ul&gt;
   &lt;p class=&quot;settings__note&quot;&gt;Oggio has no password of its own.&lt;/p&gt;

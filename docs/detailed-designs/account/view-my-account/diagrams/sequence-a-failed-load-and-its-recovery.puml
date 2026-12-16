@@ -13,26 +13,59 @@ skinparam rectangle {
 actor "Family member" as u
 box "Frontend — Family web app" #E0F2FE
   participant "AccountPage" as p
-  participant "AccountStore" as s
+  participant "AccountsClient" as s
+  participant "FamilyClient" as h
 end box
 box "Backend — Oggio API" #D1FADF
   participant "AccountController" as c
+  participant "HouseholdController" as a
 end box
-u -> p : Open /account
-p -> s : load()
-s -> c : GET /api/account
-alt 5xx, timeout or offline
+alt Leave My Account open in a hidden tab
+  u -> p : Hide tab
+  p -> s : invalidate()
+  p -> h : invalidate()
+  u -> p : Restore tab
+else Another window changes the session
+  note over p,s : Google return, pending acceptance or sign-out.\nThe account hint can stay set across two sign-ins.
+  s -> p : sessionChanges from BroadcastChannel (null)
+  p -> s : invalidate()
+  p -> h : invalidate()
+end
+note over p,h : Clear the previous profile and household. Ignore late 200 or 401 replies from the old session.
+p -> s : identify()
+alt Account hint removed
+  s --> p : No request or profile
+  p --> u : Go to sign-in once
+else Account hint still present
+ s -> c : GET /api/account
+ alt Signed in
+  c --> s : 200
+  s --> p : Current profile
+  p --> u : Updated name, email and avatars
+  p -> h : restore()
+  h -> a : GET /api/household
+  a --> h : Current household
+  h --> p : Current household only
+  opt Earlier household request finishes late
+    a --> h : Response from previous session
+    h -> h : Ignore older generation
+  end
+ else 5xx, timeout or offline
   c --> s : Failure
   s --> p : error
   p --> u : "Couldn’t load your account." with Try again and Sign out (L2-177)
   u -> p : Try again
-  p -> s : load()
+  p -> s : identify(true)
   s -> c : GET /api/account
   c --> s : 200
-  p --> u : The page
-else 401, the session ended
+  s --> p : Current profile
+  p --> u : My Account
+ else 401, the session ended
   c --> s : 401
-  s --> p : anonymous
+  s -> s : Forget the account and hint
+  s --> p : No profile
+  note over p,s : A failed sign-out must also respect this 401.
   p --> u : Go to /sign-in?return=%2Faccount once (L2-175)
+ end
 end
 @enduml

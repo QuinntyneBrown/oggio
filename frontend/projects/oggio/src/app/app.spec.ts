@@ -4,12 +4,18 @@
 import { ACCOUNTS, FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { EMPTY } from 'rxjs';
 import { App } from './app';
 
 /** A household with no account: the app asks who is signed in and hears nobody. */
 const anonymous = {
   provide: ACCOUNTS,
-  useValue: { account: () => null, identify: () => Promise.resolve(null) },
+  useValue: {
+    account: () => null,
+    identify: () => Promise.resolve(null),
+    clearFailedRead: () => {},
+    sessionChanges: EMPTY,
+  },
 };
 it('identifies the app', async () => {
   TestBed.configureTestingModule({

@@ -12,17 +12,32 @@ skinparam rectangle {
 }
 actor "Family member" as u
 box "Frontend — Family web app" #E0F2FE
-  participant "AccountGuard" as g
-  participant "AccountStore" as s
+  participant "signedIn guard" as g
+  participant "AccountsClient" as s
+  participant "AuthPage" as a
+  participant "AccountPage" as p
 end box
 box "Backend — Oggio API" #D1FADF
   participant "AccountController" as c
 end box
-u -> g : Open /account with no session
-g -> s : Session present?
-s -> c : GET /api/account
-c --> s : 401, no cookie set
-s --> g : anonymous
-g --> u : Go to /sign-in?return=%2Faccount (L2-175, L2-163)
-note right of g : No account data is requested or shown; the four tabs and no avatar remain for an anonymous household (L2-174)
+u -> g : Open /account
+g -> s : identify()
+alt No account hint
+  s --> g : No profile request
+else Hint left by an ended session
+  s -> c : GET /api/account
+  c --> s : 401 ProblemDetails, no Set-Cookie
+  s -> s : Forget the account and hint
+  s --> g : No account
+end
+g -> a : /sign-in?return=%2Faccount
+a --> u : Sign in, no profile or error
+ref over u,c : Sign in with Google. My Account can open before setup ends (L2-163.4).
+u -> g : Return to /account
+g -> s : identify()
+s -> c : GET /api/account with new session
+c --> s : 200, current profile
+s --> g : Signed in
+g -> p : Load My Account
+p --> u : Focus the name heading (L2-175)
 @enduml

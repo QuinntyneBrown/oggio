@@ -8,5 +8,5 @@ System_Boundary(og, "Oggio") {
   Container(api, "Oggio API", "ASP.NET Core", "GET /api/account")
 }
 Rel(family, web, "Opens an app page", "HTTPS")
-Rel(web, api, "GET /api/account once per page load", "JSON/HTTPS")
+Rel(web, api, "Shares GET /api/account when a hint exists", "JSON/HTTPS")
 @enduml

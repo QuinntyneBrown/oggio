@@ -18,6 +18,12 @@ export class AccountPage extends AppScreen {
   get google() {
     return this.section('Sign-in').getByRole('listitem');
   }
+  get googleTile() {
+    return this.google.locator('.setting-row__icon');
+  }
+  get googleDetails() {
+    return this.google.locator('.setting-row__text');
+  }
   get manage() {
     return this.link('Manage on Google (opens in a new tab)');
   }
@@ -27,5 +33,20 @@ export class AccountPage extends AppScreen {
   }
   get tryAgain() {
     return this.button('Try again');
+  }
+  /** Chromium keeps automated tabs visible, so send the same visibility signals as a tab switch. */
+  async visibility(state: 'hidden' | 'visible') {
+    await this.page.evaluate((visibilityState) => {
+      Object.defineProperty(document, 'visibilityState', {
+        value: visibilityState,
+        configurable: true,
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  }
+  async cached(event: 'pagehide' | 'pageshow') {
+    await this.page.evaluate((type) => {
+      window.dispatchEvent(new PageTransitionEvent(type, { persisted: true }));
+    }, event);
   }
 }

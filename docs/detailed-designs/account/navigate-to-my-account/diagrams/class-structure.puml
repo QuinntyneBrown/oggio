@@ -10,27 +10,37 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Navigate to My Account
+class App {
+  #member: Signal<ShellAccount | null>
+}
 class AppShell {
-  +tabs: Tab[4]
-  +showEntry: boolean
+  +account: InputSignal<ShellAccount | null>
+  +accountCurrent: InputSignal<boolean>
 }
 class AccountEntry {
-  +form: "avatar" | "sidebar"
-  +current: boolean
+  +name: InputSignal<string>
+  +photo: InputSignal<string | null>
+  +current: InputSignal<boolean>
 }
-class AccountGuard {
-  +canActivate(url): boolean | UrlTree
+class "app.routes" as routes <<module>> {
+  signedIn: CanActivateFn
+  signedOut: CanActivateFn
 }
-class AccountStore {
-  +status: "idle" | "loading" | "ready" | "error" | "anonymous"
-  +account: AccountView | null
+class AccountsClient {
+  +account: Signal<Account | null | undefined>
+  +identify(again): Promise<Account | null>
+  +sessionChanges: Observable<unknown>
+  +invalidate(): void
 }
-class ReturnAddress {
-  +parse(raw): string | null
+class AccountPage {
+  #read(again, restored): Promise<void>
+  #signOut(): Promise<void>
 }
-AppShell --> AccountEntry : only when status is ready
-AppShell --> AccountStore
-AccountEntry --> AccountStore
-AccountGuard --> AccountStore
-AccountGuard --> ReturnAddress : /sign-in?return=%2Faccount
+App --> AppShell : passes member
+AppShell --> AccountEntry : renders
+App --> AccountsClient : observes
+routes --> AccountsClient : checks identity
+AccountEntry ..> routes : /account
+routes ..> AccountPage : lazy load
+AccountPage --> AccountsClient : reads
 @enduml

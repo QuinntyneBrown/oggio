@@ -1,14 +1,20 @@
 import { Privacy } from './privacy/privacy';
 import { Header, AppShell, type NavigationItem, type ShellAccount } from '@oggio/components';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, DOCUMENT, effect, inject, signal, untracked } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { product, ACCOUNTS, FAMILY, OutingsClient } from '@oggio/api';
 import { keepTypingInView } from './keep-typing-in-view';
+import { googleArrival } from './auth/google-trip';
 
 @Component({
   imports: [RouterOutlet, AppShell, Header, Privacy],
   selector: 'og-root',
+  host: {
+    '(document:visibilitychange)': 'resumeShell()',
+    '(window:pageshow)': 'resumeShell()',
+  },
   styleUrl: './app.scss',
 
   templateUrl: './app.html',
@@ -16,7 +22,8 @@ import { keepTypingInView } from './keep-typing-in-view';
 export class App {
   protected readonly api = inject(FAMILY);
   protected readonly todayDate = inject(OutingsClient).todayDate;
-  private readonly navigation = inject(Router).lastSuccessfulNavigation;
+  private readonly router = inject(Router);
+  private readonly navigation = this.router.lastSuccessfulNavigation;
   protected readonly path = computed(
     () => this.navigation()?.finalUrl?.toString().split(/[?#]/)[0],
   );
@@ -41,6 +48,19 @@ export class App {
     })),
   );
   private readonly accounts = inject(ACCOUNTS);
+  private readonly document = inject(DOCUMENT);
+  private refreshHousehold = false;
+
+  /** Check the hint on return. A sibling session change also retires the previous household. */
+  protected resumeShell() {
+    if (this.document.visibilityState !== 'visible' || this.path() === '/account') return;
+    void this.accounts.identify().catch(() => this.unknown.set(true));
+    if (this.refreshHousehold) {
+      this.refreshHousehold = false;
+      void this.api.restore().catch(() => undefined);
+    }
+  }
+
   /**
    * The last read of who is signed in failed. There is no entry to show or to wait for, and its
    * place is kept so the bar does not move when a later read succeeds.
@@ -68,6 +88,24 @@ export class App {
   constructor() {
     inject(Title).setTitle(product);
     keepTypingInView();
+    if (
+      inject(googleArrival) &&
+      !['/sign-in', '/sign-up'].includes(this.document.location.pathname)
+    )
+      this.accounts.announceSignIn();
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationStart) this.accounts.clearFailedRead();
+    });
+    this.accounts.sessionChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      // My Account handles its own redirect. Elsewhere the shell can stay on the current page.
+      if (this.path() === '/account') return;
+      this.accounts.invalidate();
+      this.refreshHousehold ||= !!this.api.state() || this.api.restoring;
+      this.api.invalidate();
+      // A different window cannot decide a pending Google choice for this tab.
+      if (this.path() === '/sign-in' || this.path() === '/sign-up') return;
+      this.resumeShell();
+    });
     // L2-180: one read per page load, and none for a browser that never signed in. Asking again
     // after each navigation costs nothing, and picks up a sign-in that happened without a reload.
     effect(() => {
