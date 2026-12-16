@@ -76,7 +76,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await screen.serve({ pendingEmail: 'maya.rossi@gmail.com' });
         await screen.open('sign-up');
         await expect(screen.google).toBeVisible();
-        await expectContrast(screen, 'Sign up', ['Sign up with Google', 'Sign in']);
+        await expectContrast(screen, 'Sign up', [
+          'Sign up with Google',
+          'Sign in',
+          'terms',
+          'privacy policy',
+        ]);
         await screen.open('sign-in', '?state=cancelled');
         await expect(screen.alert).toBeVisible();
         await expectContrast(screen, 'Sign in, cancelled', ['Sign in with Google', 'Sign up']);

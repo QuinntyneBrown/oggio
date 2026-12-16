@@ -33,7 +33,12 @@ for (const size of reflowSizes) {
           Back: screen.back,
           Google: screen.google,
         };
-        await expectReflow(screen, 'Sign up', { ...actions, 'Sign in': screen.link('Sign in') });
+        await expectReflow(screen, 'Sign up', {
+          ...actions,
+          'Sign in': screen.link('Sign in'),
+          terms: screen.terms,
+          'privacy policy': screen.privacy,
+        });
         expect(await screen.accessibilityIssues()).toEqual([]);
         await screen.open('sign-in', '?state=cancelled');
         await expect(screen.alert).toBeVisible();
