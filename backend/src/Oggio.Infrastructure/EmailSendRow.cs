@@ -12,5 +12,5 @@ public sealed class EmailSendRow
 
 public static class EmailSendState
 {
-    public const string Sending = "sending", Retry = "retry", Sent = "sent", Skipped = "skipped", Failed = "failed";
+    public const string Queued = "queued", Sending = "sending", Retry = "retry", Sent = "sent", Skipped = "skipped", Failed = "failed";
 }
