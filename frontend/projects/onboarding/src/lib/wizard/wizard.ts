@@ -37,7 +37,22 @@ const homes = [
 
 function draftValues(key: string): string[] | undefined {
   const draft = sessionStorage.getItem(key);
-  return draft ? JSON.parse(draft) : undefined;
+  if (draft === null) return;
+  try {
+    const values: unknown = JSON.parse(draft);
+    if (
+      Array.isArray(values) &&
+      values.every((value) => typeof value === 'string') &&
+      (values.length === 1 ||
+        (key === 'draft.about' && values.length === 2) ||
+        (key === 'draft.location' && values.length === 4))
+    )
+      return values;
+  } catch {
+    // A broken entry should never hide the last saved answer.
+  }
+  sessionStorage.removeItem(key);
+  return undefined;
 }
 
 @Component({
