@@ -99,3 +99,10 @@ public sealed class ExportRow
     public string? FileName { get; set; }
     public int Size { get; set; }
 }
+
+// L2-218 criterion 6: that a deletion happened, so its retry can be answered. Nothing names the account.
+public sealed class DeletionKeyRow
+{
+    public required string KeyHash { get; set; }
+    public DateTimeOffset DeletedAt { get; set; }
+}

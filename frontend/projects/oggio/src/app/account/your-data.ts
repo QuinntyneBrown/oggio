@@ -1,9 +1,18 @@
 import { formatDate } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, LOCALE_ID, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { ACCOUNTS, type DataExport } from '@oggio/api';
-import { Alert, Button, Icon, Toast } from '@oggio/components';
+import { ACCOUNTS, FAMILY, type DataExport } from '@oggio/api';
+import { Alert, Appearance, Button, Dialog, Icon, Toast } from '@oggio/components';
 
 interface Message {
   id: number;
@@ -16,25 +25,34 @@ const failure = 'Couldn’t start your download. Please try again.';
 /** L2-210 and L2-215: the family's copy of its data. It asks for nothing until activated. */
 @Component({
   selector: 'og-your-data',
-  imports: [Alert, Button, Icon, Toast],
+  imports: [Alert, Button, Dialog, Icon, Toast],
   templateUrl: './your-data.html',
   styleUrl: './your-data.scss',
 })
 export class YourData {
   readonly email = input.required<string>();
-  readonly state = input.required<DataExport>();
+  /** Absent while no file can be asked for. */
+  readonly state = input<DataExport>();
 
   private readonly accounts = inject(ACCOUNTS);
   private readonly router = inject(Router);
   private readonly locale = inject(LOCALE_ID);
   private readonly lifetime = inject(DestroyRef);
   private messageId = 0;
+  private readonly family = inject(FAMILY);
+  private readonly appearance = inject(Appearance);
+  private readonly confirm = viewChild<Button>('confirm');
+  private key = '';
+
+  protected readonly asking = signal(false);
+  protected readonly deleting = signal(false);
+  protected readonly refused = signal(false);
 
   protected readonly requesting = signal(false);
   protected readonly message = signal<Message | undefined>(undefined);
   /** 12-hour, in this device's time zone. */
   protected readonly time = computed(() => {
-    const at = this.state().requestedAt;
+    const at = this.state()?.requestedAt;
     return at ? formatDate(at, 'h:mm a', this.locale) : '';
   });
 
@@ -71,6 +89,42 @@ export class YourData {
     } finally {
       this.requesting.set(false);
     }
+  }
+
+  protected ask() {
+    this.refused.set(false);
+    // One key for this question, so trying again can never delete twice (L2-218).
+    this.key = crypto.randomUUID();
+    this.asking.set(true);
+  }
+
+  protected async erase() {
+    if (this.deleting()) return;
+    this.deleting.set(true);
+    this.refused.set(false);
+    try {
+      await this.accounts.deleteAccount(this.key);
+    } catch (e) {
+      this.deleting.set(false);
+      if (e instanceof HttpErrorResponse && e.status === 401) {
+        this.asking.set(false);
+        this.accounts.invalidate();
+        await this.router.navigate(['/sign-in'], {
+          queryParams: { return: '/account' },
+          replaceUrl: true,
+        });
+        return;
+      }
+      this.refused.set(true);
+      setTimeout(() => this.confirm()?.focus());
+      return;
+    }
+    // As after "Delete everything": nothing of the household stays in this browser (L2-071).
+    this.family.invalidate();
+    for (const key of Object.keys(sessionStorage))
+      if (key.startsWith('draft.')) sessionStorage.removeItem(key);
+    this.appearance.set('system');
+    await this.router.navigate(['/'], { replaceUrl: true, info: 'deleted' });
   }
 
   private say(tone: Message['tone'], text: string) {
