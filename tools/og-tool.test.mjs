@@ -1,8 +1,9 @@
 // Acceptance Test
-// Traces to: L2-253, L2-255
+// Traces to: L2-253, L2-255, L2-258, L2-259, L2-260, L2-263
 // Description: Pack og, install it as a .NET tool outside the checkout and run the installed command.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -36,13 +37,81 @@ test('the installed command explains itself without a database', () => {
   assert.match(installed('--help'), /og events import --production --input events\.json --dry-run/);
 });
 
-test('the installed command reads a local database with its own SQLite library', () => {
-  const file = join(scratch, 'oggio.db');
+function createDatabase(file) {
   const database = new DatabaseSync(file);
   database.exec(`CREATE TABLE Feeds (Id TEXT PRIMARY KEY, Data TEXT, CheckedAt TEXT, Imported TEXT, Revision TEXT);
     CREATE TABLE TransferSources (Id TEXT, Url TEXT, FormerUrl TEXT, Format TEXT, Active INTEGER, Approved INTEGER, Published INTEGER, Revision TEXT);`);
-  database.close();
+  return database;
+}
+
+test('the installed command reads a local database with its own SQLite library', () => {
+  const file = join(scratch, 'oggio.db');
+  createDatabase(file).close();
   const output = join(scratch, 'events.json');
   execFileSync(og, ['events', 'export', '--local', '--output', output], { cwd: scratch, encoding: 'utf8', env: { ...env, LocalDatabase: file } });
   assert.equal(readFileSync(output, 'utf8'), '{"schemaVersion":1,"feeds":[]}');
+});
+
+test('the installed tool exports, validates and previews 100,000 listings', (t) => {
+  const origin = join(scratch, 'origin.db');
+  const destination = join(scratch, 'preview.db');
+  const output = join(scratch, 'family events.json');
+  const db = createDatabase(origin);
+  const empty = createDatabase(destination);
+  try {
+    const approve = (database) => database.prepare("INSERT INTO TransferSources VALUES (?, ?, NULL, 'ical', 1, 1, 0, ?)");
+    const sources = [approve(db), approve(empty)];
+    const feed = db.prepare('INSERT INTO Feeds VALUES (?, ?, ?, NULL, ?)');
+    const CheckedAt = '2025-01-01T00:00:00Z';
+    db.exec('BEGIN');
+    empty.exec('BEGIN');
+    for (let i = 0; i < 100; i++) {
+      const Source = `https://example.org/calendars/${i}`;
+      for (const source of sources) source.run(Source, Source, randomUUID());
+      const Listings = Array.from({ length: 1000 }, (_, j) => ({
+        Title: `Walk ${j}`, Start: '2025-02-01T10:00:00Z', End: '2025-02-01T11:00:00Z', Venue: 'Lake Park',
+        Latitude: 43.65, Longitude: -79.38, Url: `${Source}/${j}`, Price: 0, MinAge: 4, MaxAge: 120, Interests: [], VerifiedAt: null,
+      }));
+      assert.ok(Listings.every((listing) => Buffer.byteLength(JSON.stringify(listing)) <= 2048));
+      feed.run(Source, JSON.stringify({ Source, CheckedAt, Tag: null, Modified: null, Listings }), CheckedAt, randomUUID());
+    }
+    db.exec('COMMIT');
+    empty.exec('COMMIT');
+  } finally {
+    db.close();
+    empty.close();
+  }
+
+  function run(file, operation, ...flags) {
+    const args = ['events', operation, ...flags, '--json'];
+    const mac = process.platform === 'darwin';
+    // macOS time reports the command's peak resident set in bytes, excluding the fixture builder.
+    const result = spawnSync(mac ? '/usr/bin/time' : og, mac ? ['-l', og, ...args] : args, {
+      cwd: scratch, env: { ...env, LocalDatabase: file, LC_ALL: 'C' }, encoding: 'utf8',
+    });
+    if (result.error) throw result.error;
+    assert.equal(result.status, 0, result.stderr);
+    if (mac) {
+      const peak = Number(result.stderr.match(/^\s*(\d+)\s+maximum resident set size$/m)?.[1]);
+      t.diagnostic(`${operation === 'import' ? 'preview' : operation} peak RSS: ${(peak / 2 ** 20).toFixed(1)} MiB`);
+      assert.ok(peak > 0 && peak < 512 * 2 ** 20, result.stderr);
+    }
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.operation, operation);
+    assert.equal(report.outcome, operation === 'validate' ? 'valid' : 'completed');
+    if (operation !== 'validate') {
+      assert.equal(report.target, 'local');
+      assert.equal(new Set(result.stderr.match(/^source [a-f0-9]+:/gm)).size, 100);
+    }
+    return report.counts;
+  }
+
+  assert.deepEqual(run(origin, 'export', '--local', '--output', output), { read: 100000, written: 100000 });
+  assert.deepEqual(run(destination, 'validate', '--input', output), { read: 100000, invalid: 0 });
+  const before = readFileSync(destination);
+  assert.deepEqual(run(destination, 'import', '--local', '--dry-run', '--input', output), {
+    read: 100000, proposed: { added: 100000, updated: 0 }, unchanged: 0, older: 0, conflicts: 0, rejected: 0,
+    committed: { added: 0, updated: 0 },
+  });
+  assert.deepEqual(readFileSync(destination), before);
 });
