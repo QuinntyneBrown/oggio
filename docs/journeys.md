@@ -408,7 +408,7 @@ Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/s
 
 ## CLI event transfers
 
-**12 of 12 implemented (100%).** All trace to [L1-029](specs/L1.md#l1-029-event-transfers).
+**12 of 12 implemented (100%).** All trace to [L1-029](specs/L1.md#l1-029-event-transfers). On 16 December a production export under an operator's Entra sign-in wrote 11,916 events. The file validated, a production dry run reported all of them unchanged, and an import without `--confirm` was refused. No confirmed production import has been run.
 
 Operators use [`og`](detailed-designs/cli/README.md) to copy events from local SQLite to production Azure SQL, bring production events back to a workstation or reimport a file into its original environment. Choose exactly one target (`--local` or `--production`) for each database operation. Validation works offline. Effort is the estimated days left for one intermediate developer to implement and test each journey, 0 days in total.
 
