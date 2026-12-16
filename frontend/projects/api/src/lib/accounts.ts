@@ -89,6 +89,11 @@ export interface Accounts {
   discard(pendingVersion: string): void;
   /** L2-171: ends this browser's session. It fails after ten seconds without an answer. */
   signOut(): Promise<void>;
+  /**
+   * Closes the account and its household, then forgets it in this browser (L2-217). The same key
+   * makes a retry safe. It fails after ten seconds without an answer.
+   */
+  deleteAccount(key: string): Promise<void>;
   /** Asks for the account's data. True when one was already on its way (L2-211). */
   requestExport(): Promise<boolean>;
   /** The size of the signed-in account's own file behind a link. Asking uses nothing (L2-214). */

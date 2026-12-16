@@ -38,6 +38,8 @@ IF OBJECT_ID('dbo.AdminPhotos') IS NOT NULL
   GRANT SELECT, INSERT, DELETE ON dbo.AdminPhotos TO [oggio-api]
 IF OBJECT_ID('dbo.DataProtectionKeys') IS NOT NULL
   GRANT SELECT, INSERT ON dbo.DataProtectionKeys TO [oggio-api]
+IF OBJECT_ID('dbo.DeletionKeys') IS NOT NULL
+  GRANT SELECT, INSERT, DELETE ON dbo.DeletionKeys TO [oggio-api]
 IF OBJECT_ID('dbo.Exports') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.Exports TO [oggio-api]
 IF OBJECT_ID('dbo.Accounts') IS NOT NULL

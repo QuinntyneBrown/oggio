@@ -30,11 +30,11 @@ const section = (page: Page) => page.getByRole('region', { name: 'Your data' });
 const download = (page: Page) => section(page).getByRole('button', { name: 'Download my data' });
 const pendingLine = (page: Page) => section(page).getByText(/On its way to maya\.rossi@gmail\.com/);
 
-test('is not drawn while export is not offered', async ({ page }) => {
+test('offers no download while export is off', async ({ page }) => {
   await account(page, null);
   await page.goto('/account');
   await expect(page.getByRole('heading', { name: 'Sign out' })).toBeVisible();
-  await expect(section(page)).toHaveCount(0);
+  await expect(download(page)).toHaveCount(0);
 });
 
 test('asks once, stays focused while busy, then says the file is on its way', async ({ page }) => {
