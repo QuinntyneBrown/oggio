@@ -22,17 +22,17 @@ dotnet --version >/dev/null 2>&1 ||
 listed="$(dotnet tool list --global)" ||
   stop 'Listing your .NET tools failed.' 'Run dotnet tool list --global and fix what it reports.'
 installed=""
-while read -r id _ commands; do
+while read -r id current commands; do
   [ -n "$commands" ] || continue
   if [ "$(printf '%s' "$id" | tr '[:upper:]' '[:lower:]')" = "$package" ]; then
-    installed=yes
+    installed="$current"
   elif printf '%s' "$commands" | tr -d ' ' | tr ',' '\n' | grep -qx og; then
     stop "Another og command is installed by the .NET tool $id." "Run dotnet tool uninstall --global $id if you no longer need it."
   fi
 done <<<"$listed"
 while IFS= read -r found; do
   [ -n "$found" ] || continue
-  [ -n "$installed" ] && [ "$found" = "$launcher" ] && continue
+  [ -n "$installed" ] && [ "$found" -ef "$launcher" ] && continue
   stop "Another og command exists: $found." 'Remove or rename it, or take it off PATH.'
 done <<<"$(type -a -p og 2>/dev/null | sort -u)"
 
@@ -47,8 +47,19 @@ version="$(unzip -p "$nupkg" '*.nuspec' | sed -n 's:.*<version>\(.*\)</version>.
 [ -n "$version" ] || stop 'The package version could not be read.' 'Check that unzip is installed.'
 
 # Only the new package is a source, and a private cache keeps an older build of the same version out.
-printf '<configuration><packageSources><clear /><add key="og" value="%s" /></packageSources></configuration>\n' "$feed" >"$work/nuget.config"
-NUGET_PACKAGES="$work/packages" dotnet tool update --global Oggio.Cli --version "$version" --allow-downgrade --configfile "$work/nuget.config" ||
+printf '<configuration><packageSources><clear /><add key="og" value="feed" /></packageSources></configuration>\n' >"$work/nuget.config" ||
+  stop 'Writing the NuGet configuration failed.' 'Check TMPDIR.'
+export NUGET_PACKAGES="$work/packages"
+options=(--version "$version" --configfile "$work/nuget.config")
+# The SDK skips an update to the same version. Check the new build before removing ours.
+if [ "$installed" = "$version" ]; then
+  dotnet tool install Oggio.Cli --tool-path "$work/check" "${options[@]}" &&
+    [ "$("$work/check/og" --version)" = "$version" ] ||
+    stop 'The replacement og could not be verified. Your installed og is unchanged.' 'Check the package and .NET runtime.'
+  dotnet tool uninstall --global Oggio.Cli ||
+    stop 'Removing the previous og failed.' 'Close any running og and check the error above.'
+fi
+dotnet tool update --global Oggio.Cli --allow-downgrade "${options[@]}" ||
   stop 'Installing the tool failed.' 'Close any running og and check the error above.'
 
 [ -x "$launcher" ] || stop "The og launcher is missing from $tools." 'Run dotnet tool list --global and check the error above.'

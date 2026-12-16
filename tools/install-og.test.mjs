@@ -13,6 +13,11 @@ const windows = process.platform === 'win32';
 const scratch = mkdtempSync(join(tmpdir(), 'og-install-'));
 after(() => rmSync(scratch, { recursive: true, force: true, maxRetries: 5 }));
 
+const find = (name) => execFileSync(windows ? 'where.exe' : 'which', [name], { encoding: 'utf8' }).split(/\r?\n/)[0];
+const installer = windows ? find('pwsh') : join(root, 'install-og.sh');
+const system = windows ? [dirname(installer), join(process.env.SystemRoot, 'System32')] : ['/usr/bin', '/bin'];
+const sdk = dirname(find('dotnet'));
+
 // Each test installs for a private user, so the real one keeps its tools.
 function user(name, path = []) {
   const home = join(scratch, name);
@@ -20,17 +25,16 @@ function user(name, path = []) {
   const tools = join(home, '.dotnet', 'tools');
   const env = { ...process.env, DOTNET_CLI_HOME: home, DOTNET_CLI_TELEMETRY_OPTOUT: '1' };
   const key = Object.keys(env).find((item) => item.toUpperCase() === 'PATH');
-  env[key] = [...path, tools, env[key]].join(delimiter);
+  // The developer may already have og on PATH. Only expose the test user's commands.
+  env[key] = [...path, tools, sdk, ...system].join(delimiter);
   const og = join(tools, windows ? 'og.exe' : 'og');
   return { home, tools, og, env, key };
 }
 
-const find = (name) => execFileSync(windows ? 'where.exe' : 'which', [name], { encoding: 'utf8' }).split(/\r?\n/)[0];
-const shell = windows ? find('pwsh') : '/bin/bash';
-
 function install(env) {
-  const args = windows ? ['-NoProfile', '-File', join(root, 'install-og.ps1')] : [join(root, 'install-og.sh')];
-  const result = spawnSync(shell, args, { cwd: root, env, encoding: 'utf8' });
+  const args = windows ? ['-NoProfile', '-File', join(root, 'install-og.ps1')] : [];
+  const result = spawnSync(installer, args, { cwd: root, env, encoding: 'utf8' });
+  if (result.error) throw result.error;
   return { status: result.status, output: result.stdout + result.stderr };
 }
 const version = (who) => execFileSync(who.og, ['--version'], { encoding: 'utf8', env: who.env }).trim();
@@ -46,19 +50,27 @@ test('installs the checkout, then reinstalls the same version', () => {
   assert.equal(list(who).match(/oggio\.cli/gi).length, 1);
 });
 
-test('updates an earlier version', () => {
-  const who = user('older');
+function installOldBuild(who, packageVersion) {
   const feed = join(who.home, 'feed');
-  execFileSync('dotnet', ['pack', 'backend/src/Oggio.Cli', '-c', 'Release', '-o', feed, '-p:Version=0.9.0', '-p:RestoreLockedMode=true'], { cwd: root, env: who.env });
+  // Give the old binary a distinct stamp even when the package version hasn't changed.
+  execFileSync('dotnet', ['pack', 'backend/src/Oggio.Cli', '-c', 'Release', '-o', feed,
+    '-p:Version=0.9.0', `-p:PackageVersion=${packageVersion}`, '-p:RestoreLockedMode=true'], { cwd: root, env: who.env });
   const config = join(who.home, 'nuget.config');
   writeFileSync(config, `<configuration><packageSources><clear /><add key="old" value="${feed}" /></packageSources></configuration>`);
-  execFileSync('dotnet', ['tool', 'install', '--global', 'Oggio.Cli', '--version', '0.9.0', '--configfile', config], { cwd: root, env: { ...who.env, NUGET_PACKAGES: join(who.home, 'packages') } });
+  execFileSync('dotnet', ['tool', 'install', '--global', 'Oggio.Cli', '--version', packageVersion, '--configfile', config], { cwd: root, env: { ...who.env, NUGET_PACKAGES: join(who.home, 'packages') } });
   assert.equal(version(who), '0.9.0');
+}
 
-  const result = install(who.env);
-  assert.equal(result.status, 0, result.output);
-  assert.equal(version(who), '1.0.0');
-});
+for (const packageVersion of ['0.9.0', '1.0.0']) {
+  test(`replaces an old build packaged as ${packageVersion}`, () => {
+    const who = user(`older-${packageVersion}`);
+    installOldBuild(who, packageVersion);
+    const result = install(who.env);
+    assert.equal(result.status, 0, result.output);
+    assert.equal(version(who), '1.0.0');
+    assert.equal(list(who).match(/oggio\.cli/gi).length, 1);
+  });
+}
 
 test('leaves another og command alone', () => {
   const other = join(scratch, 'other-bin');
@@ -78,7 +90,6 @@ test('leaves another og command alone', () => {
 
 test('names the missing SDK', () => {
   const who = user('no-sdk');
-  const system = windows ? [dirname(shell), join(process.env.SystemRoot, 'System32')] : ['/usr/bin', '/bin'];
   const result = install({ ...who.env, [who.key]: system.join(delimiter) });
   assert.notEqual(result.status, 0);
   assert.match(result.output, /\.NET SDK/);

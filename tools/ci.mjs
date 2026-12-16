@@ -300,14 +300,13 @@ async function local(base, { essential }) {
   }
   const limited = limiter(slots(availableParallelism(), totalmem()));
   const check = (name) => limited(() => verify(name));
-  // Audit always restores the locked solution. A second, concurrent restore can
-  // collide with it when both populate a cold NuGet cache on Windows.
-  async function dependenciesAndBackend() {
-    if (names.includes('audit')) await check('audit');
-    if (names.includes('backend')) await check('backend');
+  // Restore, build and pack share the solution's intermediate files.
+  const dotnetChecks = ['audit', 'backend', 'tool'];
+  async function runDotnetChecks() {
+    for (const name of dotnetChecks) if (names.includes(name)) await check(name);
   }
-  const independent = names.filter((name) => !['audit', 'backend', 'e2e'].includes(name));
-  await all([...independent.map(check), dependenciesAndBackend()]);
+  const independent = names.filter((name) => !dotnetChecks.includes(name) && name !== 'e2e');
+  await all([...independent.map(check), runDotnetChecks()]);
   // Browsers time out when they compete with other checks for memory.
   if (specs.length) await verify('e2e');
   console.log(`${essential ? 'Essential' : 'Fast'} checks finished in ${seconds(started)}`);
