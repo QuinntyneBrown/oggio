@@ -8,6 +8,8 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Oggio.Api.Accounts;
 namespace Oggio.Tests;
 
 public sealed class AccountSignInTests
@@ -338,6 +340,32 @@ public sealed class AccountSignInTests
         Assert.Equal("/sign-in?state=error", response.Headers.Location?.OriginalString);
         // L2-158: the household this browser already had keeps working.
         Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/api/household")).StatusCode);
+    }
+
+    [Fact]
+    public async Task AGoogleThatTakesTooLongFailsTheAttemptInsteadOfKeepingTheVisitorWaiting()
+    {
+        await using var site = new AccountSite();
+        using var browser = site.Browser();
+        var google = site.Services.GetRequiredService<GoogleSignIn>();
+        // L2-158: Google has 15 seconds for the exchange and its keys together.
+        Assert.Equal(TimeSpan.FromSeconds(15), google.Patience);
+        // The limit is shortened here, so the test waits a moment and not a quarter of a minute.
+        google.Patience = TimeSpan.FromMilliseconds(200);
+        var sent = await AccountSite.Start(browser, "sign-up");
+        site.Google.Answer(Maya, sent["nonce"]);
+        site.Google.Silent = true;
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        using var response = await browser.GetAsync("/auth/google/callback?code=one-time-code&state=" + sent["state"]);
+        Assert.Equal("/sign-up?state=error", response.Headers.Location?.OriginalString);
+        Assert.InRange(waited.Elapsed, TimeSpan.FromMilliseconds(150), TimeSpan.FromSeconds(8));
+        Assert.Equal(1, site.Google.Calls);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/account")).StatusCode);
+        await using var db = site.Database();
+        Assert.Equal(0, await db.Accounts.CountAsync());
+        // The attempt is spent, and the next one is answered as usual.
+        site.Google.Silent = false;
+        Assert.Equal("/setup/name", await site.SignIn(browser, Maya, "sign-up"));
     }
 
     [Fact]

@@ -204,6 +204,7 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 ### What supports the account journeys
 
 - The sign-in is an OpenID Connect authorization code flow with PKCE, `state` and `nonce`. It asks for no scope beyond `openid email profile`, stores no Google token, and sets a `__Host-oggio-session` cookie (`L2-161`, `L2-162`).
+- Google has 15 seconds to answer the API, for the code exchange and its keys together. Past that the sign-in ends with “Google sign-in didn’t finish. Please try again.” (`L2-158`).
 - The design system documents the [Google button](design-system/components/google-button.html) and the [auth page](design-system/components/auth-page.html).
 - The sign-in pages and My Account hold at 320 px and 200% zoom in each theme, with a long name and a 60-character email ([checks](../frontend/e2e/specs/account-reflow.spec.ts)).
 - Since 16 December 2026 production has the Google client, the database grants and the two settings of the [deployment guide](deployment.md#family-accounts), so the API accepts sign-ins at `oggio.ca`. A sign-up, a sign-out and a sign-in were run there that day: the new account opened setup, My Account showed the name, email and photo from Google, and the household opened again each time.
