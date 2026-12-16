@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-197, L2-199, L2-206
+// Traces to: L2-197, L2-198, L2-199, L2-206
 // Description: My Account lists where the family is signed in, words each last use, and recovers from a slow or failed read without losing the page.
 import type { Page, Route } from '@playwright/test';
 import { maya, signedIn } from '../fixtures/account';
@@ -73,6 +73,34 @@ test('each last use is worded at its boundary', async ({ page }) => {
     'Active now',
     ...cases.map(([, text]) => text),
   ]);
+});
+
+test('same-name devices keep their own accessible place, time and tag', async ({
+  account,
+  page,
+}) => {
+  const name = 'Samsung Internet on a very long device name';
+  await page.setViewportSize({ width: 320, height: 700 });
+  await sessions(page, [
+    device(name, 0, { kind: 'phone', current: true }),
+    device(name, 60, { kind: 'phone', place: 'Gatineau' }),
+    device('Unknown device', 120, { place: null }),
+  ]);
+  await page.goto(account.path);
+  const devices = account.signedInDevices;
+  await expect(devices).toHaveCount(3);
+  await expect(devices.first()).toHaveAccessibleName(name + ', Ottawa, Active now, This device');
+  await expect(devices.nth(1)).toHaveAccessibleName(name + ', Gatineau, 1 hour ago');
+  await expect(devices.last()).toHaveAccessibleName('Unknown device, 2 hours ago');
+  for (const row of await devices.all()) {
+    const tile = row.locator('.device__tile');
+    await expect(tile).toHaveAttribute('aria-hidden', 'true');
+    await expect(tile).toHaveCSS('width', '40px');
+    await expect(tile).toHaveCSS('height', '40px');
+    await expect(row.locator('.device__name')).toHaveCSS('text-overflow', 'ellipsis');
+    await expect(row.locator('.device__line')).toHaveCSS('white-space', 'nowrap');
+  }
+  expect(await account.accessibilityIssues()).toEqual([]);
 });
 
 test('a long name is cut on one line and does not widen a phone', async ({ page }) => {
