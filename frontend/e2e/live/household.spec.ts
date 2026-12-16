@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-224, L2-227, L2-229, L2-230, L2-234, L2-235, L2-247
+// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-224, L2-227, L2-229, L2-230, L2-233, L2-234, L2-235, L2-247
 // Description: Collect, change and remove a household through the browser, API and SQLite.
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/pages';
@@ -326,3 +326,65 @@ for (const home of ['Just me', 'Me and a partner']) {
     verifySetup(home === 'Me and a partner' ? ['partner'] : []);
   });
 }
+
+test('edits a saved plan from the setup pane and reopens it after Finish', async ({
+  page,
+  setup,
+  welcome,
+  today,
+  plans,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  const verifySetup = observeSetup(page);
+  await welcome.open();
+  await welcome.start();
+  await setup.firstName.fill('Maya');
+  await setup.chooseRadio('Just me');
+  await setup.skipQuestion();
+  await setup.enter('Ottawa');
+  await setup.waitFor('driving');
+  await setup.next();
+  await setup.waitFor('commitments');
+  const editor = setup.plans;
+  await expect(editor.pane('Add a plan')).toBeVisible();
+  await editor.addPlan({ name: 'Choir', day: 'Friday', where: 'Ottawa' });
+  await expect(editor.note).toHaveText('1 plan saved');
+  await editor.addPlan({ name: 'Yoga', day: 'Monday' });
+  await expect(editor.note).toHaveText('2 plans saved');
+  await page.reload();
+  await expect(editor.titles).toHaveText(['Yoga', 'Choir']);
+  await editor.change('Yoga');
+  await editor.removeInPane('Yoga').click();
+  await expect(editor.note).toHaveText('1 plan saved');
+  await editor.change('Choir');
+  await editor.activity.fill('Unsaved');
+  await editor.cancel.click();
+  await editor.change('Choir');
+  await editor.fill({ name: 'Singing', end: '09:00' });
+  await editor.save.click();
+  await expect(setup.alert).toHaveText(
+    'Enter an activity, weekday and an end time after the start.',
+  );
+  await expect(setup.alert).toBeFocused();
+  await editor.until.fill('11:30');
+  await editor.save.click();
+  await expect(editor.plan('Singing')).toBeVisible();
+  await expect(editor.activity).toBeFocused();
+  await setup.previous.click();
+  await setup.waitFor('driving');
+  await setup.next();
+  await expect(editor.titles).toHaveText(['Singing']);
+  await setup.finish.click();
+  await expect(page).toHaveURL(today.path);
+  await expect(today.status).toContainText("You're all set, Maya. Here's today.");
+  verifySetup([]);
+  await today.ok.click();
+  await today.nav.tab('Plans').click();
+  await expect(plans.editor.titles).toHaveText(['Singing']);
+  await plans.editor.change('Singing');
+  await expect(plans.editor.sheet).toHaveAccessibleName('Change plan');
+  await expect(plans.editor.who('Maya')).toBeChecked();
+  await expect(plans.editor.every).toHaveValue('Friday');
+  await expect(plans.editor.where).toHaveValue('Ottawa');
+  await expect(plans.editor.until).toHaveValue('11:30');
+});

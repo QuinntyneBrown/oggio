@@ -72,3 +72,17 @@ li[aria-current] {
   outline-offset: var(--focus-ring-offset);
   border-radius: var(--radius-md);
 }
+
+.inline-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+.inline-empty,
+.saved-note {
+  font: var(--text-body-compact);
+  color: var(--color-fg-muted);
+}

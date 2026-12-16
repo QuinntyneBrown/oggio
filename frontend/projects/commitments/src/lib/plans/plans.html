@@ -43,7 +43,13 @@
       [primary]="items().length ? 'Finish' : 'No regular plans — finish'"
       [disabled]="busy() || !loaded()"
       (continued)="finish()"
-    />
+    >
+      @if (items().length) {
+        <span hint class="saved-note" role="status"
+          >{{ items().length }} {{ items().length === 1 ? 'plan' : 'plans' }} saved</span
+        >
+      }
+    </og-footer>
   </og-onboarding-shell>
 } @else {
   <main>
@@ -91,7 +97,12 @@
           </li>
         }
       </og-list>
-    } @else if (!setup) {
+    } @else if (setup) {
+      <div class="inline-empty">
+        <og-icon name="calendar" />
+        <p>Nothing yet. Add one, or finish if your weeks are free.</p>
+      </div>
+    } @else {
       <og-empty-state
         [card]="true"
         heading="No regular plans"

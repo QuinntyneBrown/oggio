@@ -57,6 +57,12 @@
   display: flex;
   justify-content: center;
 }
+@media (width < 48rem) {
+  .onboard__hint {
+    order: -1;
+    text-align: center;
+  }
+}
 .onboard__hint:empty {
   display: none;
 }
