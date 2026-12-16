@@ -9,6 +9,8 @@ export type IconName =
   | 'star'
   | 'upload'
   | 'user-plus'
+  | 'user'
+  | 'baby'
   | 'home'
   | 'calendar'
   | 'repeat'
