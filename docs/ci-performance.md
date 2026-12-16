@@ -98,3 +98,16 @@ The backend tests were the longest essential check. Over a third of their proces
 - **One migrated database.** The migrations run once for each test process, and the [account, admin, session and calendar cache hosts](../backend/tests/Oggio.Tests/TestDatabase.cs) start from a copy. This saved about a fifth of what was left. The migration tests still apply the migrations themselves.
 
 The same 2,006 tests ran before and after. In one of 11 runs on the simulated small computer the backend check failed. The output was not kept, and ten more runs passed.
+
+## 8. Check only the app that changed
+
+An edit to a family screen also rebuilt Admin, ran its unit tests and opened it in a browser. Admin imports only the `api` and `components` libraries, so the build, unit and core browser checks are now separate for each app. The core browser specs answer API calls themselves, so a backend edit no longer runs them.
+
+| One edit, on the simulated small computer | Time |
+| --- | --- |
+| Family screen | 56 s, down from 78 s |
+| Admin screen | 45 s |
+| Backend | 49–54 s |
+| Shared component | 83 s |
+
+Each edit was timed once. The Admin run also includes a first family build. A [check](../tools/ci.test.mjs) fails if Admin, `api` or `components` starts importing another library, because the split would then miss changes. GitHub still runs both apps' unit tests and builds whenever either changes.
