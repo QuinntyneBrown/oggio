@@ -34,7 +34,7 @@ Five [cold browser runs](../../../frontend/e2e/specs/morning-cold.spec.ts) at 39
 
 ## Screen reader
 
-On 16 December 2026 we listened to Orca 46.1 with eSpeak NG on Ubuntu 24.04 and headed Chromium using the production build, a fictional account and a blocked notification permission. No real settings changed. With only `aria-busy`, Orca said “on” and “Saved.” without announcing the wait. The switch now has a separate polite live region. Under reduced motion its hint shows a static “…” and the switch changes without a transition.
+On 16 December 2026 we listened to Orca 46.1 with eSpeak NG on Ubuntu 24.04 and headed Chromium using the production build, a fictional account and a blocked notification permission. No real settings changed. With only `aria-busy`, Orca said “on” and “Saved.” without announcing the wait. The switch now has a separate polite live region. Under reduced motion its hint shows a static “…” on [phones](saving-light.png) and [larger screens](saving-dark.png) and the switch changes without a transition.
 
 1. From Email time, Tab through the email switch to Sunday look-ahead and press Space. Delay the preferences PATCH by 3.2 seconds and return 204. Orca said “on”, “Busy”, then “Saved.” once.
 2. Start again with the switch off and return 500 instead. Orca said “on”, “Busy”, “off” and “Couldn’t save that. It’s back the way it was.” once. The result took no focus.
