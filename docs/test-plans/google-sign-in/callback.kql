@@ -1,0 +1,18 @@
+// Acceptance Test
+// Traces to: L2-168
+// Description: Measure family callbacks that exchanged a code with Google. Output only aggregate timings in ms.
+// Run in the Oggio workspace over the measurement window, excluding warm-up.
+let provider = AppDependencies
+    | where (Target == "oauth2.googleapis.com" and Name == "POST /token")
+         or (Target == "www.googleapis.com" and Name == "GET /oauth2/v3/certs")
+    | summarize exchanges=countif(Name == "POST /token"), keys=countif(Name == "GET /oauth2/v3/certs"),
+                failed=countif(ResultCode != "200" or ItemCount != 1), google=sum(DurationMs)
+        by OperationId, ParentId;
+AppRequests
+| where Name == "GET auth/google/callback"
+| join kind=leftouter provider on OperationId, $left.Id == $right.ParentId
+| extend measured = ResultCode == "302" and ItemCount == 1 and exchanges == 1 and failed == 0
+                    and google > 0 and DurationMs >= google
+| extend totalMs=iff(measured, DurationMs, real(null)), ownMs=iff(measured, DurationMs - google, real(null))
+| summarize callbacks=count(), withExchange=countif(measured), withKeys=countif(measured and keys > 0),
+            callbackP95=percentile(totalMs, 95), oggioP95=percentile(ownMs, 95)
