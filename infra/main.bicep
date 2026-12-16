@@ -15,6 +15,8 @@ param liveRevision string = ''
 param customDomains array = []
 @secure()
 param adminConfig object = {}
+@secure()
+param scoringConfig object = {}
 // GitHub's OIDC subject includes permanent owner and repository IDs, so a reused name is not trusted.
 param repository string = 'QuinntyneBrown@1749159/oggio@1495361467'
 param budgetStart string = utcNow('yyyy-MM-01')
@@ -38,6 +40,7 @@ module platform 'platform.bicep' = {
     liveRevision: liveRevision
     customDomains: customDomains
     adminConfig: adminConfig
+    scoringConfig: scoringConfig
     repository: repository
     budgetStart: budgetStart
     administrator: administrator

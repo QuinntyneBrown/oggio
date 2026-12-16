@@ -88,3 +88,15 @@ test('coverage is Cobertura for Domain and Application and lcov for the frontend
   }
   assert.doesNotMatch(settings + JSON.stringify(angular), /threshold|minimumCoverage|failBelow/i);
 });
+
+// Traces to: L2-124
+test('a nightly job apart from the web application scores events, and releases move it with the rest', () => {
+  const platform = read('infra/platform.bicep');
+  const job = platform.slice(platform.indexOf("resource score 'Microsoft.App/jobs"), platform.indexOf("resource migrate '"));
+  assert.match(job, /triggerType: 'Schedule'/);
+  assert.match(job, /cronExpression: '0 8 \* \* \*'/);
+  assert.match(job, /args: \['\/job\/Oggio\.Discovery\.dll', '--score-events'\]/);
+  const deploy = read('tools/deploy.mjs');
+  assert.ok(deploy.includes('score: `${group}/jobs/score-${suffix}`'));
+  assert.match(deploy, /await setImage\(jobs\.score, next\)/);
+});
