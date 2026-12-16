@@ -134,7 +134,7 @@ test('a device that remains is still shown, with the button', async ({ page }) =
   await open(page).click();
   await confirm(page).click();
   await expect(dialog(page)).toBeHidden();
-  await expect(page.getByText('Edge on Windows')).toBeVisible();
+  await expect(page.getByText('Edge on Windows', { exact: true })).toBeVisible();
   await expect(open(page)).toBeVisible();
 });
 

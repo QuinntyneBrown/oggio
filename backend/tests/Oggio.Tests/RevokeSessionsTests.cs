@@ -4,6 +4,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 
 namespace Oggio.Tests;
 
@@ -62,6 +63,23 @@ public class RevokeSessionsTests
         Assert.Contains("2", audit.Text);
         foreach (var secret in new[] { Maya.Email, "Unknown device", "revoke-maya", "fictional-device" })
             Assert.DoesNotContain(secret, audit.Text + string.Join(" ", audit.Fields.Values));
+    }
+
+    [Fact]
+    public async Task AFailingStoreEndsNothing()
+    {
+        await using var site = new AccountSite();
+        using var phone = await Device(site, Maya, "sign-up");
+        using var mac = await Device(site, Maya);
+        await using (var db = site.Database())
+            await db.Database.ExecuteSqlRawAsync("DROP TABLE PushSubscriptions");
+
+        using var response = await mac.PostAsync(Path, null);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType!.MediaType);
+        await using var after = site.Database();
+        Assert.Equal(2, after.AccountSessions.Count(x => x.EndedAt == null));
     }
 
     [Theory]

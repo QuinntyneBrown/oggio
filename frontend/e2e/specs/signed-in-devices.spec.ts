@@ -44,8 +44,10 @@ test('this device is first and tagged, and no row acts on its own', async ({ acc
     /Safari on iPhone\s*Ottawa · 2 hours ago/,
     /^\s*Unknown device\s*3 days ago\s*$/,
   ]);
-  await expect(section(page).getByRole('button')).toHaveCount(0);
-  await expect(section(page).getByRole('link')).toHaveCount(0);
+  // One action for the others together; no row has a button or link of its own.
+  await expect(section(page).getByRole('list').getByRole('button')).toHaveCount(0);
+  await expect(section(page).getByRole('list').getByRole('link')).toHaveCount(0);
+  await expect(section(page).getByRole('button')).toHaveText(['Sign out of other devices']);
   await expect(rows(page).first().locator('time')).toHaveAttribute('datetime', ago(300));
   expect(await account.accessibilityIssues()).toEqual([]);
 });

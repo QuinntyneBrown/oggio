@@ -86,16 +86,18 @@
   </og-button>
 </og-dialog>
 
-<div class="devices__messages">
-  @for (message of messages(); track message) {
-    <og-toast
-      [inline]="true"
-      tone="success"
-      [duration]="4500"
-      [dismissible]="false"
-      action="OK"
-      (openChange)="dismiss(message)"
-      >Signed out of your other devices.</og-toast
-    >
-  }
-</div>
+@if (messages().length) {
+  <div class="devices__messages">
+    @for (message of messages(); track message) {
+      <og-toast
+        [inline]="true"
+        tone="success"
+        [duration]="4500"
+        [dismissible]="false"
+        action="OK"
+        (openChange)="dismiss(message)"
+        >Signed out of your other devices.</og-toast
+      >
+    }
+  </div>
+}

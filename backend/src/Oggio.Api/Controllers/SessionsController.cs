@@ -34,7 +34,8 @@ public sealed class SessionsController(AccountStore accounts, ILogger<SessionsCo
         var actor = Convert.ToHexString(HMACSHA256.HashData(Salt, Encoding.UTF8.GetBytes(caller.Session)))[..16];
         try
         {
-            var ended = await accounts.RevokeOthers(caller.Account, caller.Session, token);
+            // L2-203: once asked, it finishes even if the visitor leaves the page.
+            var ended = await accounts.RevokeOthers(caller.Account, caller.Session, CancellationToken.None);
             if (ended > 0) Audit(actor, ended, "ended");
             Response.Headers.CacheControl = "no-store";
             return Ok(new { signedOut = ended, sessions = await accounts.Sessions(caller.Account, caller.Session, token) });
