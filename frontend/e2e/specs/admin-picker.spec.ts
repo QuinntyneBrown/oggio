@@ -74,6 +74,7 @@ test('the fictional household warning refreshes reasons without losing any selec
   await expect(carousels.event('Lantern parade')).toBeDisabled();
 });
 
+const ordered = ['Family swim', 'Family skating'];
 const example =
   'date = today AND startTime > "16:00" AND price = 0 AND activity IN ("Swimming", "Skating") AND driveMinutes <= 30 AND eligible = true ORDER BY startTime ASC';
 
@@ -83,7 +84,7 @@ test('visual criteria and a validated query share results and preserve selection
   api,
   picker,
 }) => {
-  api.sample = true;
+  api.swimAndSkate();
   await shell.open('/carousels/new');
   await carousels.openPicker();
   await carousels.tick('Lantern parade');
@@ -94,16 +95,16 @@ test('visual criteria and a validated query share results and preserve selection
   await picker.filter('activity', 'IN', 'Swimming, Skating');
   await picker.filter('driveMinutes', '<=', '30');
   await picker.filter('eligible', '=', 'true');
-  await expect(picker.results).toHaveCount(1);
-  await expect(picker.results).toContainText(['Family print workshop']);
+  await expect(picker.results).toHaveCount(2);
+  await expect(picker.results).toContainText(ordered);
   await picker.act('Query');
   await expect(picker.query).toHaveValue(example);
   await picker.run('prize = 0');
   await expect(picker.dialog).toContainText('Unknown field');
-  await expect(picker.results).toHaveCount(1);
+  await expect(picker.results).toHaveCount(2);
   await picker.run(example);
   await picker.act('Filters');
-  await expect(picker.results).toContainText(['Family print workshop']);
+  await expect(picker.results).toContainText(ordered);
   await picker.act('Query');
   await expect(picker.query).toHaveValue(example);
   await picker.act('Clear filters');
@@ -158,7 +159,7 @@ test('Ask proposes the same search on device and waits for approval', async ({
   picker,
   carousels,
 }) => {
-  api.sample = true;
+  api.swimAndSkate();
   await picker.model(example);
   await shell.open('/carousels/new');
   await carousels.openPicker();
@@ -169,7 +170,8 @@ test('Ask proposes the same search on device and waits for approval', async ({
   await expect(picker.results).toHaveCount(4);
   await expect(picker.tray).toContainText('1 of 30');
   await picker.act('Apply query');
-  await expect(picker.results).toContainText(['Family print workshop']);
+  await expect(picker.results).toHaveCount(2);
+  await expect(picker.results).toContainText(ordered);
   expect(picker.leaked).toEqual([]);
 });
 
@@ -246,7 +248,10 @@ if (process.env['PICKER_CHROME']) {
       shell,
       carousels,
       picker,
+      api,
     }) => {
+      test.setTimeout(90000);
+      api.swimAndSkate();
       await shell.open('/carousels/new');
       await carousels.openPicker();
       const state = await picker.availability();
@@ -260,6 +265,13 @@ if (process.env['PICKER_CHROME']) {
       } else {
         await expect(picker.query).toBeVisible({ timeout: 60000 });
         await expect(picker.results).toHaveCount(4);
+        await expect(picker.tray).toContainText('0 of 30');
+        await picker.act('Apply query');
+        await expect(picker.results).toHaveCount(2);
+        await expect(picker.results).toContainText(ordered);
+        await picker.run(example);
+        await expect(picker.results).toHaveCount(2);
+        await expect(picker.results).toContainText(ordered);
       }
     });
   });
