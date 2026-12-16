@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-085, L2-089, L2-247
+// Traces to: L2-085, L2-089, L2-235, L2-247
 // Description: Every family control has a 44 by 44 px area of its own, clear of its neighbours.
 import { expect, test } from '../fixtures/app';
 import { editHousehold, resumeSetup } from '../fixtures/household';
@@ -114,7 +114,16 @@ for (const width of [320, 390, 768, 1280]) {
         await plans.add.click();
         await expect(plans.editor.activity).toBeVisible();
         await plans.editor.activity.fill('Swim team');
-        await expectFullTargets(plans, 'Plan editor', ['Saturday', 'Everyone', 'Add plan']);
+        await expect(plans.editor.every).toHaveValue('Saturday');
+        await expectFullTargets(plans, 'Plan editor', [
+          'Activity',
+          'Everyone',
+          'Where',
+          'Every',
+          'From',
+          'Until',
+          'Add plan',
+        ]);
         await plans.editor.addPlan({ name: 'Swim team' });
         await expect(plans.message).toBeVisible();
         await plans.message.hover();

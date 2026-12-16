@@ -1,6 +1,6 @@
 // Acceptance Test
-// Traces to: L2-015, L2-017, L2-088
-// Description: One-answer questions are named radio groups, interests toggle one by one, and both restore.
+// Traces to: L2-015, L2-017, L2-088, L2-235
+// Description: Check named choices, restored interests and the native weekday menu.
 import { expect, test } from '../fixtures/app';
 import { editHousehold, household, resumeSetup } from '../fixtures/household';
 
@@ -111,12 +111,22 @@ test('all interests are available, toggle independently and restore after saving
   await expect(setup.pressed).toHaveText(['Animals', 'Books']);
 });
 
-test('plans ask who goes and which day as named radio groups', async ({ plans, page }) => {
+test('plans ask who goes with named radios and which day with a native menu', async ({
+  plans,
+  page,
+}) => {
   await editHousehold(page);
   await page.route('**/api/commitments', (route) => route.fulfill({ json: [] }));
   await plans.open();
   await expect(plans.add).toBeEnabled();
   await plans.add.press('Enter');
-  for (const name of ['Who goes', 'Every'])
-    await expect(page.getByRole('radiogroup', { name, exact: true })).toBeVisible();
+  const { group, every, days } = plans.editor;
+  await expect(group).toBeVisible();
+  await expect(group).toHaveAccessibleName('Who goes');
+  await expect(every).toBeVisible();
+  await expect(days).toHaveCount(7);
+  await every.press('Home');
+  await expect(every).toHaveValue('Monday');
+  await every.press('ArrowDown');
+  await expect(every).toHaveValue('Tuesday');
 });

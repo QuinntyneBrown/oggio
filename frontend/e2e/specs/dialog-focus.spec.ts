@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-043, L2-070, L2-087
+// Traces to: L2-043, L2-070, L2-087, L2-234, L2-235
 // Description: Family dialogs take focus, keep Tab inside, close on Escape and give focus back.
 import type { Commitment } from '@oggio/api';
 import type { Page } from '@playwright/test';
@@ -34,7 +34,10 @@ test('How sure are we? cycles and returns to its button', async ({ ahead, page }
   await expect(opener).toBeFocused();
 });
 
-test('the plan editor cycles past its radio groups and returns to Add', async ({ plans, page }) => {
+test('the plan editor cycles past the chips and weekday menu and returns to Add', async ({
+  plans,
+  page,
+}) => {
   await plans.open();
   await expect(plans.empty).toBeVisible();
   await plans.add.press('Enter');
@@ -46,7 +49,9 @@ test('the plan editor cycles past its radio groups and returns to Add', async ({
   const stops = [first, ...(await plans.tabStops(24))];
   const turn = stops.slice(0, stops.indexOf('Close', 1));
   expect(stops).not.toContain('outside the dialog');
-  expect(turn[1]).toMatch(/What is it/);
+  expect(turn[1]).toBe('Activity');
+  expect(turn[3]).toBe('Where');
+  expect(turn[4]).toMatch(/^Every/);
   expect(turn.at(-1)).toBe('Add plan');
   while ((await plans.focusName()) !== 'Close') await page.keyboard.press('Tab');
   await expectCycle(plans, turn);
@@ -55,7 +60,7 @@ test('the plan editor cycles past its radio groups and returns to Add', async ({
   await expect(plans.add).toBeFocused();
 });
 
-test('Escape in a removal closes only the confirmation, then the editor', async ({
+test('Escape in a removal returns to the reopened editor, then the plan', async ({
   plans,
   page,
 }) => {

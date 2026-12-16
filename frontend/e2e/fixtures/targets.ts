@@ -67,7 +67,12 @@ export function measureTargets(page: Page) {
           distance += 0.5;
         return distance;
       };
-      const name = control.ariaLabel || label?.textContent || control.innerText || control.title;
+      // A wrapping label's text includes the whole option list. Only its caption names the menu.
+      const caption =
+        control instanceof HTMLSelectElement
+          ? label?.textContent?.replace(control.textContent ?? '', '')
+          : label?.textContent;
+      const name = control.ariaLabel || caption || control.innerText || control.title;
       found.push({
         name: name.replace(/\s+/g, ' ').trim().slice(0, 50) + ` <${control.localName}>`,
         width: reach(-1, 0) + reach(1, 0),
