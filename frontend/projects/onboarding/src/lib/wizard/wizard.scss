@@ -1,3 +1,6 @@
+.lead {
+  max-width: var(--layout-measure);
+}
 .wizard {
   display: grid;
   gap: var(--space-4);

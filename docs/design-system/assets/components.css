@@ -93,7 +93,7 @@ a:hover, a[data-state="hover"] { color: var(--color-fg-link-hover); text-decorat
 .btn--accent { --btn-bg: var(--color-brand-accent); --btn-fg: var(--color-fg-on-brand-accent); --btn-border: var(--color-brand-accent); --btn-bg-hover: var(--color-brand-accent-hover); --btn-bg-active: var(--color-brand-accent-hover); }
 .btn--danger { --btn-bg: var(--color-danger-solid); --btn-fg: var(--color-fg-on-danger); --btn-border: var(--color-danger-solid); --btn-bg-hover: var(--color-danger-solid-hover); --btn-bg-active: var(--color-danger-solid-hover); }
 .btn--ghost { --btn-bg: transparent; --btn-border: transparent; --btn-fg: var(--color-fg-muted); }
-.btn--ghost:hover, .btn--ghost[data-state="hover"] { color: var(--color-fg-default); }
+.btn--ghost:hover, .btn--ghost[data-state="hover"] { --btn-border: var(--color-border-control); color: var(--color-fg-default); }
 .btn--link { --btn-bg: transparent; --btn-border: transparent; --btn-fg: var(--color-fg-link); --btn-bg-hover: var(--color-accent-subtle); text-decoration: underline; text-underline-offset: 0.15em; }
 .btn--danger-quiet { --btn-bg: transparent; --btn-fg: var(--color-danger-fg); --btn-border: var(--color-danger-border-control); --btn-bg-hover: var(--color-danger-bg); --btn-bg-active: var(--color-danger-bg); }
 .btn--sm { --btn-height: var(--control-height-md); padding-inline: var(--space-4); }
@@ -558,6 +558,30 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 @media (min-width: 48rem) { .question-lead { margin-top: var(--space-4); } }
 .question-body { margin-top: var(--space-8); }
 @media (min-width: 48rem) { .question-body { margin-top: var(--space-10); } }
+
+/* Only the answers scroll in first-time setup. Household edits keep their own bar. */
+.onboard--setup .onboard__col { height: 100dvh; }
+.ds-contain .onboard--setup .onboard__col { height: 100%; }
+.onboard--setup .onboard__aside { overflow-y: auto; }
+.onboard--setup .onboard__content { overflow: auto; position: relative; scroll-padding-block: var(--space-3); justify-content: safe center; }
+.onboard--setup .onboard__back { min-width: var(--control-height-md); justify-content: center; }
+.onboard--setup .onboard__top, .onboard--setup .onboard__bar, .onboard--setup .onboard__content { max-width: calc(55rem + 2 * var(--space-16)); }
+.onboard--setup .onboard__top, .onboard--setup .onboard__footer { flex: none; }
+.onboard--setup .onboard__footer { padding-bottom: env(safe-area-inset-bottom); }
+.onboard--setup .onboard__live { max-height: 16dvh; overflow: auto; overflow-wrap: anywhere; }
+.onboard--setup .onboard__live:empty { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+@media (width < 62rem) { .onboard--setup .onboard__top { padding-inline: var(--layout-margin); } }
+@media (width < 48rem) {
+  .onboard--setup .onboard__live { order: -2; }
+  .onboard--setup .onboard__bar .btn--primary { order: -1; }
+}
+@media (min-width: 48rem) { .onboard--setup .onboard__bar { flex-flow: row wrap; justify-content: flex-end; } }
+@media (min-width: 62rem) {
+  .onboard--setup .question, .onboard--setup .question-lead, .onboard--setup:not(.onboard--wide) .question-body { max-width: var(--layout-measure); }
+}
+@media (min-width: 75rem) {
+  .onboard--setup.onboard--wide .onboard__content { padding-inline: clamp(var(--space-3), 31vw - 23.25rem, var(--space-16)); }
+}
 
 /* == component: welcome-screen ============================================= */
 .landing { position: relative; display: flex; flex-direction: column; min-height: 100dvh; background: var(--color-bg-canvas); color: var(--color-fg-default); }
@@ -1086,7 +1110,6 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .plan-pane .chip { padding-inline: var(--space-3); }
 .plan-pane__remove { margin-left: auto; color: var(--color-danger-fg); }
 @media (min-width: 75rem) {
-  .onboard:has(.plan-panes) .onboard__top, .onboard:has(.plan-panes) .onboard__content, .onboard:has(.plan-panes) .onboard__bar { max-width: var(--layout-content-wide); }
   .plan-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: var(--space-8); align-items: start; }
   .plan-panes__saved-title { display: block; }
   .plan-panes .rows { margin-top: var(--space-3); }

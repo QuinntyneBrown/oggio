@@ -1,7 +1,7 @@
 @let age = person().age;
 @let nameKey = prefix() + '.name';
 @let interestKey = prefix() + '.interests';
-@let picked = person().interests.length;
+<span class="sr-only" aria-live="polite">{{ spoken() }}</span>
 <div class="details">
   <og-form-field
     #first
@@ -58,15 +58,12 @@
       >
         +
       </button>
-      <span class="sr-only" aria-live="polite">{{ spokenAge() }}</span>
     </div>
   </og-form-field>
 </div>
 <div class="interests" [attr.data-key]="interestKey">
   <div class="count">
-    <span>{{ interestLabel() }}</span><span aria-live="polite">{{
-      picked ? picked + ' picked' : 'Pick any'
-    }}</span>
+    <span>{{ interestLabel() }}</span><span>{{ count() }}</span>
   </div>
   <og-chip-group
     [buttons]="true"

@@ -41,9 +41,11 @@ export async function mockPlans(page: Page, saved: Commitment[], onboarding = fa
       })),
     }),
   );
+  let created = 0;
   await page.route('**/api/commitments', (route) => {
     if (route.request().method() === 'GET') return route.fulfill({ json: saved });
-    const added = { ...route.request().postDataJSON(), id: 'new' };
+    const id = ++created === 1 ? 'new' : 'new-' + created;
+    const added = { ...route.request().postDataJSON(), id };
     saved.push(added);
     return route.fulfill({ json: added, status: 201 });
   });

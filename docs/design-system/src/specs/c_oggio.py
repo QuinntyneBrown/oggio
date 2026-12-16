@@ -4,6 +4,7 @@ from mockparts import part
 from pathlib import Path
 
 from kit import ICONS, art, confidence, icon, mark, wordmark
+from specs.c_inputs import appearance
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "mocks" / "src"))
 import score as S  # noqa: E402  the mock builder's score data, mark and badge
@@ -184,25 +185,28 @@ def back(attrs=""):
 
 
 ONBOARD_COL = (
-    f'<div class="onboard__col"><header class="onboard__top">{back()}'
-    '<div class="onboard__progress" role="progressbar" aria-label="Setup progress" aria-valuenow="21" aria-valuemin="0" aria-valuemax="100" style="--value: 21%"><span></span></div>'
-    '<span class="onboard__balance" aria-hidden="true"></span><span class="onboard__count">2/7</span></header>'
+    f'<div class="onboard__col"><header class="onboard__top"><div class="onboard__brand">{wordmark()}</div>{back()}'
+    '<div class="onboard__progress" role="progressbar" aria-label="Question 2 of 7" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100" style="--value: 25%"><span></span></div>'
+    '<span class="onboard__count" aria-hidden="true">2/7</span></header>'
     '<div class="onboard__content"><p class="question">Tell us about your partner</p><p class="lead question-lead">Picks should be fun for both of you, not just the kids.</p>'
     '<div class="question-body"><div class="field field--narrow"><label class="field__label" for="pn-{n}">First name</label>'
     '<input class="input" id="pn-{n}" type="text" value="Luca"></div></div></div>'
-    '<footer class="onboard__footer"><div class="onboard__bar">' + btn("btn--primary btn--lg", "Continue") +
-    '<p class="onboard__live" role="status">3 interests picked for Luca</p></div></footer></div>')
-ASIDE = (f'<aside class="onboard__aside" aria-label="Setup steps">{wordmark("xl")}<p class="onboard__aside-title">Setting up your household</p>'
+    '<footer class="onboard__footer"><div class="onboard__bar">'
+    '<p class="onboard__live" role="status" aria-live="polite" aria-atomic="true">3 interests picked for Luca</p>'
+    + btn("btn--primary btn--lg", "Continue") + '</div></footer></div>')
+ASIDE = (f'<aside class="onboard__aside" aria-label="Setup steps">{wordmark("xl")}<div class="onboard__appearance">{appearance(compact=True)}</div><p class="onboard__aside-title">Setting up your household</p>'
          f'<ol class="onboard__steps"><li data-done><span class="onboard__num">{icon("check")}</span>About you<span class="visually-hidden"> (done)</span></li>'
-         '<li aria-current="step"><span class="onboard__num">2</span>Your partner</li><li><span class="onboard__num">3</span>Children</li></ol>'
-         '<div class="onboard__foot"><p class="onboard__note">Your answers save as you go. Close the tab and you’ll come back to this question.</p><p class="onboard__of">2 <span>of 7</span></p></div></aside>')
-ONBOARD_PHONE = f'<div class="ds-contain" style="height: 32rem"><div class="onboard">{ONBOARD_COL}</div></div>'
+         '<li aria-current="step"><span class="onboard__num">2</span>Your partner</li><li><span class="onboard__num">3</span>Children</li>'
+         '<li><span class="onboard__num">4</span>Faith</li><li><span class="onboard__num">5</span>Where you live</li>'
+         '<li><span class="onboard__num">6</span>Getting about</li><li><span class="onboard__num">7</span>Weekly plans</li></ol>'
+         '<div class="onboard__foot"><p class="onboard__note">Your answers save as you go. Close the tab and you\'ll come back to this question.</p><p class="onboard__of">2 <span>of 7</span></p></div></aside>')
+ONBOARD_PHONE = f'<div class="ds-contain" style="height: 32rem"><div class="onboard onboard--setup">{ONBOARD_COL}</div></div>'
 
 onboarding_shell = {
     "slug": "onboarding-shell",
     "name": "Onboarding shell",
     "group": "Oggio",
-    "lead": "One group of related questions at a time, with Back, progress and a sticky Continue bar.",
+    "lead": "Keep Back, progress and the next action in view while the answers scroll.",
     "native": "<code>&lt;main&gt;</code> with a <code>&lt;form&gt;</code>",
     "overview": "<p>Use for the household setup groups only. Each screen asks the questions that belong together (a person’s name, age and interests; the cars and the travel limit), says why, and keeps the answers if the tab closes.</p>",
     "anatomy": {
@@ -212,27 +216,27 @@ onboarding_shell = {
                   ("Progress", "Bar and <code>2/7</code> below 992px; <code>2 of 7</code> at the foot of the rail from 992px."),
                   ("Group heading and reason", "<code>.question</code> is the page heading and receives focus on arrival."),
                   ("Answers", "The form in <code>.question-body</code>, with one or more form groups."),
-                  ("Action bar", "Sticky; Continue, an optional skip and a live count.")],
+                  ("Action bar", "One primary action, an optional Skip and a polite live count.")],
     },
     "variants": [
         {"title": "Single column", "html": ONBOARD_PHONE, "caption": "The column used below 992px.",
-         "code": '<div class="onboard">\n  <aside class="onboard__aside" aria-label="Setup steps">…</aside>\n  <div class="onboard__col">\n'
+         "code": '<div class="onboard onboard--setup">\n  <aside class="onboard__aside" aria-label="Setup steps">…</aside>\n  <div class="onboard__col">\n'
                  '    <header class="onboard__top">…</header>\n    <main id="main" class="onboard__content">\n      <h1 class="question" tabindex="-1">Tell us about your partner</h1>\n'
                  '      <form id="step" class="question-body" novalidate>…</form>\n    </main>\n    <footer class="onboard__footer"><div class="onboard__bar">…</div></footer>\n  </div>\n</div>'},
-        {"title": "With the step rail", "html": frame(f'<div class="onboard">{ASIDE}{ONBOARD_COL}</div>', "34rem"),
+        {"title": "With the step rail", "html": frame(f'<div class="onboard onboard--setup">{ASIDE}{ONBOARD_COL}</div>', "34rem"),
          "caption": "From 992px the seven sections are listed beside the question."},
     ],
     "sizes": {"na": "One layout; widths come from the viewport."},
     "states": {"note": "Only the shell's own control, Back, has states here. The fields and Continue have their own pages.",
                "columns": [DEF, HOVER, FOCUS], "rows": [("Back", back("{s}"))]},
-    "responsive": ["Below 768px: icon-only Back, stacked bar with a full-width primary.",
-                   "From 768px: Back shows its label; the primary sits on the right, the live count on the left.",
-                   "From 992px: the step rail appears, the progress bar and its count give way to the rail and the column widens."],
+    "responsive": ["Below 768px, give Back a 44px target. Stack the count, primary action and optional skip between 20px margins.",
+                   "From 768px, show the Back label. Keep the count on the left and place Skip before Continue on the right.",
+                   "From 992px, list the steps in the left panel. Keep reading text within 36rem and use up to 880px for tasks. Show both panes from 1200px."],
     "theming": "Rail on <code>--color-bg-subtle</code>, bar on the canvas, progress and current step in <code>--color-brand-sun</code>.",
     "themes": ONBOARD_PHONE,
     "tokens": ["--color-brand-sun", "--size-progress"],
     "a11y": a11y("A form in <code>main</code>. Progress is <code>role=\"progressbar\"</code>; the rail is a named <code>aside</code> with an ordered list.",
-                 "Back is named <code>Back to the previous question</code>. Done steps add visually hidden \"(done)\"; the current one has <code>aria-current=\"step\"</code>.",
+                 "Name the bar Question n of m, with a percentage of n ÷ (m + 1). Give Back the name <code>Back to the previous question</code>. Mark done steps with hidden (done) text and the current one with <code>aria-current=\"step\"</code>. Keep a polite status in the footer before its first update.",
                  [TEXT, MUTED, ("Muted text in rail", "--color-fg-muted", "--color-bg-subtle", 4.5), RING_PAGE],
                  keys=LINK_KEYS + [("<kbd>Enter</kbd> in a field", "Submits the step (Continue).")],
                  focus="The heading takes focus on arrival (<code>tabindex=\"-1\"</code>) and shows no outline.",

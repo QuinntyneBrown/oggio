@@ -38,13 +38,13 @@ def register(g):
         label = f"What {name} enjoys" if name else "What they enjoy"
         chips = "".join(toggle_chip(i, i in picked, disabled) for i in INTERESTS)
         return (f'<div class="person-fields__interests" role="group" aria-labelledby="{fid}-label"><div class="label-row">'
-                f'<span class="field__label" id="{fid}-label">{label}</span><span class="text-caption" aria-live="polite">{f"{n} picked" if n else "Pick any"}</span></div>'
+                f'<span class="field__label" id="{fid}-label">{label}</span><span class="text-caption">{f"{n} picked" if n else "Pick any"}</span></div>'
                 f'<div class="chip-group">{chips}</div></div>')
 
     def person_fields(fid, name, age, picked, *, kind, ph, disabled=False, name_error="", age_error=""):
         lo, hi = (18, 120) if kind == "partner" else (0, 17)
         who = name or ("your partner" if kind == "partner" else "this child")
-        return (f'<div class="person-fields"><div class="person-fields__row">'
+        return (f'<div class="person-fields"><span class="visually-hidden" aria-live="polite"></span><div class="person-fields__row">'
                 f'{field(fid + "-name", "First name", name, placeholder=ph, error=name_error, attrs=" enterkeyhint=" + chr(34) + "next" + chr(34) + (" autocomplete=" + chr(34) + "off" + chr(34)), readonly=disabled)}'
                 f'{age_stepper(fid + "-age", f"How old is {who}?", age, lo=lo, hi=hi, disabled=disabled, error=age_error)}</div>'
                 f'{interests(fid, name, picked, disabled)}</div>')

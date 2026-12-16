@@ -6,7 +6,7 @@
   }
 }
 
-html:has(og-onboarding-shell) {
+html:has(.onboard--embedded) {
   scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
 }
 // Leave room for Save changes and, on phones, the persistent bottom tabs.

@@ -8,8 +8,14 @@
   min-height: 50dvh;
 }
 @media (width < 62rem) {
-  og-header.setup + og-app-shell {
-    --setup-height: calc(100dvh - 5.5rem);
+  :host {
+    --setup-header: 5.5rem;
+    --setup-height: calc(100dvh - var(--setup-header));
+  }
+  @media (height < 30rem) {
+    :host {
+      --setup-header: var(--layout-topbar-height);
+    }
   }
 }
 @media (min-width: 62rem) {

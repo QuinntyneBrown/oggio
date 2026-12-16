@@ -12,6 +12,7 @@ import { interests, validAge, type Person } from './answers';
 })
 export class PersonFields {
   readonly person = model.required<Person>();
+  readonly setup = input(false);
   readonly prefix = input.required<string>();
   readonly errors = input.required<Record<string, string[]>>();
   readonly edited = output<string>();
@@ -20,7 +21,11 @@ export class PersonFields {
   protected readonly min = computed(() => (this.partner() ? 18 : 0));
   protected readonly max = computed(() => (this.partner() ? 120 : 17));
   protected readonly ageBlurred = signal(false);
-  protected readonly spokenAge = signal('');
+  protected readonly spoken = signal('');
+  protected readonly count = computed(() => {
+    const picked = this.person().interests.length;
+    return picked ? picked + ' picked' : 'Pick any';
+  });
   protected readonly name = computed(() => this.person().name.trim());
   protected readonly ageLabel = computed(
     () => 'How old is ' + (this.name() || (this.partner() ? 'your partner' : 'this child')) + '?',
@@ -42,7 +47,7 @@ export class PersonFields {
   });
   protected typeAge(value: string) {
     this.ageBlurred.set(false);
-    this.spokenAge.set('');
+    this.spoken.set('');
     this.person.update((person) => ({ ...person, age: value }));
     this.edited.emit(this.prefix() + '.age');
   }
@@ -53,10 +58,14 @@ export class PersonFields {
         ? Math.min(this.max(), Math.max(this.min(), Math.trunc(+current) + direction))
         : this.min();
     this.typeAge(String(age));
-    this.spokenAge.set(String(age));
+    // The setup footer already reads a named child's non-zero age.
+    if (!this.setup() || this.partner() || !this.name() || !age) this.spoken.set(String(age));
   }
   protected choose(interests: string[]) {
     this.person.update((person) => ({ ...person, interests }));
+    // One polite announcement. A named partner's footer includes their count.
+    const inFooter = this.setup() && this.partner() && this.name() && interests.length;
+    this.spoken.set(inFooter ? '' : this.count());
     this.edited.emit(this.prefix() + '.interests');
   }
 }

@@ -1,4 +1,5 @@
 @use '../../../../docs/design-system/tokens/tokens.css';
+@use './lib/button/pill';
 *,
 *::before,
 *::after {
@@ -261,13 +262,6 @@ og-icon.og-ui {
     width: 100%;
   }
   @media (min-width: 48rem) {
-    .onboard__bar {
-      flex-direction: row-reverse;
-      align-items: center;
-      justify-content: flex-start;
-      gap: var(--space-3);
-      padding-inline: var(--space-10);
-    }
     .onboard__bar .btn {
       width: auto;
       min-width: var(--layout-action-min);
@@ -298,8 +292,8 @@ og-icon.og-ui {
     color: var(--alert-icon);
     margin-top: 0.1rem;
   }
-  .alert__actions a,
-  .alert__actions button {
+  .alert__actions a:not(.btn),
+  .alert__actions button:not(.btn) {
     color: inherit;
     font: var(--text-label);
   }

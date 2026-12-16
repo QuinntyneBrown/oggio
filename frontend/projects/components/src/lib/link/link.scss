@@ -1,13 +1,10 @@
-@use '../button/pill';
-a {
+a:not(.btn) {
   color: var(--color-fg-link);
   text-decoration: underline;
   text-underline-offset: 0.15em;
   text-decoration-thickness: var(--border-width-hairline);
-}
-// Padding gives a text link a full-size target, and the margin keeps the line as it was.
-// Where links sit on neighbouring lines, --link-margin: 0 spaces them apart instead.
-a:not(.btn) {
+  // The margin keeps text in line while padding increases its touch target.
+  // Use --link-margin: 0 to separate links on neighbouring lines.
   --link-reach: max(0px, (var(--target-comfortable) - 1lh) / 2);
   position: relative;
   display: inline-block;
@@ -16,7 +13,7 @@ a:not(.btn) {
   padding-block: var(--link-reach);
   margin-block: var(--link-margin, calc(-1 * var(--link-reach)));
 }
-a:hover {
+a:not(.btn):hover {
   color: var(--color-fg-link-hover);
   text-decoration-thickness: var(--border-width-thick);
 }

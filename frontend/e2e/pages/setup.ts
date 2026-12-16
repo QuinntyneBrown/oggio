@@ -60,9 +60,24 @@ export class SetupPage extends Screen {
   get currentSection() {
     return this.aside.locator('[aria-current="step"]');
   }
-  /** "5 of 7" beside the question from LG. */
+  get fraction() {
+    return this.page.locator('.onboard__fraction');
+  }
+  scrollOffset() {
+    return this.content.evaluate(
+      (el) => window.scrollY + el.scrollTop + (el.parentElement?.scrollTop ?? 0),
+    );
+  }
+  progressPercent() {
+    return this.progress.evaluate(
+      (el) =>
+        (el.firstElementChild!.getBoundingClientRect().width / el.getBoundingClientRect().width) *
+        100,
+    );
+  }
+  /** The count at the foot of the large setup panel. */
   get count() {
-    return this.page.locator('.onboard__count');
+    return this.aside.locator('.onboard__count');
   }
   /** The choices of a one-answer question, grouped into the rows they are drawn in. */
   choiceRows() {
@@ -76,11 +91,37 @@ export class SetupPage extends Screen {
       return [...rows.values()];
     });
   }
+  get top() {
+    return this.page.getByRole('navigation', { name: 'Setup' });
+  }
+  get wordmark() {
+    return this.page.getByRole('img', { name: 'Oggio', exact: true });
+  }
+  get body() {
+    return this.content.locator('.question-body');
+  }
+  get lead() {
+    return this.content.locator('.lead');
+  }
+  get workArea() {
+    return this.content.locator('.children, .travel, .question-body > div:not(.wizard)');
+  }
+  get hint() {
+    return this.footer.locator('.onboard__hint [hint]:not(:empty)');
+  }
+  sidewaysOverflow() {
+    return this.page
+      .locator('.onboard__col, .onboard__panes, .question-body, .onboard__bar')
+      .evaluateAll((nodes) =>
+        Math.max(...nodes.map((node) => node.scrollWidth - node.clientWidth)),
+      );
+  }
   scrollTo(edge: 'top' | 'bottom') {
-    return this.page.evaluate(
-      (end) => scrollTo(0, end ? document.documentElement.scrollHeight : 0),
-      edge === 'bottom',
-    );
+    return this.page.evaluate((end) => {
+      const area = document.querySelector('.onboard__panes')!;
+      area.scrollTop = end ? area.scrollHeight : 0;
+      scrollTo(0, end ? document.documentElement.scrollHeight : 0);
+    }, edge === 'bottom');
   }
   tab() {
     return this.page.keyboard.press('Tab');
@@ -132,7 +173,7 @@ export class SetupPage extends Screen {
     return this.button('One year older');
   }
   get interestCount() {
-    return this.content.locator('og-person-fields .count [aria-live="polite"]');
+    return this.content.locator('og-person-fields .count span:last-child');
   }
   async personBox() {
     return this.content.locator('og-person-fields').evaluate((form) => {
@@ -338,7 +379,7 @@ export class SetupPage extends Screen {
   }
   /** The primary action keeps its place while its label changes during a save. */
   get primary() {
-    return this.footer.getByRole('button').first();
+    return this.footer.locator('.busy-label button');
   }
   get enabledControls() {
     return this.page.locator('.onboard__col :is(button, input, select, textarea):enabled');
