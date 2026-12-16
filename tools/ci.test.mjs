@@ -59,10 +59,12 @@ test('runs one heavy check at a time on a small computer, and more on a large on
   const gb = 2 ** 30;
   assert.equal(slots(2, 4 * gb), 1);
   assert.equal(slots(4, 8 * gb), 1);
+  assert.equal(slots(4, 16 * gb), 2);
   assert.equal(slots(12, 16 * gb), 2);
   assert.equal(slots(18, 24 * gb), 3);
   // Windows reports slightly less than the installed memory.
   assert.equal(slots(8, 7.8 * gb), 1);
+  assert.equal(slots(8, 15.8 * gb), 2);
 });
 
 test('the core journeys name real specs', () => {

@@ -128,3 +128,27 @@ The account, admin, session and calendar cache hosts now open their [test databa
 That runner has real-time virus scanning turned off. A computer that scans each file may gain more or less.
 
 This work also found the cause of an occasional backend failure. `AccountSite.StoredBytes` reads the database file directly, and the read fails while SQLite holds a brief lock. With three suites running at once it failed in 4 of 91 runs. It now tries again for up to two seconds, and did not fail in the next 54. Three of those 54 runs failed in other tests, all within seconds of the Mac waking from hibernation.
+
+## 10. Measure single edits on Windows
+
+The small computer in sections 6 to 8 was a simulation. These are times for `./ci essential HEAD` on GitHub's Windows runner, which has four processors and 16 GB. Packages were installed and earlier results saved, except where noted.
+
+| One edit | Time |
+| --- | --- |
+| Documentation | 0.5 s |
+| Admin screen | 32 s |
+| Family screen | 35 s |
+| Shared component | 54 s |
+| Backend | 62 s |
+| Family screen, first run, including `npm ci` | 70 s |
+| Backend, first run, including the first build | 106 s |
+
+The family edit was then repeated twice with each limit on how many heavy checks run together.
+
+| Checks together | Family screen |
+| --- | --- |
+| 1 | 35–36 s |
+| 2 | 30 s |
+| 3 | 31–33 s |
+
+The limit is now one check for every two processors and 8 GB of memory, in place of every four processors. This computer gets two. A computer with 8 GB still runs one at a time.
