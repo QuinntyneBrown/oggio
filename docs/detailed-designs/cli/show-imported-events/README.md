@@ -44,7 +44,7 @@ Integration checks warm two catalogue caches before importing, then read both af
 | [`L2-264`](../../../specs/L2.md#l2-264-discovery-and-catalogue-integration) | `L1-029` | Given imported listings, when read after normal catalogue cache expiry, then eligible sources participate in the same verification, attribution, deduplication and freshness rules as discovered events. Explicitly approved local sources must be readable in production without enabling scheduled local adapters. |
 
 <details>
-<summary>L2-264: Discovery and catalogue integration · Planned</summary>
+<summary>L2-264: Discovery and catalogue integration · Implemented</summary>
 
 1. Given imported listings, when read after normal catalogue cache expiry, then eligible sources participate in the same verification, attribution, deduplication and freshness rules as discovered events. Explicitly approved local sources must be readable in production without enabling scheduled local adapters.
 2. Given an old or mixed-age snapshot, when merged, then retain the original freshness evidence for each listing. Import time and newer checks of other listings must never refresh stale facts, create verification, count as a successful fetch or postpone a due refresh.

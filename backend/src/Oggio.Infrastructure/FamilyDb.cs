@@ -87,6 +87,8 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         key.Property(x => x.HouseholdId).HasMaxLength(64);
         key.HasIndex(x => x.HouseholdId);
         model.Entity<FeedRow>().Property(x => x.Id).HasMaxLength(450);
+        // A save fails when an import or another writer changed the row after it was read.
+        model.Entity<FeedRow>().Property(x => x.Revision).IsConcurrencyToken();
         model.Entity<TransferSourceRow>().Property(x => x.Id).HasMaxLength(450);
         model.Entity<TransferSourceRow>().Property(x => x.Format).HasMaxLength(40);
         model.Entity<ScoreRow>().Property(x => x.Id).HasMaxLength(64);

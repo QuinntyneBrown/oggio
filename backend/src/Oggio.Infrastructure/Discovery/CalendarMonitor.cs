@@ -28,6 +28,8 @@ public sealed class CalendarMonitor(FamilyDb db, TimeProvider clock)
             row = new FeedRow { Id = key, Data = "null" };
             db.Feeds.Add(row);
         }
+        // A refresh in this scope may have read the row before an import changed it.
+        else await db.Entry(row).ReloadAsync(token);
         row.Revision = Guid.NewGuid();
         row.Health = JsonSerializer.Serialize(FeedHealth.Failed(Decode(row.Health), clock.GetUtcNow(), reason));
         await db.SaveChangesAsync(token);

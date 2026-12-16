@@ -53,7 +53,9 @@ public static class Verification
         .SelectMany(s =>
         {
             var host = new Uri(s.Source).Host;
-            return s.Listings.Where(x => !x.HoursUncertain && (s.Details == null || s.Details.Fresh(new Uri(x.Url), now)))
+            // An imported listing carries its own page evidence and audience limit.
+            return s.Listings.Where(x => !x.HoursUncertain && (s.Details == null || s.Details.Fresh(new Uri(x.Url), now)) &&
+                    (x.DetailCheckedAt is not { } page || Fresh(page, now)) && !(x.AudienceUntil <= now))
                 .Select(x => (Host: host, Item: x.VerifiedAt != null && x.NeedsAvailabilityCheck(now)
                     ? x with { VerifiedAt = null } : x));
         })

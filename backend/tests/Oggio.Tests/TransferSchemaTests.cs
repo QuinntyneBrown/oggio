@@ -38,7 +38,7 @@ public sealed class TransferSchemaTests : IDisposable
         { Formerly = formerly == null ? null : new(formerly) };
 
     [Fact]
-    public async Task L2_264_2_EveryFeedWriteMovesTheRevisionAndKeepsImportedFacts()
+    public async Task L2_264_3_EveryFeedWriteMovesTheRevisionAndOnlyARefreshRetiresImports()
     {
         const string url = "https://one.example.org/calendar";
         await using var services = Local();
@@ -58,8 +58,13 @@ public sealed class TransferSchemaTests : IDisposable
         db.ChangeTracker.Clear();
         var saved = await db.Feeds.SingleAsync();
         Assert.NotEqual(first, saved.Revision);
-        Assert.Equal("[]", saved.Imported);
+        // A complete publisher response replaces what was imported.
+        Assert.Null(saved.Imported);
+        saved.Imported = "[]";
+        saved.Revision = Guid.NewGuid();
+        await db.SaveChangesAsync();
         var second = saved.Revision;
+        db.ChangeTracker.Clear();
 
         await monitor.Failure(Built(url), "Publisher unavailable", default);
         db.ChangeTracker.Clear();

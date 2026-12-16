@@ -367,6 +367,7 @@ namespace Oggio.Infrastructure.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<Guid>("Revision")
+                        .IsConcurrencyToken()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

@@ -151,6 +151,18 @@ The public calendar can still work when the API cannot read `dbo.EventScores`. T
 
 If Azure Monitor reports a denied SQL permission, check the table against [the grants](../infra/permissions.sql). Migrations create tables before the identities have access. After a migration adds a table, run `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. Confirm the temporary firewall rule is gone, check the score response and reload Today with a completed household. Retry the release if it rolled back.
 
+### Operator event transfers
+
+[`og`](detailed-designs/cli/README.md) reads and writes production with the operator's own Microsoft Entra identity. Set it up once:
+
+1. Apply the grants with `./infra/setup.ps1 -PermissionsOnly`. This gives the web app and discovery job access to the source directory, and creates the roles in [transfer-roles.sql](../infra/transfer-roles.sql).
+2. As the SQL server's Entra administrator, create a database user for the operator with `CREATE USER [name@example.com] FROM EXTERNAL PROVIDER`. Add it to `oggio_transfer_reader` for export and preview, or to `oggio_transfer_writer` for import as well.
+3. Allow the operator's address through the SQL firewall for the length of the transfer, then remove the rule.
+4. Install with `./install-og.ps1` or `./install-og.sh`. Set `ConnectionStrings__Sql` to `Server=tcp:<server>.database.windows.net,1433;Database=oggio` and sign in with `az login`.
+5. Run `og events import --production --input events.json --dry-run` before any run with `--confirm`.
+
+A local calendar is published by import only when [publication-grants.json](../backend/src/Oggio.Discovery/publication-grants.json) lists it in the released image.
+
 ### Rollback and retry
 
 To rehearse a rollback, run the Deploy workflow with **Rehearse a rollback with the live image**. It releases the live image again, moves traffic, reports the final check as failed and confirms that both workloads return to the previous release. Visitors get the same version throughout.
