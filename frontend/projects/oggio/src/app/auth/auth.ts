@@ -56,8 +56,10 @@ export class AuthPage {
   private readonly button = viewChild<Button>('button');
   private readonly data = toSignal(this.route.data, { requireSync: true });
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
-  /** Whether the visitor came from a page of the app, so Back can return to it. */
-  private readonly arrived = !!this.router.lastSuccessfulNavigation()?.previousNavigation;
+  /** Switching modes replaces this history entry. Keep whether Back has an app page to return to. */
+  protected readonly fromApp: boolean =
+    this.router.currentNavigation()?.extras.state?.['fromApp'] ??
+    !!this.router.currentNavigation()?.previousNavigation;
 
   protected readonly mode = computed(() => this.data()['mode'] as SignInMode);
   protected readonly signUp = computed(() => this.mode() === 'sign-up');
@@ -136,7 +138,7 @@ export class AuthPage {
   protected back(event?: Event) {
     event?.preventDefault();
     this.forget();
-    if (this.arrived) history.back();
+    if (this.fromApp) history.back();
     else void this.router.navigateByUrl('/');
   }
 

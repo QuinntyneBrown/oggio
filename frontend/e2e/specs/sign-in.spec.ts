@@ -1,7 +1,9 @@
 // Acceptance Test
-// Traces to: L2-152, L2-153, L2-154, L2-155, L2-156, L2-157, L2-158, L2-161, L2-163, L2-164, L2-166, L2-167
+// Traces to: L2-152, L2-153, L2-154, L2-155, L2-156, L2-157, L2-158, L2-161, L2-163, L2-164, L2-165, L2-166, L2-167
 // Description: The sign-up and sign-in pages: their words, the wait for Google, each way an attempt can end, the no-account choice and the return address.
+import { household } from '../fixtures/household';
 import { expect, test } from '../fixtures/pages';
+import { LegalDocument } from '../pages/legal-document';
 import { SignInPage } from '../pages/sign-in';
 
 const cancelled = 'The Google window closed before you finished. Try again when you’re ready.';
@@ -20,8 +22,14 @@ test('sign-up says what it takes from Google and links to sign-in', async ({ pag
     'Sign up with Google, then tell us who’s in your family. It takes about two minutes.',
   );
   await expect(screen.google).toHaveAccessibleName('Sign up with Google');
+  await expect(screen.google.locator('svg[aria-hidden=true] path[fill]')).toHaveCount(4);
+  await expect(screen.privacyLine.locator('og-icon[name="lock"]')).toBeVisible();
   await expect(screen.privacyLine).toHaveText(
-    'We only take your name and email from Google. We never post or read your contacts.',
+    'We get your name, email, Google ID and photo link from Google. We never post or read your contacts.',
+  );
+  await expect(screen.switchPrompt).toHaveText('Already have an account? Sign in');
+  await expect(screen.agreement).toHaveText(
+    'By signing up you agree to Oggio’s terms and privacy policy.',
   );
   await expect(page.getByRole('heading')).toHaveCount(1);
   await expect(page.locator('.auth__actions').getByRole('button')).toHaveCount(1);
@@ -32,6 +40,30 @@ test('sign-up says what it takes from Google and links to sign-in', async ({ pag
   await expect(page).toHaveTitle('Sign in · Oggio');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back');
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await expect(screen.agreement).toHaveCount(0);
+});
+
+test('both sign-up policies open on this site in separate tabs', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve();
+  await screen.open('sign-up', '?return=%2Fplans');
+  for (const [link, path, heading] of [
+    [screen.terms, '/terms', 'Oggio terms of use'],
+    [screen.privacy, '/privacy', 'Household data in Oggio'],
+  ] as const) {
+    await expect(link).toHaveAttribute('href', path);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    const opened = page.waitForEvent('popup');
+    await link.press('Enter');
+    const tab = await opened;
+    await expect(tab).toHaveURL(new URL(path, page.url()).href);
+    await expect(new LegalDocument(tab).title).toHaveText(heading);
+    expect(await tab.evaluate(() => window.opener === null && document.referrer === '')).toBe(true);
+    await tab.close();
+    await expect(page).toHaveURL('/sign-up?return=%2Fplans');
+  }
+  expect(screen.starts).toEqual([]);
 });
 
 test('sign-in shows no privacy line and links to sign-up', async ({ page }) => {
@@ -42,7 +74,9 @@ test('sign-in shows no privacy line and links to sign-up', async ({ page }) => {
     'Sign in with the Google account you signed up with. Today’s picks are waiting.',
   );
   await expect(screen.google).toHaveAccessibleName('Sign in with Google');
+  await expect(screen.switchPrompt).toHaveText('New to Oggio? Sign up');
   await expect(screen.privacyLine).toHaveCount(0);
+  await expect(screen.agreement).toHaveCount(0);
   await expect(screen.alert).toHaveCount(0);
   expect(await screen.accessibilityIssues()).toEqual([]);
   await screen.link('Sign up').click();
@@ -51,12 +85,28 @@ test('sign-in shows no privacy line and links to sign-up', async ({ page }) => {
 
 test('a browser that holds a household sees the same pages, which never read it', async ({
   page,
+  baseURL,
+  context,
 }) => {
   const screen = new SignInPage(page);
   await screen.serve();
-  const household: string[] = [];
+  const cookie = { name: '__Host-oggio', value: 'A'.repeat(64) };
+  await context.addCookies([
+    {
+      ...cookie,
+      domain: new URL(baseURL!).hostname,
+      path: '/',
+      secure: true,
+      httpOnly: true,
+      sameSite: 'Lax',
+    },
+  ]);
+  await page.route('**/api/household', (route) => route.fulfill({ json: household() }));
+  const unexpected: string[] = [];
   page.on('request', (request) => {
-    if (request.url().includes('/api/household')) household.push(request.url());
+    const { origin, pathname } = new URL(request.url());
+    if (origin !== baseURL || /^\/api\/(account|household)\b/.test(pathname))
+      unexpected.push(origin + pathname);
   });
   for (const [mode, title] of [
     ['sign-up', 'Get a pick for your family, every day'],
@@ -64,10 +114,11 @@ test('a browser that holds a household sees the same pages, which never read it'
   ] as const) {
     await screen.open(mode);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-    await expect(page.getByRole('main')).not.toContainText(/household/i);
+    await expect(page.getByRole('main')).not.toContainText(/household|Maya|Luca/i);
+    expect(await context.cookies(baseURL)).toContainEqual(expect.objectContaining(cookie));
   }
   // Nothing is said about a household until Google has answered (L2-160).
-  expect(household).toEqual([]);
+  expect(unexpected).toEqual([]);
 });
 
 test('the button waits for Google once, then a closed window returns to a ready page', async ({
@@ -449,6 +500,8 @@ test('every control is a 44 px target, reached in page order', async ({ page }) 
     Back: screen.back,
     'Sign up with Google': screen.google,
     'Sign in': screen.link('Sign in'),
+    'terms (opens in a new tab)': screen.terms,
+    'privacy policy (opens in a new tab)': screen.privacy,
   };
   for (const [name, control] of Object.entries(controls)) {
     const target = (await control.boundingBox())!;

@@ -1,13 +1,46 @@
 // Acceptance Test
-// Traces to: L2-073, L2-074
+// Traces to: L2-073, L2-074, L2-165
 // Description: Load the rewrite only on request and keep the original if the local session fails.
 import type { Page, Response } from '@playwright/test';
+import { maya, signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
 import { openToday } from '../fixtures/today';
 
 test.use({ complete: true });
 
 const warning = 'Local wording is unavailable.';
+
+test('the local model receives the pick reason without the signed-in profile', async ({
+  page,
+  today,
+}) => {
+  const profile = { ...maya, name: 'Juniper Shaw', email: 'juniper@example.org' };
+  await signedIn(page, profile);
+  const prompts: string[] = [];
+  await page.exposeFunction('capturePrompt', (text: string) => prompts.push(text));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'LanguageModel', {
+      value: {
+        availability: async () => 'available',
+        create: async () => ({
+          async prompt(text: string) {
+            await Reflect.get(window, 'capturePrompt')(text);
+            return '';
+          },
+          destroy() {},
+        }),
+      },
+    });
+  });
+  const identified = page.waitForResponse('**/api/account');
+  await today.open();
+  expect(await (await identified).json()).toEqual(profile);
+  await today.rephrase.click();
+  await expect.poll(() => prompts.length).toBe(1);
+  expect(prompts[0]).toContain('Mia loves swimming.');
+  expect(prompts[0]).not.toContain(profile.name);
+  expect(prompts[0]).not.toContain(profile.email);
+});
 
 function watchScripts(page: Page) {
   const scripts: Response[] = [];

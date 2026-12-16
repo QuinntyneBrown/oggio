@@ -82,7 +82,7 @@ google_button = {
     "content": ["“Sign up with Google” on the sign-up page, “Sign in with Google” on the sign-in page.",
                 "While busy: “Waiting for Google…” while the Google window is open, “Signing you in…” once Google has answered.",
                 "After the no-account message: “Use another Google account”.",
-                "Say what Oggio takes beside it: “We only take your name and email from Google.”"],
+                "On sign-up, show “We get your name, email, Google ID and photo link from Google. We never post or read your contacts.” beside the button."],
     "dos": [
         (block(G_DEFAULT), "Use the label to say sign up or sign in.", block(G_DEFAULT.replace("Sign in with Google", "Continue")),
          "“Continue” does not say whether an account will be made."),
@@ -113,9 +113,9 @@ AUTH_CODE = """<div class="auth">
         <h1 class="auth__title" tabindex="-1">Get a pick for your family, every day</h1>
         <p class="auth__lead">Sign up with Google, then tell us who’s in your family.</p>
         <div class="auth__actions"><button class="btn btn--google btn--lg" type="button">…</button></div>
-        <p class="auth__note">…We only take your name and email from Google.</p>
+        <p class="auth__note">…We get your name, email, Google ID and photo link from Google. We never post or read your contacts.</p>
         <p class="auth__switch">Already have an account? <a href="/sign-in">Sign in</a></p>
-        <p class="auth__legal">By signing up you agree to …</p>
+        <p class="auth__legal">By signing up you agree to Oggio’s <a href="/terms" target="_blank" rel="noopener noreferrer">terms<span class="visually-hidden"> (opens in a new tab)</span></a> and <a href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
       </div>
     </main>
   </div>
@@ -139,7 +139,7 @@ auth_page = {
         "callouts": [(5, 7), (45, 7), (20, 30), (20, 63), (80, 85)],
         "parts": [("Wordmark", "A link named “Back to oggio.app”."), ("Back", "A ghost button with an arrow, returning to the page the visitor came from."),
                   ("Heading and lead", "One <code>h1</code> and one line. They take focus on arrival."),
-                  ("Google button and notes", "The button, an alert when something went wrong, the “name and email only” line (sign-up only), the switch link and the terms line."),
+                  ("Google button and notes", "The button, an alert when something went wrong, the disclosure of what Google provides (sign-up only), the switch link and the terms line."),
                   ("Pick aside", "From LG only, hidden from assistive technology: the photo with the pick over its lower edge.")],
     },
     "variants": [
@@ -176,7 +176,7 @@ auth_page = {
         "touch": "The wordmark link, Back, the Google button and the switch link are each at least 44px tall.",
     },
     "content": ["Sign up: “Get a pick for your family, every day”. Sign in: “Welcome back”.",
-                "Say what Oggio takes: “We only take your name and email from Google. We never post or read your contacts.”",
+                "On sign-up, show “We get your name, email, Google ID and photo link from Google. We never post or read your contacts.”",
                 "An alert says what happened in plain words and never which check failed.",
                 "The aside shows the pick Welcome features; it does not say anything the page does not."],
     "dos": [

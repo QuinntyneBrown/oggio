@@ -16,22 +16,26 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
     {
         var raw = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var existing = BrowserSession.Current(HttpContext);
+        var signedIn = AccountSession.Current(HttpContext);
         // A revoked key lent to another browser no longer resolves to a household.
-        if (existing is null && Request.Cookies[BrowserSession.Cookie] is { Length: 64 }) return Expired();
+        if (signedIn == null && existing is null && Request.Cookies[BrowserSession.Cookie] is { Length: 64 }) return Expired();
+        var id = BrowserSession.Hash(raw);
+        var open = new OpenHousehold(existing, id, () => limiter.TrySpend(CreationLimiter.Address(HttpContext)));
+        var keepCookie = false;
         Session session;
         try
         {
-            session = await bus.Send(new OpenHousehold(existing, BrowserSession.Hash(raw),
-                () => limiter.TrySpend(CreationLimiter.Address(HttpContext))), token);
+            if (signedIn != null && existing == null)
+            {
+                var accounts = HttpContext.RequestServices.GetRequiredService<AccountStore>();
+                // Keep a separate, still valid household on this browser for after sign-out.
+                keepCookie = await AccountSession.Household(HttpContext) is { } mine && await accounts.HouseholdExists(mine, token);
+                session = await accounts.Restart(signedIn.Account, id, ct => bus.Send(open, ct), token);
+            }
+            else session = await bus.Send(open, token);
         }
         catch (UnauthorizedAccessException) { return Expired(); }
-        if (session.Created)
-        {
-            Response.Cookies.Append(BrowserSession.Cookie, raw, BrowserSession.Options);
-            // L2-160: a signed-in family's new household opens wherever the account signs in.
-            if (AccountSession.Current(HttpContext) is { } signedIn)
-                await HttpContext.RequestServices.GetRequiredService<AccountStore>().Attach(signedIn.Account, BrowserSession.Hash(raw), token);
-        }
+        if (session.Created && !keepCookie) Response.Cookies.Append(BrowserSession.Cookie, raw, BrowserSession.Options);
         return Ok(session.State);
     }
 
@@ -45,7 +49,7 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
     private ActionResult Expired()
     {
         // Drop a stale cookie on restore so a later deliberate start can create a new family.
-        if (Request.Cookies.ContainsKey(BrowserSession.Cookie)) ExpireCookie();
+        if (AccountSession.Current(HttpContext) == null && Request.Cookies.ContainsKey(BrowserSession.Cookie)) ExpireCookie();
         return Problem(statusCode: 401);
     }
 
@@ -105,11 +109,12 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
     {
         var id = HttpContext.Require();
         Task Erase(CancellationToken ct) => bus.Send(new DeleteHousehold(id), ct);
+        var clearCookie = AccountSession.Current(HttpContext) == null || await AccountSession.Household(HttpContext) == id;
         // The account tables are read only once accounts are switched on.
         if (HttpContext.RequestServices.GetRequiredService<GoogleSignIn>().Configured)
             await HttpContext.RequestServices.GetRequiredService<AccountStore>().Forget(id, Erase, token);
         else await Erase(token);
-        ExpireCookie();
+        if (clearCookie) ExpireCookie();
         return NoContent();
     }
 }

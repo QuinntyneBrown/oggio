@@ -1,0 +1,87 @@
+<og-skip-link target="document" />
+<div class="legal-document">
+  <header>
+    <a href="/"><og-brand-mark [wordmark]="true" size="lg" label="Oggio home" /></a>
+  </header>
+  <main id="document" tabindex="-1">
+    @for (block of blocks; track $index) {
+      @switch (block.type) {
+        @case ('heading') {
+          @switch (block.depth) {
+            @case (1) {
+              <h1 ogPageHeading>{{ block.text }}</h1>
+            }
+            @case (2) {
+              <h2>{{ block.text }}</h2>
+            }
+            @default {
+              <h3>{{ block.text }}</h3>
+            }
+          }
+        }
+        @case ('paragraph') {
+          <p><ng-container *ngTemplateOutlet="inline; context: { $implicit: block.tokens }" /></p>
+        }
+        @case ('list') {
+          <ol>
+            @for (item of block.items; track $index) {
+              <li>
+                <ng-container *ngTemplateOutlet="inline; context: { $implicit: item.tokens }" />
+              </li>
+            }
+          </ol>
+        }
+        @case ('table') {
+          <table>
+            <thead>
+              <tr>
+                @for (heading of block.header; track $index) {
+                  <th scope="col">{{ heading.text }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of block.rows; track $index) {
+                <tr>
+                  @for (cell of row; track $index) {
+                    <td>
+                      <ng-container
+                        *ngTemplateOutlet="inline; context: { $implicit: cell.tokens }"
+                      />
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        @default {
+          {{ block.raw }}
+        }
+      }
+    }
+  </main>
+</div>
+
+<ng-template #inline let-tokens>
+  @for (token of tokens; track $index) {
+    @switch (token.type) {
+      @case ('link') {
+        <a [href]="destination(token.href)">{{ token.text }}</a>
+      }
+      @case ('strong') {
+        <strong>{{ token.text }}</strong>
+      }
+      @case ('codespan') {
+        <code>{{ token.text }}</code>
+      }
+      @default {
+        @if (token.tokens) {
+          <ng-container *ngTemplateOutlet="inline; context: { $implicit: token.tokens }" />
+        } @else {
+          {{ token.raw }}
+        }
+      }
+    }
+  }
+</ng-template>

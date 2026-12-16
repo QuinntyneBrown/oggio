@@ -1,10 +1,18 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
+using Oggio.Application.Households;
 using Oggio.Infrastructure;
 
 namespace Oggio.Api.Accounts;
 
 /// <summary>What Google verified about a person. Nothing else is read from its answer (L2-161, L2-165).</summary>
 public sealed record GoogleIdentity(string Subject, string Email, string Name, string? Picture);
+
+/// <summary>Do not send any of the new cookies until the whole sign-in has committed.</summary>
+public sealed record OpenedAccount(string Next, string Session, string? HouseholdCookie);
+
+/// <summary>An unknown subject can be offered sign-up only when its address is unclaimed.</summary>
+public sealed record AccountMatch(OpenedAccount? Opened, bool Conflict = false);
 
 /// <summary>A browser's live session. <c>Renewed</c> asks for the cookie's 30 days to start again.</summary>
 public sealed record SignedIn(Guid Account, string Session, string? Household, bool Renewed);
@@ -83,41 +91,63 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
     public Task<AccountRow?> Find(Guid id, CancellationToken token) =>
         db.Accounts.SingleOrDefaultAsync(x => x.Id == id, token);
 
-    public Task<AccountRow?> Find(string subject, CancellationToken token) =>
-        db.Accounts.SingleOrDefaultAsync(x => x.Subject == subject, token);
+    /// <summary>
+    /// L2-153: only the Google subject identifies an account. Check a new or changed address and
+    /// save it in one transaction so a reassigned email cannot open or duplicate another account.
+    /// </summary>
+    public Task<AccountMatch> Match(GoogleIdentity person, bool signUp,
+        Func<AccountRow, bool, CancellationToken, Task<OpenedAccount>> open, CancellationToken token, string? pending = null) =>
+        InTransaction(async ct =>
+        {
+            if (pending != null)
+            {
+                var nowSeconds = Now;
+                if (await db.PendingIdentities.Where(x => x.Id == pending && x.Expires > nowSeconds)
+                    .ExecuteDeleteAsync(ct) != 1) return new AccountMatch(null, Conflict: true);
+            }
+            var account = await db.Accounts.SingleOrDefaultAsync(x => x.Subject == person.Subject, ct);
+            // The database may compare strings without regard to case. Subjects must match exactly.
+            if (account != null && account.Subject != person.Subject) return new AccountMatch(null, Conflict: true);
+            if (account?.Email != person.Email)
+            {
+                var address = person.Email.ToUpperInvariant();
+                if (await db.Accounts.AnyAsync(x => x.Email.ToUpper() == address && x.Subject != person.Subject, ct))
+                    return new AccountMatch(null, Conflict: true);
+            }
+            var created = account == null;
+            var now = clock.GetUtcNow();
+            if (account == null)
+            {
+                if (!signUp) return new AccountMatch(null);
+                account = new AccountRow
+                {
+                    Id = Guid.NewGuid(), Subject = person.Subject, Email = person.Email, Name = person.Name, CreatedAt = now
+                };
+                db.Accounts.Add(account);
+            }
+            account.Email = person.Email;
+            account.Name = person.Name;
+            account.PictureUrl = person.Picture;
+            account.LastSignInAt = now;
+            await db.SaveChangesAsync(ct);
+            // A creation limit or a failed session write also rolls back the profile.
+            return new AccountMatch(await open(account, created, ct));
+        }, token);
 
-    /// <summary>L2-153: a new person gets one account. A second sign-up for the same person finds it.</summary>
-    public async Task<AccountRow> SignUp(GoogleIdentity person, CancellationToken token)
-    {
-        var now = clock.GetUtcNow();
-        var account = new AccountRow
+    private Task<T> InTransaction<T>(Func<CancellationToken, Task<T>> write, CancellationToken token) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(async ct =>
         {
-            Id = Guid.NewGuid(), Subject = person.Subject, Email = person.Email, Name = person.Name,
-            PictureUrl = person.Picture, CreatedAt = now, LastSignInAt = now,
-        };
-        db.Accounts.Add(account);
-        try
-        {
-            await db.SaveChangesAsync(token);
-            return account;
-        }
-        catch (DbUpdateException)
-        {
-            // Two sign-ups for one person raced. The unique subject kept one account.
-            db.Entry(account).State = EntityState.Detached;
-            return await Find(person.Subject, token) ?? throw new InvalidOperationException("The account could not be saved.");
-        }
-    }
+            // On a retry discard any rows tracked by the rolled-back attempt.
+            db.ChangeTracker.Clear();
+            await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+            var result = await write(ct);
+            await transaction.CommitAsync(ct);
+            return result;
+        }, token);
 
-    /// <summary>L2-154: each sign-in takes the name, email and photo Google reports now.</summary>
-    public async Task Refresh(AccountRow account, GoogleIdentity person, CancellationToken token)
-    {
-        account.Email = person.Email;
-        account.Name = person.Name;
-        account.PictureUrl = person.Picture;
-        account.LastSignInAt = clock.GetUtcNow();
-        await db.SaveChangesAsync(token);
-    }
+    /// <summary>Called inside the same serializable transaction as the attachment.</summary>
+    public Task<bool> HasOwner(string household, CancellationToken token) =>
+        db.Accounts.AnyAsync(x => x.HouseholdId == household, token);
 
     /// <summary>L2-160: the household opens wherever this account signs in.</summary>
     public async Task Attach(AccountRow account, string household, CancellationToken token)
@@ -126,8 +156,19 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
         await db.SaveChangesAsync(token);
     }
 
-    public Task Attach(Guid account, string household, CancellationToken token) =>
-        db.Accounts.Where(x => x.Id == account).ExecuteUpdateAsync(set => set.SetProperty(x => x.HouseholdId, household), token);
+    /// <summary>Restart after deletion. Roll back the new household if another browser got there first.</summary>
+    public Task<Session> Restart(Guid account, string household, Func<CancellationToken, Task<Session>> create,
+        CancellationToken token) => InTransaction(async ct =>
+        {
+            var session = await create(ct);
+            var attached = await db.Accounts.Where(x => x.Id == account && x.HouseholdId == null)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.HouseholdId, household), ct);
+            if (attached != 1) throw new DbUpdateConcurrencyException();
+            return session;
+        }, token);
+
+    public Task<bool> HouseholdExists(string id, CancellationToken token) =>
+        db.Families.AnyAsync(x => x.Id == id, token);
 
     /// <summary>The household a lent cookie opens, or null when the cookie is unknown.</summary>
     public async Task<string?> Key(string id, CancellationToken token) =>

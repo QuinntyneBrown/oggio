@@ -65,17 +65,42 @@
           </div>
           @if (signUp()) {
             <p class="auth__note">
-              <og-icon name="lock" />We only take your name and email from Google. We never post or
-              read your contacts.
+              <og-icon name="lock" />We get your name, email, Google ID and photo link from Google.
+              We never post or read your contacts.
             </p>
           }
           <p class="auth__switch">
-            @if (signUp()) {
-              Already have an account? <a routerLink="/sign-in" [queryParams]="other()">Sign in</a>
-            } @else {
-              New to Oggio? <a routerLink="/sign-up" [queryParams]="other()">Sign up</a>
-            }
+            {{ signUp() ? 'Already have an account?' : 'New to Oggio?' }}
+            <a
+              [routerLink]="signUp() ? '/sign-in' : '/sign-up'"
+              [queryParams]="other()"
+              [replaceUrl]="true"
+              [state]="{ fromApp }"
+              >{{ signUp() ? 'Sign in' : 'Sign up' }}</a
+            >
           </p>
+          @if (signUp()) {
+            <p class="auth__legal">
+              By signing up you agree to Oggio’s
+              <span
+                ><a
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="terms (opens in a new tab)"
+                  >terms</a
+                >
+                and
+                <a
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="privacy policy (opens in a new tab)"
+                  >privacy policy</a
+                >.</span
+              >
+            </p>
+          }
         }
       </div>
     </main>

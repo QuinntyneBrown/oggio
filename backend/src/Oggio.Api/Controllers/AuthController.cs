@@ -80,17 +80,17 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
         if (error != null || code is not { Length: > 0 and <= 2048 }) return Stopped("answer", page);
         var person = await google.Redeem(code, attempt.Verifier, AccountServices.Callback(Request, environment), attempt.Nonce, token);
         if (person == null) return Stopped("exchange", page);
-        var account = await accounts.Find(person.Subject, token);
-        if (account == null && !attempt.SignUp)
+        var match = await accounts.Match(person, attempt.SignUp,
+            (account, created, ct) => Open(account, created, attempt.ReturnTo, ct), token);
+        if (match.Conflict) return Stopped("identity", page);
+        if (match.Opened is not { } opened)
         {
             // L2-157: no account is made by signing in. The identity waits for the visitor's choice.
             await accounts.Hold(browser, person, attempt.ReturnTo, token);
             return Redirect("/sign-in?state=no-account");
         }
-        if (account == null) account = await accounts.SignUp(person, token);
-        else await accounts.Refresh(account, person, token);
-        Response.Cookies.Append(AccountCookies.Attempt, "", AccountCookies.Expired);
-        return Redirect(await Open(account, attempt.ReturnTo, token));
+        SetCookies(opened);
+        return Redirect(opened.Next);
     }
 
     /// <summary>L2-157: "Sign up with {email}" makes the account from the identity Google already gave.</summary>
@@ -104,10 +104,23 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
             return Problem(statusCode: 410, detail: "Google sign-in didn’t finish. Please try again.");
         }
         var person = new GoogleIdentity(held.Subject, held.Email, held.Name, held.PictureUrl);
-        var account = await accounts.Find(person.Subject, token) ?? await accounts.SignUp(person, token);
-        await accounts.Drop(browser, token);
+        var match = await accounts.Match(person, true,
+            (account, created, ct) => Open(account, created, held.ReturnTo, ct), token, pending: browser);
+        if (match.Opened is not { } opened)
+        {
+            logger.SignInStopped("identity");
+            return Problem(statusCode: 410, detail: "Google sign-in didn’t finish. Please try again.");
+        }
+        SetCookies(opened);
+        return Ok(new { opened.Next });
+    }
+
+    private void SetCookies(OpenedAccount opened)
+    {
         Response.Cookies.Append(AccountCookies.Attempt, "", AccountCookies.Expired);
-        return Ok(new { next = await Open(account, held.ReturnTo, token) });
+        if (opened.HouseholdCookie != null)
+            Response.Cookies.Append(BrowserSession.Cookie, opened.HouseholdCookie, BrowserSession.Options);
+        AccountCookies.Append(Response, opened.Session);
     }
 
     /// <summary>
@@ -142,19 +155,24 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
 
     /// <summary>
     /// Signs the browser in and says where it goes next. L2-160: a household on this browser joins
-    /// an account that has none, an account's household opens on a browser that has none, and
+    /// a new account, an account's household opens on a browser that has none, and
     /// otherwise the account's household wins and the browser's own is left alone.
     /// </summary>
-    private async Task<string> Open(AccountRow account, string? returnTo, CancellationToken token)
+    private async Task<OpenedAccount> Open(AccountRow account, bool created, string? returnTo, CancellationToken token)
     {
         var mine = await AccountSession.Household(HttpContext);
+        if (mine != null && mine != account.HouseholdId && !await accounts.HouseholdExists(mine, token)) mine = null;
+        // A signed-out browser can still open a different account's household. Only an
+        // anonymous household can join a new account, even when several sign-ups race.
+        var target = account.HouseholdId;
+        if (created && mine != null && !await accounts.HasOwner(mine, token)) target = mine;
+        string? cookie = null;
         string household;
         Journey journey;
-        if ((await Find(account.HouseholdId, token) ?? await Find(mine, token)) is { } found)
+        if (await Find(target, token) is { } found)
         {
             (household, journey) = found;
-            if (mine == null)
-                Response.Cookies.Append(BrowserSession.Cookie, await accounts.Lend(household, token), BrowserSession.Options);
+            if (mine == null) cookie = await accounts.Lend(household, token);
         }
         else
         {
@@ -163,15 +181,15 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
             household = BrowserSession.Hash(candidate);
             journey = (await bus.Send(new OpenHousehold(null, household,
                 () => households.TrySpend(CreationLimiter.Address(HttpContext))), token)).State;
-            Response.Cookies.Append(BrowserSession.Cookie, candidate, BrowserSession.Options);
+            if (mine == null) cookie = candidate;
         }
         if (account.HouseholdId != household) await accounts.Attach(account, household, token);
         var raw = await accounts.Issue(account.Id, DeviceName.From(Request.Headers.UserAgent),
             AccountCookies.Read(HttpContext, AccountCookies.Session), token);
-        AccountCookies.Append(Response, raw);
         // L2-154: an unfinished household resumes at its question, unless the visitor asked for a page that needs no setup.
-        if (journey.Next is { } question && (returnTo == null || ReturnAddress.NeedsSetup(returnTo))) return "/setup/" + question;
-        return returnTo ?? "/today";
+        var next = journey.Next is { } question && (returnTo == null || ReturnAddress.NeedsSetup(returnTo))
+            ? "/setup/" + question : returnTo ?? "/today";
+        return new OpenedAccount(next, raw, cookie);
     }
 
     private async Task<(string Id, Journey State)?> Find(string? household, CancellationToken token)

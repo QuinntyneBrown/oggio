@@ -2,7 +2,7 @@
 
 Oggio uses a browser cookie to resume a household. **Anyone using the same
 browser profile can read, change or delete that household.** An account is
-optional: a family can [sign in with Google](#optional-family-accounts) to
+optional. A family can sign in with Google to
 open the same household on another browser. Oggio has no password of its own
 and no account recovery. Use fictional details when trying the app or
 reporting a bug.
@@ -74,11 +74,13 @@ On supported browsers, **Rephrase on this device** uses an
 to rewrite the explanation for a pick. The explanation can include names
 and interests. Oggio keeps the original wording if the model is unavailable.
 
-Signing in sends your browser to Google. Google tells Oggio your name, your
-email, the address of your photo and that it verified the email. Oggio asks
-for nothing else, sends Google no household data, loads no Google script and
-never posts to Google or reads contacts. Your browser then loads your photo
-from Google's servers, without saying which page asked for it.
+Signing in sends your browser to Google. Oggio uses your Google account
+identifier, name, verified email and, when available, a link to your Google
+profile photo. Oggio checks the sign-in response and discards the Google
+tokens. It sends Google no household data, loads no Google script and never
+posts to Google or reads contacts. Your browser loads the photo directly
+from Google without sending the address of the page you’re on. Oggio stores
+no copy of the image.
 
 A local checkout uses SQLite by default. The [Azure deployment](docs/deployment.md)
 uses Azure SQL and can send server telemetry to Application Insights. Ask
@@ -106,26 +108,31 @@ account, which stays signed in with no household.
 Signing in is never required. A family that does not sign in has no account,
 and Oggio makes no call to Google for it.
 
-When you sign up with Google, the household on this browser joins your new
-account and keeps every answer. When you sign in on another browser, your
-account's household opens there. A household that browser already held is
-left alone and is not merged.
+When you sign up with Google, an anonymous household on this browser joins
+your new account and keeps every answer. If it already belongs to another
+account, you start a new household. Signing in on a second browser opens
+your account's household there. A separate household on that browser stays
+on the device, even if you delete your signed-in household.
 
 If you sign in with a Google account that has no Oggio account, Oggio makes
-none. It keeps what Google sent for up to ten minutes while you choose
-whether to sign up, and deletes it at once when you leave the page.
+none. You have up to ten minutes to use the verified profile to sign up.
+Leaving the page asks the server to discard it. If that request does not
+arrive, the server clears expired profiles on a later sign-in attempt.
 
-To sign out, open **My Account → Sign out**. The session ends at once and the
-household stays on this browser, so its picks keep working. Your name and
+To sign out, open **My Account → Sign out**. The session ends at once. A
+separate household you had on this browser reopens after sign-out. Otherwise
+this browser keeps access to your household and its picks. Your name and
 photo come from Google. Change them there, and Oggio shows the new ones the
 next time you sign in.
 
+To remove your account now, ask the operator of your Oggio instance to
+delete your profile and end its sessions. If you also want to erase the
+household, use **Delete everything** before losing access to it.
+
 ### Planned for accounts
 
-Nothing under this heading is built yet. It says what accounts will do so the
-promises are settled before the code. Each part is rewritten as fact when it
-ships. Until **Delete account** ships, ask the operator of the instance to
-remove an account.
+The following features are planned. You cannot yet manage other devices,
+request a download or delete the account yourself in My Account.
 
 My Account will list the browsers where you are signed in, with a city for
 each, and let you sign the others out.

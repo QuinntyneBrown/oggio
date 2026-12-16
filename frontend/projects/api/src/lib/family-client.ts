@@ -8,6 +8,9 @@ export class FamilyClient implements Family {
   private readonly http = inject(HttpClient);
   private readonly current = signal<Household | undefined>(undefined);
   readonly state = this.current.asReadonly();
+  invalidate() {
+    this.current.set(undefined);
+  }
   async restore() {
     if (this.state()) return this.state();
     try {
@@ -45,7 +48,7 @@ export class FamilyClient implements Family {
   }
   async erase() {
     await firstValueFrom(this.http.delete<void>('/api/household'));
-    this.current.set(undefined);
+    this.invalidate();
     for (const key of Object.keys(sessionStorage))
       if (key.startsWith('draft.')) sessionStorage.removeItem(key);
   }

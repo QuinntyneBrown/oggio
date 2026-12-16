@@ -1,6 +1,8 @@
 **
 !global.json
 !LICENSE
+!PRIVACY.md
+!TERMS.md
 !THIRD_PARTY_NOTICES.md
 !tools/browser-notices.mjs
 !docs/licenses/lucide.txt

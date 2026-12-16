@@ -12,21 +12,22 @@ skinparam class {
 title Class structure — Sign up with Google
 class AuthPage {
   #mode: "sign-up" | "sign-in"
-  #state: "default" | "signing-in" | "loading" | "cancelled" | "error" | "unconfigured"
-  +start(): void
+  +signIn(another): Promise<void>
 }
-class AuthApi {
-  +start(mode, returnTo): Promise<{ redirect: string }>
-  +session(): Promise<Session | null>
+class AccountsClient {
+  +start(mode, returnTo, another): Promise<string>
+  +accept(): Promise<string>
 }
 class AuthController {
-  +Start(request): IActionResult
-  +Callback(code, state): Task<IActionResult>
-  +Session(): IActionResult
+  +Begin(start, token): Task<IActionResult>
+  +Return(state, code, error, token): Task<IActionResult>
+  +Accept(token): Task<IActionResult>
+  -Open(account, created, returnTo, token): Task<OpenedAccount>
+  -SetCookies(opened): void
 }
-class GoogleOidcClient {
-  +BeginAsync(mode, returnTo): Task<Uri>
-  +CompleteAsync(code, state): Task<GoogleIdentity>
+class GoogleSignIn {
+  +Address(redirect, state, nonce, verifier, choose): string
+  +Redeem(code, verifier, redirect, nonce, token): Task<GoogleIdentity?>
 }
 class GoogleIdentity <<record>> {
   +Subject: string
@@ -34,32 +35,41 @@ class GoogleIdentity <<record>> {
   +Name: string
   +Picture: string?
 }
-class Account {
+class AccountRow {
   +Id: Guid
-  +GoogleSubject: string
+  +HouseholdId: string?
+  +Subject: string
   +Email: string
   +Name: string
   +PictureUrl: string?
   +CreatedAt: DateTimeOffset
   +LastSignInAt: DateTimeOffset
 }
-class AccountService {
-  +FindOrCreate(identity): Task<Account>
+class AccountMatch <<record>> {
+  +Opened: OpenedAccount?
+  +Conflict: bool
 }
-class HouseholdAttachment {
-  +Attach(account, householdId): Task<void>
+class OpenedAccount <<record>> {
+  +Next: string
+  +Session: string
+  +HouseholdCookie: string?
+}
+class AccountStore {
+  +Match(person, signUp, open, token, pending): Task<AccountMatch>
+  +HasOwner(household, token): Task<bool>
+  +Attach(account, household, token): Task
+  +Issue(account, device, replaces, token): Task<string>
 }
 class Household {
   +Id: string
-  +AccountId: Guid?
 }
-AuthPage --> AuthApi
-AuthApi ..> AuthController : HTTP
-AuthController ..> GoogleOidcClient
-AuthController ..> AccountService
-AuthController ..> HouseholdAttachment
-GoogleOidcClient --> GoogleIdentity : returns
-AccountService --> Account : creates
-HouseholdAttachment --> Household : sets AccountId
-Account "1" o-- "0..1" Household
+AuthPage --> AccountsClient
+AccountsClient ..> AuthController : HTTP
+AuthController ..> GoogleSignIn
+AuthController ..> AccountStore
+GoogleSignIn --> GoogleIdentity : returns
+AccountStore --> AccountMatch : returns
+AccountMatch --> "0..1" OpenedAccount : Opened
+AccountStore --> AccountRow : creates or updates
+AccountRow "0..1" --> "0..1" Household : HouseholdId
 @enduml

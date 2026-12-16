@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { ACCOUNTS } from '@oggio/api';
+import { ACCOUNTS, FAMILY } from '@oggio/api';
 import { AccountAvatar, Alert, Button, Icon, PageHeading, Skeleton } from '@oggio/components';
 import { backFromGoogle } from '../auth/google-trip';
 
@@ -24,6 +24,7 @@ import { backFromGoogle } from '../auth/google-trip';
 })
 export class AccountPage {
   private readonly accounts = inject(ACCOUNTS);
+  private readonly family = inject(FAMILY);
   private readonly router = inject(Router);
   private readonly locale = inject(LOCALE_ID);
 
@@ -86,6 +87,8 @@ export class AccountPage {
     this.signOutFailed.set(false);
     try {
       await this.accounts.signOut();
+      // L2-160: the anonymous cookie may open a different household on this browser.
+      this.family.invalidate();
       // Welcome says so once. Back from there meets the guard, never a kept copy of this page.
       await this.router.navigate(['/'], { info: 'signed-out' });
     } catch {
