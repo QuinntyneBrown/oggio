@@ -42,13 +42,13 @@ Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light,
 
 | Question | States |
 |---|---|
-| Name | Empty, blank answer refused, 39-character name after a failed save |
+| Name | Empty, blank answer refused, 39-character name after a failed save from the field and from Continue |
 | Partner's and child's age | Empty, refused by the server, corrected |
 | City or postal code | Empty, unsupported place |
 | Device location | Waiting, denied, no answer, not found, then found on another try |
 | Name, age and location changed from Household | Saved answer |
 
-[setup-text-reflow.spec.ts](../../frontend/e2e/specs/setup-text-reflow.spec.ts) makes the checks above for the field, Back, Continue and **Use my location**. Continue is skipped while it is disabled. Each error must also be in view together with its field. After a location request, focus goes to the field if it failed and stays on the button if it worked. The test shortens the ten-second wait to one second.
+[setup-text-reflow.spec.ts](../../frontend/e2e/specs/setup-text-reflow.spec.ts) makes the checks above for the field, Back, Continue and **Use my location**. Continue is skipped while it is disabled. Each error must also be in view together with its field. A save that fails from Continue must scroll its message into view. After a location request, focus goes to the field if it failed and stays on the button if it worked. The test shortens the ten-second wait to one second.
 
 **Real zoom:** on 15 December 2026, the name error, age error, location question and denied location were opened in the same way at the browser's 200% zoom, 633 px wide. The field, its error, Back, **Use my location** and Continue, where enabled, were each fully in view when focused, in light and dark. A script drove the browser. The dark screens were then checked by eye from pictures.
 
