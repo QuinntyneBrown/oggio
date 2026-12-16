@@ -1,0 +1,61 @@
+import type { CarouselDay, CarouselEvent, TodayCarousel } from '@oggio/api';
+
+/** Fictional rows. The mock day is Saturday 11 July 2026. */
+const event = (id: string, change: Partial<CarouselEvent> = {}): CarouselEvent => ({
+  id,
+  title: 'Outing ' + id,
+  venue: 'Main Library',
+  start: '2026-07-11T13:30:00-04:00',
+  minutes: 12,
+  mode: 'drive',
+  price: 0,
+  imagePath: null,
+  url: 'https://example.org/' + id,
+  score: null,
+  ...change,
+});
+
+const row = (
+  slug: string,
+  title: string,
+  count: number,
+  events: CarouselEvent[],
+  change: Partial<TodayCarousel> = {},
+): TodayCarousel => ({ slug, title, note: '', size: 'standard', count, events, ...change });
+
+const ten = (prefix: string) =>
+  Array.from({ length: 10 }, (_, i) => event(prefix + i, { score: 70 + i }));
+
+export const carouselDay: CarouselDay = {
+  total: 64,
+  carousels: [
+    row(
+      'this-afternoon',
+      'This afternoon',
+      36,
+      [
+        event('picnic', {
+          title: 'Storytelling picnic in the park with the Ottawa Public Library',
+          price: 6,
+          start: '2026-07-11T16:00:00-04:00',
+          imagePath: '/images/charlie-brown-christmas.jpg',
+          score: 90,
+          provider: 'OttRec',
+        }),
+        event('market', { price: null, mode: 'walk', imagePath: '/images/missing.jpg' }),
+        event('later', { start: '2026-07-12T09:00:00-04:00', price: 35 }),
+        ...ten('a').slice(0, 7),
+      ],
+      { size: 'wide', note: 'Starts between noon and 5' },
+    ),
+    row('swimming', 'Because Leo loves swimming', 3, ten('s').slice(0, 3)),
+    row('free-today', 'Free today', 22, ten('f')),
+  ],
+};
+
+export const manyRows: CarouselDay = {
+  total: 1,
+  carousels: Array.from({ length: 15 }, (_, i) =>
+    row('row-' + i, 'A carousel with quite a long title, number ' + i, 12, ten('m' + i + '-')),
+  ),
+};

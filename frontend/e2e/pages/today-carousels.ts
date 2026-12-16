@@ -1,0 +1,89 @@
+import { TodayPage } from './today';
+import { expect } from '@playwright/test';
+
+/** The section under today's picks: its states, rows and cards. */
+export class TodayCarouselsPage extends TodayPage {
+  readonly section = this.page.getByRole('region', { name: 'Everything else on today' });
+  readonly placeholders = this.page.getByRole('group', { name: 'Finding more for today' });
+  readonly rows = this.section.getByRole('region');
+  readonly weekAhead = this.link('See the week ahead');
+
+  row(title: string) {
+    return this.page.getByRole('region', { name: title, exact: true });
+  }
+  cards(title: string) {
+    return this.row(title)
+      .getByRole('list')
+      .getByRole('link', { name: /new tab/ });
+  }
+  items(title: string) {
+    return this.row(title).getByRole('listitem');
+  }
+  all(title: string) {
+    return this.row(title).getByRole('link', { name: /^All \d+ in / });
+  }
+  seeAll(title: string) {
+    return this.row(title).getByRole('link', { name: /^See all \d+$/ });
+  }
+  arrow(title: string, direction: 'back' | 'forward') {
+    return this.button(`Scroll ${title} ${direction}`);
+  }
+  scrollRow(title: string, direction: 'back' | 'forward') {
+    return this.arrow(title, direction).click();
+  }
+  async rowToEnd(title: string) {
+    const forward = this.arrow(title, 'forward');
+    await expect(async () => {
+      if (await forward.isEnabled()) await forward.click({ timeout: 500 });
+      await expect(forward).toBeDisabled({ timeout: 500 });
+    }).toPass();
+  }
+  list(title: string) {
+    return this.row(title).getByRole('list');
+  }
+  cardArt(title: string) {
+    return this.cards(title).first().locator('.art');
+  }
+  /** Where a row's list begins and ends, and where its first card starts. */
+  async edges(title: string) {
+    const list = (await this.list(title).boundingBox())!;
+    const card = (await this.cards(title).first().boundingBox())!;
+    return { list: [list.x, list.x + list.width], card: card.x };
+  }
+  /** The left edge of the page's content. */
+  async margin() {
+    const heading = this.section.getByRole('heading', { level: 2 });
+    return (await heading.boundingBox())!.x;
+  }
+  showRow(title: string) {
+    return this.row(title).scrollIntoViewIfNeeded();
+  }
+  retry() {
+    return this.section.getByRole('button', { name: 'Try again' }).click();
+  }
+  position(title: string) {
+    return this.row(title)
+      .getByRole('list')
+      .evaluate((list) => list.scrollLeft);
+  }
+  cardWidth(title: string) {
+    return this.cards(title)
+      .first()
+      .evaluate((card) => card.getBoundingClientRect().width);
+  }
+  top(title: string) {
+    return this.pick(title).evaluate((card) => card.getBoundingClientRect().top);
+  }
+  expectNoSidewaysScroll() {
+    return expect
+      .poll(() =>
+        this.page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      )
+      .toBe(0);
+  }
+  async focusCard(title: string, index: number) {
+    await this.cards(title).nth(index).focus();
+  }
+}

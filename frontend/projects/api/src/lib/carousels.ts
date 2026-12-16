@@ -1,0 +1,29 @@
+/** One event in a carousel. `start` is already in the household's zone, with its offset. */
+export interface CarouselEvent {
+  id: string;
+  title: string;
+  venue: string;
+  start: string;
+  minutes: number;
+  mode: 'drive' | 'walk';
+  price: number | null;
+  imagePath: string | null;
+  url: string;
+  score: number | null;
+  provider?: string | null;
+}
+
+export interface TodayCarousel {
+  slug: string;
+  title: string;
+  note: string;
+  size: 'standard' | 'wide';
+  /** Every qualifying event, of which `events` may hold only the first ten. */
+  count: number;
+  events: CarouselEvent[];
+}
+
+export interface CarouselDay {
+  carousels: TodayCarousel[];
+  total: number;
+}

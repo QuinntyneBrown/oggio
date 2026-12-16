@@ -1,0 +1,49 @@
+@let row = carousel();
+<section [attr.aria-labelledby]="id">
+  <div class="head">
+    <div class="names">
+      <h3 [id]="id">{{ row.title }}</h3>
+      @if (row.note) {
+        <p>{{ row.note }}</p>
+      }
+    </div>
+    <div class="tools">
+      @if (more()) {
+        <a class="all" [ogDestination]="page()"
+          >All {{ row.count }}<span class="sr-only"> in {{ row.title }}</span
+          ><og-icon name="chevron-right"
+        /></a>
+      }
+      <span class="nav">
+        <button
+          type="button"
+          [disabled]="atStart()"
+          [attr.aria-label]="'Scroll ' + row.title + ' back'"
+          (click)="move(-1)"
+        >
+          <og-icon class="back" name="chevron-right" />
+        </button>
+        <button
+          type="button"
+          [disabled]="atEnd()"
+          [attr.aria-label]="'Scroll ' + row.title + ' forward'"
+          (click)="move(1)"
+        >
+          <og-icon name="chevron-right" />
+        </button>
+      </span>
+    </div>
+  </div>
+  <ul #track (scroll)="measure()">
+    @for (item of row.events; track item.id) {
+      <li (focusin)="reveal($event)">
+        <og-carousel-card [event]="item" [today]="today()" />
+      </li>
+    }
+    @if (more()) {
+      <li class="more" (focusin)="reveal($event)">
+        <a [ogDestination]="page()">See all {{ row.count }}</a>
+      </li>
+    }
+  </ul>
+</section>

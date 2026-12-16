@@ -1,0 +1,58 @@
+import { Component, computed, input, linkedSignal } from '@angular/core';
+import type { CarouselEvent } from '@oggio/api';
+import { Landscape } from '../landscape/landscape';
+import { ScoreMark } from '../score/score-mark';
+import { scoreVerdict } from '../score/verdict';
+
+/** One event of a carousel. The whole card is one link to the listing. */
+@Component({
+  selector: 'og-carousel-card',
+  imports: [Landscape, ScoreMark],
+  styleUrl: './carousel-card.scss',
+  templateUrl: './carousel-card.html',
+})
+export class CarouselCard {
+  readonly event = input.required<CarouselEvent>();
+  /** The household's date, so an event on another day leads with its weekday. */
+  readonly today = input.required<string>();
+  protected readonly url = computed(() =>
+    /^https?:\/\//i.test(this.event().url) ? this.event().url : null,
+  );
+  protected readonly image = linkedSignal(() => {
+    const path = this.event().imagePath;
+    return path?.startsWith('/images/') ? path : null;
+  });
+  private readonly when = computed(() => {
+    // Read the wall time as written. The browser's own zone plays no part.
+    const [date, time] = this.event().start.split('T');
+    const [hour, minute] = time.split(':').map(Number);
+    const clock = `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
+    const other = date !== this.today().slice(0, 10);
+    const day = (weekday: 'short' | 'long') =>
+      new Intl.DateTimeFormat('en-CA', { weekday, timeZone: 'UTC' }).format(Date.parse(date));
+    return {
+      line: other ? `${day('short')} ${clock}` : clock,
+      name: other ? `${day('long')} ${clock}` : clock,
+    };
+  });
+  private readonly price = computed(() => {
+    const price = this.event().price;
+    if (price === null) return 'Check price';
+    if (!price) return 'Free';
+    return '$' + (Number.isInteger(price) ? price : price.toFixed(2));
+  });
+  protected readonly free = computed(() => this.event().price === 0);
+  protected readonly line = computed(() =>
+    [this.when().line, `${this.event().minutes} min`, this.free() ? '' : this.price()]
+      .filter(Boolean)
+      .join(' · '),
+  );
+  protected readonly name = computed(() => {
+    const { title, venue, minutes, mode, score } = this.event();
+    const rated =
+      score === null
+        ? 'New: not enough to score yet'
+        : `Oggio score ${score}, ${scoreVerdict(score).verdict}`;
+    return `${title}, ${this.when().name}, ${minutes}-minute ${mode}, ${this.price()}, ${venue}, ${rated} (opens in a new tab)`;
+  });
+}
