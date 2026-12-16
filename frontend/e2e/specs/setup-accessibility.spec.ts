@@ -51,10 +51,11 @@ for (const [key, name, selected, alternate] of [
     await expect(choice).not.toBeChecked();
     await choice.click();
     await expect(choice).toBeChecked();
-    await setup.key('Space');
+    // Press on the radio itself: a click and a separate key can race for focus.
+    await choice.press('Space');
     if (key === 'faith') {
       await expect(choice).not.toBeChecked();
-      await setup.key('Space');
+      await choice.press('Space');
       await tabThrough(setup, setup.skip);
     }
     await expect(choice).toBeChecked();

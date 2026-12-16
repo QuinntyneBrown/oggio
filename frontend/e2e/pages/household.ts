@@ -56,6 +56,10 @@ class HouseholdEditor extends Screen {
   get save() {
     return this.button('Save changes');
   }
+  /** The interest count shown beside the chips; a change is also spoken from a hidden region. */
+  count(words: string) {
+    return this.page.locator('.count').getByText(words, { exact: true });
+  }
   get others() {
     return this.page.getByRole('navigation', { name: 'Your other answers' });
   }

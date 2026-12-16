@@ -292,8 +292,8 @@ og-icon.og-ui {
     color: var(--alert-icon);
     margin-top: 0.1rem;
   }
-  .alert__actions a,
-  .alert__actions button {
+  .alert__actions a:not(.btn),
+  .alert__actions button:not(.btn) {
     color: inherit;
     font: var(--text-label);
   }

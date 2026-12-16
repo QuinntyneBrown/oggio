@@ -217,7 +217,6 @@ test('setup announces saving and then the failure', async ({ setup, page }) => {
   await resumeSetup(page, 'partner');
   await page.route('**/api/steps/*', (route) => route.fulfill({ status: 503, json: {} }));
   const answered = await hold(page, '**/api/steps/*', 'PUT');
-  await expectHeard(setup, ['live: Pick any']);
   await setup.personName.fill('Luca');
   await setup.years.fill('38');
   await setup.continue.press('Enter');

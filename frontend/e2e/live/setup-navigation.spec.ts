@@ -4,7 +4,8 @@
 import { expect, test } from '../fixtures/pages';
 import { expectProgress, paths, type Group } from '../fixtures/setup-navigation';
 
-test.use({ reducedMotion: 'reduce' });
+// These journeys open their own households, so they count against their own address (L2-092).
+test.use({ reducedMotion: 'reduce', extraHTTPHeaders: { 'X-Forwarded-For': '192.0.2.80' } });
 
 for (const { home, people } of paths) {
   test(`Continue and Back keep the visible groups and answers for ${home}`, async ({
