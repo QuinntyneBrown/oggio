@@ -3,7 +3,7 @@
 // Description: Check the latency report fails on a missing or short sample or an over-budget p95 and passes a complete run within budget.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SAMPLES, budgets, evaluate, percentile } from './latency.mjs';
+import { SAMPLES, budgets, durations, evaluate, percentile } from './latency.mjs';
 
 const run = (today, forecast, step, plan) => ({
   today: Array(SAMPLES).fill(today), forecast: Array(SAMPLES).fill(forecast), step: Array(SAMPLES).fill(step), plan: Array(SAMPLES).fill(plan),
@@ -45,4 +45,19 @@ test('a short, long, missing or invalid sample set fails', () => {
     results.plan = bad;
     assert.match(evaluate(results).failures[0], /expected 200 successful samples/);
   }
+});
+
+test('a non-finite server duration invalidates the run even in the slowest ten', () => {
+  const results = run(10, 10, 10, 10);
+  results.plan[199] = Infinity;
+  assert.equal(evaluate(results).failures.length, 1);
+});
+
+test('only successful completion events on the measured method and path count', () => {
+  const forecast = { Method: 'GET', Path: '/api/forecast', QueryString: '?days=30', ElapsedMilliseconds: 7, StatusCode: 200 };
+  const plan = { ...forecast, Method: 'PUT', Path: '/api/commitments/123', QueryString: '' };
+  const events = [forecast, { ...forecast, QueryString: '?days=7' }, plan, { ...plan, Method: 'GET' }];
+  assert.deepEqual(durations(events, budgets.forecast.label), [7]);
+  assert.deepEqual(durations(events, budgets.plan.label), [7]);
+  assert.throws(() => durations([{ ...plan, StatusCode: 429 }], budgets.plan.label), /Unsuccessful/);
 });

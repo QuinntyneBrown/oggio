@@ -10,7 +10,7 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Measure API response times
-class "ApiBenchmark" as nbench <<proposed>> {
+class "latency.mjs" as nbench {
   +samples: Duration[]
   +percentile(p: double): Duration
 }
@@ -22,6 +22,6 @@ class "FamilyDb" as nef {
 class "Program" as napi {
   +app: WebApplication
 }
-nbench ..> nef : Seed isolated dataset
+nbench ..> nef : Seed 50 × 500 listings
 nbench ..> napi : Warm endpoint
 @enduml

@@ -1,12 +1,12 @@
 # Oggio User Journeys
 
-**16 December 2026 · 222 of 251 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **29 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 223 of 251 requirements implemented (89%).** The [L2 register](specs/L2.md) lists **0 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 80/80 | 0 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
-| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 30/31 | 1 | 0 | 0 |
+| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 17/17 | 0 | 0 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 17/17 | 0 | 0 | 0 |
@@ -376,9 +376,9 @@ In Admin, choose **Something you saved** or **A night out** for a personal carou
 
 ## Shared requirements
 
-**30 of 31 implemented (97%).** One requirement is partial: it needs hosted evidence.
+**31 of 31 implemented (100%).**
 
-- Repeat the [local latency measurements](test-plans/discovery.md#api-latency-on-an-isolated-host) against hosted SQL. The [95th percentile targets](detailed-designs/performance/measure-api-response-times/README.md) are 300 ms for Today, 800 ms for the 30-day forecast and 200 ms for setup and plan writes (`L2-097`). This is [#177](https://github.com/QuinntyneBrown/oggio/issues/177).
+The [hosted SQL Server run](test-plans/discovery.md#hosted-sql-acceptance) met all four [95th percentile targets](detailed-designs/performance/measure-api-response-times/README.md) with 200 successful warm samples each. Today took 76.5 ms, the 30-day forecast 66.5 ms, setup saves 2.3 ms and plan edits 3.0 ms (`L2-097`, [#177](https://github.com/QuinntyneBrown/oggio/issues/177)).
 
 Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/small-screens.md) in both themes (`L2-085`, `L2-086`). Each planned screen needs the same checks when it is built.
 
@@ -392,7 +392,7 @@ Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/s
 | Layout and reflow | `L2-082–L2-085` | 4/4 | 0 | 0 | 100% |
 | [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 4/4 | 0 | 0 | 100% |
 | [Security](../SECURITY.md) | `L2-090–L2-096` | 7/7 | 0 | 0 | 100% |
-| [Performance](test-plans/discovery.md#static-build-and-workload-checks) | `L2-097–L2-100` | 3/4 | 1 | 0 | 75% |
+| [Performance](test-plans/discovery.md#static-build-and-workload-checks) | `L2-097–L2-100` | 4/4 | 0 | 0 | 100% |
 | [Operations and deployment](deployment.md) | `L2-101–L2-105` | 5/5 | 0 | 0 | 100% |
 | [Traceability, CI and coverage](specs/L2.md#l2-106-acceptance-test-traceability) | `L2-106–L2-108` | 3/3 | 0 | 0 | 100% |
 

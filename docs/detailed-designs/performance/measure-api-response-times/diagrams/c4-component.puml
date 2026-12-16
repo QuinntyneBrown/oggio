@@ -3,12 +3,12 @@
 LAYOUT_WITH_LEGEND()
 title Component — Measure API response times
 Container_Boundary(cC, "CI runner") {
-  Component(nbench, "ApiBenchmark", "GitHub Actions", "warm workload")
+  Component(nbench, "latency.mjs", "GitHub Actions", "warm workload")
 }
 Container_Boundary(cA, "Oggio API") {
   Component(nef, "FamilyDb", ".NET", "relational model")
   Component(napi, "Program", "ASP.NET Core", "HTTP middleware and routes")
 }
-Rel(nbench, nef, "Seed isolated dataset")
-Rel(nbench, napi, "Warm endpoint")
+Rel(nbench, nef, "Seed 50 × 500 listings")
+Rel(nbench, napi, "Warm and sample endpoints")
 @enduml
