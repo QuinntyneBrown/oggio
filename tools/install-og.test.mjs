@@ -50,19 +50,27 @@ test('installs the checkout, then reinstalls the same version', () => {
   assert.equal(list(who).match(/oggio\.cli/gi).length, 1);
 });
 
-test('updates an earlier version', () => {
-  const who = user('older');
+function installOldBuild(who, packageVersion) {
   const feed = join(who.home, 'feed');
-  execFileSync('dotnet', ['pack', 'backend/src/Oggio.Cli', '-c', 'Release', '-o', feed, '-p:Version=0.9.0', '-p:RestoreLockedMode=true'], { cwd: root, env: who.env });
+  // Give the old binary a distinct stamp even when the package version hasn't changed.
+  execFileSync('dotnet', ['pack', 'backend/src/Oggio.Cli', '-c', 'Release', '-o', feed,
+    '-p:Version=0.9.0', `-p:PackageVersion=${packageVersion}`, '-p:RestoreLockedMode=true'], { cwd: root, env: who.env });
   const config = join(who.home, 'nuget.config');
   writeFileSync(config, `<configuration><packageSources><clear /><add key="old" value="${feed}" /></packageSources></configuration>`);
-  execFileSync('dotnet', ['tool', 'install', '--global', 'Oggio.Cli', '--version', '0.9.0', '--configfile', config], { cwd: root, env: { ...who.env, NUGET_PACKAGES: join(who.home, 'packages') } });
+  execFileSync('dotnet', ['tool', 'install', '--global', 'Oggio.Cli', '--version', packageVersion, '--configfile', config], { cwd: root, env: { ...who.env, NUGET_PACKAGES: join(who.home, 'packages') } });
   assert.equal(version(who), '0.9.0');
+}
 
-  const result = install(who.env);
-  assert.equal(result.status, 0, result.output);
-  assert.equal(version(who), '1.0.0');
-});
+for (const packageVersion of ['0.9.0', '1.0.0']) {
+  test(`replaces an old build packaged as ${packageVersion}`, () => {
+    const who = user(`older-${packageVersion}`);
+    installOldBuild(who, packageVersion);
+    const result = install(who.env);
+    assert.equal(result.status, 0, result.output);
+    assert.equal(version(who), '1.0.0');
+    assert.equal(list(who).match(/oggio\.cli/gi).length, 1);
+  });
+}
 
 test('leaves another og command alone', () => {
   const other = join(scratch, 'other-bin');

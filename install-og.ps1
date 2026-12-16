@@ -26,11 +26,11 @@ try {
     # Never replace a command that belongs to someone else.
     $listed = @(dotnet tool list --global)
     if ($LASTEXITCODE -ne 0) { Stop-Install 'Listing your .NET tools failed.' 'Run dotnet tool list --global and fix what it reports.' }
-    $installed = $false
+    $installed = $null
     foreach ($line in $listed) {
         $columns = -split $line
         if ($columns.Count -lt 3) { continue }
-        if ($columns[0] -eq $package) { $installed = $true }
+        if ($columns[0] -eq $package) { $installed = $columns[1] }
         elseif (($columns[2..($columns.Count - 1)] -join '' -split ',') -contains 'og') {
             Stop-Install "Another og command is installed by the .NET tool $($columns[0])." "Run dotnet tool uninstall --global $($columns[0]) if you no longer need it."
         }
@@ -58,8 +58,18 @@ try {
 
     # Only the new package is a source, and a private cache keeps an older build of the same version out.
     $config = Join-Path $work 'nuget.config'
-    Set-Content $config "<configuration><packageSources><clear /><add key=`"og`" value=`"$feed`" /></packageSources></configuration>"
+    Set-Content $config '<configuration><packageSources><clear /><add key="og" value="feed" /></packageSources></configuration>'
     $env:NUGET_PACKAGES = Join-Path $work 'packages'
+    # The SDK skips an update to the same version. Check the new build before removing ours.
+    if ($installed -eq $version) {
+        $check = Join-Path $work 'check'
+        dotnet tool install $package --tool-path $check --version $version --configfile $config
+        if ($LASTEXITCODE -ne 0) { Stop-Install 'Staging the replacement og failed.' 'Check the error above.' }
+        $staged = (& (Join-Path $check 'og.exe') --version | Out-String).Trim()
+        if ($LASTEXITCODE -ne 0 -or $staged -ne $version) { Stop-Install 'The replacement og could not be verified. Your installed og is unchanged.' 'Check the package and .NET runtime.' }
+        dotnet tool uninstall --global $package
+        if ($LASTEXITCODE -ne 0) { Stop-Install 'Removing the previous og failed.' 'Close any running og and check the error above.' }
+    }
     dotnet tool update --global $package --version $version --allow-downgrade --configfile $config
     if ($LASTEXITCODE -ne 0) { Stop-Install 'Installing the tool failed.' 'Close any running og and check the error above.' }
 
