@@ -1269,7 +1269,16 @@
         "ai-failed",
         "no-results",
         "busy",
-        "failed"
+        "failed",
+        "query",
+        "invalid",
+        "ask",
+        "proposal",
+        "unavailable",
+        "declined",
+        "saved",
+        "limit",
+        "loading"
       ],
       "opens_from": "admin-carousel",
       "requirements": [
@@ -1281,12 +1290,52 @@
         "L2-089",
         "L2-109",
         "L2-114",
+        "L2-248",
+        "L2-250",
+        "L2-251",
+        "L2-252",
         "L2-145",
-        "L2-148"
+        "L2-148",
+        "L2-249"
       ],
-      "not_applicable": {
-        "invalid": "Events are ticked from a list. The 30-event limit disables the remaining boxes instead of raising an error."
-      }
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-home-events",
+      "kind": "dialog",
+      "title": "Admin · Choose event",
+      "states": [
+        "default",
+        "selected",
+        "no-results",
+        "busy",
+        "failed",
+        "query",
+        "invalid",
+        "ask",
+        "proposal",
+        "unavailable",
+        "declined",
+        "saved",
+        "loading"
+      ],
+      "opens_from": "admin-home-page",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-248",
+        "L2-250",
+        "L2-251",
+        "L2-252",
+        "L2-117"
+      ],
+      "not_applicable": {}
     },
     {
       "id": "admin-publish-carousel",
