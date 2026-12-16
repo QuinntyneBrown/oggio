@@ -29,10 +29,13 @@
           </p>
           <div class="auth__actions">
             <og-button
+              class="busy-label"
               variant="accent"
               size="lg"
               [block]="true"
-              [disabled]="!!busy()"
+              [keepFocus]="true"
+              [loading]="busy() === 'finishing'"
+              [disabled]="busy() === 'google'"
               (activated)="accept()"
               >{{
                 busy() === 'finishing' ? 'Signing you in…' : 'Sign up with ' + email()
@@ -124,6 +127,7 @@
     #button
     variant="google"
     size="lg"
+    [keepFocus]="true"
     [loading]="busy() === 'google'"
     [disabled]="!configured() || busy() === 'finishing'"
     (activated)="signIn(another)"

@@ -2,6 +2,7 @@ import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
+  DestroyRef,
   Injector,
   afterNextRender,
   computed,
@@ -12,7 +13,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ACCOUNTS, homePick, type SignInMode } from '@oggio/api';
+import { ACCOUNTS, homePick, returnAddress, type SignInMode } from '@oggio/api';
 import { Alert, BrandMark, Button, Icon, PageHeading, SkipLink } from '@oggio/components';
 import { attempt, backFromGoogle, leaveForGoogle } from './google-trip';
 
@@ -53,6 +54,7 @@ export class AuthPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
+  private readonly lifetime = inject(DestroyRef);
   private readonly button = viewChild<Button>('button');
   private readonly data = toSignal(this.route.data, { requireSync: true });
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
@@ -63,7 +65,7 @@ export class AuthPage {
 
   protected readonly mode = computed(() => this.data()['mode'] as SignInMode);
   protected readonly signUp = computed(() => this.mode() === 'sign-up');
-  protected readonly returnTo = computed(() => this.query().get('return'));
+  protected readonly returnTo = computed(() => returnAddress(this.query().get('return')));
   /** The other mode keeps the return address and drops any message (L2-152). */
   protected readonly other = computed(() => (this.returnTo() ? { return: this.returnTo() } : {}));
   protected readonly pick = homePick();
@@ -88,9 +90,20 @@ export class AuthPage {
     return problem ? messages[problem] : '';
   });
   protected readonly noAccount = computed(() => !this.signUp() && !!this.email());
+  // The server may already be holding an identity even before the first response arrives.
+  private choice = !this.signUp() && this.query().get('state') === 'no-account';
+  private pendingVersion?: string;
+  private discardWhenRead = false;
+  private expiry?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    this.large?.addEventListener('change', (e) => this.wide.set(e.matches));
+    const resize = (e: MediaQueryListEvent) => this.wide.set(e.matches);
+    this.large?.addEventListener('change', resize);
+    this.lifetime.onDestroy(() => {
+      this.large?.removeEventListener('change', resize);
+      clearTimeout(this.expiry);
+      this.forget();
+    });
     void this.read();
     // Whatever Google answered, a return to this page ends the trip.
     backFromGoogle();
@@ -102,32 +115,41 @@ export class AuthPage {
 
   /** Starts one attempt and leaves for Google by redirect, never a popup (L2-161). */
   protected async signIn(another = false) {
-    if (this.busy()) return;
+    if (this.busy() || (another && !this.pendingVersion)) return;
     this.busy.set('google');
     this.problem.set(null);
     try {
-      const google = await this.accounts.start(this.mode(), this.returnTo(), another);
+      const google = await this.accounts.start(
+        this.mode(),
+        this.returnTo(),
+        another ? this.pendingVersion : undefined,
+      );
+      // A mode switch, Back or a restored page may have ended this attempt during the wait.
+      if (this.lifetime.destroyed || this.busy() !== 'google') return;
+      if (another) this.clearChoice();
       // L2-155: this entry of the history remembers the trip, so Back from Google can say so.
       history.replaceState({ ...history.state, leftForGoogle: Date.now() }, '');
       // L2-175: the page Google sends the visitor to can tell that it is an arrival, not a reload.
       leaveForGoogle();
       location.assign(google);
     } catch (e) {
-      this.fail(e);
+      if (!this.lifetime.destroyed && this.busy() === 'google') this.fail(e);
     }
   }
 
   /** "Sign up with {email}" makes the account from what Google already gave (L2-157). */
   protected async accept() {
-    if (this.busy()) return;
+    if (this.busy() || !this.pendingVersion) return;
     this.busy.set('finishing');
     this.problem.set(null);
     try {
-      await this.router.navigateByUrl(await this.accounts.accept(), { replaceUrl: true });
+      const next = await this.accounts.accept(this.pendingVersion);
+      if (!this.lifetime.destroyed) await this.router.navigateByUrl(next, { replaceUrl: true });
     } catch {
+      if (this.lifetime.destroyed) return;
       // The held identity ran out or the wait passed 15 seconds, so the visitor starts again
       // from the usual page.
-      this.email.set(null);
+      this.clearChoice();
       this.problem.set('error');
       this.busy.set(null);
       this.refocus();
@@ -157,8 +179,16 @@ export class AuthPage {
    */
   protected forget() {
     // A busy page has made its choice: it is on its way to Google or finishing a sign-up.
-    if (!this.noAccount() || this.busy()) return;
-    this.accounts.discard();
+    if (!this.choice || this.busy()) return;
+    if (this.pendingVersion) this.accounts.discard(this.pendingVersion);
+    else this.discardWhenRead = true;
+    this.clearChoice();
+  }
+
+  private clearChoice() {
+    this.choice = false;
+    this.pendingVersion = undefined;
+    clearTimeout(this.expiry);
     this.email.set(null);
   }
 
@@ -171,12 +201,36 @@ export class AuthPage {
   }
 
   private async read() {
+    const requested = Date.now();
     try {
       const state = await this.accounts.signInState();
+      const version =
+        state.pendingEmail && /^[A-F0-9]{64}$/.test(state.pendingVersion ?? '')
+          ? state.pendingVersion
+          : null;
+      // A late response to this tab's original request is the only safe way to discard it.
+      // A cookie alone may now belong to a different tab's choice.
+      if (this.discardWhenRead) {
+        this.discardWhenRead = false;
+        if (version) this.accounts.discard(version);
+        return;
+      }
+      if (this.lifetime.destroyed) return;
       this.configured.set(state.configured);
-      if (this.query().get('state') === 'no-account') this.email.set(state.pendingEmail);
+      if (!this.choice) return;
+      // Never restart the ten minutes on reload. Allow for time spent waiting for the answer.
+      const remaining = Math.min(state.pendingExpiresInMs ?? 0, attempt) - (Date.now() - requested);
+      if (!version || remaining <= 0 || (this.pendingVersion && this.pendingVersion !== version))
+        return this.clearChoice();
+      this.pendingVersion = version;
+      this.email.set(state.pendingEmail);
+      clearTimeout(this.expiry);
+      this.expiry = setTimeout(() => {
+        this.clearChoice();
+        if (!this.busy()) this.refocus();
+      }, remaining);
     } catch {
-      this.problem.set('failing');
+      if (!this.lifetime.destroyed) this.problem.set('failing');
     }
   }
 
@@ -184,7 +238,8 @@ export class AuthPage {
     const status = error instanceof HttpErrorResponse ? error.status : 0;
     // A 503 can also be temporary. Only the configuration can switch off the button.
     if (status === 503) void this.read();
-    this.problem.set(status === 429 ? 'limited' : 'failing');
+    if (status === 410) this.clearChoice();
+    this.problem.set(status === 410 ? 'error' : status === 429 ? 'limited' : 'failing');
     this.busy.set(null);
     this.refocus();
   }

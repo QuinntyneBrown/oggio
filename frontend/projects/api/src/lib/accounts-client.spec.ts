@@ -41,6 +41,7 @@ function setup(cookie = '') {
 }
 
 const signedIn = 'oggio.appearance=dark; __Host-oggio-account=1';
+const pendingVersion = 'A'.repeat(64);
 
 it('asks nothing for a browser that never signed in', async () => {
   const { api, http } = setup('oggio.appearance=dark');
@@ -92,9 +93,14 @@ it('starts an attempt with the mode and return address, and returns the address 
   request.flush({ url: 'https://accounts.google.com/o/oauth2/v2/auth?state=abc' });
   expect(await started).toBe('https://accounts.google.com/o/oauth2/v2/auth?state=abc');
 
-  const another = api.start('sign-in', undefined, true);
+  const another = api.start('sign-in', undefined, pendingVersion);
   const second = http.expectOne('/api/auth/google/start');
-  expect(second.request.body).toEqual({ mode: 'sign-in', returnTo: null, another: true });
+  expect(second.request.body).toEqual({
+    mode: 'sign-in',
+    returnTo: null,
+    another: true,
+    pendingVersion,
+  });
   second.flush({ url: 'https://accounts.google.com/o/oauth2/v2/auth?prompt=select_account' });
   await another;
   http.verify();
@@ -103,18 +109,26 @@ it('starts an attempt with the mode and return address, and returns the address 
 it('reads whether sign-in is on and the email that is waiting for a choice', async () => {
   const { api, http } = setup();
   const state = api.signInState();
-  http
-    .expectOne({ method: 'GET', url: '/api/auth/state' })
-    .flush({ configured: true, pendingEmail: maya.email });
-  expect(await state).toEqual({ configured: true, pendingEmail: maya.email });
+  http.expectOne({ method: 'GET', url: '/api/auth/state' }).flush({
+    configured: true,
+    pendingEmail: maya.email,
+    pendingExpiresInMs: 45_000,
+    pendingVersion,
+  });
+  expect(await state).toEqual({
+    configured: true,
+    pendingEmail: maya.email,
+    pendingExpiresInMs: 45_000,
+    pendingVersion,
+  });
 });
 
 it('makes the account from the waiting identity and then reads who signed in', async () => {
   const { api, http, page } = setup();
   expect(await api.identify()).toBeNull();
-  const accepted = api.accept();
+  const accepted = api.accept(pendingVersion);
   const request = http.expectOne({ method: 'POST', url: '/api/auth/pending/accept' });
-  expect(request.request.body).toBeNull();
+  expect(request.request.body).toEqual({ pendingVersion });
   page.cookie = signedIn;
   request.flush({ next: '/setup/name' });
   expect(await accepted).toBe('/setup/name');
@@ -125,11 +139,13 @@ it('makes the account from the waiting identity and then reads who signed in', a
 
 it('forgets a waiting identity with a beacon, which outlives the page', () => {
   const { api, http } = setup();
-  const sent: string[] = [];
+  const sent: [string, string][] = [];
   const document = TestBed.inject(DOCUMENT) as unknown as { defaultView: unknown };
-  document.defaultView = { navigator: { sendBeacon: (url: string) => sent.push(url) } };
-  api.discard();
-  expect(sent).toEqual(['/api/auth/pending/discard']);
+  document.defaultView = {
+    navigator: { sendBeacon: (url: string, body: Blob) => sent.push([url, body.type]) },
+  };
+  api.discard(pendingVersion);
+  expect(sent).toEqual([['/api/auth/pending/discard', 'application/json']]);
   // Nothing is asked through the app's own client, so nothing waits for an answer.
   http.verify();
 });
@@ -190,7 +206,9 @@ it('gives up on starting or finishing a sign-in after fifteen seconds', async ()
     await vi.advanceTimersByTimeAsync(15_000);
     await started;
 
-    const accepted = expect(api.accept()).rejects.toMatchObject({ name: 'TimeoutError' });
+    const accepted = expect(api.accept(pendingVersion)).rejects.toMatchObject({
+      name: 'TimeoutError',
+    });
     http.expectOne('/api/auth/pending/accept');
     await vi.advanceTimersByTimeAsync(14_999);
     await vi.advanceTimersByTimeAsync(1);

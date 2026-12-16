@@ -1,12 +1,25 @@
 import type { Page, Route } from '@playwright/test';
 import { Screen } from './screen';
 
+export const pendingVersion = 'A'.repeat(64);
+
+interface SignInOptions {
+  configured?: boolean;
+  pendingEmail?: string | null;
+  version?: string | null;
+  pendingExpiresInMs?: number | null;
+  start?: (route: Route) => Promise<void>;
+}
+
 /** Sign-up and sign-in for an optional family account, at /sign-up and /sign-in. */
 export class SignInPage extends Screen {
   /** Every body posted to start an attempt. */
   readonly starts: unknown[] = [];
-  /** How many times the page asked to forget the identity that was waiting (L2-157). */
-  discards = 0;
+  /** Each request to forget the identity waiting for this tab (L2-157). */
+  readonly discarded: unknown[] = [];
+  get discards() {
+    return this.discarded.length;
+  }
 
   constructor(page: Page) {
     super(page);
@@ -15,15 +28,19 @@ export class SignInPage extends Screen {
   /** Answers the page's own calls. `start` decides what a new attempt gets back. */
   async serve({
     configured = true,
-    pendingEmail = null as string | null,
+    pendingEmail = null,
+    version = pendingEmail ? pendingVersion : null,
+    pendingExpiresInMs = pendingEmail ? 600_000 : null,
     start = (route: Route) => route.fulfill({ json: { url: '/sign-in?state=cancelled' } }),
-  } = {}) {
+  }: SignInOptions = {}) {
     await this.page.route('**/api/home-pick', (route) => route.fulfill({ status: 204 }));
     await this.page.route('**/api/auth/state', (route) =>
-      route.fulfill({ json: { configured, pendingEmail } }),
+      route.fulfill({
+        json: { configured, pendingEmail, pendingExpiresInMs, pendingVersion: version },
+      }),
     );
     await this.page.route('**/api/auth/pending/discard', (route) => {
-      this.discards++;
+      this.discarded.push(route.request().postDataJSON());
       return route.fulfill({ status: 204 });
     });
     await this.page.route('**/api/auth/google/start', (route) => {
