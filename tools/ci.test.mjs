@@ -2,7 +2,7 @@
 // Traces to: L2-095, L2-107
 // Description: Select the affected checks, always run the dependency audit and fail on advisories or unusable reports.
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -15,7 +15,7 @@ const browser = ['build', 'build-admin', 'calendars', 'e2e'];
 const units = ['unit', 'unit-admin'];
 
 test('selects only the checks that read a changed file', () => {
-  assert.deepEqual(names('backend/src/Oggio.Domain/Ranking.cs'), ['backend']);
+  assert.deepEqual(names('backend/src/Oggio.Domain/Ranking.cs'), ['backend', 'tool']);
   assert.deepEqual(names('frontend/projects/today/src/lib/reasons.ts'), ['lint', 'unit', 'build', 'calendars', 'e2e']);
   assert.deepEqual(names('frontend/projects/admin/src/main.ts'), ['lint', 'unit-admin', 'build-admin', 'e2e']);
   for (const file of ['projects/components/src/lib/chip/chip.ts', 'projects/api/src/public-api.ts', 'projects/oggio/public/favicon.svg', 'angular.json'])
@@ -27,9 +27,39 @@ test('selects only the checks that read a changed file', () => {
   assert.deepEqual(names('backend/src/Oggio.Api/Accounts/DeviceCity.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/tests/Oggio.Tests/AccountSite.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Program.cs'), ['backend', 'e2e']);
-  assert.deepEqual(names('backend/src/Oggio.Infrastructure/Migrations/20261215105700_Admin.cs'), ['backend', 'e2e']);
+  assert.deepEqual(names('backend/src/Oggio.Infrastructure/Migrations/20261215105700_Admin.cs'), ['backend', 'tool', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Discovery/calendar-https.mjs'), ['backend', 'families']);
   assert.deepEqual(names('docs/sources.md', 'README.md', 'frontend/AGENTS.md'), []);
+});
+
+test('og checks include the projects and build settings packed into the installed tool', () => {
+  for (const file of [
+    'backend/src/Oggio.Cli/CliHost.cs',
+    'backend/src/Oggio.Infrastructure/Transfer/TransferCommitter.cs',
+    'backend/src/Oggio.Infrastructure/Discovery/FeedStore.cs',
+    'backend/src/Oggio.Application/Oggio.Application.csproj',
+    'backend/src/Oggio.Domain/Verification.cs',
+    'backend/Directory.Build.props',
+    'backend/Directory.Packages.props',
+  ]) {
+    assert.ok(names(file).includes('tool'), file);
+    const root = join(import.meta.dirname, '..');
+    assert.notEqual(fingerprint(root, [file], 'tool', []), fingerprint(root, [], 'tool', []), file);
+  }
+});
+
+test('removing the installer execute bit invalidates a cached tool check', { skip: process.platform === 'win32' }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'oggio-ci-'));
+  try {
+    const script = join(root, 'install-og.sh');
+    writeFileSync(script, '#!/bin/bash\n', { mode: 0o755 });
+    const key = () => fingerprint(root, ['install-og.sh'], 'tool', []);
+    const executable = key();
+    chmodSync(script, 0o644);
+    assert.notEqual(key(), executable);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('includes files outside the app that are built into it', () => {
@@ -107,7 +137,7 @@ test('runs the trace check for spec-only and test-only changes', () => {
 
 test('still selects the audit with the build checks for either package lockfile', () => {
   const plan = (file) => affected([file]).names.filter((name) => name !== 'trace');
-  assert.deepEqual(plan('backend/Directory.Packages.props'), ['backend', 'audit', 'e2e']);
+  assert.deepEqual(plan('backend/Directory.Packages.props'), ['backend', 'tool', 'audit', 'e2e']);
   assert.deepEqual(plan('backend/src/Oggio.Api/packages.lock.json'), ['backend', 'audit']);
   assert.deepEqual(plan('frontend/package.json'), ['audit', 'lint', ...units, ...browser]);
   assert.deepEqual(plan('frontend/package-lock.json'), ['audit', 'lint', ...units, ...browser]);
