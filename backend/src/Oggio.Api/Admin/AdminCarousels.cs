@@ -75,7 +75,9 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             [.. item.History.AsEnumerable().Reverse()], item.Status);
     }
 
-    internal async Task<CarouselDetail> Save(Guid? id, CarouselDraft draft, CancellationToken token)
+    // `origin` opens the history of a draft that did not start blank.
+    internal async Task<CarouselDetail> Save(Guid? id, CarouselDraft draft, CancellationToken token,
+        string? origin = null)
     {
         draft = draft.Normalized();
         draft.Validate();
@@ -108,7 +110,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             }
             else
             {
-                summary = "Draft created";
+                summary = origin ?? "Draft created";
                 item = new(Guid.NewGuid(), Slug(draft.Title, book.Carousels), updated, []);
                 book.Carousels.Add(item);
             }

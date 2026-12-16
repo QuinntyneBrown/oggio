@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Oggio.Application;
+using Oggio.Application.Carousels;
 using Oggio.Infrastructure;
+using Oggio.Infrastructure.Carousels;
 using Oggio.Infrastructure.Scores;
 
 namespace Oggio.Api;
@@ -39,6 +41,18 @@ internal static class AdminServices
         });
         services.AddScoped(provider => ScoreModel.Configured(config["Scoring:Endpoint"], config["Scoring:Model"],
             config["Scoring:Key"], () => provider.GetRequiredKeyedService<HttpClient>("scoring"))!);
+        // Carousel suggestions stay off until Carousels:Suggestions is set. They share the scoring service.
+        services.AddScoped(provider => ChatCarouselModel.Configured(config.GetValue<bool>("Carousels:Suggestions"),
+            config["Scoring:Endpoint"], config["Scoring:Model"], config["Scoring:Key"],
+            () => provider.GetRequiredKeyedService<HttpClient>("scoring")));
+        services.AddScoped<IModelBudget>(provider => new ModelBudget(provider.GetRequiredService<ScoreStore>(),
+            provider.GetRequiredService<TimeProvider>(),
+            config.GetValue<int?>("Scoring:MonthlyCalls") is { } monthly ? new ScoreBudget(monthly) : null));
+        services.AddScoped<CarouselAdvisor>();
+        services.AddScoped<SuggestionStore>();
+        services.AddScoped<SuggestCarousels>();
+        services.AddScoped<AdminSuggestions>();
+        services.AddSingleton<SuggestionLimits>();
         var authentication = services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
             {

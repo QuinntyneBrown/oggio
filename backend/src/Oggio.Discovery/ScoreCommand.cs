@@ -4,7 +4,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Oggio.Application;
+using Oggio.Application.Carousels;
 using Oggio.Infrastructure;
+using Oggio.Infrastructure.Carousels;
 using Oggio.Infrastructure.Discovery;
 using Oggio.Infrastructure.Scores;
 
@@ -40,6 +43,17 @@ internal static class ScoreCommand
             using var http = DataServices.CalendarClient();
             http.MaxResponseContentBufferSize = 64 * 1024;
             builder.Services.AddSingleton(new FactorRater(http, endpoint, settings["Model"]!, settings["Key"]!));
+            // Carousel suggestions follow scoring and share its service and monthly budget (L2-147).
+            builder.Services.AddSingleton(ChatCarouselModel.Configured(
+                builder.Configuration.GetValue<bool>("Carousels:Suggestions"), settings["Endpoint"],
+                settings["Model"], settings["Key"], () => http));
+            builder.Services.AddScoped<IScores>(provider => provider.GetRequiredService<ScoreStore>());
+            builder.Services.AddScoped<IModelBudget>(provider => new ModelBudget(
+                provider.GetRequiredService<ScoreStore>(), provider.GetRequiredService<TimeProvider>(),
+                provider.GetService<ScoreBudget>()));
+            builder.Services.AddScoped<CarouselAdvisor>();
+            builder.Services.AddScoped<SuggestionStore>();
+            builder.Services.AddScoped<SuggestCarousels>();
             using var host = builder.Build();
             await host.StartAsync();
             var token = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
@@ -49,6 +63,8 @@ internal static class ScoreCommand
                 await services.GetRequiredService<FamilyDb>().Database.MigrateAsync(token);
             var result = await services.GetRequiredService<ScoreDiscovery>().Refresh(feeds, token, window.Token);
             Console.WriteLine(JsonSerializer.Serialize(result));
+            using var remaining = CancellationTokenSource.CreateLinkedTokenSource(token, window.Token);
+            await services.GetRequiredService<SuggestCarousels>().Nightly(remaining.Token);
             return result.Failed == 0 ? 0 : 1;
         }
         catch (Exception error) when (error is HttpRequestException or InvalidDataException or JsonException
