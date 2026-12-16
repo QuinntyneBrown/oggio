@@ -8,7 +8,7 @@ import type { WelcomePage } from '../pages/welcome';
 import { resumeSetup } from '../fixtures/household';
 import { expectNoSidewaysScroll, expectSpaceRules, sizes } from '../fixtures/space';
 
-// Later questions answer up to a dozen earlier ones first.
+// Each case starts at Welcome and saves the groups preceding this one.
 test.describe.configure({ timeout: 30_000 });
 
 /** The answers that walk a family to each question, in order. */
@@ -20,34 +20,27 @@ const path: [string, (setup: SetupPage) => Promise<unknown>][] = [
       await setup.chooseRadio('Me, a partner and kids');
     },
   ],
-  ['partner-name', (setup) => setup.enter('Jo')],
-  ['partner-age', (setup) => setup.enter('32')],
-  ['partner-interests', (setup) => setup.choose('Live music')],
-  ['child1-name', (setup) => setup.enter('Mia')],
-  ['child1-age', (setup) => setup.enter('6')],
-  ['child1-interests', (setup) => setup.choose('Swimming')],
-  ['child1-more', (setup) => setup.chooseRadio('No')],
+  [
+    'partner',
+    async (setup) => {
+      await setup.personName.fill('Jo');
+      await setup.years.fill('32');
+      await setup.choose('Live music');
+    },
+  ],
+  [
+    'children',
+    async (setup) => {
+      await setup.personName.fill('Mia');
+      await setup.years.fill('6');
+      await setup.choose('Swimming');
+    },
+  ],
   ['faith', (setup) => setup.skipQuestion()],
   ['location', (setup) => setup.enter('Toronto')],
-  ['cars', (setup) => setup.chooseRadio('One')],
-  ['travel', (setup) => setup.next()],
+  ['driving', (setup) => setup.chooseRadio('One')],
 ];
-
-/** The questions checked against the space rules. */
-const checked = [
-  'about',
-  'partner-name',
-  'partner-age',
-  'partner-interests',
-  'child1-name',
-  'child1-age',
-  'child1-interests',
-  'child1-more',
-  'faith',
-  'location',
-  'cars',
-  'travel',
-];
+const checked = path.map(([key]) => key);
 
 async function reach(welcome: WelcomePage, setup: SetupPage, key: string) {
   await welcome.open();
@@ -127,12 +120,12 @@ test('the answer stays in view, clear of the action bar, while the keyboard is o
   setup,
   page,
 }) => {
-  await reach(welcome, setup, 'child1-name');
-  await setup.waitFor('child1-name');
-  await setup.answer.focus();
+  await reach(welcome, setup, 'children');
+  await setup.waitFor('children');
+  await setup.personName.focus();
   await page.setViewportSize({ width: 390, height: 330 });
-  await expect(setup.answer).toBeInViewport({ ratio: 1 });
-  const field = (await setup.answer.boundingBox())!;
+  await expect(setup.personName).toBeInViewport({ ratio: 1 });
+  const field = (await setup.personName.boundingBox())!;
   expect((await setup.footer.boundingBox())!.y).toBeGreaterThanOrEqual(field.y + field.height);
   // With the keyboard closed the bar is pinned to the bottom edge again.
   await page.setViewportSize({ width: 390, height: 844 });
@@ -219,9 +212,9 @@ test('shows the home choices in two columns from 576px and answers by keyboard',
   await setup.tab();
   await expect(setup.submit).toBeFocused();
   await setup.key('Enter');
-  await setup.waitFor('partner-name');
+  await setup.waitFor('partner');
   // The address changes before the next question is drawn. Go back from the new question.
-  await expect(setup.question('What’s your partner’s first name?')).toBeVisible();
+  await expect(setup.question('Tell us about your partner')).toBeVisible();
   await setup.previous.press('Enter');
   await setup.waitFor('about');
   await expect(setup.answer).toHaveValue('Ada');

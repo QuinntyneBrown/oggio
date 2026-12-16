@@ -8,14 +8,14 @@ Container_Boundary(cF, "Oggio web app") {
 }
 Container_Boundary(cA, "Oggio API") {
   Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
-  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(nsh, "EditGroupHandler", ".NET", "answer transaction")
   Component(non, "Onboarding", ".NET", "question order and validation")
   Component(ndb, "Households", ".NET", "household JSON persistence")
 }
 Container_Boundary(cS, "Oggio database") {
   ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
 }
-Rel(nz, nf, "Send one label or empty\narray")
+Rel(nz, nf, "Send faith label or null")
 Rel(nf, nhe, "PUT faith")
 Rel(nhe, nsh, "Dispatch")
 Rel(nsh, non, "Validate fixed choices")
