@@ -13,7 +13,7 @@ Accounts are optional. Sign-in never blocks Today, setup or an anonymous househo
 
 ## Description
 
-The API side exists and is switched off until a Google client is configured: `AuthController`, `GoogleSignIn` and `AccountStore` ([checks](../../../../backend/tests/Oggio.Tests/AccountSignInTests.cs)). The page does not exist yet, and its names are proposals. Where a name below differs from the code, the code is right.
+The API side exists and is switched off until a Google client is configured: `AuthController`, `GoogleSignIn` and `AccountStore` ([checks](../../../../backend/tests/Oggio.Tests/AccountSignInTests.cs)). The page exists as `AuthPage` at `/sign-up` and `/sign-in` ([checks](../../../../frontend/e2e/specs/sign-in.spec.ts)). Welcome offers **Sign in** ([checks](../../../../frontend/e2e/specs/welcome-sign-in.spec.ts)). Where a name below differs from the code, the code is right.
 
 `Welcome` shows a quiet "Sign in" button beside "Find events" from SM, and "I have an account · Sign in" under it on phones. Both are hidden while a household is being resumed. After sign-out, Welcome shows the message "You’re signed out. Your household is saved for next time." once (L2-159).
 

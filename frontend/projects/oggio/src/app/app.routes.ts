@@ -9,6 +9,8 @@ const resume: CanActivateFn = async (route) => {
   const router = inject(Router);
   const api = inject(FAMILY);
   const welcome = route.routeConfig?.path === '';
+  // Only Welcome asks who is signed in.
+  const accounts = welcome ? inject(ACCOUNTS) : undefined;
   if (route.routeConfig?.path === 'today') startToday(backendForToday());
   if (welcome && router.currentNavigation()?.extras.info === 'deleted') return true;
   try {
@@ -37,7 +39,14 @@ const resume: CanActivateFn = async (route) => {
       return true;
     }
     if (pendingEdit) return true;
-    if (welcome) return !!state.next || router.createUrlTree(['/today']);
+    if (welcome) {
+      if (!state.next) return router.createUrlTree(['/today']);
+      // L2-159: a signed-in family goes straight to its question. Others see Welcome back.
+      const question = state.next === 'name' || state.next === 'home' ? 'about' : state.next;
+      // Accounts are optional, so a failed check reads as not signed in.
+      const signedIn = await accounts?.identify().then(Boolean, () => false);
+      return signedIn ? router.createUrlTree(['/setup', question]) : true;
+    }
     const key = route.data['step'] ?? route.paramMap.get('key');
     // Older saved links to individual questions still open the original form.
     if (key === 'about' && state.steps.some((s) => s.key === 'name')) return true;
