@@ -454,6 +454,23 @@
 .adm-formactions > span { flex: 1 1 100%; }
 .adm-formactions .btn { flex: 1 1 auto; }
 /* == component: event-pick-list == the ordered events of a hand-picked carousel and the AI top-up that waits above them (L2-144, L2-148) */
+
+.dialog__panel:has(.picker-results) { max-width: var(--layout-content-wide); }
+.picker-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.picker-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); overflow-wrap: anywhere; }
+.picker-results aside { padding: var(--space-3); background: var(--color-bg-subtle); border-radius: var(--radius-lg); }
+.picker-results aside label { display: grid; gap: var(--space-1); margin-top: var(--space-3); }
+.picker-results .adm-checklist li { border: var(--admin-line); padding: var(--space-2); border-radius: var(--radius-lg); margin-block: var(--space-2); }
+.picker-results .adm-checklist label:has(:checked) { background: var(--color-accent-subtle); }
+.picker-results .adm-summary { flex: 1; }
+@media (min-width: 62rem) {
+  .picker-results:has(aside) { grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr); }
+}
+@media (max-width: 35.99rem) {
+  .picker-results .adm-checklist label { flex-wrap: wrap; }
+  .picker-results .adm-summary { flex-basis: 100%; order: 1; }
+}
+
 .adm ol.adm-picks, .adm-picks { list-style: none; margin: 0; padding: 0; border-top: var(--admin-line); }
 .adm-picks > li { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-bottom: var(--admin-line); }
 .adm-picks .adm-thumb, .adm-checklist .adm-thumb, .adm-suggest .adm-thumb { width: var(--space-16); height: var(--space-12); }
