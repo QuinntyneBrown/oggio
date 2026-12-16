@@ -69,5 +69,6 @@ function serve(port, app) {
     }
   }).listen(port, '127.0.0.1');
 }
-serve(4782, 'oggio');
-serve(4783, 'admin');
+// The local Admin journeys choose their own ports, so they can run beside the main suite.
+serve(Number(process.env.FAMILY_PORT ?? 4782), 'oggio');
+serve(Number(process.env.ADMIN_PORT ?? 4783), 'admin');
