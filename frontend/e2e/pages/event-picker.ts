@@ -1,14 +1,6 @@
 import { AdminPage } from './admin';
 
 export class EventPickerPage extends AdminPage {
-  async availability() {
-    return this.page.evaluate(
-      async () =>
-        (await (
-          window as Window & { LanguageModel?: { availability(): Promise<string> } }
-        ).LanguageModel?.availability()) ?? 'unavailable',
-    );
-  }
   async noOverflow() {
     const clipped = await this.dialog
       .locator('.dialog__body, .dialog__footer, .workbench, .results')
@@ -45,8 +37,21 @@ export class EventPickerPage extends AdminPage {
           text === 'unavailable'
             ? undefined
             : {
-                availability: async () => 'available',
-                create: async () => {
+                availability: async () => (text === 'download' ? 'downloadable' : 'available'),
+                create: async (options: {
+                  monitor: (target: EventTarget) => void;
+                  signal: AbortSignal;
+                }) => {
+                  if (text === 'download') {
+                    const target = new EventTarget();
+                    options.monitor(target);
+                    target.dispatchEvent(
+                      Object.assign(new Event('downloadprogress'), { loaded: 0.42 }),
+                    );
+                    await new Promise((_, reject) =>
+                      options.signal.addEventListener('abort', () => reject(options.signal.reason)),
+                    );
+                  }
                   if (text === 'declined') throw new DOMException('Blocked', 'NotAllowedError');
                   return {
                     destroy: () => undefined,

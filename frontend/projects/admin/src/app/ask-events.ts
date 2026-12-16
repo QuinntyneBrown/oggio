@@ -6,12 +6,18 @@ interface LocalSession {
   prompt(text: string, options: { signal: AbortSignal }): Promise<string>;
   destroy(): void;
 }
+const english = [{ type: 'text', languages: ['en'] }] as const;
+const textSession = { expectedInputs: english, expectedOutputs: english };
+
 interface LocalModel {
-  availability(): Promise<string>;
-  create(options: {
-    signal: AbortSignal;
-    initialPrompts: { role: 'system'; content: string }[];
-  }): Promise<LocalSession>;
+  availability(options: typeof textSession): Promise<string>;
+  create(
+    options: typeof textSession & {
+      monitor: (target: EventTarget) => void;
+      signal: AbortSignal;
+      initialPrompts: { role: 'system'; content: string }[];
+    },
+  ): Promise<LocalSession>;
 }
 
 const grammar = [
@@ -100,7 +106,7 @@ export class AskEvents {
     let session: LocalSession | undefined;
     try {
       const model = (window as Window & { LanguageModel?: LocalModel }).LanguageModel;
-      const availability = await model?.availability();
+      const availability = await model?.availability(textSession);
       signal.throwIfAborted();
       if (!model || !availability || availability === 'unavailable') {
         this.fallback('Ask is unavailable on this device.');
@@ -112,10 +118,29 @@ export class AskEvents {
           : 'Waiting for Chrome to download the model…',
       );
       session = await model.create({
+        ...textSession,
         signal,
+        monitor: (target) => {
+          target.addEventListener(
+            'downloadprogress',
+            (event) => {
+              const loaded = (event as ProgressEvent).loaded;
+              if (!signal.aborted && Number.isFinite(loaded)) {
+                const percent = Math.round(Math.min(1, Math.max(0, loaded)) * 100);
+                this.message.set(
+                  percent === 100
+                    ? 'Preparing the model…'
+                    : 'Downloading Chrome’s model… ' + percent + '%',
+                );
+              }
+            },
+            { signal },
+          );
+        },
         initialPrompts: [{ role: 'system', content: grammar }],
       });
       signal.throwIfAborted();
+      this.message.set('Drafting a query…');
       const text = (await session.prompt(this.prompt().trim(), { signal })).trim();
       signal.throwIfAborted();
       if (!text) throw new Error();
@@ -132,6 +157,7 @@ export class AskEvents {
       );
     } finally {
       if (this.request === request) this.busy.set(false);
+      request.abort();
       session?.destroy();
     }
   }

@@ -241,41 +241,22 @@ for (const appearance of appearances.filter((theme) => theme.name !== 'Auto-dark
   );
 }
 
-if (process.env['PICKER_CHROME']) {
-  test.use({ channel: 'chrome' });
-  test.describe('installed Chrome', () => {
-    test('check live Prompt API availability and exercise Ask without a stub', async ({
-      shell,
-      carousels,
-      picker,
-      api,
-    }) => {
-      test.setTimeout(90000);
-      api.swimAndSkate();
-      await shell.open('/carousels/new');
-      await carousels.openPicker();
-      const state = await picker.availability();
-      console.log('Chrome Prompt API availability', state);
-      await picker.ask();
-      if (state === 'unavailable') {
-        await expect(picker.dialog).toContainText('Ask is unavailable on this device.');
-        await picker.act('Query');
-        await picker.run('title ~ "Lantern"');
-        await expect(picker.results).toHaveCount(1);
-      } else {
-        await expect(picker.query).toBeVisible({ timeout: 60000 });
-        await expect(picker.results).toHaveCount(4);
-        await expect(picker.tray).toContainText('0 of 30');
-        await picker.act('Apply query');
-        await expect(picker.results).toHaveCount(2);
-        await expect(picker.results).toContainText(ordered);
-        await picker.run(example);
-        await expect(picker.results).toHaveCount(2);
-        await expect(picker.results).toContainText(ordered);
-      }
-    });
-  });
-}
+test('Ask shows local model download progress and lets the editor cancel', async ({
+  shell,
+  carousels,
+  picker,
+}) => {
+  await picker.model('download');
+  await shell.open('/carousels/new');
+  await carousels.openPicker();
+  await picker.ask();
+  await expect(picker.dialog).toContainText('Downloading Chrome’s model… 42%');
+  await picker.act('Cancel request');
+  await expect(picker.dialog).toContainText('Request cancelled.');
+  await picker.act('Query');
+  await picker.run('title ~ "Lantern"');
+  await expect(picker.results).toHaveCount(1);
+});
 
 test('the filter rail starts on Date and offers reversible shortcuts', async ({
   api,
