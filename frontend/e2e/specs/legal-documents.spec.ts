@@ -24,7 +24,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(document.link('Skip to content')).toBeFocused();
       await page.keyboard.press('Enter');
       await expect(document.main).toBeFocused();
-      await expect(document.heading('Using Oggio')).toBeVisible();
+      await expect(document.sections).toHaveText([
+        'Using Oggio',
+        'Planning an outing',
+        'Your account and household',
+        'No guarantees',
+        'Changes to these terms',
+        'The law that applies',
+        'Questions',
+      ]);
+      // What a family must not do is a plain list, and nothing in the terms is a numbered step.
+      await expect(document.bullets).toHaveCount(5);
+      await expect(document.steps).toHaveCount(0);
+      await expect(document.main).toContainText(/Last updated \d{1,2} [A-Z][a-z]+ \d{4}\./);
+      await expect(document.main).not.toContainText('**');
+      // A full stop sits against the link it follows.
+      await expect(document.main).toContainText('follow the private reporting instructions.');
+      for (const link of await document.documentLinks())
+        expect(link).toMatch(/^(https:\/\/|\/(terms|privacy)|#)/);
       expect(await document.hasOverflow()).toBe(false);
       expect(await document.accessibilityIssues()).toEqual([]);
       await document.link('privacy policy').focus();
@@ -40,7 +57,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(document.steps).toHaveCount(3);
       await expect(document.bullets).toHaveCount(0);
       await expect(document.main).toContainText('Google');
-      // A full stop sits against the link it follows.
       await expect(document.main).toContainText('IP geolocation by DB-IP.com.');
       await expect(document.main).not.toContainText('**');
       for (const link of await document.documentLinks())
