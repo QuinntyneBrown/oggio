@@ -43,8 +43,16 @@ Toronto, prices are in CAD and travel starts in central Toronto.
 - **Filters** combines criteria. Try **Free** and **Today**, then add a start
   time or a drive limit. Click a criterion to remove it. On a phone expand
   **Filter events** to see the controls.
+- **Dates** takes a first and a last day. Leave one empty for an open range.
+- **Within an hour’s drive of** takes a postal code such as `M5V 2T6`. Drive
+  times and distances then start there, and the list keeps events up to 60
+  minutes away. Remove **Drives from** to measure from central Toronto again.
+  The check for the fictional household still starts in central Toronto.
+- **Sort** includes **Highest price** and **Most memorable**. Memorable puts
+  rare, ticketed occasions such as a festival concert ahead of everyday
+  drop-ins. An unknown price sorts last.
 - **Query** accepts comparisons, text contains (`~`), lists with `IN`,
-  parentheses, `NOT`, `AND`, `OR` and one `ORDER BY`. Try the example below.
+  parentheses, `NOT`, `AND`, `OR`, `FROM "postal code"` and one `ORDER BY`. Try the example below.
   Use `price = null` for an unknown price or `score = null` for an unrated
   event. No minimum score is required.
 - **Ask** uses Chrome on this device. Enter a request in English and choose

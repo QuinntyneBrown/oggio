@@ -70,11 +70,16 @@ public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCata
         carousels.Skip(id, request.EventIds ?? [], token);
 
     [HttpGet("events")]
-    public async Task<PickedEvent[]> Events([FromQuery] string? q, CancellationToken token)
+    public async Task<PickedEvent[]> Events([FromQuery] string? q, [FromQuery] string? from,
+        CancellationToken token)
     {
         var term = q?.Trim() ?? "";
+        // An editor can measure drives from a postal code. The sample household's check is unchanged.
+        var origin = string.IsNullOrWhiteSpace(from) ? null
+            : from.Length <= 7 && Place.Find(from, catalog) is { } place ? place
+            : throw new ArgumentException("Try a Canadian postal code in an area Oggio covers.");
         bool Matches(string value) => value.Contains(term, StringComparison.OrdinalIgnoreCase);
-        return [.. (await catalogue.Upcoming(token, checkSample: true))
+        return [.. (await catalogue.Upcoming(token, checkSample: true, origin))
             .Where(e => Matches(e.Card.Title) || Matches(e.Card.Venue) || Matches(e.Organiser))
             .Select(e => e.Card)];
     }

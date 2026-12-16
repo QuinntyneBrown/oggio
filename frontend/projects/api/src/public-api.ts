@@ -22,3 +22,5 @@ export * from './lib/notices';
 export * from './lib/home-pick';
 export * from './lib/score';
 export * from './lib/carousels';
+export * from './lib/topics';
+export * from './lib/occasion';

@@ -1,6 +1,6 @@
 import type { CalendarEvent, PublicScore } from '@oggio/api';
 import { parseIntent, type Refinement, type SearchFilters, timeOfDay } from './intent';
-import { occasionScore } from './occasion';
+import { activityKey, occasionScore } from './occasion';
 import { classify, contains, fold, type Topic, topics } from './topics';
 
 export interface SearchEvent extends CalendarEvent {
@@ -98,7 +98,7 @@ function matches(item: Indexed, term: string) {
 }
 
 function activity(item: Indexed) {
-  return item.title.replace(/^(leisure swim|leisure skate|open gym|shinny) .+$/, '$1');
+  return activityKey(item.title);
 }
 
 // Bipartite matching of dates to distinct activities. If a later date has one

@@ -77,7 +77,8 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
             : current;
 
     // The Home page can keep an expired pick. Only upcoming published events can be chosen for carousels.
-    internal async Task<CarouselEvent[]> Upcoming(CancellationToken token, bool checkSample = false)
+    internal async Task<CarouselEvent[]> Upcoming(CancellationToken token, bool checkSample = false,
+        Place? origin = null)
     {
         await Load(token);
         var now = clock.GetUtcNow();
@@ -98,7 +99,8 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
             .Select(e => found.GetValueOrDefault(e.Card.Id)?.Number is int number
                 ? e with { Card = e.Card with { Score = number } } : e)
             .OrderBy(e => e.Start).ThenBy(e => e.Card.Id, StringComparer.Ordinal)];
-        return checkSample ? SampleCheck.Build(upcoming, snapshot, listings.IsMerged, catalog, travel, now) : upcoming;
+        return checkSample ? SampleCheck.Build(upcoming, snapshot, listings.IsMerged, catalog, travel, now, origin)
+            : upcoming;
     }
 
     private async Task<Dictionary<string, AdminEvent>> Events(CancellationToken token)
