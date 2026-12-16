@@ -47,7 +47,7 @@ The package includes no database credentials. [Export](../export-events/README.m
 </details>
 
 <details>
-<summary>L2-254: Installation and updates · Planned</summary>
+<summary>L2-254: Installation and updates · Implemented</summary>
 
 1. Given a checkout and the repository's required .NET SDK, when an operator runs `./install-og.ps1` in PowerShell on Windows or `./install-og.sh` on macOS from the repository root, then the script builds and installs the checkout's global tool for the current user and verifies its version.
 2. Given an earlier or identical installed version, when the script runs again, then it updates or reinstalls the tool and leaves one working `og` command.

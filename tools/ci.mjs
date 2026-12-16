@@ -100,7 +100,7 @@ const stages = {
     const tests = readdirSync(join(root, 'tools/families')).filter((file) => file.endsWith('.test.mjs'));
     await node(['--test', 'tools/ci.test.mjs', 'tools/release.test.mjs', 'tools/designs-check.test.mjs', 'tools/trace.test.mjs', 'tools/tracker.test.mjs', 'tools/vitals.test.mjs', 'tools/pipeline.test.mjs', 'tools/markup.test.mjs', 'tools/latency.test.mjs', 'tools/csp.test.mjs', ...tests.map((file) => 'tools/families/' + file)], root, log);
   },
-  tool: (log) => node(['--test', 'tools/og-tool.test.mjs'], root, log),
+  tool: (log) => node(['--test', 'tools/og-tool.test.mjs', 'tools/install-og.test.mjs'], root, log),
   async backend() {
     await run('dotnet', ['restore', '--locked-mode'], api);
     await run('dotnet', ['build', '-c', 'Release', '--no-restore'], api);
