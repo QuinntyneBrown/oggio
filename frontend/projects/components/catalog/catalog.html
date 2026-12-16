@@ -45,7 +45,8 @@
             }
             <og-button [loading]="true">Saving</og-button
             ><og-button [disabled]="true">Disabled</og-button
-            ><og-link href="#main">Inline link</og-link>
+            ><og-link href="#main">Inline link</og-link
+            ><og-link href="#main" variant="primary">Link as button</og-link>
             <og-menu
               [items]="[
                 { label: 'Edit' },
@@ -109,11 +110,14 @@
           <aside ogPanel aria-label="About picks">Picks firm up as the day gets closer.</aside>
           <og-divider />
           <div class="cluster">
-            <og-brand-mark /><og-score-mark [score]="91" size="xl" /><og-score-badge [score]="91" /><og-score-badge
-              [score]="71"
-            /><og-score-badge [score]="44" /><og-score-badge [score]="null" /><og-event-score [score]="{ number: 91 }" [word]="true" /><og-avatar name="Ada Jones" /><og-account-avatar
-              name="Maya Rossi"
-            /><og-badge tone="success">New</og-badge><og-icon name="calendar" />
+            <og-brand-mark /><og-score-mark [score]="91" size="xl" /><og-score-badge
+              [score]="91"
+            /><og-score-badge [score]="71" /><og-score-badge [score]="44" /><og-score-badge
+              [score]="null"
+            /><og-event-score [score]="{ number: 91 }" [word]="true" /><og-avatar
+              name="Ada Jones"
+            /><og-account-avatar name="Maya Rossi" /><og-badge tone="success">New</og-badge
+            ><og-icon name="calendar" />
           </div>
           <og-description-list [items]="[{ term: 'Name', description: 'Ada' }]" />
           <og-list [items]="[{ title: 'Settings', href: '#main' }]" />
@@ -148,7 +152,9 @@
           <og-plan-row day="Tuesday" title="Swimming" start="16:00" end="17:00" />
           <og-today-plan-row title="Storytime" start="11:00" end="11:45" venue="Library" />
           <og-week-glance
-            [plans]="[{ day: 'Tuesday', start: '16:00', end: '17:00', name: 'Swimming', who: 'Leo' }]"
+            [plans]="[
+              { day: 'Tuesday', start: '16:00', end: '17:00', name: 'Swimming', who: 'Leo' },
+            ]"
           />
           <og-row-link label="Interests" value="Swimming" href="#main" /> </og-container-grid-stack
       ></og-container-grid-stack>

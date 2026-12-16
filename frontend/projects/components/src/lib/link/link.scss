@@ -17,3 +17,9 @@ a:not(.btn):hover {
   color: var(--color-fg-link-hover);
   text-decoration-thickness: var(--border-width-thick);
 }
+@media (width < 36rem) {
+  .link--block-below-sm {
+    display: flex;
+    width: 100%;
+  }
+}

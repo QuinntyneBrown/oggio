@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Button, PageHeading } from '@oggio/components';
+import { Button, Icon, Link, PageHeading } from '@oggio/components';
 import { AdminApi } from './admin-api';
 import { AskEvents } from './ask-events';
 import { SavedSearches } from './saved-searches';
@@ -52,7 +52,7 @@ function next(cron: string | null, now: Date) {
 
 @Component({
   selector: 'og-jobs',
-  imports: [Button, PageHeading, RouterLink, AskEvents, SavedSearches],
+  imports: [Button, Icon, Link, PageHeading, RouterLink, AskEvents, SavedSearches],
   templateUrl: './jobs.html',
   styleUrl: './jobs.scss',
   host: { '(document:visibilitychange)': 'visibility()' },

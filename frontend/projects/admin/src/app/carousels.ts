@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Button, Icon, Menu, PageHeading, Tabs, type MenuItem } from '@oggio/components';
+import { Button, Icon, Link, Menu, PageHeading, Tabs, type MenuItem } from '@oggio/components';
 import { Action } from './admin-api';
 import { CarouselActions } from './carousel-actions';
 import { CarouselConfirm } from './carousel-confirm';
@@ -24,6 +24,7 @@ import { LoadState } from './load-state';
     CarouselConfirm,
     Feedback,
     Icon,
+    Link,
     LoadState,
     Menu,
     PageHeading,

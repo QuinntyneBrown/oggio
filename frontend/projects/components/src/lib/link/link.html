@@ -1,10 +1,11 @@
 <a
   [ogDestination]="href()"
   [reload]="reload() || external()"
-  [class.btn]="pill() || primary()"
-  [class.btn--primary]="primary()"
+  [class.btn]="pill() || primary() || !!variant()"
+  [class.btn--primary]="primary() || variant() === 'primary'"
   [class.btn--lg]="primary()"
   [class.btn--block]="primary()"
+  [class.link--block-below-sm]="blockBelow() === 'sm'"
   [class.link--external]="external()"
   [attr.target]="external() ? '_blank' : null"
   [attr.rel]="external() ? 'noopener noreferrer' : null"

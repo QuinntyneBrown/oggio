@@ -16,7 +16,9 @@
       (activated)="suggest()"
       >{{ asking.busy() ? reading() : 'Suggest carousels' }}</og-button
     >
-    <a class="create inline" routerLink="/carousels/new"><og-icon name="plus" />New carousel</a>
+    <og-link href="/carousels/new" variant="primary" blockBelow="sm"
+      ><og-icon name="plus" />New carousel</og-link
+    >
   </div>
 </div>
 @if (asking.busy()) {
