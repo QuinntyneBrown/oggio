@@ -147,9 +147,9 @@ public class AdminApiTests
         var publicPhoto = "https://oggio.ca" + pick.GetProperty("image").GetString();
         Assert.Equal(uploaded, await visitor.GetByteArrayAsync(publicPhoto));
         // The auth aside requests a width for its reserved slot. Welcome still gets the full photo.
-        var small = publicPhoto + "?width=448";
+        var small = publicPhoto + "?width=448&height=800";
         using var preview = SKBitmap.Decode(await visitor.GetByteArrayAsync(small));
-        Assert.Equal((448, 252), (preview.Width, preview.Height));
+        Assert.Equal((448, 800), (preview.Width, preview.Height));
         Assert.Equal(HttpStatusCode.BadRequest, (await visitor.GetAsync(publicPhoto + "?width=9999")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.GetAsync(photo.Src)).StatusCode);
         var other = (await Upload(owner, gallery, SKEncodedImageFormat.Jpeg)).Images.Last();

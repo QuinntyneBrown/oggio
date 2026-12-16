@@ -56,7 +56,9 @@ for (const mode of ['sign-in', 'sign-up'] as const) {
 
     await page.setViewportSize({ width: 992, height: 780 });
     await expect(screen.aside).toBeVisible();
-    await expect.poll(() => photos).toEqual([baseURL + '/api/home-pick/photo/river?width=448']);
+    await expect
+      .poll(() => photos)
+      .toEqual([baseURL + '/api/home-pick/photo/river?width=448&height=800']);
     const image = screen.aside.locator('img');
     const slot = (await image.boundingBox())!;
     expect(Math.round(slot.width)).toBe(424);

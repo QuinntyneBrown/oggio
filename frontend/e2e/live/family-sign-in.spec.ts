@@ -15,7 +15,7 @@ test('a wide sign-in loads one sized version of the bundled photo', async ({ pag
   page.on('request', (request) => {
     if (request.resourceType() === 'image') photos.push(new URL(request.url()).pathname);
   });
-  const response = page.waitForResponse('**/api/home-pick/photo/original?width=688');
+  const response = page.waitForResponse('**/api/home-pick/photo/original?width=688&height=800');
   await screen.open();
   const preview = await response;
   expect(preview.headers()['content-type']).toBe('image/webp');

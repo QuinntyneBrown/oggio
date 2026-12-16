@@ -40,7 +40,9 @@ const messages: Record<Problem, string> = {
       useValue: ({ src, width }: ImageLoaderConfig) => {
         if (!width) return src;
         const photo = src.startsWith('/images/') ? '/api/home-pick/photo/original' : src;
-        return photo + '?width=' + width;
+        // The fixed frame is two rem shorter than the viewport. Round to a bounded cache size.
+        const height = Math.round(((innerHeight - 32) * devicePixelRatio) / 200) * 200;
+        return photo + '?width=' + width + '&height=' + Math.min(1600, Math.max(200, height));
       },
     },
   ],
