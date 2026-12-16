@@ -2,6 +2,7 @@ using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Oggio.Application;
 using Oggio.Infrastructure;
 using Oggio.Api;
+using Oggio.Api.Accounts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.AspNetCore.Mvc;
@@ -46,6 +47,7 @@ builder.Services.AddControllers(options => options.SuppressImplicitRequiredAttri
     });
 builder.Services.AddOpenApi();
 builder.Services.AddOggioAdmin(builder.Configuration);
+builder.Services.AddOggioAccounts();
 var sql = builder.Configuration.GetConnectionString("Sql");
 builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"],
     Oggio.Application.Discovery.Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql)),
@@ -101,6 +103,8 @@ app.Use(async (context, next) =>
 });
 app.UseCrossSiteGuard();
 app.UseBodyLimit();
+// The limits below count per household, so the account session names it first.
+app.UseAccountSession();
 WriteLimiter.Use(app);
 ReadLimiter.Use(app);
 app.UseAdminHost();

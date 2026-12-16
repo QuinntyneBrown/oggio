@@ -1,0 +1,155 @@
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Oggio.Api.Accounts;
+using Oggio.Application.Households;
+using Oggio.Domain;
+using Oggio.Infrastructure;
+
+namespace Oggio.Api.Controllers;
+
+/// <summary>
+/// Optional family accounts with Google (L1-028). A household never needs one: every failure here
+/// leaves the browser's household as it was.
+/// </summary>
+[ApiController]
+public sealed class AuthController(AccountStore accounts, GoogleSignIn google, IWebHostEnvironment environment,
+    SignInStarts starts, SignInReturns returns, SignOuts signOuts, CreationLimiter households, IMediator bus) : ControllerBase
+{
+    private const string TooMany = "Too many tries. Wait a minute, then try again.";
+
+    public sealed record Start(string? Mode, string? ReturnTo, bool Another = false);
+
+    /// <summary>What the sign-in page needs before Google is involved. It names no account.</summary>
+    [HttpGet("api/auth/state")]
+    public async Task<IActionResult> State(CancellationToken token)
+    {
+        var held = google.Configured && AccountCookies.Read(HttpContext, AccountCookies.Attempt) is { } browser
+            ? await accounts.Held(browser, token) : null;
+        return Ok(new { configured = google.Configured, pendingEmail = held?.Email });
+    }
+
+    /// <summary>L2-161: starts one attempt and answers with Google's address for it.</summary>
+    [HttpPost("api/auth/google/start")]
+    public async Task<IActionResult> Begin(Start start, CancellationToken token)
+    {
+        if (start.Mode is not ("sign-up" or "sign-in")) return Problem(statusCode: 400, detail: "Check your answer.");
+        if (!google.Configured) return Problem(statusCode: 503, detail: "Google sign-in isn’t available yet.");
+        if (starts.TrySpend(CreationLimiter.Address(HttpContext)) is { } wait) return Limited(wait);
+        // L2-157: choosing another Google account drops the identity that was being held.
+        if (AccountCookies.Read(HttpContext, AccountCookies.Attempt) is { } earlier) await accounts.Drop(earlier, token);
+        var (browser, state, nonce, verifier) = (AccountCookies.New(), GoogleSignIn.Random(), GoogleSignIn.Random(), GoogleSignIn.Random());
+        await accounts.Begin(BrowserSession.Hash(state), BrowserSession.Hash(browser), nonce, verifier,
+            start.Mode == "sign-up", ReturnAddress.Sanitize(start.ReturnTo), token);
+        Response.Cookies.Append(AccountCookies.Attempt, browser, AccountCookies.AttemptOptions);
+        return Ok(new { url = google.Address(AccountServices.Callback(Request, environment), state, nonce, verifier, start.Another) });
+    }
+
+    /// <summary>
+    /// L2-161: Google sends the browser back here. Every refusal looks the same to the visitor
+    /// (L2-158) and nothing is created by a failed return.
+    /// </summary>
+    [HttpGet("/auth/google/callback")]
+    public async Task<IActionResult> Return([FromQuery] string? state, [FromQuery] string? code, [FromQuery] string? error,
+        CancellationToken token)
+    {
+        Response.Headers.CacheControl = "no-store";
+        if (returns.TrySpend(CreationLimiter.Address(HttpContext)) is { } wait) return Limited(wait);
+        // L2-164: without the cookie of the attempt, Google is never called.
+        if (!google.Configured || AccountCookies.Read(HttpContext, AccountCookies.Attempt) is not { } browser ||
+            state is not { Length: > 0 and <= 128 } ||
+            await accounts.Take(BrowserSession.Hash(state), browser, token) is not { } attempt)
+            return Redirect("/sign-in?state=error");
+        var page = attempt.SignUp ? "/sign-up" : "/sign-in";
+        // L2-156: closing the window or choosing Cancel at Google comes back as access_denied.
+        if (error == "access_denied") return Redirect(page + "?state=cancelled");
+        if (error != null || code is not { Length: > 0 and <= 2048 }) return Redirect(page + "?state=error");
+        var person = await google.Redeem(code, attempt.Verifier, AccountServices.Callback(Request, environment), attempt.Nonce, token);
+        if (person == null) return Redirect(page + "?state=error");
+        var account = await accounts.Find(person.Subject, token);
+        if (account == null && !attempt.SignUp)
+        {
+            // L2-157: no account is made by signing in. The identity waits for the visitor's choice.
+            await accounts.Hold(browser, person, attempt.ReturnTo, token);
+            return Redirect("/sign-in?state=no-account");
+        }
+        if (account == null) account = await accounts.SignUp(person, token);
+        else await accounts.Refresh(account, person, token);
+        Response.Cookies.Append(AccountCookies.Attempt, "", AccountCookies.Expired);
+        return Redirect(await Open(account, attempt.ReturnTo, token));
+    }
+
+    /// <summary>L2-157: "Sign up with {email}" makes the account from the identity Google already gave.</summary>
+    [HttpPost("api/auth/pending/accept")]
+    public async Task<IActionResult> Accept(CancellationToken token)
+    {
+        if (!google.Configured || AccountCookies.Read(HttpContext, AccountCookies.Attempt) is not { } browser ||
+            await accounts.Held(browser, token) is not { } held)
+            return Problem(statusCode: 410, detail: "Google sign-in didn’t finish. Please try again.");
+        var person = new GoogleIdentity(held.Subject, held.Email, held.Name, held.PictureUrl);
+        var account = await accounts.Find(person.Subject, token) ?? await accounts.SignUp(person, token);
+        await accounts.Drop(browser, token);
+        Response.Cookies.Append(AccountCookies.Attempt, "", AccountCookies.Expired);
+        return Ok(new { next = await Open(account, held.ReturnTo, token) });
+    }
+
+    /// <summary>
+    /// L2-172: ends this browser's session on the server and clears its cookie. It is a POST, so
+    /// another site cannot sign a family out, and signing out twice is harmless.
+    /// </summary>
+    [HttpPost("api/auth/sign-out")]
+    public async Task<IActionResult> SignOut(CancellationToken token)
+    {
+        if (signOuts.TrySpend(CreationLimiter.Address(HttpContext)) is { } wait) return Limited(wait);
+        if (google.Configured && AccountCookies.Read(HttpContext, AccountCookies.Session) is { } session)
+            await accounts.End(session, "signed-out", token);
+        Response.Cookies.Append(AccountCookies.Session, "", AccountCookies.Expired);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Signs the browser in and says where it goes next. L2-160: a household on this browser joins
+    /// an account that has none, an account's household opens on a browser that has none, and
+    /// otherwise the account's household wins and the browser's own is left alone.
+    /// </summary>
+    private async Task<string> Open(AccountRow account, string? returnTo, CancellationToken token)
+    {
+        var mine = await AccountSession.Household(HttpContext);
+        string household;
+        Journey journey;
+        if ((await Find(account.HouseholdId, token) ?? await Find(mine, token)) is { } found)
+        {
+            (household, journey) = found;
+            if (mine == null)
+                Response.Cookies.Append(BrowserSession.Cookie, await accounts.Lend(household, token), BrowserSession.Options);
+        }
+        else
+        {
+            // L2-160: an account with no household starts one at the first setup question.
+            var candidate = AccountCookies.New();
+            household = BrowserSession.Hash(candidate);
+            journey = (await bus.Send(new OpenHousehold(null, household,
+                () => households.TrySpend(CreationLimiter.Address(HttpContext))), token)).State;
+            Response.Cookies.Append(BrowserSession.Cookie, candidate, BrowserSession.Options);
+        }
+        if (account.HouseholdId != household) await accounts.Attach(account, household, token);
+        var raw = await accounts.Issue(account.Id, DeviceName.From(Request.Headers.UserAgent),
+            AccountCookies.Read(HttpContext, AccountCookies.Session), token);
+        Response.Cookies.Append(AccountCookies.Session, raw, AccountCookies.SessionOptions);
+        // L2-154: an unfinished household resumes at its question, unless the visitor asked for a page that needs no setup.
+        if (journey.Next is { } question && (returnTo == null || ReturnAddress.NeedsSetup(returnTo))) return "/setup/" + question;
+        return returnTo ?? "/today";
+    }
+
+    private async Task<(string Id, Journey State)?> Find(string? household, CancellationToken token)
+    {
+        if (household == null) return null;
+        try { return (household, await bus.Send(new GetHousehold(household), token)); }
+        catch (UnauthorizedAccessException) { return null; }
+    }
+
+    private ObjectResult Limited(TimeSpan wait)
+    {
+        Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return Problem(statusCode: StatusCodes.Status429TooManyRequests, detail: TooMany);
+    }
+}

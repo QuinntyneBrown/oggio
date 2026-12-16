@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**15 December 2026 · 99 of 247 requirements implemented (40%).** The [L2 register](specs/L2.md) lists **109 gaps** and **38 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
+**15 December 2026 · 99 of 247 requirements implemented (40%).** The [L2 register](specs/L2.md) lists **92 gaps** and **55 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
 
 | Area | Requirements | Implemented | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -9,10 +9,10 @@
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 27/31 | 4 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 0/15 | 0 | 15 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
-| [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 0/17 | 0 | 17 | 0 |
-| [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 0/13 | 0 | 13 | 0 |
+| [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 0/17 | 11 | 6 | 0 |
+| [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 0/13 | 4 | 9 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 0 | 15 | 0 |
-| [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 0 | 13 | 0 |
+| [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 0 | 14 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 1/8 | 1 | 6 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 0/4 | 1 | 3 | 0 |
@@ -187,6 +187,8 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 
 **Planned · 0 of 17 requirements implemented.** [Family accounts](specs/L1.md#l1-028-optional-family-accounts) are optional. [Sign up](mocks/pages/sign-up/default.html) to keep a household across browsers or [sign in](mocks/pages/sign-in/default.html) to reopen it. Families can still start setup anonymously with **Find events**.
 
+The API side is in place and switched off until a Google client is configured: the [code flow, the no-account choice and the limits](../backend/tests/Oggio.Tests/AccountSignInTests.cs) and [sessions and households](../backend/tests/Oggio.Tests/AccountSessionTests.cs). The pages are not built, so every requirement here is partial at most.
+
 The seven journeys total **23 estimated days** for code, tests and browser checks.
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
@@ -208,6 +210,8 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 ## My Account and the avatar
 
 **Planned · 0 of 13 requirements implemented.** Open [My Account](mocks/pages/account/default.html) to check the connected Google account, manage [notifications](#email-and-notifications), review [devices](#devices-and-remote-sign-out), control [your data](#data-export-and-account-deletion) or sign out.
+
+The API already answers [who is signed in and signs a browser out](../backend/tests/Oggio.Tests/AccountSessionTests.cs). The avatar and the page are not built.
 
 The six journeys total **12.5 estimated days** for code, tests and browser checks.
 

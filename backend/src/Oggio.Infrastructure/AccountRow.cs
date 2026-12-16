@@ -1,0 +1,65 @@
+namespace Oggio.Infrastructure;
+
+// L2-165: only what Google gives for recognition. No token, locale or image file is kept.
+public sealed class AccountRow
+{
+    public Guid Id { get; set; }
+    /// <summary>Google's subject identifier. It never leaves the server.</summary>
+    public required string Subject { get; set; }
+    public required string Email { get; set; }
+    public required string Name { get; set; }
+    public string? PictureUrl { get; set; }
+    /// <summary>The household this account opens on every browser, or null until one is attached.</summary>
+    public string? HouseholdId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset LastSignInAt { get; set; }
+}
+
+// L2-162, L2-200: one signed-in browser. The id is the SHA-256 of its cookie value.
+public sealed class AccountSessionRow
+{
+    public required string Id { get; set; }
+    public Guid AccountId { get; set; }
+    public required string Device { get; set; }
+    public string? City { get; set; }
+    public DateTimeOffset SignedInAt { get; set; }
+    public DateTimeOffset LastActiveAt { get; set; }
+    public DateTimeOffset? EndedAt { get; set; }
+    public string? EndReason { get; set; }
+}
+
+// L2-161: one sign-in attempt, used once. The id is the SHA-256 of its state.
+public sealed class AuthAttemptRow
+{
+    public required string Id { get; set; }
+    /// <summary>The SHA-256 of the browser's short-lived auth cookie.</summary>
+    public required string Browser { get; set; }
+    public required string Nonce { get; set; }
+    public required string Verifier { get; set; }
+    public bool SignUp { get; set; }
+    public string? ReturnTo { get; set; }
+    /// <summary>Unix seconds, so both database providers can compare it.</summary>
+    public long Expires { get; set; }
+    public bool Used { get; set; }
+}
+
+// L2-157: a verified Google identity with no account, held while the visitor decides.
+// The id is the SHA-256 of the browser's auth cookie.
+public sealed class PendingIdentityRow
+{
+    public required string Id { get; set; }
+    public required string Subject { get; set; }
+    public required string Email { get; set; }
+    public required string Name { get; set; }
+    public string? PictureUrl { get; set; }
+    public string? ReturnTo { get; set; }
+    public long Expires { get; set; }
+}
+
+// L2-160: lets a browser that signed in keep opening the account's household after it signs out.
+// The id is the SHA-256 of that browser's household cookie.
+public sealed class HouseholdKeyRow
+{
+    public required string Id { get; set; }
+    public required string HouseholdId { get; set; }
+}

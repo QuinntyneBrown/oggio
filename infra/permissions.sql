@@ -34,4 +34,14 @@ IF OBJECT_ID('dbo.AdminPhotos') IS NOT NULL
   GRANT SELECT, INSERT, DELETE ON dbo.AdminPhotos TO [oggio-api]
 IF OBJECT_ID('dbo.DataProtectionKeys') IS NOT NULL
   GRANT SELECT, INSERT ON dbo.DataProtectionKeys TO [oggio-api]
+IF OBJECT_ID('dbo.Accounts') IS NOT NULL
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.Accounts TO [oggio-api]
+IF OBJECT_ID('dbo.AccountSessions') IS NOT NULL
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.AccountSessions TO [oggio-api]
+IF OBJECT_ID('dbo.AuthAttempts') IS NOT NULL
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.AuthAttempts TO [oggio-api]
+IF OBJECT_ID('dbo.PendingIdentities') IS NOT NULL
+  GRANT SELECT, INSERT, DELETE ON dbo.PendingIdentities TO [oggio-api]
+IF OBJECT_ID('dbo.HouseholdKeys') IS NOT NULL
+  GRANT SELECT, INSERT, DELETE ON dbo.HouseholdKeys TO [oggio-api]
 GO
