@@ -18,7 +18,7 @@ test('confirms deletion and removes the current draft', async ({ welcome, setup,
     })
     .toBeLessThanOrEqual((await welcome.footer.boundingBox())!.y);
   expect(await welcome.accessibilityIssues()).toEqual([]);
-  expect(await page.evaluate(() => sessionStorage.getItem('draft.name'))).toBeNull();
+  expect(await page.evaluate(() => sessionStorage.getItem('draft.about'))).toBeNull();
   await page.reload();
   await expect(welcome.findEvents).toBeVisible();
   await expect(page.getByText(/Everything's deleted/)).toBeHidden();

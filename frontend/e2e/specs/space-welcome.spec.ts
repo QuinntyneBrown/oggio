@@ -46,10 +46,11 @@ test('keeps the saved question above the pick with actions for every screen size
 }) => {
   await welcome.open();
   await welcome.start();
-  await setup.enter('Maya');
-  await expect(page).toHaveURL('/setup/home');
+  await setup.answer.fill('Maya');
+  await setup.chooseRadio('Just me');
+  await expect(page).toHaveURL('/setup/faith');
   await welcome.open();
-  await expect(welcome.stoppedAt("Who's at home?")).toBeVisible();
+  await expect(welcome.stoppedAt('Does your family follow a faith?')).toBeVisible();
   await expect(welcome.featured.getByRole('heading')).toHaveText('Charlie Brown Christmas');
   await expect(welcome.photo).toBeVisible();
   for (const width of [320, 576, 768, 1280]) {
@@ -77,7 +78,7 @@ test('keeps the saved question above the pick with actions for every screen size
   await page.emulateMedia({ colorScheme: 'dark' });
   expect(await welcome.accessibilityIssues()).toEqual([]);
   await welcome.resume();
-  await expect(page).toHaveURL('/setup/home');
+  await expect(page).toHaveURL('/setup/faith');
 });
 
 // Both sides of each breakpoint, and screens wider than the container (L2-084.3).

@@ -36,6 +36,7 @@
           priority
           sizes="(min-width: 1280px) 1168px, 100vw"
           [alt]="event.alt"
+          (error)="pick.set(fallback)"
         />
         <span class="landing__badge">Today's pick</span>
       </div>

@@ -13,8 +13,13 @@ test.describe.configure({ timeout: 30_000 });
 
 /** The answers that walk a family to each question, in order. */
 const path: [string, (setup: SetupPage) => Promise<unknown>][] = [
-  ['name', (setup) => setup.enter('Ada')],
-  ['home', (setup) => setup.chooseRadio('Me, a partner and kids')],
+  [
+    'about',
+    async (setup) => {
+      await setup.answer.fill('Ada');
+      await setup.chooseRadio('Me, a partner and kids');
+    },
+  ],
   ['partner-name', (setup) => setup.enter('Jo')],
   ['partner-age', (setup) => setup.enter('32')],
   ['partner-interests', (setup) => setup.choose('Live music')],
@@ -30,8 +35,7 @@ const path: [string, (setup: SetupPage) => Promise<unknown>][] = [
 
 /** The questions checked against the space rules. */
 const checked = [
-  'name',
-  'home',
+  'about',
   'partner-name',
   'partner-age',
   'partner-interests',
@@ -171,8 +175,8 @@ test('shows the home choices in two columns from 576px and answers by keyboard',
     'Me, a partner and kids',
   ];
   await page.setViewportSize({ width: 600, height: 900 });
-  await reach(welcome, setup, 'home');
-  await setup.waitFor('home');
+  await reach(welcome, setup, 'about');
+  await setup.waitFor('about');
   await expect(setup.radio(alone)).toBeVisible();
   for (const [width, rows] of [
     [575, [[alone], [partner], [kids], [everyone]]],
@@ -197,6 +201,9 @@ test('shows the home choices in two columns from 576px and answers by keyboard',
   expect(await setup.accessibilityIssues()).toEqual([]);
   await setup.previous.focus();
   await setup.tab();
+  await expect(setup.answer).toBeFocused();
+  await setup.answer.fill('Ada');
+  await setup.tab();
   await expect(setup.radio(alone)).toBeFocused();
   await setup.key('Space');
   await expect(setup.radio(alone)).toBeChecked();
@@ -207,7 +214,8 @@ test('shows the home choices in two columns from 576px and answers by keyboard',
   await setup.key('Enter');
   await setup.waitFor('partner-name');
   await setup.previous.press('Enter');
-  await setup.waitFor('home');
+  await setup.waitFor('about');
+  await expect(setup.answer).toHaveValue('Ada');
   await expect(setup.radio(partner)).toBeChecked();
 });
 

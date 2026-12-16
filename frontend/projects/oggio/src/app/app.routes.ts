@@ -16,6 +16,10 @@ const resume: CanActivateFn = async (route) => {
     if (!state) return welcome || router.createUrlTree(['/']);
     if (welcome) return !!state.next || router.createUrlTree(['/today']);
     const key = route.data['step'] ?? route.paramMap.get('key');
+    // Setup combines the two stored answers. Household still edits them independently.
+    if (key === 'about' && state.steps.some((s) => s.key === 'name')) return true;
+    if ((key === 'name' || key === 'home') && route.queryParamMap.get('from') !== 'household')
+      return router.createUrlTree(['/setup/about']);
     if (key && state.steps.some((s) => s.key === key)) return true;
     if (state.next) return router.createUrlTree(['/setup', state.next]);
     return key ? router.createUrlTree(['/today']) : true;

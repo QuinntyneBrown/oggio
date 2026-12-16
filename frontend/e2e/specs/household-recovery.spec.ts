@@ -4,6 +4,35 @@
 import { expect, test } from '../fixtures/pages';
 import { household as saved } from '../fixtures/household';
 
+test('restores the original event and photo when a published cover is unavailable', async ({
+  welcome,
+  page,
+}) => {
+  await page.route('**/api/household', (route) => route.fulfill({ status: 401 }));
+  await page.route('**/api/home-pick', (route) =>
+    route.fulfill({
+      json: {
+        title: 'Winter concert',
+        date: '2026-12-22',
+        when: '2:00 PM – 3:00 PM',
+        location: 'Town Hall, Toronto',
+        cost: 'Free',
+        image: '/api/home-pick/photo/missing',
+        alt: 'A choir on stage',
+      },
+    }),
+  );
+  await page.route('**/api/home-pick/photo/missing', (route) => route.fulfill({ status: 404 }));
+  const cover = page.waitForResponse('**/api/home-pick/photo/missing');
+  await welcome.open();
+  await cover;
+  await expect(welcome.heading('Charlie Brown Christmas')).toBeVisible();
+  await expect(welcome.photo).toHaveAttribute('src', '/images/charlie-brown-christmas.jpg');
+  await expect.poll(() => welcome.photoWidth()).toBeGreaterThan(0);
+  await expect(welcome.link('Browse public events')).toBeVisible();
+  await expect(welcome.findEvents).toBeEnabled();
+});
+
 test('keeps the original event and setup available if the pick is offline', async ({
   welcome,
   page,

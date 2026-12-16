@@ -54,6 +54,7 @@ for (const size of reflowSizes) {
         const blank = 'Add your first name so we know what to call you.';
         await expectUsable(setup, 'Blank name', blank);
         await setup.answer.fill('Bartholomew-Alexander Featherstonehaugh');
+        await setup.radio('Just me').check();
         await refuse(page);
         await setup.answer.press('Enter');
         await expect(setup.alert).toBeVisible();

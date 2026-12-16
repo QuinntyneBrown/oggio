@@ -14,7 +14,7 @@ export interface HomePick {
 }
 
 // The original editorial pick is bundled with both apps for offline and first-run use.
-const original: HomePick = {
+export const originalHomePick: HomePick = {
   title: 'Charlie Brown Christmas',
   date: '2026-12-19',
   when: '2:00 PM – 3:30 PM',
@@ -29,9 +29,9 @@ export function homePick() {
     inject(HttpClient)
       .get<HomePick | null>('/api/home-pick', { credentials: 'omit' })
       .pipe(
-        map((pick) => pick ?? original),
-        catchError(() => of(original)),
+        map((pick) => pick ?? originalHomePick),
+        catchError(() => of(originalHomePick)),
       ),
-    { initialValue: original },
+    { initialValue: originalHomePick },
   );
 }

@@ -11,23 +11,30 @@ test('keeps a draft, resumes the next step and restores earlier answers', async 
   await welcome.open();
   await welcome.start();
   await setup.answer.fill('Ada');
+  await setup.radio('Just me').check();
   await page.reload();
   await expect(setup.answer).toHaveValue('Ada');
+  await expect(setup.radio('Just me')).toBeChecked();
   await setup.previous.click();
   await expect(welcome.welcomeBack()).toBeVisible();
+  await expect(welcome.stoppedAt("First, who's this for?")).toBeVisible();
   await welcome.resume();
+  await expect(page).toHaveURL('/setup/about');
   await expect(setup.answer).toHaveValue('Ada');
+  await expect(setup.radio('Just me')).toBeChecked();
   await setup.next();
-  await expect(setup.radio('Me and a partner')).toBeVisible();
-  expect(await page.evaluate(() => sessionStorage.getItem('draft.name'))).toBeNull();
+  await expect(page).toHaveURL('/setup/faith');
+  expect(await page.evaluate(() => sessionStorage.getItem('draft.about'))).toBeNull();
   await welcome.open();
   await expect(welcome.welcomeBack('Ada')).toBeVisible();
-  await expect(welcome.stoppedAt("Who's at home?")).toBeVisible();
+  await expect(welcome.stoppedAt('Does your family follow a faith?')).toBeVisible();
   expect(await welcome.accessibilityIssues()).toEqual([]);
   await welcome.resume();
-  await expect(setup.radio('Just me')).toBeVisible();
+  await expect(page).toHaveURL('/setup/faith');
   await setup.previous.click();
+  await expect(page).toHaveURL('/setup/about');
   await expect(setup.answer).toHaveValue('Ada');
+  await expect(setup.radio('Just me')).toBeChecked();
 });
 
 test('redirects unreachable questions and resumes on faith with walking defaults', async ({
@@ -37,7 +44,7 @@ test('redirects unreachable questions and resumes on faith with walking defaults
 }) => {
   await welcome.open();
   await welcome.start();
-  await setup.enter('Maya');
+  await setup.answer.fill('Maya');
   await setup.chooseRadio('Just me');
   await expect(page).toHaveURL('/setup/faith');
   await setup.open('cars');
@@ -67,8 +74,8 @@ test('starts over with a new household and removes only Oggio drafts', async ({
 }) => {
   await welcome.open();
   await welcome.start();
-  await setup.enter('Maya');
-  await expect(page).toHaveURL('/setup/home');
+  await setup.answer.fill('Maya');
+  await setup.radio('Me and a partner').check();
   await page.evaluate(() => {
     sessionStorage.setItem('draft.name', '["Lou"]');
     sessionStorage.setItem('draft.edit.home', '[]');
@@ -76,6 +83,8 @@ test('starts over with a new household and removes only Oggio drafts', async ({
   });
   await welcome.open();
   await welcome.startOver.click();
+  await expect(page).toHaveURL('/setup/about');
   await expect(setup.answer).toHaveValue('');
+  await expect(setup.radio('Me and a partner')).not.toBeChecked();
   expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual(['keep']);
 });
