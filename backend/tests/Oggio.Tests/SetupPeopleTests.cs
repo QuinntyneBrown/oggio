@@ -142,4 +142,85 @@ public class SetupPeopleTests
             "Choose an option.", "partner.interests");
         Assert.Empty((await Stored(site)).Answers["partner-interests"]);
     }
+
+    private static object Child(string name, object? age, params string[] interests) => new { name, age, interests };
+
+    [Fact]
+    public async Task NamesAgesAndLabelsForEveryChildAreCheckedBeforeReplacingTheList()
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Open(site);
+        await Save(browser, "about", new { name = "Maya", home = "kids" });
+        var leo = Child("Leo", 8, "Swimming");
+        Task Invalid(object child, string field, string error) =>
+            Reject(browser, "children", new { children = new[] { leo, child } }, error, "children[1]." + field);
+        foreach (var name in new[] { "Maya Rose", "1234", new string('a', 41) })
+            await Invalid(Child(name, 5), "name", "Enter just a first name.");
+        await Invalid(Child("   ", 5), "name", "Add a name so we know what to call them.");
+        foreach (var age in new object?[] { -1, 18, "", null, "abc" })
+            await Invalid(Child("Ada", age), "age", "Enter an age from 0 to 17.");
+        await Invalid(Child("Ada", 5, "Invented"), "interests", "Choose an option.");
+        await Reject(browser, "children", new { children = Array.Empty<object>() },
+            "Add at least one child.", "children");
+        Assert.Equal(2, (await Stored(site)).Answers.Count);
+        var children = new[] { leo, Child(" Ada ", 0), Child("Rae", 17, "Books", "Science") };
+        Assert.Equal("faith", (await Save(browser, "children", new { children })).Next);
+        var read = (await browser.GetFromJsonAsync<Journey>("/api/household"))!;
+        Assert.Equal("faith", read.Next);
+        Assert.Equal(["Leo", "Ada", "Rae"], read.Steps
+            .Where(s => s.Key.StartsWith("child") && s.Key.EndsWith("-name")).Select(s => s.Values!.Single()));
+        Assert.Equal(["8", "0", "17"], read.Steps.Where(s => s.Key.EndsWith("-age")).Select(s => s.Values!.Single()));
+        Assert.Empty(read.Steps.Single(s => s.Key == "child2-interests").Values!);
+        Assert.Equal(["Books", "Science"], read.Steps.Single(s => s.Key == "child3-interests").Values!);
+    }
+
+    [Fact]
+    public async Task TenFitAndAnEleventhCannotReplaceAnyAnswer()
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Open(site);
+        var children = Enumerable.Range(1, 10).Select(i => Child($"Kid{i}", i)).ToArray();
+        await Save(browser, "about", new { name = "Maya", home = "family" });
+        await Reject(browser, "children", new { children }, "Return to your current question.");
+        await Save(browser, "partner", Child("Luca", 38, "Cooking"));
+        Assert.Equal("faith", (await Save(browser, "children", new { children })).Next);
+        var before = await Stored(site);
+        for (var i = 1; i <= 10; i++)
+        {
+            Assert.Equal($"Kid{i}", before.Answer($"child{i}-name"));
+            Assert.Equal(i < 10 ? "Yes" : "No", before.Answer($"child{i}-more"));
+        }
+        await Reject(browser, "children", new { children = children.Prepend(Child("Extra", 5)) },
+            "You can add up to 10 children.", "children");
+        Assert.Equal(JsonSerializer.Serialize(before), JsonSerializer.Serialize(await Stored(site)));
+        await Save(browser, "children", new { children = new[] { children[3], children[9] } });
+        var after = await Stored(site);
+        Assert.Equal("Luca", after.Answer("partner-name"));
+        Assert.Equal("Kid4", after.Answer("child1-name"));
+        Assert.Equal("Kid10", after.Answer("child2-name"));
+        Assert.Null(after.Answer("child3-name"));
+        Assert.Equal("No", after.Answer("child2-more"));
+    }
+
+    [Fact]
+    public async Task APartiallySavedSiblingAndRetiredInterestsSurviveAnOldCursor()
+    {
+        await using var site = new AccountSite();
+        using var browser = await Open(site);
+        await Seed(site, new Household(new()
+        {
+            ["name"] = ["Maya"], ["home"] = ["Me and my kids"],
+            ["child1-name"] = ["Leo"], ["child1-age"] = ["8"], ["child1-interests"] = ["Retired"], ["child1-more"] = ["Yes"],
+            ["child2-name"] = ["Ada"], ["child2-age"] = ["5"]
+        }) { ResumeKey = "child1-name" });
+        var read = (await browser.GetFromJsonAsync<Journey>("/api/household"))!;
+        Assert.Equal("children", read.Next);
+        Assert.Equal(["Ada"], read.Steps.Single(s => s.Key == "child2-name").Values!);
+        Assert.Equal(["5"], read.Steps.Single(s => s.Key == "child2-age").Values!);
+        Assert.Null(read.Steps.Single(s => s.Key == "child2-interests").Values);
+        await Reject(browser, "children", new { children = new[] { Child("Leo", 8), Child("Ada", 5, "Retired") } },
+            "Choose an option.", "children[1].interests");
+        await Save(browser, "children", new { children = new[] { Child("Leo", 8, "Retired"), Child("Ada", 5) } });
+        Assert.Equal("Retired", (await Stored(site)).Answer("child1-interests"));
+    }
 }

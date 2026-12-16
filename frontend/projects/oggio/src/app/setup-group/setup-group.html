@@ -1,5 +1,6 @@
 <form novalidate (submit)="$event.preventDefault(); save()">
   <og-onboarding-shell
+    [wide]="group === 'children'"
     [question]="copy.question"
     [lead]="copy.lead"
     [steps]="progress.sections"
@@ -11,6 +12,7 @@
       <p #summary role="alert" tabindex="-1">{{ text }}</p>
     }
     <og-household-fields
+      [setup]="true"
       [group]="group"
       [household]="household"
       [loading]="saving()"

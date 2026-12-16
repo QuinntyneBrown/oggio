@@ -14,14 +14,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FAMILY, setupProgress } from '@oggio/api';
 import { Footer, OnboardingShell } from '@oggio/components';
 import { HouseholdFields } from '../household/fields/household-fields';
-
-const groups = {
-  partner: {
-    question: 'Tell us about your partner',
-    lead: 'Picks should be fun for both of you, not just the kids.',
-    first: 'partner-name',
-  },
-};
+import { groups } from './groups';
 
 @Component({
   imports: [Footer, HouseholdFields, OnboardingShell],
@@ -49,12 +42,15 @@ export class SetupGroup {
   );
 
   protected back() {
-    if (!this.saving()) void this.router.navigate(['/setup', 'about']);
+    if (this.saving()) return;
+    const hasPartner = this.household.steps.some((step) => step.key === 'partner-name');
+    const previous = this.group === 'children' && hasPartner ? 'partner' : 'about';
+    void this.router.navigate(['/setup', previous]);
   }
 
   protected async save() {
     const fields = this.fields();
-    if (this.saving() || !fields?.valid()) return;
+    if (this.saving() || !fields?.valid() || !fields.checkAges()) return;
     this.saving.set(true);
     this.failure.set('');
     try {

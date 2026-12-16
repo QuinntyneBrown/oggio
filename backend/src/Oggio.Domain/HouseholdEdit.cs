@@ -27,6 +27,7 @@ public static partial class Onboarding
         var (first, next) = group switch
         {
             HouseholdEdit.Partner => ("partner-name", family.Answer("home") == Family ? "child1-name" : "faith"),
+            HouseholdEdit.Children => ("child1-name", "faith"),
             _ => throw new ArgumentException("Return to your current question.")
         };
         if (family.ReturnToHousehold || !SetupView(family, data).Steps.Any(step => step.Key == first))

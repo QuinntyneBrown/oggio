@@ -53,6 +53,7 @@ const resume: CanActivateFn = async (route) => {
     // Older saved links to individual questions still open the original form.
     if (key === 'about' && state.steps.some((s) => s.key === 'name')) return true;
     if (key === 'partner' && state.steps.some((s) => s.key === 'partner-name')) return true;
+    if (key === 'children' && state.steps.some((s) => s.key === 'child1-name')) return true;
     if ((key === 'name' || key === 'home') && route.queryParamMap.get('from') !== 'household')
       return router.createUrlTree(['/setup/about']);
     if (key && state.steps.some((s) => s.key === key)) return true;
@@ -167,6 +168,13 @@ export const routes: Routes = [
     path: 'setup/partner',
     data: { step: 'partner' },
     title: 'Your partner · Oggio',
+    canActivate: [resume],
+    loadComponent: () => import('./setup-group/setup-group').then((m) => m.SetupGroup),
+  },
+  {
+    path: 'setup/children',
+    data: { step: 'children' },
+    title: 'Children · Oggio',
     canActivate: [resume],
     loadComponent: () => import('./setup-group/setup-group').then((m) => m.SetupGroup),
   },

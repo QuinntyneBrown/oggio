@@ -94,6 +94,34 @@ export class SetupPage extends Screen {
   get answer() {
     return this.page.getByRole('textbox');
   }
+  get childCards() {
+    return this.content.locator('button.summary');
+  }
+  get addChild() {
+    return this.button('Add another child');
+  }
+  removeChild(name = 'this child') {
+    return this.button('Remove ' + name);
+  }
+  get childPanel() {
+    return this.content.locator('.card:not([hidden])');
+  }
+  get chevrons() {
+    return this.childCards.locator('og-icon svg').filter({ visible: true });
+  }
+  get initials() {
+    return this.childCards.locator('og-avatar');
+  }
+  async childLayout() {
+    const summary = (await this.childCards.first().boundingBox())!;
+    const panel = (await this.childPanel.boundingBox())!;
+    return {
+      listWidth: summary.width,
+      beside: panel.x > summary.x + summary.width,
+      raised: await this.childPanel.evaluate((el) => getComputedStyle(el).boxShadow !== 'none'),
+      below: panel.y >= summary.y + summary.height,
+    };
+  }
   get personName() {
     return this.page.getByRole('textbox', { name: 'First name', exact: true });
   }
