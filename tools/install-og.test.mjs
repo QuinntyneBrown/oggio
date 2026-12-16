@@ -3,7 +3,7 @@
 // Description: Install, update and reinstall og with the root scripts, and stop safely when they cannot.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
@@ -110,10 +110,15 @@ test('leaves another og command alone', () => {
 
 test('names the missing SDK', () => {
   const who = user('no-sdk');
-  const result = install({ ...who.env, [who.key]: system.join(delimiter) });
+  // /usr/bin can contain dotnet. Expose only the shebang interpreter and dirname.
+  if (!windows) {
+    for (const command of ['bash', 'dirname']) symlinkSync(find(command), join(who.home, command));
+  }
+  const result = install({ ...who.env, [who.key]: windows ? system.join(delimiter) : who.home });
   assert.notEqual(result.status, 0);
   assert.match(result.output, /\.NET SDK/);
   assert.match(result.output, /run .*install-og/i);
+  assert.ok(!existsSync(who.og));
 });
 
 test('keeps the installed command when the build fails', () => {
