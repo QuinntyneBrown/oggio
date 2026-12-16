@@ -23,13 +23,16 @@
           <p><ng-container *ngTemplateOutlet="inline; context: { $implicit: block.tokens }" /></p>
         }
         @case ('list') {
-          <ol>
-            @for (item of block.items; track $index) {
-              <li>
-                <ng-container *ngTemplateOutlet="inline; context: { $implicit: item.tokens }" />
-              </li>
-            }
-          </ol>
+          <!-- Steps keep their numbers. A list written with dashes has none. -->
+          @if (block.ordered) {
+            <ol>
+              <ng-container *ngTemplateOutlet="items; context: { $implicit: block.items }" />
+            </ol>
+          } @else {
+            <ul>
+              <ng-container *ngTemplateOutlet="items; context: { $implicit: block.items }" />
+            </ul>
+          }
         }
         @case ('table') {
           <table>
@@ -63,6 +66,12 @@
   </main>
 </div>
 
+<ng-template #items let-items>
+  @for (item of items; track $index) {
+    <li><ng-container *ngTemplateOutlet="inline; context: { $implicit: item.tokens }" /></li>
+  }
+</ng-template>
+
 <ng-template #inline let-tokens>
   @for (token of tokens; track $index) {
     @switch (token.type) {
@@ -79,7 +88,8 @@
         @if (token.tokens) {
           <ng-container *ngTemplateOutlet="inline; context: { $implicit: token.tokens }" />
         } @else {
-          {{ token.raw }}
+          <!-- The element keeps this file's own line breaks out of the sentence. -->
+          <span>{{ token.raw }}</span>
         }
       }
     }

@@ -19,6 +19,8 @@ A family can start setup without signing in. Until a Google client is configured
 
 The last line reads “By signing up you agree to Oggio’s terms and privacy policy.” The [terms](../../../../TERMS.md) at `/terms` and the [privacy policy](../../../../PRIVACY.md) at `/privacy` open in separate tabs. Each link’s accessible name adds “(opens in a new tab)”. The original sign-up page stays in place. Sign-in omits both this line and the lock note.
 
+`LegalDocument` renders both pages from the repository’s Markdown, so the page and the file never differ. It shows headings, paragraphs, numbered steps, plain lists, tables and links, and treats anything else as text. The terms begin with the date they last changed and name the operator of `oggio.ca`. They cover who Oggio is for, what a family must not do, what Oggio does not promise, how the terms change, the law that applies and where to ask (L2-165).
+
 `AccountsClient` calls `POST /api/auth/google/start` with the mode and the return address. The API answers with the Google authorization address and the page navigates to it by redirect, never by popup (L2-161).
 
 `AuthController` (API) owns three operations for sign-up: `start`, `callback` and `pending/accept`. `GoogleSignIn` builds the authorization request with `scope=openid email profile`, a 256-bit `state`, a `nonce` and a PKCE `S256` challenge, and later checks the ID token signature, issuer, audience, expiry, `nonce` and `email_verified`. `AccountStore` consumes the attempt once before the exchange. The browser carries a 10-minute `__Host-oggio-auth` cookie that binds it to the attempt.
