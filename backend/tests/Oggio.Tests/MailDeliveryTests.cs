@@ -125,8 +125,8 @@ public class MailDeliveryTests
         }
     }
 
-    /// <summary>A family whose emails go through the real sender to the inbox, both switches on.</summary>
-    private static async Task<Morning> Family(Inbox inbox)
+    /// <summary>A family whose emails go through the real sender to the inbox.</summary>
+    private static async Task<Morning> Family(Inbox inbox, string time = "07:00", bool weekly = true)
     {
         var family = new Morning(new()
         {
@@ -134,8 +134,8 @@ public class MailDeliveryTests
             ["Email:Smtp:Port"] = inbox.Port.ToString(),
             ["Email:Smtp:From"] = "picks@oggio.example.test",
         }, services => services.AddSingleton<IMailSender, SmtpMailSender>());
-        await family.Start();
-        await family.Change(new { weeklyLookAhead = true });
+        await family.Start(time);
+        if (weekly) await family.Change(new { weeklyLookAhead = true });
         return family;
     }
 
@@ -179,6 +179,45 @@ public class MailDeliveryTests
             new FormUrlEncodedContent([new("List-Unsubscribe", "One-Click")]));
         Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
         Assert.Equal((kind != "morning", kind != "sunday"), await Choices(family.Browser));
+    }
+
+    /// <summary>
+    /// L2-184 criterion 5: run the sweep at second 41 throughout a simulated March, including the
+    /// spring clock change. Check one SMTP delivery per local date, excluding provider transit time.
+    /// </summary>
+    [Fact]
+    public async Task ForAMonthEveryEmailLeavesWithinFiveMinutesAfterItsTimeAndNeverBeforeIt()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+        using var inbox = new Inbox();
+        await using var morning = await Family(inbox, "07:30", weekly: false);
+        var late = new List<TimeSpan>();
+        for (var date = new DateOnly(2027, 3, 1); date.Month == 3; date = date.AddDays(1))
+        {
+            var due = MorningEmailJob.SendAt(date, new(7, 30), zone);
+            var title = $"Family swim on March {date.Day}";
+            await morning.Listed(title, due.AddHours(7), due.AddHours(-2));
+            var previous = inbox.Delivered.Count;
+            for (var sweep = due.AddMinutes(-10).AddSeconds(41); sweep < due.AddMinutes(40); sweep = sweep.AddMinutes(1))
+            {
+                var before = inbox.Delivered.Count;
+                await morning.RunAt(sweep);
+                if (inbox.Delivered.Count > before)
+                {
+                    late.Add(sweep - due);
+                    var letter = Letter.Read(inbox.Delivered[before].Message);
+                    Assert.Equal("Today: " + title, letter.Headers["Subject"]);
+                    Assert.Contains(title, letter.Text);
+                    Assert.Contains(title, letter.Html);
+                }
+            }
+            Assert.Equal(previous + 1, inbox.Delivered.Count);
+        }
+
+        Assert.Equal(31, inbox.Delivered.Count);
+        Assert.Equal(31, late.Count);
+        Assert.All(late, delay => Assert.InRange(delay, TimeSpan.Zero, TimeSpan.FromMinutes(5)));
+        Assert.Equal(TimeSpan.FromSeconds(41), late.Max());
     }
 
     [Fact]
