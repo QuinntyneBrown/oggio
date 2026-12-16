@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 220 of 251 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **31 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 222 of 251 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **29 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -13,7 +13,7 @@
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 11/13 | 2 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 3/15 | 12 | 0 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 10/13 | 3 | 0 | 0 |
-| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 3/14 | 11 | 0 | 0 |
+| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 5/14 | 9 | 0 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 7/8 | 1 | 0 | 0 |
@@ -301,15 +301,15 @@ The six journeys total **14.5 estimated days** for code, tests and browser check
 
 ## Data export and account deletion
 
-**3 of 14 implemented (21%).** In [Your data](mocks/README.md#your-data-and-closing-the-account), request an emailed [download link](mocks/pages/export-download/default.html) that works once within seven days for the signed-in owner. [Closing the account](mocks/dialogs/account-delete/default.html) also erases the household. Deleting only the household keeps the account.
+**5 of 14 implemented (36%).** In [Your data](mocks/README.md#your-data-and-closing-the-account), request an emailed [download link](mocks/pages/export-download/default.html) that works once within seven days for the signed-in owner. [Closing the account](mocks/dialogs/account-delete/default.html) also erases the household. Deleting only the household keeps the account.
 
 The seven journeys total **17.5 estimated days** for code, tests and browser checks.
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
 | [See your data options](detailed-designs/privacy/export-account-data/README.md) | Open **Your data** and read what the file holds, with **Download my data** apart from **Delete account** by a rule. | `L2-210` | 0% | 1 |
-| [Ask for your file](detailed-designs/privacy/export-account-data/README.md#description) | Choose **Download my data**, see **Requesting…**, then “Getting your file ready. We’ll email it to you within an hour.” See a status line if you open My Account again, and a message if a file is already on its way or you have asked three times today. | `L2-211`, `L2-213`, `L2-215` | 0% | 3.5 |
-| [Know what is in the file](detailed-designs/privacy/export-account-data/README.md#requirements) | Receive one JSON file with your account, household, plans, saved events, sitter dates, picks, settings and devices, and nothing secret or from another family. | `L2-212` | 0% | 2 |
+| [Ask for your file](detailed-designs/privacy/export-account-data/README.md#description) | Choose **Download my data**, see **Requesting…**, then “Getting your file ready. We’ll email it to you within an hour.” See a status line if you open My Account again, and a message if a file is already on its way or you have asked three times today. | `L2-211`, `L2-213`, `L2-215` | 33% | 3.5 |
+| [Know what is in the file](detailed-designs/privacy/export-account-data/README.md#requirements) | Receive one JSON file with your account, household, plans, saved events, sitter dates, picks, settings and devices, and nothing secret or from another family. | `L2-212` | 100% | 2 |
 | [Get the file from your email](detailed-designs/privacy/export-account-data/README.md#description) | Open the link in the email, sign in if asked, press **Download my data** and read that the link has been used. An old, used or someone else’s link reads “This link has expired”. | `L2-214` | 0% | 3 |
 | [Close your account](detailed-designs/privacy/delete-an-account/README.md) | Choose **Delete account**, read “Delete your Oggio account?”, choose **Delete account** and see **Deleting…**, then Welcome. If it fails, read “Nothing was deleted.” and try again safely. | `L2-216`, `L2-217`, `L2-218` | 67% | 4.5 |
 | [Tell the two deletions apart](detailed-designs/privacy/delete-an-account/README.md#description) | Read on My Account and on Household which one erases what: deleting the household keeps the account, closing the account removes both. | `L2-219` | 100% | 1 |
@@ -370,7 +370,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 | [See events like one you saved](detailed-designs/recommendations/fill-saved-and-sitter-carousels/README.md) | Try the five most recent saves, newest first. Use the first current listing with at least three [similar events](mocks/pages/today-carousel/saved.html) sharing an interest tag. Exclude the saved listing itself and today’s picks. | `L2-244`, `L2-247` | 100%
 | [Get an evening for two](detailed-designs/recommendations/fill-saved-and-sitter-carousels/README.md) | For a household with a partner, children and a sitter date in the previous 14 days, show [Just the two of you](mocks/pages/today-carousel/two-of-you.html). Include adult events with a minimum age of at least 16 starting from 17:00. Keep travel and plan checks, skipping the child requirements. | `L2-245`, `L2-247` | 100%
 | [Look at the weekend](detailed-designs/recommendations/show-the-weekend-carousel/README.md) | Browse [Saturday and Sunday](mocks/pages/today-carousel/weekend-both.html) on weekdays, Sunday only on Saturday and no row on Sunday. Check each day’s plans and show only Likely or Verified events. Exclude these from today’s count. Ahead keeps its daily forecast. | `L2-246` | 100%
-| [Keep saved events and sitter dates with the household](detailed-designs/recommendations/fill-saved-and-sitter-carousels/README.md) | Keep up to 50 saves and 20 sitter dates per household, with or without an account. Remove sitter dates after 60 days. Keep both records out of Admin and logs, include them in exports and erase them with the household or account. | `L2-071`, `L2-212`, `L2-218`, `L2-247` | 25% |
+| [Keep saved events and sitter dates with the household](detailed-designs/recommendations/fill-saved-and-sitter-carousels/README.md) | Keep up to 50 saves and 20 sitter dates per household, with or without an account. Remove sitter dates after 60 days. Keep both records out of Admin and logs, include them in exports and erase them with the household or account. | `L2-071`, `L2-212`, `L2-218`, `L2-247` | 50% |
 
 In Admin, choose **Something you saved** or **A night out** for a personal carousel, or **This weekend** for an automatic one. Previews use a fictional household. Compare [Today without enough weekend events](mocks/pages/today/no-weekend.html).
 

@@ -61,6 +61,8 @@ public sealed class ExportBuilder(FamilyDb db, AccountStore accounts, IHousehold
             plans = (family?.Plans ?? []).Select(plan => (object)new
                 {
                     title = plan.Name, day = plan.Day, start = plan.Start, end = plan.End, who = plan.Who, where = plan.Where,
+                    // Absent for a plan added before the day was kept.
+                    added = family!.PlansAdded.TryGetValue(plan.Id, out var on) ? on : (DateTimeOffset?)null,
                 })
                 .Concat((family?.TodayPlans ?? []).Select(plan => (object)new
                 {
