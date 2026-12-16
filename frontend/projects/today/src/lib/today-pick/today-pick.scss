@@ -1,0 +1,77 @@
+:host {
+  display: flex;
+  flex: none;
+  width: 86%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+og-pick-card {
+  width: 100%;
+}
+.add-plan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-hairline) solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-fg-on-accent);
+  border-radius: var(--radius-full);
+  font: var(--text-button);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-standard);
+  &:hover {
+    background: var(--color-accent-hover);
+  }
+  &.added {
+    border-color: var(--color-border-control);
+    background: var(--color-bg-surface);
+    color: var(--color-fg-default);
+    og-icon {
+      color: var(--color-success-fg);
+    }
+    &:hover {
+      background: var(--color-accent-subtle);
+    }
+  }
+  &:disabled {
+    color: var(--color-fg-muted);
+    background: var(--color-bg-subtle);
+    cursor: not-allowed;
+  }
+  &[aria-busy] {
+    cursor: progress;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+}
+p[role='alert'],
+.clash {
+  font: var(--text-body-sm);
+  color: var(--color-danger-fg);
+  margin-bottom: var(--space-2);
+}
+.clash {
+  color: var(--color-warning-fg);
+  margin: var(--space-2) 0 0;
+}
+@media (min-width: 36rem) {
+  :host {
+    width: calc(50% - var(--space-2));
+  }
+}
+@media (min-width: 62rem) {
+  // When the artwork moves to the left, let the rephrase button's transparent
+  // padding use half the gutter. Longer text can still wrap at larger font sizes.
+  og-button {
+    display: flex;
+    flex: none;
+    max-width: calc(100% + var(--space-2));
+  }
+}

@@ -24,18 +24,16 @@ test('links to each publisher without sending the referring page', async ({
   }
   await page.route('**/api/today', (route) => route.fulfill({ json: { ...day, picks } }));
   await today.open();
-  const first = today.pick(picks[0].title);
-  const second = today.pick(picks[1].title);
+  await expect(today.picks.locator('small')).toHaveCount(0);
   await expect(
-    first.getByRole('link', { name: 'Open Government Licence – Toronto' }),
+    today.main.getByRole('link', { name: 'Open Government Licence – Toronto' }),
   ).toHaveAttribute('href', 'https://open.toronto.ca/open-data-licence/');
   await expect(
-    second.getByRole('link', { name: 'Open Government Licence – City of Ottawa' }),
+    today.main.getByRole('link', { name: 'Open Government Licence – City of Ottawa' }),
   ).toHaveAttribute('href', /^https:\/\/ottawa\.ca\//);
-  await expect(second.getByRole('link', { name: 'OpenStreetMap contributors' })).toHaveAttribute(
-    'href',
-    'https://www.openstreetmap.org/copyright',
-  );
+  await expect(
+    today.main.getByRole('link', { name: 'OpenStreetMap contributors' }),
+  ).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
   expect(visits).toEqual([]);
   for (const { title, url } of picks) {
     const link = today.listing(title);

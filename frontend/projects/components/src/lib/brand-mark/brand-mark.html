@@ -1,4 +1,8 @@
-<span [class]="wordmark() ? 'wordmark wordmark--' + size() : ''" role="img" aria-label="Oggio">
+<span
+  [class]="wordmark() ? 'wordmark wordmark--' + size() : ''"
+  role="img"
+  [attr.aria-label]="label()"
+>
   @if (wordmark()) {
     <span aria-hidden="true">oggi</span>
   }

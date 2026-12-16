@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-007, L2-011, L2-012, L2-013, L2-014, L2-015, L2-016, L2-018, L2-021, L2-023, L2-064, L2-065, L2-224, L2-230
+// Traces to: L2-007, L2-011, L2-012, L2-013, L2-014, L2-015, L2-016, L2-018, L2-021, L2-023, L2-044, L2-064, L2-065, L2-224, L2-230, L2-243
 // Description: Edit a household atomically, resume missing groups and keep today's choices until local midnight.
 using System.Net;
 using System.Net.Http.Json;
@@ -364,6 +364,32 @@ public class HouseholdGroupTests
         (await browser.DeleteAsync(saved)).EnsureSuccessStatusCode();
         Assert.Single(await Picks());
         Assert.DoesNotContain("Ottawa", JsonSerializer.Serialize(Stored(host)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AReservedSecondPickRemainsFirstWhetherTheHouseholdIsEditedBeforeOrAfterAdding(bool editFirst)
+    {
+        var now = DateTimeOffset.Parse("2026-07-11T12:00:00Z");
+        var music = new Listing("Music", now.AddHours(3), now.AddHours(4), "Park", 45.42, -75.7,
+            "https://example.org", 0, 0, 99, [], now);
+        var dance = music with { Title = "Dance", Start = now.AddHours(7), End = now.AddHours(8) };
+        await using var host = new FamilyHost(new FakeListings(music, dance));
+        using var browser = await Open(host);
+        async Task<Pick[]> Picks() => (await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks;
+        var original = await Picks();
+        Assert.Equal(["Music", "Dance"], original.Select(p => p.Title));
+        if (editFirst) await Edit(browser, "location", new { place = "Toronto" });
+        var added = await browser.PostAsJsonAsync("/api/today/plans", new { eventId = original[1].Id });
+        Assert.Equal(HttpStatusCode.Created, added.StatusCode);
+        if (!editFirst) await Edit(browser, "location", new { place = "Toronto" });
+        var picks = await Picks();
+        Assert.Equal(["Dance", "Music"], picks.Select(p => p.Title));
+        Assert.True(picks[0].InTodaysPlans);
+        Assert.False(picks[1].InTodaysPlans);
+        (await browser.DeleteAsync(added.Headers.Location)).EnsureSuccessStatusCode();
+        Assert.All(await Picks(), pick => Assert.False(pick.InTodaysPlans));
     }
 
     [Fact]

@@ -9,7 +9,8 @@
   home="/today"
   label="Primary"
   [items]="items()"
-  [showTop]="path() !== '/today'"
+  [topNavigation]="path() === '/today'"
+  [date]="path() === '/today' ? todayDate() : ''"
 >
   <span household>{{ householdLabel() }}</span>
   <router-outlet />

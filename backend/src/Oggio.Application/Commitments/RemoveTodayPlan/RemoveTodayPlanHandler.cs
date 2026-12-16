@@ -2,14 +2,23 @@ using MediatR;
 
 namespace Oggio.Application.Commitments;
 
-public sealed class RemoveTodayPlanHandler(IHouseholds store) : IRequestHandler<RemoveTodayPlan>
+public sealed class RemoveTodayPlanHandler(IHouseholds store, TimeProvider clock) : IRequestHandler<RemoveTodayPlan>
 {
-    // Removing twice succeeds. An ID from another household matches nothing here and reveals nothing.
+    // Only an ID already removed from this household today qualifies as a repeat.
     public async Task Handle(RemoveTodayPlan request, CancellationToken token)
     {
         var family = await store.Require(request.Id, token);
-        var kept = family.TodayPlans.Where(plan => plan.Id != request.Key).ToArray();
-        if (kept.Length != family.TodayPlans.Length)
-            await store.Save(request.Id, family with { TodayPlans = kept }, token);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(family.ReadyHome().Zone);
+        var date = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
+        var removed = family.RemovedTodayPlans?.Where(x => x.Value == date).ToDictionary() ?? [];
+        if (removed.ContainsKey(request.Key)) return;
+        var plans = family.TodayPlansOn(date);
+        if (!plans.Any(plan => plan.Id == request.Key)) throw new KeyNotFoundException();
+        removed[request.Key] = date;
+        await store.Save(request.Id, family with
+        {
+            TodayPlans = [.. plans.Where(plan => plan.Id != request.Key)],
+            RemovedTodayPlans = removed
+        }, token);
     }
 }

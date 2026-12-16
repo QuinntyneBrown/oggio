@@ -22,6 +22,7 @@ if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_
 // The framework writes about ten lines for each request. Keep its warnings and our own messages.
 if (!builder.Environment.IsDevelopment()) builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 builder.Services.AddHealthChecks();
+builder.Services.AddMemoryCache();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<CreationLimiter>();
 builder.Services.AddSingleton<WriteLimiter>();
@@ -50,6 +51,7 @@ builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"],
     Oggio.Application.Discovery.Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql)),
     refreshingLocally: builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalCalendarRefresh"));
 builder.Services.AddOggioRequests();
+if (!builder.Environment.IsEnvironment("Testing")) builder.Services.AddHostedService<ExpireTodayPlans>();
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {

@@ -19,7 +19,7 @@ export class PrimaryNav {
     return this.page.getByRole('complementary');
   }
   get brand() {
-    return this.page.getByRole('link', { name: 'Oggio', exact: true });
+    return this.page.getByRole('link', { name: /^Oggio(, Today)?$/ });
   }
   get skipLink() {
     return this.page.getByRole('link', { name: 'Skip to content', exact: true });

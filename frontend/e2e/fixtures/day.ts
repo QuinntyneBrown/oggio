@@ -6,6 +6,7 @@ export const day: Day = {
   picks: [
     {
       title: 'Splash morning',
+      id: 'splash',
       when: '11:00 AM – 12:00 PM',
       venue: 'Pool',
       minutes: 20,

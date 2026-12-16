@@ -3,7 +3,7 @@ import { Header, AppShell, type NavigationItem } from '@oggio/components';
 import { Component, computed, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterOutlet } from '@angular/router';
-import { product, FAMILY } from '@oggio/api';
+import { product, FAMILY, OutingsClient } from '@oggio/api';
 import { keepTypingInView } from './keep-typing-in-view';
 
 @Component({
@@ -15,6 +15,7 @@ import { keepTypingInView } from './keep-typing-in-view';
 })
 export class App {
   protected readonly api = inject(FAMILY);
+  protected readonly todayDate = inject(OutingsClient).todayDate;
   private readonly navigation = inject(Router).lastSuccessfulNavigation;
   protected readonly path = computed(
     () => this.navigation()?.finalUrl?.toString().split(/[?#]/)[0],

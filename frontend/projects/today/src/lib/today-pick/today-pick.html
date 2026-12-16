@@ -1,0 +1,45 @@
+@let item = pick();
+<og-pick-card [pick]="item" [strip]="true" [reworded]="reworded()">
+  <div plan class="og-ui">
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    @if (item.id) {
+      <button
+        type="button"
+        class="btn add-plan"
+        [class.added]="planId()"
+        [attr.aria-pressed]="!!planId()"
+        [attr.aria-label]="
+          label() +
+          ': ' +
+          item.title +
+          (planId() && !busy() && !error() ? '. Select to remove it.' : '')
+        "
+        [attr.aria-busy]="busy() || null"
+        [attr.aria-disabled]="busy() || null"
+        [disabled]="!!clash()"
+        [attr.aria-describedby]="clash() ? 'clash-' + item.id : null"
+        (click)="toggle()"
+      >
+        @if (busy()) {
+          <span class="spin"><og-icon name="loader" /></span>
+        } @else {
+          <og-icon [name]="planId() ? 'check' : 'plus'" />
+        }
+        {{ label() }}
+      </button>
+    }
+    @if (clash(); as conflict) {
+      <p class="clash" [id]="'clash-' + item.id">
+        It overlaps {{ conflict.title }}, {{ conflict.start }} – {{ conflict.end }}.
+      </p>
+    }
+  </div>
+  @if (canRephrase()) {
+    <p class="sr-only" role="status">{{ rephrasing() ? 'Rephrasing…' : '' }}</p>
+    <og-button variant="ghost" size="sm" [loading]="rephrasing()" (activated)="rephrase()"
+      ><og-icon name="sparkles" />Rephrase on this device</og-button
+    >
+  }
+</og-pick-card>

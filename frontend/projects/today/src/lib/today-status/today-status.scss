@@ -1,10 +1,55 @@
 :host {
   display: contents;
 }
-.lead-placeholders {
+.slots,
+.slot,
+.details {
   display: flex;
-  flex-direction: column;
   gap: var(--space-4);
+}
+.slots {
+  // Paint the shimmering placeholders as one layer, including their rounded corners.
+  transform: translateZ(0);
+  position: relative;
+  overflow-x: auto;
+  margin: var(--space-6) calc(-1 * var(--layout-margin)) 0;
+  padding-inline: var(--layout-margin);
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--layout-margin);
+  scrollbar-width: none;
+}
+.slot,
+.details {
+  flex-direction: column;
+  flex: 1;
+}
+.details {
+  gap: var(--space-3);
+}
+.slot {
+  --art-ratio: 4 / 3;
+  scroll-snap-align: start;
+}
+@media (width < 36rem) {
+  .slot {
+    flex: 0 0 86%;
+  }
+  .slot + .slot {
+    display: none;
+  }
+}
+@media (min-width: 62rem) {
+  .slot {
+    flex-direction: row;
+    gap: var(--space-6);
+  }
+  og-skeleton[shape='art'] {
+    display: block;
+    width: 42%;
+  }
+  .details {
+    margin-top: var(--space-1);
+  }
 }
 section {
   margin-bottom: var(--space-4);

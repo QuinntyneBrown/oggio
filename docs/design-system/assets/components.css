@@ -394,7 +394,7 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .bottom-nav { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); padding: var(--space-2) 0 max(env(safe-area-inset-bottom), var(--space-2)); border-top: var(--border-width-hairline) solid var(--color-border-default); background: var(--color-bg-bar); backdrop-filter: blur(8px); }
 @media (min-width: 48rem) { .bottom-nav { display: none; } }
 .bottom-nav ul { display: flex; justify-content: space-around; max-width: var(--layout-nav-max); margin: 0 auto; padding: 0; list-style: none; }
-.bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-width: var(--layout-nav-item); min-height: var(--target-comfortable); padding: var(--space-1) 0; border-radius: var(--radius-md); color: var(--color-fg-subtle); font: var(--font-weight-semibold) var(--font-size-xs) / 1 var(--font-family-sans); text-decoration: none; transition: color var(--duration-fast) var(--ease-standard); }
+.bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-width: var(--layout-nav-item); min-height: var(--target-comfortable); padding: var(--space-1) 0; border-radius: var(--radius-md); color: var(--color-fg-subtle); font: var(--font-weight-semibold) var(--font-size-tab) / 1 var(--font-family-sans); text-decoration: none; transition: color var(--duration-fast) var(--ease-standard); }
 .bottom-nav a:hover, .bottom-nav a[data-state="hover"] { color: var(--color-fg-muted); }
 .bottom-nav a[aria-current="page"] { color: var(--color-fg-default); }
 .bottom-nav .icon { width: var(--icon-size-nav); height: var(--icon-size-nav); stroke-width: 1.8; }
@@ -868,6 +868,11 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 /* == component: pick-swiper and pick-card (L2-236, L2-237) ================== */
 .pick-swiper { display: flex; gap: var(--space-4); margin: var(--space-6) calc(-1 * var(--layout-margin)) 0; padding-inline: var(--layout-margin); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--layout-margin); scrollbar-width: none; overscroll-behavior-x: contain; }
 .pick-swiper::-webkit-scrollbar { display: none; }
+.pick-swiper { position: relative; }
+.pick-swiper:not([aria-hidden="true"]) { padding-bottom: var(--space-2); /* Keep the focus ring inside the scrollport. */ }
+.pick-swiper[aria-hidden="true"] { --art-ratio: 4 / 3; }
+@media (width < 36rem) { .pick-swiper[aria-hidden="true"] .pick-card + .pick-card { display: none; } }
+@media (min-width: 62rem) { .pick-swiper .skeleton--art { flex: none; align-self: flex-start; width: 42%; } }
 @media (prefers-reduced-motion: no-preference) { .pick-swiper { scroll-behavior: smooth; } }
 .pick-card { display: flex; flex: none; flex-direction: column; width: 86%; scroll-snap-align: start; min-width: 0; }
 .pick-swiper--one .pick-card { width: 100%; }
@@ -878,8 +883,8 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .pick-card__art .art { aspect-ratio: 4 / 3; width: 100%; border-radius: 0; }
 .pick-card__body { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); min-width: 0; margin-top: var(--space-4); }
 @media (min-width: 62rem) { .pick-card__body { margin-top: var(--space-1); } }
-.pick-card .pick__title { font: var(--text-h2); }
-@media (min-width: 62rem) { .pick-card .pick__title { font-size: var(--font-size-xl); } }
+.pick-card .pick__title { font: var(--text-h2); font-size: 1.75rem; }
+@media (min-width: 62rem) { .pick-card .pick__title { font-size: 1.625rem; } }
 .pick-card .pick__where { margin-top: calc(-1 * var(--space-2)); }
 .pick-card__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); font: var(--text-body-sm); color: var(--color-fg-muted); }
 .pick-card__foot { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); margin-top: auto; padding-top: var(--space-2); }
@@ -888,7 +893,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .pick-card__links .btn--link { --btn-height: var(--target-comfortable); padding-inline: 0; }
 
 /* == component: add-to-plans-button (L2-240) =============================== */
-.add-plan { --btn-height: var(--control-height-xl); width: 100%; font: var(--font-weight-semibold) var(--font-size-md) / 1 var(--font-family-sans); }
+.add-plan { --btn-height: 3.25rem; width: 100%; padding-inline: var(--space-3); white-space: normal; font: var(--text-button); }
 .add-plan--added { --btn-bg: var(--color-bg-surface); --btn-fg: var(--color-fg-default); --btn-border: var(--color-border-control); --btn-bg-hover: var(--color-accent-subtle); --btn-bg-active: var(--color-accent-subtle); }
 .add-plan--added .icon { color: var(--color-success-fg); }
 .add-plan__note { display: flex; align-items: flex-start; gap: var(--space-2); font: var(--text-body-sm); color: var(--color-warning-fg); }

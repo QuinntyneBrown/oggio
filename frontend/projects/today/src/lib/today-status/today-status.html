@@ -10,18 +10,19 @@
 } @else {
   <h1 class="sr-only">Today</h1>
   <section aria-label="Finding today's picks" aria-busy="true">
-    <og-container-grid-stack layout="today-grid" aria-hidden="true">
-      <div class="lead-placeholders">
-        <og-skeleton shape="title" width="80%" />
-        <og-skeleton shape="art" />
-        <og-skeleton width="50%" />
-        <og-skeleton shape="title" width="70%" />
-        <og-skeleton />
-      </div>
-      <div class="only-md">
-        <og-skeleton width="40%" /><og-skeleton shape="row" /><og-skeleton />
-      </div>
-    </og-container-grid-stack>
+    <div class="slots" aria-hidden="true">
+      @for (index of [0, 1]; track index) {
+        <div class="slot">
+          <og-skeleton shape="art" />
+          <div class="details">
+            <og-skeleton width="50%" />
+            <og-skeleton shape="title" width="70%" />
+            <og-skeleton />
+            <og-skeleton shape="row" />
+          </div>
+        </div>
+      }
+    </div>
   </section>
   <og-inline-message tone="pending" icon="loader"
     >Checking this morning's listings…</og-inline-message

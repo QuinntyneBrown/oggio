@@ -40,12 +40,20 @@ function clippedText(page: Page) {
     await document.fonts.ready;
     const cut: string[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let visibleCard: Element | null = null;
     while (walker.nextNode()) {
       const node = walker.currentNode;
       const owner = node.parentElement!;
       const words = node.textContent!.trim();
       if (!words || !owner.checkVisibility({ visibilityProperty: true })) continue;
       if (owner.closest('.sr-only, .visually-hidden, .skip-link, [aria-hidden=true]')) continue;
+      // Inspect every line of both cards at its snap position, including the one left offscreen
+      // after the last keyboard action. An unreachable card still fails the same clipping check.
+      const card = owner.closest('og-today-pick');
+      if (card && card !== visibleCard) {
+        visibleCard = card;
+        card.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'instant' });
+      }
       const range = document.createRange();
       range.selectNodeContents(node);
       for (const line of range.getClientRects()) {
@@ -85,9 +93,17 @@ async function hiddenParts(action: Locator) {
   return action.evaluate(async (element) => {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     const box = element.getBoundingClientRect();
-    const [x1, x2, y1, y2] = [box.left + 12, box.right - 12, box.top + 4, box.bottom - 4];
+    // At 4px from the top, a 52px pill's rounded edge starts just over 12px in.
+    const radius = Math.min(
+      box.height / 2,
+      parseFloat(getComputedStyle(element).borderTopLeftRadius),
+    );
+    const inset = radius > 24 ? 14 : 12;
+    const [x1, x2, y1, y2] = [box.left + inset, box.right - inset, box.top + 4, box.bottom - 4];
     const points = {
       middle: [(x1 + x2) / 2, (y1 + y2) / 2],
+      'top middle': [(x1 + x2) / 2, y1],
+      'bottom middle': [(x1 + x2) / 2, y2],
       'top left': [x1, y1],
       'top right': [x2, y1],
       'bottom left': [x1, y2],

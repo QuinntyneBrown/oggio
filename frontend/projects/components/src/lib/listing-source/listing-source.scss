@@ -1,6 +1,48 @@
 :host,
+.facts,
+.foot,
+.links,
 .actions {
   display: contents;
+}
+.strip {
+  .facts,
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+  }
+  .facts {
+    font: var(--text-body-sm);
+    color: var(--color-fg-muted);
+  }
+  .foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target-comfortable);
+    border: var(--border-width-hairline) solid transparent;
+    border-radius: var(--radius-full);
+    font: var(--text-button);
+    color: var(--color-fg-link);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    &:hover {
+      background: var(--color-accent-subtle);
+    }
+    .icon {
+      width: var(--icon-size-sm);
+      height: var(--icon-size-sm);
+    }
+  }
 }
 .compact {
   display: flex;

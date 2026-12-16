@@ -16,6 +16,15 @@ public static class Ranking
         IReadOnlyDictionary<Guid, int>? buffers = null, FaithPreference? faith = null) =>
         Recommend(family, Eligible(family, date, now, events, buffers, faith), []);
 
+    public static IEnumerable<RankedOuting> ForCarousel(Household family, DateTimeOffset now,
+        IEnumerable<Candidate> events, IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith, bool sitter)
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(family.ReadyHome().Zone);
+        return events.GroupBy(e => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(e.Event.Start, zone).DateTime))
+            .SelectMany(day => Eligible(family, day.Key, now, day, buffers, faith, childrenStayHome: sitter))
+            .OrderByDescending(e => e.Score).ThenBy(e => e.Event.Start);
+    }
+
     public static RankedOuting[] Eligible(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events,
         IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith, bool childrenStayHome = false) =>
         Evaluate(family, date, now, events, buffers, faith, false, childrenStayHome);
@@ -50,7 +59,7 @@ public static class Ranking
                 DateOnly.FromDateTime(start) != date || leave < now || item.End <= item.Start ||
                 date == today && !verified || minutes > limit ||
                 !selected && !childrenStayHome && !item.FitsAges(ages) ||
-                Conflicts(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes)) ||
+                WeeklyClash(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes)) != null ||
                 TodayClash(planned, item, leave, item.End.AddMinutes(minutes)) != null) continue;
 
             var matches = 0;
@@ -66,7 +75,8 @@ public static class Ranking
             var label = item.StartConflict != null ? "Check start time" :
                 outdated ? "Check availability" :
                 Confidence.Label(date.DayNumber - today.DayNumber, TimeSpan.FromHours(ageHours), item.Sources);
-            scored.Add(new(item, minutes, score, verified, label, first.Name, first.Interest));
+            var planId = planned.Length == 0 ? null : planned.FirstOrDefault(p => p.EventId == TodayPlan.EventIdOf(item))?.Id;
+            scored.Add(new(item, minutes, score, verified, label, first.Name, first.Interest, planId));
         }
         if (selected) return [.. scored];
         return scored.OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start)
@@ -92,8 +102,7 @@ public static class Ranking
             return new(item.Title, when, item.Venue, match.Minutes, mode, price, item.Url, reason,
                 match.VerifiedToday, match.Confidence,
                 item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true ? item.ImagePath : null, afterPlan,
-                item.Audience, item.Provider, id,
-                family.TodayPlans.FirstOrDefault(plan => plan.EventId == id)?.Id);
+                item.Audience, item.Provider, id, match.TodayPlanId, Ages(item));
         }
 
         return [.. selected.Select(Project)];
@@ -102,7 +111,7 @@ public static class Ranking
     public static RankedOuting[] Choose(RankedOuting[] eligible, IReadOnlyCollection<string> recent)
     {
         // Search can show every schedule fit. Recommendations still need the original minimum score.
-        var ranked = eligible.TakeWhile(x => x.Score >= 35).ToArray();
+        var ranked = eligible.TakeWhile(x => x.Score >= 35).OrderByDescending(x => x.TodayPlanId.HasValue).ToArray();
         if (ranked.Length == 0) return [];
         // Already sorted by fit. Prefer an unseen lead, then the least recently featured.
         // Keep the strongest different option on the day, even if it appeared yesterday.
@@ -119,7 +128,8 @@ public static class Ranking
             if (position == 0) break;
         }
         var key = Activity(lead.Event.Title);
-        var second = ranked.FirstOrDefault(x => !key.Equals(Activity(x.Event.Title), StringComparison.OrdinalIgnoreCase))
+        var second = ranked.FirstOrDefault(x => x != lead && x.TodayPlanId.HasValue)
+            ?? ranked.FirstOrDefault(x => !key.Equals(Activity(x.Event.Title), StringComparison.OrdinalIgnoreCase))
             ?? ranked.FirstOrDefault(x => x != lead);
         return second == null ? [lead] : [lead, second];
     }
@@ -133,6 +143,14 @@ public static class Ranking
         return title;
     }
 
+    private static string Ages(Listing item) => item switch
+    {
+        { BirthToMonths: int months } => $"Birth to {months} months",
+        { MinAge: 0, MaxAge: >= 99 } => "All ages",
+        { MaxAge: >= 99 } => $"Ages {item.MinAge}+",
+        _ => $"Ages {item.MinAge}–{item.MaxAge}"
+    };
+
     // The planned outing never clashes with its own plan.
     public static TodayPlan? TodayClash(TodayPlan[] planned, Listing item, DateTimeOffset leave, DateTimeOffset back)
     {
@@ -141,7 +159,7 @@ public static class Ranking
         return planned.FirstOrDefault(plan => plan.EventId != id && plan.Overlaps(leave, back));
     }
 
-    private static bool Conflicts(Commitment[] plans, IReadOnlyDictionary<Guid, int>? buffers,
+    public static Commitment? WeeklyClash(Commitment[] plans, IReadOnlyDictionary<Guid, int>? buffers,
         TimeZoneInfo zone, DateTimeOffset leave, DateTimeOffset back)
     {
         foreach (var plan in plans)
@@ -154,9 +172,9 @@ public static class Ranking
             for (var date = TimeZoneInfo.ConvertTime(from, zone).Date; date <= last; date = date.AddDays(1))
             {
                 foreach (var (begin, end) in plan.WindowsOn(date, zone))
-                    if (from < end && until > begin) return true;
+                    if (from < end && until > begin) return plan;
             }
         }
-        return false;
+        return null;
     }
 }

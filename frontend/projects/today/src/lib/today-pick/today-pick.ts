@@ -1,0 +1,108 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { OutingsClient, type Pick } from '@oggio/api';
+import { Button, Icon, PickCard } from '@oggio/components';
+import { REASONS } from '../reasons';
+
+export interface PickNotice {
+  tone: 'danger' | 'success' | 'warning' | 'info';
+  text: string;
+  undo?: () => void;
+}
+
+interface Clash {
+  title: string;
+  start: string;
+  end: string;
+}
+
+@Component({
+  selector: 'og-today-pick',
+  imports: [Button, Icon, PickCard],
+  templateUrl: './today-pick.html',
+  styleUrl: './today-pick.scss',
+})
+export class TodayPick {
+  readonly pick = input.required<Pick>();
+  readonly canRephrase = input(false);
+  readonly notice = output<PickNotice | undefined>();
+  private readonly outings = inject(OutingsClient);
+  private readonly reasons = inject(REASONS);
+  protected readonly reworded = signal<string | undefined>(undefined);
+  protected readonly rephrasing = signal(false);
+  protected readonly planId = linkedSignal(() => this.pick().todayPlanId ?? null);
+  protected readonly busy = signal(false);
+  protected readonly error = signal('');
+  protected readonly clash = signal<Clash | undefined>(undefined);
+  protected readonly label = computed(() => {
+    if (this.busy()) return this.planId() ? 'Removing…' : 'Adding…';
+    if (this.error()) return 'Try again';
+    if (this.clash()) return 'Clashes with your plans';
+    return this.planId() ? 'In today’s plans' : 'Add to today’s plans';
+  });
+
+  protected async toggle() {
+    const { id: eventId, title } = this.pick();
+    if (!eventId || this.busy() || this.clash()) return;
+    const id = this.planId();
+    this.busy.set(true);
+    this.error.set('');
+    this.notice.emit(undefined);
+    try {
+      if (id) {
+        await this.outings.removeTodayPlan(id);
+        this.planId.set(null);
+        this.notice.emit({
+          tone: 'info',
+          text: 'Removed from today’s plans.',
+          undo: () => this.toggle(),
+        });
+      } else {
+        const saved = await this.outings.addTodayPlan(eventId);
+        this.planId.set(saved.id);
+        this.notice.emit({
+          tone: 'success',
+          text: 'Added “' + title + '” to today’s plans.',
+          undo: () => this.toggle(),
+        });
+      }
+    } catch (error) {
+      const response = error instanceof HttpErrorResponse ? error : null;
+      const clash: Clash | undefined =
+        response?.status === 409 ? response.error?.clashesWith : undefined;
+      if (clash) {
+        const time = (value: string) =>
+          value.includes('T') ? value.slice(11, 16) : value.slice(0, 5);
+        const start = time(clash.start);
+        this.clash.set({ title: clash.title, start, end: time(clash.end) });
+        this.notice.emit({
+          tone: 'warning',
+          text: 'That clashes with ' + clash.title + ' at ' + start + '.',
+        });
+        return;
+      }
+      const message =
+        response?.status === 410 || (!id && response?.status === 404)
+          ? 'That one has started. Try another.'
+          : id
+            ? 'Couldn’t remove it from today’s plans. Please try again.'
+            : 'Couldn’t add it to today’s plans. Please try again.';
+      this.error.set(message);
+      this.notice.emit({ tone: 'danger', text: message });
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async rephrase() {
+    if (this.rephrasing()) return;
+    this.rephrasing.set(true);
+    this.notice.emit(undefined);
+    const item = this.pick();
+    const reason = await this.reasons.explain(item).catch(() => item.reason);
+    this.reworded.set(reason !== item.reason ? reason : undefined);
+    if (!this.reworded())
+      this.notice.emit({ tone: 'warning', text: 'Local wording is unavailable.' });
+    this.rephrasing.set(false);
+  }
+}

@@ -2,7 +2,7 @@
 
 The picture tests compare the app with these pages, pixel for pixel. They show Today, its messages and Household as they ship now.
 
-[docs/mocks](../../../docs/mocks) shows the next design, which can be ahead of the app. The Household pages use its grouped answers and matching row styles inside the shipped sidebar and bottom tabs. The Today references predate the swipeable picks, top navigation and planned carousels.
+[Today](../../../docs/mocks/pages/today/picks-only.html) uses the swipeable cards and top navigation. Its default reference is the picks-only mock. The other Today states omit the separate browse section until those carousels ship. Household uses the grouped answers and matching row styles with the existing sidebar and bottom tabs preserved in [household.css](design-system/assets/household.css).
 
 - **A design changes:** update `docs/mocks` and the design system. Leave these copies alone.
 - **The app changes to match a design:** copy the finished page here from `docs/mocks` in the same pull request, with `components.css` and `tokens.css` if they changed. The test then holds the app to the new design.

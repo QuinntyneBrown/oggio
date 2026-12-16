@@ -1,0 +1,15 @@
+/* Keep the shipped Household layout while Today uses the new header. */
+.app { display: block; }
+.app__top { border-bottom: 0; }
+.app__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--layout-margin) 0; }
+@media (min-width: 48rem) { .app__top { display: none; } }
+.app__date { font: var(--text-label); color: var(--color-fg-muted); }
+.bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-width: var(--layout-nav-item); min-height: var(--target-comfortable); padding: var(--space-1) 0; border-radius: var(--radius-md); color: var(--color-fg-subtle); font: var(--font-weight-semibold) var(--font-size-2xs) / 1 var(--font-family-sans); text-decoration: none; transition: color var(--duration-fast) var(--ease-standard); }
+@media (min-width: 48rem) { .app { display: grid; grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr); } }
+@media (min-width: 75rem) { .app { --layout-sidebar-width: var(--layout-sidebar-width-xl); } }
+.app__side { display: none; }
+@media (min-width: 48rem) { .app__side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh; overflow-y: auto; padding: var(--space-6) var(--space-4); border-right: var(--border-width-hairline) solid var(--color-border-default); background: var(--color-bg-rail); } }
+@media (height < 27rem) { .app__side { padding-block: var(--space-3); } }
+.app__brand { position: relative; padding: 0 var(--space-3); }
+.app__brand::after { content: ''; position: absolute; inset: calc(50% - var(--target-comfortable) / 2) 0; }
+.app__household { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); margin-top: auto; padding: 0 var(--space-3); font: var(--text-body-sm); color: var(--color-fg-muted); }

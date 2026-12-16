@@ -540,6 +540,6 @@ body:has(.bottom-nav) og-toast .toast-region:not(.toast-region--top) {
   bottom: calc(var(--layout-toast-offset-xs) + env(safe-area-inset-bottom));
   @media (min-width: 48rem) {
     bottom: var(--layout-toast-offset-md);
-    left: clamp(50%, 100% - 15rem, 50% + 7rem);
+    left: var(--toast-left, clamp(50%, 100% - 15rem, 50% + 7rem));
   }
 }

@@ -9,7 +9,12 @@ public sealed class GetTodayHandler(IHouseholds homes, IListings listings, ITrav
     {
         var family = await homes.Require(request.Id, token);
         var events = await listings.Read(token);
-        return Schedule.Build(family, events, travel, clock.GetUtcNow(), 1, catalog,
+        var now = clock.GetUtcNow();
+        OutingDay Build(Household household) => Schedule.Build(household, events, travel, now, 1, catalog,
             awaitingCalendars: listings.AwaitingCalendars, merged: listings.IsMerged)[0];
+        var today = Build(family);
+        // Only blame a full schedule when a recommendation would otherwise have survived.
+        if (today.Picks.Length != 0 || today.CheckedCount == 0 || family.TodayPlansOn(today.Date).Length == 0) return today;
+        return today with { PlansFilledDay = Build(family with { TodayPlans = [] }).Picks.Length != 0 };
     }
 }

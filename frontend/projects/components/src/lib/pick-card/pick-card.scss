@@ -77,3 +77,58 @@ h2 {
   display: block;
   min-width: 0;
 }
+.body {
+  display: contents;
+}
+.strip {
+  height: 100%;
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
+  og-pick-art {
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+    background: linear-gradient(
+      180deg,
+      var(--art-start, var(--color-illo-sky-1)),
+      var(--color-illo-sky-3)
+    );
+  }
+  .frame {
+    flex: none;
+    overflow: hidden;
+    border-radius: calc(var(--radius-xl) + var(--space-1));
+    background-color: var(--color-accent-subtle);
+  }
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .meta > span {
+    min-width: 0;
+  }
+  h2 {
+    font: var(--text-h2);
+    font-size: 1.75rem;
+  }
+  .why svg {
+    flex: none;
+  }
+  @media (min-width: 62rem) {
+    flex-direction: row;
+    gap: var(--space-6);
+    .frame {
+      width: 42%;
+      align-self: flex-start;
+    }
+    .body {
+      margin-top: var(--space-1);
+    }
+    h2 {
+      font-size: 1.625rem;
+    }
+  }
+}

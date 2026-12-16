@@ -1,6 +1,32 @@
 import { Component, computed, input } from '@angular/core';
 import type { Pick as OutingPick } from '@oggio/api';
-type Source = Pick<OutingPick, 'title' | 'url' | 'audience' | 'provider' | 'verifiedToday'>;
+type Source = Pick<
+  OutingPick,
+  'title' | 'url' | 'audience' | 'provider' | 'verifiedToday' | 'ages'
+>;
+
+function sourceLink(url: string) {
+  if (!/^https?:\/\//i.test(url)) return null;
+  const parsed = URL.parse(url);
+  if (!parsed || parsed.username || parsed.password) return null;
+  const host = parsed.hostname.replace(/\.$/, '');
+  return {
+    url,
+    ottawa: host === 'biblioottawalibrary.ca' || host.endsWith('.biblioottawalibrary.ca'),
+    toronto:
+      host === 'tpl.bibliocommons.com' || host === 'toronto.ca' || host.endsWith('.toronto.ca'),
+  };
+}
+
+export function licenceSources(picks: OutingPick[]) {
+  const distinct = new Map<string, OutingPick>();
+  for (const pick of picks) {
+    const link = sourceLink(pick.url);
+    const key = pick.provider || (link?.ottawa ? 'Ottawa' : link?.toronto ? 'Toronto' : '');
+    if (key) distinct.set(key, pick);
+  }
+  return [...distinct.values()];
+}
 
 @Component({
   selector: 'og-listing-source',
@@ -11,17 +37,6 @@ export class ListingSource {
   readonly pick = input.required<Source>();
   readonly action = input('See the listing');
   readonly compact = input(false);
-  protected readonly listing = computed(() => {
-    const { url } = this.pick();
-    if (!/^https?:\/\//i.test(url)) return null;
-    const parsed = URL.parse(url);
-    if (!parsed || parsed.username || parsed.password) return null;
-    const host = parsed.hostname.replace(/\.$/, '');
-    return {
-      url,
-      ottawa: host === 'biblioottawalibrary.ca' || host.endsWith('.biblioottawalibrary.ca'),
-      toronto:
-        host === 'tpl.bibliocommons.com' || host === 'toronto.ca' || host.endsWith('.toronto.ca'),
-    };
-  });
+  readonly mode = input<'default' | 'pick' | 'licence'>('default');
+  protected readonly listing = computed(() => sourceLink(this.pick().url));
 }

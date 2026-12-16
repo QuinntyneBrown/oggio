@@ -2,17 +2,17 @@
 
 ## Overview
 
-A weekly plan repeats every week (`L1-007`). The Today design adds a button, "Add to today's plans", to each pick. This design treats what it adds as a **today plan**: a one-off plan dated today. It blocks the household's time for that outing like a weekly plan, appears in Plans under "Today" and ends at local midnight.
+A weekly plan repeats every week (`L1-007`). The Today design adds a button, "Add to today's plans", to each pick. This design treats what it adds as a **today plan**: a one-off plan dated today. It blocks the household's time for that outing like a weekly plan, can be removed from its pick card and ends at local midnight.
 
-The design draws only the idle button. The states, the copy, the toasts and the today plan itself are assumptions built from the weekly plans model, and each is open to change.
+The Today page supports adding, undoing and removing a plan. The separate group of one-off outings in the Plans tab remains to be built.
 
 ## Description
 
-`AddToPlansButton` sits at the foot of `PickCard` and has five states: idle, adding, added, clash and failed. Added is a pressed toggle, so pressing it again removes the plan.
+Each pick has its own button for adding or removing the outing. The button shows progress and reports clashes or failed requests. A successful change can be undone from the notification.
 
-`TodayPlansClient` calls `POST /api/today/plans` with `{ eventId }`. `TodayPlansController` dispatches `AddTodayPlanHandler`, which checks that the event is one of the household's picks today, computes the window as start minus travel to end plus travel including the plan buffer, and compares it with weekly plans and other today plans. An overlap returns 409 with the plan it clashes with. A success stores a `TodayPlan` for the household (title, venue, date, start, end, event id and source link) and returns 201. A repeat for the same event returns 200. `DELETE /api/today/plans/{id}` removes a plan and is idempotent. At most five today plans exist at once, and a job removes yesterday's.
+`OutingsClient` calls `POST /api/today/plans` with `{ eventId }`. `TodayPlansController` dispatches `AddTodayPlanHandler`, which checks that the event is one of the household's picks today, computes the window as start minus travel to end plus travel including the plan buffer, and compares it with weekly plans and other today plans. An overlap returns 409 with the plan it clashes with. A success stores a `TodayPlan` for the household (title, venue, date, start, end, event id and source link) and returns 201. A repeat for the same event returns 200. `DELETE /api/today/plans/{id}` removes a plan and is idempotent. At most five today plans exist at once, and a job removes yesterday's.
 
-`Ranking.Eligible` also excludes events that overlap a today plan, apart from the planned event, so the next load of Today and its carousels works around it. The Plans tab lists today plans in a "Today" group with Remove and no Change, and the week-at-a-glance strip shows weekly plans only. The API half is built: `TodayPlan` is stored inside the household record, so no table or migration is needed and deleting the household erases it. A plan stops counting at local midnight and the household's next addition drops it. Ahead and search do not use today plans. `<TO SUPPLY>`: the schedule of the clean-up job.
+On reload, the planned outing stays first and the ranking excludes other outings that overlap it. Ahead and search ignore one-off plans. The existing household record holds each plan. Deleting the household erases those plans too. Expired plans stop counting at local midnight. The API removes expired records at startup and every four hours.
 
 | Mock | States |
 |---|---|

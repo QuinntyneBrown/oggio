@@ -1,5 +1,6 @@
 import { Destination } from '../destination';
 import { Component, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { SkipLink } from '../skip-link/skip-link';
 import { SidebarNavigation } from '../sidebar-navigation/sidebar-navigation';
 import { BottomNavigation } from '../bottom-navigation/bottom-navigation';
@@ -13,6 +14,7 @@ import type { NavigationItem } from '../navigation';
   host: { class: 'og-ui' },
   imports: [
     AppearanceSwitch,
+    NgTemplateOutlet,
     Destination,
     SkipLink,
     SidebarNavigation,
@@ -26,6 +28,7 @@ export class AppShell {
   readonly enabled = input(true);
   readonly routed = input(false);
   readonly showTop = input(true);
+  readonly topNavigation = input(false);
   readonly label = input('Main');
   readonly items = input.required<readonly NavigationItem[]>();
   readonly home = input('/');
