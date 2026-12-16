@@ -45,20 +45,30 @@ public sealed class FactorRater(HttpClient http, Uri endpoint, string model, str
                 Calls++;
                 using var response = await http.SendAsync(request, budget.Token);
                 if (!response.IsSuccessStatusCode) return null;
-                using var envelope = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(budget.Token), Strict);
-                if (envelope.RootElement is { ValueKind: JsonValueKind.Object } root &&
-                    root.TryGetProperty("choices", out var choices) && choices.ValueKind == JsonValueKind.Array &&
-                    choices.GetArrayLength() == 1 && choices[0].ValueKind == JsonValueKind.Object &&
-                    choices[0].TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.Object &&
-                    message.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String &&
-                    Parse(content.GetString()!) is { } factors)
-                    return factors;
+                var payload = await response.Content.ReadAsByteArrayAsync(budget.Token);
+                if (Response(payload) is { } factors) return factors;
             }
-            catch (JsonException) { /* Invalid responses have two retries. Never log the payload. */ }
             catch (HttpRequestException) { return null; }
             catch (OperationCanceledException) when (!token.IsCancellationRequested) { return null; }
         }
         return null;
+    }
+
+    private static Factor[]? Response(byte[] payload)
+    {
+        try
+        {
+            using var envelope = JsonDocument.Parse(payload, Strict);
+            var choices = envelope.RootElement.GetProperty("choices");
+            if (choices.GetArrayLength() != 1) return null;
+            var content = choices[0].GetProperty("message").GetProperty("content").GetString();
+            return content == null ? null : Parse(content);
+        }
+        // Missing fields, wrong JSON types and incomplete Unicode escapes are invalid model replies.
+        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     private static Factor[]? Parse(string json)

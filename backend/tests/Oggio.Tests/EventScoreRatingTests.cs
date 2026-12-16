@@ -37,6 +37,7 @@ public class EventScoreRatingTests
         foreach (var invalid in new[]
         {
             "not json", "null", "[]", "{}", good.Replace("Value", "Total"),
+            good.Replace("Strong for families.", "\\ud800"),
             good.Replace("94", "-1"), good.Replace("94", "101"), good.Replace("94", "94.5"),
             good.Replace("94", "\"94\""), good.Replace("94", "94,\"rating\":12"),
             good.Replace("94", "94,\"finalScore\":99"), good[..^1] + ",\"score\":91}",
