@@ -134,7 +134,8 @@ const fastChecks = {
   async backend(log) {
     await run('dotnet', ['restore', '--locked-mode'], api, log);
     await run('dotnet', ['build', '-c', 'Release', '--no-restore', '--nologo'], api, log);
-    await run('dotnet', ['test', '-c', 'Release', '--no-build', '--nologo'], api, log);
+    // The scale tests repeat requests hundreds of times and judge speed only with OGGIO_PERF=1.
+    await run('dotnet', ['test', '-c', 'Release', '--no-build', '--nologo', '--filter', 'Category!=Scale'], api, log);
   },
   families: stages.families,
   lint: (log) =>

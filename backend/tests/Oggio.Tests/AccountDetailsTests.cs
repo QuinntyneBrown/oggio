@@ -219,6 +219,7 @@ public sealed class AccountDetailsTests(ITestOutputHelper output)
             Assert.DoesNotContain(secret, captured, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Trait("Category", "Scale")]
     [Fact]
     public async Task TwoHundredWarmAccountReadsMeetTheServerBudget()
     {
