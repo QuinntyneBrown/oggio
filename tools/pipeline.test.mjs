@@ -116,15 +116,22 @@ test('pull requests can smoke test the image but only main exports it', () => {
 test('a verified merge keeps the release build and audit, without repeating PR tests', () => {
   const ci = workflow('ci');
   const verify = workflow('verify');
-  assert.match(ci, /pr_checked: \$\{\{ matrix\.pr_checked \}\}/);
-  assert.match(workflow('commit'), /pr_checked: \$\{\{ inputs\.pr_checked \}\}/);
-  for (const job of ['backend', 'frontend', 'e2e', 'trace']) {
+  assert.match(ci, /commit: \$\{\{ fromJSON\(needs.commits.outputs.list\) \}\}/);
+  assert.match(ci, /ref: \$\{\{ matrix.commit \}\}/);
+  assert.doesNotMatch(ci, /pr-checks\.mjs/);
+  assert.match(workflow('commit'), /image: true/);
+  assert.match(verify, /pr_checks:\n    if: inputs.image/);
+  assert.match(verify, /node tools\/pr-checks\.mjs "\$REF"/);
+  for (const job of ['backend', 'frontend', 'e2e', 'trace', 'tool']) {
     const block = verify.split('\n  ' + job + ':\n')[1].split(/\n  \w+:/)[0];
-    assert.match(block, /if: .*?!inputs.pr_checked/, job);
+    assert.match(block, /needs: .*pr_checks/, job);
+    // A skipped main-only lookup must leave all PR tests enabled.
+    assert.match(block, /if: .*?!cancelled\(\) && needs.pr_checks.outputs.checked != 'true'/, job);
   }
+  assert.match(verify, /needs.build.result == 'success' && needs.build.outputs.e2e == 'true'/);
   for (const job of ['audit', 'build', 'image']) {
     const block = verify.split('\n  ' + job + ':\n')[1].split(/\n  \w+:/)[0];
-    assert.doesNotMatch(block, /pr_checked/, job);
+    assert.doesNotMatch(block, /pr_checks/, job);
   }
 });
 
@@ -157,4 +164,34 @@ test('reuse needs the successful CI run for this head, base and exact file tree'
   const noReceipt = async (path) => path.endsWith('/artifacts') ? { artifacts: [] } : { workflow_runs: [run] };
   assert.equal(await checked(merge, repository, noReceipt), null);
   assert.equal(await checked(merge, repository, async () => ({ workflow_runs: [] })), null);
+});
+
+test('a merge during CI waits for the same PR run while the release build proceeds', async () => {
+  const { checked } = await import('./pr-checks.mjs');
+  const repository = 'example/project';
+  const merge = { parents: ['base', 'head'], tree: 'tree' };
+  const name = 'pr-main-base-head-tree';
+  const pending = {
+    id: 123, event: 'pull_request', status: 'in_progress', head_sha: 'head',
+    head_repository: { full_name: repository }, path: '.github/workflows/ci.yml',
+  };
+  const success = { ...pending, status: 'completed', conclusion: 'success' };
+  const simulate = async (end, firstName = name, lastName = name, limit = 1) => {
+    let waits = 0;
+    const result = await checked(merge, repository, async (path) => {
+      if (!path.endsWith('/artifacts')) return { workflow_runs: [waits ? end : pending] };
+      assert.equal(path, 'actions/runs/123/artifacts');
+      const receipt = waits ? lastName : firstName;
+      return { artifacts: receipt ? [{ name: receipt, expired: false }] : [] };
+    }, async () => ++waits <= limit);
+    return [result, waits];
+  };
+  assert.deepEqual(await simulate(success), [123, 1]);
+  assert.deepEqual(await simulate(success, null), [123, 1]);
+  assert.deepEqual(await simulate(success, 'pr-main-other-head-tree'), [null, 0]);
+  assert.deepEqual(await simulate(success, name, null), [null, 1]);
+  assert.deepEqual(await simulate({ ...success, id: 456 }), [null, 1]);
+  assert.deepEqual(await simulate({ ...success, conclusion: 'failure' }), [null, 1]);
+  assert.deepEqual(await simulate({ ...success, conclusion: 'cancelled' }), [null, 1]);
+  assert.deepEqual(await simulate(pending), [null, 2]);
 });
