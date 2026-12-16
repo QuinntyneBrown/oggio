@@ -8,6 +8,7 @@ export * from './lib/family-api';
 export * from './lib/setup-failure';
 export * from './lib/accounts';
 export * from './lib/accounts-client';
+export * from './lib/return-address';
 export * from './lib/commitment';
 export * from './lib/plans-client';
 export * from './lib/day';
