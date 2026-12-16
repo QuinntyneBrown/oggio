@@ -26,7 +26,7 @@ export class AdminCarouselsPage extends AdminPage {
     await this.menu(title).click();
     await this.page.getByRole('menuitem', { name: action, exact: true }).click();
   }
-  options(title: string) {
+  rowOptions(title: string) {
     return this.menu(title)
       .click()
       .then(() => this.page.getByRole('menuitem'));
