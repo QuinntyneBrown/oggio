@@ -59,6 +59,9 @@
             </og-form-field>
             @if (canLocate) {
               <og-divider label="or" [split]="true" />
+              <span class="sr-only" role="status">{{
+                pending() === 'location' ? 'Finding you…' : ''
+              }}</span>
               <og-button variant="tile" (activated)="locate()" [disabled]="busy()">
                 @if (pending() === 'location') {
                   <og-icon name="loader" class="spin" />Finding you…
@@ -113,9 +116,8 @@
       <og-footer
         [onboarding]="true"
         [submit]="true"
-        [busy]="busy()"
-        [busyMessage]="pending() === 'location' ? 'Finding you…' : 'Please wait…'"
-        [disabled]="incomplete()"
+        [busy]="pending() === 'save'"
+        [disabled]="busy() || incomplete()"
         [skip]="current.optional ? 'Skip this question' : ''"
         (skipped)="save(true)"
       />

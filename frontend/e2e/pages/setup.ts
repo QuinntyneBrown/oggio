@@ -336,6 +336,21 @@ export class SetupPage extends Screen {
   get content() {
     return this.page.locator('.onboard__content');
   }
+  /** The primary action keeps its place while its label changes during a save. */
+  get primary() {
+    return this.footer.getByRole('button').first();
+  }
+  get enabledControls() {
+    return this.page.locator('.onboard__col :is(button, input, select, textarea):enabled');
+  }
+  async repeatSubmit() {
+    await this.key('Enter');
+    // Also exercise a second submit event delivered to the form, bypassing the disabled button.
+    await this.primary.evaluate((button: HTMLButtonElement) => {
+      button.click();
+      button.form?.requestSubmit();
+    });
+  }
   get submit() {
     return this.page.locator('.onboard__bar button[type=submit]');
   }

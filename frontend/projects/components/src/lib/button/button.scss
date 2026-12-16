@@ -1,55 +1,10 @@
-.btn {
-  --btn-bg: var(--color-bg-surface);
-  --btn-fg: var(--color-fg-default);
-  --btn-border: var(--color-border-control);
-  --btn-bg-hover: var(--color-bg-subtle);
-  --btn-bg-active: var(--color-bg-subtle-hover);
-  --btn-height: var(--control-height-lg);
-  // Half the height draws a pill on one line and keeps a label that wraps inside round corners.
-  --btn-radius: calc(var(--btn-height) / 2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--btn-height);
-  padding: var(--space-2) var(--space-6);
-  font: var(--text-button);
-  white-space: normal;
-  max-width: 100%;
-  color: var(--btn-fg);
-  background: var(--btn-bg);
-  border: var(--border-width-hairline) solid var(--btn-border);
-  border-radius: var(--btn-radius);
-  cursor: pointer;
-  text-decoration: none;
-  user-select: none;
-  position: relative;
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard),
-    transform var(--duration-fast) var(--ease-standard);
-}
-.btn:hover {
-  background: var(--btn-bg-hover);
-  color: var(--btn-fg);
-  text-decoration-thickness: var(--border-width-hairline);
-}
-.btn:active {
-  background: var(--btn-bg-active);
-  transform: scale(var(--press-scale));
-}
+@use './pill';
+
 .btn:disabled,
 .btn[aria-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;
   transform: none;
-}
-.btn--primary {
-  --btn-bg: var(--color-accent);
-  --btn-fg: var(--color-fg-on-accent);
-  --btn-border: var(--color-accent);
-  --btn-bg-hover: var(--color-accent-hover);
-  --btn-bg-active: var(--color-accent-active);
 }
 .btn--accent {
   --btn-bg: var(--color-brand-accent);
@@ -97,11 +52,6 @@
   --btn-height: var(--control-height-md);
   padding-inline: var(--space-4);
 }
-// Large is the default height, so `btn--lg` needs no rule of its own.
-.btn--block {
-  display: flex;
-  width: 100%;
-}
 .btn--icon {
   --btn-height: var(--control-height-md);
   padding: 0;
@@ -128,16 +78,19 @@
   border-radius: 50%;
   animation: spin var(--duration-spin) linear infinite;
 }
-// The Google sign-in button keeps its words while it waits: a spinner takes the place of the G.
+// Setup and Google sign-in supply their own busy text.
 .btn--google {
   gap: var(--space-3);
   width: 100%;
 }
+:host(.busy-label) .btn[aria-busy='true'],
 .btn--google[aria-busy='true'] {
+  opacity: 1;
   color: var(--btn-fg);
   cursor: progress;
   pointer-events: auto;
 }
+:host(.busy-label) .btn[aria-busy='true']::after,
 .btn--google[aria-busy='true']::after {
   content: none;
 }

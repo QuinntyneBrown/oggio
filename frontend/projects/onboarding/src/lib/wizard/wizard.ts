@@ -11,8 +11,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FAMILY, setupProgress, setupRoute } from '@oggio/api';
-import { setupFailure } from '../setup-failure';
+import { FAMILY, setupFailure, setupProgress, setupRoute } from '@oggio/api';
 import {
   Alert,
   Button,

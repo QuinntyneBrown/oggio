@@ -1,7 +1,6 @@
 import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FAMILY, setupProgress, setupRoute } from '@oggio/api';
-import { setupFailure } from '@oggio/onboarding';
+import { FAMILY, setupFailure, setupProgress, setupRoute } from '@oggio/api';
 import { Footer, OnboardingShell } from '@oggio/components';
 import { HouseholdFields } from '../household/fields/household-fields';
 import { groups } from './groups';
