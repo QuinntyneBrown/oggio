@@ -11,6 +11,7 @@ The [browser checks](../../frontend/e2e/specs/today-carousels.spec.ts) use
 | L2-137 | Time, travel, price, **Free**, score or **New**, weekday for another day, image fallback, one link with its full name, and one source credit. |
 | L2-139 | Three placeholders, failure with **Try again**, picks that stay in place, one announcement and nothing while Today loads or fails. |
 | L2-138 | The [page checks](../../frontend/e2e/specs/today-carousel-page.spec.ts) follow both links, load, fail, retry, show a gone row, guard a browser with no household, fill 2 to 5 columns and return to the same scroll position and link by the back link and the browser. |
+| L2-246 | The [API checks](../../backend/tests/Oggio.Tests/AdminCarouselPublishTests.cs) freeze a Friday, Saturday, Sunday and Monday, drop early looks, cap the row at ten cards and leave the Today total and forecast unchanged. The page checks cover its heading line and gone state. |
 
 The [household read](../../backend/tests/Oggio.Tests/AdminCarouselPublishTests.cs)
 checks which events a family receives. A quiet run with real listings and a

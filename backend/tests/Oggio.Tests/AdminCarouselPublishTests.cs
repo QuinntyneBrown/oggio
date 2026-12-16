@@ -140,6 +140,90 @@ public class AdminCarouselPublishTests
         Assert.Equal(HttpStatusCode.Unauthorized, (await stranger.GetAsync(Family + "/on-the-water")).StatusCode);
     }
 
+    private static Listing[] Weekend => [.. new[] { "Friday", "Saturday", "Sunday" }.SelectMany((day, offset) =>
+        Enumerable.Range(0, 4).Select(i => new Listing($"{day} {i}", Now.AddDays(offset).AddHours(2 + i),
+            Now.AddDays(offset).AddHours(3 + i), $"{day} hall {i}", 43.65, -79.38,
+            $"https://example.org/{day}{i}", i, 0, 120, ["Swimming"], Now.AddDays(offset))))];
+
+    // Traces to: L2-246
+    [Theory]
+    [InlineData(18, "Sat,Sun", 8)]
+    [InlineData(19, "Sun", 4)]
+    [InlineData(20, "", 0)]
+    public async Task TheWeekendRowHoldsTheComingWeekendDays(int day, string days, int count)
+    {
+        var clock = new DateTimeOffset(2026, 12, day, 15, 0, 0, TimeSpan.Zero);
+        var listings = Weekend.Select(e => e with { VerifiedAt = clock }).ToArray();
+        await using var site = Site(listings);
+        site.Clock.Set(clock);
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        using var home = await Household(site);
+        var before = await home.GetFromJsonAsync<JsonElement>(Family);
+        var ahead = await home.GetStringAsync("https://oggio.ca/api/forecast?days=7");
+        var id = (await Read(browser.PostAsJsonAsync(Admin, new
+        {
+            kind = "automatic", size = "wide", title = "Coming up this weekend", note = "Ignored", rule = "thisWeekend",
+            eventIds = Array.Empty<string>(), version = 0
+        }))).GetProperty("id").GetString()!;
+        await Act(browser, id, "publish");
+
+        var today = await home.GetFromJsonAsync<JsonElement>(Family);
+        Assert.Equal(before.GetProperty("total").GetInt32(), today.GetProperty("total").GetInt32());
+        Assert.Equal(ahead, await home.GetStringAsync("https://oggio.ca/api/forecast?days=7"));
+        if (count == 0)
+        {
+            Assert.Empty(today.GetProperty("carousels").EnumerateArray());
+            Assert.Equal(HttpStatusCode.NotFound, (await home.GetAsync(Family + "/this-weekend")).StatusCode);
+            return;
+        }
+        var row = Assert.Single(today.GetProperty("carousels").EnumerateArray());
+        Assert.Equal("this-weekend", row.GetProperty("slug").GetString());
+        Assert.Equal("wide", row.GetProperty("size").GetString());
+        Assert.Equal("", row.GetProperty("note").GetString());
+        Assert.Equal(count, row.GetProperty("count").GetInt32());
+        var page = await home.GetFromJsonAsync<JsonElement>(Family + "/this-weekend");
+        Assert.True(page.GetProperty("weekend").GetBoolean());
+        var cards = page.GetProperty("events").EnumerateArray().ToArray();
+        Assert.Equal(days, string.Join(",", cards.Select(e => e.GetProperty("start").GetDateTimeOffset())
+            .OrderBy(start => start).Select(start => start.ToString("ddd", System.Globalization.CultureInfo.InvariantCulture))
+            .Distinct()));
+        // Free and earlier outings rank above dearer and later ones.
+        Assert.EndsWith(" 0", cards[0].GetProperty("title").GetString());
+    }
+
+    // Traces to: L2-246
+    [Fact]
+    public async Task ADayFarOffNeedsTwoSourcesAndTheRowShowsTenOfItsEvents()
+    {
+        var clock = new DateTimeOffset(2026, 12, 14, 15, 0, 0, TimeSpan.Zero);
+        Listing Event(string title, int days, int i, int sources) => new(title + i, clock.AddDays(days).AddHours(2),
+            clock.AddDays(days).AddHours(3), "Hall " + title + i, 43.65, -79.38, $"https://example.org/{title}{i}", 0,
+            0, 120, ["Swimming"], clock) { Sources = sources };
+        await using var site = Site([.. Enumerable.Range(0, 3).Select(i => Event("Monday", 0, i, 1)),
+            .. Enumerable.Range(0, 11).Select(i => Event("Saturday", 5, i, 2)),
+            .. Enumerable.Range(0, 3).Select(i => Event("Sunday", 6, i, 1))]);
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        // Signing in needs the fixture's own clock. The household asks on an earlier day.
+        site.Clock.Set(clock);
+        using var home = await Household(site);
+        var id = (await Read(browser.PostAsJsonAsync(Admin, new
+        {
+            kind = "automatic", size = "wide", title = "Coming up this weekend", note = "", rule = "thisWeekend",
+            eventIds = Array.Empty<string>(), version = 0
+        }))).GetProperty("id").GetString()!;
+        await Act(browser, id, "publish");
+
+        var row = Assert.Single((await home.GetFromJsonAsync<JsonElement>(Family)).GetProperty("carousels")
+            .EnumerateArray());
+        Assert.Equal(11, row.GetProperty("count").GetInt32());
+        Assert.Equal(10, row.GetProperty("events").GetArrayLength());
+        var page = await home.GetFromJsonAsync<JsonElement>(Family + "/this-weekend");
+        Assert.All(page.GetProperty("events").EnumerateArray(),
+            e => Assert.StartsWith("Saturday", e.GetProperty("title").GetString()));
+    }
+
     [Fact]
     public async Task RefusesATwentyFirstLiveRowAndAStaleList()
     {

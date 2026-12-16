@@ -126,6 +126,19 @@ test.describe('a row that is gone', () => {
     await expect(row.backToToday).toHaveAttribute('href', '/today');
   });
 
+  test('names the weekend when the weekend row has gone', async ({ page }) => {
+    const row = new TodayCarouselPage(page);
+    await page.route('**/api/household', (route) =>
+      route.fulfill({ json: { next: null, returnToHousehold: false, steps: [] } }),
+    );
+    await page.route('**/api/today/carousels/this-weekend', (route) =>
+      route.fulfill({ status: 404 }),
+    );
+    await row.visit('this-weekend');
+    await expect(row.title).toHaveText('Nothing left here this weekend.');
+    await expect(row.backToToday).toBeVisible();
+  });
+
   test('asks nothing of a browser with no household', async ({ page }) => {
     const row = new TodayCarouselPage(page);
     const asked: string[] = [];

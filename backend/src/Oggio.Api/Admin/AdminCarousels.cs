@@ -237,6 +237,8 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         var root = Separator().Replace(title.ToLowerInvariant(), "-").Trim('-');
         if (root.Length == 0) root = "carousel";
         var taken = items.Select(item => item.Slug).ToHashSet();
+        // The weekend row's own address (L2-246).
+        taken.Add("this-weekend");
         var slug = root;
         for (var i = 2; taken.Contains(slug); i++) slug = $"{root}-{i}";
         return slug;

@@ -30,6 +30,10 @@ export class TodayCarouselPage {
     { requireSync: true },
   );
   protected readonly source = inject(OutingsClient).carousel(this.slug);
+  /** A row that has gone is named only by its address. */
+  protected readonly when = computed(() =>
+    this.slug() === 'this-weekend' ? 'this weekend' : 'today',
+  );
   protected readonly gone = computed(() => {
     const error = this.source.error();
     return error instanceof HttpErrorResponse && error.status === 404;
