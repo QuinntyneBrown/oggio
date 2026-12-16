@@ -230,10 +230,30 @@ export class AdminServer {
     return route.fulfill({ json: this.carouselList() }).then(() => true);
   }
 
+  sample = false;
+  departed = false;
   private card(event: AdminEvent): PickedEvent {
     return {
       id: event.id,
       title: event.title,
+      facts: this.sample
+        ? {
+            organiser: event.organiser,
+            date: event.isoDate,
+            startTime: '16:30',
+            city: 'Toronto',
+            distance: 4,
+            driveMinutes: 20,
+            minAge: 1,
+            maxAge: 12,
+            activity: ['Swimming'],
+            category: 'Sport',
+            price: 0,
+            verified: true,
+            reason: !this.departed && event === this.data.events[1] ? null : 'Leave by 4:10 PM.',
+            checkedAt: '2026-06-13 16:15',
+          }
+        : undefined,
       day: event.day + ' ' + event.date,
       time: event.time,
       cost: event.cost,
@@ -391,6 +411,14 @@ export class AdminServer {
       return json({
         title: draft.title,
         note: draft.note,
+        sample: this.sample
+          ? {
+              count: chosen.filter((e) => !e.facts?.reason).length,
+              total: chosen.length,
+              checkedAt: '2026-06-13 16:15',
+              outsideDates: false,
+            }
+          : undefined,
         coverage: draft.kind === 'personal' ? 'Sample family' : 'Upcoming events',
         events: draft.kind === 'editorial' ? chosen : events.map(pick),
       });

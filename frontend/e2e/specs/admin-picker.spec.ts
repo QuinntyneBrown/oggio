@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-117, L2-145, L2-248
+// Traces to: L2-117, L2-145, L2-248, L2-249
 // Description: Stage ordered carousel choices or one ready Welcome preview without publishing.
 import { test, expect } from '../fixtures/admin';
 
@@ -42,4 +42,27 @@ test('Choose event replaces only the home preview and explains unavailable cover
   expect(api.data.defaultId).toBe(live);
   await picker.discard();
   await expect(home.previewTitle).toHaveText('Seashore safari');
+});
+
+test('the fictional household warning refreshes reasons without losing any selection', async ({
+  shell,
+  carousels,
+  api,
+}) => {
+  api.sample = true;
+  await shell.open('/carousels/new');
+  await carousels.openPicker();
+  for (const item of api.data.events.filter((e) => e.published)) await carousels.tick(item.title);
+  await carousels.apply(4);
+  await expect(carousels.main).toContainText(
+    '1 of 4 events qualifies for this sample household. Add 2 more qualifying events to appear on Today.',
+  );
+  await expect(carousels.picks).toHaveCount(4);
+  await expect(carousels.picks.first()).toContainText('Leave by');
+  api.departed = true;
+  await carousels.act('Refresh check');
+  await expect(carousels.main).toContainText('0 of 4 events qualify');
+  await carousels.checkAccessibility();
+  await carousels.openPicker();
+  await expect(carousels.event('Lantern parade')).toBeDisabled();
 });

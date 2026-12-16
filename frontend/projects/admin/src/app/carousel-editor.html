@@ -127,7 +127,32 @@
                     (added)="add($event)"
                   />
                 </div>
-                @if (picks().length < 3) {
+                @if (checked(); as sample) {
+                  <div class="sample" [class.warning]="sample.count < 3 || sample.outsideDates">
+                    <small
+                      >Fictional household · Toronto · ages 5 and 8 · 30 min drive · lunch noon–1 PM
+                      · {{ sample.checkedAt }} local</small
+                    >
+                    <p role="status">
+                      {{ sample.count }} of {{ sample.total }}
+                      {{ sample.total === 1 ? 'event' : 'events' }}
+                      {{ sample.count === 1 ? 'qualifies' : 'qualify' }} for this sample household.
+                      @if (sample.outsideDates) {
+                        Outside display dates.
+                      }
+                      @if (sample.count < 3) {
+                        Add {{ 3 - sample.count }} more qualifying
+                        {{ sample.count === 2 ? 'event' : 'events' }} to appear on Today.
+                      } @else {
+                        Meets the minimum of 3 events.
+                      }
+                    </p>
+                    <og-button variant="link" (activated)="preview.reload()"
+                      >Refresh check</og-button
+                    >
+                  </div>
+                }
+                @if (picks().length < 3 && !checked()) {
                   <p class="small muted">
                     Families see a carousel from 3 events. Add {{ 3 - picks().length }} more.
                   </p>
@@ -187,6 +212,13 @@
                     <li #row tabindex="-1">
                       <div class="pick">
                         <og-carousel-event [event]="item" />
+                        @if (checked(); as sample) {
+                          <small>{{
+                            sample.reasons.has(item.id)
+                              ? sample.reasons.get(item.id) || 'Qualifies for the sample household'
+                              : 'No longer upcoming or published.'
+                          }}</small>
+                        }
                         @if (marks()[item.id]; as mark) {
                           <p class="small reason">
                             <span class="chip">{{ mark.label }}</span>

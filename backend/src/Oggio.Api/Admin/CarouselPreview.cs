@@ -3,7 +3,7 @@ using Oggio.Domain;
 
 namespace Oggio.Api;
 
-public sealed record CarouselPreview(string Title, string Note, string Coverage, PickedEvent[] Events)
+public sealed record CarouselPreview(string Title, string Note, string Coverage, PickedEvent[] Events, SampleCheck? Sample = null)
 {
     private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
     private static DateTime Local(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, Toronto).DateTime;
@@ -18,7 +18,8 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
             var byId = events.ToDictionary(e => e.Card.Id, e => e.Card);
             var chosen = draft.EventIds.Where(byId.ContainsKey).Select(id => byId[id]).ToArray();
             return new(title, note, chosen.Length == 0 ? "Add events to see the carousel." :
-                "All chosen events. Families see the ones on today that suit them, from 3 events.", chosen);
+                "All chosen events. Families see the ones on today that suit them, from 3 events.", chosen,
+                SampleCheck.Summary(draft, chosen, now));
         }
 
         var today = Local(now);

@@ -90,7 +90,9 @@ test('an untouched suggestion can be left, and only Publish puts it live', async
   await carousels.confirm('Put it live');
   await carousels.expectSavedUrl();
   await expect(
-    carousels.toast('By the sea is live. Families see it on their next visit.'),
+    carousels.toast(
+      'By the sea is live. Families see it when at least 3 events qualify for their household.',
+    ),
   ).toBeVisible();
   await expect(carousels.stage).toHaveText('Live');
 });

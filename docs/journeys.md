@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 205 of 251 requirements implemented (82%).** The [L2 register](specs/L2.md) lists **12 gaps** and **34 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 206 of 251 requirements implemented (82%).** The [L2 register](specs/L2.md) lists **11 gaps** and **34 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -18,7 +18,7 @@
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 5/8 | 3 | 0 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 0 | 1 | 0 |
-| [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 1/5 | 0 | 4 | 0 |
+| [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 2/5 | 0 | 3 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -397,9 +397,9 @@ Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/s
 
 ## Shared event picker
 
-**1 of 5 implemented (20%).**
+**2 of 5 implemented (40%).**
 
 | Journey | What editors and owners can do | Requirements | Completion |
 |---|---|---|---:|
-| [Choose events](detailed-designs/admin/choose-events/README.md) | Stage a row or preview Welcome and check the fictional household. | `L2-248–L2-249` | 50% |
+| [Choose events](detailed-designs/admin/choose-events/README.md) | Stage a row or preview Welcome and check the fictional household. | `L2-248–L2-249` | 100% |
 | [Search](mocks/dialogs/admin-carousel-events/query.html) | Filter, query, save a search or ask Chrome for a proposal. | `L2-250–L2-252` | 0% |

@@ -54,12 +54,38 @@ export interface CarouselRow extends Pick<
 > {
   id: string;
   status: 'draft' | 'live' | 'paused';
+  sample?: SampleCheck;
   eventCount: number;
   issue: string | null;
   toReview: number;
 }
 
+export interface SampleCheck {
+  count: number;
+  total: number;
+  checkedAt: string;
+  outsideDates: boolean;
+}
+
+export interface EventFacts {
+  organiser: string;
+  date: string;
+  startTime: string;
+  city: string;
+  distance: number | null;
+  driveMinutes: number | null;
+  minAge: number | null;
+  maxAge: number | null;
+  activity: string[];
+  category: string | null;
+  price: number | null;
+  verified: boolean;
+  reason: string | null;
+  checkedAt: string;
+}
+
 export interface PickedEvent {
+  facts?: EventFacts;
   id: string;
   title: string;
   day: string;
@@ -89,6 +115,7 @@ export interface CarouselDetail {
 }
 
 export interface CarouselPreview {
+  sample?: SampleCheck;
   title: string;
   note: string;
   coverage: string;

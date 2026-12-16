@@ -53,8 +53,17 @@
     (retry)="results.reload()"
   >
     @if (results.hasValue()) {
+      @if (!home() && visible()[0]?.facts; as facts) {
+        <small
+          >Fictional household · Toronto · {{ facts.checkedAt }} local · 30 min drive · ages 5 and 8
+          · lunch noon–1 PM</small
+        >
+      }
       <p role="status">
         {{ results.value().length }} events
+        @if (!home()) {
+          · {{ qualifying() }} qualify for the sample household
+        }
         @if (home()) {
           · {{ ready() }} ready
         }
@@ -78,6 +87,29 @@
               }
               <span>
                 <og-carousel-event [event]="item" />
+                @if (item.facts; as facts) {
+                  <span class="small details"
+                    >{{ item.time }} ·
+                    {{
+                      facts.driveMinutes === null
+                        ? 'Travel unknown'
+                        : facts.driveMinutes + ' min drive'
+                    }}
+                    ·
+                    {{
+                      facts.minAge === null
+                        ? 'Ages unknown'
+                        : 'Ages ' + facts.minAge + '–' + facts.maxAge
+                    }}
+                    · {{ item.cost }} {{ facts.price ? 'CAD' : '' }} ·
+                    {{ facts.category || facts.activity.join(', ') || 'Uncategorised' }}</span
+                  >
+                  @if (!home()) {
+                    <span class="small details">{{
+                      facts.reason || 'Qualifies for the sample household'
+                    }}</span>
+                  }
+                }
                 @if (added) {
                   <span class="chip">Added</span>
                 }

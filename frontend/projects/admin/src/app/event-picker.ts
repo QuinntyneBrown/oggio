@@ -32,6 +32,11 @@ export class EventPicker {
   protected readonly byId = computed(
     () => new Map(this.homeRows()?.map((row) => [row.event.id, row])),
   );
+  protected readonly qualifying = computed(() =>
+    this.results.hasValue()
+      ? this.results.value().filter((item) => item.facts?.reason === null).length
+      : 0,
+  );
   protected readonly ready = computed(() =>
     this.results.hasValue()
       ? this.results.value().filter((item) => this.byId().get(item.id)?.reason === '').length

@@ -236,6 +236,15 @@ export class CarouselEditor {
       return this.api.preview(params);
     },
   });
+  protected readonly checked = computed(() => {
+    const preview = this.preview.hasValue() ? this.preview.value() : undefined;
+    return preview?.sample
+      ? {
+          ...preview.sample,
+          reasons: new Map(preview.events.map((item) => [item.id, item.facts?.reason])),
+        }
+      : undefined;
+  });
   protected readonly cards = computed(() =>
     this.preview.hasValue()
       ? this.preview.value().events
@@ -250,7 +259,7 @@ export class CarouselEditor {
     if (info === 'draft-created') {
       afterNextRender(() => this.feedback().show('Draft saved.'));
     } else if (info?.published) {
-      const message = `${info.published} is live. Families see it on their next visit.`;
+      const message = `${info.published} is live. Families see it when at least 3 events qualify for their household.`;
       afterNextRender(() => this.feedback().show(message));
     } else if (info?.unpublished) {
       const message = `Draft saved. ${info.unpublished}`;

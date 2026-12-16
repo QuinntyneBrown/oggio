@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-141, L2-144, L2-146, L2-150
+// Traces to: L2-141, L2-144, L2-146, L2-150, L2-249
 // Description: Publish, pause, reorder, delete and restore carousels and see each change on a household's next request.
 using System.Net;
 using System.Net.Http.Json;
@@ -65,6 +65,59 @@ public class AdminCarouselPublishTests
         await Read(home.PutAsJsonAsync("/api/steps/driving", new { cars = 1, minutes = 30 }));
         await Read(home.PutAsJsonAsync("/api/steps/commitments", new { }));
         return home;
+    }
+
+    [Fact]
+    public async Task SampleRechecksDepartureAndNamesExcludedEventsWithoutRequiringPhotos()
+    {
+        var swim = Week[0] with { Start = Now.AddMinutes(20), End = Now.AddMinutes(40), Price = 25 };
+        var later = Week[1..3].Select(x => x with { Start = x.Start.AddHours(3), End = x.End.AddHours(3) });
+        Listing[] events = [swim, Week[0], Week[1] with { Latitude = 44.2 }, Week[2] with { MinAge = 9 },
+            Week[3] with { VerifiedAt = Now.AddDays(-1) }, Week[4] with { Start = Week[4].Start.AddDays(1) }, .. later];
+        await using var site = Site(events);
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        var cards = await browser.GetFromJsonAsync<JsonElement>(Admin + "/events");
+        var reasons = cards.EnumerateArray().Select(e => e.GetProperty("facts").GetProperty("reason").GetString()).ToArray();
+        Assert.Null(reasons[0]);
+        foreach (var reason in new[] { "plan", "drive limit", "age range", "verified today", "Different day", "Today pick" })
+            Assert.Contains(reasons, r => r?.Contains(reason) == true);
+        site.Clock.Set(Now.AddMinutes(19));
+        var preview = await Read(browser.PostAsJsonAsync(Admin + "/preview", Draft("Swimming", [swim])));
+        Assert.Equal(0, preview.GetProperty("sample").GetProperty("count").GetInt32());
+        Assert.Contains("Leave by", preview.GetProperty("events")[0].GetProperty("facts").GetProperty("reason").GetString());
+    }
+
+    [Fact]
+    public async Task SampleExplainsOneOfFourAndTwoReplacementsRestoreToday()
+    {
+        var late = Week.Take(3).Select((e, i) => e with
+        {
+            Title = "Art " + i, Start = Now.AddMinutes(1), End = Now.AddHours(1), Latitude = 43.70
+        }).ToArray();
+        var later = Week.Select(e => e with { Start = e.Start.AddHours(3), End = e.End.AddHours(3) }).ToArray();
+        await using var site = Site([.. late, .. later]);
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        var four = late.Append(later[3]).ToArray();
+        var id = await Create(browser, "Afternoon", four);
+        var list = await Act(browser, id, "publish");
+        var check = list.GetProperty("rows")[0].GetProperty("sample");
+        Assert.Equal(1, check.GetProperty("count").GetInt32());
+        var preview = await Read(browser.PostAsJsonAsync(Admin + "/preview", Draft("Afternoon", four)));
+        Assert.Equal(4, preview.GetProperty("events").GetArrayLength());
+        Assert.All(preview.GetProperty("events").EnumerateArray().Take(3),
+            e => Assert.Contains("Leave by", e.GetProperty("facts").GetProperty("reason").GetString()));
+        using var home = await Household(site);
+        Assert.Empty((await home.GetFromJsonAsync<JsonElement>(Family)).GetProperty("carousels").EnumerateArray());
+        var detail = await browser.GetFromJsonAsync<JsonElement>($"{Admin}/{id}");
+        var replacements = new[] { late[0], later[3], later[4], later[5] };
+        await Read(browser.PutAsJsonAsync($"{Admin}/{id}",
+            Draft("Afternoon", replacements, detail.GetProperty("draft").GetProperty("version").GetInt32())));
+        Assert.Equal(3, (await List(browser)).GetProperty("rows")[0].GetProperty("sample").GetProperty("count").GetInt32());
+        var row = Assert.Single((await home.GetFromJsonAsync<JsonElement>(Family)).GetProperty("carousels").EnumerateArray());
+        Assert.Equal(3, row.GetProperty("count").GetInt32());
+        Assert.DoesNotContain("sample", row.GetRawText());
     }
 
     [Fact]

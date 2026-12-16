@@ -76,7 +76,7 @@ public sealed record CarouselDraft(string Kind, string Size, string Title, strin
 }
 
 public sealed record PickedEvent(string Id, string Title, string Day, string Venue, string? Photo, int? Score,
-    string Time, string Cost);
+    string Time, string Cost, EventFacts? Facts = null);
 internal sealed record CarouselEvent(PickedEvent Card, Listing? Listing, string Organiser, DateTimeOffset Start);
 public sealed record CarouselChange(string Summary, string Actor, DateTimeOffset At);
 public sealed record CarouselMatch(PickedEvent Event, string Reason);
@@ -87,6 +87,6 @@ public sealed record CarouselDetail(Guid Id, string Slug, CarouselDraft Draft, P
     public IReadOnlyDictionary<string, string> AddedByAi { get; init; } = new Dictionary<string, string>();
 }
 public sealed record CarouselRow(Guid Id, string Title, string Kind, string Size, string Status, string? Rule,
-    string? Signal, int EventCount, string? Issue, int ToReview = 0);
+    string? Signal, int EventCount, string? Issue, int ToReview = 0, SampleCheck? Sample = null);
 // Version names the order and statuses an admin saw. An action on anything older is refused.
 public sealed record CarouselList(CarouselRow[] Rows, int Version);
