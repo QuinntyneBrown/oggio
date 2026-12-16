@@ -31,19 +31,7 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
                 (snapshot.Details?.Hours is not { } hours || hours.CheckedAt <= snapshot.CheckedAt &&
                     hours.Closures.All(c => c is { Venue.Length: > 0 and <= 240 } &&
                         (c.Until == null || c.From < c.Until))) &&
-                snapshot.Listings.All(item => item is { Title.Length: > 0 and <= 240, Venue.Length: > 0 and <= 240 } &&
-                    item.PublisherVenue is null or { Length: > 0 and <= 240 } &&
-                    (item.RegisterBy == null || item.RegisterBy <= item.Start) &&
-                    (item.OrganizerUrl == null || Facts.PublicLink(item.OrganizerUrl)) &&
-                    (item.Corroboration == null || item.Corroboration.PublisherTitle.Length is > 0 and <= 240 &&
-                        Facts.PublicLink(item.Corroboration.Page)) &&
-                    (item.TicketQuote is not { } cost || cost.Minimum > 0 &&
-                        (cost.Maximum == null || cost.Maximum >= cost.Minimum) &&
-                        cost.Extras is null or { Length: > 0 and <= 160 }) &&
-                    item.End > item.Start && item.End - item.Start <= TimeSpan.FromDays(1) &&
-                    item.Latitude is >= -90 and <= 90 && item.Longitude is >= -180 and <= 180 &&
-                    item.MinAge >= 0 && item.MaxAge >= item.MinAge && item.MaxAge <= 120 && item.Price is not < 0 &&
-                    Facts.PublicLink(item.Url) && item.Interests.All(term => term != null)) &&
+                snapshot.Listings.All(item => item != null && ListingRules.Passes(item)) &&
                 (row.CheckedAt == null || row.CheckedAt == snapshot.CheckedAt) ? snapshot : null;
         }
         catch (JsonException)

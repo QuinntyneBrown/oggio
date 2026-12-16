@@ -79,7 +79,7 @@ Standalone validation discards accepted items as it reads. Import stages the sam
 | [`L2-258`](../../../specs/L2.md#l2-258-validate-before-writing) | `L1-029` | Given a file, when `og events validate --input events.json` runs, then it checks the entire document offline using the same structural and listing rules as import and reports errors by JSON path without echoing input values. |
 
 <details>
-<summary>L2-256: Portable JSON and local authoring · Planned</summary>
+<summary>L2-256: Portable JSON and local authoring · Partial</summary>
 
 1. Given a version 1 export, when decoded as UTF-8 JSON, then the root contains `schemaVersion` equal to 1 and a `feeds` array. Each feed contains `Source`, `Format`, `CheckedAt`, optional `GeneratedAt` and `Listings` using Oggio's serialized listing facts. Timestamps use ISO 8601 with an explicit offset. Format records the source registry value or null for an unknown source.
 2. Given an operator without database access, when following the documented minimal JSON example and field reference, then they can create or edit a file locally and validate it offline. Omitted verification data defaults to unverified.
@@ -88,7 +88,7 @@ Standalone validation discards accepted items as it reads. Import stages the sam
 </details>
 
 <details>
-<summary>L2-258: Validate before writing · Planned</summary>
+<summary>L2-258: Validate before writing · Implemented</summary>
 
 1. Given a file, when `og events validate --input events.json` runs, then it checks the entire document offline using the same structural and listing rules as import and reports errors by JSON path without echoing input values.
 2. Given malformed JSON, duplicate property names, unsupported versions, unknown fields, missing required facts, invalid source or event HTTPS URLs, invalid offsets, future check times, verification after the check, invalid coordinates, negative prices, reversed ages or durations outside (0, 24 hours], when validated or imported, then the command rejects the entire file. Apply L2-057 and the existing snapshot validation rules.

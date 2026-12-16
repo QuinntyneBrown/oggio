@@ -27,7 +27,7 @@ public static class CliHost
             output.Write(CommandDefinition.Help(command.Name));
             return ExitCodes.Success;
         }
-        var seen = new HashSet<string>();
+        var given = new Dictionary<string, string>();
         for (var at = 2; at < args.Length; at++)
         {
             var flag = args[at];
@@ -35,10 +35,15 @@ public static class CliHost
             // Unknown words may hold a secret, so the message never repeats them.
             if (!takesValue && !command.Switches.Contains(flag))
                 return Usage(error, $"og {command.Name} does not accept argument {at - 1}.");
-            if (!seen.Add(flag)) return Usage(error, $"Use {flag} once.");
-            if (takesValue && (++at >= args.Length || args[at].StartsWith("--", StringComparison.Ordinal)))
+            if (given.ContainsKey(flag)) return Usage(error, $"Use {flag} once.");
+            if (takesValue && (at + 1 >= args.Length || args[at + 1].StartsWith("--", StringComparison.Ordinal)))
                 return Usage(error, $"{flag} needs a value.");
+            given[flag] = takesValue ? args[++at] : "";
         }
+        if (command.Values.FirstOrDefault(flag => !given.ContainsKey(flag)) is { } needed)
+            return Usage(error, $"og {command.Name} needs {needed}.");
+        if (command.Name == "events validate")
+            return ValidateEvents.Run(given["--input"], given.ContainsKey("--json"), output, error, environment);
         error.WriteLine($"og {command.Name} is not available in this version yet.");
         return ExitCodes.Failed;
     }
