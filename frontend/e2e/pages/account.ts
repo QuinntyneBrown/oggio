@@ -11,7 +11,7 @@ export class AccountPage extends AppScreen {
   get avatar() {
     return this.main.locator('.account-avatar');
   }
-  section(name: 'Sign-in' | 'Sign out') {
+  section(name: 'Sign-in' | 'Signed in on' | 'Sign out') {
     return this.page.getByRole('region', { name, exact: true });
   }
   /** The one row of the Sign-in section. */

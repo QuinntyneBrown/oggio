@@ -1,0 +1,49 @@
+<section aria-labelledby="account-devices">
+  <h2 #heading class="devices__title" id="account-devices" tabindex="-1">Signed in on</h2>
+  @if (rows(); as list) {
+    <ul class="devices__list">
+      @for (device of list; track $index) {
+        <li class="device">
+          <span class="device__tile" aria-hidden="true">
+            <og-icon [name]="device.kind === 'phone' ? 'smartphone' : 'laptop'" />
+          </span>
+          <span class="device__text">
+            <span class="device__name">{{ device.name }}</span>
+            <span class="device__line">
+              @if (device.place) {
+                {{ device.place }} ·
+              }
+              <time [attr.datetime]="device.lastActiveAt">{{ device.when }}</time>
+            </span>
+          </span>
+          @if (device.current) {
+            <span class="device__tag"><og-icon name="check" />This device</span>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (failed()) {
+    <div class="devices__failure">
+      <og-alert tone="danger" heading="Couldn’t load your devices.">
+        The rest of your account is fine.
+        <div actions>
+          <og-button variant="secondary" (activated)="retry()"
+            ><og-icon name="refresh" />Try again</og-button
+          >
+        </div>
+      </og-alert>
+    </div>
+  } @else {
+    <p class="sr-only" role="status">Loading your devices…</p>
+    <div class="devices__list">
+      <!-- The row's place is kept from the start, so nothing moves when the list arrives. -->
+      <div class="device" [class.device--quiet]="!slow()" aria-hidden="true">
+        <span class="device__tile"></span>
+        <span class="device__text">
+          <span class="device__name"><og-skeleton width="45%" /></span>
+          <span class="device__line"><og-skeleton width="35%" /></span>
+        </span>
+      </div>
+    </div>
+  }
+</section>
