@@ -1,5 +1,5 @@
-// Mobile web vitals for the Welcome and Today pages (L2-099).
-//   node tools/vitals.mjs            publish the production app, run Lighthouse on Welcome and on a seeded Today, check the budgets
+// Mobile web vitals for the Welcome, Today and account entry pages (L2-099, L2-168).
+//   node tools/vitals.mjs            publish the production app, run Lighthouse on Welcome, a seeded Today, Sign in and Sign up, check the budgets
 //   node tools/vitals.mjs --save f   also keep the raw Lighthouse reports
 //   node tools/vitals.mjs --report f check an existing report (one report, or an array of runs) against the budgets
 // Lighthouse is pinned and fetched with npx, so it adds nothing to the app's lockfiles.
@@ -90,9 +90,12 @@ function chromePath() {
 }
 
 const answers = {
-  name: ['Ada'], home: ['Me and my kids'],
-  'child1-name': ['Mia'], 'child1-age': ['6'], 'child1-interests': ['Swimming'], 'child1-more': ['No'],
-  faith: [], location: ['Toronto'], cars: ['One'], travel: ['30'], commitments: [],
+  about: { name: 'Ada', home: 'kids' },
+  children: { children: [{ name: 'Mia', age: 6, interests: ['Swimming'] }] },
+  faith: { faith: null },
+  location: { place: 'Toronto' },
+  driving: { cars: 1, minutes: 30 },
+  commitments: {},
 };
 
 /** Finishes setup for a synthetic household over HTTP and returns its cookie header, or throws if Today has no picks. */
@@ -130,14 +133,17 @@ async function measure() {
       run('npm', ['run', 'build'], { cwd: join(root, 'frontend') });
       cpSync(join(root, 'frontend/dist/oggio/browser'), wwwroot, { recursive: true });
     }
-    // Publish as the Dockerfile does, so the SDK serves Brotli and gzip assets.
-    run('dotnet', ['publish', join(root, 'backend/src/Oggio.Api'), '-c', 'Release', '-o', join(work, 'api'), '--nologo', '-v', 'q']);
+    // Publish as the Dockerfile does, so the SDK serves Brotli and gzip assets. Its own artifacts folder
+    // keeps a manifest naming the temporary wwwroot out of the builds the tests run.
+    run('dotnet', ['publish', join(root, 'backend/src/Oggio.Api'), '-c', 'Release', '-o', join(work, 'api'), '--artifacts-path', join(work, 'artifacts'), '--nologo', '-v', 'q']);
     // One verified public listing for today, so the Today run has real picks.
     run('dotnet', ['run', join(here, 'vitals-seed.cs'), database, join(root, 'backend/src/Oggio.Discovery/sources.json')]);
     const port = 4790 + Math.floor(Math.random() * 100);
     server = spawn('dotnet', [join(work, 'api/Oggio.Api.dll')], {
       cwd: join(work, 'api'),
-      env: { ...process.env, ASPNETCORE_URLS: `http://127.0.0.1:${port}`, ASPNETCORE_ENVIRONMENT: 'Production', LocalDatabase: database },
+      env: { ...process.env, ASPNETCORE_URLS: `http://127.0.0.1:${port}`, ASPNETCORE_ENVIRONMENT: 'Production', LocalDatabase: database,
+        // Fictional, so the account pages show their normal state. Nothing calls Google on a first load.
+        Accounts__Google__ClientId: 'vitals.apps.googleusercontent.com', Accounts__Google__ClientSecret: 'fictional' },
       stdio: 'ignore',
     });
     const base = `http://127.0.0.1:${port}/`;
@@ -152,12 +158,15 @@ async function measure() {
     const pages = [
       { name: 'Welcome', path: '/', headers: null },
       { name: 'Today', path: '/today', headers: headersFile, picks: household.picks },
+      // L2-168: a first visit to the optional account pages.
+      { name: 'Sign in', path: '/sign-in', headers: null },
+      { name: 'Sign up', path: '/sign-up', headers: null },
     ];
     const runs = Number(process.env.VITALS_RUNS ?? 3);
     const results = [];
     for (const page of pages) {
       const reports = [];
-      for (let n = 0; n < runs; n++) reports.push(lighthouse(base.slice(0, -1) + page.path, join(work, `${page.name}-${n}.json`), page.headers));
+      for (let n = 0; n < runs; n++) reports.push(lighthouse(base.slice(0, -1) + page.path, join(work, `${page.name.replaceAll(' ', '-')}-${n}.json`), page.headers));
       results.push({ ...page, reports });
     }
     const saveAt = process.argv.indexOf('--save');
@@ -181,7 +190,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (at > 0) {
     const saved = JSON.parse(readFileSync(process.argv[at + 1], 'utf8'));
     const named = Array.isArray(saved) ? { Welcome: saved } : saved;
-    results = Object.entries(named).map(([name, reports]) => ({ name, path: name === 'Today' ? '/today' : '/', reports: Array.isArray(reports) ? reports : [reports] }));
+    results = Object.entries(named).map(([name, reports]) => ({ name, path: { Today: '/today', 'Sign in': '/sign-in', 'Sign up': '/sign-up' }[name] ?? '/', reports: Array.isArray(reports) ? reports : [reports] }));
   } else results = await measure();
   let failed = false;
   for (const page of results) {

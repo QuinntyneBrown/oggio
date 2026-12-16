@@ -105,8 +105,13 @@ test('from 768 px a message sits 32 px up and is at most 448 px wide', async ({ 
   await plans.addPlan({ name: 'Swim team' });
   await expect(plans.message).toBeVisible();
   await plans.message.hover();
+  // The message slides in, so wait for it to settle.
+  const gap = async () => {
+    const box = (await plans.message.boundingBox())!;
+    return Math.round(900 - (box.y + box.height));
+  };
+  await expect.poll(gap).toBe(32);
   const message = (await plans.message.boundingBox())!;
-  expect(900 - (message.y + message.height)).toBeCloseTo(32, 0);
   expect(message.width).toBeLessThanOrEqual(448);
 });
 
@@ -118,7 +123,11 @@ test('on Welcome a message sits 40 px up from 768 px', async ({ account, welcome
   await account.signOut.click();
   await expect(welcome.signedOut).toBeVisible();
   await page.locator('.toast').hover();
+  const gap = async () => {
+    const box = (await page.locator('.toast').boundingBox())!;
+    return Math.round(900 - (box.y + box.height));
+  };
+  await expect.poll(gap).toBe(40);
   const message = (await page.locator('.toast').boundingBox())!;
-  expect(900 - (message.y + message.height)).toBeCloseTo(40, 0);
   expect(message.width).toBeLessThanOrEqual(448);
 });
