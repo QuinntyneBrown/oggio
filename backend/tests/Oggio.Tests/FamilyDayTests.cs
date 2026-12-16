@@ -40,7 +40,7 @@ public class FamilyDayTests
             }
             if (key == "commitments") Assert.Equal(HttpStatusCode.BadRequest, (await browser.GetAsync("/api/today")).StatusCode);
             var save = await browser.PutAsJsonAsync("/api/steps/" + key, values);
-            state = await save.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<Journey>();
+            state = await save.ReadSaved(browser);
         }
         Assert.Null(state!.Next);
         await CheckSwim(true, null);

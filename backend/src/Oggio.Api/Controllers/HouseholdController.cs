@@ -57,26 +57,21 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
         Ok(new { placeName = await bus.Send(new PreviewLocation(HttpContext.Require(), values), token) });
 
     [HttpPut("steps/{key}")]
-    public async Task<ActionResult<Journey>> SaveStep(string key, [FromBody] JsonElement answer, CancellationToken token,
+    public async Task<IActionResult> SaveGroup(string key, [FromBody] JsonElement answer, CancellationToken token,
         [FromQuery] bool returnToHousehold = false)
     {
         var id = HttpContext.Require();
-        if ((returnToHousehold || key is "partner" or "children" or "faith" or "location" or "driving" or "commitments") && answer.ValueKind == JsonValueKind.Object)
+        try
         {
-            try { return Ok(await bus.Send(new EditGroup(id, GroupBody.Read(key, answer), Setup: !returnToHousehold), token)); }
-            catch (InvalidAnswers error)
-            {
-                return Problem(statusCode: 400, detail: error.Message,
-                    extensions: new Dictionary<string, object?> { ["errors"] = error.Errors });
-            }
+            var group = GroupBody.Read(key, answer, returnToHousehold);
+            var saved = await bus.Send(new EditGroup(id, group, Setup: !returnToHousehold), token);
+            return Ok(new { saved.Next });
         }
-        // Older setup screens still submit one answer at a time.
-        string[] values;
-        if (key == "about" && GroupBody.Read(key, answer) is HouseholdEdit.About about)
-            values = [about.Name ?? "", about.Home ?? ""];
-        else if (GroupBody.Strings(answer) is { } items) values = items;
-        else throw new ArgumentException("Check your answer.");
-        return Ok(await bus.Send(new SaveStep(id, key, values, returnToHousehold), token));
+        catch (InvalidAnswers error)
+        {
+            return Problem(statusCode: 400, detail: error.Message,
+                extensions: new Dictionary<string, object?> { ["errors"] = error.Errors });
+        }
     }
 
     [HttpPost("household/records")]

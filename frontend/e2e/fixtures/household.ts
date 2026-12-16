@@ -50,13 +50,13 @@ export async function editHousehold(page: Page, state = household(), afterSave?:
     saved.push([key, values]);
     state.steps.find((s) => s.key === key)!.values = values;
     afterSave?.();
-    return route.fulfill({ json: state });
+    return route.fulfill({ json: { next: state.next } });
   });
   await page.goto('/household');
   return saved;
 }
 
-/** Each successful group write returns a whole household. Reloads see the last saved version. */
+/** Each write acknowledges the next group. A read returns the saved household. */
 export async function editGroups(page: Page, state = household(), ...responses: Household[]) {
   const writes: [string, unknown][] = [];
   await page.route('**/api/household', (route) => route.fulfill({ json: state }));
@@ -67,7 +67,7 @@ export async function editGroups(page: Page, state = household(), ...responses: 
     expect(url.search).toBe('?returnToHousehold=true');
     writes.push([url.pathname.split('/').at(-1)!, request.postDataJSON()]);
     state = responses.shift() ?? state;
-    return route.fulfill({ json: state });
+    return route.fulfill({ json: { next: state.next } });
   });
   await page.goto('/household');
   return writes;

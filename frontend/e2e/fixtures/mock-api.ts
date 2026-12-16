@@ -96,7 +96,7 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
             (!step.key.startsWith('child') || label.includes('kids')),
         );
         index = 2;
-        return route.fulfill({ json: state() });
+        return route.fulfill({ json: { next: state().next } });
       }
       if (call === 'PUT /api/steps/' + steps[index]?.key) {
         const body = req.postDataJSON();
@@ -107,7 +107,7 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
         if (call.endsWith('/cars') && values[0] === 'None') {
           steps[index].question = "Furthest you'll travel";
         }
-        return route.fulfill({ json: state() });
+        return route.fulfill({ json: { next: state().next } });
       }
       if (
         !url.pathname.startsWith('/api/') &&

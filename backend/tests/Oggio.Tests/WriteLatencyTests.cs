@@ -90,18 +90,18 @@ public class WriteLatencyTests(ITestOutputHelper output)
         await using var workload = await Warm(database);
         var (app, client, id) = (workload.App, workload.Client, workload.Id);
         // Warm the database, the JSON paths and the handlers. These writes are not in the sample.
-        for (var i = 0; i < WarmUp; i++) (await client.PutAsJsonAsync("/api/steps/name", new[] { "Warm" + Letters(i) })).EnsureSuccessStatusCode();
+        for (var i = 0; i < WarmUp; i++) (await client.PutAsJsonAsync("/api/steps/about", new { name = "Warm" + Letters(i), home = "solo" })).EnsureSuccessStatusCode();
 
         var elapsed = new double[Measured];
         for (var i = 0; i < Measured; i++)
         {
             var name = "Ada" + Letters(i);
             var before = Stopwatch.GetTimestamp();
-            using var response = await client.PutAsJsonAsync("/api/steps/name", new[] { name });
+            using var response = await client.PutAsJsonAsync("/api/steps/about", new { name, home = "solo" });
             elapsed[i] = Stopwatch.GetElapsedTime(before).TotalMilliseconds;
-            // Every sampled write succeeded (a refused write would be outside the sample) and returned what it saved.
+            // Read back outside the timed interval. A failed write never counts as a sample.
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            var journey = (await response.Content.ReadFromJsonAsync<Journey>())!;
+            var journey = await response.ReadSaved(client);
             Assert.Equal([name], journey.Steps.Single(step => step.Key == "name").Values!);
         }
 
@@ -115,7 +115,7 @@ public class WriteLatencyTests(ITestOutputHelper output)
 
         Array.Sort(elapsed);
         var p95 = elapsed[(int)Math.Ceiling(Measured * 0.95) - 1];
-        output.WriteLine($"PUT /api/steps/name, {Measured} writes after {WarmUp} warm-up, p95 {p95:F1} ms, max {elapsed[^1]:F1} ms");
+        output.WriteLine($"PUT /api/steps/about, {Measured} writes after {WarmUp} warm-up, p95 {p95:F1} ms, max {elapsed[^1]:F1} ms");
         if (Environment.GetEnvironmentVariable("OGGIO_PERF") == "1")
             Assert.True(p95 <= BudgetMs, $"step write p95 {p95:F1} ms exceeds {BudgetMs} ms.");
     }

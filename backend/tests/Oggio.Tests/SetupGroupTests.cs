@@ -33,6 +33,7 @@ public class SetupGroupTests
         using var result = await browser.PutAsJsonAsync("/api/steps/" + key, answer);
         Assert.Equal(HttpStatusCode.OK, result.StatusCode);
         var response = await result.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("next", Assert.Single(response.EnumerateObject()).Name);
         Assert.Equal(next, response.GetProperty("next").GetString());
         Assert.Equal(next, (await Read(browser)).Next);
     }
@@ -155,5 +156,80 @@ public class SetupGroupTests
         var complete = await Read(browser);
         Assert.Null(complete.Next);
         Assert.Equal(20, complete.TravelLimit);
+    }
+
+    [Fact]
+    public async Task IndividualKeysAndOldArraysCannotModifyAnExistingHousehold()
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Start(site);
+        var old = Legacy();
+        await Seed(site, old);
+        foreach (var key in new[] { "name", "home", "partner-name", "partner-age", "partner-interests",
+            "child1-name", "child2-age", "child10-interests", "child1-more", "cars", "travel", "drive", "kids" })
+        {
+            using var response = await browser.PutAsJsonAsync("/api/steps/" + key, new[] { "Ava" });
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Equal("Return to your current question.", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("detail").GetString());
+        }
+        foreach (var key in new[] { "about", "partner", "children", "faith", "location", "driving", "commitments" })
+        {
+            using var response = await browser.PutAsJsonAsync("/api/steps/" + key, Array.Empty<string>());
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+        Assert.Equal(JsonSerializer.Serialize(old), JsonSerializer.Serialize(await Stored(site)));
+    }
+
+    [Fact]
+    public async Task ARejectedGroupReturnsFieldErrorsAndLeavesEverySavedAnswerAlone()
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Start(site);
+        var old = Legacy();
+        await Seed(site, old);
+        async Task Invalid(string key, object body, params string[] fields)
+        {
+            using var response = await browser.PutAsJsonAsync("/api/steps/" + key, body);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("Some answers need another look.", problem.GetProperty("detail").GetString());
+            var errors = problem.GetProperty("errors");
+            Assert.Equal(fields.Order(), errors.EnumerateObject().Select(p => p.Name).Order());
+            Assert.All(fields, field => Assert.False(string.IsNullOrWhiteSpace(errors.GetProperty(field)[0].GetString())));
+            Assert.Equal(JsonSerializer.Serialize(old), JsonSerializer.Serialize(await Stored(site)));
+        }
+
+        var first = new { name = "Leo", age = 8, interests = new[] { "Swimming" } };
+        await Invalid("about", new { name = "Changed", home = "other" }, "home");
+        await Invalid("about", new { name = " ", home = "solo" }, "name");
+        await Invalid("partner", new { name = "", age = 17, interests = new[] { "?" } },
+            "partner.name", "partner.age", "partner.interests");
+        await Invalid("children", new { children = new[] { first, new { name = "Kai", age = 18, interests = new[] { "?" } } } },
+            "children[1].age", "children[1].interests");
+        await Invalid("children", new { children = Enumerable.Repeat(first, 11) }, "children");
+        await Invalid("faith", new { faith = "Other" }, "faith");
+        await Invalid("location", new { place = "Springfield" }, "location");
+        await Invalid("location", new { }, "location");
+        await Invalid("driving", new { cars = 3, minutes = 61 }, "cars", "minutes");
+        using var extra = await browser.PutAsJsonAsync("/api/steps/commitments", new { name = "changed" });
+        Assert.Equal(HttpStatusCode.BadRequest, extra.StatusCode);
+        Assert.Equal(JsonSerializer.Serialize(old), JsonSerializer.Serialize(await Stored(site)));
+    }
+
+    [Fact]
+    public async Task OutOfOrderAndExcludedGroupsCannotSkipAQuestion()
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Start(site);
+        await Save(browser, "about", new { name = "Maya", home = "solo" }, "faith");
+        var before = JsonSerializer.Serialize(await Stored(site));
+        foreach (var key in new[] { "partner", "children", "location", "driving", "commitments" })
+        {
+            using var response = await browser.PutAsJsonAsync("/api/steps/" + key, new { });
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Equal("Return to your current question.", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("detail").GetString());
+            Assert.Equal(before, JsonSerializer.Serialize(await Stored(site)));
+        }
     }
 }

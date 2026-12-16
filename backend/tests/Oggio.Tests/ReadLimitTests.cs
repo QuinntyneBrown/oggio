@@ -13,11 +13,12 @@ public class ReadLimitTests
     {
         var browser = host.Browser();
         (await browser.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
-        var answers = new Dictionary<string, string[]>
+        var answers = new Dictionary<string, object>
         {
-            ["name"] = ["Ada"], ["home"] = ["Me and my kids"], ["child1-name"] = ["Mia"], ["child1-age"] = ["6"],
-            ["child1-interests"] = ["Swimming"], ["child1-more"] = ["No"], ["faith"] = [], ["location"] = ["Toronto"],
-            ["cars"] = ["One"], ["travel"] = ["30"], ["commitments"] = []
+            ["about"] = new { name = "Ada", home = "kids" },
+            ["children"] = new { children = new[] { new { name = "Mia", age = 6, interests = new[] { "Swimming" } } } },
+            ["faith"] = new { faith = (string?)null }, ["location"] = new { place = "Toronto" },
+            ["driving"] = new { cars = 1, minutes = 30 }, ["commitments"] = new { }
         };
         foreach (var (key, values) in answers) (await browser.PutAsJsonAsync("/api/steps/" + key, values)).EnsureSuccessStatusCode();
         return browser;

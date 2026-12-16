@@ -27,6 +27,6 @@ public sealed class EditGroupHandler(IHouseholds store, Catalog data, IListings 
             changed = changed with { Today = listings.AwaitingCalendars && selection?.Events.Length == 0 ? null : selection };
         }
         await store.Save(request.Id, changed, token);
-        return Onboarding.View(changed, data);
+        return Onboarding.SetupView(changed, data);
     }
 }

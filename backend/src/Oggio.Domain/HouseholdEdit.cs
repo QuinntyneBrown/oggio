@@ -25,39 +25,43 @@ public static partial class Onboarding
     public static Household SaveGroup(Household current, HouseholdEdit group, Catalog data)
     {
         var family = ForSetup(current);
-        var (first, next) = group switch
+        var key = group switch
         {
-            HouseholdEdit.Partner => ("partner-name", family.Answer("home") == Family ? "child1-name" : "faith"),
-            HouseholdEdit.Children => ("child1-name", "faith"),
-            HouseholdEdit.Faith => ("faith", "location"),
-            HouseholdEdit.Location => ("location", "cars"),
-            HouseholdEdit.Driving => ("cars", "commitments"),
-            HouseholdEdit.Commitments => ("commitments", (string?)null),
+            HouseholdEdit.About => "about",
+            HouseholdEdit.Partner => "partner",
+            HouseholdEdit.Children => "children",
+            HouseholdEdit.Faith => "faith",
+            HouseholdEdit.Location => "location",
+            HouseholdEdit.Driving => "driving",
+            HouseholdEdit.Commitments => "commitments",
             _ => throw new ArgumentException("Return to your current question.")
         };
-        if (family.ReturnToHousehold || !SetupView(family, data).Steps.Any(step => step.Key == first))
+        if (family.ReturnToHousehold || !SetupView(family, data).Steps.Any(step => SetupGroup(step.Key) == key))
             throw new ArgumentException("Return to your current question.");
         if (group is HouseholdEdit.Location { Values: null }) group = new HouseholdEdit.Location([]);
-        return Apply(family, group, data) with { ResumeKey = next };
+        var saved = Apply(family, group, data, setup: true);
+        var path = Path(saved, data).Select(step => SetupGroup(step.Key)).Distinct();
+        return saved with { ResumeKey = path.SkipWhile(groupKey => groupKey != key).Skip(1).FirstOrDefault() };
     }
 
     public static Household Edit(Household current, HouseholdEdit group, Catalog data)
     {
         var family = ForSetup(current);
         if (group is HouseholdEdit.Commitments) throw new ArgumentException("Return to your current question.");
-        if (!family.ReturnToHousehold && View(family, data).Next != null)
+        if (!family.ReturnToHousehold && SetupView(family, data).Next != null)
             throw new ArgumentException("Finish setup first.");
         var changed = Apply(family, group, data);
-        var next = View(changed, data).Next switch
+        var next = SetupView(changed, data).Next switch
         {
             null => null,
-            string key when PersonGroup(key) is { } person => person,
+            "partner" => "partner",
+            "children" => "children",
             _ => throw new ArgumentException("Finish setup first.")
         };
         return changed with { ResumeKey = next, ReturnToHousehold = next != null };
     }
 
-    private static Household Apply(Household family, HouseholdEdit group, Catalog data)
+    private static Household Apply(Household family, HouseholdEdit group, Catalog data, bool setup = false)
     {
         var answers = new Dictionary<string, string[]>(family.Answers);
         var home = family.Home;
@@ -96,7 +100,7 @@ public static partial class Onboarding
             case HouseholdEdit.About about:
                 answers["name"] = [Name("name", about.Name)];
                 if (HomeLabel(about.Home) is { } label) answers["home"] = [label];
-                else errors["home"] = [about.Home is null or "" ? "Choose who's at home." : choose];
+                else errors["home"] = [!setup && about.Home is (null or "") ? "Choose who's at home." : choose];
                 break;
             case HouseholdEdit.Partner partner:
                 if (family.Answer("home") is not (Couple or Family)) throw new ArgumentException(unavailable);

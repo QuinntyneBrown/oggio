@@ -64,12 +64,11 @@ public class FaithTests
             .ConfigureServices(services => services.AddSingleton(outbound)));
         using var browser = app.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
         (await browser.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
-        (await browser.PutAsJsonAsync("/api/steps/name", new[] { "Maya" })).EnsureSuccessStatusCode();
-        (await browser.PutAsJsonAsync("/api/steps/home", new[] { "Just me" })).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync("/api/steps/about", new { name = "Maya", home = "solo" })).EnsureSuccessStatusCode();
         browser.DefaultRequestHeaders.Add("traceparent", $"00-{traceId}-{ActivitySpanId.CreateRandom()}-01");
-        (await browser.PutAsJsonAsync("/api/steps/faith", new[] { faith })).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync("/api/steps/faith", new { faith })).EnsureSuccessStatusCode();
         Assert.Equal(faith, host.Store.Families.Values.Single().Answer("faith"));
-        Assert.Contains(log.Messages, line => line.Contains("Handling SaveStep"));
+        Assert.Contains(log.Messages, line => line.Contains("Handling EditGroup"));
         Assert.DoesNotContain(faith, await trace.Task.WaitAsync(TimeSpan.FromSeconds(5)), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(log.Messages, line => line.Contains(faith, StringComparison.OrdinalIgnoreCase));
         Assert.Empty(web.Calls);

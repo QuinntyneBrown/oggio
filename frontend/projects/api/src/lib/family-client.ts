@@ -32,11 +32,14 @@ export class FamilyClient implements Family {
     return family;
   }
   async save(key: string, values: string[] | GroupAnswer, returnToHousehold = false) {
-    const family = await firstValueFrom(
-      this.http.put<Household>('/api/steps/' + encodeURIComponent(key), values, {
+    await firstValueFrom(
+      this.http.put<Pick<Household, 'next'>>('/api/steps/' + encodeURIComponent(key), values, {
         params: returnToHousehold ? { returnToHousehold } : {},
       }),
     );
+    // Read the committed household after the acknowledgement. A concurrent edit may
+    // have changed the path again. Publish fields and the current destination together.
+    const family = await firstValueFrom(this.http.get<Household>('/api/household'));
     this.current.set(family);
     return family;
   }

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-093, L2-116
+// Traces to: L2-093, L2-116, L2-230
 // Description: Refuse API bodies over 16 KiB, declared or streamed, before anything is saved, while the Admin photo upload keeps its own larger limit.
 using System.Net;
 using System.Net.Http.Headers;
@@ -15,7 +15,7 @@ public class BodyLimitTests
     /// <summary>A valid answer, padded with whitespace to an exact size.</summary>
     private static ByteArrayContent Answer(int size)
     {
-        var body = Encoding.UTF8.GetBytes("[\"Ada\"]".PadRight(size));
+        var body = Encoding.UTF8.GetBytes("""{"name":"Ada","home":"solo"}""".PadRight(size));
         var content = new ByteArrayContent(body);
         content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
         return content;
@@ -26,9 +26,9 @@ public class BodyLimitTests
     {
         protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
         {
-            await stream.WriteAsync(Encoding.UTF8.GetBytes("[\"Ada\""));
+            await stream.WriteAsync(Encoding.UTF8.GetBytes("""{"name":"Ada","home":"solo" """));
             await stream.WriteAsync(Encoding.UTF8.GetBytes(new string(' ', size)));
-            await stream.WriteAsync(Encoding.UTF8.GetBytes("]"));
+            await stream.WriteAsync(Encoding.UTF8.GetBytes("}"));
         }
         protected override bool TryComputeLength(out long length) { length = 0; return false; }
     }
@@ -47,9 +47,9 @@ public class BodyLimitTests
         var (host, browser) = await Family();
         await using var _ = host;
         using var __ = browser;
-        Assert.Equal(HttpStatusCode.OK, (await browser.PutAsync("/api/steps/name", Answer(Limit))).StatusCode);
-        var over = await browser.PutAsync("/api/steps/name", Answer(Limit + 1));
-        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, over.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await browser.PutAsync("/api/steps/about", Answer(Limit))).StatusCode);
+        var over = await browser.PutAsync("/api/steps/about", Answer(Limit + 1));
+        Assert.Equal(HttpStatusCode.BadRequest, over.StatusCode);
         Assert.Equal("application/problem+json", over.Content.Headers.ContentType?.MediaType);
     }
 
@@ -59,6 +59,13 @@ public class BodyLimitTests
         var (host, browser) = await Family();
         await using var _ = host;
         using var __ = browser;
+        foreach (var key in new[] { "about", "partner", "children", "faith", "location", "driving", "commitments" })
+        {
+            var failed = await browser.PutAsync("/api/steps/" + key, Answer(Limit + 1));
+            Assert.Equal(HttpStatusCode.BadRequest, failed.StatusCode);
+            Assert.Contains("The request is too large.", await failed.Content.ReadAsStringAsync());
+        }
+        Assert.Empty(host.Store.Families.Values.Single().Answers);
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await browser.PutAsync("/api/steps/name", Answer(Limit * 4))).StatusCode);
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await browser.PostAsync("/api/commitments", Answer(Limit * 4))).StatusCode);
         var state = await browser.GetFromJsonAsync<Oggio.Domain.Journey>("/api/household");
@@ -74,12 +81,12 @@ public class BodyLimitTests
         using var __ = browser;
         var small = new Streamed(100);
         small.Headers.ContentType = new MediaTypeHeaderValue("application/json");
-        Assert.Equal(HttpStatusCode.OK, (await browser.PutAsync("/api/steps/name", small)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await browser.PutAsync("/api/steps/about", small)).StatusCode);
         var large = new Streamed(Limit * 3);
         large.Headers.ContentType = new MediaTypeHeaderValue("application/json");
-        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await browser.PutAsync("/api/steps/faith", large)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await browser.PutAsync("/api/steps/faith", large)).StatusCode);
         var state = await browser.GetFromJsonAsync<Oggio.Domain.Journey>("/api/household");
-        Assert.Equal("about", state!.Next);
+        Assert.Equal("faith", state!.Next);
     }
 
     private static byte[] BigPhoto()
