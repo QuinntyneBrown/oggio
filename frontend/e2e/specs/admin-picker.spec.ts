@@ -1,0 +1,45 @@
+// Acceptance Test
+// Traces to: L2-117, L2-145, L2-248
+// Description: Stage ordered carousel choices or one ready Welcome preview without publishing.
+import { test, expect } from '../fixtures/admin';
+
+test('the numbered tray can clear pending choices without editing the carousel', async ({
+  picker,
+  shell,
+  carousels,
+}) => {
+  await shell.open('/carousels/new');
+  await carousels.openPicker();
+  await carousels.tick('Lantern parade');
+  await carousels.tick('Family print workshop');
+  await expect(picker.tray).toContainText('2 of 30');
+  await expect(picker.action('Remove 1. Lantern parade')).toBeVisible();
+  await picker.act('Clear');
+  await expect(picker.action('Use these events')).toBeDisabled();
+  await picker.act('Cancel');
+  await expect(carousels.add).toBeFocused();
+  await expect(carousels.picks).toHaveCount(0);
+});
+
+test('Choose event replaces only the home preview and explains unavailable covers', async ({
+  picker,
+  home,
+  api,
+}) => {
+  await home.open();
+  const live = api.data.defaultId;
+  await expect(home.button('Choose event')).toBeVisible();
+  await picker.start();
+  await expect(picker.option('Lantern parade')).toBeDisabled();
+  await expect(picker.dialog).toContainText('Needs a cover image');
+  await expect(picker.dialog).toContainText('2 ready');
+  await picker.choose('Family print workshop');
+  await picker.choose('Seashore safari');
+  await expect(picker.option('Family print workshop')).not.toBeChecked();
+  await picker.choose('Family print workshop');
+  await picker.act('Preview event');
+  await expect(home.previewTitle).toHaveText('Family print workshop');
+  expect(api.data.defaultId).toBe(live);
+  await picker.discard();
+  await expect(home.previewTitle).toHaveText('Seashore safari');
+});

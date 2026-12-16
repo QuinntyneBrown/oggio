@@ -29,7 +29,7 @@ import {
   TextField,
 } from '@oggio/components';
 import { Action, AdminApi } from './admin-api';
-import { AddEvents } from './add-events';
+import { EventPicker } from './event-picker';
 import { CarouselActions } from './carousel-actions';
 import { CarouselConfirm } from './carousel-confirm';
 import { CarouselEvent } from './carousel-event';
@@ -52,7 +52,7 @@ const choices = (items: Record<string, string>) =>
 
 @Component({
   imports: [
-    AddEvents,
+    EventPicker,
     Alert,
     BindField,
     Button,
@@ -86,7 +86,7 @@ export class CarouselEditor {
   private readonly injector = inject(Injector);
   private readonly feedback = viewChild.required(Feedback);
   private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
-  private readonly picker = viewChild(AddEvents);
+  private readonly picker = viewChild(EventPicker);
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
   protected readonly kinds = kinds;
   protected readonly kindOptions = [

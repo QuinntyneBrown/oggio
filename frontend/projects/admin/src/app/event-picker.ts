@@ -10,6 +10,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import type { eventRow } from './models';
 import { Alert, Announcement, Button, Dialog, TextField } from '@oggio/components';
 import { CarouselsApi, type PickedEvent } from './carousels-api';
 import { CarouselEvent } from './carousel-event';
@@ -17,13 +19,24 @@ import { LoadState } from './load-state';
 import { eventsFound } from './catalogue';
 
 @Component({
-  imports: [Alert, Announcement, Button, CarouselEvent, Dialog, LoadState, TextField],
-  selector: 'og-add-events',
-  styleUrl: './add-events.scss',
-  templateUrl: './add-events.html',
+  imports: [RouterLink, Alert, Announcement, Button, CarouselEvent, Dialog, LoadState, TextField],
+  selector: 'og-event-picker',
+  styleUrl: './event-picker.scss',
+  templateUrl: './event-picker.html',
 })
-export class AddEvents {
-  readonly chosen = input.required<PickedEvent[]>();
+export class EventPicker {
+  readonly chosen = input<PickedEvent[]>([]);
+  readonly homeRows = input<ReturnType<typeof eventRow>[]>();
+  protected readonly home = computed(() => !!this.homeRows());
+  protected readonly heading = computed(() => (this.home() ? 'Choose event' : 'Add events'));
+  protected readonly byId = computed(
+    () => new Map(this.homeRows()?.map((row) => [row.event.id, row])),
+  );
+  protected readonly ready = computed(() =>
+    this.results.hasValue()
+      ? this.results.value().filter((item) => this.byId().get(item.id)?.reason === '').length
+      : 0,
+  );
   readonly title = input('');
   readonly note = input('');
   readonly added = output<PickedEvent[]>();
@@ -77,8 +90,23 @@ export class AddEvents {
   protected more() {
     this.shown.update((count) => count + 30);
   }
+  protected position(id: string) {
+    return this.pending().findIndex((item) => item.id === id) + 1;
+  }
+  protected clear() {
+    this.pending.set([]);
+    this.limit.set(false);
+  }
+  protected remove(id: string) {
+    this.pending.update((list) => list.filter((item) => item.id !== id));
+    this.limit.set(false);
+  }
   protected tick(item: PickedEvent, box: HTMLInputElement) {
     this.limit.set(false);
+    if (this.home()) {
+      if (this.byId().get(item.id)?.reason === '') this.pending.set([item]);
+      return;
+    }
     if (!box.checked) this.pending.update((list) => list.filter((row) => row.id !== item.id));
     else if (this.chosen().length + this.pending().length >= 30) {
       box.checked = false;
