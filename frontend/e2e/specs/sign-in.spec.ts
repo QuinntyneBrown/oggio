@@ -109,11 +109,14 @@ for (const [state, words] of [
     await expect(screen.alert).toHaveText(words);
     await expect(screen.alert).toHaveCount(1);
     await expect(screen.google).toBeEnabled();
+    // Back from Google, the button has the focus it had when the visitor left.
+    await expect(screen.google).toBeFocused();
     expect(await screen.accessibilityIssues()).toEqual([]);
     // Trying again replaces the message. This time the limit answers.
     await screen.google.click();
     await expect(screen.alert).toHaveText('Too many tries. Wait a minute, then try again.');
     await expect(screen.google).toBeEnabled();
+    await expect(screen.google).toBeFocused();
     // Switching mode clears it.
     await screen.link('Sign in').click();
     await expect(screen.alert).toHaveCount(0);
@@ -176,6 +179,28 @@ test('a sign-in with no account offers that email or another Google account', as
   await expect(page).toHaveURL(/\/explore$/);
   expect(accepted).toBe(1);
   expect(screen.starts).toHaveLength(1);
+});
+
+test('finishing a sign-up never waits past fifteen seconds', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve({ pendingEmail: 'maya.rossi@gmail.com' });
+  // The server never answers.
+  await page.route('**/api/auth/pending/accept', () => new Promise<void>(() => {}));
+  await page.clock.install();
+  await screen.open('sign-in', '?state=no-account');
+  // The button's words change while it waits, so find it by its place.
+  const signUp = page.locator('.auth__actions').getByRole('button').first();
+  await screen.accept.click();
+  await expect(signUp).toHaveAccessibleName('Signing you in…');
+  await expect(signUp).toBeDisabled();
+  await page.clock.fastForward(14_000);
+  await expect(screen.alert).toHaveCount(0);
+  await page.clock.fastForward(1_000);
+  await expect(screen.alert).toHaveText('Google sign-in didn’t finish. Please try again.');
+  // The usual page is back, with a ready button that has the focus.
+  await expect(screen.title).toHaveText('Welcome back');
+  await expect(screen.google).toBeEnabled();
+  await expect(screen.google).toBeFocused();
 });
 
 test('the no-account state never shows once the identity is gone, or on sign-up', async ({

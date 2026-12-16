@@ -29,9 +29,12 @@ export interface Accounts {
    */
   identify(again?: boolean): Promise<Account | null>;
   signInState(): Promise<SignInState>;
-  /** Starts one attempt and returns Google's address for it (L2-161). */
+  /** Starts one attempt and returns Google's address for it (L2-161). It fails after 15 seconds. */
   start(mode: SignInMode, returnTo?: string | null, another?: boolean): Promise<string>;
-  /** L2-157: makes the account from the identity Google already gave. Returns where to go next. */
+  /**
+   * L2-157: makes the account from the identity Google already gave. Returns where to go next.
+   * It fails after 15 seconds without an answer (L2-155).
+   */
   accept(): Promise<string>;
   /** L2-171: ends this browser's session. It fails after ten seconds without an answer. */
   signOut(): Promise<void>;
