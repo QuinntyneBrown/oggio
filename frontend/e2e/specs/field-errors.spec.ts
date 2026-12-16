@@ -145,7 +145,7 @@ pages.describe('refused answers', () => {
     await plans.open();
     const { editor } = plans;
     await plans.button('Change Swimming').press('Enter');
-    await expect(editor.activity).toHaveAccessibleName('What is it?');
+    await expect(editor.activity).toHaveAccessibleName('Activity');
     await editor.until.fill('14:00');
     await editor.save.press('Enter');
     await expect(plans.alert).toHaveText(detail);

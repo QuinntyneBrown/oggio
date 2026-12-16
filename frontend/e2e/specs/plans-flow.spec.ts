@@ -23,8 +23,8 @@ test('creates a plan from the empty list and follows its message to Ahead', asyn
   await expect(editor.where).toHaveAttribute('placeholder', 'So we can allow for travel');
   await expect(editor.add).toBeDisabled();
   await expect(editor.who('Maya')).toBeChecked();
-  await expect(editor.day('Saturday')).toBeChecked();
-  await expect(editor.choices).toHaveCount(11);
+  await expect(editor.every).toHaveValue('Saturday');
+  await expect(editor.choices).toHaveCount(4);
   await expect(editor.from).toHaveValue('10:00');
   await expect(editor.until).toHaveValue('11:00');
   await editor.fill(swimming);

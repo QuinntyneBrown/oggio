@@ -106,4 +106,38 @@ public class PlanTests
         Assert.Equal(plan.who, saved.Who);
         Assert.Equal(plan.where, saved.Where);
     }
+
+    [Fact]
+    public async Task RefusedUpdatesLeaveTheSavedPlanAtItsTrimmedLimits()
+    {
+        await using var host = new FamilyHost();
+        using var browser = host.Browser();
+        await browser.PostAsync("/api/household", null);
+        const string url = "/api/commitments";
+        var activity = new string('a', 60);
+        var where = new string('b', 80);
+        var input = new { name = $" {activity} ", day = "Wednesday", start = "00:00", end = "23:59", who = "Everyone", where };
+        var created = await browser.PostAsJsonAsync(url, input);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var saved = await created.Content.ReadFromJsonAsync<Oggio.Domain.Commitment>();
+        Assert.Equal(activity, saved!.Name);
+        Assert.Equal(where, saved.Where);
+        foreach (var invalid in new[]
+        {
+            input with { name = $" {activity}x " },
+            input with { day = "Thu" },
+            input with { start = "07:00:00" },
+            input with { end = "00:00" },
+            input with { where = where + "x" },
+            input with { who = "Stranger" }
+        })
+        {
+            var update = await browser.PutAsJsonAsync(created.Headers.Location, invalid);
+            Assert.Equal(HttpStatusCode.BadRequest, update.StatusCode);
+            var body = await update.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal(invalid.who == "Everyone" ? "Enter an activity, weekday and an end time after the start."
+                : "Choose a household member or Everyone.", body.GetProperty("detail").GetString());
+        }
+        Assert.Equal(saved, Assert.Single((await browser.GetFromJsonAsync<Oggio.Domain.Commitment[]>(url))!));
+    }
 }

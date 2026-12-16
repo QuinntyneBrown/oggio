@@ -25,10 +25,10 @@ export class PlanEditor {
     }, opener);
   }
   get activity() {
-    return this.page.getByLabel('What is it?');
+    return this.page.getByRole('textbox', { name: 'Activity', exact: true });
   }
   get where() {
-    return this.page.getByLabel('Where');
+    return this.page.getByRole('textbox', { name: 'Where', exact: true });
   }
   get from() {
     return this.page.getByLabel('From');
@@ -36,15 +36,29 @@ export class PlanEditor {
   get until() {
     return this.page.getByLabel('Until');
   }
-  /** The person and weekday choices together. */
+  get group() {
+    return this.page.getByRole('radiogroup', { name: 'Who goes' });
+  }
   get choices() {
-    return this.page.getByRole('radio');
+    return this.group.getByRole('radio');
   }
   who(name: string) {
     return this.page.getByRole('radio', { name, exact: true });
   }
-  day(name: string) {
-    return this.page.getByRole('radio', { name, exact: true });
+  get every() {
+    return this.page.getByRole('combobox', { name: 'Every', exact: true });
+  }
+  get sheet() {
+    return this.page.getByRole('dialog');
+  }
+  get form() {
+    return this.page.locator('og-plan-form');
+  }
+  get days() {
+    return this.every.getByRole('option');
+  }
+  get chevron() {
+    return this.form.locator('og-icon[name="chevron-down"] svg');
   }
   get add() {
     return this.page.getByRole('button', { name: 'Add plan', exact: true });
@@ -76,7 +90,7 @@ export class PlanEditor {
   async fill(plan: Partial<Omit<Commitment, 'id'>>) {
     if (plan.name !== undefined) await this.activity.fill(plan.name);
     if (plan.who) await this.who(plan.who).check();
-    if (plan.day) await this.day(plan.day).check();
+    if (plan.day) await this.every.selectOption(plan.day);
     if (plan.start) await this.from.fill(plan.start);
     if (plan.end) await this.until.fill(plan.end);
     if (plan.where) await this.where.fill(plan.where);

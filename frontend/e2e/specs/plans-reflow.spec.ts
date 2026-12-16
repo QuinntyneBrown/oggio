@@ -38,11 +38,12 @@ for (const size of reflowSizes) {
         await expect(plans.editor.activity).toBeVisible();
         await plans.editor.fill({ name: long.name, where: long.where });
         const fields = {
-          'What is it?': plans.editor.activity,
+          Activity: plans.editor.activity,
           Where: plans.editor.where,
           From: plans.editor.from,
           Until: plans.editor.until,
-          'each person and weekday': plans.editor.choices,
+          'each person': plans.editor.choices,
+          Every: plans.editor.every,
           'Add plan': plans.editor.add,
         };
         await expectReflow(plans, 'Create', fields);
@@ -144,7 +145,7 @@ for (const size of reflowSizes) {
         expect(await setup.accessibilityIssues()).toEqual([]);
         await setup.addPlan.press('Enter');
         await expect(setup.plans.activity).toBeVisible();
-        await expectReflow(setup, 'Editor in setup', { 'What is it?': setup.plans.activity });
+        await expectReflow(setup, 'Editor in setup', { Activity: setup.plans.activity });
         expect(await setup.accessibilityIssues()).toEqual([]);
         await setup.plans.addPlan({ name: long.name, where: long.where });
         await expect(setup.plans.plan(long.name)).toBeVisible();

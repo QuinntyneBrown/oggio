@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-224, L2-227, L2-229, L2-230, L2-247
+// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-224, L2-227, L2-229, L2-230, L2-234, L2-235, L2-247
 // Description: Collect, change and remove a household through the browser, API and SQLite.
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/pages';
@@ -116,7 +116,22 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   await expect(setup.slider()).toHaveValue('30');
   await setup.next();
   await setup.addPlan.click();
-  await setup.plans.addPlan({ name: 'Swimming', who: 'Leo', where: 'Toronto' });
+  await setup.plans.addPlan({
+    name: 'Swimming',
+    who: 'Leo',
+    where: 'Toronto',
+    day: 'Tuesday',
+    end: '10:00',
+  });
+  await expect(setup.alert).toHaveText(
+    'Enter an activity, weekday and an end time after the start.',
+  );
+  await expect(setup.plans.from).toHaveAttribute('aria-invalid', 'true');
+  await expect(setup.plans.until).toHaveAttribute('aria-invalid', 'true');
+  await expect(setup.plans.activity).toHaveValue('Swimming');
+  await setup.plans.until.fill('11:30');
+  await expect(setup.alert).toHaveCount(0);
+  await setup.plans.add.click();
   await setup.finish.click();
   await expect(page).toHaveURL(today.path);
   verifySetup(['partner', 'children']);
@@ -145,7 +160,19 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   await expect(household.row('Children Leo, 8 · Ada, 0')).toBeVisible();
   await expect(page.getByText('Luca', { exact: false })).toHaveCount(0);
   await household.nav.tab('Plans').click();
-  await expect(plans.editor.plan('Swimming')).toBeVisible();
+  await plans.editor.change('Swimming');
+  await expect(plans.editor.who('Leo')).toBeChecked();
+  await expect(plans.editor.every).toHaveValue('Tuesday');
+  await expect(plans.editor.until).toHaveValue('11:30');
+  await expect(plans.editor.where).toHaveValue('Toronto');
+  await plans.editor.fill({ name: 'Diving', day: 'Wednesday', where: 'Pool' });
+  await plans.editor.save.click();
+  await expect(plans.editor.plan('Diving')).toBeVisible();
+  await page.reload();
+  await plans.editor.change('Diving');
+  await expect(plans.editor.every).toHaveValue('Wednesday');
+  await expect(plans.editor.where).toHaveValue('Pool');
+  await page.keyboard.press('Escape');
   const date = await plans.sitterDate.getAttribute('max');
   expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   await plans.sitterDate.fill(date!);

@@ -5,7 +5,7 @@
   (submit)="$event.preventDefault(); submitted.emit()"
 >
   <label
-    >What is it?
+    >Activity
     <input
       class="input"
       placeholder="Swimming lesson, church, soccer…"
@@ -30,18 +30,27 @@
       }
     </div>
   </fieldset>
-  <fieldset role="radiogroup">
-    <legend>Every</legend>
-    <div class="weekdays">
-      @for (day of days; track day) {
-        <label class="chip">
-          <input type="radio" [value]="day" [formField]="fields.day" [attr.aria-label]="day" />
-          {{ day.slice(0, 2) }}
-        </label>
-      }
-    </div>
-  </fieldset>
+  <label
+    >Where
+    <input
+      class="input"
+      placeholder="So we can allow for travel"
+      autocomplete="off"
+      [formField]="fields.where"
+    />
+  </label>
   <div class="time-grid">
+    <label
+      >Every
+      <span class="weekday">
+        <select class="input" [formField]="fields.day">
+          @for (day of days; track day) {
+            <option [value]="day">{{ day }}</option>
+          }
+        </select>
+        <span class="chevron"><og-icon name="chevron-down" /></span>
+      </span>
+    </label>
     <label
       >From<input
         class="input"
@@ -59,15 +68,6 @@
         [attr.aria-describedby]="invalidTime() ? 'plan-error' : null"
     /></label>
   </div>
-  <label
-    >Where
-    <input
-      class="input"
-      placeholder="So we can allow for travel"
-      autocomplete="off"
-      [formField]="fields.where"
-    />
-  </label>
   @if (error()) {
     <og-inline-message id="plan-error" tone="danger">{{ error() }}</og-inline-message>
   }

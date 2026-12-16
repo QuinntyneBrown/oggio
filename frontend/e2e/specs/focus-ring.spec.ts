@@ -105,8 +105,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await plans.add.press('Enter');
           await expect(plans.editor.activity).toBeVisible();
           await plans.editor.activity.fill('Swim team');
-          await plans.editor.day('Wednesday').check();
-          await expectClearFocus(page, 'Plan editor', ['Wednesday', 'From', 'Until', 'Add plan']);
+          await plans.editor.every.selectOption('Wednesday');
+          await expectClearFocus(page, 'Plan editor', ['Every', 'From', 'Until', 'Add plan']);
           await plans.editor.addPlan({ name: 'Swim team' });
           await expect(plans.message).toBeVisible();
           await plans.message.hover();
