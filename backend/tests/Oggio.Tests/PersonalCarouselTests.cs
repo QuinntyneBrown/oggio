@@ -1,11 +1,12 @@
 // Acceptance Test
-// Traces to: L2-244, L2-245
+// Traces to: L2-140, L2-141, L2-142, L2-244, L2-245
 // Description: Today offers events like a saved one, and evenings for two after a recorded sitter date.
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Oggio.Application;
 using Oggio.Domain;
 
@@ -31,10 +32,14 @@ public class PersonalCarouselTests
         Event("Teen night", 8, 15, "Cooking")
     ];
 
-    private static AdminApiTests.Site Site()
+    private static AdminApiTests.Site Site(LoggingTests.Capture? capture = null)
     {
         var site = new AdminApiTests.Site(extend: builder => builder.ConfigureServices(services =>
-            services.AddSingleton<IListings>(new FakeListings(Listings))));
+        {
+            services.AddSingleton<IListings>(new FakeListings(Listings));
+            if (capture != null)
+                services.AddSingleton<ILoggerProvider>(new LoggingTests.CaptureProvider(capture));
+        }));
         site.Clock.Set(Now);
         return site;
     }
@@ -47,12 +52,15 @@ public class PersonalCarouselTests
         return body.Length == 0 ? default : JsonSerializer.Deserialize<JsonElement>(body);
     }
 
-    private static async Task Publish(HttpClient browser, string signal, string title, string note)
+    private static Task Publish(HttpClient browser, string signal, string title, string note) => Publish(browser,
+        new { kind = "personal", size = "standard", title, note, signal, eventIds = Array.Empty<string>(), version = 0 });
+
+    private static Task Automatic(HttpClient browser, string rule, string title) => Publish(browser,
+        new { kind = "automatic", size = "standard", title, note = "", rule, eventIds = Array.Empty<string>(), version = 0 });
+
+    private static async Task Publish(HttpClient browser, object draft)
     {
-        var id = (await Read(browser.PostAsJsonAsync(Admin, new
-        {
-            kind = "personal", size = "standard", title, note, signal, eventIds = Array.Empty<string>(), version = 0
-        }))).GetProperty("id").GetString();
+        var id = (await Read(browser.PostAsJsonAsync(Admin, draft))).GetProperty("id").GetString();
         var version = (await browser.GetFromJsonAsync<JsonElement>(Admin)).GetProperty("version").GetInt32();
         await Read(browser.PostAsJsonAsync($"{Admin}/{id}/publish", new { version }));
     }
@@ -84,6 +92,48 @@ public class PersonalCarouselTests
 
     private static string[] Titles(JsonElement row) =>
         [.. row.GetProperty("events").EnumerateArray().Select(e => e.GetProperty("title").GetString()!)];
+
+    [Fact]
+    public async Task RulesAndSignalsFillRowsThatStayPrivateRepeatableAndUnlogged()
+    {
+        using var capture = new LoggingTests.Capture();
+        await using var site = Site(capture);
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        using var home = await Household(site, "family");
+        await Publish(browser, "personInterest", "Because {name} loves {interest}", "");
+        await Publish(browser, "childrenTogether", "For {children} together", ""); // One child: left out.
+        await Automatic(browser, "newOnOggio", "New on Oggio"); // Nothing first seen: left out.
+        foreach (var i in Enumerable.Range(1, 16)) await Automatic(browser, "thisAfternoon", "Afternoon " + i);
+
+        var first = await home.GetStringAsync(Family);
+        Assert.Equal(first, await home.GetStringAsync(Family));
+        var day = JsonSerializer.Deserialize<JsonElement>(first);
+        var rows = day.GetProperty("carousels").EnumerateArray().ToArray();
+        Assert.Equal(15, rows.Length);
+        Assert.Equal("Because Leo loves swimming", rows[0].GetProperty("title").GetString());
+        Assert.EndsWith("--1", rows[0].GetProperty("slug").GetString());
+        Assert.DoesNotContain("leo", rows[0].GetProperty("slug").GetString());
+        Assert.Equal("Afternoon 1", rows[1].GetProperty("title").GetString());
+        Assert.Equal(rows.SelectMany(row => row.GetProperty("events").EnumerateArray())
+            .Select(e => e.GetProperty("id").GetString()).Distinct().Count(), day.GetProperty("total").GetInt32());
+        Assert.Equal(["count", "events", "note", "size", "slug", "title"],
+            rows[0].EnumerateObject().Select(p => p.Name).Order());
+        Assert.Equal(["id", "imagePath", "minutes", "mode", "price", "provider", "score", "start", "title", "url", "venue"],
+            rows[0].GetProperty("events")[0].EnumerateObject().Select(p => p.Name).Order());
+        var page = await home.GetFromJsonAsync<JsonElement>(Family + "/" + rows[0].GetProperty("slug").GetString());
+        Assert.Equal("Because Leo loves swimming", page.GetProperty("title").GetString());
+
+        using var unfinished = site.CreateClient(new() { BaseAddress = new Uri("https://oggio.ca") });
+        (await unfinished.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
+        using var refused = await unfinished.GetAsync(Family);
+        Assert.False(refused.IsSuccessStatusCode);
+        Assert.DoesNotContain("Swim", await refused.Content.ReadAsStringAsync());
+
+        Assert.NotEmpty(capture.Records);
+        foreach (var value in new[] { "Leo", "Maya", "Luca", "swimming" })
+            Assert.DoesNotContain(capture.Records, x => x.Text.Contains(value, StringComparison.OrdinalIgnoreCase));
+    }
 
     [Fact]
     public async Task TheNewestUsableSaveChoosesSimilarEvents()

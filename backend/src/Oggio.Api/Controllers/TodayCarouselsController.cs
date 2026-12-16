@@ -75,25 +75,12 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
             .DistinctBy(x => x.Id).ToDictionary(x => x.Id);
         var onToday = days[0].Eligible.Select(x => Verification.EventId(x.Event)).Where(eligible.ContainsKey)
             .ToHashSet();
-        // Personal rows read only this household's own records (L2-244, L2-245).
-        var personal = new List<(Guid Carousel, Row Row)>();
-        var saved = live.FirstOrDefault(item => item.Draft.Signal == "somethingYouSaved");
-        if (saved != null && Similar(family, events, published, eligible.Values
-                .Where(x => onToday.Contains(x.Id))
-                .OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start).ThenBy(x => x.Id, StringComparer.Ordinal)
-                .Select(x => (x.Id, x.Event))) is var (seed, similar))
-            personal.Add((saved.Id, new(saved.Slug, saved.Draft.Title.Replace("{saved}", seed), "",
-                saved.Draft.Size, false, similar)));
+        // Adults' evenings are judged apart, because the children stay home (L2-245).
         var nightOut = live.FirstOrDefault(item => item.Draft.Signal == "aNightOut");
-        if (nightOut != null && Booked(family, today.Date) is { } when)
-        {
-            var evening = EveningsForTwo(family, events)
-                .Where(x => published.Contains(x.Id) && !picked.Contains(x.Id)).DistinctBy(x => x.Id).ToArray();
-            foreach (var x in evening) eligible[x.Id] = x;
-            personal.Add((nightOut.Id, new(nightOut.Slug, nightOut.Draft.Title,
-                nightOut.Draft.Note.Replace("{when}", when), nightOut.Draft.Size, false,
-                [.. evening.Select(x => x.Id)])));
-        }
+        var when = nightOut == null ? null : Booked(family, today.Date);
+        var evenings = when == null ? [] : EveningsForTwo(family, events)
+            .Where(x => published.Contains(x.Id) && !picked.Contains(x.Id)).DistinctBy(x => x.Id).ToArray();
+        foreach (var x in evenings) eligible.TryAdd(x.Id, x);
 
         var found = await scores.Read(eligible.Keys, token);
         var mode = family.Answer("cars") == "None" ? "walk" : "drive";
@@ -108,6 +95,14 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
                 item.Url, found.GetValueOrDefault(key)?.Number, item.Provider);
         }
 
+        var faith = catalog.Faiths.GetValueOrDefault(family.Answer("faith") ?? "");
+        var ranked = days[0].Eligible.Where(x => onToday.Contains(Verification.EventId(x.Event)))
+            .DistinctBy(x => Verification.EventId(x.Event))
+            // Highest score first, and ties by the earlier start, then the lower listing ID (L2-141).
+            .OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start)
+            .ThenBy(x => Verification.EventId(x.Event), StringComparer.Ordinal).ToArray();
+        static string[] Ids(IEnumerable<RankedOuting> items) => [.. items.Select(x => Verification.EventId(x.Event))];
+
         // This weekend's events, each judged for its own day. An early look is not ready to browse.
         var ahead = eligible.Values
             .Where(x => !onToday.Contains(x.Id) && x.Confidence is "Likely" or "Verified" &&
@@ -115,13 +110,39 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
             .OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start).ThenBy(x => x.Id, StringComparer.Ordinal)
             .Select(x => x.Id).ToArray();
         var first = live.FirstOrDefault(item => item.Draft.Rule == "thisWeekend");
-        var rows = live.Select(item => item == first
-                ? new Row(WeekendSlug, item.Draft.Title, "", item.Draft.Size, true, ahead)
-                : item.Draft.Kind == "editorial"
-                    ? new Row(item.Slug, item.Draft.Title, item.Draft.Note, item.Draft.Size, false,
-                        [.. item.Draft.EventIds.Where(onToday.Contains)])
-                    : personal.FirstOrDefault(x => x.Carousel == item.Id).Row)
-            .OfType<Row>().Where(x => x.Chosen.Length >= Fewest).ToArray();
+        var saved = live.FirstOrDefault(item => item.Draft.Signal == "somethingYouSaved");
+
+        // Each definition's rows, in the team's order. Nothing filled here is ever stored (L2-142).
+        IEnumerable<Row> Fill(AdminCarousels.StoredCarousel item)
+        {
+            var draft = item.Draft;
+            Row Make(string title, string note, string[] chosen, string? slug = null) =>
+                new(slug ?? item.Slug, title, note, draft.Size, false, chosen);
+            if (item == first) return [new(WeekendSlug, draft.Title, "", draft.Size, true, ahead)];
+            if (item == saved && Similar(family, events, published,
+                    ranked.Select(x => (Verification.EventId(x.Event), x.Event))) is var (seed, similar))
+                return [Make(CarouselTemplate.Fill(draft.Title, new Dictionary<string, string> { ["saved"] = seed }),
+                    "", similar)];
+            if (item == nightOut && when != null)
+                return [Make(draft.Title,
+                    CarouselTemplate.Fill(draft.Note, new Dictionary<string, string> { ["when"] = when }),
+                    [.. evenings.Select(x => x.Id)])];
+            return draft.Kind switch
+            {
+                "editorial" => [Make(draft.Title, draft.Note, [.. draft.EventIds.Where(onToday.Contains)])],
+                "automatic" when draft.Rule != "thisWeekend" => [Make(draft.Title, draft.Note,
+                    Ids(CarouselRules.Automatic(draft.Rule!, ranked, clock.GetUtcNow(), zone,
+                        x => found.GetValueOrDefault(Verification.EventId(x.Event))?.Number)))],
+                // A position names the row in an address, never the person or their interest.
+                "personal" when draft.Signal is not ("somethingYouSaved" or "aNightOut") =>
+                    PersonalCarousels.Expand(draft.Signal!, draft.Title, draft.Note, family, ranked, faith)
+                        .Select(x => Make(x.Title, x.Note, Ids(x.Events),
+                            x.Position is { } position ? $"{item.Slug}--{position}" : null)),
+                _ => []
+            };
+        }
+
+        var rows = live.SelectMany(Fill).Where(x => x.Chosen.Length >= Fewest).ToArray();
         return (rows, today.Date, Card);
     }
 

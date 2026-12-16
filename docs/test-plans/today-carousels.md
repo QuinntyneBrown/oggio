@@ -13,6 +13,7 @@ The [browser checks](../../frontend/e2e/specs/today-carousels.spec.ts) use
 | L2-138 | The [page checks](../../frontend/e2e/specs/today-carousel-page.spec.ts) follow both links, load, fail, retry, show a gone row, guard a browser with no household, fill 2 to 5 columns and return to the same scroll position and link by the back link and the browser. |
 | L2-246 | The [API checks](../../backend/tests/Oggio.Tests/AdminCarouselPublishTests.cs) freeze a Friday, Saturday, Sunday and Monday, drop early looks, cap the row at ten cards and leave the Today total and forecast unchanged. The page checks cover its heading line and gone state. |
 | L2-244, L2-245 | The [API checks](../../backend/tests/Oggio.Tests/PersonalCarouselTests.cs) save events and sitter dates through the household endpoint and check the chosen save, the 14-day window, the 17:00 and age 16 limits, private responses and another household. |
+| L2-140–L2-142 | [Rule checks](../../backend/tests/Oggio.Tests/CarouselRuleTests.cs) cover each rule and signal. The [family read checks](../../backend/tests/Oggio.Tests/PersonalCarouselTests.cs) compare two calls, cap 15 rows, check the public fields, refuse an unfinished household and search the logs for names and interests. |
 
 The [household read](../../backend/tests/Oggio.Tests/AdminCarouselPublishTests.cs)
 checks which events a family receives. A quiet run with real listings and a
