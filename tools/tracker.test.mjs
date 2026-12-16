@@ -117,6 +117,28 @@ test('a missing headline is a problem, not a silent pass', () => {
   assert.ok(problems.includes('The headline counts were not found.'));
 });
 
+test('duplicate headings, repeated IDs in one cell and unknown IDs cannot inflate the report', () => {
+  const problems = (text, source = register) => review(text, source).problems.join('\n');
+  assert.match(problems(journeys(), register + '\n' + spec('Implemented')), /duplicate.*L2-001/i);
+  assert.match(problems(journeys({ family: ['`L2-001–L2-003`, `L2-003`'] })), /repeats L2-003/);
+  assert.match(problems(journeys({ journey: 'L2-001, L2-001 | 100%' })), /repeats L2-001/);
+  assert.match(problems(journeys({ family: ['`L2-001–L2-005`'] })), /L2-005.*not in the register/);
+  assert.match(problems(journeys().replace('Part | `L2-001–L2-002`', 'Part | `L2-009`')), /L2-009.*not in the register/);
+  assert.match(problems(journeys(), register.replace('Partial', 'Pending')), /no usable status/);
+});
+
+test('Admin totals follow valid per-journey scores and the numbered criteria in L2', () => {
+  const source = register.replace('Partial. Evidence.', 'Partial. Evidence.\n\n**Acceptance Criteria:**\n1. A\n2. B\n3. C');
+  const admin = (score) => journeys({ journey: `L2-003 | ${score}` })
+    .replace('## Family journeys', '## Family journeys\n\n**3 of 3 journey criteria met (100%).**');
+  const result = review(admin('2/3 | 67%'), source);
+  assert.match(result.text, /2 of 3 journey criteria met \(67%\)/);
+  assert.deepEqual(review(result.text, source).problems, []);
+  for (const score of ['4/3 | 99%', '0/0 | 0%', '2/2 | 100%', '3/4 | 75%']) {
+    assert.match(review(admin(score), source).problems.join('\n'), /invalid criteria/i);
+  }
+});
+
 test('rounding never turns unfinished work into 100%', () => {
   assert.equal(percent(199, 200), 99);
   assert.equal(percent(200, 200), 100);

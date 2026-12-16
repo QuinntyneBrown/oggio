@@ -19,11 +19,15 @@ const known = ['Implemented', 'Partial', 'Gap', 'Superseded', 'Removed'];
 const retiredStatus = (status) => status === 'Superseded' || status === 'Removed';
 
 /** Every L2 ID with the first word of its status. */
-export function statuses(spec) {
+export function statuses(spec, problems = [], criteria = new Map()) {
   const found = new Map();
   for (const section of spec.split(/^(?=## L2-\d+:)/m)) {
     const id = section.match(/^## (L2-\d+):/)?.[1];
-    if (id) found.set(id, section.match(/\*\*Status:\*\* (\w+)/)?.[1] ?? 'missing');
+    if (!id) continue;
+    if (found.has(id)) problems.push(`Duplicate register entry for ${id}.`);
+    found.set(id, section.match(/\*\*Status:\*\* (\w+)/)?.[1] ?? 'missing');
+    const acceptance = section.split('**Acceptance Criteria:**')[1];
+    if (acceptance) criteria.set(id, acceptance.match(/^\d+\. /gm)?.length ?? 0);
   }
   return found;
 }
@@ -38,7 +42,16 @@ const slug = (heading) => heading.toLowerCase().replace(/[^\w\s-]/g, '').trim().
 
 /** The tracker with correct counts, and everything that a count cannot fix. */
 export function review(journeys, spec) {
-  const register = statuses(spec);
+  const unfixable = [];
+  const criteriaCounts = new Map();
+  const register = statuses(spec, unfixable, criteriaCounts);
+  const scores = new Map();
+  function validate(name, list) {
+    for (const [i, id] of list.entries()) {
+      if (!register.has(id)) unfixable.push(`"${name}" names ${id}, which is not in the register.`);
+      if (list.indexOf(id) !== i) unfixable.push(`"${name}" repeats ${id}.`);
+    }
+  }
   const count = (list) => {
     const of = (status) => list.filter((id) => register.get(id) === status).length;
     const retired = list.filter((id) => retiredStatus(register.get(id))).length;
@@ -49,7 +62,6 @@ export function review(journeys, spec) {
   };
   const everyone = [...register.keys()];
   const areas = [];
-  const unfixable = [];
   let section = '';
   let headline = false;
 
@@ -62,6 +74,7 @@ export function review(journeys, spec) {
     const area = line.match(/^(\| .*?)(\| )((?:`L2-\d+(?:–L2-\d+)?`(?:, )?)+)( \| )\d+\/\d+ \| \d+ \| \d+ \| \d+(%?) \|$/);
     if (area) {
       const list = ids(area[3]);
+      validate(name, list);
       const { done, partial, gaps, retired, total } = count(list);
       // The shared table breaks down one row of the register's table.
       if (!area[5]) areas.push({ list, anchor: line.match(/\(#([\w-]+)\)/)?.[1] });
@@ -74,13 +87,20 @@ export function review(journeys, spec) {
     if (row) {
       const cells = line.split(' | ').slice(1);
       const named = ids(cells.filter((cell) => /^[\s`[]*L2-\d/.test(cell)).join(' '));
-      const unknown = named.filter((id) => !register.has(id));
-      for (const id of unknown) unfixable.push(`"${name}" names ${id}, which is not in the register.`);
+      validate(name, named);
       const criteria = line.match(/\| (\d+)\/(\d+) \| \d+% \|/);
-      if (named.length && !unknown.length) {
+      if (named.length && named.every((id) => register.has(id))) {
         const own = count(named);
         if (!own.total) unfixable.push(`"${name}" has no active requirements. Move it to the history.`);
-        const score = criteria ? percent(Number(criteria[1]), Number(criteria[2])) : percent(own.done, own.total);
+        if (!criteria) return row[1] + percent(own.done, own.total) + row[3];
+        const met = Number(criteria[1]);
+        const possible = Number(criteria[2]);
+        const expected = criteriaCounts.get(named[0]);
+        if (!possible || met > possible || named.length !== 1 || (expected !== undefined && possible !== expected))
+          unfixable.push(`"${name}" has invalid criteria ${met}/${possible} for ${named[0]}.`);
+        const totals = scores.get(section) ?? { met: 0, possible: 0 };
+        scores.set(section, { met: totals.met + met, possible: totals.possible + possible });
+        const score = percent(met, possible);
         if (score === 100)
           for (const id of named.filter((id) => !retiredStatus(register.get(id)) && register.get(id) !== 'Implemented'))
             unfixable.push(`"${name}" claims 100%, but ${id} is ${register.get(id)}.`);
@@ -94,6 +114,12 @@ export function review(journeys, spec) {
   section = '';
   const corrected = lines.map((line) => {
     if (line.startsWith('## ')) section = slug(line.slice(3));
+    if (/^\*\*\d+ of \d+ journey criteria met/.test(line)) {
+      const { met, possible } = scores.get(section) ?? { met: 0, possible: 0 };
+      if (!possible) unfixable.push(`Missing criteria for ${section}.`);
+      return line.replace(/\d+ of \d+ journey criteria met \(\d+%\)/,
+        `${met} of ${possible} journey criteria met (${percent(met, possible)}%)`);
+    }
     const mine = areas.find((area) => area.anchor === section);
     if (!section && /\d+ of \d+ requirements implemented \(\d+%\)/.test(line)) {
       headline = /\*\*\d+ gaps\*\* and \*\*\d+ partial requirements\*\*/.test(line);
