@@ -59,6 +59,7 @@ if (!builder.Environment.IsEnvironment("Testing"))
 {
     builder.Services.AddHostedService<ExpireTodayPlans>();
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.MorningEmailJob>());
+    builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Push.PushJob>());
 }
 var app = builder.Build();
 if (app.Environment.IsDevelopment())

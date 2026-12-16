@@ -6,14 +6,22 @@ using Oggio.Infrastructure;
 
 namespace Oggio.Api.Accounts;
 
-/// <summary>L2-187: the emails a signed-in family chose. Nothing can be turned on until email is delivered.</summary>
+/// <summary>L2-187: the emails a signed-in family chose. The page offers them only once email is delivered.</summary>
 public sealed class EmailPreferences(FamilyDb db, TimeProvider clock, IConfiguration config, IEnumerable<Email.IMailSender> mail)
 {
     public static readonly string[] Times = ["06:30", "07:00", "07:30", "08:00", "09:00"];
     public bool Available => config.GetValue<bool>("Email:Delivery") && mail.Any();
 
     /// <summary>Saves only what the change names, so two rows saving at once keep both answers.</summary>
-    public async Task Save(Guid account, bool? emailPick, string? emailTime, bool? weeklyLookAhead, CancellationToken token)
+    public Task Save(Guid account, bool? emailPick, string? emailTime, bool? weeklyLookAhead, CancellationToken token) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(async ct =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            await Apply(account, emailPick, emailTime, weeklyLookAhead, ct);
+            await transaction.CommitAsync(ct);
+        }, token);
+
+    private async Task Apply(Guid account, bool? emailPick, string? emailTime, bool? weeklyLookAhead, CancellationToken token)
     {
         var mine = db.Accounts.Where(x => x.Id == account);
         DateTimeOffset? now = clock.GetUtcNow();

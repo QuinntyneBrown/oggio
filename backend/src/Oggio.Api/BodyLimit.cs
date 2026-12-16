@@ -12,6 +12,7 @@ namespace Oggio.Api;
 internal static partial class BodyLimit
 {
     public const int Bytes = 16 * 1024;
+    private const int AccountBytes = 1024;
 
     [GeneratedRegex("^/api/admin/events/[^/]+/images/?$", RegexOptions.IgnoreCase)]
     private static partial Regex PhotoRoute();
@@ -25,9 +26,11 @@ internal static partial class BodyLimit
         {
             var request = context.Request;
             if (!request.Path.StartsWithSegments("/api") || IsPhotoUpload(request)) { await next(); return; }
-            if (request.ContentLength > Bytes) { await TooLarge(context); return; }
+            // L2-188: the account's own writes are tiny, and take at most 1 KiB.
+            var limit = request.Path.StartsWithSegments("/api/account") ? AccountBytes : Bytes;
+            if (request.ContentLength > limit) { await TooLarge(context); return; }
             // A body with no length (chunked) is counted as it is read, before anything is saved.
-            request.Body = new Counted(request.Body);
+            request.Body = new Counted(request.Body, limit);
             try { await next(); }
             catch (TooLargeException) when (!context.Response.HasStarted) { await TooLarge(context); }
         });
@@ -44,13 +47,13 @@ internal static partial class BodyLimit
 
     private sealed class TooLargeException : IOException;
 
-    private sealed class Counted(Stream inner) : Stream
+    private sealed class Counted(Stream inner, int limit) : Stream
     {
         private long read;
         private int Count(int n)
         {
             read += n;
-            if (read > Bytes) throw new TooLargeException();
+            if (read > limit) throw new TooLargeException();
             return n;
         }
         public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken token = default) =>

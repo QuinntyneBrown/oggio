@@ -55,6 +55,14 @@ public sealed partial class AccountStore
         }, token);
     }
 
+    /// <summary>L2-188: deleted only when it is this account's, and repeatable either way.</summary>
+    public Task DeletePush(Guid account, string endpoint, CancellationToken token)
+    {
+        var id = BrowserSession.Hash(endpoint);
+        return db.PushSubscriptions.Where(p => p.Id == id && db.AccountSessions.Any(s => s.Id == p.SessionId && s.AccountId == account))
+            .ExecuteDeleteAsync(token);
+    }
+
     private static bool ValidKey(string value, int length)
     {
         if (value?.Length != System.Buffers.Text.Base64Url.GetEncodedLength(length)) return false;

@@ -22,8 +22,11 @@ export async function signedIn(page: Page, account = maya, answer?: (route: Rout
   // Email is not delivered unless a test says so, so My Account offers no choices.
   await page.route('**/api/account/preferences', (route) =>
     route.fulfill({
-      json: { available: false, emailPick: false, emailTime: '07:00', weeklyLookAhead: false },
+      json: { emailPick: false, emailTime: '07:00', weeklyLookAhead: false },
     }),
+  );
+  await page.route('**/api/account/delivery', (route) =>
+    route.fulfill({ json: { email: false, pushKey: null } }),
   );
   await page.route('**/api/account', (route) =>
     answer ? answer(route) : route.fulfill({ json: account }),
