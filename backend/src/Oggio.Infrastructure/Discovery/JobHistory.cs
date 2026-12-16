@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
@@ -15,7 +17,7 @@ public record SourceResult(string Source, string Host, DateTimeOffset StartedAt,
     {
         var due = after == null ? null : Next(after);
         var skipped = outcome is "Not due" or "Terms not approved" or "Disabled";
-        if (skipped || after == null || outcome == Refresh.Unavailable || after == before)
+        if (skipped || after == null || outcome == Refresh.Unavailable || ReferenceEquals(after, before))
             return new(id, source.Url.IdnHost, start, end, skipped ? "Skipped" : "Failed",
                 outcome == Refresh.Unavailable ? "Publisher unavailable" : outcome,
                 null, null, null, null, null, null, null, requests, bytes, due);
@@ -62,12 +64,14 @@ public record JobRun(string Id, string Job, string Trigger, string Scope, string
     public string? Execution { get; init; }
     public string? Platform { get; init; }
     public string? Version { get; init; }
+    public Dictionary<string,int>? SourceVersions { get; init; }
     public string? Reason { get; init; }
     public SourceResult[] Results { get; init; } = [];
     public int? Upcoming { get; init; }
     public int? UniqueChecked { get; init; }
+    public Scores.ScoreSummary? Scores { get; init; }
     public bool Active => Status is "Queued" or "Running";
-    public int Failed => Results.Count(r => r.Status is "Failed" or "Partial");
+    public int Failed => Scores?.Failed ?? Results.Count(r => r.Status is "Failed" or "Partial");
     public string Outcome => Failed == 0 ? "Completed" :
         Results.Any(r => r.Status is "Completed" or "Partial") ? "Partial" : "Failed";
 
@@ -89,11 +93,59 @@ public sealed class JobHistory(FamilyDb db, TimeProvider clock)
 
     private JobRun Decode(string json) => JsonSerializer.Deserialize<JobRun>(json)!.Expire(clock.GetUtcNow());
 
+    public async Task Reconcile(JobRun[] recent, string execution, string platform, DateTimeOffset started,
+        DateTimeOffset? ended, CancellationToken token)
+    {
+        if (started < clock.GetUtcNow().AddDays(-90)) return;
+        var known = recent.FirstOrDefault(r => r.Execution == execution);
+        var terminal = platform is "Failed" or "Stopped" or "Succeeded" or "Cancelled";
+        if (known == null)
+        {
+            if (!terminal || started.AddMinutes(3) > clock.GetUtcNow()) return;
+            var id = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(execution)))[..32];
+            if (await Find(id, token) != null) return;
+            var missed = new JobRun(id, "Discovery", "Scheduled", "All", [], null, started)
+            {
+                Status = "Failed", Execution = execution, Platform = platform, EndedAt = ended,
+                Reason = "No ingestion record from the worker"
+            };
+            db.Add(new AdminDocument { Id = "run-" + id, Data = JsonSerializer.Serialize(missed), Version = Guid.NewGuid() });
+            await db.SaveChangesAsync(token);
+        }
+        else if (known.Platform != platform)
+        {
+            await Change(known.Id, r => r with
+            {
+                Platform = platform,
+                Status = terminal && r.Active ? platform is "Cancelled" or "Stopped" ? "Cancelled" :
+                    ended - started >= TimeSpan.FromMinutes(8) ? "Timed out" : "Failed" : r.Status,
+                Reason = terminal && r.Active ? "Execution ended without a worker result" : r.Reason,
+                EndedAt = terminal && r.Active ? ended : r.EndedAt
+            }, token);
+        }
+    }
+
+    public async Task Cleanup(CancellationToken token)
+    {
+        var cutoff = clock.GetUtcNow().AddDays(-90);
+        if (db.Database.IsSqlServer())
+        {
+            await db.Database.ExecuteSqlRawAsync("IF OBJECT_ID('dbo.CleanDiscoveryHistory') IS NOT NULL EXEC dbo.CleanDiscoveryHistory", token);
+            return;
+        }
+        var stale = (await db.AdminDocuments.AsNoTracking().Where(d => d.Id.StartsWith("run-"))
+            .Select(d => d.Data).ToListAsync(token)).Select(Decode).Where(r => r.QueuedAt < cutoff)
+            .SelectMany(r => new[] { "events-" + r.Id, "run-" + r.Id }).ToArray();
+        if (stale.Length > 0) await db.AdminDocuments.Where(d => stale.Contains(d.Id)).ExecuteDeleteAsync(token);
+    }
+
     public async Task<JobRun[]> Recent(CancellationToken token)
     {
         var since = clock.GetUtcNow().AddDays(-90);
-        var rows = await db.AdminDocuments.AsNoTracking().Where(d => d.Id.StartsWith("run-"))
-            .Select(d => d.Data).ToListAsync(token);
+        var query = db.AdminDocuments.AsNoTracking().Where(d => d.Id.StartsWith("run-")).Select(d => d.Data);
+        // As in FeedStore, avoid quadratic SqlClient reads of large nvarchar(max) values.
+        token.ThrowIfCancellationRequested();
+        var rows = db.Database.IsSqlServer() ? query.ToList() : await query.ToListAsync(token);
         return rows.Select(Decode).Where(r => r.QueuedAt >= since).OrderByDescending(r => r.QueuedAt).ToArray();
     }
 

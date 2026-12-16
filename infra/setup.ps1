@@ -66,11 +66,18 @@ function Invoke-Permissions {
   $token = az account get-access-token --resource https://database.windows.net/ --query accessToken -o tsv
   $text = (Get-Content "$PSScriptRoot/permissions.sql" -Raw).
     Replace('$(ApiClientId)', $result.API_CLIENT_ID.value).Replace('$(JobClientId)', $result.JOB_CLIENT_ID.value).
-    Replace('$(MigrateClientId)', $result.MIGRATE_CLIENT_ID.value) -replace '(?m)^GO\s*$', ''
+    Replace('$(MigrateClientId)', $result.MIGRATE_CLIENT_ID.value)
   for ($try = 1; ; $try++) {
     $db = [System.Data.SqlClient.SqlConnection]::new("Server=tcp:$server,1433;Database=oggio;Encrypt=True;Connection Timeout=30")
     $db.AccessToken = $token
-    try { $db.Open(); $run = $db.CreateCommand(); $run.CommandText = $text; [void]$run.ExecuteNonQuery(); return }
+    try {
+      $db.Open()
+      $run = $db.CreateCommand()
+      foreach ($batch in ($text -split '(?m)^GO\s*$')) {
+        if ($batch.Trim()) { $run.CommandText = $batch; [void]$run.ExecuteNonQuery() }
+      }
+      return
+    }
     # A new firewall rule can take a minute to apply.
     catch { if ($try -ge 12) { throw }; Start-Sleep 10 }
     finally { $db.Dispose() }

@@ -15,7 +15,8 @@ public record DiscoveryEntry(string Id, Source Calendar, SourceRevision? Revisio
         var entries = sources.Select(s => new DiscoveryEntry(CalendarEstimate.Id(s), s, null)).ToList();
         if (includeManaged)
             foreach (var revision in await ManagedSources.Read(db, token))
-                if (revision.Mapping.Valid && !entries.Any(e => e.Calendar.Url == new Uri(revision.Mapping.Url)))
+                if (revision.Mapping.Valid && !entries.Any(e => e.Calendar.Url == new Uri(revision.Mapping.Url) ||
+                    e.Calendar.Formerly == new Uri(revision.Mapping.Url)))
                     entries.Add(new(revision.Id, revision.Mapping.Calendar() with
                     { Approved = revision.Approved && revision.Enabled && revision.Mapping.Ready }, revision));
         return entries.ToArray();
@@ -34,6 +35,7 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
         var history = services.GetRequiredService<JobHistory>();
         var db = services.GetRequiredService<FamilyDb>();
         var entries = await DiscoveryEntry.Load(db, sources, includeManaged, token);
+        if (request == null) entries = entries.Where(e => e.Revision == null || e.Calendar.Approved).ToArray();
         var execution = Environment.GetEnvironmentVariable("CONTAINER_APP_JOB_EXECUTION_NAME");
         JobRun run;
         if (request != null)
@@ -44,6 +46,7 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
             var chosen = entries.Where(e => run.Selected.Contains(e.Id)).ToArray();
             if (chosen.Length == 0 || chosen.Length != run.Selected.Length ||
                 chosen.Select(e => e.Id).Distinct().Count() != chosen.Length ||
+                chosen.Any(e => e.Revision != null && run.SourceVersions?.GetValueOrDefault(e.Id) != e.Revision.Version) ||
                 !await ManagedSources.Owner(db, run.Actor, token))
                 return await history.Change(run.Id, r => r with { Status = "Cancelled", EndedAt = clock.GetUtcNow(),
                     Reason = "Access or registry changed" }, token);
@@ -51,13 +54,17 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
         }
         else
         {
-            var queued = await history.Queue(new(Guid.NewGuid().ToString("N"), "Discovery", trigger,
-                includeManaged ? "All" : "Selected", entries.Select(e => e.Id).ToArray(), null, clock.GetUtcNow()), token);
+            if (trigger == "Scheduled") await history.Cleanup(token);
+            var queued = await history.Queue(new JobRun(Guid.NewGuid().ToString("N"), "Discovery", trigger,
+                includeManaged ? "All" : "Selected", entries.Select(e => e.Id).ToArray(), null, clock.GetUtcNow())
+            {
+                SourceVersions = entries.Where(e => e.Revision != null).ToDictionary(e => e.Id, e => e.Revision!.Version)
+            }, token);
             if (!queued.Created) return null;
             run = queued.Run;
         }
         if (await history.Change(run.Id, r => r.Status != "Queued" ? null : r with { Status = "Running",
-            StartedAt = clock.GetUtcNow(), Execution = execution ?? r.Execution ?? Environment.MachineName,
+            StartedAt = clock.GetUtcNow(), Execution = execution ?? r.Execution ?? "local-" + run.Id,
             Version = Environment.GetEnvironmentVariable("OGGIO_COMMIT") ?? "local" }, token) == null) return null;
 
         var directories = new LocationDirectories();
@@ -83,6 +90,8 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
                 {
                     outcome = entry.Revision is { Approved: true, Enabled: false } ? "Disabled" :
                         await provider.GetRequiredService<IMediator>().Send(refresh, cancellation);
+                    if (outcome == Refresh.Unavailable && traffic?.Blocked(source.Url.IdnHost) == true)
+                        outcome = "Blocked by publisher policy";
                     if (outcome.StartsWith("Checked", StringComparison.Ordinal))
                         after = await store.Find(source.Url.AbsoluteUri, cancellation);
                 }
@@ -111,6 +120,7 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
             }, token);
 
             var now = clock.GetUtcNow();
+            services.GetRequiredService<PublicCalendarIndex>().Invalidate();
             var inventory = await services.GetRequiredService<IListings>().Read(token);
             db.Add(new AdminDocument { Id = "events-" + run.Id, Data = JsonSerializer.Serialize(ids) });
             return await history.Change(run.Id, r => r with

@@ -48,6 +48,8 @@ public static class Facts
             start == null || end == null || end <= start || end - start > TimeSpan.FromDays(1) ||
             min < 0 || max > 120 || min > max || price < 0) return null;
         if (!Uri.TryCreate(source.Url, url ?? source.Url.AbsoluteUri, out var link) || !Public(link)) return null;
+        if (source.Managed && !PublicPublisher.Address(link.AbsoluteUri))
+            throw new InvalidDataException("Unsafe public event link.");
         venue = venue.Trim();
         if (source.Venues.TryGetValue(venue, out var point)) { lat ??= point.Latitude; lon ??= point.Longitude; venue = point.Name ?? venue; }
         if (lat is not (>= -90 and <= 90) || lon is not (>= -180 and <= 180)) return null;

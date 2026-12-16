@@ -41,6 +41,8 @@ const settled = (path) =>
 async function setImage(path, next) {
   const { template } = (await settled(path)).properties;
   template.containers[0].image = next;
+  const version = template.containers[0].env?.find((item) => item.name === 'OGGIO_COMMIT');
+  if (version) version.value = next.split('@').at(-1);
   await arm('PATCH', path, { properties: { template } });
   await settled(path);
 }

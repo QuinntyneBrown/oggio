@@ -21,6 +21,9 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
     private DateTimeOffset nextExpiry;
     private readonly DateTimeOffset startupEnds = clock.GetUtcNow().AddMinutes(2);
     private volatile bool missing;
+    private int invalidated;
+
+    public void Invalidate() => Interlocked.Exchange(ref invalidated, 1);
 
     public bool AwaitingCalendars => refreshingLocally && missing && clock.GetUtcNow() < startupEnds;
 
@@ -40,9 +43,10 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
         await gate.WaitAsync(token);
         try
         {
-            if (clock.GetUtcNow() < expires) return calendar;
+            if (Interlocked.Exchange(ref invalidated, 0) == 0 && clock.GetUtcNow() < expires) return calendar;
             var versions = await revisions(token);
             var allowed = managed == null ? approved : approved.Concat((await managed(token))
+                .Where(s => !registry.Sources.Any(b => b.Url == s.Url || b.Formerly == s.Url))
                 .Select(s => new KeyValuePair<string, string>(FeedStore.Id(s.Url.AbsoluteUri), s.Url.AbsoluteUri)))
                 .DistinctBy(p => p.Key).ToDictionary();
             var now = clock.GetUtcNow();

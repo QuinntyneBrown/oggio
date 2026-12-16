@@ -11,7 +11,7 @@ namespace Oggio.Api.Controllers;
 [ApiController, Authorize, AdminWrites, Route("api/admin/jobs")]
 public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, Registry registry, JobHistory history,
     IJobLauncher launcher, CalendarReader reader, IConfiguration config, IHostEnvironment environment,
-    TimeProvider clock) : ControllerBase
+    TimeProvider clock, PublicCalendarIndex index) : ControllerBase
 {
     private static readonly Lazy<Registry> All = new(() => Registry.Load(true));
     private bool Owner => directory.Me.Role == "Owner";
@@ -64,7 +64,8 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
             {
                 r.Id, r.Job, r.Trigger, r.Scope, r.StartedAt, r.QueuedAt, r.EndedAt, r.Status, r.Failed, r.Upcoming,
                 r.UniqueChecked, total = r.Selected.Length, progress = r.Results.Length,
-                @checked = Total(r, x => x.Checked), added = Total(r, x => x.Added), updated = Total(r, x => x.Updated)
+                @checked = r.Scores?.Scored ?? Total(r, x => x.Checked), added = r.Scores?.New ?? Total(r, x => x.Added),
+                updated = Total(r, x => x.Updated)
             })
         });
     }
@@ -83,7 +84,7 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
     public async Task<IActionResult> Detail(string id, CancellationToken token) =>
         await history.Find(id, token) is { } run ? Ok(run) : NotFound();
 
-    public record StartRequest(Guid RequestId, bool All, string[]? Sources);
+    public record StartRequest(Guid RequestId, bool All, string[]? Sources, string[]? Reviewed = null);
 
     [HttpPost("runs")]
     public async Task<IActionResult> Start(StartRequest request, CancellationToken token)
@@ -97,8 +98,13 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
         if (selected.Length == 0 || !request.All && selected.Length != ids.Length ||
             !selected.Any(e => e.Calendar.Approved) || selected.DistinctBy(e => e.Id).Count() != selected.Length)
             return BadRequest();
-        var (run, created) = await history.Queue(new(request.RequestId.ToString("N"), "Discovery", "Manual",
-            request.All ? "All" : "Selected", selected.Select(e => e.Id).ToArray(), directory.Me.Id, clock.GetUtcNow()), token);
+        if (request.Reviewed != null && !selected.Select(e => e.Id).ToHashSet().SetEquals(request.Reviewed))
+            return Problem(statusCode: 409, detail: "The registry changed. Review the selection again.");
+        var (run, created) = await history.Queue(new JobRun(request.RequestId.ToString("N"), "Discovery", "Manual",
+            request.All ? "All" : "Selected", selected.Select(e => e.Id).ToArray(), directory.Me.Id, clock.GetUtcNow())
+        {
+            SourceVersions = selected.Where(e => e.Revision != null).ToDictionary(e => e.Id, e => e.Revision!.Version)
+        }, token);
         if (created && !launcher.Start(run.Id))
             await history.Change(run.Id, r => r with { Status = "Failed", Reason = "Queue unavailable",
                 EndedAt = clock.GetUtcNow() }, CancellationToken.None);
@@ -164,6 +170,7 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
         if (await Duplicate(mapping, edit.Id, token) is { } duplicate) return Conflict(new { duplicate });
         if (enabled && (await reader.Preview(mapping, token)).Blocker is { } blocker)
             return Problem(statusCode: 400, detail: blocker);
+        if (!await ManagedSources.Owner(db, directory.Me.Id, token)) return Forbid();
         var change = new SourceRevision(edit.Id ?? Guid.NewGuid().ToString("N"), edit.Version + 1, mapping,
             edit.Action, directory.Me.Id, clock.GetUtcNow(), approved, enabled);
         if (row == null)
@@ -175,6 +182,7 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
         row.Version = Guid.NewGuid();
         try { await db.SaveChangesAsync(token); }
         catch (DbUpdateException) { return Conflict(); }
+        index.Invalidate();
         return Ok(change);
     }
 }

@@ -22,7 +22,7 @@ public record CalendarMapping(string Url, string Name, string Region, string Zon
 
     public Source Calendar() => new(Region, Format, new Uri(Url), Zone, true, Terms,
         Latitude is double lat && Longitude is double lon ? new() { [Venue.Trim()] = new(lat, lon) } : [])
-        { Credit = Credit };
+        { Credit = Credit, Managed = true };
 }
 
 public record SourceRevision(string Id, int Version, CalendarMapping Mapping, string Action, string Actor,
@@ -53,14 +53,14 @@ public static class ManagedSources
 }
 
 public record CalendarPreview(string Format, string[] Links, int Accepted, int Rejected,
-    int Duplicates, string[] Venues, Listing[] Samples, string? Blocker);
+    int Duplicates, string[] Venues, Listing[] Samples, string? Blocker, bool? LocalTimes = null);
 
 public sealed class CalendarReader(IFetcher fetcher, IEnumerable<IEventAdapter> adapters, TimeProvider clock)
 {
     public async Task<CalendarPreview> Preview(CalendarMapping mapping, CancellationToken token)
     {
         static CalendarPreview Block(string reason) => new("", [], 0, 0, 0, [], [], reason);
-        if (!mapping.Valid || !TimeZoneInfo.TryFindSystemTimeZoneById(mapping.Zone, out _))
+        if (!mapping.Valid || string.IsNullOrWhiteSpace(mapping.Zone) || !TimeZoneInfo.TryFindSystemTimeZoneById(mapping.Zone, out _))
             return Block("Blocked address or invalid time zone");
         var source = mapping.Calendar() with { Terms = "Public preview only", Format = "preview" };
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -68,9 +68,12 @@ public sealed class CalendarReader(IFetcher fetcher, IEnumerable<IEventAdapter> 
         try
         {
             var download = await fetcher.Read(source, null, deadline.Token);
-            if (download?.Body is not { } raw) return Block("Publisher unavailable or disallowed by publisher policy");
+            if (download?.Body is not { } raw)
+                return Block(fetcher is PoliteFetcher polite && polite.Blocked(source.Url.IdnHost)
+                    ? "Blocked by publisher policy" : "Publisher unavailable");
             var body = raw.Trim();
             string format;
+            bool? local = null;
             string[] venues = [], links = [];
             int count;
             if (body.StartsWith("BEGIN:VCALENDAR", StringComparison.OrdinalIgnoreCase))
@@ -78,6 +81,8 @@ public sealed class CalendarReader(IFetcher fetcher, IEnumerable<IEventAdapter> 
                 if (!body.EndsWith("END:VCALENDAR", StringComparison.OrdinalIgnoreCase)) return Block("Incomplete calendar");
                 format = "ical";
                 var lines = body.Split('\n');
+                local = lines.Any(line => line.StartsWith("DTSTART:", StringComparison.OrdinalIgnoreCase)
+                    && !line.TrimEnd().EndsWith('Z'));
                 count = lines.Count(l => l.TrimEnd().Equals("BEGIN:VEVENT", StringComparison.OrdinalIgnoreCase));
                 venues = lines.Where(l => l.StartsWith("LOCATION:", StringComparison.OrdinalIgnoreCase))
                     .Select(l => l[9..].Trim()).Distinct().Take(8).ToArray();
@@ -108,11 +113,13 @@ public sealed class CalendarReader(IFetcher fetcher, IEnumerable<IEventAdapter> 
             var parsed = adapters.Single(a => a.Format == format).Parse(source with { Format = format }, body)
                 .Where(l => l.End > clock.GetUtcNow()).ToArray();
             var unique = parsed.DistinctBy(Verification.Key).ToArray();
+            if (unique.Any(l => !PublicPublisher.Address(l.Url)))
+                return Block("Blocked event link. Verify public listing URLs.");
             return new(format, links, unique.Length, Math.Max(count - parsed.Length, 0), parsed.Length - unique.Length,
                 venues.Where(v => v.Length is > 0 and <= 240).ToArray(), unique.Take(6).ToArray(),
                 count == 0 && unique.Length == 0 ? "Empty calendar" :
                 unique.Length == 0 ? "No usable events. Check dates and venue coordinates." :
-                mapping.Format != format ? "Confirm the detected adapter and revalidate" : null);
+                mapping.Format != format ? "Confirm the detected adapter and revalidate" : null, local);
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested) { return Block("Publisher timed out"); }
         catch (HttpRequestException) { return Block("Blocked or inaccessible publisher"); }

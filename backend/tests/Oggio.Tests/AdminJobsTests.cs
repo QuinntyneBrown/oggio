@@ -59,9 +59,11 @@ public class AdminJobsTests
         var services = scope.ServiceProvider;
         var store = services.GetRequiredService<IFeedStore>();
         var now = site.Clock.GetUtcNow();
-        await store.Put(new(sources[3].Url.AbsoluteUri, now.AddDays(-1), null, null, []), default);
+        var prior = new Listing("Earlier swim", now.AddHours(-4), now.AddHours(-3), "Pool", 43, -79,
+            "https://broken.example/swim", 0, 0, 120, [], null);
+        await store.Put(new(sources[3].Url.AbsoluteUri, now.AddDays(-1), null, null, [prior]), default);
         var worker = services.GetRequiredService<DiscoveryWorker>();
-        await worker.Execute([sources[2] with { Url = sources[2].Url }], false, null, "CLI", default);
+        await worker.Execute([sources[2]], false, null, "CLI", default);
         var run = (await worker.Execute(sources, true, null, "Scheduled", default))!;
         Assert.Equal("Partial", run.Status);
         Assert.Equal(1, run.UniqueChecked);
@@ -69,6 +71,9 @@ public class AdminJobsTests
         Assert.Equal(2, run.Results.Count(r => r.Added == 1));
         Assert.Contains(run.Results, r => r.Reason == "Not due");
         Assert.Contains(run.Results, r => r.Reason == "Publisher unavailable");
+        using var fresh = site.Services.CreateScope();
+        var kept = await fresh.ServiceProvider.GetRequiredService<IFeedStore>().Find(sources[3].Url.AbsoluteUri, default);
+        Assert.Equal(prior.Title, Assert.Single(kept!.Listings).Title);
         Assert.Contains(run.Results, r => r.Checked == 0);
         var calls = publisher.Calls;
         var overview = await browser.GetFromJsonAsync<JsonElement>(Root);
@@ -77,6 +82,8 @@ public class AdminJobsTests
         var start = Root + "/runs";
         Assert.Equal(HttpStatusCode.BadRequest, (await browser.PostAsJsonAsync(start,
             new { requestId = Guid.NewGuid(), sources = Array.Empty<string>() })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await browser.PostAsJsonAsync(start,
+            new { requestId = Guid.NewGuid(), all = true, reviewed = new[] { "obsolete" } })).StatusCode);
         var selection = new[] { CalendarEstimate.Id(sources[3]) };
         for (var i = 0; i < 2; i++)
             Assert.Equal(HttpStatusCode.Accepted, (await browser.PostAsJsonAsync(start,
@@ -88,9 +95,16 @@ public class AdminJobsTests
         var next = await worker.Execute(sources, true, null, "Scheduled", default);
         Assert.Equal(0, next!.Results.Sum(r => r.Added));
         var history = services.GetRequiredService<JobHistory>();
+        await history.Reconcile(await history.Recent(default), run.Execution!, "Succeeded", now, now.AddSeconds(1), default);
+        await history.Reconcile(await history.Recent(default), "missed", "Failed", now, now.AddSeconds(1), default);
+        Assert.Contains(await history.Recent(default), r => r.Execution == "missed" && r.Status == "Failed");
+        Assert.Equal("Partial", (await history.Find(run.Id, default))!.Status);
         Assert.Equal(1, (await history.Find(run.Id, default))!.Upcoming);
         Assert.Equal("Timed out", (run with { Status = "Running" }).Expire(site.Clock.GetUtcNow()).Status);
         Assert.Equal("Failed", (run with { Status = "Queued", StartedAt = null }).Expire(site.Clock.GetUtcNow()).Status);
+        site.Clock.Advance(TimeSpan.FromDays(91));
+        await history.Cleanup(default);
+        Assert.Null(await history.Find(run.Id, default));
     }
 
     [Fact]
@@ -131,6 +145,15 @@ public class AdminJobsTests
         Assert.Equal(1, run!.Upcoming);
         var events = await owner.GetFromJsonAsync<EventList>("/api/admin/events?run=" + run.Id);
         Assert.Equal("Family swim", Assert.Single(events!.Events).Title);
+        var pause = new { revision.Id, version = 2, mapping, action = "pause" };
+        (await owner.PostAsJsonAsync(save, pause)).EnsureSuccessStatusCode();
+        Assert.Empty(await ManagedSources.Active(db, default));
+        var hidden = await owner.GetFromJsonAsync<EventList>("/api/admin/events?run=" + run.Id);
+        Assert.Empty(hidden!.Events);
+        (await owner.PostAsJsonAsync(save, new { revision.Id, version = 3, mapping, action = "resume" })).EnsureSuccessStatusCode();
+        Assert.Single(await ManagedSources.Active(db, default));
+        (await owner.PostAsJsonAsync(save, new { revision.Id, version = 4, mapping, action = "rollback" })).EnsureSuccessStatusCode();
+        Assert.Empty(await ManagedSources.Active(db, default));
         using var editor = site.Browser();
         await owner.PostAsJsonAsync("/api/admin/admins", new { email = "editor@example.org", role = "Editor" });
         await site.SignIn(editor, "editor@example.org");
@@ -138,6 +161,48 @@ public class AdminJobsTests
         Assert.Equal(HttpStatusCode.Forbidden, (await editor.PostAsJsonAsync(save, draft)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await editor.PostAsJsonAsync(Root + "/runs",
             new { requestId = Guid.NewGuid(), all = true })).StatusCode);
+    }
+
+    [Fact]
+    public async Task NinetyDaysOfHistoryAreQueryableWithoutPublisherTraffic()
+    {
+        var publisher = new Publisher();
+        var sources = Enumerable.Range(0, 60).Select(n => Calendar($"city{n}")).ToArray();
+        await using var site = new AdminApiTests.Site(extend: b => b.ConfigureServices(s =>
+        {
+            s.AddSingleton(new Registry(sources));
+            s.AddSingleton<IFetcher>(publisher);
+        }));
+        using var owner = site.Browser();
+        await site.SignIn(owner, "owner@example.org");
+        using var scope = site.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        var ids = sources.Select(CalendarEstimate.Id).ToArray();
+        for (var i = 0; i < 360; i++)
+        {
+            var at = site.Clock.GetUtcNow().AddHours(-6 * i);
+            var run = new JobRun(Guid.NewGuid().ToString("N"), "Discovery", "Scheduled", "All", ids, null, at)
+            {
+                StartedAt = at, EndedAt = at.AddMinutes(1), Status = "Completed",
+                Results = sources.Select(s => new SourceResult(CalendarEstimate.Id(s), s.Url.Host, at, at.AddSeconds(1),
+                    "Completed", null, 10, 1, 2, 7, 0, 0, 0, 2, 15000, at.AddHours(2))).ToArray()
+            };
+            db.Add(new AdminDocument { Id = "run-" + run.Id, Data = JsonSerializer.Serialize(run) });
+        }
+        await db.SaveChangesAsync();
+        foreach (var path in new[] { Root, Root + "/attempts" })
+        {
+            var samples = new List<long>();
+            for (var n = 0; n < (Environment.GetEnvironmentVariable("OGGIO_JOBS_BENCHMARK") == "1" ? 20 : 1); n++)
+            {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                var data = await owner.GetFromJsonAsync<JsonElement>(path);
+                Assert.Equal(path == Root ? 360 : 21600, (path == Root ? data.GetProperty("runs") : data).GetArrayLength());
+                samples.Add(watch.ElapsedMilliseconds);
+            }
+            if (samples.Count == 20) Console.WriteLine("Jobs p95 {0} {1} ms", path, samples.Order().ElementAt(18));
+        }
+        Assert.Equal(0, publisher.Calls);
     }
 
     [Theory]

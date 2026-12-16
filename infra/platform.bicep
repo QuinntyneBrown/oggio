@@ -309,6 +309,7 @@ resource score 'Microsoft.App/jobs@2025-01-01' = if (deployCode && !empty(scorin
           args: ['/job/Oggio.Discovery.dll', '--score-events']
           resources: sizing
           env: concat([
+            { name: 'OGGIO_COMMIT', value: commit }
             { name: 'ConnectionStrings__Sql', value: '${connection}${jobIdentity.properties.clientId}' }
           ], scoringConfig.?env ?? [])
         }

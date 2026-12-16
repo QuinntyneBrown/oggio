@@ -59,6 +59,7 @@ builder.Services.AddOggioRequests();
 builder.Services.AddSingleton<JobLauncher>();
 builder.Services.AddSingleton<IJobLauncher>(services => services.GetRequiredService<JobLauncher>());
 builder.Services.AddHostedService(services => services.GetRequiredService<JobLauncher>());
+builder.Services.AddHostedService<JobReconciliation>();
 if (!builder.Environment.IsEnvironment("Testing"))
 {
     builder.Services.AddHostedService<ExpireTodayPlans>();
@@ -76,7 +77,8 @@ if (app.Environment.IsDevelopment())
 // The index and read-only calendar reflect no search input or credentials.
 // The SDK precompresses the family site's scripts, styles and workers.
 app.UseWhen(context => HttpMethods.IsGet(context.Request.Method) &&
-    (AdminHost.IsAdmin(context.Request) && !context.Request.Path.StartsWithSegments("/api") ||
+    (AdminHost.IsAdmin(context.Request) && (!context.Request.Path.StartsWithSegments("/api") ||
+        context.Request.Path.StartsWithSegments("/api/admin/jobs")) ||
      context.Request.Path.StartsWithSegments("/api/discovery") ||
      context.Request.Path == "/toronto-v1.json" || context.Request.Path.StartsWithSegments("/calendars") ||
      !context.Request.Path.StartsWithSegments("/api") && !Path.HasExtension(context.Request.Path.Value)) ||

@@ -33,16 +33,16 @@ public sealed class JobLauncher(IServiceScopeFactory scopes, IConfiguration conf
                     continue;
                 }
                 using var client = await Client(config, stoppingToken);
-                var job = await client.GetFromJsonAsync<JsonObject>("?api-version=2025-01-01", stoppingToken);
+                var job = await client.GetFromJsonAsync<JsonObject>(config["Jobs:Discovery"]+"?api-version=2025-01-01", stoppingToken);
                 var template = job!["properties"]!["template"]!;
                 var container = template["containers"]!.AsArray().Single()!;
                 if (container["name"]!.GetValue<string>() != "discovery") throw new InvalidOperationException();
                 container["env"]!.AsArray().Add(new JsonObject { ["name"] = "DiscoveryRunId", ["value"] = id });
                 using var response = await client.PostAsJsonAsync("start?api-version=2025-01-01", template, stoppingToken);
                 response.EnsureSuccessStatusCode();
-                if (response.Content.Headers.ContentLength != 0)
+                if ((await response.Content.ReadAsStringAsync(stoppingToken)).Trim() is { Length: > 0 } body)
                 {
-                    var result = await response.Content.ReadFromJsonAsync<JsonObject>(stoppingToken);
+                    var result = JsonNode.Parse(body);
                     if (result?["name"]?.GetValue<string>() is string name)
                         await history.Change(id, r => r with { Execution = name }, stoppingToken);
                 }
