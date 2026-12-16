@@ -29,6 +29,18 @@ Run `dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedNa
 | L2-129.1–.4, .6–.7 | The same file | Images and Score tabs, the three score sources, weighted breakdown, newest-first history, loading, retry and unavailable states, and the LG and SM layouts in both themes with axe. |
 | L2-129.5 | The same file and the [API](../../backend/tests/Oggio.Tests/AdminScoreApiTests.cs) | Re-score reports no change, a new score or a held change. A failure keeps the live number and offers Retry. Writes need the admin header. |
 
+## Check admin decisions
+
+Run `dotnet test backend/tests/Oggio.Tests -c Release --filter FullyQualifiedName~AdminScoreDecision` and, from `frontend`, `npx playwright test admin-score-decisions`.
+
+| Criteria | Check | Expected result |
+|---|---|---|
+| L2-129.5 | [Decision screens](../../frontend/e2e/specs/admin-score-decisions.spec.ts) | Override score and Re-score now are both disabled while a re-score runs. |
+| L2-130.1–.5, .7, .9 | The same file | The sheet starts from the override, engine score or 70. A short reason is refused with its message. A failed save keeps number and reason. Saving publishes, announces and clears a hold. Bottom sheet on a phone, centred from MD. |
+| L2-130.6, .8 | [Decision API](../../backend/tests/Oggio.Tests/AdminScoreDecisionTests.cs) | Out-of-range, fractional, short and long input is refused as a problem response. Control characters are removed. Owners and Editors may write. Signed-out and removed accounts get 401. |
+| L2-131.1–.5 | Both files | The dialog names both numbers, Keep and Escape change nothing, failure leaves the override live, and history keeps the override and the revert. Another admin may revert. |
+| L2-132.1–.5 | Both files | The notice states the direction, numbers and cause. Accept publishes once. Set my own clears the hold. A second decision gets 409 and the first stands. |
+
 ## Configure an isolated run
 
 Use a migrated catalogue with fictional events. Set `LocalDatabase` to a disposable SQLite file and leave `ConnectionStrings__Sql` empty. Run `dotnet run -c Release --project backend/src/Oggio.Discovery -- --score-events`. The scoring command runs independently of calendar refresh and accepts no household or search switches.

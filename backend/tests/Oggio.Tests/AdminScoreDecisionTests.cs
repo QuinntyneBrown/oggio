@@ -101,6 +101,32 @@ public class AdminScoreDecisionTests
         Assert.Equal(53, own.GetProperty("engineNumber").GetInt32());
     }
 
+    [Fact]
+    public async Task EditorsDecideLikeOwnersUntilTheyAreRemoved()
+    {
+        await using var site = new AdminApiTests.Site();
+        using var owner = site.Browser();
+        await site.SignIn(owner, "owner@example.org");
+        var invited = await (await owner.PostAsJsonAsync("/api/admin/admins",
+            new { email = "editor@example.org", role = "Editor" })).Content.ReadFromJsonAsync<JsonElement>();
+        using var editor = site.Browser();
+        await site.SignIn(editor, "editor@example.org");
+        var url = await Url(owner);
+        var version = (await owner.GetFromJsonAsync<JsonElement>(url)).GetProperty("version").GetGuid();
+        var saved = await Send(owner.PutAsJsonAsync(url + "/override", new { number = 80, reason = Reason, version }));
+        var reverted = await Send(editor.PostAsJsonAsync(url + "/revert",
+            new { version = saved.GetProperty("version").GetGuid() }));
+        saved = await Send(editor.PutAsJsonAsync(url + "/override",
+            new { number = 70, reason = Reason, version = reverted.GetProperty("version").GetGuid() }));
+
+        var id = invited.EnumerateArray().First(a => a.GetProperty("email").GetString() == "editor@example.org")
+            .GetProperty("id").GetString();
+        (await owner.DeleteAsync("/api/admin/admins/" + id)).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await editor.PostAsJsonAsync(url + "/revert",
+            new { version = saved.GetProperty("version").GetGuid() })).StatusCode);
+        Assert.Equal(70, (await owner.GetFromJsonAsync<JsonElement>(url)).GetProperty("number").GetInt32());
+    }
+
     private static EngineResult Result(int number, string reason, DateTimeOffset at) => new(number, [],
         [.. EventScore.Factors.Select(_ => new Factor(number, reason))], "fixture-model", "fixture", at);
 

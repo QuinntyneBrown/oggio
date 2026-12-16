@@ -1,0 +1,25 @@
+.chosen {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--soft);
+}
+.chosen p:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.chosen b {
+  display: block;
+  font: 600 2.25rem/1 var(--brand);
+}
+.chosen span {
+  font-weight: 600;
+}
+.keeps {
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: var(--soft);
+}

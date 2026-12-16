@@ -38,6 +38,16 @@ export class AdminApi {
       ),
     );
   }
+  override(event: string, decision: { number: number; reason: string; version: string }) {
+    return firstValueFrom(
+      this.http.put<ScorePage>(scorePath(event) + '/override', decision, { headers }),
+    );
+  }
+  decide(event: string, decision: 'revert' | 'accept', version: string) {
+    return firstValueFrom(
+      this.http.post<ScorePage>(scorePath(event) + '/' + decision, { version }, { headers }),
+    );
+  }
   publish(eventId: string) {
     return firstValueFrom(this.http.put<Catalogue>(root + '/home', { eventId }, { headers }));
   }

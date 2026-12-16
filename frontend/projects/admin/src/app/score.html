@@ -12,15 +12,36 @@
     </div>
   </div>
   <og-event-tabs [event]="info.event.id" />
+  @if (info.proposed !== null) {
+    <section class="swing" aria-labelledby="swing-title">
+      <og-icon name="alert-triangle" />
+      <div>
+        <h2 id="swing-title">
+          The engine wants to {{ info.proposed < (info.number ?? 0) ? 'drop' : 'raise' }} this from
+          {{ info.number ?? 'New' }} to {{ info.proposed }}
+        </h2>
+        <p>{{ info.cause }} Families still see {{ info.number ?? 'New' }} until you decide.</p>
+      </div>
+      <div class="decide">
+        <og-button variant="secondary" [block]="true" (activated)="overriding.set(true)"
+          >Set my own</og-button
+        >
+        <og-button [block]="true" [loading]="deciding()" (activated)="decide('accept')"
+          >Accept {{ info.proposed }}</og-button
+        >
+      </div>
+    </section>
+  }
   <div class="scoring">
     <section class="card" aria-labelledby="live-title">
-      <h2 id="live-title">Live score</h2>
+      <h2 id="live-title">{{ info.proposed === null ? 'Live score' : 'Families see' }}</h2>
       <p class="value">
         <og-score-mark size="xl" [score]="info.number" />
-        <span
-          >@if (info.number !== null) {
+        <span>
+          @if (info.number !== null) {
             <span class="sr-only">Oggio score </span>
-          }{{ info.number ?? 'New' }}</span
+          }
+          {{ info.number ?? 'New' }}</span
         >
       </p>
       <p class="verdict">{{ verdict() }}</p>
@@ -44,13 +65,30 @@
           <p>Engine score from {{ info.sources }} sources · {{ time(info.scoredAt!) }}</p>
         }
       </div>
-      @if (!info.overridden) {
-        <div class="actions">
-          <og-button #again [block]="true" [disabled]="busy()" (activated)="rescore()"
+      <div class="actions">
+        @if (info.overridden) {
+          <og-button #change [block]="true" (activated)="overriding.set(true)"
+            >Change override</og-button
+          >
+          <og-button variant="secondary" [block]="true" (activated)="askRevert()"
+            >Revert to engine</og-button
+          >
+        } @else {
+          @if (info.proposed === null) {
+            <og-button #change [block]="true" [disabled]="busy()" (activated)="overriding.set(true)"
+              >Override score</og-button
+            >
+          }
+          <og-button
+            #again
+            variant="secondary"
+            [block]="true"
+            [disabled]="busy()"
+            (activated)="rescore()"
             >Re-score now</og-button
           >
-        </div>
-      }
+        }
+      </div>
     </section>
     <section>
       <div class="pair">
@@ -95,6 +133,37 @@
       }
     </section>
   </div>
+  <og-score-override
+    [page]="info"
+    [(open)]="overriding"
+    (saved)="overridden($event)"
+    (stale)="conflict()"
+  />
+  <og-dialog
+    [heading]="'Go back to the engine’s ' + (info.engineNumber ?? 'New') + '?'"
+    [(open)]="reverting"
+    [confirmation]="true"
+    [busy]="deciding()"
+  >
+    @if (revertFailed()) {
+      <og-alert tone="danger">Couldn’t go back. Your override is still live.</og-alert>
+    }
+    <p>
+      {{ info.note?.name ?? 'This' }}’s score of {{ info.number }} and its reason come off the
+      event.
+      @if (info.engineNumber === null) {
+        Families see “New” from now, and the nightly re-score takes over again.
+      } @else {
+        Families see {{ info.engineNumber }} from now, and the nightly re-score takes over again.
+      }
+    </p>
+    <og-button actions variant="ghost" [disabled]="deciding()" (activated)="reverting.set(false)"
+      >Keep {{ info.number }}</og-button
+    >
+    <og-button actions [loading]="deciding()" (activated)="decide('revert')"
+      >Use the engine’s score</og-button
+    >
+  </og-dialog>
 } @else if (missing()) {
   <div class="empty">
     <h1 ogPageHeading>Event unavailable</h1>
