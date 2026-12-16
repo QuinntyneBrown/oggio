@@ -134,14 +134,23 @@ h2 {
   border-top: var(--border-width-hairline) solid var(--color-border-default);
   background: var(--color-bg-canvas);
 }
+// On a phone the footer holds a Sign in line under its button, so a message sits above both.
 og-toast {
+  --line: calc(var(--control-height-lg) + var(--space-1));
   --toast-bottom: calc(
-    var(--layout-toast-offset-xs) + var(--space-4) + env(safe-area-inset-bottom)
+    var(--layout-toast-offset-xs) + var(--space-4) + var(--line) + env(safe-area-inset-bottom)
   );
 }
 @media (min-width: 36rem) {
+  og-toast {
+    --line: 0rem;
+  }
   .landing__head-actions {
     display: flex;
+  }
+  // From SM the header offers Sign in, so the footer copy goes.
+  .landing__account {
+    display: none;
   }
   .landing__media {
     aspect-ratio: 16 / 9;
