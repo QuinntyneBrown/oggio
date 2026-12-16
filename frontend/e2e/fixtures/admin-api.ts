@@ -10,6 +10,8 @@ import type {
   AdminEvent,
   Catalogue,
   EventImage,
+  ListedScore,
+  ScorePage,
   Session,
 } from '../../projects/admin/src/app/models';
 
@@ -115,6 +117,9 @@ export class AdminServer {
   googleAccount = this.members[0];
   readonly data = catalogue();
   readonly drafts: CarouselDetail[] = [];
+  readonly scores = new Map<string, ScorePage>();
+  /** What the next re-scores answer, oldest first. With none left the score does not change. */
+  readonly rescores: { outcome: 'unchanged' | 'scored' | 'held'; page: ScorePage }[] = [];
   readonly requests: string[] = [];
   readonly errors: string[] = [];
   private readonly uploads = new Map<string, File>();
@@ -300,7 +305,17 @@ export class AdminServer {
       this.session.me = null;
       return route.fulfill({ status: 204 });
     }
-    if (method === 'GET' && resource === 'events' && !id) return json(this.data);
+    if (method === 'GET' && resource === 'events' && !id)
+      return json({ ...this.data, scores: this.listed() });
+    if (resource === 'events' && action === 'score') {
+      const score = this.scores.get(id);
+      if (!score) return route.fulfill({ status: 404 });
+      if (method === 'GET' && !imageId) return json(score);
+      if (method !== 'POST' || imageId !== 'rescore') return this.unexpected(route);
+      const next = this.rescores.shift() ?? { outcome: 'unchanged' as const, page: score };
+      this.scores.set(id, next.page);
+      return json(next);
+    }
     if (method === 'PUT' && resource === 'home') {
       this.data.defaultId = request.postDataJSON().eventId;
       return json(this.data);
@@ -363,6 +378,15 @@ export class AdminServer {
       this.previous = undefined;
     } else return this.unexpected(route);
     return json(event);
+  }
+
+  private listed() {
+    return Object.fromEntries(
+      Array.from(this.scores, ([id, { number, overridden, proposed }]) => {
+        const score: ListedScore = { number, overridden, proposed };
+        return [id, score];
+      }),
+    );
   }
 
   private unexpected(route: Route) {

@@ -26,6 +26,7 @@
         ><og-icon name="upload" /> Upload images</og-button
       >
     </div>
+    <og-event-tabs [event]="event.id" />
     @if (info.missing) {
       <og-alert tone="warning"
         ><strong

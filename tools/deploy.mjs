@@ -8,7 +8,7 @@ const image = (digest) => `ghcr.io/${repository.toLowerCase()}@${digest}`;
 const group = `/subscriptions/${need('AZURE_SUBSCRIPTION_ID')}/resourceGroups/${need('AZURE_RESOURCE_GROUP')}/providers/Microsoft.App`;
 const suffix = need('OGGIO_SUFFIX');
 const app = `${group}/containerApps/oggio-${suffix}`;
-const jobs = { migrate: `${group}/jobs/migrate-${suffix}`, discover: `${group}/jobs/discover-${suffix}` };
+const jobs = { migrate: `${group}/jobs/migrate-${suffix}`, discover: `${group}/jobs/discover-${suffix}`, score: `${group}/jobs/score-${suffix}` };
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const token = execFileSync('az', ['account', 'get-access-token', '--query', 'accessToken', '-o', 'tsv'], { encoding: 'utf8' }).trim();
@@ -103,7 +103,17 @@ const azure = {
     await arm('PATCH', app, { properties: { configuration: { ingress: { ...ingress, traffic: [{ revisionName, weight: 100 }] } } } });
     await settled(app);
   },
-  discovery: (next) => setImage(jobs.discover, next),
+  // The score job runs the same image. It exists only where scoring is configured.
+  async discovery(next) {
+    await setImage(jobs.discover, next);
+    try {
+      await arm('GET', jobs.score);
+    } catch (error) {
+      if (error.message.includes('returned 404')) return;
+      throw error;
+    }
+    await setImage(jobs.score, next);
+  },
   retire: (name) => arm('POST', `${app}/revisions/${name}/deactivate`),
   async tidy(keep) {
     const { value } = await arm('GET', app + '/revisions');

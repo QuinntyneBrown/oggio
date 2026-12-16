@@ -6,6 +6,9 @@ param liveRevision string
 param customDomains array
 @secure()
 param adminConfig object
+// Licensed feeds and the rating service. The nightly score job exists only once they are supplied.
+@secure()
+param scoringConfig object = {}
 param repository string
 param budgetStart string
 param administrator string
@@ -145,6 +148,17 @@ resource readVault 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   }
 }
 
+// The score job reads the rating credential from the same vault.
+resource jobReadsVault 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(scoringConfig)) {
+  name: guid(vault.id, jobIdentity.id, reader)
+  scope: vault
+  properties: {
+    roleDefinitionId: reader
+    principalId: jobIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
 resource environment 'Microsoft.App/managedEnvironments@2025-01-01' = {
   name: 'cae-${suffix}'
   location: location
@@ -183,7 +197,8 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
           keyVaultUrl: '${vault.properties.vaultUri}secrets/${telemetry.name}'
           identity: apiIdentity.id
         }
-      ], map(adminConfig.?secrets ?? [], secret => {
+      // Admin's "Re-score now" reads the same scoring settings as the nightly job.
+      ], map(concat(adminConfig.?secrets ?? [], scoringConfig.?secrets ?? []), secret => {
         name: secret.name
         keyVaultUrl: secret.keyVaultUrl
         identity: apiIdentity.id
@@ -200,7 +215,7 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
             { name: 'ConnectionStrings__Sql', value: '${connection}${apiIdentity.properties.clientId}' }
             { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', secretRef: 'telemetry' }
             { name: 'OGGIO_COMMIT', value: commit }
-          ], adminConfig.?env ?? [])
+          ], adminConfig.?env ?? [], scoringConfig.?env ?? [])
           probes: [
             { type: 'Liveness', httpGet: { path: '/health', port: 8080 }, periodSeconds: 30 }
             { type: 'Readiness', httpGet: { path: '/health', port: 8080 }, periodSeconds: 10 }
@@ -249,6 +264,51 @@ resource discovery 'Microsoft.App/jobs@2025-01-01' = if (deployCode) {
     }
   }
   dependsOn: [database, firewall]
+}
+
+// Re-score every upcoming event once a night, apart from the web application (L2-124). 08:00 UTC is before dawn in Toronto.
+resource score 'Microsoft.App/jobs@2025-01-01' = if (deployCode && !empty(scoringConfig)) {
+  name: 'score-${suffix}'
+  location: location
+  tags: tags
+  identity: {
+    type: 'UserAssigned'
+    userAssignedIdentities: { '${jobIdentity.id}': {} }
+  }
+  properties: {
+    environmentId: environment.id
+    workloadProfileName: 'Consumption'
+    configuration: {
+      triggerType: 'Schedule'
+      replicaTimeout: 1800
+      replicaRetryLimit: 0
+      scheduleTriggerConfig: {
+        cronExpression: '0 8 * * *'
+        parallelism: 1
+        replicaCompletionCount: 1
+      }
+      secrets: map(scoringConfig.?secrets ?? [], secret => {
+        name: secret.name
+        keyVaultUrl: secret.keyVaultUrl
+        identity: jobIdentity.id
+      })
+    }
+    template: {
+      containers: [
+        {
+          name: 'score'
+          image: image
+          command: ['dotnet']
+          args: ['/job/Oggio.Discovery.dll', '--score-events']
+          resources: sizing
+          env: concat([
+            { name: 'ConnectionStrings__Sql', value: '${connection}${jobIdentity.properties.clientId}' }
+          ], scoringConfig.?env ?? [])
+        }
+      ]
+    }
+  }
+  dependsOn: [database, firewall, jobReadsVault]
 }
 
 resource migrate 'Microsoft.App/jobs@2025-01-01' = if (deployCode) {

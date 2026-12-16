@@ -37,6 +37,11 @@ export const routes: Routes = [
         loadComponent: () => import('./images').then((m) => m.Images),
       },
       {
+        path: 'events/:id/score',
+        title: 'Event score · Oggio Admin',
+        loadComponent: () => import('./score').then((m) => m.Score),
+      },
+      {
         path: 'carousels',
         title: 'Carousels · Oggio Admin',
         loadComponent: () => import('./carousels').then((m) => m.Carousels),

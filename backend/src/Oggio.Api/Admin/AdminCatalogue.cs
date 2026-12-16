@@ -45,7 +45,10 @@ public sealed record AdminEvent(string Id, string Title, string Venue, string Da
     }
 }
 
-public record EventList(AdminEvent[] Events, string DefaultId);
+public record EventList(AdminEvent[] Events, string DefaultId)
+{
+    public IReadOnlyDictionary<string, ListedScore> Scores { get; init; } = new Dictionary<string, ListedScore>();
+}
 internal record DeletedImage(string EventId, EventImage Image, int Index, bool Cover, string Actor, DateTimeOffset Until);
 
 internal sealed class Catalogue

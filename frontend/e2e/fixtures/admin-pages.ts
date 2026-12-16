@@ -4,6 +4,7 @@ import { AdminShell } from '../pages/admin-shell';
 import { AdminEventsPage } from '../pages/admin-events';
 import { AdminHomePage } from '../pages/admin-home';
 import { AdminImagesPage } from '../pages/admin-images';
+import { AdminScorePage } from '../pages/admin-score';
 import { AdminAccountsPage } from '../pages/admin-accounts';
 import { AdminCarouselsPage } from '../pages/admin-carousels';
 
@@ -13,6 +14,7 @@ export const test = base.extend<{
   events: AdminEventsPage;
   home: AdminHomePage;
   images: AdminImagesPage;
+  scorePage: AdminScorePage;
   accounts: AdminAccountsPage;
   carousels: AdminCarouselsPage;
   /** Refuse one publish request before it reaches the API. */
@@ -23,6 +25,7 @@ export const test = base.extend<{
   events: async ({ page }, use) => use(new AdminEventsPage(page)),
   home: async ({ page }, use) => use(new AdminHomePage(page)),
   images: async ({ page }, use) => use(new AdminImagesPage(page)),
+  scorePage: async ({ page }, use) => use(new AdminScorePage(page)),
   accounts: async ({ page }, use) => use(new AdminAccountsPage(page)),
   carousels: async ({ page }, use) => use(new AdminCarouselsPage(page)),
   failNextPublish: async ({ page }, use) =>

@@ -42,8 +42,8 @@ export class Feedback {
   show(message: string, label?: string, action?: () => void, expiresIn?: number) {
     this.notices.set([{ message, label, action, expiresIn }]);
   }
-  error(message: string) {
-    this.notices.set([{ message, danger: true }]);
+  error(message: string, label?: string, action?: () => void) {
+    this.notices.set([{ message, label, action, danger: true }]);
   }
   protected close() {
     const focused = this.host.contains(document.activeElement);

@@ -1,6 +1,15 @@
 import { Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Announcement, Button, Icon, Menu, PageHeading, Tabs, TextField } from '@oggio/components';
+import {
+  Announcement,
+  Button,
+  Icon,
+  Menu,
+  PageHeading,
+  ScoreBadge,
+  Tabs,
+  TextField,
+} from '@oggio/components';
 import { EventList, eventsFound } from './catalogue';
 import { LoadState } from './load-state';
 import { Feedback } from './feedback';
@@ -16,6 +25,7 @@ import type { eventRow } from './models';
     LoadState,
     Menu,
     PageHeading,
+    ScoreBadge,
     Tabs,
     TextField,
     Feedback,
@@ -36,6 +46,7 @@ export class Events {
     return [
       { label: 'All', count: rows.length },
       { label: 'Needs images', count: rows.filter((row) => row.issue).length },
+      { label: 'Score review', count: rows.filter((row) => row.score.proposed !== null).length },
       { label: 'Drafts', count: rows.filter((row) => !row.event.published).length },
     ];
   });
@@ -45,6 +56,8 @@ export class Events {
       case 1:
         return rows.filter((row) => row.issue);
       case 2:
+        return rows.filter((row) => row.score.proposed !== null);
+      case 3:
         return rows.filter((row) => !row.event.published);
       default:
         return rows;
@@ -64,8 +77,8 @@ export class Events {
     this.filter.set(0);
   }
   protected choose(row: ReturnType<typeof eventRow>, action: number) {
-    if (action === 0) void this.router.navigate(['/events', row.event.id, 'images']);
-    else this.pending.set(row);
+    if (action === 2) this.pending.set(row);
+    else void this.router.navigate(['/events', row.event.id, action ? 'score' : 'images']);
   }
   protected updated() {
     this.feedback().show(

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Oggio.Infrastructure;
+using Oggio.Infrastructure.Scores;
 
 namespace Oggio.Api;
 
@@ -24,6 +25,18 @@ internal static class AdminServices
         services.AddScoped<AdminCatalogue>();
         services.AddScoped<AdminCarousels>();
         services.AddSingleton<Invitations>();
+        services.AddScoped<ScoreStore>();
+        services.AddScoped<AdminScores>();
+        services.AddSingleton<RescoreLimits>();
+        // A separate client keeps the model credential off publisher requests.
+        services.AddKeyedSingleton("scoring", (_, _) =>
+        {
+            var http = DataServices.CalendarClient();
+            http.MaxResponseContentBufferSize = 64 * 1024;
+            return http;
+        });
+        services.AddScoped(provider => ScoreModel.Configured(config["Scoring:Endpoint"], config["Scoring:Model"],
+            config["Scoring:Key"], () => provider.GetRequiredKeyedService<HttpClient>("scoring"))!);
         var authentication = services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
             {

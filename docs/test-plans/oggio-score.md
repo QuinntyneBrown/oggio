@@ -1,6 +1,6 @@
 # Check the Oggio score
 
-The public [score design](../detailed-designs/recommendations/compute-the-oggio-score/README.md) covers the engine and the later review and family journeys. The checks here cover the discovery command and its storage. They use fictional publishers, model responses and SQLite. A configured publisher and rating service remain operational prerequisites. This change leaves the nightly schedule, public screens and Admin decisions for their own checks.
+The public [score design](../detailed-designs/recommendations/compute-the-oggio-score/README.md) covers the engine and the later review and family journeys. The checks here cover the discovery command and its storage. They use fictional publishers, model responses and SQLite. A configured publisher and rating service remain operational prerequisites. The [review checks](#check-review-and-the-admin-screens) add the nightly schedule and the Admin screens. Public screens and Admin decisions have their own checks to come.
 
 ## Run the acceptance cases
 
@@ -14,6 +14,20 @@ Run `dotnet test backend/tests/Oggio.Tests -c Release --filter FullyQualifiedNam
 | L2-123.1–.3 | [FixedWeightsRoundOnceWithHalvesUp](../../backend/tests/Oggio.Tests/EventScoreTests.cs) | Both vectors give 91 and 53. Single-factor vectors give 35, 25, 15, 15 and 10. A half rounds up. Repeating the calculation with 5–104 sources gives the same result. Four yield no number. |
 | L2-123.4 | [NewAtFourThenEngineRunsBeneathOverrideAndPreservesProvenance](../../backend/tests/Oggio.Tests/EventScoreStorageTests.cs) | The override of 84 remains live at four and five sources. Another database context reads the underlying 91 with all ratings, model, prompt and time. A stale write fails. |
 | L2-123.5 | [Rejection cases](../../backend/tests/Oggio.Tests/EventScoreTests.cs), [rating validation](../../backend/tests/Oggio.Tests/EventScoreRatingTests.cs) and [failed runs](../../backend/tests/Oggio.Tests/EventScoreStorageTests.cs) | Missing, extra, fractional and invalid ratings fail. Three rejected replies, an outage or a timeout preserve the previous version and data. The next event still runs. |
+
+## Check review and the Admin screens
+
+Run `dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~EventScoreReview|FullyQualifiedName~AdminScoreApi"`, `node --test tools/pipeline.test.mjs` and, from `frontend`, `npx playwright test admin-score`. The browser cases use a fictional catalogue.
+
+| Criteria | Check | Expected result |
+|---|---|---|
+| L2-124.1–.2, .5 | [Publishing and holding](../../backend/tests/Oggio.Tests/EventScoreReviewTests.cs) | A change of 14 goes live. A change of 15 either way is held behind the earlier number. A later result within 14 clears the hold and records it. |
+| L2-124.3–.4 | The same file, first number and override cases | A first number publishes at once. An override stays live and is listed for review when the engine is 15 or more away. |
+| L2-124.6 | [Admin reads](../../backend/tests/Oggio.Tests/AdminScoreApiTests.cs) and [times](../../frontend/e2e/specs/admin-score.spec.ts) | Each run updates the score time, shown as day and 24-hour clock in Toronto time. |
+| L2-124 schedule | [Nightly job](../../tools/pipeline.test.mjs) | One scheduled job runs `--score-events` each night, apart from the web application, and releases update its image. |
+| L2-128.1–.5 | [Events list](../../frontend/e2e/specs/admin-score.spec.ts) | From LG a score column, below it a badge in the summary. Overridden, held and New states, the Score review filter, both ways to the score page, and no sideways scroll from 320 px. |
+| L2-129.1–.4, .6–.7 | The same file | Images and Score tabs, the three score sources, weighted breakdown, newest-first history, loading, retry and unavailable states, and the LG and SM layouts in both themes with axe. |
+| L2-129.5 | The same file and the [API](../../backend/tests/Oggio.Tests/AdminScoreApiTests.cs) | Re-score reports no change, a new score or a held change. A failure keeps the live number and offers Retry. Writes need the admin header. |
 
 ## Configure an isolated run
 
@@ -36,3 +50,7 @@ Use a migrated catalogue with fictional events. Set `LocalDatabase` to a disposa
 With no licensed feed the process exits with code 2 before opening the database. A configured empty catalogue reports zero events and calls. For five facts, compare the stored result with the model reply and the formula in [L2-123](../specs/L2.md#l2-123-scoring-engine). Remove one fact and verify **New** with no model call. A failed feed refresh stops the pass before any score changes. A failed model call keeps that event’s previous data. Check counts and failure categories in the output without logging evidence or reasons.
 
 The additive `EventScores` migration leaves earlier releases usable. [SQL permissions](../../infra/permissions.sql) grant discovery read, insert and update access, and the API read access. Apply the grants after migrating the target database as described in [deployment](../deployment.md) before enabling the job.
+
+## Enable the nightly job
+
+Pass `scoringConfig` to the Bicep deployment with `env` entries for the `Scoring__` settings above and `secrets` entries that point at Key Vault for the rating key. The template then creates the `score-{suffix}` job at 08:00 UTC and gives the same settings to the API for **Re-score now**. Without it neither scores anything.

@@ -20,9 +20,11 @@ The [discovery command](../../../../backend/src/Oggio.Discovery/ScoreCommand.cs)
 
 ### Publish and review
 
-The target nightly job compares each new number with the live number. A difference of 15 or more holds the proposal. The first number goes live immediately. A later result within 14 clears the hold. An override remains live while the engine continues computing. The review list includes held overrides. An editor or owner accepts the proposal, sets a public reason and override, or reverts to the latest engine. Each write checks the current version and appends a history record in the same transaction.
+The [nightly job](../../../../infra/platform.bicep) compares each new number with the live number. A difference of 15 or more holds the proposal. The first number goes live immediately. A later result within 14 clears the hold. An override remains live while the engine continues computing. The review list includes held overrides. [ScoreState](../../../../backend/src/Oggio.Infrastructure/Scores/ScoreStore.cs) keeps the result behind the live number, the held result and the history in one versioned row.
 
-The target Admin API checks membership and origin, disables caching, and limits re-scoring to ten calls per minute per admin and one in flight per event. A 30-second deadline protects the live result. The discovery job counts outcomes and model calls. At the monthly cap it considers only changed evidence.
+[Admin](../../../../frontend/projects/admin/src/app/score.ts) reads `GET /api/admin/events/{id}/score` and re-scores with `POST …/score/rescore`. The [score mark](../../../../frontend/projects/components/src/lib/score/score-mark.ts) draws the four verdicts. In the target design an editor or owner accepts the proposal, sets a public reason and override, or reverts to the latest engine. Each write checks the current version and appends a history record in the same transaction.
+
+The Admin API checks membership and origin, disables caching, and limits re-scoring to ten calls per minute per admin and one in flight per event. A 30-second deadline protects the live result. A failed re-score answers 502 and stores nothing. The discovery job counts outcomes and model calls. At the monthly cap it considers only changed evidence.
 
 ### Present the live verdict
 

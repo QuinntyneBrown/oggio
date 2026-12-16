@@ -23,7 +23,7 @@
     <og-announcement [message]="found()" />
     @if (visible().length) {
       <div class="columns" aria-hidden="true">
-        <span>Event</span><span>Images</span><span>Status</span>
+        <span>Event</span><span>Oggio score</span><span>Images</span><span>Status</span>
       </div>
       <ul>
         @for (row of visible(); track row.event.id) {
@@ -48,6 +48,12 @@
                   >{{ event.day }} {{ event.date }} · {{ event.venue }}</span
                 >
                 <span class="summary fine-icon">
+                  <og-score-badge size="sm" [score]="row.score.number" />
+                  @if (row.score.proposed !== null) {
+                    <span class="issue">Score review</span>
+                  } @else if (row.score.overridden) {
+                    <span>Overridden</span>
+                  }
                   <span class="inline"><og-icon name="images" />{{ event.images.length }}</span>
                   @if (row.issue) {
                     <span class="issue inline"
@@ -62,6 +68,19 @@
                 </span>
               </span>
             </a>
+            <div class="wide">
+              <a class="score" [routerLink]="['/events', event.id, 'score']">
+                <og-score-badge [score]="row.score.number" />
+                @if (row.score.proposed !== null) {
+                  <span class="issue"
+                    ><span class="sr-only">Score review: </span>{{ row.score.number ?? 'New' }} →
+                    {{ row.score.proposed }}</span
+                  >
+                } @else if (row.score.overridden) {
+                  <span class="overridden">Overridden</span>
+                }
+              </a>
+            </div>
             <div class="wide small">
               <strong>{{ event.images.length }}</strong>
               {{ event.images.length === 1 ? 'image' : 'images' }}

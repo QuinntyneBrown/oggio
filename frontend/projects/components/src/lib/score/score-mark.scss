@@ -1,0 +1,57 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+.mark {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+:host(.mark--sm) .mark {
+  width: 1rem;
+  height: 1rem;
+}
+:host(.mark--xl) .mark {
+  width: 4rem;
+  height: 4rem;
+}
+.mark__ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 17;
+}
+.mark__dot {
+  fill: var(--sun);
+}
+.mark--favourite .mark__ring {
+  fill: light-dark(var(--sun), var(--palette-sun-light));
+  stroke: light-dark(var(--sun), var(--palette-sun-light));
+}
+.mark--favourite .mark__dot {
+  fill: light-dark(var(--palette-white), var(--palette-night-900));
+}
+.mark--skip .mark__ring,
+.mark--new .mark__ring {
+  stroke: var(--subtle);
+}
+.mark--skip .mark__dot {
+  fill: var(--subtle);
+}
+.mark--new .mark__ring {
+  stroke-dasharray: 14 12;
+}
+@media (forced-colors: active) {
+  .mark__ring,
+  .mark--skip .mark__ring,
+  .mark--new .mark__ring {
+    stroke: CanvasText;
+  }
+  .mark--favourite .mark__ring {
+    fill: CanvasText;
+  }
+  .mark__dot {
+    fill: CanvasText;
+  }
+  .mark--favourite .mark__dot {
+    fill: Canvas;
+  }
+}

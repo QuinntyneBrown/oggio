@@ -40,12 +40,51 @@ export interface AdminEvent {
   images: readonly EventImage[];
 }
 
+/** The number families see, and the number an admin has to decide about (L2-128). */
+export interface ListedScore {
+  number: number | null;
+  overridden: boolean;
+  proposed: number | null;
+}
+
 export interface Catalogue {
   events: AdminEvent[];
   defaultId: string;
+  scores?: Record<string, ListedScore>;
 }
 
-export function eventRow(event: AdminEvent, liveId: string) {
+export interface ScoreFactor {
+  label: string;
+  weight: number;
+  rating: number | null;
+  contribution: number | null;
+  reason: string | null;
+}
+
+export interface ScoreEntry {
+  kind: 'first' | 'scored' | 'held' | 'cleared' | 'override' | 'revert' | 'accepted';
+  number: number | null;
+  from: number | null;
+  actor: string | null;
+  at: string;
+}
+
+export interface ScorePage {
+  event: AdminEvent;
+  number: number | null;
+  engineNumber: number | null;
+  overridden: boolean;
+  note: { name: string; at: string; reason: string } | null;
+  proposed: number | null;
+  sources: number;
+  scoredAt: string | null;
+  factors: ScoreFactor[];
+  history: ScoreEntry[];
+}
+
+const unscored: ListedScore = { number: null, overridden: false, proposed: null };
+
+export function eventRow(event: AdminEvent, liveId: string, score: ListedScore = unscored) {
   const cover = event.images.find((image) => image.id === event.coverId);
   const missing = event.images.filter((image) => !image.alt.trim()).length;
   const issue = !event.images.length
@@ -70,9 +109,11 @@ export function eventRow(event: AdminEvent, liveId: string) {
     issue,
     reason,
     missing,
+    score,
     keywords: [event.title, event.venue, event.organiser].join(' ').toLowerCase(),
     actions: [
       { label: 'Manage images', icon: 'images' },
+      { label: 'Score and override', icon: 'pencil' },
       {
         label: live ? 'Already on the home page' : 'Put on the home page',
         icon: 'home',
