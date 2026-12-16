@@ -32,7 +32,8 @@ async function preferences(
     route.fulfill({ json: { email: saved.email, pushKey: null } }),
   );
   await page.route('**/api/account/preferences', async (route) => {
-    const { email: _, ...choices } = saved;
+    const { emailPick, emailTime, weeklyLookAhead } = saved;
+    const choices = { emailPick, emailTime, weeklyLookAhead };
     if (route.request().method() === 'GET') return route.fulfill({ json: choices });
     changes.push(route.request().postDataJSON());
     if (answer) return answer(route);
