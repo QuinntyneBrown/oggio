@@ -40,7 +40,8 @@ public sealed class ExportController(ExportStore exports, ExportSeal seal,
             Response.Headers.CacheControl = "no-store";
             Response.Headers.XContentTypeOptions = "nosniff";
             await Response.Body.WriteAsync(content, token);
-            await Response.Body.FlushAsync(token);
+            // Flushing leaves the compression trailer unwritten. Finish it while the claim is held.
+            await Response.CompleteAsync();
             sent = !HttpContext.RequestAborted.IsCancellationRequested;
         }
         finally

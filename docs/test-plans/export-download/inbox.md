@@ -26,3 +26,17 @@ The check runs the application in process against isolated SQLite storage with s
 | L2-212.1–10 | [File checks](../../../backend/tests/Oggio.Tests/ExportTests.cs) and [field checks](../../../backend/tests/Oggio.Tests/ExportDetailTests.cs) cover isolation, omitted secrets, empty arrays, plans, dates, filename, version and size failure. |
 | L2-213.1–6 | The timed check above covers the SMTP handoff and owner redemption. [Request and job tests](../../../backend/tests/Oggio.Tests/ExportTests.cs) exercise duplicate requests, a failed sender, the daily cap, encrypted storage, token hashing and expiry. |
 | L2-213.7–9 | The same tests check cleanup, the account response and the structured audit fields across request, send and download. [Deletion tests](../../../backend/tests/Oggio.Tests/DeleteAccountTests.cs) cover removing the file with the account. [Deployment checks](../../../backend/tests/Oggio.Tests/OperationsChecksTests.cs) restrict mail slot reservations to the API. |
+
+## From the email to one completed download
+
+On 16 December 2026 the expanded inbox check passed with 20 messages (p95 60.24 seconds, maximum 60.30 seconds). Each signed-in owner read file details without consuming the link, downloaded the matching file and received 404 on replay.
+
+| L2-214 criteria | Evidence |
+| --- | --- |
+| 1–2 | The inbox check above verifies the display name and addresses, exact copy, subject, untracked fragment link, single button, account link and absence of a tracking pixel, file data or unsubscribe controls. [Email and audit tests](../../../backend/tests/Oggio.Tests/ExportTests.cs) check the token stays out of application records. |
+| 3–5 | [Browser checks](../../../frontend/e2e/specs/export-download.spec.ts) open the link, remove the fragment, wait for an explicit action, use the keyboard to sign in, clear tab storage on return and reject a ten-minute-old attempt. The same page covers both themes, axe and 320 px reflow. |
+| 6–7 | [Server checks](../../../backend/tests/Oggio.Tests/ExportTests.cs) exercise concurrent posts, the attachment headers, cleanup and indistinguishable 404s for wrong-owner, unknown, expired and used tokens. |
+| 8 | `CuttingTheCompressedTransferBeforeItsLastByteAllowsOneRetry` fails the write of the final gzip trailer byte outside compression. The claim clears and the file and hash survive. Exactly one retry succeeds. Completion measures what the server sent. A browser closing after that point cannot restore the link. |
+| 9 | [Shell checks](../../../backend/tests/Oggio.Tests/StaticTests.cs) verify no-store, no-referrer and noindex on the actual fallback response. The browser also checks the robots meta element. |
+
+For the remaining part of criterion 1, use an approved test recipient on the configured relay. Check the receiving system’s authentication results for SPF and DKIM with aligned domains and a DMARC pass for the visible sender. Record only the verdicts and domains. Keep the raw message and token out of evidence. Loopback SMTP cannot certify these results.

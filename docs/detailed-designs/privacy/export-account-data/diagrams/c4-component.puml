@@ -3,28 +3,31 @@
 LAYOUT_WITH_LEGEND()
 title Components — Export account data
 Container_Boundary(web, "Family web app") {
-  Component(panel, "DataPanel", "Angular component", "Button, pending and failed states, status line")
-  Component(eapi, "ExportApi", "Angular service", "request(), download(token)")
-  Component(page, "ExportDownloadPage", "Angular component", "Ready, signed out, downloading, done, expired")
+  Component(panel, "YourData", "Angular component", "Button, pending and failed states, status line")
+  Component(eapi, "AccountsClient", "Angular service", "requestExport(), downloadExport(token)")
+  Component(page, "ExportDownload", "Angular component", "Ready, signed out, downloading, done, expired")
   Component(toast, "AccountToast", "Angular service", "Download messages")
 }
 Container_Boundary(api, "Oggio API") {
   Component(guard, "SessionAuthentication", "ASP.NET Core middleware", "Session, origin and rate limit checks")
   Component(ctrl, "ExportController", "ASP.NET Core controller", "request, download")
-  Component(svc, "ExportService", "C#", "One export at a time, three a day, token check")
+  Component(svc, "ExportStore", "C#", "One export at a time, three a day, token check")
 }
 Container_Boundary(job, "Export job") {
+  Component(worker, "ExportJob", "C#", "Claim pending rows and reserve mail capacity")
   Component(build, "ExportBuilder", "C#", "Allow-listed JSON of the account only")
-  Component(mailer, "ExportMailer", "C#", "Transactional email, no tracking")
+  Component(mailer, "SmtpMailSender", "C#", "Transactional email, no tracking")
 }
 ComponentDb(db, "Oggio database", "SQL")
-Rel(panel, eapi, "request()")
+Rel(panel, eapi, "requestExport()")
 Rel(panel, toast, "Messages")
-Rel(page, eapi, "download(token)")
+Rel(page, eapi, "downloadExport(token)")
 Rel(eapi, guard, "POST", "HTTPS")
 Rel(guard, ctrl, "Account and session")
-Rel(ctrl, svc, "Request, redeem")
+Rel(ctrl, svc, "Request, find and claim")
 Rel(svc, db, "Rows, file")
 Rel(build, db, "Reads the account")
-Rel(mailer, db, "Token hash")
+Rel(worker, db, "Encrypted file and token hash")
+Rel(worker, build, "Build")
+Rel(worker, mailer, "Send link")
 @enduml

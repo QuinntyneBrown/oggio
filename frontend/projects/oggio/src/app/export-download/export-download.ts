@@ -143,7 +143,6 @@ export class ExportDownload {
 
   private toSignIn() {
     this.accounts.invalidate();
-    this.remember();
     this.state.set('sign-in');
   }
 
