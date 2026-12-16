@@ -19,6 +19,7 @@ public sealed class PushJob(IServiceScopeFactory scopes, IHttpClientFactory http
     IConfiguration config, ILogger<PushJob> logger) : BackgroundService
 {
     public const string Client = "web-push";
+    public static readonly TimeSpan ReadyFor = TimeSpan.FromHours(4), ChangedFor = TimeSpan.FromHours(1);
     // A subscription names its own address, so only the browsers' push services are ever called.
     private static readonly string[] Services =
         ["fcm.googleapis.com", ".push.services.mozilla.com", ".push.apple.com", ".notify.windows.com"];
@@ -79,7 +80,7 @@ public sealed class PushJob(IServiceScopeFactory scopes, IHttpClientFactory http
         var key = pick.Id ?? pick.Url;
         var day = today.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var log = db.PushSends.Where(x => x.AccountId == account && x.LocalDate == day);
-        var title = "Today’s pick is ready";
+        var (title, life) = ("Today’s pick is ready", ReadyFor);
         if (await log.AsNoTracking().SingleOrDefaultAsync(token) is not { } sent)
         {
             db.PushSends.Add(new PushSendRow { AccountId = account, LocalDate = day, PickKey = key, Count = 1 });
@@ -91,23 +92,24 @@ public sealed class PushJob(IServiceScopeFactory scopes, IHttpClientFactory http
             if (sent.PickKey == key || sent.Count >= 2) return;
             if (await log.Where(x => x.Count == 1).ExecuteUpdateAsync(
                 set => set.SetProperty(x => x.Count, 2).SetProperty(x => x.PickKey, key), token) == 0) return;
-            title = "Today’s pick changed";
+            (title, life) = ("Today’s pick changed", ChangedFor);
         }
 
         // Nothing about the family: the push service can read neither a name nor a reason.
         var body = $"{pick.Title} · {pick.When.Split('–')[0].Trim()}";
         var payload = JsonSerializer.SerializeToUtf8Bytes(new { title, body = body.Length > 200 ? body[..200] : body, url = "/" });
-        foreach (var device in devices) await Deliver(db, device, payload, keys, token);
+        foreach (var device in devices) await Deliver(db, device, payload, keys, life, token);
     }
 
-    private async Task Deliver(FamilyDb db, PushSubscriptionRow device, byte[] payload, VapidKeys keys, CancellationToken token)
+    private async Task Deliver(FamilyDb db, PushSubscriptionRow device, byte[] payload, VapidKeys keys, TimeSpan life,
+        CancellationToken token)
     {
         if (!Allowed(device.Endpoint)) return;
         for (var attempt = 0; attempt < 3; attempt++)
         {
             try
             {
-                using var request = WebPush.Build(device.Endpoint, device.P256Dh, device.Auth, payload, keys, clock.GetUtcNow());
+                using var request = WebPush.Build(device.Endpoint, device.P256Dh, device.Auth, payload, keys, clock.GetUtcNow(), life);
                 using var response = await http.CreateClient(Client).SendAsync(request, token);
                 if (response.IsSuccessStatusCode) return;
                 if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)

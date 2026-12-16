@@ -113,7 +113,13 @@ export class MorningPick {
     const view = this.view;
     const key = this.offered()?.pushKey;
     if (!view || !key || this.push() !== (on ? 'off' : 'on')) return;
-    if (on) return this.turnOn(view, key);
+    const refocus = this.holdFocus();
+    await (on ? this.turnOn(view, key) : this.turnOff());
+    refocus();
+  }
+
+  private async turnOff() {
+    const view = this.view!;
     this.push.set('saving');
     try {
       const subscription = await pushSubscription(view);
@@ -163,6 +169,7 @@ export class MorningPick {
   protected async save<K extends Choice>(choice: K, value: Preferences[K]) {
     const before = this.choices();
     if (!before || this.saving().has(choice) || before[choice] === value) return;
+    const refocus = this.holdFocus();
     this.show(choice, value);
     this.mark(choice, true);
     try {
@@ -175,11 +182,23 @@ export class MorningPick {
       this.say('danger');
     } finally {
       this.mark(choice, false);
+      refocus();
     }
   }
 
   protected dismiss(id: number) {
     this.messages.update((all) => all.filter((message) => message.id !== id));
+  }
+
+  /** Saving disables the control, which drops its focus. It gets it back with the answer (L2-195). */
+  private holdFocus() {
+    const document = this.view?.document;
+    const held = document?.activeElement as HTMLElement | null | undefined;
+    return () => {
+      if (!held || !document || this.lifetime.destroyed) return;
+      this.changes.detectChanges();
+      if (document.activeElement === document.body && held.isConnected) held.focus();
+    };
   }
 
   private show<K extends Choice>(choice: K, value: Preferences[K]) {
