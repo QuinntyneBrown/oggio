@@ -1,0 +1,243 @@
+// Acceptance Test
+// Traces to: L2-187, L2-189, L2-192
+// Description: An email handed to an SMTP relay arrives with both parts and its own one-click unsubscribe link, and that link stops a queued email of that kind alone.
+using System.Net;
+using System.Net.Http.Json;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.Extensions.DependencyInjection;
+using Oggio.Api.Email;
+using static Oggio.Tests.MorningEmailTests;
+
+namespace Oggio.Tests;
+
+public class MailDeliveryTests
+{
+    /// <summary>A relay on this machine that keeps what it is handed. Nothing leaves the test.</summary>
+    private sealed class Inbox : IDisposable
+    {
+        private readonly TcpListener listener = new(IPAddress.Loopback, 0);
+        private readonly CancellationTokenSource stop = new();
+        public List<(string From, string To, string Message)> Delivered { get; } = [];
+        /// <summary>Replies given to the next senders in place of accepting them, such as "451 Busy".</summary>
+        public Queue<string> Refusals { get; } = new();
+        public int Port => ((IPEndPoint)listener.LocalEndpoint).Port;
+
+        public Inbox()
+        {
+            listener.Start();
+            _ = Accept();
+        }
+
+        private async Task Accept()
+        {
+            try
+            {
+                while (true) _ = Serve(await listener.AcceptTcpClientAsync(stop.Token));
+            }
+            catch (Exception) when (stop.IsCancellationRequested) { }
+        }
+
+        private async Task Serve(TcpClient client)
+        {
+            using var _ = client;
+            var latin = Encoding.Latin1;
+            using var reader = new StreamReader(client.GetStream(), latin);
+            await using var writer = new StreamWriter(client.GetStream(), latin) { NewLine = "\r\n", AutoFlush = true };
+            await writer.WriteLineAsync("220 inbox.example.test");
+            string from = "", to = "";
+            try
+            {
+                while (await reader.ReadLineAsync(stop.Token) is { } line)
+                {
+                    var verb = line.Split(' ', ':')[0].ToUpperInvariant();
+                    if (verb == "MAIL" && Refusals.TryDequeue(out var refusal)) await writer.WriteLineAsync(refusal);
+                    else if (verb == "MAIL") { from = Address(line); await writer.WriteLineAsync("250 OK"); }
+                    else if (verb == "RCPT") { to = Address(line); await writer.WriteLineAsync("250 OK"); }
+                    else if (verb == "DATA")
+                    {
+                        await writer.WriteLineAsync("354 Go ahead");
+                        var message = new StringBuilder();
+                        while (await reader.ReadLineAsync(stop.Token) is { } row && row != ".")
+                            message.Append(row.StartsWith("..", StringComparison.Ordinal) ? row[1..] : row).Append("\r\n");
+                        lock (Delivered) Delivered.Add((from, to, message.ToString()));
+                        await writer.WriteLineAsync("250 Kept");
+                    }
+                    else if (verb == "QUIT") { await writer.WriteLineAsync("221 Bye"); return; }
+                    else await writer.WriteLineAsync("250 inbox.example.test");
+                }
+            }
+            catch (Exception) when (stop.IsCancellationRequested) { }
+            catch (IOException) { }
+        }
+
+        private static string Address(string line) => Regex.Match(line, "<([^>]*)>").Groups[1].Value;
+
+        public void Dispose()
+        {
+            stop.Cancel();
+            listener.Stop();
+        }
+    }
+
+    /// <summary>One delivered message as a mail app reads it: unfolded headers and decoded parts.</summary>
+    private sealed record Letter(Dictionary<string, string> Headers, string Text, string Html)
+    {
+        public static Letter Read(string message)
+        {
+            var (headers, body) = Split(message);
+            var boundary = Regex.Match(headers["Content-Type"], "boundary=\"?([^\";]+)\"?").Groups[1].Value;
+            Assert.StartsWith("multipart/alternative", headers["Content-Type"]);
+            var parts = body.Split("--" + boundary).Skip(1).TakeWhile(part => !part.StartsWith("--", StringComparison.Ordinal))
+                .Select(part => Split(part.TrimStart('\r', '\n'))).ToArray();
+            // Plain text first: a mail app shows the last part it can.
+            Assert.Equal(["text/plain", "text/html"], parts.Select(part => part.Headers["Content-Type"].Split(';')[0]));
+            return new(headers, Decode(parts[0]), Decode(parts[1]));
+        }
+
+        private static (Dictionary<string, string> Headers, string Body) Split(string text)
+        {
+            var end = text.IndexOf("\r\n\r\n", StringComparison.Ordinal);
+            var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var line in Regex.Replace(text[..end], "\r\n[ \t]+", " ").Split("\r\n"))
+                headers[line[..line.IndexOf(':')]] = line[(line.IndexOf(':') + 1)..].Trim();
+            return (headers, text[(end + 4)..]);
+        }
+
+        private static string Decode((Dictionary<string, string> Headers, string Body) part)
+        {
+            Assert.Contains("utf-8", part.Headers["Content-Type"], StringComparison.OrdinalIgnoreCase);
+            if (part.Headers["Content-Transfer-Encoding"] == "base64")
+                return Encoding.UTF8.GetString(Convert.FromBase64String(part.Body.ReplaceLineEndings("")));
+            Assert.Equal("quoted-printable", part.Headers["Content-Transfer-Encoding"]);
+            var bytes = new List<byte>();
+            var body = part.Body.Replace("=\r\n", "");
+            for (var i = 0; i < body.Length; i++)
+                if (body[i] == '=') { bytes.Add(Convert.ToByte(body.Substring(i + 1, 2), 16)); i += 2; }
+                else bytes.Add((byte)body[i]);
+            return Encoding.UTF8.GetString(bytes.ToArray());
+        }
+    }
+
+    /// <summary>A family whose emails go through the real sender to the inbox, both switches on.</summary>
+    private static async Task<Morning> Family(Inbox inbox)
+    {
+        var family = new Morning(new()
+        {
+            ["Email:Smtp:Host"] = "127.0.0.1",
+            ["Email:Smtp:Port"] = inbox.Port.ToString(),
+            ["Email:Smtp:From"] = "picks@oggio.example.test",
+        }, services => services.AddSingleton<IMailSender, SmtpMailSender>());
+        await family.Start();
+        await family.Change(new { weeklyLookAhead = true });
+        return family;
+    }
+
+    private static async Task<(bool Morning, bool Sunday)> Choices(HttpClient browser)
+    {
+        var saved = await browser.GetFromJsonAsync<JsonElement>("/api/account/preferences");
+        return (saved.GetProperty("emailPick").GetBoolean(), saved.GetProperty("weeklyLookAhead").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData("morning", "Today: Family swim", "You get this because you turned on Oggio’s morning email.")]
+    [InlineData("sunday", "Your week ahead: 2 good days", "You get this because you turned on Oggio’s Sunday look-ahead.")]
+    public async Task EveryDeliveredEmailCarriesItsOwnOneClickLink(string kind, string subject, string reason)
+    {
+        using var inbox = new Inbox();
+        await using var family = await Family(inbox);
+        await family.Week(20, "Family swim", 20, 22, 25);
+        await family.RunAt(kind == "morning" ? At(20, 7, 0) : At(20, 18, 0));
+
+        var delivered = Assert.Single(inbox.Delivered, mail => mail.Message.Contains("Subject: " + subject));
+        Assert.Equal(("picks@oggio.example.test", "maya.rossi@example.test"), (delivered.From, delivered.To));
+        var letter = Letter.Read(delivered.Message);
+        Assert.Equal("maya.rossi@example.test", letter.Headers["To"]);
+        Assert.Contains("picks@oggio.example.test", letter.Headers["From"]);
+        Assert.Equal("List-Unsubscribe=One-Click", letter.Headers["List-Unsubscribe-Post"]);
+        var link = letter.Headers["List-Unsubscribe"];
+        Assert.Matches("^<https://oggio\\.ca/unsubscribe\\?t=[A-Za-z0-9_.-]+>$", link);
+        link = link.Trim('<', '>');
+        // The visible link is the header's own address, in both parts.
+        Assert.Contains("Unsubscribe: " + link, letter.Text);
+        Assert.Contains($"<a href=\"{WebUtility.HtmlEncode(link)}\">Unsubscribe</a>", letter.Html.Replace("&#x2B;", "+"));
+        Assert.Contains(reason, letter.Text);
+        Assert.Contains(reason, WebUtility.HtmlDecode(letter.Html));
+        // The relay is handed nothing to track with and no address beyond the recipient's own.
+        Assert.DoesNotMatch("(?i)<img|src=|X-.*Track|Disposition-Notification|Return-Receipt", delivered.Message);
+        Assert.DoesNotContain("maya.rossi", link);
+
+        // The mail app's button: no session, no page, and only this kind stops.
+        using var mailApp = family.Site.Browser();
+        using var answer = await mailApp.PostAsync(new Uri(link).PathAndQuery,
+            new FormUrlEncodedContent([new("List-Unsubscribe", "One-Click")]));
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        Assert.Equal((kind != "morning", kind != "sunday"), await Choices(family.Browser));
+    }
+
+    [Fact]
+    public async Task ABusyRelayIsTriedAgainAndARefusalIsNot()
+    {
+        using var inbox = new Inbox();
+        await using var family = await Family(inbox);
+        await family.Listings("Family swim");
+
+        inbox.Refusals.Enqueue("451 Busy, try again");
+        await family.RunAt(At(18, 7, 0));
+        Assert.Empty(inbox.Delivered);
+        await family.RunAt(At(18, 7, 5));
+        Assert.Single(inbox.Delivered);
+
+        inbox.Refusals.Enqueue("550 No such mailbox");
+        await family.Checked(19, "Family swim");
+        await family.RunAt(At(19, 7, 0));
+        await family.RunAt(At(19, 7, 5));
+        Assert.Single(inbox.Delivered);
+    }
+
+    [Fact]
+    public async Task UnsubscribingStopsAnEmailThatIsWaitingToBeTriedAgain()
+    {
+        await using var family = await new Morning().Start();
+        await family.Change(new { weeklyLookAhead = true });
+        await family.Week(20, "Family swim", 20, 22);
+        family.Outbox.Failures = 1;
+        await family.RunAt(At(20, 7, 0));
+        Assert.Empty(family.Outbox.Sent);
+        var token = family.Site.Services.GetRequiredService<Oggio.Api.Accounts.UnsubscribeTokens>();
+        await using (var db = family.Site.Database())
+        {
+            using var mailApp = family.Site.Browser();
+            (await mailApp.PostAsync("/unsubscribe?t=" + token.Issue(db.Accounts.Single().Id, "morning"), null))
+                .EnsureSuccessStatusCode();
+        }
+
+        await family.RunAt(At(20, 7, 5));
+        await family.RunAt(At(20, 18, 0));
+
+        // The queued morning email never leaves; the look-ahead, a different kind, still does.
+        Assert.StartsWith("Your week ahead", Assert.Single(family.Outbox.Sent).Subject);
+        Assert.Equal((false, true), await Choices(family.Browser));
+    }
+
+    [Theory]
+    [InlineData(null, null, false)]
+    [InlineData("127.0.0.1", null, false)]
+    [InlineData("127.0.0.1", "not an address", false)]
+    [InlineData("127.0.0.1", "picks@oggio.example.test", true)]
+    public async Task TheSectionIsOfferedOnlyWithARelayAndASender(string? host, string? from, bool offered)
+    {
+        await using var site = new AccountSite
+        {
+            Settings = new() { ["Email:Delivery"] = "true", ["Email:Smtp:Host"] = host ?? "", ["Email:Smtp:From"] = from ?? "" },
+        };
+        using var browser = site.Browser();
+        await site.SignIn(browser, new("delivery-maya", "maya.rossi@example.test"), "sign-up");
+
+        var delivery = await browser.GetFromJsonAsync<JsonElement>("/api/account/delivery");
+
+        Assert.Equal(offered, delivery.GetProperty("email").GetBoolean());
+    }
+}
