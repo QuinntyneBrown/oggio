@@ -36,6 +36,64 @@ export class AdminScorePage extends AdminPage {
     return this.back.click();
   }
 
+  readonly familiesSee = this.main.getByRole('region', { name: 'Families see' });
+  readonly notice = this.main.getByRole('region', { name: /^The engine wants to/ });
+  readonly sheet = this.page.getByRole('dialog', { name: 'Override score' });
+  readonly override = this.button('Override score');
+  readonly change = this.button('Change override');
+  readonly revert = this.button('Revert to engine');
+  readonly number = this.sheet.getByRole('textbox', { name: 'Score, 0 to 100' });
+  readonly slider = this.sheet.getByRole('slider', { name: 'Score' });
+  readonly reason = this.sheet.getByRole('textbox', { name: 'Why are you changing it?' });
+  readonly cancel = this.sheet.getByRole('button', { name: 'Cancel' });
+  readonly revertDialog = this.page.getByRole('alertdialog');
+
+  get noticeActions() {
+    return this.notice.getByRole('button');
+  }
+  get sheetActions() {
+    return this.sheet.locator('.dialog__panel');
+  }
+  setButton(number: number) {
+    return this.sheet.getByRole('button', { name: `Set score to ${number}` });
+  }
+  openOverride() {
+    return this.override.click();
+  }
+  openChange() {
+    return this.change.click();
+  }
+  openOwn() {
+    return this.notice.getByRole('button', { name: 'Set my own' }).click();
+  }
+  accept(number: number) {
+    return this.notice.getByRole('button', { name: `Accept ${number}` }).click();
+  }
+  typeNumber(value: string) {
+    return this.number.fill(value);
+  }
+  slide(key: 'ArrowLeft' | 'ArrowRight') {
+    return this.slider.press(key);
+  }
+  typeReason(words: string) {
+    return this.reason.fill(words);
+  }
+  save(number: number) {
+    return this.setButton(number).click();
+  }
+  dismiss() {
+    return this.cancel.click();
+  }
+  openRevert() {
+    return this.revert.click();
+  }
+  keep(number: number) {
+    return this.revertDialog.getByRole('button', { name: `Keep ${number}` }).click();
+  }
+  useEngine() {
+    return this.revertDialog.getByRole('button', { name: 'Use the engine’s score' }).click();
+  }
+
   override open(id = 'seashore') {
     return super.open(`/events/${id}/score`);
   }

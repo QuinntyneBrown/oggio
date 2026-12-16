@@ -12,16 +12,38 @@ import {
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
-import { Button, Icon, PageHeading, ScoreMark, scoreVerdict, Skeleton } from '@oggio/components';
+import {
+  Alert,
+  Button,
+  Dialog,
+  Icon,
+  PageHeading,
+  ScoreMark,
+  scoreVerdict,
+  Skeleton,
+} from '@oggio/components';
 import { AdminApi } from './admin-api';
 import { EventTabs } from './event-tabs';
 import { Feedback } from './feedback';
+import { ScoreOverride } from './score-override';
 import type { ScoreEntry, ScorePage } from './models';
 import { scoreTime } from './score-time';
 
 @Component({
   selector: 'og-score',
-  imports: [Button, EventTabs, Feedback, Icon, PageHeading, RouterLink, ScoreMark, Skeleton],
+  imports: [
+    Alert,
+    Button,
+    Dialog,
+    EventTabs,
+    Feedback,
+    Icon,
+    PageHeading,
+    RouterLink,
+    ScoreMark,
+    ScoreOverride,
+    Skeleton,
+  ],
   templateUrl: './score.html',
   styleUrl: './score.scss',
 })
@@ -31,6 +53,11 @@ export class Score {
   private readonly injector = inject(Injector);
   private readonly feedback = viewChild.required(Feedback);
   private readonly rescoreButton = viewChild<Button>('again');
+  private readonly changeButton = viewChild<Button>('change');
+  protected readonly overriding = signal(false);
+  protected readonly reverting = signal(false);
+  protected readonly deciding = signal(false);
+  protected readonly revertFailed = signal(false);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('title');
   protected readonly source = resource({
     params: () => this.id(),
@@ -98,8 +125,60 @@ export class Score {
     }
   }
 
+  protected overridden(page: ScorePage) {
+    this.show(page, 'Score overridden. Families see it with “Reviewed by Oggio”.');
+  }
+
+  /** Someone else decided first. Their decision stands, and the page shows it. */
+  protected conflict() {
+    this.source.reload();
+    this.feedback().error('This score changed while you were deciding. Here is the latest.');
+  }
+
+  protected askRevert() {
+    this.revertFailed.set(false);
+    this.reverting.set(true);
+  }
+
+  protected async decide(decision: 'revert' | 'accept') {
+    const page = this.page();
+    if (!page || this.deciding()) return;
+    this.deciding.set(true);
+    this.revertFailed.set(false);
+    try {
+      const next = await this.api.decide(page.event.id, decision, page.version);
+      this.reverting.set(false);
+      this.show(
+        next,
+        decision === 'revert' ? 'Back to the engine’s score.' : 'New score accepted and live.',
+      );
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 409) {
+        this.reverting.set(false);
+        this.conflict();
+      } else if (decision === 'revert') this.revertFailed.set(true);
+      else this.feedback().error('Couldn’t accept the new score. Please try again.');
+    } finally {
+      this.deciding.set(false);
+    }
+  }
+
+  private show(page: ScorePage, message: string) {
+    this.source.set(page);
+    this.feedback().show(message);
+    // The action that was used may have gone with the change. A closing dialog returns focus
+    // as it closes, so look once that has happened.
+    afterNextRender(
+      () =>
+        setTimeout(() => {
+          if (document.activeElement === document.body) this.focusLost();
+        }),
+      { injector: this.injector },
+    );
+  }
+
   protected focusLost() {
-    const button = this.rescoreButton();
+    const button = this.changeButton() ?? this.rescoreButton();
     if (button) button.focus();
     else this.heading()?.nativeElement.focus();
   }

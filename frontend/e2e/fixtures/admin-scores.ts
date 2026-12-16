@@ -20,6 +20,8 @@ export function score(api: AdminServer, id: string, changes: Partial<ScorePage> 
     proposed: null,
     sources: 23,
     scoredAt: '2026-06-09T08:10:00Z',
+    cause: null,
+    version: 'v1',
     factors: factors.map(([label, weight, rating, reason]) => ({
       label,
       weight,

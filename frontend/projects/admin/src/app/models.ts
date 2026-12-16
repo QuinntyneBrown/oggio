@@ -80,6 +80,10 @@ export interface ScorePage {
   scoredAt: string | null;
   factors: ScoreFactor[];
   history: ScoreEntry[];
+  /** The engine's reason for a held change. */
+  cause: string | null;
+  /** A decision names the version it was made against (L2-069). */
+  version: string;
 }
 
 const unscored: ListedScore = { number: null, overridden: false, proposed: null };

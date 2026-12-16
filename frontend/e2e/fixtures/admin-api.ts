@@ -118,6 +118,7 @@ export class AdminServer {
   readonly data = catalogue();
   readonly drafts: CarouselDetail[] = [];
   readonly scores = new Map<string, ScorePage>();
+  readonly decisions: { decision: string; number?: number; reason?: string }[] = [];
   /** What the next re-scores answer, oldest first. With none left the score does not change. */
   readonly rescores: { outcome: 'unchanged' | 'scored' | 'held'; page: ScorePage }[] = [];
   readonly requests: string[] = [];
@@ -311,7 +312,8 @@ export class AdminServer {
       const score = this.scores.get(id);
       if (!score) return route.fulfill({ status: 404 });
       if (method === 'GET' && !imageId) return json(score);
-      if (method !== 'POST' || imageId !== 'rescore') return this.unexpected(route);
+      if (imageId !== 'rescore') return this.decide(route, score, imageId);
+      if (method !== 'POST') return this.unexpected(route);
       const next = this.rescores.shift() ?? { outcome: 'unchanged' as const, page: score };
       this.scores.set(id, next.page);
       return json(next);
@@ -378,6 +380,32 @@ export class AdminServer {
       this.previous = undefined;
     } else return this.unexpected(route);
     return json(event);
+  }
+
+  /** Override, revert and accept, as the API applies them. A stale version is refused. */
+  private decide(route: Route, score: ScorePage, decision: string) {
+    const body = route.request().postDataJSON();
+    if (body.version !== score.version) return route.fulfill({ status: 409 });
+    this.decisions.push({ decision, ...body });
+    const next: ScorePage = {
+      ...score,
+      proposed: null,
+      cause: null,
+      version: score.version + '.',
+    };
+    if (decision === 'override')
+      Object.assign(next, {
+        number: body.number,
+        overridden: true,
+        note: { name: this.session.me!.name, at: new Date().toISOString(), reason: body.reason },
+      });
+    else if (decision === 'revert')
+      Object.assign(next, { number: score.engineNumber, overridden: false, note: null });
+    else if (decision === 'accept')
+      Object.assign(next, { number: score.proposed, engineNumber: score.proposed });
+    else return this.unexpected(route);
+    this.scores.set(score.event.id, next);
+    return route.fulfill({ json: next });
   }
 
   private listed() {

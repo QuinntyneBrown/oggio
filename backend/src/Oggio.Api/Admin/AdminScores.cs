@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Microsoft.EntityFrameworkCore;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 using Oggio.Infrastructure.Scores;
@@ -8,7 +9,8 @@ namespace Oggio.Api;
 public sealed record ListedScore(int? Number, bool Overridden, int? Proposed);
 public sealed record ScoreFactor(string Label, int Weight, int? Rating, decimal? Contribution, string? Reason);
 public sealed record ScorePage(AdminEvent Event, int? Number, int? EngineNumber, bool Overridden, ScoreNote? Note,
-    int? Proposed, int Sources, DateTimeOffset? ScoredAt, ScoreFactor[] Factors, ScoreEntry[] History);
+    int? Proposed, int Sources, DateTimeOffset? ScoredAt, ScoreFactor[] Factors, ScoreEntry[] History,
+    string? Cause, Guid Version);
 public sealed record Rescored(string Outcome, ScorePage Page);
 
 // One re-score at a time for each event, and ten a minute for each admin. Model calls cost money.
@@ -53,7 +55,27 @@ public sealed class AdminScores(ScoreStore store, IFetcher fetcher, IServiceProv
         }).ToArray();
         return new(item, state?.Live, engine?.Number, state?.Override != null, state?.Note, state?.Proposed,
             engine?.Evidence.Length ?? 0, state?.ScoredAt ?? engine?.At, factors,
-            [.. (state?.History ?? []).Reverse()]);
+            [.. (state?.History ?? []).Reverse()], Cause(state), state?.Version ?? Guid.Empty);
+    }
+
+    // The held result's reason for the factor that moved the total most.
+    private static string? Cause(ScoreState? state) => state?.Held is not { } held ||
+        held.Factors.Length != EventScore.Factors.Count || state.Engine.Factors.Length != held.Factors.Length
+            ? null
+            : held.Factors.Select((factor, i) => (factor.Reason,
+                    Weight: Math.Abs(factor.Rating - state.Engine.Factors[i].Rating) * EventScore.Factors[i].Weight))
+                .MaxBy(change => change.Weight).Reason;
+
+    // A decision applies to the score the admin saw. Anything newer is a conflict (L2-069).
+    public async Task<ScorePage> Decide(AdminEvent item, Guid version,
+        Func<ScoreState, DateTimeOffset, ScoreState> change, CancellationToken token)
+    {
+        var now = clock.GetUtcNow();
+        var state = await store.Read(item.Id, token);
+        if ((state?.Version ?? Guid.Empty) != version) throw new DbUpdateConcurrencyException();
+        state ??= new(new EngineResult(null, [], [], null, null, now));
+        await store.Save(item.Id, change(state, now), token);
+        return await Page(item, token);
     }
 
     // Null means nothing was stored: the live score stays as it was.

@@ -18,10 +18,11 @@ public sealed record ScoreState(EngineResult Engine, int? Override = null)
     public ScoreNote? Note { get; init; }
     public DateTimeOffset? ScoredAt { get; init; }
     public ScoreEntry[] History { get; init; } = [];
+    // A run found the engine far from the override. A decision clears it.
+    public bool Flagged { get; init; }
 
     [JsonIgnore] public int? Live => Override ?? Engine.Number;
-    [JsonIgnore] public int? Proposed => Held?.Number ??
-        (Override is int chosen && Engine.Number is int engine && Moved(chosen, engine) ? engine : null);
+    [JsonIgnore] public int? Proposed => Held?.Number ?? (Flagged ? Engine.Number : null);
     [JsonIgnore] public Guid Version { get; init; }
 
     public static ScoreState First(EngineResult engine) => new(engine)
@@ -46,7 +47,44 @@ public sealed record ScoreState(EngineResult Engine, int? Override = null)
             Engine = hold ? Engine : next,
             Held = hold ? next : null,
             ScoredAt = next.At,
-            History = [.. history]
+            History = [.. history],
+            Flagged = Override is int chosen && next.Number is int result && Moved(chosen, result)
+        };
+    }
+
+    // The engine's newest result goes beneath the override, so a revert returns to it.
+    public ScoreState Overridden(int number, string reason, string admin, DateTimeOffset at) => this with
+    {
+        Override = number,
+        Note = new(admin, at, reason),
+        Engine = Held ?? Engine,
+        Held = null,
+        Flagged = false,
+        History = [.. History, new("override", number, Live, admin, at)]
+    };
+
+    public ScoreState Reverted(string admin, DateTimeOffset at) => Override == null
+        ? throw new ArgumentException("This score has no override.")
+        : this with
+        {
+            Override = null,
+            Note = null,
+            Held = null,
+            Flagged = false,
+            History = [.. History, new("revert", Engine.Number, Override, admin, at)]
+        };
+
+    public ScoreState Accepted(string admin, DateTimeOffset at)
+    {
+        if (Proposed == null) throw new ArgumentException("There is no change to accept.");
+        return this with
+        {
+            Engine = Held ?? Engine,
+            Override = null,
+            Note = null,
+            Held = null,
+            Flagged = false,
+            History = [.. History, new("accepted", Proposed, Live, admin, at)]
         };
     }
 

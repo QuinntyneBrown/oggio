@@ -1,0 +1,63 @@
+<og-dialog heading="Override score" [(open)]="open" [busy]="busy()">
+  @if (failed()) {
+    <og-alert tone="danger"
+      >Couldn’t save the score. Your number and reason are still here. Please try again.</og-alert
+    >
+  }
+  <div class="stack">
+    <div class="chosen">
+      <og-score-mark size="xl" [score]="number()" />
+      <p>
+        <b>{{ number() }}</b> <span>{{ verdict() }}</span>
+      </p>
+      <p class="muted small">Engine: {{ page().engineNumber ?? 'New' }}</p>
+    </div>
+    <og-form-field
+      label="Score, 0 to 100"
+      [error]="valid() ? '' : 'Choose a whole number from 0 to 100.'"
+    >
+      <og-text-field
+        inputMode="numeric"
+        [maxLength]="3"
+        [value]="typed()"
+        (valueChange)="type($event)"
+        [readonly]="busy()"
+      />
+    </og-form-field>
+    <og-slider
+      label="Score"
+      [min]="0"
+      [max]="100"
+      [value]="number()"
+      (valueChange)="number.set($event)"
+      [disabled]="busy()"
+    />
+    <og-form-field
+      label="Why are you changing it?"
+      [help]="short() ? '' : 'Shown to families beside “Reviewed by Oggio”.'"
+      [error]="short() ? 'Say why in at least 20 characters — families will read this.' : ''"
+    >
+      <og-textarea
+        [(value)]="reason"
+        [maxLength]="280"
+        [rows]="3"
+        placeholder="e.g. The bad reviews were about last year’s venue — we visited the new one in May."
+        [readonly]="busy()"
+      />
+    </og-form-field>
+    <p class="keeps small">
+      Your score stays until someone reverts it. The engine keeps re-scoring underneath, and if its
+      number moves 15 points away from yours, you’ll be asked to look again.
+    </p>
+  </div>
+  <og-button actions variant="ghost" [disabled]="busy()" (activated)="open.set(false)"
+    >Cancel</og-button
+  >
+  <og-button
+    actions
+    [disabled]="!valid() || number() === page().engineNumber"
+    [loading]="busy()"
+    (activated)="save()"
+    >Set score to {{ number() }}</og-button
+  >
+</og-dialog>

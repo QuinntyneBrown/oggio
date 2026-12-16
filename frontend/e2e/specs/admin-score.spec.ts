@@ -153,12 +153,12 @@ test('re-scores on request, announces each outcome and keeps the live score on f
   await expect(
     scorePage.text('Re-scored. A change from 86 to 62 is waiting for review.'),
   ).toBeVisible();
-  await expect(scorePage.card).toContainText('86');
+  await expect(scorePage.familiesSee).toContainText('86');
 
   await api.failNext('events/seashore/score/rescore', 502);
   await scorePage.requestRescore();
   await expect(scorePage.text('Couldn’t re-score. The live score has not changed.')).toBeVisible();
-  await expect(scorePage.card).toContainText('86');
+  await expect(scorePage.familiesSee).toContainText('86');
   await scorePage.retryRescore();
   await expect(scorePage.text('Re-scored. No change.')).toBeVisible();
 });
