@@ -98,12 +98,11 @@ public class CarouselPreviewTests
         await Check("free", "Fossil dig", "Sunday walk", "Far away");
         await Check("closeToHome", "Fossil dig", "Christmas jazz", "Adult show", "Story time", "Sunday walk");
         await Check("thisWeekend", "Sunday walk", "Story time");
-        foreach (var rule in new[] { "newOnOggio", "familyFavourites" })
-        {
-            var preview = await See(client, "automatic", rule: rule);
-            Assert.Empty(preview.Events);
-            Assert.Contains(rule == "newOnOggio" ? "first seen" : "Oggio score", preview.Coverage);
-        }
+        // These listings have no score, and none was found by a later read.
+        await Check("newOnOggio");
+        var favourites = await See(client, "automatic", rule: "familyFavourites");
+        Assert.Empty(favourites.Events);
+        Assert.Contains("Oggio score", favourites.Coverage);
     }
 
     [Theory]

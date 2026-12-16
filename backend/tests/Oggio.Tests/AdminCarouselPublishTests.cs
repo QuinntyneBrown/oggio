@@ -1,0 +1,223 @@
+// Acceptance Test
+// Traces to: L2-141, L2-144, L2-146, L2-150
+// Description: Publish, pause, reorder, delete and restore carousels and see each change on a household's next request.
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Oggio.Application;
+using Oggio.Domain;
+
+namespace Oggio.Tests;
+
+public class AdminCarouselPublishTests
+{
+    private const string Admin = "https://admin.oggio.ca/api/admin/carousels";
+    private const string Family = "https://oggio.ca/api/today/carousels";
+    private static readonly DateTimeOffset Now = new(2026, 12, 18, 15, 0, 0, TimeSpan.Zero);
+    private static readonly Listing[] Week = [.. Enumerable.Range(0, 6).Select(i => new Listing("Swim " + i,
+        Now.AddHours(2 + i), Now.AddHours(3 + i), "Pool " + i, 43.65, -79.38, "https://example.org/" + i, 0, 0, 120,
+        ["Swimming"], Now))];
+
+    private static AdminApiTests.Site Site(params Listing[] listings)
+    {
+        var site = new AdminApiTests.Site(extend: builder => builder.ConfigureServices(services =>
+            services.AddSingleton<IListings>(new FakeListings(listings.Length == 0 ? Week : listings))));
+        site.Clock.Set(Now);
+        return site;
+    }
+
+    private static object Draft(string title, IEnumerable<Listing> events, int version = 0) => new
+    {
+        kind = "editorial", size = "standard", title, note = "", eventIds = events.Select(Verification.EventId),
+        version
+    };
+
+    private static async Task<JsonElement> Read(Task<HttpResponseMessage> call)
+    {
+        var response = await call;
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.IsSuccessStatusCode, $"{(int)response.StatusCode} {body}");
+        return JsonSerializer.Deserialize<JsonElement>(body);
+    }
+
+    private static Task<JsonElement> List(HttpClient browser) => browser.GetFromJsonAsync<JsonElement>(Admin);
+    private static int Version(JsonElement list) => list.GetProperty("version").GetInt32();
+    private static string[] Titles(JsonElement list) =>
+        [.. list.GetProperty("rows").EnumerateArray().Select(row => row.GetProperty("title").GetString()!)];
+    private static string? Status(JsonElement list, int row) =>
+        list.GetProperty("rows")[row].GetProperty("status").GetString();
+
+    private static async Task<string> Create(HttpClient browser, string title, params Listing[] events) =>
+        (await Read(browser.PostAsJsonAsync(Admin, Draft(title, events)))).GetProperty("id").GetString()!;
+
+    private static async Task<JsonElement> Act(HttpClient browser, string id, string action) =>
+        await Read(browser.PostAsJsonAsync($"{Admin}/{id}/{action}", new { version = Version(await List(browser)) }));
+
+    private static async Task<HttpClient> Household(AdminApiTests.Site site)
+    {
+        var home = site.CreateClient(new() { BaseAddress = new Uri("https://oggio.ca") });
+        (await home.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
+        await Read(home.PutAsJsonAsync("/api/steps/about", new { name = "Maya", home = "solo" }));
+        await Read(home.PutAsJsonAsync("/api/steps/faith", new { faith = (string?)null }));
+        await Read(home.PutAsJsonAsync("/api/steps/location", new { place = "Toronto" }));
+        await Read(home.PutAsJsonAsync("/api/steps/driving", new { cars = 1, minutes = 30 }));
+        await Read(home.PutAsJsonAsync("/api/steps/commitments", new { }));
+        return home;
+    }
+
+    [Fact]
+    public async Task PublishedPausedAndEditedRowsReachTheNextHouseholdRequest()
+    {
+        await using var site = Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        using var home = await Household(site);
+        var id = await Create(browser, "On the water", Week);
+        var thin = await Create(browser, "Just two", Week[0], Week[1]);
+        Assert.Empty((await home.GetFromJsonAsync<JsonElement>(Family)).GetProperty("carousels").EnumerateArray());
+
+        var list = await Act(browser, id, "publish");
+        Assert.Equal("live", Status(list, 0));
+        list = await Act(browser, thin, "publish");
+        Assert.Equal("live", Status(list, 1));
+
+        var picks = (await home.GetFromJsonAsync<JsonElement>("/api/today")).GetProperty("picks").EnumerateArray()
+            .Select(p => p.GetProperty("title").GetString()).ToArray();
+        var seen = await home.GetFromJsonAsync<JsonElement>(Family);
+        // Two chosen events cannot make a row, so only the full one shows, without today's picks.
+        var row = Assert.Single(seen.GetProperty("carousels").EnumerateArray());
+        Assert.Equal("On the water", row.GetProperty("title").GetString());
+        Assert.Equal(4, row.GetProperty("count").GetInt32());
+        Assert.DoesNotContain(row.GetProperty("events").EnumerateArray(),
+            e => picks.Contains(e.GetProperty("title").GetString()));
+        Assert.DoesNotContain("Priya", seen.GetRawText());
+        Assert.DoesNotContain("editorial", seen.GetRawText());
+
+        var detail = await browser.GetFromJsonAsync<JsonElement>($"{Admin}/{id}");
+        Assert.Equal("live", detail.GetProperty("status").GetString());
+        await Read(browser.PutAsJsonAsync($"{Admin}/{id}",
+            Draft("By the pool", Week, detail.GetProperty("draft").GetProperty("version").GetInt32())));
+        var edited = await home.GetFromJsonAsync<JsonElement>(Family);
+        Assert.Equal("By the pool", edited.GetProperty("carousels")[0].GetProperty("title").GetString());
+
+        list = await Act(browser, id, "pause");
+        Assert.Equal("paused", Status(list, 0));
+        Assert.Empty((await home.GetFromJsonAsync<JsonElement>(Family)).GetProperty("carousels").EnumerateArray());
+        Assert.Equal("live", Status(await Act(browser, id, "resume"), 0));
+        var history = (await browser.GetFromJsonAsync<JsonElement>($"{Admin}/{id}")).GetProperty("history")
+            .EnumerateArray().Select(h => h.GetProperty("summary").GetString()!);
+        Assert.Equal(["Resumed", "Paused", "Title", "Published", "Draft created"], history);
+    }
+
+    [Fact]
+    public async Task RefusesATwentyFirstLiveRowAndAStaleList()
+    {
+        await using var site = Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        var ids = new List<string>();
+        for (var i = 0; i < 21; i++) ids.Add(await Create(browser, "Row " + i));
+        foreach (var id in ids.Take(20)) await Act(browser, id, "publish");
+        var refused = await browser.PostAsJsonAsync($"{Admin}/{ids[20]}/publish",
+            new { version = Version(await List(browser)) });
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Contains("20 carousels are live. Pause one first.", await refused.Content.ReadAsStringAsync());
+
+        var stale = Version(await List(browser));
+        await Act(browser, ids[0], "pause");
+        var late = await browser.PostAsJsonAsync($"{Admin}/{ids[1]}/pause", new { version = stale });
+        Assert.Equal(HttpStatusCode.Conflict, late.StatusCode);
+        Assert.Equal("live", Status(await List(browser), 1));
+    }
+
+    [Fact]
+    public async Task ReordersAtOnceAndRestoresADeletedRowForOneMinute()
+    {
+        await using var site = Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        var first = await Create(browser, "First", Week);
+        var second = await Create(browser, "Second", Week);
+        var third = await Create(browser, "Third");
+
+        var list = await List(browser);
+        list = await Read(browser.PutAsJsonAsync(Admin + "/order",
+            new { ids = new[] { second, first, third }, version = Version(list) }));
+        Assert.Equal(["Second", "First", "Third"], Titles(list));
+        Assert.Equal(HttpStatusCode.BadRequest, (await browser.PutAsJsonAsync(Admin + "/order",
+            new { ids = new[] { second }, version = Version(list) })).StatusCode);
+
+        list = await Read(browser.DeleteAsync($"{Admin}/{first}?version={Version(list)}"));
+        Assert.Equal(["Second", "Third"], Titles(list));
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.GetAsync($"{Admin}/{first}")).StatusCode);
+        list = await Read(browser.PostAsync($"{Admin}/{first}/restore", null));
+        Assert.Equal(["Second", "First", "Third"], Titles(list));
+        // The chosen events stayed with it, and the events themselves were never touched.
+        Assert.Equal(6, list.GetProperty("rows")[1].GetProperty("eventCount").GetInt32());
+
+        await Read(browser.DeleteAsync($"{Admin}/{third}?version={Version(list)}"));
+        site.Clock.Advance(TimeSpan.FromSeconds(61));
+        var late = await browser.PostAsync($"{Admin}/{third}/restore", null);
+        Assert.Equal(HttpStatusCode.Gone, late.StatusCode);
+        Assert.Contains("can no longer be restored", await late.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task DatesAndTheHouseholdsOwnRulesKeepRowsOff()
+    {
+        await using var site = Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        using var home = await Household(site);
+        var version = 0;
+        string? id = null;
+        async Task<int> Shown(string? from, string? until)
+        {
+            var draft = new
+            {
+                kind = "editorial", size = "wide", title = "Dated", note = "Soon",
+                eventIds = Week.Select(Verification.EventId), showFrom = from, showUntil = until, version
+            };
+            var saved = await Read(id == null ? browser.PostAsJsonAsync(Admin, draft)
+                : browser.PutAsJsonAsync($"{Admin}/{id}", draft));
+            version = saved.GetProperty("draft").GetProperty("version").GetInt32();
+            if (id == null) await Act(browser, id = saved.GetProperty("id").GetString()!, "publish");
+            return (await home.GetFromJsonAsync<JsonElement>(Family)).GetProperty("carousels").GetArrayLength();
+        }
+        Assert.Equal(0, await Shown("2026-12-19", null));
+        Assert.Equal(0, await Shown(null, "2026-12-17"));
+        Assert.Equal(1, await Shown("2026-12-18", "2026-12-18"));
+
+        using var stranger = site.CreateClient(new() { BaseAddress = new Uri("https://oggio.ca") });
+        Assert.Equal(HttpStatusCode.Unauthorized, (await stranger.GetAsync(Family)).StatusCode);
+    }
+
+    [Fact]
+    public async Task PreviewsUseFirstSeenTimesAndLiveScores()
+    {
+        var fresh = Week[0] with { Title = "Brand new", FirstSeen = Now.AddHours(-1) };
+        var old = Week[1] with { Title = "Old news", FirstSeen = Now.AddDays(-3) };
+        await using var site = Site(fresh, old, Week[2]);
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        var preview = await Read(browser.PostAsJsonAsync(Admin + "/preview", new
+        {
+            kind = "automatic", size = "standard", title = "New", note = "", rule = "newOnOggio", version = 0
+        }));
+        Assert.Equal(["Brand new"], preview.GetProperty("events").EnumerateArray()
+            .Select(e => e.GetProperty("title").GetString()!));
+
+        await using var scope = site.Services.CreateAsyncScope();
+        var scores = scope.ServiceProvider.GetRequiredService<Infrastructure.Scores.ScoreStore>();
+        await scores.Save(Verification.EventId(old), Infrastructure.Scores.ScoreState.First(new(90, [], [.. Enumerable
+            .Range(0, 5).Select(_ => new Infrastructure.Scores.Factor(90, "Loved."))], "m", "p", Now)), default);
+        preview = await Read(browser.PostAsJsonAsync(Admin + "/preview", new
+        {
+            kind = "automatic", size = "standard", title = "Loved", note = "", rule = "familyFavourites", version = 0
+        }));
+        var favourite = Assert.Single(preview.GetProperty("events").EnumerateArray());
+        Assert.Equal(90, favourite.GetProperty("score").GetInt32());
+    }
+}
