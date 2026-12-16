@@ -18,6 +18,8 @@ internal sealed class TransferSite : IDisposable
     public CancellationToken Cancel { get; set; }
     // Set to reach a SQL Server database when a command chooses production.
     public string? Server { get; set; }
+    // Set to run the production command with one database role's permissions.
+    public string? User { get; set; }
 
     public TransferSite() => TestDatabase.Create(Database);
 
@@ -36,9 +38,43 @@ internal sealed class TransferSite : IDisposable
         })
         {
             Clock = new Clock(Now), Cancel = Cancel, Fault = Fault,
-            Production = _ => new Microsoft.Data.SqlClient.SqlConnection(Server)
+            Production = _ => Connect()
         };
         return (CliHost.Run(args, output, error, environment), output.ToString(), error.ToString());
+    }
+
+    private Microsoft.Data.SqlClient.SqlConnection Connect()
+    {
+        var connection = new Microsoft.Data.SqlClient.SqlConnection(Server);
+        if (User != null)
+            connection.StateChange += (_, change) =>
+            {
+                if (change.CurrentState != System.Data.ConnectionState.Open) return;
+                using var command = connection.CreateCommand();
+                command.CommandText = $"EXECUTE AS USER = '{User}'";
+                command.ExecuteNonQuery();
+            };
+        return connection;
+    }
+
+    public static TransferSourceRow Approved(string url, string format = "ical", string? formerly = null, bool published = false) => new()
+    {
+        Id = FeedStore.Id(url), Url = url, FormerUrl = formerly, Format = format, Active = true, Approved = true,
+        Published = published, Revision = Guid.NewGuid()
+    };
+
+    public async Task Seed(params object[] rows)
+    {
+        await using var db = Db();
+        db.AddRange(rows);
+        await db.SaveChangesAsync();
+    }
+
+    public string Write(string name, System.Text.Json.Nodes.JsonNode document)
+    {
+        var path = File(name);
+        System.IO.File.WriteAllText(path, document.ToJsonString());
+        return path;
     }
 
     public static Listing Listing(string title, DateTimeOffset? start = null, decimal? price = 0, DateTimeOffset? verified = null) =>

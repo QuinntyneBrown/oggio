@@ -30,6 +30,20 @@ public static class TransferReader
         while (reader.Read()) yield return Row(reader);
     }
 
+    public static FeedRow? Row(DbConnection connection, DbTransaction transaction, bool production, string id)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = $"SELECT Id, Data, CheckedAt, Imported, Revision FROM {Feeds(production)} WHERE Id = @id";
+        command.CommandTimeout = 120;
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = "@id";
+        parameter.Value = id;
+        command.Parameters.Add(parameter);
+        using var reader = command.ExecuteReader();
+        return reader.Read() ? Row(reader) : null;
+    }
+
     private static FeedRow Row(DbDataReader reader) => new()
     {
         Id = reader.GetString(0),
