@@ -36,7 +36,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(document.heading('Delete a household')).toBeVisible();
       await expect(document.heading('Planned for accounts')).toBeVisible();
       await expect(document.dataTables).toHaveCount(2);
+      // Deleting a household is three steps in order.
+      await expect(document.steps).toHaveCount(3);
+      await expect(document.bullets).toHaveCount(0);
       await expect(document.main).toContainText('Google');
+      // A full stop sits against the link it follows.
+      await expect(document.main).toContainText('IP geolocation by DB-IP.com.');
       await expect(document.main).not.toContainText('**');
       for (const link of await document.documentLinks())
         expect(link).toMatch(/^(https:\/\/|\/(terms|privacy)|#)/);
