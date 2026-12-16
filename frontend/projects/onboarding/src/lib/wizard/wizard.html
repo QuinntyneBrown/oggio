@@ -115,6 +115,9 @@
             <og-alert tone="success">Found you near {{ location.placeName }}</og-alert>
           }
         } @else {
+          @if (about() && error() && !fieldError()) {
+            <og-inline-message tone="danger">{{ error() }}</og-inline-message>
+          }
           <og-form-field
             [label]="
               current.key === 'name'
@@ -163,7 +166,9 @@
             plans under Everyone.
           </og-alert>
         }
-        @if (error() && (!fieldError() || current.options || current.kind === 'travel')) {
+        @if (
+          error() && !about() && (!fieldError() || current.options || current.kind === 'travel')
+        ) {
           <og-inline-message id="choice-error" tone="danger">{{ error() }}</og-inline-message>
         }
       </div>
