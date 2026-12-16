@@ -282,8 +282,13 @@ export class HouseholdFields implements OnInit {
   }
 
   focusField(key: string) {
+    const document = this.host.nativeElement.ownerDocument;
+    const before = document.activeElement;
     afterNextRender(
       () => {
+        // A removed control can leave focus on the body. Respect a newer choice of control.
+        const active = document.activeElement;
+        if (active !== before && active !== document.body) return;
         const containers = Array.from(
           this.host.nativeElement.querySelectorAll<HTMLElement>('[data-key]'),
         );
