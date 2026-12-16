@@ -101,6 +101,19 @@ public class PushTests
         Assert.Equal(0, await Stored(site));
     }
 
+    // L2-182 criterion 7.
+    [Fact]
+    public async Task DeletingTheHouseholdRemovesEverySubscription()
+    {
+        await using var site = new AccountSite();
+        using var maya = await Family(site, Maya);
+        (await maya.PutAsJsonAsync(Path, new Device().Body)).EnsureSuccessStatusCode();
+
+        (await maya.DeleteAsync("/api/household")).EnsureSuccessStatusCode();
+
+        Assert.Equal(0, await Stored(site));
+    }
+
     [Fact]
     public async Task AnAccountKeepsTenSubscriptionsAndReadsAreNeverCached()
     {

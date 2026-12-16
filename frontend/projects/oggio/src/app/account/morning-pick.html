@@ -83,6 +83,22 @@
     }
   }
 }
+@if (slow()) {
+  <section aria-labelledby="account-morning">
+    <h2 class="morning__title" id="account-morning">Your morning pick</h2>
+    <p class="sr-only" role="status">Loading your settings…</p>
+    <ul class="morning__list" aria-hidden="true">
+      @for (row of [0, 1, 2]; track row) {
+        <li class="morning__row">
+          <span class="morning__text">
+            <span class="morning__label"><og-skeleton width="40%" /></span>
+            <span class="morning__hint"><og-skeleton width="65%" /></span>
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+}
 @if (messages().length) {
   <div class="morning__messages">
     @for (message of messages(); track message.id) {

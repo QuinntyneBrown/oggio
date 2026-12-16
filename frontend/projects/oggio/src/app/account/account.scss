@@ -212,3 +212,14 @@ main {
     font-size: var(--font-size-5xl);
   }
 }
+// Sign out keeps to the same inner edge as the raised panel under it.
+@media (min-width: 62rem) {
+  .account__side > section {
+    padding-inline: var(--space-6);
+  }
+}
+@media (min-width: 75rem) {
+  .account__side > section {
+    padding-inline: var(--space-8);
+  }
+}

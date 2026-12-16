@@ -118,6 +118,23 @@ public sealed partial class AccountStore(FamilyDb db, TimeProvider clock)
         return ended == 1 && !expired;
     }
 
+    /// <summary>How long an ended session's row is kept (L2-200 criterion 6).</summary>
+    private static readonly TimeSpan Kept = TimeSpan.FromDays(7);
+
+    /// <summary>Deletes sessions that were ended, or ran out, more than seven days ago.</summary>
+    public async Task PurgeSessions(CancellationToken token)
+    {
+        var now = clock.GetUtcNow();
+        // Ten live rows an account at most, so the dates are compared here on every database.
+        var rows = await db.AccountSessions.AsNoTracking()
+            .Select(x => new { x.Id, x.SignedInAt, x.LastActiveAt, x.EndedAt }).ToListAsync(token);
+        var old = rows.Where(x => now - (x.EndedAt ??
+                new[] { x.LastActiveAt + Idle, x.SignedInAt + Longest }.Min()) >= Kept)
+            .Select(x => x.Id).ToList();
+        foreach (var batch in old.Chunk(100))
+            await db.AccountSessions.Where(x => batch.Contains(x.Id)).ExecuteDeleteAsync(token);
+    }
+
     public Task<AccountRow?> Find(Guid id, CancellationToken token) =>
         db.Accounts.SingleOrDefaultAsync(x => x.Id == id, token);
 
