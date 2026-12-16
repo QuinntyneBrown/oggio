@@ -1,22 +1,22 @@
 # Oggio User Journeys
 
-**16 December 2026 · 149 of 246 requirements implemented (61%).** The [L2 register](specs/L2.md) lists **65 gaps** and **32 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 155 of 246 requirements implemented (63%).** The [L2 register](specs/L2.md) lists **65 gaps** and **26 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 78/80 | 2 | 0 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 79/80 | 1 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
-| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 27/31 | 4 | 0 | 0 |
+| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 30/31 | 1 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 14/17 | 3 | 0 | 0 |
-| [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 7/13 | 6 | 0 | 0 |
+| [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 8/13 | 5 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 0 | 15 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 3/4 | 0 | 1 | 0 |
-| [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 2/8 | 5 | 1 | 0 |
+| [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 3/8 | 4 | 1 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 0/4 | 3 | 1 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
@@ -32,7 +32,7 @@ Completion counts only fully implemented requirements. A journey at 0% can alrea
 
 ## Welcome and event discovery
 
-**78 of 80 implemented (98%).** This total covers discovery and [family journeys](#family-journeys) together.
+**79 of 80 implemented (99%).** This total covers discovery and [family journeys](#family-journeys) together.
 
 Welcome shows the same editorial pick to every visitor. **Find events** starts household setup. **Browse public events** opens public calendars without creating a household. After setup, **Today** and **Ahead** use the family's answers and plans.
 
@@ -76,11 +76,11 @@ The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../fronten
 
 ## Family journeys
 
-**78 of 80 implemented (98%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
+**79 of 80 implemented (99%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
 
 | Journey | What you can do | Requirements | Completion |
 |---|---|---|---:|
-| [Open a saved link](../frontend/e2e/specs/navigation.spec.ts) | Resume the next question if setup is incomplete. Once ready, move between Today, Ahead, Plans and Household. | `L2-011`, `L2-075`, `L2-076` | 67% |
+| [Open a saved link](../frontend/e2e/specs/navigation.spec.ts) | Resume the next question if setup is incomplete. Once ready, move between Today, Ahead, Plans and Household. | `L2-011`, `L2-075`, `L2-076` | 100% |
 | [Choose an appearance](test-plans/appearance.md) | Choose Light or Dark on this device or follow its settings with Auto. Deleting the household restores Auto. | `L2-109` | 100% |
 
 The following 29 journeys match the [video series](videos/README.md) in episode order. The videos and [setup tests](test-plans/household-setup.md) show the shipped flow. The percentages reflect the revised requirements for grouped answers, plans and Today. Effort includes work already completed.
@@ -218,6 +218,7 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 - The [sign-in and return checks](test-plans/google-sign-in.md#verify-sign-in-and-return) cover the page you came from, including after setup. A [session](../PRIVACY.md#optional-family-accounts) records the browser and system, and the approximate city at sign-in if known. The device list is [planned separately](detailed-designs/account/list-signed-in-devices/README.md) (`L2-162`, `L2-163`).
 - The [callback and retry checks](test-plans/google-sign-in.md) cover one use per attempt and a fresh attempt on retry. Google has 10 seconds for the exchange and signing keys together. The page has a separate 15-second wait (`L2-158`).
 - After 10 starts or 30 callbacks in a minute from the same IP, the next request of that kind [returns 429](../backend/tests/Oggio.Tests/AccountCallbackResponseTests.cs). The page says “Too many tries. Wait a minute, then try again.” (`L2-164`).
+- The [terms](../TERMS.md) name the operator of `oggio.ca` and say who Oggio is for, what a family must not do, what Oggio does not promise, how the terms change, which law applies and where to ask. The [document checks](../frontend/e2e/specs/legal-documents.spec.ts) read every section at `/terms` (`L2-165`).
 - The log names the check that stopped a sign-in, and for a sign-out its result and a salted hash of the session. It never holds an email, a name, a code or a cookie ([checks](../backend/tests/Oggio.Tests/AccountSessionTests.cs)).
 - The design system documents the [Google button](design-system/components/google-button.html) and the [auth page](design-system/components/auth-page.html).
 - The sign-in pages and My Account hold at 320 px and 200% zoom in each theme, with a long name and a 60-character email ([checks](../frontend/e2e/specs/account-reflow.spec.ts)).
@@ -227,7 +228,7 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 
 ## My Account and the avatar
 
-**7 of 13 implemented (54%).** Open [My Account](mocks/pages/account/default.html) to check the connected Google account or sign out. [Notifications](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [your data](#data-export-and-account-deletion) are planned.
+**8 of 13 implemented (62%).** Open [My Account](mocks/pages/account/default.html) to check the connected Google account or sign out. [Notifications](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [your data](#data-export-and-account-deletion) are planned.
 
 [My Account](../frontend/e2e/specs/account.spec.ts) shows the Google name, email and account creation date. If Google supplies no name, the heading uses the part of the email before “@”. **Manage on Google** opens a new tab. The [avatar](../frontend/e2e/specs/account-entry.spec.ts) and header keep the uppercase initial if a photo is missing, fails or takes more than three seconds. The photo loads without a referrer.
 
@@ -241,7 +242,7 @@ The six journeys total **12.5 estimated days** for code, tests and browser check
 | [See your Google photo](detailed-designs/account/view-my-account/README.md#description) | Find your Google photo on the avatar. If there is none or it doesn’t load within three seconds, see the first letter of your name. | `L2-181` | 100% | 1.5 |
 | [Reach My Account from any screen](detailed-designs/account/navigate-to-my-account/README.md) | After setup, use the avatar at the right of the [header](mocks/pages/today/signed-in.html) at every width, after the date on Today. The four tabs stay the same. Anonymous households see no avatar. During setup signed-in visitors can still open `/account` directly. | `L2-173`, `L2-174` | 50% | 2.5 |
 | [Open My Account from a link](detailed-designs/account/navigate-to-my-account/README.md#description) | Open `/account` while signed out, sign in, and land back on My Account. | `L2-175` | 100% | 1 |
-| [Sign out](detailed-designs/account/sign-out/README.md) | Choose **Sign out**, see **Signing out…**, and land on Welcome with “You’re signed out. Your household is saved for next time.” If it fails, read “Couldn’t sign you out. Please try again.” The old session stops working at once. | `L2-171`, `L2-172` | 50% | 2 |
+| [Sign out](detailed-designs/account/sign-out/README.md) | Choose **Sign out** from the profile or error page, see **Signing out…**, and land on Welcome with “You’re signed out. Your household is saved for next time.” On success, the old session stops working at once. On failure, read “Couldn’t sign you out. Please try again.” | `L2-171`, `L2-172` | 100% | 2 |
 | [Use My Account on any device](detailed-designs/account/view-my-account/README.md#requirements) | Read the page from a 320 px phone to a wide desktop, by keyboard and screen reader, and meet the speed budgets on a phone. | `L2-178`, `L2-179`, `L2-180` | 0% | 2.5 |
 
 ### What supports My Account
@@ -250,7 +251,9 @@ The six journeys total **12.5 estimated days** for code, tests and browser check
 - Registering an account removes pending choices for the same Google identity. The photo address lives on the account row and disappears with it. The [storage test](test-plans/my-account.md#photo-privacy-and-fallback) deletes rows in SQLite. The account deletion flow is still planned.
 - My Account is measured at each breakpoint, by keyboard and for 44 px targets ([checks](../frontend/e2e/specs/account.spec.ts)).
 - The design system documents the [account avatar](design-system/components/account-avatar.html), [top navigation](detailed-designs/experience/navigate-with-the-top-bar/README.md), [account header](design-system/components/account-header.html) and [settings section](design-system/components/settings-section.html), and updates the [app shell](design-system/components/app-shell.html).
-- Signing out keeps the browser’s household cookie, so the household opens again on this browser (`L2-171`).
+- [Sign out](test-plans/my-account.md#signing-out-of-this-browser) ends this session, clears account data and leaves the household cookie and plan drafts in place. Other signed-in browsers keep working. The [live check](../frontend/e2e/live/family-sign-out.spec.ts) also covers Back after sign-out and returning to setup.
+- A [profile retry](test-plans/my-account.md#loading-and-retrying-a-profile) shows placeholders only after 200 ms. If the profile cannot load, Try again and Sign out remain available.
+- The API retires [push subscriptions for this session](test-plans/my-account.md#shared-device-subscriptions). Browser registration, delivery and a real two-device notification check still belong to [notifications](#email-and-notifications).
 
 ## Email and notifications
 
@@ -346,12 +349,12 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Swipeable picks, top navigation and today's plans
 
-**2 of 8 implemented (25%).** [Today](../frontend/projects/today/src/lib/today/today.html) uses a [swipeable strip](design-system/components/pick-swiper.html) with the same full card for the [second pick (L2-034)](specs/L2.md#l2-034-second-pick). Today also shows the date and moves the tabs into the header from 768 px. Other family pages still need this navigation. The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
+**3 of 8 implemented (38%).** [Today](../frontend/projects/today/src/lib/today/today.html) uses a [swipeable strip](design-system/components/pick-swiper.html) with the same full card for the [second pick (L2-034)](specs/L2.md#l2-034-second-pick). Today also shows the date. Every family page moves the tabs into the header from 768 px and puts the household line and appearance switch in the footer ([checks](../frontend/e2e/specs/header-tabs.spec.ts)). The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [Swipe through today's picks](detailed-designs/today/swipe-through-todays-picks/README.md) | Below 576 px, swipe or tab to the [second full card](mocks/pages/today/second.html). From 576 px see both side by side. Keep the reason, verification and original listing on each card. A single pick needs no scrolling. | `L2-032`, `L2-033`, `L2-236`, `L2-237` | 100% |
-| [Move between the tabs in the top bar](detailed-designs/experience/navigate-with-the-top-bar/README.md) | Keep four bottom tabs below 768 px and move them into the header from 768 px. Show the date on Today and the [signed-in avatar](mocks/pages/today/signed-in.html) at the right. Move appearance to the footer on larger screens. Admin keeps its sidebar. | `L2-075`, `L2-080`, `L2-082–L2-084`, `L2-238`, `L2-239` | 14% |
+| [Move between the tabs in the top bar](detailed-designs/experience/navigate-with-the-top-bar/README.md) | Keep four bottom tabs below 768 px and move them into the header from 768 px. Show the date on Today and the [signed-in avatar](mocks/pages/today/signed-in.html) at the right. Move appearance to the footer on larger screens. Admin keeps its sidebar. | `L2-075`, `L2-080`, `L2-082–L2-084`, `L2-238`, `L2-239` | 86% |
 | [Add an outing to today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Choose **Add to today’s plans** on a pick. [Undo an addition](mocks/pages/today/added.html), see [which plan clashes](mocks/pages/today/clash.html) or [retry a failure](mocks/pages/today/add-failed.html). On reload keep the planned pick and exclude overlaps, including travel and buffers, from other picks and carousels. | `L2-044`, `L2-240`, `L2-241`, `L2-243` | 25% |
 | [See and remove today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Find up to five [Today only outings](mocks/pages/plans/today-plan.html) above weekly plans. Remove immediately and undo within eight seconds. One-off plans expire at local midnight and stay out of Ahead and the weekly limit. | `L2-242` | 0% |
 
@@ -372,7 +375,7 @@ In Admin, choose **Something you saved** or **A night out** for a personal carou
 
 ## Shared requirements
 
-**27 of 31 implemented (87%).** Four requirements are partial. Three cover the [appearance control and responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) across the family pages (`L2-080`, `L2-082`, `L2-083`). The fourth needs hosted evidence.
+**30 of 31 implemented (97%).** One requirement is partial: it needs hosted evidence.
 
 - Repeat the [local latency measurements](test-plans/discovery.md#api-latency-on-an-isolated-host) against hosted SQL. The [95th percentile targets](detailed-designs/performance/measure-api-response-times/README.md) are 300 ms for Today, 800 ms for the 30-day forecast and 200 ms for setup and plan writes (`L2-097`). This is [#177](https://github.com/QuinntyneBrown/oggio/issues/177).
 
@@ -384,8 +387,8 @@ Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/s
 
 | Area | Requirements | Implemented | Partial | Gaps | Completion |
 |---|---|---:|---:|---:|---:|
-| Brand, themes and motion | `L2-078–L2-081` | 3/4 | 1 | 0 | 75% |
-| Layout and reflow | `L2-082–L2-085` | 2/4 | 2 | 0 | 50% |
+| Brand, themes and motion | `L2-078–L2-081` | 4/4 | 0 | 0 | 100% |
+| Layout and reflow | `L2-082–L2-085` | 4/4 | 0 | 0 | 100% |
 | [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 4/4 | 0 | 0 | 100% |
 | [Security](../SECURITY.md) | `L2-090–L2-096` | 7/7 | 0 | 0 | 100% |
 | [Performance](test-plans/discovery.md#static-build-and-workload-checks) | `L2-097–L2-100` | 3/4 | 1 | 0 | 75% |

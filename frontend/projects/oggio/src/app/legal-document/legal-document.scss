@@ -20,10 +20,10 @@
   :is(h2, h3) {
     margin-top: var(--space-8);
   }
-  :is(p, ol, table, li) {
+  :is(p, ol, ul, table, li) {
     margin-top: var(--space-4);
   }
-  ol {
+  :is(ol, ul) {
     padding-inline-start: var(--space-5);
   }
   main a {

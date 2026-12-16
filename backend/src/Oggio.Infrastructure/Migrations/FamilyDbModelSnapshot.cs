@@ -309,6 +309,42 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("PendingIdentities");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.PushSubscriptionRow", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Auth")
+                        .IsRequired()
+                        .HasMaxLength(22)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("P256Dh")
+                        .IsRequired()
+                        .HasMaxLength(87)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SessionId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId");
+
+                    b.ToTable("PushSubscriptions");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.Scores.ScoreRow", b =>
                 {
                     b.Property<string>("Id")
@@ -326,6 +362,15 @@ namespace Oggio.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("EventScores");
+                });
+
+            modelBuilder.Entity("Oggio.Infrastructure.PushSubscriptionRow", b =>
+                {
+                    b.HasOne("Oggio.Infrastructure.AccountSessionRow", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

@@ -57,6 +57,7 @@ COMPONENTS = [{
                         ("Link", b("btn--link", "Why?")), ("Danger", b("btn--danger", "Delete")), ("Quiet danger", b("btn--danger-quiet", "Remove")),
                         ("Icon", f'<button class="btn btn--ghost btn--icon" type="button" aria-label="Close" {{s}}>{X}</button>')],
                "extra": "<ul><li><b>Loading</b> keeps the width, swaps the label for a spinner and ignores further presses.</li>"
+                        "<li><b>Signing out…</b> keeps the visible label beside the spinner. With reduced motion, static dots replace the spinner. Set <code>aria-busy</code> and <code>aria-disabled</code> together, keep focus on the button and ignore repeated activation.</li>"
                         "<li><b>Disabled</b> is 45% opaque and not focusable.</li></ul>"},
     "responsive": [
         "Below <code>--layout-breakpoint-md</code> (768px) onboarding, welcome and sheet actions are full width, primary nearest the thumb.",
@@ -70,7 +71,7 @@ COMPONENTS = [{
         "keys": [("<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>", "Moves focus in DOM order."),
                  ("<kbd>Enter</kbd>, <kbd>Space</kbd>", "Activates.")],
         "focus": "A 2px <code>--color-focus-ring</code> outline with a 2px offset, on <code>:focus-visible</code> only.",
-        "labelling": "The visible label is the name. Icon-only buttons set <code>aria-label</code> to the verb. A loading button keeps its name and sets <code>aria-busy</code>.",
+        "labelling": "The visible label is the name. Icon-only buttons set <code>aria-label</code> to the verb. A loading button sets <code>aria-busy</code>. When its text changes, the accessible name follows the visible label.",
         "contrast": [("Label on primary", "--color-fg-on-accent", "--color-accent", 4.5),
                      ("Label on accent", "--color-fg-on-brand-accent", "--color-brand-accent", 4.5),
                      ("Ghost label on page", "--color-fg-muted", "--color-bg-canvas", 4.5),

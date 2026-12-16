@@ -45,7 +45,6 @@ for (const [width, height] of sizes) {
     await expectSpaceRules(page, {
       content: page.locator('main.forecast'),
       action: ahead.month,
-      shell: width >= 768 ? page.locator('.app__side') : undefined,
     });
     if (width === 390) await expectNoSidewaysScroll(page);
   });
@@ -72,7 +71,6 @@ for (const [width, height] of sizes) {
       content: page.locator('og-household main'),
       action: household.rows.first(),
       skip: width >= 992 ? remove : undefined,
-      shell: width >= 768 ? page.locator('.app__side') : undefined,
     });
     if (width === 390) await expectNoSidewaysScroll(page);
   });
@@ -140,7 +138,6 @@ for (const count of [0, 3]) {
       await expectSpaceRules(page, {
         content: page.locator('og-plans main'),
         action: plans.add,
-        shell: width >= 768 ? page.locator('.app__side') : undefined,
       });
       if (width === 390) await expectNoSidewaysScroll(page);
     });

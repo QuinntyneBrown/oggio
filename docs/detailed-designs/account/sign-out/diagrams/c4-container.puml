@@ -4,11 +4,11 @@ LAYOUT_WITH_LEGEND()
 title Containers — Sign out
 Person(family, "Family member")
 System_Boundary(og, "Oggio") {
-  Container(web, "Family web app", "Angular", "Sign out button, cache clearing and the move to Welcome")
+  Container(web, "Family web app", "Angular", "Sign out from the profile or the error view, then clear account data")
   Container(api, "Oggio API", "ASP.NET Core", "POST /api/auth/sign-out")
-  ContainerDb(db, "Oggio database", "SQL", "Sessions: hashed value, ended time")
+  ContainerDb(db, "Oggio database", "SQL", "Hashed sessions and their push subscriptions")
 }
 Rel(family, web, "Activates Sign out", "HTTPS")
 Rel(web, api, "POST /api/auth/sign-out", "HTTPS")
-Rel(api, db, "Marks the session ended", "EF Core")
+Rel(api, db, "Retires subscriptions and ends the session", "EF Core")
 @enduml

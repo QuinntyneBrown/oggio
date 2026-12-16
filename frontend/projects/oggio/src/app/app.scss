@@ -2,6 +2,11 @@
   display: block;
   min-height: 100dvh;
 }
+.checking-session {
+  display: grid;
+  place-items: center;
+  min-height: 50dvh;
+}
 @media (width < 62rem) {
   :host {
     --setup-header: 5.5rem;

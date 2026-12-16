@@ -140,6 +140,21 @@ main {
   display: grid;
   margin-top: var(--space-4);
 }
+.account__spinner {
+  display: inline-flex;
+  animation: spin var(--duration-spin) linear infinite;
+}
+.account__dots {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .account__spinner {
+    display: none;
+  }
+  .account__dots {
+    display: inline;
+  }
+}
 @media (width < 36rem) {
   .setting-row__text {
     flex-basis: calc(100% - var(--space-10) - var(--space-4));

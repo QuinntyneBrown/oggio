@@ -271,3 +271,21 @@ for (const solo of [false, true]) {
     await expect(setup.progress).toBeVisible();
   });
 }
+
+// MD (L2-083.2, L2-225.3): skip and the main action sit side by side, and Back is worded.
+test('a question with a skip button pairs it with Continue from 768px', async ({
+  welcome,
+  setup,
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 1000 });
+  await reach(welcome, setup, 'faith');
+  await setup.waitFor('faith');
+  await expect(setup.previous).toHaveText('Back', { useInnerText: true });
+  const skip = (await setup.skip.boundingBox())!;
+  const main = (await setup.submit.boundingBox())!;
+  expect(Math.abs(skip.y + skip.height / 2 - (main.y + main.height / 2))).toBeLessThan(2);
+  expect(main.x).toBeGreaterThanOrEqual(skip.x + skip.width);
+  expect(skip.width).toBeGreaterThanOrEqual(220);
+  expect(main.width).toBeGreaterThanOrEqual(220);
+});

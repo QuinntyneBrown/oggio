@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { ACCOUNTS, FAMILY, setupDestination, setupGroupKey, setupRoute } from '@oggio/api';
 import { Today } from '@oggio/today';
+import type { AccountPage } from './account/account';
 import { Welcome } from './welcome/welcome';
 import { backendForToday, startToday } from './today-head-start';
 
@@ -140,6 +141,7 @@ export const routes: Routes = [
     path: 'account',
     title: 'My account · Oggio',
     canActivate: [signedIn],
+    canDeactivate: [(page: AccountPage) => page.canLeave()],
     loadComponent: () => import('./account/account').then((m) => m.AccountPage),
   },
   // L2-175: any path under /account is My Account.

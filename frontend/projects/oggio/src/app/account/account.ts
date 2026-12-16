@@ -131,6 +131,11 @@ export class AccountPage {
     }
   }
 
+  /** L2-171: keep the result on screen if a shell link was followed during sign-out. */
+  canLeave() {
+    return !this.signingOut() || this.router.currentNavigation()?.extras.info === 'signed-out';
+  }
+
   /** L2-171: ends this browser's session. The household stays on this browser. */
   protected async signOut() {
     if (this.signingOut()) return;

@@ -1351,6 +1351,14 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .account__panel hr { margin: var(--space-5) 0 0; border: 0; border-top: var(--border-width-hairline) solid var(--color-border-default); }
 .account__panel hr + p { margin-top: var(--space-5); font: var(--text-body-compact); color: var(--color-fg-muted); }
 .account__signout .btn { margin-top: var(--space-4); width: 100%; }
+.account__signout .btn[aria-busy="true"] { color: var(--btn-fg); opacity: 1; cursor: progress; }
+.account__signout .btn[aria-busy="true"]::after { content: none; }
+.account__signout .alert { margin-top: var(--space-4); }
+.account__dots { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .account__signout .spin { display: none; }
+  .account__dots { display: inline; }
+}
 @media (min-width: 36rem) { .account__signout .btn { width: auto; } }
 @media (min-width: 48rem) { .account__sections { gap: var(--space-10); } .account__grid { margin-top: var(--space-10); gap: var(--space-10); } }
 @media (min-width: 62rem) {

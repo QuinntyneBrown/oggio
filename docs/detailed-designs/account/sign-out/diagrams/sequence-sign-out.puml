@@ -13,25 +13,30 @@ skinparam rectangle {
 actor "Family member" as u
 box "Frontend — Family web app" #E0F2FE
   participant "AccountPage" as p
-  participant "ClientAccountCleaner" as k
+  participant "AccountsClient" as k
+  participant "Welcome" as w
 end box
 box "Backend — Oggio API" #D1FADF
   participant "AuthController" as c
+  participant "AccountStore" as s
 end box
-box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "SessionService" as s
-end box
-box "Backend — Oggio Infrastructure" #FFF4E5
-  database "Oggio database" as db
-end box
-u -> p : Sign out (L2-171)
-p --> u : Signing out… (busy, disabled)
-p -> c : POST /api/auth/sign-out, no body (L2-172)
-c -> c : Origin and Sec-Fetch-Site check
-c -> s : Revoke(session)
-s -> db : EndedAt = now
-c --> p : 204, Set-Cookie Max-Age=0, no-store
-p -> k : clear()
-k --> p : memory, Cache Storage and sessionStorage emptied
-p --> u : Go to / and show "You’re signed out. Your household is saved for next time." (L2-159)
+database "Oggio database" as db
+u -> p : Sign out from the profile or error view
+p --> u : Signing out… with focus and spinner
+p -> k : signOut()
+k -> c : Empty POST /api/auth/sign-out
+note over k,c : CrossSiteGuard rejects cross-site writes.\nThe API allows 30 attempts per IP per minute.
+c -> s : End(session hash, signed-out)
+s -> db : Remove subscriptions for this session
+s -> db : Mark the session ended
+db --> s : Commit
+s --> c : Result
+c -> c : Record result with salted hash
+c --> k : 204, no-store\nExpire session and hint cookies
+k -> k : Forget profile and clear account storage
+k -> k : Notify other windows without identity data
+k --> p : Done
+p -> w : Navigate to / with signed-out notice
+w --> u : You’re signed out. Your household is saved for next time.
+note over u,w : Dismiss, reload or wait six seconds.\nThe household cookie stays usable. Other sessions continue.
 @enduml
