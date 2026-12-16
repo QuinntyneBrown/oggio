@@ -139,6 +139,17 @@ test('Admin totals follow valid per-journey scores and the numbered criteria in 
   }
 });
 
+test('an Admin score cannot count the same requirement twice or omit part of its declared range', () => {
+  const row = '| [One](a.md) | L2-001 | 4/4 | 100% |';
+  const single = journeys({ journey: 'L2-001 | 4/4 | 100%' }).replace('## Family journeys',
+    '## Family journeys\n\n**4 of 4 journey criteria met (100%).** Review of L2-001 through L2-002.');
+  const doubled = single.replace(row, row + '\n' + row).replace('4 of 4 journey', '8 of 8 journey');
+  assert.match(review(doubled, register).problems.join('\n'), /repeats.*L2-001/i);
+  assert.match(review(single, register).problems.join('\n'), /missing.*L2-002/i);
+  const complete = doubled.replace(row, row.replace('L2-001', 'L2-002'));
+  assert.deepEqual(review(complete, register).problems, []);
+});
+
 test('rounding never turns unfinished work into 100%', () => {
   assert.equal(percent(199, 200), 99);
   assert.equal(percent(200, 200), 100);

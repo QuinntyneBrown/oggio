@@ -102,8 +102,12 @@ export function review(journeys, spec) {
         const expected = criteriaCounts.get(named[0]);
         if (!possible || met > possible || named.length !== 1 || (expected !== undefined && possible !== expected))
           unfixable.push(`"${name}" has invalid criteria ${met}/${possible} for ${named[0]}.`);
-        const totals = scores.get(section) ?? { met: 0, possible: 0 };
-        scores.set(section, { met: totals.met + met, possible: totals.possible + possible });
+        const totals = scores.get(section) ?? { met: 0, possible: 0, scored: new Set() };
+        if (totals.scored.has(named[0])) unfixable.push(`Criteria review repeats ${named[0]}.`);
+        totals.scored.add(named[0]);
+        totals.met += met;
+        totals.possible += possible;
+        scores.set(section, totals);
         const score = percent(met, possible);
         if (score === 100)
           for (const id of named.filter((id) => !retiredStatus(register.get(id)) && register.get(id) !== 'Implemented'))
@@ -119,8 +123,16 @@ export function review(journeys, spec) {
   const corrected = lines.map((line) => {
     if (line.startsWith('## ')) section = slug(line.slice(3));
     if (/^\*\*\d+ of \d+ journey criteria met/.test(line)) {
-      const { met, possible } = scores.get(section) ?? { met: 0, possible: 0 };
+      const { met, possible, scored } = scores.get(section) ?? { met: 0, possible: 0, scored: new Set() };
       if (!possible) unfixable.push(`Missing criteria for ${section}.`);
+      const range = line.match(/L2-\d+ through L2-\d+/);
+      if (range) {
+        const expected = ids(range[0].replace(' through ', '–'));
+        for (const id of expected)
+          if (!scored.has(id)) unfixable.push(`Missing criteria for ${id}.`);
+        for (const id of scored)
+          if (!expected.includes(id)) unfixable.push(`Criteria for ${id} fall outside ${range[0]}.`);
+      }
       return line.replace(/\d+ of \d+ journey criteria met \(\d+%\)/,
         `${met} of ${possible} journey criteria met (${percent(met, possible)}%)`);
     }
