@@ -32,6 +32,7 @@ main {
 }
 .groups h2 {
   font: var(--text-label);
+  font-family: var(--font-family-brand);
   font-weight: var(--font-weight-semibold);
   color: var(--color-fg-muted);
 }

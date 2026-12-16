@@ -1581,7 +1581,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 /* == component: answers-group =============================================== */
 /* Household lists its answers under People, Place & travel and Faith (L2-064). */
 .answers-groups { display: flex; flex-direction: column; gap: var(--space-7, var(--space-8)); margin-top: var(--space-6); }
-.answers-group__title { font: var(--text-label); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
+.answers-group__title { font: var(--text-label); font-family: var(--font-family-brand); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
 .answers-group .rows { margin-top: var(--space-2); }
 @media (min-width: 36rem) { .answers-group .row-link__text { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: baseline; gap: var(--space-6); } .answers-group .row-link__value { margin-top: 0; } }
 

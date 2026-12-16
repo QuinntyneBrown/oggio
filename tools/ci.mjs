@@ -135,7 +135,7 @@ const fastChecks = {
   audit: () => audit(),
   trace: (log) => stages.trace(log),
   async backend(log) {
-    await run('dotnet', ['build', '-c', 'Release', '-p:RestoreLockedMode=true', '--nologo'], api, log);
+    await run('dotnet', ['build', '-c', 'Release', '--no-restore', '--nologo'], api, log);
     await run('dotnet', ['test', '-c', 'Release', '--no-build', '--nologo'], api, log);
   },
   families: stages.families,
@@ -236,7 +236,14 @@ async function fast(base) {
     }
     console.log(`✓ ${name} in ${seconds(at)}`);
   }
-  await all(names.filter((name) => name !== 'e2e').map(verify));
+  // Audit always restores the locked solution. A second, concurrent restore can
+  // collide with it when both populate a cold NuGet cache on Windows.
+  async function dependenciesAndBackend() {
+    await verify('audit');
+    if (names.includes('backend')) await verify('backend');
+  }
+  const independent = names.filter((name) => !['audit', 'backend', 'e2e'].includes(name));
+  await all([dependenciesAndBackend(), ...independent.map(verify)]);
   if (specs.length) {
     await stages.browsers();
     await stages.e2e(null, specs.map((file) => file.slice('frontend/e2e/specs/'.length)));
