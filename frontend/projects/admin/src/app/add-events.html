@@ -1,0 +1,58 @@
+<og-button #trigger size="sm" variant="secondary" (activated)="start()">Add events</og-button>
+<og-dialog heading="Add events" [(open)]="open">
+  <og-text-field
+    type="search"
+    icon="search"
+    label="Search events"
+    placeholder="Search events, venues, organisers"
+    [(value)]="query"
+    (keydown.enter)="$event.preventDefault()"
+  />
+  <og-announcement [message]="found()" />
+  <og-load-state
+    [loading]="results.isLoading()"
+    [error]="results.error()"
+    (retry)="results.reload()"
+  >
+    @if (results.hasValue()) {
+      <ul>
+        @for (item of results.value(); track item.id) {
+          @let added = existing().has(item.id);
+          <li>
+            <label>
+              <input
+                #box
+                type="checkbox"
+                [disabled]="added"
+                [checked]="added || selected().has(item.id)"
+                (change)="tick(item, box)"
+              />
+              <span>
+                <og-carousel-event [event]="item" />
+                @if (added) {
+                  <span class="chip">Added</span>
+                }
+              </span>
+            </label>
+          </li>
+        } @empty {
+          <li>
+            @if (query().trim()) {
+              <p>No events match “{{ query().trim() }}”</p>
+              <og-button variant="link" (activated)="query.set('')">Clear search</og-button>
+            } @else {
+              <p>No upcoming published events.</p>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </og-load-state>
+  @if (limit()) {
+    <og-alert actions tone="danger">A carousel holds up to 30 events.</og-alert>
+  }
+  <og-button actions variant="ghost" (activated)="open.set(false)">Cancel</og-button>
+  <og-button actions [disabled]="!pending().length" (activated)="add()">
+    Add {{ pending().length }} {{ pending().length === 1 ? 'event' : 'events' }}
+  </og-button>
+</og-dialog>
