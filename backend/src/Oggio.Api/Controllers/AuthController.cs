@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Api.Accounts;
+using Oggio.Application;
 using Oggio.Application.Households;
 using Oggio.Domain;
 using Oggio.Infrastructure;
@@ -35,7 +36,7 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
     {
         if (start.Mode is not ("sign-up" or "sign-in")) return Problem(statusCode: 400, detail: "Check your answer.");
         if (!google.Configured) return Problem(statusCode: 503, detail: "Google sign-in isn’t available yet.");
-        if (starts.TrySpend(CreationLimiter.Address(HttpContext)) is { } wait) return Limited(wait);
+        if (starts.TrySpend(CreationLimiter.Address(HttpContext)) is { } wait) return SignInLimited(wait);
         // L2-157: choosing another Google account drops the identity that was being held.
         if (AccountCookies.Read(HttpContext, AccountCookies.Attempt) is { } earlier) await accounts.Drop(earlier, token);
         var (browser, state, nonce, verifier) = (AccountCookies.New(), GoogleSignIn.Random(), GoogleSignIn.Random(), GoogleSignIn.Random());
@@ -46,15 +47,28 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
     }
 
     /// <summary>
-    /// L2-161: Google sends the browser back here. Every refusal looks the same to the visitor
-    /// (L2-158) and nothing is created by a failed return.
+    /// L2-158: distinguish a failed Google check, too many attempts and a problem at Oggio.
     /// </summary>
     [HttpGet("/auth/google/callback")]
     public async Task<IActionResult> Return([FromQuery] string? state, [FromQuery] string? code, [FromQuery] string? error,
         CancellationToken token)
     {
         Response.Headers.CacheControl = "no-store";
-        if (returns.TrySpend(CreationLimiter.Address(HttpContext)) is { } wait) return Limited(wait);
+        if (returns.TrySpend(CreationLimiter.Address(HttpContext)) is { } wait) return SignInLimited(wait);
+        try { return await Finish(state, code, error, token); }
+        catch (RateLimitedException ex) { return SignInLimited(ex.RetryAfter); }
+        catch (Exception) when (!token.IsCancellationRequested)
+        {
+            // A failed sign-in must not replace an existing household or log the callback details.
+            Response.Headers.Remove("Set-Cookie");
+            logger.SignInStopped("server");
+            return WantsPage() ? Redirect("/sign-in?state=failing")
+                : Problem(statusCode: 500, detail: "Couldn’t sign you in right now. Please try again in a moment.");
+        }
+    }
+
+    private async Task<IActionResult> Finish(string? state, string? code, string? error, CancellationToken token)
+    {
         // L2-164: without the cookie of the attempt, Google is never called.
         if (!google.Configured || AccountCookies.Read(HttpContext, AccountCookies.Attempt) is not { } browser ||
             state is not { Length: > 0 and <= 128 } ||
@@ -175,6 +189,18 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
     {
         logger.SignInStopped(check);
         return Redirect(page + "?state=error");
+    }
+
+    private bool WantsPage() => Request.GetTypedHeaders().Accept?.Any(type =>
+        type.Quality != 0 && type.MediaType.Equals("text/html", StringComparison.OrdinalIgnoreCase)) == true;
+
+    private ObjectResult SignInLimited(TimeSpan wait)
+    {
+        logger.SignInStopped("limit");
+        // A 302 would lose the 429. A browser can still show the alert on the sign-in page.
+        if (HttpMethods.IsGet(Request.Method) && WantsPage())
+            Response.Headers["Refresh"] = "0; url=/sign-in?state=limited";
+        return Limited(wait);
     }
 
     private ObjectResult Limited(TimeSpan wait)

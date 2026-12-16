@@ -7,7 +7,7 @@ A family that signed up (see [Sign up with Google](../sign-up-with-google/README
 **session** — signed-in period of a browser, held in the `__Host-oggio-session` cookie for up to 30 days
 **return address** — path of the page that the visitor came from, carried to sign-in and used after success
 **no-account state** — sign-in outcome in which Google verified an email that has no Oggio account
-**auth state** — one of the states of the sign-in page: default, waiting, finishing, window closed, no account, failed and switched off
+**auth state** — what the page shows while waiting, after a response or when sign-in is unavailable
 
 Accounts are optional. Sign-in never blocks Today, setup or an anonymous household.
 
@@ -24,14 +24,20 @@ The API side exists and is switched off until a Google client is configured: `Au
 | default | None | "Sign in with Google" | [default](../../../mocks/pages/sign-in/default.html) |
 | signing-in | The Google window is open | Busy, "Waiting for Google…" | [signing-in](../../../mocks/pages/sign-in/signing-in.html) |
 | loading | Google answered, Oggio is finishing | Busy, "Signing you in…" | [loading](../../../mocks/pages/sign-in/loading.html) |
-| cancelled | The window closed or access was denied | Ready, alert "The Google window closed before you finished." | [cancelled](../../../mocks/pages/sign-in/cancelled.html) |
+| cancelled | The window closed or access was denied | Ready, alert "The Google window closed before you finished. Try again when you’re ready." | [cancelled](../../../mocks/pages/sign-in/cancelled.html) |
 | no-account | Google verified an email with no account | "Sign up with {email}" and "Use another Google account" | [no-account](../../../mocks/pages/sign-in/no-account.html) |
-| error | Google failed, was slow past 15 s, a check failed, or the API refused | Ready, alert "Google sign-in didn’t finish. Please try again." | [error](../../../mocks/pages/sign-in/error.html) |
-| unconfigured | No Google client is configured | Disabled, alert "Google sign-in isn’t available yet." | [unconfigured](../../../mocks/pages/sign-in/unconfigured.html) |
+| error | Google failed, the attempt was invalid, or a deadline expired | Ready, alert "Google sign-in didn’t finish. Please try again." | [error](../../../mocks/pages/sign-in/error.html) |
+| failing | Oggio failed to start or finish sign-in | Ready, alert "Couldn’t sign you in right now. Please try again in a moment." | [error layout](../../../mocks/pages/sign-in/error.html) |
+| limited | Too many starts or callbacks | Ready, alert "Too many tries. Wait a minute, then try again." | [error layout](../../../mocks/pages/sign-in/error.html) |
+| unconfigured | No Google client is configured | Disabled, alert "Google sign-in isn’t available yet. You can keep using Oggio without an account." Back still works. | [unconfigured](../../../mocks/pages/sign-in/unconfigured.html) |
 
-`AuthController` runs `start` and `callback`. `AuthRateLimit` allows 10 starts and 30 callbacks per client IP per 60 s and answers 429 with `Retry-After`, the policy that L2-092 sets for household creation (L2-164). `ReturnAddress.Sanitize` accepts only a path that begins with a single `/`, has no scheme, host, backslash or control character, is at most 256 characters and names a route. It drops `/sign-in`, `/sign-up` and `/auth/*` to avoid loops. Anything else sends the visitor to Today (L2-163).
+`AuthController` checks `SignInStarts` and `SignInReturns` separately. Per client IP, 10 starts and 30 callbacks are allowed in 60 seconds. The next request gets 429 with `Retry-After` before any exchange with Google. API clients receive ProblemDetails. For a callback requesting HTML, `Refresh` takes the browser to `/sign-in?state=limited` without forwarding the code or state. An internal callback failure sends the browser to `/sign-in?state=failing`. The API client receives 500 with the same safe message (L2-158, L2-164).
 
-`GoogleOidcClient` verifies `state`, exchanges the code with the PKCE verifier, and checks the ID token (L2-161). `AccountService.Find` looks up the Google subject. A known subject updates its name, email and last sign-in time, and `SessionService.Issue` sets `__Host-oggio-session` (HttpOnly, Secure, SameSite=Lax, Path=/, no Domain, 30 days). Only the SHA-256 of the value is stored (L2-162). The same call sets the account's `__Host-oggio` household cookie when the browser has none.
+`ReturnAddress.Sanitize` accepts only a path that begins with a single `/`, has no scheme, host, backslash or control character, is at most 256 characters and names a route. It drops `/sign-in`, `/sign-up` and `/auth/*` to avoid loops. Anything else sends the visitor to Today (L2-163).
+
+`AccountStore.Take` consumes the unexpired attempt once, matching `state` and the browser’s `__Host-oggio-auth` cookie. A missing cookie, wrong state or replay prevents a call to Google. `GoogleSignIn` exchanges the code with its PKCE verifier and checks the ID token’s signature, issuer, audience, expiry, `nonce` and verified email. The exchange and any signing-key retrieval share a 10-second deadline (L2-168 criterion 4). The page allows 15 seconds for a pending request (L2-155). A retry creates a new state, nonce and verifier, even if the previous exchange failed.
+
+`AccountStore.Find` looks up the Google subject. For an existing account, the server refreshes the verified email, name and optional [validated photo address](../../../specs/L2.md#l2-181-account-photo), then records the sign-in time. It discards all tokens. The response sets `__Host-oggio-session` (HttpOnly, Secure, SameSite=Lax, Path=/, no Domain, 30 days). Only the SHA-256 of the value is stored (L2-162). The same call sets the account's `__Host-oggio` household cookie when the browser has none.
 
 An unknown subject stores a `PendingIdentity` on the server for 10 minutes and redirects to `/sign-in?state=no-account`. The page reads the email from the pending identity, never from the URL. Leaving the choice unmade sends `POST /api/auth/pending/discard` as a beacon, which deletes the identity at once (L2-157).
 
@@ -39,7 +45,7 @@ When the browser already holds a different anonymous household, the account's ho
 
 Writes to `/api/auth/*` use the same-origin checks of L2-091. Every response from the sign-in and callback endpoints sends `Cache-Control: no-store`. Logs record the operation name only, never the code, token, email or name (L2-094).
 
-**Acceptance tests** — `<TO SUPPLY>`.
+**Acceptance tests** — [Google callback, failure and retry cases](../../../test-plans/google-sign-in.md) cover the API, logs and browser. The `limited` and `failing` states reuse the existing alert and button. The mocks and design system need no new layout or component.
 
 **Mocks** — [Sign in](../../../mocks/pages/sign-in/default.html) · [Welcome](../../../mocks/pages/welcome/default.html) · [Signed out](../../../mocks/pages/welcome/signed-out.html)
 
@@ -96,6 +102,6 @@ The sequence ends in the account's household or in the no-account state.
 
 ### Behaviour — Recover from a failed attempt
 
-The rate limit, a closed window and a failed check each return to a ready button.
+A rate limit, a closed window, a failed check and a server failure return to a ready button.
 
 ![Behaviour — Recover from a failed attempt](diagrams/sequence-recover-from-a-failed-attempt.png)

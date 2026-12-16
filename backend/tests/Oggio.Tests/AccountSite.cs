@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Oggio.Infrastructure;
+using OpenTelemetry.Trace;
 namespace Oggio.Tests;
 
 /// <summary>
@@ -68,7 +69,12 @@ public sealed class AccountSite : WebApplicationFactory<Program>
             {
                 services.AddSingleton<TimeProvider>(Clock);
                 services.AddHttpClient("google-sign-in").ConfigurePrimaryHttpMessageHandler(() => Google);
-                if (log != null) services.AddSingleton<ILoggerProvider>(new LoggingTests.CaptureProvider(log));
+                if (log != null)
+                {
+                    services.AddSingleton<ILoggerProvider>(new LoggingTests.CaptureProvider(log));
+                    // Collect the same HTTP attributes as the deployed app, with no exporter.
+                    services.AddOpenTelemetry().WithTracing(tracing => tracing.AddAspNetCoreInstrumentation());
+                }
             });
 
     /// <summary>A browser with its own cookies. It never follows a redirect, so each step can be read.</summary>
@@ -90,12 +96,18 @@ public sealed class AccountSite : WebApplicationFactory<Program>
         return QueryHelpers.ParseQuery(url.Query).ToDictionary(pair => pair.Key, pair => pair.Value.ToString());
     }
 
-    /// <summary>One whole round trip as this person. Returns where Oggio sends the browser afterwards.</summary>
-    public async Task<string> SignIn(HttpClient browser, GooglePerson person, string mode = "sign-in", string? returnTo = null)
+    /// <summary>Complete one trip with a new authorization code, preserving the response cookies.</summary>
+    public async Task<HttpResponseMessage> Return(HttpClient browser, GooglePerson person, string mode = "sign-in", string? returnTo = null)
     {
         var sent = await Start(browser, mode, returnTo);
         Google.Answer(person, sent["nonce"]);
-        using var response = await browser.GetAsync("/auth/google/callback?code=one-time-code&state=" + sent["state"]);
+        return await browser.GetAsync($"/auth/google/callback?code=fixture-{Google.Calls}&state={sent["state"]}");
+    }
+
+    /// <summary>One whole round trip as this person. Returns where Oggio sends the browser afterwards.</summary>
+    public async Task<string> SignIn(HttpClient browser, GooglePerson person, string mode = "sign-in", string? returnTo = null)
+    {
+        using var response = await Return(browser, person, mode, returnTo);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         return response.Headers.Location!.OriginalString;
     }
@@ -130,6 +142,10 @@ public sealed class GoogleFake(Clock clock) : HttpMessageHandler
     public bool Forged { get; set; }
     /// <summary>Never answers, as an unreachable Google would.</summary>
     public bool Silent { get; set; }
+    public bool SilentKeys { get; set; }
+    public string? TokenResponse { get; set; }
+    public string? KeyResponse { get; set; }
+    public string? LastIdToken { get; private set; }
 
     public void Answer(GooglePerson who, string forNonce) => (person, nonce) = (who, forNonce);
 
@@ -139,11 +155,16 @@ public sealed class GoogleFake(Clock clock) : HttpMessageHandler
         if (Silent) await Task.Delay(Timeout.Infinite, token);
         if (request.Method == HttpMethod.Get)
         {
+            if (SilentKeys) await Task.Delay(Timeout.Infinite, token);
+            if (KeyResponse != null) return Raw(KeyResponse);
             var published = JsonWebKeyConverter.ConvertFromRSASecurityKey(key);
             return Json(new { keys = new[] { new { kty = published.Kty, kid = published.Kid, n = published.N, e = published.E, alg = "RS256", use = "sig" } } });
         }
         var form = QueryHelpers.ParseQuery(await request.Content!.ReadAsStringAsync(token));
+        var spent = Exchanges.Any(previous => previous["code"] == form["code"]);
         Exchanges.Add(form.ToDictionary(pair => pair.Key, pair => pair.Value.ToString()));
+        if (spent) return new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = JsonContent.Create(new { error = "invalid_grant" }) };
+        if (TokenResponse != null) return Raw(TokenResponse);
         if (Status != HttpStatusCode.OK || person == null) return new HttpResponseMessage(Status == HttpStatusCode.OK ? HttpStatusCode.BadRequest : Status);
         var now = clock.GetUtcNow().UtcDateTime - Age;
         var claims = new Dictionary<string, object>
@@ -158,9 +179,12 @@ public sealed class GoogleFake(Clock clock) : HttpMessageHandler
             Issuer = Issuer, Audience = Audience, Claims = claims, IssuedAt = now, NotBefore = now, Expires = now.AddHours(1),
             SigningCredentials = new SigningCredentials(signer, SecurityAlgorithms.RsaSha256),
         });
+        LastIdToken = identity;
         return Json(new { id_token = identity, access_token = "access-token-oggio-must-drop", refresh_token = "refresh-token-oggio-must-drop", token_type = "Bearer", expires_in = 3600 });
     }
 
-    private static HttpResponseMessage Json(object body) =>
-        new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json") };
+    private static HttpResponseMessage Json(object body) => Raw(JsonSerializer.Serialize(body));
+
+    private static HttpResponseMessage Raw(string json) =>
+        new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
 }

@@ -161,7 +161,7 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
         CancellationToken token)
     {
         var now = Now;
-        await db.AuthAttempts.Where(x => x.Expires < now).ExecuteDeleteAsync(token);
+        await db.AuthAttempts.Where(x => x.Expires <= now).ExecuteDeleteAsync(token);
         await db.PendingIdentities.Where(x => x.Expires < now).ExecuteDeleteAsync(token);
         db.AuthAttempts.Add(new AuthAttemptRow
         {
@@ -175,7 +175,7 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
     public async Task<AuthAttemptRow?> Take(string state, string browser, CancellationToken token)
     {
         var now = Now;
-        var taken = await db.AuthAttempts.Where(x => x.Id == state && x.Browser == browser && !x.Used && x.Expires >= now)
+        var taken = await db.AuthAttempts.Where(x => x.Id == state && x.Browser == browser && !x.Used && x.Expires > now)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.Used, true), token);
         return taken == 1 ? await db.AuthAttempts.AsNoTracking().SingleAsync(x => x.Id == state, token) : null;
     }

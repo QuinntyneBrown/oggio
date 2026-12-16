@@ -22,6 +22,8 @@ if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_
 }
 // The framework writes about ten lines for each request. Keep its warnings and our own messages.
 if (!builder.Environment.IsDevelopment()) builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+// Hosting's request-start and request-end messages include the full callback URL even in local development.
+else builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
 builder.Services.AddHealthChecks();
 builder.Services.AddMemoryCache();
 builder.Services.TryAddSingleton(TimeProvider.System);
@@ -71,6 +73,9 @@ app.UseWhen(context => HttpMethods.IsGet(context.Request.Method) &&
     branch => branch.UseResponseCompression());
 app.Use(async (context, next) =>
 {
+    // L2-094, L2-158: discard the whole callback query before any handler or error path runs.
+    if (context.Request.Path.StartsWithSegments("/auth/google/callback"))
+        System.Diagnostics.Activity.Current?.SetTag("url.query", null);
     context.Response.OnStarting(() =>
     {
         BrowserPolicy.Apply(context, app.Environment.IsDevelopment());
