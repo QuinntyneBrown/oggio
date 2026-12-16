@@ -15,7 +15,7 @@ public class TodayTests
         var homes = new FakeHouseholds();
         homes.Families["family"] = new(new() { ["drive"] = ["30 minutes"] }, new(43, -79, "America/Toronto"));
         var listings = new FakeListings(new Listing("Music", now.AddHours(1), now.AddHours(2), "Park", 43, -79, "https://example.org", 0, 0, 99, ["Music"], now));
-        var handler = new GetTodayHandler(homes, listings, listings, clock, new([], []));
+        var handler = new GetTodayHandler(homes, listings, listings, clock, new([], []), new NoScores());
         var result = await handler.Handle(new("family"), default);
         Assert.Equal(new DateOnly(2026, 7, 11), result.Date);
         Assert.Equal(12, Assert.Single(result.Picks).Minutes);

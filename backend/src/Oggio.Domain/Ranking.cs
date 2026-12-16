@@ -84,8 +84,8 @@ public static class Ranking
             .ThenBy(x => x.Event.Url, StringComparer.Ordinal).ToArray();
     }
 
-    public static Pick[] Recommend(Household family, RankedOuting[] eligible, IReadOnlyCollection<string> recent) =>
-        Describe(family, Choose(eligible, recent));
+    public static Pick[] Recommend(Household family, RankedOuting[] eligible, IReadOnlyCollection<string> recent,
+        IReadOnlySet<string>? mixed = null) => Describe(family, Choose(eligible, recent, mixed));
 
     public static Pick[] Describe(Household family, RankedOuting[] selected)
     {
@@ -108,10 +108,16 @@ public static class Ranking
         return [.. selected.Select(Project)];
     }
 
-    public static RankedOuting[] Choose(RankedOuting[] eligible, IReadOnlyCollection<string> recent)
+    // `mixed` holds the events whose live Oggio score reads "Not for most". It never changes the ranking
+    // score. Such an event is recommended only to a household sharing its interest, or already going (L2-127).
+    public static RankedOuting[] Choose(RankedOuting[] eligible, IReadOnlyCollection<string> recent,
+        IReadOnlySet<string>? mixed = null)
     {
         // Search can show every schedule fit. Recommendations still need the original minimum score.
-        var ranked = eligible.TakeWhile(x => x.Score >= 35).OrderByDescending(x => x.TodayPlanId.HasValue).ToArray();
+        var ranked = eligible.TakeWhile(x => x.Score >= 35)
+            .Where(x => mixed is not { Count: > 0 } || x.MatchInterest != null || x.TodayPlanId != null ||
+                !mixed.Contains(Verification.EventId(x.Event)))
+            .OrderByDescending(x => x.TodayPlanId.HasValue).ToArray();
         if (ranked.Length == 0) return [];
         // Already sorted by fit. Prefer an unseen lead, then the least recently featured.
         // Keep the strongest different option on the day, even if it appeared yesterday.

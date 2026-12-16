@@ -4,4 +4,8 @@ namespace Oggio.Domain;
 public sealed record PublicScore(int? Number, string? Reason = null);
 public sealed record BreakdownFactor(string Label, int Weight, int Rating, string Reason);
 public sealed record ScoreBreakdown(int? Number, int Sources, DateTimeOffset? UpdatedAt, string? Reason,
-    BreakdownFactor[] Factors);
+    BreakdownFactor[] Factors)
+{
+    public string Verdict => EventScore.Verdict(Number);
+    public string? ReviewedBy => Reason == null ? null : "Reviewed by Oggio";
+}

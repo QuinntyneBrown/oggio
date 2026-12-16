@@ -3,13 +3,7 @@
 // Description: Families receive the live score with each event and its breakdown, never a held number or an admin's name.
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Oggio.Application;
 using Oggio.Domain;
-using Oggio.Infrastructure;
 using Oggio.Infrastructure.Scores;
 
 namespace Oggio.Tests;
@@ -74,37 +68,4 @@ public class FamilyScoreTests
     private static EngineResult Result(int number, string reason, DateTimeOffset at) => new(number,
         [.. Enumerable.Range(1, 5).Select(i => new Evidence("review: 5/5", "https://venue.example.org", at))],
         [.. EventScore.Factors.Select(_ => new Factor(number, reason))], "fixture-model", "fixture", at);
-
-    private sealed class ScoredHost(IListings listings) : FamilyHost(listings)
-    {
-        private readonly string path = Path.Combine(Path.GetTempPath(), $"oggio-scores-{Guid.NewGuid():N}.db");
-
-        protected override void ConfigureWebHost(IWebHostBuilder builder)
-        {
-            base.ConfigureWebHost(builder);
-            builder.UseSetting("ConnectionStrings:Sql", "").UseSetting("LocalDatabase", path)
-                .ConfigureServices(services => services.AddScoped<IScores, ScoreStore>());
-        }
-
-        public async Task Migrate()
-        {
-            await using var scope = Services.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.MigrateAsync();
-        }
-
-        public async Task Save(string id, Func<ScoreState?, ScoreState> change)
-        {
-            await using var scope = Services.CreateAsyncScope();
-            var store = scope.ServiceProvider.GetRequiredService<ScoreStore>();
-            await store.Save(id, change(await store.Read(id, default)), default);
-        }
-
-        public override async ValueTask DisposeAsync()
-        {
-            await base.DisposeAsync();
-            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path }.ToString());
-            SqliteConnection.ClearPool(connection);
-            File.Delete(path);
-        }
-    }
 }

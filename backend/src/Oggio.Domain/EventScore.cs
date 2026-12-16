@@ -10,6 +10,14 @@ public static class EventScore
         ("Runs as listed", 15), ("Easy to get to", 10)
     });
 
+    public static string Verdict(int? number) => number switch
+    {
+        null => "Not enough to score",
+        >= 85 => "Family favourite",
+        >= 60 => "Worth the trip",
+        _ => "Not for most"
+    };
+
     public static int? Compute(int sources, ReadOnlySpan<int> ratings)
     {
         if (ratings.Length != Factors.Count || ratings.ContainsAnyExceptInRange(0, 100))

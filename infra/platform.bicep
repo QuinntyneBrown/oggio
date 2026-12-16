@@ -280,7 +280,7 @@ resource score 'Microsoft.App/jobs@2025-01-01' = if (deployCode && !empty(scorin
     workloadProfileName: 'Consumption'
     configuration: {
       triggerType: 'Schedule'
-      replicaTimeout: 1800
+      replicaTimeout: 480
       replicaRetryLimit: 0
       scheduleTriggerConfig: {
         cronExpression: '0 8 * * *'

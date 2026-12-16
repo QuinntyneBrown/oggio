@@ -51,6 +51,18 @@ Run `dotnet test backend/tests/Oggio.Tests -c Release --filter FullyQualifiedNam
 | L2-122.6, L2-126.1–.6 | The same file | Five factors in weight order with bars, reasons, the AI line, source count and date. Bottom sheet on a phone, centred from MD. Escape returns focus to the score. |
 | L2-125.1–.7 | The same file and [the family API](../../backend/tests/Oggio.Tests/FamilyScoreTests.cs) | Today and Welcome show the short word; Ahead, day details and search show the number. A held number and the admin's name never leave the server. Plans shows no score. |
 
+## Check recommendations and operations
+
+Run `dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~ScoreRecommendation|FullyQualifiedName~ScoreOperations"`.
+
+| Criteria | Check | Expected result |
+|---|---|---|
+| L2-127.1–.4 | [Recommendations](../../backend/tests/Oggio.Tests/ScoreRecommendationTests.cs) | At 59 an event is picked only for a shared interest and stays in search. 60 and New change nothing. A held number never decides. Today repeats byte for byte. |
+| L2-133.1–.6 | [Operations](../../backend/tests/Oggio.Tests/ScoreOperationsTests.cs), [decisions](../../backend/tests/Oggio.Tests/AdminScoreDecisionTests.cs) and [screens](../../frontend/e2e/specs/family-scores.spec.ts) | Each change records both numbers, the engine's, reason, admin and time. Families get no private field. Admin routes need a session and origin and are not stored. Re-score is limited. Markup shows as words. |
+| L2-134.1–.5 | [Operations](../../backend/tests/Oggio.Tests/ScoreOperationsTests.cs), [deadline](../../backend/tests/Oggio.Tests/AdminScoreApiTests.cs) and [job](../../tools/pipeline.test.mjs) | No page calls the model. A run of 300 isolates one failure, logs counts alone and stops inside 440 seconds. Re-score ends at 30 seconds. Over budget, only new facts are rated. |
+
+The timings use a model that answers at once. Measure the configured model's throughput after it is set up: four events are rated at once, and a run stops asking after 440 seconds.
+
 ## Configure an isolated run
 
 Use a migrated catalogue with fictional events. Set `LocalDatabase` to a disposable SQLite file and leave `ConnectionStrings__Sql` empty. Run `dotnet run -c Release --project backend/src/Oggio.Discovery -- --score-events`. The scoring command runs independently of calendar refresh and accepts no household or search switches.

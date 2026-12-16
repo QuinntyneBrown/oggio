@@ -1,13 +1,13 @@
 # Oggio User Journeys
 
-**16 December 2026 · 173 of 246 requirements implemented (70%).** The [L2 register](specs/L2.md) lists **45 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 176 of 246 requirements implemented (72%).** The [L2 register](specs/L2.md) lists **42 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 80/80 | 0 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 30/31 | 1 | 0 | 0 |
-| [Oggio score](#oggio-score) | `L2-120–L2-134` | 12/15 | 0 | 3 | 0 |
+| [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 16/17 | 1 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 9/13 | 4 | 0 | 0 |
@@ -24,7 +24,7 @@ The counts and percentages come from the register. `./ci` fails when they differ
 ### What still needs to change
 
 - **Today.** Extend [Today’s responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) to the other family pages. Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
-- **Scores and personalisation.** The [Oggio score](#oggio-score) now shows on family screens and has admin review tools. Its remaining rules are listed in its section. Families can save picks and record sitter dates. The [personal rows](#saved-event-sitter-and-weekend-carousels) still need to use those records. The weekend row can work independently.
+- **Scores and personalisation.** The [Oggio score](#oggio-score) now shows on family screens and has admin review tools. Families can save picks and record sitter dates. The [personal rows](#saved-event-sitter-and-weekend-carousels) still need to use those records. The weekend row can work independently.
 - **Accounts.** [Optional Google sign-in](#family-accounts-with-google) opens [My Account](#my-account-and-the-avatar). Add [messages](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [data controls](#data-export-and-account-deletion).
 
 Completion counts only fully implemented requirements. A journey at 0% can already have working parts. The [Admin review](#oggio-admin) also tracks individual acceptance criteria. Estimates cover only the journeys with an effort column.
@@ -126,7 +126,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 
 ## Oggio score
 
-**12 of 15 implemented (80%).** The [Oggio score](specs/L1.md#l1-026-oggio-score) rates an event for families on a scale of 0 to 100. Every household sees the same verdict. The existing [household ranking](detailed-designs/recommendations/score-and-rank-candidates/README.md) measures how well an outing fits one family.
+**15 of 15 implemented (100%).** The [Oggio score](specs/L1.md#l1-026-oggio-score) rates an event for families on a scale of 0 to 100. Every household sees the same verdict. The existing [household ranking](detailed-designs/recommendations/score-and-rank-candidates/README.md) measures how well an outing fits one family.
 
 The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mocks/README.md#oggio-score), [score mark](design-system/components/oggio-score.html) and [breakdown](design-system/components/score-breakdown.html) define the experience. The [detailed design](detailed-designs/recommendations/compute-the-oggio-score/README.md) covers all 15 requirements. The opt-in [discovery command](test-plans/oggio-score.md) collects licensed facts and computes a score. The nightly schedule and screens remain planned.
 
@@ -135,16 +135,16 @@ The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mo
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [Compare outings](mocks/pages/score-concept/default.html) | See a mark, number and short verdict on Welcome and Today picks. Ahead, day details and search use the compact mark and number. With fewer than five sources and no override, see [New](mocks/pages/score-concept/new.html) without a number. Weekly plans carry no score. | `L2-120`, `L2-125` | 100% |
-| [Understand a verdict](specs/L2.md#l2-126-score-breakdown-for-families) | Open the score by touch or keyboard. Read the five ratings, weights and AI-written reasons, source count and last update. An [override](mocks/pages/score-concept/overridden.html) shows **Reviewed by Oggio** and the team’s reason. **New** explains why evidence is limited. Closing returns focus to the score. | `L2-126`, `L2-133` | 50% |
-| [Find a lower-scoring outing](specs/L2.md#l2-127-score-in-recommendations) | Find eligible outings below 60 in search. Today and the forecast can recommend one only when it matches a household member’s interest. The reason names that person and interest. Other verdicts leave the ranking unchanged. | `L2-127` | 0% |
+| [Understand a verdict](specs/L2.md#l2-126-score-breakdown-for-families) | Open the score by touch or keyboard. Read the five ratings, weights and AI-written reasons, source count and last update. An [override](mocks/pages/score-concept/overridden.html) shows **Reviewed by Oggio** and the team’s reason. **New** explains why evidence is limited. Closing returns focus to the score. | `L2-126`, `L2-133` | 100% |
+| [Find a lower-scoring outing](specs/L2.md#l2-127-score-in-recommendations) | Find eligible outings below 60 in search. Today and the forecast can recommend one only when it matches a household member’s interest. The reason names that person and interest. Other verdicts leave the ranking unchanged. | `L2-127` | 100% |
 
 ### Review scores in Oggio Admin
 
 | Journey | What editors and owners will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [Find scores awaiting review](mocks/pages/admin-events/review.html) | Filter Events by **Score review**. Compare the live and proposed numbers. Open the score or choose **Score and override** to reach `/events/:id/score`. | `L2-128` | 100% |
-| [Inspect and re-score an event](mocks/pages/admin-event-score/default.html) | Switch between Images and Score. Compare the live score, engine breakdown and history. Without an override, choose [Re-score now](mocks/pages/admin-event-score/rescoring.html). Failure or a 30-second timeout leaves the live score in place and offers a retry. The page, breakdown and re-score [work in Admin](../frontend/e2e/specs/admin-score.spec.ts). | `L2-129`, `L2-134` | 50% |
-| [Set or change an override](mocks/dialogs/admin-override-score/default.html) | Choose a whole number from 0 to 100 different from the engine’s score and give a public reason of 20–280 characters. A [failed save](mocks/dialogs/admin-override-score/failed.html) keeps both fields. Saving publishes the override and clears any hold. | `L2-130`, `L2-133` | 50% |
+| [Inspect and re-score an event](mocks/pages/admin-event-score/default.html) | Switch between Images and Score. Compare the live score, engine breakdown and history. Without an override, choose [Re-score now](mocks/pages/admin-event-score/rescoring.html). Failure or a 30-second timeout leaves the live score in place and offers a retry. The page, breakdown and re-score [work in Admin](../frontend/e2e/specs/admin-score.spec.ts). | `L2-129`, `L2-134` | 100% |
+| [Set or change an override](mocks/dialogs/admin-override-score/default.html) | Choose a whole number from 0 to 100 different from the engine’s score and give a public reason of 20–280 characters. A [failed save](mocks/dialogs/admin-override-score/failed.html) keeps both fields. Saving publishes the override and clears any hold. | `L2-130`, `L2-133` | 100% |
 | [Revert to the engine](mocks/dialogs/admin-revert-score/default.html) | Confirm what families will see. Remove the override and its reason, restore the latest engine score or **New**, and keep both decisions in history. Cancelling leaves the override live. | `L2-131` | 100% |
 | [Decide on a held change](mocks/pages/admin-event-score/review.html) | Read why the engine proposes a change such as 71 → 53. Families keep seeing 71 until you choose **Accept 53** or save an override through **Set my own**. If two admins decide at once, the first decision stands. | `L2-124`, `L2-132` | 100% |
 

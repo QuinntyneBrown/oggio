@@ -5,7 +5,7 @@ using Oggio.Domain;
 namespace Oggio.Application.Commitments;
 
 public sealed class AddTodayPlanHandler(IHouseholds store, IListings listings, ITravel travel, TimeProvider clock,
-    Catalog catalog) : IRequestHandler<AddTodayPlan, TodayPlanAnswer>
+    Catalog catalog, IScores scores) : IRequestHandler<AddTodayPlan, TodayPlanAnswer>
 {
     public async Task<TodayPlanAnswer> Handle(AddTodayPlan request, CancellationToken token)
     {
@@ -30,8 +30,9 @@ public sealed class AddTodayPlanHandler(IHouseholds store, IListings listings, I
             return new(TodayPlanOutcome.Gone);
         if (Ranking.WeeklyClash(family.Plans, Schedule.Buffers(family, travel, saved), zone, leave, back) is { } weekly)
             return new(TodayPlanOutcome.Clash, Weekly: weekly);
+        var mixed = await scores.Mixed(events, token);
         Pick? Chosen(Household home) => Schedule.Build(home, events, travel, now, 1, catalog,
-            merged: listings.IsMerged)[0].Picks.FirstOrDefault(pick => pick.Id == request.EventId);
+            merged: listings.IsMerged, mixed: mixed)[0].Picks.FirstOrDefault(pick => pick.Id == request.EventId);
         // The visitor may hold picks chosen before another plan was added. Those clash instead of expiring.
         var pick = Chosen(family) ?? Chosen(family with { TodayPlans = [] });
         if (pick == null) return new(TodayPlanOutcome.Gone);
