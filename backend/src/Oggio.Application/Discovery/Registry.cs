@@ -54,7 +54,8 @@ public sealed record Registry(Source[] Sources)
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
             "613cal" or "shared-events" or "artsdata" or "local-program" or "local-venue" or "local-schema" or
             "local-drop-in" or "local-timetable" or "local-imis" or "local-kakiout" or "local-weekly" or "local-roundup" or "local-news" or
-            "local-classes" or "local-daily" or "local-month" or "local-centre" or "local-accordion" or "local-season" &&
+            "local-classes" or "local-daily" or "local-month" or "local-centre" or "local-accordion" or "local-season" or "local-activenet" &&
+        ValidActivities(source) &&
         (!source.SinglePage || source.DetailPath == null && Public(source.Url) &&
             (source.Format == "local-schema" || source.Format == "local-venue" && source.AccompaniedTeamGames != null &&
                 source.Url.Query.Length == 0 && source.Url.AbsolutePath.Split('/') is ["", "event-type", var sport, ""] &&
@@ -124,6 +125,16 @@ public sealed record Registry(Source[] Sources)
     private static bool PositiveId(string field, string prefix) =>
         field.StartsWith(prefix, StringComparison.Ordinal) && field.Length > prefix.Length &&
         field.Length <= prefix.Length + 10 && field[prefix.Length] != '0' && field[prefix.Length..].All(char.IsAsciiDigit);
+
+    private static bool ValidActivities(Source source)
+    {
+        static bool Ids(string[]? ids) => ids is { Length: > 0 and <= 8 } && ids.Distinct().Count() == ids.Length &&
+            ids.All(id => id is { Length: > 0 and <= 6 } && id.All(char.IsAsciiDigit));
+        if (source.Format != "local-activenet") return source.Activities == null;
+        return Public(source.Url) && source.Url.Query == "?locale=en-US" && source.Url.AbsolutePath.Length > 22 &&
+            source.Url.AbsolutePath.EndsWith("/rest/activities/list", StringComparison.Ordinal) &&
+            source.Venues.Count > 0 && source.Activities is { } scope && Ids(scope.Types) && Ids(scope.Departments);
+    }
 
     private static bool ValidPool(Source source)
     {

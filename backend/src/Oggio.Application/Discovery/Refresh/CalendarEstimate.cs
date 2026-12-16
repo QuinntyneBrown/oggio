@@ -111,6 +111,7 @@ public sealed record CalendarEstimate(DateTimeOffset AsOf, SourceEstimate[] Sour
                 "local-schema" when !s.SinglePage => CalendarPass.SchemaPageLimit,
                 "toronto-drop-in" => 2,
                 "shared-events" or "local-kakiout" => CalendarPass.WindowLimit,
+                "local-activenet" => CalendarPass.WindowLimit + CalendarPass.PatternLimit,
                 _ => 1
             });
             if (s.Facilities is { Approved: true } facilities)

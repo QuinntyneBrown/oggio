@@ -49,6 +49,11 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Uri? Formerly { get; init; }
     public VenueBounds? NewVenues { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ActivityScope? Activities { get; init; }
+    // Set by the reader for a single request. The registry cannot supply it.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Submission? Post { get; init; }
 
     public const double CoordinateTolerance = 0.002;
 
@@ -73,6 +78,13 @@ public interface IClosureReader
     ServiceBulletin? Bulletin(ServiceNotice policy, string feed, DateTimeOffset now);
     VenueClosure[] Closures(Source source, ServiceBulletin bulletin, string html);
 }
+
+// The publisher's own filter identifiers for one reviewed part of a
+// registration catalogue, such as drop-in programmes run by the library.
+public record ActivityScope(string[] Types, string[] Departments);
+
+// A search the publisher only answers as a posted form.
+public record Submission(string Body, string PageInfo);
 
 // A provider-wide rule for a particular audience and programme category.
 // No event IDs, dates or individual session overrides.

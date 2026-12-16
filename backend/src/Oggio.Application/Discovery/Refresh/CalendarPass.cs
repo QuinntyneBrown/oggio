@@ -7,6 +7,8 @@ public static class CalendarPass
     public static readonly TimeSpan Budget = TimeSpan.FromSeconds(440);
     public const int SchemaPageLimit = 8;
     internal const int WindowLimit = 12;
+    // With twelve list pages this keeps one host under 330 s of pauses.
+    internal const int PatternLimit = 20;
 
     internal static int DetailLimit(Source source) => source switch
     {
