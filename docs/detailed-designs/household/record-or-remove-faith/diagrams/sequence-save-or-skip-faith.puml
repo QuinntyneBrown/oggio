@@ -24,14 +24,14 @@ box "Backend — Oggio.Api" #D1FADF
   participant "HouseholdController" as nhe
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "SaveStepHandler" as nsh
+  participant "EditGroupHandler" as nsh
   participant "Onboarding" as non
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   participant "Households" as ndb
 end box
 n0 -> nz : Select a chip or skip
-nz -> nf : L2-017 Send one label or empty array
+nz -> nf : L2-017 Send faith label or null
 nf -> nhe : PUT faith
 nhe -> nsh : Dispatch
 nsh -> non : Validate fixed choices
@@ -40,7 +40,9 @@ non --> nsh : Updated answers
 nsh -> ndb : L2-018 Persist private household only
 ndb --> nsh : Committed
 nsh --> nhe : Journey
-nhe --> nf : 200
+nhe --> nf : 200 with next only
+nf -> nhe : GET /api/household
+nhe --> nf : Committed fields and next
 else unknown value
 non --> nsh : Invalid label
 nsh --> nhe : Rejected

@@ -25,21 +25,21 @@ class "sessionStorage" as nss {
 class "FamilyClient" as nf {
   +state: Signal<Household or undefined>
   +open(): Promise<Household>
-  +save(key: string, values: string[]): Promise<Household>
+  +save(key: string, answer: GroupAnswer, returnToHousehold: boolean): Promise<Household>
   +erase(): Promise<void>
 }
 class "HouseholdController" as nhe <<ApiController>> {
   +Open(token: CancellationToken): Task<ActionResult<Journey>>
   +Get(token: CancellationToken): Task<ActionResult<Journey>>
-  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +SaveGroup(key: string, answer: JsonElement, token: CancellationToken, returnToHousehold: bool): Task<IActionResult>
   +Delete(token: CancellationToken): Task<IActionResult>
 }
-class "SaveStepHandler" as nsh {
-  +Handle(request: SaveStep, token: CancellationToken): Task<Journey>
+class "EditGroupHandler" as nsh {
+  +Handle(request: EditGroup, token: CancellationToken): Task<Journey>
 }
 class "Onboarding" as non {
-  +View(family: Household, data: Catalog): Journey
-  +Save(family: Household, key: string, values: string[], data: Catalog): Household
+  +SetupView(family: Household, data: Catalog): Journey
+  +SaveGroup(current: Household, group: HouseholdEdit, data: Catalog): Household
 }
 class "Households" as ndb {
   +Find(id: string, token: CancellationToken): Task<Household?>
@@ -65,10 +65,10 @@ Journey "1" *-- "1..*" Step
 interface IHouseholds
 ndb ..|> IHouseholds
 nz ..> nss : Store draft values
-nz ..> nf : Save values
-nf ..> nhe : PUT step
-nhe ..> nsh : Dispatch SaveStep
-nsh ..> non : Validate against View
+nz ..> nf : Save group
+nf ..> nhe : PUT group
+nhe ..> nsh : Dispatch EditGroup
+nsh ..> non : Validate against SetupView
 nsh ..> IHouseholds : Persist answers
 ndb --> nfam : Access household JSON
 @enduml

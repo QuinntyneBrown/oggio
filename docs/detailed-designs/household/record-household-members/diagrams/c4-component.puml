@@ -8,7 +8,7 @@ Container_Boundary(cF, "Oggio web app") {
 }
 Container_Boundary(cA, "Oggio API") {
   Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
-  Component(nsh, "SaveStepHandler and EditGroupHandler", ".NET", "answer transaction")
+  Component(nsh, "EditGroupHandler", ".NET", "answer transaction")
   Component(non, "Onboarding", ".NET", "question order and validation")
 }
 Rel(nz, nf, "Save a group")

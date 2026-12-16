@@ -20,21 +20,21 @@ class "Wizard" as nz {
 class "FamilyClient" as nf {
   +state: Signal<Household or undefined>
   +open(): Promise<Household>
-  +save(key: string, values: string[]): Promise<Household>
+  +save(key: string, answer: GroupAnswer, returnToHousehold: boolean): Promise<Household>
   +erase(): Promise<void>
 }
 class "HouseholdController" as nhe <<ApiController>> {
   +Open(token: CancellationToken): Task<ActionResult<Journey>>
   +Get(token: CancellationToken): Task<ActionResult<Journey>>
-  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +SaveGroup(key: string, answer: JsonElement, token: CancellationToken, returnToHousehold: bool): Task<IActionResult>
   +Delete(token: CancellationToken): Task<IActionResult>
 }
-class "SaveStepHandler" as nsh {
-  +Handle(request: SaveStep, token: CancellationToken): Task<Journey>
+class "EditGroupHandler" as nsh {
+  +Handle(request: EditGroup, token: CancellationToken): Task<Journey>
 }
 class "Onboarding" as non {
-  +View(family: Household, data: Catalog): Journey
-  +Save(family: Household, key: string, values: string[], data: Catalog): Household
+  +SetupView(family: Household, data: Catalog): Journey
+  +SaveGroup(current: Household, group: HouseholdEdit, data: Catalog): Household
 }
 class "Place" as nplace {
   +Latitude: double
@@ -71,7 +71,7 @@ ndb ..|> IHouseholds
 nz ..> nf : Save location
 nf ..> nhe : PUT location
 nhe ..> nsh : Dispatch
-nsh ..> non : Save step
+nsh ..> non : Save group
 non ..> nplace : Resolve longest match
 nsh ..> IHouseholds : Save rounded coordinates
 nz ..> ngeo : Request with 10 s\ntimeout

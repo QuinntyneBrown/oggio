@@ -16,20 +16,15 @@ public class FamilyDayTests
         var state = await (await browser.PostAsync("/api/household", null)).Content.ReadFromJsonAsync<Journey>();
         var answers = new Dictionary<string, object>
         {
-            ["name"] = new[] { "Ada" },
-            ["home"] = new[] { "Me and my kids" },
-            ["child1-name"] = new[] { "Mia" },
-            ["child1-age"] = new[] { "6" },
-            ["child1-interests"] = new[] { "Swimming" },
-            ["child1-more"] = new[] { "Yes" },
-            ["child2-name"] = new[] { "Leo" },
-            ["child2-age"] = new[] { "4" },
-            ["child2-interests"] = new[] { "Live music" },
-            ["child2-more"] = new[] { "No" },
-            ["faith"] = Array.Empty<string>(),
-            ["location"] = new[] { "Toronto" },
+            ["about"] = new { name = "Ada", home = "kids" },
+            ["children"] = new { children = new[] {
+                new { name = "Mia", age = 6, interests = new[] { "Swimming" } },
+                new { name = "Leo", age = 4, interests = new[] { "Live music" } }
+            } },
+            ["faith"] = new { faith = (string?)null },
+            ["location"] = new { place = "Toronto" },
             ["driving"] = new { cars = 1, minutes = 30 },
-            ["commitments"] = Array.Empty<string>()
+            ["commitments"] = new { }
         };
         foreach (var (key, values) in answers)
         {
@@ -45,7 +40,7 @@ public class FamilyDayTests
             }
             if (key == "commitments") Assert.Equal(HttpStatusCode.BadRequest, (await browser.GetAsync("/api/today")).StatusCode);
             var save = await browser.PutAsJsonAsync("/api/steps/" + key, values);
-            state = await save.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<Journey>();
+            state = await save.ReadSaved(browser);
         }
         Assert.Null(state!.Next);
         await CheckSwim(true, null);
