@@ -452,7 +452,15 @@ test('adds a child, corrects an age and removes a sibling in the same form', asy
   await edit.save.click();
   await expect(household.row('Children Leo, 8 · Emil, 3')).toBeVisible();
   expect(writes).toEqual([
-    ['children', { children: [leo, { name: 'Emil', age: 3, interests: ['Animals'] }] }],
+    [
+      'children',
+      {
+        children: [
+          { ...leo, previousIndex: 1 },
+          { name: 'Emil', age: 3, interests: ['Animals'], previousIndex: 0 },
+        ],
+      },
+    ],
   ]);
 });
 
