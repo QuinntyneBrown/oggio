@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 190 of 246 requirements implemented (77%).** The [L2 register](specs/L2.md) lists **25 gaps** and **31 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 195 of 246 requirements implemented (79%).** The [L2 register](specs/L2.md) lists **20 gaps** and **31 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -8,7 +8,7 @@
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 30/31 | 1 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
-| [Today carousels](#today-carousels) | `L2-135–L2-151` | 8/17 | 5 | 4 | 0 |
+| [Today carousels](#today-carousels) | `L2-135–L2-151` | 9/17 | 5 | 3 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 16/17 | 1 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 9/13 | 4 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 3/15 | 11 | 1 | 0 |
@@ -158,7 +158,7 @@ The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mo
 
 ## Today carousels
 
-**8 of 17 implemented (47%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows are planned. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
+**9 of 17 implemented (53%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows are planned. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
 
 The ten journeys total **39.5 estimated days** for code, tests and browser checks.
 
@@ -179,7 +179,7 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 | [Create and edit a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md) | Save and publish Hand-picked, Automatic or Personal carousels. Set the title, note, size and dates. Preview real listings with their scores, or a sample family. Saved changes to a live carousel reach families on their next visit. Check history, protect unsaved work and recover from a [conflicting edit](mocks/pages/admin-carousel/stale.html). | `L2-144`, `L2-150` | 50% | 6 |
 | [Choose events for a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md#description) | Open **Add events**, search upcoming published events and tick up to 30. Reorder them with Move up and Move down, or remove one. | `L2-145` | 100% | 2 |
 | [Publish, pause, reorder and delete](detailed-designs/admin/list-and-order-carousels/README.md#description) | Confirm **Put it live**, pause with **Undo**, move a carousel by its menu or drag handle, or delete it and undo within one minute. Families see each change on their next visit. | `L2-146` | 100% | 3 |
-| [Review AI-suggested carousels](detailed-designs/admin/suggest-carousels-with-ai/README.md) | Find up to five suggestions each morning, or choose **Suggest carousels**. Read why each was proposed, then review and publish it or dismiss it. Only published drafts reach Today. The model reads public event facts and carousel text. | `L2-147`, `L2-149` | 0% | 5 |
+| [Review AI-suggested carousels](detailed-designs/admin/suggest-carousels-with-ai/README.md) | Find up to five suggestions each morning, or choose **Suggest carousels**. Read why each was proposed, then review and publish it or dismiss it. Only published drafts reach Today. The model reads public event facts and carousel text. | `L2-147`, `L2-149` | 50% | 5 |
 | [Top up a carousel with AI](detailed-designs/admin/suggest-carousels-with-ai/README.md#description) | Get suggested events for a carousel’s title in **Add events**. Review matches by default, switch them off or explicitly allow up to five automatic additions per night for that carousel. Everything manual still works when AI is unavailable. | `L2-148`, `L2-149` | 0% | 4 |
 
 ### What supports the carousel journeys
