@@ -33,7 +33,7 @@ export const inputs = {
     'frontend/package.json',
     'frontend/package-lock.json',
   ],
-  trace: ['docs/specs/L2.md', 'tools/trace.mjs', 'backend/tests/', 'frontend/projects/', 'frontend/e2e/', 'tools/**/.test.mjs'],
+  trace: ['docs/specs/L2.md', 'docs/journeys.md', 'tools/trace.mjs', 'tools/tracker.mjs', 'backend/tests/', 'frontend/projects/', 'frontend/e2e/', 'tools/**/.test.mjs'],
   families: [
     'tools/families/',
     'tools/ingest.mjs',

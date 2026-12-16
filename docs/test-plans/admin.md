@@ -69,7 +69,7 @@ The page does not scroll sideways, no text is cut off, each action takes focus a
 
 **Found and fixed:** at 200% zoom, the signed-out toast covered the bottom of the Continue with Google button. The sign-in page now leaves room below its content while the toast shows, and Admin's scroll padding keeps a focused control clear of a toast. The same run found the served Admin build was older than the source, so a stale `dist/admin` hid the member dates on narrow screens; rebuild with `npm run build:admin` before running browser tests.
 
-**Not done:** real browser zoom has not been checked by hand for these states. The automated cells use 640 px as the effective viewport. Open each state in a 1280 px window at 200% zoom and press Tab through it before treating this as confirmed.
+**Real zoom:** these checks also pass at the browser's own 200% zoom, [run by a script](small-screens.md#real-browser-zoom). A person has not yet gone through them by hand.
 
 ## Small screens and zoom: image management
 
@@ -94,7 +94,7 @@ The page does not scroll sideways, no text is cut off, actions take focus and sh
 
 **Note:** on a short screen the Alt text field is partly below the fold when details open. The test scrolls it to the middle first, as a person would; it is reachable but not in full view on opening.
 
-**Not done:** real browser zoom has not been checked by hand for these states. Open each in a 1280 px window at 200% zoom and press Tab through it before treating this as confirmed.
+**Real zoom:** these checks also pass at the browser's own 200% zoom, [run by a script](small-screens.md#real-browser-zoom). A person has not yet gone through them by hand.
 
 ## Small screens and zoom: event curation
 
@@ -114,5 +114,5 @@ The page does not scroll sideways, no text is cut off, actions take focus and sh
 - At 320 px the Drafts filter and its count ran past the edge of a sideways-scrolling strip. The Admin filter tabs now wrap.
 - A listing's date and venue were cut off with an ellipsis in the Events and Home page lists. They now wrap.
 
-**Not done:** real browser zoom has not been checked by hand for these states. Open each in a 1280 px window at 200% zoom and press Tab through it before treating this as confirmed.
+**Real zoom:** these checks also pass at the browser's own 200% zoom, [run by a script](small-screens.md#real-browser-zoom). A person has not yet gone through them by hand.
 

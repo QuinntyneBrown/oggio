@@ -1,4 +1,5 @@
 import { test as base } from '@playwright/test';
+import { realZoom, zoomedWindow } from './real-zoom';
 import { AheadPage } from '../pages/ahead';
 import { HouseholdPage } from '../pages/household';
 import { PlansPage } from '../pages/plans';
@@ -24,6 +25,12 @@ export interface Pages {
  * the API themselves.
  */
 export const test = base.extend<Pages>({
+  context: async ({ context, baseURL }, use) => {
+    if (!realZoom) return use(context);
+    const zoomed = await zoomedWindow(baseURL);
+    await use(zoomed.context);
+    await zoomed.close();
+  },
   welcome: async ({ page }, use) => use(new WelcomePage(page)),
   setup: async ({ page }, use) => use(new SetupPage(page)),
   today: async ({ page }, use) => use(new TodayPage(page)),

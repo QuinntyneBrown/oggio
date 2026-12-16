@@ -3,8 +3,15 @@
 // Description: Weekly plans and their editor stay usable and accessible at 320 px and 200% zoom in each theme.
 import type { Commitment } from '@oggio/api';
 import { expect, test } from '../fixtures/pages';
+import { hold } from '../fixtures/announcements';
 import { mockPlans, swimming } from '../fixtures/plans';
-import { appearances, expectReflow, reflowSizes, setView } from '../fixtures/reflow';
+import {
+  appearances,
+  expectReadable,
+  expectReflow,
+  reflowSizes,
+  setView,
+} from '../fixtures/reflow';
 
 const long: Commitment = {
   ...swimming,
@@ -95,6 +102,58 @@ for (const size of reflowSizes) {
         await expect(plans.undo).toBeVisible();
         await expectReflow(plans, 'Undo', { Undo: plans.undo, Dismiss: plans.dismiss });
         expect(await plans.accessibilityIssues()).toEqual([]);
+      });
+
+      test('loading, failing and a full list', async ({ page, plans }) => {
+        const full = Array.from({ length: 30 }, (_, i) => ({
+          ...swimming,
+          id: 'p' + i,
+          name: 'Plan ' + i,
+        }));
+        await mockPlans(page, full);
+        await page.route(
+          '**/api/commitments',
+          (route) => route.fulfill({ status: 503, json: {} }),
+          {
+            times: 1,
+          },
+        );
+        const answered = await hold(page, '**/api/commitments');
+        await plans.open();
+        await expect(plans.text('Loading your plans…')).toBeVisible();
+        await expectReflow(plans, 'Loading', { 'each tab': plans.nav.tabs });
+        expect(await plans.accessibilityIssues()).toEqual([]);
+        answered();
+        await expect(plans.alert).toBeVisible();
+        await expectReflow(plans, 'Failed', { 'Try again': plans.button('Try again') });
+        expect(await plans.accessibilityIssues()).toEqual([]);
+        await plans.button('Try again').press('Enter');
+        await expect(plans.limit).toBeVisible();
+        await expectReflow(plans, 'Full list', {
+          'each plan': page.getByRole('button', { name: /^Change Plan/ }),
+        });
+        await expectReadable(plans.limit, 'Full list');
+        expect(await plans.accessibilityIssues()).toEqual([]);
+      });
+
+      test('the last setup question, without plans and with them', async ({ page, setup }) => {
+        await mockPlans(page, [], true);
+        await setup.open('commitments');
+        const always = { Back: setup.previous, 'Add a plan': setup.addPlan };
+        await expectReflow(setup, 'No plans', { ...always, Finish: setup.noPlans });
+        expect(await setup.accessibilityIssues()).toEqual([]);
+        await setup.addPlan.press('Enter');
+        await expect(setup.plans.activity).toBeVisible();
+        await expectReflow(setup, 'Editor in setup', { 'What is it?': setup.plans.activity });
+        expect(await setup.accessibilityIssues()).toEqual([]);
+        await setup.plans.addPlan({ name: long.name, where: long.where });
+        await expect(setup.plans.plan(long.name)).toBeVisible();
+        await expectReflow(setup, 'With a plan', {
+          ...always,
+          'the plan': setup.plans.plan(long.name),
+          Finish: setup.finish,
+        });
+        expect(await setup.accessibilityIssues()).toEqual([]);
       });
     });
   }

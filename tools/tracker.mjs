@@ -1,0 +1,137 @@
+// Journey tracker check (L2-106): docs/journeys.md repeats counts that docs/specs/L2.md decides.
+// Usage: node tools/tracker.mjs [--check | --write]. --check fails for a stale count, a requirement counted
+// twice or not at all, and a journey that claims more than its requirements. It runs with ./ci trace.
+// --write corrects the counts. The other problems need a person.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** Whole percent. Unfinished work never rounds up to 100. */
+export const percent = (done, total) => (done === total ? 100 : Math.min(99, Math.round((done / total) * 100)));
+
+/** The status words in use. Work that the design replaced or removed is retired, not missing. */
+const known = ['Implemented', 'Partial', 'Gap', 'Superseded', 'Removed'];
+
+/** Every L2 ID with the first word of its status. */
+export function statuses(spec) {
+  const found = new Map();
+  for (const section of spec.split(/^(?=## L2-\d+:)/m)) {
+    const id = section.match(/^## (L2-\d+):/)?.[1];
+    if (id) found.set(id, section.match(/\*\*Status:\*\* (\w+)/)?.[1] ?? 'missing');
+  }
+  return found;
+}
+
+/** The IDs that a table cell names, with ranges such as L2-001–L2-077 filled in. */
+export function ids(cell) {
+  return [...cell.matchAll(/(?<![#\w/-])L2-(\d+)(?:–L2-(\d+))?/g)].flatMap(([, first, last = first]) =>
+    Array.from({ length: last - first + 1 }, (_, i) => 'L2-' + String(Number(first) + i).padStart(3, '0')));
+}
+
+const slug = (heading) => heading.toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s/g, '-');
+
+/** The tracker with correct counts, and everything that a count cannot fix. */
+export function review(journeys, spec) {
+  const register = statuses(spec);
+  const count = (list) => {
+    const of = (status) => list.filter((id) => register.get(id) === status).length;
+    return {
+      done: of('Implemented'), partial: of('Partial'),
+      gaps: of('Gap'), retired: of('Superseded') + of('Removed'), total: list.length,
+    };
+  };
+  const everyone = [...register.keys()];
+  const areas = [];
+  const unfixable = [];
+  let section = '';
+  let headline = false;
+
+  const lines = journeys.split('\n').map((line) => {
+    if (line.startsWith('## ')) section = slug(line.slice(3));
+    const name = line.match(/^\| \[?([^\]|]+)/)?.[1].trim();
+
+    // Area rows: requirements in backticks, then implemented, partial and gaps.
+    // The register's table ends with retired requirements, the shared table with a percentage.
+    const area = line.match(/^(\| .*?)(\| )((?:`L2-\d+(?:–L2-\d+)?`(?:, )?)+)( \| )\d+\/\d+ \| \d+ \| \d+ \| \d+(%?) \|$/);
+    if (area) {
+      const list = ids(area[3]);
+      const { done, partial, gaps, retired, total } = count(list);
+      // The shared table breaks down one row of the register's table.
+      if (!area[5]) areas.push({ list, anchor: line.match(/\(#([\w-]+)\)/)?.[1] });
+      return `${area[1]}${area[2]}${area[3]}${area[4]}${done}/${total} | ${partial} | ${gaps} | ${area[5] ? percent(done, total) + '%' : retired} |`;
+    }
+
+    // Journey rows: the share of the named requirements that are implemented. Admin rows score their
+    // criteria as 2/3 instead, and 100% there still needs every requirement implemented.
+    const row = line.startsWith('| [') && line.match(/^(.*\| )(\d+)(% \|(?: [\d.]+ \|)?)$/);
+    if (row) {
+      const cells = line.split(' | ').slice(1);
+      const named = ids(cells.filter((cell) => /^[\s`[]*L2-\d/.test(cell)).join(' '));
+      const unknown = named.filter((id) => !register.has(id));
+      for (const id of unknown) unfixable.push(`"${name}" names ${id}, which is not in the register.`);
+      const criteria = line.match(/\| (\d+)\/(\d+) \| \d+% \|/);
+      if (named.length && !unknown.length) {
+        const own = count(named);
+        const score = criteria ? percent(Number(criteria[1]), Number(criteria[2])) : percent(own.done, own.total);
+        if (score === 100)
+          for (const id of named.filter((id) => register.get(id) !== 'Implemented'))
+            unfixable.push(`"${name}" claims 100%, but ${id} is ${register.get(id)}.`);
+        return row[1] + score + row[3];
+      }
+    }
+    return line;
+  });
+
+  const { done, partial, gaps, retired, total } = count(everyone);
+  section = '';
+  const corrected = lines.map((line) => {
+    if (line.startsWith('## ')) section = slug(line.slice(3));
+    const mine = areas.find((area) => area.anchor === section);
+    if (!section && /\d+ of \d+ requirements implemented \(\d+%\)/.test(line)) {
+      headline = /\*\*\d+ gaps\*\* and \*\*\d+ partial requirements\*\*/.test(line);
+      return line
+        .replace(/\d+ of \d+ requirements implemented \(\d+%\)/, `${done} of ${total} requirements implemented (${percent(done, total)}%)`)
+        .replace(/\*\*\d+ gaps\*\* and \*\*\d+ partial requirements\*\*/, `**${gaps} gaps** and **${partial} partial requirements**`);
+    }
+    if (!mine) return line;
+    const own = count(mine.list);
+    return line
+      .replace(/^\*\*\d+ of \d+ implemented \(\d+%\)\.\*\*/, `**${own.done} of ${own.total} implemented (${percent(own.done, own.total)}%).**`)
+      .replace(/^\*\*Planned · \d+ of \d+ /, `**Planned · ${own.done} of ${own.total} `);
+  });
+
+  const before = journeys.split('\n');
+  const problems = corrected.flatMap((line, i) =>
+    line === before[i] ? [] : [`Line ${i + 1} is out of date. It should read: ${line.slice(0, 220)}`]);
+  if (!headline) problems.push('The headline counts were not found.');
+  const listed = areas.flatMap((area) => area.list);
+  if (retired !== count(listed).retired) problems.push('Retired requirements are missing from the areas.');
+  for (const id of everyone) {
+    const times = areas.filter((area) => area.list.includes(id)).length;
+    if (times !== 1) problems.push(`${id} is counted in ${times} areas.`);
+  }
+  for (const [id, status] of register)
+    if (!known.includes(status)) problems.push(`${id} has no usable status.`);
+  return { text: corrected.join('\n'), problems: [...problems, ...unfixable] };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const path = join(root, 'docs/journeys.md');
+  const read = (file) => readFileSync(file, 'utf8');
+  const source = read(path);
+  const newline = source.includes('\r\n') ? '\r\n' : '\n';
+  const spec = read(join(root, 'docs/specs/L2.md')).replaceAll('\r\n', '\n');
+  let result = review(source.replaceAll('\r\n', '\n'), spec);
+  if (process.argv.includes('--write')) {
+    writeFileSync(path, result.text.replaceAll('\n', newline));
+    result = review(result.text, spec);
+  }
+  for (const problem of result.problems) console.error('✗ ' + problem);
+  if (!result.problems.length) console.log('docs/journeys.md agrees with docs/specs/L2.md.');
+  else if (process.argv.includes('--check')) {
+    console.error('Run `node tools/tracker.mjs --write` to correct the counts.');
+    process.exitCode = 1;
+  }
+}

@@ -47,4 +47,4 @@ The [HTTP tests](../../backend/tests/Oggio.Tests/ChangeAnswerTests.cs) use a fix
 
 The page does not scroll sideways, no text is cut off, actions take focus and show in full, and axe finds no violations. No layout change was needed.
 
-**Not done:** real browser zoom has not been checked by hand for these states. Open each in a 1280 px window at 200% zoom and press Tab through it before treating this as confirmed.
+**Real zoom:** these checks also pass at the browser's own 200% zoom, [run by a script](small-screens.md#real-browser-zoom). A person has not yet gone through them by hand.

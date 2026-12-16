@@ -89,11 +89,15 @@ async function audit() {
 const stages = {
   audit,
   // L2-106: unknown or missing acceptance headers and untraced implemented requirements fail.
-  trace: () => node(['tools/trace.mjs', '--check'], root),
+  // The journey tracker must repeat the register's counts and claim 100% only for finished work.
+  async trace(log) {
+    await node(['tools/trace.mjs', '--check'], root, log);
+    await node(['tools/tracker.mjs', '--check'], root, log);
+  },
   async families(log) {
     for (const file of ['ingest', 'deploy', 'load']) await node(['--check', `tools/${file}.mjs`], root, log);
     const tests = readdirSync(join(root, 'tools/families')).filter((file) => file.endsWith('.test.mjs'));
-    await node(['--test', 'tools/ci.test.mjs', 'tools/release.test.mjs', 'tools/designs-check.test.mjs', 'tools/trace.test.mjs', 'tools/vitals.test.mjs', 'tools/pipeline.test.mjs', 'tools/markup.test.mjs', 'tools/latency.test.mjs', 'tools/csp.test.mjs', ...tests.map((file) => 'tools/families/' + file)], root, log);
+    await node(['--test', 'tools/ci.test.mjs', 'tools/release.test.mjs', 'tools/designs-check.test.mjs', 'tools/trace.test.mjs', 'tools/tracker.test.mjs', 'tools/vitals.test.mjs', 'tools/pipeline.test.mjs', 'tools/markup.test.mjs', 'tools/latency.test.mjs', 'tools/csp.test.mjs', ...tests.map((file) => 'tools/families/' + file)], root, log);
   },
   async backend() {
     await run('dotnet', ['restore', '--locked-mode'], api);
@@ -129,7 +133,7 @@ async function unitTests(log, args = []) {
 
 const fastChecks = {
   audit: () => audit(),
-  trace: (log) => node(['tools/trace.mjs', '--check'], root, log),
+  trace: (log) => stages.trace(log),
   async backend(log) {
     await run('dotnet', ['build', '-c', 'Release', '-p:RestoreLockedMode=true', '--nologo'], api, log);
     await run('dotnet', ['test', '-c', 'Release', '--no-build', '--nologo'], api, log);

@@ -127,7 +127,7 @@ The current Playwright checks cover a subset of screens. The target suite exerci
 | [`L2-089`](../../../specs/L2.md#l2-089-targets-contrast-and-colour) | `L1-020` | Given any interactive target, when measured, then it is at least 44 × 44 CSS px. |
 
 <details>
-<summary>L2-086: Automated accessibility checks · Partial in the spec baseline</summary>
+<summary>L2-086: Automated accessibility checks · Implemented</summary>
 
 1. Given each screen in each state (Welcome ×3, every question type including error, Today ×5, Ahead 7/30 and the dialog, Plans with list, empty, editor and confirm, Household with the delete dialog, Unavailable), when axe runs in light and dark themes, then there are zero violations.
 

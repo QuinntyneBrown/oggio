@@ -1,12 +1,12 @@
 # Oggio User Journeys
 
-**15 December 2026 · 83 of 247 requirements implemented (34%).** The [L2 register](specs/L2.md) lists **128 gaps** and **34 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
+**15 December 2026 · 85 of 247 requirements implemented (34%).** The [L2 register](specs/L2.md) lists **128 gaps** and **32 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
 
 | Area | Requirements | Implemented | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 53/81 | 25 | 1 | 2 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 6/7 | 1 | 0 | 0 |
-| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 24/31 | 7 | 0 | 0 |
+| [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 26/31 | 5 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 0/15 | 0 | 15 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 0/17 | 0 | 17 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 0/17 | 0 | 17 | 0 |
@@ -18,6 +18,8 @@
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 0/4 | 1 | 3 | 0 |
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 0/8 | 0 | 8 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 0/4 | 0 | 4 | 0 |
+
+The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
 ### What still needs to change
 
@@ -344,10 +346,11 @@ In Admin, choose **Something you saved** or **A night out** for a personal carou
 
 ## Shared requirements
 
-**24 of 31 implemented (77%).** Seven requirements are partial. The [header and pick strip](#swipeable-picks-top-navigation-and-todays-plans) change the theme switch and responsive layouts (`L2-080`, `L2-082–L2-084`). The remaining checks cover the following work.
+**26 of 31 implemented (84%).** Five requirements are partial. The [header and pick strip](#swipeable-picks-top-navigation-and-todays-plans) change the theme switch and responsive layouts (`L2-080`, `L2-082–L2-084`). The fifth needs hosted evidence.
 
-- Extend [reflow checks](detailed-designs/experience/adapt-layouts-across-viewports/README.md) at 320 px and 200% zoom and [axe checks](detailed-designs/experience/support-accessible-interactions/README.md) in both themes to remaining states, including the new flows (`L2-085`, `L2-086`).
-- Repeat the [local latency measurements](test-plans/discovery.md#api-latency-on-an-isolated-host) against hosted SQL. The [95th percentile targets](detailed-designs/performance/measure-api-response-times/README.md) are 300 ms for Today, 800 ms for the 30-day forecast and 200 ms for setup and plan writes (`L2-097`).
+- Repeat the [local latency measurements](test-plans/discovery.md#api-latency-on-an-isolated-host) against hosted SQL. The [95th percentile targets](detailed-designs/performance/measure-api-response-times/README.md) are 300 ms for Today, 800 ms for the 30-day forecast and 200 ms for setup and plan writes (`L2-097`). This is [#177](https://github.com/QuinntyneBrown/oggio/issues/177).
+
+Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/small-screens.md) in both themes (`L2-085`, `L2-086`). Each planned screen needs the same checks when it is built.
 
 [Keep sensitive data out of logs](../backend/tests/Oggio.Tests/LoggingTests.cs) (L2-094) sends synthetic cookies, names, ages, faith, coordinates and plan text through success, validation-failure and exception paths, then verifies the captured operational records and request spans name only the operation. The mocks need no change: error copy stays anonymous. The design-system feedback and error patterns keep their anonymous messages with no diagnostic identifiers, so their components are unchanged.
 
@@ -356,8 +359,8 @@ In Admin, choose **Something you saved** or **A night out** for a personal carou
 | Area | Requirements | Implemented | Partial | Gaps | Completion |
 |---|---|---:|---:|---:|---:|
 | Brand, themes and motion | `L2-078–L2-081` | 3/4 | 1 | 0 | 75% |
-| Layout and reflow | `L2-082–L2-085` | 0/4 | 4 | 0 | 0% |
-| [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 3/4 | 1 | 0 | 75% |
+| Layout and reflow | `L2-082–L2-085` | 1/4 | 3 | 0 | 25% |
+| [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 4/4 | 0 | 0 | 100% |
 | [Security](../SECURITY.md) | `L2-090–L2-096` | 7/7 | 0 | 0 | 100% |
 | [Performance](test-plans/discovery.md#static-build-and-workload-checks) | `L2-097–L2-100` | 3/4 | 1 | 0 | 75% |
 | [Operations and deployment](deployment.md) | `L2-101–L2-105` | 5/5 | 0 | 0 | 100% |

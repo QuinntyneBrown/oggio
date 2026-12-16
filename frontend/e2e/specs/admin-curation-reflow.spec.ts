@@ -33,6 +33,25 @@ for (const size of reflowSizes) {
         expect(await events.accessibilityIssues()).toEqual([]);
       });
 
+      test('lists that fail, and searches without a match', async ({ api, events, home }) => {
+        for (const [name, screen] of [
+          ['Events', events],
+          ['Home page', home],
+        ] as const) {
+          await api.failNext('events');
+          await screen.open();
+          await expect(screen.alert).toBeVisible();
+          await expectReflow(screen, name + ' failed', { 'Try again': screen.button('Try again') });
+          expect(await screen.accessibilityIssues()).toEqual([]);
+          await screen.retry();
+          await expect(screen.alert).toBeHidden();
+          await screen.search('zebra');
+          const clear = name === 'Events' ? 'Clear search and filters' : 'Clear search';
+          await expectReflow(screen, name + ' without a match', { [clear]: screen.button(clear) });
+          expect(await screen.accessibilityIssues()).toEqual([]);
+        }
+      });
+
       test('Home page preview, crop selector, staged pick and discard', async ({ home }) => {
         await home.open();
         await expect(home.live).toBeVisible();

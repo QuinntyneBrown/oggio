@@ -46,4 +46,4 @@ The page does not scroll sideways, no text is cut off, actions take focus and sh
 
 **Note:** with a long plan name, the "Plan added" message is tall and covers the list at 320 px until it is dismissed or times out. Its own buttons stay reachable. The test dismisses it before checking the list.
 
-**Not done:** real browser zoom has not been checked by hand for these states. Open each in a 1280 px window at 200% zoom and press Tab through it before treating this as confirmed.
+**Real zoom:** these checks also pass at the browser's own 200% zoom, [run by a script](small-screens.md#real-browser-zoom). A person has not yet gone through them by hand.
