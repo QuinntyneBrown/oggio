@@ -9,6 +9,7 @@ public sealed class GetTodayHandler(IHouseholds homes, IListings listings, ITrav
     public async Task<OutingDay> Handle(GetToday request, CancellationToken token)
     {
         var family = await homes.Require(request.Id, token);
+        if (request.IgnoringTodayPlans) family = family with { TodayPlans = [] };
         var events = await listings.Read(token);
         var now = clock.GetUtcNow();
         var mixed = await scores.Mixed(events, token);
