@@ -13,6 +13,7 @@ public class SignInLatencyTests(ITestOutputHelper output)
     private const int WarmUp = 30, Measured = 200;
     private static readonly GooglePerson Owner = new("latency-subject", "maya.rossi@example.test");
 
+    [Trait("Category", "Scale")]
     [Fact]
     public async Task TwoHundredWarmStartsMeetTheServerBudget()
     {
@@ -34,6 +35,7 @@ public class SignInLatencyTests(ITestOutputHelper output)
         Judge("POST /api/auth/google/start", await reads.Completed("api/auth/google/start"), 100);
     }
 
+    [Trait("Category", "Scale")]
     [Fact]
     public async Task TwoHundredWarmReturnsMeetTheServerBudget()
     {

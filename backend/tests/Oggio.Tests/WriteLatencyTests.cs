@@ -83,6 +83,7 @@ public class WriteLatencyTests(ITestOutputHelper output)
         return new(app, client, id);
     }
 
+    [Trait("Category", "Scale")]
     [Fact]
     public async Task TwoHundredWarmStepWritesAreAllSavedAndFastEnough()
     {
@@ -121,6 +122,7 @@ public class WriteLatencyTests(ITestOutputHelper output)
     }
 
 
+    [Trait("Category", "Scale")]
     [Fact]
     public async Task TwoHundredWarmPlanUpdatesAreAllSavedAndFastEnough()
     {

@@ -229,6 +229,7 @@ public class PushTests
             Assert.DoesNotContain(secret, captured, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Trait("Category", "Scale")]
     [Theory]
     [InlineData("GET")]
     [InlineData("PATCH")]

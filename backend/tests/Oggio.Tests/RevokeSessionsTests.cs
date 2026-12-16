@@ -131,6 +131,7 @@ public class RevokeSessionsTests
         Assert.NotNull(refused.Headers.RetryAfter);
     }
 
+    [Trait("Category", "Scale")]
     [Fact]
     public async Task AHundredCallsMeetTheServerBudget()
     {

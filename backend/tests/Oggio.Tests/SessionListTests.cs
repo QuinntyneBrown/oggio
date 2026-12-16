@@ -110,6 +110,7 @@ public class SessionListTests
         Assert.DoesNotContain("Macintosh", captured);
     }
 
+    [Trait("Category", "Scale")]
     [Fact]
     public async Task TwoHundredWarmReadsMeetTheServerBudget()
     {
