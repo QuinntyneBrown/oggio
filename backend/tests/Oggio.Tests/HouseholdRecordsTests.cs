@@ -121,6 +121,7 @@ public class HouseholdRecordsTests
         foreach (var input in new[]
         {
             "{}", "[]", "null", """{"date":null}""", """{"listingId":"short"}""",
+            """{"date":"\uD800"}""", """{"\uD800":"2026-12-17"}""",
             """{"date":"2026-02-30"}""", """{"date":"2026-10-19"}""", """{"date":"2026-12-19"}""",
             """{"date":"2026-12-18T00:00Z"}""", """{"date":"2026-12-17","date":"2026-12-18"}""",
             """{"date":"2026-12-17","name":"Fictional sitter"}""",

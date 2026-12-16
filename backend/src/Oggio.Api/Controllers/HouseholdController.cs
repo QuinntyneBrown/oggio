@@ -88,10 +88,12 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
         if (body.ValueKind != JsonValueKind.Object || body.EnumerateObject().ToArray() is not [var field]
             || field.Value.ValueKind != JsonValueKind.String)
             throw new ArgumentException("Check your answer.");
+        // JsonElement decodes escaped characters lazily, including the field name.
+        string name;
         string? value;
-        try { value = field.Value.GetString(); }
+        try { (name, value) = (field.Name, field.Value.GetString()); }
         catch (InvalidOperationException) { throw new ArgumentException("Check your answer."); }
-        var choice = field.Name switch
+        var choice = name switch
         {
             "listingId" when value is { Length: 64 } && value.All(char.IsAsciiHexDigitUpper)
                 => new RecordChoice(id, ListingId: value),

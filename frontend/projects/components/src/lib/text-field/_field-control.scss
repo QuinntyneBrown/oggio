@@ -33,6 +33,7 @@
   border-color: var(--color-fg-muted);
 }
 .input:focus-visible,
+.input[type='date']:focus-within,
 .input[type='time']:focus-within,
 .select:focus-visible,
 .textarea:focus-visible {

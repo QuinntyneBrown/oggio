@@ -29,6 +29,9 @@ export class TodayPage extends AppScreen {
   saveEvent(title: string, action = 'Save event') {
     return this.pick(title).getByRole('button', { name: action + ' for ' + title, exact: true });
   }
+  planToggle(title: string) {
+    return this.pick(title).locator('button[aria-pressed]');
+  }
   /** The quiet-day link to tomorrow's outing in Ahead. */
   get tomorrow() {
     return this.main.getByRole('link', { name: /^Tomorrow looks good/ });
