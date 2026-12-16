@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-054, L2-055, L2-056, L2-057
+// Description: Verify the Active Mississauga catalogue reader lists only confirmed library sessions, posts just the reviewed search and treats one host's redirected robots policy as absent.
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
