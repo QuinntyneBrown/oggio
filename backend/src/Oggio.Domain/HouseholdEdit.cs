@@ -24,7 +24,7 @@ public static partial class Onboarding
 {
     public static Household SaveGroup(Household current, HouseholdEdit group, Catalog data)
     {
-        var family = WithHomeAnswer(current);
+        var family = ForSetup(current);
         var (first, next) = group switch
         {
             HouseholdEdit.Partner => ("partner-name", family.Answer("home") == Family ? "child1-name" : "faith"),
@@ -43,7 +43,7 @@ public static partial class Onboarding
 
     public static Household Edit(Household current, HouseholdEdit group, Catalog data)
     {
-        var family = WithHomeAnswer(current);
+        var family = ForSetup(current);
         if (group is HouseholdEdit.Commitments) throw new ArgumentException("Return to your current question.");
         if (!family.ReturnToHousehold && View(family, data).Next != null)
             throw new ArgumentException("Finish setup first.");

@@ -104,7 +104,7 @@ public class ChangeAnswerTests
         Assert.Equal("child1-age", (await Edit(browser, "child1-name", "Ada")).Next);
         var resumed = await browser.GetFromJsonAsync<Journey>("/api/household");
         Assert.True(resumed!.ReturnToHousehold);
-        Assert.Equal("child1-age", resumed.Next);
+        Assert.Equal("children", resumed.Next);
         foreach (var url in new[] { "/api/today", "/api/forecast?days=7" })
             Assert.Equal(HttpStatusCode.BadRequest, (await browser.GetAsync(url)).StatusCode);
         foreach (var (key, answer) in new[] { ("child1-age", "18"), ("child1-more", "No"), ("home", "Maybe") })

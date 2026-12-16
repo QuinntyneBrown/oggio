@@ -44,7 +44,9 @@ export class Welcome {
   protected readonly signedOut = this.arrival === 'signed-out';
   protected readonly resume = computed(() => {
     const state = this.api.state();
-    const step = state?.steps.find((s) => s.key === (state.next === 'home' ? 'name' : state.next));
+    const step = state?.steps.find(
+      (s) => s.key === (state.next === 'about' || state.next === 'home' ? 'name' : state.next),
+    );
     const key = state?.next;
     const question =
       key === 'partner' || key === 'children' || key === 'driving'

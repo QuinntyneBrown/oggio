@@ -62,7 +62,7 @@ public class BodyLimitTests
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await browser.PutAsync("/api/steps/name", Answer(Limit * 4))).StatusCode);
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await browser.PostAsync("/api/commitments", Answer(Limit * 4))).StatusCode);
         var state = await browser.GetFromJsonAsync<Oggio.Domain.Journey>("/api/household");
-        Assert.Equal("name", state!.Next);
+        Assert.Equal("about", state!.Next);
         Assert.Empty(await browser.GetFromJsonAsync<System.Text.Json.JsonElement[]>("/api/commitments") ?? []);
     }
 
@@ -79,7 +79,7 @@ public class BodyLimitTests
         large.Headers.ContentType = new MediaTypeHeaderValue("application/json");
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await browser.PutAsync("/api/steps/faith", large)).StatusCode);
         var state = await browser.GetFromJsonAsync<Oggio.Domain.Journey>("/api/household");
-        Assert.Equal("home", state!.Next);
+        Assert.Equal("about", state!.Next);
     }
 
     private static byte[] BigPhoto()

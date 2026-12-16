@@ -69,4 +69,91 @@ public class SetupGroupTests
         using var today = await browser.GetAsync("/api/today");
         Assert.Equal(HttpStatusCode.OK, today.StatusCode);
     }
+
+    private static async Task Seed(AccountSite site, Household household)
+    {
+        await using var db = site.Database();
+        (await db.Families.SingleAsync()).Data = JsonSerializer.Serialize(household);
+        await db.SaveChangesAsync();
+    }
+
+    private static Household Legacy() => new(new()
+    {
+        ["name"] = ["Maya"], ["partner"] = ["With a partner"], ["kids"] = ["Yes"],
+        ["partner-name"] = ["Luca"], ["partner-age"] = ["37"], ["partner-interests"] = [],
+        ["child1-name"] = ["Leo"], ["child1-age"] = ["8"], ["child1-interests"] = ["Swimming"],
+        ["child2-name"] = ["Ada"], ["child2-age"] = ["0"], ["child2-interests"] = [],
+        ["faith"] = [], ["location"] = ["45.42", "-75.70", "America/Toronto"],
+        ["cars"] = ["One"], ["drive"] = ["90+ minutes"], ["commitments"] = []
+    }, new Place(45.42, -75.70, "America/Toronto"));
+
+    [Fact]
+    public async Task NewAndOlderFamiliesOpenAtTheGroupWithoutWritingDuringRestore()
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Start(site);
+        var fresh = await Read(browser);
+        Assert.Equal("about", fresh.Next);
+        Assert.Equal(["name", "home"], fresh.Steps.Select(step => step.Key));
+        var old = Legacy();
+        await Seed(site, old);
+        var complete = await Read(browser);
+        Assert.Null(complete.Next);
+        Assert.Equal(120, complete.TravelLimit);
+        Assert.Equal("Me, a partner and kids", complete.Steps.Single(s => s.Key == "home").Values!.Single());
+        Assert.Equal("Ada", complete.Steps.Single(s => s.Key == "child2-name").Values!.Single());
+        Assert.Empty(complete.Steps.Single(s => s.Key == "child2-interests").Values!);
+        Assert.Equal(JsonSerializer.Serialize(old), JsonSerializer.Serialize(await Stored(site)));
+        await Save(browser, "faith", new { faith = "Hindu" }, "location");
+        var saved = await Stored(site);
+        Assert.Equal("Yes", saved.Answer("child1-more"));
+        Assert.Equal("No", saved.Answer("child2-more"));
+        Assert.Equal("Ada", saved.Answer("child2-name"));
+        Assert.Equal(120, saved.TravelLimit());
+    }
+
+    [Theory]
+    [InlineData("name", "about", "home", "Me, a partner and kids")]
+    [InlineData("partner-age", "partner", "partner-name", "Luca")]
+    [InlineData("partner-interests", "partner", "partner-age", "37")]
+    [InlineData("child1-age", "children", "child2-name", "Ada")]
+    [InlineData("child2-interests", "children", "child2-age", "0")]
+    [InlineData("drive", "driving", "cars", "One")]
+    [InlineData("cars", "driving", "travel", "60")]
+    public async Task APartialGroupOffersAllAnswersInThatGroup(string missing, string next, string field, string value)
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Start(site);
+        var old = Legacy();
+        old.Answers.Remove(missing);
+        await Seed(site, old);
+        var restored = await Read(browser);
+        Assert.Equal(next, restored.Next);
+        Assert.Equal(value, restored.Steps.Single(step => step.Key == field).Values!.Single());
+        Assert.DoesNotContain(restored.Steps, step => step.Key == "commitments");
+        Assert.Equal(JsonSerializer.Serialize(old), JsonSerializer.Serialize(await Stored(site)));
+    }
+
+    [Fact]
+    public async Task ANameAloneAndAnUnfinishedWalkingQuestionKeepTheirRespectiveCursors()
+    {
+        await using var site = new AccountSite(false);
+        using var browser = await Start(site);
+        await Seed(site, new Household(new() { ["name"] = ["Maya"] }) { ResumeKey = "home" });
+        var about = await Read(browser);
+        Assert.Equal("about", about.Next);
+        Assert.Equal("Maya", about.Steps.First().Values!.Single());
+
+        var old = Legacy();
+        old.Answers["cars"] = ["None"];
+        old.Answers.Remove("drive");
+        await Seed(site, old with { ResumeKey = "travel" });
+        var driving = await Read(browser);
+        Assert.Equal("driving", driving.Next);
+        Assert.Null(driving.Steps.Single(s => s.Key == "travel").Values);
+        await Seed(site, old);
+        var complete = await Read(browser);
+        Assert.Null(complete.Next);
+        Assert.Equal(20, complete.TravelLimit);
+    }
 }

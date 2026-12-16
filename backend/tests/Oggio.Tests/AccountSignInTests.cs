@@ -89,10 +89,10 @@ public sealed class AccountSignInTests
     {
         await using var site = new AccountSite();
         using var browser = site.Browser();
-        Assert.Equal("/setup/name", await site.SignIn(browser, Maya, "sign-up"));
+        Assert.Equal("/setup/about", await site.SignIn(browser, Maya, "sign-up"));
         // L2-153: signing up again finds the same account and says nothing about it.
         using var other = site.Browser();
-        Assert.Equal("/setup/name", await site.SignIn(other, Maya, "sign-up"));
+        Assert.Equal("/setup/about", await site.SignIn(other, Maya, "sign-up"));
         await using var db = site.Database();
         Assert.Equal(1, await db.Accounts.CountAsync());
         Assert.Equal(1, await db.Families.CountAsync());
@@ -112,7 +112,7 @@ public sealed class AccountSignInTests
         // "Sign up with {email}" needs no second trip to Google.
         var calls = site.Google.Calls;
         using var accepted = await browser.PostAsync("/api/auth/pending/accept", null);
-        Assert.Equal("/setup/name", (await accepted.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("next").GetString());
+        Assert.Equal("/setup/about", (await accepted.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("next").GetString());
         Assert.Equal(calls, site.Google.Calls);
         Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/api/account")).StatusCode);
         await using (var db = site.Database())
@@ -153,7 +153,7 @@ public sealed class AccountSignInTests
         var renamed = Maya with { Email = "maya@rossi.example", Name = "Maya Rossi-Chen", Picture = null };
         site.Clock.Advance(TimeSpan.FromDays(2));
         // The household is unfinished, so sign-in resumes at its question (L2-154).
-        Assert.Equal("/setup/name", await site.SignIn(second, renamed, returnTo: "/plans"));
+        Assert.Equal("/setup/about", await site.SignIn(second, renamed, returnTo: "/plans"));
         var account = await second.GetFromJsonAsync<JsonElement>("/api/account");
         Assert.Equal("Maya Rossi-Chen", account.GetProperty("name").GetString());
         Assert.Equal("maya@rossi.example", account.GetProperty("email").GetString());
@@ -198,7 +198,7 @@ public sealed class AccountSignInTests
         using var browser = site.Browser();
         await site.SignIn(browser, Maya, "sign-up");
         Assert.Equal("/account", await site.SignIn(browser, Maya, returnTo: "/account"));
-        Assert.Equal("/setup/name", await site.SignIn(browser, Maya, returnTo: "/today"));
+        Assert.Equal("/setup/about", await site.SignIn(browser, Maya, returnTo: "/today"));
     }
 
     [Theory]
@@ -257,7 +257,7 @@ public sealed class AccountSignInTests
         using var thief = site.Browser();
         Assert.Equal("/sign-in?state=error", (await thief.GetAsync(address)).Headers.Location?.OriginalString);
         Assert.Equal(0, site.Google.Calls);
-        Assert.Equal("/setup/name", (await browser.GetAsync(address)).Headers.Location?.OriginalString);
+        Assert.Equal("/setup/about", (await browser.GetAsync(address)).Headers.Location?.OriginalString);
         var calls = site.Google.Calls;
         // L2-161: a replay is refused, even from the same browser.
         using var again = site.Browser();
@@ -380,9 +380,9 @@ public sealed class AccountSignInTests
     {
         var answers = new Dictionary<string, object>
         {
-            ["name"] = new[] { "Maya" }, ["home"] = new[] { "Just me" }, ["faith"] = Array.Empty<string>(),
-            ["location"] = new[] { "Toronto" }, ["driving"] = new { cars = 1, minutes = 25 },
-            ["commitments"] = Array.Empty<string>(),
+            ["about"] = new { name = "Maya", home = "solo" }, ["faith"] = new { faith = (string?)null },
+            ["location"] = new { place = "Toronto" }, ["driving"] = new { cars = 1, minutes = 25 },
+            ["commitments"] = new { },
         };
         var state = await browser.GetFromJsonAsync<JsonElement>("/api/household");
         while (state.GetProperty("next").GetString() is { } next)

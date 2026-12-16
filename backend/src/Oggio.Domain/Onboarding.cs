@@ -35,6 +35,48 @@ public static partial class Onboarding
         return family with { Answers = answers, ResumeKey = family.ResumeKey is "partner" or "kids" ? "home" : family.ResumeKey };
     }
 
+    // Older homes kept two flags and each child's "add another" answer.
+    // Reconstruct the card list from the actual fields, even for an unfinished card.
+    // Never mutate the stored row on read. The next successful write persists the conversion.
+    private static Household ForSetup(Household family)
+    {
+        family = WithHomeAnswer(family);
+        if (family.Answer("home") is Parent or Family)
+        {
+            var answers = new Dictionary<string, string[]>(family.Answers);
+            var last = Array.FindLastIndex(ChildIds, id =>
+                answers.ContainsKey(id + "-name") || answers.ContainsKey(id + "-age") || answers.ContainsKey(id + "-interests"));
+            for (var i = 0; i <= last; i++)
+            {
+                var id = ChildIds[i];
+                if (i < last) answers[id + "-more"] = ["Yes"];
+                else if (i == ChildIds.Length - 1 || !answers.ContainsKey(id + "-more")) answers[id + "-more"] = ["No"];
+            }
+            family = family with { Answers = answers };
+        }
+        if (family.ResumeKey is not { } key) return family;
+        var cursor = key switch
+        {
+            "about" => "name",
+            "partner" when !family.ReturnToHousehold => "partner-name",
+            "children" when !family.ReturnToHousehold => "child1-name",
+            "driving" => "cars",
+            _ when key.EndsWith("-more", StringComparison.Ordinal) => null,
+            _ => key
+        };
+        if (family.ReturnToHousehold && cursor != null && PersonGroup(cursor) is { } person) cursor = person;
+        return family with { ResumeKey = cursor };
+    }
+
+    private static string[]? Values(Household family, string key)
+    {
+        var values = family.Answers.GetValueOrDefault(key);
+        // An old walker had a fixed limit. A cursor on travel means they still have to answer.
+        if (key == "travel" && values is null && family.ResumeKey != "travel" && family.TravelLimit() is > 0 and var minutes)
+            return [Math.Min(60, minutes).ToString(CultureInfo.InvariantCulture)];
+        return values;
+    }
+
     public static Journey View(Household family, Catalog data)
     {
         family = WithHomeAnswer(family);
@@ -45,13 +87,7 @@ public static partial class Onboarding
         var steps = new List<Step>();
         foreach (var step in path)
         {
-            var values = family.Answers.GetValueOrDefault(step.Key);
-            // Keep old journeys complete and offer the nearest slider value on edit.
-            if (step.Key == "travel" && values is null && family.ResumeKey != "travel")
-            {
-                var legacyLimit = family.TravelLimit();
-                if (legacyLimit > 0) values = [Math.Min(60, legacyLimit).ToString(CultureInfo.InvariantCulture)];
-            }
+            var values = Values(family, step.Key);
             var percent = Math.Max(6, 100d * (steps.Count + 1) / (path.Length + 1));
             steps.Add(step with { Values = values, Percent = percent });
             if (!editing && (values is null || step.Key == family.ResumeKey))
@@ -64,7 +100,7 @@ public static partial class Onboarding
     // at the first unanswered field, or at a field the family was revisiting.
     public static Journey SetupView(Household family, Catalog data)
     {
-        family = WithHomeAnswer(family);
+        family = ForSetup(family);
         var view = View(family, data);
         if (view.ReturnToHousehold || view.Next is not { } key || SetupGroup(key) is not { } group)
             return view;
@@ -73,7 +109,7 @@ public static partial class Onboarding
         {
             steps.Add(step with
             {
-                Values = family.Answers.GetValueOrDefault(step.Key),
+                Values = Values(family, step.Key),
                 Percent = Math.Max(6, 100d * (steps.Count + 1) / (view.Total + 1))
             });
         }
@@ -86,6 +122,7 @@ public static partial class Onboarding
     }
 
     private static string? SetupGroup(string key) =>
+        key is "name" or "home" ? "about" :
         key is "cars" or "travel" ? "driving" : PersonGroup(key);
 
     private static string? PersonGroup(string key) =>
@@ -102,7 +139,7 @@ public static partial class Onboarding
         }
         if (family.Answer("home") is Parent or Family)
         {
-            for (var i = 1; ; i++)
+            for (var i = 1; i <= ChildIds.Length; i++)
             {
                 var id = $"child{i}";
                 foreach (var step in Person(family, id, i == 1 ? "your child" : "your next child", data)) yield return step;

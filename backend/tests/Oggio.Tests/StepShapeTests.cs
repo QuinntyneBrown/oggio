@@ -53,7 +53,9 @@ public class StepShapeTests
         await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", Enumerable.Repeat("Swimming", 50).Append("Not an interest")));
         Assert.Equal("child1-interests", await FirstUnanswered(browser));
         Assert.Equal(HttpStatusCode.OK, (await browser.PutAsJsonAsync("/api/steps/child1-interests", Enumerable.Repeat("Swimming", 50))).StatusCode);
-        Assert.Equal("child1-more", await FirstUnanswered(browser));
+        var saved = await browser.GetFromJsonAsync<Journey>("/api/household");
+        Assert.Equal("faith", saved!.Next);
+        Assert.Contains("Swimming", saved.Steps.Single(step => step.Key == "child1-interests").Values!);
     }
 
     [Fact]

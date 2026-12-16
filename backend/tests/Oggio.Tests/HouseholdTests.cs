@@ -45,14 +45,14 @@ public class HouseholdTests
         var cookie = open.Headers.GetValues("Set-Cookie").Single();
         foreach (var attribute in new[] { "secure", "httponly", "samesite=lax", "max-age" })
             Assert.Contains(attribute, cookie, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal("name", await Next(open));
-        Assert.Equal("home", await Next(await browser.PutAsJsonAsync("/api/steps/name", new[] { "Ada" })));
-        Assert.Equal("home", await Next(await browser.GetAsync("/api/household")));
-        Assert.Equal("home", await Next(await browser.PostAsync("/api/household", null)));
+        Assert.Equal("about", await Next(open));
+        Assert.Equal("faith", await Next(await browser.PutAsJsonAsync("/api/steps/about", new { name = "Ada", home = "solo" })));
+        Assert.Equal("faith", await Next(await browser.GetAsync("/api/household")));
+        Assert.Equal("faith", await Next(await browser.PostAsync("/api/household", null)));
         using var other = host.Browser();
         Assert.Equal(HttpStatusCode.Unauthorized, (await other.GetAsync("/api/household")).StatusCode);
         other.DefaultRequestHeaders.Add("Cookie", cookie.Split(';')[0]);
-        Assert.Equal("home", await Next(await other.GetAsync("/api/household")));
+        Assert.Equal("faith", await Next(await other.GetAsync("/api/household")));
         Assert.Single(host.Store.Families);
         var deleted = await browser.DeleteAsync("/api/household");
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
@@ -60,7 +60,7 @@ public class HouseholdTests
         Assert.Empty(host.Store.Families);
         foreach (var path in new[] { "/api/household", "/api/today", "/api/forecast?days=7", "/api/commitments" })
             Assert.Equal(HttpStatusCode.Unauthorized, (await other.GetAsync(path)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await other.PutAsJsonAsync("/api/steps/name", new[] { "Ada" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await other.PutAsJsonAsync("/api/steps/about", new { name = "Ada", home = "solo" })).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await other.DeleteAsync("/api/household")).StatusCode);
     }
 
