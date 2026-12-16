@@ -9,7 +9,7 @@ public class CrossSiteWriteTests
 {
     private static HttpRequestMessage Write(HttpMethod method, string path, string? origin = null, string? site = null)
     {
-        var request = new HttpRequestMessage(method, path) { Content = JsonContent.Create(new[] { "Ada" }) };
+        var request = new HttpRequestMessage(method, path) { Content = JsonContent.Create(new { name = "Ada", home = "solo" }) };
         if (origin is not null) request.Headers.Add("Origin", origin);
         if (site is not null) request.Headers.Add("Sec-Fetch-Site", site);
         return request;
@@ -34,13 +34,13 @@ public class CrossSiteWriteTests
 
         foreach (var method in new[] { HttpMethod.Post, HttpMethod.Put, HttpMethod.Delete })
         {
-            var path = method == HttpMethod.Put ? "/api/steps/name" : "/api/household";
+            var path = method == HttpMethod.Put ? "/api/steps/about" : "/api/household";
             var refused = await browser.SendAsync(Write(method, path, origin, site));
             Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
         }
         Assert.Single(host.Store.Families);
         var state = await browser.GetFromJsonAsync<Oggio.Domain.Journey>("/api/household");
-        Assert.Equal("name", state!.Next);
+        Assert.Equal("about", state!.Next);
     }
 
     [Theory]
@@ -56,7 +56,7 @@ public class CrossSiteWriteTests
         await using var host = new FamilyHost();
         using var browser = host.Browser();
         (await browser.SendAsync(Write(HttpMethod.Post, "/api/household", origin, site))).EnsureSuccessStatusCode();
-        Assert.Equal(HttpStatusCode.OK, (await browser.SendAsync(Write(HttpMethod.Put, "/api/steps/name", origin, site))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await browser.SendAsync(Write(HttpMethod.Put, "/api/steps/about", origin, site))).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await browser.SendAsync(Write(HttpMethod.Delete, "/api/household", origin, site))).StatusCode);
         Assert.Empty(host.Store.Families);
     }

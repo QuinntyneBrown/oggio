@@ -3,10 +3,7 @@ import { PlanEditor } from './plan-editor';
 import { PrivacyDialog } from './privacy';
 import { Screen } from './screen';
 
-/**
- * Every setup question, one route each at /setup/{key}. Old Household links open individual
- * questions with Back in place of the previous-question arrow.
- */
+/** Accessible controls for all seven setup groups and obsolete links. */
 export class SetupPage extends Screen {
   readonly plans: PlanEditor;
   readonly privacy: PrivacyDialog;

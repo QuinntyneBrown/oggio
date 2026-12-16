@@ -1,77 +1,28 @@
 @if (step(); as current) {
   <form (submit)="$event.preventDefault(); save()">
     <og-onboarding-shell
-      [question]="current.kind === 'travel' ? 'How far would you go?' : current.question"
+      [question]="current.question"
       [steps]="progress().sections"
       [current]="progress().current"
       [number]="progress().number"
       [total]="progress().total"
-      [backLabel]="singleEdit() ? 'Back' : 'Back to the previous question'"
       [backDisabled]="pending() === 'save'"
-      [embedded]="singleEdit()"
       (previous)="back()"
     >
       <div class="wizard">
         @if (current.key === 'name') {
           <p class="lead">We'll use your name and who's at home to shape every pick.</p>
-        } @else if (current.key === 'home') {
-          <p class="lead">We’ll only ask about the people who live with you.</p>
-        } @else if (current.key === 'cars') {
-          <p class="lead">
-            So we never pick something you can't reach, or that has you driving all afternoon.
-          </p>
         } @else if (current.key === 'faith') {
           <p class="lead">
             It helps us suggest festivals and community events, and steer clear of clashes with
             services. Entirely optional.
           </p>
         }
-        @if (current.kind === 'travel') {
-          <og-slider
-            [label]="current.question"
-            [min]="5"
-            [max]="60"
-            [step]="5"
-            [value]="minutes()"
-            [disabled]="busy()"
-            unit=" min"
-            accessibleUnit=" minutes"
-            startLabel="Round the corner"
-            endLabel="An hour"
-            [ticks]="[20, 30, 40, 50]"
-            [hintId]="fieldError() ? 'travel-help choice-error' : 'travel-help'"
-            (valueChange)="travel($event)"
-          />
-          <p id="travel-help">
-            @if (singleEdit() && previousLimit() > 60) {
-              Your saved limit is {{ previousLimit() }} minutes. Continue changes it to
-              {{ minutes() }} minutes. Use Back to keep your saved limit.
-            }
-            @if (walking()) {
-              We'll stick to places you can walk to within {{ data().text }} minutes.
-            } @else {
-              About {{ driveKm() }} km each way. We also leave time to get back for your regular
-              plans.
-            }
-          </p>
-        } @else if (current.key === 'home' || current.key === 'cars') {
-          <og-radio-group
-            [cards]="true"
-            [columns]="current.key === 'cars' ? 3 : 2"
-            [hideLabel]="true"
-            [describedBy]="fieldError() ? 'choice-error' : null"
-            [label]="current.question"
-            [options]="options()"
-            [value]="data().text"
-            (valueChange)="select([$event])"
-            [disabled]="busy()"
-          />
-        } @else if (current.options) {
+        @if (current.key === 'faith') {
           <og-chip-group
-            [buttons]="current.kind === 'interests'"
             [hideLabel]="true"
             [describedBy]="fieldError() ? 'choice-error' : null"
-            [single]="current.kind !== 'interests'"
+            [single]="true"
             [allowClear]="current.optional"
             [label]="current.question"
             [options]="options()"
@@ -79,17 +30,12 @@
             (valueChange)="select($event)"
             [disabled]="busy()"
           />
-          @if (more()) {
-            <og-button variant="secondary" [disabled]="busy()" (activated)="showMore()"
-              >More…</og-button
-            >
-          }
         } @else if (current.kind === 'location') {
           <p class="lead">
             We only need a rough area to find what's near. A city or the start of your postal code
             is plenty.
           </p>
-          <div class="place-pick" [class.place-pick--split]="!singleEdit()">
+          <div class="place-pick">
             <og-form-field label="City or postal code" [error]="fieldError()">
               <og-text-field
                 [formField]="fields.text"
@@ -101,7 +47,7 @@
               />
             </og-form-field>
             @if (canLocate) {
-              <og-divider label="or" [split]="!singleEdit()" />
+              <og-divider label="or" [split]="true" />
               <og-button variant="tile" (activated)="locate()" [disabled]="busy()">
                 @if (pending() === 'location') {
                   <og-icon name="loader" class="spin" />Finding you…
@@ -118,41 +64,26 @@
           @if (about() && error() && !fieldError()) {
             <og-inline-message tone="danger">{{ error() }}</og-inline-message>
           }
-          <og-form-field
-            [label]="
-              current.key === 'name'
-                ? 'Your first name'
-                : current.kind === 'age'
-                  ? 'Age in years'
-                  : 'First name'
-            "
-            [error]="fieldError()"
-          >
+          <og-form-field label="Your first name" [error]="fieldError()">
             <og-text-field
               [formField]="fields.text"
-              [inputMode]="current.kind === 'age' ? 'numeric' : 'text'"
-              [width]="current.kind === 'age' ? 'age' : 'full'"
-              [placeholder]="
-                current.key === 'name' ? 'e.g. Maya' : current.kind === 'age' ? '' : 'First name'
-              "
-              [autocomplete]="current.key === 'name' ? 'given-name' : 'off'"
+              placeholder="e.g. Maya"
+              autocomplete="given-name"
               (valueChange)="remember($event)"
             />
           </og-form-field>
-          @if (about()) {
-            <og-radio-group
-              label="Who's at home?"
-              [cards]="true"
-              [options]="homes"
-              [value]="home()"
-              [disabled]="busy()"
-              [invalid]="!!homeError()"
-              [describedBy]="homeError() ? 'home-error' : null"
-              (valueChange)="chooseHome($event)"
-            />
-            @if (homeError()) {
-              <og-inline-message id="home-error" tone="danger">{{ homeError() }}</og-inline-message>
-            }
+          <og-radio-group
+            label="Who's at home?"
+            [cards]="true"
+            [options]="homes"
+            [value]="home()"
+            [disabled]="busy()"
+            [invalid]="!!homeError()"
+            [describedBy]="homeError() ? 'home-error' : null"
+            (valueChange)="chooseHome($event)"
+          />
+          @if (homeError()) {
+            <og-inline-message id="home-error" tone="danger">{{ homeError() }}</og-inline-message>
           }
         }
         @if (current.key === 'faith') {
@@ -166,37 +97,10 @@
             plans under Everyone.
           </og-alert>
         }
-        @if (
-          error() && !about() && (!fieldError() || current.options || current.kind === 'travel')
-        ) {
+        @if (error() && !about() && (!fieldError() || current.options)) {
           <og-inline-message id="choice-error" tone="danger">{{ error() }}</og-inline-message>
         }
       </div>
-      @if (related().length) {
-        <nav
-          ogPanel
-          padding="lg"
-          from="lg"
-          side
-          class="related"
-          aria-labelledby="other-answers"
-          [inert]="busy()"
-        >
-          <h2 id="other-answers">Other answers</h2>
-          <og-list>
-            @for (row of related(); track row.key) {
-              <li>
-                <og-row-link
-                  [href]="'/setup/' + row.key + '?from=household'"
-                  [label]="row.label"
-                  [value]="row.value"
-                />
-              </li>
-            }
-          </og-list>
-          <og-inline-message icon="info">Changes apply from tomorrow’s picks.</og-inline-message>
-        </nav>
-      }
       <og-footer
         [onboarding]="true"
         [submit]="true"
@@ -204,7 +108,7 @@
         [busyMessage]="pending() === 'location' ? 'Finding you…' : 'Please wait…'"
         [disabled]="incomplete()"
         [skip]="current.optional ? 'Skip this question' : ''"
-        (skipped)="save([])"
+        (skipped)="save(true)"
       />
     </og-onboarding-shell>
   </form>

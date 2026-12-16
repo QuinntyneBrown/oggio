@@ -14,9 +14,8 @@ public class LocationTests
     {
         var browser = host.Browser();
         (await browser.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
-        (await browser.PutAsJsonAsync("/api/steps/name", new[] { "Maya" })).EnsureSuccessStatusCode();
-        (await browser.PutAsJsonAsync("/api/steps/home", new[] { "Just me" })).EnsureSuccessStatusCode();
-        (await browser.PutAsJsonAsync("/api/steps/faith", Array.Empty<string>())).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync("/api/steps/about", new { name = "Maya", home = "solo" })).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync("/api/steps/faith", new { faith = (string?)null })).EnsureSuccessStatusCode();
         return browser;
     }
 
@@ -36,8 +35,8 @@ public class LocationTests
         Assert.Null(before.Home);
         Assert.DoesNotContain("location", before.Answers.Keys);
 
-        var saved = await browser.PutAsJsonAsync("/api/steps/location", new[] { "43.65432", "-79.38321", "America/Toronto" });
-        var journey = (await saved.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<Journey>())!;
+        var saved = await browser.PutAsJsonAsync("/api/steps/location", new { point = new[] { "43.65432", "-79.38321", "America/Toronto" } });
+        var journey = await saved.ReadSaved(browser);
         Assert.Equal("driving", journey.Next);
         Assert.Contains(journey.Steps, step => step.Key == "cars");
         Assert.Contains(journey.Steps, step => step.Key == "travel");
@@ -57,7 +56,7 @@ public class LocationTests
         foreach (var point in new[] { new[] { "91", "-79", "UTC" }, new[] { "43", "-181", "UTC" }, new[] { "43", "-79", "Unknown/Zone" } })
         {
             Assert.Equal(HttpStatusCode.BadRequest, (await browser.PostAsJsonAsync("/api/location", point)).StatusCode);
-            Assert.Equal(HttpStatusCode.BadRequest, (await browser.PutAsJsonAsync("/api/steps/location", point)).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await browser.PutAsJsonAsync("/api/steps/location", new { point })).StatusCode);
         }
         Assert.Equal(HttpStatusCode.BadRequest, (await browser.PostAsJsonAsync("/api/location", new[] { "Toronto" })).StatusCode);
         Assert.Null(host.Store.Families.Values.Single().Home);
@@ -74,7 +73,7 @@ public class LocationTests
     {
         await using var host = new FamilyHost();
         using var browser = await AtLocation(host);
-        (await browser.PutAsJsonAsync("/api/steps/location", new[] { query })).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync("/api/steps/location", new { place = query })).EnsureSuccessStatusCode();
         Assert.Equal([latitude, longitude, "America/Toronto"], host.Store.Families.Values.Single().Answers["location"]);
     }
 }

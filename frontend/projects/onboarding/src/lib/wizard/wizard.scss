@@ -1,9 +1,3 @@
-// On a phone the app's tabs are a bar at the bottom, so the footer keeps clear of it.
-@media (width < 48rem) {
-  :host(.wizard--tabs) {
-    --onboard-footer-offset: calc(var(--layout-bottom-nav-height) + env(safe-area-inset-bottom));
-  }
-}
 .wizard {
   display: grid;
   gap: var(--space-4);
@@ -14,42 +8,14 @@
     overflow-wrap: anywhere;
   }
 }
-// Beside the question from LG, under it below (#22); aligned with its padding.
-.related {
-  overflow-wrap: anywhere;
-  text-align: left;
-  h2 {
-    font: var(--text-h3);
-  }
-  og-list {
-    margin: var(--space-3) 0 var(--space-4);
-  }
-}
 .place-pick {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 @media (min-width: 62rem) {
-  .place-pick--split {
+  .place-pick {
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: end;
-  }
-}
-// ogPanel draws the panel from LG, so the page padding stops there.
-@media (width < 62rem) {
-  .related {
-    padding: 0 var(--layout-margin) var(--space-10);
-  }
-}
-@media (48rem <= width < 62rem) {
-  .related {
-    padding-inline: var(--space-10);
-  }
-}
-@media (min-width: 62rem) {
-  .related {
-    grid-column: span var(--layout-region-side);
-    margin: var(--space-14) var(--layout-margin) var(--space-10) 0;
   }
 }

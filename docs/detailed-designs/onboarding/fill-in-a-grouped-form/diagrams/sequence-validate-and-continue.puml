@@ -37,8 +37,10 @@ else All valid
     fc --> wz : Reject
     wz --> v : Show under fields, keep typing
   else Saved
-    on --> fc : Journey
-    fc --> wz : next
+    on --> fc : 200 with next only
+    fc -> on : GET /api/household
+    on --> fc : Committed fields and next
+    fc --> wz : Refreshed group
     wz --> v : L2-225 Next group
   end
 end

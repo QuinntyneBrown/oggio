@@ -11,13 +11,11 @@ test('adds both missing groups, edits saved answers and then removes those peopl
   const api = page.request;
   expect((await api.post('/api/household')).ok()).toBe(true);
   for (const [key, data] of Object.entries({
-    name: ['Maya'],
-    home: ['Just me'],
-    faith: [],
-    location: ['Ottawa'],
-    cars: ['One'],
-    travel: ['25'],
-    commitments: [],
+    about: { name: 'Maya', home: 'solo' },
+    faith: { faith: null },
+    location: { place: 'Ottawa' },
+    driving: { cars: 1, minutes: 25 },
+    commitments: {},
   })) {
     expect((await api.put('/api/steps/' + key, { data })).ok(), key).toBe(true);
   }

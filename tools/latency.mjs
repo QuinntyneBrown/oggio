@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 export const budgets = {
   today: { label: 'GET /api/today', limit: 300 },
   forecast: { label: 'GET /api/forecast?days=30', limit: 800 },
-  step: { label: 'PUT /api/steps/name', limit: 200 },
+  step: { label: 'PUT /api/steps/about', limit: 200 },
   plan: { label: 'PUT /api/commitments/{id}', limit: 200 },
 };
 export const SAMPLES = 200;
@@ -60,8 +60,9 @@ const run = (cmd, args, options = {}) => {
 };
 
 const answers = {
-  name: ['Ada'], home: ['Me and my kids'], 'child1-name': ['Mia'], 'child1-age': ['6'], 'child1-interests': ['Swimming'],
-  'child1-more': ['No'], faith: [], location: ['Toronto'], cars: ['One'], travel: ['30'], commitments: [],
+  about: { name: 'Ada', home: 'kids' },
+  children: { children: [{ name: 'Mia', age: 6, interests: ['Swimming'] }] },
+  faith: { faith: null }, location: { place: 'Toronto' }, driving: { cars: 1, minutes: 30 }, commitments: {},
 };
 
 async function household(base) {
@@ -119,8 +120,15 @@ async function measure() {
     const paths = {
       today: (f) => timed(base + 'api/today', { headers: f.headers }, 200, (day) => { if (!day.picks?.length) throw new Error('Today has no picks'); }),
       forecast: (f) => timed(base + 'api/forecast?days=30', { headers: f.headers }, 200, (days) => { if (days.length !== 30) throw new Error('The forecast is not 30 days'); }),
-      step: (f, n) => timed(base + 'api/steps/name', { method: 'PUT', headers: f.headers, body: JSON.stringify(['Ada' + letters(n)]) }, 200,
-        (j) => { if (j.steps.find((s) => s.key === 'name').values[0] !== 'Ada' + letters(n)) throw new Error('The step was not saved'); }),
+      step: async (f, n) => {
+        const name = 'Ada' + letters(n);
+        const ms = await timed(base + 'api/steps/about', { method: 'PUT', headers: f.headers, body: JSON.stringify({ name, home: 'kids' }) }, 200,
+          (j) => { if (j.next !== 'children' || Object.keys(j).length !== 1) throw new Error('Unexpected setup reply'); });
+        // Verify persistence outside the timed PUT.
+        const state = await (await fetch(base + 'api/household', { headers: f.headers })).json();
+        if (state.steps.find((s) => s.key === 'name').values[0] !== name) throw new Error('The group was not saved');
+        return ms;
+      },
       plan: (f, n) => timed(`${base}api/commitments/${f.id}`, { method: 'PUT', headers: f.headers, body: JSON.stringify({ name: 'Swim ' + letters(n), day: 'Monday', start: '10:00', end: '11:00', who: 'Everyone', where: 'Pool ' + letters(n) }) }, 200,
         (p) => { if (p.name !== 'Swim ' + letters(n)) throw new Error('The plan was not saved'); }),
     };

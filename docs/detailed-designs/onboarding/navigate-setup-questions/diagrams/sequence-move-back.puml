@@ -17,7 +17,7 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "StepLayout" as nsl
+  participant "OnboardingShell" as nsl
   participant "Wizard" as nz
   participant "Router" as nr
 end box
