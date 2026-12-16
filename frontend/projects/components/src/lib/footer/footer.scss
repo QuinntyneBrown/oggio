@@ -77,9 +77,13 @@
     text-align: center;
   }
 }
+// Keep the live region mounted and accessible before the first answer or plan.
 .onboard__hint:empty,
 .onboard__hint:has(> :empty:only-child) {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }
 @media (min-width: 48rem) {
   .onboard__hint {

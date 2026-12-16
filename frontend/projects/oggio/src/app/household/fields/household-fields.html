@@ -43,6 +43,7 @@
     @case ('partner') {
       <og-person-fields
         prefix="partner"
+        [setup]="setup()"
         [person]="data.partner"
         (personChange)="update({ partner: $event })"
         [errors]="issues"
@@ -98,6 +99,7 @@
               <og-person-fields
                 [prefix]="'children[' + i + ']'"
                 [person]="child"
+                [setup]="setup()"
                 (personChange)="editChild(i, $event)"
                 [errors]="issues"
                 (edited)="clear($event)"

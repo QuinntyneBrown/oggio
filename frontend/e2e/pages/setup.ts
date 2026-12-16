@@ -107,7 +107,7 @@ export class SetupPage extends Screen {
     return this.content.locator('.children, .travel, .question-body > div:not(.wizard)');
   }
   get hint() {
-    return this.footer.locator('.onboard__hint');
+    return this.footer.locator('.onboard__hint [hint]:not(:empty)');
   }
   sidewaysOverflow() {
     return this.page
@@ -173,7 +173,7 @@ export class SetupPage extends Screen {
     return this.button('One year older');
   }
   get interestCount() {
-    return this.content.locator('og-person-fields .count [aria-live="polite"]');
+    return this.content.locator('og-person-fields .count span:last-child');
   }
   async personBox() {
     return this.content.locator('og-person-fields').evaluate((form) => {
