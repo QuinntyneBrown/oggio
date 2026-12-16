@@ -37,6 +37,12 @@ public sealed class EmailPreferences(FamilyDb db, TimeProvider clock, IConfigura
             await mine.Where(x => !weekly || !x.WeeklyLookAhead || x.WeeklyLookAheadConsentAt == null)
                 .ExecuteUpdateAsync(set => set.SetProperty(x => x.WeeklyLookAhead, weekly)
                     .SetProperty(x => x.WeeklyLookAheadConsentAt, weekly ? now : null), token);
+        if (emailPick == false || weeklyLookAhead == false)
+            await db.EmailSends.Where(x => x.AccountId == account &&
+                    (x.State == EmailSendState.Queued || x.State == EmailSendState.Retry) &&
+                    ((emailPick == false && x.Kind == UnsubscribeTokens.Morning) ||
+                     (weeklyLookAhead == false && x.Kind == UnsubscribeTokens.Sunday)))
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.State, EmailSendState.Skipped), token);
     }
 
     /// <summary>L2-192: turns one kind of email off, and nothing else.</summary>

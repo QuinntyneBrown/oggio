@@ -13,6 +13,35 @@ namespace Oggio.Tests;
 
 public sealed class MorningQueueTests(ITestOutputHelper output)
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ANewWorkerChecksTheLatestChoiceBeforeResuming(bool cancel)
+    {
+        await using var family = await new Morning().Start();
+        await family.Listings("Family swim");
+        var instant = At(18, 7, 0);
+        family.Site.Clock.Set(instant);
+        var allowance = family.Site.Services.GetRequiredService<MailAllowance>();
+        while (allowance.TryTake()) { }
+        await family.RunAt(instant);
+        await using var db = family.Site.Database();
+        Assert.Equal("queued", (await db.EmailSends.AsNoTracking().SingleAsync()).State);
+
+        if (cancel) await family.Change(new { emailPick = false });
+        else await db.Accounts.ExecuteUpdateAsync(set => set.SetProperty(x => x.Email, "current@example.test"));
+        family.Site.Clock.Advance(TimeSpan.FromMinutes(1));
+        var next = ActivatorUtilities.CreateInstance<MorningEmailJob>(family.Site.Services);
+        using (next)
+        {
+            await next.Run(default);
+            await next.Run(default);
+        }
+        if (cancel) Assert.Empty(family.Outbox.Sent);
+        else Assert.Equal("current@example.test", Assert.Single(family.Outbox.Sent).To);
+        Assert.Equal(cancel ? "skipped" : "sent", (await db.EmailSends.AsNoTracking().SingleAsync()).State);
+    }
+
     [Fact]
     [Trait("Category", "Scale")]
     public async Task SimultaneousMorningPicksArePreparedEvenWhenTheRelayIsFull()
