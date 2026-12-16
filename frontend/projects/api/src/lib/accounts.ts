@@ -37,6 +37,15 @@ export interface Delivery {
   pushKey: string | null;
 }
 
+/** L2-201: one browser that is signed in to the account. */
+export interface DeviceSession {
+  name: string;
+  kind: 'computer' | 'phone';
+  place: string | null;
+  lastActiveAt: string;
+  current: boolean;
+}
+
 export type SignInMode = 'sign-up' | 'sign-in';
 
 /** Optional family accounts (L1-028). A household never needs one. */
@@ -73,6 +82,8 @@ export interface Accounts {
   signOut(): Promise<void>;
   preferences(): Promise<Preferences>;
   delivery(): Promise<Delivery>;
+  /** Where the account is signed in, this browser first. */
+  sessions(): Promise<DeviceSession[]>;
   /** Stores or refreshes this browser's subscription for the account (L2-188). */
   savePush(subscription: PushSubscriptionJSON): Promise<void>;
   deletePush(endpoint: string): Promise<void>;

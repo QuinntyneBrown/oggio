@@ -55,7 +55,12 @@ test('My Account shows who is signed in with Google and where to change it', asy
   await signedIn(page);
   await account.open();
   await expect(page).toHaveTitle('My account · Oggio');
-  await expect(page.getByRole('heading')).toHaveText(['Maya Rossi', 'Sign-in', 'Sign out']);
+  await expect(page.getByRole('heading')).toHaveText([
+    'Maya Rossi',
+    'Sign-in',
+    'Signed in on',
+    'Sign out',
+  ]);
   await expect(account.email).toHaveText('maya.rossi@gmail.com');
   await expect(account.avatar).toHaveText('M');
   await expect(account.avatar).toHaveAttribute('aria-hidden', 'true');
@@ -282,6 +287,7 @@ test('the sections stack on small screens and sit side by side from 992 px', asy
   await signedIn(page);
   const boxes = async () => ({
     signIn: (await account.section('Sign-in').boundingBox())!,
+    devices: (await account.section('Signed in on').boundingBox())!,
     signOut: (await account.section('Sign out').boundingBox())!,
     avatar: (await account.main.locator('.account-avatar').boundingBox())!,
     name: await account.title.evaluate((heading) => getComputedStyle(heading).fontSize),
@@ -292,7 +298,8 @@ test('the sections stack on small screens and sit side by side from 992 px', asy
   let at = await boxes();
   expect([at.signIn.x, at.signIn.width]).toEqual([20, 320]);
   expect([at.signOut.x, at.signOut.width]).toEqual([20, 320]);
-  expect(Math.round(at.signOut.y - (at.signIn.y + at.signIn.height))).toBe(32);
+  expect(Math.round(at.devices.y - (at.signIn.y + at.signIn.height))).toBe(32);
+  expect(Math.round(at.signOut.y - (at.devices.y + at.devices.height))).toBe(32);
   expect([at.avatar.width, at.avatar.height, at.name]).toEqual([72, 72, '32px']);
   // The last section clears the bottom bar by at least 48 px when the page is scrolled to its end.
   await account.scrollToEnd();
@@ -345,7 +352,11 @@ test('every control is a 44 px target, reached in page order', async ({ account,
   // One main region, one h1, and each section named by its h2.
   await expect(page.getByRole('main')).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Sign-in', 'Sign out']);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'Sign-in',
+    'Signed in on',
+    'Sign out',
+  ]);
 });
 
 test('Household says where the household is kept, with an account and without', async ({
@@ -457,7 +468,7 @@ test.describe('when a call fails', () => {
     // The sections keep their place when the account takes the skeleton's.
     const places = () =>
       Promise.all(
-        (['Sign-in', 'Sign out'] as const).map(async (name) =>
+        (['Sign-in', 'Signed in on', 'Sign out'] as const).map(async (name) =>
           Math.round((await account.section(name).getByRole('heading').boundingBox())!.y),
         ),
       );

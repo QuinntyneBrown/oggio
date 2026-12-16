@@ -25,6 +25,21 @@ export async function signedIn(page: Page, account = maya, answer?: (route: Rout
       json: { emailPick: false, emailTime: '07:00', weeklyLookAhead: false },
     }),
   );
+  await page.route('**/api/account/sessions', (route) =>
+    route.fulfill({
+      json: {
+        sessions: [
+          {
+            name: 'Chrome on Mac',
+            kind: 'computer',
+            place: 'Ottawa',
+            lastActiveAt: '2026-06-02T12:00:00Z',
+            current: true,
+          },
+        ],
+      },
+    }),
+  );
   await page.route('**/api/account/delivery', (route) =>
     route.fulfill({ json: { email: false, pushKey: null } }),
   );
