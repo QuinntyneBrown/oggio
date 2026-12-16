@@ -7,10 +7,12 @@ using Oggio.Infrastructure;
 namespace Oggio.Api.Accounts;
 
 /// <summary>L2-187: the emails a signed-in family chose. The page offers them only once email is delivered.</summary>
-public sealed class EmailPreferences(FamilyDb db, TimeProvider clock, IConfiguration config, IEnumerable<Email.IMailSender> mail)
+public sealed class EmailPreferences(FamilyDb db, TimeProvider clock, IConfiguration config, IEnumerable<Email.IMailSender> mail,
+    UnsubscribeTokens unsubscribe)
 {
     public static readonly string[] Times = ["06:30", "07:00", "07:30", "08:00", "09:00"];
-    public bool Available => config.GetValue<bool>("Email:Delivery") && mail.LastOrDefault() is { Ready: true };
+    public bool Available => config.GetValue<bool>("Email:Delivery") && mail.LastOrDefault() is { Ready: true }
+        && unsubscribe.Ready;
 
     /// <summary>Saves only what the change names, so two rows saving at once keep both answers.</summary>
     public Task Save(Guid account, bool? emailPick, string? emailTime, bool? weeklyLookAhead, CancellationToken token) =>
@@ -50,7 +52,18 @@ public sealed class UnsubscribeTokens(TimeProvider clock, IConfiguration config)
     public const string Morning = "morning", Sunday = "sunday";
     private static readonly TimeSpan Life = TimeSpan.FromDays(90);
 
-    private byte[]? Key => config["Email:UnsubscribeKey"] is { Length: > 0 } value ? Convert.FromBase64String(value) : null;
+    // Both the account page and the send job need a usable key before offering email.
+    public bool Ready => Key != null;
+
+    private byte[]? Key
+    {
+        get
+        {
+            if (config["Email:UnsubscribeKey"] is not { Length: > 0 } value) return null;
+            var key = new byte[32];
+            return Convert.TryFromBase64String(value, key, out var size) && size == key.Length ? key : null;
+        }
+    }
 
     public string Issue(Guid account, string kind)
     {

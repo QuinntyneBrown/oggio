@@ -1,8 +1,16 @@
+import { expect } from '@playwright/test';
 import { AppScreen } from './app-screen';
 
 /** Today: the daily picks, their reasons, the plan controls and notices. */
 export class TodayPage extends AppScreen {
   readonly path = '/today';
+
+  /** Idle loading can insert a skeleton after the picks appear, shifting the end of the page. */
+  async waitForCarouselLayout() {
+    const rows = this.page.locator('og-today-carousels');
+    await expect(rows).toBeAttached();
+    await expect(rows.getByRole('group', { name: 'Finding more for today' })).toHaveCount(0);
+  }
 
   /** Either ranked pick, named by title. */
   pick(title: string) {
