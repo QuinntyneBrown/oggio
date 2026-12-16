@@ -2,6 +2,7 @@ using System.Data;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Oggio.Application;
 using Oggio.Infrastructure;
 
 namespace Oggio.Api.Accounts;
@@ -15,15 +16,30 @@ public static class ExportStatus
 public sealed record ExportRequest(string Status, DateTimeOffset RequestedAt, bool Already = false, TimeSpan? Wait = null);
 
 /// <summary>L2-213: one export at a time and three a day, counted in the database so every replica agrees.</summary>
-public sealed class ExportStore(FamilyDb db, TimeProvider clock, IConfiguration config, EmailPreferences email, ExportSeal seal)
+public sealed class ExportStore(FamilyDb db, TimeProvider clock, IConfiguration config, EmailPreferences email, ExportSeal seal,
+    IHouseholds households)
 {
+    /// <summary>L2-215: a time the family reads is given in its own zone, as the file's name is.</summary>
+    private async Task<DateTimeOffset> AtHome(Guid account, DateTimeOffset at, CancellationToken token)
+    {
+        var key = await db.Accounts.Where(x => x.Id == account).Select(x => x.HouseholdId).SingleOrDefaultAsync(token);
+        var family = key == null ? null : await households.Find(key, token);
+        return TimeZoneInfo.ConvertTime(at, TimeZoneInfo.FindSystemTimeZoneById(family?.Home?.Zone ?? "America/Toronto"));
+    }
+
     public static readonly TimeSpan Valid = TimeSpan.FromDays(7);
     private const int Daily = 3;
 
     /// <summary>False until the owner turns it on and mail can leave: nothing is offered that cannot arrive.</summary>
     public bool Available => config.GetValue<bool>("Export:Enabled") && email.Available && seal.Ready;
 
-    public Task<ExportRequest> Request(Guid account, CancellationToken token) =>
+    public async Task<ExportRequest> Request(Guid account, CancellationToken token)
+    {
+        var asked = await Queue(account, token);
+        return asked with { RequestedAt = await AtHome(account, asked.RequestedAt, token) };
+    }
+
+    private Task<ExportRequest> Queue(Guid account, CancellationToken token) =>
         db.Database.CreateExecutionStrategy().ExecuteAsync(async ct =>
         {
             db.ChangeTracker.Clear();
@@ -93,6 +109,6 @@ public sealed class ExportStore(FamilyDb db, TimeProvider clock, IConfiguration 
         var latest = (await db.Exports.AsNoTracking().Where(x => x.AccountId == account)
             .Select(x => new { x.Status, x.RequestedAt }).ToListAsync(token)).MaxBy(x => x.RequestedAt);
         return latest?.Status is ExportStatus.Pending or ExportStatus.Failed
-            ? (latest.Status, latest.RequestedAt) : ("none", null);
+            ? (latest.Status, await AtHome(account, latest.RequestedAt, token)) : ("none", null);
     }
 }

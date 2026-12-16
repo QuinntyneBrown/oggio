@@ -3,7 +3,7 @@ using Oggio.Domain;
 
 namespace Oggio.Application.Commitments;
 
-public sealed class SavePlanHandler(IHouseholds store) : IRequestHandler<SavePlan, Commitment>
+public sealed class SavePlanHandler(IHouseholds store, TimeProvider clock) : IRequestHandler<SavePlan, Commitment>
 {
     public async Task<Commitment> Handle(SavePlan request, CancellationToken token)
     {
@@ -24,7 +24,10 @@ public sealed class SavePlanHandler(IHouseholds store) : IRequestHandler<SavePla
             if (index < 0) throw new KeyNotFoundException();
             updated[index] = plan;
         }
-        await store.Save(request.Id, family.WithPlans([.. updated]), token);
+        var changed = family.WithPlans([.. updated]);
+        if (request.Key == null)
+            changed = changed with { PlansAdded = new(changed.PlansAdded) { [plan.Id] = clock.GetUtcNow() } };
+        await store.Save(request.Id, changed, token);
         return plan;
     }
 }

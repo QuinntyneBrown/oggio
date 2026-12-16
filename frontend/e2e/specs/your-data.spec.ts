@@ -97,6 +97,17 @@ test('sends an ended session to sign in', async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-in\?return=%2Faccount/);
 });
 
+// The server gives the time with the household's offset (L2-215).
+test.describe('on a device in another zone', () => {
+  test.use({ timezoneId: 'Asia/Tokyo' });
+
+  test('shows the time the request was made at home', async ({ page }) => {
+    await account(page, { status: 'pending', requestedAt: '2026-06-13T06:42:00-07:00' });
+    await page.goto('/account');
+    await expect(pendingLine(page)).toContainText(/Requested at 6:42 AM;/);
+  });
+});
+
 test('shows a failed export as an alert that tries again', async ({ page }) => {
   const asked = await account(page, { status: 'failed', requestedAt });
   await page.goto('/account');
