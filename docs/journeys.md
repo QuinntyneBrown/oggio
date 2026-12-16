@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**15 December 2026 · 118 of 247 requirements implemented (48%).** The [L2 register](specs/L2.md) lists **70 gaps** and **58 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
+**15 December 2026 · 119 of 247 requirements implemented (48%).** The [L2 register](specs/L2.md) lists **70 gaps** and **57 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
 
 | Area | Requirements | Implemented | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -9,7 +9,7 @@
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 27/31 | 4 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
-| [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 5/17 | 12 | 0 | 0 |
+| [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 6/17 | 11 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 2/13 | 11 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 0 | 15 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
@@ -185,9 +185,9 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 
 ## Family accounts with Google
 
-**Planned · 5 of 17 requirements implemented.** [Family accounts](specs/L1.md#l1-028-optional-family-accounts) are optional. [Sign up](mocks/pages/sign-up/default.html) to keep a household across browsers or [sign in](mocks/pages/sign-in/default.html) to reopen it. Families can still start setup anonymously with **Find events**.
+**Planned · 6 of 17 requirements implemented.** [Family accounts](specs/L1.md#l1-028-optional-family-accounts) are optional. [Sign up](mocks/pages/sign-up/default.html) to keep a household across browsers or [sign in](mocks/pages/sign-in/default.html) to reopen it. Families can still start setup anonymously with **Find events**.
 
-The API side is in place, and switched off wherever no Google client is configured: the [code flow, the no-account choice and the limits](../backend/tests/Oggio.Tests/AccountSignInTests.cs) and [sessions and households](../backend/tests/Oggio.Tests/AccountSessionTests.cs). The [sign-up and sign-in page](../frontend/e2e/specs/sign-in.spec.ts) is built at `/sign-up` and `/sign-in` (`L2-152`). Signing in (`L2-154`) and the code flow behind it (`L2-161`) are complete, checked in the API and by a sign-up and a sign-in on `oggio.ca`. A first visit to Welcome [offers **Sign in**](../frontend/e2e/specs/welcome-sign-in.spec.ts), and a signed-in family skips Welcome and the sign-in pages. After signing out from [My Account](#my-account-and-the-avatar), Welcome says so once.
+The API side is in place, and switched off wherever no Google client is configured: the [code flow, the no-account choice and the limits](../backend/tests/Oggio.Tests/AccountSignInTests.cs) and [sessions and households](../backend/tests/Oggio.Tests/AccountSessionTests.cs). The [sign-up and sign-in page](../frontend/e2e/specs/sign-in.spec.ts) is built at `/sign-up` and `/sign-in` (`L2-152`). Waiting for Google (`L2-155`) is complete: the browser’s Back button at Google returns to a ready page that says the window closed. Signing in (`L2-154`) and the code flow behind it (`L2-161`) are complete, checked in the API and by a sign-up and a sign-in on `oggio.ca`. A first visit to Welcome [offers **Sign in**](../frontend/e2e/specs/welcome-sign-in.spec.ts), and a signed-in family skips Welcome and the sign-in pages. After signing out from [My Account](#my-account-and-the-avatar), Welcome says so once.
 
 The seven journeys total **23 estimated days** for code, tests and browser checks.
 
@@ -195,7 +195,7 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 |---|---|---|---:|---:|
 | [Sign up with Google](detailed-designs/account/sign-up-with-google/README.md) | Open **Sign up** and choose **Sign up with Google**. Read that Oggio takes only your name and email, then tell Oggio who is in your family. Switch to **Sign in** if you already have an account. | `L2-152`, `L2-153`, `L2-165`, `L2-166` | 25% | 5 |
 | [Keep your household when you sign up](detailed-designs/account/sign-up-with-google/README.md#description) | Sign up on a browser that already has a household. Every answer, plan and your place in setup stay. If you sign in on a browser that holds a different household, your account’s household opens and the other is left alone. | `L2-160` | 0% | 3 |
-| [Sign in with Google](detailed-designs/account/sign-in-with-google/README.md) | Choose **Sign in with Google** and see **Waiting for Google…** while the window is open. Land on the page you came from, with your household open on this browser. | `L2-154`, `L2-155`, `L2-161`, `L2-162`, `L2-163` | 40% | 6 |
+| [Sign in with Google](detailed-designs/account/sign-in-with-google/README.md) | Choose **Sign in with Google** and see **Waiting for Google…** while the window is open. Land on the page you came from, with your household open on this browser. | `L2-154`, `L2-155`, `L2-161`, `L2-162`, `L2-163` | 60% | 6 |
 | [Try again when Google doesn’t finish](detailed-designs/account/sign-in-with-google/README.md#description) | Close the Google window and read “The Google window closed before you finished.” If Google is unreachable, read one plain message and try again. After too many tries, wait a minute. Oggio keeps working without an account. | `L2-156`, `L2-158`, `L2-164` | 33% | 3 |
 | [Sign up from a sign-in with no account](detailed-designs/account/sign-in-with-google/README.md#description) | Sign in with an email that has no account and read “No Oggio account for that email yet.” Choose **Sign up with** that email, or **Use another Google account**. | `L2-157` | 0% | 2.5 |
 | [Find Sign in on Welcome](detailed-designs/account/sign-in-with-google/README.md#description) | See a quiet **Sign in** beside **Find events**, or **I have an account · Sign in** on a phone. After you sign out, read “You’re signed out. Your household is saved for next time.” | `L2-159` | 100% | 1.5 |
