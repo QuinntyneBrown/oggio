@@ -6,6 +6,9 @@
       <og-pick-art size="thumb" [imagePath]="item.imagePath" />
       <div>
         <h3 [id]="id">{{ item.title }}</h3>
+        @if (item.score; as score) {
+          <og-event-score [score]="score" [eventId]="item.id" />
+        }
         <p>{{ item.when }} · {{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
         <p>{{ item.venue }}</p>
       </div>
@@ -49,7 +52,12 @@
           ><span class="sr-only">Price: </span>{{ item.price }}</span
         >
       </p>
-      <h2 [id]="id">{{ item.title }}</h2>
+      <div class="titled">
+        <h2 [id]="id">{{ item.title }}</h2>
+        @if (item.score; as score) {
+          <og-event-score [score]="score" [eventId]="item.id" [word]="true" />
+        }
+      </div>
       <p class="where">{{ item.venue }}</p>
     }
     <p class="why" aria-live="polite">

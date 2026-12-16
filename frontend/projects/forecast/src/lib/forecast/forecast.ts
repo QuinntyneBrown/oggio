@@ -43,6 +43,8 @@ function preview(day: Day, index: number): DayPreview {
     note: pick ? undefined : day.optionCount ? 'More nearby options' : 'Nothing fits yet',
     confidence: confidenceLevel(day.confidence),
     tag: pick?.afterPlan ? 'After ' + pick.afterPlan : undefined,
+    eventId: pick?.id,
+    score: pick?.score,
   };
 }
 
@@ -114,7 +116,13 @@ export class Forecast {
         optionCount: day.optionCount,
         label: date + ': ' + day.confidence,
         confidence,
-        preview: { date, confidence, pick: day.picks[0]?.title },
+        preview: {
+          date,
+          confidence,
+          pick: day.picks[0]?.title,
+          eventId: day.picks[0]?.id,
+          score: day.picks[0]?.score,
+        },
         picks: day.picks,
       };
     }),

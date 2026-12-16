@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
+using Oggio.Application;
 
 namespace Oggio.Api.Controllers;
 
 [ApiController, Route("api/home-pick")]
-public sealed class HomePickController(AdminCatalogue catalogue, IConfiguration config) : ControllerBase
+public sealed class HomePickController(AdminCatalogue catalogue, IScores scores, IConfiguration config)
+    : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> Pick(CancellationToken token)
@@ -14,8 +16,9 @@ public sealed class HomePickController(AdminCatalogue catalogue, IConfiguration 
         var item = catalogue.Home;
         if (item == AdminEvent.Original || item.Cover is not { } cover) return NoContent();
         var image = cover.Id == "original" ? cover.Src : $"/api/home-pick/photo/{cover.Id}";
+        var score = (await scores.Read([item.Id], token)).GetValueOrDefault(item.Id) ?? new(null);
         return Ok(new { item.Title, date = item.IsoDate, when = item.Time, location = item.Venue,
-            item.Cost, image, cover.Alt });
+            item.Cost, image, cover.Alt, item.Id, score });
     }
 
     [HttpGet("photo/{id:guid}")]

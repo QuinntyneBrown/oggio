@@ -23,6 +23,7 @@
             <span [class.free]="item.price === 0">{{ block.price }}</span>
           </div>
           <h3>{{ item.title }}</h3>
+          <og-event-score [score]="item.score ?? unscored" [eventId]="item.id" />
           <p><og-icon name="clock" />{{ block.when }}</p>
           <p>
             <og-icon name="map-pin" />{{ item.venue }}

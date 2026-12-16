@@ -1,3 +1,4 @@
+import type { PublicScore } from './score';
 export interface CalendarEvent {
   title: string;
   venue: string;
@@ -16,6 +17,8 @@ export interface CalendarEvent {
 }
 
 export interface DiscoveryEvent extends CalendarEvent {
+  id?: string;
+  score?: PublicScore;
   minAge: number;
   maxAge: number;
   minutes: number;

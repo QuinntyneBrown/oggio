@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { DOCUMENT, formatDate } from '@angular/common';
-import { Icon, ListingSource } from '@oggio/components';
+import { EventScore, Icon, ListingSource } from '@oggio/components';
 import type { SearchEvent } from '../search/event-index';
 
 /** A first guess at a card row's height in pixels, used until the row has been measured. */
@@ -37,7 +37,7 @@ function clock(instant: string) {
  * the scrollbar covers the whole list.
  */
 @Component({
-  imports: [Icon, ListingSource],
+  imports: [EventScore, Icon, ListingSource],
   selector: 'og-search-results',
   styleUrl: './search-results.scss',
   templateUrl: './search-results.html',
@@ -45,6 +45,7 @@ function clock(instant: string) {
 })
 export class SearchResults {
   readonly events = input.required<SearchEvent[]>();
+  protected readonly unscored = { number: null };
   readonly ids = input.required<number[]>();
   readonly search = input.required<unknown>();
   readonly travel = input.required<string>();
