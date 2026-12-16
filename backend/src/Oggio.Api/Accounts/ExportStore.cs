@@ -7,6 +7,15 @@ using Oggio.Infrastructure;
 
 namespace Oggio.Api.Accounts;
 
+// L2-213.8. Correlate each stage only within this process, without retaining an account identifier.
+internal static class ExportAudit
+{
+    private static readonly byte[] Salt = RandomNumberGenerator.GetBytes(32);
+
+    internal static string Actor(Guid account) =>
+        Convert.ToHexString(HMACSHA256.HashData(Salt, account.ToByteArray()))[..16];
+}
+
 public static class ExportStatus
 {
     public const string Pending = "pending", Ready = "ready", Failed = "failed", Used = "used", Expired = "expired";
