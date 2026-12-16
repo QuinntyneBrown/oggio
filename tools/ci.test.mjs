@@ -19,6 +19,9 @@ test('selects only the checks that read a changed file', () => {
   assert.deepEqual(names('frontend/e2e/specs/today.spec.ts'), ['lint', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Admin/AdminCatalogue.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Controllers/HomePickController.cs'), ['backend', 'e2e']);
+  assert.deepEqual(names('backend/src/Oggio.Api/Controllers/AuthController.cs'), ['backend', 'e2e']);
+  assert.deepEqual(names('backend/src/Oggio.Api/Accounts/DeviceCity.cs'), ['backend', 'e2e']);
+  assert.deepEqual(names('backend/tests/Oggio.Tests/AccountSite.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Program.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Infrastructure/Migrations/20261215105700_Admin.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Discovery/calendar-https.mjs'), ['backend', 'families']);
