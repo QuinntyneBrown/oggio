@@ -209,7 +209,7 @@ test('saves partner name, age and optional interests in one write', async ({ pag
     await expect(edit.button(chip)).toHaveAttribute('aria-pressed', 'true');
     await edit.button(chip).click();
   }
-  await expect(edit.text('Pick any')).toBeVisible();
+  await expect(edit.count('Pick any')).toBeVisible();
   await edit.name.fill('Sam');
   await edit.age.fill('17');
   await edit.age.blur();

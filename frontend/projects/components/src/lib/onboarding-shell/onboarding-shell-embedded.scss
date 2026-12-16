@@ -1,7 +1,3 @@
-// Questions in setup lay the content straight into the column.
-.onboard__panes {
-  display: contents;
-}
 // Edited from Household inside the app shell (#22). The page's own styles
 // give its [side] content `grid-column: span var(--layout-region-side)` from LG.
 .onboard--embedded {

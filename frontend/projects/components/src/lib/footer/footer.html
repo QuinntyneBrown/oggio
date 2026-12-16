@@ -2,15 +2,9 @@
   <footer class="onboard__footer">
     <p class="sr-only" role="status">{{ busy() ? busyMessage() : '' }}</p>
     <div class="onboard__bar">
-      <og-button
-        class="busy-label"
-        [submit]="submit()"
-        [block]="true"
-        [loading]="busy()"
-        [disabled]="disabled()"
-        (activated)="continued.emit()"
-        >{{ busy() ? busyMessage() : primary() }}</og-button
-      >
+      <div class="onboard__hint" role="status" aria-live="polite" aria-atomic="true">
+        <ng-content select="[hint]" />
+      </div>
       @if (skip()) {
         <og-button
           variant="ghost"
@@ -20,7 +14,15 @@
           >{{ skip() }}</og-button
         >
       }
-      <div class="onboard__hint"><ng-content select="[hint]" /></div>
+      <og-button
+        class="busy-label"
+        [submit]="submit()"
+        [block]="true"
+        [loading]="busy()"
+        [disabled]="disabled()"
+        (activated)="continued.emit()"
+        >{{ busy() ? busyMessage() : primary() }}</og-button
+      >
     </div>
   </footer>
 } @else {

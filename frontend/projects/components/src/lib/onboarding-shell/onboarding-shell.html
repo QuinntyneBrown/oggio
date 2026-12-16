@@ -1,6 +1,6 @@
 <div class="onboard" [class.onboard--embedded]="embedded()" [class.onboard--wide]="wide()">
   @if (!embedded()) {
-    <aside class="onboard__aside">
+    <aside class="onboard__aside" aria-label="Setup steps">
       <og-brand-mark [wordmark]="true" size="lg" />
       <div class="onboard__appearance"><og-appearance-switch [compact]="true" /></div>
       <p class="onboard__aside-title">{{ heading() }}</p>
@@ -10,6 +10,7 @@
       <p class="onboard__note">
         Your answers save as you go. Close the tab and you'll come back to this question.
       </p>
+      <p class="onboard__count">{{ current() + 1 }} of {{ steps().length }}</p>
     </aside>
   }
   <div class="onboard__col">
@@ -33,17 +34,20 @@
         <div
           class="onboard__progress"
           role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
           [attr.aria-label]="'Question ' + (current() + 1) + ' of ' + steps().length"
           [attr.aria-valuenow]="progress()"
           [style.--value]="progress() + '%'"
         >
           <span></span>
         </div>
-        <span class="onboard__fraction">{{ current() + 1 }}/{{ steps().length }}</span
-        ><span class="onboard__count">{{ current() + 1 }} of {{ steps().length }}</span>
+        <span class="onboard__fraction" aria-hidden="true"
+          >{{ current() + 1 }}/{{ steps().length }}</span
+        >
       }
     </nav>
-    <div class="onboard__panes">
+    <div class="onboard__panes" #panes>
       <main class="onboard__content">
         @if (summary(); as problem) {
           <og-alert class="summary" tone="danger" [heading]="problem.heading" [focusOnOpen]="true">

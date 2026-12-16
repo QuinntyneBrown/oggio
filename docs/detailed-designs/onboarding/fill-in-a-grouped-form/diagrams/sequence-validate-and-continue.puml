@@ -19,18 +19,27 @@ actor "Visitor" as v
 box "Frontend — Oggio Angular" #E0F2FE
   participant "SetupGroup" as wz
   participant "HouseholdFields" as gv
+  participant "OnboardingShell and Footer" as bar
   participant "FamilyClient" as fc
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
   participant "Onboarding" as on
 end box
+v -> gv : Change age or interests
+gv -> bar : Update count when present
+alt A live note includes the change
+  bar --> v : L2-231 Announce note once
+else No matching note
+  gv --> v : Announce value once
+end
 v -> wz : Continue
 wz -> gv : L2-224 Check every answer
 alt A field is invalid
   gv --> wz : Messages by field
   wz --> v : Link alerts, focus first invalid field, send nothing
 else All valid
-  wz --> v : Saving… and read-only controls
+  wz -> bar : Disable Back and actions
+  bar --> v : Saving…
   wz -> fc : Save group
   fc -> on : PUT /api/steps/key
   alt 400 with errors map
@@ -48,7 +57,8 @@ else All valid
     fc -> on : GET /api/household
     on --> fc : Committed fields and next
     fc --> wz : Refreshed group
-    wz --> v : L2-225 Next group
+    wz -> bar : L2-225 Next group
+    bar --> v : Focus heading at top of answers
   end
 end
 @enduml

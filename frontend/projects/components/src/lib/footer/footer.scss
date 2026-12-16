@@ -13,6 +13,7 @@
 }
 :host:has(.onboard__footer) {
   display: block;
+  flex: none;
   position: sticky;
   bottom: 0;
   z-index: var(--z-sticky);
@@ -37,8 +38,10 @@
 }
 @media (min-width: 48rem) {
   .onboard__bar {
-    flex-direction: row-reverse;
-    flex-wrap: wrap-reverse;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    flex-wrap: wrap;
     align-items: center;
     padding-inline: var(--space-10);
   }
@@ -53,21 +56,40 @@
     padding: var(--space-6) var(--space-16);
   }
 }
+@media (height < 30rem) {
+  .onboard__bar {
+    padding-block: var(--space-2);
+  }
+}
 .onboard__hint {
   display: flex;
   justify-content: center;
+  max-height: 16dvh;
+  overflow: auto;
 }
 @media (width < 48rem) {
-  .onboard__hint {
+  .busy-label {
+    display: block;
     order: -1;
+  }
+  .onboard__hint {
+    order: -2;
     text-align: center;
   }
 }
-.onboard__hint:empty {
-  display: none;
+// Keep the live region mounted and accessible before the first answer or plan.
+.onboard__hint:empty,
+.onboard__hint:has(> :empty:only-child) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }
 @media (min-width: 48rem) {
   .onboard__hint {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
     margin-right: auto;
   }
 }
