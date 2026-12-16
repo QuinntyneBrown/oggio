@@ -72,6 +72,8 @@ export class EventPicker {
     'startTime ASC',
     'startTime DESC',
     'price ASC',
+    'price DESC',
+    'occasion DESC',
     'score DESC',
     'driveMinutes ASC',
     'title ASC',
@@ -94,6 +96,13 @@ export class EventPicker {
       editor.focus();
       editor.setSelectionRange(offset, offset + 1);
     }
+  }
+  /** What is wrong with the postal code, in words. */
+  protected readonly place = signal('');
+  protected near(input: HTMLInputElement) {
+    const ok = this.search.near(input.value);
+    this.place.set(ok ? '' : 'Enter a postal code, such as M5V 2T6.');
+    if (!ok) input.focus();
   }
   protected readonly limit = signal(false);
   protected readonly existing = computed(() => new Set(this.chosen().map((item) => item.id)));
@@ -121,8 +130,11 @@ export class EventPicker {
       ),
   });
   protected readonly results = resource({
-    params: () => (this.open() ? this.search.quick().trim() : undefined),
-    loader: ({ params }) => this.api.events(params),
+    params: () =>
+      this.open()
+        ? { q: this.search.quick().trim(), from: this.search.applied().origin }
+        : undefined,
+    loader: ({ params }) => this.api.events(params.q, params.from),
   });
   protected readonly filtered = computed(() =>
     this.results.hasValue()
@@ -151,6 +163,7 @@ export class EventPicker {
   protected start() {
     this.pending.set([]);
     this.limit.set(false);
+    this.place.set('');
     this.search.switch('Filters');
     this.search.clear();
     this.open.set(true);

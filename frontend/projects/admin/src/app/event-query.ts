@@ -1,3 +1,4 @@
+import { occasionScores } from '@oggio/api';
 import type { PickedEvent } from './carousels-api';
 
 export const fields = {
@@ -17,6 +18,7 @@ export const fields = {
   category: 'text',
   price: 'number',
   score: 'number',
+  occasion: 'number',
   verified: 'boolean',
   eligible: 'boolean',
 } as const;
@@ -57,6 +59,30 @@ export function condition(key: Field, op: string, value: string) {
 type Scalar = string | number | boolean | null;
 type Eligible = (event: PickedEvent) => boolean;
 type Predicate = (event: PickedEvent, eligible: Eligible) => boolean;
+
+// How big an occasion each loaded event is. Rarity counts sessions across the whole list,
+// so the scores are worked out once for each list the server returns.
+let scored: PickedEvent[] | undefined;
+let occasions = new WeakMap<PickedEvent, number>();
+function score(items: PickedEvent[]) {
+  if (items === scored) return;
+  const scores = occasionScores(
+    items.map((item) => ({
+      title: item.title,
+      category: item.facts?.category ?? null,
+      interests: item.facts?.activity ?? [],
+      price: item.facts?.price ?? null,
+    })),
+  );
+  occasions = new WeakMap(items.map((item, index) => [item, scores[index]]));
+  scored = items;
+}
+/** A postal area or a full code, as the server reads it. */
+export function postalCode(text: string) {
+  const code = text.replace(/\s/g, '').toUpperCase();
+  if (!/^[A-Z]\d[A-Z](\d[A-Z]\d)?$/.test(code)) return null;
+  return code.length > 3 ? code.slice(0, 3) + ' ' + code.slice(3) : code;
+}
 function read(item: PickedEvent, key: Field, eligible: Eligible): Scalar | string[] {
   const f = item.facts;
   switch (key) {
@@ -68,6 +94,8 @@ function read(item: PickedEvent, key: Field, eligible: Eligible): Scalar | strin
     case 'venue':
     case 'score':
       return item[key];
+    case 'occasion':
+      return occasions.get(item) ?? null;
     case 'age':
       return f?.minAge ?? null;
     default:
@@ -128,6 +156,7 @@ export function compile(text: string) {
     ),
   ];
   let cursor = 0;
+  let ranked = false;
   const word = () => tokens[cursor]?.[0] ?? '';
   const at = () => tokens[cursor]?.index ?? text.length;
   function fail(message: string): never {
@@ -146,6 +175,7 @@ export function compile(text: string) {
     if (!key)
       return fail('Unknown field. Try ' + (word().startsWith('p') ? 'price' : 'title') + '.');
     cursor++;
+    if (key === 'occasion') ranked = true;
     return key;
   }
   function value(key: Field, op: string): Scalar {
@@ -247,7 +277,21 @@ export function compile(text: string) {
     }
     return (item, eligible) => groups.some((group) => group.every((test) => test(item, eligible)));
   }
-  const matches = word() && word().toUpperCase() !== 'ORDER' ? expression(0) : () => true;
+  const matches =
+    word() && !['FROM', 'ORDER'].includes(word().toUpperCase()) ? expression(0) : () => true;
+  // Drive times and distances start here in place of the sample household's home.
+  let origin: string | null = null;
+  if (take('FROM')) {
+    let code: string | null = null;
+    try {
+      code = word().startsWith('"') ? postalCode(JSON.parse(word())) : null;
+    } catch {
+      // An unclosed quote is reported as a postal code to correct.
+    }
+    if (!code) fail('Use a postal code in double quotes, for example "M5V 2T6".');
+    origin = code;
+    cursor++;
+  }
   let sort: Field = 'startTime',
     direction = 1;
   if (take('ORDER')) {
@@ -256,8 +300,9 @@ export function compile(text: string) {
     if (take('DESC')) direction = -1;
     else take('ASC');
   }
-  if (word()) fail('Use AND, OR or ORDER BY.');
+  if (word()) fail('Use AND, OR, FROM or ORDER BY.');
   function run(items: PickedEvent[], eligible: Eligible) {
+    if (ranked) score(items);
     const sortKey = (item: PickedEvent) => {
       if (sort === 'startTime') return item.facts ? item.facts.date + item.facts.startTime : null;
       const v = read(item, sort, eligible);
@@ -279,5 +324,5 @@ export function compile(text: string) {
       )
       .map((entry) => entry.item);
   }
-  return { terms, disjunction, order: sort + (direction === 1 ? ' ASC' : ' DESC'), run };
+  return { terms, disjunction, origin, order: sort + (direction === 1 ? ' ASC' : ' DESC'), run };
 }

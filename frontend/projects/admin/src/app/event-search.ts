@@ -1,5 +1,17 @@
 import { computed, signal } from '@angular/core';
-import { compile, condition, fields, keys, operators, type Field, QueryError } from './event-query';
+import {
+  compile,
+  condition,
+  fields,
+  keys,
+  operators,
+  postalCode,
+  type Field,
+  QueryError,
+} from './event-query';
+
+const dayBound = /^date (>=|<=) "(\d{4}-\d\d-\d\d)"$/;
+const hour = 'driveMinutes <= 60';
 
 export class EventSearch {
   readonly modes = ['Filters', 'Query', 'Ask'] as const;
@@ -20,6 +32,7 @@ export class EventSearch {
     ['Under $20', 'price < 20'],
     ['Verified', 'verified = true'],
     ['Within 30 min', 'driveMinutes <= 30'],
+    ['Within 1 hour', hour],
     ['Score 60+', 'score >= 60'],
     ['Unrated', 'score = null'],
   ] as const;
@@ -45,6 +58,7 @@ export class EventSearch {
     activity: 'Activity or interest',
     category: 'Category',
     score: 'Score',
+    occasion: 'Occasion score',
     verified: 'Verified today',
     eligible: 'Eligible',
     text: 'Any text',
@@ -125,7 +139,7 @@ export class EventSearch {
     }
   }
   // Wrap a top-level disjunction before appending a new AND filter.
-  private compose(terms: string[], order: string) {
+  private compose(terms: string[], order: string, origin = this.applied().origin) {
     const expression = terms
       .map((term) =>
         terms.length > 1 && this.applied().disjunction && term === this.applied().terms[0]
@@ -133,7 +147,7 @@ export class EventSearch {
           : term,
       )
       .join(' AND ');
-    return (expression + ' ORDER BY ' + order).trim();
+    return (expression + (origin ? ' FROM "' + origin + '"' : '') + ' ORDER BY ' + order).trim();
   }
   readonly current = computed(() => {
     const { terms, order } = this.applied();
@@ -161,9 +175,43 @@ export class EventSearch {
   sort(order: string) {
     this.update(this.applied().terms, order);
   }
-  private update(terms: string[], order: string) {
+  /** The first and last day of the applied date range, each empty when open. */
+  readonly days = computed(() => {
+    const bound = (op: string) =>
+      this.applied()
+        .terms.map((term) => dayBound.exec(term))
+        .find((match) => match?.[1] === op)?.[2] ?? '';
+    return { from: bound('>='), to: bound('<=') };
+  });
+  /** Replace the date range. An empty day leaves that side open. */
+  range(from: string, to: string) {
+    const { terms, order } = this.applied();
+    this.update(
+      [
+        ...terms.filter((term) => !dayBound.test(term)),
+        ...(from ? ['date >= "' + from + '"'] : []),
+        ...(to ? ['date <= "' + to + '"'] : []),
+      ],
+      order,
+    );
+  }
+  /** Measure drives from a postal code and keep the events within an hour of it. */
+  near(text: string) {
+    const code = postalCode(text);
+    if (!code) return false;
+    const { terms, order } = this.applied();
+    const rest = terms.filter(
+      (term) => !this.shortcuts.some(([, v]) => v.startsWith('driveMinutes ') && v === term),
+    );
+    return this.update([...rest, hour], order, code);
+  }
+  /** Measure drives from the sample household's home again. */
+  leave() {
+    this.update(this.applied().terms, this.applied().order, null);
+  }
+  private update(terms: string[], order: string, origin = this.applied().origin) {
     const quick = this.quick();
-    const ok = this.apply(this.compose(terms, order));
+    const ok = this.apply(this.compose(terms, order, origin));
     this.quick.set(quick);
     return ok;
   }

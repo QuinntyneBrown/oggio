@@ -220,8 +220,10 @@ export class CarouselsApi {
     const path = this.path(id) + '/top-ups/skip';
     return firstValueFrom(this.http.post<CarouselDetail>(path, { eventIds }, { headers }));
   }
-  events(q: string) {
-    return firstValueFrom(this.http.get<PickedEvent[]>(root + '/events', { params: { q } }));
+  /** Upcoming events. Drives and distances start at `from`, a postal code, when one is given. */
+  events(q: string, from: string | null = null) {
+    const params: Record<string, string> = from ? { q, from } : { q };
+    return firstValueFrom(this.http.get<PickedEvent[]>(root + '/events', { params }));
   }
   preview(draft: CarouselDraft) {
     return firstValueFrom(this.http.post<CarouselPreview>(root + '/preview', draft, { headers }));

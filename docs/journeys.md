@@ -403,4 +403,4 @@ Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/s
 | Journey | What editors and owners can do | Requirements | Completion |
 |---|---|---|---:|
 | [Choose events](detailed-designs/admin/choose-events/README.md) | Stage a row or preview Welcome and check the fictional household. | `L2-248–L2-249` | 100% |
-| [Search](mocks/dialogs/admin-carousel-events/query.html) | Filter, query, save a search or ask Chrome for a proposal. | `L2-250–L2-252` | 100% |
+| [Search](mocks/dialogs/admin-carousel-events/query.html) | Filter, query, save a search or ask Chrome for a proposal. Narrow to a date range or to an hour’s drive of a postal code, and sort by highest price or the most memorable occasion. | `L2-250–L2-252` | 100% |

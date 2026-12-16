@@ -247,7 +247,8 @@ export class AdminServer {
     Object.assign(swim, { title: 'Family swim', time: '5:00 PM', venue: 'Birch Pool, Toronto' });
   }
 
-  private card(event: AdminEvent): PickedEvent {
+  /** `from` is the postal code drives start at. Only the swim is within an hour of one. */
+  private card(event: AdminEvent, from?: string | null): PickedEvent {
     const skate = event.id === this.skatingId;
     const swim = event === this.data.events[1];
     return {
@@ -260,7 +261,7 @@ export class AdminServer {
             startTime: skate ? '17:30' : this.skatingId && swim ? '17:00' : '16:30',
             city: 'Toronto',
             distance: 4,
-            driveMinutes: 20,
+            driveMinutes: !from ? 20 : swim ? 45 : 90,
             minAge: 1,
             maxAge: 12,
             activity: [skate ? 'Skating' : 'Swimming'],
@@ -403,13 +404,16 @@ export class AdminServer {
     const existing = this.drafts.find((item) => item.id === id);
     if (request.method() === 'GET') {
       if (id === 'events') {
-        const q = new URL(request.url()).searchParams.get('q')?.toLowerCase() ?? '';
+        const asked = new URL(request.url()).searchParams;
+        const q = asked.get('q')?.toLowerCase() ?? '';
+        const from = asked.get('from');
+        if (from?.startsWith('Z')) return route.fulfill({ status: 400 });
         return json(
           events
             .filter((e) =>
               [e.title, e.venue, e.organiser].some((field) => field.toLowerCase().includes(q)),
             )
-            .map(pick),
+            .map((e) => this.card(e, from)),
         );
       }
       if (id) return existing ? json(existing) : route.fulfill({ status: 404 });
