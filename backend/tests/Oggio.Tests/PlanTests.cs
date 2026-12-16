@@ -96,7 +96,7 @@ public class PlanTests
         await using var host = new FamilyHost();
         using var browser = host.Browser();
         await browser.PostAsync("/api/household", null);
-        await browser.PutAsJsonAsync("/api/steps/name", new[] { "Maya" });
+        (await browser.PutAsJsonAsync("/api/steps/about", new { name = "Maya", home = "solo" })).EnsureSuccessStatusCode();
         const string url = "/api/commitments";
         var plan = new { name = "Ballet", day = "Saturday", start = "09:00", end = "10:00", who = "Maya", where = "Ottawa" };
         Assert.Equal(HttpStatusCode.BadRequest, (await browser.PostAsJsonAsync(url, plan with { who = "Unknown" })).StatusCode);

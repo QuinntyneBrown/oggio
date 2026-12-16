@@ -30,7 +30,7 @@ export async function mockPlans(page: Page, saved: Commitment[], onboarding = fa
   await page.route('**/api/household', (route) => route.fulfill({ json: household }));
   await page.route('**/api/steps/commitments', (route) => {
     household.next = null;
-    return route.fulfill({ json: household });
+    return route.fulfill({ json: { next: null } });
   });
   await page.route('**/api/today', (route) => route.fulfill({ json: day }));
   await page.route('**/api/forecast?days=7', (route) =>

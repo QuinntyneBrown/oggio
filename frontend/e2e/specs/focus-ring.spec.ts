@@ -30,20 +30,20 @@ for (const colorScheme of ['light', 'dark'] as const) {
       });
 
       test('setup fields, errors and chosen answers', async ({ setup, page }) => {
-        await resumeSetup(page, 'name');
+        await resumeSetup(page, 'about');
         await setup.enter('  ');
         await expect(setup.alert).toBeVisible();
         await expectClearFocus(page, 'Name with an error', ['Continue']);
         await page.unroute('**/api/household');
-        await resumeSetup(page, 'home');
+        await resumeSetup(page, 'about');
         await setup.radios.first().check();
         await expectClearFocus(page, 'Chosen card', ['Just me', 'Continue']);
         await page.unroute('**/api/household');
-        await resumeSetup(page, 'partner-interests');
+        await resumeSetup(page, 'partner');
         await setup.toggle('Painting');
         await expectClearFocus(page, 'Chosen chip', ['Painting', 'Animals']);
         await page.unroute('**/api/household');
-        await resumeSetup(page, 'travel');
+        await resumeSetup(page, 'driving');
         await expect(setup.slider()).toBeVisible();
         await expectClearFocus(page, 'Slider', ['Continue']);
       });

@@ -15,12 +15,16 @@ public class StepShapeTests
         var host = new FamilyHost();
         var browser = host.Browser();
         (await browser.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
-        (await browser.PutAsJsonAsync("/api/steps/name", new[] { "Ada" })).EnsureSuccessStatusCode();
-        (await browser.PutAsJsonAsync("/api/steps/home", new[] { "Me and my kids" })).EnsureSuccessStatusCode();
-        (await browser.PutAsJsonAsync("/api/steps/child1-name", new[] { "Mia" })).EnsureSuccessStatusCode();
-        (await browser.PutAsJsonAsync("/api/steps/child1-age", new[] { "6" })).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync("/api/steps/about", new { name = "Ada", home = "kids" })).EnsureSuccessStatusCode();
+        // A child partially answered in an earlier release must survive a failed group write.
+        var saved = host.Store.Families.Values.Single();
+        saved.Answers["child1-name"] = ["Mia"];
+        saved.Answers["child1-age"] = ["6"];
         return (host, browser);
     }
+
+    private static Task<HttpResponseMessage> Save(HttpClient browser, IEnumerable<string> interests) =>
+        browser.PutAsJsonAsync("/api/steps/children", new { children = new[] { new { name = "Mia", age = 6, interests } } });
 
     private static async Task<string> FirstUnanswered(HttpClient browser)
     {
@@ -49,11 +53,13 @@ public class StepShapeTests
         using var __ = browser;
         Assert.Equal("child1-interests", await FirstUnanswered(browser));
         // Question-specific validation is separate: the answers must also be known interests.
-        await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", Enumerable.Repeat("Swimming", 51)));
-        await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", Enumerable.Repeat("Swimming", 50).Append("Not an interest")));
+        await AssertSafeProblem(await Save(browser, Enumerable.Repeat("Swimming", 51)));
+        await AssertSafeProblem(await Save(browser, Enumerable.Repeat("Swimming", 50).Append("Not an interest")));
         Assert.Equal("child1-interests", await FirstUnanswered(browser));
-        Assert.Equal(HttpStatusCode.OK, (await browser.PutAsJsonAsync("/api/steps/child1-interests", Enumerable.Repeat("Swimming", 50))).StatusCode);
-        Assert.Equal("child1-more", await FirstUnanswered(browser));
+        Assert.Equal(HttpStatusCode.OK, (await Save(browser, Enumerable.Repeat("Swimming", 50))).StatusCode);
+        var saved = await browser.GetFromJsonAsync<Journey>("/api/household");
+        Assert.Equal("faith", saved!.Next);
+        Assert.Contains("Swimming", saved.Steps.Single(step => step.Key == "child1-interests").Values!);
     }
 
     [Fact]
@@ -63,12 +69,13 @@ public class StepShapeTests
         await using var _ = host;
         using var __ = browser;
         foreach (var length in new[] { 101, 200, 5000 })
-            await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", new[] { new string('a', length) }));
+            await AssertSafeProblem(await Save(browser, new[] { new string('a', length) }));
         // A value at the limit passes the shape check and is then judged by the question, which says so differently.
-        var atLimit = await browser.PutAsJsonAsync("/api/steps/child1-interests", new[] { new string('a', 100) });
+        var atLimit = await Save(browser, new[] { new string('a', 100) });
         Assert.Equal(HttpStatusCode.BadRequest, atLimit.StatusCode);
-        Assert.Equal("Choose an option.", (await atLimit.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail);
-        await AssertSafeProblem(await browser.PutAsJsonAsync("/api/steps/child1-interests", new[] { "Swimming", new string('a', 101) }));
+        Assert.Equal("Some answers need another look.", (await atLimit.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail);
+        Assert.Contains("Choose an option.", await atLimit.Content.ReadAsStringAsync());
+        await AssertSafeProblem(await Save(browser, new[] { "Swimming", new string('a', 101) }));
         Assert.Equal("child1-interests", await FirstUnanswered(browser));
     }
 
@@ -82,6 +89,8 @@ public class StepShapeTests
     [InlineData("[\"Swimming\"")]
     [InlineData("{")]
     [InlineData("not json")]
+    [InlineData("{\"children\":[],\"children\":[]}")]
+    [InlineData("{\"children\":[{\"name\":\"\\uDEAD\"}]}")]
     [InlineData("")]
     [InlineData("null")]
     public async Task WrongTypesAndMalformedJsonReturnASafeProblemAndChangeNothing(string body)
@@ -89,7 +98,7 @@ public class StepShapeTests
         var (host, browser) = await Family();
         await using var _ = host;
         using var __ = browser;
-        using var request = new HttpRequestMessage(HttpMethod.Put, "/api/steps/child1-interests") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        using var request = new HttpRequestMessage(HttpMethod.Put, "/api/steps/children") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
         await AssertSafeProblem(await browser.SendAsync(request));
         Assert.Equal("child1-interests", await FirstUnanswered(browser));
     }

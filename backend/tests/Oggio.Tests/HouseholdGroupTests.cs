@@ -41,7 +41,7 @@ public class HouseholdGroupTests
         using var response = await browser.PutAsJsonAsync(Path(key), answer);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.NoStore);
-        return (await response.Content.ReadFromJsonAsync<Journey>())!;
+        return await response.ReadSaved(browser);
     }
 
     [Fact]

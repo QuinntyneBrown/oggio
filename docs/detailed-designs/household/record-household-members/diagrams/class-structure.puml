@@ -24,14 +24,14 @@ class "FamilyClient" as nf {
 class "HouseholdController" as nhe <<ApiController>> {
   +Open(token: CancellationToken): Task<ActionResult<Journey>>
   +Get(token: CancellationToken): Task<ActionResult<Journey>>
-  +SaveStep(key: string, answer: JsonElement, token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +SaveGroup(key: string, answer: JsonElement, token: CancellationToken, returnToHousehold: bool): Task<IActionResult>
   +Delete(token: CancellationToken): Task<IActionResult>
 }
 class "EditGroupHandler" as nsh {
   +Handle(request: EditGroup, token: CancellationToken): Task<Journey>
 }
 class "Onboarding" as non {
-  +View(family: Household, data: Catalog): Journey
+  +SetupView(family: Household, data: Catalog): Journey
   +SaveGroup(family: Household, answer: HouseholdEdit, data: Catalog): Household
 }
 class Journey {

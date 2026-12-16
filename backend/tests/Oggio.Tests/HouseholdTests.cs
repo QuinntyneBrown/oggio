@@ -45,14 +45,14 @@ public class HouseholdTests
         var cookie = open.Headers.GetValues("Set-Cookie").Single();
         foreach (var attribute in new[] { "secure", "httponly", "samesite=lax", "max-age" })
             Assert.Contains(attribute, cookie, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal("name", await Next(open));
-        Assert.Equal("home", await Next(await browser.PutAsJsonAsync("/api/steps/name", new[] { "Ada" })));
-        Assert.Equal("home", await Next(await browser.GetAsync("/api/household")));
-        Assert.Equal("home", await Next(await browser.PostAsync("/api/household", null)));
+        Assert.Equal("about", await Next(open));
+        Assert.Equal("faith", await Next(await browser.PutAsJsonAsync("/api/steps/about", new { name = "Ada", home = "solo" })));
+        Assert.Equal("faith", await Next(await browser.GetAsync("/api/household")));
+        Assert.Equal("faith", await Next(await browser.PostAsync("/api/household", null)));
         using var other = host.Browser();
         Assert.Equal(HttpStatusCode.Unauthorized, (await other.GetAsync("/api/household")).StatusCode);
         other.DefaultRequestHeaders.Add("Cookie", cookie.Split(';')[0]);
-        Assert.Equal("home", await Next(await other.GetAsync("/api/household")));
+        Assert.Equal("faith", await Next(await other.GetAsync("/api/household")));
         Assert.Single(host.Store.Families);
         var deleted = await browser.DeleteAsync("/api/household");
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
@@ -60,7 +60,7 @@ public class HouseholdTests
         Assert.Empty(host.Store.Families);
         foreach (var path in new[] { "/api/household", "/api/today", "/api/forecast?days=7", "/api/commitments" })
             Assert.Equal(HttpStatusCode.Unauthorized, (await other.GetAsync(path)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await other.PutAsJsonAsync("/api/steps/name", new[] { "Ada" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await other.PutAsJsonAsync("/api/steps/about", new { name = "Ada", home = "solo" })).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await other.DeleteAsync("/api/household")).StatusCode);
     }
 
@@ -92,66 +92,63 @@ public class HouseholdTests
     }
 
     [Fact]
-    public async Task ValidatesEachQuestionBeforeMovingToTheNext()
+    public async Task ValidatesEachGroupBeforeMovingToTheNext()
     {
         await using var host = new FamilyHost();
         using var browser = host.Browser();
-        await browser.PostAsync("/api/household", null);
+        var start = await (await browser.PostAsync("/api/household", null)).Content.ReadFromJsonAsync<Journey>();
+        Assert.Equal(["Just me", "Me and a partner", "Me and my kids", "Me, a partner and kids"], start!.Steps.Last().Options!);
         const string choose = "Choose an option.";
-        await Reject("home", "Return to your current question.", "Just me");
-        foreach (var name in new[] { " ", "Maya Rose", "1234", new string('a', 41) })
-            await Reject("name", "Enter just a first name.", name);
-        var home = await Save("name", "home", "  Maya  ");
+        await Reject("about", new { name = " ", home = "solo" }, "name", "Add your first name so we know what to call you.");
+        foreach (var name in new[] { "Maya Rose", "1234", new string('a', 41) })
+            await Reject("about", new { name, home = "solo" }, "name", "Enter just a first name.");
+        await Reject("about", new { name = "Maya" }, "home", choose);
+        await Reject("about", new { name = "Maya", home = "With a partner" }, "home", choose);
+        await Reject("about", new { name = "Maya", home = new[] { "solo", "kids" } }, "home", choose);
+        var partner = await Save("about", "partner", new { name = "  Maya  ", home = "partner" });
         Assert.Equal("Maya", host.Store.Families.Values.Single().Answer("name"));
-        Assert.Equal(["Just me", "Me and a partner", "Me and my kids", "Me, a partner and kids"], home.Steps.Last().Options!);
-        await Reject("home", choose);
-        await Reject("home", choose, "With a partner");
-        await Reject("home", choose, "Just me", "Me and my kids");
-        await Save("home", "partner-name", "Me and a partner");
-        await Save("partner-name", "partner-age", "Luca");
-        foreach (var age in new[] { "17", "121", "abc", "" })
-            await Reject("partner-age", "Enter an age from 18 to 120.", age);
-        var interests = await Save("partner-age", "partner-interests", "38");
-        Assert.Equal(15, interests.Steps.Last().Options!.Length);
-        await Reject("partner-interests", choose);
-        await Reject("partner-interests", choose, "Music");
-        await Reject("partner-interests", choose, "Swimming", "");
-        var faith = await Save("partner-interests", "faith", "Cycling", "Live music");
+        Assert.Equal(15, partner.Steps.Last().Options!.Length);
+        object Person(object age, params string[] interests) => new { name = "Luca", age, interests };
+        foreach (var age in new object[] { 17, 121, "abc", "" })
+            await Reject("partner", Person(age), "partner.age", "Enter an age from 18 to 120.");
+        await Reject("partner", new { name = "Luca", age = 38 }, "partner.interests", choose);
+        await Reject("partner", Person(38, "Music"), "partner.interests", choose);
+        await Reject("partner", Person(38, "Swimming", ""), "partner.interests", choose);
+        var faith = await Save("partner", "faith", Person(38, "Cycling", "Live music"));
         Assert.Equal(["Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh", "Buddhist", "Something else", "No faith"],
             faith.Steps.Last().Options!);
-        await Reject("faith", choose, "Other");
-        await Reject("faith", choose, "");
-        await Save("home", "child1-name", "Me and my kids");
-        await Save("child1-name", "child1-age", "Leo");
-        foreach (var age in new[] { "-1", "18", "abc", "" })
-            await Reject("child1-age", "Enter an age from 0 to 17.", age);
-        await Save("child1-age", "child1-interests", "0");
-        await Reject("child1-interests", choose);
-        await Save("child1-interests", "child1-more", "Books");
-        await Save("child1-more", "faith", "No");
-        await Save("faith", "location");
-        await Save("location", "driving", "Toronto");
-        await Reject("cars", choose, "Three");
-        await Save("cars", "travel", "None");
-        await Save("travel", "commitments", "25");
-        await Save("commitments", null);
-        var revisit = await Save("name", "home", "Mia");
-        Assert.Equal(["Me and my kids"], revisit.Steps.Last().Values!);
+        await Reject("faith", new { faith = "Other" }, "faith", choose);
+        await Reject("faith", new { faith = "" }, "faith", choose);
+        await Save("about", "children", new { name = "Maya", home = "kids" });
+        foreach (var age in new object[] { -1, 18, "abc", "" })
+            await Reject("children", new { children = new[] { Person(age) } }, "children[0].age", "Enter an age from 0 to 17.");
+        await Reject("children", new { children = new[] { new { name = "Leo", age = 0 } } }, "children[0].interests", choose);
+        await Save("children", "faith", new { children = new[] { Person(0, "Books") } });
+        await Save("faith", "location", new { faith = (string?)null });
+        await Save("location", "driving", new { place = "Toronto" });
+        await Reject("driving", new { cars = 3, minutes = 25 }, "cars", choose);
+        await Save("driving", "commitments", new { cars = 0, minutes = 25 });
+        await Save("commitments", null, new { });
+        var revisit = await Save("about", "children", new { name = "Mia", home = "kids" });
+        Assert.Equal(["Me and my kids"], revisit.Steps.Single(s => s.Key == "home").Values!);
+        Assert.Equal(["Luca"], revisit.Steps.Single(s => s.Key == "child1-name").Values!);
 
-        async Task<Journey> Save(string key, string? next, params string[] values)
+        async Task<Journey> Save(string key, string? next, object values)
         {
-            var response = await browser.PutAsJsonAsync("/api/steps/" + key, values);
-            var journey = (await response.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<Journey>())!;
+            using var response = await browser.PutAsJsonAsync("/api/steps/" + key, values);
+            var journey = await response.ReadSaved(browser);
             Assert.Equal(next, journey.Next);
             return journey;
         }
 
-        async Task Reject(string key, string detail, params string[] values)
+        async Task Reject(string key, object values, string field, string detail)
         {
-            var result = await browser.PutAsJsonAsync("/api/steps/" + key, values);
+            using var result = await browser.PutAsJsonAsync("/api/steps/" + key, values);
             Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
             Assert.Equal("application/problem+json", result.Content.Headers.ContentType?.MediaType);
-            Assert.Equal(detail, (await result.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("detail").GetString());
+            var problem = await result.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("Some answers need another look.", problem.GetProperty("detail").GetString());
+            Assert.Equal(detail, problem.GetProperty("errors").GetProperty(field)[0].GetString());
         }
     }
     private static async Task<string?> Next(HttpResponseMessage response) =>

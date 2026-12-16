@@ -33,8 +33,8 @@ public class NothingTodayTests
 
         async Task Check(int limit, int expected)
         {
-            (await browser.PutAsJsonAsync("/api/steps/travel", new[] { limit.ToString() })).EnsureSuccessStatusCode();
-            (await browser.PutAsJsonAsync("/api/steps/commitments", Array.Empty<string>())).EnsureSuccessStatusCode();
+            (await browser.PutAsJsonAsync("/api/steps/driving", new { cars = cars == "None" ? 0 : 1, minutes = limit })).EnsureSuccessStatusCode();
+            (await browser.PutAsJsonAsync("/api/steps/commitments", new { })).EnsureSuccessStatusCode();
             var today = await browser.GetFromJsonAsync<JsonElement>("/api/today");
             Assert.Equal("2026-07-11", today.GetProperty("date").GetString());
             Assert.Empty(today.GetProperty("picks").EnumerateArray());

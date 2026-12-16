@@ -5,12 +5,12 @@ title Component — Navigate setup questions
 Container_Boundary(cF, "Oggio web app") {
   Component(nz, "Wizard", "Angular", "active setup group")
   Component(nf, "FamilyClient", "Angular", "browser household state")
-  Component(nsl, "StepLayout", "Angular", "group frame")
+  Component(nsl, "OnboardingShell", "Angular", "group frame")
   Component(nr, "Router", "Angular", "route transitions")
 }
 Container_Boundary(cA, "Oggio API") {
   Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
-  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(nsh, "EditGroupHandler", ".NET", "answer transaction")
   Component(non, "Onboarding", ".NET", "group order and validation")
   Component(ndb, "Households", ".NET", "household JSON persistence")
 }
@@ -22,7 +22,7 @@ Rel(person, nz, "Change household composition")
 Rel(person, nsl, "Back")
 Rel(nz, nf, "Save about")
 Rel(nf, nhe, "PUT /api/steps/about")
-Rel(nhe, nsh, "Dispatch SaveStep")
+Rel(nhe, nsh, "Dispatch EditGroup")
 Rel(nsh, non, "Expand applicable\ngroups")
 Rel(nsh, ndb, "Save revised row")
 Rel(nsl, nz, "Emit previous")

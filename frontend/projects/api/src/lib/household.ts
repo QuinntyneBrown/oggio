@@ -8,36 +8,50 @@ export interface Household {
   returnToHousehold?: boolean;
 }
 
-// The API only exposes questions the household can open, plus the current path length.
+const labels = {
+  about: 'About you',
+  partner: 'Your partner',
+  children: 'Children',
+  faith: 'Faith',
+  location: 'Where you live',
+  driving: 'Getting about',
+  commitments: 'Weekly plans',
+} as const;
+
+export type SetupGroupKey = keyof typeof labels;
+
+/** A saved field may belong to a pre-grouped household. Only group keys are routes. */
+export function setupGroupKey(key: string | null | undefined): SetupGroupKey | null {
+  if (!key) return null;
+  if (Object.hasOwn(labels, key)) return key as SetupGroupKey;
+  if (key === 'name' || key === 'home') return 'about';
+  if (key.startsWith('partner-')) return 'partner';
+  if (/^child\d+-/.test(key)) return 'children';
+  if (key === 'cars' || key === 'travel' || key === 'drive') return 'driving';
+  return null;
+}
+
+/** One destination for Welcome, sign-in, an obsolete link or an unreached group. */
+export function setupRoute(state: Household): string[] {
+  const key = setupGroupKey(state.next);
+  if (!key) return ['/today'];
+  if (state.returnToHousehold && (key === 'partner' || key === 'children'))
+    return ['/household/edit', key];
+  return ['/setup', key];
+}
+
 export function setupProgress(state: Household | undefined, key: string) {
-  const steps = state?.steps ?? [];
-  const home = steps.find((step) => step.key === 'home')?.values?.[0] ?? '';
-  const sections = [
-    'About you',
-    ...(home.includes('partner') ? ['Your partner'] : []),
-    ...(home.includes('kids') ? ['Children'] : []),
-    'Faith',
-    'Where you live',
-    'Getting about',
-    'Weekly plans',
-  ];
-  const section = key.startsWith('child')
-    ? 'Children'
-    : key.startsWith('partner-')
-      ? 'Your partner'
-      : key === 'faith'
-        ? 'Faith'
-        : key === 'location'
-          ? 'Where you live'
-          : key === 'cars' || key === 'travel'
-            ? 'Getting about'
-            : key === 'commitments'
-              ? 'Weekly plans'
-              : 'About you';
+  const home = state?.steps.find((step) => step.key === 'home')?.values?.[0] ?? '';
+  const groups: SetupGroupKey[] = ['about'];
+  if (home.includes('partner')) groups.push('partner');
+  if (home.includes('kids')) groups.push('children');
+  groups.push('faith', 'location', 'driving', 'commitments');
+  const current = Math.max(0, groups.indexOf(setupGroupKey(key) ?? 'about'));
   return {
-    sections,
-    current: Math.max(0, sections.indexOf(section)),
-    number: steps.findIndex((step) => step.key === key) + 1,
-    total: state?.total ?? steps.length,
+    sections: groups.map((group) => labels[group]),
+    current,
+    number: current + 1,
+    total: groups.length,
+    previous: groups[current - 1],
   };
 }

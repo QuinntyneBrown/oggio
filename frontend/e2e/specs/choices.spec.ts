@@ -9,16 +9,15 @@ test('each one-answer question is a named radio group worked with the arrow keys
   page,
 }) => {
   for (const [key, name, first, second] of [
-    ['home', "Who's at home?", 'Just me', 'Me and a partner'],
-    ['child1-more', null, 'Yes', 'No'],
+    ['about', "Who's at home?", 'Just me', 'Me and a partner'],
     ['faith', 'Does your family follow a faith?', 'Christian', 'Catholic'],
-    ['cars', null, 'None', 'One'],
+    ['driving', 'Cars in the household', 'None', 'One'],
   ] as const) {
     await test.step(key, async () => {
       await page.unroute('**/api/household');
       await resumeSetup(page, key);
       await expect(setup.radio(first)).toBeVisible();
-      const question = name ?? (await setup.title.innerText());
+      const question = name;
       await expect(setup.choices(question)).toBeVisible();
       await expect(setup.pressed).toHaveCount(0);
       await setup.radio(first).press('Space');
@@ -38,12 +37,18 @@ test('each one-answer question is a named radio group worked with the arrow keys
 });
 
 test('choosing the chosen faith again clears it by key or pointer, and Skip still works', async ({
-  household: screen,
   setup,
   page,
 }) => {
-  const changes = await editHousehold(page);
-  await setup.edit('faith');
+  const state = household();
+  await page.route('**/api/household', (route) => route.fulfill({ json: state }));
+  const changes: unknown[] = [];
+  await page.route('**/api/steps/faith', (route) => {
+    changes.push(route.request().postDataJSON());
+    state.next = 'location';
+    return route.fulfill({ json: { next: 'location' } });
+  });
+  await setup.open('faith');
   const catholic = setup.radio('Catholic');
   await expect(catholic).toBeChecked();
   await catholic.press('Space');
@@ -61,13 +66,13 @@ test('choosing the chosen faith again clears it by key or pointer, and Skip stil
   await setup.radio('Hindu').click();
   await expect(setup.radio('Hindu')).toBeChecked();
   await setup.skip.press('Enter');
-  await expect(screen.row('Faith Not shared')).toBeVisible();
-  expect(changes).toEqual([['faith', []]]);
+  await setup.waitFor('location');
+  expect(changes).toEqual([{ faith: null }]);
 });
 
 test('a required answer stays chosen when it is chosen again', async ({ setup, page }) => {
-  await resumeSetup(page, 'child1-more');
-  const yes = setup.radio('Yes');
+  await resumeSetup(page, 'about');
+  const yes = setup.radio('Me and my kids');
   await yes.press('Space');
   await yes.press('Space');
   await expect(yes).toBeChecked();
@@ -75,33 +80,35 @@ test('a required answer stays chosen when it is chosen again', async ({ setup, p
   await expect(yes).toBeChecked();
 });
 
-test('interests toggle one by one, More… moves to what it adds, and answers restore', async ({
-  household: screen,
+test('all interests are available, toggle independently and restore after saving', async ({
   setup,
   page,
 }) => {
   const state = household();
-  await editHousehold(page, state);
-  state.steps.find((step) => step.key === 'partner-interests')!.values = ['Painting'];
-  await page.goto('/setup/partner-interests?from=household');
-  await expect(setup.interests('What does Luca love?')).toBeVisible();
+  const interests = state.steps.find((step) => step.key === 'partner-interests')!;
+  interests.values = ['Painting'];
+  await page.route('**/api/household', (route) => route.fulfill({ json: state }));
+  await page.route('**/api/steps/partner', (route) => {
+    interests.values = route.request().postDataJSON().interests;
+    state.next = 'children';
+    return route.fulfill({ json: { next: state.next } });
+  });
+  await setup.open('partner');
+  await expect(setup.interests('What Luca enjoys')).toBeVisible();
   await expect(setup.option('Painting')).toHaveAttribute('aria-pressed', 'true');
-  await setup.more.press('Enter');
   await expect(setup.options).toHaveCount(15);
-  await expect(setup.options.nth(9)).toBeFocused();
-  await setup.key('Space');
+  await expect(setup.more).toHaveCount(0);
+  await setup.option('Books').press('Space');
   await setup.option('Animals').press('Enter');
-  const chosen = ['Animals', 'Painting', await setup.options.nth(9).innerText()];
-  await expect(setup.pressed).toHaveText(chosen);
+  await expect(setup.pressed).toHaveText(['Animals', 'Painting', 'Books']);
   await setup.option('Painting').press('Space');
   await expect(setup.option('Painting')).toHaveAttribute('aria-pressed', 'false');
   await expect(setup.option('Animals')).toHaveAttribute('aria-pressed', 'true');
   await setup.continue.press('Enter');
-  await expect(screen.headline).toBeFocused();
-  // Reopen the earlier saved question link and check its related answers.
-  await setup.edit('partner-name');
-  await page.getByRole('link', { name: /^What does Luca love/ }).press('Enter');
-  await expect(setup.pressed).toHaveText([chosen[0], chosen[2]]);
+  await setup.waitFor('children');
+  await page.reload();
+  await setup.previous.click();
+  await expect(setup.pressed).toHaveText(['Animals', 'Books']);
 });
 
 test('plans ask who goes and which day as named radio groups', async ({ plans, page }) => {
