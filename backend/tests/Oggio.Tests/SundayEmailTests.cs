@@ -80,12 +80,14 @@ public class SundayEmailTests
         Assert.Empty(family.Outbox.Sent);
     }
 
-    [Fact]
-    public async Task SwitchedOnAfterSixItWaitsForTheNextSunday()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    public async Task SwitchedOnAtOrAfterSixItWaitsForTheNextSunday(int minutes)
     {
         await using var family = await Weekly();
         await family.Change(new { weeklyLookAhead = false });
-        family.Site.Clock.Set(At(20, 18, 5));
+        family.Site.Clock.Set(At(20, 18, minutes));
         await family.Change(new { weeklyLookAhead = true });
         await family.Week(20, "Family swim", 22);
 

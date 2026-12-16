@@ -28,14 +28,15 @@ public sealed class EmailPreferences(FamilyDb db, TimeProvider clock, IConfigura
         var mine = db.Accounts.Where(x => x.Id == account);
         DateTimeOffset? now = clock.GetUtcNow();
         if (emailPick is { } email)
-            await mine.Where(x => x.EmailPick != email || x.EmailPickConsentAt == null)
+            await mine.Where(x => !email || !x.EmailPick || x.EmailPickConsentAt == null)
                 .ExecuteUpdateAsync(set => set.SetProperty(x => x.EmailPick, email)
-                .SetProperty(x => x.EmailPickConsentAt, email ? now : null), token);
+                    .SetProperty(x => x.EmailPickConsentAt, email ? now : null), token);
         if (emailTime != null)
             await mine.ExecuteUpdateAsync(set => set.SetProperty(x => x.EmailTime, emailTime), token);
         if (weeklyLookAhead is { } weekly)
-            await mine.ExecuteUpdateAsync(set => set.SetProperty(x => x.WeeklyLookAhead, weekly)
-                .SetProperty(x => x.WeeklyLookAheadConsentAt, weekly ? now : null), token);
+            await mine.Where(x => !weekly || !x.WeeklyLookAhead || x.WeeklyLookAheadConsentAt == null)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.WeeklyLookAhead, weekly)
+                    .SetProperty(x => x.WeeklyLookAheadConsentAt, weekly ? now : null), token);
     }
 
     /// <summary>L2-192: turns one kind of email off, and nothing else.</summary>

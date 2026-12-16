@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-183, L2-184, L2-187, L2-189, L2-192
+// Traces to: L2-183, L2-184, L2-186, L2-187, L2-189, L2-190, L2-192
 // Description: An email handed to an SMTP relay arrives with both parts and its own one-click unsubscribe link, and that link stops a queued email of that kind alone.
 using System.Net;
 using System.Net.Http.Json;
@@ -218,6 +218,57 @@ public class MailDeliveryTests
         Assert.Equal(31, late.Count);
         Assert.All(late, delay => Assert.InRange(delay, TimeSpan.Zero, TimeSpan.FromMinutes(5)));
         Assert.Equal(TimeSpan.FromSeconds(41), late.Max());
+    }
+
+    [Theory]
+    [InlineData(1, "Your week ahead: 1 good day")]
+    [InlineData(2, "Your week ahead: 2 good days")]
+    public async Task SundayOnlyDeliversAheadsSevenDaysEvenAfterARepeatedSave(int count, string subject)
+    {
+        using var inbox = new Inbox();
+        await using var family = await Family(inbox);
+        await family.Change(new { emailPick = false });
+        await family.Week(20, "Family swim", count == 1 ? [20, 22] : [20, 22, 25]);
+        await family.RunAt(At(20, 7, 0));
+        await family.RunAt(At(20, 17, 59));
+        Assert.Empty(inbox.Delivered);
+        inbox.Refusals.Enqueue("451 Busy");
+        await family.RunAt(At(20, 18, 0));
+        Assert.Empty(inbox.Delivered);
+        family.Site.Clock.Set(At(20, 18, 1));
+        await family.Change(new { weeklyLookAhead = true });
+        await family.RunAt(At(20, 18, 2));
+        await family.RunAt(At(20, 18, 3));
+
+        var letter = Letter.Read(Assert.Single(inbox.Delivered).Message);
+        Assert.Equal(subject, letter.Headers["Subject"]);
+        Assert.Equal((false, true), await Choices(family.Browser));
+        var ahead = (await family.Browser.GetFromJsonAsync<Oggio.Domain.OutingDay[]>("/api/forecast?days=30"))!
+            .Skip(1).Take(7).ToArray();
+        Assert.Equal(7, ahead.Length);
+        Assert.Equal(count, ahead.Count(day => day.Picks.Length > 0));
+        var html = WebUtility.HtmlDecode(letter.Html);
+        var rows = Regex.Matches(html, "<li><strong>(.*?)</strong><br>(.*?)</li>");
+        Assert.Equal(7, rows.Count);
+        var lines = letter.Text.ReplaceLineEndings("\n").Split('\n');
+        for (var i = 0; i < 7; i++)
+        {
+            var day = ahead[i];
+            var date = $"{day.Date.DayOfWeek}, Dec {day.Date.Day}";
+            var detail = day.Picks.FirstOrDefault() is { } pick
+                ? $"{pick.Title}, {pick.Venue} ({day.Confidence})" : "A day at home";
+            Assert.Equal(date, rows[i].Groups[1].Value);
+            Assert.Equal(detail, rows[i].Groups[2].Value);
+            Assert.Equal($"{date}: {detail}", lines[3 + i]);
+        }
+        Assert.Contains("href=\"https://oggio.ca/ahead\">See the week</a>", html);
+        Assert.Contains("See the week: https://oggio.ca/ahead", letter.Text);
+        foreach (var body in new[] { html, letter.Text })
+        {
+            Assert.Contains("You get this because you turned on Oggio’s Sunday look-ahead.", body);
+            Assert.DoesNotMatch("Maya|Leo|[0-9]:[0-9]{2} (AM|PM)|<img|@import|url\\(", body);
+            foreach (var pick in ahead.SelectMany(day => day.Picks)) Assert.DoesNotContain(pick.Reason, body);
+        }
     }
 
     [Fact]
