@@ -1,6 +1,15 @@
 import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import {
+  Component,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ACCOUNTS, homePick, type SignInMode } from '@oggio/api';
@@ -38,6 +47,8 @@ export class AuthPage {
   private readonly accounts = inject(ACCOUNTS);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly injector = inject(Injector);
+  private readonly button = viewChild<Button>('button');
   private readonly data = toSignal(this.route.data, { requireSync: true });
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
   /** Whether the visitor came from a page of the app, so Back can return to it. */
@@ -72,6 +83,8 @@ export class AuthPage {
   constructor() {
     this.large?.addEventListener('change', (e) => this.wide.set(e.matches));
     void this.read();
+    // L2-156: back from Google with a message, the button has the focus it had on leaving.
+    if (this.problem()) this.refocus();
   }
 
   /** Starts one attempt and leaves for Google by redirect, never a popup (L2-161). */
@@ -94,10 +107,12 @@ export class AuthPage {
     try {
       await this.router.navigateByUrl(await this.accounts.accept(), { replaceUrl: true });
     } catch {
-      // The held identity ran out, so the visitor starts again from the usual page.
+      // The held identity ran out or the wait passed 15 seconds, so the visitor starts again
+      // from the usual page.
       this.email.set(null);
       this.problem.set('error');
       this.busy.set(null);
+      this.refocus();
     }
   }
 
@@ -113,6 +128,7 @@ export class AuthPage {
     if (!event.persisted || this.busy() !== 'google') return;
     this.busy.set(null);
     this.problem.set('cancelled');
+    this.refocus();
   }
 
   private async read() {
@@ -130,5 +146,11 @@ export class AuthPage {
     if (status === 503) this.configured.set(false);
     this.problem.set(status === 429 ? 'limited' : 'failing');
     this.busy.set(null);
+    this.refocus();
+  }
+
+  /** L2-155: the button keeps the focus through a wait and after it, once it is ready again. */
+  private refocus() {
+    afterNextRender(() => this.button()?.focus(), { injector: this.injector });
   }
 }

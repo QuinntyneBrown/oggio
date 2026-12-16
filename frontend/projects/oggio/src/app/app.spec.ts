@@ -1,13 +1,19 @@
 // Acceptance Test
 // Traces to: L2-075, L2-076, L2-079
 // Description: The app identifies itself and waits for the initial route before offering household navigation.
-import { FAMILY } from '@oggio/api';
+import { ACCOUNTS, FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
+
+/** A household with no account: the app asks who is signed in and hears nobody. */
+const anonymous = {
+  provide: ACCOUNTS,
+  useValue: { account: () => null, identify: () => Promise.resolve(null) },
+};
 it('identifies the app', async () => {
   TestBed.configureTestingModule({
-    providers: [{ provide: FAMILY, useValue: { state: () => undefined } }],
+    providers: [anonymous, { provide: FAMILY, useValue: { state: () => undefined } }],
   });
   const fixture = TestBed.createComponent(App);
   await fixture.whenStable();
@@ -21,6 +27,7 @@ it('waits for the initial route before offering household navigation', async () 
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: 'today', children: [] }]),
+      anonymous,
       { provide: FAMILY, useValue: { state: () => household } },
     ],
   });

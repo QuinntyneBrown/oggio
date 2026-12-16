@@ -5,6 +5,8 @@ import type { Account, Accounts, SignInMode, SignInState } from './accounts';
 
 /** Set with the session. It holds no secret: it only says that asking who is signed in is worthwhile. */
 const hint = '__Host-oggio-account';
+/** L2-155: starting or finishing a sign-in never waits longer than this. */
+const patience = 15_000;
 
 @Service()
 export class AccountsClient implements Accounts {
@@ -25,13 +27,13 @@ export class AccountsClient implements Accounts {
 
   async start(mode: SignInMode, returnTo?: string | null, another = false) {
     const body = { mode, returnTo: returnTo ?? null, another };
-    return (await firstValueFrom(this.http.post<{ url: string }>('/api/auth/google/start', body)))
-      .url;
+    const attempt = this.http.post<{ url: string }>('/api/auth/google/start', body);
+    return (await firstValueFrom(attempt.pipe(timeout(patience)))).url;
   }
 
   async accept() {
     const { next } = await firstValueFrom(
-      this.http.post<{ next: string }>('/api/auth/pending/accept', null),
+      this.http.post<{ next: string }>('/api/auth/pending/accept', null).pipe(timeout(patience)),
     );
     // The server has just signed this browser in.
     this.reading = undefined;

@@ -4,14 +4,15 @@
   --btn-border: var(--color-border-control);
   --btn-bg-hover: var(--color-bg-subtle);
   --btn-bg-active: var(--color-bg-subtle-hover);
-  --btn-radius: var(--radius-full);
   --btn-height: var(--control-height-lg);
+  // Half the height draws a pill on one line and keeps a label that wraps inside round corners.
+  --btn-radius: calc(var(--btn-height) / 2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--btn-height);
-  padding: 0 var(--space-6);
+  padding: var(--space-2) var(--space-6);
   font: var(--text-button);
   white-space: normal;
   max-width: 100%;
@@ -96,9 +97,7 @@
   --btn-height: var(--control-height-md);
   padding-inline: var(--space-4);
 }
-.btn--lg {
-  --btn-height: var(--control-height-lg);
-}
+// Large is the default height, so `btn--lg` needs no rule of its own.
 .btn--block {
   display: flex;
   width: 100%;

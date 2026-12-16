@@ -4,7 +4,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { FAMILY, type Household, type Step } from '@oggio/api';
+import { ACCOUNTS, FAMILY, type Household, type Step } from '@oggio/api';
 import { routes } from '../app.routes';
 
 function answer(key: string, ...values: string[]): Step {
@@ -24,6 +24,8 @@ async function open(path: string, state: Household) {
     providers: [
       provideRouter(routes),
       { provide: FAMILY, useValue: { restore: async () => state, state: () => state } },
+      // A household with no account.
+      { provide: ACCOUNTS, useValue: { account: () => null } },
     ],
   });
   const harness = await RouterTestingHarness.create(path);

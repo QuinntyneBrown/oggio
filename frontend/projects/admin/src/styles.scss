@@ -3,6 +3,8 @@
 :root {
   --rail: 14.5rem;
   --tabs-height: calc(4rem + env(safe-area-inset-bottom));
+  // The phone's top bar stays in view, so content that sticks or scrolls into view clears it.
+  --header-height: 4.3rem;
   --admin-accent: light-dark(var(--sun-deep), var(--blush));
   --admin-line: 1px solid var(--line);
   --toast-bottom: calc(var(--tabs-height) + 1rem);
@@ -10,6 +12,7 @@
 @media (min-width: 48rem) {
   :root {
     --tabs-height: 0px;
+    --header-height: 0px;
     --toast-bottom: 2rem;
   }
 }
@@ -19,7 +22,7 @@
   }
 }
 html {
-  scroll-padding-block: 1rem calc(var(--tabs-height) + 1rem);
+  scroll-padding-block: calc(var(--header-height) + 1rem) calc(var(--tabs-height) + 1rem);
 }
 // The bar with Discard and Put it live wraps onto two lines on a phone.
 html:has(.publish-bar) {

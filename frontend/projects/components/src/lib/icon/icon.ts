@@ -11,6 +11,7 @@ export type IconName =
   | 'upload'
   | 'user-plus'
   | 'user'
+  | 'user-x'
   | 'baby'
   | 'home'
   | 'calendar'

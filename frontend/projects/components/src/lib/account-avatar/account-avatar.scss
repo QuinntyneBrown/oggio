@@ -1,0 +1,34 @@
+.account-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-avatar-top);
+  height: var(--size-avatar-top);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-subtle);
+  color: var(--color-fg-accent);
+  font: var(--font-weight-semibold) var(--font-size-sm) / 1 var(--font-family-brand);
+  text-transform: uppercase;
+}
+// The letter stays underneath until the photo has loaded.
+.account-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.account-avatar--rail {
+  width: var(--size-avatar-rail);
+  height: var(--size-avatar-rail);
+}
+.account-avatar--profile {
+  width: var(--size-avatar-profile);
+  height: var(--size-avatar-profile);
+  font-size: var(--font-size-2xl);
+}
+.account-avatar--skeleton {
+  background: var(--color-bg-subtle);
+}

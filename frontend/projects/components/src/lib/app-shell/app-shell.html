@@ -5,6 +5,19 @@
   <ng-content select="[household]" />
   <og-appearance-switch [compact]="true" />
 </ng-template>
+<!-- The avatar leads to the account page. It is never a tab. -->
+<ng-template #entry let-size="size">
+  @if (account() || accountLoading()) {
+    <og-account-entry
+      [name]="account()?.name ?? ''"
+      [photo]="account()?.photo ?? null"
+      [loading]="!account()"
+      [href]="accountHref()"
+      [current]="accountCurrent()"
+      [size]="size"
+    />
+  }
+</ng-template>
 <div [class.app]="enabled()" [class.top-layout]="enabled() && topNavigation()">
   @if (enabled() && topNavigation()) {
     <header class="page-header">
@@ -16,6 +29,7 @@
         <span class="local-date"
           ><span>{{ date() }}</span></span
         >
+        <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ size: 'top' }" />
       </div>
     </header>
   } @else if (enabled()) {
@@ -25,6 +39,7 @@
       /></a>
       <og-sidebar-navigation [label]="label()" [items]="items()" />
       <div class="app__household">
+        <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ size: 'rail' }" />
         <ng-container [ngTemplateOutlet]="household" />
       </div>
     </aside>
@@ -32,8 +47,9 @@
   <div [class.app__body]="enabled()">
     @if (enabled() && showTop() && !topNavigation()) {
       <og-top-bar [home]="home()" [compact]="true"
-        ><span class="app__date">{{ date() }}</span></og-top-bar
-      >
+        ><span class="app__date">{{ date() }}</span
+        ><ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ size: 'top' }"
+      /></og-top-bar>
     }
     <div class="banner-slot"><ng-content select="[banner]" /></div>
     <div

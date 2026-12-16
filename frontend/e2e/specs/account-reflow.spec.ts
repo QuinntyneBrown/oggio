@@ -1,0 +1,96 @@
+// Acceptance Test
+// Traces to: L2-085, L2-086, L2-166, L2-167, L2-178, L2-179
+// Description: The sign-in pages and My Account stay usable and accessible at 320 px and 200% zoom in each theme.
+import { maya, signedIn } from '../fixtures/account';
+import { expect, test } from '../fixtures/app';
+import { household } from '../fixtures/household';
+import { test as pages } from '../fixtures/pages';
+import { appearances, expectReflow, reflowSizes, setView } from '../fixtures/reflow';
+import { SignInPage } from '../pages/sign-in';
+
+/** Sixty characters, the longest address the pages must hold without cutting it off. */
+const longEmail = 'anastasia.marguerite.fontaine.lefebvre.rossi@example-mail.com';
+const long = {
+  ...maya,
+  name: 'Anastasia-Marguerite Fontaine-Lefebvre-Rossi',
+  email: longEmail,
+};
+
+for (const size of reflowSizes) {
+  for (const appearance of appearances) {
+    test.describe(`${size.name} in ${appearance.name}`, () => {
+      test.beforeEach(({ page }) => setView(page, size, appearance));
+      const theme = appearance.name === 'Light' ? 'light' : 'dark';
+
+      pages('sign-up, and a sign-in that Google did not finish', async ({ page }) => {
+        const screen = new SignInPage(page);
+        await screen.serve();
+        await screen.open('sign-up');
+        await expect(screen.title).toHaveText('Get a pick for your family, every day');
+        expect(await screen.colourScheme()).toBe(theme);
+        const actions = {
+          'Back to oggio.app': screen.home,
+          Back: screen.back,
+          Google: screen.google,
+        };
+        await expectReflow(screen, 'Sign up', { ...actions, 'Sign in': screen.link('Sign in') });
+        expect(await screen.accessibilityIssues()).toEqual([]);
+        await screen.open('sign-in', '?state=cancelled');
+        await expect(screen.alert).toBeVisible();
+        await expectReflow(screen, 'Cancelled', { ...actions, 'Sign up': screen.link('Sign up') });
+        expect(await screen.accessibilityIssues()).toEqual([]);
+      });
+
+      pages('a sign-in with no account for a long email', async ({ page }) => {
+        const screen = new SignInPage(page);
+        await screen.serve({ pendingEmail: longEmail });
+        await screen.open('sign-in', '?state=no-account');
+        await expect(screen.title).toHaveText('No Oggio account for that email yet');
+        await expectReflow(screen, 'No account', {
+          Back: screen.back,
+          'Sign up with that email': screen.accept,
+          'Use another Google account': screen.google,
+        });
+        expect(await screen.accessibilityIssues()).toEqual([]);
+      });
+
+      pages('sign-in switched off', async ({ page }) => {
+        const screen = new SignInPage(page);
+        await screen.serve({ configured: false });
+        await screen.open('sign-in');
+        await expect(screen.alert).toBeVisible();
+        await expectReflow(screen, 'Switched off', { Back: screen.back });
+        expect(await screen.accessibilityIssues()).toEqual([]);
+      });
+
+      test.describe('with a finished household', () => {
+        test.use({ complete: true });
+
+        test('My Account with a long name and email', async ({ account, page }) => {
+          await signedIn(page, long);
+          await account.open();
+          await expect(account.title).toHaveText(long.name);
+          expect(await account.colourScheme()).toBe(theme);
+          await expectReflow(account, 'My Account', {
+            'My account': account.accountEntry,
+            'Manage on Google': account.manage,
+            'Sign out': account.signOut,
+          });
+          expect(await account.accessibilityIssues()).toEqual([]);
+        });
+      });
+
+      pages('My Account when it cannot load', async ({ account, page }) => {
+        await page.route('**/api/household', (route) => route.fulfill({ json: household(true) }));
+        await signedIn(page, maya, (route) => route.fulfill({ status: 500, json: {} }));
+        await account.open();
+        await expect(account.alert).toBeVisible();
+        await expectReflow(account, 'Failed read', {
+          'Try again': account.tryAgain,
+          'Sign out': account.signOut,
+        });
+        expect(await account.accessibilityIssues()).toEqual([]);
+      });
+    });
+  }
+}

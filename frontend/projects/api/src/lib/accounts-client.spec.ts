@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-157, L2-161, L2-171, L2-172, L2-174, L2-176, L2-180
+// Traces to: L2-155, L2-157, L2-161, L2-171, L2-172, L2-174, L2-176, L2-180
 // Description: Ask who is signed in at most once and never for an anonymous browser, start and finish a Google sign-in, and forget the account on sign-out.
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -165,6 +165,25 @@ it('stays signed in when signing out fails or takes over ten seconds', async () 
     await vi.advanceTimersByTimeAsync(10_000);
     await waiting;
     expect(api.account()).toEqual(maya);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('gives up on starting or finishing a sign-in after fifteen seconds', async () => {
+  const { api, http } = setup();
+  vi.useFakeTimers();
+  try {
+    const started = expect(api.start('sign-in')).rejects.toMatchObject({ name: 'TimeoutError' });
+    http.expectOne('/api/auth/google/start');
+    await vi.advanceTimersByTimeAsync(15_000);
+    await started;
+
+    const accepted = expect(api.accept()).rejects.toMatchObject({ name: 'TimeoutError' });
+    http.expectOne('/api/auth/pending/accept');
+    await vi.advanceTimersByTimeAsync(14_999);
+    await vi.advanceTimersByTimeAsync(1);
+    await accepted;
   } finally {
     vi.useRealTimers();
   }
