@@ -89,6 +89,8 @@ app.Use(async (context, next) =>
 {
     // L2-094, L2-158, L2-176: discard the whole query before any handler or error path runs.
     var account = context.Request.Path.StartsWithSegments("/api/account");
+    // Capture the route before the static file fallback rewrites it to /index.html.
+    var exportPage = context.Request.Path == "/account/export" || context.Request.Path == "/account/export/";
     // L2-192: an unsubscribe link signs the change, so it stays out of telemetry and caches.
     var unsubscribe = context.Request.Path.StartsWithSegments("/unsubscribe") ||
         context.Request.Path.StartsWithSegments("/api/unsubscribe");
@@ -100,7 +102,8 @@ app.Use(async (context, next) =>
     {
         // The session determines the answer even when a limiter or the 401 handler answers first.
         if (account) context.Response.Headers.AppendCommaSeparatedValues("Vary", "Cookie");
-        if (unsubscribe) context.Response.Headers.CacheControl = "no-store";
+        if (unsubscribe || exportPage) context.Response.Headers.CacheControl = "no-store";
+        if (exportPage) context.Response.Headers["X-Robots-Tag"] = "noindex";
         BrowserPolicy.Apply(context, app.Environment.IsDevelopment());
         return Task.CompletedTask;
     });
@@ -110,8 +113,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.Use(async (context, next) =>
 {
-    // L2-214: the page an export link opens is never kept.
-    if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path == "/account/export")
+    if (context.Request.Path.StartsWithSegments("/api"))
         context.Response.Headers.CacheControl = "no-store";
     else if (Program.AngularAsset().IsMatch(context.Request.Path.Value ?? ""))
         context.Response.OnStarting(() =>
@@ -147,8 +149,7 @@ app.UseStaticFiles(); // Also support a web root supplied after publish.
 app.MapFallback("/api/{**path}", () => TypedResults.Problem(statusCode: 404));
 var shell = new StaticFileOptions
 {
-    OnPrepareResponse = file => file.Context.Response.Headers.CacheControl =
-        file.Context.Request.Path == "/account/export" ? "no-store" : "no-cache"
+    OnPrepareResponse = file => file.Context.Response.Headers.CacheControl = "no-cache"
 };
 // Only these two entry routes need the sign-in module on the first paint (L2-168).
 app.MapFallbackToFile("/sign-in", "auth.html", shell);

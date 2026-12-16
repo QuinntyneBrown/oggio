@@ -1,6 +1,7 @@
 // Acceptance Test
 // Traces to: L2-176, L2-211, L2-212, L2-213, L2-214
 // Description: A family asks for its data once, a job builds an encrypted file of its own account and emails a single link.
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
@@ -8,7 +9,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Api.Accounts;
@@ -34,7 +37,7 @@ public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
         }
     }
 
-    private static (AccountSite Site, Inbox Inbox) Site(bool enabled = true, LoggingTests.Capture? log = null)
+    private static (AccountSite Site, Inbox Inbox) Site(bool enabled = true, LoggingTests.Capture? log = null, IStartupFilter? filter = null)
     {
         var inbox = new Inbox();
         var site = new AccountSite(log: log)
@@ -44,7 +47,11 @@ public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
                 ["Email:Delivery"] = "true", ["Export:Enabled"] = enabled ? "true" : "false",
                 ["Email:UnsubscribeKey"] = Convert.ToBase64String(Enumerable.Repeat((byte)9, 32).ToArray()),
             },
-            Configure = services => services.AddSingleton<IMailSender>(inbox),
+            Configure = services =>
+            {
+                services.AddSingleton<IMailSender>(inbox);
+                if (filter != null) services.AddSingleton(filter);
+            },
         };
         return (site, inbox);
     }
@@ -166,12 +173,38 @@ public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
                 var id = item.GetProperty("ID").GetString();
                 var mail = await inbox.GetFromJsonAsync<JsonElement>("/api/v1/message/" + id);
                 var address = Assert.Single(mail.GetProperty("To").EnumerateArray()).GetProperty("Address").GetString()!;
+                Assert.Equal("Oggio", mail.GetProperty("From").GetProperty("Name").GetString());
                 Assert.Equal("account@oggio.ca", mail.GetProperty("From").GetProperty("Address").GetString());
                 Assert.Equal("Your Oggio data is ready", mail.GetProperty("Subject").GetString());
                 var match = Regex.Match(mail.GetProperty("Text").GetString()!, @"https://oggio\.ca/account/export#t=([A-Za-z0-9_-]{43})\b");
                 Assert.True(match.Success);
-                Assert.True(mail.GetProperty("HTML").GetString()!.Contains(match.Value, StringComparison.Ordinal));
+                var html = WebUtility.HtmlDecode(mail.GetProperty("HTML").GetString()!);
+                var plain = mail.GetProperty("Text").GetString()!;
+                foreach (var copy in new[]
+                {
+                    "Your file is ready, Maya.",
+                    "It has everything you’ve told us, the plans you’ve added and the picks we’ve made, in one file.",
+                    $"The link works once, for 7 days, and only when you’re signed in to Oggio as {address}. " +
+                        "Didn’t ask for this? Ignore this email. Nothing was shared.",
+                })
+                {
+                    Assert.True(plain.Contains(copy, StringComparison.Ordinal));
+                    Assert.True(html.Contains(copy, StringComparison.Ordinal));
+                }
+                Assert.True(html.Contains($"href=\"{match.Value}\">Get my file</a>", StringComparison.Ordinal));
+                Assert.Equal(1, Regex.Count(html, "#t="));
+                Assert.Equal(2, Regex.Count(html, "href="));
+                Assert.True(html.Contains("href=\"https://oggio.ca/account\"", StringComparison.Ordinal));
+                Assert.False(html.Contains("<img", StringComparison.OrdinalIgnoreCase));
+                var raw = await inbox.GetStringAsync($"/api/v1/message/{id}/raw");
+                Assert.False(raw.Contains("List-Unsubscribe", StringComparison.OrdinalIgnoreCase));
+                Assert.False(html.Contains("unsubscribe", StringComparison.OrdinalIgnoreCase));
+                Assert.False(plain.Contains("unsubscribe", StringComparison.OrdinalIgnoreCase));
+                Assert.False(mail.GetRawText().Contains("sitterBookings", StringComparison.Ordinal));
                 var token = match.Groups[1].Value;
+                // Fetching the details on page load must leave the file available.
+                using var info = await owners[address].PostAsJsonAsync(Path + "/details", new { token });
+                Assert.Equal(HttpStatusCode.OK, info.StatusCode);
                 using var download = await Download(owners[address], token);
                 Assert.Equal(HttpStatusCode.OK, download.StatusCode);
                 await using var json = new System.IO.Compression.GZipStream(await download.Content.ReadAsStreamAsync(),
@@ -449,6 +482,66 @@ public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
         var captured = JsonSerializer.Serialize(log.Records);
         foreach (var secret in new[] { "Maya", "maya@example.test", "export-maya", "sitterBookings", token })
             Assert.DoesNotContain(secret, captured);
+    }
+
+    // Outside response compression, the last four bytes of gzip are the original file size.
+    private sealed class CutLastByte : MemoryStream, IStartupFilter
+    {
+        public int Size { get; set; }
+        public bool Interrupted { get; private set; }
+
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use(async (context, run) =>
+            {
+                if (context.Request.Path != Path + "/download" || Interrupted)
+                {
+                    await run();
+                    return;
+                }
+                var original = context.Response.Body;
+                context.Response.Body = this;
+                try { await run(); }
+                finally { context.Response.Body = original; }
+            });
+            next(app);
+        };
+
+        public override ValueTask WriteAsync(ReadOnlyMemory<byte> bytes, CancellationToken token = default)
+        {
+            if (bytes.Length >= 4 && BinaryPrimitives.ReadInt32LittleEndian(bytes.Span[^4..]) == Size)
+            {
+                Write(bytes.Span[..^1]);
+                Interrupted = true;
+                throw new IOException("Connection closed during gzip trailer");
+            }
+            return base.WriteAsync(bytes, token);
+        }
+    }
+
+    [Fact]
+    public async Task CuttingTheCompressedTransferBeforeItsLastByteAllowsOneRetry()
+    {
+        using var cut = new CutLastByte();
+        var (site, inbox) = Site(filter: cut);
+        await using var __ = site;
+        using var maya = await Family(site, Maya);
+        var token = await Emailed(site, inbox, maya);
+        await using var db = site.Database();
+        cut.Size = (await db.Exports.AsNoTracking().SingleAsync()).Size;
+        Assert.True(cut.Size > 0);
+        await Assert.ThrowsAnyAsync<IOException>(() => Download(maya, token));
+        Assert.True(cut.Interrupted);
+        Assert.True(cut.Length > 10);
+        var waiting = await db.Exports.AsNoTracking().SingleAsync();
+        Assert.Equal("ready", waiting.Status);
+        Assert.Null(waiting.NextAttemptAt);
+        Assert.NotNull(waiting.File);
+        Assert.NotNull(waiting.TokenHash);
+        using var retry = await Download(maya, token);
+        Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
+        using var replay = await Download(maya, token);
+        Assert.Equal(HttpStatusCode.NotFound, replay.StatusCode);
     }
 
     [Fact]

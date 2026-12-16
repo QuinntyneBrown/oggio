@@ -16,7 +16,9 @@ A household with no account has no export; its "Your data" section on Household 
 
 `ExportStore.Request` queues work by inserting one pending `ExportRow`, unless one is pending or ready (then it answers `alreadyPending`) or three were requested in 24 hours (429). Every minute `ExportJob` checks for pending work and reserves one of the 20 slots available to exports in the shared 100-per-minute mail budget. It calls `ExportBuilder.Build`, which reads only the account's own rows through an allow-list of fields and writes one JSON document: `about`, `version`, `exportedAt`, `account`, `household`, `plans`, `saved`, `sitterBookings`, `picks`, `preferences` and `devices`. `saved` and `sitterBookings` are the household's saved events and sitter dates (L2-247). It holds no session value, token, hash, push endpoint, address or other household (L2-212). The file is stored encrypted at rest with the token's hash. `SmtpMailSender` sends a transactional email from `account@oggio.ca` to the Google address, with no tracking and no part of the file. After three failures within 45 minutes the export is "failed" and My Account shows "We couldn’t send your file." with "Try again" (L2-215).
 
-The link opens `/account/export#t=…`. `ExportDownloadPage` removes the token from the address bar at once. A visitor who is not signed in sees "Sign in to download" and the token waits in `sessionStorage` for 10 minutes. A signed-in visitor sees "Your data is ready"; opening the page uses nothing, so a mail scanner cannot burn the link. The button posts the token to `POST /api/account/export/download`. The download action in `ExportController` finds the export by hash and requires it ready, unexpired, unused and of the signed-in account, streams the file as an attachment with `no-store`, then marks it used and deletes the file after the last byte. Every failure answers 404 and the page says "This link has expired", so the link cannot be probed (L2-214).
+The link opens `/account/export#t=…`. The server applies `no-store`, `no-referrer` and `noindex` even when serving the shared application shell. `ExportDownload` strips the fragment immediately. A visitor who needs to sign in sees “Sign in to download”. Only leaving for Google saves the token in this tab’s session storage. The page removes the entry on return and rejects it after ten minutes. File details never consume the link.
+
+The download button posts the token in the body to `/api/account/export/download`. `ExportStore` checks the hash, account, status and expiry, then claims the file for one request. `ExportController` waits for the entire attachment, including the compression trailer, to finish before marking the link used and deleting the encrypted file and hash. An interrupted write releases the claim for retry. A wrong-owner, expired, used or unknown link gets the same 404 and “This link has expired” message (L2-214).
 
 The endpoints run only for the session's account, refuse cross-site requests, and are rate limited; logs hold the time, a hash of the account, a size and a result (L2-220).
 
@@ -77,6 +79,6 @@ The request only queues; the email follows from the job.
 
 ### Behaviour — Download from the email link
 
-Opening the page uses nothing; every failure reads as expired.
+Opening the page leaves the link available. A failed transfer offers a retry. An invalid link reads as expired.
 
 ![Behaviour — Download from the email link](diagrams/sequence-download-from-the-email-link.png)

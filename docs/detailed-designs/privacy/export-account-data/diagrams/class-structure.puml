@@ -10,13 +10,14 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Export account data
-class DataPanel {
+class YourData {
   #state: "ready"|"requesting"|"pending"|"failed"
   +request(): Promise<void>
 }
-class ExportApi {
-  +request(): Promise<ExportStatus>
-  +download(token): Promise<Blob>
+class AccountsClient {
+  +requestExport(): Promise<boolean>
+  +exportSize(token): Promise<number?>
+  +downloadExport(token): Promise<{file, name}>
 }
 class ExportStatus {
   +status: "none"|"pending"|"failed"
@@ -24,21 +25,25 @@ class ExportStatus {
   +alreadyPending: boolean
 }
 class ExportController {
-  +Request(): IActionResult
+  +Ask(): IActionResult
+  +Details(token): IActionResult
   +Download(token): IActionResult
 }
-class ExportService {
+class ExportStore {
   +Request(accountId): ExportStatus
-  +Redeem(accountId, token): Stream
+  +Find(accountId, token): ExportRow?
+  +Claim(row): bool
+  +Use(id): Task
+  +Release(id): Task
 }
-class ExportRecord {
+class ExportRow {
   +AccountId: Guid
   +Status: string
-  +TokenHash: byte[32]?
+  +TokenHash: string?
   +File: byte[] (encrypted)?
   +RequestedAt: DateTimeOffset
-  +ExpiresAt: DateTimeOffset
-  +UsedAt: DateTimeOffset?
+  +ReadyAt: DateTimeOffset?
+  +EndedAt: DateTimeOffset?
 }
 class ExportBuilder {
   +Build(accountId): ExportFile
@@ -49,19 +54,23 @@ class ExportFile {
   +account: object
   +household: object?
   +plans: list
+  +saved: list
+  +sitterBookings: list
   +picks: list
   +preferences: object
   +devices: list
 }
-class ExportMailer {
-  +Send(email, token): void
+class SmtpMailSender {
+  +Send(mail, cancellation): Task
 }
-DataPanel --> ExportApi
-ExportApi --> ExportStatus
-ExportApi ..> ExportController : POST
-ExportController --> ExportService
-ExportService --> ExportRecord
-ExportService --> ExportBuilder
+YourData --> AccountsClient
+ExportDownload --> AccountsClient
+ExportStore --> ExportStatus
+AccountsClient ..> ExportController : POST
+ExportController --> ExportStore
+ExportStore --> ExportRow
+ExportJob --> ExportRow
+ExportJob --> ExportBuilder
 ExportBuilder --> ExportFile
-ExportService --> ExportMailer
+ExportJob --> SmtpMailSender
 @enduml

@@ -1,11 +1,24 @@
 // Acceptance Test
-// Traces to: L2-090, L2-181, L2-168
+// Traces to: L2-090, L2-181, L2-168, L2-214
 // Description: Verify static asset caching, page connection limits and deep link serving.
 using System.Net;
 namespace Oggio.Tests;
 
 public class StaticTests
 {
+    [Fact]
+    public async Task TheExportPageNeverStoresTheShellAndSendsNoReferrer()
+    {
+        await using var host = new FamilyHost();
+        using var client = host.Browser();
+        using var response = await client.GetAsync("/account/export#t=scanner");
+        response.EnsureSuccessStatusCode();
+        Assert.True(response.Headers.CacheControl?.NoStore, response.Headers.CacheControl?.ToString());
+        Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
+        Assert.Equal("noindex", Assert.Single(response.Headers.GetValues("X-Robots-Tag")));
+        Assert.DoesNotContain("scanner", await response.Content.ReadAsStringAsync());
+    }
+
     [Theory]
     [InlineData("/sign-in?return=%2F", true)]
     [InlineData("/sign-up", true)]

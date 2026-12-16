@@ -4,6 +4,7 @@
 import type { Page, Route } from '@playwright/test';
 import { maya, signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
+import { ExportDownloadPage } from '../pages/export-download';
 
 test.use({ complete: true, mocked: false });
 
@@ -117,6 +118,7 @@ test('a transfer that fails can be tried again', async ({ page }) => {
 });
 
 test('a signed-out visitor signs in and comes back to the same link', async ({ page }) => {
+  const download = new ExportDownloadPage(page);
   await stranger(page);
   let returnTo = '';
   await page.route('**/api/auth/google/start', (route) => {
@@ -132,12 +134,36 @@ test('a signed-out visitor signs in and comes back to the same link', async ({ p
     ),
   ).toBeVisible();
   await expect(page).toHaveURL(/\/account\/export$/);
+  expect(await download.hasStoredLink()).toBe(false);
   await page.unroute('**/api/account');
   await owner(page);
-  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await download.signIn.press('Enter');
   await expect(heading(page)).toHaveText('Your data is ready');
   expect(returnTo).toBe('/account/export');
-  expect(await page.evaluate(() => sessionStorage.getItem('oggio.export-link'))).toBeNull();
+  expect(await download.hasStoredLink()).toBe(false);
+});
+
+test('discards the token when sign-in takes ten minutes', async ({ page }) => {
+  const download = new ExportDownloadPage(page);
+  await stranger(page);
+  await page.clock.install();
+  await page.route('**/api/auth/google/start', (route) =>
+    route.fulfill({ json: { url: '/test-google' } }),
+  );
+  await page.route('**/test-google', (route) =>
+    route.fulfill({ contentType: 'text/html', body: 'Waiting for sign-in' }),
+  );
+  await page.goto(link);
+  await download.signIn.press('Enter');
+  await expect(page).toHaveURL(/\/test-google$/);
+  expect(await download.hasStoredLink()).toBe(true);
+  await page.clock.fastForward(600_000);
+  await page.unroute('**/api/account');
+  const sent = await owner(page);
+  await page.goto('/account/export');
+  await expect(download.heading('This link has expired')).toBeVisible();
+  expect(await download.hasStoredLink()).toBe(false);
+  expect(sent).toEqual([]);
 });
 
 test('a visit with no link reads as expired', async ({ page }) => {

@@ -12,33 +12,43 @@ skinparam rectangle {
 }
 actor "Family member" as u
 box "Frontend — Family web app" #E0F2FE
-  participant "ExportDownloadPage" as p
-  participant "ExportApi" as a
+  participant "ExportDownload" as p
+  participant "AccountsClient" as a
 end box
 box "Backend — Oggio API" #D1FADF
   participant "SessionAuthentication" as g
   participant "ExportController" as c
-  participant "ExportService" as s
+  participant "ExportStore" as s
 end box
 database "Oggio database" as db
 u -> p : Opens /account/export#t=token (L2-214)
 p --> u : Removes the token from the address bar
 alt not signed in
-  p --> u : "Sign in to download", token kept 10 minutes in sessionStorage
+  p --> u : "Sign in to download"
+  u -> p : Continue with Google
+  p -> p : Save token in this tab on departure
+  p -> p : Clear on return, reject after ten minutes
 else signed in
   p --> u : "Your data is ready" (nothing used yet)
   u -> p : Download my data
   p --> u : Busy "Preparing your file…"
-  p -> a : download(token)
+  p -> a : downloadExport(token)
   a -> g : POST /api/account/export/download { token }
-  g -> c : Account of the session; origin checked (L2-220)
-  c -> s : Redeem(accountId, token)
+  g -> c : Account of the session and origin check (L2-220)
+  c -> s : Find(accountId, token)
   s -> db : Find by SHA-256, ready, unexpired, unused, same account
   alt valid
-    s --> c : File stream
+    c -> s : Claim file
     c --> a : 200 attachment, no-store
-    s -> db : After the last byte: mark used, delete the file
-    p --> u : "Your file is downloading. The link has now been used."
+    alt compressed response completes
+      c -> s : Use
+      s -> db : Mark used and erase file and token hash
+      p --> u : "Your file is downloading. The link has now been used."
+    else write fails or client disconnects before completion
+      c -> s : Release claim
+      s -> db : Keep file available for retry
+      p --> u : Offer retry
+    end
   else expired, used, unknown or another account
     c --> a : 404
     p --> u : "This link has expired" (the same for all four)
