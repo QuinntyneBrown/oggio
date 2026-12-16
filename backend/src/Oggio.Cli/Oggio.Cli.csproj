@@ -9,4 +9,7 @@
     <!-- One portable package serves Windows and macOS. The solution's container platform would split it. -->
     <RuntimeIdentifiers />
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Oggio.Infrastructure/Oggio.Infrastructure.csproj" />
+  </ItemGroup>
 </Project>

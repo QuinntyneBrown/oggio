@@ -823,7 +823,10 @@
         }
       },
       "oggio.cli": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Oggio.Infrastructure": "[1.0.0, )"
+        }
       },
       "oggio.domain": {
         "type": "Project"
