@@ -18,6 +18,19 @@ public sealed partial class AccountStore
             .Select(x => new Device(x.Device, Handheld(x.Device) ? "phone" : "computer", x.City, x.LastActiveAt, x.Id == current))];
     }
 
+    /// <summary>L2-212 criterion 6: the signed-in devices as the export names them.</summary>
+    public async Task<object[]> ExportedDevices(Guid account, CancellationToken token)
+    {
+        var rows = await db.AccountSessions.AsNoTracking()
+            .Where(x => x.AccountId == account && x.EndedAt == null).ToListAsync(token);
+        var now = clock.GetUtcNow();
+        return [.. rows.Where(x => !Expired(x, now)).OrderByDescending(x => x.LastActiveAt).Select(x => new
+        {
+            name = x.Device, kind = Handheld(x.Device) ? "phone" : "computer", city = x.City,
+            signedInAt = x.SignedInAt, lastActiveAt = x.LastActiveAt,
+        })];
+    }
+
     public const string SignedOutElsewhere = "signed out by another device";
 
     /// <summary>

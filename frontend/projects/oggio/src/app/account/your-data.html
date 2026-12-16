@@ -1,0 +1,56 @@
+<section aria-labelledby="account-data">
+  <h2 class="data__title" id="account-data">Your data</h2>
+  <p class="data__text">
+    Everything you’ve told us, the plans you’ve added and the picks we’ve made, in one file.
+  </p>
+  @if (state().status === 'failed' && !requesting()) {
+    <og-alert tone="danger" heading="We couldn’t send your file.">
+      Nothing is lost. Try again, and we’ll send it to {{ email() }}.
+      <div actions>
+        <og-button variant="secondary" (activated)="request()">Try again</og-button>
+      </div>
+    </og-alert>
+  } @else {
+    <div class="data__action">
+      <og-button
+        class="busy-label"
+        variant="ghost"
+        [loading]="requesting()"
+        [keepFocus]="true"
+        [inactive]="state().status === 'pending'"
+        [describedBy]="state().status === 'pending' ? 'account-data-status' : ''"
+        (activated)="request()"
+      >
+        @if (requesting()) {
+          <span class="data__spinner" aria-hidden="true"><og-icon name="loader" /></span>Requesting…
+        } @else {
+          <og-icon name="download" />Download my data
+        }
+      </og-button>
+    </div>
+    @if (state().status === 'pending') {
+      <p class="data__status" id="account-data-status">
+        <og-icon name="clock" />
+        <span
+          >On its way to {{ email() }}. Requested at {{ time() }}; it can take up to an hour.</span
+        >
+      </p>
+    }
+  }
+</section>
+
+@if (message(); as said) {
+  <div class="data__messages">
+    @for (one of [said]; track one.id) {
+      <og-toast
+        [inline]="true"
+        [tone]="one.tone"
+        [duration]="4500"
+        [dismissible]="one.tone === 'danger'"
+        [action]="one.tone === 'danger' ? '' : 'OK'"
+        (openChange)="message.set(undefined)"
+        >{{ one.text }}</og-toast
+      >
+    }
+  </div>
+}

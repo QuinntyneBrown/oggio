@@ -262,6 +262,58 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("EmailSends");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.ExportRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("File")
+                        .HasColumnType("BLOB");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("NextAttemptAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("ReadyAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Size")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("TokenHash");
+
+                    b.ToTable("Exports");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.FamilyRow", b =>
                 {
                     b.Property<string>("Id")
@@ -435,6 +487,15 @@ namespace Oggio.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("Oggio.Infrastructure.EmailSendRow", b =>
+                {
+                    b.HasOne("Oggio.Infrastructure.AccountRow", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Oggio.Infrastructure.ExportRow", b =>
                 {
                     b.HasOne("Oggio.Infrastructure.AccountRow", null)
                         .WithMany()

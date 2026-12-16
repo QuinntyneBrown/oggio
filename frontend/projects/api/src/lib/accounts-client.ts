@@ -28,6 +28,8 @@ type Early = {
 export class AccountsClient implements Accounts {
   private readonly http = inject(HttpClient);
   private early: Early = {};
+  /** The profile holds an export state the server may since have changed. */
+  private stale = false;
   private readonly document = inject(DOCUMENT);
   private readonly channel = this.document.defaultView?.BroadcastChannel
     ? new BroadcastChannel('oggio-account')
@@ -140,6 +142,11 @@ export class AccountsClient implements Accounts {
   /** L2-196, L2-209: My Account's reads start with the account read, not after it. */
   prefetch() {
     if (!this.hinted()) return;
+    // L2-211: the next visit asks the server what became of the request.
+    if (this.stale) {
+      this.stale = false;
+      this.invalidate();
+    }
     const early = <T>(read: Promise<T>) => {
       void read.catch(() => undefined); // The page that asks for it reports a failure.
       return read;
@@ -176,6 +183,30 @@ export class AccountsClient implements Accounts {
         .pipe(timeout(10_000)),
     );
     return answer.sessions;
+  }
+
+  async requestExport() {
+    const answer = await firstValueFrom(
+      this.http
+        .post<{
+          status: string;
+          requestedAt: string;
+          alreadyPending?: boolean;
+        }>('/api/account/export', null)
+        .pipe(timeout(10_000)),
+    );
+    const account = this.current();
+    if (account) {
+      const sent = answer.status !== 'pending';
+      this.current.set({
+        ...account,
+        export: sent
+          ? { status: 'none', requestedAt: null }
+          : { status: 'pending', requestedAt: answer.requestedAt },
+      });
+      this.stale = true;
+    }
+    return !!answer.alreadyPending;
   }
 
   async savePush(subscription: PushSubscriptionJSON) {
