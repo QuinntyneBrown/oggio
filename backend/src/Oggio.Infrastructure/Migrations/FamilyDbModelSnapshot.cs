@@ -131,6 +131,25 @@ namespace Oggio.Infrastructure.Migrations
 
                     b.ToTable("Feeds");
                 });
+
+            modelBuilder.Entity("Oggio.Infrastructure.Scores.ScoreRow", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EventScores");
+                });
 #pragma warning restore 612, 618
         }
     }
