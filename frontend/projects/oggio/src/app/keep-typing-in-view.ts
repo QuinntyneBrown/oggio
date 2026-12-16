@@ -16,6 +16,8 @@ export function keepTypingInView() {
   const reveal = () => {
     const field = document.activeElement;
     if (!field?.matches(typed)) return;
+    // Resizing the visual viewport can also shrink the scrollable setup answers.
+    if (field.closest('.onboard__panes')) field.scrollIntoView({ block: 'nearest' });
     const box = field.getBoundingClientRect();
     const gap = 16;
     const below = box.bottom + gap - (view.offsetTop + view.height);

@@ -261,13 +261,6 @@ og-icon.og-ui {
     width: 100%;
   }
   @media (min-width: 48rem) {
-    .onboard__bar {
-      flex-direction: row-reverse;
-      align-items: center;
-      justify-content: flex-start;
-      gap: var(--space-3);
-      padding-inline: var(--space-10);
-    }
     .onboard__bar .btn {
       width: auto;
       min-width: var(--layout-action-min);

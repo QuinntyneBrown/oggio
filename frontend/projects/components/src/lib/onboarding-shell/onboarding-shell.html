@@ -47,7 +47,7 @@
         >
       }
     </nav>
-    <div class="onboard__panes">
+    <div class="onboard__panes" #panes>
       <main class="onboard__content">
         @if (summary(); as problem) {
           <og-alert class="summary" tone="danger" [heading]="problem.heading" [focusOnOpen]="true">

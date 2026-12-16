@@ -145,6 +145,7 @@ export class HouseholdFields implements OnInit {
         );
       return names.length ? 'Added so far: ' + names.join(' · ') : '';
     }
+    if (this.group() !== 'partner') return '';
     const partner = this.values().partner;
     const n = partner.interests.length;
     return n && partner.name.trim()

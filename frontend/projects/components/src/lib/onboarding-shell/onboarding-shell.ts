@@ -45,11 +45,13 @@ export class OnboardingShell {
       ((this.number() ?? this.current() + 1) * 100) / ((this.total() ?? this.steps().length) + 1),
     ),
   );
+  private panes = viewChild.required<ElementRef<HTMLElement>>('panes');
   private title = viewChild.required<ElementRef<HTMLElement>>('title');
   constructor() {
     afterRenderEffect(() => {
       this.question();
       this.number();
+      this.panes().nativeElement.scrollTop = 0;
       this.title().nativeElement.focus({ preventScroll: true });
     });
   }

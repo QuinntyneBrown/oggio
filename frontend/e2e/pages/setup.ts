@@ -91,11 +91,37 @@ export class SetupPage extends Screen {
       return [...rows.values()];
     });
   }
+  get top() {
+    return this.page.getByRole('navigation', { name: 'Setup' });
+  }
+  get wordmark() {
+    return this.page.getByRole('img', { name: 'Oggio', exact: true });
+  }
+  get body() {
+    return this.content.locator('.question-body');
+  }
+  get lead() {
+    return this.content.locator('.lead');
+  }
+  get workArea() {
+    return this.content.locator('.children, .travel, .question-body > div:not(.wizard)');
+  }
+  get hint() {
+    return this.footer.locator('.onboard__hint');
+  }
+  sidewaysOverflow() {
+    return this.page
+      .locator('.onboard__col, .onboard__panes, .question-body, .onboard__bar')
+      .evaluateAll((nodes) =>
+        Math.max(...nodes.map((node) => node.scrollWidth - node.clientWidth)),
+      );
+  }
   scrollTo(edge: 'top' | 'bottom') {
-    return this.page.evaluate(
-      (end) => scrollTo(0, end ? document.documentElement.scrollHeight : 0),
-      edge === 'bottom',
-    );
+    return this.page.evaluate((end) => {
+      const area = document.querySelector('.onboard__panes')!;
+      area.scrollTop = end ? area.scrollHeight : 0;
+      scrollTo(0, end ? document.documentElement.scrollHeight : 0);
+    }, edge === 'bottom');
   }
   tab() {
     return this.page.keyboard.press('Tab');
@@ -353,7 +379,7 @@ export class SetupPage extends Screen {
   }
   /** The primary action keeps its place while its label changes during a save. */
   get primary() {
-    return this.footer.getByRole('button').first();
+    return this.footer.locator('.busy-label button');
   }
   get enabledControls() {
     return this.page.locator('.onboard__col :is(button, input, select, textarea):enabled');
