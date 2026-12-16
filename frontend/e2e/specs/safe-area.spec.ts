@@ -46,6 +46,7 @@ for (const inset of [0, 34]) {
       await screen.open();
       await expect(screen.title).toBeVisible();
       await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+      if (tab === 'today') await today.waitForCarouselLayout();
       const bar = await screen.tabBar();
       expect(bar.labels).toEqual(Array(4).fill('13px'));
       expect(bar.bottom).toBe(height);

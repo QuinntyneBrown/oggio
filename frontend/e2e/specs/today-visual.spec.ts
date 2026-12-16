@@ -58,10 +58,7 @@ for (const state of states) {
           : 'pages/today';
         await openToday(page, state);
         if (state !== 'empty' && state !== 'loading' && state !== 'error') {
-          // The rows load on idle. Wait for this fixture’s empty result before capturing the page.
-          const rows = page.locator('og-today-carousels');
-          await expect(rows).toBeAttached();
-          await expect(rows.getByRole('group', { name: 'Finding more for today' })).toHaveCount(0);
+          await today.waitForCarouselLayout();
         }
         await expectMock(
           page,
