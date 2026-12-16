@@ -15,7 +15,7 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         RespectRequiredConstructorParameters = true
     };
 
-    private static FeedSnapshot? Decode(FeedRow row)
+    internal static FeedSnapshot? Decode(FeedRow row)
     {
         try
         {
