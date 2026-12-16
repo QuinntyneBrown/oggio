@@ -144,6 +144,31 @@ public sealed class AccountSignInTests
     }
 
     [Fact]
+    public async Task LeavingTheChoiceUnmadeDiscardsTheIdentityAtOnce()
+    {
+        await using var site = new AccountSite();
+        using var browser = site.Browser();
+        await site.SignIn(browser, Maya);
+        Assert.Equal(Maya.Email, (await browser.GetFromJsonAsync<JsonElement>("/api/auth/state")).GetProperty("pendingEmail").GetString());
+        // L2-157: going back from the choice asks for this. Asking twice changes nothing more.
+        for (var i = 0; i < 2; i++)
+        {
+            using var response = await browser.PostAsync("/api/auth/pending/discard", null);
+            Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+            // The page sends this as it leaves, so it never ends an attempt that has just started.
+            Assert.False(response.Headers.Contains("Set-Cookie"));
+        }
+        Assert.Equal(JsonValueKind.Null, (await browser.GetFromJsonAsync<JsonElement>("/api/auth/state")).GetProperty("pendingEmail").ValueKind);
+        Assert.Equal(HttpStatusCode.Gone, (await browser.PostAsync("/api/auth/pending/accept", null)).StatusCode);
+        await using var db = site.Database();
+        Assert.Equal(0, await db.Accounts.CountAsync());
+        Assert.Equal(0, await db.PendingIdentities.CountAsync());
+        // A browser with nothing waiting is answered the same way.
+        using var stranger = site.Browser();
+        Assert.Equal(HttpStatusCode.NoContent, (await stranger.PostAsync("/api/auth/pending/discard", null)).StatusCode);
+    }
+
+    [Fact]
     public async Task SigningInOpensTheAccountAndTakesTheNameGoogleReportsNow()
     {
         await using var site = new AccountSite();

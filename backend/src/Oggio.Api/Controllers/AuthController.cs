@@ -93,6 +93,19 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
     }
 
     /// <summary>
+    /// L2-157: leaving the choice unmade discards the identity Google gave. It is a POST, so another
+    /// site cannot do it, and doing it twice is harmless. The cookie stays: the page sends this as
+    /// it leaves, and a new attempt may already have replaced the cookie.
+    /// </summary>
+    [HttpPost("api/auth/pending/discard")]
+    public async Task<IActionResult> Discard(CancellationToken token)
+    {
+        if (google.Configured && AccountCookies.Read(HttpContext, AccountCookies.Attempt) is { } browser)
+            await accounts.Drop(browser, token);
+        return NoContent();
+    }
+
+    /// <summary>
     /// L2-172: ends this browser's session on the server and clears its cookie. It is a POST, so
     /// another site cannot sign a family out, and signing out twice is harmless.
     /// </summary>

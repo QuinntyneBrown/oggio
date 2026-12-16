@@ -41,7 +41,11 @@ const attempt = 600_000;
     RouterLink,
     SkipLink,
   ],
-  host: { class: 'og-ui', '(window:pageshow)': 'returned($event)' },
+  host: {
+    class: 'og-ui',
+    '(window:pagehide)': 'forget()',
+    '(window:pageshow)': 'returned($event)',
+  },
   selector: 'og-auth',
   styleUrl: './auth.scss',
   templateUrl: './auth.html',
@@ -127,6 +131,7 @@ export class AuthPage {
   /** L2-152: Back and the wordmark return to where the visitor came from, or to Welcome. */
   protected back(event?: Event) {
     event?.preventDefault();
+    this.forget();
     if (this.arrived) history.back();
     else void this.router.navigateByUrl('/');
   }
@@ -138,6 +143,17 @@ export class AuthPage {
     this.busy.set(null);
     this.problem.set('cancelled');
     this.refocus();
+  }
+
+  /**
+   * L2-157: a choice left unmade discards the identity Google gave, so no account can come of it.
+   * Leaving means Back, the wordmark, the browser's own Back, another address or closing the tab.
+   */
+  protected forget() {
+    // A busy page has made its choice: it is on its way to Google or finishing a sign-up.
+    if (!this.noAccount() || this.busy()) return;
+    this.accounts.discard();
+    this.email.set(null);
   }
 
   /** Whether this entry of the history left for Google while an attempt could still be open. Asked once. */

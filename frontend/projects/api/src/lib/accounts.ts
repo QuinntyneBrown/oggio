@@ -36,6 +36,11 @@ export interface Accounts {
    * It fails after 15 seconds without an answer (L2-155).
    */
   accept(): Promise<string>;
+  /**
+   * L2-157: forgets the identity Google gave for a sign-in that found no account. It is sent as
+   * the visitor leaves, so it outlives the page and waits for no answer.
+   */
+  discard(): void;
   /** L2-171: ends this browser's session. It fails after ten seconds without an answer. */
   signOut(): Promise<void>;
 }

@@ -40,6 +40,11 @@ export class AccountsClient implements Accounts {
     return next;
   }
 
+  discard() {
+    // A beacon is delivered even when the page is on its way out.
+    this.document.defaultView?.navigator.sendBeacon('/api/auth/pending/discard');
+  }
+
   async signOut() {
     try {
       await firstValueFrom(this.http.post<void>('/api/auth/sign-out', null).pipe(timeout(10_000)));

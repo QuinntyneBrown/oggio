@@ -367,11 +367,11 @@ public sealed class AccountSessionTests
         using var browser = site.Browser();
         await site.SignIn(browser, Maya, "sign-up");
         // Neither is a link: a GET does nothing.
-        foreach (var path in new[] { "/api/auth/sign-out", "/api/auth/google/start", "/api/auth/pending/accept" })
+        foreach (var path in new[] { "/api/auth/sign-out", "/api/auth/google/start", "/api/auth/pending/accept", "/api/auth/pending/discard" })
             Assert.Contains((await browser.GetAsync(path)).StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed });
         foreach (var (header, value) in new[] { ("Origin", "https://evil.example"), ("Sec-Fetch-Site", "cross-site") })
         {
-            foreach (var path in new[] { "/api/auth/sign-out", "/api/auth/google/start", "/api/auth/pending/accept" })
+            foreach (var path in new[] { "/api/auth/sign-out", "/api/auth/google/start", "/api/auth/pending/accept", "/api/auth/pending/discard" })
             {
                 using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(new { mode = "sign-in" }) };
                 request.Headers.Add(header, value);
