@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import { AdminPage } from './admin';
 export class JobsPage extends AdminPage {
   readonly progress = this.page.getByRole('status');
@@ -21,9 +22,12 @@ export class JobsPage extends AdminPage {
     await this.page.getByLabel('I confirm publisher permission').check();
     await this.button('Save and run this source').click();
   }
-  async retryFailed() {
+  async retryFailed(source: string) {
     await this.button('Retry failed (1)').click();
-    await this.button('Confirm run').press('Enter');
+    await expect(this.review).toContainText(source);
+    const confirm = this.review.getByRole('button', { name: 'Confirm run' });
+    await expect(confirm).toBeEnabled();
+    await confirm.press('Enter');
   }
   async selectAcrossPages() {
     await this.page.getByLabel('Select City Library 0 calendar0').press('Space');

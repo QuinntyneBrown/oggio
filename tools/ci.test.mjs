@@ -208,3 +208,11 @@ test('a saved result depends on content, paths and tool versions', () => {
     rmSync(root, { recursive: true });
   }
 });
+
+test('image changes request the prebuilt clients for the container smoke test', () => {
+  for (const file of ['Dockerfile', '.dockerignore']) {
+    assert.ok(names(file).includes('e2e'));
+    assert.equal(affected([file]).image, true);
+  }
+  assert.equal(affected(['README.md']).image, false);
+});

@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-054, L2-058, L2-114
+// Description: Navigate and query Sources, follow retries through reload and keep untrusted suggestions out of calendar approval.
 import { test, expect } from '../fixtures/admin-jobs';
 
 test('first page and first query fit the calendar history budget', async ({ jobs }) => {
@@ -27,7 +30,7 @@ test('first page and first query fit the calendar history budget', async ({ jobs
 
 test('retry follows the new run on the same route and survives reload', async ({ jobs, retry }) => {
   await jobs.open('/jobs/runs/original');
-  await jobs.retryFailed();
+  await jobs.retryFailed('calendar0');
   await expect(jobs.title).toContainText('retry');
   await expect(jobs.progress).toContainText('Running');
   await jobs.reload();

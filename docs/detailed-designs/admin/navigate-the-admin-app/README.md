@@ -2,13 +2,13 @@
 
 ## Overview
 
-Editors and owners can open **Events**, **Carousels**, **Home page** and **Admins**, in that order. The **shell** surrounds every signed-in screen with the Oggio wordmark, Admin badge, navigation, account button and appearance control.
+Editors and owners can open **Events**, **Sources**, **Carousels**, **Home page** and **Admins**, in that order. The **shell** surrounds every signed-in screen with the Oggio wordmark, Admin badge, navigation, account button and appearance control.
 
 **Appearance** is the choice of Light, Dark or Auto. Auto follows the device. The **account panel** shows the signed-in email and the sign-out action.
 
 ## Description
 
-`Shell` renders once for the signed-in routes. `routerLinkActive` marks one link with `aria-current="page"`. Events stays current on `/events/:id/images`. Carousels stays current on the list at `/carousels`, the new draft at `/carousels/new` and the saved draft at `/carousels/:id`. Direct links, Back and Forward use the same routes. An unknown path opens Events. A missing draft offers a link back to Carousels.
+`Shell` renders once for the signed-in routes. `routerLinkActive` marks one link with `aria-current="page"`. Events stays current on `/events/:id/images`. [Sources](../../../admin-sources.md) stays current on `/jobs` and `/jobs/runs/:id`. Carousels stays current on the list at `/carousels`, the new draft at `/carousels/new` and the saved draft at `/carousels/:id`. Direct links, Back and Forward use the same routes. An unknown path opens Events. A missing draft offers a link back to Carousels.
 
 The layout changes at 48rem (768 px).
 

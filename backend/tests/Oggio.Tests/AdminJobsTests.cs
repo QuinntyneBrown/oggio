@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-054, L2-055, L2-058, L2-113
+// Description: Scheduled and manual checks retain queryable history, restrict preview destinations and require owner approval for registry changes.
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;

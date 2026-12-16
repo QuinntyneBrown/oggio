@@ -320,7 +320,8 @@ try {
   } else if (command === 'fast') await local(base, { essential: false });
   else if (command === 'affected') {
     const work = plan(base, true);
-    const lines = Object.keys(inputs).map((name) => `${name}=${work.names.includes(name)}`).join('\n') + '\n';
+    const lines = Object.keys(inputs).map((name) => `${name}=${work.names.includes(name)}\n`).join('') +
+      `image=${work.image ?? true}\n`;
     process.stdout.write(lines);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, lines);
   } else if (Object.hasOwn(stages, command)) await stages[command](undefined, args);

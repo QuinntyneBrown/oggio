@@ -135,7 +135,7 @@ CI runs both builds against an isolated API. It sets the host name itself and re
 
 ## Releases
 
-1. [CI](../.github/workflows/commit.yml) checks each new commit on `main`, then publishes the tested image.
+1. [CI](../.github/workflows/commit.yml) checks each new commit on `main`, then publishes the tested image. Pull requests that change `Dockerfile` or `.dockerignore` also build and smoke test the image with the tested frontend assets. Only the main workflow exports the image for publication.
 2. [Deploy](../.github/workflows/deploy.yml) takes verified commits after the live one, oldest first. It waits for a commit whose checks are unfinished and skips a failed one.
 3. It applies any new migrations, creates a revision without traffic, and checks `/health`, the Toronto calendar and a public event score. It then moves traffic, updates the discovery job and checks again.
 4. If a check fails, it restores both workloads to the previous image. The commit's `release` status shows the reason. The schema is not rolled back.
