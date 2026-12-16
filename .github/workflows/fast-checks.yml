@@ -14,14 +14,19 @@ jobs:
           global-json-file: global.json
       - shell: bash
         run: |
-          F=backend/src/Oggio.Domain/Ranking.cs
-          go(){ echo "// $RANDOM" >> $F; echo "PROBE $1 $(./ci essential HEAD 2>&1 | grep -aE 'backend|\[FAIL\]' | tr '\n' ' ')"; git checkout -q $F; }
-          go warmup
+          cd backend; F=src/Oggio.Domain/Ranking.cs
+          dotnet restore --locked-mode >/dev/null
+          t(){ n=$1; shift; s=$(date +%s%N); "$@" > out.txt 2>&1; c=$?; echo "PROBE $n exit=$c $(( ($(date +%s%N)-s)/1000000 ))ms $(grep -aoE 'Total: .*- |No test match.*|FAIL.' out.txt | head -2 | tr '\n' ' ')"; }
+          t build dotnet build -c Release --no-restore --nologo
+          T="dotnet test -c Release --no-build --nologo"
+          t warm $T
           for i in 1 2 3; do
-            go without-scale
-            sed -i "s/'Category!=Scale'/'Name!=none'/" tools/ci.mjs; git commit -qam x; go all
-            sed -i "s/'Name!=none'/'Category!=Scale'/" tools/ci.mjs; git commit -qam y
+            t all $T
+            t without-scale $T --filter 'Category!=Scale'
+            t name-filter $T --filter 'Name!=none'
           done
+          echo "// $RANDOM" >> $F; t build-edit dotnet build -c Release --no-restore --nologo
+          git checkout -q $F; t build-after-checkout dotnet build -c Release --no-restore --nologo
         env:
           GIT_AUTHOR_NAME: probe
           GIT_AUTHOR_EMAIL: probe@example.org
