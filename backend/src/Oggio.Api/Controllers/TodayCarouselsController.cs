@@ -1,4 +1,5 @@
 using MediatR;
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Application;
 using Oggio.Application.Outings;
@@ -51,6 +52,8 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
         Func<string, CarouselCard> Card)> Qualifying(CancellationToken token)
     {
         var id = HttpContext.Require();
+        // Personal titles and notes are the household's own (L2-142).
+        HttpContext.Response.Headers.CacheControl = "private, no-store";
         // Today answers first, so a household that has not finished setup gets no events.
         var today = await bus.Send(new GetToday(id), token);
         CarouselCard None(string key) => throw new KeyNotFoundException(key);
@@ -72,6 +75,26 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
             .DistinctBy(x => x.Id).ToDictionary(x => x.Id);
         var onToday = days[0].Eligible.Select(x => Verification.EventId(x.Event)).Where(eligible.ContainsKey)
             .ToHashSet();
+        // Personal rows read only this household's own records (L2-244, L2-245).
+        var personal = new List<(Guid Carousel, Row Row)>();
+        var saved = live.FirstOrDefault(item => item.Draft.Signal == "somethingYouSaved");
+        if (saved != null && Similar(family, events, published, eligible.Values
+                .Where(x => onToday.Contains(x.Id))
+                .OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start).ThenBy(x => x.Id, StringComparer.Ordinal)
+                .Select(x => (x.Id, x.Event))) is var (seed, similar))
+            personal.Add((saved.Id, new(saved.Slug, saved.Draft.Title.Replace("{saved}", seed), "",
+                saved.Draft.Size, false, similar)));
+        var nightOut = live.FirstOrDefault(item => item.Draft.Signal == "aNightOut");
+        if (nightOut != null && Booked(family, today.Date) is { } when)
+        {
+            var evening = EveningsForTwo(family, events)
+                .Where(x => published.Contains(x.Id) && !picked.Contains(x.Id)).DistinctBy(x => x.Id).ToArray();
+            foreach (var x in evening) eligible[x.Id] = x;
+            personal.Add((nightOut.Id, new(nightOut.Slug, nightOut.Draft.Title,
+                nightOut.Draft.Note.Replace("{when}", when), nightOut.Draft.Size, false,
+                [.. evening.Select(x => x.Id)])));
+        }
+
         var found = await scores.Read(eligible.Keys, token);
         var mode = family.Answer("cars") == "None" ? "walk" : "drive";
         var zone = TimeZoneInfo.FindSystemTimeZoneById(family.ReadyHome().Zone);
@@ -92,12 +115,66 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
             .OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start).ThenBy(x => x.Id, StringComparer.Ordinal)
             .Select(x => x.Id).ToArray();
         var first = live.FirstOrDefault(item => item.Draft.Rule == "thisWeekend");
-        var rows = live.Where(item => item.Draft.Kind == "editorial" || item == first)
-            .Select(item => item == first
+        var rows = live.Select(item => item == first
                 ? new Row(WeekendSlug, item.Draft.Title, "", item.Draft.Size, true, ahead)
-                : new Row(item.Slug, item.Draft.Title, item.Draft.Note, item.Draft.Size, false,
-                    [.. item.Draft.EventIds.Where(onToday.Contains)]))
-            .Where(x => x.Chosen.Length >= Fewest).ToArray();
+                : item.Draft.Kind == "editorial"
+                    ? new Row(item.Slug, item.Draft.Title, item.Draft.Note, item.Draft.Size, false,
+                        [.. item.Draft.EventIds.Where(onToday.Contains)])
+                    : personal.FirstOrDefault(x => x.Carousel == item.Id).Row)
+            .OfType<Row>().Where(x => x.Chosen.Length >= Fewest).ToArray();
         return (rows, today.Date, Card);
+    }
+
+    // The newest of five saves that still lists, has an interest and has enough events like it.
+    private (string Title, string[] Similar)? Similar(Household family, Listing[] events,
+        HashSet<string> published, IEnumerable<(string Id, Listing Event)> ranked)
+    {
+        var candidates = ranked.ToArray();
+        var now = clock.GetUtcNow();
+        foreach (var save in family.Saved.OrderByDescending(x => x.SavedAt).Take(5))
+        {
+            // Saves keep the pick's identifier, which is the catalogue's in capitals.
+            var key = save.ListingId.ToLowerInvariant();
+            var seed = events.FirstOrDefault(e => Verification.EventId(e) == key);
+            if (seed == null || seed.End <= now || seed.Interests.Length == 0 ||
+                seed.Start > now && !published.Contains(key)) continue;
+            var similar = candidates
+                .Where(x => x.Id != key && x.Event.Interests.Intersect(seed.Interests).Any())
+                .Select(x => x.Id).ToArray();
+            if (similar.Length >= Fewest) return (seed.Title, similar);
+        }
+        return null;
+    }
+
+    // How long ago the household last had a sitter, for a household with a partner and a child.
+    private static string? Booked(Household family, DateOnly today)
+    {
+        if (!family.Answers.ContainsKey("partner-name") || !family.Answers.Keys.Any(key =>
+                key.StartsWith("child", StringComparison.Ordinal) && key.EndsWith("-age", StringComparison.Ordinal)))
+            return null;
+        var last = family.SitterBookings.Select(x => x.Date)
+            .Where(date => date < today && today.DayNumber - date.DayNumber <= 14)
+            .Order().Cast<DateOnly?>().LastOrDefault();
+        return last is not { } day ? null : day == today.AddDays(-1) ? "yesterday"
+            : "last " + day.ToString("dddd", CultureInfo.InvariantCulture);
+    }
+
+    // Adults' events from 17:00, checked without the two rules about children, who stay home.
+    private IEnumerable<(string Id, Listing Event, int Minutes, double Score, string Confidence)> EveningsForTwo(
+        Household family, Listing[] events)
+    {
+        var home = family.ReadyHome();
+        var walk = family.Answer("cars") == "None";
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(home.Zone);
+        var buffers = family.Plans.ToDictionary(p => p.Id, p => travel.PlanBuffer(home, p.Where, walk));
+        var nearby = events
+            .Where(e => e.MinAge >= 16 && TimeZoneInfo.ConvertTime(e.Start, zone).Hour >= 17)
+            .Select(e => new Candidate(e, travel.Minutes(home, e, walk)))
+            .Where(x => x.Minutes <= family.TravelLimit());
+        var faith = catalog.Faiths.GetValueOrDefault(family.Answer("faith") ?? "");
+        var date = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
+        return Ranking.Eligible(family, date, clock.GetUtcNow(), nearby, buffers, faith, childrenStayHome: true)
+            .Select(x => (Id: Verification.EventId(x.Event), x.Event, x.Minutes, x.Score, x.Confidence))
+            .OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start).ThenBy(x => x.Id, StringComparer.Ordinal);
     }
 }

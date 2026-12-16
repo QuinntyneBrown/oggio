@@ -19,6 +19,12 @@ export class TodayCarouselsPage extends TodayPage {
   items(title: string) {
     return this.row(title).getByRole('listitem');
   }
+  /** Whether the row's one-line title is cut off. */
+  titleIsCut(title: string) {
+    return this.row(title)
+      .getByRole('heading', { level: 3 })
+      .evaluate((heading) => heading.scrollWidth > heading.clientWidth);
+  }
   all(title: string) {
     return this.row(title).getByRole('link', { name: /^All \d+ in / });
   }
