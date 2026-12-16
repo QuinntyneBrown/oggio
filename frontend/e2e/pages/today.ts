@@ -26,6 +26,9 @@ export class TodayPage extends AppScreen {
   listing(title: string) {
     return this.link(`See the listing for ${title} (opens in a new tab)`);
   }
+  saveEvent(title: string, action = 'Save event') {
+    return this.pick(title).getByRole('button', { name: action + ' for ' + title, exact: true });
+  }
   /** The quiet-day link to tomorrow's outing in Ahead. */
   get tomorrow() {
     return this.main.getByRole('link', { name: /^Tomorrow looks good/ });
