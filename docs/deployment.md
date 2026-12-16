@@ -71,6 +71,17 @@ Do this in order, because each step depends on the one before:
 
 Verify that `https://oggio.ca/api/auth/state` answers `"configured":true`, that `/sign-in` leaves for Google and returns signed in, and that `https://admin.oggio.ca/api/auth/state` returns 404. Later runs of `setup.ps1` keep these settings.
 
+When a sign-in stops, the visitor reads one message and the log names the check that stopped it:
+
+| Check | What happened |
+| --- | --- |
+| `attempt` | The browser has no open attempt: its ten minutes passed, it was used already, or it started in another browser. |
+| `answer` | Google answered with an error. Closing the Google window is not logged. |
+| `exchange` | The code exchange or the check of Google's token failed, or Google took over 15 seconds. |
+| `held` | A sign-up from a sign-in with no account came after its ten minutes. |
+
+A sign-out logs `ended` or `none` with a hash of the session that is salted when the container starts, so it cannot be matched to the database. No record holds an email, a name, a code or a cookie.
+
 ### What CI proves
 
 CI runs both builds against an isolated API. It sets the host name itself and replaces Google with a local responder, so a green run says nothing about the live domain.

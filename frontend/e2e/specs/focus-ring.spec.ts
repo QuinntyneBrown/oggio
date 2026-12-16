@@ -1,11 +1,13 @@
 // Acceptance Test
-// Traces to: L2-087, L2-089, L2-247
+// Traces to: L2-087, L2-089, L2-167, L2-173, L2-179, L2-247
 // Description: Every family control shows its whole focus ring at 3:1 or more in both themes.
+import { signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
 import { expectClearFocus } from '../fixtures/focus-ring';
 import { resumeSetup } from '../fixtures/household';
 import { test as pages } from '../fixtures/pages';
 import { openToday } from '../fixtures/today';
+import { SignInPage } from '../pages/sign-in';
 
 for (const colorScheme of ['light', 'dark'] as const) {
   for (const width of [390, 1280]) {
@@ -54,8 +56,29 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expectClearFocus(page, 'Today', ['Rephrase on this device']);
       });
 
+      pages('sign-up, a message and the no-account choice', async ({ page }) => {
+        const screen = new SignInPage(page);
+        await screen.serve({ pendingEmail: 'maya.rossi@gmail.com' });
+        await screen.open('sign-up');
+        await expect(screen.google).toBeVisible();
+        await expectClearFocus(page, 'Sign up', ['Back', 'Sign up with Google', 'Sign in']);
+        await screen.open('sign-in', '?state=cancelled');
+        await expect(screen.alert).toBeVisible();
+        await expectClearFocus(page, 'Sign in, cancelled', ['Sign in with Google', 'Sign up']);
+        await screen.open('sign-in', '?state=no-account');
+        await expect(screen.accept).toBeVisible();
+        await expectClearFocus(page, 'No account', ['Sign up with', 'Use another Google account']);
+      });
+
       test.describe('completed household', () => {
         test.use({ complete: true });
+
+        test('My Account and the avatar that leads to it', async ({ account, page }) => {
+          await signedIn(page);
+          await account.open();
+          await expect(account.title).toHaveText('Maya Rossi');
+          await expectClearFocus(page, 'My Account', ['My account', 'Manage on Google', 'Sign out']);
+        });
 
         test('week, month and Household', async ({ ahead, household, page }) => {
           await ahead.open();

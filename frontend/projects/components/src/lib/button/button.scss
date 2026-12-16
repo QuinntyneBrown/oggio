@@ -130,7 +130,6 @@
 }
 // The Google sign-in button keeps its words while it waits: a spinner takes the place of the G.
 .btn--google {
-  --btn-border: var(--color-border-default);
   gap: var(--space-3);
   width: 100%;
 }
