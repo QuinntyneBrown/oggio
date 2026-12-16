@@ -310,7 +310,7 @@ public sealed class AccountSignInTests
         }
         Assert.Equal(0, site.Google.Calls);
         // The attempt is untouched, so the redirect that follows still signs up.
-        Assert.Equal("/setup/name", (await browser.GetAsync(address)).Headers.Location?.OriginalString);
+        Assert.Equal("/setup/about", (await browser.GetAsync(address)).Headers.Location?.OriginalString);
     }
 
     [Fact]
