@@ -62,7 +62,10 @@ export class App {
   protected readonly items = computed(() =>
     this.destinations.map((item) => ({
       ...item,
-      current: this.path() === item.href || (this.editing() && item.href === '/household'),
+      current:
+        this.path() === item.href ||
+        (item.href === '/today' && !!this.path()?.startsWith('/today/')) ||
+        (this.editing() && item.href === '/household'),
     })),
   );
   private readonly accounts = inject(ACCOUNTS);

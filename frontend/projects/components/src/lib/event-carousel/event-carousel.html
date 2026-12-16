@@ -9,7 +9,7 @@
     </div>
     <div class="tools">
       @if (more()) {
-        <a class="all" [ogDestination]="page()"
+        <a class="all" [ogDestination]="page()" (click)="opened.emit()"
           >All {{ row.count }}<span class="sr-only"> in {{ row.title }}</span
           ><og-icon name="chevron-right"
         /></a>
@@ -42,7 +42,7 @@
     }
     @if (more()) {
       <li class="more" (focusin)="reveal($event)">
-        <a [ogDestination]="page()">See all {{ row.count }}</a>
+        <a [ogDestination]="page()" (click)="opened.emit()">See all {{ row.count }}</a>
       </li>
     }
   </ul>
