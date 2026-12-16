@@ -21,9 +21,11 @@ if ($PermissionsOnly) {
     if ($app) {
       # Certificate bindings and the optional login configuration are added after initial setup.
       $domains = @($app.properties.configuration.ingress.customDomains | Where-Object name)
-      $admin.env = @($app.properties.template.containers[0].env | Where-Object name -like 'Admin__*')
+      # Admin and family sign-in are both configured on the live app, not in the template.
+      $admin.env = @($app.properties.template.containers[0].env |
+        Where-Object { $_.name -like 'Admin__*' -or $_.name -like 'Accounts__*' })
       foreach ($setting in $admin.env) {
-        if ($setting.name -in 'Admin__Google__ClientSecret', 'Admin__Smtp__Password' -and !$setting.secretRef) {
+        if ($setting.name -in 'Admin__Google__ClientSecret', 'Admin__Smtp__Password', 'Accounts__Google__ClientSecret' -and !$setting.secretRef) {
           throw "Use a Key Vault reference for $($setting.name)."
         }
         if (!$setting.secretRef) { continue }

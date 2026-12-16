@@ -205,6 +205,7 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 
 - The sign-in is an OpenID Connect authorization code flow with PKCE, `state` and `nonce`. It asks for no scope beyond `openid email profile`, stores no Google token, and sets a `__Host-oggio-session` cookie (`L2-161`, `L2-162`).
 - The design system documents the [Google button](design-system/components/google-button.html) and the [auth page](design-system/components/auth-page.html).
+- Since 16 December 2026 production has the Google client, the database grants and the two settings of the [deployment guide](deployment.md#family-accounts), so the API accepts sign-ins at `oggio.ca`.
 - Accounts change the [Storage decision](specs/L2.md#decisions) and amend [L1-015](specs/L1.md#l1-015-browser-household-optional-account-and-deletion) without ending anonymous households.
 
 ## My Account and the avatar
