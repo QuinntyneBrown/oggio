@@ -86,3 +86,7 @@ section {
     width: min(var(--layout-toast-max), calc(100vw - var(--space-8)));
   }
 }
+.morning__label og-skeleton,
+.morning__hint og-skeleton {
+  display: block;
+}
