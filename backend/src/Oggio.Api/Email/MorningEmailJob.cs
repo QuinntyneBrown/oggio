@@ -98,30 +98,39 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
         var day = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var log = db.EmailSends.Where(x => x.AccountId == id && x.Kind == kind && x.LocalDate == day);
         var state = await log.Select(x => x.State).SingleOrDefaultAsync(token);
-        if (state != null && state != EmailSendState.Retry) return;
+        if (state != null && state is not (EmailSendState.Retry or EmailSendState.Queued)) return;
         if (late)
         {
-            if (state != null) await log.ExecuteUpdateAsync(set => set.SetProperty(x => x.State, EmailSendState.Skipped), token);
+            if (state != null)
+                await log.Where(x => x.State == state).ExecuteUpdateAsync(set =>
+                    set.SetProperty(x => x.State, EmailSendState.Skipped), token);
             return;
         }
         if (household.Home == null || household.ResumeKey != null) return;
-        if (!services.GetRequiredService<MailAllowance>().TryTake()) return;
-        var mail = await Compose(services, kind, householdId, household, token);
+
+        var build = await Compose(services, kind, householdId, household, token);
+        if (build == null)
+        {
+            if (state == null) await Record(EmailSendState.Skipped);
+            else await log.Where(x => x.State == state).ExecuteUpdateAsync(set =>
+                set.SetProperty(x => x.State, EmailSendState.Skipped), token);
+            return;
+        }
+
+        // L2-193, L2-196: finish both formats before queueing. Keep only the
+        // account, kind and local date on disk. A later sweep builds fresh copy.
+        var site = config["Email:SiteUrl"] ?? "https://oggio.ca";
+        var link = $"{site}/unsubscribe?t={services.GetRequiredService<UnsubscribeTokens>().Issue(id, kind)}";
+        var name = household.Answer("name") ?? account.Name.Split(' ')[0];
+        var mail = build(account.Email, name, site, link);
         if (state == null)
         {
-            var row = new EmailSendRow
-            {
-                AccountId = id, Kind = kind, LocalDate = day,
-                // A quiet day is recorded too: silence is the message (L2-035).
-                State = mail == null ? EmailSendState.Skipped : EmailSendState.Sending,
-            };
-            db.EmailSends.Add(row);
-            try { await db.SaveChangesAsync(token); }
-            catch (DbUpdateException) { return; } // Another replica claimed this date.
-            db.Entry(row).State = EntityState.Detached;
-            if (mail == null) return;
+            if (!await Record(EmailSendState.Queued)) return;
+            state = EmailSendState.Queued;
         }
-        else if (mail == null || await log.Where(x => x.State == EmailSendState.Retry)
+
+        if (!await services.GetRequiredService<MailAllowance>().TryTake(token)) return;
+        if (await log.Where(x => x.State == state)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.State, EmailSendState.Sending), token) == 0)
             return;
 
@@ -132,10 +141,7 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
         {
             if (account?.HouseholdId == householdId && Consent(account, kind) == consented)
             {
-                var site = config["Email:SiteUrl"] ?? "https://oggio.ca";
-                var link = $"{site}/unsubscribe?t={services.GetRequiredService<UnsubscribeTokens>().Issue(id, kind)}";
-                var name = household.Answer("name") ?? account.Name.Split(' ')[0];
-                await services.GetRequiredService<IMailSender>().Send(mail(account.Email, name, site, link), token);
+                await services.GetRequiredService<IMailSender>().Send(mail with { To = account.Email }, token);
                 outcome = EmailSendState.Sent;
             }
         }
@@ -146,6 +152,14 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
             logger.LogWarning("Email delivery could not be confirmed ({Kind}).", ex.GetType().Name);
         }
         await log.ExecuteUpdateAsync(set => set.SetProperty(x => x.State, outcome), CancellationToken.None);
+
+        async Task<bool> Record(string initial)
+        {
+            db.EmailSends.Add(new EmailSendRow { AccountId = id, Kind = kind, LocalDate = day, State = initial });
+            try { await db.SaveChangesAsync(token); }
+            catch (DbUpdateException) { return false; } // Another worker already prepared this date.
+            return true;
+        }
     }
 
     /// <summary>What there is to say now, or null when there is nothing worth sending.</summary>

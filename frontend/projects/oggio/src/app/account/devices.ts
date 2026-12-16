@@ -11,8 +11,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ACCOUNTS, type DeviceSession } from '@oggio/api';
-import { Alert, Button, Dialog, Icon, Skeleton, Toast } from '@oggio/components';
+import { Alert, Button, Dialog, Icon, Skeleton } from '@oggio/components';
 import { deviceNames } from './device-names';
+import { AccountMessages } from './account-messages';
 import { lastActive } from './last-active';
 
 interface Row extends DeviceSession {
@@ -23,7 +24,7 @@ interface Row extends DeviceSession {
 /** L2-197 and L2-206: where this account is signed in, read on each visit and never polled. */
 @Component({
   selector: 'og-devices',
-  imports: [Alert, Button, Dialog, Icon, Skeleton, Toast],
+  imports: [Alert, Button, Dialog, Icon, Skeleton, AccountMessages],
   templateUrl: './devices.html',
   styleUrl: './devices.scss',
 })
@@ -45,8 +46,7 @@ export class Devices {
   protected readonly asking = signal(false);
   protected readonly ending = signal(false);
   protected readonly refused = signal(false);
-  protected readonly messages = signal<number[]>([]);
-  private messageId = 0;
+  private readonly messages = viewChild.required(AccountMessages);
 
   constructor() {
     void this.read();
@@ -75,7 +75,7 @@ export class Devices {
       this.ending.set(false);
       this.asking.set(false);
       this.show(left);
-      this.messages.update((all) => [...all, ++this.messageId]);
+      this.messages().say('success', 'Signed out of your other devices.');
       // Once the dialog has closed, or the page behind it could not take focus.
       setTimeout(() => this.heading().nativeElement.focus());
     } catch (e) {
@@ -84,10 +84,6 @@ export class Devices {
       if (e instanceof HttpErrorResponse && e.status === 401) return this.toSignIn();
       this.refused.set(true);
     }
-  }
-
-  protected dismiss(id: number) {
-    this.messages.update((all) => all.filter((message) => message !== id));
   }
 
   private show(sessions: DeviceSession[]) {

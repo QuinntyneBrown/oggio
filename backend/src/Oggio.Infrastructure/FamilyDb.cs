@@ -15,6 +15,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<AccountSessionRow> AccountSessions => Set<AccountSessionRow>();
     public DbSet<DeletionKeyRow> DeletionKeys => Set<DeletionKeyRow>();
     public DbSet<ExportRow> Exports => Set<ExportRow>();
+    public DbSet<MailSlotRow> MailSlots => Set<MailSlotRow>();
     public DbSet<EmailSendRow> EmailSends => Set<EmailSendRow>();
     public DbSet<PushSendRow> PushSends => Set<PushSendRow>();
     public DbSet<PushSubscriptionRow> PushSubscriptions => Set<PushSubscriptionRow>();
@@ -47,6 +48,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         var deletion = model.Entity<DeletionKeyRow>();
         deletion.HasKey(x => x.KeyHash);
         deletion.Property(x => x.KeyHash).HasMaxLength(64);
+        model.Entity<MailSlotRow>().Property(x => x.Id).ValueGeneratedNever();
         var send = model.Entity<EmailSendRow>();
         send.HasKey(x => new { x.AccountId, x.Kind, x.LocalDate });
         send.Property(x => x.Kind).HasMaxLength(16);

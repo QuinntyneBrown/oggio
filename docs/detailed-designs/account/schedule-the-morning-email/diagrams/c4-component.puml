@@ -17,6 +17,7 @@ Container_Boundary(job, "Morning mail job") {
   Component(due, "DueEmailFinder", "C#", "Households whose local time has reached emailTime")
   Component(pick, "PickService", "C#", "Today's picks, as Today shows them")
   Component(build, "MorningEmailBuilder", "C#", "HTML and text parts, headers")
+  Component(limits, "MailAllowance", "C#", "Rolling minute shared with exports")
   Component(send, "MailSender", "C#", "Send keyed by account and local date")
 }
 ComponentDb(db, "Oggio database", "SQL")
@@ -31,6 +32,9 @@ Rel(due, db, "Query")
 Rel(due, pick, "Per household")
 Rel(pick, build, "Picks")
 Rel(build, tok, "Link and header")
-Rel(build, send, "Message")
+Rel(build, db, "Queue without recipient or body")
+Rel(build, limits, "Request slot")
+Rel(limits, db, "Reserve if available")
+Rel(build, send, "Claimed message")
 Rel(send, db, "Send log")
 @enduml

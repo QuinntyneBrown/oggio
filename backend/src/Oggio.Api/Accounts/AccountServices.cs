@@ -22,7 +22,7 @@ internal static class AccountServices
         services.AddScoped<EmailPreferences>();
         services.AddSingleton<UnsubscribeTokens>();
         services.AddSingleton<Email.MorningEmailJob>();
-        services.AddSingleton<Email.MailAllowance>();
+        services.AddScoped<Email.MailAllowance>();
         services.AddSingleton<Email.IMailSender, Email.SmtpMailSender>();
         services.AddSingleton<Push.PushJob>();
         services.AddSingleton<ExportSeal>();

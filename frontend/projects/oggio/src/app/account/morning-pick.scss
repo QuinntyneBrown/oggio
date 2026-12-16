@@ -52,18 +52,6 @@ section {
   grid-row: 2;
   justify-self: start;
 }
-// L2-187: 96 px up on a phone and at the bottom right from MD, newest at the bottom.
-.morning__messages {
-  position: fixed;
-  z-index: var(--z-toast);
-  right: var(--space-4);
-  bottom: var(--layout-toast-offset-xs);
-  left: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  pointer-events: none;
-}
 @media (min-width: 36rem) {
   .morning__row {
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -80,13 +68,14 @@ section {
   .morning__row {
     padding-block: var(--space-4);
   }
-  .morning__messages {
-    left: auto;
-    bottom: var(--layout-toast-offset-md);
-    width: min(var(--layout-toast-max), calc(100vw - var(--space-8)));
-  }
 }
 .morning__label og-skeleton,
 .morning__hint og-skeleton {
   display: block;
+}
+
+.waiting:not([hidden]) {
+  display: inline-block;
+  margin-right: var(--space-1);
+  animation: spin var(--duration-spin) linear infinite;
 }

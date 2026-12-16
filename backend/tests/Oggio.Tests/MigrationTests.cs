@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-104, L2-171, L2-188
+// Traces to: L2-104, L2-171, L2-188, L2-194
 // Description: Verify migration coverage, additive push storage and repeatable SQL Server migrations.
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Infrastructure;
+using Oggio.Api.Email;
 
 namespace Oggio.Tests;
 
@@ -26,6 +27,21 @@ public class MigrationTests
         Assert.Contains("[Endpoint] nvarchar(512)", script);
         Assert.DoesNotContain("DROP TABLE", script);
         Assert.DoesNotContain("ALTER TABLE", script);
+    }
+
+    [Fact]
+    public void MailSlotsAddOnlyANumberAndTimestampToSqlServer()
+    {
+        using var services = Services("Server=localhost;Database=OggioScript;Integrated Security=True");
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        var script = db.GetService<IMigrator>().GenerateScript("DeletionKeys", "MailSlots",
+            MigrationsSqlGenerationOptions.Idempotent);
+        Assert.Contains("CREATE TABLE [MailSlots]", script);
+        Assert.Contains("[UsedAtTicks] bigint", script);
+        Assert.Contains("INSERT INTO [MailSlots]", script);
+        Assert.DoesNotContain("ALTER TABLE", script);
+        Assert.DoesNotContain("DROP TABLE", script);
     }
 
     [Fact]
@@ -59,6 +75,10 @@ public class MigrationTests
             var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
             await db.Database.MigrateAsync();
             Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+            Assert.Equal(100, await db.MailSlots.CountAsync());
+            var allowance = new MailAllowance(db, TimeProvider.System);
+            Assert.True(await allowance.TryTake());
+            Assert.Equal(run + 1, await db.MailSlots.CountAsync(x => x.UsedAtTicks > 0));
             db.Add(new FeedRow { Id = "feed-" + run, Data = "null", CheckedAt = DateTimeOffset.UtcNow });
             await db.SaveChangesAsync();
             Assert.Equal(run + 1, await db.Feeds.CountAsync());

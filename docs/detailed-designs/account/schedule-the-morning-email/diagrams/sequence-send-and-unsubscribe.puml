@@ -29,10 +29,15 @@ alt no pick today
   j -> db : Record the quiet day (L2-189)
 else picks
   p --> j : 1 or 2 picks with reasons and confidence
-  j -> db : Claim account, kind and local date once (L2-194)
-  j -> db : Recheck consent, household and current address
   j -> b : Build with fresh picks
   b --> j : subject, HTML, text, List-Unsubscribe (L2-189, L2-192)
+  j -> db : Queue by account, kind and local date (L2-196)
+  j -> db : Reserve shared slot (L2-194)
+  break No slot left
+    j -> j : Rebuild on a later sweep until the cutoff
+  end
+  j -> db : Claim waiting row once
+  j -> db : Recheck consent, household and current address
   j -> m : Send
   m -> mp : Message to the Google email
   alt definite temporary refusal
@@ -44,6 +49,6 @@ else picks
   end
 end
 u -> uc : Mail app POST /unsubscribe?t=token (one-click)
-uc -> db : emailPick = false for that kind (L2-192)
+uc -> db : Disable that kind and cancel waiting sends (L2-192)
 uc --> u : 200
 @enduml

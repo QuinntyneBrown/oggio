@@ -1,14 +1,29 @@
+using Microsoft.EntityFrameworkCore;
+using Oggio.Infrastructure;
+
 namespace Oggio.Api.Email;
 
-/// <summary>L2-194: at most 100 emails a minute leave this server, so a fault cannot flood the provider.</summary>
-public sealed class MailAllowance(TimeProvider clock)
+/// <summary>L2-194, L2-222: rolling one-minute budgets shared across workers and restarts.</summary>
+public sealed class MailAllowance(FamilyDb db, TimeProvider clock)
 {
-    private sealed class Window(TimeProvider clock, int allowed) : SlidingWindow(clock, allowed, TimeSpan.FromMinutes(1));
-    private readonly Window sent = new(clock, 100), exports = new(clock, 20);
+    public Task<bool> TryTake(CancellationToken token = default) => Reserve(100, token);
 
-    /// <summary>False when this minute is full. The send waits for a later sweep.</summary>
-    public bool TryTake() => sent.TrySpend("mail") == null;
+    // Exports can only use the first 20 slots. Picks use the other 80 first.
+    public Task<bool> TryTakeForExport(CancellationToken token = default) => Reserve(20, token);
 
-    /// <summary>L2-222: exports take at most a fifth of the minute, so picks are never held back by them.</summary>
-    public bool TryTakeForExport() => exports.TrySpend("export") == null && TryTake();
+    private async Task<bool> Reserve(int limit, CancellationToken token)
+    {
+        while (true)
+        {
+            var now = clock.GetUtcNow().UtcTicks;
+            var cutoff = now - TimeSpan.TicksPerMinute;
+            var available = db.MailSlots.Where(x => x.Id <= limit && x.UsedAtTicks <= cutoff);
+            var id = await available.OrderByDescending(x => x.Id).Select(x => (int?)x.Id).FirstOrDefaultAsync(token);
+            if (id is null) return false;
+            // The same predicate guards the write. If another worker got there
+            // first, look again. No transaction stays open while sending mail.
+            if (await available.Where(x => x.Id == id)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.UsedAtTicks, now), token) == 1) return true;
+        }
+    }
 }
