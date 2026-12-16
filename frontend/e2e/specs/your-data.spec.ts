@@ -136,8 +136,12 @@ test('reads the status from the server again on the next visit', async ({ page }
   await page.goto('/account');
   await download(page).click();
   await expect(pendingLine(page)).toBeVisible();
-  await page.getByRole('link', { name: 'Today' }).first().click();
-  await expect(page).toHaveURL(/\/today/);
+  // A move inside the app, so nothing is loaded again for it.
+  await page.evaluate(() => {
+    history.pushState(null, '', '/terms');
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(page.getByRole('heading', { name: 'Your data' })).toHaveCount(0);
   const before = reads;
   await page.goBack();
   await expect(pendingLine(page)).toBeVisible();
