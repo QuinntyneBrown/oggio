@@ -12,6 +12,25 @@ export class EventSearch {
   readonly value = signal('');
   readonly error = signal<QueryError | null>(null);
   readonly keys = keys;
+  readonly shortcuts = [
+    ['Eligible', 'eligible = true'],
+    ['Not eligible', 'eligible = false'],
+    ['Today', 'date = today'],
+    ['Free', 'price = 0'],
+    ['Under $20', 'price < 20'],
+    ['Verified', 'verified = true'],
+    ['Within 30 min', 'driveMinutes <= 30'],
+    ['Score 60+', 'score >= 60'],
+    ['Unrated', 'score = null'],
+  ] as const;
+  toggle(clause: string) {
+    const { terms, order } = this.applied();
+    const key = clause.split(' ')[0];
+    const replacement = terms.filter(
+      (term) => !this.shortcuts.some(([, v]) => v.startsWith(key + ' ') && v === term),
+    );
+    this.update(terms.includes(clause) ? replacement : [...replacement, clause], order);
+  }
   readonly operators = computed(() => operators(this.field()));
   readonly labels: Record<Field, string> = {
     date: 'Date',
@@ -28,7 +47,7 @@ export class EventSearch {
     score: 'Score',
     verified: 'Verified today',
     eligible: 'Eligible',
-    text: 'Title, venue or organiser',
+    text: 'Any text',
     title: 'Title',
     venue: 'Venue',
     organiser: 'Organiser',

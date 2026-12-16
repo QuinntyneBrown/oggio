@@ -71,6 +71,7 @@ export class EventPickerPage extends AdminPage {
   }
   readonly dialog = this.page.getByRole('dialog');
   readonly tray = this.dialog.getByRole('region', { name: 'Selection' });
+  readonly filterField = this.dialog.getByRole('combobox', { name: 'Filter field', exact: true });
   readonly query = this.dialog.getByRole('textbox', { name: 'Event query' });
   readonly results = this.dialog.getByRole('list', { name: 'Event results' }).getByRole('listitem');
   async filter(key: string, op: string, value: string) {

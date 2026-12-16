@@ -37,7 +37,7 @@ p {
 }
 .tray {
   flex: 1;
-  flex-basis: 14rem;
+  flex-basis: 12rem;
 }
 .tray strong {
   white-space: nowrap;
@@ -62,14 +62,12 @@ p {
 }
 
 .actions {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
   max-width: 100%;
-}
-.details {
-  display: block;
 }
 
 .toolbar,
@@ -81,6 +79,7 @@ p {
   gap: 0.5rem;
 }
 .toolbar og-text-field {
+  display: block;
   flex: 1 1 16rem;
   min-width: 0;
 }
@@ -108,9 +107,11 @@ button.chip {
   color: var(--color-fg-on-brand-accent);
 }
 .tools {
+  justify-content: space-between;
   margin-bottom: 0.75rem;
 }
 .tools label {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -183,4 +184,36 @@ textarea {
   .workbench.filters {
     grid-template-columns: 14rem minmax(0, 1fr);
   }
+}
+
+.tools select {
+  width: auto;
+  max-width: 100%;
+}
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 1rem;
+}
+.shortcuts button {
+  border: var(--admin-line);
+  border-radius: 2rem;
+  background: var(--color-bg-surface);
+  padding: 0.375rem 0.625rem;
+  min-height: 2.25rem;
+  font: var(--text-body-compact);
+}
+.shortcuts button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-action);
+}
+.results li:has(input:checked) {
+  border-color: var(--color-brand-accent);
+}
+.results li {
+  background: var(--color-bg-surface);
+}
+.results li label:has(:checked) {
+  background: transparent;
 }

@@ -17,7 +17,7 @@
         type="search"
         icon="search"
         label="Search events"
-        placeholder="Search events, venues, organisers"
+        placeholder="Title, venue or organiser"
         [(value)]="search.quick"
         (keydown.enter)="$event.preventDefault()"
       />
@@ -64,8 +64,23 @@
   <div class="workbench" [class.filters]="search.mode() === 'Filters'">
     @if (search.mode() === 'Filters') {
       <aside>
-        <details [open]="wide">
+        <details [open]="wide()">
           <summary>Filter events</summary>
+          <div class="shortcuts">
+            @for (pair of search.shortcuts; track pair[1]) {
+              <button
+                type="button"
+                [attr.aria-pressed]="search.applied().terms.includes(pair[1])"
+                (click)="search.toggle(pair[1])"
+              >
+                {{
+                  home()
+                    ? pair[0].replace('eligible', 'ready').replace('Eligible', 'Ready')
+                    : pair[0]
+                }}
+              </button>
+            }
+          </div>
           <label
             >Filter field<select
               #field
@@ -73,14 +88,16 @@
               (change)="search.selectField(field.value)"
             >
               @for (key of search.keys; track key) {
-                <option [value]="key">{{ search.labels[key] }}</option>
+                <option [value]="key" [selected]="key === search.field()">
+                  {{ search.labels[key] }}
+                </option>
               }
             </select></label
           >
           <label
             >Comparison<select #op [value]="search.op()" (change)="search.op.set(op.value)">
               @for (key of search.operators(); track key) {
-                <option [value]="key">{{ key }}</option>
+                <option [value]="key" [selected]="key === search.op()">{{ key }}</option>
               }
             </select></label
           >
@@ -185,7 +202,8 @@
           <p role="status">
             {{ filtered().length }} events
             @if (!home()) {
-              · {{ qualifying() }} qualify for the sample household
+              · {{ qualifying() }} {{ qualifying() === 1 ? 'qualifies' : 'qualify' }} for the sample
+              household
             }
             @if (home()) {
               · {{ ready() }} ready
@@ -208,31 +226,7 @@
                   @if (!home() && selected().has(item.id)) {
                     <strong class="chip">{{ position(item.id) }}</strong>
                   }
-                  <span>
-                    <og-carousel-event [event]="item" />
-                    @if (item.facts; as facts) {
-                      <span class="small details"
-                        >{{ item.time }} ·
-                        {{
-                          facts.driveMinutes === null
-                            ? 'Travel unknown'
-                            : facts.driveMinutes + ' min drive'
-                        }}
-                        ·
-                        {{
-                          facts.minAge === null
-                            ? 'Ages unknown'
-                            : 'Ages ' + facts.minAge + '–' + facts.maxAge
-                        }}
-                        · {{ item.cost }} {{ facts.price ? 'CAD' : '' }} ·
-                        {{ facts.category || facts.activity.join(', ') || 'Uncategorised' }}</span
-                      >
-                      @if (!home()) {
-                        <span class="small details">{{
-                          facts.reason || 'Qualifies for the sample household'
-                        }}</span>
-                      }
-                    }
+                  <og-event-result [event]="item" [home]="home()">
                     @if (added) {
                       <span class="chip">Added</span>
                     }
@@ -242,7 +236,7 @@
                     @if (home() && (!row || row.reason)) {
                       <span class="small">{{ row?.reason || 'No longer available' }}</span>
                     }
-                  </span>
+                  </og-event-result>
                 </label>
                 @if (row?.reason) {
                   <a class="text-action" [routerLink]="['/events', item.id, 'images']"

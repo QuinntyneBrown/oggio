@@ -60,6 +60,12 @@ test('the fictional household warning refreshes reasons without losing any selec
   );
   await expect(carousels.picks).toHaveCount(4);
   await expect(carousels.picks.first()).toContainText('Leave by');
+  await expect(carousels.button('Add qualifying events')).toBeVisible();
+  await carousels.act('Add qualifying events');
+  await expect(carousels.event('Family print workshop')).toBeDisabled();
+  await expect(carousels.event('Lantern parade')).toHaveCount(0);
+  await carousels.escape();
+  await expect(carousels.button('Add qualifying events')).toBeFocused();
   api.departed = true;
   await carousels.act('Refresh check');
   await expect(carousels.main).toContainText('0 of 4 events qualify');
@@ -191,6 +197,16 @@ for (const appearance of appearances.filter((theme) => theme.name !== 'Auto-dark
     'picker keyboard, announcements and reflow in ' + appearance.name,
     async ({ shell, carousels, picker, api, home }) => {
       api.sample = true;
+      for (const [i, event] of api.data.events.entries()) {
+        event.venue = [
+          'Maple Park, Toronto',
+          'Oak Studio, Toronto',
+          'Fern Valley, Toronto',
+          'Birch Pool, Toronto',
+          'Meadow Farm, Toronto',
+        ][i];
+        event.time = '4:30 PM – 5:30 PM';
+      }
       await shell.view({ width: 1280, height: 840 }, appearance);
       await shell.open('/carousels/new');
       await carousels.openPicker();
@@ -201,6 +217,8 @@ for (const appearance of appearances.filter((theme) => theme.name !== 'Auto-dark
         await picker.noOverflow();
       }
       await picker.checkAccessibility();
+      await expect(picker.filterField).toBeHidden();
+      await picker.capture('phone-' + appearance.name);
       await picker.keyboard('Query');
       await picker.run('date = unknown');
       await expect(picker.query).toBeFocused();
@@ -246,3 +264,23 @@ if (process.env['PICKER_CHROME']) {
     });
   });
 }
+
+test('the filter rail starts on Date and offers reversible shortcuts', async ({
+  api,
+  picker,
+  carousels,
+  shell,
+}) => {
+  api.sample = true;
+  await picker.fit(1280);
+  await shell.open('/carousels/new');
+  await carousels.openPicker();
+  await expect(picker.filterField).toHaveValue('date');
+  await picker.act('Eligible');
+  await expect(picker.results).toHaveCount(1);
+  await picker.act('Free');
+  await picker.act('Remove filter eligible = true');
+  await expect(picker.results).toHaveCount(4);
+  await picker.act('Query');
+  await expect(picker.query).toHaveValue('price = 0 ORDER BY startTime ASC');
+});

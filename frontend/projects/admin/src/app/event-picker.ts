@@ -1,3 +1,4 @@
+import { EventResult } from './event-result';
 import { AskEvents } from './ask-events';
 import { SavedSearches } from './saved-searches';
 import { EventSearch } from './event-search';
@@ -25,6 +26,7 @@ import { eventsFound } from './catalogue';
   imports: [
     SavedSearches,
     AskEvents,
+    EventResult,
     RouterLink,
     Alert,
     Announcement,
@@ -35,6 +37,7 @@ import { eventsFound } from './catalogue';
     TextField,
   ],
   selector: 'og-event-picker',
+  host: { '(window:resize)': 'resize()' },
   styleUrl: './event-picker.scss',
   templateUrl: './event-picker.html',
 })
@@ -71,7 +74,14 @@ export class EventPicker {
     'driveMinutes ASC',
     'title ASC',
   ];
-  protected readonly wide = matchMedia('(min-width: 992px)').matches;
+  protected readonly wide = signal(matchMedia('(min-width: 992px)').matches);
+  protected resize() {
+    this.wide.set(matchMedia('(min-width: 992px)').matches);
+  }
+  addQualifying() {
+    this.start();
+    this.search.apply('eligible = true');
+  }
   protected propose(text: string) {
     this.search.switch('Query');
     this.search.edit(text);

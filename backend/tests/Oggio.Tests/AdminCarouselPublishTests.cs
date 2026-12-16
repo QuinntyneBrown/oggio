@@ -55,14 +55,26 @@ public class AdminCarouselPublishTests
     private static async Task<JsonElement> Act(HttpClient browser, string id, string action) =>
         await Read(browser.PostAsJsonAsync($"{Admin}/{id}/{action}", new { version = Version(await List(browser)) }));
 
-    private static async Task<HttpClient> Household(AdminApiTests.Site site)
+    private static async Task<HttpClient> Household(AdminApiTests.Site site, bool sample = false)
     {
         var home = site.CreateClient(new() { BaseAddress = new Uri("https://oggio.ca") });
         (await home.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
-        await Read(home.PutAsJsonAsync("/api/steps/about", new { name = "Maya", home = "solo" }));
+        await Read(home.PutAsJsonAsync("/api/steps/about", new { name = "Maya", home = sample ? "kids" : "solo" }));
+        if (sample)
+            await Read(home.PutAsJsonAsync("/api/steps/children", new
+            {
+                children = new[] {
+                    new { name = "Leo", age = 8, interests = Array.Empty<string>() },
+                    new { name = "Ada", age = 5, interests = Array.Empty<string>() }
+                }
+            }));
         await Read(home.PutAsJsonAsync("/api/steps/faith", new { faith = (string?)null }));
         await Read(home.PutAsJsonAsync("/api/steps/location", new { place = "Toronto" }));
         await Read(home.PutAsJsonAsync("/api/steps/driving", new { cars = 1, minutes = 30 }));
+        if (sample)
+            (await home.PostAsJsonAsync("/api/commitments",
+                new { name = "Lunch", day = "Friday", start = "12:00", end = "13:00", who = "Everyone" }))
+                .EnsureSuccessStatusCode();
         await Read(home.PutAsJsonAsync("/api/steps/commitments", new { }));
         return home;
     }
@@ -108,7 +120,7 @@ public class AdminCarouselPublishTests
         Assert.Equal(4, preview.GetProperty("events").GetArrayLength());
         Assert.All(preview.GetProperty("events").EnumerateArray().Take(3),
             e => Assert.Contains("Leave by", e.GetProperty("facts").GetProperty("reason").GetString()));
-        using var home = await Household(site);
+        using var home = await Household(site, sample: true);
         Assert.Empty((await home.GetFromJsonAsync<JsonElement>(Family)).GetProperty("carousels").EnumerateArray());
         var detail = await browser.GetFromJsonAsync<JsonElement>($"{Admin}/{id}");
         var replacements = new[] { late[0], later[3], later[4], later[5] };

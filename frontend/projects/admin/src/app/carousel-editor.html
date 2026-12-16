@@ -121,6 +121,7 @@
                     Events <span class="small muted">{{ picks().length }} of 30</span>
                   </h2>
                   <og-event-picker
+                    #addPicker
                     [chosen]="picks()"
                     [title]="data.title"
                     [note]="data.note"
@@ -147,6 +148,11 @@
                         Meets the minimum of 3 events.
                       }
                     </p>
+                    @if (sample.count < 3) {
+                      <og-button variant="link" (activated)="addPicker.addQualifying()"
+                        >Add qualifying events</og-button
+                      >
+                    }
                     <og-button variant="link" (activated)="preview.reload()"
                       >Refresh check</og-button
                     >
