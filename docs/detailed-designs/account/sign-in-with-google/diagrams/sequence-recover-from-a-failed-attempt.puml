@@ -16,7 +16,7 @@ box "Frontend — Family web app" #E0F2FE
 end box
 box "Backend — Oggio API" #D1FADF
   participant "AuthController" as c
-  participant "AuthRateLimit" as l
+  participant "SignInStarts and SignInReturns" as l
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   database "Oggio database" as db
@@ -30,7 +30,7 @@ alt more than 10 starts in 60 s
   c --> p : 429 with Retry-After
   p --> u : L2-158 Too many tries. Wait a minute, then try again.
 else allowed
-  c --> p : Redirect to Google
+  c --> p : Google address and attempt cookie
   p -> g : Authorization request
   g --> c : GET /auth/google/callback
   c -> l : Check the callback limit (L2-164)
@@ -43,7 +43,7 @@ else allowed
   else access denied by the visitor
     c --> p : Redirect /sign-in?state=cancelled
     p --> u : L2-156 The Google window closed before you finished. Try again when you’re ready.
-  else Google error, expired attempt, invalid answer or timeout
+  else Google error, expired attempt, invalid answer, identity conflict or timeout
     c -> db : Consume a valid attempt once before any exchange
     note over c,g : The code exchange and key retrieval share 10 seconds.\nThe page allows 15 seconds for a pending request.
     c -> c : Log only the failed check (L2-094)

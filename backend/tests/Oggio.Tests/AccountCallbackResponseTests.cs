@@ -15,13 +15,19 @@ public sealed class AccountCallbackResponseTests
     [Fact]
     public async Task TheCallbackTraceNamesTheRouteWithoutItsQuery()
     {
-        using var log = new LoggingTests.Capture();
+        var trace = ActivityTraceId.CreateRandom();
+        var stopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var log = new LoggingTests.Capture(span =>
+        {
+            if (span.TraceId == trace) stopped.TrySetResult();
+        });
         await using var site = new AccountSite(log: log);
         using var browser = site.Browser();
-        var trace = ActivityTraceId.CreateRandom();
         browser.DefaultRequestHeaders.Add("traceparent", $"00-{trace}-{ActivitySpanId.CreateRandom()}-01");
         using var response = await browser.GetAsync(Callback + "private-state");
         Assert.Equal("/sign-in?state=error", response.Headers.Location?.OriginalString);
+        // TestServer can deliver the redirect before ASP.NET Core has stopped the request span.
+        await stopped.Task.WaitAsync(TimeSpan.FromSeconds(10));
         var request = Assert.Single(log.Spans, span => span.TraceId == trace);
         Assert.Equal("/auth/google/callback", request.GetTagItem("url.path"));
         Assert.Null(request.GetTagItem("url.query"));

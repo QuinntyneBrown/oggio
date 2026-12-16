@@ -80,9 +80,10 @@ When a sign-in stops, the log identifies the check that stopped it.
 | `attempt` | The browser has no open attempt: its ten minutes passed, it was used already, or it started in another browser. |
 | `answer` | Google answered with an error. Closing the Google window is not logged. |
 | `exchange` | The code exchange or token check failed, or the exchange and key retrieval reached their shared 10-second deadline. The page has a separate 15-second wait. |
+| `identity` | The email belonged to another Google subject, the stored subject did not match exactly, or a pending identity expired or was consumed during acceptance. No session was issued. |
 | `limit` | The browser exceeded the permitted attempts for its IP address. |
 | `server` | Oggio could not process the callback. |
-| `held` | A sign-up from a sign-in with no account came after its ten minutes. |
+| `held` | No valid pending sign-up was found when the browser asked to accept it. |
 
 A sign-out logs `ended` or `none` with a hash of the session that is salted when the container starts, so it cannot be matched to the database. No record holds an email, a name, a code or a cookie.
 

@@ -13,30 +13,37 @@ Sign-in, the session, the return address and the failure states are in [Sign in 
 
 ## Description
 
-The API side exists and is switched off until a Google client is configured: `AuthController`, `GoogleSignIn` and `AccountStore` ([checks](../../../../backend/tests/Oggio.Tests/AccountSignInTests.cs)). The page exists as `AuthPage` at `/sign-up` and `/sign-in` ([checks](../../../../frontend/e2e/specs/sign-in.spec.ts)). Where a name below differs from the code, the code is right.
+A family can start setup without signing in. Until a Google client is configured, the Google button is disabled and Back still works. Merely opening sign-up starts no Google request and creates no account.
 
-`AuthPage` (family web app) renders `/sign-up` and `/sign-in` from one layout, switching copy by mode. In sign-up mode it shows the heading "Get a pick for your family, every day", the "Sign up with Google" button, the line "We only take your name and email from Google. We never post or read your contacts.", the link to sign in and the terms line (L2-152, L2-153). Below LG it renders one column. From LG it adds the aside with the pick that Welcome features (L2-166).
+`AuthPage` (family web app) renders `/sign-up` and `/sign-in` from one layout, switching copy by mode. In sign-up mode it shows the heading "Get a pick for your family, every day", the "Sign up with Google" button, the line "We get your name, email, Google ID and photo link from Google. We never post or read your contacts.", the link to sign in and the terms line (L2-152, L2-153). Below LG it renders one column. From LG it adds the aside with the pick that Welcome features (L2-166).
 
-`AuthApi` calls `POST /api/auth/google/start` with the mode and the return address. The API answers with the Google authorization address and the page navigates to it by redirect, never by popup (L2-161).
+The last line reads “By signing up you agree to Oggio’s terms and privacy policy.” The [terms](../../../../TERMS.md) at `/terms` and the [privacy policy](../../../../PRIVACY.md) at `/privacy` open in separate tabs. Each link’s accessible name adds “(opens in a new tab)”. The original sign-up page stays in place. Sign-in omits both this line and the lock note.
+
+`AccountsClient` calls `POST /api/auth/google/start` with the mode and the return address. The API answers with the Google authorization address and the page navigates to it by redirect, never by popup (L2-161).
 
 `AuthController` (API) owns three operations for sign-up: `start`, `callback` and `pending/accept`. `GoogleSignIn` builds the authorization request with `scope=openid email profile`, a 256-bit `state`, a `nonce` and a PKCE `S256` challenge, and later checks the ID token signature, issuer, audience, expiry, `nonce` and `email_verified`. `AccountStore` consumes the attempt once before the exchange. The browser carries a 10-minute `__Host-oggio-auth` cookie that binds it to the attempt.
 
-`AccountStore.Find` looks up the Google subject. A new subject creates an account with the verified email, name and optional photo address. An existing subject refreshes those three fields and the last sign-in time without disclosing that the account existed (L2-153).
+`AccountStore.Match` looks for an exact match on the verified Google subject (`sub`). In one serializable transaction it checks a new or changed email against other accounts without regard to case, then creates or updates the account. Only a new subject with an unused email can create an account. A returning subject refreshes its verified email, name, optional photo address and last sign-in time.
 
-`HouseholdAttachment.Attach` reads the household from the `__Host-oggio` cookie, if any, and sets `Household.AccountId`. The household keeps every answer and its setup position, and the cookie keeps working (L2-160). A browser with no household receives one at the first setup question.
+If the email belongs to another subject, or the database returns a subject that differs in case, `AccountMatch.Conflict` is true. `AuthController` logs only the check name `identity` and redirects to `/sign-up?state=error` (L2-158). No account is created, changed or linked, and no session is issued.
 
-The API issues the `__Host-oggio-session` cookie and discards every Google token. [L2-161 criterion 4](../../../specs/L2.md#l2-161-google-authorization-code-flow) permits the photo address only if it satisfies L2-181. Oggio records the first sign-up and last sign-in times itself. The existing privacy line above still omits the photo address. [#302](https://github.com/QuinntyneBrown/oggio/issues/302) covers the wording and the missing terms links.
+`AccountStore.Match` calls `AuthController.Open` inside the same transaction. For a new account, `AccountStore.HasOwner` checks that no account owns the browser’s household before `AccountStore.Attach` links it through `AccountRow.HouseholdId`. Every saved group, weekly plan and setup position stays in that household. The original `__Host-oggio` cookie still works. A browser with no household gets a household cookie and can continue using it after sign-out (L2-160). If the browser’s household already belongs to another account, the new account starts with a fresh household.
+
+When the browser already has a different household, the two stay separate. Deleting the account’s household leaves the account signed in and empty. Starting over then creates a fresh household for that account. Neither action changes the older anonymous household, which reopens on sign-out. Closing the account itself is [planned separately](../../../journeys.md#data-export-and-account-deletion).
+
+The profile, household attachment and session commit together. If household creation or the session write fails, the transaction rolls back. Only after commit does `AuthController.SetCookies` expire the attempt cookie and send the `__Host-oggio-session` cookie and any new household cookie. The API discards every Google token. [L2-161 criterion 4](../../../specs/L2.md#l2-161-google-authorization-code-flow) permits the photo address only if it satisfies L2-181. Oggio records the first sign-up and last sign-in times itself. The profile picture is fetched directly by the browser without a referrer. Oggio stores no image file. The privacy page explains what families can delete today and which controls are planned.
 
 | Outcome of the callback | Result |
 |---|---|
-| New subject, browser has a household | Account created, household attached, setup resumes at the saved question or Today |
-| New subject, no household | Account created, first setup question |
-| Known subject | Signed in as in sign-in, no second account |
+| New subject, browser has an anonymous household | Account created, household attached, setup resumes at the saved question or Today |
+| New subject, no household or one belonging to another account | Account created, first setup question |
+| Known subject | Open the existing account without disclosing that it already existed |
+| Different subject, email already in use | Generic failure, no new account and no access to the existing account |
 | Email not verified, bad `state`, failed exchange | No account, the error message of L2-158 |
 
-The sign-in page offers "Sign up with {email}" after a sign-in with an unknown email (L2-157). `POST /api/auth/pending/accept` then creates the account from the identity that the server held for up to 10 minutes. No second Google window opens. The page logic for that state belongs to the sign-in feature.
+The sign-in page offers "Sign up with {email}" after a sign-in with an unknown email (L2-157). `POST /api/auth/pending/accept` runs `AccountStore.Match` again with sign-up enabled, using the verified identity held for up to 10 minutes. The transaction consumes the pending identity once before checking the subject and email again. It creates a new account or reopens one created for the same subject in the meantime. If another request consumed the identity, it expired during acceptance or another subject claimed the email, the server logs `identity` and returns HTTP 410 with the same generic message as a missing identity. No second Google window opens.
 
-**Acceptance tests** — [Shared Google flow](../../../test-plans/google-sign-in.md) and [household attachment](../../../../backend/tests/Oggio.Tests/AccountSessionTests.cs).
+**Acceptance tests** — [Sign-up and privacy checks](../../../test-plans/google-sign-in.md#verify-optional-sign-up), [household attachment](../../../../backend/tests/Oggio.Tests/AccountHouseholdTests.cs) and [sign-out and shared browsers](../../../../backend/tests/Oggio.Tests/AccountSessionTests.cs).
 
 **Mocks** — [Sign up](../../../mocks/pages/sign-up/default.html) · [Waiting for Google](../../../mocks/pages/sign-up/signing-in.html) · [Finishing](../../../mocks/pages/sign-up/loading.html) · [Window closed](../../../mocks/pages/sign-up/cancelled.html) · [Google failed](../../../mocks/pages/sign-up/error.html) · [Switched off](../../../mocks/pages/sign-up/unconfigured.html) · [Sign in with no account](../../../mocks/pages/sign-in/no-account.html)
 
@@ -47,7 +54,7 @@ The sign-in page offers "Sign up with {email}" after a sign-in with an unknown e
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-152`](../../../specs/L2.md#l2-152-sign-up-and-sign-in-page) | `L1-028` | Sign-up and sign-in shall share one page that offers only Google, a link to the other mode and a way back, and shall show today's pick beside the content from LG. |
-| [`L2-153`](../../../specs/L2.md#l2-153-sign-up-with-google) | `L1-028` | The page shall create an account from a verified Google identity and sign the person in. An email that already has an account shall sign in. |
+| [`L2-153`](../../../specs/L2.md#l2-153-sign-up-with-google) | `L1-028` | The page shall disclose the Google fields, link the terms and privacy policy, and create an account only for a new, verified Google subject with an unused email. A returning subject shall reopen its account. |
 | [`L2-160`](../../../specs/L2.md#l2-160-a-household-meets-an-account) | `L1-015` | A browser's anonymous household shall be attached to the new account without losing an answer. An account's household shall win when sign-in meets a different anonymous household, and the two shall not merge. |
 | [`L2-165`](../../../specs/L2.md#l2-165-sign-up-privacy) | `L1-028` | Oggio shall keep only the Google subject, verified email, name, optional validated photo address and two times, shall send no household data to Google and shall load no Google script. |
 | [`L2-166`](../../../specs/L2.md#l2-166-sign-in-layout-from-xs-to-xl) | `L1-028` | The page shall use one column below LG, a 420 px content column, and no horizontal scrolling at 320 px or 200% zoom. |
@@ -68,13 +75,13 @@ The API completes the Google exchange. The web app handles no Google token.
 
 ### Components
 
-`AuthController` coordinates the flow. `AccountService` and `HouseholdAttachment` change data, and `SessionService` sets the cookie.
+`AuthController` coordinates the flow. `GoogleSignIn` checks Google’s response. `AccountStore` persists the account, household link and session.
 
 ![Components — Sign up with Google](diagrams/c4-component.png)
 
 ### Class structure
 
-An `Account` owns at most one `Household`. A `Household` without an `AccountId` is an anonymous browser household.
+`AccountMatch.Opened` carries the next page and cookie values after a successful transaction. `AccountMatch.Conflict` signals an identity conflict or a pending identity that could no longer be consumed. An `AccountRow` links to at most one household. Its `HouseholdId` becomes empty after household deletion.
 
 ![Class structure — Sign up with Google](diagrams/class-structure.png)
 

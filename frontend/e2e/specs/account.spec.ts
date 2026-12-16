@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-159, L2-169, L2-170, L2-171, L2-172, L2-175, L2-177, L2-178, L2-179, L2-181, L2-219
+// Traces to: L2-159, L2-160, L2-165, L2-169, L2-170, L2-171, L2-172, L2-175, L2-177, L2-178, L2-179, L2-181, L2-219
 // Description: My Account opens only for a signed-in browser, shows who is signed in with Google, signs out to Welcome with one message, and explains a failed read or sign-out.
 import { maya, signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
@@ -107,13 +107,18 @@ test('the Google photo covers the initial, and the initial stays when it cannot 
     'base64',
   );
   let photo = { contentType: 'image/png', body: pixel };
-  await page.route('https://lh3.googleusercontent.com/**', (route) => route.fulfill(photo));
+  const referrers: (string | null)[] = [];
+  await page.route('https://lh3.googleusercontent.com/**', async (route) => {
+    referrers.push(await route.request().headerValue('referer'));
+    await route.fulfill(photo);
+  });
   await signedIn(page, { ...maya, pictureUrl: 'https://lh3.googleusercontent.com/a/maya=s96-c' });
   await account.open();
   const image = account.avatar.locator('img');
   await expect(image).toHaveJSProperty('complete', true);
   await expect(image).toHaveAttribute('alt', '');
   await expect(image).toHaveAttribute('referrerpolicy', 'no-referrer');
+  expect(referrers).toEqual([null]);
   await expect(image).toHaveAttribute('decoding', 'async');
   expect(await image.evaluate((img: HTMLImageElement) => [img.width, img.height])).toEqual([
     72, 72,
@@ -160,7 +165,8 @@ test('Sign out waits, then lands on Welcome with one message', async ({
     caches: await caches.keys(),
     cookie: document.cookie,
   }));
-  for (const value of [maya.email, maya.name]) expect(kept.stored + kept.cookie).not.toContain(value);
+  for (const value of [maya.email, maya.name])
+    expect(kept.stored + kept.cookie).not.toContain(value);
   expect(kept.caches).toEqual([]);
   expect(kept.cookie).not.toContain('__Host-oggio-account');
   expect(await welcome.accessibilityIssues()).toEqual([]);
@@ -175,6 +181,27 @@ test('Sign out waits, then lands on Welcome with one message', async ({
   await expect(welcome.signedOut).toHaveCount(0);
 });
 
+test('after sign-out Find events uses the separate household on this browser', async ({
+  account,
+  welcome,
+  page,
+}) => {
+  await signedIn(page);
+  let local = false;
+  await page.route('**/api/household', (route) =>
+    route.fulfill({ json: local ? { ...household(true), next: 'faith' } : household() }),
+  );
+  await page.route('**/api/auth/sign-out', (route) => {
+    local = true;
+    return route.fulfill({ status: 204 });
+  });
+  await account.open();
+  await account.signOut.click();
+  await expect(welcome.signedOut).toBeVisible();
+  await welcome.findEvents.click();
+  await expect(page).toHaveURL('/setup/faith');
+});
+
 test('on a phone the signed-out message sits above the footer and goes after six seconds', async ({
   account,
   welcome,
@@ -184,9 +211,17 @@ test('on a phone the signed-out message sits above the footer and goes after six
   await page.route('**/api/auth/sign-out', (route) => route.fulfill({ status: 204 }));
   await page.setViewportSize({ width: 390, height: 844 });
   await account.open();
+  await expect(account.signOut).toBeEnabled();
   await page.clock.install({ time: new Date('2026-07-11T12:00:00Z') });
+  // Exclude wall time spent on the request, layout checks and browser automation.
+  await page.clock.pauseAt(new Date('2026-07-11T12:01:00Z'));
   await account.signOut.click();
-  await expect(welcome.signedOut).toBeVisible();
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(16);
+      return welcome.signedOut.isVisible();
+    })
+    .toBe(true);
   await expect
     .poll(async () => {
       const toast = (await welcome.signedOut.boundingBox())!;
@@ -195,7 +230,7 @@ test('on a phone the signed-out message sits above the footer and goes after six
     .toBeLessThanOrEqual((await welcome.footer.boundingBox())!.y);
   await page.clock.fastForward(5_900);
   await expect(welcome.signedOut).toBeVisible();
-  await page.clock.fastForward(200);
+  await page.clock.runFor(200);
   await expect(welcome.signedOut).toHaveCount(0);
 });
 
@@ -387,7 +422,9 @@ test.describe('when a call fails', () => {
     });
     await account.tryAgain.click();
     await expect(account.title).toHaveText(maya.name);
-    expect(await page.evaluate(() => (window as unknown as { seen: { skeleton: boolean } }).seen)).toEqual({
+    expect(
+      await page.evaluate(() => (window as unknown as { seen: { skeleton: boolean } }).seen),
+    ).toEqual({
       skeleton: false,
     });
   });

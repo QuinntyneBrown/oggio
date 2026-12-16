@@ -6,18 +6,18 @@ A family that signed up (see [Sign up with Google](../sign-up-with-google/README
 
 **session** — signed-in period of a browser, held in the `__Host-oggio-session` cookie for up to 30 days
 **return address** — path of the page that the visitor came from, carried to sign-in and used after success
-**no-account state** — sign-in outcome in which Google verified an email that has no Oggio account
+**no-account state** — sign-in outcome for an unknown Google subject with an unused verified email
 **auth state** — what the page shows while waiting, after a response or when sign-in is unavailable
 
 Accounts are optional. Sign-in never blocks Today, setup or an anonymous household.
 
 ## Description
 
-The API side exists and is switched off until a Google client is configured: `AuthController`, `GoogleSignIn` and `AccountStore` ([checks](../../../../backend/tests/Oggio.Tests/AccountSignInTests.cs)). The page exists as `AuthPage` at `/sign-up` and `/sign-in` ([checks](../../../../frontend/e2e/specs/sign-in.spec.ts)). Welcome offers **Sign in** ([checks](../../../../frontend/e2e/specs/welcome-sign-in.spec.ts)). Where a name below differs from the code, the code is right.
+The API side exists and is switched off until a Google client is configured: `AuthController`, `GoogleSignIn` and `AccountStore` ([checks](../../../../backend/tests/Oggio.Tests/AccountSignInTests.cs)). The page exists as `AuthPage` at `/sign-up` and `/sign-in` ([checks](../../../../frontend/e2e/specs/sign-in.spec.ts)). Welcome offers **Sign in** ([checks](../../../../frontend/e2e/specs/welcome-sign-in.spec.ts)).
 
 `Welcome` shows a quiet "Sign in" button beside "Find events" from SM, and "I have an account · Sign in" under it on phones. Both are hidden while a household is being resumed. After sign-out, Welcome shows the message "You’re signed out. Your household is saved for next time." once (L2-159).
 
-`AuthPage` shows the sign-in mode and the states of the following table. A guard, `redirectIfSignedIn`, sends a visitor with a live session to Today or to the question they stopped at (L2-152).
+`AuthPage` shows the sign-in mode and the states of the following table. The `signedOut` guard sends a visitor with a live session to Today or to the question they stopped at (L2-152).
 
 | Auth state | Cause | Button and message | Mock |
 |---|---|---|---|
@@ -25,8 +25,8 @@ The API side exists and is switched off until a Google client is configured: `Au
 | signing-in | The Google window is open | Busy, "Waiting for Google…" | [signing-in](../../../mocks/pages/sign-in/signing-in.html) |
 | loading | Google answered, Oggio is finishing | Busy, "Signing you in…" | [loading](../../../mocks/pages/sign-in/loading.html) |
 | cancelled | The window closed or access was denied | Ready, alert "The Google window closed before you finished. Try again when you’re ready." | [cancelled](../../../mocks/pages/sign-in/cancelled.html) |
-| no-account | Google verified an email with no account | "Sign up with {email}" and "Use another Google account" | [no-account](../../../mocks/pages/sign-in/no-account.html) |
-| error | Google failed, the attempt was invalid, or a deadline expired | Ready, alert "Google sign-in didn’t finish. Please try again." | [error](../../../mocks/pages/sign-in/error.html) |
+| no-account | The Google subject is unknown and the verified email is unused | "Sign up with {email}" and "Use another Google account" | [no-account](../../../mocks/pages/sign-in/no-account.html) |
+| error | Google failed, the attempt was invalid, the identity conflicted with another account or a deadline expired | Ready, alert "Google sign-in didn’t finish. Please try again." | [error](../../../mocks/pages/sign-in/error.html) |
 | failing | Oggio failed to start or finish sign-in | Ready, alert "Couldn’t sign you in right now. Please try again in a moment." | [error layout](../../../mocks/pages/sign-in/error.html) |
 | limited | Too many starts or callbacks | Ready, alert "Too many tries. Wait a minute, then try again." | [error layout](../../../mocks/pages/sign-in/error.html) |
 | unconfigured | No Google client is configured | Disabled, alert "Google sign-in isn’t available yet. You can keep using Oggio without an account." Back still works. | [unconfigured](../../../mocks/pages/sign-in/unconfigured.html) |
@@ -37,11 +37,13 @@ The API side exists and is switched off until a Google client is configured: `Au
 
 `AccountStore.Take` consumes the unexpired attempt once, matching `state` and the browser’s `__Host-oggio-auth` cookie. A missing cookie, wrong state or replay prevents a call to Google. `GoogleSignIn` exchanges the code with its PKCE verifier and checks the ID token’s signature, issuer, audience, expiry, `nonce` and verified email. The exchange and any signing-key retrieval share a 10-second deadline (L2-168 criterion 4). The page allows 15 seconds for a pending request (L2-155). A retry creates a new state, nonce and verifier, even if the previous exchange failed.
 
-`AccountStore.Find` looks up the Google subject. For an existing account, the server refreshes the verified email, name and optional [validated photo address](../../../specs/L2.md#l2-181-account-photo), then records the sign-in time. It discards all tokens. The response sets `__Host-oggio-session` (HttpOnly, Secure, SameSite=Lax, Path=/, no Domain, 30 days). Only the SHA-256 of the value is stored (L2-162). The same call sets the account's `__Host-oggio` household cookie when the browser has none.
+`AccountStore.Match` checks the verified Google subject (`sub`) with sign-up disabled. An exact match refreshes the verified email, name and optional [validated photo address](../../../specs/L2.md#l2-181-account-photo) and records the sign-in time. A new or changed email is checked against other accounts without regard to case in the same transaction. An email belonging to another subject or a database result with a different subject sets `AccountMatch.Conflict`. The server logs `identity`, redirects to `/sign-in?state=error` and issues no session. It never links accounts by email.
 
-An unknown subject stores a `PendingIdentity` on the server for 10 minutes and redirects to `/sign-in?state=no-account`. The page reads the email from the pending identity, never from the URL. Leaving the choice unmade sends `POST /api/auth/pending/discard` as a beacon, which deletes the identity at once (L2-157).
+The API discards all Google tokens. `AccountStore.Match` calls `AuthController.Open` inside the same transaction as the profile update. The household selection and session must succeed before the transaction commits. `AccountMatch.Opened` then supplies the next page and cookie values. `AuthController.SetCookies` sets `__Host-oggio-session` (HttpOnly, Secure, SameSite=Lax, Path=/, no Domain, 30 days). Only the SHA-256 of the value is stored (L2-162). The same call sets the account's `__Host-oggio` household cookie when the browser has none.
 
-When the browser already holds a different anonymous household, the account's household opens and the anonymous one stays in place and unused. Offering its deletion belongs to My Account and is `<TO SUPPLY>` in this design (L2-160, an assumption open to change).
+For an unknown subject with an unused email, `AccountStore.Hold` keeps a `PendingIdentityRow` on the server for 10 minutes. The browser returns to `/sign-in?state=no-account`. Choosing “Sign up with {email}” [checks the identity again](../sign-up-with-google/README.md) before creating an account. The page reads the email from the pending identity, never from the URL. Leaving the choice unmade sends `POST /api/auth/pending/discard` as a beacon. The API deletes the identity on receipt. If the request never arrives, the identity expires and a later sign-in attempt clears the expired row (L2-157).
+
+When the browser already holds a different anonymous household, the account’s household opens and the anonymous one stays in place. Deleting the account’s household leaves the account signed in with no household. Starting over creates a fresh household for the account. The original anonymous one reopens on sign-out (L2-160).
 
 Writes to `/api/auth/*` use the same-origin checks of L2-091. Every response from the sign-in and callback endpoints sends `Cache-Control: no-store`. Logs record the operation name only, never the code, token, email or name (L2-094).
 
@@ -90,13 +92,13 @@ The API holds every secret of the flow. The web app reads only the session state
 
 ### Class structure
 
-`AuthAttempt` is consumed once. `PendingIdentity` and `AccountSession` hold the only server-side state that outlives a request.
+`AccountStore` consumes an `AuthAttemptRow` once. After `AccountStore.Match`, the API either sends the new session cookie, holds a `PendingIdentityRow` or reports a generic failure.
 
 ![Class structure — Sign in with Google](diagrams/class-structure.png)
 
 ### Behaviour — Sign in and open the household
 
-The sequence ends in the account's household or in the no-account state.
+A returning subject opens its household. An unknown subject with an unused email can choose to sign up. An identity conflict returns to the sign-in page with the generic error.
 
 ![Behaviour — Sign in and open the household](diagrams/sequence-sign-in-and-open-the-household.png)
 

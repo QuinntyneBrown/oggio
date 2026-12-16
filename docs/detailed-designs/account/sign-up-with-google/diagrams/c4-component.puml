@@ -4,25 +4,19 @@ LAYOUT_WITH_LEGEND()
 title Components — Sign up with Google
 Container_Boundary(web, "Family web app") {
   Component(page, "AuthPage", "Angular component", "Renders sign-up and sign-in\nfrom one layout")
-  Component(client, "AuthApi", "Angular service", "start() and session()")
+  Component(client, "AccountsClient", "Angular service", "Starts sign-up and reads account state")
+  Component(documents, "Terms and privacy", "Public pages", "Read /terms and /privacy without signing in")
 }
 Container_Boundary(api, "Oggio API") {
-  Component(ctrl, "AuthController", "ASP.NET Core controller", "start, callback and session")
-  Component(oidc, "GoogleOidcClient", "C#", "PKCE, state, nonce, token exchange\nand ID token checks")
-  Component(attempts, "AuthAttemptStore", "C#", "One-use attempt records")
-  Component(accounts, "AccountService", "C#", "Finds or creates the account")
-  Component(attach, "HouseholdAttachment", "C#", "Attaches the browser's household")
-  Component(sessions, "SessionService", "C#", "Issues ~_~_Host-oggio-session")
+  Component(ctrl, "AuthController", "ASP.NET Core controller", "Selects the household and sets the session cookie")
+  Component(oidc, "GoogleSignIn", "C#", "PKCE, state, nonce, token exchange\nand ID token checks")
+  Component(accounts, "AccountStore", "C#", "Checks the Google subject and email, attaches the household and issues the session")
   ComponentDb(db, "Oggio database", "SQL", "Account, Household, AuthAttempt")
 }
+Rel(page, documents, "Opens each policy in its own tab")
 Rel(page, client, "Starts sign-up")
 Rel(client, ctrl, "POST /api/auth/google/start", "HTTPS")
 Rel(ctrl, oidc, "Builds the request and checks the answer")
-Rel(oidc, attempts, "Saves and consumes")
-Rel(ctrl, accounts, "Creates the account")
-Rel(ctrl, attach, "Attaches the household")
-Rel(ctrl, sessions, "Signs in")
-Rel(accounts, db, "Persists", "EF Core")
-Rel(attach, db, "Persists", "EF Core")
-Rel(attempts, db, "Persists", "EF Core")
+Rel(ctrl, accounts, "Consumes one attempt, signs up or signs in")
+Rel(accounts, db, "Reads and writes", "EF Core")
 @enduml

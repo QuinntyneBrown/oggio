@@ -75,7 +75,9 @@ internal static class AccountSession
             {
                 var signedIn = await Resume(context);
                 if (signedIn != null) context.Items[Item] = signedIn;
-                context.Items[BrowserSession.Item] = signedIn?.Household ?? await Household(context);
+                // An account whose household was deleted has no household. A separate anonymous
+                // cookie on this browser is for use only after sign-out.
+                context.Items[BrowserSession.Item] = signedIn == null ? await Household(context) : signedIn.Household;
             }
             await next();
         });

@@ -23,6 +23,7 @@
             "browser": "projects/oggio/src/main.ts",
             "index": "projects/oggio/src/index.html",
             "tsConfig": "projects/oggio/tsconfig.app.json",
+            "loader": { ".md": "text" },
             "inlineStyleLanguage": "scss",
             "assets": [
               {

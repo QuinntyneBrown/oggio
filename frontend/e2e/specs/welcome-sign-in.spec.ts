@@ -1,9 +1,102 @@
 // Acceptance Test
-// Traces to: L2-159, L2-152, L2-163, L2-174
+// Traces to: L2-159, L2-152, L2-163, L2-165, L2-174
 // Description: Welcome offers Sign in on a first visit, beside Find events from 576 px and under it on a phone, never while resuming. A signed-in family skips Welcome and the sign-in pages.
 import { signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
 import { resumeSetup } from '../fixtures/household';
+import { SignInPage } from '../pages/sign-in';
+
+test('Find events starts anonymous setup without an account request or a call to Google', async ({
+  page,
+  baseURL,
+  welcome,
+  setup,
+}) => {
+  const unexpected: string[] = [];
+  page.on('request', (request) => {
+    const { origin, pathname } = new URL(request.url());
+    if (origin !== baseURL || /^\/api\/(account|auth)\b/.test(pathname))
+      unexpected.push(origin + pathname);
+  });
+  await welcome.open();
+  await welcome.start();
+  await expect(page).toHaveURL('/setup/about');
+  await expect(setup.title).toBeVisible();
+  expect(unexpected).toEqual([]);
+  const cookies = await page.context().cookies();
+  expect(
+    cookies.filter((cookie) => /^__Host-oggio-(account|auth|session)$/.test(cookie.name)),
+  ).toEqual([]);
+});
+
+for (const exit of ['home', 'back'] as const) {
+  test(`${exit} skips mode changes and returns to the original Welcome visit`, async ({
+    welcome,
+    page,
+  }) => {
+    const screen = new SignInPage(page);
+    const writes: string[] = [];
+    page.on('request', (request) => {
+      if (request.method() !== 'GET') writes.push(request.method() + ' ' + request.url());
+    });
+    await welcome.open('/?visit=family');
+    await welcome.button('I have an account · Sign in').press('Enter');
+    await screen.link('Sign up').press('Enter');
+    await expect(page).toHaveURL('/sign-up?return=%2F');
+    await screen[exit].press('Enter');
+    await expect(page).toHaveURL('/?visit=family');
+    await expect(welcome.headline).toBeVisible();
+    expect(writes).toEqual([]);
+  });
+}
+
+test('direct sign-in falls back to Welcome after switching modes', async ({ welcome, page }) => {
+  const screen = new SignInPage(page);
+  await screen.open('sign-in', '?state=error&return=%2Fplans');
+  await expect(screen.alert).toBeVisible();
+  await screen.link('Sign up').press('Enter');
+  await expect(page).toHaveURL('/sign-up?return=%2Fplans');
+  await expect(screen.alert).toHaveCount(0);
+  await screen.back.press('Enter');
+  await expect(page).toHaveURL('/');
+  await expect(welcome.headline).toBeVisible();
+});
+
+test('the sign-up aside uses the same published pick and photo as Welcome', async ({
+  welcome,
+  page,
+}) => {
+  const screen = new SignInPage(page);
+  const pick = {
+    title: 'Winter concert',
+    date: '2026-12-19',
+    when: '10:00 AM – 11:00 AM',
+    location: 'River Hall, Ottawa',
+    cost: 'Free',
+    image: '/api/home-pick/photo/test',
+    alt: 'A choir on stage',
+  };
+  await page.route('**/api/home-pick', (route) => route.fulfill({ json: pick }));
+  await page.route('**/api/home-pick/photo/test', (route) =>
+    route.fulfill({ path: '../docs/mocks/assets/admin/p1.jpg' }),
+  );
+  await page.setViewportSize({ width: 991, height: 800 });
+  await welcome.open();
+  await expect(welcome.featured).toContainText(pick.title);
+  await expect(welcome.photo).toHaveAttribute('src', pick.image);
+  await welcome.header.getByRole('button', { name: 'Sign in' }).click();
+  await screen.link('Sign up').click();
+  await expect(screen.google).toHaveAccessibleName('Sign up with Google');
+  await expect(screen.aside).toHaveCount(0);
+  await page.setViewportSize({ width: 992, height: 800 });
+  await expect(screen.aside).toBeVisible();
+  await expect(screen.aside).toContainText('Today’s pick near Ottawa');
+  await expect(screen.aside).toContainText(pick.title);
+  await expect(screen.aside).toContainText(pick.when + ' · River Hall · Free');
+  await expect(screen.aside.locator('img')).toHaveAttribute('src', pick.image);
+  await expect(screen.aside).toHaveAttribute('aria-hidden', 'true');
+  await expect(screen.aside.locator('a')).toHaveCount(0);
+});
 
 test('a first visit offers a quiet Sign in beside Find events and returns to Welcome', async ({
   welcome,

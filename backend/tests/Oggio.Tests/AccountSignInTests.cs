@@ -102,6 +102,49 @@ public sealed class AccountSignInTests
     }
 
     [Fact]
+    public async Task AReassignedAddressCannotCreateADuplicateOrOpenTheOldAccount()
+    {
+        await using var site = new AccountSite();
+        var other = new GooglePerson("other-subject", Maya.Email.ToUpperInvariant(), "Rae");
+        // One person can be offered sign-up before another subject claims the same address.
+        using var waiting = site.Browser();
+        Assert.Equal("/sign-in?state=no-account", await site.SignIn(waiting, other));
+        using var original = site.Browser();
+        Assert.Equal("/setup/about", await site.SignIn(original, Maya, "sign-up"));
+        using var another = site.Browser();
+        Assert.Equal("/sign-up?state=error", await site.SignIn(another, other, "sign-up"));
+        Assert.Equal("/sign-in?state=error", await site.SignIn(another, other));
+        using var refused = await waiting.PostAsync("/api/auth/pending/accept", null);
+        Assert.Equal(HttpStatusCode.Gone, refused.StatusCode);
+        foreach (var visitor in new[] { another, waiting })
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.GetAsync("/api/account")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.GetAsync("/api/household")).StatusCode);
+        }
+        await using var db = site.Database();
+        var unchanged = await db.Accounts.SingleAsync();
+        Assert.Equal((Maya.Subject, Maya.Email, Maya.Name), (unchanged.Subject, unchanged.Email, unchanged.Name));
+        Assert.Equal(1, await db.AccountSessions.CountAsync());
+        Assert.Equal(0, await db.PendingIdentities.CountAsync());
+    }
+
+    [Fact]
+    public async Task AnAddressChangeCannotClaimAnotherSubjectsEmail()
+    {
+        await using var site = new AccountSite();
+        using var original = site.Browser();
+        await site.SignIn(original, Maya, "sign-up");
+        var other = new GooglePerson("other-subject", "rae@example.test", "Rae");
+        using var second = site.Browser();
+        await site.SignIn(second, other, "sign-up");
+        using var visitor = site.Browser();
+        Assert.Equal("/sign-in?state=error", await site.SignIn(visitor, other with { Email = Maya.Email }));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.GetAsync("/api/account")).StatusCode);
+        var profile = await second.GetFromJsonAsync<JsonElement>("/api/account");
+        Assert.Equal(other.Email, profile.GetProperty("email").GetString());
+    }
+
+    [Fact]
     public async Task SigningInWithNoAccountMakesNoneAndOffersTheChoice()
     {
         await using var site = new AccountSite();

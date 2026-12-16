@@ -113,6 +113,16 @@ export const routes: Routes = [
     loadComponent: () => import('./unavailable/unavailable').then((m) => m.Unavailable),
   },
   {
+    path: 'terms',
+    title: 'Terms of use · Oggio',
+    loadComponent: () => import('./legal-document/legal-document').then((m) => m.LegalDocument),
+  },
+  {
+    path: 'privacy',
+    title: 'Privacy policy · Oggio',
+    loadComponent: () => import('./legal-document/legal-document').then((m) => m.LegalDocument),
+  },
+  {
     path: 'sign-in',
     title: 'Sign in · Oggio',
     data: { mode: 'sign-in' },

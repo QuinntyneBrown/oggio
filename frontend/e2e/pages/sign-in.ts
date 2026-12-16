@@ -50,8 +50,20 @@ export class SignInPage extends Screen {
   get lead() {
     return this.page.locator('.auth__lead');
   }
+  get switchPrompt() {
+    return this.page.locator('.auth__switch');
+  }
   get privacyLine() {
-    return this.page.getByText('We only take your name and email from Google.');
+    return this.page.locator('.auth__note');
+  }
+  get agreement() {
+    return this.page.locator('.auth__legal');
+  }
+  get terms() {
+    return this.link('terms (opens in a new tab)');
+  }
+  get privacy() {
+    return this.link('privacy policy (opens in a new tab)');
   }
   get aside() {
     return this.page.locator('.auth__aside');

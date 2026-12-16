@@ -17,11 +17,8 @@ box "Frontend — Family web app" #E0F2FE
 end box
 box "Backend — Oggio API" #D1FADF
   participant "AuthController" as c
-  participant "ReturnAddress" as r
-end box
-box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "AccountService" as a
-  participant "SessionService" as s
+  participant "GoogleSignIn" as o
+  participant "AccountStore" as a
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   database "Oggio database" as db
@@ -33,28 +30,44 @@ p -> p : L2-152 Show Welcome back and the Google button
 u -> p : Sign in with Google
 p -> p : L2-155 Waiting for Google…
 p -> c : POST /api/auth/google/start (L2-161)
-c -> r : Sanitize(return) (L2-163)
-c --> p : Redirect to Google with state, nonce and PKCE
+c -> c : ReturnAddress.Sanitize(returnTo) (L2-163)
+c -> a : Begin a browser-bound attempt
+c -> o : Build address with state, nonce and PKCE challenge
+c --> p : Google address and attempt cookie
 p -> g : Authorization request
 g --> c : Callback with code and state
-c -> db : Consume the browser-bound attempt once\nusing the state and cookie (L2-161)
-c -> g : Exchange code with PKCE verifier and fetch keys as needed\n(10 seconds total)
-g --> c : ID token and keys
-c -> c : Check signature, issuer, audience, expiry, nonce and verified email\nDiscard all tokens (L2-161)
-c -> a : Find(subject)
-alt account found
+c -> a : Take the attempt once, using the state and cookie (L2-161)
+c -> o : Redeem code with PKCE verifier
+o -> g : Exchange code and fetch keys as needed (10 seconds total)
+g --> o : ID token and keys
+o -> o : Check signature, issuer, audience, expiry, nonce and verified email
+o --> c : Verified identity without Google tokens
+c -> a : Match(person, false, open, token)
+a -> db : Match the exact subject and check email ownership
+alt identity conflict
+  a --> c : AccountMatch with Conflict = true
+  c -> c : Log only the failed check (identity)
+  c --> p : Redirect /sign-in?state=error
+  p --> u : L2-158 Google sign-in didn’t finish. Please try again.
+else known subject
   a -> db : Update name, email, photo address and last sign-in
-  c -> s : Issue session (L2-162)
+  a -> c : Open existing account inside the same transaction
   alt account has a household
-    c -> db : Read the account's household
-    c --> p : Set ""__Host-oggio"" and ""__Host-oggio-session"", redirect (L2-154)
-    note right of c : A different anonymous household on this browser\nis left in place and not used (L2-160)
+    c -> db : Read the account’s household
   else no household yet
-    c --> p : Set session, redirect to the first setup question
+    c -> c : Start a fresh household
+    c -> a : Attach it to this account
   end
-  p --> u : L2-154 Open the household
-else no account for the subject
-  c -> db : Hold the identity for 10 minutes
+  note over p,c : Set a household cookie only if none opens a household.\nPreserve a separate anonymous household for sign-out (L2-160).
+  c -> a : Issue session (L2-162)
+  c --> a : OpenedAccount
+  a -> db : Commit the profile, household link and session
+  a --> c : AccountMatch with Opened
+  c --> p : Set ""__Host-oggio-session"" and redirect (L2-154)
+  p --> u : Open the requested page or resume setup
+else unknown subject and unused email
+  a --> c : AccountMatch with Opened = null, Conflict = false
+  c -> a : Hold the identity for 10 minutes
   c --> p : Redirect /sign-in?state=no-account
   p --> u : L2-157 No Oggio account for that email yet
 end

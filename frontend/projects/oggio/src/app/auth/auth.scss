@@ -132,9 +132,20 @@
   font: var(--text-body-compact);
   color: var(--color-fg-muted);
 }
-.auth__switch a {
+.auth__legal {
+  margin-top: var(--space-4);
+  font: var(--text-caption);
+  color: var(--color-fg-muted);
+}
+.auth__legal span {
+  white-space: nowrap;
+}
+.auth__switch a,
+.auth__legal a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--target-comfortable);
   min-height: var(--target-comfortable);
   padding-inline: var(--space-1);
   font-weight: var(--font-weight-semibold);
