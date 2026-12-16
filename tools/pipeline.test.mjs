@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-098, L2-107, L2-108
+// Traces to: L2-098, L2-107, L2-108, L2-162
 // Description: Check the build budgets, lazy routes, pull request versus main workflows and coverage reports against the real configuration.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,6 +11,15 @@ const root = join(fileURLToPath(import.meta.url), '../..');
 const read = (path) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
 const angular = JSON.parse(read('frontend/angular.json'));
 const workflow = (name) => read(`.github/workflows/${name}.yml`);
+
+test('the server image carries a verified offline city database outside the browser assets', () => {
+  const docker = read('Dockerfile');
+  assert.match(docker, /[0-9a-f]{64} +dbip\.tgz.*sha256sum -c/);
+  for (const version of [4, 6]) assert.ok(docker.includes(`dbip-city-ipv${version}.mmdb`));
+  assert.match(docker, /COPY --from=cities \/cities\/ \/app\/cities\//);
+  assert.match(docker, /ENV Accounts__CityDatabase=\/app\/cities/);
+  assert.match(read('PRIVACY.md'), /\[DB-IP\.com\]\(https:\/\/db-ip\.com\/\)/);
+});
 
 test('every application build warns at 500 kB and fails at 1 MB, and warns at 4 kB and fails at 8 kB per stylesheet', () => {
   const apps = Object.entries(angular.projects).filter(([, project]) => project.projectType === 'application');

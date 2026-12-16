@@ -15,6 +15,15 @@ Third-party code, fonts and data retain their respective terms.
   include artwork from [Lucide](https://lucide.dev/), including icons derived
   from Feather. See the [ISC and MIT notices](docs/licenses/lucide.txt).
 
+## City at sign-in
+
+IP geolocation by [DB-IP](https://db-ip.com/). The server image includes
+[DB-IP City Lite](https://db-ip.com/db/download/ip-to-city-lite) in the
+[IPv4 and IPv6 MMDB files from ip-location-db](https://www.npmjs.com/package/@ip-location-db/dbip-city-mmdb).
+The data is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The server reads the city field with the [MaxMind DB Reader](https://github.com/maxmind/MaxMind-DB-Reader-dotnet)
+under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
 ## Calendar and location data
 
 The [shared registry](backend/src/Oggio.Discovery/sources.json) and

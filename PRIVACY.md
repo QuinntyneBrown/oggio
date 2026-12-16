@@ -17,9 +17,9 @@ reporting a bug.
 | Server database | Submitted names, ages, interests, optional faith preference, travel settings, approximate home location, time zone and weekly plans help select outings. The record also tracks where to resume setup. |
 | Server database | When you edit Household, Oggio uses a record of today’s picks until the day changes. It holds listing identifiers, times, travel mode and minutes, the previous travel limit, date, time zone, result counts and travel time reserved for existing plans by plan ID. A later edit replaces the expired record. Deleting the household clears it. |
 | Server database | When you add an outing, we keep its title, venue, times, link, listing ID and travel minutes with your household. Removing it leaves its plan ID and date so repeat requests work. Plans expire at local midnight. A cleanup job runs every four hours. Deleting your household clears these records. |
-| Browser cookies, if you sign in | A random token keeps this browser signed in. A marker that holds no secret tells the page that it is worth asking who is signed in. While you are at Google, a ten-minute cookie ties the attempt to this browser. |
+| Browser cookies, if you sign in | A random token keeps this browser signed in. A marker that holds no secret tells the page that it is worth asking who is signed in. While you are at Google, a ten-minute cookie ties the attempt to this browser. If you can sign up with the verified email, a fresh cookie protects that choice for up to ten minutes. |
 | Server database, if you sign in | Your name, email, the address of your Google photo and Google's identifier for you, with the times you signed up and last signed in. They open the same household wherever you sign in. Oggio keeps no password and none of Google's tokens. |
-| Server database, if you sign in | One row for each signed-in browser: a hash of its token, a device name such as "Safari on iPhone", and the times it signed in and was last used. No address and no user-agent string are kept. A session ends after 30 idle days, or 90 days in all. |
+| Server database, if you sign in | For each signed-in browser, we keep a hash of its token, a device name such as “Safari on iPhone”, the approximate city at sign-in if known, and the times it signed in and was last used. The session holds no IP address or raw browser identification string. It ends after 30 idle days or 90 days in all. |
 | Server database | **Save event** on Today keeps the listing ID and when you saved it. Your household can keep 50 events. Saving another replaces the oldest save. Opening a listing or making a plan never saves it. |
 | Server database | **Record date** on Plans keeps a date you used a sitter and when you entered it. We keep up to 20 dates. Each expires after 60 days in your home time zone. A cleanup job runs every four hours. We collect no sitter details. |
 
@@ -114,10 +114,19 @@ account, you start a new household. Signing in on a second browser opens
 your account's household there. A separate household on that browser stays
 on the device, even if you delete your signed-in household.
 
-If you sign in with a Google account that has no Oggio account, Oggio makes
-none. You have up to ten minutes to use the verified profile to sign up.
-Leaving the page asks the server to discard it. If that request does not
-arrive, the server clears expired profiles on a later sign-in attempt.
+When you sign in, Oggio estimates the city once using your IP address and a
+local copy of the DB-IP City Lite database. IP geolocation by
+[DB-IP.com](https://db-ip.com/). The lookup sends no address to an outside
+service, saves no IP address and leaves the city blank if it is unknown.
+This estimate can be wrong. It stays the same for that session and never
+changes the home location you entered for outings.
+
+If your Google account is new to Oggio and the email is unused, signing in
+offers you a choice. You have up to ten minutes to sign up with that verified
+profile. We hold it on the server. Leaving the page asks the server to discard
+it. Even if that request never arrives, the offer expires and the server
+clears the profile automatically. No account is created unless you choose
+to sign up.
 
 To sign out, open **My Account → Sign out**. The session ends at once. A
 separate household you had on this browser reopens after sign-out. Otherwise
@@ -134,12 +143,11 @@ household, use **Delete everything** before losing access to it.
 The following features are planned. You cannot yet manage other devices,
 request a download or delete the account yourself in My Account.
 
-My Account will list the browsers where you are signed in, with a city for
-each, and let you sign the others out.
+My Account will list the browsers where you are signed in, show the city
+at sign-in when known and let you sign the others out.
 
 | Where | Data and purpose |
 | --- | --- |
-| Server database, sessions | A city for each signed-in browser, beside the device name. No address is kept. |
 | Server database, notifications | Your switches, the email time, and the push address of each device that allowed notifications. Email and push are off until you turn them on. |
 | Server database, export | While you wait for a file you asked for: the request, an encrypted copy of the file and a hash of its link. Deleted when the link is used, after 7 days, or with the account. |
 
