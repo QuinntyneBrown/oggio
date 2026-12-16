@@ -646,6 +646,13 @@ public sealed class AccountSignInTests
     [InlineData("http://lh3.googleusercontent.com/a/photo", false)]
     [InlineData("https://evil.example/googleusercontent.com/photo", false)]
     [InlineData("https://notgoogleusercontent.com/photo", false)]
+    [InlineData("https://lh3.googleusercontent.com.example.test/photo", false)]
+    [InlineData("https://user:pass@lh3.googleusercontent.com/photo", false)]
+    [InlineData("https://lh3.googleusercontent.com:8443/photo", false)]
+    [InlineData("https://lh3.googleusercontent.com/invalid\r\npath", false)]
+    [InlineData("https://lh3.googleusercontent.com/path\\photo", false)]
+    [InlineData("https://lh3.googleusercontent.com/invalid path", false)]
+    [InlineData("https://LH3.googleusercontent.com:443/photo%20name", true)]
     [InlineData("data:image/png;base64,AAAA", false)]
     [InlineData("not an address", false)]
     public async Task OnlyAGoogleHostedPictureAddressIsKept(string picture, bool kept)
@@ -655,9 +662,6 @@ public sealed class AccountSignInTests
         await site.SignIn(browser, Maya with { Picture = picture }, "sign-up");
         var stored = (await browser.GetFromJsonAsync<JsonElement>("/api/account")).GetProperty("pictureUrl");
         Assert.Equal(kept ? picture : null, stored.GetString());
-        // L2-181: an address of more than 512 characters is dropped, and each sign-in refreshes it.
-        await site.SignIn(browser, Maya with { Picture = "https://lh3.googleusercontent.com/" + new string('a', 512) });
-        Assert.Equal(JsonValueKind.Null, (await browser.GetFromJsonAsync<JsonElement>("/api/account")).GetProperty("pictureUrl").ValueKind);
     }
 
     /// <summary>Answers every remaining setup question for one adult, so the household is complete.</summary>

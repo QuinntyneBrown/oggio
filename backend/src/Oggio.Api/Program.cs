@@ -73,11 +73,14 @@ app.UseWhen(context => HttpMethods.IsGet(context.Request.Method) &&
     branch => branch.UseResponseCompression());
 app.Use(async (context, next) =>
 {
-    // L2-094, L2-158: discard the whole callback query before any handler or error path runs.
-    if (context.Request.Path.StartsWithSegments("/auth/google/callback"))
+    // L2-094, L2-158, L2-176: discard the whole query before any handler or error path runs.
+    var account = context.Request.Path.StartsWithSegments("/api/account");
+    if (account || context.Request.Path.StartsWithSegments("/auth/google/callback"))
         System.Diagnostics.Activity.Current?.SetTag("url.query", null);
     context.Response.OnStarting(() =>
     {
+        // The session determines the answer even when a limiter or the 401 handler answers first.
+        if (account) context.Response.Headers.AppendCommaSeparatedValues("Vary", "Cookie");
         BrowserPolicy.Apply(context, app.Environment.IsDevelopment());
         return Task.CompletedTask;
     });

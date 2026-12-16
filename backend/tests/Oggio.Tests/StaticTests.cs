@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-090
+// Traces to: L2-090, L2-181
 // Description: Verify static asset caching, page connection limits and deep link serving.
 using System.Net;
 namespace Oggio.Tests;
@@ -37,7 +37,7 @@ public class StaticTests
     {
         await using var app = new FamilyHost();
         using var client = app.Browser();
-        foreach (var name in new[] { "/explore", "/ahead", "/index.html" })
+        foreach (var name in new[] { "/explore", "/ahead", "/account", "/index.html" })
         {
             using var shell = await client.GetAsync(name);
             var policy = Assert.Single(shell.Headers.GetValues("Content-Security-Policy"));

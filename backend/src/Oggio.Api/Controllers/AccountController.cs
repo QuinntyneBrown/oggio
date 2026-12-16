@@ -15,7 +15,10 @@ public sealed class AccountController(AccountStore accounts) : ControllerBase
     {
         if (AccountSession.Current(HttpContext) is not { } signedIn || await accounts.Find(signedIn.Account, token) is not { } account)
             throw new UnauthorizedAccessException();
-        Response.Headers.Vary = "Cookie";
-        return Ok(new { name = account.Name, email = account.Email, pictureUrl = account.PictureUrl, createdAt = account.CreatedAt });
+        return Ok(new
+        {
+            name = account.Name, email = account.Email, pictureUrl = GoogleSignIn.Picture(account.PictureUrl),
+            createdAt = account.CreatedAt,
+        });
     }
 }

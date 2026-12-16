@@ -108,16 +108,14 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
         var person = await google.Redeem(code, attempt.Verifier, AccountServices.Callback(Request, environment), attempt.Nonce, token);
         if (person == null) return Stopped("exchange", page, target);
         var match = await accounts.Match(person, attempt.SignUp,
-            (account, created, ct) => Open(account, created, target, ct), token);
-        if (match.Conflict) return Stopped("identity", page, target);
-        if (match.Opened is not { } opened)
+            (account, created, ct) => Open(account, created, target, ct), token, returnTo: target);
+        if (match.Choice is { } choice)
         {
             // L2-157: time spent at Google does not shorten the ten minutes for this choice.
-            var choice = AccountCookies.New();
-            await accounts.Hold(BrowserSession.Hash(choice), person, target, token);
             Response.Cookies.Append(AccountCookies.Attempt, choice, AccountCookies.AttemptOptions);
             return Redirect(ReturnAddress.Carry("/sign-in?state=no-account", target));
         }
+        if (match.Opened is not { } opened) return Stopped("identity", page, target);
         SetCookies(opened);
         return Redirect(opened.Next);
     }
