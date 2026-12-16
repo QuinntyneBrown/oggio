@@ -381,7 +381,7 @@ public sealed class AccountSignInTests
         var answers = new Dictionary<string, object>
         {
             ["name"] = new[] { "Maya" }, ["home"] = new[] { "Just me" }, ["faith"] = Array.Empty<string>(),
-            ["location"] = new[] { "Toronto" }, ["cars"] = new[] { "One" }, ["travel"] = new[] { "25" },
+            ["location"] = new[] { "Toronto" }, ["driving"] = new { cars = 1, minutes = 25 },
             ["commitments"] = Array.Empty<string>(),
         };
         var state = await browser.GetFromJsonAsync<JsonElement>("/api/household");

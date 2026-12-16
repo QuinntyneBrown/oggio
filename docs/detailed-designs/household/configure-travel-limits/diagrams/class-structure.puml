@@ -10,36 +10,36 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Configure travel limits
-class "Wizard" as nz {
-  +busy: Signal<boolean>
-  +select(value: string): void
+class "SetupGroup" as nz {
+  +saving: Signal<boolean>
   +save(): Promise<void>
   +back(): void
-  +locate(): void
 }
 class "FamilyClient" as nf {
   +state: Signal<Household or undefined>
   +open(): Promise<Household>
-  +save(key: string, values: string[]): Promise<Household>
+  +save(key: string, values: GroupAnswer): Promise<Household>
   +erase(): Promise<void>
 }
-class "sessionStorage" as nss {
-  +length: number
-  +getItem(key: string): string?
-  +removeItem(key: string): void
+class "DrivingFields" as nfields {
+  +cars: ModelSignal<number>
+  +minutes: ModelSignal<number>
+  +km: Signal<number>
+  +radius: Signal<number>
 }
 class "HouseholdController" as nhe <<ApiController>> {
   +Open(token: CancellationToken): Task<ActionResult<Journey>>
   +Get(token: CancellationToken): Task<ActionResult<Journey>>
-  +SaveStep(key: string, values: string[], token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
+  +SaveStep(key: string, answer: JsonElement, token: CancellationToken, returnToHousehold: bool): Task<ActionResult<Journey>>
   +Delete(token: CancellationToken): Task<IActionResult>
 }
-class "SaveStepHandler" as nsh {
-  +Handle(request: SaveStep, token: CancellationToken): Task<Journey>
+class "EditGroupHandler" as nsh {
+  +Handle(request: EditGroup, token: CancellationToken): Task<Journey>
 }
 class "Onboarding" as non {
   +View(family: Household, data: Catalog): Journey
-  +Save(family: Household, key: string, values: string[], data: Catalog): Household
+  +SaveGroup(family: Household, group: HouseholdEdit, data: Catalog): Household
+  +Edit(family: Household, group: HouseholdEdit, data: Catalog): Household
 }
 class "Households" as ndb {
   +Find(id: string, token: CancellationToken): Task<Household?>
@@ -95,11 +95,11 @@ interface IHouseholds
 ndb ..|> IHouseholds
 interface ITravel
 ntr ..|> ITravel
-nz ..> nf : Save cars
-nz ..> nss : Save draft.travel
-nf ..> nhe : PUT /api/steps/travel
+nz ..> nf : Save both values
+nz ..> nfields : Display the range and reach
+nf ..> nhe : PUT /api/steps/driving
 nhe ..> nsh : Dispatch
-nsh ..> non : Validate 5 to 60 in\nfives
+nsh ..> non : Validate cars and minutes
 nsh ..> IHouseholds : Save travel answer
 napi ..> nsc : Build schedule via\nhandler
 nsc ..> ITravel : Compute mode-specific\nminutes

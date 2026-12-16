@@ -130,7 +130,7 @@ public class HouseholdTests
         await Save("child1-interests", "child1-more", "Books");
         await Save("child1-more", "faith", "No");
         await Save("faith", "location");
-        await Save("location", "cars", "Toronto");
+        await Save("location", "driving", "Toronto");
         await Reject("cars", choose, "Three");
         await Save("cars", "travel", "None");
         await Save("travel", "commitments", "25");

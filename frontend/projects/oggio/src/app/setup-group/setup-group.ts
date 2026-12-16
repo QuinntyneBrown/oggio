@@ -44,7 +44,12 @@ export class SetupGroup {
   protected back() {
     if (this.saving()) return;
     const hasPartner = this.household.steps.some((step) => step.key === 'partner-name');
-    const previous = this.group === 'children' && hasPartner ? 'partner' : 'about';
+    const previous =
+      this.group === 'driving'
+        ? 'location'
+        : this.group === 'children' && hasPartner
+          ? 'partner'
+          : 'about';
     void this.router.navigate(['/setup', previous]);
   }
 

@@ -17,34 +17,34 @@ skinparam package {
 }
 actor "Visitor" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "Wizard" as nz
+  participant "SetupGroup" as nz
   participant "FamilyClient" as nf
 end box
 box "Backend — Oggio.Api" #D1FADF
   participant "HouseholdController" as nhe
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "SaveStepHandler" as nsh
+  participant "EditGroupHandler" as nsh
   participant "Onboarding" as non
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   participant "Households" as ndb
 end box
 n0 -> nz : Continue
-nz -> nf : Save travel minutes
-nf -> nhe : PUT /api/steps/travel
+nz -> nf : Save cars and minutes
+nf -> nhe : PUT /api/steps/driving
 nhe -> nsh : Dispatch
-nsh -> non : L2-023 Validate 5 to 60 in fives
+nsh -> non : L2-022 and L2-023 Validate both fields
 alt valid
 non --> nsh : Household
 nsh -> ndb : Save travel answer
 ndb --> nsh : Committed
-nsh --> nhe : Commitments step
+nsh --> nhe : Weekly plans or Household
 nhe --> nf : 200
 else invalid
 non --> nsh : Choose an option
 nsh --> nhe : Rejection
-nhe --> nf : 400
+nhe --> nf : 400 with field errors
 end
 nf --> nz : Result
 nz --> n0 : Next step or error

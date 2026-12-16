@@ -3,15 +3,13 @@
 LAYOUT_WITH_LEGEND()
 title Component — Configure travel limits
 Container_Boundary(cF, "Oggio web app") {
-  Component(nz, "Wizard", "Angular", "active setup question")
+  Component(nz, "SetupGroup", "Angular", "grouped form")
+  Component(nfields, "DrivingFields", "Angular", "cars, minutes and reach")
   Component(nf, "FamilyClient", "Angular", "browser household state")
-}
-Container_Boundary(cB, "Browser runtime") {
-  Component(nss, "sessionStorage", "Web APIs", "tab-scoped drafts")
 }
 Container_Boundary(cA, "Oggio API") {
   Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
-  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(nsh, "EditGroupHandler", ".NET", "answer transaction")
   Component(non, "Onboarding", ".NET", "question order and validation")
   Component(ndb, "Households", ".NET", "household JSON persistence")
   Component(napi, "OutingsController", "ASP.NET Core MVC", "today and forecast actions")
@@ -26,11 +24,11 @@ Container_Boundary(cS, "Oggio database") {
 Person(person, "Visitor")
 Rel(person, nz, "L2-022 Select car count")
 Rel(person, napi, "Request outings")
-Rel(nz, nf, "Save cars")
-Rel(nz, nss, "Save draft.travel")
-Rel(nf, nhe, "PUT /api/steps/travel")
+Rel(nz, nf, "Save both values")
+Rel(nz, nfields, "L2-023 Range and L2-228 reach")
+Rel(nf, nhe, "PUT /api/steps/driving")
 Rel(nhe, nsh, "Dispatch")
-Rel(nsh, non, "Validate 5 to 60 in fives")
+Rel(nsh, non, "Validate cars and minutes")
 Rel(nsh, ndb, "Save travel answer")
 Rel(napi, nsc, "Build schedule via handler")
 Rel(nsc, ntr, "Compute mode-specific\nminutes")

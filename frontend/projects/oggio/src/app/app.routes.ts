@@ -52,6 +52,7 @@ const resume: CanActivateFn = async (route) => {
     const key = route.data['step'] ?? route.paramMap.get('key');
     // Older saved links to individual questions still open the original form.
     if (key === 'about' && state.steps.some((s) => s.key === 'name')) return true;
+    if (key === 'driving' && state.steps.some((s) => s.key === 'cars')) return true;
     if (key === 'partner' && state.steps.some((s) => s.key === 'partner-name')) return true;
     if (key === 'children' && state.steps.some((s) => s.key === 'child1-name')) return true;
     if ((key === 'name' || key === 'home') && route.queryParamMap.get('from') !== 'household')
@@ -163,6 +164,13 @@ export const routes: Routes = [
     title: 'Plans · Oggio',
     canActivate: [resume],
     loadComponent: () => import('@oggio/commitments').then((m) => m.Plans),
+  },
+  {
+    path: 'setup/driving',
+    data: { step: 'driving' },
+    title: 'Getting about · Oggio',
+    canActivate: [resume],
+    loadComponent: () => import('./setup-group/setup-group').then((m) => m.SetupGroup),
   },
   {
     path: 'setup/partner',

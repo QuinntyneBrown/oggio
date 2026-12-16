@@ -6,17 +6,17 @@ A travel limit is the maximum one-way journey in minutes. Car availability deter
 
 ## Description
 
-`Onboarding.Path` emits one `driving` group holding the cars and the travel limit, in both modes. The cars are three [choice cards](../../../design-system/components/choice-card.html) and the limit changes its label with them: walking or driving. `Wizard` restores the draft or saved minutes and otherwise starts at 25. The native range advances in 5-minute steps from 5 to 60 minutes. Its visible output and `aria-valuetext` track keyboard and pointer input.
+`SetupGroup` and the Household editor both use `DrivingFields`. Three [choice cards](../../../design-system/components/choice-card.html) select the car count. The range label, helper and reach follow the selected mode. The screen restores the saved choices and otherwise starts with one car and 25 minutes. Switching modes keeps the chosen minutes. The native range advances in 5-minute steps from 5 to 60 minutes. Its visible output and `aria-valuetext` track keyboard and pointer input.
 
-`PUT /api/steps/driving` accepts `{ "cars": "none", "minutes": 25 }`. `Onboarding.Save` rejects invalid increments. `Household.TravelLimit()` supplies the same bound to filtering and scoring. Legacy walkers retain 20 minutes and legacy drivers retain their band until replacement. The old 90+ band ranks at 120 minutes and opens at the slider maximum of 60 minutes for editing.
+`PUT /api/steps/driving` accepts `{ "cars": 0, "minutes": 25 }`. The car count is 0, 1 or 2, with 2 meaning two or more (L2-230). `EditGroupHandler` validates both values together through `Onboarding.SaveGroup` for setup and `Onboarding.Edit` for Household. A rejected field leaves both earlier values intact. Setup continues to Weekly plans. An edit returns to Household. `Household.TravelLimit()` supplies the same bound to filtering and scoring. Legacy walkers retain 20 minutes and legacy drivers retain their band until replacement. The old 90+ band retains 120 minutes. The thumb sits at 60 and a note explains that the saved limit applies until the slider moves.
 
-`StraightLine.Minutes` multiplies haversine kilometres by 1.25. Walking adds 1 minute at 4.5 km/h. Driving adds 4 minutes at 35 km/h. The driving hint inverts that formula and rounds to whole kilometres. From MD the [reach figure](../../../design-system/components/reach-figure.html) draws the same distance in kilometres, so the hint line and the picture always agree (L2-228). The slider’s ticks show 5, 15, 30, 45 and 60 minutes.
+`StraightLine.Minutes` multiplies haversine kilometres by 1.25. Walking adds 1 minute at 4.5 km/h. Driving adds 4 minutes at 35 km/h. The reach calculation inverts that formula for the selected mode, rounds to the nearest kilometre and shows at least 1 km. From MD the [reach figure](../../../design-system/components/reach-figure.html) draws the same distance in kilometres, so the hint line and the picture always agree (L2-228). The slider’s ticks show 5, 15, 30, 45 and 60 minutes.
 
 | Mock | States |
 |---|---|
 | Setup · Driving | [default](../../../mocks/pages/setup-driving/default.html) · [walk](../../../mocks/pages/setup-driving/walk.html) · [two](../../../mocks/pages/setup-driving/two.html) · [loading](../../../mocks/pages/setup-driving/loading.html) · [error](../../../mocks/pages/setup-driving/error.html) · [submitting](../../../mocks/pages/setup-driving/submitting.html) |
 
-**Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [SaveStepHandler.cs](../../../../backend/src/Oggio.Application/Households/SaveStep/SaveStepHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs) · [OutingsController.cs](../../../../backend/src/Oggio.Api/Controllers/OutingsController.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [Schedule.cs](../../../../backend/src/Oggio.Application/Outings/Schedule.cs) · [StraightLine.cs](../../../../backend/src/Oggio.Infrastructure/StraightLine.cs) · [Ranking.cs](../../../../backend/src/Oggio.Domain/Ranking.cs) · [Household.cs](../../../../backend/src/Oggio.Domain/Household.cs)
+**Implementation references** — [setup-group.ts](../../../../frontend/projects/oggio/src/app/setup-group/setup-group.ts) · [driving-fields.ts](../../../../frontend/projects/oggio/src/app/household/fields/driving-fields.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [EditGroupHandler.cs](../../../../backend/src/Oggio.Application/Households/EditGroup/EditGroupHandler.cs) · [HouseholdEdit.cs](../../../../backend/src/Oggio.Domain/HouseholdEdit.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs) · [OutingsController.cs](../../../../backend/src/Oggio.Api/Controllers/OutingsController.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [Schedule.cs](../../../../backend/src/Oggio.Application/Outings/Schedule.cs) · [StraightLine.cs](../../../../backend/src/Oggio.Infrastructure/StraightLine.cs) · [Ranking.cs](../../../../backend/src/Oggio.Domain/Ranking.cs) · [Household.cs](../../../../backend/src/Oggio.Domain/Household.cs)
 
 ## Requirements
 
@@ -78,13 +78,13 @@ The visitor sets a one-way limit for the travel mode selected by car availabilit
 
 ### Containers
 
-The feature spans the Angular application, browser services, the HTTP API and relational storage. The household row holds the private state.
+The feature spans the Angular application, the HTTP API and relational storage. The household row holds the private state.
 
 ![Containers — Configure travel limits](diagrams/c4-container.png)
 
 ### Components
 
-`Wizard` stores minute strings. `Schedule` supplies travel estimates and `Ranking` checks them against `Household.TravelLimit`.
+`DrivingFields` calculates reach locally. Continue sends one answer with two numbers. `Schedule` supplies travel estimates and `Ranking` checks them against `Household.TravelLimit`.
 
 ![Components — Configure travel limits](diagrams/c4-component.png)
 
@@ -102,7 +102,7 @@ The driving hint shows about 10 km at the 25 minute default. Walking displays th
 
 ### Behaviour — Save a limit
 
-The server accepts only a single five-minute increment within bounds.
+The server validates both numbers before writing the family row. New limits range from 5 to 60 in five-minute steps.
 
 ![Behaviour — Save a limit — Configure travel limits](diagrams/sequence-save-a-limit.png)
 
