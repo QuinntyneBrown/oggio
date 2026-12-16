@@ -8,9 +8,9 @@ System_Boundary(og, "Oggio") {
   Container(api, "Oggio API", "ASP.NET Core", "GET /api/account behind the session cookie")
   ContainerDb(db, "Oggio database", "SQL", "Accounts and sessions")
 }
-System_Ext(google, "Google image host", "googleusercontent.com")
+System_Ext(google, "Google image host", "*.googleusercontent.com")
 Rel(family, web, "Opens /account", "HTTPS")
 Rel(web, api, "GET /api/account", "JSON/HTTPS")
 Rel(api, db, "Reads", "EF Core")
-Rel(web, google, "Loads the photo from, with no referrer", "HTTPS")
+Rel(web, google, "Loads only the photo without a referrer", "HTTPS")
 @enduml

@@ -1,6 +1,6 @@
-import { DOCUMENT, Service, inject, signal } from '@angular/core';
+import { DOCUMENT, DestroyRef, Service, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { firstValueFrom, timeout } from 'rxjs';
+import { EMPTY, firstValueFrom, fromEvent, timeout } from 'rxjs';
 import type { Account, Accounts, SignInMode, SignInState } from './accounts';
 
 /** Set with the session. It holds no secret: it only says that asking who is signed in is worthwhile. */
@@ -12,13 +12,48 @@ const patience = 15_000;
 export class AccountsClient implements Accounts {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
+  private readonly channel = this.document.defaultView?.BroadcastChannel
+    ? new BroadcastChannel('oggio-account')
+    : undefined;
+  readonly sessionChanges = this.channel ? fromEvent(this.channel, 'message') : EMPTY;
   private readonly current = signal<Account | null | undefined>(undefined);
   private reading?: Promise<Account | null>;
+  private failed = false;
+  private generation = 0;
   readonly account = this.current.asReadonly();
 
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.channel?.close());
+  }
+
   identify(again = false) {
-    if (again) this.reading = undefined;
-    return (this.reading ??= this.read());
+    // A different tab can change the sign-in hint even when our own page has not navigated.
+    if (!this.hinted()) {
+      if (this.current() !== null) this.invalidate();
+      this.current.set(null);
+      return (this.reading ??= Promise.resolve(null));
+    }
+    if (again || this.current() === null) this.invalidate();
+    return (this.reading ??= this.read(this.generation));
+  }
+
+  clearFailedRead() {
+    if (this.failed) this.invalidate();
+  }
+
+  invalidate() {
+    this.generation++;
+    this.failed = false;
+    this.reading = undefined;
+    this.current.set(undefined);
+  }
+
+  private hinted() {
+    return this.document.cookie.split('; ').includes(hint + '=1');
+  }
+
+  announceSignIn() {
+    if (this.hinted()) this.channel?.postMessage(null);
   }
 
   signInState() {
@@ -38,7 +73,8 @@ export class AccountsClient implements Accounts {
         .pipe(timeout(patience)),
     );
     // The server has just signed this browser in.
-    this.reading = undefined;
+    this.invalidate();
+    this.announceSignIn();
     return next;
   }
 
@@ -56,21 +92,26 @@ export class AccountsClient implements Accounts {
       if (!(e instanceof HttpErrorResponse && e.status === 401)) throw e;
     }
     this.forget();
+    // No account details leave this window. Another session may already own the cookie.
+    this.channel?.postMessage(null);
   }
 
-  private async read() {
-    // L2-180: an anonymous household never asks who is signed in.
-    if (!this.document.cookie.split('; ').includes(hint + '=1')) {
-      this.current.set(null);
-      return null;
-    }
+  private async read(generation: number) {
     try {
       const account = await firstValueFrom(this.http.get<Account>('/api/account'));
+      if (generation !== this.generation) return this.current() ?? null;
+      if (!this.hinted()) {
+        this.current.set(null);
+        return null;
+      }
       this.current.set(account);
       return account;
     } catch (e) {
+      // The old page's 401 must never clear a newer browser session.
+      if (generation !== this.generation) return this.current() ?? null;
       if (!(e instanceof HttpErrorResponse && e.status === 401)) {
-        this.reading = undefined;
+        // The guard, page and shell share this failure until retry or the next navigation.
+        this.failed = true;
         throw e;
       }
       // L2-174: a session that ended is an anonymous browser, with no error.
@@ -81,6 +122,7 @@ export class AccountsClient implements Accounts {
 
   /** L2-172: nothing of the account stays in the page once it is signed out. */
   private forget() {
+    this.invalidate();
     this.current.set(null);
     this.reading = Promise.resolve(null);
     this.document.cookie = hint + '=; Max-Age=0; Path=/; Secure; SameSite=Lax';

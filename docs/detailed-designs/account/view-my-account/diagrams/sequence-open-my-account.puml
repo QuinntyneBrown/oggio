@@ -12,22 +12,39 @@ skinparam rectangle {
 }
 actor "Family member" as u
 box "Frontend — Family web app" #E0F2FE
+  participant "signedIn guard" as g
+  participant "AccountsClient" as s
   participant "AccountPage" as p
-  participant "AccountStore" as s
+  participant "AccountAvatar" as a
 end box
 box "Backend — Oggio API" #D1FADF
+  participant "AccountSession" as m
   participant "AccountController" as c
+  participant "AccountStore" as db
 end box
-box "Backend — Oggio Infrastructure" #FFF4E5
-  database "Oggio database" as db
-end box
-u -> p : Open /account (L2-175)
-p --> u : Skeleton header and rows after 200 ms (L2-177)
-p -> s : load()
-s -> c : GET /api/account
-c -> db : Resolve the session, load the account
-db --> c : Account
-c --> s : 200 name, email, pictureUrl, createdAt, no-store (L2-176)
-s --> p : account
-p --> u : Header, Sign-in, Sign out; focus on the h1 (L2-169, L2-170)
+participant "Google image host" as host
+u -> g : Open /account with a session
+g -> s : identify()
+s -> m : GET /api/account
+m -> db : Resume the hashed session
+db --> m : SignedIn
+m -> c : Get()
+c -> db : Find the session owner
+db --> c : AccountRow
+c --> s : 200 name, email, pictureUrl, createdAt\nno-store, Vary: Cookie (L2-176)
+s --> g : Signed in
+g -> p : Load page
+p -> s : identify()
+s --> p : Shared profile
+p --> u : Name, email, Google row and Sign out
+p -> a : Reserve circle and show initial
+opt Valid photo address
+  a -> host : GET image without referrer
+  alt Loaded within three seconds
+    host --> a : Photo
+    a --> u : Cover the initial without moving the header
+  else Failed or too late
+    a --> u : Keep the initial (L2-181)
+  end
+end
 @enduml

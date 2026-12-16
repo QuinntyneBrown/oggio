@@ -92,9 +92,14 @@ public sealed class GoogleSignIn(IHttpClientFactory clients, IConfiguration conf
     }
 
     /// <summary>L2-181: only a Google-hosted https picture address of at most 512 characters is kept.</summary>
-    internal static string? Picture(string? address) =>
-        address is { Length: <= 512 } && Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps &&
-        (uri.Host == "googleusercontent.com" || uri.Host.EndsWith(".googleusercontent.com", StringComparison.Ordinal)) ? address : null;
+    internal static string? Picture(string? address)
+    {
+        if (address is not { Length: > 0 and <= 512 } || !Uri.TryCreate(address, UriKind.Absolute, out var uri) ||
+            !uri.IsWellFormedOriginalString() || uri.Scheme != Uri.UriSchemeHttps || !uri.IsDefaultPort || uri.UserInfo.Length != 0)
+            return null;
+        return uri.Host == "googleusercontent.com" || uri.Host.EndsWith(".googleusercontent.com", StringComparison.Ordinal)
+            ? address : null;
+    }
 
     private static string? Text(IDictionary<string, object> claims, string name) =>
         claims.TryGetValue(name, out var value) ? value as string : null;

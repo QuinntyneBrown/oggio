@@ -108,7 +108,9 @@ The My Account screen and the shared AppShell of the Magic Patterns design “La
 | [My Account](pages/account/default.html) | [With a Google photo](pages/account/with-photo.html), [loading](pages/account/loading.html), [couldn’t load](pages/account/error.html), [signing out](pages/account/signing-out.html) and [sign-out failed](pages/account/sign-out-failed.html). Sign out opens [Welcome, signed out](pages/welcome/signed-out.html). |
 | Today, Ahead, Plans, Household | Each has a `signed-in` state: [Today](pages/today/signed-in.html), [Ahead](pages/ahead/signed-in.html), [Plans](pages/plans/signed-in.html), [Household](pages/household/signed-in.html). The avatar sits at the end of the top navigation at every width. The default states are the anonymous household and show no avatar. |
 
-The loading, couldn’t-load, signing-out and sign-out-failed states were added because the specs need them; their copy is new and open to change. The design shows an initial only; the photo state follows the decision to show Google’s photo. Devices read Ottawa and Gatineau, and “since 2 June” reads “since June 2”.
+The [profile checks](../test-plans/my-account.md) cover the header, “Sign-in” and the working “Sign out” action. The full mock also shows the planned message, device and data controls. The [sign-in redirect](pages/sign-in/default.html) covers a signed-out visit. No account content is visible on that page.
+
+The [default](pages/account/default.html) initial also covers a missing or failed photo and one that takes more than three seconds to load. The [photo](pages/account/with-photo.html) uses a local illustration in the same space. The creation date reads “since June 2” or “since June 2, 2025” for a previous year. “Manage on Google” opens a new tab and stacks below the row text under 576 px. The loading, couldn’t-load, signing-out and sign-out-failed states come from the requirements. Devices read Ottawa and Gatineau.
 
 ## Your morning pick
 

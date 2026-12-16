@@ -31,7 +31,7 @@ AV_PHOTO = part("pages/account/with-photo", "account-avatar", 1)
 AV_SKEL = part("pages/account/loading", "account-avatar", 1)
 AVATAR_CODE = """<span class="account-avatar account-avatar--profile" aria-hidden="true">M</span>
 
-<!-- with Google's photo: the letter stays underneath until the image loads -->
+<!-- Keep the initial if the image fails or takes more than three seconds. -->
 <span class="account-avatar account-avatar--profile" aria-hidden="true">M
   <img src="https://lh3.googleusercontent.com/…" alt="" width="72" height="72" referrerpolicy="no-referrer" decoding="async">
 </span>"""
@@ -50,17 +50,17 @@ account_avatar = {
         "figure": block(AV_PROFILE),
         "callouts": [(44, 28), (56, 68)],
         "parts": [("Circle", "<code>--color-accent-subtle</code> fill, clipping the photo to a circle."),
-                  ("Initial or photo", "The first letter of the name, in brand type; Google’s photo covers it once it has loaded.")],
+                  ("Initial or photo", "The uppercase initial stays visible unless the photo loads within three seconds.")],
     },
     "variants": [
         {"title": "Initial", "html": block(AV_PROFILE), "caption": "No photo from Google, or it failed to load, or it took more than 3 seconds.", "code": AVATAR_CODE},
         {"title": "Google photo", "html": block(AV_PHOTO), "caption": "The photo fills the circle, cropped to fit. It has an empty <code>alt</code> and no referrer."},
         {"title": "Loading", "html": block(AV_SKEL), "caption": "A skeleton circle of the same size, so nothing shifts when the account arrives."},
     ],
-    "sizes": {"note": "34px in the phone top bar, 36px in the sidebar entry, 72px in the account header (<code>--size-avatar-top</code>, <code>--size-avatar-rail</code>, <code>--size-avatar-profile</code>).",
+    "sizes": {"note": "34px in the top bar, 36px in a sidebar entry and 72px in the account header (<code>--size-avatar-top</code>, <code>--size-avatar-rail</code>, <code>--size-avatar-profile</code>).",
               "html": block(AV_TOP + AV_RAIL + AV_PROFILE)},
     "states": {"na": "The avatar is not a control. The current and hover rings belong to the <a href=\"account-entry.html\">account entry</a> that wraps it."},
-    "responsive": ["Fixed size; it never shrinks in a flex row.", "The size changes by place, not by viewport: 34px top bar, 36px sidebar, 72px header."],
+    "responsive": ["Reserve the circle before loading the image so the surrounding text stays in place.", "When the signed-in member changes, clear the old image and use the new member’s initial while the photo loads."],
     "theming": "Fill and letter use <code>--color-accent-subtle</code> and <code>--color-fg-accent</code> in both themes. The photo is not recoloured.",
     "tokens": ["--size-avatar-top", "--size-avatar-rail", "--size-avatar-profile"],
     "a11y": {
@@ -232,10 +232,13 @@ SEC_SKEL = part("pages/account/loading", "settings", 0)
 SEC_CODE = """<section class="settings" aria-labelledby="s1">
   <div class="settings__head"><h2 class="settings__title" id="s1">Sign-in</h2><!-- optional action --></div>
   <ul class="settings__list">
-    <li class="setting-row">
-      <span class="setting-row__icon">…</span>
+    <li class="setting-row setting-row--stack">
+      <span class="setting-row__icon setting-row__icon--card" aria-hidden="true">…</span>
       <span class="setting-row__text"><span class="setting-row__label">Google</span><span class="setting-row__hint">maya.rossi@gmail.com · since June 2</span></span>
-      <a class="settings__action" href="…">Manage on Google …</a>
+      <a class="settings__action" href="https://myaccount.google.com" target="_blank" rel="noopener noreferrer">
+        Manage on Google<span class="icon" aria-hidden="true">↗</span>
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
     </li>
   </ul>
   <p class="settings__note">Oggio has no password of its own.</p>
@@ -253,19 +256,19 @@ settings_section = {
     "anatomy": {
         "figure": block(SEC_SIGNIN),
         "callouts": [(5, 12), (5, 45), (12, 62), (80, 60), (5, 88)],
-        "parts": [("Heading", "An <code>h2</code> naming the section."), ("Icon", "Optional 40px round tile; Google’s G sits on a white tile."),
+        "parts": [("Heading", "An <code>h2</code> naming the section."), ("Icon", "Optional 40px round tile. The four-colour G is decorative. The text names Google."),
                   ("Label and hint", "The label is semibold; the hint is muted and wraps."), ("End control", "A link, switch, select or tag."),
                   ("Note", "Optional muted line under the list.")],
     },
     "variants": [
-        {"title": "With an icon and a link", "html": block(SEC_SIGNIN), "caption": "A fact about the account, a link to change it elsewhere, and a note.", "code": SEC_CODE},
+        {"title": "With an icon and a link", "html": block(SEC_SIGNIN), "caption": "Google supplies the name and photo. The date shows when the account was created, including the year for an older account.", "code": SEC_CODE},
         {"title": "With switches and a select", "html": block(SEC_PREFS), "caption": "Each switch is named by its label and described by its hint."},
         {"title": "With a heading action and a tag", "html": block(SEC_DEVICES), "caption": "The action sits at the end of the heading; the tag marks the current row."},
         {"title": "Loading", "html": block(SEC_SKEL), "caption": "Skeleton rows keep the heading and the note, so nothing shifts."},
     ],
     "sizes": {"na": "One size. Rows are at least 44px tall with 12px of padding above and below (16px from MD)."},
     "states": {"na": "A row has no state of its own; its control does. See the switch, select and button pages."},
-    "responsive": ["Rows stay on one line at every width. A row with a link or a select that would not fit stacks that control below the text on XS.",
+    "responsive": ["“Manage on Google” sits below the text under 576px and at the end of the row from 576px. The time select also stacks on XS.",
                    "The list fills its column; from LG the page puts three sections in the 8-column main region."],
     "theming": "Rules use <code>--color-border-default</code>; icon tiles use <code>--color-bg-subtle</code>; the tag uses the success tokens.",
     "a11y": {

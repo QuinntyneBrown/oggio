@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-073, L2-074, L2-165
+// Traces to: L2-073, L2-074, L2-165, L2-181
 // Description: Load the rewrite only on request and keep the original if the local session fails.
 import type { Page, Response } from '@playwright/test';
 import { maya, signedIn } from '../fixtures/account';
@@ -14,7 +14,18 @@ test('the local model receives the pick reason without the signed-in profile', a
   page,
   today,
 }) => {
-  const profile = { ...maya, name: 'Juniper Shaw', email: 'juniper@example.org' };
+  const profile = {
+    ...maya,
+    name: 'Juniper Shaw',
+    email: 'juniper@example.org',
+    pictureUrl: 'https://lh3.googleusercontent.com/a/fictional-portrait',
+  };
+  await page.route(profile.pictureUrl, (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"/>',
+    }),
+  );
   await signedIn(page, profile);
   const prompts: string[] = [];
   await page.exposeFunction('capturePrompt', (text: string) => prompts.push(text));
@@ -37,6 +48,7 @@ test('the local model receives the pick reason without the signed-in profile', a
   expect(await (await identified).json()).toEqual(profile);
   await today.rephrase.click();
   await expect.poll(() => prompts.length).toBe(1);
+  expect(prompts[0]).not.toContain(profile.pictureUrl);
   expect(prompts[0]).toContain('Mia loves swimming.');
   expect(prompts[0]).not.toContain(profile.name);
   expect(prompts[0]).not.toContain(profile.email);

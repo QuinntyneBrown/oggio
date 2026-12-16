@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 143 of 246 requirements implemented (58%).** The [L2 register](specs/L2.md) lists **67 gaps** and **36 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 145 of 246 requirements implemented (59%).** The [L2 register](specs/L2.md) lists **67 gaps** and **34 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -10,7 +10,7 @@
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 14/17 | 3 | 0 | 0 |
-| [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 5/13 | 8 | 0 | 0 |
+| [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 7/13 | 6 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 0 | 15 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
@@ -227,16 +227,18 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 
 ## My Account and the avatar
 
-**5 of 13 implemented (38%).** Open [My Account](mocks/pages/account/default.html) to check the connected Google account, manage [notifications](#email-and-notifications), review [devices](#devices-and-remote-sign-out), control [your data](#data-export-and-account-deletion) or sign out.
+**7 of 13 implemented (54%).** Open [My Account](mocks/pages/account/default.html) to check the connected Google account or sign out. [Notifications](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [your data](#data-export-and-account-deletion) are planned.
 
-The API already answers [who is signed in and signs a browser out](../backend/tests/Oggio.Tests/AccountSessionTests.cs), and the app's [account client](../frontend/projects/api/src/lib/accounts-client.spec.ts) asks at most once per page load and never for an anonymous household. The [My Account page](../frontend/e2e/specs/account.spec.ts) opens at `/account` for a signed-in browser, shows who is signed in with Google and signs out to Welcome. The [avatar](../frontend/e2e/specs/account-entry.spec.ts) leads to it from every app page, and a household with no account sees none. Signing in from the page’s own redirect lands on it with the heading focused (`L2-175`). While it loads, fails or is retried, nothing on the page or in the bar above it moves (`L2-177`). The sections for messages, devices and data are not built.
+[My Account](../frontend/e2e/specs/account.spec.ts) shows the Google name, email and account creation date. If Google supplies no name, the heading uses the part of the email before “@”. **Manage on Google** opens a new tab. The [avatar](../frontend/e2e/specs/account-entry.spec.ts) and header keep the uppercase initial if a photo is missing, fails or takes more than three seconds. The photo loads without a referrer.
+
+The [protected link](../frontend/e2e/live/family-profile.spec.ts) works even before setup is complete. Sign in and return to the name heading. A [restored tab](../frontend/e2e/specs/account-session.spec.ts) clears the old profile before checking the session again. If the session has ended, the browser goes to sign-in once. If another window signs in as a different person, the open account switches to that person. Late replies cannot bring back the earlier photo or household. Signing out opens Welcome and tells other open windows to clear the old profile. The [test plan](test-plans/my-account.md) maps these checks to the requirements.
 
 The six journeys total **12.5 estimated days** for code, tests and browser checks.
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [See your account](detailed-designs/account/view-my-account/README.md) | Open **My Account** and read your name and email from Google, that you signed in with Google since a date, and that Oggio has no password of its own. **Manage on Google** opens in a new tab. If the page can’t load, try again or sign out. | `L2-169`, `L2-170`, `L2-176`, `L2-177` | 50% | 3 |
-| [See your Google photo](detailed-designs/account/view-my-account/README.md#description) | Find your Google photo on the avatar. If there is none, or it doesn’t load, see the first letter of your name. | `L2-181` | 0% | 1.5 |
+| [See your account](detailed-designs/account/view-my-account/README.md) | Open **My Account** to see your Google name, email, when you joined and why Oggio has no password of its own. **Manage on Google** opens in a new tab. If the page can’t load, try again or sign out. | `L2-169`, `L2-170`, `L2-176`, `L2-177` | 75% | 3 |
+| [See your Google photo](detailed-designs/account/view-my-account/README.md#description) | Find your Google photo on the avatar. If there is none or it doesn’t load within three seconds, see the first letter of your name. | `L2-181` | 100% | 1.5 |
 | [Reach My Account from any screen](detailed-designs/account/navigate-to-my-account/README.md) | After setup, use the avatar at the right of the [header](mocks/pages/today/signed-in.html) at every width, after the date on Today. The four tabs stay the same. Anonymous households see no avatar. During setup signed-in visitors can still open `/account` directly. | `L2-173`, `L2-174` | 50% | 2.5 |
 | [Open My Account from a link](detailed-designs/account/navigate-to-my-account/README.md#description) | Open `/account` while signed out, sign in, and land back on My Account. | `L2-175` | 100% | 1 |
 | [Sign out](detailed-designs/account/sign-out/README.md) | Choose **Sign out**, see **Signing out…**, and land on Welcome with “You’re signed out. Your household is saved for next time.” If it fails, read “Couldn’t sign you out. Please try again.” The old session stops working at once. | `L2-171`, `L2-172` | 50% | 2 |
@@ -244,7 +246,8 @@ The six journeys total **12.5 estimated days** for code, tests and browser check
 
 ### What supports My Account
 
-- One endpoint, `GET /api/account`, returns the name, email, picture address and creation time of the session’s own account, uncached (`L2-176`).
+- [Account checks](../backend/tests/Oggio.Tests/AccountDetailsTests.cs) cover `GET /api/account`, which returns only the session owner’s name, email, picture address and creation time. Responses are never cached. The [local timing check](test-plans/my-account.md#private-account-response) measured 12.04 ms at the 95th percentile across 200 warm server reads. The [account client](../frontend/projects/api/src/lib/accounts-client.spec.ts) shares the read across ordinary navigation and skips it when the sign-in hint is absent.
+- Registering an account removes pending choices for the same Google identity. The photo address lives on the account row and disappears with it. The [storage test](test-plans/my-account.md#photo-privacy-and-fallback) deletes rows in SQLite. The account deletion flow is still planned.
 - My Account is measured at each breakpoint, by keyboard and for 44 px targets ([checks](../frontend/e2e/specs/account.spec.ts)).
 - The design system documents the [account avatar](design-system/components/account-avatar.html), [top navigation](detailed-designs/experience/navigate-with-the-top-bar/README.md), [account header](design-system/components/account-header.html) and [settings section](design-system/components/settings-section.html), and updates the [app shell](design-system/components/app-shell.html).
 - Signing out keeps the browser’s household cookie, so the household opens again on this browser (`L2-171`).

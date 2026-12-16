@@ -2,9 +2,9 @@
 
 ## Overview
 
-The four tabs of the app are Today, Ahead, Plans and Household. A family that has signed in also needs a way to its account that does not become a fifth tab. The shell therefore shows an avatar at the end of the top navigation at every width (the Today design replaced the sidebar entry with the name and household line; see [Navigate with the top bar](../../experience/navigate-with-the-top-bar/README.md)). A household with no account sees no avatar and no prompt. Visiting `/account` without a session goes to sign-in and comes back.
+The four tabs of the app are Today, Ahead, Plans and Household. A family that has signed in also needs a way to its account that does not become a fifth tab. The shell shows an avatar link once setup is complete. [Navigate with the top bar](../../experience/navigate-with-the-top-bar/README.md) defines its placement on Today. A household with no account sees no avatar and no prompt. Visiting `/account` without a session goes to sign-in and comes back.
 
-**account entry** — the avatar link at the end of the top navigation (formerly also the avatar, name and household line at the foot of the sidebar, retired with it)
+**account entry** — the avatar link named “My account” outside the four tabs
 **signed-in shell** — the app shell for a browser with a valid session: four tabs and the account entry
 **anonymous shell** — the same shell for a household with no account: four tabs, no entry
 **return address** — the `?return=` path that sign-in uses to send the visitor back (L2-163)
@@ -13,26 +13,31 @@ The page behind the entry is in [View My Account](../view-my-account/README.md).
 
 ## Description
 
-The entry exists as `AccountEntry` in the app shell, with the `AccountAvatar` inside it, and the guard is in the app's routes ([entry](../../../../frontend/e2e/specs/account-entry.spec.ts), [guard](../../../../frontend/e2e/specs/account.spec.ts)). The other names in this section are proposals. Where a name below differs from the code, the code is right.
+The [app](../../../../frontend/projects/oggio/src/app/app.html) passes the signed-in name and picture address from `AccountsClient.account` to `AppShell`. The shell wraps `AccountAvatar` in a 44 px [AccountEntry](../../../../frontend/projects/components/src/lib/account-entry/account-entry.ts) link named “My account”. On `/account` this link carries `aria-current="page"` and none of the four tabs is current. An initial or a loading circle reserves the photo’s space. Anonymous households see no entry.
 
-`AppShell` keeps its four tabs unchanged (L2-075 criterion 4). When `AccountStore.status` is `ready`, it renders `AccountEntry` in two places that are never visible together: below MD an avatar of 34 px inside a 44 px link named "My account", after the date in the top bar; from MD the 36 px avatar with the name and "{name}'s household · {place}" as one link at the foot of the sidebar, below the appearance switch and outside the "Primary" `nav` (L2-173). Its accessible name starts "My account:" so the visible text is part of it.
+Today places the 34 px avatar after the date in its top navigation. Other pages still use the 34 px phone header and the 36 px sidebar avatar at wider widths. The [top navigation design](../../experience/navigate-with-the-top-bar/README.md) and the signed-in mocks show the intended common header as those pages move to it (L2-239). Setup hides the tabs and avatar. A signed-in family can still open `/account` and sign out.
 
-**Amended by the Today design:** the entry is now one place, the avatar link at the end of the right slot of `TopNavigation` at every width (L2-239). The sidebar entry with the name and household line, and its raised pill, are retired; the household line moved to the page footer. The paragraph above describes the earlier two-place design.
+The [routes](../../../../frontend/projects/oggio/src/app/app.routes.ts) resolve `/account/` and paths under `/account` to `/account`. Other unknown paths retain the L2-076 fallback. The `signedIn` guard asks `AccountsClient.identify()` before entering the lazy page. Without the readable account hint, the browser makes no profile request. A hint allows one identity check. Only the server’s session cookie can authorize it. A missing identity leads to `/sign-in?return=%2Faccount` with no account content or error.
 
-On `/account` the entry carries `aria-current="page"`: a 2 px ring on the avatar below MD, a raised outlined pill from MD, like the current tab. No tab is current. The avatar shows the Google photo when there is one and the first letter of the name otherwise, with a skeleton circle while the account loads so nothing shifts (L2-173 criterion 9, L2-174 criterion 7).
+After Google sign-in the validated [return address](../sign-in-with-google/README.md#description) brings the visitor straight back to My Account, even if setup is incomplete (L2-163.4). The name heading receives focus on arrival. For a signed-in browser the `signedOut` guard sends visits to `/sign-in` and `/sign-up` to Today or the current setup step.
 
-`AccountStore` makes one `GET /api/account` per page load and caches it in memory (L2-180). A 401, including a cookie that has expired, makes the status `anonymous`: no avatar and no error appears (L2-174 criterion 5). Visitors who are not signed in never request the account page's code or the endpoint's data beyond that one call.
+The shell, guard and page share one read during normal navigation. A failed read stays shared on the same page. An explicit retry or the next navigation can start a fresh read.
 
-`AccountGuard` runs on `/account`. With no session it redirects to `/sign-in?return=%2Faccount` before any account data is requested, and `ReturnAddress.parse` accepts the path because it names a route of the app (L2-163). After sign-in the visitor lands on `/account` with focus on the `h1`. A 401 while on the page goes to sign-in once and does not loop. `/account` opens even when setup is incomplete, so a signed-in family can always sign out, although the tabs and the entry stay hidden then (L2-174 criterion 6).
+When the account page becomes hidden or receives `pagehide`, it clears both the profile and household in memory. Earlier responses, including a late 401, cannot overwrite the next read. On visibility or `pageshow`, it checks once and restores the household after a successful read. A missing hint skips the request. If the visitor opened Google settings, the link takes focus again on return. A 401 clears the account and sends the browser to sign-in once, without revealing why. An independent household cookie remains available after the session ends. A successful [sign-out](../sign-out/README.md) clears in-memory account and household state and opens Welcome.
+
+Two windows can open sign-in before either finishes. The second window can replace the first session without signing out. The account hint can stay set throughout. Where `BroadcastChannel` is available, a Google return with a session hint, acceptance of a pending sign-up and sign-out each send `null` on the same-origin `oggio-account` channel. The message carries no identity or session data. A visible My Account window clears the previous details and checks the current session immediately. A hidden page checks when shown. An already open sign-in page can still finish its own choice.
+
+The [household client](../../../../frontend/projects/api/src/lib/family-client.ts) and account client each mark requests with the current generation. Invalidating a session advances both generations, even when the first household read is still pending. A late profile or household response from an earlier session cannot overwrite the new state. This includes an old 401 and the household returned after opening or saving. The shell stays on the current route, drops the old avatar and refreshes the household when needed.
 
 | Visitor | Shell | `/account` |
 |---|---|---|
 | Household with no account | Four tabs, household line, no avatar | Sign-in, then back to `/account` |
 | Signed in, setup complete | Four tabs and the account entry | My Account |
 | Signed in, setup incomplete | No tabs, no entry | My Account, for sign-out |
-| Session ended while using the app | The entry disappears; nothing else moves | Sign-in once, then back |
+| Session replaced in another window | The new member’s avatar and household | The current member’s details only |
+| Session ended while using the app | The entry disappears without moving the tabs | Sign-in once, then back |
 
-**Acceptance tests** — `<TO SUPPLY>`. Each test shall name the L2s it covers.
+The [My Account test plan](../../../test-plans/my-account.md#opening-and-restoring-my-account) maps the guard to L2-175. [Shell checks](../../../../frontend/e2e/specs/account-entry.spec.ts) exercise the avatar before and after setup.
 
 **Mocks** — [Today, signed in](../../../mocks/pages/today/signed-in.html) · [Ahead, signed in](../../../mocks/pages/ahead/signed-in.html) · [Plans, signed in](../../../mocks/pages/plans/signed-in.html) · [Household, signed in](../../../mocks/pages/household/signed-in.html) · [My Account](../../../mocks/pages/account/default.html) · [Today, anonymous](../../../mocks/pages/today/default.html)
 
@@ -44,7 +49,7 @@ On `/account` the entry carries `aria-current="page"`: a 2 px ring on the avatar
 |---|---|---|
 | [`L2-173`](../../../specs/L2.md#l2-173-account-entry-in-the-app-shell) | `L1-017` | A signed-in family shall reach My Account from an avatar entry at the end of the top navigation, with a current state, 44 px targets and a name that contains its visible text. It is not a tab. |
 | [`L2-174`](../../../specs/L2.md#l2-174-signed-in-and-anonymous-shell) | `L1-017` | A household with no account shall see four tabs and no avatar. A signed-in browser shall see the entry, which shall appear and disappear without moving anything else. |
-| [`L2-175`](../../../specs/L2.md#l2-175-route-guard-for-my-account) | `L1-017` | A visitor with no session who opens `/account` shall go to sign-in with the return address `/account`, and a session that ends on the page shall do the same once. |
+| [`L2-175`](../../../specs/L2.md#l2-175-route-guard-for-my-account) | [`L1-017`](../../../specs/L1.md#l1-017-app-shell-and-navigation), [`L1-028`](../../../specs/L1.md#l1-028-optional-family-accounts) | A visitor with no session who opens `/account` shall go to sign-in with the return address `/account`, and a session that ends on the page shall do the same once. |
 | [`L2-075`](../../../specs/L2.md#l2-075-tabs) | `L1-017` | The four tabs shall stay Today, Ahead, Plans and Household; the account is a fifth, avatar-only destination. |
 
 ## Diagrams
@@ -57,13 +62,13 @@ Signed-in families get an entry to their account; anonymous households keep the 
 
 ### Containers
 
-The shell makes one account read per page load.
+Ordinary navigation shares one read when the account hint is present.
 
 ![Containers — Navigate to My Account](diagrams/c4-container.png)
 
 ### Components
 
-`AccountEntry` shows only when `AccountStore` is ready, and `AccountGuard` reads the same store.
+The app supplies the account to the shell. The `signedIn` guard reads the same `AccountsClient`.
 
 ![Components — Navigate to My Account](diagrams/c4-component.png)
 
@@ -81,6 +86,6 @@ The entry appears after the account is read, and the guard lets a signed-in visi
 
 ### Behaviour — An anonymous visitor opens /account
 
-The guard sends the visitor to sign-in and no account data is shown.
+The guard skips the call for a browser with no hint and checks a stale hint once. Neither path shows a profile.
 
 ![Behaviour — An anonymous visitor opens /account — Navigate to My Account](diagrams/sequence-an-anonymous-visitor-opens-account.png)
