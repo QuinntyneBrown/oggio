@@ -57,3 +57,16 @@ og-alert {
     width: min(var(--layout-toast-max), calc(100vw - var(--space-8)));
   }
 }
+// From LG the family's data sits on its own raised panel in the side column (L2-178).
+@media (min-width: 62rem) {
+  :host {
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-subtle);
+  }
+}
+@media (min-width: 75rem) {
+  :host {
+    padding: var(--space-8);
+  }
+}

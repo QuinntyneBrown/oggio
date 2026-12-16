@@ -18,7 +18,7 @@ import {
   pushSupported,
   subscribePush,
 } from '@oggio/api';
-import { Select, Switch, Toast } from '@oggio/components';
+import { Select, Switch, Toast, Skeleton } from '@oggio/components';
 
 type Choice = 'emailPick' | 'emailTime' | 'weeklyLookAhead';
 /** What this browser says about notifications (L2-185). */
@@ -31,7 +31,7 @@ interface Message {
 
 /** L2-187: each choice saves on its own, at once. There is no Save button. */
 @Component({
-  imports: [Select, Switch, Toast],
+  imports: [Select, Switch, Toast, Skeleton],
   selector: 'og-morning-pick',
   host: { class: 'og-ui' },
   styleUrl: './morning-pick.scss',
@@ -76,12 +76,16 @@ export class MorningPick {
     label: value,
   }));
 
+  /** True once the read takes over 200 ms: a faster one never flashes a skeleton (L2-177). */
+  protected readonly slow = signal(false);
+
   constructor() {
     void this.load();
   }
 
   /** Read on every visit, so a remembered answer is never shown. */
   private async load() {
+    const timer = setTimeout(() => this.slow.set(true), 200);
     try {
       const [offered, choices] = await Promise.all([
         this.accounts.delivery(),
@@ -93,6 +97,9 @@ export class MorningPick {
       this.choices.set(choices);
     } catch {
       // The section stays away. My Account explains nothing it cannot offer.
+    } finally {
+      clearTimeout(timer);
+      this.slow.set(false);
     }
   }
 

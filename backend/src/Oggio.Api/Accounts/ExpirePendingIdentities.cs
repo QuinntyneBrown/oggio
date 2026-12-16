@@ -18,6 +18,7 @@ internal sealed class ExpirePendingIdentities(IServiceScopeFactory scopes, Googl
                 var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
                 var now = clock.GetUtcNow().ToUnixTimeSeconds();
                 await db.PendingIdentities.Where(x => x.Expires <= now).ExecuteDeleteAsync(stoppingToken);
+                await scope.ServiceProvider.GetRequiredService<AccountStore>().PurgeSessions(stoppingToken);
                 // Any new choice will last ten minutes. Wake sooner for choices already waiting.
                 var first = await db.PendingIdentities.MinAsync(x => (long?)x.Expires, stoppingToken);
                 var deadline = first ?? now + (long)AccountStore.Attempt.TotalSeconds;
