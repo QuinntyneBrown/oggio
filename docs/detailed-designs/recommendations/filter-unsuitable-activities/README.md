@@ -8,7 +8,7 @@ A candidate pairs a public listing with its one-way travel estimate. Eligibility
 
 `Schedule.Build` converts the clock to the household zone and computes travel once per listing. `Ranking.ForDay` compares the local start date, departure instant, positive duration, travel limit and every child’s age. A departure exactly at the current instant remains possible.
 
-Today requires verification on the same local date, no later than the request. Future days admit unverified candidates. Every weekday reached by the round trip or a [plan buffer](../reserve-time-around-plans/README.md) participates in the conflict check. Only eligible outings move on to scoring.
+Today requires verification on the same local date, no later than the request. Future days admit unverified candidates. Every weekday reached by the round trip or a [plan buffer](../reserve-time-around-plans/README.md) participates in the conflict check. A [today plan](../../plans/add-an-outing-to-todays-plans/README.md) reserves its own trip out and back on its date and never rules out the outing it was made from. `Ranking.Eligible` can leave the children at home for the sitter carousel, which skips the age range and the need for a child. Only eligible outings move on to scoring.
 
 | Mock | States |
 |---|---|
@@ -32,8 +32,9 @@ An event is excluded when any of these is true:
 - end ≤ start
 - the target date is today and the event was not verified on today's local date
 - travel minutes exceed the household limit
-- any child's age is outside [MinAge, MaxAge]
+- any child's age is outside [MinAge, MaxAge], or a child is required and the household has none
 - [start − travel, end + travel], including the plan buffer (L2-049), overlaps a weekly plan on any weekday it spans
+- the same window overlaps a today plan, a one-off plan the household added from a pick (L2-241), on the date of that plan
 
 1. Given an event 31 minutes away and a limit of 30, when ranked, then it is excluded.
 2. Given a child aged 4 and an event for ages 6–12, when ranked, then it is excluded.

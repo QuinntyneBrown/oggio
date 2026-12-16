@@ -12,7 +12,7 @@ The design draws only the idle button. The states, the copy, the toasts and the 
 
 `TodayPlansClient` calls `POST /api/today/plans` with `{ eventId }`. `TodayPlansController` dispatches `AddTodayPlanHandler`, which checks that the event is one of the household's picks today, computes the window as start minus travel to end plus travel including the plan buffer, and compares it with weekly plans and other today plans. An overlap returns 409 with the plan it clashes with. A success stores a `TodayPlan` for the household (title, venue, date, start, end, event id and source link) and returns 201. A repeat for the same event returns 200. `DELETE /api/today/plans/{id}` removes a plan and is idempotent. At most five today plans exist at once, and a job removes yesterday's.
 
-`Ranking.Eligible` also excludes events that overlap a today plan, apart from the planned event, so the next load of Today and its carousels works around it. The Plans tab lists today plans in a "Today" group with Remove and no Change, and the week-at-a-glance strip shows weekly plans only. `<TO SUPPLY>`: the storage for `TodayPlan` and the schedule of the clean-up job.
+`Ranking.Eligible` also excludes events that overlap a today plan, apart from the planned event, so the next load of Today and its carousels works around it. The Plans tab lists today plans in a "Today" group with Remove and no Change, and the week-at-a-glance strip shows weekly plans only. The API half is built: `TodayPlan` is stored inside the household record, so no table or migration is needed and deleting the household erases it. A plan stops counting at local midnight and the household's next addition drops it. Ahead and search do not use today plans. `<TO SUPPLY>`: the schedule of the clean-up job.
 
 | Mock | States |
 |---|---|
@@ -22,7 +22,7 @@ The design draws only the idle button. The states, the copy, the toasts and the 
 
 **Design system** — [Add to plans button](../../../design-system/components/add-to-plans-button.html)
 
-**Implementation references** — [commitments-client](../../../../frontend/projects/api/src/lib) · [Ranking.cs](../../../../backend/src/Oggio.Domain) · [OutingsController.cs](../../../../backend/src/Oggio.Api/Controllers/OutingsController.cs)
+**Implementation references** — [commitments-client](../../../../frontend/projects/api/src/lib) · [Ranking.cs](../../../../backend/src/Oggio.Domain/Ranking.cs) · [TodayPlan.cs](../../../../backend/src/Oggio.Domain/TodayPlan.cs) · [AddTodayPlanHandler.cs](../../../../backend/src/Oggio.Application/Commitments/AddTodayPlan/AddTodayPlanHandler.cs) · [TodayPlansController.cs](../../../../backend/src/Oggio.Api/Controllers/TodayPlansController.cs)
 
 ## Requirements
 

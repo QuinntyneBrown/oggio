@@ -17,6 +17,9 @@ public record Household(Dictionary<string, string[]> Answers, Place? Home = null
     public string? ResumeKey { get; init; }
     public bool ReturnToHousehold { get; init; }
     public Commitment[] Plans { get; init; } = [];
+    // One-off plans made from picks. Each counts on its own date only and is dropped on a later save.
+    public TodayPlan[] TodayPlans { get; init; } = [];
+    public TodayPlan[] TodayPlansOn(DateOnly date) => [.. TodayPlans.Where(plan => plan.Date == date)];
     public Place ReadyHome() => Home is not null && ResumeKey is null
         ? Home
         : throw new ArgumentException("Finish setup first.");
