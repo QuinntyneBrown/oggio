@@ -213,6 +213,7 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 
 ### What supports the account journeys
 
+- [Cold sign-in and sign-up](test-plans/web-vitals.md) meet the phone budget in the latest local run. The [warm callback measurement](test-plans/google-sign-in.md#provider-timing) still needs a representative series of successful Google returns.
 - The sign-in is an OpenID Connect authorization code flow with PKCE, `state` and `nonce`. It asks for no scope beyond `openid email profile`, stores no Google token, and sets a `__Host-oggio-session` cookie (`L2-161`, `L2-162`).
 - The [sign-in and return checks](test-plans/google-sign-in.md#verify-sign-in-and-return) cover the page you came from, including after setup. A [session](../PRIVACY.md#optional-family-accounts) records the browser and system, and the approximate city at sign-in if known. The device list is [planned separately](detailed-designs/account/list-signed-in-devices/README.md) (`L2-162`, `L2-163`).
 - The [callback and retry checks](test-plans/google-sign-in.md) cover one use per attempt and a fresh attempt on retry. Google has 10 seconds for the exchange and signing keys together. The page has a separate 15-second wait (`L2-158`).

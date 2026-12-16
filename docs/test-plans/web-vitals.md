@@ -1,6 +1,6 @@
 # Mobile web vitals
 
-`node tools/vitals.mjs` measures the production Welcome and Today pages against [L2-099](../specs/L2.md#l2-099-web-vitals). It publishes the API with the production Angular build, as the Dockerfile does, so the SDK serves Brotli and gzip assets. It seeds a fresh SQLite store, starts the host on a local port and runs Lighthouse three times on each page. The budgets apply to the median of each metric.
+`node tools/vitals.mjs` measures Welcome and Today against [L2-099](../specs/L2.md#l2-099-web-vitals) and both account entry pages against [L2-168](../specs/L2.md#l2-168-sign-in-performance). It publishes the API with the production Angular build, as the Dockerfile does, so the SDK serves Brotli and gzip assets. It seeds a fresh SQLite store, starts the host on a local port and runs Lighthouse three times on each page. The budgets apply to the median of each metric.
 
 | Metric | Budget |
 |---|---|
@@ -19,7 +19,24 @@ A missing metric, a Lighthouse runtime error, an over-budget median or a measure
 - **Today:** route `/today` with a synthetic household. `tools/vitals-seed.cs` stores one verified public listing for today, "Family swim at the community pool". The command then completes setup over HTTP (Ada, Mia aged 6 who likes swimming, Toronto, one car, 30 minutes) and checks that `GET /api/today` returns that pick before measuring. It sends the household cookie with every request. The report must end on `/today`, so a redirect to setup, an error or a quiet day cannot be measured by accident. No real family data is used.
 - `VITALS_RUNS` changes the run count. `--save <file>` keeps the raw reports. `--report <file>` checks saved reports.
 
-## Account entry pages, 16 December 2026
+## Cold account visits, 16 December 2026
+
+The account entry document preloads the shared sign-in and sign-up module while the browser loads Angular. [Static route checks](../../backend/tests/Oggio.Tests/StaticTests.cs) keep that hint off Welcome and Today. The [browser test](../../frontend/e2e/specs/sign-in-performance.spec.ts) measures the additional scripts with gzip and watches the requests. The shared lazy module adds 5,802 bytes gzipped against a 6,000 byte allowance. The family build still warns at 513 kB initial. Neither mode fetches a Google script or an aside image on a phone.
+
+Before preloading, the local three-run medians were 2,494 ms for sign-in and 2,491 ms for sign-up. With the preload and responsive image at `f2724391`, `VITALS_RUNS=5 node tools/vitals.mjs` measured the following on macOS with Chromium 160. Today had scored 2,503 ms in a separate three-run check. Its margin is small.
+
+| Page | LCP runs in ms | Median in ms | CLS | TBT in ms |
+|---|---|---|---|---|
+| Welcome | 2453, 2402, 2401, 2401, 2401 | 2401 | 0 | 19 |
+| Today | 2541, 2487, 2487, 2485, 2486 | 2487 | 0 | 24 |
+| Sign in | 2336, 2337, 2339, 2337, 2336 | 2337 | 0 | 18 |
+| Sign up | 2338, 2346, 2337, 2336, 2336 | 2337 | 0 | 18 |
+
+After the tall photo crop change at `6af909af`, the default three-run command passed all four routes. Welcome measured 2,402 ms and Today 2,486 ms. Sign-in measured 2,338, 2,337 and 2,336 ms. Sign-up measured 2,337, 2,336 and 2,337 ms. Both account medians were **2,337 ms**, with CLS 0 and TBT 18 ms.
+
+These cold visits use fictional client settings. [Google exchange timings](google-sign-in.md#provider-timing) are measured separately.
+
+## Before preloading, 16 December 2026
 
 `node tools/vitals.mjs` now also measures `/sign-in` and `/sign-up` in a clean browser, with fictional Google credentials so the pages show their normal state. This run used a different machine from the result below. Commit `33f5ed4d` measured Welcome at 2 377 ms on it, close to the 2 386 ms recorded then, so LCP is comparable. Total blocking time on this machine ran about twice the recorded figure and is not compared.
 
@@ -30,7 +47,7 @@ A missing metric, a Lighthouse runtime error, an over-budget median or a measure
 | Sign in | 2 970 ms | 2 500 ms | Over |
 | Sign up | 3 231 ms | 2 500 ms | Over |
 
-The initial bundle has grown from 471 kB to 500 kB raw since the result below. These figures keep [L2-168](../specs/L2.md#l2-168-sign-in-performance) criterion 1 open and show that [L2-099](../specs/L2.md#l2-099-web-vitals) has regressed.
+The initial bundle has grown from 471 kB to 500 kB raw since the result below. That run missed L2-168 criterion 1 and L2-099.
 
 ## Result, 15 December 2026
 

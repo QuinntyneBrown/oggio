@@ -2,7 +2,7 @@
 
 Use the [local family API fixture](../../backend/tests/Oggio.Tests/AccountSite.cs) with its test database, clock and fictional Google identities. The real controller handles each request. The fixture answers token and signing-key requests locally. The [browser page object](../../frontend/e2e/pages/sign-in.ts) controls page responses and navigation. No live account or Google secret is required.
 
-From the repository root, run the API checks with `dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~AccountSignInTests|FullyQualifiedName~AccountCallbackResponseTests|FullyQualifiedName~AccountSessionTests|FullyQualifiedName~AccountCityTests|FullyQualifiedName~AccountReturnTests|FullyQualifiedName~AccountHouseholdTests|FullyQualifiedName~AdminHostTests"`. From `frontend`, run `npm test` for the account client and return-address validator. Run `npm run e2e -- sign-in.spec.ts sign-in-return.spec.ts legal-documents.spec.ts account.spec.ts account-reflow.spec.ts focus-ring.spec.ts contrast.spec.ts` against the family build.
+From the repository root, run the API checks with `dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~AccountSignInTests|FullyQualifiedName~AccountCallbackResponseTests|FullyQualifiedName~AccountSessionTests|FullyQualifiedName~AccountCityTests|FullyQualifiedName~AccountReturnTests|FullyQualifiedName~AccountHouseholdTests|FullyQualifiedName~AdminHostTests"`. From `frontend`, run `npm test` for the account client and return-address validator. Run `npm run e2e -- sign-in.spec.ts sign-in-layout.spec.ts sign-in-performance.spec.ts welcome-sign-in.spec.ts sign-in-return.spec.ts legal-documents.spec.ts account.spec.ts account-reflow.spec.ts focus-ring.spec.ts contrast.spec.ts` against the family build.
 
 For the two-browser checks, build the API in Release mode and the family web app. From `frontend` run `npx playwright test -c e2e/live.config.ts family-sign-in`. The [live configuration](../../frontend/e2e/live.config.ts) starts the regular API on port 4784 and a separate [FamilyBrowser](../../frontend/e2e/live/FamilyBrowser.cs) test host on port 4786. The latter runs `AccountSite` on Kestrel with isolated SQLite data. [Playwright](../../frontend/e2e/fixtures/family-sign-in.ts) intercepts the Google navigation. The real callback still checks the state, nonce and signed identity. Only the test host accepts fictional provider codes.
 
@@ -106,6 +106,40 @@ Use the same tests plus the [callback response tests](../../backend/tests/Oggio.
 | L2-158.4 | Disable family sign-in, then use Back and start an anonymous household. | The button is disabled. The alert says “Google sign-in isn’t available yet. You can keep using Oggio without an account.” An anonymous household remains available. |
 | L2-158.6, L2-164.1–3, .5 | From one IP, start 10 times and call back 30 times in 60 seconds. Try each once more, then advance the clock by a minute. | The two limits are independent. Each refusal is 429 with `Retry-After` and ProblemDetails without a stack trace. For browser navigation the callback also sets `Refresh` to `/sign-in?state=limited`. The alert says “Too many tries. Wait a minute, then try again.” Both operations are available again after the window. |
 
-The callback tests check the shared 10-second deadline for Google and shorten the timer in the stalled-response cases. The page’s 15-second wait is separate. Run `OGGIO_PERF=1 dotnet test backend/tests/Oggio.Tests -c Release --filter SignInLatency` for the warm server budgets, with a stand-in for Google. [Web vitals](web-vitals.md) has the phone measurements. The LCP budget and the return time including Google are still open in [L2-168](../specs/L2.md#l2-168-sign-in-performance).
+## Entry, accessibility and speed
 
-The family flow uses the existing error layout, alert and Google button in both themes. Check keyboard retry, focus, one alert, axe and 320 px reflow. [Admin host tests](../../backend/tests/Oggio.Tests/AdminHostTests.cs) and the [deployment checks](../deployment.md#family-accounts) cover the separate Admin route and production configuration.
+Compare Welcome at [575 px in Light](google-sign-in/welcome-575.jpg) and [576 px in Dark](google-sign-in/welcome-576.jpg), then [sign-in at 992 px](google-sign-in/sign-in-992.jpg). The examples use the bundled pick.
+
+Run the browser checks above against the family production build. For real 200% browser zoom, also run `npm run e2e:zoom -- account-reflow.spec.ts` with a 1280 px or wider display. The screen reader checks use the browser accessibility tree, focus and live regions. For a spoken walkthrough, tab through the controls, use Space and Enter, and listen for exactly one announcement per change.
+
+| Criteria | Assertions and measurements |
+|---|---|
+| L2-159.1–3 | [Welcome](../../frontend/e2e/specs/welcome-sign-in.spec.ts) checks the quiet header action at 576 px, the full-width sticky footer action at 575 px, their exact labels and order, Start over during resume, no Sign up, the encoded return to Welcome and anonymous Find events. |
+| L2-159.4–5 | [Sign out](../../frontend/e2e/specs/account.spec.ts) checks the exact confirmation, dismissal, reload, six seconds and a later visit. Welcome and the [return tests](../../frontend/e2e/specs/sign-in-return.spec.ts) cover Today, the saved group, old field links and pending edits. [Two browsers](../../frontend/e2e/live/family-sign-in.spec.ts) also check real SQLite persistence. |
+| L2-166.1–3, .6 | [Page geometry](../../frontend/e2e/specs/sign-in.spec.ts) and [breakpoints](../../frontend/e2e/specs/sign-in-layout.spec.ts) measure the column, button, header, heading and rounded aside from 360 to 1700 px. At 420 px high the last action scrolls into view while Back stays put. |
+| L2-166.4–5, L2-167.1–4 | [Reflow](../../frontend/e2e/specs/account-reflow.spec.ts) checks long email, busy and finishing states, plus all five error messages in both modes. Check axe, clipping, focus, one alert with an icon outside other live regions, exact accessible text and keyboard recovery in Light, Dark and automatic dark. Page and Welcome tests check heading focus on navigation and one waiting status with a disabled, focused busy button. |
+| L2-167.5–6 | Page and breakpoint tests measure 44 px targets including the pending action. [Focus rings](../../frontend/e2e/specs/focus-ring.spec.ts) and [contrast](../../frontend/e2e/specs/contrast.spec.ts) measure every side at 3:1 and body text at 4.5:1 in each theme. |
+| L2-167.7–9 | Page and breakpoint tests check the decorative G, button names, Tab order through the legal links, one attempt for Enter or Space, and static dots without scaling under reduced motion. |
+| L2-168.1–2 | [Lighthouse](web-vitals.md) measures both cold routes. [Browser requests](../../frontend/e2e/specs/sign-in-performance.spec.ts) check the preload, gzip size, same-origin scripts, no photo at 991 px, one 448 px candidate at 992 px and an unchanged box after decode. The live browser checks the 688 px bundled variant. [API tests](../../backend/tests/Oggio.Tests/AdminApiTests.cs) check uploaded dimensions and withdrawal. |
+| L2-168.3–4 | [Server timings](../../backend/tests/Oggio.Tests/SignInLatencyTests.cs) verify 200 successful starts and returns after 30 warm-ups. [Stalled responses](../../backend/tests/Oggio.Tests/AccountSignInTests.cs) verify the error redirect, no session and successful retry. The page has a separate 15-second wait. |
+| L2-168.5 | The breakpoint tests record click to first frame with `aria-busy` in the Playwright report. Sign-in took 16.6 ms and sign-up 16.9 ms against 100 ms on 16 December 2026. |
+
+### Provider timing
+
+Run the following from the repository root to enforce the warm budgets and use the full 10-second deadline. Ordinary tests shorten the stall to 200 ms.
+
+```sh
+OGGIO_PERF=1 dotnet test backend/tests/Oggio.Tests -c Release \
+  --filter 'FullyQualifiedName~SignInLatency|FullyQualifiedName~AGoogleThatTakesTooLong' \
+  --logger 'console;verbosity=detailed'
+```
+
+On 16 December 2026, local SQLite with a fictional identity measured 0.45 ms p95 for start and 2.10 ms for return, including signing the fixture token in memory. The stalled exchange took 10,029 ms and the stalled keys took 10,005 ms. Neither case contacted Google.
+
+Run the [aggregate query](google-sign-in/callback.kql) in the application’s Log Analytics workspace for the measured interval. It pairs each family request with its own token and key spans, subtracts their combined duration per request before computing the Oggio p95, and outputs only counts and milliseconds. A redirect alone cannot establish a successful sign-in.
+
+For the 30 days ending 16 December 2026 at 16:25 UTC, production recorded five callbacks. Three had a successful Google token exchange and two of those also fetched keys. The observed p95 was **1,504.61 ms including Google** and **1,241.91 ms excluding provider HTTP time**. These observations predate this change and do not establish whether each server was warm. They exceed both limits and cannot establish a warm pass.
+
+For a release measurement use an approved test identity and an isolated configured client. Record the revision and interval, warm up first, then complete 200 fresh returns within the normal rate limits. Check the expected signed-in destination and reconcile successful visits with the query counts. Include key refreshes. Require p95 at most 1,500 ms including Google and 150 ms for Oggio. Keep codes, cookies, profile fields, URLs and identifiers out of the report. Leave L2-168 partial until this passes.
+
+[Admin host tests](../../backend/tests/Oggio.Tests/AdminHostTests.cs) and the [deployment checks](../deployment.md#family-accounts) cover the separate Admin route and production configuration.
