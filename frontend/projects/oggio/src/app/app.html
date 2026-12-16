@@ -21,7 +21,7 @@
   [date]="path() === '/today' ? todayDate() : ''"
   [account]="member()"
   [accountLoading]="memberLoading()"
-  [accountMissing]="unknown()"
+  [accountMissing]="unknown() || keepsPlace()"
   [accountCurrent]="path() === '/account'"
 >
   <span household>{{ householdLabel() }}</span>

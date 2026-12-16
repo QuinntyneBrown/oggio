@@ -9,21 +9,22 @@
           <og-brand-mark [wordmark]="true" size="lg" label="Oggio, Today" />
         </a>
         <og-sidebar-navigation class="horizontal" [label]="label()" [items]="items()" />
-        <span class="local-date"
-          ><span>{{ date() }}</span></span
-        >
-        <!-- The avatar leads to the account page. It is never a tab. -->
-        @if (account() || accountLoading() || accountMissing()) {
-          <og-account-entry
-            [name]="account()?.name ?? ''"
-            [photo]="account()?.photo ?? null"
-            [loading]="!account()"
-            [missing]="!account() && accountMissing()"
-            [href]="accountHref()"
-            [current]="accountCurrent()"
-            size="top"
-          />
-        }
+        <!-- The date and then the avatar. They move together when the row is full. -->
+        <span class="top-end">
+          <span class="local-date">{{ date() }}</span>
+          <!-- The avatar leads to the account page. It is never a tab. -->
+          @if (account() || accountLoading() || accountMissing()) {
+            <og-account-entry
+              [name]="account()?.name ?? ''"
+              [photo]="account()?.photo ?? null"
+              [loading]="!account()"
+              [missing]="!account() && accountMissing()"
+              [href]="accountHref()"
+              [current]="accountCurrent()"
+              size="top"
+            />
+          }
+        </span>
       </div>
     </header>
   }

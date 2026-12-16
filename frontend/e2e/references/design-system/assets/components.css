@@ -362,8 +362,8 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .app__top { border-bottom: 0; }
 @media (min-width: 48rem) { .app__top { border-bottom: var(--border-width-hairline) solid var(--color-border-default); } }
 .app__top-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); max-width: calc(var(--layout-content-wide) + 2 * var(--layout-margin)); margin-inline: auto; padding: var(--space-5) var(--layout-margin) 0; }
-@media (min-width: 48rem) { .app__top-inner { padding-bottom: var(--space-5); } }
-.app__date { font: var(--text-body-sm); color: var(--color-fg-muted); white-space: nowrap; }
+@media (min-width: 48rem) { .app__top-inner { padding-bottom: var(--space-5); column-gap: var(--space-4); } }
+.app__date { font: var(--text-body-sm); font-size: var(--font-size-compact); color: var(--color-fg-muted); white-space: nowrap; }
 .top-nav { display: none; flex: 1; justify-content: center; }
 @media (min-width: 48rem) { .top-nav { display: flex; } }
 .top-nav ul { display: flex; align-items: center; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }

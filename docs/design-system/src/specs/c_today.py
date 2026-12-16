@@ -75,7 +75,7 @@ top_navigation = {
     "sizes": {"na": "Pills are 44px tall; the wordmark is 30px."},
     "states": {"note": "Hover tints the pill; current is the lilac pill and <code>aria-current=\"page\"</code>.", "columns": [("Rest", ""), ("Hover", "data-state=\"hover\""), ("Current", "aria-current=\"page\"")],
                "rows": [("Pill", '<nav class="top-nav"><ul><li><a href="#" {s}>Plans</a></li></ul></nav>')]},
-    "responsive": ["Below MD the <code>.top-nav</code> is <code>display: none</code>.", "The content, header and footer share one maximum width and are centred.", "Not sticky."],
+    "responsive": ["Below MD the <code>.top-nav</code> is <code>display: none</code>.", "The date stays on one line. Where it doesn’t fit beside the pills, it moves below them with the avatar.", "The content, header and footer share one maximum width and are centred.", "Not sticky."],
     "theming": "Pills use <code>--color-accent-subtle</code> for the current one and 60% of it on hover; the hairline under the header is <code>--color-border-default</code>.",
     "a11y": {"role": "<code>nav aria-label=\"Primary\"</code> with a list of links.", "keys": [("Tab", "Wordmark, the four tabs, the avatar.")], "focus": RING,
              "labelling": "Icons are decorative; the wordmark link is \"Oggio, Today\". The avatar is \"My account\".",
