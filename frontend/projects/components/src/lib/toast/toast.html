@@ -1,5 +1,9 @@
 @if (open()) {
-  <div class="toast-region" [class.toast-region--top]="top()">
+  <div
+    class="toast-region"
+    [class.toast-region--top]="top()"
+    [class.toast-region--inline]="inline()"
+  >
     <div
       class="toast"
       [class]="'toast--' + tone()"

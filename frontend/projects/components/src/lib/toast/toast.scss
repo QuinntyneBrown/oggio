@@ -137,3 +137,8 @@
 a.toast__action {
   text-decoration: none;
 }
+.toast-region.toast-region--inline {
+  position: static;
+  width: 100%;
+  translate: none;
+}

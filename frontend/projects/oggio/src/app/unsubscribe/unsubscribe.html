@@ -1,0 +1,19 @@
+<og-welcome-screen [heading]="heading()" [lead]="lead()">
+  @if (failed()) {
+    <og-alert tone="danger">Couldn’t stop the emails. Please try again.</og-alert>
+  }
+  @switch (state()) {
+    @case ('ask') {
+      <og-button size="lg" [block]="true" [loading]="busy()" [keepFocus]="true" (activated)="stop()"
+        >Stop emails</og-button
+      >
+      <og-link href="/">Keep them</og-link>
+    }
+    @case ('done') {
+      <og-link href="/account" [primary]="true">Open My Account</og-link>
+    }
+    @case ('expired') {
+      <og-link href="/sign-in?return=%2Faccount" [primary]="true">Sign in</og-link>
+    }
+  }
+</og-welcome-screen>

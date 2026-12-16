@@ -13,4 +13,5 @@ export class Select extends Control implements FormValueControl<string> {
   readonly value = model<string>('');
   readonly options = input.required<readonly Choice[]>();
   readonly placeholder = input('');
+  readonly busy = input(false);
 }

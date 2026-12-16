@@ -48,6 +48,19 @@ namespace Oggio.Infrastructure.Migrations
                         .HasMaxLength(320)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("EmailPick")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset?>("EmailPickConsentAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EmailTime")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(5)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("07:00");
+
                     b.Property<string>("HouseholdId")
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
@@ -67,6 +80,12 @@ namespace Oggio.Infrastructure.Migrations
                     b.Property<string>("Subject")
                         .IsRequired()
                         .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("WeeklyLookAhead")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset?>("WeeklyLookAheadConsentAt")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

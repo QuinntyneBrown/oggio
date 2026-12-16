@@ -22,6 +22,16 @@ export interface SignInState {
   pendingVersion: string | null;
 }
 
+/** L2-187: the emails a signed-in family chose. */
+export interface Preferences {
+  /** False while no email is delivered, so no choice is offered. */
+  available: boolean;
+  emailPick: boolean;
+  /** The local time of the morning email, as HH:mm. */
+  emailTime: string;
+  weeklyLookAhead: boolean;
+}
+
 export type SignInMode = 'sign-up' | 'sign-in';
 
 /** Optional family accounts (L1-028). A household never needs one. */
@@ -56,6 +66,13 @@ export interface Accounts {
   discard(pendingVersion: string): void;
   /** L2-171: ends this browser's session. It fails after ten seconds without an answer. */
   signOut(): Promise<void>;
+  preferences(): Promise<Preferences>;
+  /** Saves only what it names. It fails after ten seconds without an answer (L2-187). */
+  savePreferences(change: Partial<Preferences>): Promise<void>;
+  /** The kind of email a signed link names, and where it goes (L2-192). */
+  unsubscribeDetails(link: string): Promise<{ kind: 'morning' | 'sunday'; email: string }>;
+  /** Turns that one kind off. The link alone is the authority. */
+  unsubscribe(link: string): Promise<void>;
 }
 
 export const ACCOUNTS = new InjectionToken<Accounts>('Accounts');

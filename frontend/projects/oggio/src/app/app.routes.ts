@@ -124,6 +124,12 @@ export const routes: Routes = [
     loadComponent: () => import('./legal-document/legal-document').then((m) => m.LegalDocument),
   },
   {
+    // L2-192: needs no sign-in and no household. Its title never names the address.
+    path: 'unsubscribe',
+    title: 'Stop emails · Oggio',
+    loadComponent: () => import('./unsubscribe/unsubscribe').then((m) => m.Unsubscribe),
+  },
+  {
     path: 'sign-in',
     title: 'Sign in · Oggio',
     data: { mode: 'sign-in' },

@@ -25,6 +25,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         account.Property(x => x.Name).HasMaxLength(200);
         account.Property(x => x.PictureUrl).HasMaxLength(512);
         account.Property(x => x.HouseholdId).HasMaxLength(64);
+        account.Property(x => x.EmailTime).HasMaxLength(5).HasDefaultValue("07:00");
         account.HasIndex(x => x.Subject).IsUnique();
         account.HasIndex(x => x.HouseholdId);
         var session = model.Entity<AccountSessionRow>();

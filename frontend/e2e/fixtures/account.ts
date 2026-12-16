@@ -19,6 +19,12 @@ export async function signedIn(page: Page, account = maya, answer?: (route: Rout
     sessionStorage.setItem('test.signed-in', '1');
     document.cookie = '__Host-oggio-account=1; Path=/; Secure; SameSite=Lax';
   });
+  // Email is not delivered unless a test says so, so My Account offers no choices.
+  await page.route('**/api/account/preferences', (route) =>
+    route.fulfill({
+      json: { available: false, emailPick: false, emailTime: '07:00', weeklyLookAhead: false },
+    }),
+  );
   await page.route('**/api/account', (route) =>
     answer ? answer(route) : route.fulfill({ json: account }),
   );

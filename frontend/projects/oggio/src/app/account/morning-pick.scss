@@ -1,0 +1,88 @@
+:host {
+  display: block;
+}
+:host:not(:has(section)) {
+  margin-top: 0;
+}
+section {
+  margin-top: var(--space-8);
+}
+.morning__title {
+  font: var(--text-h4);
+  font-size: var(--font-size-xl);
+}
+.morning__list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  border-block: var(--border-width-hairline) solid var(--color-border-default);
+}
+.morning__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) 0;
+}
+.morning__row + .morning__row {
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+.morning__text {
+  display: flex;
+  grid-row: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.morning__label {
+  font-weight: var(--font-weight-semibold);
+}
+.morning__hint {
+  margin-top: var(--space-0-5);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+.morning__switch {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+.morning__time {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
+}
+// L2-187: 96 px up on a phone and at the bottom right from MD, newest at the bottom.
+.morning__messages {
+  position: fixed;
+  z-index: var(--z-toast);
+  right: var(--space-4);
+  bottom: var(--layout-toast-offset-xs);
+  left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+@media (min-width: 36rem) {
+  .morning__row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .morning__switch {
+    grid-column: 3;
+  }
+  .morning__time {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@media (min-width: 48rem) {
+  .morning__row {
+    padding-block: var(--space-4);
+  }
+  .morning__messages {
+    left: auto;
+    bottom: var(--layout-toast-offset-md);
+    width: min(var(--layout-toast-max), calc(100vw - var(--space-8)));
+  }
+}

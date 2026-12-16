@@ -19,6 +19,8 @@ internal static class AccountServices
     public static void AddOggioAccounts(this IServiceCollection services)
     {
         services.AddScoped<AccountStore>();
+        services.AddScoped<EmailPreferences>();
+        services.AddSingleton<UnsubscribeTokens>();
         services.AddSingleton<DeviceCity>();
         services.AddSingleton<GoogleSignIn>();
         services.AddHostedService<ExpirePendingIdentities>();

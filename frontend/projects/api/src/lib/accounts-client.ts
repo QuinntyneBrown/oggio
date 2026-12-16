@@ -1,7 +1,7 @@
 import { DOCUMENT, DestroyRef, Service, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { EMPTY, firstValueFrom, fromEvent, timeout } from 'rxjs';
-import type { Account, Accounts, SignInMode, SignInState } from './accounts';
+import type { Account, Accounts, Preferences, SignInMode, SignInState } from './accounts';
 import { clearAccountData } from './account-storage';
 
 /** Set with the session. It holds no secret: it only says that asking who is signed in is worthwhile. */
@@ -100,6 +100,34 @@ export class AccountsClient implements Accounts {
     // No account details leave this window. Another session may already own the cookie.
     this.channel?.postMessage(null);
     await cleanup;
+  }
+
+  preferences() {
+    return firstValueFrom(
+      this.http.get<Preferences>('/api/account/preferences').pipe(timeout(10_000)),
+    );
+  }
+
+  async savePreferences(change: Partial<Preferences>) {
+    await firstValueFrom(
+      this.http.patch<void>('/api/account/preferences', change).pipe(timeout(10_000)),
+    );
+  }
+
+  unsubscribeDetails(link: string) {
+    return firstValueFrom(
+      this.http
+        .get<{ kind: 'morning' | 'sunday'; email: string }>('/api/unsubscribe', {
+          params: { t: link },
+        })
+        .pipe(timeout(10_000)),
+    );
+  }
+
+  async unsubscribe(link: string) {
+    await firstValueFrom(
+      this.http.post<void>('/unsubscribe', null, { params: { t: link } }).pipe(timeout(10_000)),
+    );
   }
 
   private async read(generation: number) {
