@@ -19,8 +19,10 @@ test('ships commits in order, skips failures and never passes an unfinished comm
   assert.deepEqual(await ready({ a: { state: 'expired' }, b: passed }), ['b', 'c']);
 });
 
+const unscored = { status: 200, body: '{"number":null,"sources":0,"factors":[]}' };
+
 // Records every change, with responses chosen by each test.
-function cloud({ schema = true, health = () => 'Healthy', calendar = () => 200, fail } = {}) {
+function cloud({ schema = true, health = () => 'Healthy', calendar = () => 200, score = () => unscored, fail } = {}) {
   const state = { traffic: 'old', discovery: 'image-old', actions: [] };
   const act = (name) => {
     state.actions.push(name);
@@ -39,6 +41,7 @@ function cloud({ schema = true, health = () => 'Healthy', calendar = () => 200, 
     tidy: async () => act('tidy'),
     get: async (url) => {
       const target = url.startsWith('https://new') ? 'new' : state.traffic;
+      if (url.endsWith('/api/scores/' + '0'.repeat(64))) return score(target, state);
       const body = url.endsWith('/health') ? health(target, state) : '';
       return { status: url.endsWith('/health') ? (body ? 200 : 500) : calendar(target), body };
     },
@@ -51,6 +54,23 @@ test('checks a revision before sending it traffic', async () => {
   const azure = cloud();
   await release(next, azure, quiet);
   assert.deepEqual(azure.state.actions, ['migrate', 'create', 'route new', 'discovery image-new', 'tidy']);
+});
+
+test('missing EventScores access blocks traffic even with healthy calendars and liveness', async () => {
+  for (const failure of [{ status: 500 }, { status: 200, body: '<html>Oggio</html>' }, { status: 200, body: '{}' }]) {
+    const azure = cloud({ score: () => failure });
+    await assert.rejects(release(next, azure, quiet), /event score/);
+    assert.ok(!azure.state.actions.includes('route new'));
+    assert.ok(!azure.state.actions.includes('discovery image-new'));
+  }
+});
+
+test('a failed score read on the live site restores both workloads', async () => {
+  const azure = cloud({ score: (_, state) => state.traffic === 'new' ? { status: 500 } : unscored });
+  await assert.rejects(release(next, azure, quiet), /event score.*500/);
+  assert.ok(azure.state.actions.includes('route new'));
+  assert.equal(azure.state.traffic, 'old');
+  assert.equal(azure.state.discovery, 'image-old');
 });
 
 test('an unhealthy revision leaves or returns both workloads to the previous image', async () => {
