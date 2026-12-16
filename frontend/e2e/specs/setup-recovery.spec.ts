@@ -227,9 +227,9 @@ for (const width of [320, 1280]) {
       await linked(setup.personName, badName);
       await linked(setup.years, childAge);
       expect(await setup.accessibilityIssues()).toEqual([]);
-      await proof(page, 'child-' + width);
       await setup.years.fill('7');
       await expect(setup.alert).toHaveText([summary, badName]);
+      await proof(page, 'child-' + width);
       await setup.personName.fill('Ada');
       await expect(setup.alert).toHaveText(summary);
       await setup.childCards.first().press('Enter');
