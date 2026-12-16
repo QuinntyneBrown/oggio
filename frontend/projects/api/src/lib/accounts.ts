@@ -91,6 +91,10 @@ export interface Accounts {
   signOut(): Promise<void>;
   /** Asks for the account's data. True when one was already on its way (L2-211). */
   requestExport(): Promise<boolean>;
+  /** The size of the signed-in account's own file behind a link. Asking uses nothing (L2-214). */
+  exportSize(link: string): Promise<number>;
+  /** The file behind a link, which is then used up. */
+  downloadExport(link: string): Promise<{ file: Blob; name: string }>;
   preferences(): Promise<Preferences>;
   delivery(): Promise<Delivery>;
   /** Where the account is signed in, this browser first. */
