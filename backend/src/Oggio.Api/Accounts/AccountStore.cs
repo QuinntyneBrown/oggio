@@ -30,7 +30,7 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
     public static readonly TimeSpan Renewal = TimeSpan.FromMinutes(5);
     /// <summary>L2-200: an account holds at most ten devices.</summary>
     public const int Devices = 10;
-    private static readonly TimeSpan Attempt = TimeSpan.FromMinutes(10);
+    internal static readonly TimeSpan Attempt = TimeSpan.FromMinutes(10);
 
     private long Now => clock.GetUtcNow().ToUnixTimeSeconds();
 
@@ -60,11 +60,13 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
     }
 
     /// <summary>Signs a browser in and returns the cookie value. A session it already held is ended.</summary>
-    public async Task<string> Issue(Guid account, string device, string? replaces, CancellationToken token)
+    public async Task<string> Issue(Guid account, string device, string? city, string? replaces, CancellationToken token)
     {
         var now = clock.GetUtcNow();
         var raw = AccountCookies.New();
-        var live = await db.AccountSessions.Where(x => x.AccountId == account && x.EndedAt == null).ToListAsync(token);
+        // L2-162: the replaced cookie may belong to a different Google account on this browser.
+        var live = await db.AccountSessions.Where(x => x.EndedAt == null && (x.AccountId == account || x.Id == replaces))
+            .ToListAsync(token);
         var kept = live.Where(x => x.Id != replaces).OrderByDescending(x => x.LastActiveAt).Take(Devices - 1).ToHashSet();
         foreach (var old in live.Where(x => !kept.Contains(x)))
         {
@@ -73,7 +75,7 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
         }
         db.AccountSessions.Add(new AccountSessionRow
         {
-            Id = BrowserSession.Hash(raw), AccountId = account, Device = device, SignedInAt = now, LastActiveAt = now,
+            Id = BrowserSession.Hash(raw), AccountId = account, Device = device, City = city, SignedInAt = now, LastActiveAt = now,
         });
         await db.SaveChangesAsync(token);
         return raw;
@@ -99,12 +101,8 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
         Func<AccountRow, bool, CancellationToken, Task<OpenedAccount>> open, CancellationToken token, string? pending = null) =>
         InTransaction(async ct =>
         {
-            if (pending != null)
-            {
-                var nowSeconds = Now;
-                if (await db.PendingIdentities.Where(x => x.Id == pending && x.Expires > nowSeconds)
-                    .ExecuteDeleteAsync(ct) != 1) return new AccountMatch(null, Conflict: true);
-            }
+            if (pending != null && await Drop(pending, ct, requireLive: true) != 1)
+                return new AccountMatch(null, Conflict: true);
             var account = await db.Accounts.SingleOrDefaultAsync(x => x.Subject == person.Subject, ct);
             // The database may compare strings without regard to case. Subjects must match exactly.
             if (account != null && account.Subject != person.Subject) return new AccountMatch(null, Conflict: true);
@@ -203,7 +201,7 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
     {
         var now = Now;
         await db.AuthAttempts.Where(x => x.Expires <= now).ExecuteDeleteAsync(token);
-        await db.PendingIdentities.Where(x => x.Expires < now).ExecuteDeleteAsync(token);
+        await db.PendingIdentities.Where(x => x.Expires <= now).ExecuteDeleteAsync(token);
         db.AuthAttempts.Add(new AuthAttemptRow
         {
             Id = state, Browser = browser, Nonce = nonce, Verifier = verifier, SignUp = signUp, ReturnTo = returnTo,
@@ -215,16 +213,16 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
     /// <summary>L2-161: the attempt for this state and browser, exactly once and within ten minutes.</summary>
     public async Task<AuthAttemptRow?> Take(string state, string browser, CancellationToken token)
     {
-        var now = Now;
-        var taken = await db.AuthAttempts.Where(x => x.Id == state && x.Browser == browser && !x.Used && x.Expires > now)
-            .ExecuteUpdateAsync(set => set.SetProperty(x => x.Used, true), token);
-        return taken == 1 ? await db.AuthAttempts.AsNoTracking().SingleAsync(x => x.Id == state, token) : null;
+        var matches = db.AuthAttempts.Where(x => x.Id == state && x.Browser == browser && !x.Used);
+        var attempt = await matches.AsNoTracking().SingleOrDefaultAsync(token);
+        // Only the callback that deletes the matching row can use the verifier, even on a race or cancellation.
+        if (attempt == null || await matches.ExecuteDeleteAsync(token) != 1) return null;
+        return attempt.Expires > Now ? attempt : null;
     }
 
     /// <summary>L2-157: keeps a verified identity with no account for ten minutes, on the server only.</summary>
     public async Task Hold(string browser, GoogleIdentity person, string? returnTo, CancellationToken token)
     {
-        await Drop(browser, token);
         db.PendingIdentities.Add(new PendingIdentityRow
         {
             Id = browser, Subject = person.Subject, Email = person.Email, Name = person.Name,
@@ -233,12 +231,19 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
         await db.SaveChangesAsync(token);
     }
 
-    public async Task<PendingIdentityRow?> Held(string browser, CancellationToken token)
+    public async Task<(PendingIdentityRow Identity, long RemainingMs)?> Held(string browser, CancellationToken token)
     {
-        var now = Now;
-        return await db.PendingIdentities.AsNoTracking().SingleOrDefaultAsync(x => x.Id == browser && x.Expires >= now, token);
+        var held = await db.PendingIdentities.AsNoTracking().SingleOrDefaultAsync(x => x.Id == browser, token);
+        if (held == null) return null;
+        var remaining = held.Expires * 1000 - clock.GetUtcNow().ToUnixTimeMilliseconds();
+        if (remaining > 0) return (held, remaining);
+        await Drop(browser, token);
+        return null;
     }
 
-    public Task Drop(string browser, CancellationToken token) =>
-        db.PendingIdentities.Where(x => x.Id == browser).ExecuteDeleteAsync(token);
+    public Task<int> Drop(string browser, CancellationToken token, bool requireLive = false)
+    {
+        var now = Now;
+        return db.PendingIdentities.Where(x => x.Id == browser && (!requireLive || x.Expires > now)).ExecuteDeleteAsync(token);
+    }
 }

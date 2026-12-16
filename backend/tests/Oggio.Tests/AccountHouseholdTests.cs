@@ -58,7 +58,8 @@ public sealed class AccountHouseholdTests
         Assert.Equal("/sign-in?state=no-account", await site.SignIn(second, Rae));
         async Task<string?> Register(HttpClient browser)
         {
-            using var accepted = await browser.PostAsync("/api/auth/pending/accept", null);
+            var pendingVersion = await AccountSite.PendingVersion(browser);
+            using var accepted = await browser.PostAsJsonAsync("/api/auth/pending/accept", new { pendingVersion });
             var response = await accepted.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>();
             return response.GetProperty("next").GetString();
         }

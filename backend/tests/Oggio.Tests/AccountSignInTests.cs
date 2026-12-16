@@ -109,12 +109,13 @@ public sealed class AccountSignInTests
         // One person can be offered sign-up before another subject claims the same address.
         using var waiting = site.Browser();
         Assert.Equal("/sign-in?state=no-account", await site.SignIn(waiting, other));
+        var pendingVersion = await AccountSite.PendingVersion(waiting);
         using var original = site.Browser();
         Assert.Equal("/setup/about", await site.SignIn(original, Maya, "sign-up"));
         using var another = site.Browser();
         Assert.Equal("/sign-up?state=error", await site.SignIn(another, other, "sign-up"));
         Assert.Equal("/sign-in?state=error", await site.SignIn(another, other));
-        using var refused = await waiting.PostAsync("/api/auth/pending/accept", null);
+        using var refused = await waiting.PostAsJsonAsync("/api/auth/pending/accept", new { pendingVersion });
         Assert.Equal(HttpStatusCode.Gone, refused.StatusCode);
         foreach (var visitor in new[] { another, waiting })
         {
@@ -157,7 +158,8 @@ public sealed class AccountSignInTests
         Assert.Equal(JsonValueKind.Null, (await stranger.GetFromJsonAsync<JsonElement>("/api/auth/state")).GetProperty("pendingEmail").ValueKind);
         // "Sign up with {email}" needs no second trip to Google.
         var calls = site.Google.Calls;
-        using var accepted = await browser.PostAsync("/api/auth/pending/accept", null);
+        var pendingVersion = await AccountSite.PendingVersion(browser);
+        using var accepted = await browser.PostAsJsonAsync("/api/auth/pending/accept", new { pendingVersion });
         Assert.Equal("/setup/about", (await accepted.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("next").GetString());
         Assert.Equal(calls, site.Google.Calls);
         Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/api/account")).StatusCode);
@@ -166,7 +168,56 @@ public sealed class AccountSignInTests
             Assert.Equal(Maya.Email, (await db.Accounts.SingleAsync()).Email);
             Assert.Equal(0, await db.PendingIdentities.CountAsync());
         }
-        Assert.Equal(HttpStatusCode.Gone, (await browser.PostAsync("/api/auth/pending/accept", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Gone, (await browser.PostAsJsonAsync("/api/auth/pending/accept", new { pendingVersion })).StatusCode);
+    }
+
+    [Fact]
+    public async Task OnlyTheChoiceShownInThisTabCanBeAcceptedOrDiscarded()
+    {
+        await using var site = new AccountSite();
+        // Two tabs share the same host cookies. The first tab is still displaying the earlier email.
+        using var browser = site.Browser();
+        await site.SignIn(browser, Maya);
+        var previous = await AccountSite.PendingVersion(browser);
+        var other = new GooglePerson("other-subject", "other@example.test");
+        using var callback = await site.Return(browser, other);
+        var current = await AccountSite.PendingVersion(browser);
+        Assert.NotEqual(previous, current);
+        Assert.DoesNotContain(current, callback.Headers.Location!.OriginalString);
+        await using var db = site.Database();
+        Assert.NotEqual((await db.PendingIdentities.SingleAsync()).Id, current);
+        using var accepted = await browser.PostAsJsonAsync("/api/auth/pending/accept", new { pendingVersion = previous });
+        Assert.Equal(HttpStatusCode.Gone, accepted.StatusCode);
+        using var discarded = await browser.PostAsJsonAsync("/api/auth/pending/discard", new { pendingVersion = previous });
+        Assert.Equal(HttpStatusCode.NoContent, discarded.StatusCode);
+        using var another = await browser.PostAsJsonAsync("/api/auth/google/start",
+            new { mode = "sign-in", another = true, pendingVersion = previous });
+        Assert.Equal(HttpStatusCode.Gone, another.StatusCode);
+        Assert.False(another.Headers.Contains("Set-Cookie"));
+        Assert.False(await db.Accounts.AnyAsync());
+        Assert.Equal(current, await AccountSite.PendingVersion(browser));
+        // A version without the matching HTTP-only cookie cannot select an identity.
+        using var stranger = site.Browser();
+        using var forged = await stranger.PostAsJsonAsync("/api/auth/pending/accept", new { pendingVersion = current });
+        Assert.Equal(HttpStatusCode.Gone, forged.StatusCode);
+        using var confirmed = await browser.PostAsJsonAsync("/api/auth/pending/accept", new { pendingVersion = current });
+        Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
+        Assert.Equal(other.Subject, (await db.Accounts.SingleAsync()).Subject);
+    }
+
+    [Fact]
+    public async Task AnUnboundActionCannotChangeTheChoiceInAnotherTab()
+    {
+        await using var site = new AccountSite();
+        using var browser = site.Browser();
+        await site.SignIn(browser, Maya);
+        using var accepted = await browser.PostAsync("/api/auth/pending/accept", null);
+        Assert.Equal(HttpStatusCode.Gone, accepted.StatusCode);
+        using var discarded = await browser.PostAsync("/api/auth/pending/discard", null);
+        Assert.Equal(HttpStatusCode.NoContent, discarded.StatusCode);
+        using var another = await browser.PostAsJsonAsync("/api/auth/google/start", new { mode = "sign-in", another = true });
+        Assert.Equal(HttpStatusCode.Gone, another.StatusCode);
+        Assert.Equal(Maya.Email, (await browser.GetFromJsonAsync<JsonElement>("/api/auth/state")).GetProperty("pendingEmail").GetString());
     }
 
     [Fact]
@@ -175,18 +226,72 @@ public sealed class AccountSignInTests
         await using var site = new AccountSite();
         using var slow = site.Browser();
         await site.SignIn(slow, Maya);
-        site.Clock.Advance(TimeSpan.FromMinutes(10) + TimeSpan.FromSeconds(1));
-        Assert.Equal(HttpStatusCode.Gone, (await slow.PostAsync("/api/auth/pending/accept", null)).StatusCode);
-        Assert.Equal(JsonValueKind.Null, (await slow.GetFromJsonAsync<JsonElement>("/api/auth/state")).GetProperty("pendingEmail").ValueKind);
+        var previous = await AccountSite.PendingVersion(slow);
+        site.Clock.Advance(TimeSpan.FromMinutes(10));
+        var expired = await slow.GetFromJsonAsync<JsonElement>("/api/auth/state");
+        Assert.Equal(JsonValueKind.Null, expired.GetProperty("pendingEmail").ValueKind);
+        Assert.Equal(JsonValueKind.Null, expired.GetProperty("pendingExpiresInMs").ValueKind);
+        Assert.Equal(JsonValueKind.Null, expired.GetProperty("pendingVersion").ValueKind);
+        using var refused = await slow.PostAsJsonAsync("/api/auth/pending/accept", new { pendingVersion = previous });
+        Assert.Equal(HttpStatusCode.Gone, refused.StatusCode);
+        await using (var expiredDb = site.Database()) Assert.Empty(await expiredDb.PendingIdentities.ToListAsync());
 
         using var browser = site.Browser();
         await site.SignIn(browser, Maya);
         // "Use another Google account" asks Google for its account chooser and forgets the first identity.
+        var pendingVersion = await AccountSite.PendingVersion(browser);
         Assert.Equal("select_account", (await AccountSite.Start(browser, another: true))["prompt"]);
-        Assert.Equal(HttpStatusCode.Gone, (await browser.PostAsync("/api/auth/pending/accept", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Gone, (await browser.PostAsJsonAsync("/api/auth/pending/accept", new { pendingVersion })).StatusCode);
         await using var db = site.Database();
         Assert.Equal(0, await db.Accounts.CountAsync());
         Assert.Equal(0, await db.PendingIdentities.CountAsync());
+    }
+
+    [Fact]
+    public async Task ReloadingTheChoiceReadsTheTimeLeftWithoutExtendingIt()
+    {
+        await using var site = new AccountSite();
+        using var browser = site.Browser();
+        var start = await AccountSite.Start(browser);
+        site.Clock.Advance(TimeSpan.FromMinutes(9));
+        site.Google.Answer(Maya, start["nonce"]);
+        using var callback = await browser.GetAsync("/auth/google/callback?code=choice&state=" + start["state"]);
+        Assert.Equal("/sign-in?state=no-account", callback.Headers.Location?.OriginalString);
+        Assert.Contains(callback.Headers.GetValues("Set-Cookie"), cookie =>
+            cookie.StartsWith("__Host-oggio-auth=", StringComparison.Ordinal) &&
+            cookie.Contains("max-age=600", StringComparison.OrdinalIgnoreCase));
+        var choice = await browser.GetFromJsonAsync<JsonElement>("/api/auth/state");
+        Assert.Equal(600_000, choice.GetProperty("pendingExpiresInMs").GetInt64());
+        site.Clock.Advance(TimeSpan.FromMilliseconds(599_750));
+        var reload = await browser.GetFromJsonAsync<JsonElement>("/api/auth/state");
+        Assert.Equal(Maya.Email, reload.GetProperty("pendingEmail").GetString());
+        Assert.Equal(choice.GetProperty("pendingVersion").GetString(), reload.GetProperty("pendingVersion").GetString());
+        Assert.Equal(250, reload.GetProperty("pendingExpiresInMs").GetInt64());
+        using var stranger = site.Browser();
+        var empty = await stranger.GetFromJsonAsync<JsonElement>("/api/auth/state");
+        Assert.Equal(JsonValueKind.Null, empty.GetProperty("pendingExpiresInMs").ValueKind);
+        Assert.Equal(JsonValueKind.Null, empty.GetProperty("pendingVersion").ValueKind);
+    }
+
+    [Fact]
+    public async Task TheServerDiscardsAnAbandonedChoiceEvenWithoutAnotherRequest()
+    {
+        await using var site = new AccountSite();
+        using var browser = site.Browser();
+        await site.SignIn(browser, Maya);
+        site.Clock.Advance(TimeSpan.FromMinutes(9));
+        using var later = site.Browser();
+        await site.SignIn(later, new GooglePerson("other", "other@example.test"));
+        site.Clock.Advance(TimeSpan.FromMinutes(1));
+        // A restarted server must also clean up choices left by an earlier instance.
+        await using var restarted = site.WithWebHostBuilder(_ => { });
+        using var idle = restarted.CreateClient();
+        await using var db = site.Database();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while (!timeout.IsCancellationRequested && await db.PendingIdentities.CountAsync() == 2)
+            await Task.Delay(25);
+        Assert.Equal("other", Assert.Single(await db.PendingIdentities.ToListAsync()).Subject);
+        Assert.Empty(await db.Accounts.ToListAsync());
     }
 
     [Fact]
@@ -197,15 +302,16 @@ public sealed class AccountSignInTests
         await site.SignIn(browser, Maya);
         Assert.Equal(Maya.Email, (await browser.GetFromJsonAsync<JsonElement>("/api/auth/state")).GetProperty("pendingEmail").GetString());
         // L2-157: going back from the choice asks for this. Asking twice changes nothing more.
+        var pendingVersion = await AccountSite.PendingVersion(browser);
         for (var i = 0; i < 2; i++)
         {
-            using var response = await browser.PostAsync("/api/auth/pending/discard", null);
+            using var response = await browser.PostAsJsonAsync("/api/auth/pending/discard", new { pendingVersion });
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
             // The page sends this as it leaves, so it never ends an attempt that has just started.
             Assert.False(response.Headers.Contains("Set-Cookie"));
         }
         Assert.Equal(JsonValueKind.Null, (await browser.GetFromJsonAsync<JsonElement>("/api/auth/state")).GetProperty("pendingEmail").ValueKind);
-        Assert.Equal(HttpStatusCode.Gone, (await browser.PostAsync("/api/auth/pending/accept", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Gone, (await browser.PostAsJsonAsync("/api/auth/pending/accept", new { pendingVersion })).StatusCode);
         await using var db = site.Database();
         Assert.Equal(0, await db.Accounts.CountAsync());
         Assert.Equal(0, await db.PendingIdentities.CountAsync());
@@ -224,7 +330,7 @@ public sealed class AccountSignInTests
         var renamed = Maya with { Email = "maya@rossi.example", Name = "Maya Rossi-Chen", Picture = null };
         site.Clock.Advance(TimeSpan.FromDays(2));
         // The household is unfinished, so sign-in resumes at its question (L2-154).
-        Assert.Equal("/setup/about", await site.SignIn(second, renamed, returnTo: "/plans"));
+        Assert.Equal("/setup/about?return=%2Fplans", await site.SignIn(second, renamed, returnTo: "/plans"));
         var account = await second.GetFromJsonAsync<JsonElement>("/api/account");
         Assert.Equal("Maya Rossi-Chen", account.GetProperty("name").GetString());
         Assert.Equal("maya@rossi.example", account.GetProperty("email").GetString());
@@ -269,7 +375,7 @@ public sealed class AccountSignInTests
         using var browser = site.Browser();
         await site.SignIn(browser, Maya, "sign-up");
         Assert.Equal("/account", await site.SignIn(browser, Maya, returnTo: "/account"));
-        Assert.Equal("/setup/about", await site.SignIn(browser, Maya, returnTo: "/today"));
+        Assert.Equal("/setup/about?return=%2Ftoday", await site.SignIn(browser, Maya, returnTo: "/today"));
     }
 
     [Theory]
@@ -305,14 +411,24 @@ public sealed class AccountSignInTests
     {
         await using var site = new AccountSite();
         using var browser = site.Browser();
+        using var stranger = site.Browser();
+        stranger.DefaultRequestHeaders.Add("Cookie", "__Host-oggio-auth=" + new string('F', 64));
+        await using var db = site.Database();
         foreach (var mode in new[] { "sign-in", "sign-up" })
         {
             var sent = await AccountSite.Start(browser, mode);
-            using var response = await browser.GetAsync("/auth/google/callback?error=access_denied&state=" + sent["state"]);
+            var address = "/auth/google/callback?error=access_denied&state=" + sent["state"];
+            using var forged = await stranger.GetAsync(address);
+            Assert.Equal("/sign-in?state=error", forged.Headers.Location?.OriginalString);
+            using var response = await browser.GetAsync(address);
             Assert.Equal($"/{mode}?state=cancelled", response.Headers.Location?.OriginalString);
+            Assert.False(await db.AuthAttempts.AnyAsync());
+            Assert.False(await db.PendingIdentities.AnyAsync());
+            Assert.Contains(response.Headers.GetValues("Set-Cookie"), cookie =>
+                cookie.StartsWith("__Host-oggio-auth=", StringComparison.Ordinal) &&
+                cookie.Contains("max-age=0", StringComparison.OrdinalIgnoreCase));
         }
         Assert.Equal(0, site.Google.Calls);
-        await using var db = site.Database();
         Assert.Equal(0, await db.Accounts.CountAsync());
     }
 
