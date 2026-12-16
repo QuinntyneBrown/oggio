@@ -6,11 +6,13 @@ Deletion removes the browser household, including answers, weekly plans, saved e
 
 ## Description
 
-The proposed `DeleteDialog` replaces the header action. It names the affected people, traps focus and disables both buttons while pending. Busy state also blocks Escape and backdrop dismissal. Failure keeps the dialog open with a retry message.
+The confirmation dialog names the affected people, traps focus and disables both buttons while pending. Busy state also blocks Escape and backdrop dismissal. Failure keeps the dialog open with a retry message.
 
 `DeleteHouseholdHandler` calls `Households.Delete` for the session digest. `HouseholdController.Delete` expires the cookie after deletion and returns 204. `FamilyClient.erase` clears cached state and drafts. The target navigation presents Welcome with a transient confirmation.
 
-**Proposed design elements** — `HouseholdPage`, `DeleteDialog`.
+The row includes the two bounded arrays in [household records](../../recommendations/fill-saved-and-sitter-carousels/README.md). With accounts enabled, [AccountStore.Forget](../../../../backend/src/Oggio.Api/Accounts/AccountStore.cs) wraps this delete, account detachment and removal of lent keys in a single transaction. On failure there is no cookie expiry. A later save with the old version cannot recreate the row. A stale cookie on GET or POST returns 401 and expires, so an explicit fresh start can create a new family.
+
+[Database tests](../../../../backend/tests/Oggio.Tests/HouseholdRecordsTests.cs) force a detach failure, retry, replay the old cookie and check household isolation. The [browser journey](../../../../frontend/e2e/live/household.spec.ts) confirms the draft cleanup and one-time Welcome receipt.
 
 | Mock | States |
 |---|---|

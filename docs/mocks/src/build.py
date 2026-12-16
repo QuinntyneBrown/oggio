@@ -850,7 +850,8 @@ RENDER[("setup-plans", "submitting")] = (RENDER[("setup-plans", "submitting")][0
 
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
 screen("today", "page", "Today", ["default", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",
-                                  "carousels-error", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge", "no-saved", "no-weekend"],
+                                  "carousels-error", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge", "no-saved", "no-weekend",
+                                  "saving", "saved", "save-failed"],
        route="/today", reqs="L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
                             "L2-125 L2-135 L2-136 L2-137 L2-139 " + R_APP)
 
@@ -895,7 +896,15 @@ def add_plan(p, state="idle", clash=None):
     return f'<button class="btn btn--primary add-plan" type="button" data-mock-href="{P("today", "adding")}">{icon("plus")}Add to today’s plans{ttl}</button>'
 
 
-def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="", sample=False, clash=None):
+def save_event(p, status):
+    label = {"idle": "Save event", "saving": "Saving…", "saved": "Event saved", "failed": "Retry save"}[status]
+    attrs = ' aria-disabled="true"' if status in ("saving", "saved") else f' data-mock-href="{P("today", "saving")}"'
+    error = '<span class="field__error" role="alert">Couldn’t save this event.</span>' if status == "failed" else ""
+    return (f'{error}<button class="btn btn--ghost btn--sm" type="button"{attrs}>'
+            f'{label}<span class="visually-hidden"> for {esc(p["title"])}</span></button>')
+
+
+def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="", sample=False, clash=None, save="idle"):
     """One card of the swipeable strip (L2-236, L2-237)."""
     check = (f'<span class="verified verified--sample">{icon("info")}Sample only</span>' if sample else
              f'<span class="verified">{icon("badge-check")}{p["check"]}</span>')
@@ -913,7 +922,7 @@ def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="
             <p class="pick-card__facts"><span>{p.get("ages", "All ages")}</span>{check}</p>
             <div class="pick-card__foot">
               {add_plan(p, state, clash)}
-              <div class="pick-card__links">{link}{reph}</div>
+              <div class="pick-card__links">{link}{"" if sample else save_event(p, save)}{reph}</div>
             </div>
           </div>
         </article>'''
@@ -1147,7 +1156,7 @@ def today_page(title, inner, more=""):
     return app("today", f'''      <div class="page page--wide">
         {title}
         {inner}
-        {more}
+{("        " + more) if more else ""}
       </div>''', top_right=f'<span class="app__date">{DATE_XS}</span>')
 
 
@@ -1168,7 +1177,10 @@ def today_one(p, carousels="", **kw):
 TODAY_DEFAULT = today_two()
 add("today", "default", "Two verified picks in a swipeable strip under the top navigation, then “Everything else on today”: fourteen carousels, among them “Because you saved Meet the lambs”, “Just the two of you” and, last, “Coming up this weekend”.",
     TODAY_DEFAULT,
-    note("Phones: the second pick peeks at the edge; swipe to bring it in. From SM both picks show side by side (L2-236). Carousels come in the order the Oggio team set in Admin (L2-140); from MD the round buttons scroll one. The design draws no way to save an event or book a sitter, so how Maya’s household came to have either is an open question (L2-247). Today is Saturday, so “this weekend” holds Sunday only; Monday to Friday it holds both days (L2-246.2).", "bottom: 6rem; right: 1rem;"))
+    note("Swipe to bring the second pick into view. Save event is separate from adding a plan. Record a sitter date on Plans (L2-247). Today is Saturday, so “this weekend” holds Sunday only.", "bottom: 6rem; right: 1rem;"))
+add("today", "saving", "Saving the first pick. A second press has no effect.", today_two("", save="saving"))
+add("today", "saved", "Receipt for this pick only. No saved list is returned.", today_two("", save="saved"))
+add("today", "save-failed", "Retry on the same pick without changing plans.", today_two("", save="failed"))
 add("today", "second", "The second pick swiped into view: its leading edge sits at the page margin and the first card peeks at the left. Phones only; from SM both picks always show.",
     today_two(scroll_to=2), note("Scroll snap lands on a card’s leading edge. There are no dots or arrows and nothing moves by itself (L2-236).", "bottom: 6rem; right: 1rem;"))
 ADD_NOTE = "The design draws only the idle button. The states, copy and toasts are assumptions (L2-240)."
@@ -1444,8 +1456,9 @@ add("ahead", "empty", "No day has a pick yet: seven “A day at home” rows wou
       </div>'''))
 
 # ---- Plans (L2-027 – L2-031) -------------------------------------------------------------------
-screen("plans", "page", "Plans", ["default", "today-plan", "loading", "empty", "error", "limit"], route="/plans",
-       reqs="L2-025 L2-026 L2-027 L2-028 L2-029 L2-031 L2-232 L2-235 L2-242 " + R_APP)
+screen("plans", "page", "Plans", ["default", "today-plan", "loading", "empty", "error", "limit", "sitter-invalid",
+                                  "sitter-recording", "sitter-recorded", "sitter-failed"], route="/plans",
+       reqs="L2-025 L2-026 L2-027 L2-028 L2-029 L2-031 L2-232 L2-235 L2-242 L2-247 " + R_APP)
 
 
 GLANCE_FROM, GLANCE_TO = 8, 20
@@ -1499,7 +1512,26 @@ def today_group(plans) -> str:
             '<h2 class="section-label" id="weekly-plans" style="margin-top: var(--space-8);">Every week</h2>')
 
 
-def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=True, today=None):
+def sitter_form(state):
+    date = "2026-06-05" if state in ("recording", "failed") else ""
+    error = "Choose today or a date in the past 59 days." if state == "invalid" else ""
+    attrs = ' autocomplete="off" required' + (' disabled' if state == "recording" else "")
+    control = field("sitter-date", "Sitter date", date, typ="date", error=error, attrs=attrs,
+                    help_text="Choose today or one of the previous 59 days.")
+    submit = {"recording": "Recording…", "failed": "Try again"}.get(state, "Record date")
+    action = ' aria-disabled="true"' if state == "recording" else f' data-mock-href="{P("plans", "sitter-recording")}"'
+    feedback = {"recorded": '<p role="status">Date recorded.</p>',
+                "failed": '<p role="alert">Couldn’t record this date.</p>'}.get(state, "")
+    return f'''<section aria-labelledby="evenings" style="margin-top:var(--space-6)">
+        <h2 id="evenings">Evenings for two</h2>
+        <p class="page-sub">Tell us when you used a sitter to get evening suggestions on Today. This is optional.</p>
+        {control}
+        <button class="btn" type="button"{action}>{submit}</button>
+{("        " + feedback) if feedback else ""}
+      </section>'''
+
+
+def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=True, today=None, sitter="idle"):
     btn = (f'<button class="btn btn--primary" type="button" disabled aria-describedby="limit">{icon("plus")}<span>Add<span class="from-sm"> a plan</span></span></button>' if add_disabled else
            f'<button class="btn btn--primary" type="button" data-mock-href="{D("plan-editor")}">{icon("plus")}<span>Add<span class="from-sm"> a plan</span></span></button>')
     side = week_glance(sorted_plans(plans or [])) if glance else ""
@@ -1511,11 +1543,12 @@ def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=Tr
           </div>
           {btn}
         </div>
-        {sub_extra}
+{("        " + sub_extra) if sub_extra else ""}
         <div class="plans-layout">
           <div class="plans-main">
-        {today_group(today) if today else ""}
+{("        " + today_group(today)) if today else ""}
         {inner}
+{("        " + sitter_form(sitter)) if glance else ""}
           </div>
           {side}
         </div>
@@ -1523,6 +1556,9 @@ def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=Tr
 
 
 PLANS_DEFAULT = plans_page(plans_list(PLANS), plans=PLANS)
+for sitter_state, description in [("invalid", "Choose a recent date."), ("recording", "Wait for confirmation."),
+                                  ("recorded", "Clear the input after success."), ("failed", "Keep the date for a retry.")]:
+    add("plans", "sitter-" + sitter_state, description, plans_page(plans_list(PLANS), plans=PLANS, sitter=sitter_state))
 add("plans", "default", "Three weekly plans, Monday to Sunday, each with a Change button, and from MD “Your week at a glance”.", PLANS_DEFAULT)
 add("plans", "today-plan", "A plan for today from a pick sits above the weekly plans, marked Today only, with Remove and no Change.",
     plans_page(plans_list(PLANS), plans=PLANS, today=[TODAY_PLAN]),

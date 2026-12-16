@@ -127,6 +127,13 @@
     padding: var(--space-14) var(--space-16) var(--space-10);
   }
 }
+@media (min-width: 75rem) {
+  // At XL a 15rem list and both person fields share the right-hand column.
+  .onboard--wide .onboard__content {
+    max-width: calc(55rem + 2 * var(--space-16));
+    padding-inline: clamp(var(--space-3), 31vw - 23.25rem, var(--space-16));
+  }
+}
 .question {
   overflow-wrap: anywhere;
   font: var(--text-question);

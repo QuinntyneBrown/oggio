@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-087, L2-089
+// Traces to: L2-087, L2-089, L2-247
 // Description: Every family control shows its whole focus ring at 3:1 or more in both themes.
 import { expect, test } from '../fixtures/app';
 import { expectClearFocus } from '../fixtures/focus-ring';
@@ -80,7 +80,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await plans.editor.addPlan({ name: 'Swim team' });
           await expect(plans.message).toBeVisible();
           await plans.message.hover();
-          await expectClearFocus(page, 'Plans message', ['See week', 'Dismiss']);
+          await expectClearFocus(page, 'Plans message', [
+            'Sitter date',
+            'Record date',
+            'See week',
+            'Dismiss',
+          ]);
         });
       });
     });

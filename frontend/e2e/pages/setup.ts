@@ -94,6 +94,90 @@ export class SetupPage extends Screen {
   get answer() {
     return this.page.getByRole('textbox');
   }
+  get childCards() {
+    return this.content.locator('button.summary');
+  }
+  get addChild() {
+    return this.button('Add another child');
+  }
+  removeChild(name = 'this child') {
+    return this.button('Remove ' + name);
+  }
+  get childPanel() {
+    return this.content.locator('.card:not([hidden])');
+  }
+  get chevrons() {
+    return this.childCards.locator('og-icon svg').filter({ visible: true });
+  }
+  get initials() {
+    return this.childCards.locator('og-avatar');
+  }
+  async childLayout() {
+    const summary = (await this.childCards.first().boundingBox())!;
+    const panel = (await this.childPanel.boundingBox())!;
+    return {
+      listWidth: summary.width,
+      beside: panel.x > summary.x + summary.width,
+      raised: await this.childPanel.evaluate((el) => getComputedStyle(el).boxShadow !== 'none'),
+      below: panel.y >= summary.y + summary.height,
+    };
+  }
+  get personName() {
+    return this.page.getByRole('textbox', { name: 'First name', exact: true });
+  }
+  get years() {
+    return this.content.getByRole('textbox', { name: /^How old is / });
+  }
+  get younger() {
+    return this.button('One year younger');
+  }
+  get older() {
+    return this.button('One year older');
+  }
+  get interestCount() {
+    return this.content.locator('og-person-fields .count [aria-live="polite"]');
+  }
+  async personBox() {
+    return this.content.locator('og-person-fields').evaluate((form) => {
+      const rect = (selector: string) => form.querySelector(selector)!.getBoundingClientRect();
+      const name = rect('input.name');
+      const age = rect('.stepper');
+      const details = rect('.details');
+      return {
+        gap: rect('.interests').top - details.bottom,
+        nameWidth: name.width,
+        blockWidth: details.width,
+        row: Math.abs(name.y - age.y) < 1,
+        height: age.height,
+        heading: form.querySelectorAll('h1, h2, h3, h4').length,
+        chipRows: new Set(
+          Array.from(
+            form.querySelectorAll('button[aria-pressed]'),
+            (button) => button.getBoundingClientRect().top,
+          ),
+        ).size,
+      };
+    });
+  }
+  get firstName() {
+    return this.page.getByRole('textbox', { name: 'Your first name', exact: true });
+  }
+  homeCards() {
+    return this.content.locator('.option-card').evaluateAll((cards) =>
+      cards.map((card) => {
+        const box = card.getBoundingClientRect();
+        const icon = card.querySelector('.option-card__icon svg')!;
+        const tick = card.querySelector('.option-card__tick')!;
+        const check = tick.getBoundingClientRect();
+        return {
+          height: box.height,
+          icon: icon.getBoundingClientRect().height > 0 ? icon.innerHTML : '',
+          upperRight: check.left > box.left + box.width / 2 && check.top < box.top + box.height / 2,
+          tick: getComputedStyle(tick).color !== 'rgba(0, 0, 0, 0)',
+        };
+      }),
+    );
+  }
   get place() {
     return this.page.getByRole('textbox', { name: 'City or postal code' });
   }
