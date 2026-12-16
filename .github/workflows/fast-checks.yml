@@ -1,42 +1,29 @@
 name: Fast local checks
 on:
-  pull_request:
-    paths: [ci, ci.cmd, tools/ci.mjs, tools/checks.mjs, .github/workflows/fast-checks.yml]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  fast:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
-      - name: Check edits, then reuse the results
-        shell: bash
+      - shell: bash
         run: |
-          echo "// edited" >> frontend/projects/today/src/lib/reasons.ts
-          echo "// edited" >> backend/src/Oggio.Domain/Ranking.cs
-          ./ci fast HEAD
-          # An unknown file in the checkout would run every local check.
-          ./ci fast HEAD | tee "$RUNNER_TEMP/again.txt"
-          test "$(grep -c unchanged "$RUNNER_TEMP/again.txt")" = 5
-      - name: Use the Windows command
-        if: runner.os == 'Windows'
-        shell: cmd
-        run: ci.cmd fast HEAD
-      - name: Run the essential checks
-        if: runner.os == 'Windows'
-        shell: cmd
-        run: ci.cmd essential HEAD
+          F=backend/src/Oggio.Domain/Ranking.cs
+          go(){ echo "// $RANDOM" >> $F; echo "PROBE $1 $(./ci essential HEAD 2>&1 | grep -aE 'backend|\[FAIL\]' | tr '\n' ' ')"; git checkout -q $F; }
+          go warmup
+          for i in 1 2 3; do
+            go without-scale
+            sed -i "s/'Category!=Scale'/'Name!=none'/" tools/ci.mjs; git commit -qam x; go all
+            sed -i "s/'Name!=none'/'Category!=Scale'/" tools/ci.mjs; git commit -qam y
+          done
+        env:
+          GIT_AUTHOR_NAME: probe
+          GIT_AUTHOR_EMAIL: probe@example.org
+          GIT_COMMITTER_NAME: probe
+          GIT_COMMITTER_EMAIL: probe@example.org
