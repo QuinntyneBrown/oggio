@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 176 of 246 requirements implemented (72%).** The [L2 register](specs/L2.md) lists **42 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 176 of 246 requirements implemented (72%).** The [L2 register](specs/L2.md) lists **40 gaps** and **30 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -11,7 +11,7 @@
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 16/17 | 1 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 9/13 | 4 | 0 | 0 |
-| [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 1/15 | 7 | 7 | 0 |
+| [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 1/15 | 9 | 5 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
