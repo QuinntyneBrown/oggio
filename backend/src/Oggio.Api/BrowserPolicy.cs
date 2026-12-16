@@ -26,6 +26,9 @@ internal static class BrowserPolicy
                 "base-uri 'self'; form-action 'self'; style-src 'self' 'unsafe-inline'; " +
                 (admin ? "img-src 'self' data: blob:; connect-src 'self'" :
                     "img-src 'self' data: https://*.googleusercontent.com; connect-src 'self' " + Calendars);
+            // MediaPipe compiles the bundled WebAssembly runtime on explicit request.
+            if (admin) headers.ContentSecurityPolicy = headers.ContentSecurityPolicy.ToString()
+                .Replace("script-src 'self';", "script-src 'self' 'wasm-unsafe-eval';");
         }
         else if (context.Request.Path.Value?.StartsWith("/worker-", StringComparison.Ordinal) == true)
         {

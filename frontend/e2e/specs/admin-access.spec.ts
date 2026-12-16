@@ -4,10 +4,10 @@
 import { expect, test } from '../fixtures/admin';
 
 for (const width of [320, 390, 767, 768, 1024, 1280]) {
-  test(`navigates all four destinations by keyboard at ${width}px`, async ({ shell }) => {
+  test(`navigates all five destinations by keyboard at ${width}px`, async ({ shell }) => {
     await shell.open('/events');
     await shell.fit(width);
-    const labels = ['Events', 'Carousels', 'Home page', 'Admins'] as const;
+    const labels = ['Events', 'Sources', 'Carousels', 'Home page', 'Admins'] as const;
     await expect(shell.destinations).toHaveText([...labels]);
     for (const label of [...labels.slice(1), 'Events'] as const) {
       await shell.navigateByKeyboard(label);

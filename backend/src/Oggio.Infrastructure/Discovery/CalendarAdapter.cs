@@ -9,6 +9,9 @@ public class CalendarAdapter : IEventAdapter
     public string Format => "ical";
     public IEnumerable<Listing> Parse(Source source, string content)
     {
+        if (source.Managed && (!content.TrimStart().StartsWith("BEGIN:VCALENDAR", StringComparison.OrdinalIgnoreCase) ||
+            !content.TrimEnd().EndsWith("END:VCALENDAR", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("Incomplete calendar.");
         var calendar = Calendar.Load(content.Trim());
         if (calendar == null || calendar.Method?.ToUpperInvariant() is not (null or "" or "PUBLISH")) yield break;
         foreach (var item in Confirmed(calendar))

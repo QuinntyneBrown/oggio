@@ -11,8 +11,9 @@ public static class DataServices
 
     public static HttpClient CalendarClient(Func<HttpMessageHandler, HttpMessageHandler>? wrap = null)
     {
-        var http = new HttpClientHandler
+        var http = new SocketsHttpHandler
         {
+            UseProxy = false, ConnectCallback = PublicPublisher.Connect,
             AllowAutoRedirect = false, UseCookies = false,
             AutomaticDecompression = System.Net.DecompressionMethods.All
         };
@@ -34,6 +35,9 @@ public static class DataServices
         services.AddSingleton<PublishedCalendarCache>();
         services.AddScoped<IFeedStore, FeedStore>();
         services.AddScoped<CalendarMonitor>();
+        services.AddScoped<JobHistory>();
+        services.AddTransient<DiscoveryWorker>();
+        services.AddScoped<CalendarReader>();
         services.AddScoped<IListings, FeedStore>();
         services.AddSingleton<IEventAdapter, CalendarAdapter>();
         services.AddSingleton<IEventAdapter, LibraryCalendarAdapter>();

@@ -169,7 +169,10 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
 
     def shell(active, body, *, opened=False, footer="", editor=False):
         links = []
-        for sid, title, symbol in NAV:
+        navigation = NAV.copy()
+        if active == "sources":
+            navigation.insert(1, ("sources", "Sources", "refresh"))
+        for sid, title, symbol in navigation:
             current = ' aria-current="page"' if sid == active else ""
             if sid == active[:len(sid)] and not current:
                 current = ' aria-current="page"'
@@ -203,6 +206,9 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         row = ('<div class="adm-placeholder"><span class="skeleton skeleton--row"></span>'
                '<div><div class="skeleton skeleton--text"></div><div class="skeleton skeleton--text"></div></div></div>')
         return f'<p class="sr-only" role="status">Loading…</p><div aria-hidden="true">{row*n}</div>'
+
+    import sources
+    sources.register(group, shell, skeleton)
 
     def sign_in(state):
         denied, busy = state == "denied", state == "signing-in"

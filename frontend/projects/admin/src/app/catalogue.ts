@@ -5,7 +5,8 @@ import { eventRow, type AdminEvent } from './models';
 // Each routed view gets fresh server data. Only explicit changes affect the public pick.
 export class EventList {
   readonly api = inject(AdminApi);
-  readonly source = resource({ loader: () => this.api.events() });
+  constructor(private readonly context: Record<string, string> = {}) {}
+  readonly source = resource({ loader: () => this.api.events(this.context) });
   readonly query = signal('');
   readonly rows = computed(() => {
     const data = this.source.hasValue() ? this.source.value() : undefined;

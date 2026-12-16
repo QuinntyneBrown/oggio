@@ -1,5 +1,5 @@
 import { Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   Announcement,
   Button,
@@ -38,7 +38,12 @@ import type { eventRow } from './models';
 export class Events {
   private readonly router = inject(Router);
   private readonly feedback = viewChild.required(Feedback);
-  protected readonly list = new EventList();
+  private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+  protected readonly run = this.params.get('run');
+  protected readonly source = this.params.get('source');
+  protected readonly list = new EventList(
+    this.run ? { run: this.run, ...(this.source ? { source: this.source } : {}) } : {},
+  );
   protected readonly filter = signal(0);
   protected readonly pending = signal<ReturnType<typeof eventRow> | null>(null);
   protected readonly filters = computed(() => {

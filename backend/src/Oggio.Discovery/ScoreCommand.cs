@@ -62,12 +62,34 @@ internal static class ScoreCommand
             var services = scope.ServiceProvider;
             if (string.IsNullOrWhiteSpace(sql))
                 await services.GetRequiredService<FamilyDb>().Database.MigrateAsync(token);
-            var result = await services.GetRequiredService<ScoreDiscovery>().Refresh(feeds, token, window.Token);
-            Console.WriteLine(JsonSerializer.Serialize(result));
-            using var remaining = CancellationTokenSource.CreateLinkedTokenSource(token, window.Token);
-            await services.GetRequiredService<SuggestCarousels>().Nightly(remaining.Token);
-            await services.GetRequiredService<TopUpCarousels>().Nightly(remaining.Token);
-            return result.Failed == 0 ? 0 : 1;
+            await using var audit = host.Services.CreateAsyncScope();
+            var history = audit.ServiceProvider.GetRequiredService<JobHistory>();
+            var (run, created) = await history.Queue(new JobRun(Guid.NewGuid().ToString("N"), "Scoring",
+                "Scheduled", "Licensed feeds", [], null, DateTimeOffset.UtcNow)
+            {
+                Status = "Running", StartedAt = DateTimeOffset.UtcNow,
+                Execution = Environment.GetEnvironmentVariable("CONTAINER_APP_JOB_EXECUTION_NAME"),
+                Version = builder.Configuration["OGGIO_COMMIT"] ?? "local"
+            }, token);
+            if (!created) return 1;
+            try
+            {
+                var result = await services.GetRequiredService<ScoreDiscovery>().Refresh(feeds, token, window.Token);
+                Console.WriteLine(JsonSerializer.Serialize(result));
+                using var remaining = CancellationTokenSource.CreateLinkedTokenSource(token, window.Token);
+                await services.GetRequiredService<SuggestCarousels>().Nightly(remaining.Token);
+                await services.GetRequiredService<TopUpCarousels>().Nightly(remaining.Token);
+                await history.Change(run.Id, r => r with { EndedAt = DateTimeOffset.UtcNow,
+                    Status = window.IsCancellationRequested ? "Timed out" : result.Failed == 0 ? "Completed" :
+                        result.Scored > 0 ? "Partial" : "Failed", Scores = result }, token);
+                return result.Failed == 0 ? 0 : 1;
+            }
+            catch
+            {
+                await history.Change(run.Id, r => r with { EndedAt = DateTimeOffset.UtcNow,
+                    Status = window.IsCancellationRequested ? "Timed out" : token.IsCancellationRequested ? "Cancelled" : "Failed" }, default);
+                throw;
+            }
         }
         catch (Exception error) when (error is HttpRequestException or InvalidDataException or JsonException
             or OperationCanceledException or InvalidOperationException or FormatException)

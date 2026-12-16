@@ -90,9 +90,15 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
         public SemaphoreSlim Gate { get; } = new(1);
         public PublisherPolicy? Policy { get; set; }
         public bool Unavailable { get; set; }
+        public bool Denied { get; set; }
+        public DateTimeOffset Expires { get; set; }
     }
 
     private readonly ConcurrentDictionary<string, HostAccess> hosts = new(StringComparer.OrdinalIgnoreCase);
+
+    public (int Requests, long Bytes) Count(string host) =>
+        hosts.TryGetValue(host, out var access) ? (access.Requests, access.Bytes) : default;
+    public bool Blocked(string host) => hosts.TryGetValue(host, out var access) && access.Denied;
 
     // These hosts answer /robots.txt with a redirect to the vendor's marketing
     // site, so there is no policy for the host itself. Never follow the redirect.
@@ -119,7 +125,16 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
         await host.Gate.WaitAsync(token);
         try
         {
+            // Admin previews share the host gate across requests. Refresh policy
+            // and allow recovery after an outage without restarting the API.
+            if (host.Expires <= DateTimeOffset.UtcNow)
+            {
+                host.Policy = null;
+                host.Unavailable = false;
+                host.Expires = DateTimeOffset.UtcNow.AddMinutes(15);
+            }
             if (host.Unavailable) return null;
+            host.Denied = false;
             if (host.Policy == null)
             {
                 host.Unavailable = true;
@@ -139,6 +154,7 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
             if (!host.Policy.Paths.IsAllowedAccess(uri, Product.Name))
             {
                 host.Problem("robots-disallow");
+                host.Denied = true;
                 return null;
             }
             host.DelaySeconds += host.Policy.Delay.TotalSeconds;
@@ -171,6 +187,7 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
                     x.Contains("nofollow", StringComparison.OrdinalIgnoreCase)))
             {
                 host.Problem("robots-header");
+                host.Denied = true;
                 return null;
             }
             if (response.StatusCode == HttpStatusCode.NotModified &&

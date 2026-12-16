@@ -53,7 +53,7 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         }
     }
     // SQL Server's indexed key is limited to 450 characters. Retain the full approved URL in the snapshot.
-    internal static string Id(string url) => url.Length <= 450 ? url : "sha256:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url)));
+    public static string Id(string url) => url.Length <= 450 ? url : "sha256:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url)));
     // Snapshots can be many megabytes. SqlClient's asynchronous reader repeats work for every packet of
     // a large text value, which took 41 seconds on a quarter CPU in Azure. Read these rows synchronously.
     private FeedRow? Row(string id, CancellationToken token)
@@ -118,5 +118,5 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
                     feeds.Add((key, saved with { Source = url }));
             }
             return Task.FromResult(feeds.Select(row => row.Feed).OfType<FeedSnapshot>().ToArray());
-        }, token);
+        }, token, cancellation => ManagedSources.Active(db, cancellation));
 }

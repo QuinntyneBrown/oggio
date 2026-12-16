@@ -1,0 +1,272 @@
+<header class="line">
+  <div>
+    <h1 ogPageHeading #heading tabindex="-1">
+      {{ revision() ? 'Manage source' : 'Add a source' }}
+    </h1>
+    <p>Owners only. A draft stays out of discovery until approval.</p>
+  </div>
+  <a routerLink="/jobs">Cancel</a>
+</header>
+@if (!owner) {
+  <p role="alert">An owner can add or edit a calendar.</p>
+} @else {
+  <div class="line">
+    @for (label of steps; track label) {
+      <strong
+        [attr.aria-current]="$index === step() ? 'step' : null"
+        [class.add]="$index === step()"
+        >{{ $index + 1 }} · {{ label }}</strong
+      >
+    }
+  </div>
+  @if (step() === 0) {
+    <h2>Where’s the calendar?</h2>
+    <p>
+      Use a public HTTPS calendar or events page. Read calendar asks Oggio to retrieve the address.
+      Preview never writes live events.
+    </p>
+    @if (revision(); as r) {
+      <section class="card">
+        <h2>
+          {{ r.mapping.name }} ·
+          {{ r.enabled ? 'Enabled' : r.approved ? 'Paused' : 'Awaiting approval' }}
+        </h2>
+        <div class="line">
+          @if (r.approved) {
+            <button (click)="save(r.enabled ? 'pause' : 'resume')" [disabled]="busy()">
+              {{ r.enabled ? 'Pause' : 'Revalidate and resume' }}
+            </button>
+          }
+          @if (r.version > 1) {
+            <button (click)="save('rollback')" [disabled]="busy()">
+              Restore previous revision as draft
+            </button>
+          }
+        </div>
+        <details>
+          <summary>Change history</summary>
+          @for (v of versions(); track v.version) {
+            <p>{{ v.version }} · {{ v.action }} · {{ v.changedAt }} · {{ v.actor }}</p>
+          }
+        </details>
+      </section>
+    }
+  }
+  @if (step() === 0 || step() === 2) {
+    <label
+      >Calendar address<input
+        #url
+        type="url"
+        maxlength="2048"
+        autocomplete="off"
+        placeholder="https://calendar.example/events.ics"
+        [value]="mapping().url"
+        (input)="edit('url', url.value)"
+    /></label>
+    @if (step() === 2) {
+      <div class="grid">
+        <label
+          >Adapter<select
+            #format
+            [value]="mapping().format"
+            (change)="edit('format', format.value)"
+          >
+            <option value="ical">iCalendar</option>
+            <option value="rss">RSS / Atom</option>
+            <option value="jsonld">JSON-LD</option>
+          </select></label
+        >
+        @for (field of fields; track field[0]) {
+          <label
+            >{{ field[1]
+            }}<input
+              #input
+              maxlength="240"
+              [type]="field[0] === 'latitude' || field[0] === 'longitude' ? 'number' : 'text'"
+              step="any"
+              [value]="mapping()[field[0]] ?? ''"
+              (input)="edit(field[0], input.value)"
+          /></label>
+        }
+      </div>
+      <p>
+        Map the exact publisher venue to coordinates when the feed omits them. Confirm the time zone
+        for local times. Revalidate after mapping changes.
+      </p>
+    }
+    <div class="line">
+      <og-button [disabled]="busy() || !mapping().url" (activated)="read()">{{
+        step() ? 'Revalidate' : 'Read calendar'
+      }}</og-button>
+      <button [disabled]="busy() || !mapping().url" (click)="save('draft')">
+        {{ revision()?.enabled ? 'Save as draft and disable' : 'Save draft' }}
+      </button>
+    </div>
+  }
+  @if (preview(); as p) {
+    <section class="card" role="status">
+      <h2>{{ p.format || 'Calendar read' }} · {{ p.accepted }} accepted</h2>
+      <p>{{ p.rejected }} rejected · {{ p.duplicates }} duplicates</p>
+      @if (p.rejected) {
+        <p>
+          Check missing venue coordinates, invalid or past dates, unavailable events and unsupported
+          recurring entries.
+        </p>
+      }
+      @if (p.blocker) {
+        <strong>{{ p.blocker }}</strong>
+      }
+      @if (p.localTimes) {
+        <p>
+          The feed uses local times without a zone. Confirm {{ mapping().zone }} against the
+          publisher’s listing.
+        </p>
+      }
+      @for (link of p.links; track link) {
+        <button (click)="edit('url', link); go(0)">Use candidate {{ link }}</button>
+      }
+      @for (venue of p.venues; track venue) {
+        <button (click)="edit('venue', venue); go(2)">Map {{ venue }}</button>
+      }
+    </section>
+    @if (step() > 0) {
+      <h2>Sample events · {{ mapping().zone }}</h2>
+      @for (s of p.samples; track $index) {
+        <article class="card">
+          <h3>{{ s.title }}</h3>
+          <p>{{ local(s.start) }} – {{ local(s.end) }} · {{ s.venue }}</p>
+          <p>
+            {{
+              s.minAge === 0 && s.maxAge === 120
+                ? 'Age guidance unknown'
+                : 'Ages ' + s.minAge + '–' + s.maxAge
+            }}
+            · {{ s.price === null ? 'Price unknown' : '$' + s.price }}
+          </p>
+          <a [href]="s.url" target="_blank" rel="noopener noreferrer">Original listing ↗</a>
+        </article>
+      }
+    }
+    @if (step() === 2) {
+      <section class="card">
+        <h2>Suggest settings on this device</h2>
+        <label
+          >Provider<select
+            #providerChoice
+            [value]="provider()"
+            (change)="cancelAI(); provider.set(providerChoice.value); consent.set(false); check()"
+          >
+            <option>Gemini Nano</option>
+            <option>Gemma</option>
+          </select></label
+        >
+        <p>{{ available() }}</p>
+        @if (provider() === 'Gemma') {
+          <label
+            >Local Gemma model<input
+              type="file"
+              accept=".task,.bin"
+              #model
+              (change)="cancelAI(); file.set(model.files?.[0])"
+          /></label>
+          @if (file(); as f) {
+            <p>{{ f.size }} bytes · File stays on device</p>
+          }
+        } @else {
+          <p>Chrome may download several GB. Exact size depends on Chrome.</p>
+        }
+        <label class="line"
+          ><input
+            #allow
+            type="checkbox"
+            [checked]="consent()"
+            (change)="consent.set(allow.checked); cancelAI()"
+          />Allow local model loading and inference on parsed calendar facts. No cloud
+          fallback.</label
+        >
+        @if (working()) {
+          <button (click)="cancelAI()">Cancel suggestion</button>
+        } @else {
+          <button (click)="ask()" [disabled]="!consent() || (provider() === 'Gemma' && !file())">
+            Suggest settings
+          </button>
+        }
+        <p role="status">{{ progress() }}</p>
+        @if (proposal(); as x) {
+          <p>
+            {{ x.confidence }} confidence · {{ x.format }} matches parser · Zone {{ x.zone }} vs
+            {{ mapping().zone }} · Venue {{ p.venues[x.venueIndex] ?? 'Uncertain' }} vs
+            {{ mapping().venue || 'Unmapped' }}
+          </p>
+          <p>
+            Missing evidence · {{ x.missing.join(', ') || 'None reported' }}. Verify local times and
+            venues against samples.
+          </p>
+          <button (click)="accept()">Use suggested fields</button>
+        }
+      </section>
+    }
+    @if (step() === 3) {
+      <section class="card">
+        <h2>Approve {{ mapping().name }}</h2>
+        @if (blockers()) {
+          <p role="alert">Go back to complete {{ blockers() }}.</p>
+        }
+        <p>
+          {{ mapping().url }} · {{ mapping().region }} · {{ mapping().format }} ·
+          {{ mapping().zone }}
+        </p>
+        <p>
+          Scope · {{ mapping().usage }} · Attribution · {{ mapping().credit }} · Terms ·
+          {{ mapping().terms }}
+        </p>
+        <label class="line"
+          ><input
+            type="checkbox"
+            #agree
+            [checked]="permission()"
+            (change)="permission.set(agree.checked)"
+          />I confirm publisher permission for hosted use, this scope and attribution.</label
+        >
+        <p>Approval reads the calendar again before enabling it.</p>
+      </section>
+    }
+  }
+  @if (busy()) {
+    <p role="status">Working…</p>
+  }
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
+  }
+  @if (issue()) {
+    <p role="alert">
+      {{ issue() }}
+      @if (duplicate()) {
+        <a [routerLink]="['/jobs/sources', duplicate()]">Open existing source</a>
+      }
+    </p>
+  }
+  <footer class="line card">
+    @if (step()) {
+      <button (click)="go(step() - 1)">Back</button>
+    } @else {
+      <a routerLink="/jobs">Cancel</a>
+    }
+    @if (step() < 3) {
+      <og-button
+        [disabled]="busy() || !preview() || (step() === 2 && !!preview()?.blocker)"
+        (activated)="go(step() + 1)"
+        >{{ steps[step() + 1] }}</og-button
+      >
+    } @else {
+      <button [disabled]="busy() || !permission() || !!blockers()" (click)="save('approve')">
+        Approve for next scheduled check
+      </button>
+      <og-button
+        [disabled]="busy() || !permission() || !!blockers()"
+        (activated)="save('approve', true)"
+        >Save and run this source</og-button
+      >
+    }
+  </footer>
+}

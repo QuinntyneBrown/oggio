@@ -1,6 +1,10 @@
 <div class="page-heading">
   <div>
     <h1 ogPageHeading>Events</h1>
+    @if (run) {
+      <a [routerLink]="['/jobs/runs', run]">From run {{ run.slice(0, 8) }} {{ source }}</a> ·
+      <a href="/events">All events</a>
+    }
     @if (list.source.hasValue()) {
       <p>{{ filters()[0].count }} events · {{ filters()[1].count }} need image work</p>
     }

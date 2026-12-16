@@ -30,7 +30,7 @@ BEGIN
 END
 IF OBJECT_ID('dbo.AdminDocuments') IS NOT NULL
 BEGIN
-  GRANT SELECT, UPDATE ON dbo.AdminDocuments TO [oggio-api]
+  GRANT SELECT, INSERT, UPDATE ON dbo.AdminDocuments TO [oggio-api]
   -- The nightly step reads the carousels and stores suggestions and the month's model calls.
   GRANT SELECT, INSERT, UPDATE ON dbo.AdminDocuments TO [oggio-job]
 END
@@ -58,4 +58,17 @@ IF OBJECT_ID('dbo.PendingIdentities') IS NOT NULL
   GRANT SELECT, INSERT, DELETE ON dbo.PendingIdentities TO [oggio-api]
 IF OBJECT_ID('dbo.HouseholdKeys') IS NOT NULL
   GRANT SELECT, INSERT, DELETE ON dbo.HouseholdKeys TO [oggio-api]
+GO
+-- Limit the worker's cleanup authority to expired discovery history.
+CREATE OR ALTER PROCEDURE dbo.CleanDiscoveryHistory AS
+BEGIN
+  SET NOCOUNT ON
+  DELETE d FROM dbo.AdminDocuments d
+    INNER JOIN dbo.AdminDocuments r ON r.Id LIKE 'run-%'
+      AND (d.Id = r.Id OR d.Id = 'events-' + SUBSTRING(r.Id, 5, 32))
+    WHERE TRY_CONVERT(datetimeoffset, JSON_VALUE(CASE WHEN ISJSON(r.Data) = 1 THEN r.Data END, '$.QueuedAt'))
+      < DATEADD(day, -90, SYSUTCDATETIME())
+END
+GO
+GRANT EXECUTE ON dbo.CleanDiscoveryHistory TO [oggio-job]
 GO

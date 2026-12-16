@@ -14,6 +14,8 @@ public class SchemaAdapter : IEventAdapter
     public IEnumerable<Listing> Parse(Source source, string content)
     {
         using var html = new HtmlParser().ParseDocument(content);
+        if (source.Managed && (NoIndex(html) || html.QuerySelector("script[type='application/ld+json']") == null))
+            throw new InvalidDataException("Missing structured data.");
         if (NoIndex(html)) yield break;
         foreach (var item in Events(source, html)) yield return item;
     }

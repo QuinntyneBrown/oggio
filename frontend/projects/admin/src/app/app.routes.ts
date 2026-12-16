@@ -27,6 +27,36 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'events' },
       {
+        path: 'jobs',
+        children: [
+          {
+            path: '',
+            title: 'Sources · Oggio Admin',
+            loadComponent: () => import('./jobs').then((m) => m.Jobs),
+          },
+          {
+            path: 'runs/:id',
+            title: 'Run · Oggio Admin',
+            loadComponent: () => import('./jobs').then((m) => m.Jobs),
+          },
+          {
+            path: 'sources/:id',
+            title: 'Source · Oggio Admin',
+            loadComponent: () => import('./jobs').then((m) => m.Jobs),
+          },
+          {
+            path: 'new',
+            title: 'Add a source · Oggio Admin',
+            loadComponent: () => import('./source-wizard').then((m) => m.SourceWizard),
+          },
+          {
+            path: 'sources/:id/edit',
+            title: 'Edit source · Oggio Admin',
+            loadComponent: () => import('./source-wizard').then((m) => m.SourceWizard),
+          },
+        ],
+      },
+      {
         path: 'events',
         title: 'Events · Oggio Admin',
         loadComponent: () => import('./events').then((m) => m.Events),

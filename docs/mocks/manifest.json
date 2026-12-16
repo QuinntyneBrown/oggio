@@ -600,6 +600,61 @@
       }
     },
     {
+      "id": "admin-sources",
+      "kind": "page",
+      "title": "Admin · Sources",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "failed",
+        "running",
+        "awaiting-approval"
+      ],
+      "route": "/jobs",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "GH-438",
+        "L2-119"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-add-source",
+      "kind": "page",
+      "title": "Admin · Add a source",
+      "states": [
+        "default",
+        "preview",
+        "mapping",
+        "approve",
+        "empty",
+        "loading",
+        "error"
+      ],
+      "route": "/jobs/new",
+      "opens_from": "admin-sources",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "GH-438",
+        "L2-119"
+      ],
+      "not_applicable": {}
+    },
+    {
       "id": "admin-sign-in",
       "kind": "page",
       "title": "Admin · Sign in",

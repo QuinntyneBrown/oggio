@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Infrastructure.Scores;
+using Microsoft.EntityFrameworkCore;
+using Oggio.Infrastructure;
+using System.Text.Json;
 
 namespace Oggio.Api.Controllers;
 
@@ -9,10 +12,20 @@ public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirecto
     ScoreStore scores, TimeProvider clock) : ControllerBase
 {
     [HttpGet("events")]
-    public async Task<EventList> Events(CancellationToken token)
+    public async Task<EventList> Events(CancellationToken token, [FromServices] FamilyDb db,
+        [FromQuery] string? run = null, [FromQuery] string? source = null)
     {
         await catalogue.Load(token);
-        return await Scored(await catalogue.List(token), token);
+        var list = await catalogue.List(token);
+        if (run != null)
+        {
+            var json = await db.AdminDocuments.AsNoTracking().Where(d => d.Id == "events-" + run)
+                .Select(d => d.Data).SingleOrDefaultAsync(token);
+            var selected = JsonSerializer.Deserialize<Dictionary<string, string[]>>(json ?? "{}")!
+                .Where(pair => source == null || pair.Key == source).SelectMany(pair => pair.Value).ToHashSet();
+            list = list with { Events = list.Events.Where(e => selected.Contains(e.Id)).ToArray() };
+        }
+        return await Scored(list, token);
     }
 
     public record SetHome(string? EventId);

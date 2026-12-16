@@ -1,0 +1,525 @@
+@if (error()) {
+  <p role="alert">{{ error() }} <button (click)="refresh()">Retry</button></p>
+}
+@if (data(); as d) {
+  @if (id) {
+    <a routerLink="/jobs">← Sources</a>
+    @if (isRun && detail(); as info) {
+      <h1 ogPageHeading>{{ info.job }} history · {{ info.id }}</h1>
+      @if (existing) {
+        <p role="status">
+          Discovery was already queued or running. Following the existing execution.
+        </p>
+      }
+      <section class="card">
+        <h2 role="status">
+          {{ info.status }}
+          @if (info.job === 'Discovery') {
+            · {{ info.results.length }} / {{ info.selected.length }} sources
+          }
+        </h2>
+        <p>
+          {{ info.reason }} · Execution {{ info.execution ?? 'Unknown' }} · Platform
+          {{ info.platform ?? 'Unknown' }} · Version {{ info.version ?? 'Unknown' }}
+        </p>
+        @if (run(); as r) {
+          <p>{{ r.job }} · {{ r['trigger'] }} {{ info.actor }} · {{ r['scope'] }}</p>
+          <p>
+            Queued {{ time(r.queuedAt) }} → Started {{ time(r.startedAt) }} → Ended
+            {{ time(r.endedAt) }} · {{ duration(r) }}
+          </p>
+          @if (info.scores; as scores) {
+            <p>
+              {{ scores.scored }} scored · {{ scores.new }} new · {{ scores.unchanged }} unchanged ·
+              {{ scores.failed }} failed
+            </p>
+          } @else if (info.job === 'Discovery') {
+            <p>
+              {{ r.checked ?? 'Unknown' }} checked · {{ r['uniqueChecked'] ?? 'Unknown' }} unique
+              checked · {{ r['added'] ?? 'Unknown' }} new · {{ r['updated'] ?? 'Unknown' }} updated
+              · {{ r['failed'] }} failed · {{ r['upcoming'] ?? 'Unknown' }} unique upcoming
+            </p>
+          }
+        }
+        @if (info.job === 'Discovery') {
+          <details>
+            <summary>Selected sources</summary>
+            {{ info.selected.join(', ') }}
+          </details>
+          <div class="line">
+            <a routerLink="/events" [queryParams]="{ run: id }">Matching events</a>
+            @if (owner && retry().length) {
+              <og-button (activated)="review(retry())"
+                >Retry failed ({{ retry().length }})</og-button
+              >
+            }
+          </div>
+        }
+      </section>
+      @if (info.job === 'Discovery') {
+        <h2>Source outcomes</h2>
+      }
+      @for (a of info.results; track a.source) {
+        <article class="card">
+          <a [routerLink]="['/jobs/sources', a.source]">{{ a['host'] }} · {{ a.source }}</a>
+          <strong
+            >{{ a.status }} {{ a['reason'] }} · {{ time(a.startedAt) }} –
+            {{ time(a['endedAt']) }}</strong
+          >
+          <p>
+            {{ a['checked'] ?? 'Unknown' }} checked · {{ a['added'] ?? 'Unknown' }} new ·
+            {{ a['updated'] ?? 'Unknown' }} updated · {{ a['unchanged'] ?? 'Unknown' }} unchanged ·
+            {{ a['removed'] ?? 'Unknown' }} removed · {{ a['rejected'] ?? 'Unknown' }} rejected ·
+            {{ a['duplicates'] ?? 'Unknown' }} duplicates
+          </p>
+          <p>
+            {{ a['requests'] }} requests · {{ a['bytes'] }} bytes · Next due
+            {{ time(a['nextDue']) }}
+          </p>
+          <a routerLink="/events" [queryParams]="{ run: id, source: a.source }">Matching events</a>
+        </article>
+      }
+    } @else if (source(); as s) {
+      <h1 ogPageHeading>{{ s.name }}</h1>
+      <section class="card">
+        <h2>{{ s.status }} · {{ s.id }}</h2>
+        <p>{{ s.host }} · {{ s['region'] }} · {{ s['zone'] }} · {{ s['format'] }}</p>
+        <p>
+          {{ s['approved'] ? 'Approved' : 'Terms pending' }} ·
+          {{ s['enabled'] ? 'Enabled' : 'Disabled' }} · {{ s['credit'] }} · {{ s['terms'] }}
+        </p>
+        <p>
+          Last attempt {{ time(s['lastAttempt']) }} · Last good data {{ time(s.lastSuccess) }} ({{
+            age(s)
+          }}
+          old) · Next due {{ time(s.nextDue) }}
+        </p>
+        <p>{{ s['failures'] }} consecutive failures · {{ s['reason'] }} {{ s['skip'] }}</p>
+        <p>
+          Upcoming in 7 days {{ s['upcoming7d'] ?? 'Unknown' }} · 30 days
+          {{ s['upcoming30d'] ?? 'Unknown' }}
+        </p>
+        <div class="line">
+          @if (s.lastGoodRun) {
+            <a [routerLink]="['/jobs/runs', s.lastGoodRun]">Last good snapshot</a
+            ><a routerLink="/events" [queryParams]="{ run: s.lastGoodRun, source: s.id }"
+              >Matching events</a
+            >
+          }
+          @if (owner) {
+            @if (s['managed']) {
+              <a [routerLink]="['/jobs/sources', id, 'edit']">Manage source</a>
+            }
+            @if (s['enabled']) {
+              <og-button (activated)="review([s.id])">Run source</og-button>
+            }
+          }
+        </div>
+      </section>
+      <h2>Recent runs</h2>
+      @for (a of recent(); track a.run) {
+        <a [routerLink]="['/jobs/runs', a.run]"
+          >{{ time(a.startedAt) }} · {{ a.status }} {{ a['reason'] }} ·
+          {{ a['checked'] ?? 'Unknown' }} checked</a
+        >
+      }
+    } @else {
+      <h1 ogPageHeading>Source unavailable</h1>
+      <p>This calendar is outside the active registry.</p>
+    }
+  } @else {
+    <header class="line">
+      <div>
+        <h1 ogPageHeading>Sources</h1>
+        <p class="muted">{{ d.environment }} · Updated {{ time(d.now) }}</p>
+      </div>
+      <div class="line">
+        <button (click)="refresh()">↻ Refresh</button>
+        @if (owner) {
+          <button (click)="review(null)">▷ Run all</button
+          ><a class="add" routerLink="/jobs/new">＋ Add source</a>
+        }
+      </div>
+    </header>
+    @if (running(); as live) {
+      <a aria-live="polite" class="card" [routerLink]="['/jobs/runs', live.id]"
+        >↻ Discovery {{ live.status }} · {{ live['progress'] }} of {{ live['total'] }} · Follow
+        run</a
+      >
+    }
+    <section class="line">
+      <div>
+        <h2>
+          {{
+            problems().length
+              ? '⚠ ' + problems().length + ' sources need attention'
+              : '✓ No outstanding exceptions'
+          }}
+        </h2>
+        <p>
+          {{ last()?.status ?? 'Never run' }} · {{ latestInventory() ?? 'Unknown' }} unique upcoming
+          events · Next {{ time(schedules()[0].next) }}
+        </p>
+        <p class="muted">
+          Last finished {{ time(last()?.endedAt) }} · Last successful {{ time(success()?.endedAt) }}
+        </p>
+      </div>
+      <button (click)="search.open('Runs'); list.scrollIntoView()">Run history →</button>
+    </section>
+    <div class="grid">
+      <section class="card trend">
+        <div class="line">
+          <h2>{{ trend().total ?? 'Unknown' }} occurrences checked</h2>
+          <div>
+            @for (n of [7, 30]; track n) {
+              <button [attr.aria-pressed]="n === days()" (click)="days.set(n)">{{ n }}d</button>
+            }
+          </div>
+        </div>
+        <p>
+          <strong>{{ trend().added ?? 'Unknown' }} new</strong> · Prior {{ days() }} days ·
+          {{ trend().prior ?? 'Unknown' }} checked
+        </p>
+        <div class="bars" aria-hidden="true">
+          @for (bar of trend().bars; track $index) {
+            <span [title]="bar.label" [style.height.%]="bar.height"
+              ><i [style.height.%]="bar.added"></i
+            ></span>
+          }
+        </div>
+        <small class="line"
+          ><span>{{ trend().first }}</span
+          ><span class="legend">■ New</span>Today</small
+        >
+        <details>
+          <summary>Daily totals in UTC</summary>
+          @for (bar of trend().bars; track $index) {
+            <p>{{ bar.label }}</p>
+          }
+        </details>
+      </section>
+      <aside class="card" aria-label="Source health">
+        <h2>Needs attention</h2>
+        @if (problems().length) {
+          <p>{{ failures() }} failed · {{ never() }} never run</p>
+        }
+        @for (s of problems().slice(0, 4); track s.id) {
+          <div class="line">
+            <a [routerLink]="['/jobs/sources', s.id]"
+              ><strong>{{ s.name }}</strong
+              ><small>{{ s.status }} {{ s['reason'] }}</small></a
+            >
+            @if (owner && s.status === 'Failed') {
+              <button (click)="review([s.id])">Retry</button>
+            } @else {
+              <a [routerLink]="['/jobs/sources', s.id]">Review</a>
+            }
+          </div>
+        } @empty {
+          <p>No issues reported.</p>
+        }
+        @if (problems().length) {
+          <button
+            (click)="
+              search.apply(
+                'Sources | where NOT status IN (\u0022Healthy\u0022, \u0022Paused\u0022)'
+              );
+              list.scrollIntoView()
+            "
+          >
+            See all affected
+          </button>
+        }
+      </aside>
+    </div>
+    <details>
+      <summary>Schedules and deployment</summary>
+      @for (j of schedules(); track j.job) {
+        <p>
+          <strong>{{ j.job }}</strong> · {{ j.purpose }} ·
+          {{ j.cron ?? 'No schedule configured' }} UTC · Next {{ time(j.next) }} ·
+          {{ j.latest?.status ?? 'Never run' }} {{ j.latest ? duration(j.latest) : '' }}
+        </p>
+      }
+      <details>
+        <summary>{{ d.unavailable.length }} calendars available only in local development</summary>
+        @for (s of d.unavailable; track s.id) {
+          <p>{{ s.id }} · {{ s.host }} · {{ s['region'] }} · {{ s['format'] }}</p>
+        }
+      </details>
+    </details>
+    <section class="stack" #list>
+      <div class="line">
+        <h2>{{ search.dataset() === 'SourceRuns' ? 'Source attempts' : search.dataset() }}</h2>
+        <og-saved-searches [search]="search" namespace="jobs" [validate]="search.validate" />
+      </div>
+      <div class="line">
+        <div>
+          <button
+            [attr.aria-pressed]="search.dataset() === 'Sources'"
+            (click)="search.open('Sources')"
+          >
+            All sources
+          </button>
+          <button [attr.aria-pressed]="search.dataset() === 'Runs'" (click)="search.open('Runs')">
+            Runs
+          </button>
+          <button
+            [attr.aria-pressed]="search.dataset() === 'SourceRuns'"
+            (click)="search.open('SourceRuns')"
+          >
+            Source attempts
+          </button>
+        </div>
+        <div>
+          @for (mode of search.modes; track mode) {
+            <button [attr.aria-pressed]="search.mode() === mode" (click)="search.switch(mode)">
+              {{ mode }}
+            </button>
+          }
+        </div>
+      </div>
+      @if (search.mode() === 'Filters') {
+        @if (search.dataset() === 'Sources') {
+          <div>
+            @for (status of statuses(); track status) {
+              <button (click)="search.open('Sources'); search.add('status', '=', status)">
+                {{ status }}
+              </button>
+            }
+          </div>
+        }
+        <div class="line">
+          <select
+            aria-label="Field"
+            #key
+            [value]="search.field()"
+            (change)="search.field.set(key.value)"
+          >
+            @for (k of search.keys(); track k) {
+              <option [selected]="k === search.field()">{{ k }}</option>
+            }
+          </select>
+          <select aria-label="Operator" #op>
+            @for (o of search.ops(); track o) {
+              <option>{{ o }}</option>
+            }
+          </select>
+          <input
+            #value
+            aria-label="Value"
+            [placeholder]="search.type() ?? 'value'"
+            list="values"
+            (keydown.enter)="search.add(key.value, op.value, value.value)"
+          />
+          <datalist id="values">
+            @for (v of values(); track v) {
+              <option [value]="v"></option>
+            }
+          </datalist>
+          <button (click)="search.add(key.value, op.value, value.value)">＋ Filter</button>
+        </div>
+      } @else if (search.mode() === 'Ask') {
+        <og-ask-events
+          [validate]="search.validate"
+          example="Which calendars failed twice this week?"
+          [instructions]="search.instructions"
+          (proposed)="search.draft.set($event); search.switch('Query')"
+        />
+      } @else {
+        <textarea
+          #editor
+          aria-label="Query"
+          rows="3"
+          maxlength="2000"
+          [value]="search.draft()"
+          (input)="search.draft.set(editor.value)"
+        ></textarea>
+        <details>
+          <summary>Complete field or value</summary>
+          @for (option of completions(); track option) {
+            <button (click)="complete(option)">{{ option }}</button>
+          }
+        </details>
+        @if (search.error(); as e) {
+          <p role="alert">{{ e.message }}</p>
+        }
+        <div class="line">
+          <details>
+            <summary>Example queries</summary>
+            @for (q of search.examples; track q) {
+              <button (click)="search.draft.set(q)">{{ q }}</button>
+            }
+          </details>
+          <og-button (activated)="apply()">Apply</og-button>
+        </div>
+      }
+      <div>
+        @for (t of search.plan().terms; track $index) {
+          <button (click)="search.remove($index)">{{ t }} ×</button>
+        }
+        @if (search.plan().summary) {
+          <code>{{ search.plan().summary }}</code>
+        }
+        @if (search.group()) {
+          <button (click)="search.group.set(null); search.page.set(0)">Back to groups</button>
+        }
+      </div>
+      <div class="line">
+        <strong role="status"
+          >{{ results().length }}
+          {{
+            grouped()
+              ? 'groups'
+              : search.dataset() === 'SourceRuns'
+                ? 'attempts'
+                : search.dataset().toLowerCase()
+          }}</strong
+        >
+        <label
+          >Sort by
+          <select #sort (change)="search.sort(sort.value)">
+            <option value="">Default</option>
+            @for (k of grouped() ? search.plan().columns : search.keys(); track k) {
+              <option [selected]="k === search.plan().order">{{ k }}</option>
+            }
+          </select></label
+        >
+        <button (click)="search.sort(sort.value)">
+          {{ search.plan().desc ? 'Descending' : 'Ascending' }}
+        </button>
+      </div>
+      @if (owner && search.dataset() === 'Sources' && !grouped()) {
+        <div class="line">
+          <button (click)="select(visible())">Select page ({{ visible().length }})</button>
+          <button (click)="select(results())">Select all matching ({{ results().length }})</button>
+          @if (selected().length) {
+            <button (click)="selected.set([])">Clear</button>
+            <og-button (activated)="review(selected())"
+              >Run selected ({{ selected().length }})</og-button
+            >
+          }
+        </div>
+      }
+      @for (item of visible(); track item.row['id'] ?? $index) {
+        @let r = item.row;
+        @if (item.members) {
+          <button class="card" (click)="search.group.set(item.members); search.page.set(0)">
+            {{ summary(r) }} · View {{ item.members.length }} rows →
+          </button>
+        } @else if (search.dataset() === 'Sources') {
+          <article class="source card">
+            @if (owner) {
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Select ' + r['name'] + ' ' + r['id']"
+                [checked]="selected().includes(asId(r))"
+                (change)="toggle(asId(r))"
+              />
+            }
+            <a [routerLink]="['/jobs/sources', r['id']]"
+              ><strong>{{ r['name'] }}</strong
+              ><small>{{ r['region'] }} · {{ r['format'] }} · {{ r['id'] }}</small></a
+            >
+            <span
+              >Last {{ time(r['lastAttempt']) }}<small>Next {{ time(r['nextDue']) }}</small></span
+            >
+            <span
+              ><b [attr.data-status]="r['status']">{{ r['status'] }}</b
+              ><small>{{ r['skip'] ?? r['reason'] }}</small></span
+            >
+            <span>{{ r['upcoming'] ?? 'Unknown' }} upcoming</span>
+            @if (owner && r['enabled']) {
+              <button (click)="review([asId(r)])">▷ Run</button>
+            }
+          </article>
+        } @else if (search.dataset() === 'Runs') {
+          <article class="card">
+            <a [routerLink]="['/jobs/runs', r['id']]">{{ r['job'] }} · {{ r['id'] }}</a>
+            <strong
+              >{{ r['status'] }} · {{ r['trigger'] }} · {{ r['scope'] }} · {{ r['progress'] }} /
+              {{ r['total'] }} sources</strong
+            >
+            <p>
+              Queued {{ time(r['queuedAt']) }} · Started {{ time(r['startedAt']) }} · Ended
+              {{ time(r['endedAt']) }} · {{ duration(r) }}
+            </p>
+            <p>
+              {{ r['checked'] ?? 'Unknown' }} checked · {{ r['added'] ?? 'Unknown' }} new ·
+              {{ r['updated'] ?? 'Unknown' }} updated · {{ r['failed'] }} failed
+            </p>
+          </article>
+        } @else {
+          <a class="card" [routerLink]="['/jobs/runs', r['run']]"
+            >{{ r['host'] }} · {{ r['source'] }} · {{ r['status'] }} {{ r['reason'] }} ·
+            {{ time(r['startedAt']) }} · {{ r['checked'] ?? 'Unknown' }} checked ·
+            {{ r['added'] ?? 'Unknown' }} new</a
+          >
+        }
+      } @empty {
+        <p>
+          {{
+            search.dataset() === 'SourceRuns' && !attempts()
+              ? 'Loading attempts…'
+              : rows().length
+                ? 'No matches. Clear filters or try another query.'
+                : 'No records yet.'
+          }}
+        </p>
+      }
+      <div class="line">
+        <button
+          [disabled]="!search.page()"
+          (click)="search.page.set(search.page() - 1); list.scrollIntoView()"
+        >
+          Previous
+        </button>
+        Page {{ search.page() + 1
+        }}<button
+          [disabled]="(search.page() + 1) * 20 >= results().length"
+          (click)="search.page.set(search.page() + 1); list.scrollIntoView()"
+        >
+          Next
+        </button>
+      </div>
+    </section>
+  }
+  <div class="line">
+    <button (click)="utc.set(!utc())">{{ utc() ? 'Show local time' : 'Show UTC' }}</button>
+    <details>
+      <summary>Fields and counts</summary>
+      <p>
+        Sources has one row per calendar, Runs per execution and SourceRuns per calendar in a run.
+        Dates use ISO timestamps or ago(7d). History covers 90 days.
+      </p>
+      <p>
+        Checked counts distinct accepted occurrences per source. New, updated, unchanged and removed
+        compare complete snapshots by title, venue and start. Rejected counts expired parsed items.
+        Duplicates repeat an occurrence. Unique upcoming merges fresh sources. Unknown means no
+        reliable measurement.
+      </p>
+      <p>{{ search.keys().join(', ') }}</p>
+    </details>
+  </div>
+  <dialog #confirm aria-labelledby="review-title">
+    <h2 id="review-title">Review discovery</h2>
+    <p>{{ eligible() }} eligible · {{ pending().length - eligible() }} expected skips</p>
+    @for (s of pending(); track s.id) {
+      <p>
+        {{ s.name }} · {{ s.id }} · {{ s['skip'] ?? 'Eligible' }}
+        {{ s.nextDue ? time(s.nextDue) : '' }}
+      </p>
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <div class="line">
+      <button [disabled]="busy()" (click)="confirm.close()">Cancel</button>
+      <og-button [disabled]="busy() || !pending().length" (activated)="start()"
+        >Confirm run</og-button
+      >
+    </div>
+  </dialog>
+} @else if (!error()) {
+  <p role="status">Loading sources…</p>
+}

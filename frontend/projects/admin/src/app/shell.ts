@@ -27,6 +27,7 @@ export class Shell {
   protected readonly task = new Action();
   protected readonly links = [
     { path: '/events', label: 'Events', icon: 'images' },
+    { path: '/jobs', label: 'Sources', icon: 'refresh' },
     { path: '/carousels', label: 'Carousels', icon: 'grid' },
     { path: '/home-page', label: 'Home page', icon: 'home' },
     { path: '/admins', label: 'Admins', icon: 'users' },

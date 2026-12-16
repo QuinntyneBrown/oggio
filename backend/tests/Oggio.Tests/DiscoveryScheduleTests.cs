@@ -52,7 +52,9 @@ public class DiscoveryScheduleTests
     public void TheJobRunsAtTenTwelveSixteenAndTwentyOneUtcWithA480SecondTimeout()
     {
         var bicep = File.ReadAllText(Path.Combine(Repo(), "infra/platform.bicep"));
-        var at = bicep.IndexOf("cronExpression: '0 10,12,16,21 * * *'", StringComparison.Ordinal);
+        Assert.Contains("var discoveryCron = '0 10,12,16,21 * * *'", bicep);
+        Assert.Contains("name: 'Jobs__Schedule', value: discoveryCron", bicep);
+        var at = bicep.IndexOf("cronExpression: discoveryCron", StringComparison.Ordinal);
         Assert.True(at > 0);
         var job = bicep[Math.Max(0, at - 400)..at];
         Assert.Contains("replicaTimeout: 480", job);

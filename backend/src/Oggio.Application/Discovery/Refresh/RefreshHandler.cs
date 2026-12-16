@@ -141,8 +141,11 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         // A policy change can force an early download. It cannot count as an
         // independent scheduled recheck for today's recommendations. Retain
         // the last scheduled confirmation only for unchanged sessions.
-        var listings = Verification.Check(previous, items, now, catalog, scheduledRecheck: due,
+        var parsed = items.ToArray();
+        var listings = Verification.Check(previous, parsed, now, catalog, scheduledRecheck: due,
             revalidated: revalidated);
+        request.Rejected = parsed.Count(item => item.End <= now);
+        request.Duplicates = parsed.Length - request.Rejected - listings.Length;
         await store.Put(new(key, now, tag, modified, listings) { GeneratedAt = generatedAt, Mapping = mapping }, token);
         var held = listings.Count(x => x.HoursUncertain);
         return $"Checked {listings.Length} listings" + (held == 0 ? "" : $", {held} with uncertain hours");

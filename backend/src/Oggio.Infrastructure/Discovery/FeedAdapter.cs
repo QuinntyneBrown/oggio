@@ -12,7 +12,11 @@ public sealed partial class FeedAdapter : IEventAdapter
     public string Format => "rss";
     public IEnumerable<Listing> Parse(Source source, string content)
     {
+        if (source.Managed && content.Contains("<!DOCTYPE", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Unsupported XML declarations.");
         var xml = XDocument.Parse(content.Trim());
+        if (source.Managed && xml.Root?.Name.LocalName is not ("rss" or "feed"))
+            throw new InvalidDataException("Unsupported feed.");
         var parser = new HtmlParser();
         foreach (var item in xml.Descendants().Where(e => e.Name.LocalName is "item" or "entry"))
         {

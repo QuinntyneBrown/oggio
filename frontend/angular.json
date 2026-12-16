@@ -303,6 +303,11 @@
                 "output": "/"
               },
               {
+                "glob": "*",
+                "input": "node_modules/@mediapipe/tasks-genai/wasm",
+                "output": "/gemma"
+              },
+              {
                 "glob": "images/charlie-brown-christmas.jpg",
                 "input": "projects/oggio/public",
                 "output": "/"

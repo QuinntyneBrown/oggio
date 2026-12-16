@@ -170,6 +170,8 @@ resource environment 'Microsoft.App/managedEnvironments@2025-01-01' = {
 
 var connection = 'Server=tcp:${sql.properties.fullyQualifiedDomainName},1433;Database=${dbName};Encrypt=True;TrustServerCertificate=False;Connection Timeout=60;Authentication=Active Directory Managed Identity;User Id='
 var sizing = { cpu: json('0.25'), memory: '0.5Gi' }
+var discoveryCron = '0 10,12,16,21 * * *'
+var scoringCron = '0 8 * * *'
 resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
   name: 'oggio-${suffix}'
   location: location
@@ -215,6 +217,10 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
             { name: 'ConnectionStrings__Sql', value: '${connection}${apiIdentity.properties.clientId}' }
             { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', secretRef: 'telemetry' }
             { name: 'OGGIO_COMMIT', value: commit }
+            { name: 'Jobs__Discovery', value: discovery.id }
+            { name: 'Jobs__Identity', value: apiIdentity.properties.clientId }
+            { name: 'Jobs__Schedule', value: discoveryCron }
+            { name: 'Jobs__Scoring', value: empty(scoringConfig) ? '' : scoringCron }
           ], adminConfig.?env ?? [], scoringConfig.?env ?? [])
           probes: [
             { type: 'Liveness', httpGet: { path: '/health', port: 8080 }, periodSeconds: 30 }
@@ -243,7 +249,7 @@ resource discovery 'Microsoft.App/jobs@2025-01-01' = if (deployCode) {
       replicaTimeout: 480
       replicaRetryLimit: 0
       scheduleTriggerConfig: {
-        cronExpression: '0 10,12,16,21 * * *'
+        cronExpression: discoveryCron
         parallelism: 1
         replicaCompletionCount: 1
       }
@@ -257,6 +263,7 @@ resource discovery 'Microsoft.App/jobs@2025-01-01' = if (deployCode) {
           args: ['/job/Oggio.Discovery.dll']
           resources: sizing
           env: [
+            { name: 'OGGIO_COMMIT', value: commit }
             { name: 'ConnectionStrings__Sql', value: '${connection}${jobIdentity.properties.clientId}' }
           ]
         }
@@ -283,7 +290,7 @@ resource score 'Microsoft.App/jobs@2025-01-01' = if (deployCode && !empty(scorin
       replicaTimeout: 480
       replicaRetryLimit: 0
       scheduleTriggerConfig: {
-        cronExpression: '0 8 * * *'
+        cronExpression: scoringCron
         parallelism: 1
         replicaCompletionCount: 1
       }
@@ -302,6 +309,7 @@ resource score 'Microsoft.App/jobs@2025-01-01' = if (deployCode && !empty(scorin
           args: ['/job/Oggio.Discovery.dll', '--score-events']
           resources: sizing
           env: concat([
+            { name: 'OGGIO_COMMIT', value: commit }
             { name: 'ConnectionStrings__Sql', value: '${connection}${jobIdentity.properties.clientId}' }
           ], scoringConfig.?env ?? [])
         }
@@ -309,6 +317,33 @@ resource score 'Microsoft.App/jobs@2025-01-01' = if (deployCode && !empty(scorin
     }
   }
   dependsOn: [database, firewall, jobReadsVault]
+}
+
+resource startDiscovery 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
+  name: guid(resourceGroup().id, 'oggio-start-discovery')
+  properties: {
+    roleName: 'Oggio discovery operator ${suffix}'
+    type: 'CustomRole'
+    assignableScopes: [resourceGroup().id]
+    permissions: [
+      {
+        actions: [
+          'Microsoft.App/jobs/read'
+          'Microsoft.App/jobs/executions/read'
+          'Microsoft.App/jobs/start/action'
+        ]
+      }
+    ]
+  }
+}
+resource discoveryOperator 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (deployCode) {
+  name: guid(discovery.id, apiIdentity.id, startDiscovery.id)
+  scope: discovery
+  properties: {
+    roleDefinitionId: startDiscovery.id
+    principalId: apiIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
 }
 
 resource migrate 'Microsoft.App/jobs@2025-01-01' = if (deployCode) {
