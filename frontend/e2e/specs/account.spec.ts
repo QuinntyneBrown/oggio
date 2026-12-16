@@ -129,6 +129,15 @@ test('Sign out waits, then lands on Welcome with one message', async ({
   await expect(welcome.findEvents).toBeVisible();
   // A POST with no body, sent once.
   expect(posts).toEqual(['POST ']);
+  // L2-172: nothing of the account stays in this browser once it is signed out.
+  const kept = await page.evaluate(async () => ({
+    stored: JSON.stringify({ ...sessionStorage }) + JSON.stringify({ ...localStorage }),
+    caches: await caches.keys(),
+    cookie: document.cookie,
+  }));
+  for (const value of [maya.email, maya.name]) expect(kept.stored + kept.cookie).not.toContain(value);
+  expect(kept.caches).toEqual([]);
+  expect(kept.cookie).not.toContain('__Host-oggio-account');
   expect(await welcome.accessibilityIssues()).toEqual([]);
   await welcome.button('Dismiss').click();
   await expect(welcome.signedOut).toHaveCount(0);

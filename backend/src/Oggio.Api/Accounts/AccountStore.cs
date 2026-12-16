@@ -72,11 +72,12 @@ public sealed class AccountStore(FamilyDb db, TimeProvider clock)
     }
 
     /// <summary>Ends a session at once. Ending one that is unknown or already over changes nothing.</summary>
-    public async Task End(string session, string reason, CancellationToken token)
+    /// <summary>Ends a session that is still open. False when there was none to end.</summary>
+    public async Task<bool> End(string session, string reason, CancellationToken token)
     {
         var now = clock.GetUtcNow();
-        await db.AccountSessions.Where(x => x.Id == session && x.EndedAt == null).ExecuteUpdateAsync(set =>
-            set.SetProperty(x => x.EndedAt, now).SetProperty(x => x.EndReason, reason), token);
+        return await db.AccountSessions.Where(x => x.Id == session && x.EndedAt == null).ExecuteUpdateAsync(set =>
+            set.SetProperty(x => x.EndedAt, now).SetProperty(x => x.EndReason, reason), token) > 0;
     }
 
     public Task<AccountRow?> Find(Guid id, CancellationToken token) =>

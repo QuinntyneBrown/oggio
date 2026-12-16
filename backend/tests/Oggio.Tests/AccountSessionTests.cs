@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-154, L2-160, L2-162, L2-171, L2-172, L2-176, L2-198, L2-200
+// Traces to: L2-094, L2-154, L2-158, L2-160, L2-162, L2-171, L2-172, L2-176, L2-198, L2-200
 // Description: A signed-in browser's session cookie and its expiry, how a household and an account meet, the account endpoint, and signing out on the server.
 using System.Net;
 using System.Net.Http.Json;
@@ -413,5 +413,63 @@ public sealed class AccountSessionTests
         }
         using var started = await browser.PostAsJsonAsync("/api/auth/google/start", new { mode = "sign-in" });
         Assert.Equal("no-store", started.Headers.CacheControl?.ToString());
+        foreach (var path in new[] { "/api/auth/pending/accept", "/api/auth/pending/discard", "/api/auth/sign-out" })
+        {
+            using var response = await browser.PostAsync(path, null);
+            Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
+        }
+    }
+
+    [Fact]
+    public async Task SignOutsAndStoppedSignInsAreLoggedWithoutNamingAnyone()
+    {
+        using var log = new LoggingTests.Capture();
+        await using var site = new AccountSite(log: log);
+        using var browser = site.Browser();
+        // L2-158: three ways a return from Google stops, and a choice whose identity has gone.
+        var forged = await AccountSite.Start(browser, "sign-up");
+        site.Google.Answer(Maya, forged["nonce"]);
+        site.Google.Forged = true;
+        var address = "/auth/google/callback?code=one-time-code&state=" + forged["state"];
+        using (await browser.GetAsync(address)) { }
+        using (await browser.GetAsync(address)) { }
+        site.Google.Forged = false;
+        var refused = await AccountSite.Start(browser, "sign-up");
+        using (await browser.GetAsync("/auth/google/callback?error=server_error&state=" + refused["state"])) { }
+        using (await browser.PostAsync("/api/auth/pending/accept", null)) { }
+        // Closing the Google window is the visitor's choice and not a failure, so it is not logged.
+        var closed = await AccountSite.Start(browser, "sign-up");
+        using (await browser.GetAsync("/auth/google/callback?error=access_denied&state=" + closed["state"])) { }
+        Assert.Equal(["exchange", "attempt", "answer", "held"],
+            log.Records.Where(x => x.Fields.ContainsKey("Check")).Select(x => x.Fields["Check"]));
+
+        // L2-172: a sign-out, the same cookie again, and a browser that was never signed in.
+        using var signedIn = await Return(site, browser, Maya, "sign-up");
+        var session = Value(Cookie(signedIn, "__Host-oggio-session")!);
+        using var copy = site.CreateClient(new() { BaseAddress = new Uri(AccountSite.Origin), HandleCookies = false });
+        copy.DefaultRequestHeaders.Add("Cookie", "__Host-oggio-session=" + session);
+        using (await browser.PostAsync("/api/auth/sign-out", null)) { }
+        using (var twice = await copy.PostAsync("/api/auth/sign-out", null))
+        {
+            // Signing out twice is harmless: the same answer, and the cookie is cleared again.
+            Assert.Equal(HttpStatusCode.NoContent, twice.StatusCode);
+            Assert.StartsWith("__Host-oggio-session=;", Cookie(twice, "__Host-oggio-session"), StringComparison.Ordinal);
+        }
+        using var stranger = site.Browser();
+        using (await stranger.PostAsync("/api/auth/sign-out", null)) { }
+        var outs = log.Records.Where(x => x.Fields.ContainsKey("Result")).ToArray();
+        Assert.Equal(["ended", "none", "none"], outs.Select(x => x.Fields["Result"]));
+        var salted = Assert.IsType<string>(outs[0].Fields["Session"]);
+        Assert.Matches("^[0-9A-F]{16}$", salted);
+        Assert.NotEqual(Hash(session)[..16], salted);
+        // One session reads the same in both of its records. A browser with no session reads "none".
+        Assert.Equal([salted, salted, "none"], outs.Select(x => x.Fields["Session"]));
+        Assert.All(outs, x => Assert.Equal(["Result", "Session"], x.Fields.Keys.Order()));
+
+        // L2-094: no record names the person, the session, or anything Google or the browser sent.
+        var secrets = new[] { Maya.Email, Maya.Name, Maya.Subject, "one-time-code", session, Hash(session), forged["state"], forged["nonce"] };
+        foreach (var record in log.Records)
+            foreach (var secret in secrets)
+                Assert.DoesNotContain(secret, record.Text + " " + string.Join(" ", record.Fields.Values) + " " + record.Exception, StringComparison.OrdinalIgnoreCase);
     }
 }
