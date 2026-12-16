@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
-import { ACCOUNTS, FAMILY } from '@oggio/api';
+import { ACCOUNTS, FAMILY, setupGroupKey, setupRoute } from '@oggio/api';
 import { Today } from '@oggio/today';
 import { Welcome } from './welcome/welcome';
 import { backendForToday, startToday } from './today-head-start';
@@ -22,9 +22,9 @@ const resume: CanActivateFn = async (route) => {
       state.returnToHousehold && (state.next === 'partner' || state.next === 'children');
     const group = route.data['group'];
     if (pendingEdit && !group && route.routeConfig?.path !== 'household')
-      return router.createUrlTree(['/household/edit', state.next]);
+      return router.createUrlTree(setupRoute(state));
     if (group) {
-      if (state.next && !pendingEdit) return router.createUrlTree(['/setup', state.next]);
+      if (state.next && !pendingEdit) return router.createUrlTree(setupRoute(state));
       const home = state.steps.find((step) => step.key === 'home')?.values?.[0] ?? '';
       const child = route.paramMap.get('child');
       if (
@@ -44,22 +44,16 @@ const resume: CanActivateFn = async (route) => {
     if (welcome) {
       if (!state.next) return router.createUrlTree(['/today']);
       // L2-159: a signed-in family goes straight to its question. Others see Welcome back.
-      const question = state.next === 'name' || state.next === 'home' ? 'about' : state.next;
       // Accounts are optional, so a failed check reads as not signed in.
       const signedIn = await accounts?.identify().then(Boolean, () => false);
-      return signedIn ? router.createUrlTree(['/setup', question]) : true;
+      return signedIn ? router.createUrlTree(setupRoute(state)) : true;
     }
     const key = route.data['step'] ?? route.paramMap.get('key');
-    // Older saved links to individual questions still open the original form.
-    if (key === 'about' && state.steps.some((s) => s.key === 'name')) return true;
-    if (key === 'driving' && state.steps.some((s) => s.key === 'cars')) return true;
-    if (key === 'partner' && state.steps.some((s) => s.key === 'partner-name')) return true;
-    if (key === 'children' && state.steps.some((s) => s.key === 'child1-name')) return true;
-    if ((key === 'name' || key === 'home') && route.queryParamMap.get('from') !== 'household')
-      return router.createUrlTree(['/setup/about']);
-    if (key && state.steps.some((s) => s.key === key)) return true;
-    if (state.next) return router.createUrlTree(['/setup', state.next]);
-    return key ? router.createUrlTree(['/today']) : true;
+    // Old field links resolve to the saved group even if the field is in the current view.
+    if (key && key === setupGroupKey(key) && state.steps.some((s) => setupGroupKey(s.key) === key))
+      return true;
+    if (key || state.next) return router.createUrlTree(setupRoute(state));
+    return true;
   } catch {
     return router.createUrlTree(['/unavailable']);
   }
@@ -70,9 +64,8 @@ const signedOut: CanActivateFn = async () => {
   const family = inject(FAMILY);
   try {
     if (!(await inject(ACCOUNTS).identify())) return true;
-    const next = (await family.restore())?.next;
-    const question = next === 'name' || next === 'home' ? 'about' : next;
-    return router.createUrlTree(question ? ['/setup', question] : ['/today']);
+    const state = await family.restore();
+    return router.createUrlTree(state ? setupRoute(state) : ['/today']);
   } catch {
     // Accounts are optional: a failed check never blocks the page that explains the failure.
     return true;

@@ -31,7 +31,7 @@ export class FamilyClient implements Family {
     this.current.set(family);
     return family;
   }
-  async save(key: string, values: string[] | GroupAnswer, returnToHousehold = false) {
+  async save(key: string, values: GroupAnswer, returnToHousehold = false) {
     await firstValueFrom(
       this.http.put<Pick<Household, 'next'>>('/api/steps/' + encodeURIComponent(key), values, {
         params: returnToHousehold ? { returnToHousehold } : {},

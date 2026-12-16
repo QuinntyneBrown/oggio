@@ -28,12 +28,11 @@ for (const width of [320, 390, 768, 1280]) {
 
     test('setup answers', async ({ setup, page }) => {
       for (const [key, named] of [
-        ['name', ['Your first name', 'Continue']],
-        ['home', ['Just me']],
-        ['partner-interests', ['Painting', 'More…']],
+        ['about', ['Your first name', 'Continue', 'Just me']],
+        ['partner', ['Painting', 'Science']],
         ['faith', ['Catholic', 'Skip this question']],
         ['location', ['City or postal code', 'Use my location']],
-        ['travel', ["Furthest you'll drive"]],
+        ['driving', ["Furthest you'll drive"]],
       ] as const) {
         await page.unroute('**/api/household');
         await resumeSetup(page, key);

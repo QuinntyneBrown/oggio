@@ -214,11 +214,13 @@ test('a search that stops working is announced by one region', async ({ ahead, p
 
 test('setup announces saving and then the failure', async ({ setup, page }) => {
   await page.unroute('**/api/household');
-  await resumeSetup(page, 'partner-name');
+  await resumeSetup(page, 'partner');
   await page.route('**/api/steps/*', (route) => route.fulfill({ status: 503, json: {} }));
   const answered = await hold(page, '**/api/steps/*', 'PUT');
-  await setup.answer.fill('Luca');
-  await setup.answer.press('Enter');
+  await expectHeard(setup, ['live: Pick any']);
+  await setup.personName.fill('Luca');
+  await setup.years.fill('38');
+  await setup.continue.press('Enter');
   await expectHeard(setup, ['status: Please wait…']);
   answered();
   await expectHeard(setup, ['alert: Couldn’t save. Please try again.']);

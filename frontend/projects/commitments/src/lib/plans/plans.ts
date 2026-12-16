@@ -10,7 +10,14 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FAMILY, Notices, PlansClient, setupProgress, type Commitment } from '@oggio/api';
+import {
+  FAMILY,
+  Notices,
+  PlansClient,
+  setupProgress,
+  setupRoute,
+  type Commitment,
+} from '@oggio/api';
 import {
   AddButton,
   Button,
@@ -219,9 +226,7 @@ export class Plans {
   }
 
   protected back() {
-    const previous = this.family.state()?.steps.at(-2);
-    if (previous)
-      void this.router.navigate(['/setup', previous.key === 'travel' ? 'driving' : previous.key]);
+    void this.router.navigate(['/setup', this.progress().previous]);
   }
 
   protected finish() {
@@ -229,7 +234,7 @@ export class Plans {
       const state = await this.family.save('commitments', {});
       if (!state.next) this.notices.pending = 'success';
       sessionStorage.removeItem('draft.plan');
-      await this.router.navigate(state.next ? ['/setup', state.next] : ['/today']);
+      await this.router.navigate(setupRoute(state));
     });
   }
 }

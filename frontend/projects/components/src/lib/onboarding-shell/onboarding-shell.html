@@ -33,13 +33,13 @@
         <div
           class="onboard__progress"
           role="progressbar"
-          aria-label="Setup progress"
+          [attr.aria-label]="'Question ' + (current() + 1) + ' of ' + steps().length"
           [attr.aria-valuenow]="progress()"
           [style.--value]="progress() + '%'"
         >
           <span></span>
         </div>
-        <span class="onboard__balance" aria-hidden="true"></span
+        <span class="onboard__fraction">{{ current() + 1 }}/{{ steps().length }}</span
         ><span class="onboard__count">{{ current() + 1 }} of {{ steps().length }}</span>
       }
     </nav>

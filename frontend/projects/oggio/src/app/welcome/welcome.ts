@@ -2,7 +2,7 @@ import { DatePipe, NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { groups } from '../setup-group/groups';
-import { FAMILY, homePick, originalHomePick } from '@oggio/api';
+import { FAMILY, homePick, originalHomePick, setupGroupKey, setupRoute } from '@oggio/api';
 import {
   Alert,
   BrandMark,
@@ -44,10 +44,8 @@ export class Welcome {
   protected readonly signedOut = this.arrival === 'signed-out';
   protected readonly resume = computed(() => {
     const state = this.api.state();
-    const step = state?.steps.find(
-      (s) => s.key === (state.next === 'about' || state.next === 'home' ? 'name' : state.next),
-    );
-    const key = state?.next;
+    const key = setupGroupKey(state?.next);
+    const step = state?.steps.find((s) => setupGroupKey(s.key) === key);
     const question =
       key === 'partner' || key === 'children' || key === 'driving'
         ? groups[key].question
@@ -83,8 +81,7 @@ export class Welcome {
     }
     try {
       const state = await this.api.open();
-      const next = state.next === 'name' || state.next === 'home' ? 'about' : state.next;
-      await this.router.navigate(next ? ['/setup', next] : ['/today']);
+      await this.router.navigate(setupRoute(state));
     } catch {
       await this.router.navigate(['/unavailable']);
     } finally {

@@ -1,4 +1,4 @@
-import type { Commitment, Household } from '@oggio/api';
+import type { Commitment, Household, PersonAnswer } from '@oggio/api';
 import type { Page } from '@playwright/test';
 import { day } from './day';
 import { setup } from './setup';
@@ -37,12 +37,28 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
     steps.find((s) => s.key === 'travel')!.values = ['25'];
     steps.find((s) => s.key === 'commitments')!.values = [];
   }
-  let index = complete ? steps.length : 0;
-  const state = (): Household => ({
-    next: steps[index]?.key ?? null,
-    steps: steps.slice(0, index + 1),
-    total: steps.length,
-  });
+  let next: string | null = complete ? null : 'about';
+  function group(key: string) {
+    if (key === 'name' || key === 'home') return 'about';
+    if (key.startsWith('partner-')) return 'partner';
+    if (key.startsWith('child')) return 'children';
+    if (key === 'cars' || key === 'travel') return 'driving';
+    return key;
+  }
+  const state = (): Household => {
+    const last = next ? steps.map((s) => group(s.key)).lastIndexOf(next) : steps.length - 1;
+    return { next, steps: steps.slice(0, last + 1), total: steps.length };
+  };
+
+  function set(key: string, values: string[]) {
+    steps.find((s) => s.key === key)!.values = values;
+  }
+
+  function person(key: string, answer: PersonAnswer) {
+    set(key + '-name', [answer.name]);
+    set(key + '-age', [String(answer.age)]);
+    set(key + '-interests', answer.interests);
+  }
   await page.route('**/*', (route) => {
     const req = route.request(),
       url = new URL(req.url());
@@ -74,7 +90,7 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
         exists = false;
         plans.length = 0;
         steps = structuredClone(setup);
-        index = 0;
+        next = 'about';
         return route.fulfill({ status: 204 });
       }
       if (call === 'GET /api/household')
@@ -83,31 +99,70 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
         exists = true;
         return route.fulfill({ json: state() });
       }
-      if (call === 'PUT /api/steps/about') {
-        const { name, home } = req.postDataJSON();
-        const choice = ['solo', 'partner', 'kids', 'family'].indexOf(home);
-        const label = setup[1].options![choice];
-        if (!label || !name.trim()) return route.fulfill({ status: 400 });
-        steps[0].values = [name.trim()];
-        steps[1].values = [label];
-        steps = steps.filter(
-          (step) =>
-            (!step.key.startsWith('partner-') || label.includes('partner')) &&
-            (!step.key.startsWith('child') || label.includes('kids')),
-        );
-        index = 2;
-        return route.fulfill({ json: { next: state().next } });
-      }
-      if (call === 'PUT /api/steps/' + steps[index]?.key) {
+      if (call.startsWith('PUT /api/steps/')) {
+        const key = url.pathname.split('/').at(-1)!;
         const body = req.postDataJSON();
-        const values = Array.isArray(body)
-          ? body
-          : (body.point ?? [body.place ?? body.faith].filter(Boolean));
-        steps[index++].values = values;
-        if (call.endsWith('/cars') && values[0] === 'None') {
-          steps[index].question = "Furthest you'll travel";
+        if (!body || Array.isArray(body) || !state().steps.some((s) => group(s.key) === key))
+          return route.fulfill({ status: 400 });
+        switch (key) {
+          case 'about': {
+            const choice = ['solo', 'partner', 'kids', 'family'].indexOf(body.home);
+            const label = setup[1].options![choice];
+            if (!label || !body.name.trim()) return route.fulfill({ status: 400 });
+            const existing = steps;
+            steps = setup
+              .filter(
+                (s) =>
+                  (!s.key.startsWith('partner-') || label.includes('partner')) &&
+                  (!s.key.startsWith('child') || label.includes('kids')),
+              )
+              .map((s) => existing.find((saved) => saved.key === s.key) ?? structuredClone(s));
+            set('name', [body.name.trim()]);
+            set('home', [label]);
+            break;
+          }
+          case 'partner':
+            person('partner', body);
+            break;
+          case 'children': {
+            const cards = body.children as PersonAnswer[];
+            const saved = steps.filter((s) => !s.key.startsWith('child'));
+            const fields = cards.flatMap((_, i) =>
+              setup
+                .filter((s) => s.key.startsWith('child1-'))
+                .map((s) => ({ ...s, key: s.key.replace('child1-', 'child' + (i + 1) + '-') })),
+            );
+            saved.splice(
+              saved.findIndex((s) => s.key === 'faith'),
+              0,
+              ...fields,
+            );
+            steps = saved;
+            cards.forEach((card, i) => {
+              person('child' + (i + 1), card);
+              set('child' + (i + 1) + '-more', [i < cards.length - 1 ? 'Yes' : 'No']);
+            });
+            break;
+          }
+          case 'faith':
+            set(key, body.faith ? [body.faith] : []);
+            break;
+          case 'location':
+            set(key, body.point ?? ['43.65', '-79.38', 'America/Toronto']);
+            break;
+          case 'driving':
+            set('cars', [['None', 'One', 'Two or more'][body.cars]]);
+            set('travel', [String(body.minutes)]);
+            break;
+          case 'commitments':
+            set(key, []);
+            break;
+          default:
+            return route.fulfill({ status: 400 });
         }
-        return route.fulfill({ json: { next: state().next } });
+        const path = [...new Set(steps.map((s) => group(s.key)))];
+        next = path[path.indexOf(key) + 1] ?? null;
+        return route.fulfill({ json: { next } });
       }
       if (
         !url.pathname.startsWith('/api/') &&

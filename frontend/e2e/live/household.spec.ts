@@ -237,6 +237,8 @@ test('adds ten children and revisits an earlier answer to remove later children'
   await household.nav.tab('Household').click();
   await expect(household.row('Children Kid1, 1')).toBeVisible();
   await setup.open('name');
+  await expect(page).toHaveURL('/today');
+  await setup.open('about');
   await expect(page).toHaveURL('/setup/about');
   await expect(setup.answer).toHaveValue('Sam');
   await expect(setup.radio('Me and my kids')).toBeChecked();

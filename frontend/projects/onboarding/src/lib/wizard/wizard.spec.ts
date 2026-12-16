@@ -1,51 +1,51 @@
 // Acceptance Test
-// Traces to: L2-005, L2-092, L2-007, L2-008, L2-010, L2-015, L2-020, L2-023, L2-065
+// Traces to: L2-005, L2-092, L2-007, L2-008, L2-010, L2-017, L2-020, L2-023, L2-230
 // Description: Keep answers local to each question until a successful save.
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideRouter, Router } from '@angular/router';
-import { FAMILY, type Step } from '@oggio/api';
+import { FAMILY, setupGroupKey, setupProgress, setupRoute, type Step } from '@oggio/api';
 import { Wizard } from './wizard';
 
 const first: Step = {
-  key: 'name',
-  kind: 'name',
-  question: 'Your name?',
-  options: null,
-  optional: false,
-  values: ['Ada'],
+  key: 'faith',
+  kind: 'choice',
+  question: 'Faith?',
+  options: ['Catholic', 'Buddhist'],
+  optional: true,
+  values: [],
   percent: 6,
 };
 const next: Step = {
   ...first,
   key: 'location',
   kind: 'location',
+  options: null,
+  optional: false,
   question: 'Where?',
   values: null,
 };
-async function start(step: Step, previous = first, edit = false) {
-  const save = vi.fn().mockResolvedValue({ next: edit ? null : 'name', steps: [first] });
+async function start(step: Step) {
+  const save = vi.fn().mockResolvedValue({ next: 'driving', steps: [first, next] });
   const previewLocation = vi.fn().mockResolvedValue('Toronto');
   TestBed.configureTestingModule({
     providers: [
       provideRouter([
         { path: 'setup/:key', component: Wizard },
-        { path: 'household', children: [] },
+        { path: '', pathMatch: 'full', children: [] },
       ]),
       {
         provide: FAMILY,
         useValue: {
           save,
           previewLocation,
-          state: () => ({ next: edit ? null : step.key, steps: [previous, step] }),
+          state: () => ({ next: step.key, steps: step.key === first.key ? [step] : [first, step] }),
         },
       },
     ],
   });
-  const harness = await RouterTestingHarness.create(
-    '/setup/' + step.key + (edit ? '?from=household' : ''),
-  );
+  const harness = await RouterTestingHarness.create('/setup/' + step.key);
   return { save, previewLocation, harness, host: harness.routeNativeElement! };
 }
 function button(host: HTMLElement, name: string) {
@@ -60,19 +60,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-it('restores and adjusts a walking limit in minutes', async () => {
-  const { host, harness, save } = await start(
-    { ...next, key: 'travel', kind: 'travel', question: "Furthest you'll travel", values: ['20'] },
-    { ...first, key: 'cars', kind: 'choice', values: ['None'] },
-  );
-  const slider = host.querySelector<HTMLInputElement>('main input')!;
-  expect(slider.value).toBe('20');
-  slider.value = '15';
-  slider.dispatchEvent(new Event('input'));
-  harness.detectChanges();
-  expect(host.textContent).toContain('walk to within 15 minutes');
-  host.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
-  expect(save).toHaveBeenCalledWith('travel', ['15'], false);
+it('resolves individual field cursors without exposing an individual route', () => {
+  for (const key of ['name', 'home']) expect(setupGroupKey(key)).toBe('about');
+  for (const key of ['cars', 'travel', 'drive']) expect(setupGroupKey(key)).toBe('driving');
+  expect(setupGroupKey('child10-name')).toBe('children');
+  expect(setupGroupKey('partner-age')).toBe('partner');
+  expect(setupGroupKey('not-a-question')).toBeNull();
+  expect(setupRoute({ next: 'partner-age', steps: [], returnToHousehold: true })).toEqual([
+    '/household/edit',
+    'partner',
+  ]);
+  expect(setupRoute({ next: null, steps: [] })).toEqual(['/today']);
+  expect(setupProgress({ next: 'driving', steps: [] }, 'travel')).toMatchObject({
+    number: 4,
+    total: 5,
+    previous: 'location',
+  });
 });
 it('sends only rounded device coordinates and a zone', async () => {
   const locate = vi.fn();
@@ -138,7 +141,7 @@ it('ignores a delayed device position after going back', async () => {
   button(host, 'Use my location').click();
   button(host, 'Back to the previous question').click();
   await harness.fixture.whenStable();
-  expect(TestBed.inject(Router).url).toBe('/setup/name');
+  expect(TestBed.inject(Router).url).toBe('/setup/faith');
   locate.mock.calls[0][0]({ coords: { latitude: 43.65432, longitude: -79.38123 } });
   expect(previewLocation).not.toHaveBeenCalled();
   expect(save).not.toHaveBeenCalled();
@@ -165,19 +168,15 @@ it('ignores a late city preview after leaving the question', async () => {
   expect(host.textContent).not.toContain('Toronto');
   expect(save).not.toHaveBeenCalled();
 });
-it('restores a chip draft and submits only selected interests', async () => {
-  sessionStorage.setItem('draft.child1-interests', JSON.stringify(['Dance']));
-  const { save, host } = await start({
-    ...next,
-    key: 'child1-interests',
-    kind: 'interests',
-    options: ['Dance', 'Music'],
-  });
-  expect(button(host, 'Dance').getAttribute('aria-pressed')).toBe('true');
-  button(host, 'Dance').click();
-  button(host, 'Music').click();
+it('restores a faith draft, changes it and sends the selected answer', async () => {
+  sessionStorage.setItem('draft.faith', JSON.stringify(['Catholic']));
+  const { save, host, harness } = await start(first);
+  const radios = host.querySelectorAll<HTMLInputElement>('main input[type=radio]');
+  expect(radios[0].checked).toBe(true);
+  radios[1].click();
+  harness.detectChanges();
   button(host, 'Continue').click();
-  expect(save).toHaveBeenCalledWith('child1-interests', ['Music'], false);
+  expect(save).toHaveBeenCalledWith('faith', { faith: 'Buddhist' });
 });
 it('keeps an unsaved answer visible after a rejected save', async () => {
   const { save, harness, host } = await start(next);
@@ -199,8 +198,8 @@ it('keeps an unsaved answer visible after a rejected save', async () => {
 it('shows the pending device lookup and allows typing after permission is denied', async () => {
   const locate = vi.fn();
   vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
-  const { save, host, harness } = await start(next, first, true);
-  const back = button(host, 'Back');
+  const { save, host, harness } = await start(next);
+  const back = button(host, 'Back to the previous question');
   const device = button(host, 'Use my location');
   const submit = button(host, 'Continue');
   device.click();
@@ -216,19 +215,19 @@ it('shows the pending device lookup and allows typing after permission is denied
   expect(save).not.toHaveBeenCalled();
 });
 
-it('keeps a saved point on Continue and returns to Household', async () => {
+it('keeps a saved point on Continue and moves on to Getting about', async () => {
   const values = ['45.42', '-75.7', 'America/Toronto'];
-  const { save, host, harness } = await start({ ...next, values }, first, true);
+  const { save, host, harness } = await start({ ...next, values });
   expect(host.querySelector<HTMLInputElement>('main input')!.placeholder).toBe('Saved location');
   host.querySelector('form')!.requestSubmit();
   await Promise.resolve();
   await harness.fixture.whenStable();
-  expect(save).toHaveBeenCalledWith('location', values, true);
-  expect(TestBed.inject(Router).url).toBe('/household');
+  expect(save).toHaveBeenCalledWith('location', { point: values });
+  expect(TestBed.inject(Router).url).toBe('/setup/driving');
 });
 
-it('keeps a rejected edit and submits it only once while retrying', async () => {
-  const { save, harness, host } = await start(next, first, true);
+it('keeps a rejected location and submits it only once while retrying', async () => {
+  const { save, harness, host } = await start(next);
   const router = TestBed.inject(Router);
   const form = host.querySelector('form')!;
   const field = host.querySelector<HTMLInputElement>('main input')!;
@@ -245,40 +244,39 @@ it('keeps a rejected edit and submits it only once while retrying', async () => 
   expect(host.querySelector('[role="alert"]')?.textContent).toContain(detail);
   expect(field.value).toBe('Unknown');
   expect(field.disabled).toBe(false);
-  expect(router.url).toBe('/setup/location?from=household');
+  expect(router.url).toBe('/setup/location');
 
   let finish!: () => void;
-  save.mockReturnValueOnce(new Promise((resolve) => (finish = () => resolve({ next: null }))));
+  save.mockReturnValueOnce(new Promise((resolve) => (finish = () => resolve({ next: 'driving' }))));
   type('Toronto');
   form.requestSubmit();
   form.requestSubmit();
   harness.detectChanges();
   expect(save).toHaveBeenCalledTimes(2);
-  expect(save).toHaveBeenLastCalledWith('location', ['Toronto'], true);
+  expect(save).toHaveBeenLastCalledWith('location', { place: 'Toronto' });
   expect(field.disabled).toBe(true);
-  expect(button(host, 'Back').disabled).toBe(true);
+  expect(button(host, 'Back to the previous question').disabled).toBe(true);
   expect(host.querySelector('[role="alert"]')).toBeNull();
   finish();
   await Promise.resolve();
   await harness.fixture.whenStable();
-  expect(router.url).toBe('/household');
-  expect(sessionStorage.getItem('draft.edit.location')).toBeNull();
+  expect(router.url).toBe('/setup/driving');
+  expect(sessionStorage.getItem('draft.location')).toBeNull();
 });
 
-it('discards a typed edit and a late device reply after returning to Household', async () => {
+it('keeps a typed draft and ignores a late device reply after returning to Faith', async () => {
   const locate = vi.fn();
   vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: locate } });
-  const { save, host, harness } = await start(next, first, true);
+  const { save, host, harness } = await start(next);
   const input = host.querySelector<HTMLInputElement>('main input')!;
   input.value = 'Toronto';
   input.dispatchEvent(new Event('input'));
-  expect(sessionStorage.getItem('draft.edit.location')).toBe('["Toronto"]');
   button(host, 'Use my location').click();
-  button(host, 'Back').click();
+  button(host, 'Back to the previous question').click();
   await harness.fixture.whenStable();
-  expect(TestBed.inject(Router).url).toBe('/household');
-  expect(sessionStorage.getItem('draft.edit.location')).toBeNull();
+  expect(TestBed.inject(Router).url).toBe('/setup/faith');
   locate.mock.calls[0][0]({ coords: { latitude: 43.65432, longitude: -79.38123 } });
+  expect(sessionStorage.getItem('draft.location')).toBe('["Toronto"]');
   expect(save).not.toHaveBeenCalled();
 });
 it('keeps the answer and saves it once when a retry is allowed after too many saves', async () => {
