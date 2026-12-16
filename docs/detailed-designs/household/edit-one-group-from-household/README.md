@@ -2,24 +2,26 @@
 
 ## Overview
 
-A household changes one answer at a time. Opening a row on Household shows that group in the same form as setup, inside the app shell, with the other answers one press away.
+Each row opens a prefilled form within Household. The other saved sections stay one press away.
 
 ## Description
 
-`HouseholdEdit` reads the saved group and renders it with the setup form, under the heading “Your household › {Section}”. The sections are the groups of Household: People, Place and travel and Faith. The footer has “Save changes” and, from MD, “Cancel”. Opening another group from “Your other answers” discards an unsaved edit. Save changes is disabled while a field is invalid (L2-224) and shows “Saving…” while the request is in flight.
+`Edit` and `HouseholdFields` read the saved values under “Your household › {Section}”. The footer shows “Save changes” and, from MD, “Cancel”. Opening another group from “Your other answers” discards an unsaved edit. Save changes is disabled while a field is invalid (L2-224) and shows “Saving…” during a request.
 
 `PUT /api/steps/{key}?returnToHousehold=true` saves the group, the household stores the return destination while another group is still missing, and Household shows “Saved. Tomorrow’s picks will follow your new answer.” Today and Ahead keep today’s picks and use the new answer from tomorrow (L2-065). The [edit answer](../../../design-system/components/edit-answer.html) page of the design system describes the layout: back link and one-word heading on phones, the crumb heading and Cancel from MD, the other-answers list beside the form from LG (L2-229).
 
-The design includes a `child-name` section that edits one child’s name. No Household row opens it yet; the entry point is an open decision in the specification.
+Each saved child’s expanded card links to `/household/edit/children/{n}/name`. The number starts at one. Age and Interests reopen the right card and focus that control. A family with one child can open a new card directly from Add another child.
 
-**Shipped today:** the rows open `/setup/{key}?from=household` and show the single-question setup screens.
+When a save combines a child removal with a rename or addition, each submitted child carries a `previousIndex`. It identifies the original one-based position, or zero for a new child. This keeps existing interests and weekly plans with their owners. A new child cannot inherit a removed sibling’s plans by taking their place in the list.
+
+Existing links to `/setup/{key}?from=household` remain available. The new links use `/household/edit/{key}`.
 
 | Mock | States |
 |---|---|
 | Household | [default](../../../mocks/pages/household/default.html) · [saved](../../../mocks/pages/household/saved.html) · [loading](../../../mocks/pages/household/loading.html) · [error](../../../mocks/pages/household/error.html) · [edge](../../../mocks/pages/household/edge.html) |
 | Edit answer | [default](../../../mocks/pages/household-edit/default.html) · [about](../../../mocks/pages/household-edit/about.html) · [partner](../../../mocks/pages/household-edit/partner.html) · [child-name](../../../mocks/pages/household-edit/child-name.html) · [faith](../../../mocks/pages/household-edit/faith.html) · [location](../../../mocks/pages/household-edit/location.html) · [driving](../../../mocks/pages/household-edit/driving.html) · [invalid](../../../mocks/pages/household-edit/invalid.html) · [loading](../../../mocks/pages/household-edit/loading.html) · [error](../../../mocks/pages/household-edit/error.html) · [saving](../../../mocks/pages/household-edit/saving.html) |
 
-**Proposed design elements** — HouseholdEdit, Household.
+**Implementation** · [Household](../../../../frontend/projects/oggio/src/app/household/household.ts) · [Edit](../../../../frontend/projects/oggio/src/app/household/edit.ts) · [HouseholdFields](../../../../frontend/projects/oggio/src/app/household/fields/household-fields.ts) · [EditGroupHandler](../../../../backend/src/Oggio.Application/Households/EditGroup/EditGroupHandler.cs)
 
 ## Requirements
 
@@ -66,7 +68,7 @@ The design includes a `child-name` section that edits one child’s name. No Hou
 4. Given LG or wider, when the page renders, then "Your other answers" sits in the side column; below LG it follows the form. It lists every other applicable section with its summary (L2-064's values; "Add your name", "Not shared" and "Not set" when empty) and a chevron, and a note: "Changes apply from tomorrow’s picks. Today’s stay as they are."
 5. Given a row of "Your other answers", when it is activated, then the unsaved edit is discarded and that section opens.
 6. Given the household has no partner or no children, when the page renders, then those sections are absent from "Your other answers" and from Household.
-7. Given a child's name is edited alone, when the page renders, then the heading is "{name}’s name", the lead "What we call {name} in picks and reminders. Nothing else about {name} changes.", the form is one field "First name" ("Add a name so we know what to call them." when blank), the button reads "Save", and the side list is titled "{name}’s other answers" with "Age", "Interests", "Other children" (or "Add another child" when there is one) and "Who’s at home". The design draws this page but no way to reach it, so its entry point is an open question; the route is `/household/edit/children/{n}/name`.
+7. Given a child's name is edited alone, when the page renders, then the heading is "{name}’s name", the lead "What we call {name} in picks and reminders. Nothing else about {name} changes.", the form is one field "First name" ("Add a name so we know what to call them." when blank), the button reads "Save", and the side list is titled "{name}’s other answers" with "Age", "Interests", "Other children" (or "Add another child" when there is one) and "Who’s at home". The expanded card of a saved child links to `/household/edit/children/{n}/name`.
 
 </details>
 
@@ -86,13 +88,13 @@ One request saves one group; the database row changes only when the whole group 
 
 ### Components
 
-`HouseholdEdit` reuses the setup form and owns only the heading, side list and footer.
+`Edit` owns the heading, shortcuts and footer. `HouseholdFields` manages the current form, including validation and device location.
 
 ![Components — Edit one group from Household](diagrams/c4-component.png)
 
 ### Class structure
 
-Household owns the rows and the toast; `HouseholdEdit` owns one edit.
+Household shows saved answers and the confirmation. `Edit` owns one edit.
 
 ![Class structure — Edit one group from Household](diagrams/class-structure.png)
 

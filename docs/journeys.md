@@ -1,10 +1,10 @@
 # Oggio User Journeys
 
-**15 December 2026 · 89 of 247 requirements implemented (36%).** The [L2 register](specs/L2.md) lists **117 gaps** and **39 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
+**15 December 2026 · 92 of 247 requirements implemented (37%).** The [L2 register](specs/L2.md) lists **116 gaps** and **37 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
 
 | Area | Requirements | Implemented | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 55/81 | 24 | 0 | 2 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 57/81 | 22 | 0 | 2 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 26/31 | 5 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 0/15 | 0 | 15 | 0 |
@@ -14,7 +14,7 @@
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 0 | 15 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 0 | 13 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 0 | 14 | 0 |
-| [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 0/8 | 1 | 7 | 0 |
+| [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 1/8 | 1 | 6 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 0/4 | 1 | 3 | 0 |
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 0/8 | 0 | 8 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 0/4 | 3 | 1 | 0 |
@@ -88,7 +88,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 | [See why it fits](test-plans/see-why-it-fits.md) | See who each outing suits, how long the trip takes and which plan it follows. | L2-048 | 100% | 1.5 |
 | [Nothing today](test-plans/nothing-today.md) | Know when nothing nearby fits, with the real number checked and tomorrow's pick. | L2-035 | 100% | 1.5 |
 | [Week ahead](test-plans/week-ahead.md) | Plan the next seven days with a confidence meter and plan tags. | L2-040, L2-041, L2-043 | 100% | 3 |
-| [Change an answer](test-plans/change-an-answer.md) | Review every answer on the Household screen and change any of them. | L2-064, L2-065 | 0% | 3 |
+| [Change an answer](test-plans/change-an-answer.md) | Review every answer on the Household screen and change any of them. | L2-064, L2-065 | 100% | 3 |
 | [Add children](test-plans/household-setup.md#about-you-partner-and-children) | Enter each child’s name, age and interests. Grouped setup brings up to ten children together on one screen. | L2-014–L2-016 | 0% | 2.5 |
 | [Location](test-plans/household-setup.md#faith-location-and-travel) | Enter a city or postal code, or share approximate location, and see where Oggio found you. | L2-019–L2-021 | 100% | 3 |
 | [Leave and resume](test-plans/household-setup.md#start-leave-and-resume) | Return to the saved question. The new welcome-back screen will name the group to resume. | L2-002, L2-006, L2-008 | 0% | 2.5 |
@@ -295,7 +295,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Grouped onboarding
 
-**Planned · 0 of 8 new requirements implemented.** Replace the single-question [setup path](specs/L2.md#l2-005-question-path) with [grouped onboarding](mocks/README.md#grouped-onboarding). Start with [About you](mocks/pages/setup-about/default.html), include Partner and Children only when applicable, then ask about faith, location, travel and weekly plans. The [onboarding shell](design-system/components/onboarding-shell.html) tracks the five to seven groups that apply.
+**Planned · 1 of 8 new requirements implemented.** Replace the single-question [setup path](specs/L2.md#l2-005-question-path) with [grouped onboarding](mocks/README.md#grouped-onboarding). Start with [About you](mocks/pages/setup-about/default.html), include Partner and Children only when applicable, then ask about faith, location, travel and weekly plans. The [onboarding shell](design-system/components/onboarding-shell.html) tracks the five to seven groups that apply.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
@@ -304,7 +304,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 | [Use any screen size](detailed-designs/onboarding/fill-in-a-grouped-form/README.md#requirements) | Get a progress bar on phones, a side list from large screens and the children beside their fields from extra-large ones. | `L2-226` | 0% |
 | [Add a person](detailed-designs/household/record-household-members/README.md) | Enter a partner’s or child’s name, age and optional interests together. Use the age stepper and add up to ten [child cards](mocks/pages/setup-children/default.html). | `L2-014–L2-016`, `L2-227` | 0% |
 | [See your reach](detailed-designs/household/configure-travel-limits/README.md) | Choose cars and travel time together. From 768 px the [reach figure](mocks/pages/setup-driving/default.html) updates the distance as the slider moves or you switch to walking. | `L2-022`, `L2-023`, `L2-228` | 0% |
-| [Edit one group](detailed-designs/household/edit-one-group-from-household/README.md) | Open a prefilled group from People, Place and travel or Faith. Cancel without saving or [save changes](mocks/pages/household/saved.html). New answers affect tomorrow’s picks. Today’s picks stay. | `L2-064`, `L2-065`, `L2-229` | 0% |
+| [Edit one group](detailed-designs/household/edit-one-group-from-household/README.md) | Open a prefilled group from People, Place and travel or Faith. Cancel without saving or [save changes](mocks/pages/household/saved.html). New answers affect tomorrow’s picks. Today’s picks stay. | `L2-064`, `L2-065`, `L2-229` | 100% |
 | [Use setup with a keyboard or screen reader](detailed-designs/onboarding/fill-in-a-grouped-form/README.md#requirements) | Hear each group announced, tab through its fields and hear counts as they change. | `L2-231` | 0% |
 
 ## Inline plan editor
