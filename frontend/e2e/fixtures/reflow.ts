@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { Screen } from '../pages/screen';
+import { realZoom } from './real-zoom';
 
 /**
  * The two narrow views a screen must survive (L2-085). At 200% zoom a 1280 × 800 window has
@@ -24,7 +25,8 @@ export async function setView(
   size: { width: number; height: number },
   appearance: Appearance,
 ) {
-  await page.setViewportSize({ width: size.width, height: size.height });
+  // A zoomed window already has its size.
+  if (!realZoom) await page.setViewportSize({ width: size.width, height: size.height });
   await page.emulateMedia({ colorScheme: appearance.device, reducedMotion: 'reduce' });
   await page.addInitScript(
     (chosen) => chosen && localStorage.setItem('oggio.appearance', chosen),
@@ -115,8 +117,11 @@ export async function expectReflow(
     for (const copy of await shown.all())
       expect(await hiddenParts(copy), `${place}: hidden parts of ${name}`).toEqual([]);
   }
-  const { width } = page.viewportSize()!;
-  expect(await page.evaluate(() => document.documentElement.scrollWidth), place).toBe(width);
+  // A window with a scrollbar has less room than its width.
+  const spill = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(spill, `${place}: sideways scroll`).toBe(0);
   expect(await clippedText(page), `${place}: clipped text`).toEqual([]);
 }
 

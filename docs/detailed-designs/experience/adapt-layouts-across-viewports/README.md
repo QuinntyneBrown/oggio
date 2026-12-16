@@ -121,7 +121,7 @@ At 200% zoom a 1280 px window lays out as 640 px, so the phone layout with the t
 </details>
 
 <details>
-<summary>L2-085: Reflow · Partial</summary>
+<summary>L2-085: Reflow · Implemented</summary>
 
 1. Given a 320 px wide viewport, when any screen and state renders, then there is no horizontal scrolling and no clipped content.
 2. Given 200% browser zoom at 1280 px, when any screen renders, then all content and functions remain available.

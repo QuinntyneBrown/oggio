@@ -16,6 +16,7 @@
     "catalog": "ng serve oggio --build-target oggio:build:catalog",
     "test:catalog": "ng build oggio -c catalog && playwright test -c e2e/catalog.config.ts",
     "e2e": "playwright test",
+    "e2e:zoom": "playwright test -c e2e/real-zoom.config.ts",
     "start:admin": "ng serve admin --port 4201 --proxy-config proxy.json",
     "build:admin": "ng build admin",
     "postbuild:admin": "node ../tools/browser-notices.mjs admin",
