@@ -1,5 +1,8 @@
+using System.Data.Common;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
 using Oggio.Infrastructure;
 namespace Oggio.Tests;
 
@@ -25,6 +28,31 @@ internal static class TestDatabase
             File.Delete(path);
         }
     });
+
+    /// <summary>
+    /// Stops SQLite waiting for the disk after each commit. Only a power cut could lose the data, and
+    /// these files last for one test. The wait took much of the suite's time on Windows.
+    /// </summary>
+    public static IServiceCollection AddFastTestDatabase(this IServiceCollection services) =>
+        services.ConfigureDbContext<FamilyDb>(options => options.AddInterceptors(NoDiskSync));
+
+    public static IInterceptor NoDiskSync { get; } = new NoDiskSyncInterceptor();
+
+    private sealed class NoDiskSyncInterceptor : DbConnectionInterceptor
+    {
+        public override void ConnectionOpened(DbConnection connection, ConnectionEndEventData eventData) => Apply(connection);
+        public override Task ConnectionOpenedAsync(DbConnection connection, ConnectionEndEventData eventData, CancellationToken cancellationToken = default)
+        {
+            Apply(connection);
+            return Task.CompletedTask;
+        }
+        private static void Apply(DbConnection connection)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = "PRAGMA synchronous = OFF";
+            command.ExecuteNonQuery();
+        }
+    }
 
     public static void Create(string path) => File.WriteAllBytes(path, Migrated.Value);
 }

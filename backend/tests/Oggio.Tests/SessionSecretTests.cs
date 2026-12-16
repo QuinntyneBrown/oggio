@@ -26,7 +26,8 @@ public sealed class SessionSecretTests : IAsyncLifetime
     {
         TestDatabase.Create(file);
         host = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseEnvironment("Testing")
-            .UseWebRoot(Path.Combine(AppContext.BaseDirectory, "public")).UseSetting("LocalDatabase", file));
+            .UseWebRoot(Path.Combine(AppContext.BaseDirectory, "public")).UseSetting("LocalDatabase", file)
+            .ConfigureServices(services => services.AddFastTestDatabase()));
     }
 
     public async Task DisposeAsync()

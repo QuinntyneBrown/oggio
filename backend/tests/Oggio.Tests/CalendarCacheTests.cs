@@ -53,7 +53,7 @@ public sealed class CalendarCacheTests(ITestOutputHelper output) : IAsyncLifetim
     }
 
     private FamilyDb Database() => new(new DbContextOptionsBuilder<FamilyDb>()
-        .UseSqlite($"Data Source={file};Pooling=False").AddInterceptors(reads).Options);
+        .UseSqlite($"Data Source={file};Pooling=False").AddInterceptors(reads, TestDatabase.NoDiskSync).Options);
 
     // Each call is a separate process with its own memory and the same database.
     private WebApplicationFactory<Program> Replica(Registry? registry = null) => new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder

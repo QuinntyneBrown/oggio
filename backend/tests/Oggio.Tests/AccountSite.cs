@@ -49,7 +49,7 @@ public sealed class AccountSite : WebApplicationFactory<Program>
     }
 
     public FamilyDb Database() => new(new DbContextOptionsBuilder<FamilyDb>()
-        .UseSqlite(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()).Options);
+        .UseSqlite(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()).AddInterceptors(TestDatabase.NoDiskSync).Options);
 
     // SQLite can keep a writer open on Windows. Include committed pages still in the WAL.
     public async Task<byte[]> StoredBytes()
@@ -57,8 +57,22 @@ public sealed class AccountSite : WebApplicationFactory<Program>
         using var bytes = new MemoryStream();
         async Task Append(string file)
         {
-            await using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            await stream.CopyToAsync(bytes);
+            var start = bytes.Position;
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    await using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                    await stream.CopyToAsync(bytes);
+                    return;
+                }
+                catch (IOException error) when (error is not FileNotFoundException && attempt < 100)
+                {
+                    // SQLite locks the file for a moment while it commits or checkpoints.
+                    bytes.SetLength(start);
+                    await Task.Delay(20);
+                }
+            }
         }
         await Append(path);
         try { await Append(path + "-wal"); }
@@ -75,6 +89,7 @@ public sealed class AccountSite : WebApplicationFactory<Program>
             .UseSetting("ConnectionStrings:Sql", "").UseSetting("LocalDatabase", path)
             .ConfigureServices(services =>
             {
+                services.AddFastTestDatabase();
                 services.AddSingleton<TimeProvider>(Clock);
                 Configure?.Invoke(services);
                 services.AddHttpClient("google-sign-in").ConfigurePrimaryHttpMessageHandler(() => Google);
