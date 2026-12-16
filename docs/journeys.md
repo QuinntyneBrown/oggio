@@ -1,16 +1,16 @@
 # Oggio User Journeys
 
-**15 December 2026 · 122 of 247 requirements implemented (49%).** The [L2 register](specs/L2.md) lists **70 gaps** and **54 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
+**16 December 2026 · 132 of 246 requirements implemented (54%).** The [L2 register](specs/L2.md) lists **70 gaps** and **44 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
-| Area | Requirements | Implemented | Partial | Gaps | Retired |
+| Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 74/81 | 6 | 0 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 74/80 | 6 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 27/31 | 4 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
-| [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 3/17 | 14 | 0 | 0 |
-| [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 2/13 | 11 | 0 | 0 |
+| [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 10/17 | 7 | 0 | 0 |
+| [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 5/13 | 8 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 0 | 15 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
@@ -23,14 +23,16 @@ The counts and percentages come from the register. `./ci` fails when they differ
 
 ### What still needs to change
 
-- **Setup and plans.** Move existing answers and drafts to [five to seven groups](#grouped-onboarding). Use the [inline editor](#inline-plan-editor) during setup on wide screens. Keep the sheet on the Plans tab.
-- **Today.** [Replace the compact second pick and remove Coming up](#swipeable-picks-top-navigation-and-todays-plans). Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
+- **Setup and plans.** Finish draft recovery and keyboard navigation across the [five to seven setup groups](#grouped-onboarding). Use the [inline editor](#inline-plan-editor) during setup on wide screens. Keep the sheet on the Plans tab.
+- **Today.** Extend [Today’s responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) to the other family pages. Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
 - **Scores and personalisation.** The [Oggio score](#oggio-score) needs scheduled runs, review tools and family displays. Families can save picks and record sitter dates. The [personal rows](#saved-event-sitter-and-weekend-carousels) still need to use those records. The weekend row can work independently.
-- **Accounts.** Keep setup available without signing in. [Optional Google sign-in](#family-accounts-with-google) gives access to [My Account](#my-account-and-the-avatar), [messages](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [data controls](#data-export-and-account-deletion).
+- **Accounts.** [Optional Google sign-in](#family-accounts-with-google) opens [My Account](#my-account-and-the-avatar). Add [messages](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [data controls](#data-export-and-account-deletion).
 
 Completion counts only fully implemented requirements. A journey at 0% can already have working parts. The [Admin review](#oggio-admin) also tracks individual acceptance criteria. Estimates cover only the journeys with an effort column.
 
 ## Welcome and event discovery
+
+**74 of 80 implemented (93%).** This total covers discovery and [family journeys](#family-journeys) together.
 
 Welcome shows the same editorial pick to every visitor. **Find events** starts household setup. **Browse public events** opens public calendars without creating a household. After setup, **Today** and **Ahead** use the family's answers and plans.
 
@@ -40,7 +42,6 @@ Welcome shows the same editorial pick to every visitor. **Find events** starts h
 | [Browse public events](test-plans/discovery.md#public-calendars-and-saved-files) | Open `/explore`, choose an area and check one or all calendars. Public listings show their sources and skip household checks. | `L2-061`, `L2-072`, `L2-076`, `L2-102` | 100% |
 | [Check more calendars](discovery.md#choosing-a-calendar) | Switch from Ahead to public listings, stop a check early or request the next Togather page. Return to **My schedule** for household matches. | `L2-061`, `L2-072` | 100% |
 | [Open saved event files](discovery.md#saved-files) | Search a saved calendar, event page or JSON file on this device without uploading it. | `L2-072` | 100% |
-| [Open the week in Ahead](specs/L2.md#l2-036-coming-up-panel) | The current Today screen previews four days in **Coming up**. Remove that side panel when the [swipeable picks](#swipeable-picks-top-navigation-and-todays-plans) arrive. Keep the quiet-day preview of tomorrow and the full forecast in Ahead. | `L2-036` | Removed |
 | [Find outings that fit](test-plans/discovery.md#full-app) | Open a date or browse all eligible sessions over 7 or 30 days, including outings below the recommendation threshold. | `L2-040–L2-042`, `L2-044`, `L2-045` | 100% |
 | [Filter and plan locally](discovery.md#on-device-search) | Search by date, time, topic or cost. Limit household travel or choose **One per day** for a varied plan. | `L2-041`, `L2-072`, `L2-110` | 100% |
 | [Sort by price](specs/L2.md#l2-110-order-outings-by-price) | Compare prices in either direction. Listings with an unknown price stay separate from free events. | `L2-110` | 100% |
@@ -48,9 +49,13 @@ Welcome shows the same editorial pick to every visitor. **Find events** starts h
 | [Reach every match](specs/L2.md#l2-112-scroll-through-every-outing) | Scroll or tab through the entire list in order without losing focus or loading another page. | `L2-112` | 100% |
 | [Ask on-device AI](test-plans/discovery.md#on-device-model) | Refine a search with an installed model. Results come from loaded listings, and ordinary search works without a model. | `L2-072` | 100% |
 
+**Retired.** Today no longer shows the [Coming up panel (L2-036)](specs/L2.md#l2-036-coming-up-panel). The [Today tests](../frontend/e2e/specs/today.spec.ts) cover its removal. The quiet-day card still previews tomorrow and Ahead has the full forecast.
+
 The [discovery checks](test-plans/discovery.md) use simulated models. Search quality on a particular device still needs a run with its installed model.
 
 ## Oggio Admin
+
+**7 of 7 implemented (100%).** This includes the separate Admin application and host.
 
 Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin). Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen. [Score review](#review-scores-in-oggio-admin) is planned.
 
@@ -70,6 +75,8 @@ The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../fronten
 [L2-119](specs/L2.md#l2-119-separate-admin-application-and-host) covers the separate admin build, host and CI checks. The [local API tests](test-plans/admin.md#automated-browser-coverage) simulate Google sign-in and disable email. Verify DNS, HTTPS and Google OAuth separately during [production setup](deployment.md#admin-site).
 
 ## Family journeys
+
+**74 of 80 implemented (93%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
 
 | Journey | What you can do | Requirements | Completion |
 |---|---|---|---:|
@@ -185,45 +192,48 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 
 ## Family accounts with Google
 
-**Planned · 3 of 17 requirements implemented.** [Family accounts](specs/L1.md#l1-028-optional-family-accounts) are optional. [Sign up](mocks/pages/sign-up/default.html) to keep a household across browsers or [sign in](mocks/pages/sign-in/default.html) to reopen it. Families can still start setup anonymously with **Find events**.
+**10 of 17 implemented (59%).** [Family accounts](specs/L1.md#l1-028-optional-family-accounts) are optional. [Sign up](mocks/pages/sign-up/default.html) to keep a household across browsers or [sign in](mocks/pages/sign-in/default.html) to reopen it. Families can still start setup anonymously with **Find events**.
 
-The API side is in place and switched off until a Google client is configured: the [code flow, the no-account choice and the limits](../backend/tests/Oggio.Tests/AccountSignInTests.cs) and [sessions and households](../backend/tests/Oggio.Tests/AccountSessionTests.cs). The [sign-up and sign-in page](../frontend/e2e/specs/sign-in.spec.ts) is built at `/sign-up` and `/sign-in` and is the first complete requirement (`L2-152`). A first visit to Welcome [offers **Sign in**](../frontend/e2e/specs/welcome-sign-in.spec.ts), and a signed-in family skips Welcome and the sign-in pages. After signing out from [My Account](#my-account-and-the-avatar), Welcome says so once.
+The API side is in place, and switched off wherever no Google client is configured: the [code flow, the no-account choice and the limits](../backend/tests/Oggio.Tests/AccountSignInTests.cs) and [sessions and households](../backend/tests/Oggio.Tests/AccountSessionTests.cs). The [sign-up and sign-in page](../frontend/e2e/specs/sign-in.spec.ts) is built at `/sign-up` and `/sign-in` (`L2-152`). How a household meets an account (`L2-160`) and the limits on tries (`L2-164`) are complete, each checked in the API. A sign-in that finds no account (`L2-157`) is complete: leaving the choice unmade forgets what Google sent at once. Waiting for Google (`L2-155`) is complete: the browser’s Back button at Google returns to a ready page that says the window closed. Signing in (`L2-154`) and the code flow behind it (`L2-161`) are complete, checked in the API and by a sign-up and a sign-in on `oggio.ca`. A first visit to Welcome [offers **Sign in**](../frontend/e2e/specs/welcome-sign-in.spec.ts), and a signed-in family skips Welcome and the sign-in pages. After signing out from [My Account](#my-account-and-the-avatar), Welcome says so once.
 
 The seven journeys total **23 estimated days** for code, tests and browser checks.
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
 | [Sign up with Google](detailed-designs/account/sign-up-with-google/README.md) | Open **Sign up** and choose **Sign up with Google**. Read that Oggio takes only your name and email, then tell Oggio who is in your family. Switch to **Sign in** if you already have an account. | `L2-152`, `L2-153`, `L2-165`, `L2-166` | 25% | 5 |
-| [Keep your household when you sign up](detailed-designs/account/sign-up-with-google/README.md#description) | Sign up on a browser that already has a household. Every answer, plan and your place in setup stay. If you sign in on a browser that holds a different household, your account’s household opens and the other is left alone. | `L2-160` | 0% | 3 |
-| [Sign in with Google](detailed-designs/account/sign-in-with-google/README.md) | Choose **Sign in with Google** and see **Waiting for Google…** while the window is open. Land on the page you came from, with your household open on this browser. | `L2-154`, `L2-155`, `L2-161`, `L2-162`, `L2-163` | 0% | 6 |
-| [Try again when Google doesn’t finish](detailed-designs/account/sign-in-with-google/README.md#description) | Close the Google window and read “The Google window closed before you finished.” If Google is unreachable, read one plain message and try again. After too many tries, wait a minute. Oggio keeps working without an account. | `L2-156`, `L2-158`, `L2-164` | 33% | 3 |
-| [Sign up from a sign-in with no account](detailed-designs/account/sign-in-with-google/README.md#description) | Sign in with an email that has no account and read “No Oggio account for that email yet.” Choose **Sign up with** that email, or **Use another Google account**. | `L2-157` | 0% | 2.5 |
+| [Keep your household when you sign up](detailed-designs/account/sign-up-with-google/README.md#description) | Sign up on a browser that already has a household. Every answer, plan and your place in setup stay. If you sign in on a browser that holds a different household, your account’s household opens and the other is left alone. | `L2-160` | 100% | 3 |
+| [Sign in with Google](detailed-designs/account/sign-in-with-google/README.md) | Choose **Sign in with Google** and see **Waiting for Google…** while the window is open. Land on the page you came from, with your household open on this browser. | `L2-154`, `L2-155`, `L2-161`, `L2-162`, `L2-163` | 60% | 6 |
+| [Try again when Google doesn’t finish](detailed-designs/account/sign-in-with-google/README.md#description) | Close the Google window and read “The Google window closed before you finished.” If Google is unreachable, read one plain message and try again. After too many tries, wait a minute. Oggio keeps working without an account. | `L2-156`, `L2-158`, `L2-164` | 100% | 3 |
+| [Sign up from a sign-in with no account](detailed-designs/account/sign-in-with-google/README.md#description) | Sign in with an email that has no account and read “No Oggio account for that email yet.” Choose **Sign up with** that email, or **Use another Google account**. | `L2-157` | 100% | 2.5 |
 | [Find Sign in on Welcome](detailed-designs/account/sign-in-with-google/README.md#description) | See a quiet **Sign in** beside **Find events**, or **I have an account · Sign in** on a phone. After you sign out, read “You’re signed out. Your household is saved for next time.” | `L2-159` | 100% | 1.5 |
 | [Use sign-in with a keyboard and screen reader](detailed-designs/account/sign-in-with-google/README.md#requirements) | Reach every control by keyboard, hear waiting and failures announced once, and meet the speed budgets on a phone. | `L2-167`, `L2-168` | 0% | 2 |
 
 ### What supports the account journeys
 
 - The sign-in is an OpenID Connect authorization code flow with PKCE, `state` and `nonce`. It asks for no scope beyond `openid email profile`, stores no Google token, and sets a `__Host-oggio-session` cookie (`L2-161`, `L2-162`).
+- Google has 15 seconds to answer the API, for the code exchange and its keys together. Past that the sign-in ends with “Google sign-in didn’t finish. Please try again.” (`L2-158`).
+- The log names the check that stopped a sign-in, and for a sign-out its result and a salted hash of the session. It never holds an email, a name, a code or a cookie ([checks](../backend/tests/Oggio.Tests/AccountSessionTests.cs)).
 - The design system documents the [Google button](design-system/components/google-button.html) and the [auth page](design-system/components/auth-page.html).
 - The sign-in pages and My Account hold at 320 px and 200% zoom in each theme, with a long name and a 60-character email ([checks](../frontend/e2e/specs/account-reflow.spec.ts)).
+- Every control on them shows its whole focus ring at 3:1 or more, and text and control edges keep their contrast, on a phone and a desktop in both themes ([rings](../frontend/e2e/specs/focus-ring.spec.ts), [contrast](../frontend/e2e/specs/contrast.spec.ts)). The Google button’s edge was too faint in the dark theme and now meets 3:1.
 - Since 16 December 2026 production has the Google client, the database grants and the two settings of the [deployment guide](deployment.md#family-accounts), so the API accepts sign-ins at `oggio.ca`. A sign-up, a sign-out and a sign-in were run there that day: the new account opened setup, My Account showed the name, email and photo from Google, and the household opened again each time.
 - Accounts change the [Storage decision](specs/L2.md#decisions) and amend [L1-015](specs/L1.md#l1-015-browser-household-optional-account-and-deletion) without ending anonymous households.
 
 ## My Account and the avatar
 
-**Planned · 2 of 13 requirements implemented.** Open [My Account](mocks/pages/account/default.html) to check the connected Google account, manage [notifications](#email-and-notifications), review [devices](#devices-and-remote-sign-out), control [your data](#data-export-and-account-deletion) or sign out.
+**5 of 13 implemented (38%).** Open [My Account](mocks/pages/account/default.html) to check the connected Google account, manage [notifications](#email-and-notifications), review [devices](#devices-and-remote-sign-out), control [your data](#data-export-and-account-deletion) or sign out.
 
-The API already answers [who is signed in and signs a browser out](../backend/tests/Oggio.Tests/AccountSessionTests.cs), and the app's [account client](../frontend/projects/api/src/lib/accounts-client.spec.ts) asks at most once per page load and never for an anonymous household. The [My Account page](../frontend/e2e/specs/account.spec.ts) opens at `/account` for a signed-in browser, shows who is signed in with Google and signs out to Welcome. The [avatar](../frontend/e2e/specs/account-entry.spec.ts) leads to it from every app page, and a household with no account sees none. The sections for messages, devices and data are not built.
+The API already answers [who is signed in and signs a browser out](../backend/tests/Oggio.Tests/AccountSessionTests.cs), and the app's [account client](../frontend/projects/api/src/lib/accounts-client.spec.ts) asks at most once per page load and never for an anonymous household. The [My Account page](../frontend/e2e/specs/account.spec.ts) opens at `/account` for a signed-in browser, shows who is signed in with Google and signs out to Welcome. The [avatar](../frontend/e2e/specs/account-entry.spec.ts) leads to it from every app page, and a household with no account sees none. Signing in from the page’s own redirect lands on it with the heading focused (`L2-175`). While it loads, fails or is retried, nothing on the page or in the bar above it moves (`L2-177`). The sections for messages, devices and data are not built.
 
 The six journeys total **12.5 estimated days** for code, tests and browser checks.
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [See your account](detailed-designs/account/view-my-account/README.md) | Open **My Account** and read your name and email from Google, that you signed in with Google since a date, and that Oggio has no password of its own. **Manage on Google** opens in a new tab. If the page can’t load, try again or sign out. | `L2-169`, `L2-170`, `L2-176`, `L2-177` | 25% | 3 |
+| [See your account](detailed-designs/account/view-my-account/README.md) | Open **My Account** and read your name and email from Google, that you signed in with Google since a date, and that Oggio has no password of its own. **Manage on Google** opens in a new tab. If the page can’t load, try again or sign out. | `L2-169`, `L2-170`, `L2-176`, `L2-177` | 50% | 3 |
 | [See your Google photo](detailed-designs/account/view-my-account/README.md#description) | Find your Google photo on the avatar. If there is none, or it doesn’t load, see the first letter of your name. | `L2-181` | 0% | 1.5 |
 | [Reach My Account from any screen](detailed-designs/account/navigate-to-my-account/README.md) | After setup, use the avatar at the right of the [header](mocks/pages/today/signed-in.html) at every width, after the date on Today. The four tabs stay the same. Anonymous households see no avatar. During setup signed-in visitors can still open `/account` directly. | `L2-173`, `L2-174` | 50% | 2.5 |
-| [Open My Account from a link](detailed-designs/account/navigate-to-my-account/README.md#description) | Open `/account` while signed out, sign in, and land back on My Account. | `L2-175` | 0% | 1 |
-| [Sign out](detailed-designs/account/sign-out/README.md) | Choose **Sign out**, see **Signing out…**, and land on Welcome with “You’re signed out. Your household is saved for next time.” If it fails, read “Couldn’t sign you out. Please try again.” The old session stops working at once. | `L2-171`, `L2-172` | 0% | 2 |
+| [Open My Account from a link](detailed-designs/account/navigate-to-my-account/README.md#description) | Open `/account` while signed out, sign in, and land back on My Account. | `L2-175` | 100% | 1 |
+| [Sign out](detailed-designs/account/sign-out/README.md) | Choose **Sign out**, see **Signing out…**, and land on Welcome with “You’re signed out. Your household is saved for next time.” If it fails, read “Couldn’t sign you out. Please try again.” The old session stops working at once. | `L2-171`, `L2-172` | 50% | 2 |
 | [Use My Account on any device](detailed-designs/account/view-my-account/README.md#requirements) | Read the page from a 320 px phone to a wide desktop, by keyboard and screen reader, and meet the speed budgets on a phone. | `L2-178`, `L2-179`, `L2-180` | 0% | 2.5 |
 
 ### What supports My Account
@@ -235,7 +245,7 @@ The six journeys total **12.5 estimated days** for code, tests and browser check
 
 ## Email and notifications
 
-**Planned · 0 of 15 requirements implemented.** [Your morning pick](mocks/README.md#your-morning-pick) lets signed-in families choose daily email, notifications on this device and a Sunday preview independently. All start off. The message and [unsubscribe](mocks/pages/unsubscribe/default.html) layouts are proposals based on Today and Ahead.
+**0 of 15 implemented (0%).** [Your morning pick](mocks/README.md#your-morning-pick) lets signed-in families choose daily email, notifications on this device and a Sunday preview independently. All start off. The message and [unsubscribe](mocks/pages/unsubscribe/default.html) layouts are proposals based on Today and Ahead.
 
 The six journeys total **17 estimated days** for code, tests and browser checks.
 
@@ -257,7 +267,7 @@ The six journeys total **17 estimated days** for code, tests and browser checks.
 
 ## Devices and remote sign-out
 
-**Planned · 0 of 13 requirements implemented.** Review [Signed in on](mocks/README.md#signed-in-on) and [confirm remote sign-out](mocks/dialogs/account-sign-out-others/default.html). Other browsers lose account access and push notifications but keep local household access. The current session stays active.
+**0 of 13 implemented (0%).** Review [Signed in on](mocks/README.md#signed-in-on) and [confirm remote sign-out](mocks/dialogs/account-sign-out-others/default.html). Other browsers lose account access and push notifications but keep local household access. The current session stays active.
 
 The six journeys total **14.5 estimated days** for code, tests and browser checks.
 
@@ -278,7 +288,7 @@ The six journeys total **14.5 estimated days** for code, tests and browser check
 
 ## Data export and account deletion
 
-**Planned · 0 of 14 requirements implemented.** In [Your data](mocks/README.md#your-data-and-closing-the-account), request an emailed [download link](mocks/pages/export-download/default.html) that works once within seven days for the signed-in owner. [Closing the account](mocks/dialogs/account-delete/default.html) also erases the household. Deleting only the household keeps the account.
+**0 of 14 implemented (0%).** In [Your data](mocks/README.md#your-data-and-closing-the-account), request an emailed [download link](mocks/pages/export-download/default.html) that works once within seven days for the signed-in owner. [Closing the account](mocks/dialogs/account-delete/default.html) also erases the household. Deleting only the household keeps the account.
 
 The seven journeys total **17.5 estimated days** for code, tests and browser checks.
 
@@ -302,7 +312,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Grouped onboarding
 
-**Planned · 4 of 8 new requirements implemented.** The [setup path](specs/L2.md#l2-005-question-path) starts with [About you](mocks/pages/setup-about/default.html). [Grouped onboarding](mocks/README.md#grouped-onboarding) includes Partner and Children only when applicable. Faith, location, travel and weekly plans follow. The [onboarding shell](design-system/components/onboarding-shell.html) tracks the five to seven groups that apply. The setup footer no longer says “No sign-in”, which a family that signed up with Google read on every question ([checks](../frontend/e2e/specs/space-setup.spec.ts)).
+**4 of 8 implemented (50%).** The [setup path](specs/L2.md#l2-005-question-path) starts with [About you](mocks/pages/setup-about/default.html). [Grouped onboarding](mocks/README.md#grouped-onboarding) includes Partner and Children only when applicable. Faith, location, travel and weekly plans follow. The [onboarding shell](design-system/components/onboarding-shell.html) tracks the five to seven groups that apply. The setup footer no longer says “No sign-in”, which a family that signed up with Google read on every question ([checks](../frontend/e2e/specs/space-setup.spec.ts)).
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
@@ -316,7 +326,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Inline plan editor
 
-**Planned · 0 of 4 new requirements fully implemented.** The [sheet and removal confirmation](specs/L2.md#l2-234-plan-sheet-and-removal-confirm) already exist in part. Update the titles, actions and [form fields](../frontend/projects/components/src/lib/plan-form/plan-form.html), then add the [setup pane](design-system/components/plan-pane.html) and week view.
+**0 of 4 implemented (0%).** The [sheet and removal confirmation](specs/L2.md#l2-234-plan-sheet-and-removal-confirm) already exist in part. Update the titles, actions and [form fields](../frontend/projects/components/src/lib/plan-form/plan-form.html), then add the [setup pane](design-system/components/plan-pane.html) and week view.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
@@ -327,7 +337,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Swipeable picks, top navigation and today's plans
 
-**Planned · 2 of 8 new requirements implemented.** Replace the [current Today layout](../frontend/projects/today/src/lib/today/today.html) with the [pick strip](design-system/components/pick-swiper.html). The [compact second pick](specs/L2.md#l2-034-second-pick) is superseded and the [Coming up panel](specs/L2.md#l2-036-coming-up-panel) is removed. The design shows the idle add button. The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
+**2 of 8 implemented (25%).** [Today](../frontend/projects/today/src/lib/today/today.html) uses a [swipeable strip](design-system/components/pick-swiper.html) with the same full card for the [second pick (L2-034)](specs/L2.md#l2-034-second-pick). Today also shows the date and moves the tabs into the header from 768 px. Other family pages still need this navigation. The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
@@ -338,7 +348,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Saved-event, sitter and weekend carousels
 
-**Planned · 0 of 4 requirements implemented.** The [updated Today mock](mocks/pages/today/default.html) adds two personal signals and one automatic rule to the [carousel design](#today-carousels). Each row needs at least three qualifying events.
+**0 of 4 implemented (0%).** The [updated Today mock](mocks/pages/today/default.html) adds two personal signals and one automatic rule to the [carousel design](#today-carousels). Each row needs at least three qualifying events.
 
 **Household inputs.** [Save event](mocks/pages/today/saved.html) on a pick and [Record date](mocks/pages/plans/sitter-recorded.html) on Plans are optional. Both [stay private and are erased with the household](test-plans/household-setup.md#review-privacy-and-delete-everything). Matching rows, export and restore checks remain open. With no matching records, [omit both personal rows](mocks/pages/today/no-saved.html). The weekend rule works independently.
 
@@ -353,7 +363,7 @@ In Admin, choose **Something you saved** or **A night out** for a personal carou
 
 ## Shared requirements
 
-**27 of 31 implemented (87%).** Five requirements are partial. The [header and pick strip](#swipeable-picks-top-navigation-and-todays-plans) change the theme switch and responsive layouts (`L2-080`, `L2-082–L2-084`). The fifth needs hosted evidence.
+**27 of 31 implemented (87%).** Four requirements are partial. Three cover the [appearance control and responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) across the family pages (`L2-080`, `L2-082`, `L2-083`). The fourth needs hosted evidence.
 
 - Repeat the [local latency measurements](test-plans/discovery.md#api-latency-on-an-isolated-host) against hosted SQL. The [95th percentile targets](detailed-designs/performance/measure-api-response-times/README.md) are 300 ms for Today, 800 ms for the 30-day forecast and 200 ms for setup and plan writes (`L2-097`). This is [#177](https://github.com/QuinntyneBrown/oggio/issues/177).
 

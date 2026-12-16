@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Oggio.Infrastructure;
@@ -25,13 +26,16 @@ public sealed class AccountSite : WebApplicationFactory<Program>
     private readonly string path = Path.Combine(Path.GetTempPath(), $"oggio-account-{Guid.NewGuid():N}.db");
     private readonly string environment;
     private readonly bool configured;
+    private readonly LoggingTests.Capture? log;
     public Clock Clock { get; } = new(new DateTimeOffset(2026, 12, 18, 14, 0, 0, TimeSpan.Zero));
     public GoogleFake Google { get; }
 
-    public AccountSite(bool configured = true, string environment = "Testing")
+    /// <param name="log">Receives every record the site's own code writes, for a test that reads the log.</param>
+    public AccountSite(bool configured = true, string environment = "Testing", LoggingTests.Capture? log = null)
     {
         this.configured = configured;
         this.environment = environment;
+        this.log = log;
         Google = new(Clock);
         using var db = Database();
         db.Database.Migrate();
@@ -64,6 +68,7 @@ public sealed class AccountSite : WebApplicationFactory<Program>
             {
                 services.AddSingleton<TimeProvider>(Clock);
                 services.AddHttpClient("google-sign-in").ConfigurePrimaryHttpMessageHandler(() => Google);
+                if (log != null) services.AddSingleton<ILoggerProvider>(new LoggingTests.CaptureProvider(log));
             });
 
     /// <summary>A browser with its own cookies. It never follows a redirect, so each step can be read.</summary>

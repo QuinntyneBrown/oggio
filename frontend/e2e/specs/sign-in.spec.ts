@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-152, L2-153, L2-154, L2-155, L2-156, L2-157, L2-158, L2-163, L2-164, L2-166, L2-167
+// Traces to: L2-152, L2-153, L2-154, L2-155, L2-156, L2-157, L2-158, L2-161, L2-163, L2-164, L2-166, L2-167
 // Description: The sign-up and sign-in pages: their words, the wait for Google, each way an attempt can end, the no-account choice and the return address.
 import { expect, test } from '../fixtures/pages';
 import { SignInPage } from '../pages/sign-in';
@@ -85,6 +85,11 @@ test('the button waits for Google once, then a closed window returns to a ready 
   await expect(screen.google).toHaveAccessibleName('Waiting for Google…');
   await expect(screen.google).toBeDisabled();
   await expect(screen.google).toHaveAttribute('aria-busy', 'true');
+  await expect(screen.google).toHaveCSS('cursor', 'progress');
+  // A spinner stands where the G was, and the other mode stays one step away.
+  await expect(screen.google.locator('.auth__spinner')).toBeVisible();
+  await expect(screen.google.locator('.auth__g')).toHaveCount(0);
+  await expect(screen.link('Sign up')).toHaveAttribute('href', '/sign-up?return=%2Faccount');
   await expect(screen.status.filter({ hasText: 'Waiting for Google' })).toHaveCount(1);
   // A second try while it waits starts nothing.
   await screen.google.click({ force: true });
@@ -96,6 +101,59 @@ test('the button waits for Google once, then a closed window returns to a ready 
   await expect(screen.google).toBeEnabled();
   await expect(screen.google).toHaveAccessibleName('Sign in with Google');
   expect(await screen.accessibilityIssues()).toEqual([]);
+});
+
+test('Back from Google returns to a ready page that says the window closed', async ({ page }) => {
+  const screen = new SignInPage(page);
+  // Google's page is served here, so the browser really leaves and comes back.
+  await page.route('https://accounts.google.com/**', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<title>Google</title><h1>Choose an account</h1>',
+    }),
+  );
+  await screen.serve({
+    start: (route) =>
+      route.fulfill({ json: { url: 'https://accounts.google.com/o/oauth2/v2/auth' } }),
+  });
+  await screen.open('sign-in', '?return=%2Faccount');
+  await screen.google.click();
+  await expect(page.getByRole('heading', { name: 'Choose an account' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/sign-in\?return=%2Faccount$/);
+  await expect(screen.alert).toHaveText(cancelled);
+  await expect(screen.google).toBeEnabled();
+  await expect(screen.google).toHaveAccessibleName('Sign in with Google');
+  await expect(screen.google).toBeFocused();
+  // It says so once: the same page loaded again is simply ready.
+  await page.reload();
+  await expect(screen.google).toBeEnabled();
+  await expect(screen.alert).toHaveCount(0);
+});
+
+test('a page the browser kept while Google was open stops waiting when it returns', async ({
+  page,
+}) => {
+  const screen = new SignInPage(page);
+  let release = () => {};
+  await screen.serve({
+    start: (route) =>
+      new Promise<void>((done) => {
+        release = () => void route.abort().then(done);
+      }),
+  });
+  await screen.open('sign-up');
+  await screen.google.click();
+  await expect(screen.google).toHaveAccessibleName('Waiting for Google…');
+  // The browser restores a kept page as it was left, and says so with this event.
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
+  );
+  await expect(screen.alert).toHaveText(cancelled);
+  await expect(screen.google).toBeEnabled();
+  await expect(screen.google).toHaveAccessibleName('Sign up with Google');
+  await expect(screen.google).toBeFocused();
+  release();
 });
 
 for (const [state, words] of [
@@ -179,6 +237,34 @@ test('a sign-in with no account offers that email or another Google account', as
   await expect(page).toHaveURL(/\/explore$/);
   expect(accepted).toBe(1);
   expect(screen.starts).toHaveLength(1);
+  // Either choice is a choice: the page never asked to forget the identity on its way out.
+  expect(screen.discards).toBe(0);
+});
+
+test('leaving the no-account choice unmade forgets what Google sent', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve({ pendingEmail: 'maya.rossi@gmail.com' });
+  await page.route('**/api/household', (route) => route.fulfill({ status: 401, json: {} }));
+  // Back, in the page.
+  await screen.open('sign-in', '?state=no-account');
+  await expect(screen.accept).toBeVisible();
+  await screen.back.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => screen.discards).toBe(1);
+  // The browser's own Back, another address or a closed tab: the page is told as it leaves.
+  await screen.open('sign-in', '?state=no-account');
+  await expect(screen.accept).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
+  await expect.poll(() => screen.discards).toBe(2);
+  // Nothing is held any more, so the usual page shows.
+  await expect(screen.accept).toHaveCount(0);
+  await expect(screen.google).toHaveAccessibleName('Sign in with Google');
+  // The wordmark leaves too.
+  await screen.open('sign-in', '?state=no-account');
+  await expect(screen.accept).toBeVisible();
+  await screen.home.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => screen.discards).toBe(3);
 });
 
 test('finishing a sign-up never waits past fifteen seconds', async ({ page }) => {

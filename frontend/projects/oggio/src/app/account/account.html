@@ -20,22 +20,21 @@
         <header class="account-header">
           <og-account-avatar size="profile" [name]="name()" [photo]="me.pictureUrl" />
           <div class="account-header__text">
-            <h1 ogPageHeading class="account-header__name">{{ name() }}</h1>
+            <h1 #heading ogPageHeading class="account-header__name">{{ name() }}</h1>
             <p class="account-header__email">{{ me.email }}</p>
           </div>
         </header>
       } @else {
         <h1 ogPageHeading class="sr-only">My account</h1>
         <p class="sr-only" role="status">Loading your account…</p>
-        @if (slow()) {
-          <div class="account-header" aria-hidden="true">
-            <og-account-avatar size="profile" [loading]="true" />
-            <div class="account-header__text account-header__text--wide">
-              <og-skeleton shape="title" width="60%" />
-              <og-skeleton width="45%" />
-            </div>
+        <!-- The place is kept from the start, so nothing moves when the account arrives (L2-177). -->
+        <div class="account-header" [class.account--quiet]="!slow()" aria-hidden="true">
+          <og-account-avatar size="profile" [loading]="true" />
+          <div class="account-header__text account-header__text--wide">
+            <div class="account-header__name account__line"><og-skeleton width="60%" /></div>
+            <div class="account-header__email account__line"><og-skeleton width="45%" /></div>
           </div>
-        }
+        </div>
       }
       <div class="account__grid">
         <div class="account__sections">
@@ -78,13 +77,16 @@
                     ></a
                   >
                 </li>
-              } @else if (slow()) {
-                <li class="setting-row" aria-hidden="true">
-                  <og-skeleton shape="circle" />
+              } @else {
+                <li class="setting-row" [class.account--quiet]="!slow()" aria-hidden="true">
+                  <span class="setting-row__icon"></span>
                   <span class="setting-row__text">
-                    <og-skeleton width="30%" />
-                    <og-skeleton width="55%" />
+                    <span class="setting-row__label account__line"><og-skeleton width="30%" /></span>
+                    <span class="setting-row__hint account__line"><og-skeleton width="55%" /></span>
                   </span>
+                  <span class="settings__action account--quiet"
+                    >Manage on Google<og-icon name="arrow-up-right"
+                  /></span>
                 </li>
               }
             </ul>

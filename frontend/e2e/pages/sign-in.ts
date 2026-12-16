@@ -5,6 +5,8 @@ import { Screen } from './screen';
 export class SignInPage extends Screen {
   /** Every body posted to start an attempt. */
   readonly starts: unknown[] = [];
+  /** How many times the page asked to forget the identity that was waiting (L2-157). */
+  discards = 0;
 
   constructor(page: Page) {
     super(page);
@@ -20,6 +22,10 @@ export class SignInPage extends Screen {
     await this.page.route('**/api/auth/state', (route) =>
       route.fulfill({ json: { configured, pendingEmail } }),
     );
+    await this.page.route('**/api/auth/pending/discard', (route) => {
+      this.discards++;
+      return route.fulfill({ status: 204 });
+    });
     await this.page.route('**/api/auth/google/start', (route) => {
       this.starts.push(route.request().postDataJSON());
       return start(route);

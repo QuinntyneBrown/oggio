@@ -4,6 +4,7 @@
 import { maya, signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
 import { household } from '../fixtures/household';
+import { SignInPage } from '../pages/sign-in';
 
 test.use({ complete: true });
 
@@ -21,6 +22,30 @@ test('a browser that is not signed in is sent to sign in before anything is aske
     await expect(account.title).toHaveText('Welcome back');
   }
   expect(asked).toEqual([]);
+});
+
+test('signing in from the redirect lands on My Account with its heading focused', async ({
+  account,
+  page,
+}) => {
+  const screen = new SignInPage(page);
+  await screen.serve({
+    // Google and the return to Oggio are stood in for by the address the start answers with.
+    start: async (route) => {
+      await signedIn(page);
+      await route.fulfill({ json: { url: '/account' } });
+    },
+  });
+  await page.goto('/account');
+  await expect(page).toHaveURL('/sign-in?return=%2Faccount');
+  await screen.google.click();
+  await expect(page).toHaveURL('/account');
+  await expect(account.title).toHaveText(maya.name);
+  await expect(account.title).toBeFocused();
+  // Only the arrival moves the focus. The same page loaded again leaves it at the top.
+  await page.reload();
+  await expect(account.title).toHaveText(maya.name);
+  await expect(account.title).not.toBeFocused();
 });
 
 test('My Account shows who is signed in with Google and where to change it', async ({
@@ -129,6 +154,15 @@ test('Sign out waits, then lands on Welcome with one message', async ({
   await expect(welcome.findEvents).toBeVisible();
   // A POST with no body, sent once.
   expect(posts).toEqual(['POST ']);
+  // L2-172: nothing of the account stays in this browser once it is signed out.
+  const kept = await page.evaluate(async () => ({
+    stored: JSON.stringify({ ...sessionStorage }) + JSON.stringify({ ...localStorage }),
+    caches: await caches.keys(),
+    cookie: document.cookie,
+  }));
+  for (const value of [maya.email, maya.name]) expect(kept.stored + kept.cookie).not.toContain(value);
+  expect(kept.caches).toEqual([]);
+  expect(kept.cookie).not.toContain('__Host-oggio-account');
   expect(await welcome.accessibilityIssues()).toEqual([]);
   await welcome.button('Dismiss').click();
   await expect(welcome.signedOut).toHaveCount(0);
@@ -311,9 +345,64 @@ test.describe('when a call fails', () => {
     await expect(account.status).toHaveText(['Loading your account…']);
     await expect(account.main.locator('og-skeleton').first()).toBeVisible();
     await expect(account.alert).toHaveCount(0);
+    // The sections keep their place when the account takes the skeleton's.
+    const places = () =>
+      Promise.all(
+        (['Sign-in', 'Sign out'] as const).map(async (name) =>
+          Math.round((await account.section(name).getByRole('heading').boundingBox())!.y),
+        ),
+      );
+    const waiting = await places();
     release();
     await expect(account.title).toHaveText('Maya Rossi');
     await expect(account.main.locator('og-skeleton')).toHaveCount(0);
+    expect(await places()).toEqual(waiting);
+  });
+
+  test('offline, the page says it could not load and shows no account', async ({
+    account,
+    page,
+  }) => {
+    let online = false;
+    await signedIn(page, maya, (route) =>
+      online ? route.fulfill({ json: maya }) : route.abort('internetdisconnected'),
+    );
+    await account.open();
+    await expect(account.title).toHaveText('My account');
+    await expect(account.alert).toContainText('Couldn’t load your account.');
+    await expect(account.main).not.toContainText(maya.email);
+    await expect(account.tryAgain).toBeVisible();
+    await expect(account.signOut).toBeVisible();
+    // Back online, a quick read shows the account with no skeleton in between.
+    online = true;
+    await page.evaluate(() => {
+      const seen = { skeleton: false };
+      Object.assign(window, { seen });
+      const watch = () => {
+        for (const line of document.querySelectorAll('og-skeleton'))
+          if (line.checkVisibility({ visibilityProperty: true })) seen.skeleton = true;
+        requestAnimationFrame(watch);
+      };
+      watch();
+    });
+    await account.tryAgain.click();
+    await expect(account.title).toHaveText(maya.name);
+    expect(await page.evaluate(() => (window as unknown as { seen: { skeleton: boolean } }).seen)).toEqual({
+      skeleton: false,
+    });
+  });
+
+  test('a family is never stuck on the failed page: Sign out still works', async ({
+    account,
+    page,
+  }) => {
+    await signedIn(page, maya, (route) => route.fulfill({ status: 500, json: {} }));
+    await page.route('**/api/auth/sign-out', (route) => route.fulfill({ status: 204 }));
+    await page.route('**/api/home-pick', (route) => route.fulfill({ status: 204 }));
+    await account.open();
+    await expect(account.alert).toContainText('Couldn’t load your account.');
+    await account.signOut.click();
+    await expect(page).toHaveURL('/');
   });
 
   test('a session that has ended goes to sign in once', async ({ account, page }) => {

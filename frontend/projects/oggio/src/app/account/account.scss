@@ -40,6 +40,19 @@ main {
   color: var(--color-fg-muted);
   overflow-wrap: anywhere;
 }
+// L2-177: while the account loads, each line keeps the height of the line it stands for, and
+// shows nothing at all until the wait is long enough to notice.
+.account__line {
+  display: flex;
+  align-items: center;
+  height: 1lh;
+}
+.account__line og-skeleton {
+  flex: 1;
+}
+.account--quiet {
+  visibility: hidden;
+}
 .account__grid {
   display: grid;
   gap: var(--space-8);

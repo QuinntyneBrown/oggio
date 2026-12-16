@@ -123,6 +123,17 @@ it('makes the account from the waiting identity and then reads who signed in', a
   expect(await read).toEqual(maya);
 });
 
+it('forgets a waiting identity with a beacon, which outlives the page', () => {
+  const { api, http } = setup();
+  const sent: string[] = [];
+  const document = TestBed.inject(DOCUMENT) as unknown as { defaultView: unknown };
+  document.defaultView = { navigator: { sendBeacon: (url: string) => sent.push(url) } };
+  api.discard();
+  expect(sent).toEqual(['/api/auth/pending/discard']);
+  // Nothing is asked through the app's own client, so nothing waits for an answer.
+  http.verify();
+});
+
 it('signs out with an empty POST and forgets the account', async () => {
   const { api, http, page } = setup(signedIn);
   const read = api.identify();

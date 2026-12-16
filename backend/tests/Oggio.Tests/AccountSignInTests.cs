@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-153, L2-154, L2-156, L2-157, L2-158, L2-161, L2-163, L2-164, L2-165, L2-181
+// Traces to: L2-153, L2-154, L2-156, L2-157, L2-158, L2-160, L2-161, L2-163, L2-164, L2-165, L2-181
 // Description: Sign up and sign in with Google through the real code flow: the request sent to Google, the checks on its answer, the no-account choice, the return address, the rate limits and what is stored.
 using System.Net;
 using System.Net.Http.Json;
@@ -8,6 +8,8 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Oggio.Api.Accounts;
 namespace Oggio.Tests;
 
 public sealed class AccountSignInTests
@@ -144,6 +146,31 @@ public sealed class AccountSignInTests
     }
 
     [Fact]
+    public async Task LeavingTheChoiceUnmadeDiscardsTheIdentityAtOnce()
+    {
+        await using var site = new AccountSite();
+        using var browser = site.Browser();
+        await site.SignIn(browser, Maya);
+        Assert.Equal(Maya.Email, (await browser.GetFromJsonAsync<JsonElement>("/api/auth/state")).GetProperty("pendingEmail").GetString());
+        // L2-157: going back from the choice asks for this. Asking twice changes nothing more.
+        for (var i = 0; i < 2; i++)
+        {
+            using var response = await browser.PostAsync("/api/auth/pending/discard", null);
+            Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+            // The page sends this as it leaves, so it never ends an attempt that has just started.
+            Assert.False(response.Headers.Contains("Set-Cookie"));
+        }
+        Assert.Equal(JsonValueKind.Null, (await browser.GetFromJsonAsync<JsonElement>("/api/auth/state")).GetProperty("pendingEmail").ValueKind);
+        Assert.Equal(HttpStatusCode.Gone, (await browser.PostAsync("/api/auth/pending/accept", null)).StatusCode);
+        await using var db = site.Database();
+        Assert.Equal(0, await db.Accounts.CountAsync());
+        Assert.Equal(0, await db.PendingIdentities.CountAsync());
+        // A browser with nothing waiting is answered the same way.
+        using var stranger = site.Browser();
+        Assert.Equal(HttpStatusCode.NoContent, (await stranger.PostAsync("/api/auth/pending/discard", null)).StatusCode);
+    }
+
+    [Fact]
     public async Task SigningInOpensTheAccountAndTakesTheNameGoogleReportsNow()
     {
         await using var site = new AccountSite();
@@ -270,6 +297,25 @@ public sealed class AccountSignInTests
     }
 
     [Fact]
+    public async Task TheReturnFromGoogleAnswersOnlyToGet()
+    {
+        await using var site = new AccountSite();
+        using var browser = site.Browser();
+        var sent = await AccountSite.Start(browser, "sign-up");
+        site.Google.Answer(Maya, sent["nonce"]);
+        var address = "/auth/google/callback?code=one-time-code&state=" + sent["state"];
+        // L2-161: Google returns by redirect, so no other request may deliver a code.
+        foreach (var method in new[] { HttpMethod.Post, HttpMethod.Put, HttpMethod.Delete })
+        {
+            using var response = await browser.SendAsync(new HttpRequestMessage(method, address));
+            Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+        }
+        Assert.Equal(0, site.Google.Calls);
+        // The attempt is untouched, so the redirect that follows still signs up.
+        Assert.Equal("/setup/about", (await browser.GetAsync(address)).Headers.Location?.OriginalString);
+    }
+
+    [Fact]
     public async Task AnAttemptLastsTenMinutes()
     {
         await using var site = new AccountSite();
@@ -294,6 +340,32 @@ public sealed class AccountSignInTests
         Assert.Equal("/sign-in?state=error", response.Headers.Location?.OriginalString);
         // L2-158: the household this browser already had keeps working.
         Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/api/household")).StatusCode);
+    }
+
+    [Fact]
+    public async Task AGoogleThatTakesTooLongFailsTheAttemptInsteadOfKeepingTheVisitorWaiting()
+    {
+        await using var site = new AccountSite();
+        using var browser = site.Browser();
+        var google = site.Services.GetRequiredService<GoogleSignIn>();
+        // L2-158: Google has 15 seconds for the exchange and its keys together.
+        Assert.Equal(TimeSpan.FromSeconds(15), google.Patience);
+        // The limit is shortened here, so the test waits a moment and not a quarter of a minute.
+        google.Patience = TimeSpan.FromMilliseconds(200);
+        var sent = await AccountSite.Start(browser, "sign-up");
+        site.Google.Answer(Maya, sent["nonce"]);
+        site.Google.Silent = true;
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        using var response = await browser.GetAsync("/auth/google/callback?code=one-time-code&state=" + sent["state"]);
+        Assert.Equal("/sign-up?state=error", response.Headers.Location?.OriginalString);
+        Assert.InRange(waited.Elapsed, TimeSpan.FromMilliseconds(150), TimeSpan.FromSeconds(8));
+        Assert.Equal(1, site.Google.Calls);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/account")).StatusCode);
+        await using var db = site.Database();
+        Assert.Equal(0, await db.Accounts.CountAsync());
+        // The attempt is spent, and the next one is answered as usual.
+        site.Google.Silent = false;
+        Assert.Equal("/setup/about", await site.SignIn(browser, Maya, "sign-up"));
     }
 
     [Fact]

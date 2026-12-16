@@ -13,7 +13,8 @@ namespace Oggio.Api.Controllers;
 /// </summary>
 [ApiController]
 public sealed class AuthController(AccountStore accounts, GoogleSignIn google, IWebHostEnvironment environment,
-    SignInStarts starts, SignInReturns returns, SignOuts signOuts, CreationLimiter households, IMediator bus) : ControllerBase
+    SignInStarts starts, SignInReturns returns, SignOuts signOuts, CreationLimiter households, IMediator bus,
+    ILogger<AuthController> logger) : ControllerBase
 {
     private const string TooMany = "Too many tries. Wait a minute, then try again.";
 
@@ -58,13 +59,13 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
         if (!google.Configured || AccountCookies.Read(HttpContext, AccountCookies.Attempt) is not { } browser ||
             state is not { Length: > 0 and <= 128 } ||
             await accounts.Take(BrowserSession.Hash(state), browser, token) is not { } attempt)
-            return Redirect("/sign-in?state=error");
+            return Stopped("attempt", "/sign-in");
         var page = attempt.SignUp ? "/sign-up" : "/sign-in";
         // L2-156: closing the window or choosing Cancel at Google comes back as access_denied.
         if (error == "access_denied") return Redirect(page + "?state=cancelled");
-        if (error != null || code is not { Length: > 0 and <= 2048 }) return Redirect(page + "?state=error");
+        if (error != null || code is not { Length: > 0 and <= 2048 }) return Stopped("answer", page);
         var person = await google.Redeem(code, attempt.Verifier, AccountServices.Callback(Request, environment), attempt.Nonce, token);
-        if (person == null) return Redirect(page + "?state=error");
+        if (person == null) return Stopped("exchange", page);
         var account = await accounts.Find(person.Subject, token);
         if (account == null && !attempt.SignUp)
         {
@@ -84,12 +85,28 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
     {
         if (!google.Configured || AccountCookies.Read(HttpContext, AccountCookies.Attempt) is not { } browser ||
             await accounts.Held(browser, token) is not { } held)
+        {
+            logger.SignInStopped("held");
             return Problem(statusCode: 410, detail: "Google sign-in didn’t finish. Please try again.");
+        }
         var person = new GoogleIdentity(held.Subject, held.Email, held.Name, held.PictureUrl);
         var account = await accounts.Find(person.Subject, token) ?? await accounts.SignUp(person, token);
         await accounts.Drop(browser, token);
         Response.Cookies.Append(AccountCookies.Attempt, "", AccountCookies.Expired);
         return Ok(new { next = await Open(account, held.ReturnTo, token) });
+    }
+
+    /// <summary>
+    /// L2-157: leaving the choice unmade discards the identity Google gave. It is a POST, so another
+    /// site cannot do it, and doing it twice is harmless. The cookie stays: the page sends this as
+    /// it leaves, and a new attempt may already have replaced the cookie.
+    /// </summary>
+    [HttpPost("api/auth/pending/discard")]
+    public async Task<IActionResult> Discard(CancellationToken token)
+    {
+        if (google.Configured && AccountCookies.Read(HttpContext, AccountCookies.Attempt) is { } browser)
+            await accounts.Drop(browser, token);
+        return NoContent();
     }
 
     /// <summary>
@@ -100,8 +117,10 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
     public async Task<IActionResult> SignOut(CancellationToken token)
     {
         if (signOuts.TrySpend(CreationLimiter.Address(HttpContext)) is { } wait) return Limited(wait);
-        if (google.Configured && AccountCookies.Read(HttpContext, AccountCookies.Session) is { } session)
-            await accounts.End(session, "signed-out", token);
+        var session = google.Configured ? AccountCookies.Read(HttpContext, AccountCookies.Session) : null;
+        var ended = session != null && await accounts.End(session, "signed-out", token);
+        // L2-172: the time, a salted hash of the session and the result. Nothing names the person.
+        logger.SignedOut(session, ended ? "ended" : "none");
         Response.Cookies.Append(AccountCookies.Session, "", AccountCookies.Expired);
         Response.Cookies.Append(AccountCookies.SignedIn, "", AccountCookies.SignedInExpired);
         return NoContent();
@@ -146,6 +165,16 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
         if (household == null) return null;
         try { return (household, await bus.Send(new GetHousehold(household), token)); }
         catch (UnauthorizedAccessException) { return null; }
+    }
+
+    /// <summary>
+    /// L2-158: the visitor reads one message whatever stopped the sign-in. The log names the check:
+    /// no attempt of this browser, Google's own answer, or the exchange and its checks.
+    /// </summary>
+    private RedirectResult Stopped(string check, string page)
+    {
+        logger.SignInStopped(check);
+        return Redirect(page + "?state=error");
     }
 
     private ObjectResult Limited(TimeSpan wait)

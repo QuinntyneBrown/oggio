@@ -14,6 +14,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ACCOUNTS, homePick, type SignInMode } from '@oggio/api';
 import { Alert, BrandMark, Button, Icon, PageHeading, SkipLink } from '@oggio/components';
+import { attempt, backFromGoogle, leaveForGoogle } from './google-trip';
 
 type Problem = 'cancelled' | 'error' | 'failing' | 'limited' | 'unconfigured';
 
@@ -38,7 +39,11 @@ const messages: Record<Problem, string> = {
     RouterLink,
     SkipLink,
   ],
-  host: { class: 'og-ui', '(window:pageshow)': 'returned($event)' },
+  host: {
+    class: 'og-ui',
+    '(window:pagehide)': 'forget()',
+    '(window:pageshow)': 'returned($event)',
+  },
   selector: 'og-auth',
   styleUrl: './auth.scss',
   templateUrl: './auth.html',
@@ -83,6 +88,10 @@ export class AuthPage {
   constructor() {
     this.large?.addEventListener('change', (e) => this.wide.set(e.matches));
     void this.read();
+    // Whatever Google answered, a return to this page ends the trip.
+    backFromGoogle();
+    // L2-155: Back from Google with no answer loads this page again. That is a cancelled try.
+    if (this.leftForGoogle() && !this.problem()) this.problem.set('cancelled');
     // L2-156: back from Google with a message, the button has the focus it had on leaving.
     if (this.problem()) this.refocus();
   }
@@ -93,7 +102,12 @@ export class AuthPage {
     this.busy.set('google');
     this.problem.set(null);
     try {
-      location.assign(await this.accounts.start(this.mode(), this.returnTo(), another));
+      const google = await this.accounts.start(this.mode(), this.returnTo(), another);
+      // L2-155: this entry of the history remembers the trip, so Back from Google can say so.
+      history.replaceState({ ...history.state, leftForGoogle: Date.now() }, '');
+      // L2-175: the page Google sends the visitor to can tell that it is an arrival, not a reload.
+      leaveForGoogle();
+      location.assign(google);
     } catch (e) {
       this.fail(e);
     }
@@ -119,16 +133,37 @@ export class AuthPage {
   /** L2-152: Back and the wordmark return to where the visitor came from, or to Welcome. */
   protected back(event?: Event) {
     event?.preventDefault();
+    this.forget();
     if (this.arrived) history.back();
     else void this.router.navigateByUrl('/');
   }
 
-  /** L2-155: coming back with the browser's Back button while Google was open is a cancelled try. */
+  /** L2-155: a page the browser kept while Google was open comes back still waiting. */
   protected returned(event: PageTransitionEvent) {
     if (!event.persisted || this.busy() !== 'google') return;
+    this.leftForGoogle();
     this.busy.set(null);
     this.problem.set('cancelled');
     this.refocus();
+  }
+
+  /**
+   * L2-157: a choice left unmade discards the identity Google gave, so no account can come of it.
+   * Leaving means Back, the wordmark, the browser's own Back, another address or closing the tab.
+   */
+  protected forget() {
+    // A busy page has made its choice: it is on its way to Google or finishing a sign-up.
+    if (!this.noAccount() || this.busy()) return;
+    this.accounts.discard();
+    this.email.set(null);
+  }
+
+  /** Whether this entry of the history left for Google while an attempt could still be open. Asked once. */
+  private leftForGoogle() {
+    const { leftForGoogle, ...rest } = (history.state ?? {}) as { leftForGoogle?: number };
+    if (!leftForGoogle) return false;
+    history.replaceState(rest, '');
+    return Date.now() - leftForGoogle < attempt;
   }
 
   private async read() {

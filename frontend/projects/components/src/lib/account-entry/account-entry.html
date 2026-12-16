@@ -1,4 +1,4 @@
-@if (loading()) {
+@if (loading() || missing()) {
   <span class="account-link"><og-account-avatar [loading]="true" [size]="size()" /></span>
 } @else {
   <a
