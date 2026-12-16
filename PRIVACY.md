@@ -148,16 +148,18 @@ These appear in My Account only where the operator has set up delivery.
 Both emails and notifications are off until you turn them on, and the time
 you turned each on is kept as your consent.
 
-- **Morning email:** each morning at the time you choose, if there is a pick:
-  the picks as Today words them, including a child's first name where the
-  reason uses it. It never holds a last name, age or birthday. If you want no
-  names in email, leave it off.
-- **Sunday look-ahead:** Sunday at 18:00: the best bet for each day of the
-  coming week and its place. It holds no names.
-- **Notifications:** your browser asks for permission first. One notification
-  when today's pick is ready and one more if it changes: its title and start
-  time, with no name. Your browser's push service carries it encrypted and
-  cannot read it.
+The morning email arrives at the time you choose, if there is a pick. It holds
+the picks as Today words them, including a child's first name where the reason
+uses it. It never holds a last name, age or birthday. If you want no names in
+email, leave it off.
+
+The Sunday look-ahead arrives at 18:00 with the best bet for each day of the
+coming week and its place. It holds no names.
+
+For notifications, your browser asks for permission first. You get one when
+today's pick is ready and one more if it changes: its title and start time,
+with no name. Your browser's push service carries it encrypted and cannot read
+it.
 
 Every email has an unsubscribe link that works without signing in. Turning a
 switch off stops that message. Turning notifications off, or signing out,
