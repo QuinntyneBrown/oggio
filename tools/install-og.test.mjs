@@ -17,6 +17,9 @@ const find = (name) => execFileSync(windows ? 'where.exe' : 'which', [name], { e
 const installer = windows ? find('pwsh') : join(root, 'install-og.sh');
 const system = windows ? [dirname(installer), join(process.env.SystemRoot, 'System32')] : ['/usr/bin', '/bin'];
 const sdk = dirname(find('dotnet'));
+const runtime = process.platform === 'darwin'
+  ? execFileSync('/bin/bash', ['tools/og-runtime.sh'], { cwd: root, encoding: 'utf8' }).trim()
+  : null;
 
 // Each test installs for a private user, so the real one keeps its tools.
 function user(name, path = []) {
@@ -24,6 +27,7 @@ function user(name, path = []) {
   mkdirSync(home, { recursive: true });
   const tools = join(home, '.dotnet', 'tools');
   const env = { ...process.env, DOTNET_CLI_HOME: home, DOTNET_CLI_TELEMETRY_OPTOUT: '1' };
+  if (runtime && !env.DOTNET_ROOT) env.DOTNET_ROOT = runtime;
   const key = Object.keys(env).find((item) => item.toUpperCase() === 'PATH');
   // The developer may already have og on PATH. Only expose the test user's commands.
   env[key] = [...path, tools, sdk, ...system].join(delimiter);
@@ -49,6 +53,22 @@ test('installs the checkout, then reinstalls the same version', () => {
   }
   assert.equal(list(who).match(/oggio\.cli/gi).length, 1);
 });
+
+if (runtime) {
+  test('macOS verifies og in a new shell without a configured runtime or tools path', () => {
+    const who = user('shell with spaces');
+    const env = { ...who.env, [who.key]: [sdk, ...system].join(delimiter), SHELL: '/bin/zsh' };
+    for (const name of ['DOTNET_ROOT', 'DOTNET_ROOT_ARM64', 'DOTNET_ROOT_X64']) delete env[name];
+    const result = install(env);
+    assert.equal(result.status, 0, result.output);
+    const quote = (path) => execFileSync('/bin/bash', ['-c', 'printf %q "$1"', 'bash', path], { encoding: 'utf8' });
+    assert.ok(result.output.includes(`export PATH="$PATH":${quote(who.tools)}`), result.output);
+    // A machine-wide installation may already let the launcher find the runtime.
+    if (spawnSync(who.og, ['--version'], { env }).status !== 0)
+      assert.ok(result.output.includes(`export DOTNET_ROOT=${quote(runtime)}`), result.output);
+    assert.equal(version(who), '1.0.0');
+  });
+}
 
 function installOldBuild(who, packageVersion) {
   const feed = join(who.home, 'feed');

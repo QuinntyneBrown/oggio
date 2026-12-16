@@ -51,10 +51,24 @@ printf '<configuration><packageSources><clear /><add key="og" value="feed" /></p
   stop 'Writing the NuGet configuration failed.' 'Check TMPDIR.'
 export NUGET_PACKAGES="$work/packages"
 options=(--version "$version" --configfile "$work/nuget.config")
+
+# The macOS app host doesn't search PATH for a Homebrew or per-user runtime.
+# Try the caller's configuration first, then the runtime reported by their SDK.
+runtime=""
+read_version() {
+  if reported="$("$1" --version 2>"$work/launch-error")"; then return 0; fi
+  if [[ "$OSTYPE" == darwin* ]] && runtime="$(bash "$root/tools/og-runtime.sh")"; then
+    export DOTNET_ROOT="$runtime"
+    reported="$("$1" --version)" && return 0
+  fi
+  cat "$work/launch-error" >&2
+  return 1
+}
+
 # The SDK skips an update to the same version. Check the new build before removing ours.
 if [ "$installed" = "$version" ]; then
   dotnet tool install Oggio.Cli --tool-path "$work/check" "${options[@]}" &&
-    [ "$("$work/check/og" --version)" = "$version" ] ||
+    read_version "$work/check/og" && [ "$reported" = "$version" ] ||
     stop 'The replacement og could not be verified. Your installed og is unchanged.' 'Check the package and .NET runtime.'
   dotnet tool uninstall --global Oggio.Cli ||
     stop 'Removing the previous og failed.' 'Close any running og and check the error above.'
@@ -63,16 +77,20 @@ dotnet tool update --global Oggio.Cli --allow-downgrade "${options[@]}" ||
   stop 'Installing the tool failed.' 'Close any running og and check the error above.'
 
 [ -x "$launcher" ] || stop "The og launcher is missing from $tools." 'Run dotnet tool list --global and check the error above.'
-reported="$("$launcher" --version)" || stop 'The installed og did not run.' 'Run dotnet tool uninstall --global Oggio.Cli.'
+read_version "$launcher" || stop 'The installed og did not run.' 'Check the .NET 10 runtime and DOTNET_ROOT.'
 [ "$reported" = "$version" ] || stop "og reports version '$reported' instead of $version." 'Run dotnet tool uninstall --global Oggio.Cli.'
 
 echo "Installed og $version."
+profile="$HOME/.zprofile"
+case "${SHELL:-}" in *bash) profile="$HOME/.bash_profile" ;; esac
+if [ -n "$runtime" ]; then
+  echo "To run og, run this command now and add it to $profile for future terminals:"
+  printf '  export DOTNET_ROOT=%q\n' "$runtime"
+fi
 case ":$PATH:" in
   *":$tools:"*) ;;
   *)
-    profile="$HOME/.zprofile"
-    case "${SHELL:-}" in *bash) profile="$HOME/.bash_profile" ;; esac
-    echo "Add $tools to PATH, then open a new terminal:"
-    echo "  echo 'export PATH=\"\$PATH:$tools\"' >> $profile"
+    echo "To put og on PATH, run this command now and add it to $profile for future terminals:"
+    printf "  export PATH=\"\$PATH\":%q\n" "$tools"
     ;;
 esac
