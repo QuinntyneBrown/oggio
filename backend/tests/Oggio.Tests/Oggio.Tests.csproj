@@ -3,6 +3,7 @@
   <PropertyGroup><TieredPGO>false</TieredPGO></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Oggio.Api/Oggio.Api.csproj" />
+    <ProjectReference Include="../../src/Oggio.Cli/Oggio.Cli.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />

@@ -92,6 +92,33 @@ jobs:
           echo "OGGIO_TEST_SQL=Server=localhost;User Id=sa;Password=$password;TrustServerCertificate=True;Connect Timeout=5" >> "$GITHUB_ENV"
       - if: steps.affected.outputs.backend == 'true'
         run: ./ci backend
+  # L2-253: the packed tool installs and runs on the two systems operators use.
+  tool:
+    if: ${{ !inputs.pr_checked }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 2
+      - id: affected
+        uses: ./.github/actions/affected
+      - if: steps.affected.outputs.tool == 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - if: steps.affected.outputs.tool == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - if: steps.affected.outputs.tool == 'true'
+        shell: bash
+        run: ./ci tool
   frontend:
     if: ${{ !inputs.pr_checked }}
     runs-on: ubuntu-latest

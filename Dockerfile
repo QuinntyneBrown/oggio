@@ -26,7 +26,9 @@ WORKDIR /src
 COPY global.json ./
 COPY backend/ backend/
 # Compile ahead of time. Starting on a quarter CPU otherwise spends most of its time in the JIT.
-RUN dotnet restore backend/Oggio.slnx --locked-mode -p:RuntimeIdentifier=linux-x64 -p:PublishReadyToRun=true
+# Restore only what the image publishes. The portable og tool has no Linux lock entry.
+RUN dotnet restore backend/src/Oggio.Api --locked-mode -p:RuntimeIdentifier=linux-x64 -p:PublishReadyToRun=true && \
+    dotnet restore backend/src/Oggio.Discovery --locked-mode -p:RuntimeIdentifier=linux-x64 -p:PublishReadyToRun=true
 # Publish the Angular files with the API so the SDK builds Brotli and gzip assets once.
 COPY --from=client /client/dist/oggio/browser/ backend/src/Oggio.Api/wwwroot/
 RUN dotnet publish backend/src/Oggio.Api -c Release --no-restore -r linux-x64 --no-self-contained -p:PublishReadyToRun=true -o /api && \

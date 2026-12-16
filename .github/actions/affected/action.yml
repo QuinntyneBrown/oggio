@@ -4,6 +4,7 @@ outputs:
   backend: { value: '${{ steps.plan.outputs.backend }}', description: Backend build and tests }
   audit: { value: '${{ steps.plan.outputs.audit }}', description: Locked dependency audit }
   trace: { value: '${{ steps.plan.outputs.trace }}', description: Acceptance traceability }
+  tool: { value: '${{ steps.plan.outputs.tool }}', description: Packed command-line tool }
   families: { value: '${{ steps.plan.outputs.families }}', description: Tool tests }
   unit: { value: '${{ steps.plan.outputs.unit }}', description: Frontend unit tests }
   lint: { value: '${{ steps.plan.outputs.lint }}', description: Lint and type checks }

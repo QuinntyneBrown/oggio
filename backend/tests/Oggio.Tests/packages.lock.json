@@ -822,6 +822,9 @@
           "Oggio.Domain": "[1.0.0, )"
         }
       },
+      "oggio.cli": {
+        "type": "Project"
+      },
       "oggio.domain": {
         "type": "Project"
       },

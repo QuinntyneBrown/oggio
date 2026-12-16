@@ -39,7 +39,7 @@ The package includes no database credentials. [Export](../export-events/README.m
 | [`L2-254`](../../../specs/L2.md#l2-254-installation-and-updates) | `L1-029` | Given a checkout and the repository's required .NET SDK, when an operator runs `./install-og.ps1` in PowerShell on Windows or `./install-og.sh` on macOS from the repository root, then the script builds and installs the checkout's global tool for the current user and verifies its version. |
 
 <details>
-<summary>L2-253: Installable command · Planned</summary>
+<summary>L2-253: Installable command · Implemented</summary>
 
 1. Given the packaged Oggio.Cli .NET global tool, when installed on Windows or macOS, then `og --version` prints the installed package version and exits successfully.
 2. Given no database configuration, when an operator runs `og --help`, then it lists export, import and validate with examples, flags and exit codes without contacting a database.

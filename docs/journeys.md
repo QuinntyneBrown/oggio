@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 237 of 263 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **14 partial requirements**. The remaining **12 planned requirements** cover [CLI event transfers](#cli-event-transfers). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 238 of 263 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **14 partial requirements**. The remaining **11 planned requirements** cover [CLI event transfers](#cli-event-transfers). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -19,7 +19,7 @@
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 8/8 | 0 | 0 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
-| [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 0/12 | 0 | 0 | 0 |
+| [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 1/12 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -408,13 +408,13 @@ Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/s
 
 ## CLI event transfers
 
-**0 of 12 implemented (0%).** All twelve requirements are planned under [L1-029](specs/L1.md#l1-029-event-transfers).
+**1 of 12 implemented (8%).** The other eleven requirements are planned under [L1-029](specs/L1.md#l1-029-event-transfers).
 
 Operators use [`og`](detailed-designs/cli/README.md) to copy events from local SQLite to production Azure SQL, bring production events back to a workstation or reimport a file into its original environment. Choose exactly one target (`--local` or `--production`) for each database operation. Validation works offline.
 
 | Journey | What operators can do | Requirements | Completion |
 |---|---|---|---:|
-| [Install or update og](detailed-designs/cli/install-og/README.md) | Run `./install-og.ps1` on Windows or `./install-og.sh` on macOS. Rerun to update or reinstall. Check `og --version` and explore commands, examples and exit codes with `og --help` before configuring a database. | `L2-253–L2-254` | 0% |
+| [Install or update og](detailed-designs/cli/install-og/README.md) | Run `./install-og.ps1` on Windows or `./install-og.sh` on macOS. Rerun to update or reinstall. Check `og --version` and explore commands, examples and exit codes with `og --help` before configuring a database. | `L2-253–L2-254` | 50% |
 | [Export a snapshot](detailed-designs/cli/export-events/README.md) | Run `og events export --local --output events.json` or select production. Save every stored listing by source, including expired, overlapping and unverified events. Exports omit private and operational data and leave existing files intact. | `L2-255` | 0% |
 | [Write or edit a file](detailed-designs/cli/validate-event-files/README.md) | Start from the version 1 JSON example or edit an export. Preserve source identities, timestamps with offsets and verification history. Listings without verification evidence default to unverified. | `L2-256` | 0% |
 | [Check the file offline](detailed-designs/cli/validate-event-files/README.md) | Run `og events validate --input events.json` and fix errors at the reported JSON paths. Import repeats the same checks across the entire file before writing. | `L2-258` | 0% |

@@ -100,6 +100,7 @@ const stages = {
     const tests = readdirSync(join(root, 'tools/families')).filter((file) => file.endsWith('.test.mjs'));
     await node(['--test', 'tools/ci.test.mjs', 'tools/release.test.mjs', 'tools/designs-check.test.mjs', 'tools/trace.test.mjs', 'tools/tracker.test.mjs', 'tools/vitals.test.mjs', 'tools/pipeline.test.mjs', 'tools/markup.test.mjs', 'tools/latency.test.mjs', 'tools/csp.test.mjs', ...tests.map((file) => 'tools/families/' + file)], root, log);
   },
+  tool: (log) => node(['--test', 'tools/og-tool.test.mjs'], root, log),
   async backend() {
     await run('dotnet', ['restore', '--locked-mode'], api);
     await run('dotnet', ['build', '-c', 'Release', '--no-restore'], api);
@@ -138,6 +139,7 @@ const fastChecks = {
     await run('dotnet', ['test', '-c', 'Release', '--no-build', '--nologo', '--filter', 'Category!=Scale'], api, log);
   },
   families: stages.families,
+  tool: stages.tool,
   lint: (log) =>
     all([
       node(['node_modules/eslint/bin/eslint.js', '--cache', '--cache-location', join(cache, 'eslint'), 'projects', 'e2e'], web, log),
@@ -174,6 +176,8 @@ async function full() {
   const backend = start('Backend', stages.backend);
   start('Traceability', stages.trace);
   start('Families', stages.families);
+  // Packing builds the projects the backend check builds, so wait for it.
+  backend.then(() => start('Packed tool', stages.tool), () => {});
   try {
     await start('Install', stages.install);
     const browsers = start('Chromium download', stages.browsers);
