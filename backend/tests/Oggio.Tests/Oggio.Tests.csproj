@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The suite ends before profile-guided compilation repays its cost. -->
+  <PropertyGroup><TieredPGO>false</TieredPGO></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Oggio.Api/Oggio.Api.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />

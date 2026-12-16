@@ -314,9 +314,7 @@ public class AdminApiTests
         {
             this.configured = configured;
             this.extend = extend;
-            using var db = new FamilyDb(new DbContextOptionsBuilder<FamilyDb>()
-                .UseSqlite(new SqliteConnectionStringBuilder { DataSource = path }.ToString()).Options);
-            db.Database.Migrate();
+            TestDatabase.Create(path);
         }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)

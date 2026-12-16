@@ -39,8 +39,7 @@ public sealed class AccountSite : WebApplicationFactory<Program>
         this.environment = environment;
         this.log = log;
         Google = new(Clock);
-        using var db = Database();
-        db.Database.Migrate();
+        TestDatabase.Create(path);
     }
 
     public FamilyDb Database() => new(new DbContextOptionsBuilder<FamilyDb>()
