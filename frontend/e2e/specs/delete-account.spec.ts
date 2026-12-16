@@ -4,6 +4,7 @@
 import type { Page, Route } from '@playwright/test';
 import { maya, signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
+import { accessibilityIssues } from '../pages/screen';
 
 test.use({ complete: true, mocked: false });
 
@@ -123,7 +124,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`the answers stack on a phone with no axe violations in ${colorScheme}`, async ({
     page,
   }) => {
-    const { default: AxeBuilder } = await import('@axe-core/playwright');
     await account(page);
     await page.emulateMedia({ colorScheme });
     await page.setViewportSize({ width: 360, height: 780 });
@@ -140,7 +140,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     ]);
     expect(Math.round(yes.width)).toBe(Math.round(no.width));
     expect(Math.min(yes.height, no.height)).toBeGreaterThanOrEqual(44);
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await accessibilityIssues(page)).toEqual([]);
   });
 }
 
