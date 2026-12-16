@@ -54,7 +54,7 @@ test('the installed command reads a local database with its own SQLite library',
   assert.equal(readFileSync(output, 'utf8'), '{"schemaVersion":1,"feeds":[]}');
 });
 
-test('the installed tool exports, validates, previews, imports and replays 100,000 listings', (t) => {
+test('the installed tool exports, validates, previews, imports and replays 100,000 listings within 512 MiB', (t) => {
   const origin = join(scratch, 'origin.db');
   const destination = join(scratch, 'preview.db');
   const output = join(scratch, 'family events.json');
@@ -86,22 +86,35 @@ test('the installed tool exports, validates, previews, imports and replays 100,0
     empty.close();
   }
 
-  function run(file, operation, ...flags) {
-    const args = ['events', operation, ...flags, '--json'];
-    const mac = process.platform === 'darwin';
-    // macOS time reports the command's peak resident set in bytes, excluding the fixture builder.
-    const result = spawnSync(mac ? '/usr/bin/time' : og, mac ? ['-l', og, ...args] : args, {
-      cwd: scratch, env: { ...env, LocalDatabase: file, LC_ALL: 'C' }, encoding: 'utf8',
-    });
-    if (result.error) throw result.error;
-    assert.equal(result.status, 0, result.stderr);
-    const report = JSON.parse(result.stdout);
-    if (mac) {
-      const peak = Number(result.stderr.match(/^\s*(\d+)\s+maximum resident set size$/m)?.[1]);
-      const step = flags.includes('--dry-run') ? 'preview' : report.counts.unchanged === 100000 ? 'replay' : operation;
-      t.diagnostic(`${step} peak RSS: ${(peak / 2 ** 20).toFixed(1)} MiB`);
-      assert.ok(peak > 0 && peak < 512 * 2 ** 20, result.stderr);
+  // Each command runs in a fresh process. The peak excludes the process that built the fixture.
+  function measure(args, file) {
+    const options = { cwd: scratch, encoding: 'utf8', maxBuffer: 2 ** 26 };
+    const local = { ...env, LocalDatabase: file, LC_ALL: 'C' };
+    if (process.platform === 'win32') {
+      const script = join(root, 'tools/peak-memory.ps1');
+      const wrapped = spawnSync('pwsh', ['-NoProfile', '-File', script, '-Command', og], {
+        ...options, env: { ...local, OG_ARGUMENTS: JSON.stringify(args) },
+      });
+      if (wrapped.error) throw wrapped.error;
+      assert.equal(wrapped.status, 0, wrapped.stderr);
+      return JSON.parse(wrapped.stdout);
     }
+    // macOS time reports the command's peak resident set in bytes.
+    const mac = process.platform === 'darwin';
+    const result = spawnSync(mac ? '/usr/bin/time' : og, mac ? ['-l', og, ...args] : args, { ...options, env: local });
+    if (result.error) throw result.error;
+    const peak = mac ? Number(result.stderr.match(/^\s*(\d+)\s+maximum resident set size$/m)?.[1]) : null;
+    return { status: result.status, stdout: result.stdout, stderr: result.stderr, peak };
+  }
+
+  function run(file, label, operation, ...flags) {
+    const result = measure(['events', operation, ...flags, '--json'], file);
+    assert.equal(result.status, 0, result.stderr);
+    if (result.peak !== null) {
+      t.diagnostic(`${label} peak memory: ${(result.peak / 2 ** 20).toFixed(1)} MiB`);
+      assert.ok(result.peak > 0 && result.peak < 512 * 2 ** 20, `${label} peak was ${result.peak} bytes`);
+    }
+    const report = JSON.parse(result.stdout);
     assert.equal(report.operation, operation);
     assert.equal(report.outcome, operation === 'validate' ? 'valid' : 'completed');
     if (operation !== 'validate') {
@@ -111,18 +124,17 @@ test('the installed tool exports, validates, previews, imports and replays 100,0
     return report.counts;
   }
 
-  assert.deepEqual(run(origin, 'export', '--local', '--output', output), { read: 100000, written: 100000 });
-  assert.deepEqual(run(destination, 'validate', '--input', output), { read: 100000, invalid: 0 });
+  assert.deepEqual(run(origin, 'export', 'export', '--local', '--output', output), { read: 100000, written: 100000 });
+  assert.deepEqual(run(destination, 'validate', 'validate', '--input', output), { read: 100000, invalid: 0 });
+  const compared = (added, unchanged, committed) => ({
+    read: 100000, proposed: { added, updated: 0 }, unchanged, older: 0, conflicts: 0, rejected: 0,
+    committed: { added: committed, updated: 0 },
+  });
   const digest = () => createHash('sha256').update(readFileSync(destination)).digest('hex');
   const before = digest();
-  const preview = {
-    read: 100000, proposed: { added: 100000, updated: 0 }, unchanged: 0, older: 0, conflicts: 0, rejected: 0,
-    committed: { added: 0, updated: 0 },
-  };
-  const apply = (...flags) => run(destination, 'import', '--local', '--input', output, ...flags);
-  assert.deepEqual(apply('--dry-run'), preview);
+  assert.deepEqual(run(destination, 'preview', 'import', '--local', '--dry-run', '--input', output), compared(100000, 0, 0));
   assert.equal(digest(), before);
-  assert.deepEqual(apply(), { ...preview, committed: preview.proposed });
+  assert.deepEqual(run(destination, 'import', 'import', '--local', '--input', output), compared(100000, 0, 100000));
 
   // Verify what SQLite actually stored independently of the command's summary.
   const stored = new DatabaseSync(destination, { readOnly: true });
@@ -140,8 +152,6 @@ test('the installed tool exports, validates, previews, imports and replays 100,0
   }
 
   const committed = digest();
-  assert.deepEqual(apply(), {
-    ...preview, proposed: { added: 0, updated: 0 }, unchanged: 100000,
-  });
+  assert.deepEqual(run(destination, 'repeat import', 'import', '--local', '--input', output), compared(0, 100000, 0));
   assert.equal(digest(), committed);
 });
