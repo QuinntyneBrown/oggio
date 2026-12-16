@@ -47,7 +47,7 @@ affect: the backend build and xUnit, ESLint and TypeScript, Vitest, the two app
 builds, traceability and the [core browser journeys](tools/checks.mjs). It also
 runs any browser spec you edited. Unchanged results are reused, and a computer
 with fewer processors or less memory runs fewer checks at once. To compare with
-another commit, use `./ci fast HEAD`. `./ci fast` leaves out the core journeys
+another commit, use `./ci essential HEAD`. `./ci fast` leaves out the core journeys
 and adds the dependency audit and the calendar build.
 
 [GitHub Actions](.github/workflows/ci.yml) runs the complete browser suite, the

@@ -39,4 +39,4 @@ jobs:
       - name: Run the essential checks
         if: runner.os == 'Windows'
         shell: cmd
-        run: ci.cmd HEAD
+        run: ci.cmd essential HEAD

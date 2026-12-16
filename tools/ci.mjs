@@ -323,7 +323,7 @@ try {
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, lines);
   } else if (Object.hasOwn(stages, command)) await stages[command](undefined, args);
   else {
-    console.error('Use ./ci [fast|full|--clean|affected|' + Object.keys(stages).join('|') + ']');
+    console.error('Use ./ci [essential|fast|full|--clean|affected|' + Object.keys(stages).join('|') + ']');
     process.exitCode = 2;
   }
 } catch (error) {
