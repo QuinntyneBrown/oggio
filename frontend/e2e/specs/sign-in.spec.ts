@@ -1,0 +1,192 @@
+// Acceptance Test
+// Traces to: L2-152, L2-153, L2-154, L2-155, L2-156, L2-157, L2-158, L2-163, L2-164, L2-167
+// Description: The sign-up and sign-in pages: their words, the wait for Google, each way an attempt can end, the no-account choice and the return address.
+import { expect, test } from '../fixtures/pages';
+import { SignInPage } from '../pages/sign-in';
+
+const cancelled = 'The Google window closed before you finished. Try again when you’re ready.';
+
+test('sign-up says what it takes from Google and links to sign-in', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve();
+  await screen.open('sign-up', '?return=%2Fplans');
+  await expect(page).toHaveTitle('Sign up · Oggio');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Get a pick for your family, every day',
+  );
+  await expect(screen.lead).toHaveText(
+    'Sign up with Google, then tell us who’s in your family. It takes about two minutes.',
+  );
+  await expect(screen.google).toHaveAccessibleName('Sign up with Google');
+  await expect(screen.privacyLine).toHaveText(
+    'We only take your name and email from Google. We never post or read your contacts.',
+  );
+  await expect(page.getByRole('heading')).toHaveCount(1);
+  await expect(page.locator('.auth__actions').getByRole('button')).toHaveCount(1);
+  expect(await screen.accessibilityIssues()).toEqual([]);
+  // The other mode keeps the return address.
+  await screen.link('Sign in').click();
+  await expect(page).toHaveURL(/\/sign-in\?return=%2Fplans$/);
+  await expect(page).toHaveTitle('Sign in · Oggio');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});
+
+test('sign-in shows no privacy line and links to sign-up', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve();
+  await screen.open('sign-in');
+  await expect(screen.lead).toHaveText(
+    'Sign in with the Google account you signed up with. Today’s picks are waiting.',
+  );
+  await expect(screen.google).toHaveAccessibleName('Sign in with Google');
+  await expect(screen.privacyLine).toHaveCount(0);
+  await expect(screen.alert).toHaveCount(0);
+  expect(await screen.accessibilityIssues()).toEqual([]);
+  await screen.link('Sign up').click();
+  await expect(page).toHaveURL(/\/sign-up$/);
+});
+
+test('the button waits for Google once, then a closed window returns to a ready page', async ({
+  page,
+}) => {
+  const screen = new SignInPage(page);
+  let answer = () => {};
+  await screen.serve({
+    start: (route) =>
+      new Promise<void>((done) => {
+        answer = () => void route.fulfill({ json: { url: '/sign-in?state=cancelled' } }).then(done);
+      }),
+  });
+  await screen.open('sign-in', '?return=%2Faccount');
+  await screen.google.focus();
+  await page.keyboard.press('Enter');
+  await expect(screen.google).toHaveAccessibleName('Waiting for Google…');
+  await expect(screen.google).toBeDisabled();
+  await expect(screen.google).toHaveAttribute('aria-busy', 'true');
+  await expect(screen.status.filter({ hasText: 'Waiting for Google' })).toHaveCount(1);
+  // A second try while it waits starts nothing.
+  await screen.google.click({ force: true });
+  expect(screen.starts).toEqual([{ mode: 'sign-in', returnTo: '/account', another: false }]);
+  answer();
+  // Google sends the browser back by redirect. Here it comes back as a closed window.
+  await expect(page).toHaveURL(/state=cancelled/);
+  await expect(screen.alert).toHaveText(cancelled);
+  await expect(screen.google).toBeEnabled();
+  await expect(screen.google).toHaveAccessibleName('Sign in with Google');
+  expect(await screen.accessibilityIssues()).toEqual([]);
+});
+
+for (const [state, words] of [
+  ['cancelled', cancelled],
+  ['error', 'Google sign-in didn’t finish. Please try again.'],
+] as const) {
+  test(`an attempt that ends as ${state} says so once and can be tried again`, async ({ page }) => {
+    const screen = new SignInPage(page);
+    await screen.serve({ start: (route) => route.fulfill({ status: 429, json: {} }) });
+    await screen.open('sign-up', '?state=' + state);
+    await expect(screen.alert).toHaveText(words);
+    await expect(screen.alert).toHaveCount(1);
+    await expect(screen.google).toBeEnabled();
+    expect(await screen.accessibilityIssues()).toEqual([]);
+    // Trying again replaces the message. This time the limit answers.
+    await screen.google.click();
+    await expect(screen.alert).toHaveText('Too many tries. Wait a minute, then try again.');
+    await expect(screen.google).toBeEnabled();
+    // Switching mode clears it.
+    await screen.link('Sign in').click();
+    await expect(screen.alert).toHaveCount(0);
+  });
+}
+
+test('a failing server says so without naming a cause', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve({ start: (route) => route.fulfill({ status: 500, json: {} }) });
+  await screen.open('sign-in');
+  await screen.google.click();
+  await expect(screen.alert).toHaveText(
+    'Couldn’t sign you in right now. Please try again in a moment.',
+  );
+  await expect(screen.google).toBeEnabled();
+});
+
+test('with sign-in switched off the button is disabled and Back still works', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve({ configured: false });
+  await screen.open('sign-in');
+  await expect(screen.alert).toHaveText(
+    'Google sign-in isn’t available yet. You can keep using Oggio without an account.',
+  );
+  await expect(screen.google).toBeDisabled();
+  expect(await screen.accessibilityIssues()).toEqual([]);
+  await page.route('**/api/household', (route) => route.fulfill({ status: 401, json: {} }));
+  await screen.back.click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('a sign-in with no account offers that email or another Google account', async ({ page }) => {
+  const screen = new SignInPage(page);
+  const email = 'maya.rossi@gmail.com';
+  await screen.serve({ pendingEmail: email });
+  let accepted = 0;
+  await page.route('**/api/auth/pending/accept', (route) => {
+    accepted++;
+    return route.fulfill({ json: { next: '/explore' } });
+  });
+  await screen.open('sign-in', '?state=no-account');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'No Oggio account for that email yet',
+  );
+  await expect(screen.lead).toHaveText(
+    `${email} hasn’t signed up. Start a new household with it, or try the Google account you used before.`,
+  );
+  await expect(screen.lead.locator('strong')).toHaveText(email);
+  await expect(screen.accept).toHaveText('Sign up with ' + email);
+  await expect(screen.google).toHaveAccessibleName('Use another Google account');
+  await expect(screen.link('Sign up')).toHaveCount(0);
+  expect(await screen.accessibilityIssues()).toEqual([]);
+  // Another account drops the identity and asks Google for its account chooser.
+  await screen.google.click();
+  await expect(page).toHaveURL(/state=cancelled/);
+  expect(screen.starts).toEqual([{ mode: 'sign-in', returnTo: null, another: true }]);
+  // "Sign up with {email}" needs no second trip to Google.
+  await screen.open('sign-in', '?state=no-account');
+  await screen.accept.click();
+  await expect(page).toHaveURL(/\/explore$/);
+  expect(accepted).toBe(1);
+  expect(screen.starts).toHaveLength(1);
+});
+
+test('the no-account state never shows once the identity is gone, or on sign-up', async ({
+  page,
+}) => {
+  const screen = new SignInPage(page);
+  await screen.serve({ pendingEmail: null });
+  await screen.open('sign-in', '?state=no-account');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back');
+  await screen.serve({ pendingEmail: 'maya.rossi@gmail.com' });
+  await screen.open('sign-up', '?state=no-account');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Get a pick for your family, every day',
+  );
+});
+
+test('the pick Welcome features shows beside the page only on a wide screen', async ({ page }) => {
+  const screen = new SignInPage(page);
+  await screen.serve();
+  const photos: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('charlie-brown')) photos.push(request.url());
+  });
+  await screen.open('sign-in');
+  await expect(screen.google).toBeVisible();
+  await expect(screen.aside).toHaveCount(0);
+  expect(photos).toEqual([]);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(screen.aside).toHaveText(
+    /Today’s pick near Toronto\s*Charlie Brown Christmas\s*2:00 PM – 3:30 PM · Hugh’s Room Live · From \$16\.37/,
+  );
+  await expect(screen.aside).toHaveAttribute('aria-hidden', 'true');
+  await expect(screen.aside.getByRole('link')).toHaveCount(0);
+  expect(await screen.accessibilityIssues()).toEqual([]);
+});

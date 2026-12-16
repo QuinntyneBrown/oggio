@@ -1,0 +1,53 @@
+import type { Page, Route } from '@playwright/test';
+import { Screen } from './screen';
+
+/** Sign-up and sign-in for an optional family account, at /sign-up and /sign-in. */
+export class SignInPage extends Screen {
+  /** Every body posted to start an attempt. */
+  readonly starts: unknown[] = [];
+
+  constructor(page: Page) {
+    super(page);
+  }
+
+  /** Answers the page's own calls. `start` decides what a new attempt gets back. */
+  async serve({
+    configured = true,
+    pendingEmail = null as string | null,
+    start = (route: Route) => route.fulfill({ json: { url: '/sign-in?state=cancelled' } }),
+  } = {}) {
+    await this.page.route('**/api/home-pick', (route) => route.fulfill({ status: 204 }));
+    await this.page.route('**/api/auth/state', (route) =>
+      route.fulfill({ json: { configured, pendingEmail } }),
+    );
+    await this.page.route('**/api/auth/google/start', (route) => {
+      this.starts.push(route.request().postDataJSON());
+      return start(route);
+    });
+  }
+  open(mode: 'sign-in' | 'sign-up' = 'sign-in', query = '') {
+    return this.page.goto('/' + mode + query);
+  }
+  /** The one Google button of the usual page, whatever it reads at the moment. */
+  get google() {
+    return this.page.locator('.auth__actions').getByRole('button').last();
+  }
+  get accept() {
+    return this.page.getByRole('button', { name: /^Sign up with .+@/ });
+  }
+  get back() {
+    return this.button('Back');
+  }
+  get home() {
+    return this.link('Back to oggio.app');
+  }
+  get lead() {
+    return this.page.locator('.auth__lead');
+  }
+  get privacyLine() {
+    return this.page.getByText('We only take your name and email from Google.');
+  }
+  get aside() {
+    return this.page.locator('.auth__aside');
+  }
+}

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
-import { FAMILY } from '@oggio/api';
+import { ACCOUNTS, FAMILY } from '@oggio/api';
 import { Today } from '@oggio/today';
 import { Welcome } from './welcome/welcome';
 import { backendForToday, startToday } from './today-head-start';
@@ -50,6 +50,20 @@ const resume: CanActivateFn = async (route) => {
     return router.createUrlTree(['/unavailable']);
   }
 };
+/** L2-152: a browser that is already signed in has no use for the sign-in pages. */
+const signedOut: CanActivateFn = async () => {
+  const router = inject(Router);
+  const family = inject(FAMILY);
+  try {
+    if (!(await inject(ACCOUNTS).identify())) return true;
+    const next = (await family.restore())?.next;
+    const question = next === 'name' || next === 'home' ? 'about' : next;
+    return router.createUrlTree(question ? ['/setup', question] : ['/today']);
+  } catch {
+    // Accounts are optional: a failed check never blocks the page that explains the failure.
+    return true;
+  }
+};
 export const routes: Routes = [
   {
     path: '',
@@ -68,6 +82,20 @@ export const routes: Routes = [
     path: 'unavailable',
     title: 'Unavailable · Oggio',
     loadComponent: () => import('./unavailable/unavailable').then((m) => m.Unavailable),
+  },
+  {
+    path: 'sign-in',
+    title: 'Sign in · Oggio',
+    data: { mode: 'sign-in' },
+    canActivate: [signedOut],
+    loadComponent: () => import('./auth/auth').then((m) => m.AuthPage),
+  },
+  {
+    path: 'sign-up',
+    title: 'Sign up · Oggio',
+    data: { mode: 'sign-up' },
+    canActivate: [signedOut],
+    loadComponent: () => import('./auth/auth').then((m) => m.AuthPage),
   },
   {
     path: 'household',

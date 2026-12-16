@@ -129,3 +129,26 @@
   border-radius: 50%;
   animation: spin var(--duration-spin) linear infinite;
 }
+// The Google sign-in button keeps its words while it waits: a spinner takes the place of the G.
+.btn--google {
+  --btn-border: var(--color-border-default);
+  gap: var(--space-3);
+  width: 100%;
+}
+.btn--google[aria-busy='true'] {
+  color: var(--btn-fg);
+  cursor: progress;
+  pointer-events: auto;
+}
+.btn--google[aria-busy='true']::after {
+  content: none;
+}
+.btn--google:disabled {
+  opacity: 1;
+}
+.btn--google:disabled:not([aria-busy='true']) {
+  opacity: 0.45;
+}
+.btn--google:disabled:hover {
+  background: var(--btn-bg);
+}
