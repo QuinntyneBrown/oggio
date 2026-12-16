@@ -151,7 +151,37 @@ it('keeps the correct name and error together after removing an earlier sibling'
   expect(fields.valid()).toBe(false);
   enter('input[enterkeyhint=next]', 'Ann');
   expect(fields.valid()).toBe(true);
-  expect(fields.answer()).toEqual({ children: [{ name: 'Ann', age: 5, interests: [] }] });
+  expect(fields.answer()).toEqual({
+    children: [{ name: 'Ann', age: 5, interests: [], previousIndex: 2 }],
+  });
+});
+
+it('distinguishes a new child from a rename when a saved child leaves in the same edit', () => {
+  const { fields, press, enter } = render('children');
+  press('Remove Ada');
+  const leo = { name: 'Leo', age: 8, interests: ['Lego'] };
+  expect(fields.answer()).toEqual({ children: [leo] });
+  press('Add another child');
+  enter('input[enterkeyhint=next]', 'Emil');
+  expect(fields.answer()).toEqual({
+    children: [
+      { ...leo, previousIndex: 1 },
+      { name: 'Emil', age: 0, interests: [], previousIndex: 0 },
+    ],
+  });
+});
+
+it('appends a new child without extra identifiers when no saved child left', () => {
+  const { fields, press, enter } = render('children');
+  press('Add another child');
+  enter('input[enterkeyhint=next]', 'Emil');
+  expect(fields.answer()).toEqual({
+    children: [
+      { name: 'Leo', age: 8, interests: ['Lego'] },
+      { name: 'Ada', age: 5, interests: [] },
+      { name: 'Emil', age: 0, interests: [] },
+    ],
+  });
 });
 
 it('opens and focuses each new child, stopping at ten', async () => {

@@ -87,6 +87,18 @@ export function answerFor(person: Person): PersonAnswer {
   return { name: person.name.trim(), age: +person.age, interests: person.interests };
 }
 
+export function answerForChildren(children: Person[], original: Person[]): PersonAnswer[] {
+  // A removed child can leave the same slot to a sibling or a new child.
+  // Include the original position only when the names no longer disambiguate it.
+  const remaining = new Set(children.map((child) => child.savedIndex));
+  const removed = original.some((child) => child.savedIndex && !remaining.has(child.savedIndex));
+  const needsIndex =
+    removed && children.some((child) => !child.savedIndex || child.name.trim() !== child.savedName);
+  return children.map((child) =>
+    needsIndex ? { ...answerFor(child), previousIndex: child.savedIndex } : answerFor(child),
+  );
+}
+
 export function removalMessage(before: string, after: string) {
   const partner = ['partner', 'family'].includes(before) && !['partner', 'family'].includes(after);
   const children = ['kids', 'family'].includes(before) && !['kids', 'family'].includes(after);

@@ -28,6 +28,7 @@ import {
 } from '@oggio/components';
 import {
   answerFor,
+  answerForChildren,
   faiths,
   homes,
   newChild,
@@ -159,7 +160,7 @@ export class HouseholdFields implements OnInit {
         return answerFor(data.partner);
       case 'children':
       case 'child-name':
-        return { children: data.children.map(answerFor) };
+        return { children: answerForChildren(data.children, this.initial().children) };
       case 'faith':
         return { faith: data.faith[0] ?? null };
       case 'driving':
