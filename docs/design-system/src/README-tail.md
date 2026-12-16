@@ -38,7 +38,7 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 **15 December 2026: grouped onboarding components.** No token changed value. The one-question mocks were replaced by seven grouped screens, so every `sources` link to `setup-name`, `setup-home`, `setup-partner-*`, `setup-child-*`, `setup-cars` and `setup-travel` now points to `setup-about`, `setup-partner`, `setup-children`, `setup-driving` or `household-edit`.
 
 - Six components added: [Choice card](components/choice-card.html), [Age stepper](components/age-stepper.html), [Person fields](components/person-fields.html), [Child card](components/child-card.html), [Reach figure](components/reach-figure.html) and [Edit answer](components/edit-answer.html). Their CSS is new sections of `assets/components.css`, with `form-group`, `range-scale` and `answers-group` beside them.
-- [Onboarding shell](components/onboarding-shell.html): below LG the progress bar is followed by “n/m”; the rail’s foot shows “n of m”. The footer carries a live count (`.onboard__live`) instead of the line “Private to your family. No sign-in.”, which was untrue once accounts became optional.
+- [Onboarding shell](components/onboarding-shell.html): shows “n/m” after the progress bar below LG and “n of m” below the step list from LG. Only the answers scroll. Tab reaches Skip before Continue. Keep the polite count (`.onboard__live`) mounted before the first update.
 
 **15 December 2026: carousel components extracted.** No token changed value and no page moved.
 

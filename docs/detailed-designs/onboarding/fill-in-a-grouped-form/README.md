@@ -12,7 +12,9 @@ About you checks both answers on Continue. A partner needs a name and an age fro
 
 A failed local check reopens an invalid child, links each message with `aria-describedby`, marks the answer `aria-invalid`, and focuses the first invalid control. No request leaves the page. [Server validation](../../../../backend/tests/Oggio.Tests/SetupGroupTests.cs) checks the whole group before writing. A keyed refusal opens the affected card, marks any other affected cards and focuses “Some answers need another look.” Each changed field clears its own error. The summary disappears when the last one clears. [Recovery checks](../../../test-plans/household-setup.md#correct-and-retry-a-group) cover the messages, focus order and preservation of other answers.
 
-The layout follows the viewport (L2-226): one column below LG with a progress bar and “n/m”, an aside with the group list and “n of m” from LG, and from XL the children list beside the open child. Each group has one `h1` that takes focus on arrival, a live note in the action bar for counts such as “3 interests picked for Luca”, and controls that are read-only while saving (L2-231).
+The [shell](../../../../frontend/projects/components/src/lib/onboarding-shell/onboarding-shell.scss) gives the answers their own scroll area. The header and action bar stay in view, including at 320 px. At 768 px the margins grow from 20 to 40 px and short forms sit in the centre. The list of steps replaces the progress bar at 992 px. Children and weekly plans put the selected form beside the list at 1200 px. Reading text stops at 36rem while working areas can use 880 px. The [layout checks](../../../../frontend/e2e/specs/setup-layout.spec.ts) exercise both sides of each breakpoint.
+
+The [footer](../../../../frontend/projects/components/src/lib/footer/footer.html) follows the fields. Tab reaches Skip before Continue at every width. On phones Continue appears above Skip. A polite, atomic status stays available before the first count. For a named partner the status includes the number of interests. For a named child it includes the age. [Person fields](../../../../frontend/projects/oggio/src/app/household/fields/person-fields.ts) announce only changes that the footer leaves out. Each card summary controls a separate panel. Closing the card removes the inputs from the tab order. [Keyboard checks](../../../../frontend/e2e/specs/setup-accessibility.spec.ts) and the [Windows walkthrough](../../../test-plans/announcements.md#grouped-setup) cover these transitions.
 
 `Wizard` handles About you, Faith and Location. `SetupGroup` and the Household editor use the same fields for partners, children and driving. `Plans` handles the final group. The [person design](../../household/record-household-members/README.md) describes the transition from older saved answers.
 
@@ -50,7 +52,7 @@ A group is saved whole or not at all, so every answer in it is checked before an
 </details>
 
 <details>
-<summary>L2-225: Group navigation and footer · Gap in the spec baseline</summary>
+<summary>L2-225: Group navigation and footer · Implemented</summary>
 
 1. Given any group, when it renders, then a footer separated by a hairline stays at the bottom of the screen with the main button "Continue" (the last group: L2-030) and nothing else unless this requirement says so. It does not say "No sign-in", because an account is optional (L1-028).
 2. Given XS, when the footer renders, then the main button is full width, the skip button (if any) is full width under it, the note (if any) sits above the buttons, centred, and the footer keeps the device's bottom safe area.
@@ -63,7 +65,7 @@ A group is saved whole or not at all, so every answer in it is checked before an
 </details>
 
 <details>
-<summary>L2-226: Setup layout across screen sizes · Gap in the spec baseline</summary>
+<summary>L2-226: Setup layout across screen sizes · Implemented</summary>
 
 1. Given XS and SM, when a group renders, then it is one column with a 20 px margin; Back is the arrow alone in a 44 × 44 px target; the progress bar fills the header row between Back and "{n}/{m}"; the wordmark shows above them.
 2. Given MD, when a group renders, then the margins are 40 px, Back shows its word, the heading is 40 px, and the content block is centred vertically in the space between the header and the footer when it is shorter than that space.
@@ -75,7 +77,7 @@ A group is saved whole or not at all, so every answer in it is checked before an
 </details>
 
 <details>
-<summary>L2-227: Person fields · Gap in the spec baseline</summary>
+<summary>L2-227: Person fields · Implemented</summary>
 
 Name, age and interests of one person are one block, used for the partner, for every child and for editing either from Household.
 
@@ -89,7 +91,7 @@ Name, age and interests of one person are one block, used for the partner, for e
 </details>
 
 <details>
-<summary>L2-231: Setup accessibility · Gap in the spec baseline</summary>
+<summary>L2-231: Setup accessibility · Implemented</summary>
 
 1. Given "Who's at home?", the cars and the faith choices, when they render, then each is a `radiogroup` (or native radios) with a visible legend or name, one tab stop, arrow keys moving the choice, and Space or a click selecting it.
 2. Given a child card summary, when it renders, then it is a button with `aria-expanded` and `aria-controls` for its form; the form of a closed card is not in the tab order.

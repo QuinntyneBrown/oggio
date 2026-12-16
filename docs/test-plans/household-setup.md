@@ -18,6 +18,19 @@ Compare the [first visit on a phone](welcome-phone.jpg) and [Maya's return in da
 | L2-010, L2-077 | Break the connection during a save and retry. Repeat when starting a household. | A failed save keeps the answer in place. A failed start opens the recovery screen. **Try again** returns to Welcome. |
 | L2-037 | After setup, [retry a failed Today request](see-todays-picks.md). | **Try again** reloads the picks in place and preserves the saved household. |
 
+### Navigate setup
+
+Use [four live household paths](../../frontend/e2e/live/setup-navigation.spec.ts) and the [layout measurements](../../frontend/e2e/specs/setup-layout.spec.ts). The saved examples show [a phone](setup-navigation/children-phone.png), [a tablet](setup-navigation/faith-tablet.png) and [a wide screen in dark mode](setup-navigation/children-dark.png).
+
+| Requirement | Action | Expected result |
+| --- | --- | --- |
+| L2-009.1–5, L2-225.6, L2-231.6 | Continue through all four household compositions and go back to Welcome. Change who lives at home. | Each heading takes focus at the top. The phone bar reports Question n of m with a value of 100 × n ÷ (m + 1), minimum 6. The following fraction and large panel count agree. The panel marks current and completed steps. Back restores answers and sends no PUT. |
+| L2-225.1–3,5,7, L2-226.1–4,6 | Scroll every group at 320, 575, 576, 767, 768, 991, 992, 1199, 1200 and 1600 px. Clear a previously saved faith with Skip, then reload. [Hold every write](../../frontend/e2e/specs/setup-saving.spec.ts). | The header and footer stay in place. Phone actions stack above the safe area. With a 34 px inset on a 640 px screen, the footer ends at 606 px. From 768 px the buttons sit together, at least 220 px each. Children and plans use two panes from 1200 px. Skip saves a null choice. While saving, repeated actions have no effect. |
+| L2-225.4, L2-231.1–5,8–9 | [Tab through the groups](../../frontend/e2e/specs/setup-accessibility.spec.ts) with reduced motion. Change choices, close and reopen cards, adjust ages, change chips, correct errors and edit a saved group. | Radios use one tab stop per group. Closed forms leave the tab order. Skip precedes Continue. Cards and the slider do not animate. [Each change is announced once](announcements.md#grouped-setup). |
+| L2-226.5, L2-231.7,10 | Run [reflow](../../frontend/e2e/specs/setup-navigation-reflow.spec.ts) and [axe](../../frontend/e2e/specs/setup-axe.spec.ts) with the fictional household. | At 320 px and double zoom, no label is cut off and focused controls stay clear. Controls have 44 × 44 px targets and age buttons measure 44 × 48 px. Text reaches 4.5 to 1 and icons 3 to 1 in both themes. |
+
+On 16 December 2026 the axe suite checked 58 states in each of six combinations of light and dark at 360, 768 and 1280 px. All 348 scans passed. A second run used a 1280 px Chromium window at 200% browser zoom. All 42 reflow cases for text, choices and saved groups passed in light, automatic dark and selected dark appearance. They include first visits, populated answers, validation and connection failures, writes in progress, device location, the child and plan limits, plan forms and retries.
+
 ### Correct and retry a group
 
 Use [the seven groups](../../frontend/e2e/specs/setup-recovery.spec.ts), [slow saves](../../frontend/e2e/specs/setup-saving.spec.ts), [zoom and keyboard checks](../../frontend/e2e/specs/setup-text-reflow.spec.ts) and [the SQLite household](../../backend/tests/Oggio.Tests/SetupGroupTests.cs). The examples use fictional people.

@@ -14,7 +14,9 @@ Changing the name keeps the next group's fields. Removing a partner or switching
 
 Back leaves the current draft in the tab. When a visitor leaves Location, [Wizard](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) ignores late device and preview replies. The [location checks](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.spec.ts) verify that neither reply writes an answer.
 
-`OnboardingShell` uses the visible group index and count. Below 992 px a progress bar and "n/m" show; from 992 px the aside lists the groups with "n of m" at its foot. Back moves to the previous visible group or, from `about`, to Welcome.
+[OnboardingShell](../../../../frontend/projects/components/src/lib/onboarding-shell/onboarding-shell.html) uses the same visible list for the heading, progress and Back. Below 992 px the fraction is n/m and the bar exposes 100 × n ÷ (m + 1), with a 6% minimum. From 992 px the left panel marks each finished step with a hidden “(done)” and the current one with `aria-current="step"`. Its foot gives the count after the save reminder.
+
+The [four live walks](../../../../frontend/e2e/live/setup-navigation.spec.ts) change household composition and follow every applicable group in both directions. Back leaves the server alone. The prior group restores its draft or saved values, scrolls its answers to the top and focuses its heading. Back from About you opens Welcome. [Skipping a saved faith](../../../test-plans/household-setup.md#navigate-setup) writes a null choice that survives reload.
 
 [Onboarding.SetupView](../../../../backend/src/Oggio.Domain/Onboarding.cs) supplies the same next group for opening, restoring and signing in. [setupRoute](../../../../frontend/projects/api/src/lib/household.ts) maps that group to the setup screen, returns to an unfinished Household edit when required, or opens Today. The [link checks](../../../../frontend/e2e/specs/setup-links.spec.ts) verify all four paths, progress and bookmarked addresses.
 
@@ -72,7 +74,7 @@ The aside and the count name the groups as "About you", "Your partner", "Childre
 </details>
 
 <details>
-<summary>L2-009: Progress and Back · Partial in the spec baseline</summary>
+<summary>L2-009: Progress and Back · Implemented</summary>
 
 1. Given any group below LG, when it renders, then a progress bar shows (index + 1) ÷ (visible groups + 1), at least 6%, never 100%, with the accessible name "Question {n} of {m}" and its value exposed to assistive technology, and the text "{n}/{m}" follows it.
 2. Given LG or wider, when a group renders, then a left panel (38% width, max 520 px) shows the wordmark and the appearance switch, "Setting up your household", a numbered list of the visible groups with done, current and upcoming states, and the note "Your answers save as you go. Close the tab and you'll come back to this question.". "{n} of {m}" shows at the foot of the panel, where n is the number of the current group in that list and m the number of visible groups.

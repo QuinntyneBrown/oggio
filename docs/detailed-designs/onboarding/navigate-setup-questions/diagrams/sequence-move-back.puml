@@ -23,8 +23,14 @@ box "Frontend — Oggio Angular" #E0F2FE
 end box
 n0 -> nsl : Back
 nsl -> nz : L2-009 Emit previous
-nz -> nr : Navigate to prior group or root
+nz -> nr : Navigate to previous visible group or Welcome without PUT
 nz -> nz : L2-007 Ignore late location callbacks
 nr --> nz : Route activated
-nz --> n0 : Prior group with draft or Welcome
+alt Another group
+  nz -> nsl : Restore saved answers and overlay any tab draft
+  nsl -> nsl : Update progress and scroll answers to top
+  nsl --> n0 : Focus question heading
+else From About you
+  nr --> n0 : Welcome
+end
 @enduml

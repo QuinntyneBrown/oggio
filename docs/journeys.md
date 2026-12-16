@@ -1,10 +1,10 @@
 # Oggio User Journeys
 
-**16 December 2026 · 143 of 246 requirements implemented (58%).** The [L2 register](specs/L2.md) lists **67 gaps** and **36 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 147 of 246 requirements implemented (60%).** The [L2 register](specs/L2.md) lists **65 gaps** and **34 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 77/80 | 3 | 0 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 78/80 | 2 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 27/31 | 4 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
@@ -14,7 +14,7 @@
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 0 | 15 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
-| [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 5/8 | 1 | 2 | 0 |
+| [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 3/4 | 0 | 1 | 0 |
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 2/8 | 5 | 1 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 0/4 | 3 | 1 | 0 |
@@ -23,7 +23,7 @@ The counts and percentages come from the register. `./ci` fails when they differ
 
 ### What still needs to change
 
-- **Setup and plans.** Finish draft recovery and keyboard navigation across the [five to seven setup groups](#grouped-onboarding). Use the [inline editor](#inline-plan-editor) during setup on wide screens. Keep the sheet on the Plans tab.
+- **Plans.** Add the [week view](#inline-plan-editor) and show today’s one-off outings above the weekly list.
 - **Today.** Extend [Today’s responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) to the other family pages. Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
 - **Scores and personalisation.** The [Oggio score](#oggio-score) needs scheduled runs, review tools and family displays. Families can save picks and record sitter dates. The [personal rows](#saved-event-sitter-and-weekend-carousels) still need to use those records. The weekend row can work independently.
 - **Accounts.** [Optional Google sign-in](#family-accounts-with-google) opens [My Account](#my-account-and-the-avatar). Add [messages](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [data controls](#data-export-and-account-deletion).
@@ -32,7 +32,7 @@ Completion counts only fully implemented requirements. A journey at 0% can alrea
 
 ## Welcome and event discovery
 
-**77 of 80 implemented (96%).** This total covers discovery and [family journeys](#family-journeys) together.
+**78 of 80 implemented (98%).** This total covers discovery and [family journeys](#family-journeys) together.
 
 Welcome shows the same editorial pick to every visitor. **Find events** starts household setup. **Browse public events** opens public calendars without creating a household. After setup, **Today** and **Ahead** use the family's answers and plans.
 
@@ -76,7 +76,7 @@ The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../fronten
 
 ## Family journeys
 
-**77 of 80 implemented (96%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
+**78 of 80 implemented (98%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
 
 | Journey | What you can do | Requirements | Completion |
 |---|---|---|---:|
@@ -108,7 +108,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 | [Add a partner](test-plans/household-setup.md#about-you-partner-and-children) | Enter your partner’s name and age together. Choose any interests, or leave them blank. | L2-005, L2-012, L2-014, L2-015 | 100% | 1 |
 | [Remove a plan](test-plans/weekly-plans.md) | Confirm removing a weekly plan, with Undo. | L2-028 | 100% | 1.5 |
 | [Month ahead](test-plans/month-ahead.md) | Preview thirty days on a calendar and open any day. | L2-042 | 100% | 2 |
-| [Go back](test-plans/household-setup.md#start-leave-and-resume) | Revisit a saved group. Removing someone keeps the other people’s answers in order. | L2-007, L2-009 | 50% | 1.5 |
+| [Go back](test-plans/household-setup.md#start-leave-and-resume) | Go back without saving. Revisit earlier answers on [all four paths](../frontend/e2e/live/setup-navigation.spec.ts). Removing someone keeps the other people’s answers in order. | L2-007, L2-009 | 100% | 1.5 |
 | [Start](test-plans/household-setup.md#start-leave-and-resume) | Choose Find events on Welcome to start household setup without an account. | L2-001 | 100% | 2.5 |
 | [Start over](test-plans/household-setup.md#start-leave-and-resume) | Discard an unfinished setup and begin again. | L2-003 | 100% | 0.5 |
 | [Keep a draft](test-plans/household-setup.md#start-leave-and-resume) | Reload the same tab to recover an unfinished group, including the open child card and travel settings. | L2-008 | 100% | 0.5 |
@@ -318,21 +318,21 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Grouped onboarding
 
-**5 of 8 implemented (63%).** The [setup path](specs/L2.md#l2-005-question-path) starts with [About you](mocks/pages/setup-about/default.html). [Grouped onboarding](mocks/README.md#grouped-onboarding) includes Partner and Children only when applicable. Faith, location, travel and weekly plans follow. The [onboarding shell](design-system/components/onboarding-shell.html) tracks the five to seven groups that apply. The setup footer no longer says “No sign-in”, which a family that signed up with Google read on every question ([checks](../frontend/e2e/specs/space-setup.spec.ts)).
+**8 of 8 implemented (100%).** The [setup path](specs/L2.md#l2-005-question-path) starts with [About you](mocks/pages/setup-about/default.html). [Grouped onboarding](mocks/README.md#grouped-onboarding) includes Partner and Children only when applicable. Faith, location, travel and weekly plans follow. The [onboarding shell](design-system/components/onboarding-shell.html) tracks five to seven groups. [Back and Continue](test-plans/household-setup.md#navigate-setup) keep their place while the answers scroll. The next heading takes focus at the top.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Start, resume or restart](detailed-designs/onboarding/save-and-restore-answers/README.md) | **Find events** and **Start over** open About you. Resume at the saved group, including from an old question link. Keep completed answers, prefill incomplete groups and restore unsent edits after reload. | `L2-001–L2-003`, `L2-005–L2-010`, `L2-230` | 90% |
-| [Fill in a group](detailed-designs/onboarding/fill-in-a-grouped-form/README.md) | Save one complete group on **Continue**. A rejection opens the affected child and shows [errors beside fields](mocks/pages/setup-children/invalid.html). Correct one answer at a time and keep earlier groups. Back revisits the previous group. Changing who lives at home removes answers that no longer apply. | `L2-012`, `L2-013`, `L2-224`, `L2-225`, `L2-230` | 80% |
-| [Use any screen size](detailed-designs/onboarding/fill-in-a-grouped-form/README.md#requirements) | Get a progress bar on phones, a side list from large screens and the children beside their fields from extra-large ones. | `L2-226` | 0% |
+| [Start, resume or restart](detailed-designs/onboarding/save-and-restore-answers/README.md) | **Find events** and **Start over** open About you. Resume at the saved group, including from an old question link. Keep completed answers, prefill incomplete groups and restore unsent edits after reload. | `L2-001–L2-003`, `L2-005–L2-010`, `L2-230` | 100% |
+| [Fill in a group](detailed-designs/onboarding/fill-in-a-grouped-form/README.md) | Save one complete group on **Continue**. A rejection opens the affected child and shows [errors beside fields](mocks/pages/setup-children/invalid.html). Correct one answer at a time and keep earlier groups. Back revisits the previous group. Changing who lives at home removes answers that no longer apply. | `L2-012`, `L2-013`, `L2-224`, `L2-225`, `L2-230` | 100% |
+| [Use any screen size](detailed-designs/onboarding/fill-in-a-grouped-form/README.md#requirements) | Follow the progress bar on phones or the [step list on larger screens](test-plans/setup-navigation/children-dark.png). At 1200 px, edit a child or weekly plan beside the list. | `L2-226` | 100% |
 | [Add a person](detailed-designs/household/record-household-members/README.md) | Enter a partner’s or child’s name, age and optional interests together. Use the age stepper and add up to ten [child cards](mocks/pages/setup-children/default.html). | `L2-014–L2-016`, `L2-227` | 100% |
 | [See your reach](detailed-designs/household/configure-travel-limits/README.md) | See [how far you can go](test-plans/household-setup.md#cars-time-and-reach) by car or on foot. From 768 px the [reach figure](mocks/pages/setup-driving/default.html) shows the distance for the selected time. | `L2-022`, `L2-023`, `L2-228` | 100% |
 | [Edit one group](detailed-designs/household/edit-one-group-from-household/README.md) | Open a prefilled group from People, Place and travel or Faith. Cancel without saving or [save changes](mocks/pages/household/saved.html). New answers affect tomorrow’s picks. Today’s picks stay. | `L2-064`, `L2-065`, `L2-229` | 100% |
-| [Use setup with a keyboard or screen reader](detailed-designs/onboarding/fill-in-a-grouped-form/README.md#requirements) | Hear each group announced, tab through its fields and hear counts as they change. | `L2-231` | 0% |
+| [Use setup with a keyboard or screen reader](detailed-designs/onboarding/fill-in-a-grouped-form/README.md#requirements) | Tab through each group and [hear changes once](test-plans/announcements.md#grouped-setup), including the first saved plan. Return to earlier answers without saving. | `L2-231` | 100% |
 
 ## Inline plan editor
 
-**3 of 4 implemented (75%).** The [sheet and removal confirmation](specs/L2.md#l2-234-plan-sheet-and-removal-confirm) already exist in part. Update the titles, actions and [form fields](../frontend/projects/components/src/lib/plan-form/plan-form.html), then add the [setup pane](design-system/components/plan-pane.html) and week view.
+**3 of 4 implemented (75%).** The [plan sheet](specs/L2.md#l2-234-plan-sheet-and-removal-confirm) and [wide setup pane](design-system/components/plan-pane.html) share their fields and preserve drafts across layout changes. The week view remains open.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
