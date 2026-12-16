@@ -237,6 +237,14 @@ test('a retry reserves the sections immediately but shows skeletons only after 2
     await pending.waiting;
     await route.fulfill({ json: maya });
   });
+  // The device list loads beside the account; hold it, so both loading states are certain.
+  await page.route('**/api/account/sessions', async (route) => {
+    await pending.waiting;
+    const session = { name: 'Chrome on Mac', kind: 'computer', place: null, current: true };
+    await route.fulfill({
+      json: { sessions: [{ ...session, lastActiveAt: '2026-06-02T12:00:00Z' }] },
+    });
+  });
   await page.clock.install();
   await account.open();
   await expect(account.title).toHaveText('My account');
@@ -246,13 +254,13 @@ test('a retry reserves the sections immediately but shows skeletons only after 2
   await page.clock.pauseAt(new Date(Date.now() + 60_000));
   await account.tryAgain.press('Enter');
   await page.clock.runFor(190);
-  await expect(account.status).toHaveText(['Loading your account…']);
+  await expect(account.status).toHaveText(['Loading your account…', 'Loading your devices…']);
   await expect(account.signOut).toBeVisible();
   await expect(account.section('Sign-in')).toContainText('Oggio has no password of its own.');
-  await expect(account.main.locator('og-skeleton')).toHaveCount(4);
+  await expect(account.main.locator('og-skeleton')).toHaveCount(6);
   await expect(account.main.locator('og-skeleton:visible')).toHaveCount(0);
   await page.clock.runFor(35);
-  await expect(account.main.locator('og-skeleton:visible')).toHaveCount(4);
+  await expect(account.main.locator('og-skeleton:visible')).toHaveCount(6);
   await expect(account.avatar).toHaveClass(/account-avatar--skeleton/);
   await expect(account.avatar).toBeVisible();
   await expect(account.manage).toHaveCount(0);

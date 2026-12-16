@@ -73,3 +73,14 @@
   width: var(--icon-size-sm);
   height: var(--icon-size-sm);
 }
+// The waiting row is exactly as tall as the row that replaces it (L2-206).
+.device__name,
+.device__line {
+  height: 1lh;
+}
+.device__name og-skeleton,
+.device__line og-skeleton {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}

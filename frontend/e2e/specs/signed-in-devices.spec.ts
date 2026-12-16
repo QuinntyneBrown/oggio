@@ -146,3 +146,19 @@ test.describe('an ended session', () => {
     await expect(page).toHaveURL(/\/sign-in\?return=%2Faccount$/);
   });
 });
+
+test('nothing moves when the list replaces the waiting row', async ({ page }) => {
+  let answer!: () => void;
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route('**/api/account/sessions', async (route) => {
+    await held;
+    await route.fulfill({ json: { sessions: [device('Chrome on Mac', 0, { current: true })] } });
+  });
+  await page.goto('/account');
+  await expect(section(page).locator('og-skeleton').first()).toBeVisible();
+  const height = async () => (await section(page).boundingBox())!.height;
+  const before = await height();
+  answer();
+  await expect(rows(page)).toHaveCount(1);
+  expect(await height()).toBeCloseTo(before, 0);
+});
