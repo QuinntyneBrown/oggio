@@ -27,7 +27,8 @@
   font: var(--font-weight-semibold) var(--font-size-question-sm) / 1.05 var(--font-family-brand);
   letter-spacing: var(--letter-spacing-display);
 }
-.landing__lead {
+.landing__lead,
+.landing__meta {
   margin-top: var(--space-2);
   font: var(--text-body-compact);
   color: var(--color-fg-muted);
@@ -104,11 +105,8 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1-5) var(--space-5);
-  margin-top: var(--space-2);
   padding: 0;
   list-style: none;
-  font: var(--text-body-compact);
-  color: var(--color-fg-muted);
   li {
     display: flex;
     align-items: center;
@@ -214,5 +212,7 @@ og-toast {
 .row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0;
+  align-items: center;
+  gap: 0 1ch;
+  margin: -0.5rem 0;
 }

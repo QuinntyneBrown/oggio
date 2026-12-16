@@ -1,6 +1,4 @@
 :host {
-  /* The 44 px target may overlap the space around a title rather than push the page down. */
-  margin-block: -0.5rem;
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
@@ -40,7 +38,8 @@
 }
 .chip:focus-visible {
   outline: 2px solid var(--action);
-  outline-offset: 2px;
+  /* Drawn inside, so a neighbour or a clipped edge cannot hide part of it. */
+  outline-offset: -2px;
 }
 .chip b {
   font: 600 1rem/1 var(--brand);
