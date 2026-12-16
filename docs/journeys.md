@@ -158,7 +158,7 @@ The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mo
 
 ## Today carousels
 
-**15 of 17 implemented (88%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows are planned. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
+**15 of 17 implemented (88%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows fill themselves for each family. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
 
 The ten journeys total **39.5 estimated days** for code, tests and browser checks.
 
