@@ -8,6 +8,7 @@ export class AdminCarouselsPage extends AdminPage {
   readonly create = this.link('New carousel');
   readonly add = this.button('Add events');
   readonly picker = this.page.getByRole('dialog', { name: 'Add events' });
+  readonly options = this.picker.getByRole('checkbox');
   readonly rows = this.main.getByRole('listitem');
   readonly picks = this.main.getByRole('list', { name: 'Selected events' }).getByRole('listitem');
   readonly selectedTitles = this.picks.locator('strong');

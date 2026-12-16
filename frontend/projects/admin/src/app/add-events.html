@@ -16,7 +16,7 @@
   >
     @if (results.hasValue()) {
       <ul>
-        @for (item of results.value(); track item.id) {
+        @for (item of visible(); track item.id) {
           @let added = existing().has(item.id);
           <li>
             <label>
@@ -46,6 +46,9 @@
           </li>
         }
       </ul>
+      @if (visible().length < results.value().length) {
+        <og-button variant="secondary" (activated)="more()">Show more events</og-button>
+      }
     }
   </og-load-state>
   @if (limit()) {
