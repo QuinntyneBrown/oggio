@@ -203,6 +203,11 @@ test('limits hand-picked carousels to 30 events and cancels a pending addition',
   await shell.open('/carousels/new');
   await carousels.openPicker();
   await expect(carousels.button('Add 0 events')).toBeDisabled();
+  // A catalogue holds thousands of events, so the picker lists them a page at a time.
+  await expect(carousels.options).toHaveCount(30);
+  await carousels.act('Show more events');
+  await expect(carousels.options).toHaveCount(31);
+  await expect(carousels.button('Show more events')).toHaveCount(0);
   for (const event of api.data.events) await carousels.tick(event.title);
   await expect(carousels.alert).toContainText('A carousel holds up to 30 events.');
   await expect(carousels.event('Session 31')).not.toBeChecked();
@@ -210,6 +215,7 @@ test('limits hand-picked carousels to 30 events and cancels a pending addition',
   await expect(carousels.picks).toHaveCount(30);
   await carousels.act('Remove Session 01');
   await carousels.openPicker();
+  await carousels.act('Show more events');
   await carousels.tick('Session 31');
   await carousels.act('Cancel');
   await expect(carousels.add).toBeFocused();

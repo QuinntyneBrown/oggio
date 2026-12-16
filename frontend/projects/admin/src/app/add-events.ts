@@ -3,6 +3,7 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   output,
   resource,
   signal,
@@ -36,6 +37,14 @@ export class AddEvents {
     params: () => (this.open() ? this.query().trim() : undefined),
     loader: ({ params }) => this.api.events(params),
   });
+  // A catalogue holds thousands of events. Render one page, as the Events screen does.
+  protected readonly shown = linkedSignal({
+    source: () => (this.results.hasValue() ? this.results.value() : []),
+    computation: () => 30,
+  });
+  protected readonly visible = computed(() =>
+    this.results.hasValue() ? this.results.value().slice(0, this.shown()) : [],
+  );
   protected readonly found = computed(() =>
     this.query() && this.results.hasValue() ? eventsFound(this.results.value().length) : '',
   );
@@ -48,6 +57,9 @@ export class AddEvents {
     this.limit.set(false);
     this.query.set('');
     this.open.set(true);
+  }
+  protected more() {
+    this.shown.update((count) => count + 30);
   }
   protected tick(item: PickedEvent, box: HTMLInputElement) {
     this.limit.set(false);

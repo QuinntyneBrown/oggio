@@ -41,7 +41,7 @@ first save. It stays fixed for that draft.
 
 | Kind | How to fill it |
 | --- | --- |
-| **Hand-picked** | Choose **Add events** and search upcoming published events by title, venue or organiser. Select up to 30. The preview follows your selection order. Use **Move up**, **Move down** or **Remove** to change it. |
+| **Hand-picked** | Choose **Add events** and search upcoming published events by title, venue or organiser. Select up to 30. The list shows 30 events at a time. Choose **Show more events** or narrow the search. The preview follows your selection order. Use **Move up**, **Move down** or **Remove** to change it. |
 | **Automatic** | Pick a rule such as **Free**. The preview counts matching events over the next seven days. Travel estimates start in central Toronto. |
 | **Personal** | Choose a signal and follow the hints for the title and note. **Something you saved** needs `{saved}` in the title. **A night out** needs `{when}` in the note. The preview uses a fictional family, saved event and sitter booking. |
 
