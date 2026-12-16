@@ -17,10 +17,20 @@ import { Router } from '@angular/router';
 import { ACCOUNTS, FAMILY } from '@oggio/api';
 import { AccountAvatar, Alert, Button, Icon, PageHeading, Skeleton } from '@oggio/components';
 import { googleArrival } from '../auth/google-trip';
+import { MorningPick } from './morning-pick';
 
 /** L2-169: the one place a signed-in family sees its account and signs out of it. */
 @Component({
-  imports: [AccountAvatar, Alert, Button, Icon, NgTemplateOutlet, PageHeading, Skeleton],
+  imports: [
+    AccountAvatar,
+    Alert,
+    Button,
+    Icon,
+    MorningPick,
+    NgTemplateOutlet,
+    PageHeading,
+    Skeleton,
+  ],
   host: {
     class: 'og-ui',
     '(window:pagehide)': 'pause()',

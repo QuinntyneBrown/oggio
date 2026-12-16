@@ -32,6 +32,9 @@ public sealed class AccountSite : WebApplicationFactory<Program>
     public GoogleFake Google { get; }
     public string WebRoot { get; init; } = Path.Combine(AppContext.BaseDirectory, "public");
 
+    /// <summary>Further configuration, such as email delivery, read when the host starts.</summary>
+    public Dictionary<string, string> Settings { get; init; } = [];
+
     /// <param name="log">Receives every record the site's own code writes, for a test that reads the log.</param>
     public AccountSite(bool configured = true, string environment = "Testing", LoggingTests.Capture? log = null)
     {
@@ -60,7 +63,9 @@ public sealed class AccountSite : WebApplicationFactory<Program>
         return bytes.ToArray();
     }
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        foreach (var (key, value) in Settings) builder.UseSetting(key, value);
         builder.UseEnvironment(environment).UseWebRoot(WebRoot)
             .UseSetting("Accounts:Google:ClientId", configured ? ClientId : "")
             .UseSetting("Accounts:Google:ClientSecret", configured ? "test-secret" : "")
@@ -76,6 +81,7 @@ public sealed class AccountSite : WebApplicationFactory<Program>
                     services.AddOpenTelemetry().WithTracing(tracing => tracing.AddAspNetCoreInstrumentation());
                 }
             });
+    }
 
     /// <summary>A browser with its own cookies. It never follows a redirect, so each step can be read.</summary>
     public HttpClient Browser(string origin = Origin, string? agent = null)

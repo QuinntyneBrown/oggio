@@ -34,6 +34,8 @@ export class Toast {
       )[this.tone()],
   );
   readonly top = input(false);
+  /** In the flow of a region the page places, so several messages stack (L2-187). */
+  readonly inline = input(false);
   readonly duration = input(5000);
   readonly actionHref = input('');
   readonly linkLabel = input('');

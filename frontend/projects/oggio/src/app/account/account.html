@@ -98,6 +98,9 @@
               there.
             </p>
           </section>
+          @if (me) {
+            <og-morning-pick [email]="me.email" />
+          }
         </div>
         <section class="account__side" aria-labelledby="account-sign-out">
           <h2 class="settings__title" id="account-sign-out">Sign out</h2>

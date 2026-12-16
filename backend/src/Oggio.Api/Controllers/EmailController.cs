@@ -1,0 +1,73 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+using Oggio.Api.Accounts;
+
+namespace Oggio.Api.Controllers;
+
+[ApiController]
+public sealed class EmailController(AccountStore accounts, EmailPreferences preferences, UnsubscribeTokens tokens)
+    : ControllerBase
+{
+    private Guid SignedIn => AccountSession.Current(HttpContext)?.Account ?? throw new UnauthorizedAccessException();
+
+    [HttpGet("api/account/preferences")]
+    public async Task<IActionResult> Get(CancellationToken token)
+    {
+        if (await accounts.Find(SignedIn, token) is not { } account) throw new UnauthorizedAccessException();
+        return Ok(new
+        {
+            available = preferences.Available, emailPick = account.EmailPick, emailTime = account.EmailTime,
+            weeklyLookAhead = account.WeeklyLookAhead,
+        });
+    }
+
+    /// <summary>The account comes from the session alone. A body with anything unexpected saves nothing.</summary>
+    [HttpPatch("api/account/preferences")]
+    [RequestSizeLimit(1024)]
+    public async Task<IActionResult> Change([FromBody] JsonElement body, CancellationToken token)
+    {
+        var account = SignedIn;
+        if (!preferences.Available) return Problem(statusCode: 404);
+        bool? emailPick = null, weekly = null;
+        string? time = null;
+        var seen = new HashSet<string>();
+        if (body.ValueKind != JsonValueKind.Object) return Refused();
+        foreach (var field in body.EnumerateObject())
+        {
+            var flag = field.Value.ValueKind is JsonValueKind.True or JsonValueKind.False;
+            if (!seen.Add(field.Name)) return Refused();
+            if (field.Name == "emailPick" && flag) emailPick = field.Value.GetBoolean();
+            else if (field.Name == "weeklyLookAhead" && flag) weekly = field.Value.GetBoolean();
+            else if (field.Name == "emailTime" && field.Value.ValueKind == JsonValueKind.String &&
+                EmailPreferences.Times.Contains(field.Value.GetString())) time = field.Value.GetString();
+            else return Refused();
+        }
+        if (seen.Count == 0) return Refused();
+        await preferences.Save(account, emailPick, time, weekly, token);
+        return NoContent();
+    }
+
+    /// <summary>What the confirm page shows. It changes nothing, so a mail scanner is harmless.</summary>
+    [HttpGet("api/unsubscribe")]
+    public async Task<IActionResult> Details([FromQuery(Name = "t")] string? link, CancellationToken token)
+    {
+        if (tokens.Read(link) is not { } named || await accounts.Find(named.Account, token) is not { } account)
+            return Problem(statusCode: 404);
+        return Ok(new { kind = named.Kind, email = account.Email });
+    }
+
+    /// <summary>
+    /// L2-192: one-click unsubscribe (RFC 8058) and the page's button. A mail app has no session and
+    /// sends no origin, so the signed link alone is the authority.
+    /// </summary>
+    [HttpPost("unsubscribe")]
+    [RequestSizeLimit(1024)]
+    public async Task<IActionResult> Stop([FromQuery(Name = "t")] string? link, CancellationToken token)
+    {
+        if (tokens.Read(link) is not { } named) return Problem(statusCode: 404);
+        await preferences.Stop(named.Account, named.Kind, token);
+        return Ok();
+    }
+
+    private ObjectResult Refused() => Problem(statusCode: 400, detail: "Check your choice.");
+}

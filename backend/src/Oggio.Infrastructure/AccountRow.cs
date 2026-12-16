@@ -13,6 +13,13 @@ public sealed class AccountRow
     public string? HouseholdId { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset LastSignInAt { get; set; }
+    // L2-187, L2-193: every email is off until the family turns it on, which records their consent.
+    public bool EmailPick { get; set; }
+    public DateTimeOffset? EmailPickConsentAt { get; set; }
+    /// <summary>The local time of the morning email.</summary>
+    public string EmailTime { get; set; } = "07:00";
+    public bool WeeklyLookAhead { get; set; }
+    public DateTimeOffset? WeeklyLookAheadConsentAt { get; set; }
 }
 
 // L2-162, L2-200: one signed-in browser. The id is the SHA-256 of its cookie value.

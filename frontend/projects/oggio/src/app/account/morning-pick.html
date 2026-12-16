@@ -1,0 +1,76 @@
+@if (choices(); as mine) {
+  @if (mine.available) {
+    <section aria-labelledby="account-morning">
+      <h2 class="morning__title" id="account-morning">Your morning pick</h2>
+      <ul class="morning__list">
+        <li class="morning__row">
+          <span class="morning__text">
+            <span class="morning__label" id="pref-email-label">Email me today’s pick</span>
+            <span class="morning__hint" id="pref-email-hint">{{
+              mine.emailPick
+                ? 'Every morning at ' + mine.emailTime + ', to ' + email()
+                : 'Off — you’ll see picks when you open Oggio'
+            }}</span>
+          </span>
+          @if (mine.emailPick) {
+            <span class="morning__time">
+              <og-select
+                label="Email time"
+                [options]="times"
+                [value]="mine.emailTime"
+                [disabled]="saving().has('emailTime')"
+                [busy]="saving().has('emailTime')"
+                (valueChange)="save('emailTime', $event)"
+              />
+            </span>
+          }
+          <span class="morning__switch">
+            <og-switch
+              labelledby="pref-email-label"
+              describedby="pref-email-hint"
+              [checked]="mine.emailPick"
+              [disabled]="saving().has('emailPick')"
+              [busy]="saving().has('emailPick')"
+              (checkedChange)="save('emailPick', $event)"
+            />
+          </span>
+        </li>
+        <li class="morning__row">
+          <span class="morning__text">
+            <span class="morning__label" id="pref-week-label">Sunday look-ahead</span>
+            <span class="morning__hint" id="pref-week-hint"
+              >The week’s best bets, Sunday at 18:00</span
+            >
+          </span>
+          <span class="morning__switch">
+            <og-switch
+              labelledby="pref-week-label"
+              describedby="pref-week-hint"
+              [checked]="mine.weeklyLookAhead"
+              [disabled]="saving().has('weeklyLookAhead')"
+              [busy]="saving().has('weeklyLookAhead')"
+              (checkedChange)="save('weeklyLookAhead', $event)"
+            />
+          </span>
+        </li>
+      </ul>
+    </section>
+  }
+}
+@if (messages().length) {
+  <div class="morning__messages">
+    @for (message of messages(); track message.id) {
+      <og-toast
+        [inline]="true"
+        [tone]="message.tone"
+        [duration]="4500"
+        [dismissible]="message.tone === 'danger'"
+        [action]="message.tone === 'success' ? 'OK' : ''"
+        (openChange)="dismiss(message.id)"
+        >{{
+          message.tone === 'success' ? 'Saved.' : 'Couldn’t save that. It’s back the way it was.'
+        }}</og-toast
+      >
+    }
+  </div>
+}

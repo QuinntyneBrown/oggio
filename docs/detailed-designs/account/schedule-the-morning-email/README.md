@@ -14,7 +14,7 @@ The page that holds the section is in [View My Account](../view-my-account/READM
 
 ## Description
 
-No preferences or email code exists yet. This section describes the components that the design introduces. Names are proposals.
+The saved choices (`EmailController`, `EmailPreferences`), the unsubscribe link (`UnsubscribeTokens`) and its page exist. Nothing sends email yet, so the section is hidden until `Email:Delivery` is set, and the link needs the `Email:UnsubscribeKey` secret (32 random bytes, base64). The sending parts below are still proposals.
 
 `MorningPickSection` renders the three rows from `GET /api/account/preferences` (skeleton rows until it answers) and sends each change on its own through `PreferencesApi.patch()`. A row shows its new value at once, its switch goes busy and disabled, and a "Saved." message is announced politely only after a 204. On failure, timeout or 5xx the row returns to its previous value and "Couldn’t save that. It’s back the way it was." is announced through `role="alert"` (L2-187). A 401 sends the visitor to sign-in once.
 
@@ -33,7 +33,7 @@ No preferences or email code exists yet. This section describes the components t
 | No pick today | No email |
 | Bounce or spam complaint | The email switches are turned off |
 
-**Acceptance tests** — `<TO SUPPLY>`. Each test shall name the L2s it covers.
+**Acceptance tests** — [saved choices and links](../../../../backend/tests/Oggio.Tests/EmailPreferencesTests.cs), [the section](../../../../frontend/e2e/specs/email-preferences.spec.ts) and [the unsubscribe page](../../../../frontend/e2e/specs/unsubscribe.spec.ts). The morning email has none yet.
 
 **Mocks** — [Default](../../../mocks/pages/account/default.html) · [Email off](../../../mocks/pages/account/email-off.html) · [Saving](../../../mocks/pages/account/saving.html) · [Saved](../../../mocks/notifications/account-toast/success.html) · [Couldn’t save](../../../mocks/notifications/account-toast/danger.html) · [Morning email, derived](../../../mocks/notifications/morning-email/default.html) · [Unsubscribe, derived](../../../mocks/pages/unsubscribe/default.html) · [Unsubscribed](../../../mocks/pages/unsubscribe/done.html) · [Link expired](../../../mocks/pages/unsubscribe/error.html)
 

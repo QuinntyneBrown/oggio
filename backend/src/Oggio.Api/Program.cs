@@ -75,12 +75,16 @@ app.Use(async (context, next) =>
 {
     // L2-094, L2-158, L2-176: discard the whole query before any handler or error path runs.
     var account = context.Request.Path.StartsWithSegments("/api/account");
-    if (account || context.Request.Path.StartsWithSegments("/auth/google/callback"))
+    // L2-192: an unsubscribe link signs the change, so it stays out of telemetry and caches.
+    var unsubscribe = context.Request.Path.StartsWithSegments("/unsubscribe") ||
+        context.Request.Path.StartsWithSegments("/api/unsubscribe");
+    if (account || unsubscribe || context.Request.Path.StartsWithSegments("/auth/google/callback"))
         System.Diagnostics.Activity.Current?.SetTag("url.query", null);
     context.Response.OnStarting(() =>
     {
         // The session determines the answer even when a limiter or the 401 handler answers first.
         if (account) context.Response.Headers.AppendCommaSeparatedValues("Vary", "Cookie");
+        if (unsubscribe) context.Response.Headers.CacheControl = "no-store";
         BrowserPolicy.Apply(context, app.Environment.IsDevelopment());
         return Task.CompletedTask;
     });
