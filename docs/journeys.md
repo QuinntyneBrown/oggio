@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 201 of 246 requirements implemented (82%).** The [L2 register](specs/L2.md) lists **18 gaps** and **27 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 203 of 246 requirements implemented (83%).** The [L2 register](specs/L2.md) lists **15 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -12,7 +12,7 @@
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 16/17 | 1 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 9/13 | 4 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 3/15 | 11 | 1 | 0 |
-| [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 6/13 | 4 | 3 | 0 |
+| [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 8/13 | 5 | 0 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
@@ -158,7 +158,7 @@ The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mo
 
 ## Today carousels
 
-**15 of 17 implemented (88%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows fill themselves for each family. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
+**15 of 17 implemented (88%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows are planned. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
 
 The ten journeys total **39.5 estimated days** for code, tests and browser checks.
 
@@ -175,7 +175,7 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 
 | Journey | What the team will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [Review the carousel list](detailed-designs/admin/list-and-order-carousels/README.md) | Open **Carousels** between Events and Home page. Filter drafts, check the kind, fill, size and status, act on each row and spot “Needs 3 events” or events waiting for review. | `L2-143`, `L2-114` | 100% | 2.5 |
+| [Review the carousel list](detailed-designs/admin/list-and-order-carousels/README.md) | Open **Carousels** between Events and Home page. Filter drafts, check the kind, fill, size and status, act on each row and spot “Needs 3 events”. Suggestions are planned. | `L2-143`, `L2-114` | 100% | 2.5 |
 | [Create and edit a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md) | Save and publish Hand-picked, Automatic or Personal carousels. Set the title, note, size and dates. Preview real listings with their scores, or a sample family. Saved changes to a live carousel reach families on their next visit. Check history, protect unsaved work and recover from a [conflicting edit](mocks/pages/admin-carousel/stale.html). | `L2-144`, `L2-150` | 50% | 6 |
 | [Choose events for a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md#description) | Open **Add events**, search upcoming published events and tick up to 30. Reorder them with Move up and Move down, or remove one. | `L2-145` | 100% | 2 |
 | [Publish, pause, reorder and delete](detailed-designs/admin/list-and-order-carousels/README.md#description) | Confirm **Put it live**, pause with **Undo**, move a carousel by its menu or drag handle, or delete it and undo within one minute. Families see each change on their next visit. | `L2-146` | 100% | 3 |
@@ -279,7 +279,7 @@ The six journeys total **17 estimated days** for code, tests and browser checks.
 
 ## Devices and remote sign-out
 
-**6 of 13 implemented (46%).** Review [Signed in on](mocks/README.md#signed-in-on) and [confirm remote sign-out](mocks/dialogs/account-sign-out-others/default.html). Other browsers lose account access and push notifications but keep local household access. The current session stays active.
+**8 of 13 implemented (62%).** Review [Signed in on](mocks/README.md#signed-in-on) and [confirm remote sign-out](mocks/dialogs/account-sign-out-others/default.html). Other browsers lose account access and push notifications but keep local household access. The current session stays active.
 
 The six journeys total **14.5 estimated days** for code, tests and browser checks.
 
@@ -289,8 +289,8 @@ The six journeys total **14.5 estimated days** for code, tests and browser check
 | [Recognise a device](detailed-designs/account/list-signed-in-devices/README.md#description) | Read each device as a browser and system, such as “Safari on iPhone”, with a city and when it was last used: “Active now”, “25 minutes ago”, “3 days ago”. | `L2-198`, `L2-199` | 50% | 2.5 |
 | [Sign out your other devices](detailed-designs/account/sign-out-other-devices/README.md) | Choose **Sign out of other devices**, read which devices will need to sign in again, and choose **Sign them out**. See **Signing out…**, then only this device and “Signed out of your other devices.” If it fails, read why and try again. | `L2-202`, `L2-203`, `L2-204` | 100% | 4 |
 | [Stop a lost device](detailed-designs/account/sign-out-other-devices/README.md#description) | After you sign a device out, its next request is refused. It goes to sign-in or loses its account entry, receives no push, and keeps its household. | `L2-205` | 0% | 1.5 |
-| [See the list while it loads or fails](detailed-designs/account/list-signed-in-devices/README.md#requirements) | See a skeleton row while the devices load, or “Couldn’t load your devices.” with **Try again** while the rest of My Account works. | `L2-206` | 0% | 1 |
-| [Trust the devices list](detailed-designs/account/sign-out-other-devices/README.md#requirements) | Know that only your own sessions are shown or ended, that no address is kept, that the action is limited and logged without personal data, and that the section works from a phone to a desktop by keyboard and screen reader. | `L2-207`, `L2-208`, `L2-209` | 0% | 2.5 |
+| [See the list while it loads or fails](detailed-designs/account/list-signed-in-devices/README.md#requirements) | See a skeleton row while the devices load, or “Couldn’t load your devices.” with **Try again** while the rest of My Account works. | `L2-206` | 100% | 1 |
+| [Trust the devices list](detailed-designs/account/sign-out-other-devices/README.md#requirements) | Know that only your own sessions are shown or ended, that no address is kept, that the action is limited and logged without personal data, and that the section works from a phone to a desktop by keyboard and screen reader. | `L2-207`, `L2-208`, `L2-209` | 33% | 2.5 |
 
 ### What supports devices
 
