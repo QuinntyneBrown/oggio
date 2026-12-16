@@ -35,7 +35,8 @@ html:has(.onboard--embedded) {
 }
 
 // Keep keyboard targets above the fixed tabs and any open Today notice.
-html:has(og-today, og-household, og-plans, og-forecast) {
+// Weekly plans inside setup use the taller onboarding footer above.
+html:has(og-today, og-household, og-plans > main, og-forecast) {
   --focus-clearance: 5rem;
   scroll-padding-bottom: calc(var(--focus-clearance) + env(safe-area-inset-bottom));
   @media (min-width: 48rem) {

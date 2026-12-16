@@ -9,7 +9,8 @@
         class="input"
         placeholder="Swimming lesson, church, soccer…"
         autocomplete="off"
-        autofocus
+        #activity
+        [attr.autofocus]="inline() ? null : ''"
         [formField]="fields.name"
         [attr.aria-invalid]="invalidName()"
         [attr.aria-describedby]="invalidName() ? 'plan-error' : null"
@@ -68,21 +69,39 @@
       /></label>
     </div>
   </fieldset>
-  <div class="actions">
+  <div [class]="inline() ? 'pane-actions' : 'actions'">
     <og-button
       class="busy-label submit"
+      [variant]="inline() ? 'secondary' : 'primary'"
+      [describedBy]="atLimit() ? 'plan-limit' : ''"
       [loading]="saving()"
-      [disabled]="busy() || !value().name.trim()"
+      [disabled]="busy() || atLimit() || !value().name.trim()"
       [submit]="true"
-      [block]="true"
+      [block]="!inline()"
     >
       @if (saving()) {
         {{ value().id ? 'Saving…' : 'Adding plan…' }}
       } @else {
+        @if (inline() && !value().id) {
+          <og-icon name="plus" />
+        }
         {{ value().id ? 'Save changes' : 'Add plan' }}
       }
     </og-button>
-    @if (value().id) {
+    @if (value().id && inline()) {
+      <og-button variant="ghost" [disabled]="busy()" (activated)="cancelled.emit()"
+        >Cancel</og-button
+      >
+      <og-button
+        class="remove"
+        [label]="'Remove ' + savedName()"
+        [iconOnly]="true"
+        variant="danger-quiet"
+        [disabled]="busy()"
+        (activated)="remove.emit()"
+        ><og-icon name="trash"
+      /></og-button>
+    } @else if (value().id) {
       <og-button
         #removeButton
         class="ghost remove"

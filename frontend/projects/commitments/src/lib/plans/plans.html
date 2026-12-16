@@ -1,5 +1,6 @@
 @if (setup) {
   <og-onboarding-shell
+    [wide]="pane()"
     [steps]="progress().sections"
     [current]="progress().current"
     [number]="progress().number"
@@ -10,10 +11,31 @@
     question="Anything you do every week?"
     lead="Lessons, clubs, church. We'll plan around them, with time to get there and back."
   >
-    <ng-container [ngTemplateOutlet]="list" />
-    @if (loaded()) {
-      <og-add-button [disabled]="busy() || full()" (activated)="edit()">Add a plan</og-add-button>
-    }
+    <div [class.plan-panes]="pane() && loaded()">
+      <div>
+        @if (pane() && loaded()) {
+          <h2 class="saved-title">Saved so far</h2>
+        }
+        <ng-container [ngTemplateOutlet]="list" />
+        @if (!pane() && loaded()) {
+          <og-add-button #addButton [disabled]="busy() || full()" (activated)="edit()"
+            >Add a plan</og-add-button
+          >
+        }
+      </div>
+      @if (pane() && loaded()) {
+        <section class="plan-pane" aria-labelledby="pane-title">
+          <h2 id="pane-title">
+            @if (original(); as plan) {
+              Change {{ plan.name }}
+            } @else {
+              Add a plan
+            }
+          </h2>
+          <ng-container [ngTemplateOutlet]="editor" />
+        </section>
+      }
+    </div>
     <og-footer
       [onboarding]="true"
       [busy]="pending() === 'finish'"
@@ -53,9 +75,9 @@
     <og-inline-message tone="pending">Loading your plans…</og-inline-message>
   } @else if (loaded()) {
     @if (items().length) {
-      <og-list columns>
+      <og-list [columns]="!setup">
         @for (item of items(); track item.id) {
-          <li>
+          <li [attr.aria-current]="pane() && item.id === draft().id ? 'true' : null">
             <og-plan-row
               [day]="item.day"
               [start]="item.start"
@@ -92,27 +114,37 @@
   }
 </ng-template>
 
-<og-dialog
-  [open]="editing() && !confirming()"
-  (openChange)="close()"
-  [busy]="busy()"
-  [heading]="draft().id ? 'Change plan' : 'Add a regular plan'"
->
-  @if (editing()) {
-    <og-plan-form
-      [value]="draft()"
-      (valueChange)="remember($event)"
-      [names]="names"
-      [busy]="busy()"
-      [saving]="pending() === 'save'"
-      [error]="confirming() ? '' : error()"
-      (submitted)="save()"
-      (remove)="remove()"
-    />
-  }
-</og-dialog>
+<ng-template #editor>
+  <og-plan-form
+    [value]="draft()"
+    (valueChange)="remember($event)"
+    [names]="names"
+    [inline]="pane()"
+    [savedName]="original()?.name ?? ''"
+    [atLimit]="full() && !draft().id"
+    [busy]="busy()"
+    [saving]="pending() === 'save'"
+    [error]="confirming() ? '' : error()"
+    (submitted)="save()"
+    (cancelled)="close()"
+    (remove)="remove()"
+  />
+</ng-template>
 
-@if (original(); as plan) {
+@if (!pane()) {
+  <og-dialog
+    [open]="editing() && !confirming()"
+    (openChange)="close()"
+    [busy]="busy()"
+    [heading]="draft().id ? 'Change plan' : 'Add a regular plan'"
+  >
+    @if (editing()) {
+      <ng-container [ngTemplateOutlet]="editor" />
+    }
+  </og-dialog>
+}
+
+@if (!setup && original(); as plan) {
   <og-dialog
     [open]="confirming()"
     (openChange)="cancelRemoval()"

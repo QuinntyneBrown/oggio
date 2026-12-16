@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   DOCUMENT,
+  DestroyRef,
   computed,
   inject,
   Injector,
@@ -72,8 +73,9 @@ export class Plans {
   private readonly document = inject(DOCUMENT);
   private opener?: HTMLButtonElement;
   private readonly form = viewChild(PlanForm);
-  private readonly addButton = viewChild<Button>('addButton');
+  private readonly addButton = viewChild<Button | AddButton>('addButton');
   protected readonly setup = inject(ActivatedRoute).snapshot.data['step'] === 'commitments';
+  protected readonly pane = signal(false);
   protected readonly progress = computed(() => setupProgress(this.family.state(), 'commitments'));
   protected readonly names =
     this.family
@@ -102,6 +104,16 @@ export class Plans {
   protected readonly notice = signal<{ text: string; removed?: Commitment } | undefined>(undefined);
 
   constructor() {
+    if (this.setup && typeof matchMedia === 'function') {
+      const wide = matchMedia('(min-width: 75rem)');
+      this.pane.set(wide.matches);
+      const resize = () => {
+        this.pane.set(wide.matches);
+        if (wide.matches && this.editing() && !this.error()) this.focusActivity();
+      };
+      wide.addEventListener('change', resize);
+      inject(DestroyRef).onDestroy(() => wide.removeEventListener('change', resize));
+    }
     this.load();
   }
 
@@ -137,7 +149,7 @@ export class Plans {
       if (valid && available) {
         if (!this.names.includes(draft.who) && draft.who !== 'Everyone')
           draft.who = this.blank().who;
-        return this.edit(draft);
+        return this.edit(draft, true);
       }
     } catch {
       // A damaged draft must not prevent the saved plans from loading.
@@ -170,18 +182,32 @@ export class Plans {
     }
   }
 
-  protected edit(plan = this.blank()) {
+  private resetDraft(plan: Commitment) {
+    this.draft.set(plan);
+    // The pane reuses the form. Bind the selected ID before a keystroke can update the old draft.
+    if (this.pane()) this.form()?.reset(plan);
+  }
+
+  private focusActivity() {
+    afterNextRender(() => this.form()?.focusActivity(), { injector: this.injector });
+  }
+
+  protected edit(plan = this.blank(), restoring = false) {
+    if (!restoring) sessionStorage.removeItem('draft.plan');
     // After Keep it the sheet reopens from the confirmation, so remember the original button.
     const active = this.document.activeElement;
     this.opener = active instanceof HTMLButtonElement ? active : undefined;
     this.failure.set(undefined);
     this.notice.set(undefined);
     this.error.set('');
-    this.draft.set(plan);
+    this.resetDraft(plan);
     this.editing.set(true);
+    if (this.pane()) this.focusActivity();
   }
 
   protected remember(draft: Commitment) {
+    if (draft === this.draft()) return;
+    this.editing.set(true);
     this.error.set('');
     this.draft.set(draft);
     sessionStorage.setItem('draft.plan', JSON.stringify(draft));
@@ -191,11 +217,13 @@ export class Plans {
     this.error.set('');
     this.confirming.set(false);
     this.editing.set(false);
+    this.resetDraft(this.blank());
     const opener = this.opener;
     this.opener = undefined;
     afterNextRender(
       () => {
-        if (opener?.isConnected && !opener.disabled) opener.focus();
+        if (this.pane()) this.form()?.focusActivity();
+        else if (opener?.isConnected && !opener.disabled) opener.focus();
         else this.addButton()?.focus();
       },
       { injector: this.injector },
@@ -204,7 +232,7 @@ export class Plans {
   }
 
   protected save(plan = this.draft()) {
-    if (!plan.name.trim()) return;
+    if (!plan.name.trim() || (!plan.id && this.full())) return;
     void this.request(async () => {
       const saved = await this.api.save(plan).catch((error) => {
         // If Undo fails, keep the exact details available for another attempt.

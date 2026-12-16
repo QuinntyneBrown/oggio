@@ -1,4 +1,4 @@
-import { Component, computed, input, model, output, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, input, model, output, viewChild } from '@angular/core';
 import { form, FormField, maxLength } from '@angular/forms/signals';
 import type { Commitment } from '@oggio/api';
 import { Button } from '../button/button';
@@ -18,11 +18,24 @@ export class PlanForm {
   readonly names = input.required<string[]>();
   readonly busy = input(false);
   readonly saving = input(false);
+  readonly inline = input(false);
+  readonly savedName = input('');
+  readonly atLimit = input(false);
+  readonly cancelled = output<void>();
   readonly error = input('');
   readonly submitted = output<void>();
   readonly remove = output<void>();
 
+  private readonly activity = viewChild.required<ElementRef<HTMLInputElement>>('activity');
   private readonly removeButton = viewChild<Button>('removeButton');
+
+  reset(plan: Commitment) {
+    this.fields().reset(plan);
+  }
+
+  focusActivity() {
+    this.activity().nativeElement.focus();
+  }
 
   focusRemove() {
     this.removeButton()?.focus();

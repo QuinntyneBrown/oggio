@@ -139,14 +139,33 @@ legend {
   .actions og-button {
     display: block;
   }
-  .submit {
+  .actions .submit {
     grid-column: 2;
     grid-row: 1;
   }
-  .remove {
+  .actions .remove {
     grid-column: 1;
     grid-row: 1;
   }
+}
+.plan-form:has(.pane-actions) {
+  &,
+  .fields {
+    gap: var(--space-3);
+  }
+  .chip {
+    padding-inline: var(--space-3);
+  }
+}
+.pane-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pane-actions .remove {
+  display: block;
+  margin-inline-start: auto;
 }
 @media (height < 50rem) {
   .plan-form,

@@ -63,6 +63,39 @@ export class PlanEditor {
   scrim() {
     return this.page.mouse.click(4, 4);
   }
+  pane(title: string) {
+    return this.page.getByRole('region', { name: title, exact: true });
+  }
+  get saved() {
+    return this.page.getByRole('heading', { name: 'Saved so far', exact: true });
+  }
+  row(name: string) {
+    return this.page.getByRole('listitem').filter({ has: this.plan(name) });
+  }
+  get cancel() {
+    return this.form.getByRole('button', { name: 'Cancel', exact: true });
+  }
+  removeInPane(title: string) {
+    return this.form.getByRole('button', { name: 'Remove ' + title, exact: true });
+  }
+  get primaryButtons() {
+    return this.page.locator('.onboard__col .btn--primary');
+  }
+  get calendar() {
+    return this.page.locator('main og-icon[name="calendar"] svg');
+  }
+  get tilePlus() {
+    return this.tile.locator('og-icon[name="plus"] svg');
+  }
+  get addIcon() {
+    return this.add.locator('og-icon[name="plus"] svg');
+  }
+  get note() {
+    return this.page.getByRole('status').filter({ hasText: /\d+ plans? saved/ });
+  }
+  get tile() {
+    return this.page.getByRole('button', { name: 'Add a plan', exact: true });
+  }
   get days() {
     return this.every.getByRole('option');
   }
@@ -107,6 +140,20 @@ export class PlanEditor {
   async addPlan(plan: Partial<Omit<Commitment, 'id'>>) {
     await this.fill(plan);
     await this.add.click();
+  }
+  /** Simulate the first keystroke arriving before the frame following a row change. */
+  async changeAndTypeAtOnce(name: string, text: string) {
+    const field = await this.activity.elementHandle();
+    await this.plan(name).evaluate(
+      (opener, { field, text }) => {
+        (opener as HTMLButtonElement).click();
+        const input = field as HTMLInputElement;
+        input.focus();
+        input.value = text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      },
+      { field, text },
+    );
   }
   change(name: string) {
     return this.plan(name).click();
