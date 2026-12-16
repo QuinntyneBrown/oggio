@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 203 of 246 requirements implemented (83%).** The [L2 register](specs/L2.md) lists **15 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 204 of 246 requirements implemented (83%).** The [L2 register](specs/L2.md) lists **14 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -8,7 +8,7 @@
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 30/31 | 1 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
-| [Today carousels](#today-carousels) | `L2-135–L2-151` | 15/17 | 1 | 1 | 0 |
+| [Today carousels](#today-carousels) | `L2-135–L2-151` | 16/17 | 1 | 0 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 16/17 | 1 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 9/13 | 4 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 3/15 | 11 | 1 | 0 |
@@ -158,7 +158,7 @@ The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mo
 
 ## Today carousels
 
-**15 of 17 implemented (88%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows are planned. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
+**16 of 17 implemented (94%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows fill themselves for each family. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
 
 The ten journeys total **39.5 estimated days** for code, tests and browser checks.
 
@@ -175,8 +175,8 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 
 | Journey | What the team will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [Review the carousel list](detailed-designs/admin/list-and-order-carousels/README.md) | Open **Carousels** between Events and Home page. Filter drafts, check the kind, fill, size and status, act on each row and spot “Needs 3 events”. Suggestions are planned. | `L2-143`, `L2-114` | 100% | 2.5 |
-| [Create and edit a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md) | Save and publish Hand-picked, Automatic or Personal carousels. Set the title, note, size and dates. Preview real listings with their scores, or a sample family. Saved changes to a live carousel reach families on their next visit. Check history, protect unsaved work and recover from a [conflicting edit](mocks/pages/admin-carousel/stale.html). | `L2-144`, `L2-150` | 50% | 6 |
+| [Review the carousel list](detailed-designs/admin/list-and-order-carousels/README.md) | Open **Carousels** between Events and Home page. Filter drafts, check the kind, fill, size and status, act on each row and spot “Needs 3 events” or events waiting for review. | `L2-143`, `L2-114` | 100% | 2.5 |
+| [Create and edit a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md) | Save and publish Hand-picked, Automatic or Personal carousels. Set the title, note, size and dates. Preview real listings with their scores, or a sample family. Saved changes to a live carousel reach families on their next visit. Check history, protect unsaved work and recover from a [conflicting edit](mocks/pages/admin-carousel/stale.html). | `L2-144`, `L2-150` | 100% | 6 |
 | [Choose events for a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md#description) | Open **Add events**, search upcoming published events and tick up to 30. Reorder them with Move up and Move down, or remove one. | `L2-145` | 100% | 2 |
 | [Publish, pause, reorder and delete](detailed-designs/admin/list-and-order-carousels/README.md#description) | Confirm **Put it live**, pause with **Undo**, move a carousel by its menu or drag handle, or delete it and undo within one minute. Families see each change on their next visit. | `L2-146` | 100% | 3 |
 | [Review AI-suggested carousels](detailed-designs/admin/suggest-carousels-with-ai/README.md) | Find up to five suggestions each morning, or choose **Suggest carousels**. Read why each was proposed, then review and publish it or dismiss it. Only published drafts reach Today. The model reads public event facts and carousel text. | `L2-147`, `L2-149` | 100% | 5 |
