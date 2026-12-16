@@ -168,6 +168,18 @@ A new listing can appear in Ahead after the first fetch. Today requires a
 matching recheck on the household’s current local date. An empty database
 produces no live picks.
 
+## Operator transfers
+
+`og` copies events between a local Oggio database and production. Install it with `./install-og.ps1` on Windows or `./install-og.sh` on macOS. `og --help` lists the commands, flags and exit codes.
+
+```sh
+og events export --local --output events.json
+og events validate --input events.json
+og events import --local --input events.json --dry-run
+```
+
+Production needs your own Microsoft Entra sign-in and a transfer role, and an import there needs `--confirm`. See [operator event transfers](docs/deployment.md#operator-event-transfers) for the setup and the [CLI designs](docs/detailed-designs/cli/README.md) for the behaviour.
+
 ## Privacy
 
 A browser cookie gives access to the household without a sign-in. Anyone
