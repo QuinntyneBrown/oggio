@@ -103,6 +103,7 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
         if (google.Configured && AccountCookies.Read(HttpContext, AccountCookies.Session) is { } session)
             await accounts.End(session, "signed-out", token);
         Response.Cookies.Append(AccountCookies.Session, "", AccountCookies.Expired);
+        Response.Cookies.Append(AccountCookies.SignedIn, "", AccountCookies.SignedInExpired);
         return NoContent();
     }
 
@@ -134,7 +135,7 @@ public sealed class AuthController(AccountStore accounts, GoogleSignIn google, I
         if (account.HouseholdId != household) await accounts.Attach(account, household, token);
         var raw = await accounts.Issue(account.Id, DeviceName.From(Request.Headers.UserAgent),
             AccountCookies.Read(HttpContext, AccountCookies.Session), token);
-        Response.Cookies.Append(AccountCookies.Session, raw, AccountCookies.SessionOptions);
+        AccountCookies.Append(Response, raw);
         // L2-154: an unfinished household resumes at its question, unless the visitor asked for a page that needs no setup.
         if (journey.Next is { } question && (returnTo == null || ReturnAddress.NeedsSetup(returnTo))) return "/setup/" + question;
         return returnTo ?? "/today";
