@@ -1,4 +1,5 @@
 export * from './lib/accordion/accordion';
+export * from './lib/week-glance/week-glance';
 export * from './lib/add-button/add-button';
 export * from './lib/alert/alert';
 export * from './lib/account-avatar/account-avatar';
@@ -72,6 +73,7 @@ export * from './lib/table/table';
 export * from './lib/tabs/tabs';
 export * from './lib/text-field/text-field';
 export * from './lib/textarea/textarea';
+export * from './lib/today-plan-row/today-plan-row';
 export * from './lib/toast/toast';
 export * from './lib/tooltip/tooltip';
 export * from './lib/top-bar/top-bar';

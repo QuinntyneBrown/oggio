@@ -144,6 +144,7 @@ export async function openToday(page: Page, state: TodayState) {
   });
   if (state === 'success' || state === 'info') {
     // Reach each notice through its real setup or plan change.
+    await page.route('**/api/today/plans', (route) => route.fulfill({ json: [] }));
     await page.route('**/api/commitments', (route) =>
       route.request().method() === 'GET'
         ? route.fulfill({ json: [] })
@@ -158,7 +159,10 @@ export async function openToday(page: Page, state: TodayState) {
       await page.getByRole('button', { name: 'No regular plans — finish' }).click();
     } else {
       await page.goto('/plans');
-      await page.getByRole('button', { name: 'Add', exact: true }).click();
+      await page
+        .locator('og-plans header')
+        .getByRole('button', { name: /^Add( a plan)?$/ })
+        .click();
       await page.getByLabel('Activity').fill('Ballet');
       await page.getByRole('button', { name: 'Add plan', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Ballet' })).toBeVisible();

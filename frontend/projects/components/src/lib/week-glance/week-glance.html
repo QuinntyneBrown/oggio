@@ -1,0 +1,32 @@
+<section class="week-glance" aria-labelledby="week-glance-title">
+  <h2 class="week-glance__title" id="week-glance-title">Your week at a glance</h2>
+  <p class="week-glance__lead">
+    Shaded time is kept clear, with time either side for travel. Each plan is listed on the left.
+  </p>
+  <div class="week-glance__chart" aria-hidden="true">
+    <span></span>
+    <div class="week-glance__axis">
+      <span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span>
+    </div>
+    @for (row of days(); track row.day) {
+      <span class="week-glance__day">{{ row.day.slice(0, 3) }}</span>
+      <div class="week-glance__track">
+        @for (plan of row.plans; track $index) {
+          <span
+            class="week-glance__buffer"
+            [style.--from]="plan.from"
+            [style.--span]="plan.span"
+            [style.--pad]="travel"
+          ></span>
+          <span
+            class="week-glance__block"
+            [style.--from]="plan.from"
+            [style.--span]="plan.span"
+            [title]="plan.name + ' · ' + plan.start + '–' + plan.end"
+            ><span>{{ plan.who }}</span></span
+          >
+        }
+      </div>
+    }
+  </div>
+</section>
