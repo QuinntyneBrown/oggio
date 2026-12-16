@@ -302,7 +302,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Grouped onboarding
 
-**Planned · 3 of 8 new requirements implemented.** The [setup path](specs/L2.md#l2-005-question-path) starts with [About you](mocks/pages/setup-about/default.html). [Grouped onboarding](mocks/README.md#grouped-onboarding) includes Partner and Children only when applicable. Faith, location, travel and weekly plans follow. The [onboarding shell](design-system/components/onboarding-shell.html) tracks the five to seven groups that apply. The setup footer no longer says “No sign-in”, which a family that signed up with Google read on every question ([checks](../frontend/e2e/specs/space-setup.spec.ts)).
+**Planned · 3 of 8 new requirements implemented.** The [setup path](specs/L2.md#l2-005-question-path) starts with [About you](mocks/pages/setup-about/default.html). [Grouped onboarding](mocks/README.md#grouped-onboarding) includes Partner and Children only when applicable. Faith, location, travel and weekly plans follow. The [onboarding shell](design-system/components/onboarding-shell.html) tracks the five to seven groups that apply. The setup footer no longer says “No sign-in”, which a family that signed up with Google read on every question ([checks](../frontend/e2e/specs/space-setup.spec.ts)). In an edit from Household that asks further questions, **Continue** stays above the app’s tabs on a phone ([checks](../frontend/e2e/specs/change-answer.spec.ts)).
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|

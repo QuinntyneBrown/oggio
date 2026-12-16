@@ -1,3 +1,9 @@
+// On a phone the app's tabs are a bar at the bottom, so the footer keeps clear of it.
+@media (width < 48rem) {
+  :host(.wizard--tabs) {
+    --onboard-footer-offset: calc(var(--layout-bottom-nav-height) + env(safe-area-inset-bottom));
+  }
+}
 .wizard {
   display: grid;
   gap: var(--space-4);

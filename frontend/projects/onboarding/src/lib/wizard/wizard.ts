@@ -65,6 +65,7 @@ function draftValues(key: string): string[] | undefined {
     InlineMessage,
     Footer,
   ],
+  host: { '[class.wizard--tabs]': 'tabs()' },
   styleUrl: './wizard.scss',
   templateUrl: './wizard.html',
 })
@@ -84,6 +85,10 @@ export class Wizard {
     );
   });
   protected readonly singleEdit = computed(() => this.editing() && !this.api.state()?.next);
+  /** The app keeps its tabs under an answer opened from Household, and under the questions it leads to (#22). */
+  protected readonly tabs = computed(
+    () => !!this.editing() && this.query().get('from') === 'household',
+  );
   protected readonly steps = computed(() => this.api.state()?.steps ?? []);
   protected readonly about = computed(() => this.route().get('key') === 'about');
   protected readonly index = computed(() =>

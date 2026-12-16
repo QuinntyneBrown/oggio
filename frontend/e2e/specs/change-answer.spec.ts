@@ -423,6 +423,9 @@ test('collects new child details in order, gates picks and resumes back to House
   await expect(setup.radio('Me and my kids')).toBeChecked();
   await setup.next();
   await expect(setup.question('What’s your child’s first name?')).toBeFocused();
+  // The app's tabs stay under this question, and Continue keeps clear of them.
+  const [action, tabs] = [await setup.submit.boundingBox(), await today.nav.root.boundingBox()];
+  expect(action!.y + action!.height).toBeLessThanOrEqual(tabs!.y);
   await setup.enter('Leo');
   await expect(setup.question('How old is Leo?')).toBeFocused();
   await today.open();
