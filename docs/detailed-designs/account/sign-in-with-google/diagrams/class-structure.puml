@@ -11,64 +11,73 @@ skinparam class {
 }
 title Class structure — Sign in with Google
 class AuthPage {
-  #mode: "sign-up" | "sign-in"
-  #state: AuthState
-  #email?: string
-  +start(): void
-  +useAnotherAccount(): void
+  #mode: SignInMode
+  #email: string?
+  #problem: Problem?
+  #signIn(another): Promise<void>
+  #accept(): Promise<void>
 }
-enum AuthState {
-  default
-  signing-in
-  loading
-  cancelled
-  no-account
-  error
-  failing
-  limited
-  unconfigured
+class AccountsClient {
+  +signInState(): Promise<SignInState>
+  +start(mode, returnTo, another): Promise<string>
+  +accept(): Promise<string>
+  +discard(): void
 }
 class AuthController {
-  +Start(request): IActionResult
-  +Callback(code, state, error): Task<IActionResult>
-  +AcceptPending(): Task<IActionResult>
-  +Session(): IActionResult
+  +Begin(start, token): Task<IActionResult>
+  +Return(state, code, error, token): Task<IActionResult>
+  +State(token): Task<IActionResult>
+  +Accept(token): Task<IActionResult>
+  -Open(account, created, returnTo, token): Task<OpenedAccount>
+  -SetCookies(opened): void
+  +Discard(token): Task<IActionResult>
 }
-class ReturnAddress <<static>> {
-  +Sanitize(value): string
+class GoogleSignIn {
+  +Redeem(code, verifier, redirect, nonce, token): Task<GoogleIdentity?>
 }
-class AuthAttempt {
-  +StateHash: string
-  +BrowserHash: string
-  +Nonce: string
-  +Verifier: string
-  +Mode: string
-  +ReturnTo: string
-  +ExpiresAt: DateTimeOffset
-  +UsedAt: DateTimeOffset?
+class AccountStore {
+  +Take(state, browser, token): Task<AuthAttemptRow?>
+  +Match(person, signUp, open, token, pending): Task<AccountMatch>
+  +Hold(browser, person, returnTo, token): Task
+  +Issue(account, device, replaces, token): Task<string>
 }
-class PendingIdentity {
+class AccountMatch <<record>> {
+  +Opened: OpenedAccount?
+  +Conflict: bool
+}
+class OpenedAccount <<record>> {
+  +Next: string
+  +Session: string
+  +HouseholdCookie: string?
+}
+class AuthAttemptRow {
+  +Id: string
+  +Browser: string
+  +SignUp: bool
+  +Expires: long
+  +Used: bool
+}
+class PendingIdentityRow {
   +Subject: string
   +Email: string
   +Name: string
   +PictureUrl: string?
-  +ExpiresAt: DateTimeOffset
+  +Expires: long
 }
-class AccountSession {
-  +IdHash: string
+class AccountSessionRow {
+  +Id: string
   +AccountId: Guid
-  +ExpiresAt: DateTimeOffset
-  +RevokedAt: DateTimeOffset?
+  +SignedInAt: DateTimeOffset
+  +LastActiveAt: DateTimeOffset
+  +EndedAt: DateTimeOffset?
 }
-class SessionService {
-  +Issue(account): string
-  +Validate(cookie): Task<AccountSession?>
-}
-AuthPage --> AuthState
-AuthPage ..> AuthController : HTTP
-AuthController ..> ReturnAddress
-AuthController ..> AuthAttempt : consumes
-AuthController ..> PendingIdentity : holds on no account
-AuthController ..> SessionService
-SessionService --> AccountSession : creates
+AuthPage --> AccountsClient
+AccountsClient ..> AuthController : HTTP
+AuthController ..> GoogleSignIn : verifies identity
+AuthController ..> AccountStore
+AccountStore --> AuthAttemptRow : consumes
+AccountStore --> AccountMatch : returns
+AccountMatch --> "0..1" OpenedAccount : Opened
+AccountStore --> PendingIdentityRow : holds
+AccountStore --> AccountSessionRow : issues
 @enduml

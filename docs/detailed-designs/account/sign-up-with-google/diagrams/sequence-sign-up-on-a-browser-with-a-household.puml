@@ -16,40 +16,59 @@ box "Frontend — Family web app" #E0F2FE
 end box
 box "Backend — Oggio API" #D1FADF
   participant "AuthController" as c
-  participant "GoogleOidcClient" as o
-end box
-box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "AccountService" as a
-  participant "HouseholdAttachment" as h
+  participant "GoogleSignIn" as o
+  participant "AccountStore" as a
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   database "Oggio database" as db
 end box
 participant "Google" as g
+p --> u : Show the Google fields and links to /terms and /privacy (L2-153)
 u -> p : Sign up with Google
 p -> p : L2-155 Waiting for Google…
 p -> c : POST /api/auth/google/start (L2-161, L2-164)
-c -> o : Begin with state, nonce and PKCE verifier
-o -> db : Save the attempt, 10 minutes
-c --> p : Redirect and ""__Host-oggio-auth"" cookie
+c -> a : Save the attempt, 10 minutes
+c -> o : Build address with state, nonce and PKCE challenge
+c --> p : Google address and ""__Host-oggio-auth"" cookie
 p -> g : Authorization request, scope openid email profile
 g --> c : GET /auth/google/callback?code&state
-c -> o : Complete(code, state)
-o -> db : Consume the attempt once
+c -> a : Consume the attempt once
+c -> o : Redeem code for this attempt
 o -> g : Exchange the code with the verifier
 g --> o : ID token
 o -> o : Verify signature, issuer, audience, expiry, nonce, email_verified
 o --> c : GoogleIdentity (subject, verified email, name, optional photo address)
-c -> a : FindOrCreate(identity)
-alt no account for the subject
-  a -> db : Insert Account (L2-153)
-else account exists
-  a -> db : Update name, email, photo address and last sign-in
+c -> a : Match(person, true, open, token)
+a -> db : Match the exact subject and check email ownership
+alt identity conflict
+  a --> c : AccountMatch with Conflict = true
+  c -> c : Log only the failed check (identity)
+  c --> p : Redirect /sign-up?state=error (L2-158)
+  p --> u : Show the alert and offer retry
+else identity accepted
+  alt new subject
+    a -> db : Insert account (L2-153)
+  else known subject
+    a -> db : Refresh name, email, photo address and last sign-in
+  end
+  a -> c : Open(account, created, returnTo, token)\ninside the transaction
+  opt new account
+    c -> a : HasOwner(browser household)
+  end
+  alt new account and anonymous household
+    c -> a : Attach existing browser household (L2-160)
+    a -> db : Set AccountRow.HouseholdId
+  else new account and household belongs to another account
+    c -> c : Start a fresh household and preserve the existing one
+    c -> a : Attach the fresh household
+  else returning account
+    c -> c : Open the account’s household or start a fresh one
+  end
+  c -> a : Issue session
+  c --> a : OpenedAccount
+  a -> db : Commit account, household link and session together
+  a --> c : AccountMatch with Opened
+  c --> p : Set ""__Host-oggio-session"" and redirect
+  p --> u : Resume setup or open Today
 end
-a --> c : Account
-c -> h : Attach(account, household from ""__Host-oggio"") (L2-160)
-h -> db : Set Household.AccountId
-c -> c : Issue ""__Host-oggio-session"", discard Google tokens (L2-162)
-c --> p : Redirect to the first setup question or Today (L2-153)
-p --> u : L2-163 Continue
 @enduml

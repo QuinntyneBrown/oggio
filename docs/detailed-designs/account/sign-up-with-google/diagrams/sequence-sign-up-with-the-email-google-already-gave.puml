@@ -16,25 +16,38 @@ box "Frontend — Family web app" #E0F2FE
 end box
 box "Backend — Oggio API" #D1FADF
   participant "AuthController" as c
-end box
-box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "AccountService" as a
+  participant "AccountStore" as a
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   database "Oggio database" as db
 end box
 u -> p : Sign up with {email} (L2-157)
 p -> c : POST /api/auth/pending/accept
-c -> db : Load the held identity (10 minutes, server side only)
+c -> a : Held(browser, token)
+a -> db : Look up the verified identity for this browser (10 minutes)
 alt held identity expired or already used
-  db --> c : None
-  c --> p : 410
+  a --> c : None
+  c --> p : 410 ProblemDetails
   p --> u : L2-158 Google sign-in didn’t finish. Please try again.
 else held identity present
-  c -> a : FindOrCreate(identity)
-  a -> db : Insert Account
-  c -> db : Delete the held identity
-  c --> p : Session cookie and redirect to the first setup question
-  p --> u : Continue without a second Google window
+  a --> c : Verified identity and return address
+  c -> a : Match(person, true, open, token, pending: browser)
+  a -> db : Consume the unexpired identity once and recheck subject and email
+  alt identity conflict or pending identity no longer available
+    a --> c : AccountMatch with Conflict = true
+    c -> c : Log only the failed check (identity)
+    c --> p : 410 ProblemDetails
+    p --> u : L2-158 Google sign-in didn’t finish. Please try again.
+  else identity accepted
+    a -> db : Create or refresh the account
+    a -> c : Open this account inside the same transaction
+    c -> c : Select the household (L2-160)
+    c -> a : Issue session
+    c --> a : OpenedAccount
+    a -> db : Commit the transaction
+    a --> c : AccountMatch with Opened
+    c --> p : Expire the attempt cookie and return session cookie and next page
+    p --> u : Continue without a second Google window
+  end
 end
 @enduml

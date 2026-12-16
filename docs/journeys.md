@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 134 of 246 requirements implemented (54%).** The [L2 register](specs/L2.md) lists **69 gaps** and **43 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 136 of 246 requirements implemented (55%).** The [L2 register](specs/L2.md) lists **69 gaps** and **41 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -9,7 +9,7 @@
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 27/31 | 4 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
-| [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 10/17 | 7 | 0 | 0 |
+| [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 12/17 | 5 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 5/13 | 8 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 0 | 15 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
@@ -192,9 +192,11 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 
 ## Family accounts with Google
 
-**10 of 17 implemented (59%).** [Family accounts](specs/L1.md#l1-028-optional-family-accounts) are optional. [Sign up](mocks/pages/sign-up/default.html) to keep a household across browsers or [sign in](mocks/pages/sign-in/default.html) to reopen it. Families can still start setup anonymously with **Find events**.
+**12 of 17 implemented (71%).** [Family accounts](specs/L1.md#l1-028-optional-family-accounts) are optional. [Sign up](mocks/pages/sign-up/default.html) to keep a household across browsers or [sign in](mocks/pages/sign-in/default.html) to reopen it. Families can still start setup anonymously with **Find events**.
 
 A first visit to Welcome [offers **Sign in**](../frontend/e2e/specs/welcome-sign-in.spec.ts). A signed-in family skips Welcome and the [sign-in pages](../frontend/e2e/specs/sign-in.spec.ts). After signing out from [My Account](#my-account-and-the-avatar), Welcome says so once. The [household checks](../backend/tests/Oggio.Tests/AccountSessionTests.cs) cover what happens when a family signs in on a browser with existing answers (`L2-160`).
+
+The [sign-up checks](test-plans/google-sign-in.md#verify-optional-sign-up) cover the privacy notice, the terms and what happens to your household. Oggio recognises your Google ID. A matching email alone never opens another account.
 
 If Google returns an identity with no account, you can create one or leave the page. Leaving discards the [pending identity](../backend/tests/Oggio.Tests/AccountSignInTests.cs) immediately (`L2-157`). You can keep using the household without signing in, including when Google sign-in is switched off.
 
@@ -202,8 +204,8 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [Sign up with Google](detailed-designs/account/sign-up-with-google/README.md) | Open **Sign up** and choose **Sign up with Google**. Check what [Oggio keeps from Google](../PRIVACY.md), then tell Oggio who is in your family. Switch to **Sign in** if you already have an account. | `L2-152`, `L2-153`, `L2-165`, `L2-166` | 25% | 5 |
-| [Keep your household when you sign up](detailed-designs/account/sign-up-with-google/README.md#description) | Sign up on a browser that already has a household. Every answer, plan and your place in setup stay. If you sign in on a browser that holds a different household, your account’s household opens and the other is left alone. | `L2-160` | 100% | 3 |
+| [Sign up with Google](detailed-designs/account/sign-up-with-google/README.md) | Check what Oggio gets from Google. Open the [terms](../TERMS.md) or [privacy policy](../PRIVACY.md) in a new tab. Choose **Sign up with Google** or switch to **Sign in**. | `L2-152`, `L2-153`, `L2-165`, `L2-166` | 75% | 5 |
+| [Keep your household when you sign up](detailed-designs/account/sign-up-with-google/README.md#description) | Keep your answers, plans and place in setup. On a browser with a different household, your account’s household opens. The other household stays separate and reopens when you sign out. | `L2-160` | 100% | 3 |
 | [Sign in with Google](detailed-designs/account/sign-in-with-google/README.md) | Choose **Sign in with Google** and see **Waiting for Google…** while the window is open. Land on the page you came from, with your household open on this browser. | `L2-154`, `L2-155`, `L2-161`, `L2-162`, `L2-163` | 60% | 6 |
 | [Try again when Google doesn’t finish](detailed-designs/account/sign-in-with-google/README.md#description) | Use Back at Google to return to a ready button. If Google or Oggio is unavailable, read the alert and try again. After too many tries, wait a minute. Oggio keeps working without an account. | `L2-156`, `L2-158`, `L2-164` | 100% | 3 |
 | [Sign up from a sign-in with no account](detailed-designs/account/sign-in-with-google/README.md#description) | Sign in with an email that has no account and read “No Oggio account for that email yet.” Choose **Sign up with** that email, or **Use another Google account**. | `L2-157` | 100% | 2.5 |

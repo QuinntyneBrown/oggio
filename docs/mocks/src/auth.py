@@ -51,9 +51,9 @@ def register(screen, add, icon, wordmark, P, featured, esc, note):
                 control = google(label, busy=True) + f'<p class="visually-hidden" role="status">{"Waiting for Google" if state == "signing-in" else "Signing you in"}</p>'
             else:
                 control = google(label, href=again)
-            privacy = (f'<p class="auth__note">{icon("lock")}<span>We only take your name and email from Google. We never post or read your contacts.</span></p>'
+            privacy = (f'<p class="auth__note">{icon("lock")}<span>We get your name, email, Google ID and photo link from Google. We never post or read your contacts.</span></p>'
                        if signup else "")
-            legal = ('<p class="auth__legal">By signing up you agree to Oggio’s <a href="../../../../PRIVACY.md" target="_blank" rel="noopener noreferrer">terms<span class="visually-hidden"> (opens in a new tab)</span></a> and '
+            legal = ('<p class="auth__legal">By signing up you agree to Oggio’s <a href="../../../../TERMS.md" target="_blank" rel="noopener noreferrer">terms<span class="visually-hidden"> (opens in a new tab)</span></a> and '
                      '<a href="../../../../PRIVACY.md" target="_blank" rel="noopener noreferrer">privacy policy<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>' if signup else "")
             switch = (f'<p class="auth__switch">{"Already have an account?" if signup else "New to Oggio?"} '
                       f'<a href="{P(other)}">{"Sign in" if signup else "Sign up"}</a></p>')
