@@ -34,6 +34,37 @@ a phone. Auto follows the device. Admin remembers this choice separately from
 the family site. The account panel also shows your email and **Sign out**.
 Press Escape to close it and return to the account button.
 
+## Finding events for a carousel or Welcome
+
+Choose **Add events** in a hand-picked carousel or **Choose event** on Home page.
+The picker searches upcoming published events. Dates and times are local to
+Toronto, prices are in CAD and travel starts in central Toronto.
+
+- **Filters** combines criteria. Try **Free** and **Today**, then add a start
+  time or a drive limit. Click a criterion to remove it. On a phone expand
+  **Filter events** to see the controls.
+- **Query** accepts comparisons, text contains (`~`), lists with `IN`,
+  parentheses, `NOT`, `AND`, `OR` and one `ORDER BY`. Try the example below.
+  Use `price = null` for an unknown price or `score = null` for an unrated
+  event. No minimum score is required.
+- **Ask** uses Chrome on this device. Chrome may need to download a model.
+  Review the suggested query and choose **Apply query**. You can always
+  switch back to Filters or Query.
+- **Saved searches** keeps an applied query and its sort for your admin
+  account in this browser. You can rename, reuse or delete it. Clearing
+  browser storage removes those searches.
+
+```text
+date = today AND startTime > "16:00" AND price = 0
+AND activity IN ("Swimming", "Skating") AND driveMinutes <= 30
+AND eligible = true ORDER BY startTime ASC
+```
+
+**Eligible** uses the fictional household for carousels. On Home page the
+same query checks whether the event has a cover with alt text. In a carousel,
+select in the order you want, then choose **Use these events**. Searching
+again keeps your choices. **Clear** removes only pending additions.
+
 ## Drafting a carousel
 
 Open **Carousels** and choose **New carousel**. Choose the kind before the
@@ -54,13 +85,17 @@ If you leave with unsaved changes, choose **Keep editing** or **Discard changes*
 If another admin saved first, copy any edits you want to keep before choosing
 **Reload**. That loads their version.
 
-Only admins see drafts. Choose **Publish**, then **Put it live**, to offer a
-carousel to families; up to 20 can be live. **Pause** takes it off at once and
-offers **Undo**. In the list, a row's actions move it up or down or delete it,
-and pointer users can drag its handle. A deleted carousel can be restored with
-**Undo** for one minute. Saved changes to a live carousel reach families on
-their next visit. Hand-picked carousels reach the family API now; automatic and
-personal ones do not yet, and AI suggestions are unavailable.
+Only admins see drafts. Choose **Publish**, then **Put it live**. Up to 20
+can be live. **Pause** takes it off at once and offers **Undo**. The list
+lets you reorder or delete carousels. A deleted carousel can be restored
+with **Undo** for one minute.
+
+**Live** means the carousel has been published. Today requires at least
+three events that fit the household and fall within the display dates.
+The editor keeps every choice visible and explains exclusions for a
+fictional Toronto household. Use **Refresh check** as departure deadlines
+pass. **Add qualifying events** starts a filtered search. Check the dates
+and save the revised selection. Each family gets its own check on Today.
 
 ## Updating the family landing page
 
@@ -75,8 +110,9 @@ personal ones do not yet, and AI suggestions are unavailable.
 3. Describe each photo in up to 140 characters. Saving the first description
    gives an event its first cover. Choose **Make cover** to switch it. Check
    the wide and phone crops.
-4. Open **Home page**, choose a published event with a described cover,
-   preview it on both devices, then confirm **Put it live**. Discard leaves
+4. Open **Home page** and **Choose event**. Select a published event with a
+   described cover. Choose **Preview event**, check both devices and confirm
+   **Put it live**. Discard leaves
    the current selection in place. The action is also available from the
    event’s menu.
 5. Check [oggio.ca](https://oggio.ca) in a fresh browser session. The selected

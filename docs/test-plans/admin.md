@@ -16,6 +16,8 @@ The [phone view in Dark](admin-carousels-phone.jpg) shows the same four destinat
 | --- | --- |
 | ![Cover, other photos and crop previews](admin-images.jpg) | ![Admin directory in dark mode](admin-members.jpg) |
 
+See the [shared event picker checks](event-picker/README.md) for carousel visibility, Welcome previews, visual filters, queries, personal searches and Ask.
+
 ## Acceptance checks
 
 Use an isolated environment or the Playwright fixtures for publishing, invitations and removal. Start with an owner, an editor, a pending account, a live event, a different eligible event, a draft and an event without images.
