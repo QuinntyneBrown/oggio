@@ -22,6 +22,20 @@ for (const width of [320, 390, 767, 768, 1024, 1280]) {
   });
 }
 
+for (const width of [320, 390, 767]) {
+  test(`keeps the brand and account in view while scrolling at ${width}px`, async ({ shell }) => {
+    await shell.open('/events');
+    await shell.fitShort(width);
+    await expect(shell.title).toBeVisible();
+    await shell.scrollToBottom();
+    expect(await shell.topBarTop()).toBe(0);
+    await expect(shell.brand).toBeInViewport({ ratio: 1 });
+    await expect(shell.account).toBeInViewport({ ratio: 1 });
+    await shell.openAccount();
+    await expect(shell.accountPanel).toBeInViewport();
+  });
+}
+
 test('guards deep links, shows the public pick and waits for Google before loading events', async ({
   api,
   shell,

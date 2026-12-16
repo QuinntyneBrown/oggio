@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import { AdminPage } from './admin';
 
 type Destination = 'Events' | 'Carousels' | 'Home page' | 'Admins';
@@ -34,6 +35,19 @@ export class AdminShell extends AdminPage {
   }
   navigateByKeyboard(label: Destination) {
     return this.destination(label).press('Enter');
+  }
+
+  /** A short phone screen, so the event list scrolls. */
+  async fitShort(width: number) {
+    await this.page.setViewportSize({ width, height: 480 });
+  }
+  async scrollToBottom() {
+    await this.page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => this.page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  }
+  /** Where the bar holding the brand and account sits, measured from the top of the screen. */
+  topBarTop() {
+    return this.page.getByRole('complementary').evaluate((bar) => bar.getBoundingClientRect().top);
   }
 
   goBack() {

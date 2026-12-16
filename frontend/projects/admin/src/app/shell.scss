@@ -2,11 +2,16 @@
   display: block;
 }
 aside {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky, 20);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: var(--header-height);
   padding: 0.75rem 1.25rem;
   border-bottom: var(--admin-line);
+  background: var(--sky);
 }
 .wide {
   display: none;
