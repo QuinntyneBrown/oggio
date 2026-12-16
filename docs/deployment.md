@@ -135,10 +135,13 @@ CI runs both builds against an isolated API. It sets the host name itself and re
 
 ## Releases
 
-1. [CI](../.github/workflows/commit.yml) checks each new commit on `main`, then publishes the tested image. Pull requests that change `Dockerfile` or `.dockerignore` also build and smoke test the image with the tested frontend assets. Only the main workflow exports the image for publication.
-2. [Deploy](../.github/workflows/deploy.yml) takes verified commits after the live one, oldest first. It waits for a commit whose checks are unfinished and skips a failed one.
-3. It applies any new migrations, creates a revision without traffic, and checks `/health`, the Toronto calendar and a public event score. It then moves traffic, updates the discovery job and checks again.
-4. If a check fails, it restores both workloads to the previous image. The commit's `release` status shows the reason. The schema is not rolled back.
+A pull request targeting `main` checks its proposed merge. The trace job records both parent commits and the Git tree ID in a small artifact name for seven days. Changes to `Dockerfile` or `.dockerignore` also exercise the container smoke test on the PR.
+
+1. For each new commit on `main`, [CI](../.github/workflows/ci.yml) looks up the [latest matching PR run](../tools/pr-checks.mjs). When CI succeeded in this repository and both parents and the entire tree match, the release reuses trace, backend, frontend and browser test results. The `commits` job logs the run ID. Direct pushes, squash or rebase merges, changed trees, stale bases, missing records and lookup failures take the full verification path.
+2. Every release audits dependencies, rebuilds the clients and the production image from the merged commit, and smoke tests that image. Only the main workflow exports and publishes it. The lookup reads GitHub metadata and downloads no PR files.
+3. [Deploy](../.github/workflows/deploy.yml) takes verified commits after the live one, oldest first. It waits for a commit whose checks are unfinished and skips a failed one.
+4. It applies any new migrations, creates a revision without traffic, and checks `/health`, the Toronto calendar and a public event score. It then moves traffic, updates the discovery job and checks again.
+5. If a check fails, it restores both workloads to the previous image. The commit's `release` status shows the reason. The schema is not rolled back.
 
 ### When Today or Admin events returns HTTP 500
 

@@ -2,6 +2,10 @@ name: Main commit
 on:
   workflow_call:
     inputs:
+      pr_checked:
+        description: A successful pull request run verified these parents and this tree
+        type: boolean
+        default: false
       ref:
         description: The exact commit to check and publish
         required: true
@@ -14,6 +18,7 @@ jobs:
     with:
       ref: ${{ inputs.ref }}
       image: true
+      pr_checked: ${{ inputs.pr_checked }}
   # Publish only after every check, then record the exact image that passed.
   publish:
     needs: verify
