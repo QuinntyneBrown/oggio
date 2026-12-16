@@ -44,6 +44,7 @@ function draftValues(key: string): string[] | undefined {
       Array.isArray(values) &&
       values.every((value) => typeof value === 'string') &&
       (values.length === 1 ||
+        (key === 'draft.faith' && values.length === 0) ||
         (key === 'draft.about' && values.length === 2) ||
         (key === 'draft.location' && values.length === 4))
     )
