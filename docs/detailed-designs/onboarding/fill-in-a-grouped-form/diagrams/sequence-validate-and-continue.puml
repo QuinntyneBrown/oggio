@@ -28,14 +28,21 @@ v -> wz : Continue
 wz -> gv : L2-224 Check every answer
 alt A field is invalid
   gv --> wz : Messages by field
-  wz --> v : Show under fields, send nothing
+  wz --> v : Link alerts, focus first invalid field, send nothing
 else All valid
+  wz --> v : Saving… and read-only controls
   wz -> fc : Save group
   fc -> on : PUT /api/steps/key
   alt 400 with errors map
     on --> fc : Messages by field
     fc --> wz : Reject
-    wz --> v : Show under fields, keep typing
+    wz -> gv : Keep edits, open affected child and link errors
+    wz --> v : Focus Some answers need another look.
+    loop Each changed field
+      v -> gv : Correct one answer
+      gv --> wz : Clear that error
+      wz --> v : Remove summary after final correction
+    end
   else Saved
     on --> fc : 200 with next only
     fc -> on : GET /api/household

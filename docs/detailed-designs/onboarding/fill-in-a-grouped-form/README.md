@@ -8,11 +8,13 @@ A setup group asks the questions that belong together on one screen and saves th
 
 The setup pages share seven groups, `about`, `partner`, `children`, `faith`, `location`, `driving` and `commitments`. Each group is a set of form fields drawn with the design-system parts: [choice card](../../../design-system/components/choice-card.html), [age stepper](../../../design-system/components/age-stepper.html), [person fields](../../../design-system/components/person-fields.html) and [child card](../../../design-system/components/child-card.html). The [onboarding shell](../../../design-system/components/onboarding-shell.html) supplies the heading, progress, Back and the sticky action bar.
 
-`HouseholdFields` validates people in the browser and `Onboarding.SaveGroup` validates them again on the server. Continue is disabled for the missing required answers of the group (a partner needs a name, every child needs a name) and enabled otherwise. Activating it with a value out of range shows each message under its field and sends nothing. A typed age is checked when its field loses focus, not while typing, so “38” can be typed. The server rejects the whole group with a ProblemDetails `errors` map keyed by field, and saves nothing (L2-230).
+About you checks both answers on Continue. A partner needs a name and an age from 18 to 120. Children needs at least one named child and a name on each card. Faith needs a choice unless skipped. Location needs text or a known point and waits for a pending lookup. Driving and even an empty week can continue. Only a blurred age can show a message before submission.
+
+A failed local check reopens an invalid child, links each message with `aria-describedby`, marks the answer `aria-invalid`, and focuses the first invalid control. No request leaves the page. [Server validation](../../../../backend/tests/Oggio.Tests/SetupGroupTests.cs) checks the whole group before writing. A keyed refusal opens the affected card, marks any other affected cards and focuses “Some answers need another look.” Each changed field clears its own error. The summary disappears when the last one clears. [Recovery checks](../../../test-plans/household-setup.md#correct-and-retry-a-group) cover the messages, focus order and preservation of other answers.
 
 The layout follows the viewport (L2-226): one column below LG with a progress bar and “n/m”, an aside with the group list and “n of m” from LG, and from XL the children list beside the open child. Each group has one `h1` that takes focus on arrival, a live note in the action bar for counts such as “3 interests picked for Luca”, and controls that are read-only while saving (L2-231).
 
-`Wizard` handles About you. `SetupGroup` and the Household editor use the same person fields for partners and children. The [person design](../../household/record-household-members/README.md) describes the transition from older saved answers. The remaining groups and the full seven-group API are tracked separately.
+`Wizard` handles About you, Faith and Location. `SetupGroup` and the Household editor use the same fields for partners, children and driving. `Plans` handles the final group. The [person design](../../household/record-household-members/README.md) describes the transition from older saved answers.
 
 | Mock | States |
 |---|---|
@@ -21,7 +23,7 @@ The layout follows the viewport (L2-226): one column below LG with a progress ba
 | Setup · Children | [default](../../../mocks/pages/setup-children/default.html) · [empty](../../../mocks/pages/setup-children/empty.html) · [limit](../../../mocks/pages/setup-children/limit.html) · [invalid](../../../mocks/pages/setup-children/invalid.html) · [loading](../../../mocks/pages/setup-children/loading.html) · [error](../../../mocks/pages/setup-children/error.html) · [submitting](../../../mocks/pages/setup-children/submitting.html) |
 | Setup · Driving | [default](../../../mocks/pages/setup-driving/default.html) · [walk](../../../mocks/pages/setup-driving/walk.html) · [two](../../../mocks/pages/setup-driving/two.html) · [loading](../../../mocks/pages/setup-driving/loading.html) · [error](../../../mocks/pages/setup-driving/error.html) · [submitting](../../../mocks/pages/setup-driving/submitting.html) |
 
-**Design elements** — Wizard, SetupGroup, HouseholdFields, PersonFields and OnboardingShell.
+**Design elements** — Wizard, SetupGroup, Plans, HouseholdFields, PersonFields, OnboardingShell, Footer and Alert.
 
 ## Requirements
 
@@ -34,7 +36,7 @@ The layout follows the viewport (L2-226): one column below LG with a progress ba
 | [`L2-231`](../../../specs/L2.md#l2-231-setup-accessibility) | `L1-020` | Given "Who's at home?", the cars and the faith choices, when they render, then each is a `radiogroup` (or native radios) with a visible legend or name, one tab stop, arrow keys moving the choice, and Space or a click selecting it. |
 
 <details>
-<summary>L2-224: Group validation and Continue · Gap in the spec baseline</summary>
+<summary>L2-224: Group validation and Continue · Implemented</summary>
 
 A group is saved whole or not at all, so every answer in it is checked before and after the request.
 
@@ -130,6 +132,6 @@ The browser and the server share one rule set per group.
 
 ### Behaviour — Validate and continue
 
-A bad answer stops in the browser; a rejected one comes back keyed by field and nothing is saved.
+For people and driving, a local error stops the request. A server rejection returns field keys and leaves the saved household intact.
 
 ![Behaviour — Validate and continue — Fill in a grouped form](diagrams/sequence-validate-and-continue.png)

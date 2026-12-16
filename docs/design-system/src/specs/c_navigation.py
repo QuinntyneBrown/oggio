@@ -493,7 +493,7 @@ footer = {
              "labelling": "Button text is the name; the hint icon is hidden.",
              "contrast": [("Hint", "--color-fg-muted", "--color-bg-canvas", 4.5), ("Primary label", "--color-fg-on-accent", "--color-accent", 4.5)],
              "motion": "Buttons only.", "touch": "Buttons are 48px tall."},
-    "content": ["“Continue” advances; “Skip this question” only on optional groups.", "The live note shows only when it has something to say, as a short count: “3 interests picked for Luca”, “3 plans saved”. It never promises “No sign-in”: an account is optional."],
+    "content": ["“Continue” advances. Only optional groups offer “Skip this question”.", "During a group save, show “Saving…” in the button and announce it once. The final “Finish” action shows “Finishing…”. Disable Back, Skip and the group’s fields until the request returns.", "The live note shows only when it has something to say, as a short count: “3 interests picked for Luca”, “3 plans saved”. It never promises “No sign-in”: an account is optional."],
     "dos": [
         (fit(bar(CONTINUE)), "One primary action per group.",
          fit(bar(CONTINUE + '<button class="btn btn--primary btn--lg" type="button">Skip this question</button>')), "Two primaries compete."),

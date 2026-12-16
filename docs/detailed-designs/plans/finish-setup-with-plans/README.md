@@ -8,13 +8,13 @@ Weekly plans form the final setup question. A household with no recurring commit
 
 `Plans` shares its editor and list with the Plans tab. Each plan saves independently. A pending edit disables Finish. An empty list changes the action label. From XL the form sits beside the saved plans as a pane, and choosing a row outlines it and fills the pane (L2-233); below XL the same fields open in the sheet. Both remove a plan at once, with no confirm and no Undo.
 
-`Plans.finish` submits `{}` for the commitments answer and receives `{"next":null}`. This marks the question complete without replacing the plans array. Success clears `draft.plan`, queues the welcome message and routes to Today. Failure leaves the draft available.
+`Plans.finish` submits `{}` for the commitments answer and receives `{"next":null}`. This marks the question complete without replacing the plans array. Success clears `draft.plan`, queues the welcome message and routes to Today. Failure leaves the draft available. While the group request is pending, the button reads “Finishing…” and the plan controls and Back are disabled. If the connection fails, the group alert reads “Couldn’t save. Please try again.” and “Your answer is still here.” The saved list stays visible. A failure on an individual plan uses the plan editor’s message (L2-025).
 
 **Proposed design elements** — `Notices`.
 
 | Mock | States |
 |---|---|
-| Setup · Weekly plans | [default](../../../mocks/pages/setup-plans/default.html) · [empty](../../../mocks/pages/setup-plans/empty.html) · [loading](../../../mocks/pages/setup-plans/loading.html) · [error](../../../mocks/pages/setup-plans/error.html) · [submitting](../../../mocks/pages/setup-plans/submitting.html) · [adding](../../../mocks/pages/setup-plans/adding.html) · [editing](../../../mocks/pages/setup-plans/editing.html) · [invalid](../../../mocks/pages/setup-plans/invalid.html) · [saving](../../../mocks/pages/setup-plans/saving.html) |
+| Setup · Weekly plans | [default](../../../mocks/pages/setup-plans/default.html) · [empty](../../../mocks/pages/setup-plans/empty.html) · [loading](../../../mocks/pages/setup-plans/loading.html) · [error](../../../mocks/pages/setup-plans/error.html) · [finish-error](../../../mocks/pages/setup-plans/finish-error.html) · [submitting](../../../mocks/pages/setup-plans/submitting.html) · [adding](../../../mocks/pages/setup-plans/adding.html) · [editing](../../../mocks/pages/setup-plans/editing.html) · [invalid](../../../mocks/pages/setup-plans/invalid.html) · [saving](../../../mocks/pages/setup-plans/saving.html) |
 | Add or change a plan | [default](../../../mocks/dialogs/plan-editor/default.html) |
 | Today message | [success](../../../mocks/notifications/today-toast/success.html) |
 

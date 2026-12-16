@@ -10,7 +10,9 @@ A draft is an unsent answer in the current tab. A saved answer belongs to the ho
 
 `Wizard` stores short lists of strings for About you, Faith and Location. An empty Faith list means the visitor cleared the saved selection. Reloading keeps it clear until the visitor selects a faith or skips the group. Navigation invalidates pending location callbacks. [HouseholdFields](../../../../frontend/projects/oggio/src/app/household/fields/household-fields.ts) uses [group drafts](../../../../frontend/projects/oggio/src/app/household/fields/setup-draft.ts) for a partner, children and driving. A person draft retains age as typed and the selected interests. Each child carries its saved position or zero for a new child. The open card is stored separately, including the all-closed state. The saved household supplies original interests and identity. Driving stores the car choice and minutes together. Each input handler writes the draft before returning, so an immediate navigation can recover even the most recent change. An unreadable entry falls back to saved fields.
 
-`FamilyClient.save` sends one JSON object to `PUT /api/steps/{key}` (L2-230). `EditGroupHandler` loads the household, validates every answer of the group against its rules and saves all of it or none. A rejection returns a ProblemDetails `errors` map keyed by field (`partner.age`, `children[1].name`), which the group shows under each field (L2-224). Only success clears the draft and advances the route. A network failure announces "Couldn’t save. Please try again." and keeps what was typed.
+`FamilyClient.save` sends one JSON object to `PUT /api/steps/{key}` (L2-230). `EditGroupHandler` loads the household, validates every answer of the group against its rules and saves all of it or none. A rejection returns a ProblemDetails `errors` map keyed by field (`partner.age`, `children[1].name`), which the group shows under each field (L2-224). Only success clears the draft and advances the route. [setupFailure](../../../../frontend/projects/api/src/lib/setup-failure.ts) separates a keyed rejection, a plain detail and a failed connection. A keyed rejection opens the affected child and focuses “Some answers need another look.” A detail without keys appears as the alert itself. Losing the connection produces one alert with “Couldn’t save. Please try again.” and a second line, “Your answer is still here.” All three cases keep the draft and the saved household intact.
+
+While the request is pending the primary action shows “Saving…” and a status announces it once. The final weekly group uses “Finishing…”. Back, Skip, the group fields and the primary action are disabled. Each handler ignores a second submit even if it reaches the form directly. [Delayed writes](../../../../frontend/e2e/specs/setup-saving.spec.ts) cover all seven groups. [Retries and correction](../../../../frontend/e2e/specs/setup-recovery.spec.ts) cover a dropped connection, a plain refusal and multiple field errors.
 
 A successful save returns only `{"next":"faith"}` or another applicable key, including `null` after Weekly plans. The client reads `GET /api/household` before publishing the fields and route together. This also picks up a change made meanwhile in another tab. A Household edit uses the same wire contract and preserves the existing Today selection.
 
@@ -22,7 +24,8 @@ A successful save returns only `{"next":"faith"}` or another applicable key, inc
 |---|---|
 | Setup · About you | [default](../../../mocks/pages/setup-about/default.html) · [empty](../../../mocks/pages/setup-about/empty.html) · [invalid](../../../mocks/pages/setup-about/invalid.html) · [solo](../../../mocks/pages/setup-about/solo.html) · [with-partner](../../../mocks/pages/setup-about/with-partner.html) · [with-kids](../../../mocks/pages/setup-about/with-kids.html) · [loading](../../../mocks/pages/setup-about/loading.html) · [error](../../../mocks/pages/setup-about/error.html) · [submitting](../../../mocks/pages/setup-about/submitting.html) |
 | Setup · Location | [submitting](../../../mocks/pages/setup-location/submitting.html) · [error](../../../mocks/pages/setup-location/error.html) |
-| Setup · Partner | [invalid](../../../mocks/pages/setup-partner/invalid.html) |
+| Setup · Partner | [invalid](../../../mocks/pages/setup-partner/invalid.html) · [error](../../../mocks/pages/setup-partner/error.html) · [submitting](../../../mocks/pages/setup-partner/submitting.html) |
+| Setup · Weekly plans | [finishing](../../../mocks/pages/setup-plans/submitting.html) · [retry Finish](../../../mocks/pages/setup-plans/finish-error.html) |
 
 **Implementation references** — [wizard.ts](../../../../frontend/projects/onboarding/src/lib/wizard/wizard.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [HouseholdController.cs](../../../../backend/src/Oggio.Api/Controllers/HouseholdController.cs) · [EditGroupHandler.cs](../../../../backend/src/Oggio.Application/Households/EditGroup/EditGroupHandler.cs) · [Onboarding.cs](../../../../backend/src/Oggio.Domain/Onboarding.cs) · [Households.cs](../../../../backend/src/Oggio.Infrastructure/Households.cs)
 
@@ -58,7 +61,7 @@ A successful save returns only `{"next":"faith"}` or another applicable key, inc
 </details>
 
 <details>
-<summary>L2-010: Save errors and double submits · Partial in the spec baseline</summary>
+<summary>L2-010: Save errors and double submits · Implemented</summary>
 
 1. Given a key that is not on the visible path, when `PUT /api/steps/{key}` is sent, then the API returns 400 with detail "Return to your current question."
 2. Given the server rejects an answer with a ProblemDetails detail, when the response arrives, then the detail is shown, announced, and everything typed is kept (L2-224 criterion 4 for field messages).
@@ -98,7 +101,7 @@ The feature spans the Angular application, browser services, the HTTP API and re
 
 ### Components
 
-`Wizard` updates `sessionStorage` during input and delegates submission to `FamilyClient`.
+`Wizard`, `SetupGroup` and `Plans` use `FamilyClient` for a group save. The three screens share the same rules for interpreting a rejection.
 
 ![Components — Save and restore answers](diagrams/c4-component.png)
 

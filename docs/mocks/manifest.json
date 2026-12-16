@@ -141,6 +141,7 @@
         "empty",
         "loading",
         "error",
+        "finish-error",
         "submitting",
         "adding",
         "editing",

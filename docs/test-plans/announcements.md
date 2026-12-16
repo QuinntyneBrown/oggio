@@ -23,7 +23,9 @@ Use only the keyboard, with NVDA and Chrome on Windows or VoiceOver and Safari o
 | 4. Go online, remove the plan, then press Undo | "… removed. Picks can use that time again.", then "Plan added. …" |
 | 5. Open Ahead offline, then press Try again while still offline | "We couldn't load the forecast.", both times |
 | 6. Open Find outings and type a word | Only the final count, after you stop typing |
-| 7. In setup, continue past a blank first name | The error, then the field with the error as its description |
+| 7. In setup, choose a household and continue past a blank first name | “Add your first name so we know what to call you.” Focus returns to the field with that description. |
+| 7a. Delay a partner save, press Continue twice and disconnect | One “Saving…” followed by one alert, “Couldn’t save. Please try again. Your answer is still here.” |
+| 7b. Have the server reject two fields on a closed child card | “Some answers need another look.” receives focus. The affected child opens and each invalid field has its own description. Correct one field and verify that the other stays marked. |
 | 8. In Admin, open Events and search | "Loading events", then "… events found" |
 | 9. In Admin, upload a photo | "Please wait…", then "1 image added." |
 

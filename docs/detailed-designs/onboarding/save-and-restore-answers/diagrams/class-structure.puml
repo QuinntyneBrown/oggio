@@ -17,7 +17,13 @@ class "Wizard" as nz {
   +back(): void
   +locate(): void
 }
+class "Plans" as np {
+  +finish(): void
+  +busy: Signal<boolean>
+}
 class "SetupGroup" as ng {
+  +saving: WritableSignal<boolean>
+  +errors: WritableSignal<Record<string, string[]>>
   +save(): Promise<void>
 }
 class "HouseholdFields" as ne {
@@ -76,6 +82,7 @@ nz ..> nss : Store draft values
 ng ..> ne : Read edited group
 ne ..> nss : Restore and remember fields
 ng ..> nss : Clear saved draft
+np ..> nf : Finish commitments
 ng ..> nf : Save group
 nz ..> nf : Save group
 nf ..> nhe : PUT group
