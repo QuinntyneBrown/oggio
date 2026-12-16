@@ -7,6 +7,7 @@ import {
   output,
   resource,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { Alert, Announcement, Button, Dialog, TextField } from '@oggio/components';
@@ -23,6 +24,8 @@ import { eventsFound } from './catalogue';
 })
 export class AddEvents {
   readonly chosen = input.required<PickedEvent[]>();
+  readonly title = input('');
+  readonly note = input('');
   readonly added = output<PickedEvent[]>();
   private readonly api = inject(CarouselsApi);
   private readonly trigger = viewChild.required<Button>('trigger');
@@ -33,6 +36,19 @@ export class AddEvents {
   // Preserve tick order even when a later search hides a chosen row or fails.
   protected readonly pending = signal<PickedEvent[]>([]);
   protected readonly selected = computed(() => new Set(this.pending().map((item) => item.id)));
+  /** Asked afresh each time the sheet opens, so it follows the title and note on screen. */
+  protected readonly matches = resource({
+    params: () =>
+      this.open() && this.title().trim()
+        ? { title: this.title().trim(), note: this.note() }
+        : undefined,
+    loader: ({ params }) =>
+      this.api.match(
+        params.title,
+        params.note,
+        untracked(this.chosen).map((item) => item.id),
+      ),
+  });
   protected readonly results = resource({
     params: () => (this.open() ? this.query().trim() : undefined),
     loader: ({ params }) => this.api.events(params),

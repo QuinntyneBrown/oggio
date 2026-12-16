@@ -122,6 +122,9 @@
                   @if (row.issue) {
                     <span class="issue">{{ row.issue }}</span>
                   }
+                  @if (row.toReview) {
+                    <span class="issue">{{ row.toReview }} to review</span>
+                  }
                 </span>
                 <span class="kind">{{ kinds[row.kind] }}</span>
                 <span class="fill">{{ row.fill }}</span>

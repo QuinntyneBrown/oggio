@@ -9,6 +9,44 @@
     (keydown.enter)="$event.preventDefault()"
   />
   <og-announcement [message]="found()" />
+  @if (title().trim()) {
+    <section aria-labelledby="suggested-events">
+      <h3 id="suggested-events">Suggested for “{{ title().trim() }}”</h3>
+      @if (matches.isLoading()) {
+        <p class="small muted" role="status">Finding events that fit…</p>
+      } @else if (matches.error()) {
+        <p class="small" role="status">
+          Couldn’t get suggestions. You can still pick events below.
+        </p>
+        <og-button variant="link" (activated)="matches.reload()">Try again</og-button>
+      } @else if (matches.hasValue()) {
+        <ul>
+          @for (match of matches.value(); track match.event.id) {
+            @let added = existing().has(match.event.id);
+            <li>
+              <label>
+                <input
+                  #box
+                  type="checkbox"
+                  [disabled]="added"
+                  [checked]="added || selected().has(match.event.id)"
+                  (change)="tick(match.event, box)"
+                />
+                <span>
+                  <og-carousel-event [event]="match.event" />
+                  <span class="small muted">{{ match.reason }}</span>
+                  @if (added) {
+                    <span class="chip">Added</span>
+                  }
+                </span>
+              </label>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+    <h3>All upcoming events</h3>
+  }
   <og-load-state
     [loading]="results.isLoading()"
     [error]="results.error()"

@@ -37,6 +37,15 @@ export interface CarouselDraft {
   signal: string | null;
   eventIds: string[];
   version: number;
+  /** How the model tops up a hand-picked carousel. Null for the other kinds. */
+  topUp: TopUp | null;
+}
+
+export type TopUp = 'off' | 'approve' | 'automatic';
+
+export interface CarouselMatch {
+  event: PickedEvent;
+  reason: string;
 }
 
 export interface CarouselRow extends Pick<
@@ -47,6 +56,7 @@ export interface CarouselRow extends Pick<
   status: 'draft' | 'live' | 'paused';
   eventCount: number;
   issue: string | null;
+  toReview: number;
 }
 
 export interface PickedEvent {
@@ -73,6 +83,9 @@ export interface CarouselDetail {
   draft: CarouselDraft;
   events: PickedEvent[];
   history: { summary: string; actor: string; at: string }[];
+  /** Events waiting for review, and the reasons for those the model added itself. */
+  waiting: CarouselMatch[];
+  addedByAi: Record<string, string>;
 }
 
 export interface CarouselPreview {
@@ -169,6 +182,16 @@ export class CarouselsApi {
   accept(id: string, draft: CarouselDraft) {
     const path = `${suggestions}/${encodeURIComponent(id)}/accept`;
     return firstValueFrom(this.http.post<CarouselDetail>(path, draft, { headers }));
+  }
+  match(title: string, note: string, exclude: string[]) {
+    const body = { title, note, exclude };
+    return firstValueFrom(
+      this.http.post<CarouselMatch[]>(root + '/event-suggestions', body, { headers }),
+    );
+  }
+  skip(id: string, eventIds: string[]) {
+    const path = this.path(id) + '/top-ups/skip';
+    return firstValueFrom(this.http.post<CarouselDetail>(path, { eventIds }, { headers }));
   }
   events(q: string) {
     return firstValueFrom(this.http.get<PickedEvent[]>(root + '/events', { params: { q } }));

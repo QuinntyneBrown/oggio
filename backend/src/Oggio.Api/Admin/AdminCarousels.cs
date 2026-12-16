@@ -115,6 +115,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         draft.Validate();
         if (id == null && draft.Version != 0) throw new ArgumentException("Create a new draft without a version.");
         Dictionary<string, PickedEvent>? events = null;
+        AdminDocument? topUps = null;
         var row = await Load(token);
         for (var attempt = 0; ; attempt++)
         {
@@ -138,9 +139,9 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
                 if (previous.Draft.Kind != draft.Kind) throw new ArgumentException("The kind cannot be changed.");
                 summary = Changes(previous.Draft, draft);
                 // Stored with this save, so a removed event is never proposed again.
-                var before = previous.Draft.EventIds;
-                await suggestions.Stage(kept => kept.TopUp(previous.Id).Saved(
-                    [.. before.Where(events.ContainsKey)], draft.EventIds), token);
+                if (draft.Kind == "editorial")
+                    topUps = await suggestions.Stage(kept => kept.TopUp(previous.Id).Saved(
+                        previous.Draft.EventIds, draft.EventIds), token);
                 item = previous with { Draft = updated };
                 book.Carousels[book.Carousels.IndexOf(previous)] = item;
             }
@@ -165,6 +166,8 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             {
                 // Another replica changed the book. Retry an unrelated edit, but reject a stale draft above.
                 await db.Entry(row).ReloadAsync(token);
+                // The next attempt stages the top-up record again from what is stored.
+                if (topUps != null) await db.Entry(topUps).ReloadAsync(token);
             }
         }
     }
@@ -291,6 +294,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         if (before.ShowFrom != after.ShowFrom || before.ShowUntil != after.ShowUntil) fields.Add("Dates");
         if (before.Rule != after.Rule) fields.Add("Rule");
         if (before.Signal != after.Signal) fields.Add("Signal");
+        if ((before.TopUp ?? (before.Kind == "editorial" ? "approve" : null)) != after.TopUp) fields.Add("Top-up");
         var added = after.EventIds.Except(before.EventIds).Count();
         var removed = before.EventIds.Except(after.EventIds).Count();
         if (added > 0) fields.Add(added == 1 ? "1 event added" : $"{added} events added");

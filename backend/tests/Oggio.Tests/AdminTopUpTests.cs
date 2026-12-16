@@ -166,4 +166,43 @@ public class AdminTopUpTests
         Assert.DoesNotContain(Id(3), chosen);
         Assert.Contains(Id(10), chosen);
     }
+
+    [Fact]
+    public async Task UnsafeTextASwitchedOffModelAndAnEmptyListAddNothing()
+    {
+        var (site, model) = Site();
+        await using var _ = site;
+        using var browser = await SignedIn(site);
+        var id = await Create(browser, "automatic", 0, 1, 2);
+        model.Matched = _ => Task.FromResult<string?>(JsonSerializer.Serialize(new
+        {
+            events = new[]
+            {
+                new { id = Id(3), reason = "Call 416 555 0100 to book." },
+                new { id = Id(4), reason = "See example.com" }
+            }
+        }));
+        Assert.Equal(0, (await Nightly(site)).Added);
+        Assert.Equal(3, Chosen(await Detail(browser, id)).Length);
+
+        model.Available = false;
+        var calls = model.Matches.Count;
+        Assert.Equal(new TopUpRun(0, 0, 0), await Nightly(site));
+        using var off = await browser.PostAsJsonAsync(Matches, new { title = "Splash", note = "" });
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, off.StatusCode);
+        Assert.Equal(calls, model.Matches.Count);
+    }
+
+    [Fact]
+    public async Task LoadingPagesCallsNoModel()
+    {
+        var (site, model) = Site();
+        await using var _ = site;
+        using var browser = await SignedIn(site);
+        var id = await Create(browser, null, 0, 1, 2);
+        await browser.GetFromJsonAsync<JsonElement>(Admin);
+        await Detail(browser, id);
+        Assert.Empty(model.Matches);
+        Assert.Empty(model.Calls);
+    }
 }
