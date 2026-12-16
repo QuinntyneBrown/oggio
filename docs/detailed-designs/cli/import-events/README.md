@@ -72,7 +72,7 @@ A blocking failure takes precedence over exclusions. Diagnostics omit credential
 | [`L2-263`](../../../specs/L2.md#l2-263-operational-reporting-and-resource-limits) | `L1-029` | Given a transfer, when it runs, then send progress by source to standard error and support `--json` for one machine-readable summary on standard output containing operation, target, outcome, counts and elapsed milliseconds. Exclude secrets, connection strings, household data and event payloads from diagnostics. |
 
 <details>
-<summary>L2-257: Import into either environment · Planned</summary>
+<summary>L2-257: Import into either environment · Partial</summary>
 
 1. Given an eligible file from either environment or authored locally, when an operator runs `og events import --local --input events.json` or `og events import --production --input events.json --confirm`, then the selected database alone receives the validated changes. All four source and destination combinations must work.
 2. Given an empty file of valid structure or events absent from the file, when imported, then no existing event is deleted. A new source snapshot is created only for an eligible source with accepted events.

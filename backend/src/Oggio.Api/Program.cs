@@ -71,7 +71,11 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     await using var scope = app.Services.CreateAsyncScope();
-    await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.MigrateAsync();
+    var database = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+    await database.Database.MigrateAsync();
+    // A local database also approves the calendars this computer may import.
+    if (database.Database.IsSqlite())
+        await Oggio.Infrastructure.Transfer.TransferPolicy.Sync(database, Oggio.Application.Discovery.Registry.Load(includeLocal: true), [], default);
     app.MapOpenApi();
 }
 // The index and read-only calendar reflect no search input or credentials.

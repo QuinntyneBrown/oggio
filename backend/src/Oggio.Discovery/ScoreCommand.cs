@@ -61,7 +61,7 @@ internal static class ScoreCommand
             await using var scope = host.Services.CreateAsyncScope();
             var services = scope.ServiceProvider;
             if (string.IsNullOrWhiteSpace(sql))
-                await services.GetRequiredService<FamilyDb>().Database.MigrateAsync(token);
+                await Oggio.Infrastructure.Transfer.TransferPolicy.InitializeLocal(services.GetRequiredService<FamilyDb>(), token);
             await using var audit = host.Services.CreateAsyncScope();
             var history = audit.ServiceProvider.GetRequiredService<JobHistory>();
             var (run, created) = await history.Queue(new JobRun(Guid.NewGuid().ToString("N"), "Scoring",

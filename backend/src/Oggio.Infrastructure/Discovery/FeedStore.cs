@@ -83,6 +83,7 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
             db.Add(row);
         }
         row.Data = data;
+        row.Revision = Guid.NewGuid();
         row.CheckedAt = snapshot.CheckedAt;
         row.Health = JsonSerializer.Serialize(FeedHealth.Success(snapshot, CalendarMonitor.Decode(row.Health)));
         await db.SaveChangesAsync(token);

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Oggio.Application.Discovery;
 using Oggio.Infrastructure;
 using Oggio.Infrastructure.Discovery;
+using Oggio.Infrastructure.Transfer;
 
 namespace Oggio.Api.Controllers;
 
@@ -180,6 +181,8 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
         }
         row.Data = JsonSerializer.Serialize(revisions.Prepend(change));
         row.Version = Guid.NewGuid();
+        // The directory transfers read changes in the same save as the calendar.
+        await TransferPolicy.Stage(db, ManagedSources.Decode(row.Data), token);
         try { await db.SaveChangesAsync(token); }
         catch (DbUpdateException) { return Conflict(); }
         index.Invalidate();

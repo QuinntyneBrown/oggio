@@ -363,6 +363,12 @@ namespace Oggio.Infrastructure.Migrations
                     b.Property<string>("Health")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Imported")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Revision")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.ToTable("Feeds");
@@ -511,6 +517,44 @@ namespace Oggio.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("EventScores");
+                });
+
+            modelBuilder.Entity("Oggio.Infrastructure.TransferSourceRow", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Approved")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Format")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FormerUrl")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Managed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Published")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("Revision")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TransferSources");
                 });
 
             modelBuilder.Entity("Oggio.Infrastructure.EmailSendRow", b =>

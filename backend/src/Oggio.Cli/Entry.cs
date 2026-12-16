@@ -4,5 +4,7 @@ namespace Oggio.Cli;
 internal static class Entry
 {
     private static int Main(string[] args) =>
-        CliHost.Run(args, Console.Out, Console.Error, new CliEnvironment(Environment.GetEnvironmentVariable));
+        // .NET spells ConnectionStrings:Sql as ConnectionStrings__Sql in the environment.
+        CliHost.Run(args, Console.Out, Console.Error,
+            new CliEnvironment(name => Environment.GetEnvironmentVariable(name.Replace(":", "__"))));
 }

@@ -44,6 +44,27 @@ public static class CliHost
             return Usage(error, $"og {command.Name} needs {needed}.");
         if (command.Name == "events validate")
             return ValidateEvents.Run(given["--input"], given.ContainsKey("--json"), output, error, environment);
+
+        // Flags are settled before anything reads configuration or opens a database.
+        var production = given.ContainsKey("--production");
+        if (production == given.ContainsKey("--local")) return Usage(error, "Choose exactly one of --local or --production.");
+        var importing = command.Name == "events import";
+        var preview = given.ContainsKey("--dry-run");
+        if (preview && given.ContainsKey("--confirm")) return Usage(error, "Use --dry-run or --confirm, not both.");
+        if (importing && production && !preview && !given.ContainsKey("--confirm"))
+        {
+            error.WriteLine("A production import needs --confirm. Use --dry-run to see the changes first.");
+            return ExitCodes.Refused;
+        }
+        try
+        {
+            using var connection = TargetResolver.Open(production, importing && !preview, environment, error).Connection;
+        }
+        catch (TargetException refused)
+        {
+            error.WriteLine(refused.Message);
+            return refused.Exit;
+        }
         error.WriteLine($"og {command.Name} is not available in this version yet.");
         return ExitCodes.Failed;
     }
