@@ -211,3 +211,8 @@ og-toast {
     font-size: var(--font-size-6xl);
   }
 }
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+}

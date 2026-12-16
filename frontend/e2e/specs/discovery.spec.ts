@@ -692,7 +692,8 @@ test('scrolls a long period as one virtual list and keeps a focused card while s
   const second = page.getByRole('article', { name: 'Swim 001' });
   for (let i = 0; i < 6 && !(await second.evaluate((a) => a.contains(document.activeElement))); i++)
     await page.keyboard.press('Tab');
-  await expect(second.getByRole('link').first()).toBeFocused();
+  // Its score comes first, then its listing link.
+  await expect(second.getByRole('button', { name: /not enough to score/ })).toBeFocused();
   await expect(second).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   expect(await ahead.accessibilityIssues()).toEqual([]);

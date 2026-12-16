@@ -1,9 +1,11 @@
-import type { CalendarEvent } from '@oggio/api';
+import type { CalendarEvent, PublicScore } from '@oggio/api';
 import { parseIntent, type Refinement, type SearchFilters, timeOfDay } from './intent';
 import { occasionScore } from './occasion';
 import { classify, contains, fold, type Topic, topics } from './topics';
 
 export interface SearchEvent extends CalendarEvent {
+  id?: string;
+  score?: PublicScore;
   city?: string;
   minutes: number | null;
   verifiedToday: boolean;

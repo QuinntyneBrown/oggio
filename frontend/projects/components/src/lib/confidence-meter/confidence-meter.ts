@@ -1,3 +1,4 @@
+import type { PublicScore } from '@oggio/api';
 import { Component, input } from '@angular/core';
 
 export type ConfidenceLevel = 'verified' | 'likely' | 'early';
@@ -11,6 +12,8 @@ export interface DayPreview {
   note?: string;
   tag?: string;
   warning?: boolean;
+  eventId?: string;
+  score?: PublicScore;
 }
 @Component({
   styleUrl: './confidence-meter.scss',

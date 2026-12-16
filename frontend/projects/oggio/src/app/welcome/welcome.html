@@ -53,7 +53,12 @@
             <span class="landing__day">{{ event.date | date: 'd' }}</span>
           </time>
           <div>
-            <h2>{{ event.title }}</h2>
+            <div class="row">
+              <h2>{{ event.title }}</h2>
+              @if (event.score; as score) {
+                <og-event-score [score]="score" [eventId]="event.id" [word]="true" />
+              }
+            </div>
             <ul class="landing__meta">
               <li><og-icon name="clock" />{{ event.when }}</li>
               <li><og-icon name="map-pin" />{{ event.location }}</li>

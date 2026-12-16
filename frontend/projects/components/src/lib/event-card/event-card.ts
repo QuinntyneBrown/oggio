@@ -3,9 +3,10 @@ import type { Pick } from '@oggio/api';
 import { ListingSource } from '../listing-source/listing-source';
 import { PickCard } from '../pick-card/pick-card';
 import { Card } from '../card/card';
+import { EventScore } from '../event-score/event-score';
 @Component({
   selector: 'og-event-card',
-  imports: [Card, ListingSource, PickCard],
+  imports: [Card, EventScore, ListingSource, PickCard],
   styleUrl: './event-card.scss',
   templateUrl: './event-card.html',
 })
