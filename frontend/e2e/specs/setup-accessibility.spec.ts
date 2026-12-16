@@ -111,6 +111,17 @@ test('read one age and one count per change, including the last chip removed', a
   await tabThrough(setup, ...(await setup.options.all()), setup.continue);
 });
 
+test('keeps focus on Back when selected before the new child renders', async ({ setup }) => {
+  await restoreGroup(setup, 'children');
+  const previous = await setup.previous.elementHandle();
+  await setup.addChild.evaluate((button, back) => {
+    (button as HTMLButtonElement).click();
+    back.focus();
+  }, previous);
+  await expect(setup.childCards).toHaveCount(3);
+  await expect(setup.previous).toBeFocused();
+});
+
 test('closed children leave the tab order, each open form has one summary', async ({
   setup,
   page,

@@ -2,10 +2,6 @@ name: Verify
 on:
   workflow_call:
     inputs:
-      pr_checked:
-        description: A successful pull request run verified these parents and this tree
-        type: boolean
-        default: false
       ref:
         description: The exact commit to check
         required: true
@@ -17,6 +13,27 @@ on:
 permissions:
   contents: read
 jobs:
+  # Test reuse is independent of the release build, smoke test and dependency audit.
+  pr_checks:
+    if: inputs.image
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      checked: ${{ steps.lookup.outputs.checked }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - id: lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+        run: node tools/pr-checks.mjs "$REF"
   # L2-095: high or critical NuGet or npm advisories block the revision.
   audit:
     runs-on: ubuntu-latest
@@ -41,7 +58,8 @@ jobs:
         run: ./ci audit
   # L2-106: every acceptance file names real requirements and every implemented requirement has a test.
   trace:
-    if: ${{ !inputs.pr_checked }}
+    needs: pr_checks
+    if: ${{ !cancelled() && needs.pr_checks.outputs.checked != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -53,7 +71,7 @@ jobs:
         with:
           node-version: 24
       - run: ./ci trace
-      # Main reads the artifact name only, and only after the entire PR run succeeds.
+      # Main may wait on this name, but reuses checks only once the entire PR run succeeds.
       - id: tree
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: |
@@ -67,7 +85,8 @@ jobs:
           retention-days: 7
           overwrite: true
   backend:
-    if: ${{ !inputs.pr_checked }}
+    needs: pr_checks
+    if: ${{ !cancelled() && needs.pr_checks.outputs.checked != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -94,7 +113,8 @@ jobs:
         run: ./ci backend
   # L2-253: the packed tool installs and runs on the two systems operators use.
   tool:
-    if: ${{ !inputs.pr_checked }}
+    needs: pr_checks
+    if: ${{ !cancelled() && needs.pr_checks.outputs.checked != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -120,7 +140,8 @@ jobs:
         shell: bash
         run: ./ci tool
   frontend:
-    if: ${{ !inputs.pr_checked }}
+    needs: pr_checks
+    if: ${{ !cancelled() && needs.pr_checks.outputs.checked != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -173,8 +194,8 @@ jobs:
           if-no-files-found: error
           retention-days: 3
   e2e:
-    needs: build
-    if: ${{ !inputs.pr_checked && needs.build.outputs.e2e == 'true' }}
+    needs: [build, pr_checks]
+    if: ${{ !cancelled() && needs.pr_checks.outputs.checked != 'true' && needs.build.result == 'success' && needs.build.outputs.e2e == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:

@@ -219,7 +219,16 @@ export class Plans {
   }
 
   private focusActivity() {
-    afterNextRender(() => this.form()?.focusActivity(), { injector: this.injector });
+    const before = this.document.activeElement;
+    afterNextRender(
+      () => {
+        // The reused pane already accepts input before the selected row has painted.
+        const active = this.document.activeElement;
+        if (active !== before && active !== this.document.body) return;
+        this.form()?.focusActivity();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected edit(plan = this.blank(), restoring = false) {

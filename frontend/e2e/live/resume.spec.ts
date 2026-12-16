@@ -156,6 +156,8 @@ test('a saved Household edit supersedes a setup draft without losing an unrelate
   await setup.previous.press('Enter');
   await expect(setup.personName).toHaveValue('Eva');
   await setup.addChild.click();
+  await expect(setup.personName).toBeFocused();
+  await expect(setup.personName).toHaveValue('');
   await setup.personName.fill('New');
   await setup.previous.press('Enter');
   await setup.waitFor('about');
