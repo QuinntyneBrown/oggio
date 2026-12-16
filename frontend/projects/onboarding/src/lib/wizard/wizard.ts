@@ -320,10 +320,14 @@ export class Wizard {
     try {
       const { text, values } = this.data();
       const location = !text.trim() && (this.found()?.coordinates ?? this.savedLocation());
-      const answer = location || (step.kind === 'interests' ? values : [text]);
+      const answer = override ?? (location || (step.kind === 'interests' ? values : [text]));
       const state = home
         ? await this.api.save('about', { name: text, home: home.value })
-        : await this.api.save(step.key, override ?? answer, editing);
+        : !editing && step.key === 'faith'
+          ? await this.api.save('faith', { faith: answer[0] ?? null })
+          : !editing && step.key === 'location'
+            ? await this.api.save('location', location ? { point: location } : { place: text })
+            : await this.api.save(step.key, answer, editing);
       if (home) {
         sessionStorage.removeItem('draft.about');
         sessionStorage.removeItem('draft.home');
@@ -342,7 +346,8 @@ export class Wizard {
         queryParams: editing && state.next ? { from: 'household' } : {},
       });
     } catch (e) {
-      const detail = e instanceof HttpErrorResponse && e.error?.detail;
+      const detail =
+        e instanceof HttpErrorResponse && (e.error?.errors?.[step.key]?.[0] ?? e.error?.detail);
       if (home && detail === 'Choose an option.') this.homeError.set(detail);
       else this.error.set(detail || 'Couldn’t save. Please try again.');
       // Too many saves is not about the answer, so keep it out of the field and say so beside the button.

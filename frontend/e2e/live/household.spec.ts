@@ -1,7 +1,34 @@
 // Acceptance Test
 // Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-227, L2-229, L2-230, L2-247
 // Description: Collect, change and remove a household through the browser, API and SQLite.
+import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/pages';
+
+function observeSetup(page: Page) {
+  const answers = new Map<string, unknown>();
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (request.method() === 'PUT' && url.pathname.startsWith('/api/steps/') && !url.search) {
+      answers.set(url.pathname.split('/').at(-1)!, request.postDataJSON());
+    }
+  });
+  return (people: string[]) => {
+    expect([...answers.keys()]).toEqual([
+      'about',
+      ...people,
+      'faith',
+      'location',
+      'driving',
+      'commitments',
+    ]);
+    for (const answer of answers.values()) expect(Array.isArray(answer)).toBe(false);
+    expect(answers.get('faith')).toHaveProperty('faith');
+    expect(Object.keys(answers.get('location') as object)).toEqual([
+      people.length === 2 ? 'point' : 'place',
+    ]);
+    expect(answers.get('commitments')).toEqual({});
+  };
+}
 
 test('saves a family, edits its answers and plans, then erases the cookie and all data', async ({
   welcome,
@@ -13,6 +40,7 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   context,
   baseURL,
 }, info) => {
+  const verifySetup = observeSetup(page);
   const origins = new Set<string>();
   page.on('request', (r) => origins.add(new URL(r.url()).origin));
   await welcome.open();
@@ -82,6 +110,7 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   await setup.plans.addPlan({ name: 'Swimming', who: 'Leo', where: 'Toronto' });
   await setup.finish.click();
   await expect(page).toHaveURL(today.path);
+  verifySetup(['partner', 'children']);
   await expect(today.heading('Nothing worth going out for today.')).toBeVisible();
   await today.ok.click();
   await today.nav.tab('Household').click();
@@ -148,6 +177,7 @@ test('adds ten children and revisits an earlier answer to remove later children'
   household,
   page,
 }, info) => {
+  const verifySetup = observeSetup(page);
   await page.setViewportSize({ width: 1024, height: 800 });
   await page.emulateMedia({ colorScheme: 'dark' });
   await welcome.open();
@@ -201,6 +231,7 @@ test('adds ten children and revisits an earlier answer to remove later children'
   await setup.next();
   await setup.noPlans.click();
   await expect(page).toHaveURL('/today');
+  verifySetup(['children']);
   await welcome.open();
   await expect(page).toHaveURL('/today');
   await household.nav.tab('Household').click();
@@ -221,6 +252,7 @@ test('adds ten children and revisits an earlier answer to remove later children'
 
 for (const home of ['Just me', 'Me and a partner']) {
   test('setup with ' + home + ' never asks for children', async ({ setup, page, welcome }) => {
+    const verifySetup = observeSetup(page);
     await welcome.open();
     await welcome.start();
     await setup.firstName.fill('Maya');
@@ -244,5 +276,15 @@ for (const home of ['Just me', 'Me and a partner']) {
     }
     await expect(setup.firstName).toHaveValue('Maya');
     await expect(setup.radio(home)).toBeChecked();
+    await setup.next();
+    if (home === 'Me and a partner') await setup.next();
+    await expect(page).toHaveURL('/setup/faith');
+    await setup.skipQuestion();
+    await setup.enter('Ottawa');
+    await expect(page).toHaveURL('/setup/driving');
+    await setup.next();
+    await setup.noPlans.click();
+    await expect(page).toHaveURL('/today');
+    verifySetup(home === 'Me and a partner' ? ['partner'] : []);
   });
 }

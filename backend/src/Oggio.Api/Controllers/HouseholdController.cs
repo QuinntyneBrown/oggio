@@ -61,7 +61,7 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
         [FromQuery] bool returnToHousehold = false)
     {
         var id = HttpContext.Require();
-        if ((returnToHousehold || key is "partner" or "children" or "driving") && answer.ValueKind == JsonValueKind.Object)
+        if ((returnToHousehold || key is "partner" or "children" or "faith" or "location" or "driving" or "commitments") && answer.ValueKind == JsonValueKind.Object)
         {
             try { return Ok(await bus.Send(new EditGroup(id, GroupBody.Read(key, answer), Setup: !returnToHousehold), token)); }
             catch (InvalidAnswers error)

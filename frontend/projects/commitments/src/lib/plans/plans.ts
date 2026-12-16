@@ -226,7 +226,7 @@ export class Plans {
 
   protected finish() {
     void this.request(async () => {
-      const state = await this.family.save('commitments', []);
+      const state = await this.family.save('commitments', {});
       if (!state.next) this.notices.pending = 'success';
       sessionStorage.removeItem('draft.plan');
       await this.router.navigate(state.next ? ['/setup', state.next] : ['/today']);

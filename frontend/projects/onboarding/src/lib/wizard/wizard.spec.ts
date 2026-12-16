@@ -90,11 +90,9 @@ it('sends only rounded device coordinates and a zone', async () => {
   expect(host.textContent).toContain('Found you near Toronto');
   expect(save).not.toHaveBeenCalled();
   host.querySelector('form')!.requestSubmit();
-  expect(save).toHaveBeenCalledWith(
-    'location',
-    ['43.65', '-79.38', Intl.DateTimeFormat().resolvedOptions().timeZone],
-    false,
-  );
+  expect(save).toHaveBeenCalledWith('location', {
+    point: ['43.65', '-79.38', Intl.DateTimeFormat().resolvedOptions().timeZone],
+  });
 });
 it('times out both a silent browser and a stalled preview without disrupting the next attempt', async () => {
   const locate = vi.fn();
@@ -305,5 +303,8 @@ it('keeps the answer and saves it once when a retry is allowed after too many sa
   button(host, 'Continue').click();
   await harness.fixture.whenStable();
   expect(save).toHaveBeenCalledTimes(2);
-  expect(save.mock.calls.map(([, values]) => values)).toEqual([['Toronto'], ['Toronto']]);
+  expect(save.mock.calls.map(([, values]) => values)).toEqual([
+    { place: 'Toronto' },
+    { place: 'Toronto' },
+  ]);
 });

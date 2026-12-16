@@ -124,7 +124,7 @@ test('removes immediately during setup, then finishes with a new weekly plan', a
   await expect(editor.plan('Dance')).toBeVisible();
   const request = page.waitForRequest('**/api/steps/commitments');
   await setup.finish.click();
-  expect((await request).postDataJSON()).toEqual([]);
+  expect((await request).postDataJSON()).toEqual({});
   await expect(page).toHaveURL(today.path);
   await expect(today.status).toContainText('all set, Maya.');
 });

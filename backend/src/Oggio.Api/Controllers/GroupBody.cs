@@ -77,6 +77,7 @@ internal static class GroupBody
             "faith" => new HouseholdEdit.Faith(Field(body, "faith").ValueKind == JsonValueKind.Null
                 ? null : Text(Field(body, "faith")) ?? ""),
             "location" => new HouseholdEdit.Location(Location(body)),
+            "commitments" when !body.EnumerateObject().Any() => new HouseholdEdit.Commitments(),
             "driving" => new HouseholdEdit.Driving(Number(Field(body, "cars")), Number(Field(body, "minutes"))),
             _ => throw new ArgumentException("Return to your current question.")
         };

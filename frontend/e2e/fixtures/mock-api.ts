@@ -99,7 +99,10 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
         return route.fulfill({ json: state() });
       }
       if (call === 'PUT /api/steps/' + steps[index]?.key) {
-        const values = req.postDataJSON();
+        const body = req.postDataJSON();
+        const values = Array.isArray(body)
+          ? body
+          : (body.point ?? [body.place ?? body.faith].filter(Boolean));
         steps[index++].values = values;
         if (call.endsWith('/cars') && values[0] === 'None') {
           steps[index].question = "Furthest you'll travel";

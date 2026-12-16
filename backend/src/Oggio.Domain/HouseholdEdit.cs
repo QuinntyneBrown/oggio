@@ -11,6 +11,7 @@ public abstract record HouseholdEdit
     public sealed record Children(PersonAnswer[] People, int?[]? PreviousIndices = null) : HouseholdEdit;
     public sealed record Faith(string? Choice) : HouseholdEdit;
     public sealed record Location(string[]? Values) : HouseholdEdit;
+    public sealed record Commitments : HouseholdEdit;
     public sealed record Driving(int? Cars, int? Minutes) : HouseholdEdit;
 }
 
@@ -28,17 +29,22 @@ public static partial class Onboarding
         {
             HouseholdEdit.Partner => ("partner-name", family.Answer("home") == Family ? "child1-name" : "faith"),
             HouseholdEdit.Children => ("child1-name", "faith"),
+            HouseholdEdit.Faith => ("faith", "location"),
+            HouseholdEdit.Location => ("location", "cars"),
             HouseholdEdit.Driving => ("cars", "commitments"),
+            HouseholdEdit.Commitments => ("commitments", (string?)null),
             _ => throw new ArgumentException("Return to your current question.")
         };
         if (family.ReturnToHousehold || !SetupView(family, data).Steps.Any(step => step.Key == first))
             throw new ArgumentException("Return to your current question.");
+        if (group is HouseholdEdit.Location { Values: null }) group = new HouseholdEdit.Location([]);
         return Apply(family, group, data) with { ResumeKey = next };
     }
 
     public static Household Edit(Household current, HouseholdEdit group, Catalog data)
     {
         var family = WithHomeAnswer(current);
+        if (group is HouseholdEdit.Commitments) throw new ArgumentException("Return to your current question.");
         if (!family.ReturnToHousehold && View(family, data).Next != null)
             throw new ArgumentException("Finish setup first.");
         var changed = Apply(family, group, data);
@@ -128,6 +134,9 @@ public static partial class Onboarding
                     answers["location"] = home.Coordinates();
                 }
                 catch (ArgumentException ex) { errors["location"] = [ex.Message]; }
+                break;
+            case HouseholdEdit.Commitments:
+                answers["commitments"] = [];
                 break;
             case HouseholdEdit.Driving driving:
                 if (driving.Cars is >= 0 and <= 2)
