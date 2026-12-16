@@ -7,7 +7,11 @@
     [required]="required()"
     [checked]="value() === option()"
     (change)="value.set(option())"
-    (blur)="touch.emit()" /><span class="choice__text"
+    (blur)="touch.emit()" />
+  @if (icon(); as symbol) {
+    <span class="option-card__icon"><og-icon [name]="symbol" /></span>
+  }
+  <span class="choice__text"
     ><ng-content />
     @if (hint()) {
       <small>{{ hint() }}</small>

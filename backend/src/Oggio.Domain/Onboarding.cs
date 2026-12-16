@@ -84,6 +84,20 @@ public static class Onboarding
 
     public static Household Save(Household family, string key, string[] values, Catalog data, bool returnToHousehold = false)
     {
+        // Apply both answers in memory. The handler persists only the final, validated household.
+        if (key == "about" && values is [var firstName, var household])
+        {
+            var selection = household switch
+            {
+                "solo" => Alone,
+                "partner" => Couple,
+                "kids" => Parent,
+                "family" => Family,
+                _ => throw new ArgumentException("Choose an option.")
+            };
+            var named = Save(family, "name", [firstName], data);
+            return Save(named, "home", [selection], data);
+        }
         family = WithHomeAnswer(family);
         var journey = View(family, data);
         if (returnToHousehold && journey.Next != null && !family.ReturnToHousehold)

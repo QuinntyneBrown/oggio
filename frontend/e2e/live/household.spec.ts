@@ -20,14 +20,16 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   expect(await context.cookies()).toEqual([]);
   await page.screenshot({ path: info.outputPath('welcome.png') });
   await welcome.start();
+  await expect(page).toHaveURL('/setup/about');
   await expect(setup.question("First, who's this for?")).toBeVisible();
-  await setup.enter('Maya Rose');
-  await expect(setup.alert).toHaveText('Enter just a first name.');
-  await setup.enter(' Maya ');
-  await expect(page).toHaveURL('/setup/home');
-  await setup.next();
-  await expect(setup.alert).toHaveText('Choose an option.');
+  await setup.enter('Maya');
+  await expect(setup.alert).toHaveText("Choose who's at home.");
+  await setup.answer.fill('Maya Rose');
   await setup.chooseRadio('Me, a partner and kids');
+  await expect(setup.alert).toHaveText('Enter just a first name.');
+  await expect(setup.radio('Me, a partner and kids')).toBeChecked();
+  await setup.enter(' Maya ');
+  await expect(page).toHaveURL('/setup/partner-name');
   await setup.enter('Luca');
   await expect(setup.question('How old is Luca?')).toBeVisible();
   await setup.enter('38');
@@ -111,7 +113,7 @@ test('adds ten children and revisits an earlier answer to remove later children'
   await page.emulateMedia({ colorScheme: 'dark' });
   await welcome.open();
   await welcome.start();
-  await setup.enter('Sam');
+  await setup.answer.fill('Sam');
   await setup.chooseRadio('Me and my kids');
   for (let i = 1; i <= 10; i++) {
     await expect(page).toHaveURL('/setup/child' + i + '-name');
@@ -151,9 +153,11 @@ test('adds ten children and revisits an earlier answer to remove later children'
   await household.nav.tab('Household').click();
   await expect(household.row('Children Kid1, 1')).toBeVisible();
   await setup.open('name');
+  await expect(page).toHaveURL('/setup/about');
   await expect(setup.answer).toHaveValue('Sam');
-  await setup.enter('Avery');
   await expect(setup.radio('Me and my kids')).toBeChecked();
+  await setup.enter('Avery');
+  await expect(page).toHaveURL('/setup/child1-name');
   await welcome.open();
   await welcome.startOver.click();
   await expect(setup.answer).toHaveValue('');

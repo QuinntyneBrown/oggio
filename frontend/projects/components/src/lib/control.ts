@@ -1,7 +1,9 @@
 import { Directive, computed, inject, input, output, ElementRef } from '@angular/core';
 import { FormField } from './form-field/form-field';
+import type { IconName } from './icon/icon';
 import { uniqueId } from './unique-id';
 export interface Choice {
+  icon?: IconName;
   value: string;
   label: string;
   disabled?: boolean;

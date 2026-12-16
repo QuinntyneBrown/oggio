@@ -27,6 +27,12 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
     public async Task<IActionResult> Preview([FromBody] string[] values, CancellationToken token) =>
         Ok(new { placeName = await bus.Send(new PreviewLocation(HttpContext.Require(), values), token) });
 
+    public sealed record AboutAnswer(string? Name, string? Home);
+
+    [HttpPut("steps/about")]
+    public async Task<ActionResult<Journey>> SaveAbout([FromBody] AboutAnswer answer, CancellationToken token) =>
+        Ok(await bus.Send(new SaveStep(HttpContext.Require(), "about", [answer.Name ?? "", answer.Home ?? ""]), token));
+
     [HttpPut("steps/{key}")]
     public async Task<ActionResult<Journey>> SaveStep(string key, [FromBody] string[] values, CancellationToken token,
         [FromQuery] bool returnToHousehold = false) =>

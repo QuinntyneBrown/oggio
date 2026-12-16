@@ -5,7 +5,7 @@ import { expect, test } from '../fixtures/app';
 test('sets up a family, skips faith and reaches Today', async ({ welcome, setup, today, page }) => {
   await welcome.open();
   await welcome.start();
-  await setup.enter('Ada');
+  await setup.answer.fill('Ada');
   await setup.chooseRadio('Me, a partner and kids');
   await expect(setup.continue).toBeDisabled();
   await setup.enter('Jo');

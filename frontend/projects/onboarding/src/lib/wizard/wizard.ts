@@ -33,6 +33,18 @@ import {
 } from '@oggio/components';
 import { relatedAnswers, removal } from './household-edit';
 
+const homes = [
+  { value: 'solo', label: 'Just me', icon: 'user' },
+  { value: 'partner', label: 'Me and a partner', icon: 'users' },
+  { value: 'kids', label: 'Me and my kids', icon: 'baby' },
+  { value: 'family', label: 'Me, a partner and kids', icon: 'home' },
+] as const;
+
+function draftValues(key: string): string[] | undefined {
+  const draft = sessionStorage.getItem(key);
+  return draft ? JSON.parse(draft) : undefined;
+}
+
 @Component({
   selector: 'og-wizard',
   imports: [
@@ -73,8 +85,9 @@ export class Wizard {
   });
   protected readonly singleEdit = computed(() => this.editing() && !this.api.state()?.next);
   protected readonly steps = computed(() => this.api.state()?.steps ?? []);
+  protected readonly about = computed(() => this.route().get('key') === 'about');
   protected readonly index = computed(() =>
-    this.steps().findIndex((s) => s.key === this.route().get('key')),
+    this.steps().findIndex((s) => s.key === (this.about() ? 'name' : this.route().get('key'))),
   );
   protected readonly step = computed(() => this.steps()[this.index()]);
   protected readonly progress = computed(() =>
@@ -84,7 +97,13 @@ export class Wizard {
     const state = this.api.state();
     return state && this.singleEdit() && this.step() ? relatedAnswers(state, this.step().key) : [];
   });
-  protected readonly removal = computed(() => removal(this.step(), this.data().text, this.steps()));
+  private readonly homeStep = computed(() => this.steps().find((step) => step.key === 'home'));
+  protected readonly homes = homes;
+  protected readonly removal = computed(() =>
+    this.about()
+      ? removal(this.homeStep(), this.selectedHome()?.label ?? '', this.steps())
+      : removal(this.step(), this.data().text, this.steps()),
+  );
   private readonly extra = computed(() =>
     this.step()?.kind === 'interests' ? (this.step().options?.slice(9) ?? []) : [],
   );
@@ -104,6 +123,7 @@ export class Wizard {
   });
   protected readonly busy = computed(() => !!this.pending());
   protected readonly error = linkedSignal({ source: this.route, computation: () => '' });
+  protected readonly homeError = linkedSignal({ source: this.route, computation: () => '' });
   /** The save failed for a reason the answer cannot change, such as a lost connection. */
   private readonly blameless = linkedSignal({ source: this.error, computation: () => false });
   /** The message, when it is about the answer. */
@@ -114,8 +134,14 @@ export class Wizard {
   );
   private readonly initial = computed(() => {
     const step = this.step();
-    const draft = sessionStorage.getItem(this.draftKey());
-    const saved: string[] = draft ? JSON.parse(draft) : (step?.values ?? []);
+    const draft = draftValues(this.draftKey());
+    if (this.about()) {
+      const text = draft?.[0] ?? draftValues('draft.name')?.[0] ?? step?.values?.[0] ?? '';
+      const savedHome = draftValues('draft.home')?.[0] ?? this.homeStep()?.values?.[0];
+      const home = draft?.[1] ?? homes.find((option) => option.label === savedHome)?.value ?? '';
+      return { text, values: [text, home] };
+    }
+    const saved = draft ?? step?.values ?? [];
     const values =
       step?.kind === 'interests' ? saved.filter((value) => step.options?.includes(value)) : saved;
     const fallback = step?.kind === 'travel' ? '25' : '';
@@ -125,6 +151,10 @@ export class Wizard {
     };
   });
   protected readonly data = linkedSignal(this.initial);
+  protected readonly home = linkedSignal(() => this.initial().values[1] ?? '');
+  private readonly selectedHome = computed(() =>
+    homes.find((option) => option.value === this.home()),
+  );
   protected readonly savedLocation = computed(() => {
     const step = this.step();
     return step?.kind === 'location' && step.values?.length === 3 ? step.values : null;
@@ -165,7 +195,15 @@ export class Wizard {
   protected remember(text: string) {
     this.error.set('');
     if (this.found()) this.data.set({ text, values: [] });
-    sessionStorage.setItem(this.draftKey(), JSON.stringify([text]));
+    sessionStorage.setItem(
+      this.draftKey(),
+      JSON.stringify(this.about() ? [text, this.home()] : [text]),
+    );
+  }
+  protected chooseHome(value: string) {
+    this.homeError.set('');
+    this.home.set(value);
+    sessionStorage.setItem(this.draftKey(), JSON.stringify([this.data().text, value]));
   }
   /** "More…" goes once it is used, so focus moves to the first choice it added. */
   protected showMore() {
@@ -258,6 +296,12 @@ export class Wizard {
       this.returnFocus();
       return;
     }
+    const home = this.about() ? this.selectedHome() : undefined;
+    if (this.about() && !home) {
+      this.homeError.set("Choose who's at home.");
+      this.returnFocus();
+      return;
+    }
     this.pending.set('save');
     this.error.set('');
     const used = document.activeElement as HTMLElement | null;
@@ -268,7 +312,13 @@ export class Wizard {
       const { text, values } = this.data();
       const location = !text.trim() && (this.found()?.coordinates ?? this.savedLocation());
       const answer = location || (step.kind === 'interests' ? values : [text]);
-      const state = await this.api.save(step.key, override ?? answer, editing);
+      const state = home
+        ? await this.api.save('about', { name: text, home: home.value })
+        : await this.api.save(step.key, override ?? answer, editing);
+      if (home) {
+        sessionStorage.removeItem('draft.about');
+        sessionStorage.removeItem('draft.home');
+      }
       sessionStorage.removeItem('draft.' + step.key);
       if (removed) {
         for (const key of Object.keys(sessionStorage)) {
@@ -284,7 +334,8 @@ export class Wizard {
       });
     } catch (e) {
       const detail = e instanceof HttpErrorResponse && e.error?.detail;
-      this.error.set(detail || 'Couldn’t save. Please try again.');
+      if (home && detail === 'Choose an option.') this.homeError.set(detail);
+      else this.error.set(detail || 'Couldn’t save. Please try again.');
       // Too many saves is not about the answer, so keep it out of the field and say so beside the button.
       this.blameless.set(!detail || (e instanceof HttpErrorResponse && e.status === 429));
       this.returnFocus(used);
@@ -296,7 +347,11 @@ export class Wizard {
   private returnFocus(used?: HTMLElement | null) {
     afterNextRender(
       () => {
-        const field = this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
+        const field = this.host.nativeElement.querySelector<HTMLElement>(
+          !used && this.homeError() && !this.fieldError()
+            ? 'fieldset[aria-invalid="true"] input[type=radio]'
+            : 'input[aria-invalid="true"]',
+        );
         (field ?? used)?.focus();
       },
       { injector: this.injector },

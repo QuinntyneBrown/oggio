@@ -80,16 +80,24 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
         exists = true;
         return route.fulfill({ json: state() });
       }
+      if (call === 'PUT /api/steps/about') {
+        const { name, home } = req.postDataJSON();
+        const choice = ['solo', 'partner', 'kids', 'family'].indexOf(home);
+        const label = setup[1].options![choice];
+        if (!label || !name.trim()) return route.fulfill({ status: 400 });
+        steps[0].values = [name.trim()];
+        steps[1].values = [label];
+        steps = steps.filter(
+          (step) =>
+            (!step.key.startsWith('partner-') || label.includes('partner')) &&
+            (!step.key.startsWith('child') || label.includes('kids')),
+        );
+        index = 2;
+        return route.fulfill({ json: state() });
+      }
       if (call === 'PUT /api/steps/' + steps[index]?.key) {
         const values = req.postDataJSON();
         steps[index++].values = values;
-        if (call.endsWith('/home')) {
-          steps = steps.filter(
-            (step) =>
-              (!step.key.startsWith('partner-') || values[0].includes('partner')) &&
-              (!step.key.startsWith('child') || values[0].includes('kids')),
-          );
-        }
         if (call.endsWith('/cars') && values[0] === 'None') {
           steps[index].question = "Furthest you'll travel";
         }

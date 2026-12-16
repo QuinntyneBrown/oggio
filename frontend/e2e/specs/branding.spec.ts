@@ -66,7 +66,7 @@ for (const width of [390, 1280]) {
     expect(await welcome.fonts()).toEqual(['DM Sans swap', 'Fredoka swap']);
     expect(await welcome.typeProblems()).toEqual([]);
     await welcome.start();
-    await setup.waitFor('name');
+    await setup.waitFor('about');
     await expect(setup.answer).toBeVisible();
     expect(await setup.typeProblems()).toEqual([]);
   });

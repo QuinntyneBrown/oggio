@@ -36,6 +36,7 @@ test('features Charlie Brown Christmas and waits for Find events before creating
   expect(await welcome.accessibilityIssues()).toEqual([]);
   expect(requests).toEqual(['GET']);
   await welcome.header.getByRole('button', { name: 'Find events' }).press('Enter');
+  await expect(page).toHaveURL('/setup/about');
   await expect(setup.question("First, who's this for?")).toBeFocused();
   expect(requests).toEqual(['GET', 'POST']);
   await expect(page.getByText('Setting up your household')).toBeVisible();
@@ -44,12 +45,10 @@ test('features Charlie Brown Christmas and waits for Find events before creating
   await expect(setup.answer).toHaveAccessibleName('Your first name');
   await expect(setup.answer).toHaveAttribute('placeholder', 'e.g. Maya');
   await expect(setup.answer).toHaveAttribute('autocomplete', 'given-name');
-  await setup.enter(' ');
-  await expect(setup.alert).toContainText('Add your first name');
-  await setup.enter('Maya');
-  await expect(setup.question("Who's at home?")).toBeVisible();
-  const choices = setup.radios;
+  const choices = setup.choices("Who's at home?").getByRole('radio');
   await expect(choices).toHaveCount(4);
+  await expect(setup.radio('Just me')).not.toBeChecked();
+  expect(await setup.accessibilityIssues()).toEqual([]);
   for (const width of [320, 576, 1024]) {
     await page.setViewportSize({ width, height: 800 });
     const first = await choices.first().boundingBox();
@@ -57,6 +56,25 @@ test('features Charlie Brown Christmas and waits for Find events before creating
     expect(first!.y === second!.y).toBe(width >= 576);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
+  const saves: unknown[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'PUT') saves.push(request.postDataJSON());
+  });
+  await setup.enter(' ');
+  await expect(setup.answer).toBeFocused();
+  await expect(setup.answer).toHaveAccessibleDescription(
+    'Add your first name so we know what to call you.',
+  );
+  await setup.enter('Maya');
+  await expect(setup.radio('Just me')).toBeFocused();
+  await expect(setup.choices("Who's at home?")).toHaveAccessibleDescription(
+    "Choose who's at home.",
+  );
+  expect(saves).toEqual([]);
+  await setup.key('Space');
+  await setup.next();
+  await expect(page).toHaveURL('/setup/faith');
+  expect(saves).toEqual([{ name: 'Maya', home: 'solo' }]);
 });
 
 test('uses the published home event without sending household cookies', async ({
@@ -120,5 +138,6 @@ test('keeps the original pick after the concert without an automatic calendar lo
   await expect(welcome.link('Browse public events')).toBeVisible();
   expect(calls).toEqual(['/api/household', '/api/home-pick', '/api/household', '/api/home-pick']);
   await welcome.start();
+  await expect(page).toHaveURL('/setup/about');
   await expect(setup.question("First, who's this for?")).toBeFocused();
 });

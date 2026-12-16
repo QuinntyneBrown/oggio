@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-005, L2-006, L2-007, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-022, L2-030, L2-071
+// Traces to: L2-001, L2-005, L2-006, L2-007, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-022, L2-030, L2-071, L2-230
 // Description: Validate each setup answer, revisit the saved path and reject a deleted household's cookie.
 using System.Net;
 using System.Net.Http.Json;
@@ -12,6 +12,29 @@ namespace Oggio.Tests;
 
 public class HouseholdTests
 {
+    [Theory]
+    [InlineData("solo", "Just me", "faith")]
+    [InlineData("partner", "Me and a partner", "partner-name")]
+    [InlineData("kids", "Me and my kids", "child1-name")]
+    [InlineData("family", "Me, a partner and kids", "partner-name")]
+    public async Task AboutSavesBothAnswersTogetherAndResumesOnTheRightPath(string home, string label, string next)
+    {
+        await using var host = new FamilyHost();
+        using var browser = host.Browser();
+        const string path = "/api/steps/about";
+        (await browser.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
+        foreach (var invalid in new[] { new { name = "Maya Rose", home }, new { name = "Maya", home = "unknown" } })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, (await browser.PutAsJsonAsync(path, invalid)).StatusCode);
+            Assert.Empty(host.Store.Families.Values.Single().Answers);
+        }
+        Assert.Equal(next, await Next(await browser.PutAsJsonAsync(path, new { name = " Maya ", home })));
+        var resumed = await browser.GetFromJsonAsync<Journey>("/api/household");
+        Assert.Equal(next, resumed!.Next);
+        Assert.Equal(["Maya"], resumed.Steps[0].Values!);
+        Assert.Equal([label], resumed.Steps[1].Values!);
+    }
+
     [Fact]
     public async Task ResumesAndErasesAnAnonymousFamily()
     {

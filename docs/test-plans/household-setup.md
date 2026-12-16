@@ -8,12 +8,13 @@ Compare the [first visit on a phone](welcome-phone.jpg) and [Maya's return in da
 
 | Requirement | Action | Expected result |
 |---|---|---|
-| L2-001 | Open Welcome on a phone and then at 800 px wide. Check the network log. | The wordmark sits above the photo. **Find events** stays at the bottom on the phone and sits beside the event details on the wider screen. Only activating it creates a household. |
+| L2-001 | Open Welcome on a phone and then at 800 px wide. Check the network log and activate **Find events**. | The wordmark sits above the photo. **Find events** stays at the bottom on the phone and sits beside the details on the wider screen. Only activating it sends `POST /api/household`. At `/setup/about`, focus lands on **First, who's this for?** above the name and four household choices. |
+| L2-001, L2-117 | Make the published pick unavailable. Repeat with a valid pick whose cover returns 404. | Welcome shows the local Charlie Brown Christmas photo and concert details together. **Find events** and **Browse public events** remain available. |
 | L2-001, L2-072, L2-117 | Open Welcome with no admin override before and after the concert date. Inspect the network log and reload. | **Today's pick** stays on Charlie Brown Christmas at Hugh’s Room Live, Toronto, on Saturday, December 19, 2026, from 2:00 PM to 3:30 PM. Admission reads **From $16.37**. The concert photo loads locally. The pick request omits household cookies. No calendar request runs. |
 | L2-117 | In a test environment, publish a different event through [Oggio Admin](../admin.md), then open Welcome again. | The published photo, alt text, title, date, time, venue and cost match the preview. Discarding a different preview leaves the public page unchanged. |
-| L2-002, L2-006, L2-008 | Enter part of a name and reload the question. Save Maya, choose **Just me**, and open `/` again. | The partial name survives reload in that tab. The saved name replaces the draft. Welcome quotes the faith question and **Carry on** restores it. An unreachable setup link goes to the saved question. After completion, `/` opens Today. |
+| L2-002, L2-006, L2-008 | Enter Maya, choose **Just me** and reload before saving. Continue, then open `/` again. | Both answers survive reload in that tab. Continue sends one `PUT /api/steps/about` and clears the draft. Welcome quotes the faith question and **Carry on** restores it. An unreachable setup link goes to the saved question. After completion, `/` opens Today. |
 | L2-003 | Return to Welcome before finishing, select **Start over**, then repeat with a failing delete request. | A successful restart clears the drafts, creates a new household and leaves the name empty. A failed restart retains the original answers and offers another attempt. |
-| L2-007, L2-009 | Use Back from home, then from name. On a wide screen, choose a family with a partner and children. Revisit home and remove the partner. | The previous question is filled in. Back from name reaches Welcome. The side panel tracks applicable sections. On smaller screens the progress bar counts applicable questions and stays below 100%. Removing a person clears their answers and updates the remaining questions. |
+| L2-007, L2-009 | Use Back from faith after choosing **Just me**, then from About you. On a wide screen, choose a family with a partner and children. Revisit About you and remove the partner. | About you shows both saved answers. Back from About you reaches Welcome. The side panel tracks applicable sections. On smaller screens the progress bar counts applicable questions and stays below 100%. Removing a person clears their answers and updates the remaining questions. |
 | L2-010, L2-077 | Break the connection during a save and retry. Repeat when starting a household. | A failed save keeps the answer in place. A failed start opens the recovery screen. **Try again** returns to Welcome. |
 | L2-037 | After setup, [retry a failed Today request](see-todays-picks.md). | **Try again** reloads the picks in place and preserves the saved household. |
 
@@ -69,7 +70,7 @@ Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light,
 
 ## About you, partner and children
 
-The [desktop example in dark mode](../assets/household-interests-dark.png) shows Leo's interests before choosing **More…**.
+Check [About you on desktop](about-you.jpg) and [on a phone in dark mode](about-you-phone.jpg) before continuing. The [desktop example in dark mode](../assets/household-interests-dark.png) shows Leo's interests before choosing **More…**.
 
 | Requirement | Action | Expected result |
 |---|---|---|

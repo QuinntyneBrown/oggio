@@ -1,7 +1,7 @@
 import { DatePipe, NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { FAMILY, homePick } from '@oggio/api';
+import { FAMILY, homePick, originalHomePick } from '@oggio/api';
 import {
   Alert,
   BrandMark,
@@ -35,11 +35,12 @@ import {
 export class Welcome {
   private readonly api = inject(FAMILY);
   private readonly router = inject(Router);
-  protected readonly pick = homePick();
+  protected readonly pick = linkedSignal(homePick());
+  protected readonly fallback = originalHomePick;
   protected readonly deleted = this.router.currentNavigation()?.extras.info === 'deleted';
   protected readonly resume = computed(() => {
     const state = this.api.state();
-    const step = state?.steps.find((s) => s.key === state.next);
+    const step = state?.steps.find((s) => s.key === (state.next === 'home' ? 'name' : state.next));
     if (!step) return undefined;
     const name = state?.steps.find((s) => s.key === 'name')?.values?.[0];
     return {
@@ -66,7 +67,8 @@ export class Welcome {
     }
     try {
       const state = await this.api.open();
-      await this.router.navigate(state.next ? ['/setup', state.next] : ['/today']);
+      const next = state.next === 'name' || state.next === 'home' ? 'about' : state.next;
+      await this.router.navigate(next ? ['/setup', next] : ['/today']);
     } catch {
       await this.router.navigate(['/unavailable']);
     } finally {
