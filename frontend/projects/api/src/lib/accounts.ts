@@ -1,4 +1,5 @@
 import { InjectionToken, type Signal } from '@angular/core';
+import type { Observable } from 'rxjs';
 
 /** L2-176: who is signed in on this browser. Everything here comes from Google. */
 export interface Account {
@@ -27,11 +28,17 @@ export type SignInMode = 'sign-up' | 'sign-in';
 export interface Accounts {
   /** `undefined` until it is known, `null` for a browser that is not signed in. */
   readonly account: Signal<Account | null | undefined>;
+  /** A sibling window signed out. Recheck the current session before showing a profile. */
+  readonly sessionChanges: Observable<unknown>;
   /**
    * Who is signed in, read at most once per page load (L2-180). A browser that never signed in
    * asks nothing. `again` repeats the read after a failure.
    */
   identify(again?: boolean): Promise<Account | null>;
+  /** Allow the next page to try again after a temporary failure. */
+  clearFailedRead(): void;
+  /** Retire the profile and any outstanding read before a browser page can be restored. */
+  invalidate(): void;
   signInState(): Promise<SignInState>;
   /** Start one attempt. A version asks Google to choose another account for that choice only. */
   start(mode: SignInMode, returnTo?: string | null, pendingVersion?: string): Promise<string>;

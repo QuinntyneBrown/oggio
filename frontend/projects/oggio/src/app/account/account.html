@@ -68,6 +68,7 @@
                     <span class="setting-row__hint">{{ me.email }} · since {{ since() }}</span>
                   </span>
                   <a
+                    #manage
                     class="settings__action"
                     href="https://myaccount.google.com"
                     target="_blank"
@@ -81,7 +82,9 @@
                 <li class="setting-row" [class.account--quiet]="!slow()" aria-hidden="true">
                   <span class="setting-row__icon"></span>
                   <span class="setting-row__text">
-                    <span class="setting-row__label account__line"><og-skeleton width="30%" /></span>
+                    <span class="setting-row__label account__line"
+                      ><og-skeleton width="30%"
+                    /></span>
                     <span class="setting-row__hint account__line"><og-skeleton width="55%" /></span>
                   </span>
                   <span class="settings__action account--quiet"
