@@ -24,7 +24,7 @@ public sealed class SavePlanHandler(IHouseholds store) : IRequestHandler<SavePla
             if (index < 0) throw new KeyNotFoundException();
             updated[index] = plan;
         }
-        await store.Save(request.Id, family with { Plans = updated.ToArray() }, token);
+        await store.Save(request.Id, family.WithPlans([.. updated]), token);
         return plan;
     }
 }

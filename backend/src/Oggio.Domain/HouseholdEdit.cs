@@ -8,7 +8,7 @@ public abstract record HouseholdEdit
 {
     public sealed record About(string? Name, string? Home) : HouseholdEdit;
     public sealed record Partner(PersonAnswer Person) : HouseholdEdit;
-    public sealed record Children(PersonAnswer[] People) : HouseholdEdit;
+    public sealed record Children(PersonAnswer[] People, int?[]? PreviousIndices = null) : HouseholdEdit;
     public sealed record Faith(string? Choice) : HouseholdEdit;
     public sealed record Location(string[]? Values) : HouseholdEdit;
     public sealed record Driving(int? Cars, int? Minutes) : HouseholdEdit;
@@ -28,6 +28,7 @@ public static partial class Onboarding
             throw new ArgumentException("Finish setup first.");
         var answers = new Dictionary<string, string[]>(family.Answers);
         var home = family.Home;
+        string?[]? previousChildren = null;
         var errors = new Dictionary<string, string[]>();
         const string choose = "Choose an option.";
         const string unavailable = "Return to your current question.";
@@ -38,7 +39,7 @@ public static partial class Onboarding
             if (name.Length == 0)
                 errors[field] = [field == "name" ? "Add your first name so we know what to call you."
                     : "Add a name so we know what to call them."];
-            else if (!ValidName(name)) errors[field] = ["Enter just a first name."];
+            else if (input is { Length: > 100 } || !ValidName(name)) errors[field] = ["Enter just a first name."];
             return name;
         }
 
@@ -76,10 +77,15 @@ public static partial class Onboarding
                     errors["children"] = [count == 0 ? "Add at least one child." : "You can add up to 10 children."];
                     break;
                 }
-                var previous = PreviousChildren(family, children.People);
+                previousChildren = PreviousChildren(family, children);
+                if (previousChildren == null)
+                {
+                    errors["children"] = ["Check the list of children and try again."];
+                    break;
+                }
                 for (var i = 0; i < count; i++)
                 {
-                    Person(ChildIds[i], $"children[{i}]", children.People[i], previous[i]);
+                    Person(ChildIds[i], $"children[{i}]", children.People[i], previousChildren[i]);
                     answers[ChildIds[i] + "-more"] = [i + 1 < count ? "Yes" : "No"];
                 }
                 break;
@@ -121,7 +127,7 @@ public static partial class Onboarding
         };
         return changed with
         {
-            Plans = ReassignPlans(family, changed),
+            Plans = ReassignPlans(family, changed, previousChildren),
             ResumeKey = next,
             ReturnToHousehold = next != null
         };
@@ -129,12 +135,30 @@ public static partial class Onboarding
 
     private static readonly string[] ChildIds = [.. Enumerable.Range(1, 10).Select(i => $"child{i}")];
 
-    private static string?[] PreviousChildren(Household before, PersonAnswer[] children)
+    private static string?[]? PreviousChildren(Household before, HouseholdEdit.Children edit)
     {
+        var children = edit.People;
+        var matches = new string?[children.Length];
+        if (edit.PreviousIndices is { } positions)
+        {
+            // Original rows are one-based. Zero represents a newly added child, even if a
+            // different child occupied this same position before the edit.
+            if (positions.Length != children.Length) return null;
+            var used = new HashSet<int>();
+            for (var i = 0; i < positions.Length; i++)
+            {
+                if (positions[i] is not int index || index < 0 || index > ChildIds.Length) return null;
+                if (index == 0) continue;
+                var id = ChildIds[index - 1];
+                if (!used.Add(index) || before.Answer(id + "-name") == null) return null;
+                matches[i] = id;
+            }
+            return matches;
+        }
+
         // Reserve saved interests for each unchanged name first. A sibling may have moved rows.
         // Only a remaining position can then be a rename with a retired interest.
         var available = ChildIds.Where(id => before.Answer(id + "-name") != null).ToList();
-        var matches = new string?[children.Length];
         for (var i = 0; i < children.Length; i++)
         {
             var name = children[i].Name?.Trim();
@@ -148,20 +172,26 @@ public static partial class Onboarding
         return matches;
     }
 
-    private static Commitment[] ReassignPlans(Household before, Household after)
+    private static Commitment[] ReassignPlans(Household before, Household after, string?[]? previousChildren)
     {
-        // A plan names its attendee. Match unchanged names before interpreting a position as a rename.
         Commitment Reassign(Commitment plan)
         {
-            if (plan.Who == "Everyone" || after.HasMember(plan.Who)) return plan;
+            if (plan.Who == "Everyone" || !before.HasMember(plan.Who)) return plan;
+            if (previousChildren != null)
+            {
+                if (before.Answer("name") == plan.Who || before.Answer("partner-name") == plan.Who) return plan;
+                // Plans identify people by first name. Keep shared names if still present.
+                var names = Enumerable.Range(0, previousChildren.Length)
+                    .Where(i => previousChildren[i] is { } id && before.Answer(id + "-name") == plan.Who)
+                    .Select(i => after.Answer(ChildIds[i] + "-name")).Distinct().ToArray();
+                if (names.Contains(plan.Who)) return plan;
+                return plan with { Who = names is [string renamed] ? renamed : "Everyone" };
+            }
+            if (after.HasMember(plan.Who)) return plan;
             var key = before.Answers.FirstOrDefault(entry =>
                 (entry.Key == "name" || entry.Key.EndsWith("-name", StringComparison.Ordinal)) &&
                 entry.Value.Contains(plan.Who)).Key;
-            if (key == null) return plan;
-            var replacement = after.Answer(key);
-            if (key.StartsWith("child", StringComparison.Ordinal) &&
-                ChildIds.Any(child => before.Answer(child + "-name") == replacement)) replacement = null;
-            return plan with { Who = replacement ?? "Everyone" };
+            return plan with { Who = after.Answer(key) ?? "Everyone" };
         }
         return [.. before.Plans.Select(Reassign)];
     }

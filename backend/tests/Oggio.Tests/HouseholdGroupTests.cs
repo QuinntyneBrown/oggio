@@ -150,6 +150,27 @@ public class HouseholdGroupTests
     }
 
     [Fact]
+    public async Task GroupedLongNamesReportTheNameFieldWithoutSavingOtherAnswers()
+    {
+        await using var host = new FamilyHost();
+        using var browser = await Open(host);
+        var tooLong = new string('A', 101);
+        async Task Reject(string key, object answer, string field)
+        {
+            var before = JsonSerializer.Serialize(Stored(host));
+            var failed = await browser.PutAsJsonAsync(Path(key), answer);
+            Assert.Equal(HttpStatusCode.BadRequest, failed.StatusCode);
+            var problem = await failed.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("Enter just a first name.", problem.GetProperty("errors").GetProperty(field)[0].GetString());
+            Assert.Equal(before, JsonSerializer.Serialize(Stored(host)));
+        }
+        await Reject("about", new { name = tooLong, home = "kids" }, "name");
+        await Edit(browser, "about", new { name = "Maya", home = "family" });
+        await Reject("partner", new Person(tooLong, 25), "partner.name");
+        await Reject("children", new { children = new[] { Leo, Ada with { Name = tooLong } } }, "children[1].name");
+    }
+
+    [Fact]
     public async Task NamesFollowRenamesAndSurvivingChildrenWhenAnEarlierSiblingLeaves()
     {
         await using var host = new FamilyHost();
@@ -195,6 +216,70 @@ public class HouseholdGroupTests
         Assert.Empty(Stored(host).Answers["child1-interests"]);
         Assert.Equal(HttpStatusCode.BadRequest,
             (await browser.PutAsJsonAsync(Path("children"), new { children = new[] { previous } })).StatusCode);
+    }
+
+    private static object Child(Person person, object? previousIndex) =>
+        new { person.Name, person.Age, person.Interests, previousIndex };
+
+    private static async Task<HttpClient> ChildrenWithPlans(FamilyHost host)
+    {
+        var browser = await Open(host);
+        await Edit(browser, "about", new { name = "Maya", home = "kids" });
+        await Edit(browser, "children", new { children = new[] { Leo, Ada } });
+        Stored(host).Answers["child2-interests"] = ["Music"];
+        foreach (var who in new[] { "Leo", "Ada", "Maya", "Everyone" })
+            (await browser.PostAsJsonAsync("/api/commitments",
+                new { name = "Choir", day = "Monday", start = "09:00", end = "10:00", who })).EnsureSuccessStatusCode();
+        return browser;
+    }
+
+    [Fact]
+    public async Task ANewChildReplacingASiblingInOneSaveInheritsNeitherPlansNorRetiredInterests()
+    {
+        await using var host = new FamilyHost();
+        using var browser = await ChildrenWithPlans(host);
+        var emil = new Person("Emil", 5);
+        var invalid = new { children = new[] { Child(Leo, 1), Child(new("Emil", 5, "Music"), 0) } };
+        Assert.Equal(HttpStatusCode.BadRequest, (await browser.PutAsJsonAsync(Path("children"), invalid)).StatusCode);
+        var replaced = new { children = new[] { Child(Leo, 1), Child(emil, 0) } };
+        await Edit(browser, "children", replaced);
+        Assert.Equal(["Leo", "Everyone", "Maya", "Everyone"], Stored(host).Plans.Select(p => p.Who));
+        Assert.Equal("Emil", Stored(host).Answer("child2-name"));
+        Assert.DoesNotContain("Music", JsonSerializer.Serialize(Stored(host)));
+        Assert.DoesNotContain("previousIndex", JsonSerializer.Serialize(Stored(host)), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task AChildRenamedAndMovedDuringRemovalKeepsOnlyTheirOwnPlansAndInterests()
+    {
+        await using var host = new FamilyHost();
+        using var browser = await ChildrenWithPlans(host);
+        var ann = new Person("Ann", 1, "Music");
+        var rejected = await browser.PutAsJsonAsync(Path("children"), new { children = new[] { Child(ann, 0), Child(Leo, 1) } });
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+        await Edit(browser, "children", new { children = new[] { Child(ann, 2) } });
+        Assert.Equal(["Everyone", "Ann", "Maya", "Everyone"], Stored(host).Plans.Select(p => p.Who));
+        Assert.Equal(["Music"], Stored(host).Answers["child1-interests"]);
+        Assert.Null(Stored(host).Answer("child2-name"));
+    }
+
+    [Fact]
+    public async Task ChildPositionsMustBeCompleteDistinctAndReferToSavedChildrenOrZero()
+    {
+        await using var host = new FamilyHost();
+        using var browser = await ChildrenWithPlans(host);
+        var before = JsonSerializer.Serialize(Stored(host));
+        foreach (var second in new object[] { Ada, Child(Ada, null), Child(Ada, 1), Child(Ada, 3), Child(Ada, -1),
+            Child(Ada, 1.5), Child(Ada, "2") })
+        {
+            var failed = await browser.PutAsJsonAsync(Path("children"), new { children = new[] { Child(Leo, 1), second } });
+            Assert.Equal(HttpStatusCode.BadRequest, failed.StatusCode);
+            var problem = await failed.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.NotEmpty(problem.GetProperty("errors").GetProperty("children")[0].GetString()!);
+            Assert.Equal(before, JsonSerializer.Serialize(Stored(host)));
+        }
+        await Edit(browser, "children", new { children = new[] { Child(new("Emil", 5), 0), Child(new("Ann", 1), 0) } });
+        Assert.Equal(["Everyone", "Everyone", "Maya", "Everyone"], Stored(host).Plans.Select(p => p.Who));
     }
 
     [Fact]
@@ -249,6 +334,55 @@ public class HouseholdGroupTests
         var later = (await browser.GetFromJsonAsync<OutingDay>("/api/today"))!;
         Assert.DoesNotContain(later.Picks, pick => pick.Title == "Music");
         Assert.Contains(later.Picks, pick => pick.Title == "Vesak festival");
+    }
+
+    [Fact]
+    public async Task MovingKeepsTodaysPlanTravelButNewOrRelocatedPlansUseTheNewHome()
+    {
+        var now = DateTimeOffset.Parse("2026-07-11T12:00:00Z");
+        var concert = new Listing("Concert", now.AddHours(3), now.AddHours(4), "Park", 45.42, -75.7,
+            "https://example.org", 0, 0, 99, [], now);
+        await using var host = new FamilyHost(new FakeListings(concert));
+        using var browser = await Open(host);
+        var plan = new { name = "Choir", day = "Saturday", start = "18:00", end = "19:00", where = "Ottawa" };
+        async Task<Pick[]> Picks() => (await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks;
+        async Task<string> AddPlan()
+        {
+            var response = await browser.PostAsJsonAsync("/api/commitments", plan);
+            return response.EnsureSuccessStatusCode().Headers.Location!.ToString();
+        }
+        var saved = await AddPlan();
+        var original = Assert.Single(await Picks());
+        await Edit(browser, "location", new { place = "Toronto" });
+        Assert.Equal(original, Assert.Single(await Picks()));
+        var extra = await AddPlan();
+        Assert.Empty(await Picks());
+        (await browser.DeleteAsync(extra)).EnsureSuccessStatusCode();
+        Assert.Equal(original, Assert.Single(await Picks()));
+        (await browser.PutAsJsonAsync(saved, plan with { where = "Montreal" })).EnsureSuccessStatusCode();
+        Assert.Empty(await Picks());
+        (await browser.DeleteAsync(saved)).EnsureSuccessStatusCode();
+        Assert.Single(await Picks());
+        Assert.DoesNotContain("Ottawa", JsonSerializer.Serialize(Stored(host)));
+    }
+
+    [Fact]
+    public async Task RetainedPicksAreWithdrawnIfThePublisherChangesAgeEligibility()
+    {
+        var now = DateTimeOffset.Parse("2026-07-11T12:00:00Z");
+        var concert = new Listing("Concert", now.AddHours(3), now.AddHours(4), "Park", 45.42, -75.7,
+            "https://example.org", 0, 0, 99, [], now);
+        Listing[] feed = [concert];
+        await using var host = new FamilyHost(new FakeListings(feed));
+        using var browser = await Open(host);
+        await Edit(browser, "faith", new { faith = "Buddhist" });
+        Assert.Single((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks);
+        foreach (var updated in new[] { concert with { ChildRequired = true }, concert with { MinAge = 10 },
+            concert with { MaxAge = 6 }, concert with { BirthToMonths = 12 } })
+        {
+            feed[0] = updated;
+            Assert.Empty((await browser.GetFromJsonAsync<OutingDay>("/api/today"))!.Picks);
+        }
     }
 
     [Fact]

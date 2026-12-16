@@ -9,17 +9,22 @@ public static class Schedule
     private static string OccurrenceKey(Listing item)
     {
         var (title, _, venue) = Verification.Key(item);
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(title + "\n" + venue)));
+        // The original age decision stays valid only while the publisher's restrictions match.
+        var key = FormattableString.Invariant($"{title}\n{venue}\n{item.MinAge}/{item.MaxAge}/{item.ChildRequired}/{item.BirthToMonths}");
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
     }
 
     internal static TodaySelection Selection(Household family, Listing[] events, ITravel travel,
         DateTimeOffset now, Catalog catalog, bool merged)
     {
-        var day = Options(family, events, travel, now, 1, catalog, merged).Single();
+        var home = family.ReadyHome();
+        var walk = family.Answer("cars") == "None";
+        var buffers = family.Plans.ToDictionary(p => p.Id, p => travel.PlanBuffer(home, p.Where, walk));
+        var day = Options(family, events, travel, now, 1, catalog, merged, buffers).Single();
         var picks = Ranking.Choose(day.Eligible, []);
-        return new(day.Date, family.ReadyHome().Zone, family.Answer("cars") == "None" ? "walk" : "drive",
+        return new(day.Date, home.Zone, walk ? "walk" : "drive",
             family.TravelLimit(), day.CheckedCount, day.Eligible.Length,
-            [.. picks.Select(p => new SelectedOccurrence(p.Event.Start, OccurrenceKey(p.Event), p.Minutes))]);
+            [.. picks.Select(p => new SelectedOccurrence(p.Event.Start, OccurrenceKey(p.Event), p.Minutes))], buffers);
     }
 
     private static OutingDay Retain(Household family, TodaySelection saved, Listing[] events, ITravel travel,
@@ -39,7 +44,9 @@ public static class Schedule
             var item = events.FirstOrDefault(e => e.Start == pick.Start && OccurrenceKey(e) == pick.Key);
             if (item != null) chosen.Add(new(item, pick.Minutes));
         }
-        var buffers = family.Plans.ToDictionary(p => p.Id, p => travel.PlanBuffer(home, p.Where, walk));
+        var buffers = family.Plans.ToDictionary(p => p.Id, p =>
+            saved.PlanBuffers?.TryGetValue(p.Id, out var minutes) == true
+                ? minutes : travel.PlanBuffer(family.ReadyHome(), p.Where, walk));
         var available = Ranking.RecheckSelection(today, saved.Date, now, chosen, buffers);
         var picks = Ranking.Describe(today, available);
         return new(saved.Date, picks, saved.CheckedCount, saved.Limit, saved.Mode,
@@ -92,7 +99,8 @@ public static class Schedule
     }
 
     public static IEnumerable<(DateOnly Date, int CheckedCount, RankedOuting[] Eligible)> Options(
-        Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog, bool merged = false)
+        Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog, bool merged = false,
+        IReadOnlyDictionary<Guid, int>? buffers = null)
     {
         var home = family.ReadyHome();
         var zone = TimeZoneInfo.FindSystemTimeZoneById(home.Zone);
@@ -101,7 +109,7 @@ public static class Schedule
         var walk = family.Answer("cars") == "None";
         var limit = family.TravelLimit();
         var faith = catalog?.Faiths.GetValueOrDefault(family.Answer("faith") ?? "");
-        var buffers = family.Plans.ToDictionary(plan => plan.Id, plan => travel.PlanBuffer(home, plan.Where, walk));
+        buffers ??= family.Plans.ToDictionary(plan => plan.Id, plan => travel.PlanBuffer(home, plan.Where, walk));
         // Count nearby listings before applying age, plan and verification exclusions.
         // Rule out distant dates cheaply before converting to local time. The
         // actual date still uses the household zone, including daylight changes.

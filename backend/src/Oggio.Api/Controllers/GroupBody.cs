@@ -11,12 +11,8 @@ internal static class GroupBody
     private static JsonElement Field(JsonElement body, string key) =>
         body.ValueKind == JsonValueKind.Object && body.TryGetProperty(key, out var value) ? value : default;
 
-    private static string? Text(JsonElement value)
-    {
-        if (value.ValueKind != JsonValueKind.String) return null;
-        var text = value.GetString()!;
-        return text.Length <= 100 ? text : throw new ArgumentException(Invalid);
-    }
+    private static string? Text(JsonElement value) =>
+        value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
     internal static string[]? Strings(JsonElement values)
     {
@@ -26,6 +22,7 @@ internal static class GroupBody
         foreach (var value in values.EnumerateArray())
         {
             if (Text(value) is not { } text) return null;
+            if (text.Length > 100) throw new ArgumentException(Invalid);
             result.Add(text);
         }
         return [.. result];
@@ -43,16 +40,29 @@ internal static class GroupBody
         return new(Text(Field(person, "name")), age, Strings(Field(person, "interests")));
     }
 
+    private static HouseholdEdit.Children Children(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Array) return new([]);
+        var rows = value.EnumerateArray().ToArray();
+        var positions = rows.Select(row => Field(row, "previousIndex")).ToArray();
+        // Distinguish an older client omitting every index from a missing or malformed entry.
+        return new([.. rows.Select(Person)], positions.All(p => p.ValueKind == JsonValueKind.Undefined)
+            ? null : [.. positions.Select(Number)]);
+    }
+
     private static string[]? Location(JsonElement body)
     {
         // A blank saved-location edit keeps the coarse point without putting it back in an input.
         if (!body.EnumerateObject().Any()) return null;
         var point = Field(body, "point");
         var place = Field(body, "place");
-        if (Text(place) is { } text && point.ValueKind == JsonValueKind.Undefined) return [text.Trim()];
+        if (Text(place) is { Length: <= 100 } text && point.ValueKind == JsonValueKind.Undefined) return [text.Trim()];
         if (place.ValueKind == JsonValueKind.Undefined &&
             point.ValueKind == JsonValueKind.Array && point.GetArrayLength() == 3)
-            return [.. point.EnumerateArray().Select(v => v.ValueKind == JsonValueKind.Number ? v.GetRawText() : Text(v) ?? "")];
+        {
+            var values = point.EnumerateArray().Select(v => v.ValueKind == JsonValueKind.Number ? v.GetRawText() : Text(v) ?? "").ToArray();
+            return values.All(v => v.Length <= 100) ? values : [];
+        }
         return [];
     }
 
@@ -63,8 +73,7 @@ internal static class GroupBody
         {
             "about" => new HouseholdEdit.About(Text(Field(body, "name")), Text(Field(body, "home"))),
             "partner" => new HouseholdEdit.Partner(Person(body)),
-            "children" => new HouseholdEdit.Children(Field(body, "children") is { ValueKind: JsonValueKind.Array } children
-                ? [.. children.EnumerateArray().Select(Person)] : []),
+            "children" => Children(Field(body, "children")),
             "faith" => new HouseholdEdit.Faith(Field(body, "faith").ValueKind == JsonValueKind.Null
                 ? null : Text(Field(body, "faith")) ?? ""),
             "location" => new HouseholdEdit.Location(Location(body)),
