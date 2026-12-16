@@ -20,9 +20,9 @@ reporting a bug.
 | Browser cookies, if you sign in | A random token keeps this browser signed in. A marker that holds no secret tells the page that it is worth asking who is signed in. While you are at Google, a ten-minute cookie ties the attempt to this browser. If you can sign up with the verified email, a fresh cookie protects that choice for up to ten minutes. |
 | Server database, if you sign in | Your name, email, the address of your Google photo and Google's identifier for you, with the times you signed up and last signed in. They open the same household wherever you sign in. Oggio keeps no password and none of Google's tokens. |
 | Server database, if you sign in | For each signed-in browser, we keep a hash of its token, a device name such as “Safari on iPhone”, the approximate city at sign-in if known, and the times it signed in and was last used. The session holds no IP address or raw browser identification string. It ends after 30 idle days or 90 days in all. |
+| Server database, if you turn on email or notifications | Your switches, the email time, and the push address of each device that allowed notifications. Email and push are off until you turn them on. |
 | Server database | **Save event** on Today keeps the listing ID and when you saved it. Your household can keep 50 events. Saving another replaces the oldest save. Opening a listing or making a plan never saves it. |
 | Server database | **Record date** on Plans keeps a date you used a sitter and when you entered it. We keep up to 20 dates. Each expires after 60 days in your home time zone. A cleanup job runs every four hours. We collect no sitter details. |
-| Server database, if you turn on email or notifications | Your switches, the email time, and the push address of each device that allowed notifications. Email and push are off until you turn them on. |
 
 Both choices are optional. Oggio uses them only to suggest events on Today.
 They stay with your household with or without an account. We keep them out of
