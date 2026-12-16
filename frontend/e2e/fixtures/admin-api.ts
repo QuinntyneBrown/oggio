@@ -522,6 +522,14 @@ export class AdminServer {
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
     if (resource === 'carousels') return this.carousels(route, id, action, imageId);
+    if (resource === 'jobs' && method === 'GET' && !id)
+      return json({
+        now: '2026-06-13T08:00:00Z',
+        environment: 'Test',
+        sources: [],
+        runs: [],
+        unavailable: [],
+      });
     if (method === 'POST' && resource === 'sign-out') {
       this.session.me = null;
       return route.fulfill({ status: 204 });

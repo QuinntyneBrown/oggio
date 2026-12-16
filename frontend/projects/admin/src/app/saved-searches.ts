@@ -2,7 +2,6 @@ import { Component, inject, input, signal } from '@angular/core';
 import { Button } from '@oggio/components';
 import { AdminApi } from './admin-api';
 import { compile } from './event-query';
-import type { EventSearch } from './event-search';
 
 interface Saved {
   name: string;
@@ -85,7 +84,13 @@ interface Saved {
   `,
 })
 export class SavedSearches {
-  readonly search = input.required<EventSearch>();
+  readonly search = input.required<{
+    apply: (query: string) => boolean;
+    current: () => string;
+    switch: (mode: 'Filters') => void;
+  }>();
+  readonly validate = input<(query: string) => unknown>(compile);
+  readonly namespace = input('searches');
   private readonly api = inject(AdminApi);
   protected readonly open = signal(false);
   protected readonly message = signal('');
@@ -96,7 +101,7 @@ export class SavedSearches {
   private key() {
     const id = this.api.session()?.me?.id;
     if (!id) throw new Error('No admin');
-    return 'oggio.admin.searches.v1.' + id;
+    return 'oggio.admin.' + this.namespace() + '.v1.' + id;
   }
   protected toggle() {
     this.open.update((v) => !v);
@@ -114,7 +119,7 @@ export class SavedSearches {
           typeof item.query !== 'string'
         )
           throw new Error();
-        compile(item.query);
+        this.validate()(item.query);
       }
       this.entries.set(saved);
     } catch {
@@ -161,7 +166,7 @@ export class SavedSearches {
     }
     const query = editing?.query ?? this.search().current();
     try {
-      compile(query);
+      this.validate()(query);
     } catch {
       this.message.set('Shorten or correct the query first.');
       return;

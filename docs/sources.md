@@ -1,5 +1,7 @@
 # Event sources
 
+See [Admin Sources](admin-sources.md) for run history, retries and owner review of additional calendars.
+
 [Household picks](discovery.md#household-results) come from an operator-reviewed
 registry. Public search can also check specific calendars from the visitor's
 browser. Coverage varies by area, time of year and publisher. A mapped location

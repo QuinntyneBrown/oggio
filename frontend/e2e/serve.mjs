@@ -53,7 +53,7 @@ function serve(port, app) {
       return res.writeHead(302, { Location: '/images/charlie-brown-christmas.jpg' }).end();
     }
     const ext = extname(path);
-    const directory = path.match(/^\/(media\/|images\/)/)?.[1] ?? '';
+    const directory = path.match(/^\/(media\/|images\/|gemma\/)/)?.[1] ?? '';
     const auth = !standalone && app === 'oggio' && ['/sign-in', '/sign-up'].includes(path);
     const file = ext ? directory + basename(path) : auth ? 'auth.html' : 'index.html';
     try {
@@ -62,6 +62,7 @@ function serve(port, app) {
         'Content-Type',
         {
           '.js': 'application/javascript',
+          '.wasm': 'application/wasm',
           '.css': 'text/css',
           '.woff2': 'font/woff2',
           '.svg': 'image/svg+xml',

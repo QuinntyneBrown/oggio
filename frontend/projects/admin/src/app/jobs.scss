@@ -1,0 +1,199 @@
+:host,
+.stack,
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+:host {
+  gap: 1.5rem;
+}
+.line,
+.source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.line > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.card,
+dialog {
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--admin-line);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  align-content: start;
+}
+.card {
+  gap: 0.65rem;
+}
+aside.card {
+  background: var(--soft);
+}
+aside .line {
+  border-top: var(--admin-line);
+  padding-block: 0.5rem;
+}
+aside a:first-child {
+  flex: 1;
+  text-decoration: none;
+}
+.source b[data-status='Healthy'] {
+  background: var(--color-success-bg);
+  color: var(--color-success-fg);
+}
+.source b[data-status='Failed'] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+}
+.line div:has(> button),
+.stack > div:has(> button + button:not(:disabled)):not(.line) {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+.source {
+  padding: 1rem;
+  border-radius: 1rem;
+}
+.source a {
+  flex: 1 0 9rem;
+  min-width: 0;
+}
+.source b {
+  background: var(--soft);
+  border-radius: 1rem;
+  padding: 0.25rem 0.5rem;
+}
+small {
+  display: block;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+button,
+.add {
+  font: var(--button);
+  min-height: 2.6rem;
+  padding: 0.55rem 0.9rem;
+  border: var(--admin-line);
+  border-radius: 2rem;
+  background: var(--paper);
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+button:hover {
+  border-color: var(--ink);
+}
+button:disabled {
+  color: var(--muted);
+}
+.add {
+  background: var(--color-brand-accent);
+  color: var(--color-fg-on-brand-accent);
+  text-decoration: none;
+}
+[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 2rem;
+}
+details p {
+  margin-block: 0.65rem;
+}
+dialog {
+  max-width: min(92%, 38rem);
+  max-height: 80dvh;
+  line-height: 1.8;
+}
+dialog::backdrop {
+  background: rgb(0 12 48 / 50%);
+}
+.bars {
+  display: flex;
+  gap: 1%;
+  height: 10rem;
+  align-items: end;
+  border-bottom: var(--admin-line);
+}
+.bars span {
+  flex: 1;
+  background: var(--ink);
+  overflow: hidden;
+  border-radius: 0.4rem 0.4rem 0 0;
+}
+.bars i {
+  display: block;
+  background: var(--color-brand-sun);
+}
+.legend {
+  color: var(--admin-accent);
+}
+label {
+  display: grid;
+  gap: 0.4rem;
+}
+input,
+textarea,
+select {
+  padding: 0.65rem;
+  border: 1px solid var(--color-border-strong);
+  font: inherit;
+  background: var(--paper);
+  color: inherit;
+  border-radius: 0.75rem;
+  max-width: 100%;
+  min-width: 0;
+}
+input[type='checkbox'] {
+  height: 1.2rem;
+  width: 1.2rem;
+  accent-color: var(--ink);
+}
+textarea,
+code {
+  font-family: monospace;
+}
+[role='alert'] {
+  color: var(--color-danger-fg);
+}
+@media (min-width: 70rem) {
+  .grid {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+@media (max-width: 40rem) {
+  header.line > .line {
+    justify-content: start;
+  }
+  header.line > .line button:first-child {
+    order: 3;
+  }
+  .source a {
+    flex-basis: 75%;
+  }
+  .source span {
+    flex-basis: 60%;
+  }
+  .source {
+    gap: 1rem;
+  }
+  .card {
+    padding: 1rem;
+  }
+}

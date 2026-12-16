@@ -1,0 +1,70 @@
+# Admin Sources
+
+Open **Sources** at `/jobs` on the Admin host. Editors can inspect the latest stored health report, follow a run, open its matching events and save personal queries. Owners can also queue discovery, inspect a public URL and maintain reviewed sources. Admin session validation and the custom write header apply to every request.
+
+The [offline dashboard](mocks/pages/admin-sources/default.html) and [offline wizard](mocks/pages/admin-add-source/default.html) use invented calendars. The [gallery](mocks/index.html) includes loading, empty, failed, running and awaiting-approval states. Its actions simulate navigation only.
+
+## Reading the numbers
+
+- **Sources** has one row per configured calendar. It distinguishes the last attempt, the publication or check time of the latest usable data and the estimated next due time. The worker decides whether a request is due using the current snapshot and mapping. Freshness still expires after 48 hours.
+- **Runs** has one row per execution. Its checked and change counts sum source results. Two calendars listing the same occurrence count twice here. Unique checked uses the public occurrence ID across successful reads. Unique upcoming uses the merged inventory at completion, including retained fresh data. Historical counts do not shrink when live events expire.
+- **SourceRuns** has one row per reported source outcome. Checked counts distinct unexpired parsed occurrences. Added, updated, unchanged and removed compare complete snapshots using normalized title, venue and UTC start. Removed includes expirations. Verification and first-seen timestamps do not count as content changes. Failed, skipped or incomplete reads have no removal count. Duplicates and expired parsed records are counted before verification when available. Legacy adapters that discard malformed entries internally cannot report those discards. Unknown metrics remain null.
+- A run with a successful calendar and an unavailable one is **Partial**, even if the platform reports success. The worker reports progress after each calendar. An accepted request without a worker start fails after three minutes. A running record without an end times out after eight minutes. Azure execution reconciliation runs every two minutes while an API replica is active and resumes at startup. It uses execution names and terminal outcomes, including executions that returned no worker record. Platform history can be incomplete after a long period at zero replicas.
+- Matching events links intersect the historical occurrence IDs with the current Admin inventory. Expired events can leave the results. The run detail and counts remain available.
+
+For a retry, open the run and choose **Retry failed**. Check the exact calendar IDs and expected skips before confirming. A request that overlaps active discovery follows the existing run. Manual requests leave the scheduled template and cadence intact. Stopping the browser does not cancel a queued or running job.
+
+## Queries
+
+The visual editor and text editor share the same typed query. Saved searches are stored per Admin membership in this browser, apart from event searches. Ask proposes text for review. Apply validates the query and runs it against the read-only dataset in memory. Queries are limited to 2,000 characters, 250 tokens, 12 nesting levels, windows up to 90 days and pages of 20 rows. The server provides the retained summaries. It never receives an executable query.
+
+```text
+SourceRuns
+| where status = "Failed" AND startedAt >= ago(7d)
+| summarize attempts = count() by source
+| where attempts >= 2
+| order by attempts DESC
+```
+
+Choose a group to inspect its contributing attempts. Dates accept ISO timestamps or relative windows. Daily bins are UTC. Use the UTC toggle to compare a schedule against local times across daylight-saving changes.
+
+## Adding and managing a calendar
+
+1. Enter a direct public HTTPS calendar or events page. Save draft persists a pending entry. Read calendar sends an explicit request to Oggio, which checks the destination at connection time and honours robots rules. Redirects are refused. Select a candidate link and read it separately.
+2. Inspect detected iCalendar, RSS or Atom, or HTML with JSON-LD events. Check samples and rejected counts. Unsupported pages need a direct feed or a new adapter. A valid but empty feed cannot establish a working mapping.
+3. Set the IANA time zone, region and attribution. Supply an exact venue and coordinates if the publisher omits them. Verify parsed dates against the publisher and revalidate after edits.
+4. Confirm hosted use, scope, attribution and permission. Approval re-reads the feed. Run just that source or leave it until the next scheduled check. An edit saved as a draft or a rollback disables the entry and requires new approval. Resume rechecks the saved mapping. Competing writes must reopen the latest revision.
+
+**Suggest settings** is optional. Chrome may download Gemini Nano on explicit consent. For Gemma choose a compatible MediaPipe text model file on the device. The Admin build supplies the WebAssembly runtime. Model weights are separate. The model receives a small structured sample of dates, flags, counts and venue indexes. Publisher text, addresses, raw responses and personal data stay out of the prompt. Suggestions must match the schema and detected format. The user applies fields and reviews them before activation. Neither provider calls a cloud inference endpoint.
+
+## Operations and retention
+
+Apply [platform.bicep](../infra/platform.bicep) and [permissions.sql](../infra/permissions.sql) using the existing [setup procedure](../infra/setup.ps1) before rollout. An image-only release cannot provision the role, schedule configuration or SQL permissions. The API identity has job read, execution read and start authority scoped to discovery. It obtains an Azure managed identity token on the server. It copies the current execution template with a single run ID override. The worker rechecks membership, selected IDs and managed revisions. Development with SQLite uses the same worker locally. Scoring records its own outcomes and has no manual start control.
+
+The shared database stores versioned registry revisions, membership IDs, queue leases, run summaries and occurrence identifiers in AdminDocuments. The scheduled worker removes run and matching-event records older than 90 days. SQL Server grants execution of the scoped cleanup procedure. SQLite uses the equivalent local cleanup. Registry revisions and the current lease per job persist. Raw documents and prompts are excluded. No new always-on service or hosted model is required. Extra job starts consume Container Apps execution time, API previews consume compute and traffic, and history increases SQL storage and reads. Model downloads use device bandwidth and disk space.
+
+## Verification
+
+Use a local test database and simulated publishers. From the repository root run the following PowerShell commands.
+
+```powershell
+$env:OGGIO_JOBS_BENCHMARK = '1'
+dotnet test backend/tests/Oggio.Tests -c Release --filter FullyQualifiedName~AdminJobsTests -v:normal
+Set-Location frontend
+npm run build:admin
+npm run test:admin
+npx playwright test admin-jobs.spec --workers=1
+```
+
+On 16 December 2026, 20 local measurements with 60 sources, four runs daily for 90 days and 21,600 attempts gave these p95 values.
+
+| Check | Time |
+| --- | ---: |
+| SQLite test API dashboard including JSON decoding | 112 ms |
+| SQLite test API attempt history including JSON decoding | 209 ms |
+| Chromium first 20 rows with simulated API | 221 ms |
+| Chromium first status query with simulated API | 104 ms |
+
+The API and browser measurements are independent. Production latency depends on network, Azure cold starts and database load.
+
+For release validation, use a staging Admin owner and a controlled public feed. Compare the stored execution name, version, schedule and partial outcomes with the platform. Repeat with manual entry, Gemini Nano and a licensed local Gemma file. Record proposed fields, corrections and final parsed events. With a screen reader, check the selected count, query error location, confirmation dialog, progress announcements and focus on return. Local automated checks cover keyboard and axe, simulated providers, denied access and worker results. They do not verify a live Azure launch, actual model quality or spoken announcements.

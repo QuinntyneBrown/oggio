@@ -23,8 +23,8 @@ export class AdminApi {
     await firstValueFrom(this.http.post(root + '/sign-out', {}, { headers }));
     this.session.set(null);
   }
-  events() {
-    return firstValueFrom(this.http.get<Catalogue>(root + '/events'));
+  events(params: Record<string, string> = {}) {
+    return firstValueFrom(this.http.get<Catalogue>(root + '/events', { params }));
   }
   score(event: string) {
     return firstValueFrom(this.http.get<ScorePage>(scorePath(event)));

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, output, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { Button } from '@oggio/components';
 import { compile, keys, QueryError } from './event-query';
 
@@ -62,7 +62,7 @@ const grammar = [
         maxlength="1000"
         autocomplete="off"
         spellcheck="false"
-        placeholder="Free swimming or skating today after 4 PM"
+        [placeholder]="example()"
         (input)="prompt.set(words.value)"
         [disabled]="busy()"
       ></textarea>
@@ -99,6 +99,9 @@ const grammar = [
   `,
 })
 export class AskEvents {
+  readonly example = input('Free swimming or skating today after 4 PM');
+  readonly instructions = input(grammar);
+  readonly validate = input<(text: string) => unknown>(compile);
   readonly proposed = output<string>();
   protected readonly prompt = signal('');
   protected readonly busy = signal(false);
@@ -157,7 +160,7 @@ export class AskEvents {
             { signal },
           );
         },
-        initialPrompts: [{ role: 'system', content: grammar }],
+        initialPrompts: [{ role: 'system', content: this.instructions() }],
       });
       signal.throwIfAborted();
       this.message.set('Drafting a query…');
@@ -178,7 +181,7 @@ export class AskEvents {
         throw new Error('Invalid event query response');
       }
       const text = response.query.trim();
-      compile(text);
+      this.validate()(text);
       this.proposed.emit(text);
     } catch (error) {
       if (signal.aborted) return;

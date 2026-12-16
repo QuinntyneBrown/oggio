@@ -63,5 +63,3 @@ def register(group, shell, skeleton):
           ("default", "loading", "empty", "error", "failed", "running", "awaiting-approval")}, route="/jobs")
     group("add-source", "Add a source", "GH-438", {s: wizard(s) for s in states + ["empty", "loading", "error"]},
           route="/jobs/new", origin="sources")
-
-
