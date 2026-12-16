@@ -1,8 +1,18 @@
 import { NgTemplateOutlet, formatDate } from '@angular/common';
-import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  type ElementRef,
+  LOCALE_ID,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { ACCOUNTS } from '@oggio/api';
 import { AccountAvatar, Alert, Button, Icon, PageHeading, Skeleton } from '@oggio/components';
+import { backFromGoogle } from '../auth/google-trip';
 
 /** L2-169: the one place a signed-in family sees its account and signs out of it. */
 @Component({
@@ -38,8 +48,20 @@ export class AccountPage {
     return formatDate(created, sameYear ? 'MMMM d' : 'MMMM d, y', this.locale);
   });
 
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
   constructor() {
     void this.read();
+    // L2-175: signing in from this page's redirect loads it anew. The heading then takes the
+    // focus that arriving from another page of the app gives it.
+    if (backFromGoogle()) {
+      const arrival = effect(() => {
+        const heading = this.heading()?.nativeElement;
+        if (!heading) return;
+        heading.focus({ preventScroll: true });
+        arrival.destroy();
+      });
+    }
   }
 
   /** Reads who is signed in. The guard has usually done so already, so nothing is asked twice. */

@@ -47,8 +47,11 @@ export class App {
     })),
   );
   private readonly accounts = inject(ACCOUNTS);
-  /** The last read of who is signed in failed, so there is no entry to show or to wait for. */
-  private readonly unknown = signal(false);
+  /**
+   * The last read of who is signed in failed. There is no entry to show or to wait for, and its
+   * place is kept so the bar does not move when a later read succeeds.
+   */
+  protected readonly unknown = signal(false);
   /** L2-173: the signed-in member behind the avatar. A household with no account has none. */
   protected readonly member = computed<ShellAccount | null>(() => {
     const account = this.accounts.account();
