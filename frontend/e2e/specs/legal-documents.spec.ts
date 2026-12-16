@@ -1,0 +1,48 @@
+// Acceptance Test
+// Traces to: L2-153, L2-165
+// Description: Read the sign-up terms and privacy policy directly in either theme without starting a session.
+import { expect, test } from '../fixtures/pages';
+import { LegalDocument } from '../pages/legal-document';
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(colorScheme, () => {
+    test.use({ colorScheme, viewport: { width: 320, height: 820 } });
+
+    test('public terms and privacy pages work without an account or household', async ({
+      page,
+    }) => {
+      const document = new LegalDocument(page);
+      const requests: string[] = [];
+      page.on('request', (request) => {
+        const url = new URL(request.url());
+        if (url.pathname.startsWith('/api/') || url.hostname.endsWith('google.com'))
+          requests.push(url.pathname);
+      });
+      await document.open('/terms');
+      await expect(document.title).toHaveText('Oggio terms of use');
+      await page.keyboard.press('Tab');
+      await expect(document.link('Skip to content')).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(document.main).toBeFocused();
+      await expect(document.heading('Using Oggio')).toBeVisible();
+      expect(await document.hasOverflow()).toBe(false);
+      expect(await document.accessibilityIssues()).toEqual([]);
+      await document.link('privacy policy').focus();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL('/privacy');
+      await expect(document.title).toHaveText('Household data in Oggio');
+      await expect(document.title).toHaveCount(1);
+      await expect(document.heading('Optional family accounts')).toBeVisible();
+      await expect(document.heading('Delete a household')).toBeVisible();
+      await expect(document.heading('Planned for accounts')).toBeVisible();
+      await expect(document.dataTables).toHaveCount(2);
+      await expect(document.main).toContainText('Google');
+      await expect(document.main).not.toContainText('**');
+      for (const link of await document.documentLinks())
+        expect(link).toMatch(/^(https:\/\/|\/(terms|privacy)|#)/);
+      expect(await document.hasOverflow()).toBe(false);
+      expect(await document.accessibilityIssues()).toEqual([]);
+      expect(requests).toEqual([]);
+    });
+  });
+}

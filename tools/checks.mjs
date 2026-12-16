@@ -12,6 +12,8 @@ const app = [
 ];
 const bundle = [
   ...app,
+  'PRIVACY.md',
+  'TERMS.md',
   'LICENSE',
   'THIRD_PARTY_NOTICES.md',
   'docs/licenses/lucide.txt',
