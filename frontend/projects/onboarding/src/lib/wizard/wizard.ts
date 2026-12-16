@@ -353,6 +353,10 @@ export class Wizard {
             : 'input[aria-invalid="true"]',
         );
         (field ?? used)?.focus();
+        // A long question can put its message a screen away from the control that was used.
+        this.host.nativeElement
+          .querySelector('[role="alert"]')
+          ?.scrollIntoView({ block: 'nearest' });
       },
       { injector: this.injector },
     );

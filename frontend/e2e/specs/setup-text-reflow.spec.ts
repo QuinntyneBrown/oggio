@@ -60,6 +60,11 @@ for (const size of reflowSizes) {
         await expect(setup.alert).toBeVisible();
         await expectUsable(setup, 'Failed save', 'Couldn’t save. Please try again.');
         await expect(setup.answer).toHaveValue('Bartholomew-Alexander Featherstonehaugh');
+        // Continue can be a screen below the name, so a failure there scrolls its message into view.
+        await refuse(page);
+        await setup.continue.press('Enter');
+        await expect(setup.alert, 'Failed save from Continue').toBeInViewport({ ratio: 1 });
+        await expect(setup.continue).toBeFocused();
       });
 
       for (const [key, value, detail] of [
