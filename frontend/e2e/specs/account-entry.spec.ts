@@ -201,6 +201,30 @@ test.describe('when the account read is slow or refused', () => {
     await expect(screen.alert).toHaveCount(0);
   });
 
+  test('a failed read shows no avatar and keeps its place, so nothing moves when one succeeds', async ({
+    household: screen,
+    page,
+  }) => {
+    let fails = true;
+    await signedIn(page, maya, (route) =>
+      fails ? route.fulfill({ status: 500, json: {} }) : route.fulfill({ json: maya }),
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await screen.open();
+    await expect(screen.title).toHaveText('Your household');
+    // Nothing shows where the avatar would be, and the page says nothing about it.
+    await expect(screen.accountEntry).toHaveCount(0);
+    await expect(screen.accountAvatar).toHaveCount(0);
+    await expect(screen.alert).toHaveCount(0);
+    const place = async () => Math.round((await screen.title.boundingBox())!.y);
+    const without = await place();
+    // The next load reads again. The avatar arrives, and the page under the bar has not moved.
+    fails = false;
+    await page.reload();
+    await expect(screen.accountEntry).toHaveCount(1);
+    expect(await place()).toBe(without);
+  });
+
   test('a circle keeps the place of the avatar while the account is read', async ({
     household: screen,
     page,

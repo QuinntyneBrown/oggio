@@ -47,6 +47,8 @@ export class AppShell {
   readonly account = input<ShellAccount | null>(null);
   /** The account is being read: a circle keeps the entry's place so nothing shifts. */
   readonly accountLoading = input(false);
+  /** The account could not be read. Its place is kept, empty, so the bar does not move (L2-174). */
+  readonly accountMissing = input(false);
   readonly accountHref = input('/account');
   /** The account page is open. It is not a tab, so no tab is current with it. */
   readonly accountCurrent = input(false);

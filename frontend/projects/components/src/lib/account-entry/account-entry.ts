@@ -9,7 +9,7 @@ import { Destination } from '../destination';
 @Component({
   styleUrl: './account-entry.scss',
   selector: 'og-account-entry',
-  host: { class: 'og-ui' },
+  host: { class: 'og-ui', '[class.account-entry--missing]': 'missing()' },
   imports: [AccountAvatar, Destination],
   templateUrl: './account-entry.html',
 })
@@ -18,6 +18,8 @@ export class AccountEntry {
   readonly photo = input<string | null>(null);
   /** The account is being read: a circle keeps the entry's place so nothing shifts. */
   readonly loading = input(false);
+  /** The account could not be read: the entry's place is kept, empty, so nothing shifts. */
+  readonly missing = input(false);
   readonly href = input('/account');
   /** The account page is open. */
   readonly current = input(false);

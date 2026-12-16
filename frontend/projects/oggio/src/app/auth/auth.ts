@@ -14,6 +14,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ACCOUNTS, homePick, type SignInMode } from '@oggio/api';
 import { Alert, BrandMark, Button, Icon, PageHeading, SkipLink } from '@oggio/components';
+import { attempt, backFromGoogle, leaveForGoogle } from './google-trip';
 
 type Problem = 'cancelled' | 'error' | 'failing' | 'limited' | 'unconfigured';
 
@@ -24,9 +25,6 @@ const messages: Record<Problem, string> = {
   limited: 'Too many tries. Wait a minute, then try again.',
   unconfigured: 'Google sign-in isn’t available yet. You can keep using Oggio without an account.',
 };
-
-/** An attempt lasts ten minutes on the server (L2-161). An older trip to Google is forgotten. */
-const attempt = 600_000;
 
 /** L2-152: sign-up and sign-in share one page and differ in their words. Accounts stay optional. */
 @Component({
@@ -90,6 +88,8 @@ export class AuthPage {
   constructor() {
     this.large?.addEventListener('change', (e) => this.wide.set(e.matches));
     void this.read();
+    // Whatever Google answered, a return to this page ends the trip.
+    backFromGoogle();
     // L2-155: Back from Google with no answer loads this page again. That is a cancelled try.
     if (this.leftForGoogle() && !this.problem()) this.problem.set('cancelled');
     // L2-156: back from Google with a message, the button has the focus it had on leaving.
@@ -105,6 +105,8 @@ export class AuthPage {
       const google = await this.accounts.start(this.mode(), this.returnTo(), another);
       // L2-155: this entry of the history remembers the trip, so Back from Google can say so.
       history.replaceState({ ...history.state, leftForGoogle: Date.now() }, '');
+      // L2-175: the page Google sends the visitor to can tell that it is an arrival, not a reload.
+      leaveForGoogle();
       location.assign(google);
     } catch (e) {
       this.fail(e);
