@@ -61,9 +61,11 @@ first.
 
 This installs locked dependencies and Chromium, builds both projects, runs
 xUnit and Vitest with coverage, checks ESLint and TypeScript, then runs
-Playwright against the production Angular build. Playwright serves the app
-on port `4782` and uses local fixtures. The API and Angular development servers
-are unnecessary for these checks.
+Playwright against the production Angular build. Stages that do not depend on
+each other run together, so their output can interleave. Look for the `✓` and
+`✗` lines. The [performance log](docs/ci-performance.md) explains the order.
+Playwright serves the apps on ports `4782` to `4788` and uses local fixtures.
+The API and Angular development servers are unnecessary for these checks.
 
 For a focused run, use the relevant stages in the order shown.
 

@@ -24,7 +24,7 @@ export class AdminShell extends AdminPage {
 
   /** The family app runs on its own origin, as it does in production. */
   openFamilySite() {
-    return this.page.goto('http://127.0.0.1:4782/');
+    return this.page.goto(`http://127.0.0.1:${process.env['FAMILY_PORT'] ?? 4782}/`);
   }
   /** The rendered heading colour shows which palette is in use. */
   headingColour() {
