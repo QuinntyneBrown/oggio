@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Oggio.Application;
+using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Scores;
 
@@ -98,8 +100,28 @@ public sealed class ScoreRow
     public Guid Version { get; set; }
 }
 
-public sealed class ScoreStore(FamilyDb db)
+public sealed class ScoreStore(FamilyDb db) : IScores
 {
+    public async Task<IReadOnlyDictionary<string, PublicScore>> Read(IEnumerable<string> eventIds, CancellationToken token)
+    {
+        var ids = eventIds.Distinct().ToArray();
+        var rows = await db.EventScores.AsNoTracking().Where(r => ids.Contains(r.Id)).ToListAsync(token);
+        return rows.ToDictionary(r => r.Id, r =>
+        {
+            var state = JsonSerializer.Deserialize<ScoreState>(r.Data)!;
+            return new PublicScore(state.Live, state.Override == null ? null : state.Note?.Reason);
+        });
+    }
+
+    public async Task<ScoreBreakdown> Breakdown(string eventId, CancellationToken token)
+    {
+        if (await Read(eventId, token) is not { } state) return new(null, 0, null, null, []);
+        var factors = state.Live == null ? [] : state.Engine.Factors.Select((factor, i) =>
+            new BreakdownFactor(EventScore.Factors[i].Label, EventScore.Factors[i].Weight, factor.Rating, factor.Reason));
+        return new(state.Live, state.Engine.Evidence.Length, state.ScoredAt ?? state.Engine.At,
+            state.Override == null ? null : state.Note?.Reason, [.. factors]);
+    }
+
     public async Task<ScoreState?> Read(string id, CancellationToken token)
     {
         var row = await db.EventScores.AsNoTracking().SingleOrDefaultAsync(r => r.Id == id, token);

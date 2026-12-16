@@ -6,6 +6,9 @@
         <strong>{{ item.when }}</strong>
       </div>
       <h2>{{ item.title }}</h2>
+      @if (item.score; as score) {
+        <og-event-score [score]="score" [eventId]="item.id" />
+      }
       <p>{{ item.venue }} · {{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
       <p class="event-card__why"><span class="sr-only">Why it fits: </span>{{ item.reason }}</p>
       <og-listing-source [pick]="item" /></article

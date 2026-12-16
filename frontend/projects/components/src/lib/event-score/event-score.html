@@ -1,0 +1,22 @@
+<span class="line">
+  <button
+    type="button"
+    class="chip"
+    [attr.aria-label]="label()"
+    aria-haspopup="dialog"
+    (click)="show()"
+  >
+    <og-score-mark [score]="score().number" />
+    <b>{{ score().number ?? 'New' }}</b>
+  </button>
+  @if (word() && score().number !== null) {
+    <!-- Beside the button, not in it: the button's name already says the verdict in full. -->
+    <span class="word" aria-hidden="true">{{ verdict().word }}</span>
+  }
+</span>
+@if (word() && score().reason) {
+  <p class="reviewed"><b>Reviewed by Oggio</b> {{ score().reason }}</p>
+}
+@defer (when opened()) {
+  <og-score-breakdown [score]="score()" [eventId]="eventId()" [(open)]="open" />
+}

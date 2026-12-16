@@ -70,7 +70,8 @@ it('renders only the rows near the screen, with no Show more button, and reserve
   layout(list(), 0);
   await view.whenStable();
   await settle(view, 'resize');
-  expect(host.querySelector('button')).toBeNull();
+  // Each row's score opens its breakdown. There is no other button, such as Show more.
+  expect(host.querySelector('button:not(og-event-score button)')).toBeNull();
   expect(host.textContent).not.toContain('Show more');
   const rendered = titles().length;
   expect(rendered).toBeGreaterThan(0);

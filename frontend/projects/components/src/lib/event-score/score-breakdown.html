@@ -1,0 +1,60 @@
+<og-dialog heading="Oggio score" [(open)]="open">
+  <p class="value">
+    <og-score-mark [score]="shown().number" size="xl" />
+    <span>{{ shown().number ?? 'New' }}</span>
+  </p>
+  <p class="verdict">{{ verdict().verdict }}</p>
+  @if (shown().number === null) {
+    <p>Too little evidence to be fair. We show “New”, never a guess.</p>
+  }
+  @if (shown().reason) {
+    <div class="override">
+      <p><b>Reviewed by Oggio</b></p>
+      <p>{{ shown().reason }}</p>
+      <p class="note">The Oggio team set this number.</p>
+    </div>
+  }
+  @if (breakdown.error()) {
+    <p role="alert">We couldn’t load what goes into this score.</p>
+    <og-button variant="secondary" size="sm" (activated)="breakdown.reload()">Try again</og-button>
+  } @else if (breakdown.isLoading()) {
+    <p role="status">Loading the breakdown…</p>
+  } @else if (breakdown.hasValue()) {
+    @let detail = breakdown.value();
+    @if (detail.factors.length) {
+      <ul class="factors">
+        @for (factor of detail.factors; track factor.label) {
+          <li>
+            <div class="head">
+              <p>
+                <b>{{ factor.label }}</b> <span>{{ factor.weight }}% of the score</span>
+              </p>
+              <b>{{ factor.rating }}</b>
+            </div>
+            <div
+              class="bar"
+              [class]="'bar bar--' + kind(factor.rating)"
+              role="img"
+              [attr.aria-label]="factor.rating + ' out of 100'"
+              [style.--value.%]="factor.rating"
+            >
+              <span></span>
+            </div>
+            <p class="why">{{ factor.reason }}</p>
+          </li>
+        }
+      </ul>
+    }
+    <p class="note">
+      Reasons are written by AI from the sources, and checked when an admin reviews the score.
+    </p>
+    <p class="note">
+      {{ detail.sources }} {{ detail.sources === 1 ? 'source' : 'sources' }} read ·
+      @if (detail.updatedAt) {
+        updated {{ detail.updatedAt | date: 'd MMMM y' }}
+      } @else {
+        not scored yet
+      }
+    </p>
+  }
+</og-dialog>

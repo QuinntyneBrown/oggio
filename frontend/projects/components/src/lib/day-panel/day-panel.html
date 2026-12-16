@@ -6,6 +6,9 @@
   } @else {
     <p class="day-panel__pick day-panel__pick--none">{{ emptyText() }}</p>
   }
+  @if (d.pick && d.score) {
+    <og-event-score [score]="d.score" [eventId]="d.eventId" />
+  }
   @if (d.confidence && d.pick) {
     <og-confidence-meter [level]="d.confidence" />
   }

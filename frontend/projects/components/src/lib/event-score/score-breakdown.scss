@@ -1,0 +1,58 @@
+.value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font: 600 3rem/1 var(--brand);
+}
+.verdict {
+  font-weight: 600;
+}
+.override {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+.override p {
+  margin: 0;
+}
+.factors {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.head p,
+.why {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.head span,
+.note {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+.bar {
+  height: 0.5rem;
+  margin: var(--space-2) 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+}
+.bar span {
+  display: block;
+  width: var(--value);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+}
+.bar--favourite span {
+  background: var(--action);
+}
+.bar--skip span {
+  opacity: 0.45;
+}

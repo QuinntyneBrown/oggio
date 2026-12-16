@@ -95,7 +95,7 @@ public class DiscoverySearchTests
         response.EnsureSuccessStatusCode();
         Assert.True(response.Headers.CacheControl?.NoStore);
         var json = await response.Content.ReadAsStringAsync();
-        foreach (var value in new[] { "PrivateName", "PrivateFaith", "PrivatePlan", "latitude", "longitude", "verifiedAt", "matchName", "score" })
+        foreach (var value in new[] { "PrivateName", "PrivateFaith", "PrivatePlan", "latitude", "longitude", "verifiedAt", "matchName", "matchInterest" })
             Assert.DoesNotContain(value, json, StringComparison.OrdinalIgnoreCase);
         var result = await response.Content.ReadFromJsonAsync<DiscoveryWindow>();
         Assert.Equal(7, result!.Days);

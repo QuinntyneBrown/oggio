@@ -1,11 +1,12 @@
 import { Component, input } from '@angular/core';
+import { EventScore } from '../event-score/event-score';
 import { ConfidenceMeter } from '../confidence-meter/confidence-meter';
 import type { DayPreview } from '../confidence-meter/confidence-meter';
 @Component({
   styleUrl: './day-panel.scss',
   selector: 'og-day-panel',
   host: { class: 'og-ui' },
-  imports: [ConfidenceMeter],
+  imports: [EventScore, ConfidenceMeter],
   templateUrl: './day-panel.html',
 })
 export class DayPanel {

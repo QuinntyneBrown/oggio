@@ -41,6 +41,16 @@ Run `dotnet test backend/tests/Oggio.Tests -c Release --filter FullyQualifiedNam
 | L2-131.1–.5 | Both files | The dialog names both numbers, Keep and Escape change nothing, failure leaves the override live, and history keeps the override and the revert. Another admin may revert. |
 | L2-132.1–.5 | Both files | The notice states the direction, numbers and cause. Accept publishes once. Set my own clears the hold. A second decision gets 409 and the first stands. |
 
+## Check the family screens
+
+Run `dotnet test backend/tests/Oggio.Tests -c Release --filter FullyQualifiedName~FamilyScore` and, from `frontend`, `npx playwright test family-scores`.
+
+| Criteria | Check | Expected result |
+|---|---|---|
+| L2-120.1–.5 | [Family screens](../../frontend/e2e/specs/family-scores.spec.ts) | 85, 84, 60 and 59 get their verdicts and marks. New has no number. The accessible name states the number and verdict. |
+| L2-122.6, L2-126.1–.6 | The same file | Five factors in weight order with bars, reasons, the AI line, source count and date. Bottom sheet on a phone, centred from MD. Escape returns focus to the score. |
+| L2-125.1–.7 | The same file and [the family API](../../backend/tests/Oggio.Tests/FamilyScoreTests.cs) | Today and Welcome show the short word; Ahead, day details and search show the number. A held number and the admin's name never leave the server. Plans shows no score. |
+
 ## Configure an isolated run
 
 Use a migrated catalogue with fictional events. Set `LocalDatabase` to a disposable SQLite file and leave `ConnectionStrings__Sql` empty. Run `dotnet run -c Release --project backend/src/Oggio.Discovery -- --score-events`. The scoring command runs independently of calendar refresh and accepts no household or search switches.

@@ -9,6 +9,9 @@
           ><span class="day__pick" [class.day__pick--none]="!d.pick">{{
             d.pick || (d.optionCount ? 'No top pick' : emptyText())
           }}</span>
+          @if (d.pick && d.score) {
+            <og-event-score [score]="d.score" [eventId]="d.eventId" />
+          }
           @if (d.note) {
             <span class="day__note">{{ d.note }}</span>
           }

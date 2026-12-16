@@ -1,4 +1,6 @@
+import type { PublicScore } from './score';
 export interface Pick {
+  score?: PublicScore;
   id?: string;
   ages?: string;
   todayPlanId?: string | null;
