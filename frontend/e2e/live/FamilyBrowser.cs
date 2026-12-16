@@ -1,6 +1,8 @@
 #:project ../../../backend/tests/Oggio.Tests/Oggio.Tests.csproj
 #:property PublishAot=false
 
+using System.Buffers.Text;
+using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Oggio.Tests;
@@ -13,6 +15,15 @@ await using var site = new AccountSite(environment: "Development")
 {
     WebRoot = Path.GetFullPath("dist/oggio/browser"),
 };
+// Only the separate Chrome registration check enables push. The profile and signing key are disposable.
+if (Environment.GetEnvironmentVariable("OGGIO_BROWSER_PUSH") == "1")
+{
+    using var signer = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+    var key = signer.ExportParameters(true);
+    site.Settings["Push:PublicKey"] = Base64Url.EncodeToString((byte[])[4, .. key.Q.X!, .. key.Q.Y!]);
+    site.Settings["Push:PrivateKey"] = Base64Url.EncodeToString(key.D!);
+    site.Settings["Push:Subject"] = "mailto:operator@example.test";
+}
 site.Google.BrowserAnswer = code =>
 {
     var parts = code.Split('.');

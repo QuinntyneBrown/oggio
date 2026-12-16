@@ -3,20 +3,20 @@
 LAYOUT_WITH_LEGEND()
 title Components — Enable push notifications
 Container_Boundary(web, "Family web app") {
-  Component(row, "PushRow", "Angular component", "Switch, hint, asking, blocked, unsupported")
-  Component(perm, "PushPermission", "TypeScript", "Support check, Notification.requestPermission, subscribe, unsubscribe")
-  Component(papi, "PushApi", "Angular service", "put(), delete()")
+  Component(row, "MorningPickSection", "Angular component", "Switch, hint, asking, blocked, unsupported")
+  Component(perm, "push-device.ts", "TypeScript", "Support check, Notification.requestPermission, subscribe, unsubscribe")
+  Component(papi, "AccountsClient", "Angular service", "savePush(), deletePush()")
 }
 Container_Boundary(sw, "Service worker") {
-  Component(onpush, "PushHandler", "TypeScript", "Always shows a notification; tag oggio-today")
-  Component(onclick, "ClickHandler", "TypeScript", "Opens or focuses Today")
+  Component(onpush, "push listener", "JavaScript", "Always shows a notification; tag oggio-today")
+  Component(onclick, "notificationclick listener", "JavaScript", "Opens or focuses Today")
 }
 Container_Boundary(api, "Oggio API") {
-  Component(ctrl, "PushSubscriptionController", "ASP.NET Core controller", "PUT, DELETE, validation, limit of 10")
+  Component(ctrl, "PushController", "ASP.NET Core controller", "PUT, DELETE, validation, limit of 10")
 }
 Container_Boundary(job, "Push job") {
-  Component(detect, "PickChangeDetector", "C#", "Ready and changed, at most 2 a day")
-  Component(sender, "WebPushSender", "C#", "RFC 8291 payload, VAPID, TTL")
+  Component(detect, "PushJob", "C#", "Ready and changed, at most 2 a day")
+  Component(sender, "WebPush", "C#", "RFC 8291 payload, VAPID, TTL")
 }
 ComponentDb(db, "Oggio database", "SQL")
 Rel(row, perm, "Turn on, turn off")
@@ -25,5 +25,5 @@ Rel(papi, ctrl, "PUT, DELETE", "HTTPS")
 Rel(ctrl, db, "Subscription")
 Rel(detect, db, "Query")
 Rel(detect, sender, "Ready, changed")
-Rel(sender, db, "Delete on 404 or 410")
+Rel(detect, db, "Delete on 404 or 410")
 @enduml

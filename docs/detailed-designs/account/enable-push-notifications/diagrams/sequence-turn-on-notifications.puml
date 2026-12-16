@@ -12,13 +12,13 @@ skinparam rectangle {
 }
 actor "Family member" as u
 box "Frontend — Family web app" #E0F2FE
-  participant "PushRow" as r
-  participant "PushPermission" as p
-  participant "PushApi" as a
+  participant "MorningPickSection" as r
+  participant "push-device.ts" as p
+  participant "AccountsClient" as a
 end box
 participant "Browser" as b
 box "Backend — Oggio API" #D1FADF
-  participant "PushSubscriptionController" as c
+  participant "PushController" as c
 end box
 u -> r : Turn on (L2-185)
 alt browser has no Push or Notification support

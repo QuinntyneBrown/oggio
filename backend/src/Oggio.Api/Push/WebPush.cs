@@ -10,9 +10,31 @@ namespace Oggio.Api.Push;
 /// <summary>The server's key pair (RFC 8292). The private key never leaves the server.</summary>
 public sealed record VapidKeys(string PublicKey, string PrivateKey, string Subject)
 {
-    public static VapidKeys? From(IConfiguration config) =>
-        config["Push:PublicKey"] is { Length: > 0 } open && config["Push:PrivateKey"] is { Length: > 0 } secret &&
-        config["Push:Subject"] is { Length: > 0 } subject ? new(open, secret, subject) : null;
+    public static VapidKeys? From(IConfiguration config)
+    {
+        if (config["Push:PublicKey"] is not { Length: 87 } open ||
+            config["Push:PrivateKey"] is not { Length: 43 } secret ||
+            config["Push:Subject"] is not { } subject ||
+            !subject.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) ||
+            !DirectoryEntry.ValidEmail(subject[7..])) return null;
+
+        // The browser binds to this public key. A different signing key would make every push fail.
+        try
+        {
+            using var signer = ECDsa.Create(new ECParameters
+            {
+                Curve = ECCurve.NamedCurves.nistP256,
+                D = Base64Url.DecodeFromChars(secret),
+            });
+            var point = signer.ExportParameters(false).Q;
+            if (Base64Url.EncodeToString((byte[])[4, .. point.X!, .. point.Y!]) != open) return null;
+            return new(open, secret, subject);
+        }
+        catch (Exception ex) when (ex is FormatException or CryptographicException or ArgumentException)
+        {
+            return null;
+        }
+    }
 }
 
 /// <summary>One message to one browser: encrypted for it (RFC 8291) and signed by this server (RFC 8292).</summary>
