@@ -36,6 +36,8 @@ Auto-dark follows a dark device. Dark is chosen on a light device. Deleting a ho
 
 **Real zoom:** on 15 December 2026, all four states were opened in a visible Chromium 160 window 1280 px wide with the browser's zoom set to 200%. The page measured 633 px wide. **Find events**, **Carry on**, **Start over**, **Try again** and **Browse public events** were each fully in view when focused, in light and dark. A script set the zoom and moved the focus. The light screens were then checked by eye from pictures of the window. To repeat it, open each state in a 1280 px window, press Ctrl and + until the browser shows 200%, then press Tab through the page.
 
+The next two tables record checks of the earlier single-question screens and Household edits. See [About you, partner and children](#about-you-partner-and-children) for the current setup forms.
+
 #### Name, age and location questions
 
 Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light, Auto-dark and Dark.
@@ -70,13 +72,24 @@ Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light,
 
 ## About you, partner and children
 
-Check [About you on desktop](about-you.jpg) and [on a phone in dark mode](about-you-phone.jpg) before continuing. The [desktop example in dark mode](../assets/household-interests-dark.png) shows Leo's interests before choosing **More…**.
+Try [About you on desktop](about-you.jpg) and [on a phone](about-you-phone.jpg). Pick each of the four household types in turn. A partner or child now has one form with all fifteen interests visible. A family can leave them empty. Review these fictional examples alongside the [grouped setup mocks](../mocks/README.md#grouped-onboarding).
 
-| Requirement | Action | Expected result |
+| Form | 320 px | Wider view |
 |---|---|---|
-| L2-005, L2-012, L2-013 | Submit spaces, a full name, then a first name with surrounding spaces. Try each household choice. | A blank answer stays local with an announced error. The API rejects full names and trims the saved name. Only relevant people appear, partner first. |
-| L2-014, L2-015 | Enter 17 and 18 for a partner, then 18 and 0 for a child. Reveal more interests, select Books, reload, then save. | Partner ages range from 18 to 120, children from 0 to 17. Nine interests show initially, six more on request. A selected later chip stays visible. At least one valid choice is required. |
-| L2-016 | Add ten children, one at a time. Revisit the first child's **Add another child?** and select No. | The tenth child offers only No. The server rejects Yes there. After the edit only the first child remains. |
+| Partner | [Stacked fields](setup-people/partner-320.png) | [First row at 576 px](setup-people/partner-576.png) |
+| Children | [Inline card](setup-people/children-320.png) | [Split view at 1440 px](setup-people/children-1440.png) |
+
+The [screen checks](../../frontend/e2e/specs/setup-people.spec.ts) use both themes, keyboard input and axe. Run them with `PEOPLE_REVIEW=1` to capture the pictures. The [API checks](../../backend/tests/Oggio.Tests/SetupPeopleTests.cs) reopen SQLite through the same browser. The [live journeys](../../frontend/e2e/live/household.spec.ts) cover all four household types. The [shared field tests](../../frontend/projects/oggio/src/app/household/fields/household-fields.spec.ts) also protect changes made from Household.
+
+| Criteria | Exercise and assertion |
+|---|---|
+| L2-012.1–2, L2-013.1–3,5 | The About you screen checks compare the heading, lead, label, placeholder, autocomplete, legend, order, row sizes and selected state. Try spaces and an empty choice. The errors are announced without a request. Use pointer, Space and arrows, and check the tick. |
+| L2-012.3–5, L2-013.2–5 | The API checks trim Maya, reject two names, digits, 41 characters and invalid or missing household choices, and verify the saved choice and next group. Partner and Children keep Continue disabled for a blank name. A refused write preserves the prior answers. |
+| L2-014.1–5 | Inspect the stepper names, numeric attributes, 48 px height and initial dash. Set 18 from unset, type 38, and test 18–120 for a partner and 0–17 for a child. Check both limits, refusal copy and no write for an invalid age. Submit blank, nonnumeric and out-of-range values directly. A baby at age zero can continue. |
+| L2-015.1–5 | Check the exact fifteen toggle labels, pressed state, live count and no More control. Save none, all fifteen and a previously saved retired label. Remove it and retry with an unknown label. The API rejects it. |
+| L2-016.1–3,5–7 | Inspect the summary, open and close a card, add a child and check focus. Remove one without a write, check the first card and the footer names, and compare the inline chevron with the 15 rem XL list, empty prompt and separate editor. |
+| L2-016.4,8 | Save ten children in the live journey, reload and check the order and last open card. Verify the disabled add button and cap message. A direct eleventh child returns 400 and leaves all ten unchanged. Reopen a partially answered legacy card and check its siblings. |
+| L2-227.1–6 | Compare exact headings, leads, dynamic labels, placeholders and Enter hint. Measure the name width, row break and 24 px gap at phone and larger widths. Each child has only its card heading. Household uses the same fields. |
 
 ## Faith, location and travel
 
