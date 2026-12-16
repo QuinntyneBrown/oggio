@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 // A trailing slash matches a directory. Other entries match one exact file.
@@ -60,9 +60,23 @@ export const slots = (processors, bytes) =>
 const imageInputs = ['Dockerfile', '.dockerignore'];
 export const inputs = {
   backend: ['backend/', 'global.json', '.editorconfig'],
-  // Packs og and installs it as a tool. GitHub runs it on Windows and macOS (L2-253).
-  tool: ['backend/src/Oggio.Cli/', 'global.json', 'install-og.ps1', 'install-og.sh', 'tools/og-runtime.sh',
-    'tools/og-tool.test.mjs', 'tools/peak-memory.ps1', 'tools/install-og.test.mjs'],
+  // dotnet pack includes all three projects referenced transitively by Oggio.Cli.
+  tool: [
+    'backend/src/Oggio.Cli/',
+    'backend/src/Oggio.Infrastructure/',
+    'backend/src/Oggio.Application/',
+    'backend/src/Oggio.Domain/',
+    'backend/Directory.Build.props',
+    'backend/Directory.Packages.props',
+    'global.json',
+    '.editorconfig',
+    'install-og.ps1',
+    'install-og.sh',
+    'tools/og-runtime.sh',
+    'tools/og-tool.test.mjs',
+    'tools/peak-memory.ps1',
+    'tools/install-og.test.mjs',
+  ],
   audit: [
     'tools/audit.mjs',
     'global.json',
@@ -190,6 +204,8 @@ export function fingerprint(root, files, name, context, patterns = inputs[name])
     let data;
     try {
       data = readFileSync(join(root, file));
+      // Direct execution on macOS also depends on the script's executable bit.
+      if (file === 'install-og.sh') hash.update(String(statSync(join(root, file)).mode & 0o111));
     } catch (error) {
       if (error.code === 'ENOENT') continue; // Deleted but still in the Git index.
       throw error;
