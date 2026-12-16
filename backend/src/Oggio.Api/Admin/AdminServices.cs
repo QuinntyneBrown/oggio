@@ -51,6 +51,7 @@ internal static class AdminServices
         services.AddScoped<CarouselAdvisor>();
         services.AddScoped<SuggestionStore>();
         services.AddScoped<SuggestCarousels>();
+        services.AddScoped<TopUpCarousels>();
         services.AddScoped<AdminSuggestions>();
         services.AddSingleton<SuggestionLimits>();
         var authentication = services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

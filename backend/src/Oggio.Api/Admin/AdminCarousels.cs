@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Oggio.Infrastructure;
+using Oggio.Infrastructure.Carousels;
 
 namespace Oggio.Api;
 
@@ -10,7 +11,7 @@ internal sealed class StaleCarouselException(string message) : Exception(message
 internal sealed class GoneCarouselException() : Exception("This carousel can no longer be restored.");
 
 public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue,
-    AdminDirectory directory, TimeProvider clock)
+    AdminDirectory directory, TimeProvider clock, SuggestionStore suggestions)
 {
     private const int LiveLimit = 20;
     private static readonly TimeSpan Restorable = TimeSpan.FromMinutes(1);
@@ -44,6 +45,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
     {
         var items = book.Carousels;
         var events = await Available(items.Any(item => item.Draft.EventIds.Length > 0), token);
+        var topUps = (await suggestions.Read(token)).TopUps;
         var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
         CarouselRow Row(StoredCarousel item)
@@ -53,7 +55,10 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             var issue = draft.Kind == "editorial" && count < 3 ? "Needs 3 events" :
                 draft.ShowFrom > today ? "Starts " + draft.ShowFrom.Value.ToString("d MMM", CultureInfo.InvariantCulture) :
                 draft.ShowUntil < today ? "Ended " + draft.ShowUntil.Value.ToString("d MMM", CultureInfo.InvariantCulture) : null;
-            return new(item.Id, draft.Title, draft.Kind, draft.Size, item.Status, draft.Rule, draft.Signal, count, issue);
+            var waiting = draft.TopUp == "off" ? 0
+                : topUps.GetValueOrDefault(item.Id)?.Waiting.Count(e => events.ContainsKey(e.Id)) ?? 0;
+            return new(item.Id, draft.Title, draft.Kind, draft.Size, item.Status, draft.Rule, draft.Signal, count,
+                issue, waiting);
         }
         return new([.. items.Select(Row)], book.Version);
     }
@@ -65,7 +70,34 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
     {
         var book = Book(await Load(token));
         var item = book.Find(id);
-        return Detail(item, await Available(item.Draft.EventIds.Length > 0, token));
+        return await Full(item, await Available(item.Draft.Kind == "editorial", token), token);
+    }
+
+    // The carousel with what the model has waiting for it and has added to it.
+    private async Task<CarouselDetail> Full(StoredCarousel item, Dictionary<string, PickedEvent> events,
+        CancellationToken token)
+    {
+        var detail = Detail(item, events);
+        var state = (await suggestions.Read(token)).TopUps.GetValueOrDefault(item.Id);
+        if (state == null) return detail;
+        return detail with
+        {
+            Waiting = item.Draft.TopUp == "off" ? [] : [.. state.Waiting.Where(e => events.ContainsKey(e.Id))
+                .Select(e => new CarouselMatch(events[e.Id], e.Reason))],
+            AddedByAi = state.Added.Where(e => detail.Draft.EventIds.Contains(e.Key)).ToDictionary()
+        };
+    }
+
+    internal async Task<CarouselDetail> Skip(Guid id, string[] eventIds, CancellationToken token)
+    {
+        Book(await Load(token)).Find(id);
+        await suggestions.Change(book =>
+        {
+            var state = book.TopUp(id);
+            state.Refused.UnionWith(eventIds);
+            state.Waiting.RemoveAll(e => eventIds.Contains(e.Id));
+        }, token);
+        return await Read(id, token);
     }
 
     private static CarouselDetail Detail(StoredCarousel item, Dictionary<string, PickedEvent> events)
@@ -83,6 +115,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         draft.Validate();
         if (id == null && draft.Version != 0) throw new ArgumentException("Create a new draft without a version.");
         Dictionary<string, PickedEvent>? events = null;
+        AdminDocument? topUps = null;
         var row = await Load(token);
         for (var attempt = 0; ; attempt++)
         {
@@ -105,6 +138,10 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             {
                 if (previous.Draft.Kind != draft.Kind) throw new ArgumentException("The kind cannot be changed.");
                 summary = Changes(previous.Draft, draft);
+                // Stored with this save, so a removed event is never proposed again.
+                if (draft.Kind == "editorial")
+                    topUps = await suggestions.Stage(kept => kept.TopUp(previous.Id).Saved(
+                        previous.Draft.EventIds, draft.EventIds), token);
                 item = previous with { Draft = updated };
                 book.Carousels[book.Carousels.IndexOf(previous)] = item;
             }
@@ -123,12 +160,14 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             try
             {
                 await db.SaveChangesAsync(token);
-                return Detail(item, events);
+                return await Full(item, events, token);
             }
             catch (DbUpdateConcurrencyException) when (attempt < 2)
             {
                 // Another replica changed the book. Retry an unrelated edit, but reject a stale draft above.
                 await db.Entry(row).ReloadAsync(token);
+                // The next attempt stages the top-up record again from what is stored.
+                if (topUps != null) await db.Entry(topUps).ReloadAsync(token);
             }
         }
     }
@@ -255,6 +294,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         if (before.ShowFrom != after.ShowFrom || before.ShowUntil != after.ShowUntil) fields.Add("Dates");
         if (before.Rule != after.Rule) fields.Add("Rule");
         if (before.Signal != after.Signal) fields.Add("Signal");
+        if ((before.TopUp ?? (before.Kind == "editorial" ? "approve" : null)) != after.TopUp) fields.Add("Top-up");
         var added = after.EventIds.Except(before.EventIds).Count();
         var removed = before.EventIds.Except(after.EventIds).Count();
         if (added > 0) fields.Add(added == 1 ? "1 event added" : $"{added} events added");

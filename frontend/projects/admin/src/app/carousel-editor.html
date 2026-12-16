@@ -120,18 +120,79 @@
                   <h2>
                     Events <span class="small muted">{{ picks().length }} of 30</span>
                   </h2>
-                  <og-add-events [chosen]="picks()" (added)="add($event)" />
+                  <og-add-events
+                    [chosen]="picks()"
+                    [title]="data.title"
+                    [note]="data.note"
+                    (added)="add($event)"
+                  />
                 </div>
                 @if (picks().length < 3) {
                   <p class="small muted">
                     Families see a carousel from 3 events. Add {{ 3 - picks().length }} more.
                   </p>
                 }
+                @if (aiOff()) {
+                  <p class="small muted">
+                    Suggestions aren’t available right now. Everything else works.
+                  </p>
+                } @else if (!id() && data.title.trim() && !picks().length) {
+                  <og-button variant="secondary" [loading]="filling.busy()" (activated)="fill()"
+                    >Fill with suggestions</og-button
+                  >
+                  @if (filling.error()) {
+                    <p class="small" role="status">
+                      Couldn’t get suggestions. You can still pick events below.
+                    </p>
+                    <og-button variant="link" (activated)="fill()">Try again</og-button>
+                  }
+                }
+                @if (data.topUp !== 'off' && toReview().length) {
+                  <section class="top-ups" aria-labelledby="top-ups">
+                    <h3 id="top-ups">
+                      {{ toReview().length }} new
+                      {{ toReview().length === 1 ? 'event' : 'events' }} could fit
+                    </h3>
+                    <ul>
+                      @for (match of toReview(); track match.event.id) {
+                        <li>
+                          <og-carousel-event [event]="match.event" />
+                          <p class="small muted reason">{{ match.reason }}</p>
+                          <div class="controls">
+                            <button
+                              type="button"
+                              class="text-action"
+                              [attr.aria-label]="'Add ' + match.event.title"
+                              (click)="suggest(match)"
+                            >
+                              Add
+                            </button>
+                            <button
+                              type="button"
+                              class="text-action"
+                              [attr.aria-label]="'Skip ' + match.event.title"
+                              (click)="skip(match)"
+                            >
+                              Skip
+                            </button>
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                    <og-button variant="secondary" (activated)="suggestAll()">Add all</og-button>
+                  </section>
+                }
                 <ol aria-label="Selected events">
                   @for (item of picks(); track item.id; let i = $index) {
                     <li #row tabindex="-1">
                       <div class="pick">
                         <og-carousel-event [event]="item" />
+                        @if (marks()[item.id]; as mark) {
+                          <p class="small reason">
+                            <span class="chip">{{ mark.label }}</span>
+                            <span class="muted">{{ mark.reason }}</span>
+                          </p>
+                        }
                         @if (origin()?.reasons?.[item.id]; as reason) {
                           <p class="small muted reason">{{ reason }}</p>
                         }
@@ -167,6 +228,16 @@
                     </li>
                   }
                 </ol>
+                <og-radio-group
+                  label="Top up with AI"
+                  [formField]="fields.topUp"
+                  [options]="topUps"
+                />
+                @if (data.topUp === 'automatic') {
+                  <p class="small muted">
+                    Events the AI adds will show to families without a review.
+                  </p>
+                }
               }
             }
             <div class="dates">

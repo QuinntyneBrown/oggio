@@ -63,6 +63,12 @@ public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCata
         catch (GoneCarouselException ex) { return Problem(statusCode: 410, detail: ex.Message); }
     }
 
+    public record Skipped(string[] EventIds);
+
+    [HttpPost("{id:guid}/top-ups/skip")]
+    public Task<CarouselDetail> Skip(Guid id, Skipped request, CancellationToken token) =>
+        carousels.Skip(id, request.EventIds ?? [], token);
+
     [HttpGet("events")]
     public async Task<PickedEvent[]> Events([FromQuery] string? q, CancellationToken token)
     {

@@ -34,6 +34,35 @@ export class AdminCarouselsPage extends AdminPage {
   readonly why = this.main.locator('.why');
   readonly history = this.main.getByRole('region', { name: 'History' }).getByRole('listitem');
 
+  readonly suggested = this.picker.getByRole('region', { name: /^Suggested for/ });
+  readonly suggestedOptions = this.suggested.getByRole('checkbox');
+  readonly fill = this.button('Fill with suggestions');
+  readonly topUps = this.main.getByRole('region', { name: /could fit$/ });
+  readonly tryAgain = this.page.getByRole('button', { name: 'Try again' });
+  topUp(name: string) {
+    return this.main.getByRole('radio', { name });
+  }
+  chooseTopUp(name: string) {
+    return this.topUp(name).check();
+  }
+  askAgain() {
+    return this.tryAgain.click();
+  }
+  fillWithSuggestions() {
+    return this.fill.click();
+  }
+  addSuggested(title: string) {
+    return this.topUps.getByRole('button', { name: 'Add ' + title }).click();
+  }
+  skipSuggested(title: string) {
+    return this.topUps.getByRole('button', { name: 'Skip ' + title }).click();
+  }
+  addAll() {
+    return this.topUps.getByRole('button', { name: 'Add all' }).click();
+  }
+  pickRow(title: string) {
+    return this.picks.filter({ hasText: title });
+  }
   tab(name: string) {
     return this.page.getByRole('tab', { name: new RegExp('^' + name) });
   }

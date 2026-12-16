@@ -100,6 +100,25 @@ public sealed class AdminSuggestions(SuggestionStore store, SuggestCarousels run
             book.Suggestions.Insert(Math.Min(dismissed.Index, book.Suggestions.Count), dismissed.Suggestion);
         }, token), token);
 
+    public const int Matched = 8;
+
+    // Up to eight upcoming published events that fit this wording, best first (L2-148).
+    internal async Task<CarouselMatch[]> Match(string title, string note, string[] exclude, CancellationToken token)
+    {
+        title = title.Trim();
+        if (title.Length is < 1 or > 40 || note.Length > 80)
+            throw new ArgumentException("Enter a title of 1 to 40 characters and a note of up to 80.");
+        var cards = (await catalogue.Upcoming(token)).ToDictionary(e => e.Card.Id, e => e.Card);
+        var facts = (await run.Upcoming(token))
+            .Where(fact => cards.ContainsKey(fact.Id) && !exclude.Contains(fact.Id)).ToArray();
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30), clock);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
+        var advice = await advisor.Match(title, note, facts, Matched, limit.Token);
+        // Nothing usable reads the same as no reply.
+        if (!advice.Available || advice.Events.Length == 0) throw new SuggestionsUnavailableException();
+        return [.. advice.Events.Select(e => new CarouselMatch(cards[e.Id], e.Reason))];
+    }
+
     // Saving makes an ordinary draft. The suggestion leaves in the same write.
     internal async Task<CarouselDetail> Accept(Guid id, CarouselDraft draft, CancellationToken token)
     {

@@ -10,7 +10,7 @@ Model output is advice. Nothing a model proposes reaches families unless an admi
 
 ## Description
 
-`ICarouselModel` is a port in `Oggio.Application`. `Propose(facts, existingTitles, token)` returns the model's reply as text and is implemented. `Match(title, note, facts, token)` is planned with top-ups (L2-148). The model provider, model name and prompt text are `<TO SUPPLY>` by the scoring design (L2-124), which chooses the provider for all model calls. `ChatCarouselModel` calls the scoring service's endpoint. It is used only when `Carousels:Suggestions` is set. Otherwise `NoCarouselModel` reports the feature as unavailable (L2-149 criterion 8).
+`ICarouselModel` is a port in `Oggio.Application`. `Propose(facts, existingTitles, token)` returns the model's reply as text and is implemented. `Match(title, note, facts, token)` serves event suggestions and top-ups. The model provider, model name and prompt text are `<TO SUPPLY>` by the scoring design (L2-124), which chooses the provider for all model calls. `ChatCarouselModel` calls the scoring service's endpoint. It is used only when `Carousels:Suggestions` is set. Otherwise `NoCarouselModel` reports the feature as unavailable (L2-149 criterion 8).
 
 `CarouselFacts.From(listing, score)` builds the only event data a request may hold: event ID, title, venue, dates, age range, price, interest tags and Oggio score (L2-149 criterion 1). A listing stores no description or area, so neither is sent. The type has no household, admin or location-answer member, so the compiler prevents their inclusion. `CarouselAdvisorTests` asserts the serialised request against an allow-list of property names.
 
@@ -36,11 +36,11 @@ Event text is data inside the request, never an instruction to the application. 
 
 In the admin application, the Suggested filter of `Carousels` lists `SuggestionCard` items with Review and Dismiss. Review opens the suggestion in `CarouselEditor` with every field filled and the reasons shown. Saving turns it into an ordinary carousel whose history starts with "Started from an AI suggestion". Dismiss removes it without a confirmation and offers Undo.
 
-`AddEvents` shows "Suggested for “{title}”" above the full list. `TopUpPanel` in the editor lists waiting events as "{n} new events could fit" with Add, Skip and Add all. `TopUpChoice` offers the three modes. Choosing "Add matching events automatically" shows "Events the AI adds will show to families without a review." before the save.
+`AddEvents` shows "Suggested for “{title}”" above the full list. `TopUpCarousels` runs the nightly top-ups and keeps each carousel’s waiting, added and refused events with the suggestions. A panel in the editor lists waiting events as "{n} new events could fit" with Add, Skip and Add all. A radio group offers the three modes. Choosing "Add matching events automatically" shows "Events the AI adds will show to families without a review." before the save.
 
 Every failure path keeps manual work available. A timeout, an unreachable model or a spent budget shows "Suggestions aren’t available right now. Everything else works." on the list, or "Couldn’t get suggestions. You can still pick events below." in the sheet. The family response carries no AI marker (L2-140 criterion 8).
 
-**Proposed design elements** — `ICarouselModel`, `CarouselAdvisor`, `CarouselFacts`, `SuggestionReply`, `SuggestCarousels`, `ModelBudget`, `SuggestionCard`, `TopUpPanel`, `TopUpChoice`.
+**Proposed design elements** — `ICarouselModel`, `CarouselAdvisor`, `CarouselFacts`, `SuggestionReply`, `SuggestCarousels`, `ModelBudget`, `SuggestionCard`, `TopUpCarousels`, `CarouselTopUp`.
 
 | Mock | States |
 |---|---|

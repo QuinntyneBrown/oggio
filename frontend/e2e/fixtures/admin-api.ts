@@ -128,6 +128,9 @@ export class AdminServer {
   /** False when the model is switched off by configuration. */
   aiAvailable = true;
   private dismissed?: { item: SuggestedCarousel; index: number };
+  /** The events the next event suggestion requests answer with. */
+  matches: string[] = [];
+  readonly matchRequests: { title: string; note: string; exclude: string[] }[] = [];
   readonly scores = new Map<string, ScorePage>();
   readonly decisions: { decision: string; number?: number; reason?: string }[] = [];
   /** What the next re-scores answer, oldest first. With none left the score does not change. */
@@ -202,6 +205,7 @@ export class AdminServer {
         ...draft,
         status,
         eventCount: draft.eventIds.length,
+        toReview: this.drafts.find((item) => item.id === id)!.waiting.length,
         issue: draft.kind === 'editorial' && draft.eventIds.length < 3 ? 'Needs 3 events' : null,
       })),
     };
@@ -253,6 +257,42 @@ export class AdminServer {
     } satisfies SuggestedCarousel;
   }
 
+  /** A published fixture event as the model would propose it. */
+  match(id: string) {
+    const event = this.data.events.find((item) => item.id === id)!;
+    return { event: this.card(event), reason: event.title + ' fits.' };
+  }
+
+  /** A saved hand-picked carousel. */
+  carousel(title: string, eventIds: string[], extra: Partial<CarouselDetail> = {}) {
+    const events = eventIds.map((id) => this.match(id).event);
+    const detail: CarouselDetail = {
+      id: crypto.randomUUID(),
+      slug: 'local',
+      status: 'live',
+      draft: {
+        kind: 'editorial',
+        size: 'standard',
+        title,
+        note: '',
+        showFrom: null,
+        showUntil: null,
+        rule: null,
+        signal: null,
+        eventIds,
+        version: 1,
+        topUp: 'approve',
+      },
+      events,
+      history: [{ summary: 'Draft created', actor: 'Priya Shah', at: new Date().toISOString() }],
+      waiting: [],
+      addedByAi: {},
+      ...extra,
+    };
+    this.drafts.push(detail);
+    return detail;
+  }
+
   private suggestionList() {
     return { suggestions: this.suggestions, available: this.aiAvailable, upcoming: 9 };
   }
@@ -297,6 +337,8 @@ export class AdminServer {
           at: new Date().toISOString(),
         },
       ],
+      waiting: [],
+      addedByAi: {},
     };
     this.drafts.push(detail);
     this.listVersion++;
@@ -312,6 +354,13 @@ export class AdminServer {
     const request = route.request();
     const json = (value: unknown) => route.fulfill({ json: value });
     if (id === 'suggestions') return this.suggested(route, action, verb);
+    if (id === 'event-suggestions') {
+      const body: AdminServer['matchRequests'][number] = request.postDataJSON();
+      this.matchRequests.push(body);
+      if (!this.aiAvailable || !this.matches.length) return route.fulfill({ status: 503 });
+      const found = this.matches.filter((key) => !body.exclude.includes(key));
+      return json(found.map((key) => this.match(key)));
+    }
     const events = this.data.events.filter((event) => event.published);
     const pick = (event: AdminEvent) => this.card(event);
     const existing = this.drafts.find((item) => item.id === id);
@@ -328,6 +377,11 @@ export class AdminServer {
       }
       if (id) return existing ? json(existing) : route.fulfill({ status: 404 });
       return json(this.carouselList());
+    }
+    if (action === 'top-ups' && existing) {
+      const skipped: string[] = request.postDataJSON().eventIds;
+      existing.waiting = existing.waiting.filter((match) => !skipped.includes(match.event.id));
+      return json(existing);
     }
     const acted = this.carouselAction(route, id, action);
     if (acted) return acted;
@@ -355,6 +409,10 @@ export class AdminServer {
         },
         ...(existing?.history ?? []),
       ],
+      waiting: (existing?.waiting ?? []).filter(
+        (match) => !draft.eventIds.includes(match.event.id),
+      ),
+      addedByAi: existing?.addedByAi ?? {},
     };
     if (existing) Object.assign(existing, detail);
     else this.drafts.push(detail);

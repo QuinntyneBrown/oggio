@@ -15,6 +15,9 @@ public sealed record Advice(bool Available, Proposal[] Proposals, int Dropped, i
     public static Advice Unavailable(int calls = 0, int dropped = 0) => new(false, [], dropped, calls);
 }
 
+public sealed record MatchAdvice(bool Available, ProposedEvent[] Events, int Calls);
+public sealed record MatchReply(SuggestedEvent[]? Events);
+
 // The fixed shape of a reply. Any other member makes the whole reply invalid.
 public sealed record SuggestionReply(SuggestedTheme[]? Suggestions);
 public sealed record SuggestedTheme(string? Title, string? Note, string? Size, string? Reason, SuggestedEvent[]? Events);
@@ -96,6 +99,47 @@ public sealed class CarouselAdvisor(ICarouselModel model, IModelBudget budget, I
         return new(true, [.. kept], themes.Length - kept.Count, 1);
     }
 
+    // Events for one title and note, with the same checks as a proposal (L2-148, L2-149).
+    public async Task<MatchAdvice> Match(string title, string note, IReadOnlyList<CarouselFacts> facts, int most,
+        CancellationToken token)
+    {
+        var none = new MatchAdvice(false, [], 0);
+        if (!model.Available) return none;
+        if (await budget.Spent(token))
+        {
+            logger.LogWarning("Monthly model budget reached. Carousel suggestions skipped.");
+            return none;
+        }
+
+        string? reply = null;
+        try { reply = await model.Match(title, note, facts, token); }
+        catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException)
+        {
+            logger.LogWarning("Carousel model unavailable: {Kind}.", error.GetType().Name);
+        }
+        await budget.Record(1, CancellationToken.None);
+        SuggestedEvent[]? events = null;
+        try
+        {
+            if (reply != null) events = JsonSerializer.Deserialize<MatchReply>(reply, Strict)?.Events;
+        }
+        catch (JsonException) { }
+        if (events == null) return none with { Calls = 1 };
+        var known = facts.Select(fact => fact.Id).ToHashSet(StringComparer.Ordinal);
+        var valid = Events(events, known, most);
+        // Events were named and none passed the checks: a failure, not "nothing fits".
+        return events.Length > 0 && valid.Length == 0 ? none with { Calls = 1 } : new(true, valid, 1);
+    }
+
+    private static ProposedEvent[] Events(IEnumerable<SuggestedEvent> events, HashSet<string> known, int most) =>
+        [.. events
+            .Where(e => e?.Id != null && known.Contains(e.Id))
+            .Select(e => (e!.Id!, Reason: CarouselText.Bounded(e.Reason, CarouselText.Reason, required: true)))
+            .Where(e => e.Reason != null)
+            .DistinctBy(e => e.Item1)
+            .Take(most)
+            .Select(e => new ProposedEvent(e.Item1, e.Reason!))];
+
     private static SuggestedTheme[]? Read(string reply)
     {
         try
@@ -113,14 +157,7 @@ public sealed class CarouselAdvisor(ICarouselModel model, IModelBudget budget, I
         var reason = CarouselText.Bounded(theme.Reason, CarouselText.Reason, required: true);
         if (title == null || note == null || reason == null || theme.Size is not ("standard" or "wide")) return null;
         // An event the catalogue does not hold, or one with an unusable reason, is left out.
-        var events = (theme.Events ?? [])
-            .Where(e => e?.Id != null && known.Contains(e.Id))
-            .Select(e => (e!.Id!, Reason: CarouselText.Bounded(e.Reason, CarouselText.Reason, required: true)))
-            .Where(e => e.Reason != null)
-            .DistinctBy(e => e.Item1)
-            .Take(MostEvents)
-            .Select(e => new ProposedEvent(e.Item1, e.Reason!))
-            .ToArray();
+        var events = Events(theme.Events ?? [], known, MostEvents);
         return events.Length < FewestEvents ? null : new(title, note, theme.Size, reason, events);
     }
 

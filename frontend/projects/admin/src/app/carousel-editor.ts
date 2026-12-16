@@ -40,6 +40,7 @@ import {
   rules,
   signals,
   type CarouselDraft,
+  type CarouselMatch,
   type CarouselList,
   type PickedEvent,
 } from './carousels-api';
@@ -97,6 +98,11 @@ export class CarouselEditor {
     { value: 'automatic', label: kinds['automatic'], hint: 'A rule fills the carousel each day.' },
     { value: 'personal', label: kinds['personal'], hint: 'Oggio matches events to each family.' },
   ];
+  protected readonly topUps = [
+    { value: 'off', label: 'Off' },
+    { value: 'approve', label: 'Suggest events for me to approve' },
+    { value: 'automatic', label: 'Add matching events automatically' },
+  ];
   protected readonly sizes = choices({ standard: 'Standard', wide: 'Wide' });
   protected readonly rules = choices(rules);
   protected readonly signals = choices(signals);
@@ -140,6 +146,7 @@ export class CarouselEditor {
       showUntil: saved?.showUntil ?? '',
       rule: saved?.rule ?? 'thisMorning',
       signal: saved?.signal ?? 'personInterest',
+      topUp: saved?.topUp ?? 'approve',
     };
   });
   protected readonly values = linkedSignal(this.initial);
@@ -156,8 +163,40 @@ export class CarouselEditor {
       picked.some((item, i) => item.id !== saved[i].id)
     );
   });
+  /** False when the model is switched off. */
+  private readonly ai = resource({
+    params: () => (this.invalidId() || this.values().kind !== 'editorial' ? undefined : true),
+    loader: () => this.api.suggestions(),
+  });
+  protected readonly aiOff = computed(() => this.ai.hasValue() && !this.ai.value().available);
+  /** Events the model proposed that wait for this admin. */
+  protected readonly waiting = linkedSignal(() => this.detail()?.waiting ?? []);
+  protected readonly toReview = computed(() => {
+    const picked = new Set(this.picks().map((item) => item.id));
+    return this.waiting().filter((match) => !picked.has(match.event.id));
+  });
+  protected readonly filling = new Action();
+  /** Events added from a suggestion on this screen, until the carousel is saved. */
+  private readonly suggestedHere = linkedSignal<unknown, Record<string, string>>({
+    source: this.detail,
+    computation: () => ({}),
+  });
+  protected readonly marks = computed(() => ({
+    ...Object.fromEntries(
+      Object.entries(this.detail()?.addedByAi ?? {}).map(([id, reason]) => [
+        id,
+        { label: 'Added by AI', reason },
+      ]),
+    ),
+    ...Object.fromEntries(
+      Object.entries(this.suggestedHere()).map(([id, reason]) => [
+        id,
+        { label: 'Suggested by AI', reason },
+      ]),
+    ),
+  }));
   private readonly draft = computed<CarouselDraft>(() => {
-    const { kind, size, title, note, showFrom, showUntil, rule, signal } = this.values();
+    const { kind, size, title, note, showFrom, showUntil, rule, signal, topUp } = this.values();
     return {
       kind,
       size,
@@ -169,6 +208,7 @@ export class CarouselEditor {
       signal: kind === 'personal' ? signal : null,
       eventIds: kind === 'editorial' ? this.picks().map((item) => item.id) : [],
       version: this.detail()?.draft.version ?? 0,
+      topUp: kind === 'editorial' ? topUp : null,
     };
   });
   private readonly attempted = linkedSignal({ source: this.detail, computation: () => false });
@@ -268,6 +308,7 @@ export class CarouselEditor {
         status: this.status(),
         eventCount: draft.eventIds.length,
         issue: null,
+        toReview: 0,
       };
       const rows = [...list.rows];
       if (saved < 0) rows.push(row);
@@ -318,6 +359,29 @@ export class CarouselEditor {
       this.stale.set(error instanceof HttpErrorResponse && error.status === 409);
       throw error;
     }
+  }
+  protected fill() {
+    return this.filling.run(async () => {
+      const { title, note } = this.draft();
+      const found = await this.api.match(title, note, []);
+      // Keep anything chosen by hand while the model was thinking.
+      for (const match of found) this.suggest(match);
+    });
+  }
+  protected suggest({ event, reason }: CarouselMatch) {
+    if (this.picks().length >= 30 || this.picks().some((item) => item.id === event.id)) return;
+    this.picks.update((list) => [...list, event]);
+    this.suggestedHere.update((all) => ({ ...all, [event.id]: reason }));
+  }
+  protected suggestAll() {
+    for (const match of this.toReview()) this.suggest(match);
+  }
+  protected skip({ event }: CarouselMatch) {
+    return this.task.run(async () => {
+      const saved = await this.api.skip(this.id()!, [event.id]);
+      // Only the waiting list changes, so unsaved edits stay on screen.
+      this.waiting.set(saved.waiting);
+    });
   }
   protected pause() {
     return this.task.run(async () => {
