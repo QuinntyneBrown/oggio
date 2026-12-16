@@ -62,9 +62,6 @@
                 another: false,
               }"
             />
-            @if (message()) {
-              <og-alert tone="danger">{{ message() }}</og-alert>
-            }
           </div>
           @if (signUp()) {
             <p class="auth__note">
@@ -131,4 +128,7 @@
       {{ label }}
     }
   </og-button>
+  @if (message()) {
+    <og-alert tone="danger">{{ message() }}</og-alert>
+  }
 </ng-template>

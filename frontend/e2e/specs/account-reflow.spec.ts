@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-085, L2-086, L2-166, L2-167, L2-178, L2-179
+// Traces to: L2-085, L2-086, L2-158, L2-164, L2-166, L2-167, L2-178, L2-179
 // Description: The sign-in pages and My Account stay usable and accessible at 320 px and 200% zoom in each theme.
 import { maya, signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
@@ -43,14 +43,22 @@ for (const size of reflowSizes) {
 
       pages('a sign-in with no account for a long email', async ({ page }) => {
         const screen = new SignInPage(page);
-        await screen.serve({ pendingEmail: longEmail });
+        await screen.serve({
+          pendingEmail: longEmail,
+          start: (route) => route.fulfill({ status: 429, json: {} }),
+        });
         await screen.open('sign-in', '?state=no-account');
         await expect(screen.title).toHaveText('No Oggio account for that email yet');
-        await expectReflow(screen, 'No account', {
+        const actions = {
           Back: screen.back,
           'Sign up with that email': screen.accept,
           'Use another Google account': screen.google,
-        });
+        };
+        await expectReflow(screen, 'No account', actions);
+        expect(await screen.accessibilityIssues()).toEqual([]);
+        await screen.google.press('Enter');
+        await expect(screen.alert).toHaveText('Too many tries. Wait a minute, then try again.');
+        await expectReflow(screen, 'Limited', actions);
         expect(await screen.accessibilityIssues()).toEqual([]);
       });
 
